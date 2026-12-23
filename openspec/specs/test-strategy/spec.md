@@ -10,12 +10,7 @@ that keep them honest (inventory coverage, one home per fact, the trigger probes
 ## Requirements
 
 ### Requirement: One discipline, stated once
-The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
-activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
-against those criteria, decide, revise), the definition of a test (a criterion agreed before the
-work, a pass or fail result, and its evidence), the six questions (`VAL`, `VER`, `ADQ`, `ROB`, `CLR`,
-`RSK`) and the five stances (verifier, validator, adversary, cold reader, checker) (EPIC DEC-1..DEC-4,
-DEC-7). Other skills SHALL cite these, not restate them.
+The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns four things, two of them the loop every activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it against those criteria, decide, revise) and the definition of a test (a criterion agreed before the work, a pass or fail result, and its evidence) (EPIC DEC-1..DEC-4, DEC-7).
 
 #### Scenario: Looking up what a test is
 - **WHEN** a contributor asks what counts as a test for a contract review
@@ -24,6 +19,14 @@ DEC-7). Other skills SHALL cite these, not restate them.
 #### Scenario: A review finding without a criterion
 - **WHEN** a reviewer reports "this section feels weak" with no criterion
 - **THEN** the skill's rule turns it into a criterion or records it as an opinion, not as a failed test
+
+### Requirement: The questions and stances are owned and cited
+`test-strategy` SHALL also own the other two of its four things, the six questions (`VAL`, `VER`, `ADQ`, `ROB`, `CLR`, `RSK`) and the five stances (verifier, validator, adversary, cold reader, checker) (EPIC DEC-1..DEC-4, DEC-7).
+Other skills SHALL cite the loop, the definition, the six questions and the five stances, not restate them.
+
+#### Scenario: Another skill needs the questions
+- **WHEN** another skill needs the six questions
+- **THEN** it cites them and does not restate them
 
 ### Requirement: Every activity family has a matrix
 `test-strategy` SHALL have one reference per activity family (software, documentation, DevOps, UI,
@@ -126,7 +129,14 @@ and cite it, never restate it (epic-delivery-test-gates DEC-2).
 - **THEN** lint may be re-run, and no test is
 
 ### Requirement: The gate ladder names each rung's owner and queue
-`test-strategy` SHALL state the gate ladder once, in `references/software.md`. It has four rungs:
+`test-strategy` SHALL state the gate ladder once, in `references/software.md`.
+
+#### Scenario: Where the ladder is stated
+- **WHEN** a reader looks for the gate ladder in `test-strategy`
+- **THEN** it is stated once, in `references/software.md`
+
+### Requirement: The gate ladder has four rungs
+The ladder SHALL have four rungs:
 the narrow check (the builder, each edit, the edited test file and lint, unqueued); the task gate
 (the builder, once per task, the selected tests plus the non-test checks, unqueued except its
 fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates
@@ -275,10 +285,14 @@ D-7, D-17).
 ### Requirement: The generic-writing matrix holds the profiles as rows
 `test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer,
 contract, public post, and message, which covers sales messages), one `VAL` row for the criteria stated before
-drafting, decided by the owner, and one `ROB` row for the adversarial reader, each with status
-`exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as
-technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`,
-`executive-communication`, in that order; design D-38).
+drafting, decided by the owner, and one `ROB` row for the adversarial reader.
+
+#### Scenario: Two rows for each profile
+- **WHEN** a contributor reads `generic-writing.md`
+- **THEN** each of the four profiles has one `VAL` row and one `ROB` row
+
+### Requirement: The profile rows carry a status, a check id and an owner
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer, contract, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).
 
 #### Scenario: Looking up the check for a contract
 - **WHEN** a contributor reads the `ROB` rows of `generic-writing.md`

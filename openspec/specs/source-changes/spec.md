@@ -223,12 +223,8 @@ other than `archive`; without the argument it SHALL skip this rule (DEC-8).
 
 ### Requirement: A development change keeps to its kind
 `check_fit.py [BASE [CHANGE]]`, run by `make check-fit`, SHALL take the change from `CHANGE` or from
-the branch `feature/<id>`; in an open change whose kind is development it SHALL fail each file changed
-under `architecture/` other than `use-cases.csv`, the use case files and the model, naming an
-architecture shape, and each file changed under `architecture/model/` other than its `generated/`
-folder, naming a modelling shape, unless the appetite is TINY or SMALL and a line under What Changes
-starts with `` `<file>`: ride-along ``, `<file>` being the full path or the path below
-`architecture/model/`, which never exempts a record table or a page; any other path SHALL pass.
+the branch `feature/<id>`. In an open change whose kind is development, any path outside both of the
+file lists that a development change fails SHALL pass.
 
 #### Scenario Outline: The fit of a change
 - **WHEN** change `<id>` of kind `<kind>` and appetite `<appetite>` changes `<file>` with `<declaration>`
@@ -256,6 +252,28 @@ starts with `` `<file>`: ride-along ``, `<file>` being the full path or the path
 #### Scenario: No open change
 - **WHEN** the branch is `main` and no `CHANGE` is given
 - **THEN** the check prints nothing and exits 0
+
+### Requirement: A development change fails architecture files
+In an open change whose kind is development `check_fit.py` SHALL fail each file changed under
+`architecture/` other than `use-cases.csv`, the use case files and the model, naming an architecture
+shape, unless the appetite is TINY or SMALL and a line under What Changes starts with
+`` `<file>`: ride-along ``, `<file>` being the full path or the path below `architecture/model/`, which
+never exempts a record table or a page.
+
+#### Scenario: A record table in a development change
+- **WHEN** a development change changes `examples/components.csv` and declares no ride-along
+- **THEN** the check fails it, naming an architecture shape
+
+### Requirement: A development change also fails model files
+In an open change whose kind is development `check_fit.py` SHALL also fail each file changed under
+`architecture/model/` other than its `generated/` folder, naming a modelling shape, unless the
+appetite is TINY or SMALL and a line under What Changes starts with `` `<file>`: ride-along ``,
+`<file>` being the full path or the path below `architecture/model/`, which never exempts a record
+table or a page.
+
+#### Scenario: A model file in a development change
+- **WHEN** a development change changes `architecture/model/customer.yaml` and declares no ride-along
+- **THEN** the check fails it, naming a modelling shape
 
 ### Requirement: The fit check refuses a kind it cannot read
 A kind that is missing or none of architecture, modelling, development and general SHALL exit 2, a

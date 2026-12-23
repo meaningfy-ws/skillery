@@ -58,11 +58,11 @@ that source. It SHALL document a derivation entry point for each supported input
 
 ### Requirement: LinkML-specific authoring mechanics
 
-The skill SHALL carry the LinkML mechanics that realise the shared conventions: attributes modelled as
-top-level reusable `slots:` (realising the decoupled-property principle), the LinkML URI-as-datatype
-artifice for URI-typed values, minted `prefixes`/`default_prefix` with implicit `class_uri`/`slot_uri`
-so identifiers stay implicit by default, `enums` in place of free strings, and constraints (`required`,
-`multivalued`, bounds, `pattern`, `unique_keys`) expressed in the schema rather than in code.
+The skill SHALL carry the LinkML mechanics that realise the shared conventions, the first four of five
+being: attributes modelled as top-level reusable `slots:` (realising the decoupled-property principle),
+the LinkML URI-as-datatype artifice for URI-typed values, minted `prefixes`/`default_prefix` with
+implicit `class_uri`/`slot_uri` so identifiers stay implicit by default, and `enums` in place of free
+strings.
 
 #### Scenario: An attribute recurs across classes
 
@@ -73,6 +73,17 @@ so identifiers stay implicit by default, `enums` in place of free strings, and c
 
 - **WHEN** a slot's values are URIs
 - **THEN** the URI-as-datatype artifice is used so the value is typed as a URI, not an opaque string
+
+### Requirement: The fifth authoring mechanic is constraints in the schema
+
+The skill SHALL carry the LinkML mechanics that realise the shared conventions, the fifth of five being:
+constraints (`required`, `multivalued`, bounds, `pattern`, `unique_keys`) expressed in the schema rather
+than in code.
+
+#### Scenario: A constraint is added
+
+- **WHEN** a constraint such as `required` or `pattern` is needed
+- **THEN** it is expressed in the schema rather than in code
 
 ### Requirement: External authority for URI, datatype and naming
 

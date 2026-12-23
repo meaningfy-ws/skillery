@@ -78,16 +78,21 @@ A record's id SHALL match its kind's pattern (`architecture-records` DEC-3): `DR
 
 ### Requirement: Relations between records
 A relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
-the allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
-(driver to stakeholder), `depends_on` (component to component), `runs_on` (component to node),
-`guarded_by` (contract to cross-cutting rule), `concerns` (risk to component or decision),
-`mitigated_by` (risk to cross-cutting rule, decision or contract), `supersedes` (decision to
-decision), `refines` (Blue use case to White use case; only a Blue row carries it), `serves` (screen to
-use case; every screen row carries at least one).
+the allowed kinds, kept as one cell of space-separated ids; six of all ten relations are: `shapes`
+(driver to decision), `owned_by` (driver to stakeholder), `depends_on` (component to component),
+`runs_on` (component to node), `guarded_by` (contract to cross-cutting rule), `concerns` (risk to
+component or decision).
 
 #### Scenario: A relation names the wrong kind
 - **WHEN** DR-2's `shapes` cell holds `C-1`
 - **THEN** the check prints one line naming that driver and `shapes`, and exits 1
+
+### Requirement: Relations of risks, decisions, use cases and screens
+A relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
+the allowed kinds, kept as one cell of space-separated ids; the other four of all ten relations are:
+`mitigated_by` (risk to cross-cutting rule, decision or contract), `supersedes` (decision to
+decision), `refines` (Blue use case to White use case; only a Blue row carries it), `serves` (screen to
+use case; every screen row carries at least one).
 
 #### Scenario: Only a Blue use case refines, and only a White one
 - **WHEN** a White row `UC-W2` carries `refines`, or Blue `UC-B1.1`'s `refines` names `UC-B1.1`

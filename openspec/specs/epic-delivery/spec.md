@@ -42,14 +42,11 @@ last build stage, has no recorded risk, touches no security surface and adds at 
 - **WHEN** a MEDIUM stage that is not the last build stage, adds 400 lines and changed no how-to page is built, and no risk is recorded for it
 - **THEN** one run `correctness`+`design` reviews it, reporting per lens id, followed by one verifier that also reads as the cold reader
 
-### Requirement: The added-line count and the epic-end set
+### Requirement: The added-line count of a small stage
 The count SHALL be
 every added line outside the top-level folders the file's `small_stage.exclude` lists (`tests/`
 and `docs/` in the default file), whatever the file type, Markdown included, and the navigator
-SHALL count the same lines; from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
-`design` as two runs over the last stage's own diff, every file listed by at least two of the
-EPIC's pull requests, the open last-stage one included, the full diff of the stages whose review
-was skipped, the changed docs and the spec deltas, with the accepted findings of earlier stages.
+SHALL count the same lines.
 
 #### Scenario: A small stage of a large EPIC
 - **WHEN** a stage of a VERY LARGE EPIC that is not its last adds 90 lines outside tests and docs, with no recorded risk and no security surface
@@ -58,6 +55,12 @@ was skipped, the changed docs and the spec deltas, with the accepted findings of
 #### Scenario: A large stage of Markdown
 - **WHEN** a stage of a LARGE EPIC that is not its last adds 1,044 lines of Markdown under `skills/`, with no recorded risk and no security surface
 - **THEN** the count is 1,044, the stage is not small, and it gets its `correctness`+`design` run
+
+### Requirement: The epic-end set of the last build stage
+For each appetite, the review set of the epic-delivery workflow file SHALL also state: from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
+`design` as two runs over the last stage's own diff, every file listed by at least two of the
+EPIC's pull requests, the open last-stage one included, the full diff of the stages whose review
+was skipped, the changed docs and the spec deltas, with the accepted findings of earlier stages.
 
 #### Scenario: The last build stage of an EPIC
 - **WHEN** the last build stage of a LARGE EPIC of three stages is built with no recorded risk, and stages 1 and 3 both changed `services/orders.py`
@@ -263,14 +266,10 @@ it SHALL NOT run the gate a second time to prove the claim.
 - **THEN** it reports the failure, does not edit the file, and its report is not blocked
 
 ### Requirement: The lead names a trigger for each check it runs
-The lead SHALL read the diff and the report, and SHALL name a trigger in the commit body for every
-check it runs:
+The lead SHALL read the diff and the report, and SHALL name a trigger in the commit body for every check it runs, one of three; the first is:
 - **T1**, a report incomplete or contradicting the diff: the lead returns the report for the
   missing field or log path, and re-runs tests only when the log is missing or contradicts the
   diff in a way that changes the outcome. Non-test checks may be re-run.
-- **T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.
-- **T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that
-  run (`merge-policy` spec).
 
 #### Scenario: A complete report
 - **WHEN** a builder's report names every gate run with its fields and agrees with the diff
@@ -283,6 +282,12 @@ check it runs:
 #### Scenario: A formatting-only fix after a green gate
 - **WHEN** a builder's report shows a green task gate with its log, followed by a one-space formatting fix
 - **THEN** the lead re-runs at most the non-test checks and runs no test
+
+### Requirement: The triggers for shared files and the full gates
+The lead SHALL name a trigger in the commit body for every check it runs, one of three; the other two, besides T1, are:
+- **T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.
+- **T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that
+  run (`merge-policy` spec).
 
 #### Scenario: Parallel builders touched a shared file
 - **WHEN** two builders' diffs both change `tests/conftest.py`
@@ -530,7 +535,7 @@ rest of the stage still meets the condition.
 ### Requirement: The tester's findings and the one definition of its condition
 Its findings SHALL be decided at step 4 with the
 others, except a Critical one that blocks the next task, which goes to a fixer before the next
-brief (issue #144). This requirement and the stage loop's Prepare SHALL be the one definition of
+brief (issue #144). The requirement *The adversarial tester runs on its condition* and the stage loop's Prepare SHALL be the one definition of
 the condition; the workflow file's `tester` wording SHALL only point to Prepare (DEC-3, D-5;
 review-restructure DEC-6, D-3).
 
@@ -543,8 +548,8 @@ The report of a tester, a reviewer and the verifier SHALL end in one result line
 can read what a round found. The worker SHALL write it with `accepted=-`; the lead SHALL write it
 again under a `Results` heading in the stage's pull request with the number accepted. A grouped
 run SHALL write one line per lens id. This
-requirement SHALL be the one definition of the line (review-restructure DEC-8, D-5;
-delivery-economy DEC-18; stage-sessions DEC-8, D-7).
+requirement and the next two SHALL be the one definition of the line (review-restructure DEC-8,
+D-5; delivery-economy DEC-18; stage-sessions DEC-8, D-7).
 
 #### Scenario: A reviewer report
 - **WHEN** a reviewer finishes

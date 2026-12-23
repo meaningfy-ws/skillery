@@ -16,11 +16,11 @@ the catalogue or appear in the `skills:` list of a `dependencies.yaml` entry, ch
 - **THEN** `make validate` fails, naming the file and the unknown name
 
 ### Requirement: Default workflow files live in their host skills
-The nine default workflow files SHALL live in one host skill each: epic-shaping in
+The nine default workflow files SHALL live in one host skill each, among them: epic-shaping in
 `epic-planning`, epic-delivery (with the brownfield variant) in `epic-delivery`, architecting in `architecture`, modelling in
 `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention,
 incident, check-up and unattended variants) in `infrastructure-operations`, sales in
-`sales-operations`, documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9).
+`sales-operations`.
 
 #### Scenario: Looking up the DevOps workflow
 - **WHEN** a contributor looks for the DevOps phases the navigator uses
@@ -34,14 +34,15 @@ incident, check-up and unattended variants) in `infrastructure-operations`, sale
 - **WHEN** a contributor looks for the modelling phases the navigator uses
 - **THEN** `conceptual-modelling` points to its workflow file, and `architecture`'s file no longer holds them
 
+### Requirement: Host skills point to their workflow files
+The nine default workflow files SHALL live in one host skill each, also: documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and
+contract in `contract-practice` (named-workers-and-legal D-10). Each host skill SHALL point to its
+file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
+(named-workers-and-legal DEC-3).
+
 #### Scenario: Looking up the documentation workflow
 - **WHEN** a contributor looks for the docs-stage phases the navigator uses
 - **THEN** `technical-writing` points to its workflow file, whose phases are inventory, write, verify, cold-read and publish
-
-### Requirement: Host skills point to their workflow files
-The nine default workflow files SHALL live: contract in `contract-practice` (named-workers-and-legal D-10). Each host skill SHALL point to its
-file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
-(named-workers-and-legal DEC-3).
 
 #### Scenario: Looking up the contract workflow
 - **WHEN** a contributor looks for the contract phases the navigator uses
@@ -64,7 +65,7 @@ silently ignored, and the default SHALL stay in force.
 
 ### Requirement: Work shaping, architecture, modelling and release have workflows
 Each process SHALL have a default workflow file in its owning skill, with the phases the owner named
-(DEC-1..DEC-5): `epic-shaping` (explore, variants, decide, propose, design, revise) in
+(DEC-1..DEC-5), among them: `epic-shaping` (explore, variants, decide, propose, design, revise) in
 `epic-planning`; `epic-delivery` (ready, apply, accept, archive) in
 `epic-delivery`; architecting (drivers, use cases, C4, decide, domain) in
 `architecture`; modelling (elicit, model, generate, validate) in `conceptual-modelling`.
@@ -77,6 +78,14 @@ Each process SHALL have a default workflow file in its owning skill, with the ph
 - **WHEN** a fresh session opens on a change with a PLAN and no task ticked, and loads `epic-delivery`
 - **THEN** the phase is placed in `ready`, then enters `apply` and warns while the clarity gate has not passed
 
+### Requirement: The release process has a default workflow
+Each process SHALL have a default workflow file in its owning skill, with the phases the owner named (DEC-1..DEC-5), also:
+release (branch, bump, validate, merge, publish, back-merge) in `meaningfy-release`.
+
+#### Scenario: Looking up the release workflow
+- **WHEN** a contributor looks for the release phases the navigator uses
+- **THEN** the default workflow file in `meaningfy-release` lists branch, bump, validate, merge, publish and back-merge
+
 ### Requirement: Modelling owns the domain phase
 Architecting's `domain` phase SHALL be owned by `conceptual-modelling`, so
 **Next step** hands the session over to modelling (DEC-3). `verify` is replaced by `accept`
@@ -87,7 +96,7 @@ Architecting's `domain` phase SHALL be owned by `conceptual-modelling`, so
 - **THEN** `conceptual-modelling` runs, and the navigator reports the modelling workflow from `elicit`
 
 ### Requirement: Release work always runs the release workflow
-Each process SHALL have release (branch, bump, validate, merge, publish, back-merge) in `meaningfy-release`. Release work SHALL always run the release workflow: the release commands
+Release work SHALL always run the release workflow: the release commands
 its workflow file lists (creating a `release/` or `hotfix/` branch, `gh release create`, pushing a
 version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the navigator SHALL ask
 for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).

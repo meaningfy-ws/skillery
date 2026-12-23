@@ -370,14 +370,7 @@ only what is Claude-only and point to the table (DEC-8, DEC-12, D-13, D-14).
 The instruction template and this repository's `AGENTS.md` SHALL say, the latter in its GitNexus
 block between its markers, that the code index and the impact check run once at the start of a
 piece of work (a stage, or a task worked alone), the impact on each task's symbols before its
-brief, and the change check once before that piece's last commit, both by the lead; that a session
-without a lead runs the impact check once before its first edit and the change check once before
-its commit, and brings a HIGH or CRITICAL result to the developer; and SHALL NOT say "before every
-edit", "before every commit" or "per lens".
-
-#### Scenario: A session without a lead
-- **WHEN** a single session makes a direct-PR fix with no lead
-- **THEN** it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer
+brief, and the change check once before that piece's last commit, both by the lead.
 
 #### Scenario: A task is briefed
 - **WHEN** the lead briefs a builder for a task
@@ -390,6 +383,17 @@ edit", "before every commit" or "per lens".
 #### Scenario: A stage ends
 - **WHEN** the lead prepares the stage's last commit before its pull request
 - **THEN** the index, the change check and the impact check have run once since the stage's tasks were built, and no reviewer ran an impact check of its own
+
+### Requirement: The bindings cover a session without a lead and bar the old wording
+The instruction template and this repository's `AGENTS.md` SHALL also say, the latter in its GitNexus
+block between its markers, that a session without a lead runs the impact check once before its first
+edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the
+developer. The instruction template and this repository's `AGENTS.md` SHALL NOT say "before every
+edit", "before every commit" or "per lens".
+
+#### Scenario: A session without a lead
+- **WHEN** a single session makes a direct-PR fix with no lead
+- **THEN** it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer
 
 ### Requirement: Builders take the impact result and the re-index keeps the block
 The implementer and the reviewer SHALL run neither and

@@ -31,14 +31,9 @@ with its accountability named and a link to the role's definition rather than a 
 
 ### Requirement: Shipper's DoD content contract
 `docs/practice/ai-sales/sales-dod.md`, which instantiates the Shipper's DoD, SHALL contain all six of
-the following elements: (1) the concrete document trail it checks against — the request for an
-offer, the offer, the contract, meeting minutes and documented exchanges, and any other document
-recording a client need and the agreement to fulfil it; (2) the accountability — that the Shipper
-answers "did we deliver what was promised?", with the role itself defined only in
-`docs/practice/roles-and-raci.md`; (3) the verdict's status as human sign-off, explicitly not CI-automatable;
-(4) a pointer back to the Builder's DoD stating that the two close together, on two planes; (5) a one-line citation of the disagreement/re-shape rule,
-cited and not restated; (6) light-touch framing — the check is a human judgement that MAY be
-agent-assisted, not a mandated tool, required artifact, or automated gate.
+the following elements, listed here and in the next two requirements: (1) the concrete document
+trail it checks against — the request for an offer, the offer, the contract, meeting minutes and
+documented exchanges, and any other document recording a client need and the agreement to fulfil it.
 
 #### Scenario: Reader follows the Shipper's DoD pointer and checks the content contract
 - **WHEN** a reader follows the pointer from `docs/practice/ai-coding/dod-quality-gates.md` to the Shipper's
@@ -48,6 +43,27 @@ agent-assisted, not a mandated tool, required artifact, or automated gate.
   the verdict as human sign-off and not CI-automatable, contains a pointer back to the Builder's DoD
   asserting the two close together on two planes, cites the disagreement/re-shape rule in one line without restating it, and frames the check
   as human judgement that MAY be agent-assisted
+
+### Requirement: Shipper's DoD accountability and sign-off status
+`docs/practice/ai-sales/sales-dod.md`, which instantiates the Shipper's DoD, SHALL also contain these two of those six
+elements: (2) the accountability — that the Shipper answers "did we deliver what was promised?",
+with the role itself defined only in `docs/practice/roles-and-raci.md`; (3) the verdict's status as
+human sign-off, explicitly not CI-automatable.
+
+#### Scenario: Reader checks the accountability and the verdict's status
+- **WHEN** a reader reads the Shipper's DoD in `docs/practice/ai-sales/sales-dod.md`
+- **THEN** it states the accountability with the role defined only in `docs/practice/roles-and-raci.md`, and marks the verdict as human sign-off and not CI-automatable
+
+### Requirement: Shipper's DoD pointer, citation and light-touch framing
+`docs/practice/ai-sales/sales-dod.md`, which instantiates the Shipper's DoD, SHALL also contain the remaining three of those six
+elements: (4) a pointer back to the Builder's DoD stating that the two close together, on two
+planes; (5) a one-line citation of the disagreement/re-shape rule, cited and not restated; (6)
+light-touch framing — the check is a human judgement that MAY be agent-assisted, not a mandated
+tool, required artifact, or automated gate.
+
+#### Scenario: Reader checks the pointer, the citation and the framing
+- **WHEN** a reader reads the Shipper's DoD in `docs/practice/ai-sales/sales-dod.md`
+- **THEN** it points back to the Builder's DoD, cites the disagreement/re-shape rule in one line, and frames the check as human judgement that MAY be agent-assisted
 
 ### Requirement: Reciprocal pointer between the two DoDs
 The build DoD document and the Shipper's DoD document SHALL each carry a live pointer to the other,

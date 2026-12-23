@@ -112,10 +112,17 @@ Rules SHALL reach a session through the rulebook `load` command for the current 
 - **THEN** `check` exits non-zero and names the rule and the offending line, and the agent fixes the draft before handing it over
 
 ### Requirement: Weekly stewardship reads usage from Langfuse
-rule-steward SHALL, weekly:
+rule-steward SHALL, weekly, among other steps:
 - read the `load`, `cite`, `check` and `override` events of the past window from Langfuse;
 - report per rule the times loaded, cited, overridden and violated;
 - report two counts for the window: rules written (`add`, `confirm`, `update` and `approve` events, not counting `--dry-run` or `--candidate` calls) and memory writes denied (observations carrying the deny marker) (DEC-10);
+
+#### Scenario: The window counts
+- **WHEN** the past week's events hold three rule writes, two dry runs, one candidate and two observations carrying the deny marker
+- **THEN** the report states "rules written: 3" and "memory writes denied: 2"
+
+### Requirement: The steward flags rules and applies only what is approved
+rule-steward SHALL, weekly, also:
 - flag rules that were never loaded, loaded but never cited, overridden two or more times, stale (not confirmed for 90 days) or in lint findings, and failing golden examples;
 - propose retire, revise, merge, split, confirm or promote for each flag.
 
@@ -124,10 +131,6 @@ It SHALL apply only what the owner approves.
 #### Scenario: A rule overridden twice
 - **WHEN** the past week's events show two overrides of R-12
 - **THEN** the steward flags R-12 and proposes a revision or retirement, quoting the override reasons
-
-#### Scenario: The window counts
-- **WHEN** the past week's events hold three rule writes, two dry runs, one candidate and two observations carrying the deny marker
-- **THEN** the report states "rules written: 3" and "memory writes denied: 2"
 
 ### Requirement: Retiring keeps the note and no Langfuse stops the steward
 Retiring SHALL set `status: dropped` with a date and reason, and SHALL never delete a note. If Langfuse is not configured or not reachable, the steward SHALL stop and say so.

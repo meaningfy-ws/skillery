@@ -206,15 +206,18 @@ A schema that lacks the class of a table present SHALL be a setup error, exit 2.
 
 ### Requirement: An approved prototype becomes a seed
 On the user's approval the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning`
-reads, holding: the approved story or its path; each screen with its `SC-` id and cited use case
-ids; the UX decisions' `ADR-` ids; each domain interface with its operations; the model classes and
-example instances used; each field the screens needed that the model lacks, sent to the fit test
-(`skills/living-specification/SKILL.md#fit-test-and-ride-along`); the prototype's commit; and the
-user's approval and date (DEC-10).
+reads, holding at least: the approved story or its path; each screen with its `SC-` id and cited use case
+ids; the UX decisions' `ADR-` ids; each domain interface with its operations.
 
 #### Scenario: The seed holds every section
 - **WHEN** the user approves the prototype
 - **THEN** `inputs/seeds/prototype.md` exists and holds each of the listed sections
+
+### Requirement: The seed also holds the model used, the gaps, the commit and the approval
+The `inputs/seeds/prototype.md` that the skill writes on the user's approval SHALL also hold: the model classes and
+example instances used; each field the screens needed that the model lacks, sent to the fit test
+(`skills/living-specification/SKILL.md#fit-test-and-ride-along`); the prototype's commit; and the
+user's approval and date (DEC-10).
 
 #### Scenario: A field the model lacks goes to the fit test
 - **GIVEN** a screen field that no model class carries

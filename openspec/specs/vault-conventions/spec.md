@@ -7,18 +7,31 @@ required properties, the share switch, binaries, and how a vault session may use
 ### Requirement: vault-conventions is the single home of Meaningfy's note conventions
 
 The catalogue SHALL provide a `vault-conventions` skill that owns Meaningfy's conventions for notes in
-a personal vault: the vault layout and what each folder is for, the `kind` values with their required
-properties (which the template files `vault-setup` ships follow), property names and their vocabularies (including `status`, `memory` and
-`private`), the project's five standing files, link style, tag use, where binaries go and how they are
-linked, machine-neutral paths, and the staging area `00 Inbox/proposed/`. It SHALL NOT own Obsidian's
-own syntax (delegated to the external plugin `obsidian@obsidian-skills`, referenced and not vendored)
-nor the owner profile and write rules (read at run time from the vault's agent instructions, never
-restated). Every other `vault-*` skill SHALL cite it rather than restate it.
+a personal vault, among them: the vault layout and what each folder is for, the `kind` values with
+their required properties (which the template files `vault-setup` ships follow), property names and
+their vocabularies (including `status`, `memory` and `private`).
 
 #### Scenario: A convention changes in one place
 
 - **WHEN** a property name in the note conventions changes
 - **THEN** only `vault-conventions` in skillery is edited, and no vault's agent instructions change
+
+### Requirement: vault-conventions also owns files, links, tags, binaries, paths and staging
+
+The catalogue SHALL provide a `vault-conventions` skill that also owns Meaningfy's conventions for
+notes in a personal vault on: the project's five standing files, link style, tag use, where binaries
+go and how they are linked, machine-neutral paths, and the staging area `00 Inbox/proposed/`.
+
+#### Scenario: A link or staging convention is looked up
+
+- **WHEN** a contributor looks for the convention on link style or on the staging area
+- **THEN** `vault-conventions` owns it
+
+### Requirement: vault-conventions is cited, and does not own syntax or the owner profile
+
+It SHALL NOT own Obsidian's own syntax (delegated to the external plugin `obsidian@obsidian-skills`,
+referenced and not vendored) nor the owner profile and write rules (read at run time from the vault's
+agent instructions, never restated). Every other `vault-*` skill SHALL cite it rather than restate it.
 
 #### Scenario: Obsidian syntax is not restated
 

@@ -117,7 +117,15 @@ The coordinator SHALL use a catalogue agent when one fits the task (DEC-7).
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for the
 roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged`, `checker`,
 `cold-reader`, `explorer`, `attack`, `gate-run-1`, `gate-run-2`, `spec-delta`,
-`watch`, `proposal` and `sales`: planner, reviewer-merged, attack and gate-run-1 on the large model; lead,
+`watch`, `proposal` and `sales`.
+
+#### Scenario: A role's model is looked up
+- **WHEN** the model of the role `watch` is looked up
+- **THEN** it is found in `skills/guardrails/assets/role-inventory.json`
+
+### Requirement: The role inventory puts each role on a model size
+The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for those roles:
+planner, reviewer-merged, attack and gate-run-1 on the large model; lead,
 builder, fixer, reviewer-single, checker, cold-reader, gate-run-2, spec-delta,
 watch, proposal and sales on the mid model; explorer on the small model.
 
@@ -227,16 +235,24 @@ Claude Code (DEC-8, DEC-11). The repository's `AGENTS.md` and the `AGENTS.md` te
 
 ### Requirement: Dispatch and hygiene thresholds are data
 The thresholds that make the subagent and session-hygiene rules checkable SHALL be stated once, as
-data, in `skills/guardrails/assets/session-thresholds.json`: `fresh_offer_min_tokens` (90000),
+data, in `skills/guardrails/assets/session-thresholds.json`, among them: `fresh_offer_min_tokens` (90000),
 `compact_offer_tokens` (100000) and `context_warn_tokens` (250000) in absolute tokens, with the
-`*_percent` keys kept as the fallback when the CLI reports no token count; the idle time that makes
-a free reset, the longest base report, the most tool calls a spawn may make and still count as a
-lookup, the order of models from cheapest, and which events make a safe point, a task boundary and
-a free idle reset.
+`*_percent` keys kept as the fallback when the CLI reports no token count.
 
 #### Scenario: A tool reads a threshold
 - **WHEN** navigator decides whether to offer a compaction
 - **THEN** it reads `compact_offer_tokens` from the guardrails data file and holds no number of its own
+
+### Requirement: The data file also holds the time, length, count and order thresholds
+The thresholds that make the subagent and session-hygiene rules checkable SHALL also be stated once, as data, in `skills/guardrails/assets/session-thresholds.json`:
+the idle time that makes
+a free reset, the longest base report, the most tool calls a spawn may make and still count as a
+lookup, the order of models from cheapest, and which events make a safe point, a task boundary and
+a free idle reset.
+
+#### Scenario: A lookup limit is read
+- **WHEN** a tool needs the most tool calls a spawn may make and still count as a lookup
+- **THEN** it reads it from `session-thresholds.json`
 
 ### Requirement: Thresholds are read in tokens and held in one file
 The navigator SHALL read `usage.context.tokens` first, the percent second, and
@@ -311,9 +327,17 @@ reader, a fresh subagent.
 
 ### Requirement: The reader's brief states every part a brief asks for
 The brief SHALL state every part the requirement *A subagent starts
-fresh from a brief* asks for: the goal and why (to read the draft in a role and try to break it,
+fresh from a brief* asks for, among them: the goal and why (to read the draft in a role and try to break it,
 so the author can fix it before the recipient reads it, with one line about who receives the
-piece); the draft as a path; what is already decided (the criteria and the Review profile they
+piece); and the draft as a path.
+
+#### Scenario: The goal and the draft are read
+- **WHEN** the brief of an adversarial reader is read
+- **THEN** it states the goal and why, and names the draft as a path
+
+### Requirement: The reader's brief also states what is decided, the no-gos and the report
+The brief SHALL state every part the requirement *A subagent starts fresh from a brief* asks for, also:
+what is already decided (the criteria and the Review profile they
 were stated from, the attack list its owning skill supplies, and, at a second read, the points
 already open with the owner, or "none"); the no-gos (no rewrite, no proposed wording, no verdict);
 and the report expected.
@@ -321,6 +345,10 @@ and the report expected.
 #### Scenario: A second read
 - **WHEN** a contract draft is read a second time and a finding of the first read was handed to the owner as an open point
 - **THEN** the brief lists that criterion as open, with the owner, and the reader does not raise it again
+
+#### Scenario: The no-gos are read
+- **WHEN** the brief of an adversarial reader is read
+- **THEN** it rules out a rewrite, proposed wording and a verdict, and states the report expected
 
 ### Requirement: The reader's brief names its tools from guardrails
 The brief SHALL also name the tools the reader may use, taken from the
