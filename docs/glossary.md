@@ -33,7 +33,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | **MEDDPICC** | The one bank of questions Meaningfy asks prospects, and the qualification spine for every deal with an end client. | [MEDDPICC](../skills/sales-qualification/references/meddpicc.md) |
 | **Mod** | A Claude Code hooks module that watches session events, runs commands a person could type, or denies a command; it carries no method. | [mods](development/mods.md) |
 | **Odoo** | The ERP system that holds the sales pipeline. | [MCP setup](environment/mcp-setup.md), [`sales-operations`](../skills/sales-operations/SKILL.md) |
-| **OpenSpec** | The artifact-lifecycle engine the spine is built on; it provides the `/opsx:*` commands. | [OpenSpec setup](environment/openspec-setup-guide.md) |
+| **OpenSpec** | The artifact-lifecycle engine the spine is built on; it provides the `/openspec-*` skills. | [OpenSpec setup](environment/openspec-setup-guide.md) |
 | **Package document** | The document that holds a package's own stages, durations and prices. | [reading a package document](../skills/semantic-consulting-coach/references/commercial-offerings.md) |
 | **Presale** | The only free stage, which produces no deliverable. | [engagement lifecycle](../skills/semantic-consulting-coach/references/engagement-lifecycle.md) |
 | **Rot** | A deal rots when its rot clock, the days since its last stage change, exceeds the stage's days to rot. | [`sales-pipeline-custody`](../skills/sales-pipeline-custody/SKILL.md), [goal loop](../skills/sales-operations/references/goal-loop.md) |

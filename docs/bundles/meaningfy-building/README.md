@@ -45,7 +45,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |---|---|---|
 | **ponytail** | laziness/YAGNI discipline | plugin marketplace |
 | **stream-coding** | doc-first method | plugin / repo skill |
-| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@2.4.2` |
+| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/openspec-*` skills | `npm i -g @fission-ai/openspec@2.4.2` |
 | **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
 
 #### Optional
@@ -85,7 +85,7 @@ Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engi
    /plugin install ponytail@ponytail
    ```
 
-2. **OpenSpec**, the spine engine (`/opsx:*` commands), in a terminal:
+2. **OpenSpec**, the spine engine (`/openspec-*` skills), in a terminal:
 
    ```bash
    npm i -g @fission-ai/openspec@1.4.1
@@ -111,7 +111,7 @@ Then take the path that fits your repository.
    npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
    ```
 
-4. Check: run `/opsx:propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
+4. Check: run `/openspec-propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
 
 ### An existing repository
 
@@ -122,7 +122,7 @@ Then take the path that fits your repository.
    npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
    ```
 
-3. Check: run `/opsx:propose` in Claude Code, as above.
+3. Check: run `/openspec-propose` in Claude Code, as above.
 
 <!-- GENERATED:bundle:verify -->
 ## Verify

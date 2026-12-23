@@ -471,8 +471,8 @@ commands, which change the current session only.
 `accept` and `mode` write the same line to the session's acts log as the typed `navigator: …` verbs
 do, so both routes act alike.
 
-A typed `/opsx:archive <id>` in a building workflow whose archive gate would warn brings the
-warning to the model and to you before the command runs; the model's own call of the archive skill
+A typed OpenSpec 1.x archive command (`opsx:archive <id>` after the slash) in a building workflow
+whose archive gate would warn brings the warning to the model and to you before the command runs; the model's own call of the archive skill
 is warned the same way.
 
 There are no settings.
