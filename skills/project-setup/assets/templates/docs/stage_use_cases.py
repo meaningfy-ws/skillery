@@ -3,7 +3,7 @@
 Run by the Antora collector (docs/antora.yml) as
 ``python3 docs/stage_use_cases.py <use-cases.csv> <repo root> <out>``: each distinct ``file`` of
 the table becomes one page under ``<out>``, listed in ``nav-use-cases.adoc``. ``<out>`` is recreated.
-Exit 0; 1 on a bad table, a linked use case file or an ``<out>`` outside the repository;
+Exit 0; 1 on a bad table, a linked use case file or an ``<out>`` that is linked or outside the repository;
 2 on an unreadable input or a failed write.
 """
 from __future__ import annotations
@@ -70,8 +70,9 @@ def main(argv: list[str]) -> int:
         print(f"stage-use-cases: cannot read {table}", file=sys.stderr)
         return 2
     files, problems = select(text, root) if text else ({}, [])
-    if root.resolve() not in out.resolve().parents:  # `out` is deleted and rewritten
-        problems.append(f"stage-use-cases: {out} is not inside {root.resolve()}")
+    # `out` is deleted and rewritten: a folder inside the repository, reached through no link
+    if out.resolve() != root.resolve() / out or root.resolve() not in out.resolve().parents:
+        problems.append(f"stage-use-cases: {out} is linked or not inside {root.resolve()}")
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 1

@@ -147,7 +147,7 @@ STATE = st.tuples(
 def test_pages_match_the_table(first, second):
     """INV-3: whatever the last build left, `<out>` holds one page per distinct existing file."""
     with tempfile.TemporaryDirectory() as folder:
-        repo = Path(folder) / "repo"
+        repo = Path(folder).resolve() / "repo"  # the script refuses an `out` reached by a link
         out = repo / "build/use-cases"
         for rows, present_files in (first, second):
             shutil.rmtree(repo / "architecture", ignore_errors=True)  # `out` keeps the last state
@@ -204,6 +204,30 @@ def test_symlinked_build_folder_is_left_alone(tmp_path):
     assert (outside / "use-cases/keep.txt").exists()
     assert sorted(path.name for path in (outside / "use-cases").iterdir()) == ["keep.txt"]
     assert done.returncode == 1, done.stderr
+
+
+def test_build_linked_inside_the_repository_is_left_alone(tmp_path):
+    """`build -> architecture` stays in the repository, and would replace the use cases themselves."""
+    repo = tmp_path / "repo"
+    seed(repo, [row("UC-W1", "present", spec("a"))], ("a",))
+    (repo / "build").symlink_to(repo / "architecture")
+
+    done = run(repo, repo / "build/use-cases")
+
+    assert (repo / spec("a")).is_file()
+    assert done.returncode == 1, done.stderr
+
+
+@pytest.mark.parametrize("out", ["repo", "outside"], ids=["the-repo-itself", "beside-the-repo"])
+def test_out_is_a_folder_inside_the_repository(tmp_path, out):
+    repo = tmp_path / "repo"
+    seed(repo, [row("UC-W1", "present", spec("a"))], ("a",))
+    (tmp_path / "outside").mkdir()
+
+    done = run(repo, tmp_path / out)
+
+    assert done.returncode == 1, done.stderr
+    assert (repo / spec("a")).is_file() and not list((tmp_path / "outside").iterdir())
 
 
 # ---- the templates state what the site cannot render (D-9) ---------------------
