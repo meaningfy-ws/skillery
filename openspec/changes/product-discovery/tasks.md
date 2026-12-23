@@ -121,18 +121,18 @@ and 1.7 turn them green before the stage's pull request.
   Steps: bundle `meaningfy-building`; `make bundles`, `make skill-inventory`; where `C` exists, the owner
   of its row `screens` becomes `product-discovery` and `make artefact-overview` runs. Keep: other bundles.
   Done when: a second run of each changes nothing.
-- [ ] 3.5 Add probes, tripwire and the manual feature · DEC-1 · D-11 · small 10
+- [x] 3.5 Add probes, tripwire and the manual feature · DEC-1 · D-11 · small 10
   Files: `tests/trigger_probes.yaml`, `tests/ownership.yaml`, `tests/manual/product-discovery.feature` (from `features/`)
   Steps: positive "let's brainstorm the product with our business user and sketch the screens"; add
   `near_miss_of: product-discovery` to the existing "write a Playwright test for the login page"; tag
   `prototype-invents-nothing`, owner `product-discovery`, `claim_patterns: ["prototype invents nothing"]`,
   the phrase in the skill's Rules. Done when: `make validate` green.
-- [ ] 3.6 Equip the UX designer · DEC-12 · small 3
+- [x] 3.6 Equip the UX designer · DEC-12 · small 3
   Files: `skills/epic-delivery/references/team-and-briefs.md`, `skills/test-strategy/references/ui.md`
   Steps: the row reads "with `product-discovery`, its prototype loop only, on an approved seed; a gap
   or a new screen goes to the lead as a question"; `ui.md` no longer calls the design skills external.
   Keep: no new agent. Done when: `grep -rn "the design skills" skills/` prints nothing.
-- [ ] 3.7 Add the user docs · DEC-9 · small 3
+- [x] 3.7 Add the user docs · DEC-9 · small 3
   Files: `README.md`, `CHANGELOG.md`
   Steps: bundle cell, skill count from `bundles.yaml`, an "I want to" row; one `[Unreleased]` line.
   Done when: `make validate` green.
