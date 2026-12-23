@@ -16,8 +16,7 @@ none
 
 ## Next
 
-Close: the docs-owed record, then the archive in one archive PR. Close-out of branches and worktrees
-is a later step.
+Archived on 2026-12-23. Only the close-out of branches and worktrees is left.
 
 ## Prompt
 

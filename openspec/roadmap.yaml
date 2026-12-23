@@ -117,9 +117,6 @@ initiatives:
       - id: roadmap-dates
         summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
-      - id: commercial-portfolio
-        summary: More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17).
-        starts_after: []
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

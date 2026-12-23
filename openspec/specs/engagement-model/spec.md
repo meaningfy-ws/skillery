@@ -4,10 +4,12 @@
 Meaningfy's commercial engagement model: no gate before a client's first paid purchase, a
 calendar-boxed Proof of Value with safeguards, build work scoped against Semantic Layer building
 blocks, repeat business as a plain fact, and commercial facts kept apart from coaching knowledge.
+
 ## Requirements
+
 ### Requirement: A client's first paid purchase has no gate
 The engagement model SHALL offer two first paid purchases after presale: Discovery & Onboarding
-(sold at two depths, the discovery workshop and the Proof of Value) and direct-to-build. A client
+(sold in the stages and depths the package document in hand states) and direct-to-build. A client
 SHALL be able to buy a build contract directly, without first completing Discovery & Onboarding;
 direct-to-build's precondition SHALL be an input condition (requirements/use-case elicitation done at
 the start of the build contract), not a gate.
@@ -23,25 +25,24 @@ the start of the build contract), not a gate.
   complete
 - **THEN** the document is out of conformance with this requirement and the gate MUST be removed
 
-### Requirement: The Proof of Value is a calendar-boxed fixed frame with a safeguards mechanism
-The Proof of Value SHALL be documented as running 4–6 weeks, calendar-based rather than
-effort-based, at a fixed price and fixed duration. The engagement model SHALL state a safeguards
-mechanism: when agreed outcomes cannot reasonably be reached within the agreed duration for reasons
-outside Meaningfy's control, Meaningfy SHALL signal this explicitly and propose one of exactly three
-options — a scope reduction, a short extension, or a formal stop with partial delivery. A silent
-overrun SHALL NOT be an available outcome.
+### Requirement: A fixed-frame stage has a safeguards mechanism
+A stage that a package sells at a fixed price and duration SHALL carry a safeguards mechanism:
+when agreed outcomes cannot be reached in the agreed duration for reasons outside Meaningfy's
+control, Meaningfy SHALL signal it and propose one of three options: a scope reduction, a short
+extension, or a formal stop with partial delivery. A silent overrun SHALL NOT be an option. The
+stage's name, duration and price basis SHALL come from the package document.
 
 #### Scenario: The Proof of Value risks running past its agreed duration
 - **WHEN** stakeholder unavailability, information access problems, late decision-makers, or a
-  reorganisation puts the agreed outcomes at risk within the 4–6 week window
+  reorganisation puts the agreed outcomes of a fixed-frame stage, such as one package's Proof of
+  Value, at risk within the duration its package states
 - **THEN** Meaningfy signals this explicitly to the client and proposes one of scope reduction, a
   short extension, or a formal stop with partial delivery
 
 #### Scenario: A document anchors the Proof of Value to a man-day or rate-card estimate
-- **WHEN** a document describes the Proof of Value's price as derived from a number of man-days or a
-  rate card
-- **THEN** the document is out of conformance — the frame is calendar-based, not effort-based, and
-  the distinction MUST be stated alongside the 4–6 week figure
+- **WHEN** a document derives a fixed-frame stage's price from man-days or a rate card while its
+  package states another pricing basis
+- **THEN** the document is out of conformance; the package's pricing basis wins (DEC-14)
 
 ### Requirement: Build work is scoped against composable Semantic Layer building blocks
 The engagement model SHALL describe build work as Semantic Layer adoption, decomposed into six
@@ -75,21 +76,27 @@ plain fact rather than as a capitalised status label (e.g., "Partner") or as a n
   instead
 
 ### Requirement: Commercial facts and coaching knowledge live in separate coach references
-`skills/semantic-consulting-coach/references/engagement-lifecycle.md` SHALL state the engagement
-model's commercial facts (the stages, the free/paid line, the tiers, the building blocks, the
-repeat-client rule). `skills/semantic-consulting-coach/references/engagement-model.md` SHALL carry
-only reusable coaching knowledge (the client cognitive states, state-2 signals, boundary-holding
-technique, and engagement-design questions) and SHALL cite `engagement-lifecycle.md` for commercial
-facts rather than restating them.
+`skills/semantic-consulting-coach/references/engagement-lifecycle.md` SHALL state the general
+commercial rules; a package's stages, durations, prices and terms SHALL live only in its package
+document. `engagement-model.md` in the same folder SHALL carry only reusable coaching knowledge
+and SHALL cite `engagement-lifecycle.md` for general rules rather than restating them.
+
+#### Scenario: The general rules are complete
+- **WHEN** `engagement-lifecycle.md` is read
+- **THEN** it states the free/paid line, the separate execution engagement, direct-to-build without a gate, the safeguards mechanism, the building blocks and the repeat-client rule
+
+#### Scenario: The coaching reference holds coaching only
+- **WHEN** `engagement-model.md` is read
+- **THEN** it holds the client cognitive states, the state-2 signals, the boundary-holding technique and the engagement-design questions
 
 #### Scenario: The coaching reference states a commercial fact directly
-- **WHEN** `engagement-model.md` states a commercial fact (a duration, a free/paid boundary) without
-  citing `engagement-lifecycle.md`
-- **THEN** the file is out of conformance and MUST cite the owning reference instead
+- **WHEN** `engagement-model.md` states a general rule without citing `engagement-lifecycle.md`, or
+  states a package fact
+- **THEN** the file is out of conformance and MUST cite the owning reference or the package
+  document instead
 
 #### Scenario: A commercial fact exists only in the coaching reference
-- **WHEN** a commercial fact about the engagement model appears in `engagement-model.md` but not in
+- **WHEN** a general commercial rule appears in `engagement-model.md` but not in
   `engagement-lifecycle.md`
-- **THEN** the fact MUST be added to `engagement-lifecycle.md` and `engagement-model.md` updated to
+- **THEN** the rule MUST be added to `engagement-lifecycle.md` and `engagement-model.md` updated to
   cite it
-

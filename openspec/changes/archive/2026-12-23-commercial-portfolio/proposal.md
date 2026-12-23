@@ -132,10 +132,12 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
 
 ## What Changes
 
-- Delivered: the template, the general rules, the three skills reading a package, the catalogue as
-  the portfolio index.
-- Left: `build-lifecycle.md`, the coach, the sales skills, the sales workflow and the
-  `proposal-writer` agent take stage names and price from the package document; two packages prove it.
+- Delivered (PRs #593, #605, #780, #861, #889, #901): the template, the general rules, the three
+  skills reading a package, the catalogue as the portfolio index; `build-lifecycle.md`, the coach,
+  the sales skills, the sales workflow and the `proposal-writer` agent take stage names and price
+  from the package document; two placeholder packages prove it.
+- Not delivered: the opponent placeholders (roadmap row `commercial-opponents`, D-28); no run on a
+  real package (DEC-16); the minor review findings of issue #862.
 
 ## Capabilities
 
@@ -150,7 +152,7 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
 
 ## Impact
 
-- Skills of `meaningfy-consulting` and `meaningfy-sales` and one agent change; `contract-practice`
-  only when its deferred todos resume.
+- Skills of `meaningfy-consulting` and `meaningfy-sales` and one agent changed; `contract-practice`
+  only in the name its workflow gives its missing opponents.
 - Sessions need access to wherever the packages live, or a pasted package; without one, the skill
   says so and asks.
