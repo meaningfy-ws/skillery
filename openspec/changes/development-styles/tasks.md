@@ -18,7 +18,7 @@ a root folder.
   Files: `development-style/assets/{questions,gate}.tsv`, `tests/test_development_style.py`
   Steps: test first: all eight answer sets; six gate rows; only `promote` changes a style.
   Keep: DEC-6's wording. Done when: the tests pass.
-- [ ] 1.4 Write the skill and register it · D-2 · D-6 · DEC-8 · DEC-12
+- [x] 1.4 Write the skill and register it · D-2 · D-6 · DEC-8 · DEC-12
   Files: `development-style/SKILL.md`, `bundles.yaml`, `facets.yaml`
   Steps: body: layers, the data files, the gate (outcomes, approvals, record entry, tier raise,
   low-code moments: second EPIC, first dependant, first deployment), planned phases stop,
