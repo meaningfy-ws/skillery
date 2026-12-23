@@ -4,6 +4,9 @@ Derived from openspec/roadmap.yaml and the change folders only, like the markdow
 INV-2, INV-6 of the roadmap-spine change): no typed state, same tree gives the same bytes.
 """
 
+import re
+from dataclasses import replace
+from html import unescape
 from pathlib import Path
 
 import pytest
@@ -241,10 +244,31 @@ def test_page_escapes_stage_titles_ids_branches_and_appetites(tmp_path):
         assert raw not in page
 
 
-def test_page_is_self_contained(tmp_path):
+# literals copied from openspec/changes/roadmap-dates/evidence/spike.md#library, not from page.py
+_MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
+_MERMAID_SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
+
+
+def test_the_only_external_resource_is_the_pinned_mermaid_script_before_the_pages_own(tmp_path):
     page = _html(tmp_path)
-    assert "<script src" not in page and "http://" not in page and "https://" not in page
-    assert "<link" not in page and "@import" not in page
+    tag = f'<script src="{_MERMAID_URL}" integrity="{_MERMAID_SRI}" crossorigin="anonymous"></script>'
+    assert re.findall(r'<(?:script|link|img|iframe)\b[^>]*?\b(?:src|href)="([^"]*)"', page) == [_MERMAID_URL]
+    assert page.count(tag) == 1
+    assert page.index(tag) < page.index("<script>\n")
+    assert "http://" not in page and "https://" not in page.replace(_MERMAID_URL, "")
+    assert "<link" not in page and "@import" not in page and "url(" not in page
+
+
+def test_the_script_calls_mermaid_only_when_it_loaded_and_sets_the_options():
+    script = roadmap_page.JS_PATH.read_text(encoding="utf-8")
+    assert script.count("mermaid.initialize") == 1
+    assert script.index("if (window.mermaid)") < script.index("mermaid.initialize")
+    for option in (
+        "startOnLoad: true",
+        "flowchart: { useMaxWidth: false }",
+        "gantt: { leftPadding: 240, useWidth: 1200, useMaxWidth: false }",
+    ):
+        assert option in script
 
 
 def _grouped(tmp_path):
@@ -363,8 +387,44 @@ def test_initiative_notes_are_a_tooltip_on_its_heading_and_the_branch_sits_befor
     doc["initiatives"][0].update(notes=["a note", "b `note`"], branch="feature/x")
     page = roadmap_page.render_html(_view(tmp_path, doc))
     assert '<summary title="• a note\n• b note">Init' in page
-    assert "<li>a note</li>" not in page  # no longer a list under the heading
-    assert page.index("<summary title") < page.index("feature/x") < page.index("<summary>Critical")
+    assert page.index("<summary title") < page.index("feature/x") < page.index("<summary>Notes")
+    fold = (
+        '<details class="grp notes-fold"><summary>Notes</summary>'
+        "<ul class=notes><li>a note</li><li>b <code>note</code></li></ul></details>"  # closed: a touch screen has no hover
+    )
+    assert page.count(fold) == 1
+    assert page.index(fold) < page.index("<summary>Critical")
+
+
+def test_an_initiative_without_notes_has_no_notes_fold(tmp_path):
+    assert "notes-fold" not in _html(tmp_path)
+
+
+@pytest.mark.parametrize("repository", ["owner/name", None], ids=["with-link", "without-link"])
+def test_the_epic_cell_shows_the_branch_after_what_it_waits_for(tmp_path, repository):
+    _change(tmp_path, "old", archived="2026-01-02")
+    doc = _doc(_epic("alpha", ["old"]), _epic("old"))
+    if repository:
+        doc["repository"] = repository
+    page = _html(tmp_path, doc)
+
+    branch = "<code>feature/alpha</code>"
+    if repository:
+        branch = f'<a href="https://github.com/owner/name/pulls?q=is%3Apr+head%3Afeature%2Falpha">{branch}</a>'
+    assert f"<small>after old</small><small>{branch}</small>" in page
+    assert "feature/old" not in page  # archived: no branch
+
+
+def test_the_branch_is_escaped(tmp_path):
+    row = replace(_view(tmp_path, _doc(_epic("alpha"))).epics[0], branch="<i>b</i>", branch_href='x"y')
+    cell = roadmap_page._epic_cell(row)
+    assert '<small><a href="x&quot;y"><code>&lt;i&gt;b&lt;/i&gt;</code></a></small>' in cell
+
+
+def test_a_narrow_window_keeps_the_summary():
+    css = roadmap_page.CSS_PATH.read_text(encoding="utf-8")
+    narrow = css[css.index("@media (max-width:700px)") :]
+    assert ".ep p" not in narrow and ".chip small{display:none}" in narrow
 
 
 def test_page_has_the_controls_at_the_top_and_again_at_the_bottom(tmp_path):
@@ -596,3 +656,103 @@ def test_title_falls_back_to_roadmap_without_a_repository(tmp_path):
     page = _titled(tmp_path)
     assert "<title>roadmap</title>" in page and "<h1>roadmap</h1>" in page
     assert "skillery" not in page
+
+
+# ---------- the derived branch (D-5) ----------
+
+
+@pytest.mark.parametrize("repository", ["owner/name", None], ids=["with-repository", "without"])
+def test_an_epic_row_derives_its_branch_until_it_is_archived(tmp_path, repository):
+    _change(tmp_path, "alpha", tasks=_TASKS)
+    _change(tmp_path, "old", archived="2026-01-02")
+    doc = _doc(_epic("alpha"), _epic("cand"), _epic("old"))
+    if repository:
+        doc["repository"] = repository
+    view = _view(tmp_path, doc)
+
+    pulls = "https://github.com/owner/name/pulls?q=is%3Apr+head%3Afeature%2F"
+    for id_ in ("alpha", "cand"):  # open and candidate
+        row = _row(view, id_)
+        assert (row.branch, row.branch_href) == (f"feature/{id_}", pulls + id_ if repository else None)
+    assert (_row(view, "old").branch, _row(view, "old").branch_href) == (None, None)
+
+
+# ---------- the diagrams (D-3) ----------
+
+_DRAWN_BY = "Shown as text? The page loads Mermaid from the network to draw it."
+_GANTT_SAYS = (
+    "Bars show order and size, not time. A bar is as long as its appetite (TINY 1, SMALL 2, MEDIUM 3, "
+    "LARGE 5, VERY LARGE 8, HUGE 13, none 1) plus its number of stages."
+)
+
+
+def _diagram_texts(page):
+    """The Mermaid texts of the page as the browser hands them over: graph first, then Gantt."""
+    return [unescape(text) for text in re.findall(r'<pre class="mermaid">(.*?)</pre>', page, re.S)]
+
+
+@pytest.mark.parametrize("loose", [True, False], ids=["with-general", "without-general"])
+def test_the_diagrams_are_two_open_folds_between_the_last_section_and_the_log(tmp_path, loose):
+    doc = _grouped(tmp_path)
+    if not loose:
+        doc["issues"] = [i for i in doc["issues"] if i["id"] != "loose"]
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+    last = "<summary>General" if loose else "<summary>Other"
+    assert page.count('<details class="grp diagram" open>') == 2
+    assert page.index(last) < page.index("<summary>Dependencies") < page.index("<summary>Gantt")
+    assert page.index("<summary>Gantt") < page.index("<summary>Archive log")
+    graph, gantt = _diagram_texts(page)
+    assert graph.startswith("flowchart LR\n") and gantt.startswith("gantt\n")
+
+
+def test_each_diagram_says_above_its_text_what_it_shows(tmp_path):
+    page = _html(tmp_path)
+    graph = page[page.index("<summary>Dependencies") : page.index("<summary>Gantt")]
+    gantt = page[page.index("<summary>Gantt") :]
+    assert graph.index(_DRAWN_BY) < graph.index("<pre")
+    assert gantt.index(_GANTT_SAYS) < gantt.index(_DRAWN_BY) < gantt.index("<pre")
+    assert _GANTT_SAYS not in graph
+
+
+def test_the_diagram_text_is_escaped(tmp_path):
+    doc = _doc(_epic("alpha"))
+    doc["initiatives"][0]["title"] = "</pre><u>T</u> & co"
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+    graph, gantt = _diagram_texts(page)
+    assert "</pre><u>T</u> & co" in graph and "  section </pre><u>T</u> & co" in gantt
+    assert "<u>T</u>" not in page
+
+
+def test_page_without_epics_has_no_diagram(tmp_path):
+    page = roadmap_page.render_html(_view(tmp_path, _doc(issues=[_issue("loose")])))
+    assert 'class="mermaid"' not in page and "Dependencies" not in page and "<summary>Gantt" not in page
+
+
+@pytest.mark.parametrize("path", ["create", "update", "replace", "delete", "bulk", "internal"])
+def test_every_epic_once(tmp_path, path):
+    """INV-5: every EPIC of the yaml has one table row, one graph node and one bar."""
+    doc = _grouped(tmp_path)
+    epics = doc["initiatives"][0]["epics"]
+    if path == "create":
+        epics.append(_epic("added"))
+    elif path == "update":
+        epics[2]["group"] = "deferred-epics"
+    elif path == "replace":
+        epics[2]["id"] = "renamed"
+    elif path == "delete":
+        del epics[2]
+    elif path == "bulk":
+        for id_ in ("beta", "later"):
+            _change(tmp_path, id_, tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-02-02")
+    else:  # the move to the implemented group
+        _change(tmp_path, "gamma", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-03-03")
+
+    page = roadmap_page.render_html(_view(tmp_path, doc))
+
+    graph, gantt = _diagram_texts(page)
+    ids = [e["id"] for init in doc["initiatives"] for e in init["epics"]]
+    assert page.count('<th scope="row" class="ep">') == graph.count("<br/>") == gantt.count(" · ") == len(ids)
+    for id_ in ids:
+        assert len(re.findall(rf"<b>(?:<a [^>]*>)?{id_}(?:</a>)?</b>", page)) == 1, id_
+        assert graph.count(f'["{id_}<br/>') == 1, id_
+        assert gantt.count(f"  {id_} · ") == 1, id_

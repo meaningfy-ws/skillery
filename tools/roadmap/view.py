@@ -33,6 +33,8 @@ class EpicRow:
     stages_total: int
     implemented: bool  # archived: its section lists it in the implemented group, not in its own
     state: str = ""  # what the change's hand-over says was done; empty without one
+    branch: str | None = None  # `feature/<id>`; none once archived
+    branch_href: str | None = None  # the branch's pull requests on GitHub, when the file names the repository
 
 
 @dataclass(frozen=True)

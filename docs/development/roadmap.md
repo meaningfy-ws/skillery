@@ -15,13 +15,13 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | — | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
+| 1 | [`assurance-profile`](../../openspec/changes/archive/2026-12-20-assurance-profile/) | MEDIUM | none | archived 2026-12-20 | — | An assurance tier per project (Script, Standard, Critical) in a new small skill, with the registry of checks per tier. |
 | 2 | [`integrity-guard`](../../openspec/changes/archive/2026-12-20-integrity-guard/) | MEDIUM | `assurance-profile` | archived 2026-12-20 | — | A check cannot be weakened unnoticed; a weakened test or gate needs a decision id. |
-| 2 | [`port-contract-tests`](../../openspec/changes/archive/2026-12-21-port-contract-tests/) | — | `assurance-profile` | archived 2026-12-21 | — | One contract test suite per port, run against the fake and the real adapter. |
-| 3 | [`conformance-and-drift`](../../openspec/changes/archive/2026-12-22-conformance-and-drift/) | — | `integrity-guard` | archived 2026-12-22 | — | A project is checked against its assurance profile, and setup drift is reported. |
-| 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | — | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
+| 2 | [`port-contract-tests`](../../openspec/changes/archive/2026-12-21-port-contract-tests/) | SMALL | `assurance-profile` | archived 2026-12-21 | — | One contract test suite per port, run against the fake and the real adapter. |
+| 3 | [`conformance-and-drift`](../../openspec/changes/archive/2026-12-22-conformance-and-drift/) | MEDIUM | `integrity-guard` | archived 2026-12-22 | — | A project is checked against its assurance profile, and setup drift is reported. |
+| 3 | [`contracts-in-code`](../../openspec/changes/archive/2026-12-21-contracts-in-code/) | MEDIUM | `integrity-guard` | archived 2026-12-21 | — | Design by contract in a new small skill: contracts in code, decided per project. |
 | 4 | [`rules-to-checks`](../../openspec/changes/archive/2026-12-22-rules-to-checks/) | MEDIUM | `contracts-in-code`, `port-contract-tests` | archived 2026-12-22 | — | Review-only rules promoted to deterministic checks and removed from the review lenses. |
-| 4 | [`mutation-on-changed-code`](../../openspec/changes/archive/2026-12-22-mutation-on-changed-code/) | — | `contracts-in-code` | archived 2026-12-22 | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
+| 4 | [`mutation-on-changed-code`](../../openspec/changes/archive/2026-12-22-mutation-on-changed-code/) | MEDIUM | `contracts-in-code` | archived 2026-12-22 | — | Mutation on changed code, run by the tester in the Critical tier; no Critical-tier project is named yet. |
 
 ## One source for requirements and architecture
 
@@ -41,19 +41,19 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | — | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage` | delivering stage 2 of 4 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
-| 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | — | `architecture-records`, `source-changes`, `architecture-coverage` | delivering stage 4 of 4 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
-| 5 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | — | `architecture-records`, `assurance-profile`, `conformance-and-drift`, `source-changes`, `architecture-coverage` | delivering stage 3 of 6 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
+| 5 | [`generated-views`](../../openspec/changes/generated-views/proposal.md) | LARGE | `architecture-records`, `use-case-requirements`, `source-changes`, `architecture-coverage` | delivering stage 2 of 4 | — | Views generated from the source: the use cases of `architecture/use-cases/` in the docs site, the import contracts from the components table, and the wider query set over the records' RDF (MA 7). |
+| 5 | [`product-discovery`](../../openspec/changes/product-discovery/proposal.md) | LARGE | `architecture-records`, `source-changes`, `architecture-coverage` | delivering stage 4 of 4 | — | The business user's front end in one new skill: a brainstorm, a live React prototype on the model's example instances with three gates, screen records, and a seed for `epic-planning`. |
+| 5 | [`artefact-governance`](../../openspec/changes/artefact-governance/proposal.md) | LARGE | `architecture-records`, `assurance-profile`, `conformance-and-drift`, `source-changes`, `architecture-coverage` | delivering stage 4 of 6 | — | One registry of the architecture artefacts: who writes each, in which phase, what derives it and which check guards it; model freshness, a checked read-back of the page, and the architecture checks in CI. |
 
 ### Implemented EPICs
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | — | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
-| 2 | [`architecture-records`](../../openspec/changes/archive/2026-12-22-architecture-records/) | — | `living-specification` | archived 2026-12-22 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
+| 1 | [`living-specification`](../../openspec/changes/archive/2026-12-21-living-specification/) | MEDIUM | none | archived 2026-12-21 | — | One small skill for the framework: what is source and what is a view, the three statuses, the four lifetimes, the read-back and the fit test. |
+| 2 | [`architecture-records`](../../openspec/changes/archive/2026-12-22-architecture-records/) | VERY LARGE | `living-specification` | archived 2026-12-22 | — | Architecture records as instances of a LinkML schema in the project's `architecture/` folder: one table per kind, stable ids, typed relations, status and read-back per row, rendered as RDF. |
 | 3 | [`use-case-requirements`](../../openspec/changes/archive/2026-12-22-use-case-requirements/) | LARGE | `living-specification`, `architecture-records` | archived 2026-12-22 | — | The use case is the requirement: one file in `architecture/use-cases/`, projected into `openspec/specs/`, with a stable id per scenario. |
-| 4 | [`source-changes`](../../openspec/changes/archive/2026-12-22-source-changes/) | — | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | archived 2026-12-22 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
-| 3 | [`architecture-coverage`](../../openspec/changes/archive/2026-12-22-architecture-coverage/) | — | `architecture-records` | archived 2026-12-22 | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
+| 4 | [`source-changes`](../../openspec/changes/archive/2026-12-22-source-changes/) | VERY LARGE | `architecture-records`, `use-case-requirements`, `integrity-guard`, `conformance-and-drift` | archived 2026-12-22 | — | A change edits the source on its branch: planned rows name the change, one archive step makes them present, the guard watches `architecture/`, and the model moves into it. |
+| 3 | [`architecture-coverage`](../../openspec/changes/archive/2026-12-22-architecture-coverage/) | LARGE | `architecture-records` | archived 2026-12-22 | — | Four needs the records did not cover, found against the twelve arc42 sections: deployment nodes, stakeholders, risks with debt and threats, and rules that guard a contract. |
 
 ## Other open changes
 
@@ -65,7 +65,7 @@ Waves are derived from the dependencies. Bars show order and relative appetite, 
 
 | Wave | EPIC | Appetite | Starts after | Position | Branch | Summary |
 |---|---|---|---|---|---|---|
-| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | gated 9.2 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
+| 1 | [`roadmap-dates`](../../openspec/changes/roadmap-dates/proposal.md) | MEDIUM | none | delivering stage 2 of 3 | — | One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17). |
 | 1 | [`commercial-portfolio`](../../openspec/changes/commercial-portfolio/proposal.md) | LARGE | none | delivering stage 5 of 5 | — | More than one commercial package, with a package structure (absorbs commercial-opponents and decision-package-method, 2026-12-17). |
 
 ## Deferred while development is halted
@@ -109,10 +109,10 @@ flowchart LR
     n11["generated-views<br/>delivering stage 2 of 4"]
     n12["product-discovery<br/>delivering stage 4 of 4"]
     n13["architecture-coverage<br/>archived 2026-12-22"]
-    n14["artefact-governance<br/>delivering stage 3 of 6"]
+    n14["artefact-governance<br/>delivering stage 4 of 6"]
   end
   subgraph g2["Other open changes"]
-    n15["roadmap-dates<br/>gated 9.2"]
+    n15["roadmap-dates<br/>delivering stage 2 of 3"]
     n16["commercial-portfolio<br/>delivering stage 5 of 5"]
   end
   subgraph g3["Deferred while development is halted"]
@@ -162,28 +162,28 @@ gantt
   axisFormat %j
   todayMarker off
   section Contracts and verification for agentic coding
-  assurance-profile · archived 2026-12-20 :done, t0, 0, 1d
-  integrity-guard · archived 2026-12-20 :done, t1, 86400, 3d
-  port-contract-tests · archived 2026-12-21 :done, t2, 86400, 1d
-  conformance-and-drift · archived 2026-12-22 :done, t3, 345600, 1d
-  contracts-in-code · archived 2026-12-21 :done, t4, 345600, 1d
-  rules-to-checks · archived 2026-12-22 :done, t5, 432000, 3d
-  mutation-on-changed-code · archived 2026-12-22 :done, t6, 432000, 1d
+  assurance-profile · archived 2026-12-20 :done, t0, 0, 3d
+  integrity-guard · archived 2026-12-20 :done, t1, 259200, 3d
+  port-contract-tests · archived 2026-12-21 :done, t2, 259200, 2d
+  conformance-and-drift · archived 2026-12-22 :done, t3, 518400, 3d
+  contracts-in-code · archived 2026-12-21 :done, t4, 518400, 3d
+  rules-to-checks · archived 2026-12-22 :done, t5, 777600, 3d
+  mutation-on-changed-code · archived 2026-12-22 :done, t6, 777600, 3d
   section One source for requirements and architecture
-  living-specification · archived 2026-12-21 :done, t7, 0, 1d
-  architecture-records · archived 2026-12-22 :done, t8, 86400, 1d
-  use-case-requirements · archived 2026-12-22 :done, t9, 172800, 5d
-  source-changes · archived 2026-12-22 :done, t10, 604800, 1d
-  generated-views · delivering stage 2 of 4 :active, t11, 691200, 1d
-  product-discovery · delivering stage 4 of 4 :active, t12, 691200, 1d
-  architecture-coverage · archived 2026-12-22 :done, t13, 172800, 1d
-  artefact-governance · delivering stage 3 of 6 :active, t14, 691200, 1d
+  living-specification · archived 2026-12-21 :done, t7, 0, 3d
+  architecture-records · archived 2026-12-22 :done, t8, 259200, 8d
+  use-case-requirements · archived 2026-12-22 :done, t9, 950400, 5d
+  source-changes · archived 2026-12-22 :done, t10, 1382400, 8d
+  generated-views · delivering stage 2 of 4 :active, t11, 2073600, 5d
+  product-discovery · delivering stage 4 of 4 :active, t12, 2073600, 5d
+  architecture-coverage · archived 2026-12-22 :done, t13, 950400, 5d
+  artefact-governance · delivering stage 4 of 6 :active, t14, 2073600, 5d
   section Other open changes
-  roadmap-dates · gated 9.2 :t15, 0, 3d
+  roadmap-dates · delivering stage 2 of 3 :active, t15, 0, 3d
   commercial-portfolio · delivering stage 5 of 5 :active, t16, 0, 5d
   section Deferred while development is halted
   reference-graph · candidate :t17, 0, 1d
   template-split · candidate :t18, 0, 5d
   vault-lifecycle-method · candidate :t19, 0, 3d
-  invariant-trace · candidate :t20, 432000, 2d
+  invariant-trace · candidate :t20, 777600, 2d
 ```

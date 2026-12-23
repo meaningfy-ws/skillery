@@ -13,23 +13,23 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
 
 ## 1. Stage 1: the HTML page holds every feature
 
-- [ ] 1.1 Write the dependency graph from the view · D-1 · DEC-9 · small 25
+- [x] 1.1 Write the dependency graph from the view · D-1 · DEC-9 · small 25
   Files: `G`, `TG`
   Steps: a pinned text with two initiatives, an archived EPIC and an edge between lanes; a `"` in a title;
   an initiative without EPICs and the General section give no subgraph.
-- [ ] 1.2 Write the Gantt from the view (riskiest) · D-2 · DEC-4 · DEC-8 · small 45
+- [x] 1.2 Write the Gantt from the view (riskiest) · D-2 · DEC-4 · DEC-8 · small 45
   Files: `G`, `TG`
   Steps: examples 1 and 2 pinned; `test_length_follows_both[path]` (INV-6); neither appetite nor stages gives
   1; a `tasks.md` with a section 0 and a section without tasks counts both; a dependency listed after its
   dependent; a lane with an EPIC that overrides its group; delivered is `active`; deferred and waiting have
   no tag; `deferred` once in the text of a deferred candidate and of a deferred started EPIC; the tick lines
   at 28 and at 29 units; `test_dependencies_respected[path]` (INV-4).
-- [ ] 1.3 Put both texts on the page · D-3 · DEC-9 · small 25
+- [x] 1.3 Put both texts on the page · D-3 · DEC-9 · small 25
   Files: `H`, `tools/roadmap/page.css`, `P`
   Steps: both folds, in order, between the last section, with and without a "General" one, and the log; the
   sentences of D-3; escaped text; no fold without EPICs; `test_every_epic_once[path]` (INV-5).
   Impact: `render_html`
-- [ ] 1.4 Draw them in the browser · D-3 · D-9 · DEC-10 · small 12
+- [x] 1.4 Draw them in the browser · D-3 · D-9 · DEC-10 · small 12
   Files: `H` (and its docstring, "no external resource"), `tools/roadmap/page.js`, `P`
   Steps: the script tag is the only external resource and stands before the page's script; its URL and hash
   equal literals the test copies from `evidence/spike.md`, not the constants; `page.js` tests
@@ -37,19 +37,19 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Done when: the lead opened the committed page of the stage's head commit in a browser (headless Chromium
   will do), saw two diagrams and no error graphic, and wrote command and result to
   `evidence/browser-check.md`. Without a browser, OT-2 is that check, before the merge.
-- [ ] 1.5 Derive the branch in the row · D-5 · DEC-5 · small 10
+- [x] 1.5 Derive the branch in the row · D-5 · DEC-5 · small 10
   Files: `V`, `D`, `P`
   Steps: open and candidate: `feature/<id>` and the link; archived: neither; no `repository`: no link.
   Impact: `EpicRow` ← `_epic_row` ← `view`
-- [ ] 1.6 Show the branch, the notes and the summary · D-4 · D-5 · D-6 · D-9 · DEC-5 · DEC-9 · small 15
+- [x] 1.6 Show the branch, the notes and the summary · D-4 · D-5 · D-6 · D-9 · DEC-5 · DEC-9 · small 15
   Files: `H`, `tools/roadmap/page.css`, `P`
   Steps: the escaped branch, with and without a link, none when archived; the closed notes fold with code;
   no fold without notes; the 700 px rule no longer hides `.ep p`. Impact: `_epic_cell`, `_section`
   Keep: the tooltip; the initiative's branch line.
-- [ ] 1.7 Reject a typed EPIC branch · D-5 · D-9 · DEC-5 · small 0
+- [x] 1.7 Reject a typed EPIC branch · D-5 · D-9 · DEC-5 · small 0
   Files: `Y`, `T`
   Steps: an EPIC `branch` gives an error naming the entry; an initiative `branch` still passes.
-- [ ] 1.8 Read a size without bold · D-11 · DEC-8 · small 5
+- [x] 1.8 Read a size without bold · D-11 · DEC-8 · small 5
   Files: `D` (`appetite`), `T`
   Steps: plain, bold and backticked sizes; `VERY LARGE` is not `LARGE`; the template's comment above the
   size; `This is **MEDIUM**.` and `Size: **LARGE**` as today; a plain size word later in the text is not
