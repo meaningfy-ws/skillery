@@ -15,6 +15,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 ### Added
 
 - one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
+- first steps for contributors in [`CONTRIBUTING.md`](CONTRIBUTING.md#first-steps).
+
+### Changed
+
+- developer pages moved into `docs/development/`: the external-dependency register, the three Orca bot pages, the workflow engine, the Langfuse deployment specification and the usage reports.
 
 ### Fixed
 

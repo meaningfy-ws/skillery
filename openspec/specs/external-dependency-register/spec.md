@@ -20,7 +20,7 @@ an unknown `kind`, or a missing `pin` (the per-CLI fields left with opencode, de
 
 ### Requirement: The compatibility tables are rendered from the register
 
-The dependency tables in `docs/environment/external-dependencies.md` and `mcp-setup.md` SHALL be
+The dependency tables in `docs/development/external-dependencies.md` and `mcp-setup.md` SHALL be
 generated from `dependencies.yaml` between generated-section markers, and drift between the register
 and the docs SHALL fail validation. The prose around the tables stays hand-written.
 

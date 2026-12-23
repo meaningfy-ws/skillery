@@ -102,7 +102,7 @@ instead of restating them. Contributors read them; catalogue users need none of 
 | Component | Why | Source |
 |-----------|-----|--------|
 | `commit-commands` | Standardised commit / push / PR mechanics (`meaningfy-git-workflow` delegates here) | Claude marketplace `claude-plugins-official` |
-| `code-review` | Read-only PR review *run* (pairs with the `meaningfy-code-review` checklist skill) | Claude marketplace `claude-plugins-official` (see [`external-dependencies.md`](external-dependencies.md)) |
+| `code-review` | Read-only PR review *run* (pairs with the `meaningfy-code-review` checklist skill) | Claude marketplace `claude-plugins-official` (see [`external-dependencies.md`](../development/external-dependencies.md)) |
 | `gitnexus-*` | Code intelligence; the `team-lead` runs it at stage start and before the stage commit; the `implementer` and `code-reviewer` wrappers carry none | external plugin + MCP server — see **MCP servers** below |
 | `context7` | Up-to-date library documentation via MCP | external MCP server — see **MCP servers** below |
 
@@ -122,7 +122,7 @@ Rule monitoring also needs the Langfuse Claude Code plugin pointed at the same s
 [`langfuse-setup.md`](langfuse-setup.md). Without these
 settings the steward stops and says so; loading and checking rules still work. The Langfuse
 deployment is specified for the infrastructure stacks repository in
-[`langfuse-deployment-spec.md`](langfuse-deployment-spec.md).
+[`langfuse-deployment-spec.md`](../development/langfuse-deployment-spec.md).
 
 When a session says the **routing policy is missing**, your global instructions
 (`~/.claude/CLAUDE.md`) lack the routing sentence. Replace their rules

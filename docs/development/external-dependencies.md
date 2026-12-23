@@ -2,7 +2,7 @@
 
 **Audience: skillery contributors** — checking or recording an external dependency before
 referencing it from a skill or bundle. Not install documentation: an installer following
-[`setup-claude.md`](setup-claude.md) already gets the correct command; come here to double-check
+[`setup-claude.md`](../environment/setup-claude.md) already gets the correct command; come here to double-check
 what a dependency is, or to add a new dependency's row.
 
 First-party artifacts (`skills/`, `agents/`, every bundle) ship from this repository, so they are
@@ -24,8 +24,8 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | **OpenSpec** (`@fission-ai/openspec`, the spine engine + `/opsx:*`) | the spine (project-setup, epic-planning, spec-stewardship) | `npm i -g @fission-ai/openspec`; `openspec update --tools claude` |
 | **obsidian-skills** (`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)) | every `vault-*` skill (mandatory for `vault-assistant`) | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills` |
 | **code-review** (read-only PR-review *runner*) | optional pair for `meaningfy-code-review` | `/plugin install code-review@claude-plugins-official` |
-| **clingo** (the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11) | formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`) | pip, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says |
-| **SWI-Prolog** (the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11) | formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`) | a system package per OS, as [`setup.md`](setup.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **clingo** (the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11) | formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`) | pip, as [`setup.md`](../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says |
+| **SWI-Prolog** (the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11) | formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`) | a system package per OS, as [`setup.md`](../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says |
 | **Langfuse** (session traces, read by `rule-steward` for rule usage) | rule-steward (`rules.py stats`) | set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/environment/setup.md`) |
 | **Langfuse Claude Code plugin** (records every tool call and turn of a Claude Code session in Langfuse) | rule-steward (the only capture of rule usage; the catalogue ships no hook) | install the plugin and point it at the Langfuse server with the same keys |
 | **Semgrep** (the static-rule engine that runs the Meaningfy rules of `quality/semgrep/`; LGPL-2.1, [semgrep/semgrep](https://github.com/semgrep/semgrep)) | project-setup templates (`make check-semgrep`), `quality/semgrep/`, `tests/test_quality.py` | pip, from `requirements-quality.txt` (skillery) or `make quality-tools` (a project) |
@@ -57,7 +57,7 @@ rules. Ask which skill to use first. A hook that closes this gap is a planned fo
 ## MCP servers
 
 All MCP servers are **documented per-tool setup**, not generated (DEC-9). See
-[`mcp-setup.md`](mcp-setup.md) for the per-tool templates.
+[`mcp-setup.md`](../environment/mcp-setup.md) for the per-tool templates.
 
 <!-- GENERATED:dependencies:mcp -->
 | MCP server | Transport | Notes |

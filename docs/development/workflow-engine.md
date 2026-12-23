@@ -1,8 +1,8 @@
 # Why skillery has its own workflow engine
 
 **Audience:** a Meaningfy developer who uses Claude Code, perhaps knows LangGraph, and wonders why we
-built our own. To install or use the engine, read [`navigator.md`](navigator.md); to change it, read
-[`mods.md`](../development/mods.md).
+built our own. To install or use the engine, read [`navigator.md`](../environment/navigator.md); to change it, read
+[`mods.md`](mods.md).
 
 In a rally car, one person drives and another reads the route notes. Claude Code is our driver: it
 calls the model, picks the next action and runs the tools. The engine, called **navigator**, is a
@@ -70,7 +70,7 @@ decide that such a gate passed. A small runner, `gate.mjs`, runs the gate's comm
 and exit status through, and records the result against the *tree key*: the git tree of the tracked
 content, without a change's `handover.md`. One more edit and the result no longer applies, because the
 checks judged the content as it was before. The runner and the ways past a gate that has not passed
-are in [`navigator.md`](navigator.md#passing-a-check-gate).
+are in [`navigator.md`](../environment/navigator.md#passing-a-check-gate).
 
 **It moves on.** Claude ticks the last task and the phase becomes `accept`. If the full checks have
 not passed since the last edit, or the code review skill was never loaded, the engine says so at this
@@ -125,7 +125,7 @@ How far can you trust a passed gate? Less than the word suggests. These limits w
   [tested](../../openspec/changes/archive/2026-12-13-workflow-engine/evidence/spikes.md). But a prompt that an agent sends
   through Orca looks the same as one a person typed.
 
-[`navigator.md`](navigator.md#known-leaks) lists the known leaks in full.
+[`navigator.md`](../environment/navigator.md#known-leaks) lists the known leaks in full.
 
 This makes the engine a guard rail, not a security boundary. In loose mode it informs you; in strict
 mode it also helps a willing agent stay on the road, and a determined one can get round it. **CI and

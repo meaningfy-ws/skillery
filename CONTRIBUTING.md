@@ -2,6 +2,20 @@
 
 Thank you for contributing. This page is the entry point; the detail lives in the pages it links to.
 
+## First steps
+
+In a clone, with Python 3 and Node on your machine:
+
+1. `make install`: creates `.venv`, installs the Python requirements and runs `npm ci`.
+2. `make lint`: the repository guardrail; run it while editing.
+3. `make validate`: lint, the test suite and the mods' tests; run it before every PR.
+4. `make bundles`: after a bundle membership, agent frontmatter or `VERSION` change, renders the
+   marketplace, `bundles/` and the package version. Commit what it writes; never edit it by hand.
+5. Releases are cut by a maintainer, as [`releasing.md`](docs/development/releasing.md#cutting-a-release)
+   describes.
+
+Then read the method, [`docs/development/README.md`](docs/development/README.md).
+
 ## How a change gets in
 
 1. **Raise or pick an issue.** Use the templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/):
