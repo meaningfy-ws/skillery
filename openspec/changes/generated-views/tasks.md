@@ -108,29 +108,29 @@ so there are no `impact` lines.
 
 ## 3. The queries
 
-- [ ] 3.1 Ask for the gaps · D-10 · DEC-11 · small 14
+- [x] 3.1 Ask for the gaps · D-10 · DEC-11 · small 14
   Files: `QT/quality/records-unshaped-decisions.rq`, `QT/quality/records-unrefined-use-cases.rq`, `TQ`
   Steps: both run the query file on a rendered copy of `F`. `test_unshaped_decisions`: with ADR-0002
   seeded the answer is exactly ADR-0002; a draft driver shaping it changes nothing, a planned one empties
   it. `test_unrefined_use_cases`: the same with UC-W2 and a Blue row.
-- [ ] 3.2 Ask for the relations · D-10 · DEC-11 · small 12
+- [x] 3.2 Ask for the relations · D-10 · DEC-11 · small 12
   Files: `QT/quality/records-dependent-components.rq`, `QT/quality/records-superseded-decisions.rq`, `TQ`
   Steps: `test_dependent_components`: C-3 seeded on C-2; the pairs are exactly C-1 C-2, C-1 C-3,
   C-2 C-3; `test_superseded_decisions`: ADR-0002 supersedes ADR-0001; the answer is exactly ADR-0001.
   In both, a draft and a planned row with the same relation change nothing.
-- [ ] 3.3 Ask for the missing guards and mitigations · D-10 · DEC-11 · small 14
+- [x] 3.3 Ask for the missing guards and mitigations · D-10 · DEC-11 · small 14
   Relies on: COV `guarded_by`, `mitigated_by`, `kind`
   Files: `QT/quality/records-unguarded-contracts.rq`, `QT/quality/records-unmitigated-threats.rq`, `TQ`
   Steps: `test_unguarded_contracts`: with CT-1's cell emptied the answer is exactly CT-1; a draft rule in
   the cell changes nothing, a planned one empties the answer. `test_unmitigated_threats`: RK-2 a threat,
   RK-3 a debt, RK-4 a risk, each present with no `mitigated_by`: the answer is exactly RK-2; a draft
   rule changes nothing, a planned one empties it.
-- [ ] 3.4 Ask for the use cases no screen serves · D-10 · DEC-11 · small 7
+- [x] 3.4 Ask for the use cases no screen serves · D-10 · DEC-11 · small 7
   Relies on: PD "The screen kind"
   Files: `QT/quality/records-unserved-use-cases.rq`, `TQ`
   Steps: `test_unserved_use_cases`: one planned screen serves UC-B1.1 and UC-W2 is seeded: the answer is
   exactly UC-W2; a draft screen serving it changes nothing, a planned one empties the answer.
-- [ ] 3.5 Install the queries · D-10 · DEC-11 · small 6
+- [x] 3.5 Install the queries · D-10 · DEC-11 · small 6
   Files: `SC`, `TPT`, `TQ`
   Steps: `test_queries_installed`: a product and a library scaffold hold the seven files, equal to the
   templates. `test_installed_query_runs`: a product scaffold given `F`'s `architecture/` with ADR-0002
