@@ -2,7 +2,12 @@
 
 Date: 2026-12-23, the second run, after the fix stage (D-20). **Run and assessed automatically; the owner did not
 take part.** The agent that played the business user also scored the results. All 9 scenarios and both extra checks
-pass, one of them only after a last one-line fix and one with a step not fully seen. **This is not an acceptance.**
+pass, one of them only after a last one-line fix and one with a step not fully seen.
+
+## Verdict
+
+**Accepted by the owner, 2026-12-23.** The owner's answer, relayed by the coordinator: "Accept". It was given on
+this record and the [acceptance report](acceptance-report.md) in #891; the owner did not run the demo.
 
 ## Environment
 

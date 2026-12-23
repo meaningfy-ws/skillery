@@ -304,6 +304,7 @@ at any depth below it.
 | `docs/development/workflows.md` | hand-written | The `/opsx` verbs and how superpowers lands in the spine | — |
 | `docs/development/epic-change-memory-mapping.md` | hand-written | EPIC ≡ change, and memory = `openspec/specs/` + `context:` | — |
 | `docs/development/lessons-loop.md` | hand-written | How lessons flow back into skills and specs | — |
+| `docs/development/upgrading-to-5.md` | hand-written | How to upgrade a project from 2.x, 3.x or 4.x to the 5.x setup | — |
 | `docs/development/releasing.md` | hand-written | Skillery's release convention: install only from the `releases` branch, tags on it, and the release steps | — |
 | `docs/development/use-case-template.md` | hand-written | How a use case is written: the Cockburn core plus slices, artefacts, evidence and the feedback loop (`use_case_catalogue` checks its sections) | — |
 | `docs/development/hooks.md` | hand-written | The hook intent register (`hooks.yaml`) and how to read it | — |

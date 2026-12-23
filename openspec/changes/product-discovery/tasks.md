@@ -135,7 +135,7 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 
 ## 4. Acceptance
 
-- [ ] 4.1 Run the demo with the owner · DEC-2 · DEC-7 · DEC-10
+- [x] 4.1 Run the demo with the owner · DEC-2 · DEC-7 · DEC-10
   Files: `evidence/acceptance.md`
   Steps: the `@manual` feature in the protocol's set-up project (`evidence/baseline-protocol.md#set-up`),
   session started there with `claude --plugin-dir <repository>/bundles/meaningfy-building`; link the CI
