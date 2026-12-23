@@ -12,7 +12,7 @@ D-22 to D-26 (`evidence/decisions-log.md`, *Delivery decisions*).
 
 ## Open
 
-none
+Owner verdict, task 5.5: is an unsourced recommendation sentence in a proposal a commercial fact? Answer with `answer commercial-portfolio: no, accepted` (recommended: ticks 4.1, 5.3, 4.4, 5.5, then the close) or `answer commercial-portfolio: yes` (a further fix stage is planned). Raised to the owner 2026-12-23.
 
 ## Next
 
