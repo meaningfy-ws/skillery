@@ -16,13 +16,13 @@ here as a standing rule. A project adds its own beside them, never copies them.
 4. For a port of one of our own libraries, use the library's fakes. Never write your own: a fake
    that is missing or wrong is an issue for the library (the dependency rule of `epic-delivery`).
    *Checked by:* review only, because it is a choice between correct options
-5. For the project's own ports, write one fake that implements the real port, with a small API.
-   Prefer it over mock stubs. *Checked by:* review only, because it is a choice between correct options
+5. For each own port, one fake, not mock stubs; fake and real adapter inherit a shared
+   suite that proves each exception named in the port's `Raises:`.
+   *Checked by:* make `check-port-contracts`
 6. Build model objects with polyfactory factories, through the models, never bare dicts; a
-   project whose validated named builders exist already meets this. Never `model_copy(update=…)`: it
-   skips validation. Write a builder only where a factory cannot express the object. Shared read-only data is
+   project whose validated named builders exist already meets this. Write a builder only where a factory cannot express the object. Shared read-only data is
    session-scoped; mutable state is function-scoped. Costly set-up is shared at the widest scope
-   whose tests do not change what it builds; a mock is never shared. *Checked by:* review only, because it is a choice between correct options
+   whose tests do not change what it builds; a mock is never shared. *Checked by:* Semgrep `mfy-model-copy-update` (partial: factories and scopes are reviewed)
 
 ## Assertions
 
@@ -54,14 +54,13 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 14. A test that both passes and fails on unchanged code is quarantined with the project's marker
     and an issue link, gets its own task or issue, and is never retried with new seeds inside a
-    stage; the stage PR names it. A `skip` or `xfail` that is not a quarantine carries an issue
-    link, unless it skips for a tool the machine lacks.
-    *Checked by:* review only, because flakiness shows across runs
+    stage; the stage PR names it.
+    *Checked by:* Semgrep `mfy-skip-without-issue` (partial: quarantine is reviewed)
 
 ## Traceability and validated examples
 
-15. Every feature test names the spec scenario it covers. The full check is `bdd-gherkin`'s
-    traceability check. *Checked by:* review only, because `bdd-gherkin` checks it by reading
+15. Every feature test names the spec scenario it covers.
+    *Checked by:* make `check-features` (partial: `bdd-gherkin`'s traceability check is reviewed)
 16. The model's validated example instances and competency questions are kept as tests (see
     `conceptual-modelling`). Compare answers as sets or graphs, never as text. Change one only with
     the model change that needs it, and say why in the commit.
@@ -69,7 +68,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
 
 ## Suite size and cost
 
-17. Every test asserts something. *Checked by:* review only, because test-suite-care audits it
+17. Every test asserts something. *Checked by:* Semgrep `mfy-test-without-assert` (partial: helpers are reviewed)
 18. No two parametrised cases fall in the same equivalence class, beyond the cases rule 8 requires.
     *Checked by:* review only, because test-suite-care audits it
 19. A behaviour proven at a lower tier is not proven again at a higher one, unless the higher test

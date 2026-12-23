@@ -73,23 +73,29 @@ def test_note_not_last_commit(tmp_path):
     assert f"{BASE}/handover.md" in done.stdout
 
 
-ROADMAP = ["docs/development/roadmap.html", "docs/development/roadmap.md"]
+ROADMAP = "docs/development/roadmap.html"
 
 
-@pytest.mark.parametrize("pages", [ROADMAP[:1], ROADMAP], ids=["one page", "both pages"])
-def test_note_with_regenerated_roadmap_pages_is_clean(tmp_path, pages):
-    """Scenario: held once / last commit is a valid hand-over and the roadmap pages (#680): clean."""
-    done, _ = run(tmp_path, stage(last_commit_files=[f"{BASE}/handover.md", *pages]))
+def test_note_with_the_regenerated_roadmap_page_is_clean(tmp_path):
+    """Scenario: held once / last commit is a valid hand-over and the roadmap page (#680): clean."""
+    done, _ = run(tmp_path, stage(last_commit_files=[f"{BASE}/handover.md", ROADMAP]))
     assert (done.returncode, done.stdout) == (0, "")
 
 
 @pytest.mark.parametrize(
-    "files", [[f"{BASE}/handover.md", *ROADMAP, "skills/x/SKILL.md"], ROADMAP], ids=["other file", "pages only"]
+    "files",
+    [
+        [f"{BASE}/handover.md", ROADMAP, "docs/development/roadmap.md"],
+        [f"{BASE}/handover.md", ROADMAP, "skills/x/SKILL.md"],
+        [ROADMAP],
+    ],
+    ids=["markdown page", "other file", "page only"],
 )
-def test_roadmap_pages_do_not_let_other_commits_through(tmp_path, files):
+def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
     done, _ = run(tmp_path, stage(last_commit_files=files))
     assert done.returncode == 1
     assert "head commit changes" in done.stdout
+    assert "and the roadmap page" in done.stdout and "roadmap pages" not in done.stdout
 
 
 def test_delivery_decision_in_the_log_holds_at_head(tmp_path):

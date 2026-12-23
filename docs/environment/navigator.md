@@ -129,7 +129,7 @@ not been loaded, a warning names it.
 A file you write can move the phase too. A phase may name a file gate, a glob for the artifact
 that starts the next phase. When a written file matches it, the session moves to the next phase:
 writing the first use case ends `drivers` and enters `use-cases` in architecting; writing under
-`model/` ends `decide` and enters `domain`. It only moves forward, it never blocks, and it does not
+`architecture/model/` ends `decide` and enters `domain`. It only moves forward, it never blocks, and it does not
 pick a workflow. The globs are in the `gates` of each workflow file.
 
 A phase may also limit the model's tools. In EPIC shaping all six phases refuse `Edit`, `Write` and
@@ -246,7 +246,7 @@ object, not only the one glob (copy `gates` from the
 ```json
 { "name": "architecting", "extends": "architecting",
   "gates": { "usecases": { "kind": "file", "glob": "docs/uc/**" }, "c4": { "kind": "file", "glob": "**/*[Cc]4*" },
-             "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "model/**" } } }
+             "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "architecture/model/**" } } }
 ```
 
 What strict does depends on the workflow's `stage`. A workflow file can set it to `shaping`,

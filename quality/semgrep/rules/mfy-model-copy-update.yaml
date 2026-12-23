@@ -1,0 +1,12 @@
+rules:
+  - id: mfy-model-copy-update
+    languages: [python]
+    severity: WARNING
+    message: "model_copy(update=...) skips validation (cosmic-python:testing-checklist#6). Build the model through its factory."
+    metadata:
+      end-date: 2027-06-30
+    pattern: $M.model_copy(..., update=..., ...)
+    paths:
+      include:
+        - "**/tests/**"
+        - "**/mfy-model-copy-update.py"

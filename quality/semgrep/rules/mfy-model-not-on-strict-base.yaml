@@ -1,0 +1,22 @@
+rules:
+  - id: mfy-model-not-on-strict-base
+    languages: [python]
+    severity: WARNING
+    message: "Domain model on pydantic BaseModel (cosmic-python:BP-STRICT-BASE-MODEL). Inherit the shared strict base from core or commons."
+    metadata:
+      end-date: 2027-06-30
+    pattern-either:
+      - pattern: |
+          class $C(..., BaseModel, ...):
+              ...
+      - pattern: |
+          class $C(..., pydantic.BaseModel, ...):
+              ...
+    paths:
+      include:
+        - "**/domain/**"
+        - "**/models/**"
+        - "**/mfy-model-not-on-strict-base.py"
+      exclude:
+        - "**/commons/**"
+        - "**/tests/**"

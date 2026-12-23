@@ -12,6 +12,7 @@ Standard library only.
 """
 
 import argparse
+import os
 import re
 import socket
 import sys
@@ -23,7 +24,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from branch_state import GitError, RepoState, _git, _ref_exists, fetch_prune, read  # noqa: E402
 from census import read_claims  # noqa: E402
-from worktree_claim import Claim, caller_pid, is_live, pid_alive  # noqa: E402
+from worktree_claim import Claim, caller_pid, is_live, pid_alive, pid_started  # noqa: E402
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ORDER = ("worktree", "local", "remote")
@@ -61,7 +62,8 @@ def is_target_worktree(cid: str, name: str) -> bool:
 
 
 def _inside(cwd: str, path: str) -> bool:
-    return cwd == path or cwd.startswith(path.rstrip("/") + "/")
+    cwd, path = os.path.normcase(cwd), os.path.normcase(path)  # git prints `/` on Windows, Python `\`
+    return cwd == path or cwd.startswith(path.rstrip(os.sep) + os.sep)
 
 
 def plan(
@@ -99,7 +101,8 @@ def plan(
             refusals.append(f"DIRTY {w.path} has uncommitted changes")
         claim = claims.get(w.path)
         own = (caller_pid is not None and claim is not None and claim.pid == caller_pid
-               and claim.host == host)  # a pid number is identity on this host only (F-3)
+               and claim.host == host  # a pid number is identity on this host only (F-3)
+               and claim.started in (None, pid_started(caller_pid)))  # and for one process only (Windows)
         if claim and not own and is_live(claim, host, alive):
             refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
         n = head_unmerged.get(w.path, 0)
@@ -235,4 +238,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 
 if __name__ == "__main__":
+    if os.name == "nt":  # a path may hold a character the Windows code page lacks
+        sys.stdout.reconfigure(encoding="utf-8")
+        sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

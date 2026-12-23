@@ -2,6 +2,8 @@ rules:
   - id: mfy-dict-as-model
     languages: [python]
     severity: WARNING
+    metadata:
+      end-date: 2027-06-30
     message: "Dict returned as a model (cosmic-python:AP-DICT-AS-MODEL). Return a model."
     pattern-either:
       - pattern: |

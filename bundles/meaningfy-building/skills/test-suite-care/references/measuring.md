@@ -61,3 +61,9 @@ evidence is required is in `waste.md`; how to get it is here.
   status and `type`, not the text. Any other message mutant counts.
 - Copy the files outside the package that the tests read (documents, fixtures) into the mutation
   tool's working copy.
+
+On changed code, `make mutate-changed BASE=<ref> HEAD=<ref>` prints
+`<file>:<line>: survivor: <original> -> <replacement>` per survivor. Its stderr line counts changed
+files, killed, survived and undecided (timed out or errored) mutants and untested files;
+`mutation not run: <reason>` means no result. A mutant fermut skips on a `ty` type error is
+counted nowhere. Each survivor ends as killed (the new test's name), equivalent (a non-empty reason) or open.

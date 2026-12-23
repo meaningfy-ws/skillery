@@ -141,7 +141,6 @@ def test_a_configured_hooks_path_is_honoured(checkout):
 # --- task 6.3: the Makefile target, the merge attributes and the three roadmap scenarios -----------
 
 REPO = Path(__file__).resolve().parent.parent
-MD = "docs/development/roadmap.md"
 HTML = "docs/development/roadmap.html"
 STUB = '''\
 import pathlib
@@ -153,7 +152,6 @@ if any("FAIL" in t for t in texts):
     raise SystemExit(1)
 body = "".join(texts)
 pathlib.Path("docs/development").mkdir(parents=True, exist_ok=True)
-pathlib.Path("docs/development/roadmap.md").write_text("md:" + body)
 pathlib.Path("docs/development/roadmap.html").write_text("html:" + body)
 '''
 
@@ -208,9 +206,9 @@ def diverge(repo: Path, develop_input: str = "b\n") -> None:
     git(repo, "checkout", "-q", "feature/y")
 
 
-def test_the_attributes_name_both_pages():
+def test_the_attributes_name_the_page():
     lines = (REPO / ".gitattributes").read_text().splitlines()
-    assert f"{MD} merge=roadmap" in lines and f"{HTML} merge=roadmap" in lines
+    assert f"{HTML} merge=roadmap" in lines
 
 
 def test_make_worktree_setup_runs_the_script():
@@ -236,7 +234,6 @@ def test_two_epics_change_the_roadmap_and_the_merge_is_clean(roadmap_repo):
     result = merge(repo)
     assert result.returncode == 0, result.stdout + result.stderr
     assert git(repo, "status", "--porcelain") == ""
-    assert (repo / MD).read_text() == "md:a\nb\nc\n"
     assert (repo / HTML).read_text() == "html:a\nb\nc\n"
     assert len(git(repo, "rev-list", "--parents", "-n1", "HEAD").split()) == 3
 

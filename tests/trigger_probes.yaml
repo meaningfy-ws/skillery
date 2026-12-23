@@ -361,6 +361,15 @@ probes:
   - probe: "write the offer for this client with scope, estimate and price"
     expect: proposal-writing
     near_miss_of: contract-practice
+  # design-by-contract (contracts-in-code 1.2): the skill and its two near misses.
+  - probe: "add a precondition and a postcondition for INV-3 on the order repository port"
+    expect: design-by-contract
+  - probe: "does the order repository code belong in adapters or services"
+    expect: cosmic-python
+    near_miss_of: design-by-contract
+  - probe: "review the liability clause of this supplier contract"
+    expect: contract-practice
+    near_miss_of: design-by-contract
   # test-strategy D-7: the skill and its neighbours.
   - probe: "which checks does this LinkedIn post need before I publish it"
     expect: test-strategy
@@ -395,6 +404,7 @@ probes:
   # ui-testing D-1 (task 1.1): the skill and its three neighbours.
   - probe: "write a Playwright test for the login page"
     expect: ui-testing
+    near_miss_of: product-discovery
   - probe: "our Cypress tests use cy.wait(5000), fix them"
     expect: ui-testing
   - probe: "write Gherkin scenarios for this acceptance criterion"
@@ -480,3 +490,6 @@ probes:
   - probe: "write the EPIC for this seed and derive its plan"
     expect: epic-planning
     near_miss_of: living-specification
+  # product-discovery (task 3.5): the brainstorm with the business user and the screens.
+  - probe: "let's brainstorm the product with our business user and sketch the screens"
+    expect: product-discovery

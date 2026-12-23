@@ -1,0 +1,2 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,guarded_by
+CT-1,The request API accepts a request and returns an answer,present,,Maria Ionescu,2026-12-21,checked,make test-contract,contracts/request-api.yaml,XC-1

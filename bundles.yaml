@@ -59,6 +59,7 @@ bundles:
   - name: meaningfy-building
     description: "The delivery / developer role: the spine build loop (epic-planning, spec-stewardship, clarity-gate, BDD, code review), clean layered Python (cosmic-python), repo scaffolding (project-setup), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release)"
     skills:
+      - product-discovery
       - epic-planning
       - epic-delivery
       - epic-portfolio-review
@@ -69,6 +70,7 @@ bundles:
       - meaningfy-code-review
       - stage-check
       - cosmic-python
+      - design-by-contract
       - test-suite-care
       - ui-testing
       - project-setup

@@ -1,0 +1,355 @@
+id: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+name: architecture_records
+title: Architecture records
+description: >-
+  The one schema of the architecture records: a Driver, a Decision and the other kinds are rows of
+  CSV tables under an architecture folder. The check validates each row against its class; it
+  names no file.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  arch: https://github.com/meaningfy-ws/skillery/quality/architecture-records/
+default_prefix: arch
+default_range: string
+imports:
+  - linkml:types
+
+enums:
+  Status:
+    description: Where the record stands, as `living-specification` defines the three.
+    permissible_values:
+      draft:
+      planned:
+      present:
+  ConfirmationStrength:
+    description: How the confirmation was obtained.
+    permissible_values:
+      generated:
+      checked:
+      reviewed:
+  Level:
+    description: The C4 level a decision is grouped by.
+    permissible_values:
+      L1:
+      L2:
+      L3:
+      L4:
+  RiskKind:
+    description: What a row of the risk table is.
+    permissible_values:
+      risk:
+      debt:
+      threat:
+
+slots:
+  id:
+    identifier: true
+    description: The record's identifier; each class gives it a pattern.
+  title:
+    description: One sentence naming the record.
+    required: true
+  status:
+    range: Status
+    required: true
+  realised_by:
+    description: The change that realises a planned record, in kebab-case.
+    pattern: '^[a-z0-9]+(-[a-z0-9]+)*$'
+  read_by:
+    description: The person who read the record.
+  read_on:
+    description: The date the record was read.
+    range: date
+  confirmation_strength:
+    range: ConfirmationStrength
+    required: true
+  confirmation:
+    description: The command or test that confirms the record, or the reason when it is reviewed.
+    required: true
+  source:
+    description: Who or what said so.
+  shapes:
+    description: The decisions this record shapes.
+    range: Decision
+    multivalued: true
+  owned_by:
+    description: The stakeholders who care about the driver.
+    range: Stakeholder
+    multivalued: true
+  expectation:
+    description: What the stakeholder expects of the architecture.
+  guarded_by:
+    description: The cross-cutting rules that guard access to the contract.
+    range: CrossCuttingRule
+    multivalued: true
+  kind:
+    description: Whether the row is a risk, a debt or a threat.
+    range: RiskKind
+    required: true
+  priority:
+    description: A positive integer, 1 the highest.
+    pattern: '^[1-9][0-9]*$'
+  measure:
+    description: What is done about it, or why it is accepted.
+    pattern: '\S'
+  concerns:
+    description: The components and decisions the row is about.
+    range: Record
+    multivalued: true
+    pattern: '^(C-[0-9]+|ADR-[0-9]{4})$'
+  mitigated_by:
+    description: The rules, decisions and contracts that mitigate it.
+    range: Record
+    multivalued: true
+    pattern: '^(XC-[0-9]+|ADR-[0-9]{4}|CT-[0-9]+)$'
+  level:
+    description: The C4 level the decision belongs to.
+    range: Level
+  file:
+    description: The file that holds the record's prose.
+  supersedes:
+    description: The decisions this one replaces.
+    range: Decision
+    multivalued: true
+  package:
+    description: The code package that realises the component.
+  depends_on:
+    description: The components this one depends on.
+    range: Component
+    multivalued: true
+  environment:
+    description: The environment the node belongs to, such as production.
+    pattern: '\S'
+  runs_on:
+    description: The nodes the component runs on.
+    range: Node
+    multivalued: true
+  refines:
+    description: The White use cases a Blue use case refines.
+    range: UseCase
+    multivalued: true
+  serves:
+    description: The use cases a screen serves.
+    range: UseCase
+    multivalued: true
+
+classes:
+  Record:
+    abstract: true
+    description: What every record row carries.
+    slots:
+      - id
+      - title
+      - status
+      - realised_by
+      - read_by
+      - read_on
+      - confirmation_strength
+      - confirmation
+    rules:
+      - description: A planned record names the change that realises it and who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: planned
+        postconditions:
+          slot_conditions:
+            realised_by:
+              required: true
+            read_by:
+              required: true
+            read_on:
+              required: true
+      - description: A present record names who read it, and when.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string: present
+        postconditions:
+          slot_conditions:
+            read_by:
+              required: true
+            read_on:
+              required: true
+
+  Driver:
+    is_a: Record
+    description: A quality, constraint or goal the design must meet.
+    slots:
+      - source
+      - shapes
+      - owned_by
+      - priority
+    slot_usage:
+      id:
+        pattern: '^DR-[0-9]+$'
+
+  Stakeholder:
+    is_a: Record
+    description: A role with an interest in the architecture; its title is the role.
+    slots:
+      - expectation
+    slot_usage:
+      id:
+        pattern: '^SH-[0-9]+$'
+
+  Decision:
+    is_a: Record
+    description: An architecture decision; its page lives under pages/decisions/.
+    slots:
+      - level
+      - file
+      - supersedes
+    slot_usage:
+      id:
+        pattern: '^ADR-[0-9]{4}$'
+      file:
+        description: The decision page, relative to pages/.
+
+  Contract:
+    is_a: Record
+    description: An interface contract; its file is relative to the repository root.
+    slots:
+      - file
+      - guarded_by
+    slot_usage:
+      id:
+        pattern: '^CT-[0-9]+$'
+      file:
+        description: The contract file, relative to the repository root.
+
+  Component:
+    is_a: Record
+    description: A building block of the system.
+    slots:
+      - package
+      - depends_on
+      - runs_on
+    slot_usage:
+      id:
+        pattern: '^C-[0-9]+$'
+
+  Node:
+    is_a: Record
+    description: A place where components run, in one environment.
+    slots:
+      - environment
+    slot_usage:
+      id:
+        pattern: '^DN-[0-9]+$'
+      environment:
+        required: true
+
+  Risk:
+    is_a: Record
+    description: A standing risk, debt or threat the design carries.
+    slots:
+      - kind
+      - priority
+      - measure
+      - concerns
+      - mitigated_by
+    slot_usage:
+      id:
+        pattern: '^RK-[0-9]+$'
+    rules:
+      - description: A planned or present row has a priority and a measure.
+        preconditions:
+          slot_conditions:
+            status:
+              equals_string_in: [planned, present]
+        postconditions:
+          slot_conditions:
+            priority:
+              required: true
+            measure:
+              required: true
+
+  CrossCuttingRule:
+    is_a: Record
+    description: A rule that holds across components.
+    slot_usage:
+      id:
+        pattern: '^XC-[0-9]+$'
+
+  UseCase:
+    is_a: Record
+    description: A White (system-level) or Blue (component-level) use case.
+    slots:
+      - file
+      - refines
+    slot_usage:
+      id:
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+      file:
+        description: The use case file, relative to the repository root.
+        required: true
+        pattern: '^architecture/use-cases/[a-z0-9]+(-[a-z0-9]+)*/spec\.md$'
+      refines:
+        pattern: '^UC-W[0-9]+$'
+    rules:
+      - description: A White use case refines nothing; only a Blue one refines a White one.
+        preconditions:
+          slot_conditions:
+            id:
+              pattern: '^UC-W[0-9]+$'
+        postconditions:
+          slot_conditions:
+            refines:
+              value_presence: ABSENT
+
+  Screen:
+    is_a: Record
+    description: A screen of the prototype.
+    slots:
+      - serves
+    slot_usage:
+      id:
+        pattern: '^SC-[0-9]+$'
+      serves:
+        required: true
+        minimum_cardinality: 1
+        pattern: '^UC-(W[0-9]+|B[0-9]+\.[0-9]+)$'
+
+  Records:
+    tree_root: true
+    description: All the records of a project, one list per kind.
+    attributes:
+      drivers:
+        range: Driver
+        multivalued: true
+        inlined_as_list: true
+      decisions:
+        range: Decision
+        multivalued: true
+        inlined_as_list: true
+      use_cases:
+        range: UseCase
+        multivalued: true
+        inlined_as_list: true
+      contracts:
+        range: Contract
+        multivalued: true
+        inlined_as_list: true
+      components:
+        range: Component
+        multivalued: true
+        inlined_as_list: true
+      risks:
+        range: Risk
+        multivalued: true
+        inlined_as_list: true
+      rules:
+        range: CrossCuttingRule
+        multivalued: true
+        inlined_as_list: true
+      nodes:
+        range: Node
+        multivalued: true
+        inlined_as_list: true
+      stakeholders:
+        range: Stakeholder
+        multivalued: true
+        inlined_as_list: true
+      screens:
+        range: Screen
+        multivalued: true
+        inlined_as_list: true

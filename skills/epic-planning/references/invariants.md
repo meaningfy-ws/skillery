@@ -1,7 +1,7 @@
 # Invariants in the PLAN
 
 `design.md`'s `## Invariants` sits before `## Error matrix`. One row per invariant:
-*Id* `INV-<n>`, *Invariant*, *Example* (holds; breaks), *Write paths that can break it*, *Test*.
+*Id* `INV-<n>`, *Invariant*, *Kind* (`state` or `history`), *Example* (holds; breaks), *Write paths that can break it*, *Home* (model or service), *Test*.
 An invariant the project's model states is cited as `<schema name> INV-n` (the file's `name`),
 never restated.
 
@@ -32,16 +32,6 @@ Address all six kinds, each with its paths or "none":
 
 ## Worked example: #143
 
-The failed PLAN:
-
-| Id | Invariant | Example | Write paths that can break it | Test |
-|---|---|---|---|---|
-| INV-1 | An entity's label is the same in both stores | holds: rename updates both | rename, replace | one scenario each |
-
-Addressing all six kinds shows the missing create:
-
-| Id | Invariant | Example | Write paths that can break it | Test |
-|---|---|---|---|---|
-| INV-1 | An entity's label is the same in both stores | holds: rename updates both; breaks: create writes one store | create; update: rename; replace; delete; bulk or import: import; internal: none | tester: one stateful property over the five paths |
-
-The gate fails the first and passes the second.
+| Id | Invariant | Kind | Example | Write paths that can break it | Home | Test |
+|---|---|---|---|---|---|---|
+| INV-1 | An entity's label is the same in both stores | state | holds: rename updates both; breaks: create writes one store | create; update: rename; replace; delete; bulk or import: import; internal: none | service, cross-aggregate | tester: one stateful property over the five paths |

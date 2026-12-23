@@ -8,7 +8,7 @@ For the equation itself, use `hundred-million-offers` through `skill-orchestrati
 |---|---|---|
 | Dream outcome ↑ | What result do they want, in their words? | Meeting notes, mails, public statements |
 | Perceived likelihood ↑ | Why would they believe we can deliver it? | The closest reference, a demo on their data, a partner's endorsement |
-| Time delay ↓ | How fast is the first visible win? | First result in days or weeks; the discovery workshop gives an early read |
+| Time delay ↓ | How fast is the first visible win? | First result in days or weeks; the package's first paid stage gives an early read |
 | Effort and sacrifice ↓ | How little must they do? | Done-for-you parts; their systems stay as they are |
 
 Write it as one line in the dossier: *"For [client], [step named in their words] gets [outcome in their words] within [time], with [little effort], and we can show [proof]."*
@@ -38,8 +38,8 @@ This section follows Rory Sutherland. Buyers in compliance, banking and the publ
 
 Not this skill's to set. The safeguard options a client may be offered are owned by
 `semantic-consulting-coach` (`engagement-lifecycle`); the fixed frame and stop points by
-`proposal-writing`; price by `estimation` and the package document, never from memory.
-Any guarantee, bonus or price in a draft is *ask first*. Never guarantee an outcome that depends on
+`proposal-writing`; price by the package document, or by the owner for a bespoke offer, never from memory.
+Any guarantee or bonus in a draft is *ask first*; so is a price no package document states. Never guarantee an outcome that depends on
 the client's data, staff or decisions, and never offer a guarantee in a B2G tender.
 
 ## Objection drivers

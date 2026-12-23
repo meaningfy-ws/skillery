@@ -2,7 +2,7 @@
 
 Real git in a temporary repository. The driver and the hook are installed by hand (task 6.2 owns the
 setup script). The generator is a stub `tools/roadmap/__main__.py` in the temporary repository that
-renders both pages from `inputs/*.txt`; the real generator needs the whole repository.
+renders the page from `inputs/*.txt`; the real generator needs the whole repository.
 """
 import shutil
 import subprocess
@@ -11,7 +11,6 @@ from pathlib import Path
 import pytest
 
 SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "meaningfy-git-workflow" / "scripts"
-MD = "docs/development/roadmap.md"
 HTML = "docs/development/roadmap.html"
 
 STUB = '''\
@@ -24,7 +23,6 @@ if any("FAIL" in t for t in texts):
     raise SystemExit(1)
 body = "".join(texts)
 pathlib.Path("docs/development").mkdir(parents=True, exist_ok=True)
-pathlib.Path("docs/development/roadmap.md").write_text("md:" + body)
 pathlib.Path("docs/development/roadmap.html").write_text("html:" + body)
 '''
 
@@ -83,7 +81,7 @@ def repo(tmp_path: Path) -> Path:
     git(root, "config", "commit.gpgsign", "false")
     git(root, "config", "merge.roadmap.name", "keep the current roadmap pages")
     git(root, "config", "merge.roadmap.driver", f"sh {SCRIPTS / 'roadmap-merge-driver.sh'} %O %A %B")
-    write(root, ".gitattributes", f"{MD} merge=roadmap\n{HTML} merge=roadmap\n")
+    write(root, ".gitattributes", f"{HTML} merge=roadmap\n")
     write(root, "tools/roadmap/__main__.py", STUB)
     script = root / HOOK_SCRIPT
     script.parent.mkdir(parents=True)
@@ -102,9 +100,9 @@ def repo(tmp_path: Path) -> Path:
 
 def assert_fresh(repo: Path) -> None:
     """The pages held by HEAD equal the generator's output on the merged inputs."""
-    committed = {rel: git(repo, "show", f"HEAD:{rel}").stdout for rel in (MD, HTML)}
+    committed = git(repo, "show", f"HEAD:{HTML}").stdout
     regenerate(repo)
-    assert {rel: (repo / rel).read_text() for rel in (MD, HTML)} == committed
+    assert (repo / HTML).read_text() == committed
 
 
 def parents(repo: Path) -> int:
@@ -122,7 +120,7 @@ def test_merge_of_two_regenerated_branches_has_no_conflict_and_fresh_pages(repo:
 
     assert parents(repo) == 2
     assert git(repo, "status", "--porcelain").stdout == ""
-    assert (repo / MD).read_text() == "md:a\nb\nc\n"
+    assert (repo / HTML).read_text() == "html:a\nb\nc\n"
     assert_fresh(repo)
 
 
@@ -154,7 +152,7 @@ def test_hand_resolved_merge_regenerates_on_the_concluding_commit(repo: Path) ->
     git(repo, "commit", "-q", "--no-edit")
 
     assert parents(repo) == 2
-    assert (repo / MD).read_text() == "md:a\nb\nc\n"
+    assert (repo / HTML).read_text() == "html:a\nb\nc\n"
     assert git(repo, "status", "--porcelain").stdout == ""
     assert_fresh(repo)
 
@@ -169,9 +167,9 @@ def test_rebase_leaves_the_pages_stale_which_a_regeneration_shows(repo: Path) ->
 
     git(repo, "rebase", "-q", "develop")
 
-    stale = (repo / MD).read_text()
+    stale = (repo / HTML).read_text()
     regenerate(repo)
-    assert (repo / MD).read_text() != stale
+    assert (repo / HTML).read_text() != stale
 
 
 def test_generator_failure_aborts_the_merge_commit(repo: Path) -> None:

@@ -1,6 +1,6 @@
 # EPIC: A commercial portfolio of packages
 
-**Absorbs (2026-12-17, owner):** the roadmap rows `commercial-opponents` (opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates) and `decision-package-method` (a consulting workflow with lead and opponent). Neither was shaped. A merge is a cut: when this EPIC resumes, its planner takes only what fits its contract and appetite and records the rest as dropped.
+**Absorbs (2026-12-17, owner):** the roadmap rows `commercial-opponents` (opponents for estimation, Meaningfy's side of proposals, contract reads per party; sales and contract gates) and `decision-package-method` (a consulting workflow with lead and opponent). Neither was shaped. A merge is a cut: the planner takes only what fits this EPIC's contract and appetite. Owner, 2026-12-22: the merge stands; the opponent placeholders stay here as deferred todos (`tasks.md`). Nothing else is taken from either row (assumed).
 
 **Parents:** the archived EPIC `define-blc-engagement-model`, whose engagement model this change generalises from one package to many, and the durable specs `engagement-model` and `sales-method-ownership`.
 
@@ -37,43 +37,25 @@ general
   - **Packages**, each with its own nuances, prices and perks. They live as documents outside git,
     where the owner keeps them (Google Drive, Confluence or elsewhere, decided later).
 - **One package structure, light and growing.** skillery holds a package template: a short list of
-  fields every package document fills in (proposed below). It holds the shape, never a package's
+  fields every package document fills in. It holds the shape, never a package's
   prices or terms. The fields are expected to change as real packages arrive.
 - **The user gives the context; the skill fetches the package.** The user says whom the work is for
   and what is being sold or proposed. The skill asks where the packages live if it does not know,
   reads the matching package document through the connector available in the session, and checks it
   against the template, naming any missing field rather than inventing it.
-- **Skills read a package; they do not carry one.**
-  - `semantic-consulting-coach` keeps the general rules and coaches the conversation.
-  - `proposal-writing` frames the offer of the package in hand.
-  - `decision-package` produces a decision deliverable when the package calls for one.
-  - Their method stays theirs; a package's commercial facts come from its document.
-- **Today's package becomes a document.** The current specifics (Presale, Discovery & Onboarding at
-  two depths, Scaling, the Proof of Value's duration and safeguards) leave
-  `engagement-lifecycle.md`. What is general stays as a rule; what belongs to this package is handed
-  to the owner as its first package document. The owner's Luxembourg SME package is the second, and
-  the test that the template holds more than one.
+- **Skills read a package; they do not carry one.** `semantic-consulting-coach` coaches,
+  `proposal-writing` frames the offer, `decision-package` produces a decision deliverable when the
+  package calls for one. Their method stays theirs; the commercial facts come from the document.
+- **Today's package becomes a document.** What is general stays in `engagement-lifecycle.md` as a
+  rule; what belongs to this package goes to the owner as its first package document. That the
+  template holds more than one package is shown on placeholder packages (DEC-16).
 - **Outcome:** for any client, the agent works from the package the user names and the general
   rules, and states the source of every commercial fact it uses.
 
-## The package template (proposed fields)
+## The package template
 
-Enough to write a proposal from, no more. Each is one short entry in the package document.
-
-| Field | Holds |
-|---|---|
-| Offer name | the named, irresistible offer; one offer may hold several packages |
-| Package name | this package within the offer |
-| Market and segment | for example Luxembourg SMEs, EU corporations, life sciences |
-| Who it addresses | the buyer and the people it serves, by role |
-| Problem it solves | the pains, in the client's words |
-| Promise | the outcome the client gets |
-| What is included | the stages or steps, each with its deliverable and duration |
-| Price and pricing basis | the price, currency, and what it is based on (fixed, per stage, per person) |
-| Perks and guarantees | bonuses, safeguards, what happens if the outcome is not reached |
-| Terms | payment, validity, conditions |
-| Proof | references, cases, figures the package may cite |
-| Status and review date | draft, active or retired, and when it was last checked |
+Twelve fields, enough to write a proposal from and no more. Delivered; the field list is only in
+`skills/semantic-consulting-coach/assets/offering-template.md` (INV-2).
 
 ## Key decisions
 
@@ -105,13 +87,11 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
 - **DEC-10** The offering document sets the price. An external pricing or offer skill may inform how
   an offering is designed; it never sets or changes a price, and no skill discounts one. The
   orchestrator states this as an override (`orchestrate-external-skills` DEC-7 and DEC-19).
-- **DEC-11** This EPIC shares `sales-conversations`, `sales-qualification`, the coach and the spec
-  `sales-method-ownership` with `orchestrate-external-skills`; the order between them is DEC-12's.
-- **DEC-12** No fixed order with `orchestrate-external-skills`. Because: it is parked and being
-  replanned, and waiting on it would stall this EPIC. So: the files are split: this EPIC owns the
-  package text (general rules, package facts, the three skills' package wording); that EPIC owns
-  its pointer lines and the Voss and Hormozi text. Whichever archives second rebases its
-  `sales-method-ownership` delta.
+- **DEC-11** This EPIC shares the sales skills, the coach and the spec `sales-method-ownership` with
+  `orchestrate-external-skills`; DEC-12 says who owns what.
+- **DEC-12** No fixed order with `orchestrate-external-skills`, archived on 2026-12-13. So: this
+  EPIC owns the package text (general rules, package facts, package wording) and leaves that EPIC's
+  pointer lines to external skills as they are.
 - **DEC-13** The sales agent's offer catalogue becomes the portfolio index (offer, package, where
   its document lives, status) and holds no price ranges. Because: two price sources would
   contradict DEC-10.
@@ -119,20 +99,24 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
   `orchestrate-external-skills` applies only to `estimation`'s numbers. A bespoke offer gets its
   effort from `estimation`, its price from the owner, and is marked "no package". An offering is
   not linked to Odoo accounts or contacts in this EPIC.
-- **DEC-15** The EPIC is deferred. The PLAN is not gated and no stage starts until the owner
-  resumes it. The reason was not recorded.
+- **DEC-15** The remaining stages are refreshed and re-gated, and the EPIC is resumed (owner,
+  2026-12-22). So: the rest of stage 3 is built now. (Its wait on the Luxembourg SME package is
+  lifted by DEC-16.)
+- **DEC-16** The actual portfolio is not part of the skills (owner, 2026-12-22). Where the packages
+  live is configured on each installation, so that the same skills serve any commercial offer; the
+  place is the installation's offer catalogue (assumed: the existing `offer_catalogue` note, no new
+  mechanism). So: stage 4 states this and runs on placeholder packages; the runs on real packages
+  are the owner's, after he installs the skills, outside this EPIC. Not: a real package as an
+  input of this change.
 
 ## Rabbit-holes
 
 - **Over-modelling.** The template must fit the packages the owner supplies, starting with two.
   Twelve fields is the starting point, not a schema to enforce.
-- **Splitting general from specific.** Today's `engagement-lifecycle.md` mixes the two. Every
-  sentence moved out must be either a general rule or a package fact; the owner confirms the split.
-- **Specs that name one package.** `engagement-model` and `sales-method-ownership` state the current
-  package's facts as requirements. They are rewritten as general rules or retired into the package,
-  without losing the decisions they record.
-- **Connectors.** Reading a Drive or Confluence document depends on the connector in the session,
-  and both CLIs differ. The skill must work from a pasted or exported document too.
+- **Chasing every stage name.** Only text that advises, frames or writes an offer changes (D-6);
+  the practice docs and the Odoo pipelines keep today's names.
+- **Connectors.** Reading a Drive or Confluence document depends on the connector in the session.
+  The skill must work from a pasted or exported document too.
 - **Estimation.** `estimation` prices effort; a package states a price. Keep the two apart.
 
 ## No-gos
@@ -148,17 +132,10 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
 
 ## What Changes
 
-- A package template and the general commercial rules, in the skills that own them.
-- `semantic-consulting-coach`: `engagement-lifecycle.md` keeps the general rules only; today's
-  package specifics are handed to the owner as a package document.
-- `proposal-writing` and `decision-package`: descriptions, bodies and templates work from the
-  package in hand and the user's context, and ask where packages live. Trigger probes follow the
-  description changes.
-- `docs/practice/ai-sales/`: the services catalogue and runbook point to the general rules and the
-  template.
-- The specs `engagement-model` and `sales-method-ownership` are revised to hold for any package.
-- `sales-operations`: the offer catalogue template and its configuration become the portfolio
-  index, without price ranges (DEC-13); the sales agent's setup page follows.
+- Delivered: the template, the general rules, the three skills reading a package, the catalogue as
+  the portfolio index.
+- Left: `build-lifecycle.md`, the coach, the sales skills, the sales workflow and the
+  `proposal-writer` agent take stage names and price from the package document; two packages prove it.
 
 ## Capabilities
 
@@ -168,12 +145,12 @@ The owner's except DEC-7 and DEC-8 (proposed); dates in `evidence/decisions-log.
 
 ### Modified Capabilities
 
-- `engagement-model` and `sales-method-ownership`: deltas in `specs/`, per D-6.
+- `engagement-model`, `sales-method-ownership`, `build-lifecycle` and
+  `sales-pipeline-custodianship`: deltas in `specs/`, per D-6.
 
 ## Impact
 
-- Three skills in `meaningfy-consulting` and `meaningfy-sales` change; the coach keeps the general
-  rules and hands package facts to documents. `sales-operations` changes its offer catalogue
-  (DEC-13).
+- Skills of `meaningfy-consulting` and `meaningfy-sales` and one agent change; `contract-practice`
+  only when its deferred todos resume.
 - Sessions need access to wherever the packages live, or a pasted package; without one, the skill
   says so and asks.

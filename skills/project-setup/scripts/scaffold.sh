@@ -20,6 +20,8 @@ FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESC
 UI_TOOL="none" ; TEST_QUEUE=0
 ASSURANCE="standard" ; ASSURANCE_SET=0
 TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
+LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
+RUBRIC_FILE="$SCRIPT_DIR/../../assurance-profile/assets/setup-rubric.tsv"
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
 OPENSPEC_PIN="1.4.1"
 
@@ -117,7 +119,7 @@ case "$ARCHETYPE" in
   *) echo "ERROR: unknown archetype '$ARCHETYPE' (use product|library|doc-only)." >&2; exit 2;;
 esac
 [[ "$ARCHETYPE" == "docs-only" ]] && ARCHETYPE="doc-only"   # tolerate the older spelling
-# Derived flags: product gets code layers + a model/; doc-only is non-code.
+# Derived flags: product gets code layers + architecture/model/; doc-only is non-code.
 PRODUCT=0 ; CODE=1
 [[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
 [[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
@@ -330,6 +332,10 @@ scaffold_openspec() {
   render "$TPL/openspec/specs-README.md.tmpl"  "$TARGET/openspec/specs/README.md"
   render "$TPL/openspec/changes-README.md.tmpl" "$TARGET/openspec/changes/README.md"
   keepdir "openspec/changes/archive" "Archived (completed) changes land here after /opsx:archive."
+  # The use cases are the source of openspec/specs/ (make specs-project), so both exist together.
+  render "$TPL/quality/project_specs.py"        "$TARGET/scripts/quality/project_specs.py"
+  render "$TPL/quality/flip_records.py"         "$TARGET/scripts/quality/flip_records.py"
+  keepdir "architecture/use-cases" "One folder per White use case: <name>/spec.md. Then make specs-project."
   # Copy the meaningfy schema PINNED from this skill's assets (skillery's openspec/schemas/meaningfy
   # links here; the pin is OPENSPEC_PIN, kept in sync with skillery's openspec/openspec-version.txt).
   local schema_src="$SCRIPT_DIR/../assets/openspec-schema/meaningfy"
@@ -415,6 +421,10 @@ render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
 if [[ "$CODE" -eq 1 ]]; then
   render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
+  render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
+  render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
+  render "$TPL/quality/check_setup.py"            "$TARGET/scripts/quality/check_setup.py"
+  render "$RUBRIC_FILE"                           "$TARGET/scripts/quality/setup-rubric.tsv"
 fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test_lanes.py" "$TARGET/tests/unit/test_lanes.py"
@@ -434,7 +444,25 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/tools.sha256"        "$TARGET/scripts/quality/tools.sha256"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/external_sources.py" "$TARGET/scripts/quality/external_sources.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/derive_importlinter.py" "$TARGET/scripts/quality/derive_importlinter.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_port_contracts.py" "$TARGET/scripts/quality/check_port_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_test_integrity.py" "$TARGET/scripts/quality/check_test_integrity.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_fit.py"         "$TARGET/scripts/quality/check_fit.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_records.py"    "$TARGET/scripts/quality/check_records.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/render_records.py"   "$TARGET/scripts/quality/render_records.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_page.py"       "$TARGET/scripts/quality/check_page.py"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/artefact_checks.py"  "$TARGET/scripts/quality/artefact_checks.py"
+# The record queries (D-10): run on `make records-rdf` output.
+if [[ "$CODE" -eq 1 ]]; then
+  for q in "$TPL"/quality/records-*.rq; do render "$q" "$TARGET/scripts/quality/${q##*/}"; done
+fi
+
+# The architecture source folder (design D-6): every tier, except Script without docs.
+if [[ "$SCRIPT" -eq 0 || "$WITH_DOCS" -eq 1 ]]; then
+  while IFS= read -r f; do
+    rel="${f#"$TPL"/architecture/}"; render "$f" "$TARGET/architecture/$rel"
+  done < <(find "$TPL/architecture" -type f)
+fi
 
 # ---- 3. top-level package skeleton (NO src/) ------------------------------
 # doc-only repos carry no Python package, no tests, no model.
@@ -452,16 +480,16 @@ for layer in domain adapters services; do pyinit "$PACKAGE/commons/$layer"; done
 pyinit "$PACKAGE/commons"
 fi
 
-# Conditional model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
+# Conditional architecture/model/ (R5): the PRODUCT archetype scaffolds a LinkML model dir + the
 # generate-models bridge. The model SOURCE and `make generate-models` are owned by the
 # conceptual-modelling skill — project-setup only lays down the home and a seed schema.
 if [[ "$PRODUCT" -eq 1 && "$SCRIPT" -eq 0 ]]; then
-  keepdir "model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
-  schema_seed="$TARGET/model/schema.yaml"
+  keepdir "architecture/model" "LinkML conceptual model lives here. \`make generate-models\` renders targets (Pydantic, JSON Schema, OWL, SHACL). Owned by the conceptual-modelling skill."
+  schema_seed="$TARGET/architecture/model/schema.yaml"
   if [[ "$DRY_RUN" -eq 1 ]]; then
-    [[ -e "$schema_seed" ]] && echo "  = keep   model/schema.yaml" || echo "  + create model/schema.yaml (LinkML seed)"
+    [[ -e "$schema_seed" ]] && echo "  = keep   architecture/model/schema.yaml" || echo "  + create architecture/model/schema.yaml (LinkML seed)"
   elif [[ -e "$schema_seed" && "$FORCE" -ne 1 ]]; then
-    [[ "$SKIP_EXISTING" -eq 1 ]] && echo "  skip (exists): model/schema.yaml" || echo "  kept existing model/schema.yaml"
+    [[ "$SKIP_EXISTING" -eq 1 ]] && echo "  skip (exists): architecture/model/schema.yaml" || echo "  kept existing architecture/model/schema.yaml"
   else
     cat > "$schema_seed" <<EOF
 # LinkML conceptual model for $PROJECT_NAME (the living, representation-agnostic domain source).
@@ -481,7 +509,7 @@ classes:
   Thing:
     description: Replace with the first real domain entity.
 EOF
-    echo "  wrote model/schema.yaml (LinkML seed — see conceptual-modelling)"
+    echo "  wrote architecture/model/schema.yaml (LinkML seed — see conceptual-modelling)"
   fi
 fi
 
@@ -517,6 +545,7 @@ fi  # CODE
 if [[ "$CODE" -eq 1 ]]; then
 render "$TPL/tests/conftest.py"             "$TARGET/tests/conftest.py"
 render "$TPL/tests/changed.py"              "$TARGET/tests/changed.py"
+render "$TPL/tests/mutate_changed.py"       "$TARGET/tests/mutate_changed.py"
 if [[ "$SCRIPT" -eq 1 ]]; then
   render "$TPL/tests/unit/test_smoke.py"    "$TARGET/tests/test_smoke.py"
   pyinit "tests"
@@ -559,7 +588,7 @@ fi
 # ---- 5. agentic layer (AGENTS.md canonical) + spine (openspec/) ---------------
 scaffold_agentic
 if [[ "$SCRIPT" -eq 1 ]]; then
-  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
+  echo "NOTE: Script tier skeleton: no openspec/, .importlinter, layer or commons folders, architecture/model/, tests/unit|feature|e2e|integration|manual, MEMORY.md or CI workflow; one tests/test_smoke.py. Re-run with --assurance standard for the full skeleton."
 else
   scaffold_openspec
 fi
@@ -589,6 +618,7 @@ if [[ "$WITH_DOCS" -eq 1 ]]; then
   render "$TPL/docs/antora-playbook.yml.tmpl"       "$TARGET/docs/antora-playbook.yml"
   render "$TPL/docs/antora-playbook.local.yml.tmpl" "$TARGET/docs/antora-playbook.local.yml"
   render "$TPL/docs/antora.yml.tmpl"                "$TARGET/docs/antora.yml"
+  render "$TPL/docs/stage_use_cases.py"             "$TARGET/docs/stage_use_cases.py"
   render "$TPL/docs/package.json.tmpl"              "$TARGET/docs/package.json"
   while IFS= read -r f; do
     rel="${f#"$TPL"/docs/}"; render "$f" "$TARGET/docs/$rel"

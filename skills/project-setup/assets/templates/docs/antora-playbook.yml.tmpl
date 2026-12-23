@@ -7,7 +7,7 @@ site:
 content:
   sources:
     - url: https://github.com/<<GITHUB_ORG>>/<<PROJECT_SLUG>>.git
-      start_path: docs
+      start_paths: [docs, architecture]
       branches: [<<DEFAULT_BRANCH>>]
       tags: []
       edit_url: false
@@ -39,3 +39,5 @@ antora:
     # Lunr full-text search index (wired into the supplemental-ui search box).
     - require: '@antora/lunr-extension'
       snippet_length: 250
+    # Runs the copy step of a component's descriptor (docs/antora.yml: the use case pages).
+    - require: '@antora/collector-extension'

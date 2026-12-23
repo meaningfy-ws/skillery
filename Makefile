@@ -1,4 +1,4 @@
-.PHONY: install validate validate-quiet lint test mods validate-spine fix-spec-links bundles skill-inventory roadmap branches worktree-setup
+.PHONY: install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -32,6 +32,14 @@ bundles:
 test:
 	. .venv/bin/activate && python -m pytest tests/ -q -n auto
 
+# prototype-static / prototype-e2e = the gates of the product-discovery template: need Node 22, so
+# their files are not test_*.py and `test` does not collect them (CI: jobs validate, prototype-e2e).
+prototype-static:
+	. .venv/bin/activate && python -m pytest tests/prototype/static_gates.py -q
+
+prototype-e2e:
+	. .venv/bin/activate && python -m pytest tests/prototype/browser_gate.py -q
+
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:
 	node --test --experimental-strip-types 'mods/*/lib/*.test.ts' 'mods/*/*.test.ts'
@@ -44,11 +52,17 @@ mods:
 skill-inventory:
 	. .venv/bin/activate && python -m tools.skill_inventory
 
-# roadmap = regenerate docs/development/roadmap.md and roadmap.html from openspec/roadmap.yaml and
-# the change folders; exits 1 and writes nothing on a source error. Freshness of both pages is
+# roadmap = regenerate docs/development/roadmap.html from openspec/roadmap.yaml and
+# the change folders; exits 1 and writes nothing on a source error. Freshness of the page is
 # enforced by tests/test_roadmap.py and tests/test_roadmap_page.py.
 roadmap:
 	. .venv/bin/activate && python -m tools.roadmap
+
+# artefact-overview = regenerate docs/development/architecture-artefacts.md from the scaffold's
+# registry of artefacts; exits 1 and writes nothing on a registry problem. Freshness enforced by
+# tests/test_artefact_overview.py.
+artefact-overview:
+	. .venv/bin/activate && python -m tools.artefact_overview
 
 # branches = the branch and worktree census: reports duplicate, prefix, archived, orphan, unpushed,
 # dirty and merged strays; changes nothing, exits 0 (owner: meaningfy-git-workflow).

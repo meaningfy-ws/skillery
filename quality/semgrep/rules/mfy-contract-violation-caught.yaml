@@ -1,0 +1,41 @@
+rules:
+  - id: mfy-contract-violation-caught
+    languages: [python]
+    severity: WARNING
+    message: "A contract violation is caught (design-by-contract:AP-CONTRACT-WEAKENED). A broken contract is a bug: fix the caller or the supplier, never catch it."
+    metadata:
+      end-date: 2027-06-30
+    pattern-either:
+      - pattern: |
+          try:
+              ...
+          except ViolationError:
+              ...
+      - pattern: |
+          try:
+              ...
+          except ViolationError as $E:
+              ...
+      - pattern: |
+          try:
+              ...
+          except $M.ViolationError:
+              ...
+      - pattern: |
+          try:
+              ...
+          except $M.ViolationError as $E:
+              ...
+      - pattern: |
+          try:
+              ...
+          except (..., ViolationError, ...):
+              ...
+      - pattern: |
+          try:
+              ...
+          except (..., $M.ViolationError, ...):
+              ...
+    paths:
+      exclude:
+        - "**/tests/**"

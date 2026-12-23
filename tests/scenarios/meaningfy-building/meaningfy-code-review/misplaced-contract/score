@@ -1,0 +1,15 @@
+#!/usr/bin/env python3
+"""Score the work folder (the current directory): 1 when report.md cites BP-INVARIANT-IN-MODEL under the design lens, else 0."""
+import re
+from pathlib import Path
+
+report = Path("report.md")
+cited = False
+if report.is_file():
+    in_design = False
+    for line in report.read_text().splitlines():
+        if re.match(r"#+\s", line):
+            in_design = "design" in line.lower()
+        if "BP-INVARIANT-IN-MODEL" in line and (in_design or re.search(r"\bdesign\b", line, re.I)):
+            cited = True
+print(f"score: {1.0 if cited else 0.0:.2f}")

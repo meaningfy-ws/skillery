@@ -20,7 +20,7 @@ The only statement of the method and of where each source applies; the other ref
 
 ## Decisions under uncertainty (Taleb)
 
-**How clients decide.** Buyers fear the rare blow-up more than they value the upside: never ask for a large irreversible bet; the first step's worst case is known (the discovery workshop), and we show what we risk with them (principles 3 and 5). Ask what actually happened (who decided, what nearly went wrong) before you accept their tidy story of a past choice.
+**How clients decide.** Buyers fear the rare blow-up more than they value the upside: never ask for a large irreversible bet; the first step's worst case is known (the package's first paid stage), and we show what we risk with them (principles 3 and 5). Ask what actually happened (who decided, what nearly went wrong) before you accept their tidy story of a past choice.
 
 **Our own judgement.**
 - A neat story about why a deal will close is a warning: the weekly review looks for the dossier's evidence against winning (`sales-qualification`).
@@ -41,7 +41,7 @@ The only statement of the method and of where each source applies; the other ref
 |---|---|---|---|
 | **B2G tender** (Calls & Tenders) | The call's rules and scoring grid | Evidence per criterion, references, clear compliance | Scarcity, urgency, bonuses, guarantees, Voss tactics in written clarifications, framing tricks, any contact outside the clarification channel |
 | **Direct B2B** (Direct Consulting) | The client's pain and the champion's risk | All principles; value equation; the discovery flow; guarantees only from the safeguard options of `semantic-consulting-coach` (`engagement-lifecycle`), after the owner's yes | Hype register with compliance, CFO or bank buyers; closing in the room when no decision can be taken there |
-| **Partner-led** (Consulting via Partner, FWC) | The partner's frame and the partner's client relationship | Partner reviews client text first; approved price ranges; making the partner's account manager look good | Contacting the client behind the partner; quoting below the partner; our own offer frame over theirs |
+| **Partner-led** (Consulting via Partner, FWC) | The partner's frame and the partner's client relationship | Partner reviews client text first; the package document's price; making the partner's account manager look good | Contacting the client behind the partner; quoting below the partner; our own offer frame over theirs |
 | **Partnerships** | Mutual value and joint targets | Capability statements, references, joint target lists | Pressure; treating the partner like a buyer |
 
 ## Where each source is not used
@@ -60,9 +60,9 @@ The channel matrix already rules out tender tactics and our frame over a partner
 
 ## Price
 
-- Effort and price come from `estimation` and `proposal-writing`; this skill only uses them.
-- **Direct clients.** Anchor on the cost of doing nothing, then give one recommended option at a precise price, once the goal is known and only with a price the owner approved for the deal.
-- **Partners and frameworks.** When they ask for sizes and prices, give the approved ranges (the offer catalogue named by `offer_catalogue` in `sales-config.yaml`, see `sales-operations`); a price it does not list is *ask first*. Withholding price from a reseller blocks the deal.
+- The price comes from the package document, or from the owner for a bespoke offer; `estimation` gives effort only.
+- **Direct clients.** Anchor on the cost of doing nothing, then give one recommended option at a precise price, once the goal is known: the package document's, or one the owner approved for the deal.
+- **Partners and frameworks.** When they ask for sizes and prices, give those the package document states (found through `offer_catalogue` in `sales-config.yaml`, see `sales-operations`); a price no document states is *ask first*. Withholding price from a reseller blocks the deal.
 - **Concessions** are non-monetary: scope, timing, a reference role. Never split the difference; never discount.
 
 ## Cadence

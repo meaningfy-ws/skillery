@@ -13,18 +13,18 @@ metadata:
 
 # Living Specification
 
-Corrects two mistakes: a fact written in three places that drift apart, and an artefact an agent
-derived that is treated as true before its owner has read it.
+Corrects two mistakes: a fact written in three places that drift apart, and an agent-derived
+artefact treated as true before its owner has read it.
 
 ## Quick Start
 
 "Customers may give a nickname", a SMALL shape. Consulted: DR-1 to DR-3, ADR-0001 to ADR-0004, the
 L2 view, the `customer` schema. Questions 1 and 2 are no, question 3 is yes.
 
-1. Write to `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
-2. Under What Changes in `proposal.md`: "`customer` schema: optional `nickname` slot, ride-along".
+1. In `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
+2. Under What Changes in `proposal.md`: `` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``.
 
-An architect derives UC-W1 to UC-W3 from the owner's story. No PLAN cites them until
+An architect derives UC-W1 to UC-W3 from the owner's story. No PLAN cites them before
 `read-back: UC-W1, UC-W2, UC-W3 · the owner · 2026-12-21` is in the deriving change's `inputs/qa.md`.
 
 ## Rules
@@ -38,14 +38,18 @@ restate.
 
 | Kind of fact | Home | Owner |
 |---|---|---|
-| Required behaviour as SHALL statements and scenarios | `openspec/specs/` | `spec-stewardship` |
-| Required behaviour as use cases; drivers, ADRs, C4 views, contracts, the catalogue | the architecture records | `architecture` |
+| Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
+| Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
+| Stakeholders, drivers, ADRs, contracts, components, nodes, screens, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
-| Risks, a PLAN's invariants | the PLAN | `epic-planning` |
+| A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |
 | Orientation | `openspec/config.yaml` `context:`; a memory file is a pointer index | `spec-stewardship`, `project-setup` |
 
-Say only what is true today: a later EPIC may move a home.
+Say only what is true today; a later EPIC may move a home.
+
+Which artefact is a source, who reads it back and what checks it: the registry `artefacts.csv` that
+`project-setup` scaffolds.
 
 ### The four lifetimes
 
@@ -58,22 +62,28 @@ Say only what is true today: a later EPIC may move a home.
 
 A statement is one of draft, planned or present. Draft: derived, not read back. Planned: read back,
 and names the change that realises it. Present: true now. Marking planned versus present is
-`clarity-gate`'s lightweight check.
+`clarity-gate`'s lightweight check. At the archive a planned row replaces the present row of its id,
+or becomes present; `spec-stewardship` runs the step.
+
+### Changing the source
+
+A change never edits a present row: it adds a planned row of the same id. It names each source file
+it edits, a file a present row names included, and each its archive touches, in a decision line of
+its `design.md`. A planned row replaces or becomes the present row when the change it names is
+archived. A new ADR replaces a present one by `supersedes`.
 
 ### Read-back
 
 An artefact an agent derived from the owner's story is draft until its reader has read it. Record
 one line in the deriving change's `inputs/qa.md`: `read-back: <artefact or ids> · <reader> · <date>`.
 A PLAN cites no draft under Records touched. For the model, `conceptual-modelling`'s domain-expert
-review counts as the reading. Show the draft as `live-conversation`'s confirmation. Who verifies and
-who validates is `test-strategy`'s.
+review counts as the reading. Show the draft as `live-conversation`'s confirmation.
 
 ### Fit test and ride-along
 
-At intake, and on each requirement a round brings, the fit test asks four questions in order and
-stops at the first yes:
+At intake and on each new requirement, ask in order, stopping at the first yes:
 
-1. Does it contradict a driver or an accepted ADR, or need a new container or external system in the
+1. Does it contradict a driver or a planned or present ADR, or need a new container or external system in the
    C4 views? An architecture shape first.
 2. Does it need a new or changed concept, or break an invariant or a contract? A modelling shape; an
    architecture shape for a contract.
@@ -86,8 +96,9 @@ drivers, ADRs or C4 views writes `consulted: none`. An answer of architecture or
 that shape its own EPIC, named in `Starts after:`.
 
 A ride-along adds an optional field, slot or contract field, removes nothing, narrows no range and
-makes no slot required. It is declared under What Changes in `proposal.md`, marked ride-along, with
-no **BREAKING** mark. Any other model or contract change gets its own shape first.
+makes no slot required. Declare it under What Changes in `proposal.md` as a line
+`` `<file>`: ride-along ``, then the element (`<file>`: the full path, or the path below
+`architecture/model/`), with no **BREAKING** mark. Any other model or contract change gets its own shape first.
 
 ### Common mistakes
 
@@ -96,7 +107,7 @@ no **BREAKING** mark. Any other model or contract change gets its own shape firs
 | Stating a target home | It may be cut or re-shaped | State today's home and its owner |
 | Restating verify and validate | Two copies drift | Cite `test-strategy` |
 | Making room by deleting a rule from a full skill | The rule is lost | Cut text stated twice |
-| Recording a read-back as a field in the artefact | The artefact is not the record | One `read-back:` line in `inputs/qa.md` |
+| Recording a read-back as a field in the artefact (a record row's `read_by` and `read_on` excepted) | The artefact is not the record | One `read-back:` line in `inputs/qa.md`; a row's `read_by` and the page's record do not replace it |
 
 ## Before you hand over
 

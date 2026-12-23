@@ -63,7 +63,7 @@ Before any write, read the write rules of `sales-pipeline-custody`. Writing the 
 5. **Score the attention block.** For client deals, the five Ps from MEDDPICC: every P sourced or OPEN, the OPEN count, the band, any explicit ask, any disqualifier. Read `references/five-ps.md` when scoring a client deal: it adds the rubric, the scoring rules, the disqualifiers and the bands. For partnerships and tenders, the rubric of the route in `sales-pipeline-custody`. Hand the score to `sales-pipeline-custody` for the stars.
 6. **Risk and blame.** Write down what could go wrong *for the champion* if they choose us, and the cover we give.
 7. **The offer.**
-   - Pick the lead offer on the ladder (owned by `semantic-consulting-coach`, `engagement-lifecycle`), with at most one fallback.
+   - Pick the lead offer among the stages the package document states (read as `semantic-consulting-coach`, `commercial-offerings`, says), with at most one fallback.
    - Name the step in the client's words.
    - Write the value-equation line, *why us vs. the alternative* (including doing nothing or doing it in-house), and the objection drivers. Read `references/value-equation.md` when writing risk and blame or the offer: it adds the value equation, the champion's risks and our cover, the limits on guarantees and commercial terms, and the objection drivers.
    - Offers come from the services catalogue and the offer projects; never invent an offer.
@@ -108,8 +108,8 @@ Before any write, read the write rules of `sales-pipeline-custody`. Writing the 
   is the question, never a close.
 - **The summary opens in words.** A score or star code as the first line makes the owner open the
   rubric to decode it.
-- **No guarantee, bonus or price is decided here.** They belong to the commercial owners named below
-  and are *ask first* in any draft.
+- **No guarantee, bonus or price is decided here.** A guarantee or bonus is *ask first* in any
+  draft; so is a price the package document does not state.
 
 ## Boundary & Related Skills
 
@@ -118,10 +118,10 @@ five-P verdict, bands and disqualifiers; evidence grading for deal facts; the va
 and blame and the objection drivers; the research checklist.
 
 **Does NOT own:** companies, people and profiles (`sales-accounts`); stars, stages and every Odoo
-write (`sales-pipeline-custody`); the offer ladder and safeguard options (`semantic-consulting-coach`,
-`engagement-lifecycle`); the consultant's coaching posture and the go/no-go after a first
+write (`sales-pipeline-custody`); the offer ladder and the price (the package document); safeguard
+options (`semantic-consulting-coach`, `engagement-lifecycle`); the consultant's coaching posture and the go/no-go after a first
 conversation (`semantic-consulting-coach`); objection types and answers in a conversation
-(`sales-conversations`); price (`estimation`); the proposal (`proposal-writing`).
+(`sales-conversations`); effort (`estimation`); the proposal (`proposal-writing`).
 
 **Related:** `sales-accounts`, `sales-pipeline-custody`, `sales-conversations`, `sales-operations`,
 `semantic-consulting-coach`, `proposal-writing`, `estimation`.

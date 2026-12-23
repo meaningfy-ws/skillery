@@ -17,7 +17,7 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
 | Checker | `verifier` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |
 | Adversarial tester | `implementer` with the tester brief | Declared (sonnet) | Opt-in, on its condition ([`stage-loop.md`](stage-loop.md), Prepare); from LARGE up right after the riskiest task |
-| UX designer | A general-purpose subagent with the design skills | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
+| UX designer | A general-purpose subagent with `product-discovery`, its prototype loop only, on an approved seed; a gap or a new screen goes to the lead as a question | `reviewer-merged` (inventory) | Screens in scope, any size (the UX review lens runs where the appetite's review set has `ux`, when screens changed) |
 
 The UX designer is the one general-purpose role; its model is the inventory's `reviewer-merged`
 (judgement work). Every model comes from `guardrails/assets/role-inventory.json` (`guardrails` §5).
@@ -164,9 +164,13 @@ evidence in `evidence/spike-<topic>.md`, and its code is not kept.
 > (or "none" and why), the test (new or existing), the method, failed on its first run (docstring
 > "found <defect id>" or "probe of <decision id>") + each failing test with what it shows +
 > Upstream findings, the result line, at most `<subagent_report_max_lines>` lines.
+> **Mutation** (`test-suite-care` `references/measuring.md`): only `tier = "critical"` (no profile = Standard), `mutation` not `off`, after the riskiest task (MEDIUM: if a `D-n` asks):
+> `make mutate-changed BASE=<base> HEAD=<head>` (brief's range ends). Report the stderr line as printed or `mutation: no, <reason>` (a condition or `make` fails); if undecided, untested, or
+> 0 killed and 0 survived, say why. A row per survivor: `<file:line> <mutant>: killed <test>`|`equivalent: <reason>`|`open`; over cap: lead's `.gates/<stage>-mutation.txt`: path, 3 counts, open rows.
+> **Optional, Critical tier only:** `make beartype-tests` (runtime types). A violation becomes a test; a tool error is one report line; it never blocks.
 
 A failing test is a finding: the lead decides it in step 4, under the floor. A failure in our library becomes an
-upstream issue, not a fix here. A report on a Python stage without its property rows is incomplete: the lead returns it and re-runs nothing.
+upstream issue, not a fix here. A report on a Python stage without its property rows is incomplete: the lead returns it and re-runs nothing. For mutation, the lead reads the rows file and returns a report with a missing row, ending or reason.
 
 ## Reviewer
 

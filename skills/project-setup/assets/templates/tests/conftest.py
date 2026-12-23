@@ -17,6 +17,7 @@ Markers must also be registered in ``pytest.ini`` under ``[pytest] markers``
 (with ``--strict-markers`` on) or pytest will error on an unknown marker.
 """
 
+import re
 from pathlib import Path
 
 import pytest
@@ -62,6 +63,23 @@ def pytest_collection_modifyitems(items: list[pytest.Item]) -> None:
             if directory in path:
                 item.add_marker(getattr(pytest.mark, marker))
                 break
+
+
+# A use case scenario id (UC-W1.E2a, UC-B1.1.MS) cites its source; it is not a test marker.
+_SCENARIO_ID = re.compile(r"UC-(W\d+|B\d+\.\d+)\.(MS|A\d+|E\d+[a-z])")
+
+
+@pytest.hookimpl(optionalhook=True)  # pytest still starts where pytest-bdd is not installed
+def pytest_bdd_apply_tag(tag: str) -> bool | None:
+    """Keep a scenario id tag from becoming a marker, which ``--strict-markers`` would reject.
+
+    Args:
+        tag: The Gherkin tag without its ``@``.
+
+    Returns:
+        ``True`` for a scenario id (handled), else ``None`` so the tag still becomes a marker.
+    """
+    return True if _SCENARIO_ID.fullmatch(tag) else None
 
 
 # ---------------------------------------------------------------------------

@@ -10,6 +10,7 @@ from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
 CHANGE_BUDGETS_FILE = "skills/clarity-gate/assets/change-budgets.json"
+TOLERANCE_PERCENT = 20  # rule P-0018: a PLAN may exceed the budget of its appetite by up to this much
 _SHAPED = ("proposal.md", "design.md", "tasks.md")
 
 
@@ -33,7 +34,7 @@ def _no_budget(appetite: str | None, proposal_text: str) -> str:
 
 def change_budget(repo: Path) -> CheckResult:
     """D-1: proposal.md + design.md + tasks.md of each active change, in bytes, stay within the budget of its
-    appetite. HUGE has no PLAN. Archived changes are skipped; no list exempts a change (D-2)."""
+    appetite plus TOLERANCE_PERCENT. HUGE has no PLAN. Archived changes are skipped; no list exempts a change (D-2)."""
     result = CheckResult()
     changes = repo / "openspec" / "changes"
     if not changes.exists():
@@ -63,10 +64,12 @@ def change_budget(repo: Path) -> CheckResult:
                                            "declare one appetite under ## Appetite in proposal.md"))
         else:
             size = sum((folder / n).stat().st_size for n in _SHAPED if (folder / n).exists())
-            if size > budgets[appetite]:
+            limit = budgets[appetite] * (100 + TOLERANCE_PERCENT) // 100
+            if size > limit:
                 result.findings.append(Finding(
                     where, None, f"{cid}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
-                    f"{budgets[appetite]}", "cut history and duplicates first, else re-shape with the owner"))
+                    f"{budgets[appetite]} plus {TOLERANCE_PERCENT}% ({limit})",
+                    "cut history and duplicates first, else re-shape with the owner"))
     return result
 
 

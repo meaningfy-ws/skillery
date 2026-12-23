@@ -87,7 +87,7 @@ The signal decides the conversion; the attention score decides what happens next
 
 ### The offer ladder in Odoo
 
-The ladder itself is owned by `semantic-consulting-coach` (`engagement-lifecycle`). In Odoo each step is its own deal, tagged *Offer: Discovery workshop*, *Offer: Proof of Value* or *Offer: Scaling*; when a step is won, propose the next step as a new deal. Name a step in the client's words where the client has its own name for it.
+The ladder itself comes from the package document (`semantic-consulting-coach`, `commercial-offerings`). In Odoo each step is its own deal, tagged *Offer: Discovery workshop*, *Offer: Proof of Value* or *Offer: Scaling*; when a step is won, propose the next step as a new deal. Name a step in the client's words where the client has its own name for it.
 
 ### Rot and exit criteria
 
@@ -163,7 +163,7 @@ The goal verifier checks each work item against these criteria.
 lifecycle; stars, next actions, closing dates and attention filters; the Odoo read/write
 conventions; the write rules and the write policy of every sales skill.
 
-**Does NOT own:** the offer ladder (`semantic-consulting-coach`, `engagement-lifecycle`); deal
+**Does NOT own:** the offer ladder (the package document); deal
 scoring, the dossier and the five Ps (`sales-qualification`); identity and profiles
 (`sales-accounts`); runs and run notes (`sales-operations`); drafts and conversations
 (`sales-conversations`); the decision card (`executive-communication`); generic agent safety

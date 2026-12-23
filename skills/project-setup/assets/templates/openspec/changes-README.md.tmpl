@@ -10,7 +10,8 @@ Each in-flight unit of work is a directory `openspec/changes/<id>/` carrying the
 | `inputs/` | **seed inputs** (briefs, notes, codebase analysis) | preserved, never groomed |
 
 Implement with `/opsx:apply` (tracks `tasks.md`). `/opsx:sync` / `/opsx:archive` merge the spec
-deltas into `openspec/specs/` (the durable truth) and move the change under `archive/`.
+deltas into `openspec/specs/` and move the change under `archive/`. The durable truth is the use cases in
+`architecture/use-cases/`, and `openspec/specs/` for a spec no `use-cases.csv` row names.
 
 **Golden thread (cite your parent):** `tasks.md` cites its EPIC id on the first line; specs cite
 their capability; commits reference the change id.

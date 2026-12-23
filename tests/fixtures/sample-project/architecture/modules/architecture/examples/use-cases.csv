@@ -1,0 +1,4 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,refines
+UC-W1,A client sends a request and gets an answer,present,,Maria Ionescu,2026-12-21,reviewed,The use case file reads as the client sees it.,architecture/use-cases/process-request/spec.md,
+UC-B1.1,The service validates the request before it answers,present,,Maria Ionescu,2026-12-21,reviewed,The use case file reads as the service sees it.,architecture/use-cases/process-request/spec.md,UC-W1
+UC-B1.2,The service counts requests per client,planned,add-rate-limit,Maria Ionescu,2026-12-21,reviewed,The use case file reads as the service sees it.,architecture/use-cases/process-request/spec.md,UC-W1

@@ -5,6 +5,24 @@
 
 ## MODIFIED Requirements
 
+### Requirement: A client's first paid purchase has no gate
+The engagement model SHALL offer two first paid purchases after presale: Discovery & Onboarding
+(sold in the stages and depths the package document in hand states) and direct-to-build. A client
+SHALL be able to buy a build contract directly, without first completing Discovery & Onboarding;
+direct-to-build's precondition SHALL be an input condition (requirements/use-case elicitation done at
+the start of the build contract), not a gate.
+
+#### Scenario: A client wants to buy a build contract directly
+- **WHEN** a client already knows what they want and asks for a build contract without having bought
+  Discovery & Onboarding
+- **THEN** the model permits selling the build contract directly, with the use-case elicitation done
+  at the start of that contract
+
+#### Scenario: A gate is found requiring Discovery & Onboarding before build
+- **WHEN** a document states that a build engagement is valid only once Discovery & Onboarding is
+  complete
+- **THEN** the document is out of conformance with this requirement and the gate MUST be removed
+
 ### Requirement: A fixed-frame stage has a safeguards mechanism
 A stage that a package sells at a fixed price and duration SHALL carry a safeguards mechanism:
 when agreed outcomes cannot be reached in the agreed duration for reasons outside Meaningfy's

@@ -37,9 +37,10 @@ thing that must be true?".
 - **B2B vs B2G:** "Does this discovery fit the procurement rules, or are you working for free inside
   a tender?" · "Who in the consortium owns the client relationship after delivery?"
 - **Free → paid boundary:** "Is this client in orientation or decision, and are you charging
-  accordingly?" · "Which of these questions are you about to answer for free that belong in a paid
-  Proof of Value?" · "What would the Decision Package need to contain for them to commit safely?" ·
-  "Where are you explaining to persuade, when you could be proposing the Proof of Value?"
+  accordingly?" · "Which of these questions are you about to answer for free that belong in the paid
+  decision stage of the package in hand?" · "What would the decision deliverable, where the package
+  names one, need to contain for them to commit safely?" ·
+  "Where are you explaining to persuade, when you could be proposing the paid stage?"
 
 ## Negotiation and communication
 

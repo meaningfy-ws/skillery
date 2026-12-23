@@ -33,6 +33,8 @@ class EpicRow:
     stages_total: int
     implemented: bool  # archived: its section lists it in the implemented group, not in its own
     state: str = ""  # what the change's hand-over says was done; empty without one
+    branch: str | None = None  # `feature/<id>`; none once archived
+    branch_href: str | None = None  # the branch's pull requests on GitHub, when the file names the repository
 
 
 @dataclass(frozen=True)
@@ -41,7 +43,7 @@ class Entry:
 
     date: str
     id: str
-    summary: str  # from the roadmap file; empty when the roadmap no longer lists it
+    summary: str  # the proposal's title, else the yaml summary; empty when the roadmap no longer lists it
     href: str  # relative to the page
 
 

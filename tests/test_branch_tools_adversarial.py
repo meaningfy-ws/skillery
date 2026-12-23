@@ -17,6 +17,12 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+import stubs
+
+# A `claim` that is a symlink to a file: on Windows only a privileged account or Developer Mode makes one.
+file_symlinks = pytest.mark.skipif(not stubs.can_symlink_files(),
+                                   reason="this Windows account may not create a symlink to a file")
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
 CENSUS = SCRIPTS / "census.py"
@@ -127,7 +133,7 @@ def test_truncated_claim_file_is_unknown_not_free(wt, live_pids):
     assert claim_cli(wt, "take", "build", pid=live_pids[1]).returncode == 1
 
 
-@pytest.mark.xfail(strict=True, reason="F-1 claim file with bytes that are not UTF-8 raises UnicodeDecodeError out of _parse")
+@pytest.mark.xfail(not stubs.WINDOWS, strict=True, reason="F-1 claim file with bytes that are not UTF-8 raises UnicodeDecodeError out of _parse")
 def test_claim_file_with_invalid_utf8_reads_unknown(wt, live_pids):
     claim_path(wt).write_bytes(b'{"kind": "build", "holder": "\xff\xfe"}')
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
@@ -143,13 +149,13 @@ def test_pid_infinity_reads_unknown_not_a_crash(wt, live_pids, raw):
     assert no_traceback(r) and r.returncode in (1, 2)
 
 
-@pytest.mark.xfail(strict=True, reason="F-2 a huge or negative pid reaches os.kill: OverflowError out of pid_alive")
+@pytest.mark.xfail(not stubs.WINDOWS, strict=True, reason="F-2 a huge or negative pid reaches os.kill: OverflowError out of pid_alive")
 @pytest.mark.parametrize("pid", [2**31, 2**70, -(2**70)])
 def test_pid_alive_of_out_of_range_pid_is_false(pid):
     assert wc.pid_alive(pid) is False
 
 
-@pytest.mark.xfail(strict=True, reason="F-2 a same-host claim with a huge pid crashes take (OverflowError in pid_alive)")
+@pytest.mark.xfail(not stubs.WINDOWS, strict=True, reason="F-2 a same-host claim with a huge pid crashes take (OverflowError in pid_alive)")
 def test_take_over_claim_with_huge_pid_does_not_crash(wt, live_pids):
     put_claim(wt, good(pid=10**30))
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
@@ -174,6 +180,7 @@ def test_show_survives_non_finite_time(wt, raw):
 
 # --- symlinks, directories, the worktree removed ------------------------------------------------------
 
+@file_symlinks
 def test_symlinked_claim_to_garbage_is_unknown_and_force_release_removes_only_the_link(wt, tmp_path):
     target = tmp_path / "elsewhere.txt"
     target.write_text("keep me")
@@ -183,6 +190,7 @@ def test_symlinked_claim_to_garbage_is_unknown_and_force_release_removes_only_th
     assert target.read_text() == "keep me" and not claim_path(wt).is_symlink()
 
 
+@file_symlinks
 def test_take_over_a_dangling_symlink_does_not_write_through_it(wt, tmp_path, live_pids):
     target = tmp_path / "outside" / "victim"
     claim_path(wt).symlink_to(target)
@@ -411,7 +419,7 @@ def test_census_survives_a_claim_with_infinite_pid(wt):
     assert no_traceback(r) and r.returncode in (0, 2)
 
 
-@pytest.mark.xfail(strict=True, reason="F-1 census.read_claims: an invalid-UTF-8 claim file aborts the whole census with UnicodeDecodeError")
+@pytest.mark.xfail(not stubs.WINDOWS, strict=True, reason="F-1 census.read_claims: an invalid-UTF-8 claim file aborts the whole census with UnicodeDecodeError")
 def test_census_survives_a_claim_with_invalid_utf8(wt):
     claim_path(wt).write_bytes(b"\xff\xfe\x00")
     r = subprocess.run([sys.executable, str(CENSUS), "--repo", str(wt), "--summary"],
@@ -454,11 +462,12 @@ def test_census_with_hostile_branch_and_worktree_names_runs_nothing(wt, tmp_path
     assert r.returncode == 0 and no_traceback(r), r.stderr
     assert not (tmp_path / "PWN").exists() and not (wt / "PWN").exists()
     assert "PREFIX fix/q" in r.stdout
-    assert f"DIRTY {spaced} uncommitted changes" in r.stdout
+    assert f"DIRTY {spaced.as_posix()} uncommitted changes" in r.stdout
     assert "ORPHAN feature/$(touch${IFS}PWN)" in r.stdout
 
 
 @pytest.mark.xfail(strict=True, reason="F-10 `git worktree list --porcelain` prints a newline in a path raw: parse_worktrees splits the path and mislabels the worktree")
+@pytest.mark.skipif(stubs.WINDOWS, reason="a Windows path cannot hold a newline")
 def test_worktree_path_with_newline_is_one_worktree(wt, tmp_path):
     odd = tmp_path / "a\nbranch refs/heads/forged"
     git(wt, "worktree", "add", "-q", "-b", "feature/real", str(odd))

@@ -8,6 +8,7 @@ Proofs: INV-1 (what blocks), INV-3 (reads only), INV-4 (at most one block per ma
 it cannot name, never a raise), D-4 (the marker is the only write).
 """
 
+import importlib.util
 import json
 import os
 import subprocess
@@ -20,6 +21,7 @@ from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
 
 import gh_fake
+import stubs
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "skills/epic-delivery/scripts/stop-gate.py"
@@ -70,7 +72,7 @@ class Gate:
         self.fake = gh_fake.install(root, scenario)
         self.session = session
         self.transcript = write_transcript(root / "transcript.jsonl", list(commands), list(junk))
-        self.marker_dir = self.tmp / f"stage-gate-{os.getuid()}"
+        self.marker_dir = self.tmp / f"stage-gate-{load_gate().user_id()}"
 
     def marker(self, session=None) -> Path:
         return self.marker_dir / (session or self.session)
@@ -89,6 +91,13 @@ class Gate:
     def reads_only(self) -> bool:
         calls = self.fake.calls()
         return all(c[0] in ("pr", "api") and not FORBIDDEN & set(c) and (c[0] != "pr" or c[1] == "view") for c in calls)
+
+
+def load_gate():
+    spec = importlib.util.spec_from_file_location("stop_gate_script", SCRIPT)
+    module = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(module)
+    return module
 
 
 @pytest.fixture
@@ -262,7 +271,7 @@ def test_symlinked_marker_dir_is_not_followed(root):
     gate = Gate(root, stage(last_commit_files=["a.py"]))
     target = root / "elsewhere"
     target.mkdir()
-    gate.marker_dir.symlink_to(target)
+    stubs.link_folder(gate.marker_dir, target)
     out = gate.stop()
     assert "decision" not in out and "systemMessage" in out
     assert list(target.iterdir()) == []
@@ -273,16 +282,16 @@ def test_symlinked_marker_is_not_followed(root):
     gate = Gate(root, stage(last_commit_files=["a.py"]))
     gate.marker_dir.mkdir(mode=0o700)
     victim = root / "victim"
-    gate.marker().symlink_to(victim)
+    stubs.link_folder(gate.marker(), victim)
     gate.stop()
-    assert not victim.exists()
+    assert os.path.lexists(gate.marker()) and not victim.exists()
 
 
 def test_the_marker_is_the_only_write(root):
     """D-4: after a block, the only new file under TMPDIR is the marker; hooks start no session (INV-3)."""
     gate = Gate(root, stage(last_commit_files=["a.py"]))
     gate.stop()
-    created = sorted(str(p.relative_to(gate.tmp)) for p in gate.tmp.rglob("*"))
+    created = sorted(p.relative_to(gate.tmp).as_posix() for p in gate.tmp.rglob("*"))
     assert created == [gate.marker_dir.name, f"{gate.marker_dir.name}/{gate.session}"]
     assert gate.reads_only()
 
@@ -344,3 +353,41 @@ def test_inv4_blocks_at_most_one_plus_marker_deletions(events):
             blocks += blocked
         assert blocks <= 1 + deletions
         assert gate.reads_only()
+
+
+# --- Windows: no getuid; the folder is named for the user's SID and must be owned by the user ----
+
+windows = pytest.mark.skipif(os.name != "nt", reason="the Windows owner check")
+
+
+@pytest.fixture
+def private_tmp(tmp_path, monkeypatch):
+    monkeypatch.setenv("TMPDIR", str(tmp_path))
+    monkeypatch.setattr(tempfile, "tempdir", None)
+    return tmp_path
+
+
+@windows
+def test_windows_marker_folder_is_named_for_and_owned_by_the_user(private_tmp):
+    gate = load_gate()
+    path = gate.marker_path("s1", create=True)
+    assert gate.user_id().startswith("S-1-")
+    assert path == private_tmp / f"stage-gate-{gate.user_id()}" / "s1" and path.parent.is_dir()
+    assert gate.write_marker("s1") and gate.has_marker("s1")
+
+
+@windows
+def test_windows_folder_of_another_owner_is_not_trusted(private_tmp):
+    gate = load_gate()
+    assert gate.owned_by_user(private_tmp)
+    assert not gate.owned_by_user(Path(os.environ["SystemRoot"]))  # TrustedInstaller's
+
+
+@windows
+def test_windows_junction_marker_folder_is_not_followed(private_tmp):
+    gate = load_gate()
+    target = private_tmp / "elsewhere"
+    target.mkdir()
+    stubs.link_folder(private_tmp / f"stage-gate-{gate.user_id()}", target)
+    assert gate.marker_path("s1", create=True) is None
+    assert not gate.write_marker("s1") and list(target.iterdir()) == []

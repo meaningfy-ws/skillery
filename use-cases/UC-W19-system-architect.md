@@ -102,7 +102,5 @@ wrong in the build comes back through the lessons loop (`docs/development/lesson
 **Confidence:** high. The owner approved the first four sections on 2026-10-26, and the agent and
 its feature file exist.
 
-- Where do the architecture artefacts live in a project (`docs/architecture/`, Antora, Enterprise
-  Architect), and does `project-setup` scaffold that place?
 - What does the hand-over at step 6 consist of: an EPIC seed for an `epic-planner` session, or the artefacts
   alone?

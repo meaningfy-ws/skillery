@@ -17,7 +17,7 @@ Each P scores 0, 1 or 2, so the total is 0–10.
 | **Priority** | MEDDPICC *Initiative*, plus *Metrics* | no initiative | planned, unfunded | a named, funded programme (FAIR, data platform, AI, regulation) with a date |
 | **Power** | *Economic buyer* + *Champion* | unknown | champion, buyer unknown | champion and a named economic buyer, or the buyer themselves |
 | **Plan** | *Decision process* | "some day", or unknown | next fiscal year | this quarter or next |
-| **Fit** | *Offer*, the disqualifiers below, *Competition* | a disqualifier applies | partly | one domain, several systems, standards-minded; fits the discovery workshop |
+| **Fit** | *Offer*, the disqualifiers below, *Competition* | a disqualifier applies | partly | one domain, several systems, standards-minded; fits the first paid stage of a package we sell |
 
 ## Scoring rules
 

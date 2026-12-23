@@ -23,6 +23,9 @@ durable truth, grooming that truth, and keeping the cheap orientation index hone
 It does **not** author EPICs/PLANs (that is `epic-planning`) and does **not** define the schema or
 conventions (those are OpenSpec's and the `meaningfy` schema's) — it *runs* them.
 
+Where a project keeps `architecture/`, its records, use cases and model are truth this skill cares
+for (rule of change: `living-specification`).
+
 ## The change lifecycle (maps to the OpenSpec `/opsx` verbs)
 
 ```
@@ -36,7 +39,7 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 ```
 
 - **Archive is deterministic** — keep it out of the LLM-generation path. Run
-  `openspec validate --strict` first; archive blocks on invalid deltas.
+  `openspec validate --strict` first.
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
   reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
@@ -44,22 +47,46 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   Before the last merge, `proposal.md` is reconciled too: its reconciliation table rows final, each
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
+- **Records at archive.** With `architecture/`, run `make records-flip CHANGE=<id>` after
+  `openspec archive`; with use cases, at step 5 below. A change of `components.csv`, the flip
+  included, may rewrite `.importlinter`: the decision line names both.
 - **After archive, run `make fix-spec-links`.** The archive copies a delta's relative links into
   `specs/` verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links.
   The auto-fixer recomputes the depth; the validator's `broken_links` check is the safety net.
 - **Seed inputs survive.** `changes/<id>/inputs/` (and `evidence/`, when present) is preserved
-  with the archived change — never deleted or groomed (traceability).
+  with the archived change — never deleted or groomed.
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
   (`epic-delivery`).
 - **Close with the retrospective.** End the archive message with one line asking the person to type
   `/meaningfy-building:session-retrospective` for the archived change; the model never runs it.
 
+## Archiving in a project that keeps use cases
+
+The use cases live in `architecture/use-cases/`, and `openspec/specs/` holds its projection. A spec
+that a `use-cases.csv` row names is a use case, and a change that adds a use case adds its planned
+row. To archive:
+
+1. `make check-specs` passes and all is committed; then `openspec archive <change>`.
+2. `make specs-absorb CHANGE=<change>`. If it says the change is not archived, restore
+   `openspec/specs/` from git (new folders go), correct the delta and archive again.
+3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.
+4. In a new file, write the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its
+   White one's capability; found elsewhere, its block moves there.
+5. `make records-flip CHANGE=<id>` makes the planned rows present; in `use-cases.csv` a removed use case
+   loses its row, deleted by hand.
+6. `make specs-project`, then `make fix-spec-links`.
+
+To retire a whole use case file, delete its folder and rows and run `make specs-project`: OpenSpec
+refuses to remove a last requirement.
+
 ## Grooming the durable `specs/`
 
-- The durable truth is `openspec/specs/<capability>/spec.md` — the merged, machine-validated specs.
+- The durable truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec
+  no `use-cases.csv` row names.
 - Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder, keep
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
+- A planned row naming no open change is removed or claimed.
 - Brownfield changes are **delta-only**: `propose` the delta → `apply` → `archive`. Do not rewrite
   the whole spec; express the change as ADDED/MODIFIED/REMOVED/RENAMED.
 
@@ -67,12 +94,13 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 
 Per the spine decision (one EPIC is one OpenSpec change):
 
-- **Truth = `openspec/specs/`.** There is no bespoke `MEMORY.md`-as-truth.
+- **Truth = the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no
+  `use-cases.csv` row names.** There is no bespoke `MEMORY.md`-as-truth.
 - **Orientation = `openspec/config.yaml`'s `context:` field** (OpenSpec's native sink, injected into
   every artifact's instructions). Keep it short and current.
 - If a generated digest is ever wanted, **regenerate it deterministically** from `specs/` + open
-  changes **into `context:`** (like codegen, with a CI sync-check) — never hand-curate a parallel
-  index that silently diverges. Building that generator is deferred until it is proven needed.
+  changes **into `context:`** — never hand-curate a parallel
+  index. Building that generator is deferred until it is needed.
 
 ## The Rule of Divergence (stewardship view)
 
@@ -85,8 +113,12 @@ When reality and spec disagree, fix the **spec**, not by quietly editing code:
 ## The roadmap
 
 Where a repository keeps `openspec/roadmap.yaml`, that file is the order of record: initiatives, and
-per EPIC an id, a summary, `starts_after` and an optional appetite. It meets
+per EPIC an id, `starts_after`, an optional appetite and an optional summary. It meets
 `openspec/schemas/roadmap-schema.yaml`, which allows no position, score or date key.
+
+- **The text has one source:** the proposal's `# EPIC:` title, else the yaml summary, which an EPIC
+  without a title needs. A shaped EPIC's summary is not shown, so put what only it says in the
+  initiative's `notes`.
 
 - **Positions are derived**, first match wins: `archived <date>`, `delivered`, `delivering stage <k>
   of <m>`, `gated <score>`, `planned`, `shaped`, `sliced`, `candidate`. Never type one.

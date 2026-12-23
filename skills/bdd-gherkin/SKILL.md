@@ -60,8 +60,9 @@ Scenario Outline: <description>
 
 - [ ] Every task in the breakdown has feature coverage.
 - [ ] **Where a UC catalogue exists:** every UC Main Success Scenario, Alternate Scenario, and
-      Extension has ≥1 scenario, and every scenario traces back to a UC id (`UC-W1`, `UC-B1.1`) — no
-      untraceable, invented behaviour.
+      Extension has ≥1 scenario, and every scenario carries its use case scenario id as a tag
+      (`@UC-W1.E2a`), or, where the test configuration does not accept such a tag, at the start of the
+      scenario's name — no untraceable, invented behaviour.
 - [ ] Every test-case-spec row and every error-matrix row has a scenario.
 - [ ] `Scenario Outline` used wherever multiple data variations apply.
 - [ ] One `Examples:` row per equivalence class or boundary; no two rows in one class.

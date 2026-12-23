@@ -39,9 +39,9 @@ What you derive is draft until read back (`living-specification`).
    drivers: it adds the questions per area, what is not a driver, the traceability chain and the
    twelve-box checklist.
 2. **Use cases.** Write the White/Blue catalogue. Read `references/use-cases-cockburn.md` when
-   writing or reviewing a use case: it adds the two levels, the DRY rule, numbering, the canonical
-   skeleton and the derivation mapping to Gherkin. Copy the skeletons from
-   `assets/use-case-template-white.adoc` and `assets/use-case-template-blue.adoc`.
+   writing or reviewing a use case: it adds the two levels, the DRY rule, the use case file and the
+   derivation mapping to Gherkin. Copy the skeletons from
+   `assets/use-case-template-white.md` and `assets/use-case-template-blue.md`.
 3. **Contracts.** Specs first (OpenAPI, AsyncAPI, JSON Schema or Protobuf for internal messages,
    domain structures from the conceptual model), then ADRs, then diagrams that reference the specs;
    L1–L2 hold no contract detail.
@@ -53,11 +53,10 @@ What you derive is draft until read back (`living-specification`).
 5. **Decide.** An ADR per significant decision (below), from `assets/ADR_TEMPLATE.md`.
 6. **Domain.** The domain model is `conceptual-modelling`'s; contracts and views name only concepts it holds.
    The adversarial read (`adversarial-reader`, as the engineer who must build on this architecture) runs once, at the exit of `domain` (or at the exit of the last phase the run reaches), on the views and ADRs, against the criteria of `use-cases`, `c4` and `decide`; inputs: the business context document (`guardrails` `references/adversarial-reader.md` §7).
-7. **Verify and trace.** Each endpoint is realised by a container or component; the deployment
-   view places the containers; mark which decisions are stable and which may change. Read
+7. **Verify and trace.** Each endpoint is realised by a container or component; the deployment view is `nodes.csv` and each component's `runs_on`; mark which decisions are stable and which may change. Read
    `references/architecture-index-page.md` when writing the architecture document or validating
    the design: it adds the index page's shape, a library's consumer needs, and the walkthrough and
-   spike to pass before an ADR is Accepted.
+   spike to pass before an ADR is planned.
 
 ## Rules
 
@@ -76,6 +75,8 @@ accept Y"). If premature, say so and list what must be decided first. House defa
 provider realises it; entity evolution is tracked by monotonic versions, not status fields.
 
 **The architecture shape.** A shape of kind `architecture` (`epic-planning`) answers its drivers with decisions. Its PLAN states the drivers with numbers, the decisions as questions, the use cases in scope and the constraints; it produces drivers, use cases, contracts, ADRs with Confirmation, walkthrough evidence and spike results, never production code. Done when the walkthrough passes every use case step and every driver has a decision with its Confirmation; the developer validates it there; `system-architect` runs it.
+
+**Records.** Stakeholders, drivers, decisions, contracts, components, nodes, rules, and risks with debts and threats are rows of the `architecture/` tables in `quality/architecture-records/records.yaml`, checked by `make check-records`; their links are relation cells, not prose; `read_by` is a person on `architecture/readers.txt`, never an agent. Fill or change a present row's cell by a planned row beside it. A development change does not edit `risks.csv`: a `RISK-n` that outlives the archive is written as an `RK` row, then its only home, by a follow-up change after it. An Enterprise Architect model is a view of them.
 
 **Diagrams.** Draw one only if it answers one C4 question and backs a decision; skip one that
 mixes levels or carries meaning in prose labels; unclear scope → an ADR instead. Review a diagram
@@ -99,13 +100,13 @@ by its C4 level, notation, semantic misuse, what to remove or add, the corrected
 | Does each diagram answer exactly one C4 question in its level's notation? | Mixed levels | Split it per the checklist |
 | Does every Blue use case refine one White and restate nothing? | DRY broken | Cut the repeated contract |
 | Does each ADR have options, consequences and a Confirmation? | Not reviewable | Complete it from the template |
-| Has the walkthrough passed every ADR marked Accepted? | Premature acceptance | Set it back to Proposed |
+| Has the walkthrough passed every planned or present ADR? | Premature acceptance | Set its row to draft |
 
 ## Boundary & Related Skills
 
 **This skill owns** system and solution design: C4 levels, ArchiMate/UML/BPMN notation, ADRs, the
 use case catalogue, the architecture index page and the external contracts (OpenAPI/AsyncAPI/LinkML
-as a notation). It is the single source of authority for the ADR template: any other skill or doc
+as a notation). Any other skill or doc
 that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 
 **It does not own** code structure inside a service (`cosmic-python`), where architecture files live

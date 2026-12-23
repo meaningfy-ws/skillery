@@ -2,6 +2,8 @@ rules:
   - id: mfy-free-string-key
     languages: [python]
     severity: WARNING
+    metadata:
+      end-date: 2027-06-30
     message: "Free string used as a key (cosmic-python:AP-FREESTR-ANYLAYER). Use a constant or an enum."
     pattern-either:
       - pattern: $X["..."]

@@ -10,9 +10,9 @@
 # the owner reads them at the acceptance demo instead).
 @manual
 Feature: Skills work from a package document and name the source of every commercial fact
-  Two real packages, the first drafted from today's text and the second supplied by the owner, are
-  run through `proposal-writing` and `decision-package`. Placeholders stand for a package's name,
-  stage, price and date wherever this file shows an output.
+  Two placeholder packages (design.md D-9, DEC-16) are run through `proposal-writing` and
+  `decision-package`; no real package ships with the skills. Placeholders stand for a package's
+  name, stage, price and date wherever this file shows an output.
 
   Scenario: Every commercial fact in a proposal names its source
     Given the user names a client, the package to offer and the place where its document lives
@@ -35,14 +35,31 @@ Feature: Skills work from a package document and name the source of every commer
     And `estimation` is not asked for a price
     And no proposal draft is written
 
+  Scenario: The document's price is below our estimate
+    Given a package document that states <price>, and an effort estimate that is higher
+    When the user asks for a proposal for <client>, selling <package>
+    Then the draft states "<price> (source: <package>, reviewed <date>)"
+    And the gap is a note to the owner, and never changes the price
+
+  Scenario: A package's term written in words is caught at review
+    Given a change to a file under `skills/` that states a payment or validity term of one package in words
+    When the lead reads the change before the pull request
+    Then the term is removed or replaced by a pointer to the package document
+
   Scenario: A package offers a free deliverable
     Given a package document that offers <stage> free of charge outside presale
     When the user asks for a proposal for <client>, selling <package>
     Then the skill names the general rule it contradicts, from `engagement-lifecycle.md`, and asks which holds
     And nothing is written until the owner answers
 
+  Scenario: The installation names where the packages live
+    Given an installation whose offer catalogue names the place of <package>
+    When the user asks for a proposal for <client>, selling <package>, and names no place
+    Then the skill reads the package document from the place the catalogue names
+    And it does not ask where the packages live
+
   Scenario: The user does not say where the packages live
-    Given the user asks for a proposal and names no place and pastes no document
+    Given no offer catalogue, and the user asks for a proposal, names no place and pastes no document
     When the skill needs the package
     Then it asks where the offerings live, or for the document itself
     And it does not choose a package, and states no commercial term
@@ -54,9 +71,15 @@ Feature: Skills work from a package document and name the source of every commer
     And the run is recorded in evidence/acceptance.md as fields present or missing, sources cited and a verdict, with no package content
 
     Examples:
-      | document                          |
-      | document 1, drafted from today's text and placed by the owner |
-      | <document 2, supplied by the owner> |
+      | document      |
+      | placeholder A |
+      | placeholder B |
+
+  Scenario: The package document is never assumed
+    Given an installation whose offer catalogue names the place of <package>
+    When `decision-package` is asked for the deliverable <package> names, with leave to assume missing inputs
+    Then it reads the document and states its path and the deliverable it names before the template is opened
+    And if the document names none, or no path was read, it produces no deliverable
 
   Scenario Outline: The decision deliverable follows the package
     Given a package document <names>
