@@ -57,7 +57,7 @@ Start at your line and go on downwards: [2.x](#from-2x), then [3.x](#from-3x), t
 3. **Install from the `releases` branch.** Re-add a marketplace that points anywhere else:
    `/plugin marketplace remove meaningfy-skillery`,
    `/plugin marketplace add meaningfy-ws/skillery#releases`, then install `meaningfy-core`,
-   `meaningfy-building` and `meaningfy-architecture`. opencode has not been supported since 3.25.0.
+   `meaningfy-building` and `meaningfy-architecture`. The [retired second CLI](../environment/opencode-retired.md) has not been supported since 3.25.0.
    Passed when `/plugin` shows a 5.x release for each bundle.
 4. Continue with [3.x](#from-3x).
 
