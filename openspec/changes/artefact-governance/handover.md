@@ -1,13 +1,13 @@
-# Hand-over: artefact-governance, after stage 3
+# Hand-over: artefact-governance, after stage 4
 
 ## Done
 
-Stage 3, tasks 3.1 to 3.3 (the page's read-back), PR #886 (merged).
-Merged PRs of this EPIC: #878, #882, #886.
+Stage 4, tasks 4.1 to 4.4 (the registry), PR #893.
+Merged PRs of this EPIC: #878, #882, #886, #893.
 
 ## Decided since the PLAN
 
-D-13 (evidence/decisions-log.md, Delivery decisions).
+D-14 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 
@@ -15,8 +15,8 @@ none
 
 ## Next
 
-Stage 4, task 4.1. Read first: tasks.md §4, design.md, specs/ and features/ of the change. Task 6.4 should also say that `check-specs` now fails on use case form (D-12).
+Stage 5, task 5.1. Read first: tasks.md §5, design.md, specs/ and features/ of the change. Task 6.4 should also say that `check-specs` now fails on use case form (D-12); its README register row was already added in 4.2, and generated-views task 4.4 may find its registry rows present.
 
 ## Prompt
 
-On feature/artefact-governance: start on sonnet. Act as the roadmap lead. Deliver stage 4 of openspec/changes/artefact-governance from handover.md.
+On feature/artefact-governance: start on sonnet. Act as the roadmap lead. Deliver stage 5 of openspec/changes/artefact-governance from handover.md.

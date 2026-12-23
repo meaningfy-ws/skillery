@@ -157,7 +157,7 @@ Impact, 2026-12-22, from grep, index stale:
 - [x] 1.1, 1.2, 1.3, 1.4
 - [x] 2.1, 2.2, 2.3
 - [x] 3.1, 3.2, 3.3
-- [ ] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
+- [x] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
 - [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
 - [ ] 6.1, 6.2, 6.3, 6.4
 
