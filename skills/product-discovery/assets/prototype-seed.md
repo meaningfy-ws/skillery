@@ -1,5 +1,8 @@
 # Prototype seed: <change id>
 
+> Before shaping: if this seed and its rows are not merged, say first that they are merged first,
+> in a pull request with no `proposal.md`. Shaping starts after the merge.
+
 ## Approved story
 
 <the story, or its path: `inputs/seeds/story.md`>
@@ -32,10 +35,12 @@
 
 ## Fields the model lacks
 
-<!-- Each goes to the fit test of `living-specification`; write "none" if there is none. -->
+<!-- Write "none" if there is none. -->
 
-| Field | Screen | What the user said | Sent to the fit test |
-|---|---|---|---|
+Every field listed here is sent to the fit test of `living-specification`, run at intake.
+
+| Field | Screen | What the user said |
+|---|---|---|
 
 ## Prototype commit
 

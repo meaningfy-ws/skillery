@@ -12,6 +12,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Fixed
+
+- `product-discovery`, the known problems of 5.0.0: the use case row carries the full `architecture/use-cases/…` path; approval ends by saying the records and the seed are merged before the EPIC is shaped; the seed sends every listed field to the fit test; loading, empty and error messages and the Back button are asked about or left out; the user is asked outright whether they read the architecture page.
+
 ## [5.0.0] - 2026-12-23
 
 **Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail.
