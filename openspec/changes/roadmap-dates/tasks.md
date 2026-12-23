@@ -114,7 +114,7 @@ Impact by grep (GitNexus holds no function of this package): `view` ← `render`
   Files: `Y`, `D` (`_source_errors`), `T`
   Steps: a shaped EPIC without `summary` renders; one with neither text is an error naming the entry, and
   nothing is written.
-- [ ] 3.3 Document it and keep the owner's facts · D-10 · DEC-6 · small 0
+- [x] 3.3 Document it and keep the owner's facts · D-10 · DEC-6 · small 0
   Files: `openspec/roadmap.yaml`, `skills/spec-stewardship/SKILL.md` (*The roadmap*), `CHANGELOG.md`
   Steps: each fact only a shaped EPIC's `summary` holds, such as "absorbs …", stands in its initiative's
   `notes`.
