@@ -117,7 +117,7 @@ reference — **what** each one is, **why** it's needed, and its pinned **source
 |---|---|---|
 | the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
 | the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
-| OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`) |
+| OpenSpec, the pinned `2.4.2` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`) |
 | the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](../bundles/meaningfy-navigator/navigator.md)) |
 
 ### Needed by some bundles only
@@ -128,7 +128,7 @@ The install commands are on the page of [`meaningfy-building`](../bundles/meanin
 |-----------|----------------------|--------------------------|
 | `ponytail` (`meaningfy-building`) | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
 | `stream-coding` (`meaningfy-building`) | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
-| `@fission-ai/openspec` (`meaningfy-building`, `meaningfy-devops`) | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/openspec-…` skills (`/openspec-propose`, `/openspec-explore`, `/openspec-apply-change`, `/openspec-sync-specs`, `/openspec-archive-change` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`spine.md`](../development/spine.md) and [`workflows.md`](../development/workflows.md) |
+| `@fission-ai/openspec` (`meaningfy-building`, `meaningfy-devops`) | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/openspec-…` skills (`/openspec-propose`, `/openspec-explore`, `/openspec-apply-change`, `/openspec-sync-specs`, `/openspec-archive-change` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`openspec-version.txt`](../../openspec/openspec-version.txt) (currently `2.4.2`). See [`spine.md`](../development/spine.md) and [`workflows.md`](../development/workflows.md) |
 
 `superpowers` is not needed. `meaningfy-core` carries the three disciplines our skills point to, as
 `test-driven-development`, `systematic-debugging` and `verification-before-completion`. Only

@@ -164,14 +164,41 @@ Every release up to 4.6.0 came before architecture records, so all of these proj
    Passed when `skillery-roadmap --repo .` exits 0 and writes `roadmap.html`.
 8. **If your domain model is in `model/`,** move it to `architecture/model/`, or set
    `MODEL_DIR=model` in the `Makefile`. Passed when `make check-models` succeeds.
-9. **Bring the pins up:** `QUALITY_VERSION = v5.0.0` and `OPENSPEC_VERSION = 1.4.1` in the
-   `Makefile`. Compare `AGENTS.md` with the
+9. **Bring the pins up:** `QUALITY_VERSION = v5.0.0` and `OPENSPEC_VERSION = 2.4.2` in the
+   `Makefile`, then [move to OpenSpec 2.4.2](#move-to-openspec-242). Compare `AGENTS.md` with the
    [template](../../skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl), then give it the
    line `<!-- meaningfy-template-version: 3.1.0 -->`
    ([what changed](#what-changed-in-the-agentsmd-template)). Passed when `make check-setup` is silent.
 10. **Run the gates.** Changing a check or a test on purpose needs a decision on record: name the
     files you changed in a commit message, on a line with a decision id such as `D-1`. Passed when
     `make check-all` succeeds and, on the pull request, the CI job `artefacts` is green.
+
+### Move to OpenSpec 2.4.2
+
+1. **Raise the pin:** set `OPENSPEC_VERSION = 2.4.2` in the `Makefile`.
+2. **Update the tool files:** run `npx @fission-ai/openspec@2.4.2 update`, then read `git status`.
+   With no tool folder it changes nothing. With the OpenSpec skills in `.claude/skills/`, it moves
+   them to `.agents/skills/` and leaves links behind. Add `.agents/` to `.gitignore` if you keep
+   these generated files out of git.
+3. **Use the new command names.** OpenSpec 2.0.0 removed the `/opsx:` commands. Replace them
+   wherever your own instructions and documents name them:
+
+   | Removed | Now |
+   |---|---|
+   | `/opsx:explore` | `/openspec-explore` |
+   | `/opsx:propose` | `/openspec-propose` |
+   | `/opsx:apply` | `/openspec-apply-change` |
+   | `/opsx:archive` | `/openspec-archive-change` |
+   | `/opsx:sync` | `/openspec-sync-specs` |
+
+4. **Shorten long requirements.** Strict validation fails a requirement whose text, up to its
+   first scenario, is over 500 characters. Check the specifications and the deltas of open changes.
+   Split a long requirement without changing its rule, and keep `SHALL` or `MUST` on the first line
+   of each part. If an open change modifies a requirement to which you add a scenario, add that
+   scenario to its delta too. A specification written from a use case is changed in the use case,
+   then with `make specs-project`.
+
+Passed when `make validate-spine` succeeds.
 
 ### What changed in the `AGENTS.md` template
 
@@ -194,8 +221,8 @@ specifications and the instruction files, and runs no `artefacts` job.
 2. If your architecture page or ADRs are under `docs/modules/ROOT/pages/`, move your text into
    `architecture/` and delete the old pages.
 3. If you have `openspec/roadmap.yaml`, do [4.x step 7](#from-4x).
-4. Set `QUALITY_VERSION = v5.0.0` and `OPENSPEC_VERSION = 1.4.1` in the `Makefile`, and bring
-   `AGENTS.md` up to the template.
+4. Set `QUALITY_VERSION = v5.0.0` and `OPENSPEC_VERSION = 2.4.2` in the `Makefile`,
+   [move to OpenSpec 2.4.2](#move-to-openspec-242), and bring `AGENTS.md` up to the template.
 5. Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
    `make build-docs` each succeed.
 
