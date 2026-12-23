@@ -1,0 +1,4 @@
+# Which White use case does no screen serve, itself or through a Blue one?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unserved-use-cases.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT ?white WHERE { ?white a rec:UseCase ; rec:status "present" . FILTER REGEX(STR(?white), "UC-W[0-9]+$") FILTER NOT EXISTS { ?screen rec:serves ?case ; rec:status ?s . ?case rec:refines? ?white ; rec:status ?c . FILTER(?s != "draft" && ?c != "draft") } } ORDER BY ?white

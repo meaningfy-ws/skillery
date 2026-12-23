@@ -1,0 +1,4 @@
+# Which components depend on each component, directly or through others?
+# Run: make records-rdf, then uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-dependent-components.rq
+PREFIX rec: <https://github.com/meaningfy-ws/skillery/quality/architecture-records/>
+SELECT DISTINCT ?component ?dependent WHERE { ?component rec:status "present" . ?dependent rec:status "present" ; rec:depends_on+ ?component } ORDER BY ?component ?dependent
