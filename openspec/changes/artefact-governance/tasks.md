@@ -89,7 +89,7 @@ Impact, 2026-12-22, from grep, index stale:
   Steps: `test_overview_is_fresh`; `test_render_resolves`: no row shows `cold-reader`, `use-cases` shows
   the record's `read_by`, `model` shows `domain expert`, `drivers` shows `off, enforced, enforced`;
   `test_problem_writes_nothing`. Red; `render`, `make artefact-overview`.
-- [ ] 4.3 Show the registry in a project's site · D-1 · DEC-4 · small 1
+- [x] 4.3 Show the registry in a project's site · D-1 · DEC-4 · small 1
   Files: `T/architecture/modules/architecture/pages/artefacts.adoc`, `T/docs/modules/ROOT/nav.adoc`, `TPT`
   Steps: `test_artefacts_page_includes_the_registry`: the page includes `example$artefacts.csv`, types no
   row, and says that a check runs only where `scripts/quality/assurance-tiers.tsv` exists and the tier

@@ -2095,6 +2095,16 @@ def test_build_docs_fails_on_a_warning(tmp_path):
         assert "--log-failure-level=warn" in _text(log).split()
 
 
+def test_artefacts_page_includes_the_registry():
+    """artefact-governance D-1: the site shows the registry itself, and does not promise its checks."""
+    page = _text(TPL / ARCH_MODULE / "pages/artefacts.adoc")
+    assert _table_blocks(page) == [["include::example$artefacts.csv[]"]]
+    assert page.count("|===") == 2  # no other table, so no typed row
+    assert ("A check runs only where `scripts/quality/assurance-tiers.tsv` exists and the project's tier "
+            "sets it.") in " ".join(page.split())
+    assert "** xref:architecture:artefacts.adoc[" in _text(DOCS_ROOT / "nav.adoc")
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
