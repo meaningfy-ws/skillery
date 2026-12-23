@@ -141,13 +141,15 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
   session started there with `claude --plugin-dir <repository>/bundles/meaningfy-building`; link the CI
   run with the six faults.
   Done when: each scenario has pass or fail, date and environment, and the owner accepts.
-- [ ] 4.2 Write the final delta on `architecture-records`, last, just before the archive · D-10 · DEC-4 · small 0
+- [x] 4.2 Write the final delta on `architecture-records`, last, just before the archive · D-10 · DEC-4 · small 0
   Files: `specs/architecture-records/spec.md`
   Steps: on the archive branch, rebased on `develop`: copy both requirements of 1.7 again from
   `openspec/specs/architecture-records/spec.md` as they then stand, with every kind and relation other
   changes added, then add the screen kind. State no number of tables.
   Done when: against the living spec the two differ only by the screen text; strict validation passes;
   `test_spec_names_every_table`, where it exists, passes on that branch.
+  Result 2026-12-23: the delta of 1.7 differs from the living spec only by the screen text, so it stands;
+  `validate --strict` (pinned 1.4.1) and the test pass.
 
 ## 5. Fix after the rejected demo
 
@@ -179,7 +181,7 @@ then 4.1 again. `S/` is `skills/product-discovery/`; `S/SKILL.md` stays at most 
 
 ## Roadmap
 
-- [ ] 1.1 to 1.7 → 2.1 to 2.12 → 3.1 to 3.8 → 5.1 to 5.5 → 4.1 → 4.2, each in order
+- [x] 1.1 to 1.7 → 2.1 to 2.12 → 3.1 to 3.8 → 5.1 to 5.5 → 4.1 → 4.2, each in order
 
 One pull request per stage (stage 5: D-21).
 
