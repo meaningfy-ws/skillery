@@ -56,7 +56,7 @@ What you derive is draft until read back (`living-specification`).
 7. **Verify and trace.** Each endpoint is realised by a container or component; the deployment view is `nodes.csv` and each component's `runs_on`; mark which decisions are stable and which may change. Read
    `references/architecture-index-page.md` when writing the architecture document or validating
    the design: it adds the index page's shape, a library's consumer needs, and the walkthrough and
-   spike to pass before an ADR is Accepted.
+   spike to pass before an ADR is planned.
 
 ## Rules
 
@@ -100,7 +100,7 @@ by its C4 level, notation, semantic misuse, what to remove or add, the corrected
 | Does each diagram answer exactly one C4 question in its level's notation? | Mixed levels | Split it per the checklist |
 | Does every Blue use case refine one White and restate nothing? | DRY broken | Cut the repeated contract |
 | Does each ADR have options, consequences and a Confirmation? | Not reviewable | Complete it from the template |
-| Has the walkthrough passed every ADR marked Accepted? | Premature acceptance | Set it back to Proposed |
+| Has the walkthrough passed every planned or present ADR? | Premature acceptance | Set its row to draft |
 
 ## Boundary & Related Skills
 

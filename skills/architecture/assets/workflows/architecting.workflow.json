@@ -36,9 +36,9 @@
       "next": [{ "trigger": "none" }] }
   ],
   "gates": {
-    "drivers": { "kind": "file", "glob": "**/architecture/index.*" },
+    "drivers": { "kind": "file", "glob": "**/architecture/examples/drivers.csv" },
     "usecases": { "kind": "file", "glob": "**/*use-case*" },
-    "c4": { "kind": "file", "glob": "**/*[Cc]4*" },
+    "c4": { "kind": "file", "glob": "**/architecture/pages/index.adoc" },
     "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" },
     "model": { "kind": "file", "glob": "architecture/model/**" }
   }
