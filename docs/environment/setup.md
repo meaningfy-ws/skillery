@@ -66,7 +66,7 @@ each bundle you installed and the bundles it requires.
 
 ### Step 5 — Meet the prerequisites of your bundles
 
-Do what [section 3](#3-prerequisites-per-bundle) says under each bundle you installed, and under
+Do what [section 3](#3-prerequisites-per-bundle) points to for each bundle you installed, and for
 the bundles they require.
 
 ### Step 6 — Verify
@@ -103,11 +103,11 @@ reference — **what** each one is, **why** it's needed, and its pinned **source
 | the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
 | the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
 | OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`); the unpinned install command takes the latest release, which needs 22.20 |
-| the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](navigator.md)) |
+| the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](../bundles/meaningfy-navigator/navigator.md)) |
 
 ### Needed by some bundles only
 
-The install commands are under [`meaningfy-building`](#meaningfy-building).
+The install commands are on the page of [`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites).
 
 | Component | Why Meaningfy uses it | Source / pinned version |
 |-----------|----------------------|--------------------------|
@@ -196,102 +196,20 @@ When a session says the **routing policy is missing**, your global instructions
 (`~/.claude/CLAUDE.md`) lack the routing sentence. Replace their rules
 bullet with the one in [`global-prompt.md`](global-prompt.md) (the bullet starting "Your own rules");
 `rules.py where` then reports `routing policy: present`. What the session block and the memory deny
-do is in [`rules.md`](rules.md).
+do is in [`rules.md`](../bundles/meaningfy-core/rules.md).
 
-### `meaningfy-consulting`
+### The other bundles
 
-Nothing is required. No package document ships with it: name the package document, or its place,
-when a skill asks.
+Each bundle's page lists its own prerequisites:
 
-### `meaningfy-sales`
-
-Requires `meaningfy-consulting`. The sales agent needs Odoo and its config
-([`sales-agent.md`](sales-agent.md)). No package document ships with the bundle: after installing,
-write your offer catalogue from the
-[example](../../skills/sales-operations/assets/offer-catalogue.example.md) and name that note in
-`offer_catalogue` of your `sales-config.yaml` ([`sales-agent.md`](sales-agent.md), prerequisites 4
-and 5). It says where each package document lives, and the skills read the package from there.
-
-### `meaningfy-architecture`
-
-Nothing is required.
-
-#### Reasoning engines (for `formal-reasoning`, optional)
-
-The `formal-reasoning` skill runs rules on two engines. It never installs them; install the one you
-need, on any CLI. Its scripts need Python 3.11 or later, and `python scripts/check_env.py` in the
-skill folder reports what is present.
-
-| Engine | Used for | Install |
-|---|---|---|
-| clingo (MIT) | rule sets: conflicts, dead rules, minimal fixes | `pip install "clingo>=5.8"` into the Python that runs the scripts (any OS) |
-| SWI-Prolog (BSD-2-Clause) | closure, lineage, competency questions | a system package that puts `swipl` on PATH: `sudo apt-get install swi-prolog-nox` (Debian/Ubuntu), `brew install swi-prolog` (macOS), `conda install -c conda-forge swi-prolog` (linux-64), or the installer from [swi-prolog.org](https://www.swi-prolog.org/download/stable) (Windows) |
-
-### `meaningfy-building`
-
-Requires `meaningfy-architecture`. Versions and sources are in
-[section 2](#needed-by-some-bundles-only).
-
-**ponytail:**
-
-```bash
-/plugin marketplace add DietrichGebert/ponytail
-/plugin install ponytail@ponytail
-```
-
-**OpenSpec**, the spine engine (`/opsx:*` commands):
-
-```bash
-npm i -g @fission-ai/openspec
-```
-
-**stream-coding:**
-
-```bash
-git clone https://github.com/frmoretto/stream-coding /tmp/stream-coding
-mkdir -p ~/.claude/skills/stream-coding
-cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjust the source path if the repo's layout differs
-```
-
-**In each repository that uses the spine:**
-
-1. Confirm the root binding: `AGENTS.md` (the canonical operating manual) exists, and `CLAUDE.md`
-   exists and points to it. A repository without them gets them from `project-setup` (step 3).
-2. Register the spine commands:
-
-   ```bash
-   openspec update --tools claude    # registers /opsx:propose, /opsx:apply, …
-   ```
-
-3. Project the `meaningfy` schema: in the repository, ask Claude Code to run the **`project-setup`**
-   skill (e.g. *"project the spine / set up openspec here"*). Step 2 registers only the commands;
-   the forked schema is projected by this skill, not by a shell command. What gets projected and how
-   to refresh the pinned copy:
-   [`spine-projection.md`](../../skills/project-setup/references/spine-projection.md).
-   `project-setup` also writes the hooks ([`hooks.md`](../development/hooks.md)).
-
-### `meaningfy-devops`
-
-Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by
-side and a `bw` session ([`devops-agents.md`](devops-agents.md)). Infrastructure changes are
-specified in the `openspec/` spine of `infrastructure-stacks`
-([`change-shapes.md`](../../skills/infrastructure-operations/references/change-shapes.md)): install
-OpenSpec as under [`meaningfy-building`](#meaningfy-building).
-
-### `meaningfy-legal`
-
-It needs a checkout of your contract repository, and Node for its `lawyer-refusals` hook: without
-Node the refusals do not run. The Overleaf MCP server is optional.
-
-### `vault-assistant`
-
-It needs the `obsidian@obsidian-skills` plugin, Obsidian with its command line and more:
-[`vault-assistant.md`](vault-assistant.md).
-
-### `meaningfy-navigator`
-
-Node 23.6 or later. Its archive check in delivery work runs `openspec validate`, which
-`meaningfy-building`'s prerequisites install. See [`navigator.md`](navigator.md).
+- [`meaningfy-consulting`](../bundles/meaningfy-consulting/README.md#prerequisites)
+- [`meaningfy-sales`](../bundles/meaningfy-sales/README.md#prerequisites)
+- [`meaningfy-architecture`](../bundles/meaningfy-architecture/README.md#prerequisites)
+- [`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites)
+- [`meaningfy-devops`](../bundles/meaningfy-devops/README.md#prerequisites)
+- [`meaningfy-legal`](../bundles/meaningfy-legal/README.md#prerequisites)
+- [`vault-assistant`](../bundles/vault-assistant/README.md#prerequisites)
+- [`meaningfy-navigator`](../bundles/meaningfy-navigator/README.md#prerequisites)
 
 ## 4. Update
 
@@ -353,7 +271,7 @@ plugins.
 | `feature-dev@claude-plugins-official` | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer` | **Redundant, not breaking.** Optionally disable `feature-dev` to avoid two voices on the same task. |
 | `code-review@claude-plugins-official` | a read-only review *runner* | **Keep** — complementary: it *runs*, `meaningfy-code-review` is the *checklist*. |
 | `commit-commands@claude-plugins-official` | commit/push/PR mechanics | **Keep** — `meaningfy-git-workflow` delegates to it. |
-| `meaningfy-building` without `stream-coding` / `ponytail` | external disciplines the bundle needs | **Install them** ([`meaningfy-building`](#meaningfy-building)). |
+| `meaningfy-building` without `stream-coding` / `ponytail` | external disciplines the bundle needs | **Install them** ([`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites)). |
 
 ## 6. MCP servers (optional)
 
@@ -388,7 +306,7 @@ prompt; the repo file carries only what is specific and local, so the two compos
 The **spine is a capability, not a bundle**: `meaningfy-building` carries the skills that drive it,
 and the durable spine **assets** (`openspec/` + the forked schema, and `docs/development/` docs) are
 projected into a repo, not installed as a skill — see
-[`meaningfy-spine.md`](../development/meaningfy-spine.md). To project them, with the agentic files
+[the spine, a capability](../bundles/meaningfy-building/README.md#the-spine-a-capability-not-a-bundle). To project them, with the agentic files
 (`AGENTS.md` canonical + the thin `CLAUDE.md` pointer, no symlink) and the `.claude/` layout, use
 the **`project-setup`** skill (in `meaningfy-building`):
 

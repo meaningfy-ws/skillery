@@ -13,11 +13,11 @@ Commercial work: proposals, estimates and the upkeep of the sales pipelines.
 ## What you can do
 
 - Write proposals and offers, and estimate work.
-- Run the daily grooming of the Odoo sales pipelines ([setting up the sales agent](../../environment/sales-agent.md)).
+- Run the daily grooming of the Odoo sales pipelines ([setting up the sales agent](sales-agent.md)).
 - Qualify a lead or score a deal.
 - Prepare a sales meeting and its follow-up.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md), [`meaningfy-consulting`](../meaningfy-consulting/README.md).
@@ -33,14 +33,30 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
 | **Google Workspace** | Gmail, Drive, Calendar | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
 | **Odoo** | — | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
 | **wondel-ai-skills/meaningfy-sales** | sales and marketing method skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes` |
+<!-- /GENERATED -->
 
+## Prerequisites
+
+Requires `meaningfy-consulting`. The sales agent needs Odoo and its config ([setting up the sales agent](sales-agent.md)). No package document ships with the bundle: after installing, write your offer catalogue from the [example](../../../skills/sales-operations/assets/offer-catalogue.example.md) and name that note in `offer_catalogue` of your `sales-config.yaml` ([setting up the sales agent](sales-agent.md), prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.
+
+## First use
+
+1. Set up the prerequisites and write your `sales-config.yaml` and offer catalogue, as [setting up the sales agent](sales-agent.md#useful-only-with-its-prerequisites) lists.
+2. Run one close day by hand, read-only first: start Costel and say "close day".
+
+   ```
+   claude --agent meaningfy-sales:sales-agent
+   ```
+3. Check that the run note opens with the decisions it needs from you, then [schedule the runs](sales-agent.md#scheduling-the-runs).
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -68,3 +84,12 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 |---|---|---|---|
 | Sales (simple) | [`sales-operations`](../../../skills/sales-operations/SKILL.md) | `sales-agent` | research → meet → offer → pipeline |
 <!-- /GENERATED -->
+
+## Way of working
+
+- **Every day**: [`sales-agent`](../../../agents/sales-agent.md) runs [`sales-operations`](../../../skills/sales-operations/SKILL.md) and keeps the pipelines through [`sales-pipeline-custody`](../../../skills/sales-pipeline-custody/SKILL.md); you decide and send ([your day and your week](sales-agent.md#your-day-and-your-week)).
+- **Per deal**: [`sales-accounts`](../../../skills/sales-accounts/SKILL.md) says who they are, [`sales-qualification`](../../../skills/sales-qualification/SKILL.md) how good the deal is, and [`sales-conversations`](../../../skills/sales-conversations/SKILL.md) prepares the meeting and its follow-up.
+- **The offer**: [`proposal-writer`](../../../agents/proposal-writer.md) writes it with [`proposal-writing`](../../../skills/proposal-writing/SKILL.md), taking effort from [`estimation`](../../../skills/estimation/SKILL.md) where the package's pricing basis needs it, you ask for a check or the offer is bespoke.
+- **After the yes**: contracts are drafted with the [legal bundle](../meaningfy-legal/README.md).
+
+**Runbook and playbooks:** [the sales runbook](../../practice/ai-sales/sales-runbook.md), [the sales Definition of Done](../../practice/ai-sales/sales-dod.md), the [Sales/Presales playbook](../../practice/ai-sales/playbooks/sales-presales.md) and the [Semantic Layer services](../../practice/ai-sales/semantic-layer-services.md) we can sell. How this bundle chains with the others is in [working across bundles](../../practice/README.md).

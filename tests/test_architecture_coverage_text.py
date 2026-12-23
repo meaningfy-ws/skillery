@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "skills/architecture"
 SKILL = ARCHITECTURE / "SKILL.md"
-HOW_TO = ROOT / "docs/development/architecture-records.md"
+HOW_TO = ROOT / "docs/bundles/meaningfy-building/architecture-records.md"
 
 _spec = importlib.util.spec_from_file_location(
     "check_records", ROOT / "skills/project-setup/assets/templates/quality/check_records.py")

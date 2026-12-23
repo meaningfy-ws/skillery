@@ -52,6 +52,7 @@
   used_by: every `vault-*` skill (mandatory for `vault-assistant`)
   claude_install: '`/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`'
 - name: code-review
+  optional: true
   kind: plugin
   summary: read-only PR-review *runner*
   source: claude-plugins-official
@@ -106,6 +107,7 @@
   why: ERP data access
   hosting: local (PyPI)
 - name: Overleaf
+  optional: true
   kind: mcp-server
   source: an Overleaf MCP server of the installer's choice (tools named `mcp__overleaf__*`)
   pin: 'unpinned: none chosen'
@@ -170,21 +172,23 @@
   transport: remote
   notes: interactively-authenticated; may be absent in headless/cron runs (documented caveat).
 - name: clingo
+  optional: true
   kind: framework
   summary: 'the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11'
   source: PyPI clingo
   pin: '>=5.8 (tested 5.8.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: pip, as [`setup.md`](../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: pip, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: SWI-Prolog
+  optional: true
   kind: cli-tool
   summary: 'the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11'
   source: system package (swi-prolog.org)
   pin: 'unpinned: the OS package (tested 10.0.2)'
   provenance: not reviewed
   used_by: formal-reasoning (`scripts/run_rules.py`, `scripts/check_env.py`)
-  claude_install: a system package per OS, as [`setup.md`](../environment/setup.md#reasoning-engines-for-formal-reasoning-optional) says
+  claude_install: a system package per OS, as [the architecture bundle page](../bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says
 - name: Langfuse
   kind: service
   summary: session traces, read by `rule-steward` for rule usage
@@ -252,6 +256,7 @@
   used_by: project-setup templates (`make mutate-changed`); the tester in Critical projects
   claude_install: pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `uv run --with`
 - name: beartype
+  optional: true
   kind: framework
   summary: 'optional run-time check of a package''s type hints, `make beartype-tests`; MIT, [beartype/beartype](https://github.com/beartype/beartype)'
   source: PyPI beartype

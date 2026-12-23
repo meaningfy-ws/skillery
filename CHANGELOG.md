@@ -24,10 +24,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
 - first steps for contributors in [`CONTRIBUTING.md`](CONTRIBUTING.md#first-steps).
 - one page per bundle, with install command, skills, agents, workflows and external dependencies: [Bundles](docs/bundles/README.md). `make skill-inventory` renders those parts, and `make validate` fails on a bundle with no page.
+- on each bundle page, a first use and a way of working; [working across bundles](docs/practice/README.md) says how they chain and lists every workflow and agent. Optional external dependencies are marked as such.
 
 ### Changed
 
 - developer pages moved into `docs/development/`: the external-dependency register, the three Orca bot pages, the workflow engine, the Langfuse deployment specification and the usage reports.
+- user guides moved next to their bundle page, under `docs/bundles/<bundle>/`: rules, communication, sales agent, devops agents, vault-assistant, navigator, architecture records, conformance and drift. The spine page is now a section of the `meaningfy-building` page. The README's bundle table is generated, and its build loop moved to that page. The per-bundle prerequisites of `setup.md` are on the bundle pages; `setup.md` keeps what every user needs and a link per bundle.
 
 ### Fixed
 
@@ -40,19 +42,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
 
 - Project already scaffolded: to raise `QUALITY_VERSION` to `v5.0.0`, follow
-  [Move an existing project](docs/development/architecture-records.md#move-an-existing-project), then
-  [Switch on the checks](docs/development/architecture-records.md#switch-on-the-checks).
+  [Move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project), then
+  [Switch on the checks](docs/bundles/meaningfy-building/architecture-records.md#switch-on-the-checks).
 - Scaffold run again on an existing project: the architecture page and the ADRs now live in
   `architecture/`; move your text there and delete the old pages, by the same guide.
 - Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
   passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
 - Sales and consulting skills: write your offer catalogue and package documents
-  ([`sales-agent.md`](docs/environment/sales-agent.md)); without a price in the package document,
+  ([`sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)); without a price in the package document,
   `proposal-writing` asks for it and writes no draft.
 
 ### Added
 
-- generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/development/architecture-records.md#4-query-the-records)). An existing project copies from the templates:
+- generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/bundles/meaningfy-building/architecture-records.md#4-query-the-records)). An existing project copies from the templates:
   - `Makefile`: the `DERIVE` variable, the `architecture-derive` target, the `--check` line of `check-architecture`, the last line of `records-flip` and `--log-failure-level=warn` in `build-docs`.
   - docs and workflow: `docs/package.json`, both Antora playbooks, `docs/antora.yml`, `docs/stage_use_cases.py` and `.github/workflows/docs.yaml` (it now runs `make install-antora`); keep `build/` git-ignored. Without `stage_use_cases.py` the docs build fails with the new descriptor.
   - `scripts/quality/`: `derive_importlinter.py` and the seven `records-*.rq` files. With no `screens.csv`, or a pinned schema that lacks a relation a query reads, `records-unserved-use-cases` returns every White use case, `records-unguarded-contracts` every contract and `records-unmitigated-threats` nothing.
@@ -65,27 +67,27 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
   - the seed lists the fields your model lacks but does not send them to the fit test: raise them yourself when you shape the EPIC;
   - it may add small screen texts or behaviour nobody asked for, such as a loading or error message: check the prototype for them before you approve.
 - mutation on changed code, Critical tier only and outside every gate: a re-scaffolded project has `make mutate-changed BASE=<ref> HEAD=<ref>` (fermut) and `make beartype-tests`, the adversarial tester reports each surviving mutant as killed, equivalent or open, and the integrity guard counts `# fermut: ignore` (`project-setup`, `epic-delivery`, `test-suite-care`).
-- architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/development/architecture-records.md#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
+- architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
 - use cases are written once, in `architecture/use-cases/`; `make specs-project` copies them to `openspec/specs/` for OpenSpec (`make specs-absorb CHANGE=<id>` after an archive, `make check-specs` to verify), and the requirements page only points to them.
 - five Semgrep rules gate after a trial: `mfy-test-without-assert`, `mfy-model-copy-update`, `mfy-skip-without-issue`, `mfy-contract-violation-caught`, `mfy-model-not-on-strict-base`; `mfy-adapter-built-in-service` and `mfy-io-in-domain` stay report-only until a project with those layers has proven them, and no layer rule reads `tests/`; a report-only rule needs an end date (`make validate`), `make check-features` and an edge complexity pass (ceiling 5) join the gates, and the code-review regions drop the entries a gating check fully enforces (`cosmic-python`, `design-by-contract`, `meaningfy-code-review`, `project-setup`).
 - `architecture` names the architecture records (the `architecture/` tables, checked by `make check-records`) as the source, and an Enterprise Architect model as a view of them; its index-page reference points to the template's includes.
 - profile and setup drift checks: `make check-profile` fails a project whose enforced checks or config floors are not in force, `make check-setup` reports setup drift against the release manifest and never gates (`RUBRIC=1` prints the gap rubric, `FAN=1` the fan counts); the lead runs it at an EPIC's start and the checker reads the profile lines (`assurance-profile`, `project-setup`, `epic-delivery`, `stage-check`).
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`
-- architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/development/architecture-records.md)).
+- architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/bundles/meaningfy-building/architecture-records.md)).
 - **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project ([upgrade guide](docs/development/upgrading-to-5.md)).
 - `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
-- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/environment/sales-agent.md)).
+- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)).
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 - the guard watches `architecture/` and each file a present row names, and keeps present records and read-backs; `make records-flip CHANGE=<id>` makes an archived change's records present; `make check-fit` reports a development change that edits the source (`integrity-guard`, `project-setup`, `living-specification`, `spec-stewardship`).
 - artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/development/architecture-artefacts.md)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
 
 ### Changed
 
-- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/development/architecture-records.md#3-check-the-records), [upgrade guide](docs/development/upgrading-to-5.md)). To upgrade:
-  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
-  - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
+- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/bundles/meaningfy-building/architecture-records.md#3-check-the-records), [upgrade guide](docs/development/upgrading-to-5.md)). To upgrade:
+  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
+  - both then [switch on the checks](docs/bundles/meaningfy-building/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
   `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists.
 - **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone ([upgrade guide](docs/development/upgrading-to-5.md)). Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
@@ -316,7 +318,7 @@ Highlights: delivery runs one session per EPIC, and the opponent roles are named
 - Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or
   `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
   warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
-  Nothing to do on upgrade; see [Navigator](docs/environment/navigator.md#the-role-rules).
+  Nothing to do on upgrade; see [Navigator](docs/bundles/meaningfy-navigator/navigator.md#the-role-rules).
 - Test control for parallel sessions: a builder subagent is refused the heavy lanes (`make test`,
   `make validate`, `uv sync` and others) and told to run `make test-changed`; `no-poll-loops`
   refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
@@ -1072,7 +1074,7 @@ five-lens review set, the full checklist).
   another worktree of the same repository, inside the checkout (`.claude/worktrees/…`) or beside it,
   the band moves to that worktree's branch and change. A subagent's edits count in its own worktree,
   and `/clear`, `/resume` and `/branch` keep the worktree followed. Details names the tree read
-  (`reading <path> · <branch>`). See [Worktrees](docs/environment/navigator.md#worktrees).
+  (`reading <path> · <branch>`). See [Worktrees](docs/bundles/meaningfy-navigator/navigator.md#worktrees).
 - `meaningfy-navigator`: the release workflow starts from its commands: creating a `release/` or
   `hotfix/` branch, `gh release create v1.2`, or pushing a version tag. A local `git tag` does not.
 - `meaningfy-navigator`: the unused-skill check judges each agent apart, so a skill preloaded into a
@@ -1097,7 +1099,7 @@ five-lens review set, the full checklist).
   check**, **Validate**, **Review**, **Switch to strict**/**Switch to loose** and **Less**. **Unfold**,
   **Fold** and **Mode** are gone. The status line reads `no change for branch <branch>` or
   `no repository` where it read `no open change`. See
-  [What you see](docs/environment/navigator.md#what-you-see).
+  [What you see](docs/bundles/meaningfy-navigator/navigator.md#what-you-see).
 - `meaningfy-navigator`: the change is the one your branch names, matched on whole parts of the
   branch name; with none it follows nothing instead of the most recently edited change. An archived
   change is followed only if the session was following it.
@@ -1322,15 +1324,15 @@ five-lens review set, the full checklist).
   instructions, set `MEANINGFY_VAULT` (also in the `env` key of `~/.claude/settings.json` if you use
   the Desktop Code tab), and the `LANGFUSE_*` settings for the weekly review
   ([`docs/environment/setup.md`](docs/environment/setup.md)). Claude Desktop chat and claude.ai cannot
-  reach your vault. Guide: [`docs/environment/rules.md`](docs/environment/rules.md).
+  reach your vault. Guide: [`docs/environment/rules.md`](docs/bundles/meaningfy-core/rules.md).
 - **`formal-reasoning` (`meaningfy-architecture`, experimental).** When a question has an exact answer,
   your agent runs a quick test on an engine instead of reasoning in prose: clingo for rule sets
   (conflicts, dead rules, minimal fixes), SWI-Prolog for closure and competency questions over a
   knowledge base. One script runs the tests, agreed before the run, and prints each rule's
   paraphrase beside it. Install the engine you need first
-  ([`docs/environment/setup.md`](docs/environment/setup.md#reasoning-engines-for-formal-reasoning-optional));
+  ([`docs/bundles/meaningfy-architecture/README.md`](docs/bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional));
   the skill never installs it, and says so in one line when none is present.
-- **A guide to the voice and communication skills** ([`docs/environment/communication.md`](docs/environment/communication.md)):
+- **A guide to the voice and communication skills** ([`docs/environment/communication.md`](docs/bundles/meaningfy-core/communication.md)):
   which skill owns what, the registers and channel profiles, what is covered and what is not yet
   (the quotation skeleton, most channel profiles), the guardrails, and how to add a register, a
   channel or a genre.
@@ -1379,7 +1381,7 @@ five-lens review set, the full checklist).
   unattended-action policy says so and reporting to `#infra-alerts` and GitHub issues. Skills:
   `infrastructure-operations`, `stack-operations` (with a compose check, `check_stack.py`),
   `service-reliability` (with the policy decider, `decide_action.py`) and `infrastructure-security`.
-  Setup: [`docs/environment/devops-agents.md`](docs/environment/devops-agents.md).
+  Setup: [`docs/environment/devops-agents.md`](docs/bundles/meaningfy-devops/devops-agents.md).
 - **`skillery-feedback` in `meaningfy-core`.** Say "report this to skillery" when a skill or agent
   lets you down, or "we need a skill for X": the agent collects the prompt, the output and the
   version, removes anything private, shows you the draft and files the issue on
@@ -1400,7 +1402,7 @@ five-lens review set, the full checklist).
   and asks you only through decision cards at the top of its run note. Its skills: `sales-operations`,
   `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`. It needs
   Odoo, Google Workspace and a `sales-config.yaml` in your vault; setup and scheduling are in
-  [`docs/environment/sales-agent.md`](docs/environment/sales-agent.md).
+  [`docs/environment/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md).
   Its daily note is one file a day: a morning plan (whom to talk to, answer or chase, re-checked
   against Odoo so finished work is not carried) and an evening record that gives every deal touched
   a next step. Every item needing attention is listed, ranked P1–P3 with day-over-day counts; the

@@ -47,6 +47,7 @@ OUTPUT = "docs/skill-inventory.md"
 USE_CASES_DIR = "use-cases"
 USE_CASES_OUTPUT = "docs/use-cases.md"
 BUNDLES_DIR = "docs/bundles"
+PRACTICE_PAGE = "docs/practice/README.md"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/development/external-dependencies.md","docs/environment/mcp-setup.md",
@@ -748,9 +749,12 @@ def render_bundle_summary(bundle: dict) -> str:
     return f"{bundle['description'].rstrip('.')}.\n\nAll bundles: [which one to install](../README.md).\n"
 
 
-def render_bundle_reference(name: str, bundles: dict[str, dict], marketplace: str, skills: dict[str, dict],
-                            agents: dict[str, dict], workflows: list[dict], entries: list[dict]) -> str:
-    """The generated sections of one bundle page; a section with nothing to list is omitted."""
+def _dep_name(entry: dict) -> str:
+    return f"{entry['name']}{' (optional)' if entry.get('optional') else ''}"
+
+
+def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str, entries: list[dict]) -> str:
+    """The install section of one bundle page: the bundles first, then its external dependencies."""
     bundle = bundles[name]
     required = _required(name, bundles)
     needs = ", ".join(f"[`{r}`](../{r}/README.md)" for r in required)
@@ -760,10 +764,18 @@ def render_bundle_reference(name: str, bundles: dict[str, dict], marketplace: st
            *[f"/plugin install {b}@{marketplace}" for b in [*required, name]], "```", ""]
     if dependencies := _bundle_dependencies(bundle, entries):
         out += ["### External dependencies", "",
-                "How to set them up: [`setup.md`](../../environment/setup.md).", ""]
+                "Installing on any machine: [`setup.md`](../../environment/setup.md).", ""]
         out += _table(["Dependency", "What it is", "Install"],
-                      [[f"**{d['name']}**", _register_cell(d.get("summary")),
-                        _register_cell(d.get("claude_install"))] for d in dependencies])
+                      [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
+                        _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))]
+                       for d in dependencies])
+    return "\n".join(out)
+
+
+def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[str, dict],
+                            workflows: list[dict]) -> str:
+    """What one bundle holds; a section with nothing to list is omitted."""
+    out: list[str] = []
     if listed := [s for s in bundle["skills"] if s in skills]:
         out += ["## Skills", "", "A **typed only** skill runs when you type its name; the agent never "
                 "starts it on its own.", ""]
@@ -787,7 +799,7 @@ def render_bundle_reference(name: str, bundles: dict[str, dict], marketplace: st
 
 def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
     rows = [[f"[`{n}`]({n}/README.md)", f"{b['description'].rstrip('.')}.", _codes(b["requires"]),
-             ", ".join(d["name"] for d in _bundle_dependencies(b, entries)) or "—"]
+             ", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—"]
             for n, b in bundles.items()]
     return "\n".join([
         "# Bundles", "",
@@ -798,6 +810,32 @@ def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
         "## Requirements", "",
         f"An arrow is *requires*. Every bundle also requires `{CORE_BUNDLE}`, which is never drawn.", "",
         render_requirements(list(bundles.values())), ""])
+
+
+def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> str:
+    """The README's table of bundles; *(workflow)* marks a skill that hosts a workflow."""
+    def holds(bundle: dict) -> str:
+        names = [f"`{s}` *(workflow)*" if skills[s]["workflow"] else f"`{s}`"
+                 for s in bundle["skills"] if s in skills]
+        return " · ".join(names) or ", ".join(f"the `{m}` mod" for m in bundle["mods"]) or "—"
+
+    rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/README.md)", holds(b), f"{b['description'].rstrip('.')}.",
+             _codes(b["requires"])] for n, b in bundles.items()]
+    return "\n".join(_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
+
+
+def render_practice_catalogue(bundles: dict[str, dict], agents: dict[str, dict],
+                              workflows: dict[str, list[dict]]) -> str:
+    """Every workflow and agent across bundles, for docs/practice/README.md."""
+    def page(name: str) -> str:
+        return f"[`{name}`](../bundles/{name}/README.md)"
+
+    flows = [[w["title"], page(n), f"[`{w['skill']}`](../../skills/{w['skill']}/SKILL.md)", _codes(w["leads"]),
+              " → ".join(w["phases"])] for n in bundles for w in workflows[n]]
+    workers = [[f"[`{a}`](../../agents/{a}.md)", page(n), f"`{agents[a]['type'] or '—'}`", agents[a]["summary"]]
+               for n, b in bundles.items() for a in b["agents"]]
+    return "\n".join(["## Workflows", "", *_table(["Workflow", "Bundle", "Skill", "Lead", "Phases"], flows),
+                      "## Agents", "", *_table(["Agent", "Bundle", "Type", "What it does"], workers)])
 
 
 _BUNDLE_BLOCK = r"(<!-- GENERATED:bundle:{} -->\n).*?(<!-- /GENERATED -->)"
@@ -814,7 +852,7 @@ def _splice_bundle_page(rel: str, text: str, blocks: dict[str, str]) -> str:
 
 def _bundle_skeleton(name: str) -> str:
     return f"# {name}\n\n" + "\n".join(
-        f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "reference"))
+        f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "reference"))
 
 
 def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
@@ -827,13 +865,20 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
     entries = (yaml.safe_load(register.read_text(encoding="utf-8")) or []) if register.exists() else []
     marketplace = bundle_gen.load(repo)["name"]
     outs = [(f"{BUNDLES_DIR}/README.md", render_chooser(bundles, entries))]
+    workflows = {name: _workflows(repo, bundle, agents) for name, bundle in bundles.items()}
     for name, bundle in bundles.items():
         rel = f"{BUNDLES_DIR}/{name}/README.md"
         text = (repo / rel).read_text(encoding="utf-8") if (repo / rel).exists() else _bundle_skeleton(name)
         outs.append((rel, _splice_bundle_page(rel, text, {
             "summary": render_bundle_summary(bundle),
-            "reference": render_bundle_reference(name, bundles, marketplace, skills, agents,
-                                                 _workflows(repo, bundle, agents), entries)})))
+            "install": render_bundle_install(name, bundles, marketplace, entries),
+            "reference": render_bundle_reference(bundle, skills, agents, workflows[name])})))
+    for rel, key, render_block in (
+            ("README.md", "table", lambda: render_bundle_table(bundles, skills)),
+            (PRACTICE_PAGE, "catalogue", lambda: render_practice_catalogue(bundles, agents, workflows))):
+        if (repo / rel).exists():
+            outs.append((rel, _splice_bundle_page(rel, (repo / rel).read_text(encoding="utf-8"),
+                                                  {key: render_block()})))
     return outs
 
 

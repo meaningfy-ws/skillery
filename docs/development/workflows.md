@@ -66,7 +66,7 @@ stage 2 merged; start a fresh session: <Prompt from the hand-over note>
 
 The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
 commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
-The phases navigator shows are in [`navigator.md`](../environment/navigator.md); their order is owned by `epic-delivery`.
+The phases navigator shows are in [`navigator.md`](../bundles/meaningfy-navigator/navigator.md); their order is owned by `epic-delivery`.
 
 ### Work shaping (seed → gated PLAN)
 ```
@@ -90,7 +90,7 @@ propose (delta-only)  → apply  → archive (merge into specs/)
 ### Workflow files
 
 The phases of these patterns, and of the other Meaningfy activities, are also data: one workflow
-file per activity, kept in the skill that owns it. The [navigator](../environment/navigator.md) mod
+file per activity, kept in the skill that owns it. The [navigator](../bundles/meaningfy-navigator/navigator.md) mod
 reads them to show the phase and to warn when a step is skipped. A skill that hosts one is an
 *activity skill* ([`creating-skills.md`](creating-skills.md#activity-skills)).
 
@@ -148,7 +148,7 @@ A repository can change them with its own files in `docs/navigator/*.workflow.js
 the name of a default replaces it; a file with `"extends": "<name>"` replaces only the fields it
 gives; a file with a new name adds a workflow. The smallest one declares the repository strict,
 so navigator blocks a skipped step (what strict refuses is in
-[`navigator.md`](../environment/navigator.md#loose-and-strict)):
+[`navigator.md`](../bundles/meaningfy-navigator/navigator.md#loose-and-strict)):
 
 ```json
 { "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }

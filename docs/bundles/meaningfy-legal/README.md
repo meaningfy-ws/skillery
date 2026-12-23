@@ -15,7 +15,7 @@ Contract work in your own contract repository. It has had no live trial yet.
 - Draft, revise or align a contract: start a `lawyer` session (Tolic) in your contract repository.
 - Propose clause changes, each on a branch with a pull request you approve.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
@@ -30,12 +30,28 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
-| **Overleaf** | — | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
+| **Overleaf** (optional) | — | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
+<!-- /GENERATED -->
 
+## Prerequisites
+
+It needs a checkout of your contract repository, and Node for its `lawyer-refusals` hook: without Node the refusals do not run. The Overleaf MCP server is optional.
+
+## First use
+
+In your contract repository, start a session with Tolic the lawyer and say what is being agreed and with whom:
+
+```
+claude --agent meaningfy-legal:lawyer
+```
+
+Tolic asks in one round for what the documents in hand do not answer, then drafts on a branch. The [worked example](../../../skills/contract-practice/SKILL.md#quick-start) shows what you get back: the draft, its open points and the points for a qualified lawyer.
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -60,3 +76,14 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 
 - [`lawyer-refusals`](../../../mods/lawyer-refusals/)
 <!-- /GENERATED -->
+
+## Way of working
+
+[`lawyer`](../../../agents/lawyer.md) follows [`contract-practice`](../../../skills/contract-practice/SKILL.md#the-contract-workflow) in the order intake, draft, align, review, negotiate, sign, harvest:
+
+1. **Intake and draft.** You describe the need; the draft is written from your repository's library, with unknowns marked.
+2. **Align and review.** The draft is checked against its parent and back-to-back contracts and read whole, and you get the open points and the lawyer-review list.
+3. **Negotiate and sign.** The counterparty's changes are sorted and the draft revised. Sending, signing and registering stay yours.
+4. **Harvest.** What the contract taught is proposed back to the library.
+
+How work is branched, recorded and reviewed is set by your contract repository, which Tolic reads through [`corpus-repository`](../../../skills/corpus-repository/SKILL.md). The bundle has had no live trial yet. How it chains with sales is in [working across bundles](../../practice/README.md).

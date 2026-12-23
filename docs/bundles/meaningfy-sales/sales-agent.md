@@ -9,12 +9,12 @@ The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sal
 `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`). They need:
 
 1. **Odoo CRM** with the five sales teams and their stages (the skills hold the expected stages),
-   reached through the Odoo MCP server named **`odoo`** ([`mcp-setup.md`](mcp-setup.md),
+   reached through the Odoo MCP server named **`odoo`** ([`mcp-setup.md`](../../environment/mcp-setup.md),
    Step 3d). The agent acts as your Odoo user.
 2. **Google Workspace** (mail and calendar) through the server named **`google-workspace`**
    (Step 3c), or the CLI's built-in connectors.
 3. **A vault folder for the run notes** and the company memory, as for
-   [`vault-assistant`](vault-assistant.md).
+   [`vault-assistant`](../vault-assistant/vault-assistant.md).
 4. **Your `sales-config.yaml`**, kept in your vault, never in skillery. Its seven keys (among them your
    meeting-booking link and the name of your offer catalogue note) and a filled
    example with placeholders are in the `sales-operations` skill (`references/configuration.md`,
@@ -33,7 +33,7 @@ Keep the server names `odoo` and `google-workspace`: the agent's tool rules name
 
 ## Start
 
-1. Install the bundle: [`setup.md`](setup.md), Step 3.
+1. Install the bundle: [`setup.md`](../../environment/setup.md), Step 3.
 2. Write `sales-config.yaml` and your offer catalogue from the examples.
 3. Run one close day by hand, read-only first: in Claude Code, `claude --agent meaningfy-sales:sales-agent`
    and say "close day"; check that the run note opens with the decisions it needs from you.

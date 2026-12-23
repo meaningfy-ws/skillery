@@ -9,9 +9,9 @@ session, not only in the vault.
 
 | Skill | What it does for you |
 |---|---|
-| [`rulebook`](../../skills/rulebook/SKILL.md) | keeps your rules in your vault and brings the right ones into each activity |
-| [`rule-learner`](../../skills/rule-learner/SKILL.md) | turns what you say ("from now on…", "no, do it this way") into rules you approve |
-| [`rule-steward`](../../skills/rule-steward/SKILL.md) | once a week, shows which rules are used, ignored or overridden, and proposes what to change |
+| [`rulebook`](../../../skills/rulebook/SKILL.md) | keeps your rules in your vault and brings the right ones into each activity |
+| [`rule-learner`](../../../skills/rule-learner/SKILL.md) | turns what you say ("from now on…", "no, do it this way") into rules you approve |
+| [`rule-steward`](../../../skills/rule-steward/SKILL.md) | once a week, shows which rules are used, ignored or overridden, and proposes what to change |
 
 You keep telling agents how you work: "British English", "never send without my approval", "fixed
 price when the scope is clear". Today most of it is lost when the session ends, or stays in one
@@ -26,7 +26,7 @@ read, edited in Obsidian and retired.
 You are in `~/work/app`, a code repository, with `MEANINGFY_VAULT` set to your vault.
 
 1. You ask for a pull request description. Your global instructions
-   ([`global-prompt.md`](global-prompt.md)) send the agent to `rulebook`, which runs
+   ([`global-prompt.md`](../../environment/global-prompt.md)) send the agent to `rulebook`, which runs
    `rules.py load --activity code-review` and gets back your rules for that activity, then `-- end --`.
 2. You say "from now on, keep PR descriptions under ten lines".
 3. Before its final summary of the task, `rule-learner` shows one approval card with that statement as
@@ -40,7 +40,7 @@ If no vault is reachable, `load` says so once and the session carries on without
 | Surface | Runs `rules.py` with your vault? |
 |---|---|
 | Claude Code CLI | yes, on your machine |
-| Claude Desktop, Code tab (local) | yes; set `MEANINGFY_VAULT` in the `env` key of `~/.claude/settings.json` ([`setup.md`](setup.md)) |
+| Claude Desktop, Code tab (local) | yes; set `MEANINGFY_VAULT` in the `env` key of `~/.claude/settings.json` ([`setup.md`](../../environment/setup.md)) |
 | Claude Desktop, Cowork | not yet verified |
 | Claude Desktop chat, claude.ai | no: skill code runs in an Anthropic container with no path to your machine |
 
@@ -99,7 +99,7 @@ force: for each question a rule decides (spelling, pricing model, greeting), the
 one. At equal strength, an exception beats the rule it modifies, and a narrower scope beats a broader
 one. When two rules still disagree, `load` prints a `CONFLICT` line and the agent asks you; it never
 picks one. The formal definition is in
-[`rule-model.md`](../../skills/rulebook/references/rule-model.md).
+[`rule-model.md`](../../../skills/rulebook/references/rule-model.md).
 
 **Rules with a check pattern** ("no em dash for clients") are checked mechanically: `check` runs them
 on the draft, and the agent fixes every `VIOLATION` before handing the draft over. Afterwards the agent
@@ -142,9 +142,9 @@ If Langfuse cannot be reached, the steward stops rather than guess which rules a
 
 | For | You need | Where |
 |---|---|---|
-| using and learning rules | `meaningfy-core` installed, and a vault of the Meaningfy shape (see `vault-setup`) | [`vault-assistant.md`](vault-assistant.md), `vault-setup` |
-| rules in a code repository's session | `MEANINGFY_VAULT` set to your vault, on your machine only | [`setup.md`](setup.md) |
-| the weekly review | Langfuse, its Claude Code plugin, and `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | [`langfuse-setup.md`](langfuse-setup.md); the deployment: [`langfuse-deployment-spec.md`](../development/langfuse-deployment-spec.md) |
+| using and learning rules | `meaningfy-core` installed, and a vault of the Meaningfy shape (see `vault-setup`) | [`vault-assistant.md`](../vault-assistant/vault-assistant.md), `vault-setup` |
+| rules in a code repository's session | `MEANINGFY_VAULT` set to your vault, on your machine only | [`setup.md`](../../environment/setup.md) |
+| the weekly review | Langfuse, its Claude Code plugin, and `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY`, `LANGFUSE_SECRET_KEY` | [`langfuse-setup.md`](../../environment/langfuse-setup.md); the deployment: [`langfuse-deployment-spec.md`](../../development/langfuse-deployment-spec.md) |
 
 ## Rules in a repository
 
@@ -191,7 +191,7 @@ Rules: when an activity starts, load your rules with `rulebook`.
 ```
 
 The first four lines come from `rules.py where`, which reports the stores and the routing policy at
-any time. The policy text is [`routing.md`](../../skills/rulebook/assets/routing.md); this page does
+any time. The policy text is [`routing.md`](../../../skills/rulebook/assets/routing.md); this page does
 not copy it. If a store is missing, the block says so, and the agent tells you once.
 
 **It denies a preference saved as a memory note.** A write of a `feedback` or `user` note into the
@@ -211,14 +211,14 @@ What the mod leaves alone:
 
 ## Where to read more
 
-- [`rule-model.md`](../../skills/rulebook/references/rule-model.md): the twelve types, strength,
+- [`rule-model.md`](../../../skills/rulebook/references/rule-model.md): the twelve types, strength,
   scope, precedence, lifecycle and the note format.
-- [`commands.md`](../../skills/rulebook/references/commands.md): every `rules.py` command and its
+- [`commands.md`](../../../skills/rulebook/references/commands.md): every `rules.py` command and its
   exit codes.
-- [`recognition-cues.md`](../../skills/rule-learner/references/recognition-cues.md) and
-  [`approval-card.md`](../../skills/rule-learner/references/approval-card.md): how statements become
+- [`recognition-cues.md`](../../../skills/rule-learner/references/recognition-cues.md) and
+  [`approval-card.md`](../../../skills/rule-learner/references/approval-card.md): how statements become
   candidates, and what the card looks like.
-- [`langfuse.md`](../../skills/rule-steward/references/langfuse.md): the settings, and how usage is
+- [`langfuse.md`](../../../skills/rule-steward/references/langfuse.md): the settings, and how usage is
   counted.
 
 ## Known limits
@@ -236,4 +236,4 @@ What the mod leaves alone:
 The rule skills change through a pull request here, like any skill. Your rules change through the
 rule skills, never by editing a skill: agents never edit skills, and a rule that should become
 company practice goes through a `skill-change` note
-([`vault-conventions` → Staging](../../skills/vault-conventions/SKILL.md#staging)).
+([`vault-conventions` → Staging](../../../skills/vault-conventions/SKILL.md#staging)).

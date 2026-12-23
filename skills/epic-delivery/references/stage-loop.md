@@ -279,7 +279,7 @@ under their own headings, with no checkbox; the documentation workflow tracks th
 navigator places the session in `accept` once every build box is ticked; while the lead has
 `technical-writing` loaded mid-build it places it in *documentation*, and loading `epic-delivery`
 or `openspec-apply-change` switches back. What it shows and refuses is in
-`docs/environment/navigator.md`.
+`docs/bundles/meaningfy-navigator/navigator.md`.
 
 ## The check ledger
 

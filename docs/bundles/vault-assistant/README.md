@@ -8,7 +8,7 @@ All bundles: [which one to install](../README.md).
 
 ## What it is for
 
-Keeping a personal Obsidian vault with an AI assistant in it ([using vault-assistant](../../environment/vault-assistant.md)).
+Keeping a personal Obsidian vault with an AI assistant in it ([using vault-assistant](vault-assistant.md)).
 
 ## What you can do
 
@@ -17,7 +17,7 @@ Keeping a personal Obsidian vault with an AI assistant in it ([using vault-assis
 - Curate your notes.
 - Keep a rhythm of plans and a morning note.
 
-<!-- GENERATED:bundle:reference -->
+<!-- GENERATED:bundle:install -->
 ## Install
 
 Also needs [`meaningfy-core`](../meaningfy-core/README.md).
@@ -32,12 +32,24 @@ In Claude Code:
 
 ### External dependencies
 
-How to set them up: [`setup.md`](../../environment/setup.md).
+Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | Dependency | What it is | Install |
 |---|---|---|
 | **obsidian-skills** | `obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills) | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills` |
+<!-- /GENERATED -->
 
+## Prerequisites
+
+It needs the `obsidian@obsidian-skills` plugin, Obsidian with its command line and more: [using vault-assistant](vault-assistant.md#useful-only-with-its-prerequisites).
+
+## First use
+
+1. Set up the [prerequisites](vault-assistant.md#useful-only-with-its-prerequisites).
+2. From your owner folder (`obsidian/<you>/`, not inside the vault), type `/vault-setup` and follow it to its final check.
+3. Open Obsidian on the `vault/` folder and start your sessions at the vault root.
+
+<!-- GENERATED:bundle:reference -->
 ## Skills
 
 A **typed only** skill runs when you type its name; the agent never starts it on its own.
@@ -54,3 +66,14 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 | [`vault-planning`](../../../skills/vault-planning/SKILL.md) | Plan and review the owner's objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week. | — |
 | [`vault-daily`](../../../skills/vault-daily/SKILL.md) | Write today's morning note in a Meaningfy Obsidian vault (`04 Daily/YYYY-MM-DD.md`, private) from live sources: the calendar, the inbox and sent mail since the previous note, the master to-do list `05 To Do/To-Do.md`, this week's plans: keep the master list current (ticks flow back, waiting-on-replies tracked), and create reply drafts, never sending anything. | yes |
 <!-- /GENERATED -->
+
+## Way of working
+
+[Using vault-assistant](vault-assistant.md#the-skills-by-moment) maps each moment to its skill.
+
+- **Daily**: [`vault-daily`](../../../skills/vault-daily/SKILL.md) writes the morning note; [`vault-capture`](../../../skills/vault-capture/SKILL.md) records what happened.
+- **Projects**: [`vault-project`](../../../skills/vault-project/SKILL.md) opens and closes them, [`vault-resume`](../../../skills/vault-resume/SKILL.md) picks one up again.
+- **Planning**: [`vault-planning`](../../../skills/vault-planning/SKILL.md) for the week and what stands above it.
+- **Care**: [`vault-promote`](../../../skills/vault-promote/SKILL.md) and [`vault-tidy`](../../../skills/vault-tidy/SKILL.md).
+
+Every note is written one way, set by [`vault-conventions`](../../../skills/vault-conventions/SKILL.md).
