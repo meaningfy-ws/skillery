@@ -4,13 +4,14 @@ Thank you for contributing. This page is the entry point; the detail lives in th
 
 ## First steps
 
-Clone the repository (fork it first if you are external):
+Clone the repository; if you are external, fork it first and clone your fork:
 
 ```bash
-git clone https://github.com/meaningfy-ws/skillery
+git clone https://github.com/meaningfy-ws/skillery        # maintainers
+git clone https://github.com/<your-account>/skillery      # external, your fork
 ```
 
-In the clone, with Python 3.10 or later and Node 22.6 or later on your machine:
+In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or later in the 22 line) on your machine:
 
 1. `make install`: creates `.venv`, installs the Python requirements and runs `npm ci`.
 2. `make lint`: the repository guardrail; run it while editing.

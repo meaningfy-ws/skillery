@@ -103,7 +103,7 @@ Then take the path that fits your repository.
 
 ### A new repository
 
-1. Open Claude Code in an empty folder and say what you are building. [`project-setup`](../../../skills/project-setup/SKILL.md) interviews you, shows the plan, waits for your yes and scaffolds the repository, with `AGENTS.md`, `CLAUDE.md`, `openspec/` and the `meaningfy` schema ([what gets projected](../../../skills/project-setup/references/spine-projection.md)).
+1. Open Claude Code in an empty folder and say what you are building. [`project-setup`](../../../skills/project-setup/SKILL.md) interviews you, shows the plan, waits for your yes and scaffolds the repository, with `AGENTS.md`, `CLAUDE.md`, `openspec/` and the `meaningfy` schema ([what gets projected](../../../skills/project-setup/references/spine-projection.md)). A Script-tier skeleton gets no `openspec/`, so steps 3 and 4 do not apply to it.
 2. In a terminal, in the new folder, run `make install`, then `make check-all`. The repository uses [uv](https://docs.astral.sh/uv/getting-started/installation/); if it was not installed when scaffolding, install it and run `make lock` first.
 3. Register the spine commands:
 
@@ -115,7 +115,7 @@ Then take the path that fits your repository.
 
 ### An existing repository
 
-1. Open Claude Code in the repository and ask for [`project-setup`](../../../skills/project-setup/SKILL.md), for example *"project the spine / set up openspec here"*. It [modernises the repository](../../../skills/project-setup/references/modernizing-existing-projects.md) as a shaped change that you approve before any of it lands, assessing first with a dry run that writes nothing.
+1. Open Claude Code in the repository and ask for [`project-setup`](../../../skills/project-setup/SKILL.md), for example *"project the spine / set up openspec here"*. It [modernises the repository](../../../skills/project-setup/references/modernizing-existing-projects.md) as a shaped change that you approve before any of it lands, assessing first with a dry run that writes nothing. While the change is applied, run `make check-all` after each commit and do not go on while it is red.
 2. Once `openspec/` is there, register the spine commands:
 
    ```bash
@@ -123,7 +123,6 @@ Then take the path that fits your repository.
    ```
 
 3. Check: run `/opsx:propose` in Claude Code, as above.
-4. After each commit of the change, run `make check-all`; do not go on while it is red.
 
 <!-- GENERATED:bundle:verify -->
 ## Verify

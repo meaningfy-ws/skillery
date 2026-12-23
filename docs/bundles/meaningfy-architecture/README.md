@@ -59,7 +59,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ## Prerequisites
 
-[`meaningfy-building`](../meaningfy-building/README.md) is optional, for keeping decision records: they need a repository scaffolded by its `project-setup` skill. Install it too for that, then ask Claude Code to *"scaffold a repo"*. Nothing else is needed beyond the install above.
+Nothing else is needed beyond the install above.
 
 ### Reasoning engines (for `formal-reasoning`, optional)
 
