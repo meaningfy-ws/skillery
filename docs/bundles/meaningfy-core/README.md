@@ -48,6 +48,19 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 1. Point your global instructions at your rules, as [`setup.md`](../../environment/setup.md) describes, so that every session loads them.
 2. In any repository, work as usual and correct the agent when it does something its way, not yours ("from now on, keep PR descriptions under ten lines"). It drafts the rule for your approval; the [rules Quick Start](rules.md#quick-start) walks through it.
 
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| Write documentation | `document this` | [`technical-writing`](../../../skills/technical-writing/SKILL.md) lists the pages the change owes, writes them and has a cold reader check the task-oriented ones (how-to, tutorial, installation manual). |
+| Write in the company voice | `write a LinkedIn post for Meaningfy` | [`meaningfy-voice`](../../../skills/meaningfy-voice/SKILL.md) applies the voice and its post profile. |
+| Have your way of working remembered | `from now on, no em dashes in anything for clients` | [`rule-learner`](../../../skills/rule-learner/SKILL.md) searches your rules, drafts this one and asks your approval. |
+| Commit and open a pull request | `open a pull request` for your change | [`meaningfy-git-workflow`](../../../skills/meaningfy-git-workflow/SKILL.md) names the branch, writes the Conventional Commit and prepares the pull request. |
+| Decide how work succeeds | `how do we know this succeeded or failed` | [`test-strategy`](../../../skills/test-strategy/SKILL.md) states success and failure first, then picks the checks. |
+| Debug from the root cause | `why does this fail`, with the error | [`systematic-debugging`](../../../skills/systematic-debugging/SKILL.md) reads the error, reproduces it, traces it back and tests one hypothesis. |
+| Find the skill for a goal | `which skill for preparing a negotiation?` | [`skill-orchestration`](../../../skills/skill-orchestration/SKILL.md) names the owning skill, the external help and the rule that wins. |
+| Report a skill that misbehaved | `report this to skillery` | [`skillery-feedback`](../../../skills/skillery-feedback/SKILL.md) collects the context, removes anything private and shows you the issue before filing. |
+
 <!-- GENERATED:bundle:reference -->
 ## Skills
 

@@ -1,0 +1,54 @@
+"""Text on the bundle pages that must follow the files it comes from."""
+import re
+from pathlib import Path
+
+import pytest
+import yaml
+
+from tools import skill_inventory
+
+ROOT = Path(__file__).resolve().parents[1]
+
+
+def _text(path: str) -> str:
+    return (ROOT / path).read_text(encoding="utf-8")
+
+
+def _sales(name: str) -> str:
+    folder = "references" if name == "configuration.md" else "assets"
+    return f"{skill_inventory.SALES_SKILL}/{folder}/{name}"
+
+
+SOURCES = ("configuration.md", "sales-config.example.yaml", "offer-catalogue.example.md")
+
+
+@pytest.mark.parametrize("source,drop", [
+    ("sales-config.example.yaml", "offer_catalogue:"), ("sales-config.example.yaml", "# sales-config.yaml"),
+    ("configuration.md", "| `owner`"), ("offer-catalogue.example.md", "# Offer catalogue")])
+def test_a_line_removed_from_a_sales_source_changes_the_generated_blocks(tmp_path, source, drop):
+    for name in SOURCES:
+        (tmp_path / _sales(name)).parent.mkdir(parents=True, exist_ok=True)
+        (tmp_path / _sales(name)).write_text(_text(_sales(name)), encoding="utf-8")
+    before = skill_inventory.render_sales_setup(tmp_path)
+    lines = _text(_sales(source)).splitlines(keepends=True)
+    (tmp_path / _sales(source)).write_text("".join(x for x in lines if not x.startswith(drop)), encoding="utf-8")
+    assert skill_inventory.render_sales_setup(tmp_path) != before
+
+
+def test_sales_setup_blocks_hold_the_halt_rule_every_key_and_both_files():
+    blocks = skill_inventory.render_sales_setup(ROOT)
+    assert "HALT: configuration <key> missing" in blocks["sales-config"]
+    assert [x for x in blocks["sales-config"].splitlines() if x.startswith("| `")] == [
+        x for x in _text(_sales("configuration.md")).splitlines() if x.startswith("| `")]
+    assert f"```yaml\n{_text(_sales('sales-config.example.yaml'))}```\n" in blocks["sales-config"]
+    assert blocks["offer-catalogue"] == f"```markdown\n{_text(_sales('offer-catalogue.example.md'))}```\n"
+    assert "references/" not in blocks["sales-config"]
+
+
+def test_the_openspec_register_and_install_commands_name_the_pinned_version():
+    pin = _text("openspec/openspec-version.txt").strip()
+    entry = next(d for d in yaml.safe_load(_text("dependencies.yaml")) if d["name"] == "OpenSpec")
+    assert entry["pin"] == pin
+    for path in ("dependencies.yaml", "docs/bundles/meaningfy-building/README.md"):
+        found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`\n]", _text(path))
+        assert found and set(found) == {f"@{pin}"}, path

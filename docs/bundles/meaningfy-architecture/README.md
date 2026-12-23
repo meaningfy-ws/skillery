@@ -33,11 +33,18 @@ In Claude Code:
 
 Installing on any machine: [`setup.md`](../../environment/setup.md).
 
+#### Required
+
+| Dependency | What it is | Install |
+|---|---|---|
+| **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
+
+#### Optional
+
 | Dependency | What it is | Install |
 |---|---|---|
 | **clingo** (optional) | the answer-set (ASP) solver run by formal-reasoning for finite rule sets; MIT, [potassco/clingo](https://github.com/potassco/clingo); its scripts need Python >= 3.11 | pip, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
 | **SWI-Prolog** (optional) | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, [swi-prolog.org](https://www.swi-prolog.org); its scripts need Python >= 3.11 | a system package per OS, as [the architecture bundle page](../meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional) says |
-| **agent-rules-books/meaningfy-architecture** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
 <!-- /GENERATED -->
 
 ## Prerequisites
@@ -62,6 +69,28 @@ claude --agent meaningfy-architecture:system-architect
 ```
 
 The first session extracts the drivers and agrees the use cases and system diagrams; a second one records the decisions and sketches the domain. To work on the domain model itself, start `claude --agent meaningfy-architecture:conceptual-modeller` and name the domain.
+
+Each phase leaves its output in the repository (paths of a repository scaffolded by `project-setup`):
+
+| Session | Phase | What it leaves |
+|---|---|---|
+| Architect, first | drivers | `architecture/modules/architecture/examples/drivers.csv` |
+| | use-cases | the use case files in `architecture/use-cases/`, one row each in `use-cases.csv` beside `drivers.csv` |
+| | c4 | the views in `architecture/modules/architecture/pages/index.adoc` |
+| Architect, second | decide | decision records in `architecture/modules/architecture/pages/decisions/`, rows in `decisions.csv` |
+| | domain | the domain model in `architecture/model/` |
+| Modeller | elicit, model | the model in `architecture/model/` |
+| | generate, validate | the generated artefacts; example instances in `architecture/model/instances/`; the domain expert's review in the change's `evidence/` |
+
+Start the second architect session with the same command.
+
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| Design a system | to the architect: `orders from web, mobile and API; under 2 s; 10,000 concurrent users at peak` | [`architecture`](../../../skills/architecture/SKILL.md) records the driver, a use case for it and a container view in the first session, and the decision record with the alternative it rejected in the second. |
+| Model a domain | `model the tendering domain for the new procurement service` | [`conceptual-modelling`](../../../skills/conceptual-modelling/SKILL.md) elicits the concepts with you, decides the model source with the team, puts the model in `architecture/model/` and validates it on real examples. |
+| Author LinkML | `derive a LinkML schema` from your model | [`linkml-engineering`](../../../skills/linkml-engineering/SKILL.md) drafts from the model, refines the slots and enums, generates the typed artefacts and runs the model checks. |
 
 <!-- GENERATED:bundle:reference -->
 ## Skills
@@ -96,7 +125,7 @@ A **typed only** skill runs when you type its name; the agent never starts it on
 
 1. **Shape the architecture** with [`system-architect`](../../../agents/system-architect.md), who follows [`architecture`](../../../skills/architecture/SKILL.md) from drivers to use cases, diagrams, decisions and a domain sketch. The [`modelling-conventions`](../../../skills/modelling-conventions/SKILL.md) apply to every artefact, and [`living-specification`](../../../skills/living-specification/SKILL.md) says where each fact lives and how it is read back.
 2. **Model the domain** with [`conceptual-modeller`](../../../agents/conceptual-modeller.md): [`conceptual-modelling`](../../../skills/conceptual-modelling/SKILL.md) covers eliciting, modelling, generating and validating, and [`linkml-engineering`](../../../skills/linkml-engineering/SKILL.md) derives typed artefacts from the model. [`formal-reasoning`](../../../skills/formal-reasoning/SKILL.md) is for a question an engine can settle exactly.
-3. **Keep the records** as the system changes: [how to keep, check and query them](../meaningfy-building/architecture-records.md).
+3. **Keep the records** as the system changes: [how to keep, check and query them](../meaningfy-building/architecture-records.md). They need a repository scaffolded by `project-setup`, which ships with [`meaningfy-building`](../meaningfy-building/README.md#install): install it too. `project-setup` can also modernise an existing repository; for one scaffolded before the current layout, see [Move an existing project](../meaningfy-building/architecture-records.md#move-an-existing-project).
 4. **Hand over to building**: the [building bundle](../meaningfy-building/README.md) takes the architecture into EPICs and code.
 
 For the role that holds this work, see the [Solution Architect playbook](../../practice/ai-coding/playbooks/solution-architect.md). How this bundle chains with the others is in [working across bundles](../../practice/README.md).

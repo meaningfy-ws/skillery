@@ -45,6 +45,14 @@ claude --agent meaningfy-devops:devops-engineer
 
 Nothing is applied until you answer yes on the consent card. The full steps are in [the devops agents](devops-agents.md#interactive-sessions-devops-engineer).
 
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| Change a stack | to Sandu: `<stack> ran out of memory last night and took the server down. Make it not happen again.` | [`infrastructure-operations`](../../../skills/infrastructure-operations/SKILL.md) reads the state, proposes a plan, dry-runs it and waits for your yes on the consent card. |
+| Run the daily check-up by hand | `claude --agent meaningfy-devops:ops-watch "daily check-up"` | [`ops-watch`](../../../agents/ops-watch.md) checks the fleet and reports; it needs what [its runtime contract](devops-agents.md#the-unattended-watch-ops-watch) lists. |
+| Get a second reading | nothing: for a non-trivial change the engineer asks for it | [`infra-reviewer`](../../../agents/infra-reviewer.md) reads the plan, and again the branch, and its report is posted on the pull request before you decide to merge. |
+
 <!-- GENERATED:bundle:reference -->
 ## Skills
 

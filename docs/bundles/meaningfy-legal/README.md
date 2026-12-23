@@ -32,6 +32,8 @@ In Claude Code:
 
 Installing on any machine: [`setup.md`](../../environment/setup.md).
 
+#### Optional
+
 | Dependency | What it is | Install |
 |---|---|---|
 | **Overleaf** (optional) | — | a block in `.mcp.json` ([`mcp-setup.md`](../../environment/mcp-setup.md) Step 3) |
@@ -50,6 +52,13 @@ claude --agent meaningfy-legal:lawyer
 ```
 
 Tolic asks in one round for what the documents in hand do not answer, then drafts on a branch. The [worked example](../../../skills/contract-practice/SKILL.md#quick-start) shows what you get back: the draft, its open points and the points for a qualified lawyer.
+
+## Worked examples
+
+| To | Type | What happens |
+|---|---|---|
+| Draft a contract | to Tolic: `Draft the freelance contract for the data-migration mission with our consultant. It mirrors the client addendum we signed last week.` | [`contract-practice`](../../../skills/contract-practice/SKILL.md) asks in one round for what the documents do not say, then drafts on a branch. |
+| Propose a clause change | to Tolic: `propose a new clause version` | The clause change goes on a branch with a pull request you approve. |
 
 <!-- GENERATED:bundle:reference -->
 ## Skills

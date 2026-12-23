@@ -2,7 +2,7 @@
 
 The one canonical standard for an `agents/<name>.md` file in this repository. An agent is a **thin
 wrapper**: role, job, dispatch contract and glue. Every reusable method lives in a skill (see
-[`skill-repo-governance.md`](governance.md) placement rule 2). The validator checks this
+[`governance.md`](governance.md) placement rule 2). The validator checks this
 standard (`agent_conformance` and `agent_bundle_membership` in `tools/repo_lint/lint.py`); the living
 requirement is "Agents conform to the agent authoring standard" in
 `openspec/specs/catalogue-governance/spec.md`. The skill counterpart is

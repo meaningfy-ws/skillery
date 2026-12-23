@@ -5,8 +5,9 @@ day, and whoever sets it up for them.
 
 ## Useful only with its prerequisites
 
-The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sales-operations`,
-`sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`). They need:
+The `sales-agent` agent, in the `meaningfy-sales` bundle, uses five of the bundle's skills
+(`sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`,
+`sales-conversations`). They need:
 
 1. **Odoo CRM** with the five sales teams and their stages (the skills hold the expected stages),
    reached through the Odoo MCP server named **`odoo`** ([`mcp-setup.md`](../../environment/mcp-setup.md),
@@ -15,14 +16,13 @@ The `meaningfy-sales` bundle ships the `sales-agent` agent and five skills (`sal
    (Step 3c), or the CLI's built-in connectors.
 3. **A vault folder for the run notes** and the company memory, as for
    [`vault-assistant`](../vault-assistant/vault-assistant.md).
-4. **Your `sales-config.yaml`**, kept in your vault, never in skillery. Its seven keys (among them your
-   meeting-booking link and the name of your offer catalogue note) and a filled
-   example with placeholders are in the `sales-operations` skill (`references/configuration.md`,
-   `assets/sales-config.example.yaml`). Without it, every run stops before writing.
+4. **Your `sales-config.yaml`**, kept in your vault, never in skillery:
+   [its seven keys and a filled example](#your-sales-configyaml). Without it, every run stops before
+   writing.
 5. **Your offer catalogue**, a vault note you keep: your offerings (each with its package document and
    status) and commercial structures (direct, via partner, framework, consortium). Start from
-   `sales-operations/assets/offer-catalogue.example.md`. It holds no price: a price comes from the
-   package document, and a price with none always comes to you for approval.
+   [the example](#your-offer-catalogue). It holds no price: a price comes from the package document,
+   and a price with none always comes to you for approval.
 
 **No package document ships with the skills.** Your package documents stay where you keep them, and you write
 the offer catalogue after installing: its "Where its document lives" column is how `proposal-writing`,
@@ -30,6 +30,72 @@ the offer catalogue after installing: its "Where its document lives" column is h
 where the packages live.
 
 Keep the server names `odoo` and `google-workspace`: the agent's tool rules name them.
+
+## Your sales-config.yaml
+
+<!-- GENERATED:bundle:sales-config -->
+Every run reads it first. A missing
+key stops the run before any write: `HALT: configuration <key> missing`.
+
+| Key | Holds |
+|---|---|
+| `owner` | name and mail of the person the agent works for (whose yes counts, whose drafts) |
+| `second_sender` | name and mail of the colleague always in cc |
+| `run_note_folder` | the vault folder of the run notes |
+| `objection_library` | the vault note holding objections met |
+| `partner_notes` | per named partner: the owner's rating and a one-line note |
+| `booking_link` | the owner's meeting-booking URL, put in drafts that propose a meeting |
+| `offer_catalogue` | the vault note, kept by the owner, indexing each offering's package document and status, and the commercial structures; no price: it comes from the package document, none is *ask first* |
+
+```yaml
+# sales-config.yaml: one per installation, kept in the owner's vault, never in skillery.
+# Every key is required.
+owner:
+  name: <owner name>
+  mail: <owner@example.com>
+second_sender:
+  name: <second sender name>
+  mail: <second.sender@example.com>
+run_note_folder: <vault folder for run notes>
+objection_library: <vault note name>
+partner_notes:
+  <Partner name>: {rating: 3, note: <why>}
+booking_link: <https://booking.example.com/owner>
+offer_catalogue: <vault note name>
+```
+<!-- /GENERATED -->
+
+## Your offer catalogue
+
+<!-- GENERATED:bundle:offer-catalogue -->
+```markdown
+# Offer catalogue
+
+<!-- One per installation, kept by the owner in their vault and named by `offer_catalogue` in
+sales-config.yaml. The sales agent reads it and never edits it; the weekly review raises a card for
+anything used in a deal but missing here. Placeholders only. -->
+
+## Offerings
+
+| Offer | Package | Where its document lives | Status |
+|---|---|---|---|
+| <offer name> | <package name> | <place the package document is kept> | <draft, current or retired> |
+
+No price, price range or duration is held here: they come from the package document. A price with
+no package document is *ask first*.
+
+## Commercial structures
+
+- **Direct**: <how we contract directly, payment terms>.
+- **Via partner**: <who contracts, how the work and the margin are shared>.
+- **Framework contract**: <how work orders are priced and approved>.
+- **Consortium (tenders)**: <our usual role and share>.
+
+## Materials
+
+- <brochure or case study title>: <link>
+```
+<!-- /GENERATED -->
 
 ## Start
 

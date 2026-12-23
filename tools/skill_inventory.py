@@ -48,6 +48,8 @@ USE_CASES_DIR = "use-cases"
 USE_CASES_OUTPUT = "docs/use-cases.md"
 BUNDLES_DIR = "docs/bundles"
 PRACTICE_PAGE = "docs/practice/README.md"
+SALES_PAGE = "docs/bundles/meaningfy-sales/sales-agent.md"
+SALES_SKILL = "skills/sales-operations"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/development/external-dependencies.md","docs/environment/mcp-setup.md",
@@ -765,11 +767,27 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
     if dependencies := _bundle_dependencies(bundle, entries):
         out += ["### External dependencies", "",
                 "Installing on any machine: [`setup.md`](../../environment/setup.md).", ""]
+        out += _dependency_tables(dependencies)
+    return "\n".join(out)
+
+
+def _dependency_tables(dependencies: list[dict]) -> list[str]:
+    """One table per group of who installs what; a page with required ones only needs no heading."""
+    groups = {"Required": [], "Optional": [], "Installed by a project's own commands": []}
+    for d in dependencies:
+        title = ("Optional" if d.get("optional")
+                 else "Installed by a project's own commands" if d.get("per_project") else "Required")
+        groups[title].append(d)
+    filled = {title: rows for title, rows in groups.items() if rows}
+    out: list[str] = []
+    for title, rows in filled.items():
+        if list(filled) != ["Required"]:
+            out += [f"#### {title}", ""]
         out += _table(["Dependency", "What it is", "Install"],
                       [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
                         _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))]
-                       for d in dependencies])
-    return "\n".join(out)
+                       for d in rows])
+    return out
 
 
 def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[str, dict],
@@ -850,6 +868,22 @@ def _splice_bundle_page(rel: str, text: str, blocks: dict[str, str]) -> str:
     return text
 
 
+def render_sales_setup(repo: Path) -> dict[str, str]:
+    """The blocks of the sales setup page: the reader of an installed bundle cannot open skill files."""
+    skill = repo / SALES_SKILL
+    config = (skill / "references/configuration.md").read_text(encoding="utf-8")
+    halt = re.search(r"Every run reads it first\..*?(?=\n\n)", config, re.DOTALL)
+    table = re.search(r"^\| Key \|.*?(?=\n\n)", config, re.DOTALL | re.MULTILINE)
+    if not (halt and table):
+        raise ValueError(f"{SALES_SKILL}/references/configuration.md: needs the HALT rule and the key table")
+
+    def fenced(name: str, language: str) -> str:
+        return f"```{language}\n{(skill / 'assets' / name).read_text(encoding='utf-8')}```\n"
+
+    return {"sales-config": f"{halt[0]}\n\n{table[0]}\n\n{fenced('sales-config.example.yaml', 'yaml')}",
+            "offer-catalogue": fenced("offer-catalogue.example.md", "markdown")}
+
+
 def _bundle_skeleton(name: str) -> str:
     return f"# {name}\n\n" + "\n".join(
         f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "reference"))
@@ -879,6 +913,9 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
         if (repo / rel).exists():
             outs.append((rel, _splice_bundle_page(rel, (repo / rel).read_text(encoding="utf-8"),
                                                   {key: render_block()})))
+    if (repo / SALES_PAGE).exists():
+        outs.append((SALES_PAGE, _splice_bundle_page(SALES_PAGE, (repo / SALES_PAGE).read_text(encoding="utf-8"),
+                                                     render_sales_setup(repo))))
     return outs
 
 
