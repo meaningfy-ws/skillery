@@ -154,25 +154,25 @@ outside tests and docs. An edit in `Q/` ends with `make bundles`.
 D-20, D-21; failures in `evidence/acceptance.md`. No unit test for skill text: scenario first (5.1),
 then 4.1 again. `S/` is `skills/product-discovery/`; `S/SKILL.md` stays at most 6,144 bytes (5,819 now).
 
-- [ ] 5.1 Add the failing scenario, before any skill edit · D-18 · small 0
+- [x] 5.1 Add the failing scenario, before any skill edit · D-18 · small 0
   Files: `tests/manual/product-discovery.feature`
   Steps: "Nothing unasked is shown": each message, state and navigation behaviour was said or approved.
   Done when: `make lint` green.
-- [ ] 5.2 Invent no message or behaviour · D-18 · DEC-2 · small 2
+- [x] 5.2 Invent no message or behaviour · D-18 · DEC-2 · small 2
   Files: `S/SKILL.md`
   Steps: under Rules, loading, empty and error messages and the Back button: ask first, or leave out.
   Done when: the rule names them.
-- [ ] 5.3 Full use case path; ask for the page reading · scenario 5 · D-12 · small 3
+- [x] 5.3 Full use case path; ask for the page reading · scenario 5 · D-12 · small 3
   Files: `S/SKILL.md`
   Steps: `file` is `architecture/use-cases/<kebab-name>/spec.md`, unlike `decisions.csv`; ask outright
   whether the page was read, also when the check could not run.
   Done when: a row written so passes this repository's record check.
-- [ ] 5.4 Records and seed are merged first · scenario 6 · D-21 · small 4
+- [x] 5.4 Records and seed are merged first · scenario 6 · D-21 · small 4
   Files: `S/SKILL.md`, `S/assets/prototype-seed.md`
   Steps: approval ends by saying they merge first, in a pull request without `proposal.md`; the seed
   form opens telling its reader to say so before shaping if unmerged.
   Done when: both files say it.
-- [ ] 5.5 Missing fields are sent to the fit test · scenario 7 · DEC-10 · D-21 · small 2
+- [x] 5.5 Missing fields are sent to the fit test · scenario 7 · DEC-10 · D-21 · small 2
   Files: `S/assets/prototype-seed.md`
   Steps: drop the column "Sent to the fit test"; say every field listed is sent (run at intake).
   Done when: no cell can say "not sent".
