@@ -103,24 +103,24 @@ Impact, 2026-12-22, from grep, index stale:
 
 ## 5. The CI lane
 
-- [ ] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
+- [x] 5.1 List the lane's checks · D-7 · DEC-7 · small 30
   Files: `Q/artefact_checks.py`, `tests/test_artefact_checks.py`, `SC`
   Steps: `test_lane_is_the_intersection` (INV-6, Hypothesis); `test_unknown_id_exits_2`;
   `test_folder_without_registry_exits_2`; `test_no_folder_prints_nothing`; `test_script_is_installed`.
   Red; D-7.
-- [ ] 5.2 Add the two targets · D-7 · DEC-7 · small 10
+- [x] 5.2 Add the two targets · D-7 · DEC-7 · small 10
   Files: `MK`, `TPT`
   Steps: with a stub `uv` that runs the test's Python, `test_lane_runs_and_fails`: on a Standard
   scaffold `make check-artefacts CHECKS="lint check-records check-specs"` runs the last two only; with a
   broken driver row it fails and names the row; `test_lane_fails_when_its_list_fails`. Red; edit, the
   comment above `CHECKS` ("not in CI") too.
-- [ ] 5.3 Add the job · D-7 · DEC-7 · small 20
+- [x] 5.3 Add the job · D-7 · DEC-7 · small 20
   Files: `T/ci/ci.yaml.tmpl`, `TPT`
   Steps: `test_ci_has_the_artefacts_job`: on pull requests only, `BASE` from `github.base_ref`,
   `fetch-depth: 0`, `setup-uv` before the two targets, no check named by hand; the header says what the
   job installs and runs, in place of "do not add a full install" for the whole file. Red; edit.
   Keep: the `lint` job and `test_ci_template_is_the_light_set_only`.
-- [ ] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
+- [x] 5.4 Say what CI runs · D-7 · DEC-7 · small 0
   Files: `skills/project-setup/SKILL.md`, `skills/project-setup/references/ci-and-infra.md`, `U`
   Steps: `test_ci_statements_name_the_lane`: "CI runs only the light ones" and "CI is a light lint" each
   name the job for the artefacts. Red; edit.
@@ -158,7 +158,7 @@ Impact, 2026-12-22, from grep, index stale:
 - [x] 2.1, 2.2, 2.3
 - [x] 3.1, 3.2, 3.3
 - [x] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
-- [ ] 5.1, 5.2, 5.3, 5.4 (after 4.1)
+- [x] 5.1, 5.2, 5.3, 5.4 (after 4.1)
 - [ ] 6.1, 6.2, 6.3, 6.4
 
 ## Verification
