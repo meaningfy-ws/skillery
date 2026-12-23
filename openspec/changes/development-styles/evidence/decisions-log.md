@@ -33,3 +33,6 @@
   - `test_development_style.py` still excepts `development-style` from the existing-skill check
   - `SKILL.md` restates the style paths and gate outcomes held in the TSV files, with no test that they agree
   - D-6 does not say what the fate decision offers in a `low-code` or `engineered` repository; settle before task 3.2
+- 2026-12-24 · D-18 · stage 2: a record with a duplicate key is unreadable (exit 2), not a finding · TOML cannot parse it · undo: pre-scan the file for repeated keys
+- 2026-12-24 · D-19 · stage 2: with a record present, a Critical lighter style needs the decision id on the record's last entry, not only on the flag; the style's default tier is not applied to `doc-only` · the record is never rewritten and `doc-only` has no tier · undo: change the two branches in `scaffold.sh`
+- 2026-12-24 · D-20 · stage 2: the CI templates keep their `paths-ignore` for Markdown, so a change to `AGENTS.md` alone is checked locally by `check-all`, not in CI · D-5 changes no other CI behaviour · undo: narrow the filter
