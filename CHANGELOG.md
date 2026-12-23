@@ -12,9 +12,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
+
 ## [5.0.0] - 2026-12-23
 
-**Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail.
+**Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail; the
+steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
 
 - Project already scaffolded: to raise `QUALITY_VERSION` to `v5.0.0`, follow
   [Move an existing project](docs/development/architecture-records.md#move-an-existing-project), then
@@ -49,7 +54,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - profile and setup drift checks: `make check-profile` fails a project whose enforced checks or config floors are not in force, `make check-setup` reports setup drift against the release manifest and never gates (`RUBRIC=1` prints the gap rubric, `FAN=1` the fan counts); the lead runs it at an EPIC's start and the checker reads the profile lines (`assurance-profile`, `project-setup`, `epic-delivery`, `stage-check`).
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`
 - architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/development/architecture-records.md)).
-- **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project.
+- **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project ([upgrade guide](docs/development/upgrading-to-5.md)).
 - `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
@@ -60,12 +65,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
-- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/development/architecture-records.md#3-check-the-records)). To upgrade:
+- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/development/architecture-records.md#3-check-the-records), [upgrade guide](docs/development/upgrading-to-5.md)). To upgrade:
   - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/development/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
   - both then [switch on the checks](docs/development/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
   `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists.
-- **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone. Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
+- **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone ([upgrade guide](docs/development/upgrading-to-5.md)). Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
 - the PLAN of an EPIC may exceed the byte budget of its appetite by up to 20%; `make lint` fails only above that (`clarity-gate`, rule P-0018).
