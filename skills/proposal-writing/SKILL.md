@@ -44,11 +44,9 @@ boundary and the package document's price.
    adapted to this offer; once step 2 has the package document, draft at once and hand the criteria
    over with the draft.
 2. **Read the package.** Load `semantic-consulting-coach` and follow all seven steps of its reading
-   protocol (`commercial-offerings`), not only finding the package. Read the offer catalogue before
-   you ask where a document lives: the note `offer_catalogue` names in `sales-config.yaml`, in the
-   user's vault (`MEANINGFY_VAULT`), then the document at the place its row gives. Only when that
-   gives no document, and none is pasted or named, ask where the offerings live, or for the document
-   itself, and write no draft, not even one with gaps.
+   protocol (`commercial-offerings`), not only finding the package. Only when that gives no
+   document, and none is pasted or named, ask where the offerings live, or for the document itself,
+   and write no draft, not even one with gaps.
 3. **Frame its offer.** State what the package delivers, from its own fields (deliverable,
    duration, price and basis, what is out). Frame it answer-first as the offer that makes
    committing safe, not as open-ended discovery. If the package names a decision deliverable,

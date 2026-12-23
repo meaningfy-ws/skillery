@@ -9,9 +9,11 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
 
 1. **Context.** Take from the user whom the work addresses and what is sold. Missing: ask once.
    Never choose the package.
-2. **Location.** First the installation's offer catalogue, the note `sales-operations`' configuration
-   names: the package's row, "Where its document lives". No catalogue: the place the user or the
-   session names. Still unknown: ask where offerings live, or for the document itself.
+2. **Location.** First the installation's offer catalogue, read before you ask where a document
+   lives: the note `offer_catalogue` names in `sales-config.yaml` (`sales-operations`'
+   configuration), in the user's vault (`printenv MEANINGFY_VAULT`): the package's row, "Where its
+   document lives". No catalogue: the place the user or the session names. Still unknown: ask where
+   offerings live, or for the document itself.
 3. **Read.** Through the session's connector (Drive, Confluence, a repository path) or the pasted
    text. No connector and no paste: say so and stop.
 4. **Match.** The named package only. Two candidates: list them and ask.

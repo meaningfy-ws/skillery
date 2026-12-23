@@ -100,7 +100,7 @@ The owner rejected the stage 4 result (D-20). The pass rules of 4.1, 4.2 and D-9
   Steps: rebuild the round 4 harness outside `/tmp` (packages, catalogue and configuration from the session transcripts; `run3.sh`, the same prompts). Read the failing outputs and their tool calls. Confirm or reject, one hypothesis at a time: (H1) `decision-package` did not find the document because reading-protocol step 2 does not say how to reach the configuration, which only `proposal-writing` says; (H2) its stop rule stands under *Rules*, after the workflow, and the request's "mark a lacking input as an assumption" was applied to the package document; (H3) no step re-reads the proposal draft for citations, so free sentences beside a sourced block, and text revised after the reader step, stay uncited.
   Keep: D-9's record rule; no skill text changes.
   Done when: the file holds the failing case of each behaviour on the current text, and for H1 to H3 a verdict with the run or transcript line that shows it.
-- [ ] 5.2 `decision-package` passes a package gate before it produces anything · D-5 · D-12
+- [x] 5.2 `decision-package` passes a package gate before it produces anything · D-5 · D-12
   Files: `skills/semantic-consulting-coach/references/commercial-offerings.md` (step 2); `skills/decision-package/SKILL.md`; `skills/proposal-writing/SKILL.md` (step 2); `tests/features/commercial-portfolio.feature`; `CHANGELOG.md`.
   Steps: add the `@manual` scenario "The package document is never assumed" first; 5.1's run is its failure. Then, as far as 5.1 confirms H1 and H2: move the sentence on finding the catalogue from `proposal-writing` to step 2; make the first workflow step of `decision-package` a gate that states the document read and the deliverable it names before the template is opened, and says the document is never an input to assume, whatever the request asks; start the Quick Start from that gate; `make bundles`.
   Keep: the five parts; the description; the protocol in one file.
@@ -148,7 +148,7 @@ In `skills/contract-practice/assets/workflows/contract.workflow.json`:
 - [x] 2.1 · [x] 2.2 · [x] 2.3 · [x] 2.4 · [x] 2.5 · [x] 2.6
 - [x] 3.1 · [x] 3.2 · [x] 3.3 · [x] 3.4 · [x] 3.5 · [x] 3.6 · [x] 3.7 · [x] 3.8 · [x] 3.9 · [x] 3.10 · [x] 3.11 · [x] 3.12
 - [x] 4.5 · [ ] 4.1 · [ ] 4.2 · [x] 4.3 · [ ] 4.4
-- [x] 5.1 · [ ] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5
+- [x] 5.1 · [x] 5.2 · [ ] 5.3 · [ ] 5.4 · [ ] 5.5
 
 3.6 to 3.12 went in one pull request. Stage 4 ran 4.5 first. Stage 5 runs in order; 4.1, 4.2 and 4.4 close through 5.4 and 5.5.
 
