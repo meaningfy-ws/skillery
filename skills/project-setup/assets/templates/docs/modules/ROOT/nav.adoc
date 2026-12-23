@@ -11,6 +11,7 @@
 
 * Architecture
 ** xref:architecture:index.adoc[Architecture Overview]
+** xref:architecture:artefacts.adoc[Artefacts]
 
 * Requirements
 ** xref:requirements/index.adoc[Requirements Overview]
