@@ -38,7 +38,7 @@
   kind: cli-tool
   summary: '`@fission-ai/openspec`, the spine engine + `/opsx:*`'
   source: npm @fission-ai/openspec
-  pin: 'unpinned: installed from the source head'
+  pin: '1.4.1'
   provenance: not reviewed
   used_by: the spine (project-setup, epic-planning, spec-stewardship)
   skills: [openspec-explore, openspec-propose, openspec-apply-change, openspec-archive-change, openspec-update-change, openspec-sync-specs]

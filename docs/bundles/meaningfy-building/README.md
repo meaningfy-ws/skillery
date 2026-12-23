@@ -116,6 +116,8 @@ To hand the gated plan over, start the team lead in the repository and name the 
 claude --agent meaningfy-building:team-lead
 ```
 
+One session runs one stage: the stage's merge ends the session, the lead writes the line to start a fresh one with, and after the last stage a fresh session runs the close.
+
 To release, start the release manager and say what to release or hotfix, for example `cut a release`:
 
 ```
@@ -130,10 +132,10 @@ In a Claude Code session, type the sentence with your own facts.
 |---|---|---|
 | Stand up a repository | `A REST API for order processing, on PostgreSQL, that we deploy.` | [`project-setup`](../../../skills/project-setup/SKILL.md) interviews you, you confirm, and it scaffolds the layout, tests, agent files, `openspec/`, docs and CI. |
 | Say what a product must do | `Our clerks lose track of requests; show me.` | [`product-discovery`](../../../skills/product-discovery/SKILL.md) asks, reads back, waits for your go, then builds screens on example data. |
-| Shape an EPIC | to the planner: `the lint should flag a skill over 24 KB` | [`epic-planning`](../../../skills/epic-planning/SKILL.md) asks one round of questions, writes the proposal, then derives, attacks and gates the plan. |
-| Deliver it | to the team lead: `run this epic: <change-id>` | [`epic-delivery`](../../../skills/epic-delivery/SKILL.md) prepares each stage, briefs builders, checks their reports and merges one pull request per stage. |
+| Shape an EPIC | to the planner: `the lint should flag a skill over 24 KB` | [`epic-planning`](../../../skills/epic-planning/SKILL.md) asks its questions in rounds, capped by appetite, writes the proposal, then derives, attacks and gates the plan, and closes with one decision round. |
+| Deliver it | to the team lead: `run this epic: <change-id>` | [`epic-delivery`](../../../skills/epic-delivery/SKILL.md) prepares one stage, briefs builders, checks their reports and merges its pull request; the merge ends the session, and you start a fresh one for the next stage. |
 | Review before a pull request | `pre-PR review` | [`meaningfy-code-review`](../../../skills/meaningfy-code-review/SKILL.md) reviews the change through its lenses. |
-| Write a UI test | `a user logs in, then filters the list of orders by status` | [`ui-testing`](../../../skills/ui-testing/SKILL.md) writes the scenario and its test, with stable selectors, no fixed waits and an accessibility check. |
+| Write a UI test | `write a UI test: a user logs in, then filters the list of orders by status` | [`ui-testing`](../../../skills/ui-testing/SKILL.md) writes the scenario and its test, with stable selectors, no fixed waits and an accessibility check. |
 | Speed up a slow test suite | `our tests take too long` | [`test-suite-care`](../../../skills/test-suite-care/SKILL.md) measures, maps tests to scenarios and proposes; you decide what lands. |
 | Ship a service | `how do we deploy this repo` | [`ci-cd-delivery`](../../../skills/ci-cd-delivery/SKILL.md) sets the release job that pushes an image and the deploy request in `infrastructure-stacks`. |
 

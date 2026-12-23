@@ -52,7 +52,7 @@ Installing on any machine: [`setup.md`](../../environment/setup.md).
 
 | To | Type | What happens |
 |---|---|---|
-| Write documentation | `document this` | [`technical-writing`](../../../skills/technical-writing/SKILL.md) lists the pages the change owes, writes them and has a cold reader check them. |
+| Write documentation | `document this` | [`technical-writing`](../../../skills/technical-writing/SKILL.md) lists the pages the change owes, writes them and has a cold reader check the task-oriented ones (how-to, tutorial, installation manual). |
 | Write in the company voice | `write a LinkedIn post for Meaningfy` | [`meaningfy-voice`](../../../skills/meaningfy-voice/SKILL.md) applies the voice and its post profile. |
 | Have your way of working remembered | `from now on, no em dashes in anything for clients` | [`rule-learner`](../../../skills/rule-learner/SKILL.md) searches your rules, drafts this one and asks your approval. |
 | Commit and open a pull request | `open a pull request` for your change | [`meaningfy-git-workflow`](../../../skills/meaningfy-git-workflow/SKILL.md) names the branch, writes the Conventional Commit and prepares the pull request. |

@@ -33,8 +33,9 @@ Keep the server names `odoo` and `google-workspace`: the agent's tool rules name
 
 ## Your sales-config.yaml
 
-Every run reads it first. A missing key stops the run before any write:
-`HALT: configuration <key> missing`.
+<!-- GENERATED:bundle:sales-config -->
+Every run reads it first. A missing
+key stops the run before any write: `HALT: configuration <key> missing`.
 
 | Key | Holds |
 |---|---|
@@ -48,7 +49,7 @@ Every run reads it first. A missing key stops the run before any write:
 
 ```yaml
 # sales-config.yaml: one per installation, kept in the owner's vault, never in skillery.
-# Every key is required; see references/configuration.md.
+# Every key is required.
 owner:
   name: <owner name>
   mail: <owner@example.com>
@@ -62,9 +63,11 @@ partner_notes:
 booking_link: <https://booking.example.com/owner>
 offer_catalogue: <vault note name>
 ```
+<!-- /GENERATED -->
 
 ## Your offer catalogue
 
+<!-- GENERATED:bundle:offer-catalogue -->
 ```markdown
 # Offer catalogue
 
@@ -92,6 +95,7 @@ no package document is *ask first*.
 
 - <brochure or case study title>: <link>
 ```
+<!-- /GENERATED -->
 
 ## Start
 

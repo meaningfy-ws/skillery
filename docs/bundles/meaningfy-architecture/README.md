@@ -75,7 +75,7 @@ Each phase leaves its output in the repository (paths of a repository scaffolded
 | Session | Phase | What it leaves |
 |---|---|---|
 | Architect, first | drivers | `architecture/modules/architecture/examples/drivers.csv` |
-| | use-cases | the use case files, one row each in `use-cases.csv` beside `drivers.csv` |
+| | use-cases | the use case files in `architecture/use-cases/`, one row each in `use-cases.csv` beside `drivers.csv` |
 | | c4 | the views in `architecture/modules/architecture/pages/index.adoc` |
 | Architect, second | decide | decision records in `architecture/modules/architecture/pages/decisions/`, rows in `decisions.csv` |
 | | domain | the domain model in `architecture/model/` |
@@ -88,7 +88,7 @@ Start the second architect session with the same command.
 
 | To | Type | What happens |
 |---|---|---|
-| Design a system | to the architect: `orders from web, mobile and API; under 2 s; 10,000 concurrent users at peak` | [`architecture`](../../../skills/architecture/SKILL.md) records the driver, a use case for it, a container view and a decision record with the alternative it rejected. |
+| Design a system | to the architect: `orders from web, mobile and API; under 2 s; 10,000 concurrent users at peak` | [`architecture`](../../../skills/architecture/SKILL.md) records the driver, a use case for it and a container view in the first session, and the decision record with the alternative it rejected in the second. |
 | Model a domain | `model the tendering domain for the new procurement service` | [`conceptual-modelling`](../../../skills/conceptual-modelling/SKILL.md) elicits the concepts with you, decides the model source with the team, puts the model in `architecture/model/` and validates it on real examples. |
 | Author LinkML | `derive a LinkML schema` from your model | [`linkml-engineering`](../../../skills/linkml-engineering/SKILL.md) drafts from the model, refines the slots and enums, generates the typed artefacts and runs the model checks. |
 

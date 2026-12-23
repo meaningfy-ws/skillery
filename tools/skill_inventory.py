@@ -48,6 +48,8 @@ USE_CASES_DIR = "use-cases"
 USE_CASES_OUTPUT = "docs/use-cases.md"
 BUNDLES_DIR = "docs/bundles"
 PRACTICE_PAGE = "docs/practice/README.md"
+SALES_PAGE = "docs/bundles/meaningfy-sales/sales-agent.md"
+SALES_SKILL = "skills/sales-operations"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
 DEPENDENCY_DOCS = ("docs/development/external-dependencies.md","docs/environment/mcp-setup.md",
@@ -866,6 +868,22 @@ def _splice_bundle_page(rel: str, text: str, blocks: dict[str, str]) -> str:
     return text
 
 
+def render_sales_setup(repo: Path) -> dict[str, str]:
+    """The blocks of the sales setup page: the reader of an installed bundle cannot open skill files."""
+    skill = repo / SALES_SKILL
+    config = (skill / "references/configuration.md").read_text(encoding="utf-8")
+    halt = re.search(r"Every run reads it first\..*?(?=\n\n)", config, re.DOTALL)
+    table = re.search(r"^\| Key \|.*?(?=\n\n)", config, re.DOTALL | re.MULTILINE)
+    if not (halt and table):
+        raise ValueError(f"{SALES_SKILL}/references/configuration.md: needs the HALT rule and the key table")
+
+    def fenced(name: str, language: str) -> str:
+        return f"```{language}\n{(skill / 'assets' / name).read_text(encoding='utf-8')}```\n"
+
+    return {"sales-config": f"{halt[0]}\n\n{table[0]}\n\n{fenced('sales-config.example.yaml', 'yaml')}",
+            "offer-catalogue": fenced("offer-catalogue.example.md", "markdown")}
+
+
 def _bundle_skeleton(name: str) -> str:
     return f"# {name}\n\n" + "\n".join(
         f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "reference"))
@@ -895,6 +913,9 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
         if (repo / rel).exists():
             outs.append((rel, _splice_bundle_page(rel, (repo / rel).read_text(encoding="utf-8"),
                                                   {key: render_block()})))
+    if (repo / SALES_PAGE).exists():
+        outs.append((SALES_PAGE, _splice_bundle_page(SALES_PAGE, (repo / SALES_PAGE).read_text(encoding="utf-8"),
+                                                     render_sales_setup(repo))))
     return outs
 
 
