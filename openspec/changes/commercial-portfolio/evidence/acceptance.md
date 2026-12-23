@@ -317,9 +317,8 @@ writing its "document read" statement, and declines for B.
   round 6, one in round 5); no pass criterion counts them.
 - On A, the `decision-package` deliverable leaves its header line (package and stage) uncited, in rounds 5
   and 6; no 4.2 pass criterion counts it.
-- Task 5.3 was ticked on its builder's own count (three B runs and three terms-missing runs, no uncited
-  fact, D-22; outputs in the lead's scratch folder). The second reader's round 6 on the later final text
-  does not repeat that result, and replaces it.
+- Task 5.3 is open (D-25). Its builder counted no uncited fact in three B runs and three terms-missing
+  runs, but did not count an unsourced recommendation sentence, which round 6 counts.
 - `proposal-writer`'s agent text still says it returns a draft and names a missing price field, where the
   skill now writes no draft (issue #862); the agent was not run.
 - No run on a real package. How a session finds the catalogue in a real installation is not shown.
