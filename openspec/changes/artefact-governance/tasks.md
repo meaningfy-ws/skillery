@@ -137,7 +137,7 @@ Impact, 2026-12-22, from grep, index stale:
   `mods/navigator/lib/phase.test.ts`, `mods/navigator/lib/shaping-workflows.test.ts`
   Steps: `toDomain` and the drivers test write the scaffold's paths; `artefacts.csv` passes neither
   gate. Red; the globs. Done when: `make mods` passes.
-- [ ] 6.3 Fit the modelling gate · D-9 · DEC-9 · small 1
+- [x] 6.3 Fit the modelling gate · D-9 · DEC-9 · small 1
   Files: `skills/conceptual-modelling/assets/workflows/modelling.workflow.json`,
   `mods/navigator/lib/modelling-workflow.test.ts`, `mods/navigator/lib/phase.test.ts`
   Steps: the example writes go to `model/instances/`; a write of `drivers.csv` does not pass. Red; the
@@ -159,7 +159,7 @@ Impact, 2026-12-22, from grep, index stale:
 - [x] 3.1, 3.2, 3.3
 - [x] 4.1, 4.2, 4.3, 4.4 (after 1.1 and 1.2: the lint resolves `model` and `generate-models`)
 - [x] 5.1, 5.2, 5.3, 5.4 (after 4.1)
-- [ ] 6.1, 6.2, 6.3, 6.4
+- [x] 6.1, 6.2, 6.3, 6.4
 
 ## Verification
 

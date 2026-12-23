@@ -417,7 +417,7 @@ test('Architecture to modelling: conceptual-modelling hands over to modelling an
   assert.equal(s.phase, 'model')
   s = reduce(s, gatePassed('modelling', 'generate', 10))
   assert.equal(s.phase, 'generate')
-  s = reduce(s, write('tests/examples/order.yaml', 11))
+  s = reduce(s, write('architecture/model/instances/order.yaml', 11))
   assert.equal(s.phase, 'validate')
   s = reduce(s, write('openspec/changes/x/evidence/model-review.md', 12))
   assert.equal(s.phase, 'validate')
