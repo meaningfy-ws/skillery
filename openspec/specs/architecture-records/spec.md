@@ -4,9 +4,7 @@
 
 A scaffolded project keeps its architecture records in one source folder, as prose pages and
 typed tables, so a person reads them and a check validates them and renders them as RDF.
-
 ## Requirements
-
 ### Requirement: One source folder for architecture records
 A scaffolded project SHALL keep its architecture records in `architecture/` at the repository
 root, a second Antora start path of the docs component, with prose records in
@@ -42,11 +40,11 @@ or `docs/modules/ROOT/pages/adr/`.
 ### Requirement: Records are instances of the schema, kept as one table per kind
 Each record SHALL be an instance of a class of the record schema, kept as one row of its kind's CSV
 table (`architecture-records` DEC-2): `drivers.csv`, `use-cases.csv`, `contracts.csv`,
-`components.csv`, `decisions.csv`, `risks.csv`, `rules.csv`, `nodes.csv` or `stakeholders.csv`. An
-ADR file SHALL hold prose only, its typed fields being its row in `decisions.csv`. A use case's row
-SHALL name its file by `file`, relative to the repository root and under `architecture/use-cases/`.
-A node's row SHALL name its `environment`, not blank; a stakeholder's title SHALL be the role, its row
-MAY hold an `expectation` and SHALL hold no contact.
+`components.csv`, `decisions.csv`, `risks.csv`, `rules.csv`, `nodes.csv`, `stakeholders.csv` or
+`screens.csv`. An ADR file SHALL hold prose only, its typed fields being its row in `decisions.csv`.
+A use case's row SHALL name its file by `file`, relative to the repository root and under
+`architecture/use-cases/`. A node's row SHALL name its `environment`, not blank; a stakeholder's title
+SHALL be the role, its row MAY hold an `expectation` and SHALL hold no contact.
 
 #### Scenario: The index page shows the tables as written
 - **WHEN** the scaffolded `index.adoc` is read
@@ -63,14 +61,15 @@ MAY hold an `expectation` and SHALL hold no contact.
 
 ### Requirement: Ids and relations
 A record's id SHALL match its kind's pattern (`architecture-records` DEC-3): `DR-<n>`, `UC-W<n>` or
-`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`. A relation
-SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming the
-allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
+`UC-B<n>.<m>`, `CT-<n>`, `C-<n>`, `ADR-<nnnn>`, `RK-<n>`, `XC-<n>`, `DN-<n>`, `SH-<n>`, `SC-<n>`. A
+relation SHALL be a multivalued slot whose range is its target class, or `Record` with a pattern naming
+the allowed kinds, kept as one cell of space-separated ids: `shapes` (driver to decision), `owned_by`
 (driver to stakeholder), `depends_on` (component to component), `runs_on` (component to node),
 `guarded_by` (contract to cross-cutting rule), `concerns` (risk to component or decision),
 `mitigated_by` (risk to cross-cutting rule, decision or contract), `supersedes` (decision to
-decision), `refines` (Blue use case to White use case; only a Blue row carries it). An empty relation
-cell SHALL pass. Per id there SHALL be at most one present row and at most one row that is not
+decision), `refines` (Blue use case to White use case; only a Blue row carries it), `serves` (screen to
+use case; every screen row carries at least one). An empty relation cell SHALL pass, a screen's
+`serves` excepted. Per id there SHALL be at most one present row and at most one row that is not
 present; a reference SHALL resolve when any row of its target class carries the id
 (`architecture-records` DEC-14).
 
@@ -226,4 +225,38 @@ by a follow-up change after the archive, since a development change does not edi
 #### Scenario: A risk outlives its change
 - **WHEN** `architecture` is read for where a change's risk goes after the archive
 - **THEN** it names a row of `risks.csv`, written by a follow-up change, as its only home
+
+### Requirement: The file a row names exists
+`make check-records` SHALL fail with one line, naming the table, the record and `file`, when the file
+that a present row or a planned decision names does not exist or lies outside the project: a decision's
+relative to the architecture pages, any other's relative to the project's root. A draft row, an empty
+cell, a contract's `https://` address, and a planned row of another kind, whose file is written by the
+change that builds it, SHALL pass; so SHALL a present row whose file is at the path that a planned row of
+the same id names.
+
+#### Scenario: A decision page is deleted
+- **WHEN** ADR-0001 is present and its page is deleted
+- **THEN** the check prints one line naming `decisions.csv`, `ADR-0001` and `file`, and exits 1
+
+#### Scenario: A planned contract is not built yet
+- **WHEN** CT-2 is planned and the contract file it names does not exist yet
+- **THEN** the check passes the row, and fails it once CT-2 is present and the file is still missing
+
+#### Scenario: A file outside the project
+- **WHEN** a present contract names `../other-project/api.yaml`
+- **THEN** the check prints one line saying that the file is outside the project, and exits 1
+
+### Requirement: A use case file is named by a row and well formed
+`make check-specs` SHALL fail with one line per problem, naming the use case file, when no row of
+`use-cases.csv` names the file, when a scenario has no scenario id, has one of another use case or
+repeats one, when no row names the file for one of its requirements, and when a present row's id is not
+in its file.
+
+#### Scenario: A use case folder that no row names
+- **WHEN** `architecture/use-cases/refund/spec.md` exists and no row names it
+- **THEN** the check prints one line naming that file, and exits 1
+
+#### Scenario: A scenario id repeated
+- **WHEN** a use case file holds two scenarios with the id `UC-W1.E2a`
+- **THEN** the check prints one line naming the file and `UC-W1.E2a`, and exits 1
 

@@ -55,5 +55,5 @@ with its version, or missing, with a one-line hint; `--need clingo|prolog|any` e
 engine you need is missing.
 
 The install lines live in one place: the `clingo` and `SWI-Prolog` entries of skillery's
-`dependencies.yaml`, and the environment setup page (`docs/environment/setup.md`). clingo comes from
+`dependencies.yaml`, and the architecture bundle page (`docs/bundles/meaningfy-architecture/README.md`). clingo comes from
 pip; SWI-Prolog is a system package. Both scripts need Python 3.11 or later.

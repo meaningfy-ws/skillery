@@ -3,9 +3,7 @@
 ## Purpose
 
 Each project declares one assurance tier (Script, Standard or Critical) in `quality-profile.toml`; the scaffold turns it into the Makefile's blocking and advisory check lists, and a Script project has no spine.
-
 ## Requirements
-
 ### Requirement: One registry decides which check each tier enforces
 The skill `assurance-profile` SHALL keep one data file, `assets/tiers.tsv`, with one row per concept:
 its id, its enforcer (`make`, `tester` or `method`), its make target when the enforcer is `make`,
@@ -136,3 +134,12 @@ per dimension.
 #### Scenario: Rating an existing repository
 - **WHEN** a person runs `make check-setup RUBRIC=1`
 - **THEN** sixteen rubric lines are printed, the three profile dimensions with their level and findings
+
+### Requirement: The model check has a tier row
+`tiers.tsv` SHALL hold a `make` row `model` for `check-models`: off at Script, enforced at Standard and
+Critical.
+
+#### Scenario: Two scaffolds
+- **WHEN** one project is scaffolded at the Script tier and another at the Standard tier
+- **THEN** `check-models` is in neither `CHECKS` nor `ADVISORY` of the first, and in `CHECKS` of the second
+

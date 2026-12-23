@@ -20,7 +20,7 @@ partnership.
 - **Skills drawn on:** [`skills/semantic-consulting-coach/SKILL.md`](../../skills/semantic-consulting-coach/SKILL.md),
   [`skills/proposal-writing/SKILL.md`](../../skills/proposal-writing/SKILL.md),
   [`skills/executive-communication/SKILL.md`](../../skills/executive-communication/SKILL.md), and the
-  five sales skills behind the `sales-agent` ([`environment/sales-agent.md`](../environment/sales-agent.md)).
+  five sales skills behind the `sales-agent` ([`bundles/meaningfy-sales/sales-agent.md`](../bundles/meaningfy-sales/sales-agent.md)).
 - **Artifacts produced:** qualified opportunity, commercial proposal/SoW co-ownership, account-nurture
   cadence.
 

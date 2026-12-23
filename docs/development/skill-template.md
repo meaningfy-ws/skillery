@@ -30,7 +30,7 @@ this section.
 
 The decision rules, Meaningfy's own and non-obvious. Point to a reference at the point of need:
 
-- Read [`references/<question-it-answers>.md`](references/<question-it-answers>.md) when
+- Read `references/<question-it-answers>.md` (written as a link to the file) when
   <situation>: it adds <what the reference holds>.
 
 Common mistakes:

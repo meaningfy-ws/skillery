@@ -66,7 +66,7 @@ close-out (the stage loop's *The close*). The note is the resume point: when the
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
 (`guardrails`, *Session hygiene*). A valid hand-over is one `scripts/check-handover.py` passes. Where
 the Orca bot runs the stages, its hooks feed the coordinator the note and gate the merge on that
-check (`docs/environment/orca-bot.md`).
+check (`docs/development/orca-bot.md`).
 
 **One EPIC, one branch.** An EPIC is delivered on its own branch in its own worktree, named, placed
 and closed out as `meaningfy-git-workflow` says (`references/branch-lifecycle.md`), started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs

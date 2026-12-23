@@ -11,8 +11,8 @@ read this page for the picture.
 
 ## The short version
 
-You are the product manager and the owner. You set the direction, answer questions, sign off the
-scenarios and accept the EPIC. One agent, the **lead**, runs the work for you. It is the only agent
+You are the product manager and the owner. You set the direction, answer questions and accept the
+EPIC. One agent, the **lead**, runs the work for you. It is the only agent
 that talks to you. It briefs other agents for one job each, checks what they bring back, and
 commits. Agents check that the work is built right. You check that it is the right thing.
 
@@ -22,11 +22,11 @@ Work runs in sessions, not sprints
 ([`epic-delivery` → Sessions](../../../skills/epic-delivery/SKILL.md#sessions)).
 
 - A **shaping session** turns a need into EPICs. You talk with the architect and the planner;
-  the session ends with one change per EPIC. The method for this half is
+  the session ends with one change per EPIC, its PLAN gated. The method for this half is
   [`epic-planning`](../../../skills/epic-planning/SKILL.md) and
   [`architecture`](../../../skills/architecture/SKILL.md).
-- An **epic session** finishes and gates the PLAN of one EPIC, then delivers it stage by stage.
-  Each stage ends in one PR.
+- An **epic session** starts from the gated PLAN of one EPIC (one not gated returns to shaping) and
+  delivers it stage by stage. Each stage ends in one PR.
 - A **validation review** closes an iteration: did each EPIC deliver its value, did each decision
   hold?
 
@@ -39,7 +39,7 @@ the briefs are in [`team-and-briefs.md`](../../../skills/epic-delivery/reference
 - **You, the developer**, decide.
 - **A domain expert** joins when the model changes, to say whether it means what the domain means.
 - **The lead** is your main session. It asks its open questions together in one round, each with options and a
-  recommendation, records your answers, plans the stages and keeps the spine and the docs current.
+  recommendation, records your answers and keeps the spine and the docs current.
 - **The members** each do one job: an architect and a planner while shaping; a builder, a reviewer
   and a checker while delivering. An adversarial tester joins a stage on its condition (`epic-delivery`, the stage loop's Prepare), and a UX designer when
   screens change.
@@ -62,7 +62,6 @@ large loop on a small change.
 | When | You decide | The lead brings you |
 |---|---|---|
 | Shaping | The why, the appetite and the success measure; each key decision | Options with a recommendation, one plain sentence per term |
-| At the PLAN gate | Whether the scenarios say what you want (sign-off, once per EPIC) | The scenarios, in business language |
 | During a stage | Questions the PLAN did not answer; how to handle a gap in an external library | Options with a recommendation |
 | After the last stage | Whether the EPIC is accepted (the acceptance demo, when it delivers or changes a use case) | The use case, run against the success measure |
 | End of an iteration | What the validation review changes | Each EPIC and decision, against what happened |
@@ -70,8 +69,8 @@ large loop on a small change.
 When you say "choose what is best", the lead decides and records the choice as its own. You can
 overrule it later.
 
-The scenario sign-off (per EPIC) and the validation review are still **provisional**: their first real runs will
-confirm or reshape them
+The acceptance demo's first real run is recorded; the validation review is still **provisional**,
+until its first real run confirms or reshapes it
 ([`verification-validation.md`](../../../skills/epic-delivery/references/verification-validation.md)).
 
 ## Our libraries
@@ -82,8 +81,9 @@ decide ([`dependencies.md`](../../../skills/epic-delivery/references/dependencie
 
 ## Commits and authority
 
-By default the lead commits only with your consent. You can grant more for one named EPIC, for
-example "commit, push and merge for this EPIC without asking"; the limits of that grant are in
+By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+without asking. You can withdraw that for one named EPIC, for example "ask before each commit and
+merge for `<id>`"; the limits of the grant are in
 [`epic-delivery` → Authority](../../../skills/epic-delivery/SKILL.md#authority).
 
 How a merge is earned is the repository's **merge policy**, one line in `AGENTS.md` or a rule:
@@ -92,12 +92,12 @@ How a merge is earned is the repository's **merge policy**, one line in `AGENTS.
 - **Merge policy:** merge-on: local-gates; ci-lanes: partial
 ```
 
-`merge-on: ci`, the default, merges only when every CI run on the pull request's last commit
-succeeded or was skipped. `merge-on: local-gates` lets the full-gates result the lead pasted in the PR body earn
-the merge, for a repository whose CI cannot run every lane; the merge report then says CI was not
-waited for. Under `merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local
-full gates after the fix pass. Silence means `ci` and `partial`. The lead reads the line at the start of every stage and
-writes it in the PR body. A grant can set `local-gates` for one EPIC.
+`merge-on: local-gates`, the default, lets the full-gates result the lead pasted in the PR body earn
+the merge; CI is advisory, and the merge report says when it did not run or was not waited for.
+`merge-on: ci` opts out: the lead merges only when every CI run on the head commit succeeded. Under
+`merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local full gates after
+the fix pass. Silence means `local-gates` and `partial`. The lead reads the line at the start of
+every stage and writes it in the PR body.
 
 Unattended, when nobody can answer, a question that is yours stops the stage before the merge and
 waits for you in the hand-over note. The detail of both is in

@@ -85,7 +85,7 @@ written into a skill, an agent or a report.
 Building, versioning and releasing an application (UC-W18, through `ci-cd-delivery` and
 `meaningfy-release`); choosing new infrastructure tooling or an observability vendor; building the
 unattended runtime and its allow-listed operations (a follow-up in `infrastructure-stacks`, contract
-in `docs/environment/devops-agents.md`); offering devops as a service to clients (UC-W8).
+in `docs/bundles/meaningfy-devops/devops-agents.md`); offering devops as a service to clients (UC-W8).
 
 ## Artefacts
 

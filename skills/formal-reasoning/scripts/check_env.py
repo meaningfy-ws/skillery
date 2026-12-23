@@ -17,9 +17,9 @@ MISSING = 3
 # One line per engine (design D-9): name the register entry, never copy the install procedure.
 HINTS = {
     "clingo": "install it as the `clingo` entry of skillery's dependencies.yaml says "
-              "(see docs/environment/setup.md)",
+              "(see docs/bundles/meaningfy-architecture/README.md)",
     "prolog": "install it as the `SWI-Prolog` entry of skillery's dependencies.yaml says "
-              "(see docs/environment/setup.md)",
+              "(see docs/bundles/meaningfy-architecture/README.md)",
 }
 
 

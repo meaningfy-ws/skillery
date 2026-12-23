@@ -115,7 +115,7 @@ because `stop_hook_active` resets at each new turn (D-3, INV-4).
 ### Requirement: The bot's hooks have a stable home and a recorded binding
 The bot's `.claude/settings.json` SHALL call the two scripts through a command that resolves the newest
 installed `meaningfy-building` version at each run, so that a plugin update needs no settings edit.
-`docs/environment/orca-bot.md` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app
+`docs/development/orca-bot.md` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app
 settings and connectors, and the three automations as `orca automations create` commands, with no
 secret, and SHALL say how to re-create the settings file (DEC-7, D-5, D-7).
 
@@ -142,13 +142,13 @@ request is the event that starts planning where the bot is installed (DEC-8, D-9
 - **THEN** a draft pull request titled with `EPIC` holds `proposal.md` and `inputs/`, and the shaping session ends
 
 ### Requirement: One Roadmap lead automation replaces two
-`docs/environment/orca-bot.md` SHALL ship one automation, "Roadmap lead", with two triggers:
+`docs/development/orca-bot.md` SHALL ship one automation, "Roadmap lead", with two triggers:
 `github.pr_merged` on `develop` and an hourly tick. Both SHALL use the same precheck and the same
 prompt, and SHALL replace "Next stage after merge" and "Plan shaped EPICs". "Fix failed CI on a stage
 PR" SHALL stay (DEC-6, D-7).
 
 #### Scenario: The owner reads the install page
-- **WHEN** the owner reads `docs/environment/orca-bot.md`
+- **WHEN** the owner reads `docs/development/orca-bot.md`
 - **THEN** it lists "Roadmap lead" with the merge and tick triggers and does not list "Next stage after merge" or "Plan shaped EPICs"
 
 #### Scenario: The renderer prints both triggers

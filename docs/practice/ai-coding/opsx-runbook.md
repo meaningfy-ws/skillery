@@ -33,8 +33,8 @@ for the canonical pattern):
 ```
 /opsx:propose   → author the EPIC (proposal.md, Shape-Up shape)
   derive PLAN   → design.md + tasks.md (the clarity-gate target)
-  clarity-gate  → score the PLAN pair ≥9/10 (semantic; not CI)
   (bdd)         → .feature acceptance off the spec deltas
+  clarity-gate  → score the PLAN pair ≥9/10 (semantic; not CI)
 /opsx:apply     → TDD implementation
 /opsx:verify    → change satisfies its specs
 /opsx:sync | /opsx:archive → merge deltas into openspec/specs/ (the durable truth)

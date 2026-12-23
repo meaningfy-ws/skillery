@@ -34,7 +34,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
   Meaningfy artifact vocabulary maps onto OpenSpec-native files, the seed-input
   convention, and the memory/orientation decision.
 - [`lessons-loop.md`](lessons-loop.md) — the lessons-learned → skill-evolution loop.
-- [`meaningfy-spine.md`](meaningfy-spine.md) — why the spine is a *capability*
+- [the spine, a capability](../bundles/meaningfy-building/README.md#the-spine-a-capability-not-a-bundle) — why the spine is a *capability*
   (`meaningfy-building` skills) + *projected assets*, not a marketplace bundle.
 
 ## The artifact ladder (necessary and sufficient)

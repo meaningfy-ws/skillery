@@ -1,54 +1,173 @@
-# Environment Setup — External Dependencies & Projection
+# Setup — Install, Verify, Update, Uninstall
 
 **Audience:** anyone installing the Meaningfy skill catalog into their own machine or project.
 
-Meaningfy skills are deliberately small and **reference** external skills rather than copying
-them. This page is the single source for what to install and how to wire a project.
+This is the one install page. Meaningfy skills are deliberately small and **reference** external
+skills rather than copying them, so it also says what else to install and how to wire a project.
+(If you're *extending* the catalogue rather than installing it, start at
+[`CONTRIBUTING.md`](../../CONTRIBUTING.md).)
 
-> **Install hierarchy.** [`README.md`](../../README.md) is the front door — it points here. This page is
-> the reference: what to install, why, which version. The Claude Code runbook carries the literal
-> step-by-step *how*: [`setup-claude.md`](setup-claude.md). You should not need to open
-> anything else to install the catalogue. (If you're *extending* the catalogue rather than
-> installing it, that's a different audience: start at
-> [`AGENTS.md` → How to maintain / extend](../../AGENTS.md#how-to-maintain--extend-the-catalogue).)
+## 1. Install
 
-## 1. Install the Meaningfy bundles
+The catalogue runs on **Claude Code**. You need [Claude Code](https://docs.claude.com/claude-code)
+(CLI, desktop or IDE). Follow the steps in order; each bundle's own extras are in
+[section 3](#3-prerequisites-per-bundle).
 
-The catalogue runs on **Claude Code**. There are **seven role bundles**; install `meaningfy-core` plus the role(s)
-you wear. An eighth, **workflow** bundle, `vault-assistant`, is only for people who keep a personal
-Obsidian vault ([`vault-assistant.md`](vault-assistant.md)); `meaningfy-sales` needs Odoo and its config for the sales agent ([`sales-agent.md`](sales-agent.md)); `meaningfy-devops` needs the two infrastructure repositories checked out side by side and a `bw` session ([`devops-agents.md`](devops-agents.md)); `meaningfy-legal` needs a checkout of your contract repository, and the Overleaf MCP server is optional. The step-by-step install sequence (add marketplace/registry → install bundles → mandatory
-deps → root binding → spine commands → docs/development/MCP → verify) is owned by the Claude Code runbook, [`setup-claude.md`](setup-claude.md); this
-page does not restate it.
+Each command block below says where you type it: **in a terminal**, or **in Claude Code** (in a
+running session).
 
-Each bundle pins the same root `VERSION`. The rest of this page (external deps
-with their pinned versions, the user/project split, projection) is linked back to from the runbook
-rather than restated there.
+### Step 1 — Check Node
 
-The **spine is a capability, not a bundle**: `meaningfy-building` carries the skills that drive it,
-and the durable spine **assets** (`openspec/` + the forked schema, and `docs/development/` docs) are projected
-into a repo by `project-setup`, not installed as a skill — see
-[`../../spine/meaningfy-spine.md`](../development/meaningfy-spine.md).
+In a terminal:
+
+```bash
+node --version
+```
+
+Every user needs Node on `PATH`: the hooks of `meaningfy-core` run on it, and without it they do not
+run and step 6 does not notice. [Versions](#needed-by-every-user) differ by what you install; 23.6
+or later covers all of them.
+
+### Step 2 — Add the skillery marketplace
+
+In Claude Code:
+
+```bash
+/plugin marketplace add meaningfy-ws/skillery#releases
+```
+
+Keep the `#releases`: it is the only branch that holds released bundles. Without it the marketplace
+tracks `develop`, which carries unreleased work. To pin one release, use `#vX.Y.Z`.
+See [`releasing.md`](../development/releasing.md).
+
+**Claude Desktop:** claude.ai, which Claude Desktop uses, has no branch field and reads the default
+branch, `develop`, which carries unreleased work. For released bundles, install in Claude Code with
+`#releases`, as above.
+
+### Step 3 — Install the bundle(s) for your role
+
+Everyone installs `meaningfy-core`; add the others only if that role is yours. Each bundle pins the
+same root `VERSION`.
+
+| Bundle | Install if you… |
+|---|---|
+| `meaningfy-core` | …do anything (cross-cutting basics) — **always install this one** |
+| `meaningfy-building` | …build software with the spine |
+| `meaningfy-architecture` | …design systems or model a domain |
+| `meaningfy-consulting` | …do advisory work |
+| `meaningfy-sales` | …write proposals and offers, or estimate work |
+| `meaningfy-devops` | …operate servers and stacks |
+| `meaningfy-legal` | …draft, revise or align contracts |
+| `vault-assistant` | …keep a personal Obsidian vault (a workflow bundle) |
+| `meaningfy-navigator` | …want to see, while you work, which change you are on and which skills run (a mod, no skills) |
+
+`meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` and `meaningfy-devops`
+require `meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
+[catalogue map](../skill-inventory.md) lists every bundle's requirements.
+
+In Claude Code:
+
+```bash
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-building@meaningfy-skillery   # repeat with the other bundles you need
+```
+
+### Step 4 — Install the external skills of your bundles
+
+Run the rows of [External skills of your bundles](#external-skills-of-your-bundles-per-role) for
+each bundle you installed and the bundles it requires. Those commands are typed in a terminal.
+
+### Step 5 — Meet the prerequisites of your bundles
+
+Do what [section 3](#3-prerequisites-per-bundle) points to for each bundle you installed, and for
+the bundles they require.
+
+### Step 6 — Verify
+
+In Claude Code:
+
+```bash
+/plugin
+```
+
+Confirm `meaningfy-core` (and any other bundle you installed) shows as **enabled**, and that each
+bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 17 / 2,
+`meaningfy-consulting` 3 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
+`meaningfy-building` 18 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
+`vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`claude plugin details <bundle>` lists them).
+With `meaningfy-building`, the `/opsx` commands work only after a repository is prepared: check them
+then, as [its prerequisites](../bundles/meaningfy-building/README.md#prerequisites) describe.
+
+**Testing a branch** (maintainers): every branch carries the committed `bundles/` tree, so
+`#releases` moves only at releases ([`releasing.md`](../development/releasing.md)). To test
+unreleased work, push a throwaway branch (after `make bundles`) and install that
+(`/plugin marketplace add meaningfy-ws/skillery#<branch>`); never install from a local path — a
+local-path marketplace does not load the bundles' agents.
 
 ## 2. External dependencies
 
-Meaningfy skills reference these by name. They are **not** vendored here. This table is the
+Meaningfy skills reference these by name. They are **not** vendored here. These tables are the
 reference — **what** each one is, **why** it's needed, and its pinned **source/version**.
-The exact install *command* is one sub-step of Step 4 in the runbook
-([`setup-claude.md`](setup-claude.md#step-4--install-the-mandatory-external-dependencies)) —
-not restated here, so the version number has exactly one home.
 
-### Mandatory
+### Needed by every user
+
+**Node**, on `PATH`. The minimum depends on what runs on it:
+
+| What runs on Node | Who has it | Minimum version |
+|---|---|---|
+| the hooks of `meaningfy-core`; the `lawyer-refusals` hook of `meaningfy-legal` | every user; legal | none stated |
+| the `skills` installer of step 4 (`skills@1.8.1`) | bundles with external skills, `meaningfy-core` among them | 22.20 (npm `engines`) |
+| OpenSpec, the pinned `1.4.1` | `meaningfy-building`, `meaningfy-devops` | 20.19 (npm `engines`) |
+| the hooks of `meaningfy-navigator` | its users | 23.6 ([`navigator.md`](../bundles/meaningfy-navigator/navigator.md)) |
+
+### Needed by some bundles only
+
+The install commands are on the page of [`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites).
 
 | Component | Why Meaningfy uses it | Source / pinned version |
 |-----------|----------------------|--------------------------|
-| `ponytail` | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
-| `stream-coding` | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
-| `@fission-ai/openspec` | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/opsx:*` slash-commands (`propose`, `explore`, `apply`, `sync`, `archive` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`../../spine/openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`../../spine/README.md`](../development/spine.md) and [`../../spine/workflows.md`](../development/workflows.md) |
+| `ponytail` (`meaningfy-building`) | YAGNI / minimal-code discipline — the routing target for "keep the code minimal, avoid over-engineering" (pairs with `cosmic-python`; wired into `project-setup`'s scaffolded `CLAUDE.md`). Ships `/ponytail`, `/ponytail-review`, `/ponytail-audit`, `/ponytail-debt` | [`DietrichGebert/ponytail`](https://github.com/DietrichGebert/ponytail) |
+| `stream-coding` (`meaningfy-building`) | The documentation-first delivery method (Work Shape → spec → generate-verify-integrate) | [`frmoretto/stream-coding`](https://github.com/frmoretto/stream-coding) — a single `SKILL.md`, not a plugin package; copied into `.claude/skills/stream-coding/` |
+| `@fission-ai/openspec` (`meaningfy-building`, `meaningfy-devops`) | **The spec-spine engine.** OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/opsx:*` slash-commands (`propose`, `explore`, `apply`, `sync`, `archive` on the core profile) and the change → durable-spec store | [`Fission-AI/OpenSpec`](https://github.com/Fission-AI/OpenSpec), npm `@fission-ai/openspec`. Pinned version: [`openspec-version.txt`](../../openspec/openspec-version.txt) (currently `1.4.1`). See [`spine.md`](../development/spine.md) and [`workflows.md`](../development/workflows.md) |
 
-`superpowers` is no longer mandatory. `meaningfy-core` carries the three disciplines our skills
-point to, as `test-driven-development`, `systematic-debugging` and `verification-before-completion`.
-Only contributors who write skills need `superpowers`, for `writing-skills` (see below). If it is
-installed, its same-named skills duplicate ours: switch it off unless you are contributing.
+`superpowers` is not needed. `meaningfy-core` carries the three disciplines our skills point to, as
+`test-driven-development`, `systematic-debugging` and `verification-before-completion`. Only
+contributors who write skills need `superpowers`, for
+[`writing-skills`](../development/external-dependencies.md#adopted-skill-authoring-methods). If it
+is installed, its same-named skills duplicate ours: switch it off unless you are contributing.
+
+### Optional / recommended
+
+| Component | Why | Source |
+|-----------|-----|--------|
+| `commit-commands` | Standardised commit / push / PR mechanics (`meaningfy-git-workflow` delegates here) | Claude marketplace `claude-plugins-official` |
+| `code-review` | Read-only PR review *run* (pairs with the `meaningfy-code-review` checklist skill) | Claude marketplace `claude-plugins-official` (see [`external-dependencies.md`](../development/external-dependencies.md)) |
+| `gitnexus-*` | Code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer` and `code-reviewer` wrappers carry none | external plugin + MCP server — see [MCP servers](#6-mcp-servers-optional) |
+| `context7` | Up-to-date library documentation via MCP | external MCP server — see [MCP servers](#6-mcp-servers-optional) |
+
+> **Drift warning:** the repo validator **cannot detect** when an external skill is renamed
+> or removed upstream — Meaningfy skills reference them by name only. If a referenced skill
+> stops resolving, check these tables against the current upstream names. Treat what a bundle
+> needs as a release gate when adopting it.
+
+### External skills of your bundles (per role)
+
+These skills come from Meaningfy's forks of public skill sources. Install only the rows of the
+bundles you installed and the bundles they require (for example `meaningfy-building` brings
+`meaningfy-architecture`). These skills inform reasoning only; the `skill-orchestration` skill names
+which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the
+commit Meaningfy read and turns the installer's telemetry off with `DO_NOT_TRACK=1`; that is
+POSIX-shell syntax, so in PowerShell set the variable first.
+
+<!-- GENERATED:dependencies:external-skills-claude -->
+| Bundle | Skills | Install |
+|---|---|---|
+| meaningfy-building | refactoring, working-effectively-with-legacy-code, a-philosophy-of-software-design, clean-architecture | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
+| meaningfy-architecture | domain-driven-design, designing-data-intensive-applications, patterns-of-enterprise-application-architecture, release-it | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes` |
+| meaningfy-sales | negotiation, hundred-million-offers, mom-test, obviously-awesome, jobs-to-be-done, influence-psychology, predictable-revenue, monetizing-innovation, storybrand-messaging, one-page-marketing, made-to-stick, crossing-the-chasm, scorecard-marketing | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes` |
+| meaningfy-consulting | good-strategy-bad-strategy, high-output-management | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes` |
+| meaningfy-core | technical-documentation | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes` |
+<!-- /GENERATED -->
 
 ### The skill listing and its budget
 
@@ -59,59 +178,23 @@ shows its name only and its description cannot fire it. The setting that raises 
 `skillListingBudgetFraction`. The catalogue keeps descriptions short instead (caps in
 [`creating-skills.md`](../development/creating-skills.md)), so each installer need not raise it.
 
-To see which skills show a description and which show a name only, run from a clone of this repository:
+To see which skills show a description and which show a name only, run in a terminal, from a clone of this repository:
 
 ```bash
 python skills/session-retrospective/scripts/agent_audit.py listing
 ```
 
-It prints counts and skill names, never text. To install the bundles, follow
-[`setup-claude.md`](setup-claude.md).
+It prints counts and skill names, never text.
 
-### Bundle requirements
+## 3. Prerequisites per bundle
 
-`meaningfy-building` requires `meaningfy-architecture`: install both. Other bundles need only
-`meaningfy-core`. The [catalogue map](../skill-inventory.md) lists every bundle's requirements.
+### `meaningfy-core`
 
-### Reasoning engines (for `formal-reasoning`, optional)
+Node, for its hooks ([versions](#needed-by-every-user)). Procedures are typed by you, not picked by the model:
+`/meaningfy-core:rule-steward` (and, with `meaningfy-building`,
+`/meaningfy-building:session-retrospective`).
 
-The `formal-reasoning` skill in `meaningfy-architecture` runs rules on two engines. It never installs
-them; install the one you need, on any CLI. Its scripts need Python 3.11 or later, and
-`python scripts/check_env.py` in the skill folder reports what is present.
-
-| Engine | Used for | Install |
-|---|---|---|
-| clingo (MIT) | rule sets: conflicts, dead rules, minimal fixes | `pip install "clingo>=5.8"` into the Python that runs the scripts (any OS) |
-| SWI-Prolog (BSD-2-Clause) | closure, lineage, competency questions | a system package that puts `swipl` on PATH: `sudo apt-get install swi-prolog-nox` (Debian/Ubuntu), `brew install swi-prolog` (macOS), `conda install -c conda-forge swi-prolog` (linux-64), or the installer from [swi-prolog.org](https://www.swi-prolog.org/download/stable) (Windows) |
-
-### Adopted skill-authoring methods (for contributors)
-
-The skill-development method ([`docs/development/README.md`](../development/README.md)) cites these
-instead of restating them. Contributors read them; catalogue users need none of them.
-
-| Method | What skillery adopts from it | Source / version read |
-|--------|------------------------------|-----------------------|
-| `writing-skills` (inside `superpowers`) | writing and testing one skill: baseline runs, RED → GREEN → REFACTOR, matching the form to the failure | [obra/superpowers `skills/writing-skills`](https://github.com/obra/superpowers/tree/main/skills/writing-skills), tested version 7.0.0 |
-| `skill-creator` | behavioural and trigger evals on Claude Code, used as is | Claude marketplace `claude-plugins-official`, read 2026-10-26 |
-| Agent Skills specification and guides | frontmatter format, body budget, description and evaluation method | [agentskills.io/specification](https://agentskills.io/specification), read 2026-10-26 |
-| Claude Code skill and eval docs | must-hold rules become hooks; `claude plugin eval` (the on-demand workflow `.github/workflows/plugin-eval.yml`) | [code.claude.com/docs/en/skills](https://code.claude.com/docs/en/skills), [plugin-evals](https://code.claude.com/docs/en/plugin-evals), read 2026-10-26 |
-| OWASP Agentic Skills Top 10 | third-party content rules (AST01, AST02, AST03, AST05, AST07, AST10) | [owasp.org/www-project-agentic-skills-top-10](https://owasp.org/www-project-agentic-skills-top-10/), v1.0 (public review) |
-
-### Optional / recommended
-
-| Component | Why | Source |
-|-----------|-----|--------|
-| `commit-commands` | Standardised commit / push / PR mechanics (`meaningfy-git-workflow` delegates here) | Claude marketplace `claude-plugins-official` |
-| `code-review` | Read-only PR review *run* (pairs with the `meaningfy-code-review` checklist skill) | Claude marketplace `claude-plugins-official` (see [`external-dependencies.md`](external-dependencies.md)) |
-| `gitnexus-*` | Code intelligence; the `team-lead` runs it at stage start and before the stage commit; the `implementer` and `code-reviewer` wrappers carry none | external plugin + MCP server — see **MCP servers** below |
-| `context7` | Up-to-date library documentation via MCP | external MCP server — see **MCP servers** below |
-
-> **Drift warning:** the repo validator **cannot detect** when an external skill is renamed
-> or removed upstream — Meaningfy skills reference them by name only. If a referenced skill
-> stops resolving, check this table against the current upstream names. Treat the *Mandatory*
-> set as a release gate when adopting the bundles.
-
-### The owner's rules (`meaningfy-core`: rulebook, rule-learner, rule-steward)
+For your own rules (`rulebook`, `rule-learner`, `rule-steward`):
 
 | Variable | Set where | Holds |
 |---|---|---|
@@ -122,33 +205,107 @@ Rule monitoring also needs the Langfuse Claude Code plugin pointed at the same s
 [`langfuse-setup.md`](langfuse-setup.md). Without these
 settings the steward stops and says so; loading and checking rules still work. The Langfuse
 deployment is specified for the infrastructure stacks repository in
-[`langfuse-deployment-spec.md`](langfuse-deployment-spec.md).
+[`langfuse-deployment-spec.md`](../development/langfuse-deployment-spec.md).
 
 When a session says the **routing policy is missing**, your global instructions
 (`~/.claude/CLAUDE.md`) lack the routing sentence. Replace their rules
 bullet with the one in [`global-prompt.md`](global-prompt.md) (the bullet starting "Your own rules");
 `rules.py where` then reports `routing policy: present`. What the session block and the memory deny
-do is in [`rules.md`](rules.md).
+do is in [`rules.md`](../bundles/meaningfy-core/rules.md).
 
-### MCP servers (optional)
+### The other bundles
 
-Neither table above is the full MCP list — GitNexus and context7 are also MCP servers, but so are
-five more this catalogue's skills/agents reference: **Atlassian** (Confluence/Jira), **Google
-Workspace** (Gmail/Drive/Calendar), **Odoo**, **Neo4j**, and **MongoDB**. All seven, plus the
-literal per-server install steps, are
-one place: [`mcp-setup.md`](mcp-setup.md).
+Each bundle's page lists its own prerequisites:
 
-## 3. User level vs project level
+- [`meaningfy-consulting`](../bundles/meaningfy-consulting/README.md#prerequisites)
+- [`meaningfy-sales`](../bundles/meaningfy-sales/README.md#prerequisites)
+- [`meaningfy-architecture`](../bundles/meaningfy-architecture/README.md#prerequisites)
+- [`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites)
+- [`meaningfy-devops`](../bundles/meaningfy-devops/README.md#prerequisites)
+- [`meaningfy-legal`](../bundles/meaningfy-legal/README.md#prerequisites)
+- [`vault-assistant`](../bundles/vault-assistant/README.md#prerequisites)
+- [`meaningfy-navigator`](../bundles/meaningfy-navigator/README.md#prerequisites)
+
+## 4. Update
+
+Auto-update is off by default for most third-party marketplaces. To update by hand, in your shell,
+refresh the marketplace and then update each bundle you have:
+
+```bash
+claude plugin marketplace update meaningfy-skillery
+claude plugin update meaningfy-core@meaningfy-skillery   # repeat for each installed bundle
+```
+
+The new versions load at the next start of Claude Code, or in a running session after
+`/reload-plugins`. Inside a session you can instead run `/plugin`, open the **Marketplaces** tab,
+select `meaningfy-skillery` and choose **Update marketplace**. Source:
+[Claude Code, discover and install plugins](https://code.claude.com/docs/en/discover-plugins), read
+2026-12-23.
+
+Before a major upgrade, read the [CHANGELOG](../../CHANGELOG.md)'s "Action required" notes; a project
+on the spine also has [`upgrading-to-5.md`](../development/upgrading-to-5.md).
+
+**Added the marketplace from `meaningfy-ws/skillery`, `#develop` or `#dist`?** It does not follow
+releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
+reinstall your bundles.
+
+These commands do not update the external tools of section 2, and this page gives no update command
+for them: follow each tool's own documentation.
+
+## 5. Uninstall and conflicts
+
+In your shell:
+
+```bash
+claude plugin uninstall meaningfy-building@meaningfy-skillery   # one bundle
+claude plugin prune                                             # auto-installed dependencies left behind
+claude plugin marketplace remove meaningfy-skillery             # the marketplace and its plugins
+```
+
+- `uninstall` acts on user scope unless you pass `--scope project` or `--scope local`.
+- Uninstalling a plugin's last installation deletes its data directory
+  (`~/.claude/plugins/data/<id>/`); `--keep-data` keeps it.
+- To switch a bundle off and keep it: `claude plugin disable <bundle>@meaningfy-skillery`.
+
+Sources, read 2026-12-23: Claude Code
+[discover and install plugins](https://code.claude.com/docs/en/discover-plugins) and
+[plugins reference](https://code.claude.com/docs/en/plugins-reference). The external tools of
+section 2 are separate installs that these commands do not remove, and this page gives no removal
+command for them.
+
+### Conflicts
+
+Skillery is additive — it rarely *conflicts*, but it can **overlap** with plugins you already have.
+To check what you have, open the `/plugin` menu (or inspect `enabledPlugins` in
+`~/.claude/settings.json`). `feature-dev` and `code-review` below are `@claude-plugins-official`
+plugins.
+
+| Situation | What it is | What to do |
+|---|---|---|
+| Upgrading from ≤ 2.11 | 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots) | **Follow the action list** in the [CHANGELOG migration note](../../CHANGELOG.md#300---2026-10-26). |
+| `feature-dev@claude-plugins-official` | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer` | **Redundant, not breaking.** Optionally disable `feature-dev` to avoid two voices on the same task. |
+| `code-review@claude-plugins-official` | a read-only review *runner* | **Keep** — complementary: it *runs*, `meaningfy-code-review` is the *checklist*. |
+| `commit-commands@claude-plugins-official` | commit/push/PR mechanics | **Keep** — `meaningfy-git-workflow` delegates to it. |
+| `meaningfy-building` without `stream-coding` / `ponytail` | external disciplines the bundle needs | **Install them** ([`meaningfy-building`](../bundles/meaningfy-building/README.md#prerequisites)). |
+
+## 6. MCP servers (optional)
+
+Section 2 is not the full MCP list — GitNexus and context7 are also MCP servers, but so are
+others this catalogue's skills and agents reference, among them **Atlassian** (Confluence/Jira),
+**Google Workspace** (Gmail/Drive/Calendar), **Odoo**, **Neo4j** and **MongoDB**. The full list and
+the literal per-server install steps are in one place: [`mcp-setup.md`](mcp-setup.md).
+
+## 7. User level vs project level
 
 Installation splits across two scopes. Put each thing where it belongs and avoid duplication.
 
 | | **User / machine level** (install once) | **Project / repo level** (per repo) |
 |---|---|---|
-| **Skills** | Install the bundles + external skills (stream-coding, ponytail, OpenSpec; optional superpowers for contributors, commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
+| **Skills** | Install the bundles + external skills your bundles need (optional: superpowers for contributors, commit-commands / code-review / gitnexus / context7) globally via `/plugin`, so every repo can reach them | Pin the bundles a given project actually uses; wire the `openspec/` instance via `project-setup` |
 | **Root binding** | The global `~/.claude/CLAUDE.md` holds the durable coding prompt — engineering standards, layering rules, the *constitution* that applies everywhere | The repo `./AGENTS.md` holds the repo operating manual + routing (`./CLAUDE.md` points to it) (what this repo is, how to maintain/validate it), complementing — not restating — the global file |
 
 **Why this split.** Skills are machine-wide tooling, so they live once at user level and propagate
-through `/plugin update`; per-project pinning only records which of them a repo relies on. The
+through [update](#4-update); per-project pinning only records which of them a repo relies on. The
 constitution (durable standards) is the same across all your work, so it belongs in the global
 prompt; the repo file carries only what is specific and local, so the two compose without drift.
 
@@ -159,19 +316,21 @@ prompt; the repo file carries only what is specific and local, so the two compos
 > `project-setup`'s [`AGENTS.md.tmpl`](../../skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl);
 > the personal one is [`global-prompt.md`](global-prompt.md).
 
-## 4. Project projection (bootstrap)
+## 8. Project projection (bootstrap)
 
-Skills propagate through the marketplace (`/plugin update`). To project the agentic files
-(`AGENTS.md` canonical + the thin `CLAUDE.md` pointer, no symlink), the `.claude/` layout, and the spine assets
-(`openspec/` + the forked schema) into a repo, use the **`project-setup`** skill (in
-`meaningfy-building`):
+The **spine is a capability, not a bundle**: `meaningfy-building` carries the skills that drive it,
+and the durable spine **assets** (`openspec/` + the forked schema, and `docs/development/` docs) are
+projected into a repo, not installed as a skill — see
+[the spine, a capability](../bundles/meaningfy-building/README.md#the-spine-a-capability-not-a-bundle). To project them, with the agentic files
+(`AGENTS.md` canonical + the thin `CLAUDE.md` pointer, no symlink) and the `.claude/` layout, use
+the **`project-setup`** skill (in `meaningfy-building`):
 
 - It is an interview-driven scaffolder that creates the whole Meaningfy-standard repo (layout,
   root tool configs, tests, agentic files, the `openspec/` spine wiring, Antora docs, CI).
 - It also runs in **brownfield mode** to gap-check and modernise an existing repo.
 - Projection is via this skill **only** — there is no init script.
 
-## 5. CI/CD external boundary (deployable repos)
+## 9. CI/CD external boundary (deployable repos)
 
 For **deployable** application repos, delivery is split:
 
@@ -189,19 +348,3 @@ These are **DevOps-owned and out of the skill's automation scope** — documente
 
 The CD building blocks and the DevOps decisions to ratify are in the
 [`ci-cd-delivery`](../../skills/ci-cd-delivery/SKILL.md) skill.
-
-## 6. Agents → skills migration note
-
-Earlier versions of this repo shipped five sub-agents. The catalog now ships the **knowledge
-as skills** plus thin agent wrappers (the list is the
-[agent roster](../development/catalogue-architecture.md#agent-roster)).
-The `docs/practice/ai-coding/` build lifecycle doc no longer names the older agents; the mapping below is
-kept as historical reference for anyone who encounters the old names elsewhere:
-
-| Old agent | Now |
-|-----------|-----|
-| `gherkin-writer` | the `bdd-gherkin` skill |
-| `documenter` | the `technical-writing` skill, led by the `technical-writer` agent |
-| `code-reviewer` | thin wrapper loading `meaningfy-code-review` (read-only, opus) |
-| `epic-planner` | a lead (started as your session) loading `epic-planning`, `clarity-gate`, `bdd-gherkin`, external `stream-coding` |
-| `implementer` | thin wrapper preloading only `cosmic-python`; the brief's builder card names `test-driven-development`, `verification-before-completion`, `systematic-debugging` and external `stream-coding` on need |

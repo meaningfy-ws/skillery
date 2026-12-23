@@ -8,7 +8,12 @@ name: releases
 on:
   push:
     branches: [main]
-  workflow_dispatch:  # re-publish main's VERSION if a run failed
+  workflow_dispatch:  # re-publish main's VERSION if a run failed, or rebuild one version's docs
+    inputs:
+      docs_version:
+        description: "Rebuild the docs of this released version (X.Y.Z); empty to publish"
+        required: false
+        default: ""
 concurrency:
   group: releases
   cancel-in-progress: false
@@ -17,16 +22,23 @@ permissions:
 jobs:
   publish:
     runs-on: ubuntu-latest
+    outputs:
+      # the version this run released; empty when it released nothing
+      released: ${{ steps.v.outputs.skip != '1' && steps.v.outputs.tag || '' }}
     env:
       GH_TOKEN: ${{ github.token }}
     steps:
       - uses: actions/checkout@v4
       - name: Read the version; stop if it is already released
         id: v
+        env:
+          REBUILD: ${{ inputs.docs_version }}
         run: |
           v="v$(cat VERSION)"
           echo "tag=$v" >> "$GITHUB_OUTPUT"
-          if git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
+          if [ -n "$REBUILD" ]; then
+            echo "docs rebuild: publishing nothing"; echo "skip=1" >> "$GITHUB_OUTPUT"
+          elif git ls-remote --exit-code --tags origin "refs/tags/$v" >/dev/null; then
             echo "$v is already released"; echo "skip=1" >> "$GITHUB_OUTPUT"
           fi
       - if: steps.v.outputs.skip != '1'
@@ -68,3 +80,56 @@ jobs:
           git push origin "$TAG"
           awk -v h="## [${TAG#v}]" 'index($0,h)==1{f=1;next} /^## \[/{if(f)exit} f' CHANGELOG.md > notes.md
           gh release create "$TAG" --title "$TAG" --notes-file notes.md --verify-tag
+
+  # The docs site: one version per release on the gh-pages branch (mike), then the whole branch
+  # deployed to GitHub Pages. A failure here leaves the release published: re-run by hand with
+  # docs_version (docs/development/releasing.md).
+  docs:
+    needs: publish
+    if: needs.publish.outputs.released != '' || inputs.docs_version != ''
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write  # push gh-pages
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # the release tags and gh-pages
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - run: pip install -r requirements-docs.txt
+      - name: Build this version from its sources and add it to gh-pages
+        env:
+          REQUESTED: ${{ inputs.docs_version }}
+          RELEASED: ${{ needs.publish.outputs.released }}
+          NO_MKDOCS_2_WARNING: "1"
+        run: |
+          version="${REQUESTED:-${RELEASED#v}}"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          ref=$(python tools/docs_site/publish.py source-ref "$version")
+          src="$RUNNER_TEMP/src"
+          git worktree add --detach "$src" "$ref"
+          # the release's pages, built with today's site config and tooling
+          mkdir -p "$src/tools"
+          cp mkdocs.yml "$src/"
+          cp -r tools/docs_site "$src/tools/"
+          (cd "$src" && DOCS_REF="$ref" python tools/docs_site/publish.py deploy "$version" --push)
+          mkdir _pages
+          git archive gh-pages | tar -x -C _pages
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: _pages
+
+  pages:
+    needs: docs
+    runs-on: ubuntu-latest
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4
