@@ -70,7 +70,7 @@ so there are no `impact` lines.
   Files: `QT/docs/package.json.tmpl`, `QT/docs/antora-playbook.local.yml.tmpl`, `TPT`
   Steps: `test_docs_package_pins_the_collector` (`1.0.3`, exact); `test_local_playbook_requires_the_collector`
   parses the YAML.
-- [ ] 2.3 Add it to the remote playbook, and the install to the workflow · D-7 · DEC-2 · small 4
+- [x] 2.3 Add it to the remote playbook, and the install to the workflow · D-7 · DEC-2 · small 4
   Files: `QT/docs/antora-playbook.yml.tmpl`, `QT/ci/docs.yaml.tmpl`, `TPT`
   Steps: `test_playbook_requires_the_collector`; `test_docs_workflow_installs_before_it_builds`: among
   the job's `run` steps `make install-antora` stands before `make build-docs`.

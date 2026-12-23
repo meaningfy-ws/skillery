@@ -1999,6 +1999,16 @@ def test_local_playbook_requires_the_collector():
     assert COLLECTOR in _playbook_extensions("antora-playbook.local.yml.tmpl")
 
 
+def test_playbook_requires_the_collector():
+    assert COLLECTOR in _playbook_extensions("antora-playbook.yml.tmpl")
+
+
+def test_docs_workflow_installs_before_it_builds():
+    workflow = yaml.safe_load(_text(TPL / "ci/docs.yaml.tmpl").replace("<<", "").replace(">>", ""))
+    runs = [step["run"] for step in workflow["jobs"]["build"]["steps"] if "run" in step]
+    assert runs.index("make install-antora") < runs.index("make build-docs")
+
+
 @needs_bash
 def test_scaffold_ships_the_included_tables(tmp_path):
     _scaffold(tmp_path)
