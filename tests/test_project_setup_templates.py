@@ -1668,6 +1668,48 @@ def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
         assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
 
 
+@needs_bash
+@needs_make
+@pytest.mark.skipif(shutil.which("npx") is None, reason="npx is absent")
+def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
+    repo = tmp_path / "repo"
+    _scaffold_with(repo, "--assurance", "standard")
+    assert (repo / "scripts/quality/check_page.py").is_file()
+    # the pinned shared checks, so `quality-fetch` downloads nothing
+    version = re.search(r"^QUALITY_VERSION\s*= (\S+)$", _text(repo / "Makefile"), re.M).group(1)
+    (repo / ".quality/architecture-records").mkdir(parents=True)
+    (repo / ".quality/.version").write_text(f"{version}\n", encoding="utf-8")
+    shutil.copy(ROOT / "quality/architecture-records/records.yaml", repo / ".quality/architecture-records")
+    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}",
+           "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
+
+    def make(*args: str) -> subprocess.CompletedProcess:
+        return subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=180)
+
+    def passes(*args: str) -> None:
+        done = make(*args)
+        assert done.returncode == 0, done.stdout + done.stderr
+
+    passes("check-records")  # fresh, drafts only: no record
+    change = repo / "openspec/changes/quick"
+    change.mkdir(parents=True)
+    drivers = repo / "architecture/modules/architecture/examples/drivers.csv"
+    draft = _text(drivers)
+    (repo / "architecture/readers.txt").write_text("Ana Pop\n", encoding="utf-8")
+    row = "DR-{},Fast,planned,quick,Ana Pop,2026-12-22,reviewed,make test,,,,\n"
+    # the records are checked first: a broken row hides the page's line
+    drivers.write_text(draft + row.format("x"), encoding="utf-8")
+    done = make("check-records")
+    assert "drivers.csv: DR-x:" in done.stdout and "read-back" not in done.stdout, done.stdout + done.stderr
+    drivers.write_text(draft + row.format(2), encoding="utf-8")
+    done = make("check-records")
+    assert done.returncode != 0 and "architecture page: read-back:" in done.stdout, done.stdout + done.stderr
+    passes("page-read", "READER=Ana Pop")
+    passes("check-records")
+    change.rmdir()  # an empty change is not a spine
+    passes("validate-spine")
+
+
 USE_CASE = ROOT / "tests/fixtures/sample-project/architecture/use-cases/process-request/spec.md"
 SPECS_README = TPL / "openspec/specs-README.md.tmpl"
 
