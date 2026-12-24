@@ -18,3 +18,15 @@ Run on 2026-12-23, before the first change. Input: the `5.1.0/` tree of `origin/
 | 5. Which decision explains why skills are grouped into bundles, and who read it back? | 5 | `development/catalogue-architecture/`, `glossary/`, `development/governance/`, `development/`, `bundles/meaningfy-building/architecture-records/` | not found |
 
 Limits: the reader read HTML source, not a rendered page, and did all five tasks in one session.
+
+## After the change: the site built from the branch
+
+Run on 2026-12-24 on the branch at task 7.2, built locally. Same reader and the same limits.
+
+| Task | Pages after home | Pages opened | Result |
+|---|---|---|---|
+| 1 | 4 | Work Shaper playbook, working with agents, `bundles/meaningfy-building/`, bot guide | answered; over the target, fixed by D-52 |
+| 2 | 1 | UC-W8, proposals and formal offers | answered |
+| 3 | 1 | `environment/setup/` | answered |
+| 4 | 3 | `bundles/meaningfy-devops/`, catalogue map, `bundles/meaningfy-core/` | answered |
+| 5 | 3 | ADR-0003, the architecture page, ADR-0001 | partly: the decision is found, no reader is recorded until task 7.3 |
