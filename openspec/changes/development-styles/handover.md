@@ -11,10 +11,10 @@ D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The accept is done (evidence/acceptance.md, the owner's standing instruction of 2026-12-20) and the
-close PR (#948) is merged. Next: the docs stage if owed, then the archive and the close-out, one step per
-session.
+The docs stage owes nothing (D-30, evidence/docs-owed.md). Next: the archive (review-cost record,
+then the archive per spec-stewardship, its PR merged after the local gates), then the close-out. One
+step per session.
 
 ## Prompt
-Start on sonnet. Act as the roadmap lead. Take the step after the accept of
+Start on sonnet. Act as the roadmap lead. Take the archive step of
 openspec/changes/development-styles from handover.md.
