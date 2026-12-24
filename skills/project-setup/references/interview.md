@@ -18,8 +18,9 @@ groups 3 to 6.
 **Style.** Ask everyone, before any technical question; the data is in `development-style`'s
 `assets/`.
 
-- Propose the yes of lowest rank; only on the person's yes, pass `--style <name>`. Name its planned
-  phases.
+- Propose the yes of lowest rank; only on the person's yes, pass `--style <name>`. With the
+  proposal, list the chosen style's phases in order, each with its owner from `phases.tsv`, the
+  planned ones marked.
 - A lighter style gets only the `critical` assurance questions; all no: no `--assurance`. A yes:
   propose `engineered`; staying lighter needs `--style <name>:<decision-id> --assurance critical`.
   Offer no later flag its tier refuses.

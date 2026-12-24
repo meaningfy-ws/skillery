@@ -147,6 +147,12 @@ def test_the_written_agents_line_orders_the_skill(
     assert f"- **Development style:** {style} (development-style.toml): {order}" in lines
 
 
+def test_the_interview_lists_the_phases_with_their_owners() -> None:
+    interview = SKILLS / "project-setup" / "references" / "interview.md"
+    text = " ".join(interview.read_text("utf-8").split())
+    assert "list the chosen style's phases in order, each with its owner" in text
+
+
 def test_only_promote_changes_a_style() -> None:
     changing = {outcome for style, outcome, after in _rows(ASSETS / "gate.tsv") if style != after}
     assert changing == {"promote"}

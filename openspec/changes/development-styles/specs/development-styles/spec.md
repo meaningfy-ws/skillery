@@ -39,8 +39,8 @@ confirms it. A repository with no recorded style SHALL be read as `engineered`.
 
 ### Requirement: Each phase names its owner or is marked planned
 Every style SHALL list its phases, the first being project setup, and each phase SHALL name the one
-existing skill that owns it or be marked planned. The interview SHALL say which phases of the chosen
-style are planned, and an agent that reaches a planned phase SHALL stop and say so.
+existing skill that owns it or be marked planned. The interview SHALL list the phases of the chosen
+style, each with its owner or marked planned, and an agent that reaches a planned phase SHALL stop and say so.
 
 #### Scenario: A planned phase stops the work
 - **WHEN** a `low-code` repository reaches the build on the platform, which is marked planned
