@@ -61,7 +61,7 @@ a root folder.
 
 ## 3. Stage 3: the neighbours, the rule, the docs
 
-- [ ] 3.1 Point the default tier at the style · D-4 · DEC-7 · small 0
+- [x] 3.1 Point the default tier at the style · D-4 · DEC-7 · small 0
   Files: `assurance-profile/SKILL.md`
   Keep: tiers, levels, questions. Done when: `make lint` passes.
 - [ ] 3.2 End discovery in the fate decision · D-6 · DEC-8 · DEC-11 · DEC-12
