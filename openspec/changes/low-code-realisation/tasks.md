@@ -34,7 +34,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 2. Stage 2: the state tool without platforms
 
-- [ ] 2.1 Write the snapshot model and normalisation · D-3 · D-4
+- [x] 2.1 Write the snapshot model and normalisation · D-3 · D-4
   Files: `T/models.py`, `T/port.py`, `tests/test_platform_state_models.py`
   Steps: tests first: stable bytes on reordered input, digest, duplicate name refused, placeholders
   written and filled, an unresolved one refused (D-4a).
@@ -130,7 +130,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 2.1
+- [x] 2.1
 - [ ] 2.2
 - [ ] 2.3
 - [ ] 2.4
