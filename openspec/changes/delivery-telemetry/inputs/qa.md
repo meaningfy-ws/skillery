@@ -46,7 +46,7 @@ Not checked: the server's score API, and scores on a session.
 ## Q2: Where should EPIC, stage and role show up?
 - Asked because: the plugin fixes tags when a session starts, and one lead session runs several stages, so a tag sent with the trace cannot carry the stage.
 - Options: (a) the report works them out afterwards and writes them back to Langfuse as scores, so the web pages can filter on them; (b) they appear only in the report; (c) tags sent with the trace for one-stage worker sessions only.
-- Recommendation: (a), falling back to (b) if the design finds the server cannot take such scores.
+- Recommendation: (b). Changed from (a) on 2026-12-24, when the owner asked for the minimum necessary and sufficient: the report alone answers the baseline question. Seed 6 accepted tags and outcome scores, so (a) stays open to the owner.
 - Answer: unanswered
 
 ## Q3: May the report break time and outcomes down by person?
