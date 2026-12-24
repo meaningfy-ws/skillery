@@ -3,9 +3,6 @@
 **Parents:** seed `inputs/seeds/2026-12-24-owner-words.md`; `development-styles` DEC-1, DEC-4, DEC-10, DEC-11
 **Starts after:** `prototype-first-workflow` archived, `low-code-realisation` archived
 
-**Draft:** every decision below rests on the planner's recommendation; round 1 in `inputs/qa.md` is
-unanswered.
-
 ## Why
 
 The owner wants to build a whole application smoothly, from a first story to running software, with
@@ -42,8 +39,10 @@ general: a change to the method and its assets.
 Inputs: one invented application with fixed answers, committed before the first walk. Baseline: the
 walk on the released catalogue that holds both predecessor EPICs. Measured: questions that ask again
 for something already told, elapsed time, operations (agent tool calls plus the person's messages and
-approvals), and record rows that do not match the built product. Passed when repeated questions and
-mismatched rows are none and time and operations are not higher than the baseline. Not used to reach
+approvals), approved needs, use cases and screens that a promotion neither carries into the EPIC nor
+lists as left out, and architecture records that do not match the built product, in either direction.
+Passed when repeated questions, lost items and mismatches are none and time and operations are not
+higher than the baseline. Not used to reach
 it: a case or answers changed after the baseline, or help beyond the skills.
 
 ## Demo
@@ -60,6 +59,8 @@ what was built.
 - **DEC-4** Architecture records are current after each delivered change, through the statuses of `living-specification`. Because: the owner asked for incremental upkeep. So: no second record method and no new document.
 - **DEC-5** Speed is measured as elapsed time and operations, as `low-code-realisation` measures them. Because: two measures of one thing drift. So: the walk cites that definition.
 - **DEC-6** Each fix lands in the skill that owns the step; no new skill or agent. Because: a fact has one home.
+- **DEC-7** Three facts stay true along the flow (`inputs/qa.md` Q6): nothing already told is asked again (INV-1), a promotion loses no approved need, use case or screen without listing it (INV-2), and the architecture records match what is built after each delivered change (INV-3). Because: the owner accepted them. So: the PLAN states each as an invariant with a test.
+- **DEC-8** A fix that raises the number of operations on the walk is reworked or dropped, and the trial application stays at one data set, a list and a detail screen. Because: a fix must not slow the flow (RISK-3), and the walk must not cost more than the fixes (RISK-1). So: the second walk judges each fix.
 
 ## Rabbit-holes
 

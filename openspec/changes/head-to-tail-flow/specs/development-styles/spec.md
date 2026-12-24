@@ -2,7 +2,8 @@
 
 ### Requirement: A promotion carries the story into engineered realisation
 After a promotion, the engineered phases SHALL start from what discovery recorded, and SHALL NOT ask
-the person again for what they have already told.
+the person again for what they have already told. Each approved need, use case and screen SHALL be
+named in the EPIC that builds it, or listed as left out.
 
 #### Scenario: Shaping after a promotion
 - **WHEN** a promoted project is shaped and the person has named a need in discovery

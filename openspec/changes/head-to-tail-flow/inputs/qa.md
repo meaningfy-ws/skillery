@@ -2,7 +2,10 @@
 
 fit: 4 · development shape · consulted: DR-2, DR-8, DR-16, ADR-0020, ADR-0028
 
-## Round 1 (unanswered, 2026-12-24)
+## Round 1 (answered, 2026-12-24)
+
+The owner, 2026-12-24, relayed by the lead: "Accept all seven". Q1 to Q5 are answered A; the
+invariants of Q6 and the risks of Q7 stand as written, with no correction.
 
 **Recommendation in one line:** one EPIC that first walks the chain from a story to a built product,
 writes down where it breaks, and fixes only those breaks.
@@ -21,7 +24,7 @@ story → discovery → promotion → requirements → schema → shape and plan
   practices carried between styles.
 - C One `VERY LARGE` EPIC that builds every candidate below.
 
-- Answer: unanswered
+- Answer: A (owner, 2026-12-24)
 - → DEC-1
 
 ### Q2 Which chains must this EPIC walk and prove?
@@ -32,7 +35,7 @@ story → discovery → promotion → requirements → schema → shape and plan
 - B A second walk for `engineered` from an architect's start. Adds one more build.
 - C All three styles again. Repeats the low-code trial.
 
-- Answer: unanswered
+- Answer: A (owner, 2026-12-24)
 - → DEC-2
 
 ### Q3 What do the styles learn from each other?
@@ -52,7 +55,7 @@ story → discovery → promotion → requirements → schema → shape and plan
 - B Some are wanted whatever the walk shows: name them.
 - C All of them.
 
-- Answer: unanswered
+- Answer: A (owner, 2026-12-24)
 - → DEC-3
 
 ### Q4 When must the architecture records be current?
@@ -63,7 +66,7 @@ story → discovery → promotion → requirements → schema → shape and plan
 - B The same, plus a check at each session start.
 - C At each release only.
 
-- Answer: unanswered
+- Answer: A (owner, 2026-12-24)
 - → DEC-4
 
 ### Q5 How do we know it became smoother?
@@ -74,26 +77,29 @@ story → discovery → promotion → requirements → schema → shape and plan
   built product.
 - B The same measures on a real application that you name.
 
-- Answer: unanswered
+- Answer: A (owner, 2026-12-24)
 - → DEC-5
 
 ### Q6 What must always hold? (correct only what is wrong)
 
-1. Nothing the person has already told is asked again by a later phase.
-2. A promotion loses nothing: each approved need, use case and screen is named in the EPIC that
-   builds it, or is listed as left out.
-3. After each delivered change, no architecture record claims what is not built, and nothing built
-   that the records cover is missing from them.
+1. **INV-1** Nothing the person has already told is asked again by a later phase.
+2. **INV-2** A promotion loses nothing: each approved need, use case and screen is named in the EPIC
+   that builds it, or is listed as left out.
+3. **INV-3** After each delivered change, no architecture record claims what is not built, and
+   nothing built that the records cover is missing from them.
 
-- Answer: unanswered
+- Answer: accepted as written (owner, 2026-12-24)
+- → DEC-7
 
 ### Q7 What could go wrong? (correct only what is wrong)
 
-1. The walk costs more than the fixes: the trial application is kept to one data set, a list and a
-   detail screen.
-2. The two open EPICs change what the walk would find: it runs on the release that holds both.
-3. A fix adds a step and slows the flow: a fix that raises the number of operations on the walk is
-   reworked or dropped.
-4. The walk finds nothing worth fixing: the EPIC closes with the measurement and no change.
+1. **RISK-1** The walk costs more than the fixes: the trial application is kept to one data set, a
+   list and a detail screen.
+2. **RISK-2** The two open EPICs change what the walk would find: it runs on the release that holds
+   both.
+3. **RISK-3** A fix adds a step and slows the flow: a fix that raises the number of operations on the
+   walk is reworked or dropped.
+4. **RISK-4** The walk finds nothing worth fixing: the EPIC closes with the measurement and no change.
 
-- Answer: unanswered
+- Answer: accepted as written (owner, 2026-12-24)
+- → DEC-1 (RISK-4), DEC-8
