@@ -142,7 +142,7 @@ initiatives:
         summary: "From a narrative to draft requirements and a LinkML model behind the scenes, then the React prototype on a typed port with a mock and a live adapter. Prototyping a workflow (a process to automate) has no owning skill yet. Not shaped."
         starts_after: [development-styles]
       - id: static-page-medium
-        summary: "Static pages with JavaScript as a second prototype medium; not shaped."
+        summary: "Static pages with JavaScript as a second prototype medium, opened from disk on the model's example instances. Shaped and planned."
         starts_after: [development-styles]
       - id: low-code-style
         summary: "The low-code style's setup, tools, maintenance practice and hardening, with the model's instances as demo data; not shaped."
