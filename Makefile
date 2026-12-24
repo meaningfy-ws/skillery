@@ -1,4 +1,4 @@
-.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project platform-roundtrip
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -86,6 +86,16 @@ prototype-static:
 
 prototype-e2e:
 	. .venv/bin/activate && python -m pytest tests/prototype/browser_gate.py -q
+
+# platform-roundtrip = capture, load into an empty instance and compare, per platform, on disposable
+# containers. Needs Docker and PLATFORM_SECRET (any throwaway value); run by hand before a stage PR that
+# touches an adapter, no CI lane.
+PLATFORM_COMPOSE = docker compose -f tests/platform/compose.yaml
+
+platform-roundtrip:
+	$(PLATFORM_COMPOSE) down -v
+	$(PLATFORM_COMPOSE) up -d --wait
+	. .venv/bin/activate && python tests/platform/roundtrip.py
 
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:
