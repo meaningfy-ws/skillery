@@ -28,7 +28,7 @@
   Files: `skills/conceptual-modelling/SKILL.md`
   Steps: in the elicit step and its hand-over row, say that in product discovery a model may be drafted from the narrative, corrected on its diagram, and stays a draft until the developer confirms its definitions; cite `product-discovery`.
   Keep: the validation section and the modelling shape. Done when: `make lint` is green.
-- [ ] 3.4 Tell the user · DEC-2
+- [x] 3.4 Tell the user · DEC-2
   Files: `docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc`, `CHANGELOG.md`
   Steps: one short paragraph on what the person says, sees and can correct; one line under Unreleased.
   Keep: the page's structure. Done when: `make build-docs` is green.
@@ -44,10 +44,10 @@
 
 - [x] 1.1
 - [x] 2.1
-- [ ] 3.1
-- [ ] 3.2
-- [ ] 3.3
-- [ ] 3.4
+- [x] 3.1
+- [x] 3.2
+- [x] 3.3
+- [x] 3.4
 - [ ] 4.1
 
 ## Verification
