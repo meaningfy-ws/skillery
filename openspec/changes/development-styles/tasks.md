@@ -64,7 +64,7 @@ a root folder.
 - [x] 3.1 Point the default tier at the style · D-4 · DEC-7 · small 0
   Files: `assurance-profile/SKILL.md`
   Keep: tiers, levels, questions. Done when: `make lint` passes.
-- [ ] 3.2 End discovery in the fate decision · D-6 · DEC-8 · DEC-11 · DEC-12
+- [x] 3.2 End discovery in the fate decision · D-6 · DEC-8 · DEC-11 · DEC-12
   Files: `product-discovery/SKILL.md`, `product-discovery/assets/prototype-seed.md`, `tests/test_development_style.py`
   Steps: test first: the seed holds `## Fate decision` with D-6's fields and the body no longer asks
   "delete `prototype/`, or keep it"; then steps 4.1 to 4.6 per D-6.

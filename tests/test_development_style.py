@@ -112,6 +112,19 @@ def test_the_gate_has_six_rows() -> None:
     ]
 
 
+def test_the_seed_form_holds_the_fate_decision() -> None:
+    seed = (SKILLS / "product-discovery" / "assets" / "prototype-seed.md").read_text("utf-8")
+    section = seed.split("\n## Fate decision\n", 1)[1].split("\n## ", 1)[0].lower()
+    for field in ("outcome", "decision id", "content approved by",
+                  "promotion approved by", "kept part"):
+        assert field in section, field
+
+
+def test_discovery_ends_in_the_fate_decision_not_in_delete_or_keep() -> None:
+    body = " ".join((SKILLS / "product-discovery" / "SKILL.md").read_text("utf-8").split())
+    assert "delete `prototype/`, or keep it" not in body
+
+
 def test_only_promote_changes_a_style() -> None:
     changing = {outcome for style, outcome, after in _rows(ASSETS / "gate.tsv") if style != after}
     assert changing == {"promote"}

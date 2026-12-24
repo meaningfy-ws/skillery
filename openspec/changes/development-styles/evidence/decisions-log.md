@@ -43,3 +43,4 @@
   - a kept `AGENTS.md` without the style line, and a kept CI workflow without the step, are not warned about
   - the interview does not say to hold the scaffold until the style is confirmed; without `--style` it records `engineered`
   - `scaffold.sh` and `check_style.py` read the record with two parsers, which differ on a blank decision id and an inline `gate` list
+- 2026-12-24 · D-22 · stage 3, settles D-17's last line: in an `engineered` or `low-code` repository the fate decision offers the same three outcomes, about the prototype only; a promotion needs both approvals and writes the seed, with no gate entry, style change or tier raise · `gate.tsv` gives `low-code` only its re-assessment outcomes, so a `promote` entry there would be a finding, and `engineered` has no gate · undo: add fate rows to `gate.tsv` for those styles
