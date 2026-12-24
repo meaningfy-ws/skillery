@@ -26,9 +26,9 @@ general: a change to the method and its assets.
 
 ## Solution outline
 
-- One small application is walked from a story to a running product, on the released catalogue that
-  holds both predecessor EPICs. Every break is written down: work repeated, a question asked twice,
-  an unclear next step, a record that no longer matches.
+- One small application is walked from a story to a running product, on one pinned `develop` commit
+  that holds both predecessor EPICs. Every break is written down: work repeated, a question asked
+  twice, an unclear next step, a record that no longer matches.
 - Each recorded break is fixed in the skill that owns the step.
 - After the fixes, the person's story carries through the promotion into shaping and build without
   being told again, and the architecture records match what is built after each delivered change.
@@ -37,7 +37,7 @@ general: a change to the method and its assets.
 ## Success measure
 
 Inputs: one invented application with fixed answers, committed before the first walk. Baseline: the
-walk on the released catalogue that holds both predecessor EPICs. Measured: questions that ask again
+walk on the pinned commit (DEC-9). Measured: questions that ask again
 for something already told, elapsed time, operations (agent tool calls plus the person's messages and
 approvals), approved needs, use cases and screens that a promotion neither carries into the EPIC nor
 lists as left out, and architecture records that do not match the built product, in either direction.
@@ -61,6 +61,7 @@ what was built.
 - **DEC-6** Each fix lands in the skill that owns the step; no new skill or agent. Because: a fact has one home.
 - **DEC-7** Three facts stay true along the flow (`inputs/qa.md` Q6): nothing already told is asked again (INV-1), a promotion loses no approved need, use case or screen without listing it (INV-2), and the architecture records match what is built after each delivered change (INV-3). Because: the owner accepted them. So: the PLAN states each as an invariant with a test.
 - **DEC-8** A fix that raises the number of operations on the walk is reworked or dropped, and the trial application stays at one data set, a list and a detail screen. Because: a fix must not slow the flow (RISK-3), and the walk must not cost more than the fixes (RISK-1). So: the second walk judges each fix.
+- **DEC-9** The baseline walk runs on one `develop` commit, pinned after both predecessors are archived and before any change of this EPIC to a skill, with the bundles installed from it; the commit is recorded in the evidence. Because: the next release comes only after this EPIC, in the owner's words "not yet for a new release, lets wait for head to tail epic first, then release". So: no release is a precondition. Not: a released baseline; the EPIC and the release would wait for each other.
 
 ## Rabbit-holes
 

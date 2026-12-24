@@ -151,7 +151,7 @@ initiatives:
         summary: "Setup, build and operation on Appsmith, NocoDB and n8n: the latest platform state in git, safe loading, status and next step, a first-use page and a measured trial."
         starts_after: []
       - id: head-to-tail-flow
-        summary: "One measured walk from a story to a built product, then fixes for the breaks it records: what carries over at a promotion, and architecture records current after each change. Shaped, not planned."
+        summary: "One measured walk from a story to a built product, then fixes for the breaks it records: what carries over at a promotion, and architecture records current after each change. Planned."
         starts_after: [prototype-first-workflow, low-code-realisation]
   - id: catalogue-features
     title: Features the catalogue will add
