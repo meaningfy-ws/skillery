@@ -66,7 +66,7 @@
   Steps: task 1.1's run again; score and count; compare with the baseline; below 6 of 6, or either
   count above zero, is a finding for the lead.
   Keep: skill files during the run. Done when: the file holds both results.
-- [ ] 2.4 Tell users · DEC-1 · small 0
+- [x] 2.4 Tell users · DEC-1 · small 0
   Files: `README.md`, `CHANGELOG.md`
   Steps: the `product-discovery` row names static pages or React; one line under *Unreleased*.
   Keep: other rows. Done when: `make validate` and `make validate-spine` green.
@@ -82,7 +82,7 @@
 - [x] 2.1
 - [x] 2.2
 - [x] 2.3
-- [ ] 2.4
+- [x] 2.4
 
 ## Verification
 
