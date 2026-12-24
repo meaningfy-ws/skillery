@@ -7,3 +7,11 @@
 
 2026-12-24 · shaping · no further question round · the owner's answers of the shared round settle the scope (`inputs/qa.md`)
 2026-12-24 · attack · inline; fixed: a resumed session lost the confirmed claims (D-2), confirmed values that cannot be recorded (spec), a resume with no `architecture/` folder (error matrix), installed plugins mixing into the trial's branch run (task 1.7)
+
+## Delivery decisions
+
+2026-12-24 · D-6 · review of PR 964 (head 43feaf10), one fix pass under the floor rule; no issue is opened for the rejected findings, the lines below are the follow-ups. Undo: revert the fix commit.
+- Accepted, Critical: `skills/product-discovery/SKILL.md:39-50`, the read-back names the existing records it will use.
+- Rejected under the floor, Major, follow-up: `skills/product-discovery/SKILL.md:75-82`, added screens and answered open items have no stated home in the story file, so a resume can lose them.
+- Rejected under the floor, Major, follow-up: `skills/product-discovery/SKILL.md:65-66` against `:28-31` and `:85-86`, "ask only about a claim that cannot be recorded" before the first screen conflicts with "ask first" and "ask at the screen that needs it".
+- Rejected under the floor, Minor, follow-up: `skills/product-discovery/SKILL.md`, the body is over the lean target (RISK-6); move resume and record-writing detail to `references/`.
