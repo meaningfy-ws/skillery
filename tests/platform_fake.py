@@ -8,9 +8,28 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/platform-realisation/scripts"))
 
-from platform_state import models, port  # noqa: E402
+from platform_state import models, port, secrets  # noqa: E402
 
 KINDS = {"appsmith": "application", "n8n": "workflow", "nocodb": "table"}
+
+
+class _NoScanner:
+    """Stands in for `gitleaks`: it finds nothing, or cannot run when `error` is given."""
+
+    def __init__(self, error=None):
+        self.error = error
+
+    def require(self):
+        if self.error:
+            raise self.error
+
+    def scan(self, folder):
+        self.require()
+
+
+def FakeGate(error=None):
+    """The real name and URL rules, with the scanner stood in."""
+    return secrets.Gate(_NoScanner(error))
 
 
 @dataclass

@@ -19,6 +19,7 @@ from dataclasses import dataclass
 from .adapters.repository import Repository
 from .models import PlatformError, Refused, Report, Snapshot, Target, normalise
 from .port import PlatformTool
+from .secrets import EXCEPTIONS, Gate, drop_data
 
 Tools = Mapping[str, PlatformTool]
 
@@ -47,8 +48,11 @@ def drift(repo: Repository, tools: Tools, target: Target) -> Drift:
     return Drift(code, paths, notes)
 
 
-def capture(repo: Repository, tools: Tools, target: Target, allow_removal: AbstractSet[str] = frozenset()) -> Report:
+def capture(
+    repo: Repository, tools: Tools, target: Target, gate: Gate, allow_removal: AbstractSet[str] = frozenset()
+) -> Report:
     """Write the target's state to `platform/`: all of it, or nothing."""
+    gate.require()
     head = repo.head()
     dirty = repo.uncommitted()
     if dirty:
@@ -63,6 +67,7 @@ def capture(repo: Repository, tools: Tools, target: Target, allow_removal: Abstr
     if removed:
         flags = " ".join(f"--allow-removal {path}" for path in removed)
         raise Refused(f"the capture would remove files; after the person confirms, name each: {flags}")
+    gate.check(files, repo.read(EXCEPTIONS))
     repo.write(files, {_SEEN: _seen_with(repo, target, export, head)})
     changed = tuple(sorted(path for path in files.keys() | before.keys() if files.get(path) != before.get(path)))
     return Report(changed, notes)
@@ -93,7 +98,7 @@ def _export(tools: Tools, target: Target) -> dict[str, bytes]:
                 files[path] = content
     if connections:
         files[_CONNECTIONS] = (_CONNECTIONS_HEADER + "".join(f"{line}\n" for line in sorted(connections))).encode()
-    return files
+    return drop_data(files)
 
 
 def _for_target(files: Mapping[str, bytes], target: Target) -> dict[str, bytes]:

@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from platform_fake import FakeTool, commit, files_of, git, make_repository
+from platform_fake import FakeGate, FakeTool, commit, files_of, git, make_repository
 
 from platform_state import models, services
 from platform_state.adapters.repository import Repository
@@ -33,6 +33,7 @@ class World:
         return models.Target(name, kind, {tool: platform for tool in self.tools})
 
     def capture(self, target=None, **options):
+        options.setdefault("gate", FakeGate())
         return services.capture(self.repo, self.tools, target or self.target, **options)
 
     def drift(self, target=None):
@@ -216,4 +217,4 @@ def test_another_version_than_declared_warns_and_continues(world):
 
 def test_a_folder_that_is_not_a_git_repository_is_a_setup_error(tmp_path, world):
     with pytest.raises(models.PlatformError, match="git"):
-        services.capture(Repository(tmp_path), world.tools, world.target)
+        services.capture(Repository(tmp_path), world.tools, world.target, FakeGate())
