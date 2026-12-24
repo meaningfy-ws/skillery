@@ -101,11 +101,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `…/examples/components.csv`, `…/examples/stakeholders.csv`, `architecture/readers.txt`
   Steps: one component per bundle; three stakeholders; the owner as the one reader.
   Keep: no agent as reader. Done when: `make check-records` passes.
-- [ ] 3.8 Move the architecture text into the index page · DEC-1
+- [x] 3.8 Move the architecture text into the index page · DEC-1
   Files: `architecture/modules/architecture/pages/index.adoc`, `docs/development/catalogue-architecture.md`, `docs/development/README.md`
   Steps: put the model, areas, agent roster and target structure into the page, keep its `include::` blocks; reduce the Markdown page to a pointer; update the register.
   Keep: the class diagram file. Done when: `make check-records` passes.
-- [ ] 3.9 Repoint the two links to the agent roster · DEC-1 · small 2
+- [x] 3.9 Repoint the two links to the agent roster · DEC-1 · small 2
   Files: `README.md`, `docs/development/agent-template.md`
   Steps: point each `catalogue-architecture.md#agent-roster` link at the index page.
   Keep: link text. Done when: `make validate` passes.
@@ -285,7 +285,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 7.1
 - [x] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
 - [x] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
-- [ ] 3.1 to 3.9
+- [x] 3.1 to 3.9
 - [ ] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [ ] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
 - [ ] 6.1 to 6.12, 6.13 to 6.28

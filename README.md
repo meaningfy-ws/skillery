@@ -66,7 +66,7 @@ with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-rev
 a skill marked *(workflow)* above, and each workflow has one lead worker
 ([`docs/development/workflows.md`](docs/development/workflows.md#workflow-files)). What a worker is
 and how one is written: [§ *Workers* of the agent template](docs/development/agent-template.md#workers);
-the agents: [the roster](docs/development/catalogue-architecture.md#agent-roster). A *workflow
+the agents: [the roster](architecture/modules/architecture/pages/index.adoc#agent-roster). A *workflow
 bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
 
 > **The spine is a *capability*, not a bundle.** `meaningfy-building` carries the skills that drive

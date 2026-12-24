@@ -1977,6 +1977,12 @@ def test_opencode_in_the_captured_review_fixture_passes_but_not_beside_it(tmp_pa
     assert lint.opencode_retired(r) == [f"{fixture.replace('history', 'other')}:1: {_RETIRED}"]
 
 
+def test_opencode_in_a_decision_record_passes_but_not_in_another_architecture_page(tmp_path):
+    pages = "architecture/modules/architecture/pages"
+    r = _tracked(tmp_path, {f"{pages}/decisions/adr-0004-x.adoc": "opencode\n", f"{pages}/index.adoc": "opencode\n"})
+    assert lint.opencode_retired(r) == [f"{pages}/index.adoc:1: {_RETIRED}"]
+
+
 def test_opencode_path_match_reports_line_zero(tmp_path):
     r = _tracked(tmp_path, {".opencode-version": "1\n"})
     assert lint.opencode_retired(r) == [f".opencode-version:0: {_RETIRED}"]
