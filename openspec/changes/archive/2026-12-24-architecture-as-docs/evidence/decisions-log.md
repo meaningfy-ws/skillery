@@ -2,6 +2,7 @@
 
 ## Delivery decisions
 
+2026-12-24 · Follow-ups · everything under the floor is one issue, https://github.com/meaningfy-ws/skillery/issues/961
 2026-12-23 · D-21 · stage 0 merges by the shaping pull request #941 (EPIC, PLAN, baseline cold read), so the plan is on `develop` before stage 1 · undo: revert the merge commit
 2026-12-23 · D-22 · one lead session runs the stages back to back, over `epic-delivery`'s one session per stage (P-0015, the owner's instruction) · undo: end the session at any stage merge and resume from `handover.md`
 2026-12-23 · D-23 · one task per builder brief, no small-task bundles (P-0011 over `epic-delivery`'s bundle) · undo: bundle the `small` tasks
