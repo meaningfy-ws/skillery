@@ -12,11 +12,43 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-24
+
+A repository can now take a development style, so that a prototype does not become the product
+without a decision. This release also moves to OpenSpec 2.4.2 and republishes the documentation site
+with Antora.
+
+**Action needed**
+
+- **OpenSpec 2.4.2 replaces 1.4.1**, and with it the `/opsx:*` commands are gone: type
+  `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change` and
+  `/openspec-sync-specs` instead. It needs Node 22.20 or later. In a project already set up, follow
+  [Move to OpenSpec 2.4.2](docs/modules/ROOT/pages/development/upgrading-to-5.adoc). The CI files the
+  scaffold writes set up no Node version.
+- **Addresses on the documentation site have changed**: update bookmarks and links to single pages.
+- Contributors to this repository run `make install` again.
+
 ### Added
 
-- Development styles: a repository takes `engineered`, `prototype-first` or `low-code` at setup
-  (new skill `development-style`, `--style` on the scaffold, checked by `make check-all`), and
-  `product-discovery` now ends in a fate decision: discard, promote or drop.
+- Development styles: a repository takes `engineered` (the default), `prototype-first` or `low-code`
+  (new skill `development-style`, in `meaningfy-building`). Only a recorded promotion gate ends or
+  changes a style.
+- `project-setup` asks the style before the archetype. The scaffold takes `--style`, records it in
+  `development-style.toml` and adds a style check that `make check-all` and both CI templates run. A
+  repository with no record is `engineered`.
+- `product-discovery` ends in a fate decision: discard, promote or drop. A promotion needs the business
+  user's approval of the content and the technical owner's approval of the promotion.
+
+### Changed
+
+- The default assurance tier now follows the development style (`assurance-profile`): `standard` for
+  `engineered`, `script` for `prototype-first` and `low-code`.
+- The `navigator` mod treats `/openspec-archive-change` as it treats `/opsx:archive`.
+- The documentation is written in AsciiDoc, under `docs/modules/`, and built with Antora instead of
+  MkDocs; the site header lists the published versions.
+- For contributors: the catalogue keeps its own architecture records and its use cases under
+  `architecture/` (the former `use-cases/`), and `make validate` checks both. Long requirements in the
+  living specs are split, to pass OpenSpec 2.4.2.
 
 ## [5.1.0] - 2026-12-23
 
