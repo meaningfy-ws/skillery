@@ -41,6 +41,7 @@ On each new instance the person provides an API token with access to the base.
 | Renaming a column | the person renames it on screen, then capture: in the files a rename counts as a removal and a new column |
 | Changing a column's type, removing or renaming a select option, removing a table or a link | not proven as a file edit: on screen, then capture |
 | Any other edit to the schema | not proven as a file edit: on screen, then capture |
+| A removal or retype where a name on its path contains a slash | refused: on screen, then capture |
 
 ## Not known to be kept
 
