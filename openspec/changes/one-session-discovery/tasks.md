@@ -49,6 +49,16 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   Keep: the card unchanged after the baseline. Done when: the EPIC's success measure is met on both
   measures, or the miss is reported to the owner with the figures.
 
+## 2. Fix stage after rejection (D-8)
+
+- [ ] 1.8 Give added screens and answered open items a home in the story file · D-2 · D-6 finding · small 30
+  Files: `skills/product-discovery/SKILL.md`, `tests/manual/product-discovery.feature`
+  Steps: state where a screen added in the session and an open item answered in it are written, and
+  when (at the turn it happens, not at the end); state that a resumed session reads both back before
+  the next screen; add one manual scenario for the resume.
+  Keep: the other two D-6 findings untouched; gates, row rules, the description. Done when: `make lint`
+  and `make validate` green.
+
 ## Roadmap
 
 - [x] 1.1
@@ -57,6 +67,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
+- [ ] 1.8
 
 ## Verification
 
