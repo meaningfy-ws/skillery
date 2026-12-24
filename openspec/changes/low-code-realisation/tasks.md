@@ -71,7 +71,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.2 Write the Appsmith adapter · D-5 · D-6
   Files: `T/adapters/appsmith.py`, `tests/test_platform_adapter_appsmith.py`
   Steps: as 3.1 with the candidate of 1.4. Done when: the tests pass and its round trip passes.
-- [ ] 3.3 Write the NocoDB adapter · D-5 · D-6
+- [x] 3.3 Write the NocoDB adapter · D-5 · D-6
   Files: `T/adapters/nocodb.py`, `tests/test_platform_adapter_nocodb.py`
   Steps: as 3.1; removal and type change reported as destructive; no record is read.
   Done when: the tests pass and its round trip passes.
@@ -142,7 +142,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 2.5
 - [ ] 3.1
 - [x] 3.2
-- [ ] 3.3
+- [x] 3.3
 - [ ] 3.4
 - [ ] 4.1
 - [x] 4.2
