@@ -17,6 +17,11 @@ what comes next and the options. No record or check was removed.
   read-back and one go, and its screen loop into one screen per turn; one routing sentence in
   `development-style`; the docs row and the changelog line. Task 1.7, the trial, was left open on
   purpose (see section 4).
+- **Stage 2, after you rejected the first report** ([PR 968](https://github.com/meaningfy-ws/skillery/pull/968),
+  merged): the skill now says where a screen added in the session and an open item answered in it are
+  written in the story file (in the same turn, the screen into the screen list, the answer beside its
+  open item), and that a resumed session reads both back before showing the next screen. One manual
+  scenario covers the resume. A review found one minor wording gap, which was fixed.
 
 ## 3. How it was done
 
@@ -31,11 +36,12 @@ was made.
   the release. Consequence: the change is in the repository before its claim ("faster") is measured.
   Recommendation: accept the change as built and keep 1.7 as your open todo; the claim stays unproven
   until then.
-- **D-6, one review finding fixed, three left as follow-ups.** The fix: the read-back now names the
-  existing records it will use. Left open: added screens and answered open items have no stated place in
-  the story file, so a resumed session may lose them; "ask only about a claim that cannot be recorded"
-  sits uneasily with "ask first"; the skill body is over its lean size target. Recommendation: take the
-  first two into a follow-up stage before the trial, since a resume that loses a screen would spoil it.
+- **D-6, one review finding fixed, two left as follow-ups.** The fix: the read-back now names the
+  existing records it will use. Left open: "ask only about a claim that cannot be recorded" sits
+  uneasily with "ask first"; the skill body is over its lean size target. Recommendation: leave both
+  until after the trial; neither can lose a record.
+- **D-8, the lost-screens gap fixed** (the reason for your rejection): see stage 2 above. Recommendation:
+  accept.
 
 ## 5. Demo and assessment
 
@@ -58,7 +64,7 @@ one question round before the first screen, and no record or check missing.
 ## 7. Left open
 
 - Task 1.7, the trial and the manual scenarios, is yours to run; `evidence/trial.md` is written then.
-- The three follow-ups of D-6 (section 4), listed in `evidence/decisions-log.md`.
+- The two remaining follow-ups of D-6 (section 4), listed in `evidence/decisions-log.md`.
 - Risk: the speed claim holds for one made-up case only, and it is unmeasured until the trial.
 
 ## 8. Your answer
