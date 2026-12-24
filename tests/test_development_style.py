@@ -61,8 +61,18 @@ def test_discovery_is_held_once_and_shared() -> None:
 def test_every_owner_is_a_skill_or_planned() -> None:
     # development-style is named before its SKILL.md exists (task 1.4).
     skills = {path.parent.name for path in SKILLS.glob("*/SKILL.md")}
+    skills |= {"platform-realisation"}  # named before its SKILL.md exists (low-code task 4.1)
     for row in _rows(ASSETS / "phases.tsv"):
         assert row[3] in skills | {"planned", "development-style"}, row
+
+
+def test_no_phase_of_the_low_code_path_is_planned() -> None:
+    blocks = _blocks()
+    planned = [
+        (block, n) for block in _paths()["low-code"]
+        for n, _, owner in blocks[block] if owner == "planned"
+    ]
+    assert planned == []
 
 
 def test_the_three_questions_their_wording_styles_and_ranks() -> None:

@@ -7,14 +7,14 @@ discovery	1	story	product-discovery
 discovery	2	use cases	architecture
 discovery	3	model and examples	conceptual-modelling
 discovery	4	screens	product-discovery
-discovery	5	workflow prototype	planned
+discovery	5	workflow prototype	platform-realisation
 engineered	1	requirements and architecture	architecture
 engineered	2	schema	linkml-engineering
 engineered	3	shape and plan	epic-planning
 engineered	4	build	epic-delivery
-platform	1	platform setup	planned
-platform	2	build	planned
+platform	1	platform setup	platform-realisation
+platform	2	build	platform-realisation
 platform	3	end-to-end checks	ui-testing
-platform	4	operation	planned
+platform	4	operation	platform-realisation
 fate	1	the gate	development-style
 reassessment	1	the gate	development-style
