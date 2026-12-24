@@ -106,7 +106,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 5. Stage 5: the user page and the trial
 
-- [ ] 5.1 Write the first-use page · DEC-9
+- [x] 5.1 Write the first-use page · DEC-9
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc`, `docs/modules/ROOT/nav.adoc`
   Steps: what to have (instances, keys, `gitleaks`), the first sentence to say, what the status block
   means, how to recreate from git, what git does not hold. No command the reader must compose.
@@ -149,7 +149,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 4.3
 - [x] 4.4
 - [x] 4.5
-- [ ] 5.1
+- [x] 5.1
 - [ ] 5.2
 - [ ] 5.3
 - [ ] 5.4
