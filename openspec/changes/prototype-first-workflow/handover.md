@@ -5,7 +5,7 @@ Stage 3, tasks 3.1 to 3.4 (the manual scenarios, the drafting step and `referenc
 Merged PRs of this EPIC: #959 (shaping), #974 (stage 1), #978 (stage 2), #981 (stage 3).
 
 ## Decided since the PLAN
-D-1 stage 2 Minor findings under the floor; D-2 red-run record cleared; D-3 stage 3 review findings under the floor, issue #979 (evidence/decisions-log.md, Delivery decisions).
+Delivery decisions 1 to 3: stage 2 Minor findings under the floor, red-run record cleared, stage 3 review findings under the floor, issue #979 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
