@@ -223,3 +223,126 @@ def test_bad_domain_name_fails(project: Path) -> None:
     write(project, "src/domains/my-requests/port.ts", "export interface Port {}\n")
 
     assert_stopped(project, 2, "prepare-model: my-requests: not a domain name")
+
+
+# The static mode: `prepare_model.py --static prototype.json data.js`.
+
+ROWS = [{"id": "R-1", "cost": 12.5, "raised_on": "2026-12-01"}, {"id": "R-2"}]
+
+
+def prepare_static(root: Path, target: str = "data.js") -> subprocess.CompletedProcess[str]:
+    bin_dir = str(Path(sys.executable).parent)
+    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--static", "prototype.json", target],
+        cwd=root, env=env, capture_output=True, text=True, check=False,
+    )
+
+
+def static_data(root: Path) -> object:
+    result = prepare_static(root)
+    assert result.returncode == 0, result.stdout + result.stderr
+    text = (root / "data.js").read_text(encoding="utf-8")
+    assert text.startswith("window.DATA = ")
+    assert text.endswith(";\n")
+    return json.loads(text.removeprefix("window.DATA = ").removesuffix(";\n"))
+
+
+def assert_static_stopped(root: Path, code: int, *fragments: str) -> None:
+    result = prepare_static(root)
+    assert result.returncode == code, result.stdout + result.stderr
+    for fragment in fragments:
+        assert fragment in result.stderr
+    assert "Traceback" not in result.stderr
+    assert not (root / "data.js").exists()
+
+
+def tree(root: Path) -> dict[str, bytes | None]:
+    """Every path under ``root`` but the root's ``data.js``, a file with its bytes."""
+    return {
+        str(path.relative_to(root)): path.read_bytes() if path.is_file() else None
+        for path in root.rglob("*") if path != root / "data.js"
+    }
+
+
+def test_static_writes_instances(project: Path) -> None:
+    assert static_data(project) == {"requests": ROWS}
+
+    settings(project, schema="")
+    assert static_data(project) == {}
+
+
+def test_static_rewrites_edited_output(project: Path) -> None:
+    static_data(project)
+    write(project, "data.js", "window.DATA = {};\n")
+
+    assert static_data(project) == {"requests": ROWS}
+
+
+def test_static_schema_change_fails(project: Path) -> None:
+    static_data(project)
+    write(project, "model/schema.yaml", SCHEMA + "      owner: {required: true}\n")
+
+    assert_static_stopped(project, 1, f"{REQUESTS}: ", "'owner' is a required property")
+
+
+def test_static_missing_instance_fails(project: Path) -> None:
+    static_data(project)
+    (project / REQUESTS).unlink()
+
+    assert_static_stopped(project, 2, f"prepare-model: cannot read {REQUESTS}")
+
+
+def test_static_one_bad_of_many_fails(project: Path) -> None:
+    write(project, "model/instances/good.yaml", "- id: G-1\n")
+    write(project, REQUESTS, "- id: R-1\n- id: R-2\n  cost: much\n")
+    settings(project, "model/instances/good.yaml", REQUESTS)
+
+    assert_static_stopped(project, 1, f"{REQUESTS}: ", "much")
+
+
+def test_static_failure_removes_data(project: Path) -> None:
+    static_data(project)
+    write(project, "prototype.json", "{")
+    before = tree(project)
+
+    assert_static_stopped(project, 2, "prepare-model: cannot read prototype.json")
+    assert tree(project) == before
+
+
+def test_static_duplicate_stem_fails(project: Path) -> None:
+    static_data(project)
+    write(project, "other/requests.yaml", "- id: R-9\n")
+    settings(project, REQUESTS, "other/requests.yaml")
+
+    assert_static_stopped(project, 2, "prepare-model: requests: duplicate")
+
+
+def test_static_leaves_neighbours(project: Path) -> None:
+    write(project, "index.html", "<main></main>\n")
+    write(project, "app.js", "'use strict'\n")
+    write(project, "src/domains/my-requests/port.ts", "export interface Port {}\n")
+    before = tree(project)
+
+    static_data(project)
+    static_data(project)
+
+    assert tree(project) == before
+
+
+@pytest.mark.parametrize("target", ["index.html", "folder", "link"])
+def test_static_refuses_other_target(project: Path, target: str) -> None:
+    write(project, "index.html", "<main></main>\n")
+    if target == "folder":
+        write(project, "data.js/own.txt", "mine\n")
+    elif target == "link":
+        (project / "data.js").symlink_to("index.html")
+    name = target if target == "index.html" else "data.js"
+    before = tree(project)
+
+    result = prepare_static(project, name)
+
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert result.stderr == f"prepare-model: {name}: the target must be a data.js file\n"
+    assert tree(project) == before
+    assert (project / "data.js").is_symlink() == (target == "link")
