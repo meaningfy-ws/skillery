@@ -21,9 +21,10 @@ groups 3 to 6.
 - Propose the yes of lowest rank; only on the person's yes, pass `--style <name>`. With the
   proposal, list the chosen style's phases in order, each with its owner from `phases.tsv`, the
   planned ones marked.
-- A lighter style gets only the `critical` assurance questions; all no: no `--assurance`. A yes:
-  propose `engineered`; staying lighter needs `--style <name>:<decision-id> --assurance critical`.
-  Offer no later flag its tier refuses.
+- A lighter style gets only the `critical` assurance questions, whatever the archetype (doc-only
+  and `--minimal` too); all no: no `--assurance`. A yes: propose `engineered`; staying lighter needs
+  `--style <name>:<decision-id> --assurance critical` (doc-only and `--minimal` take no
+  `--assurance`). Offer no later flag its tier refuses.
 - `prototype-first`: a build asked before the fate decision is refused; ask for the decision.
 
 **Q2.2, doc-only, mandatory.** Ask its purpose (knowledge base, doc site, ADR log, spec corpus,

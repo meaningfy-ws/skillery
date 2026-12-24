@@ -153,6 +153,18 @@ def test_the_interview_lists_the_phases_with_their_owners() -> None:
     assert "list the chosen style's phases in order, each with its owner" in text
 
 
+def test_the_skill_offers_no_way_past_discovery() -> None:
+    body = " ".join((SKILLS / "development-style" / "SKILL.md").read_text("utf-8").split())
+    assert "Never offer to skip the prototype" in body
+    assert "With no prototype yet, ask what the tool is for" in body
+
+
+def test_every_archetype_of_a_lighter_style_gets_the_critical_questions() -> None:
+    interview = SKILLS / "project-setup" / "references" / "interview.md"
+    text = " ".join(interview.read_text("utf-8").split())
+    assert "only the `critical` assurance questions, whatever the archetype" in text
+
+
 def test_only_promote_changes_a_style() -> None:
     changing = {outcome for style, outcome, after in _rows(ASSETS / "gate.tsv") if style != after}
     assert changing == {"promote"}
