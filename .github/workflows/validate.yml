@@ -34,13 +34,11 @@ jobs:
       # the make target activates .venv: a venv that sees the packages installed above
       - run: python -m venv --system-site-packages .venv && make check-records check-specs
       # the strict docs build the release runs: a broken link or anchor fails before it, not after
-      - run: pip install -r requirements-docs.txt
-      - run: mkdocs build  # never --quiet: strict then counts no warnings
-        env:
-          NO_MKDOCS_2_WARNING: "1"  # Material's banner about MkDocs 2
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
+      - run: npm ci --no-audit --no-fund --prefix docs
+      - run: make build-docs
       - run: npm ci --no-audit --no-fund
       - run: make mods
       # the product-discovery template's type check, lint and build reject each fault (design D-9)

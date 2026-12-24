@@ -159,11 +159,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`; generated: `docs/modules/ROOT/nav.adoc`
   Steps: test first (every page once; sections in a fixed order; an entry for the architecture index, decisions and use cases); add the output.
   Keep: no hand-written entry. Done when: the drift test passes.
-- [ ] 5.10 Build with Antora · DEC-11
+- [x] 5.10 Build with Antora · DEC-11
   Files: `Makefile`, `.github/workflows/validate.yml`, `tests/test_docs_site.py`
   Steps: tests first (a broken `xref` fails `make build-docs`; it passes when run in a linked worktree); `build-docs` copies the files of `git ls-files -co --exclude-standard` to a `mktemp` folder, links `docs/node_modules` into it, commits there and builds (spike 6) with `--log-failure-level=warn --to-dir` the checkout's `.gates/site`; `install` and the workflow run `npm ci --prefix docs`.
   Keep: `build-docs` inside `validate`. Done when: the tests and `make build-docs` pass in this worktree.
-- [ ] 5.11 Remove MkDocs · DEC-11 · small 0
+- [x] 5.11 Remove MkDocs · DEC-11 · small 0
   Files: removed: `mkdocs.yml`, `tools/docs_site/hook.py`, `requirements-docs.txt`
   Steps: delete the three; remove their mentions from `Makefile`.
   Keep: `tools/docs_site/publish.py`. Done when: `make build-docs` passes.

@@ -1,106 +1,87 @@
-"""The docs site: the strict build, links that leave docs/ and the choice of `latest`."""
+"""The docs site: the strict build and the choice of `latest`."""
 
 import shutil
 import subprocess
-from importlib.util import find_spec
 from pathlib import Path
 
 import pytest
 
-from tools.docs_site import hook, publish
+from tools.docs_site import publish
 
 ROOT = Path(__file__).resolve().parent.parent
 
-BLOB = "https://github.com/o/r/blob/abc"
-TREE = "https://github.com/o/r/tree/abc"
+
+needs_antora = pytest.mark.skipif(not (ROOT / "docs/node_modules/.bin/antora").exists(),
+                                  reason="needs the docs toolchain (make install)")
 
 
-@pytest.mark.skipif(not (find_spec("mkdocs") and (ROOT / ".venv").exists()),
-                    reason="needs the docs toolchain in .venv (make install)")
-@pytest.mark.parametrize(("page", "passes"), [
-    ("[ok](other.md)", True),
-    ("[broken](missing.md)", False),
-    ("[broken](other.md#no-such-anchor)", False),
+def git(cwd, *args):
+    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost",
+                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
+                   cwd=cwd, check=True, capture_output=True)
+
+
+def small_site(root, link):
+    """A committed repository with the real Makefile and playbook and two pages."""
+    for name in ("Makefile", "docs/antora-playbook.local.yml", "docs/supplemental-ui"):
+        source, target = ROOT / name, root / name
+        target.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copytree(source, target) if source.is_dir() else shutil.copy(source, target)
+    files = {
+        "docs/antora.yml": "name: skillery\nversion: ~\nnav:\n  - modules/ROOT/nav.adoc\n",
+        "docs/modules/ROOT/nav.adoc": "* xref:index.adoc[]\n",
+        "docs/modules/ROOT/pages/index.adoc": f"= Home\n\n{link}\n",
+        "docs/modules/ROOT/pages/other.adoc": "= Other\n",
+        "architecture/antora.yml": "name: skillery\nversion: ~\n",
+        ".gitignore": ".gates/\nnode_modules\n",
+    }
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    git(root, "init", "-q")
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", "site")
+
+
+def build_docs(root):
+    (root / "docs/node_modules").symlink_to((ROOT / "docs/node_modules").resolve())
+    return subprocess.run(["make", "build-docs"], cwd=root, capture_output=True, text=True)
+
+
+@needs_antora
+@pytest.mark.parametrize(("link", "passes"), [
+    ("xref:other.adoc[]", True),
+    ("xref:missing.adoc[]", False),
 ])
-def test_make_build_docs_fails_on_a_broken_link(tmp_path, page, passes):
+def test_make_build_docs_fails_on_a_broken_xref(tmp_path, link, passes):
     """The real target on a small site: a quiet flag once made strict pass everything."""
-    for name in ("Makefile", "mkdocs.yml", "tools/docs_site/hook.py"):
-        (tmp_path / name).parent.mkdir(parents=True, exist_ok=True)
-        shutil.copy(ROOT / name, tmp_path / name)
-    (tmp_path / ".venv").symlink_to((ROOT / ".venv").resolve())
-    (tmp_path / "docs").mkdir()
-    (tmp_path / "docs/other.md").write_text("# Other\n")
-    (tmp_path / "docs/page.md").write_text(f"# Page\n\n{page}\n")
-    build = subprocess.run(["make", "build-docs"], cwd=tmp_path, capture_output=True, text=True)
+    small_site(tmp_path, link)
+    build = build_docs(tmp_path)
     assert (build.returncode == 0) is passes, build.stdout + build.stderr
 
 
-@pytest.mark.parametrize("name", [".github/workflows/validate.yml", ".github/workflows/releases.yml",
+@needs_antora
+def test_make_build_docs_builds_the_working_tree_of_a_linked_worktree(tmp_path):
+    """Antora refuses a linked worktree; uncommitted and deleted files count as they are."""
+    main, linked = tmp_path / "main", tmp_path / "linked"
+    small_site(main, "xref:other.adoc[]")
+    git(main, "worktree", "add", "-q", "--detach", str(linked))
+    pages = linked / "docs/modules/ROOT/pages"
+    (pages / "new.adoc").write_text("= New\n")
+    (pages / "other.adoc").unlink()
+    (pages / "index.adoc").write_text("= Home\n\nxref:new.adoc[]\n")
+    build = build_docs(linked)
+    assert build.returncode == 0, build.stdout + build.stderr
+    assert (linked / ".gates/site/skillery/new.html").is_file()
+    assert not (linked / ".gates/site/skillery/other.html").exists()
+
+
+@pytest.mark.parametrize("name", ["Makefile", ".github/workflows/releases.yml",
                                   "tools/docs_site/publish.py"])
 def test_no_docs_build_is_quietened(name):
     builds = [line.split("#")[0] for line in (ROOT / name).read_text().splitlines()
-              if "mkdocs build" in line or '"mike"' in line]
-    assert not [line for line in builds if "--quiet" in line or " -q" in line]
-
-
-@pytest.fixture
-def repo(tmp_path):
-    for name in ("README.md", "AGENTS.md", "skills/a/SKILL.md", "docs/guide/page.md",
-                 "docs/guide/other.md", "docs/bundles/core/README.md", "docs/raw/data.json"):
-        path = tmp_path / name
-        path.parent.mkdir(parents=True, exist_ok=True)
-        path.write_text("x")
-    return tmp_path
-
-
-def rewrite(repo, text, source="docs/guide/page.md", page="docs/guide/page.md"):
-    return hook.rewrite_links(text, source, page, repo, "https://github.com/o/r", "abc")
-
-
-@pytest.mark.parametrize(("link", "expected"), [
-    ("other.md#s", "other.md#s"),
-    ("#local", "#local"),
-    ("https://example.org/x.md", "https://example.org/x.md"),
-    ("../../skills/a/SKILL.md#top", f"{BLOB}/skills/a/SKILL.md#top"),
-    ("../../AGENTS.md", f"{BLOB}/AGENTS.md"),
-    ("../../skills/a/", f"{TREE}/skills/a"),
-    ("../bundles/core/", "../bundles/core/README.md"),
-    ("../raw/", f"{TREE}/docs/raw"),
-    ("../../README.md", f"{BLOB}/README.md"),
-    ("missing.md", "missing.md"),
-    ("../../skills/none.md", "../../skills/none.md"),
-])
-def test_page_links(repo, link, expected):
-    assert rewrite(repo, f"see [t]({link}) now") == f"see [t]({expected}) now"
-
-
-def test_reference_definitions_are_rewritten(repo):
-    assert rewrite(repo, "[a]: ../../AGENTS.md\n") == f"[a]: {BLOB}/AGENTS.md\n"
-
-
-@pytest.mark.parametrize("text", [
-    "`[t](../../AGENTS.md)`",
-    "```md\n[t](../../AGENTS.md)\n```\n",
-    "  ~~~~\n[t](../../AGENTS.md)\n  ~~~~\n",
-])
-def test_code_is_left_alone(repo, text):
-    assert rewrite(repo, text) == text
-
-
-def test_link_text_in_backticks_is_still_a_link(repo):
-    assert rewrite(repo, "[`AGENTS.md`](../../AGENTS.md)") == f"[`AGENTS.md`]({BLOB}/AGENTS.md)"
-
-
-@pytest.mark.parametrize(("link", "expected"), [
-    ("other.md#s", f"{BLOB}/docs/guide/other.md#s"),
-    ("../raw/data.json", f"{BLOB}/docs/raw/data.json"),
-    ("../bundles/core/", f"{TREE}/docs/bundles/core"),
-])
-def test_a_link_to_an_unpublished_page_leads_to_github(repo, link, expected):
-    unpublished = {"guide/other.md", "raw/data.json", "bundles/core/"}
-    text = hook.rewrite_links(f"[t]({link})", "docs/guide/page.md", "docs/guide/page.md", repo,
-                              "https://github.com/o/r", "abc", unpublished.__contains__)
-    assert text == f"[t]({expected})"
+              if "antora" in line or "mkdocs build" in line or '"mike"' in line]
+    assert not [line for line in builds if "--quiet" in line or "--silent" in line or " -q" in line]
 
 
 @pytest.mark.parametrize(("version", "tags", "expected"), [
