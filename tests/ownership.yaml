@@ -130,3 +130,7 @@ capabilities:
   - tag: development-styles
     owner: development-style
     claim_patterns: ["only the promotion gate", "the yes of lowest rank wins"]
+  # platform-realisation (task 4.3, D-1): platform work with its state in git has one home.
+  - tag: platform-realisation
+    owner: platform-realisation
+    claim_patterns: ["every change goes through the tool", "live records are never copied into git"]

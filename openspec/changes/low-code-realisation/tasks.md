@@ -92,7 +92,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `PS/references/{appsmith,nocodb}.md`, `PS/references/n8n.md`, `PS/assets/platform.toml`
   Steps: from `EV/roundtrip.md` only: mechanism, versions, hand steps, what the agent may change
   as files. Done when: every claim traces to a row of the trial.
-- [ ] 4.3 Add ownership and trigger probes · D-1
+- [x] 4.3 Add ownership and trigger probes · D-1
   Files: `tests/ownership.yaml`, `tests/trigger_probes.yaml`
   Steps: capability `platform-realisation`; one positive probe, near misses for `development-style`
   and `ui-testing`. Done when: `make lint` and the probe tests pass.
@@ -146,7 +146,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.4
 - [x] 4.1
 - [x] 4.2
-- [ ] 4.3
+- [x] 4.3
 - [x] 4.4
 - [x] 4.5
 - [ ] 5.1
