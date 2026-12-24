@@ -18,7 +18,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   trace line.
   Keep: the existing scenarios. Done when: every scenario of the draft is in the file.
 
-- [ ] 1.3 Make steps 1 and 2 one round, one read-back, one go · D-1 · D-2 · DEC-1 · small 30
+- [x] 1.3 Make steps 1 and 2 one round, one read-back, one go · D-1 · D-2 · DEC-1 · small 30
   Files: `skills/product-discovery/SKILL.md`
   Steps: replace the topic list with D-1's groups; state the read-back, the go, the story file and
   the write order; update the Quick Start and *Owns*.
@@ -53,7 +53,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 
 - [x] 1.1
 - [x] 1.2
-- [ ] 1.3
+- [x] 1.3
 - [ ] 1.4
 - [ ] 1.5
 - [ ] 1.6

@@ -18,9 +18,10 @@ made-up rows into a mock page and leaves no record. Here: talk, go, prototype, a
 
 ## Quick Start
 
-"Our clerks lose track of requests; show me." Ask, read back, wait for the go, then build a list
-and a detail screen on the model's example requests. "Add who is responsible", but no model class
-has it: "The data holds no such field. What should it say, and who fills it in?" No name is made up.
+"Our clerks lose track of requests; show me." One question round, one read-back, the go, then a list
+and a detail screen, one at a time, on the model's example requests. "Add who is responsible", but no
+model class has it: "The data holds no such field. What should it say, and who fills it in?" No name
+is made up.
 
 ## Rules
 
@@ -29,22 +30,37 @@ or approved; the model gives only the names and values of what they asked for. A
 and so is a model field they did not mention,
 a loading, empty or error message and the Back button: ask first, or leave out.
 
-### 1. Talk, writing nothing
+### 1. One round, one read-back, writing nothing
 
-Ask, confirm and word it as `live-conversation` says. Topics, in order: who uses it and for what;
-how it is done today and what hurts; the story from start to end; what each screen shows and lets
-them do; what can go wrong; what is out; how they will know it works.
+Story, use cases, model and screens are one session. Read the project's model and use cases, then
+send one message, asked and worded as `live-conversation` says, with only what they do not answer:
 
-Read it all back with the change id: the change the user names, else a new kebab-case id; also a
-new one if that change has a `proposal.md`. Before the go: no file, no branch.
+| Group | Topics |
+|---|---|
+| Story | who uses it and for what; today and what hurts; start to end; what can go wrong; what is out; how they know it works |
+| Use cases | who does what to reach which result; what each screen shows and lets them do |
+| Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
 
-### 2. After the go
+Read back once, as numbered claims: story; use cases; things with definitions and examples, and a
+picture of their links; competency questions with answers; screen list; open items; change id (the
+change the user names, else a new kebab-case id; also a new one if that change has a `proposal.md`).
+A correction re-confirms only that claim; only an explicit yes is the go. Before it: no file, no
+branch. An unanswered item is open: never fill it; ask at the screen that needs it. If no screen can
+be listed, ask in the read-back only what the first one needs.
 
-Branch `feature/<id>` if none; write the story, in the user's words, to
-`openspec/changes/<id>/inputs/seeds/story.md` and read it back.
+### 2. After the go, every record
 
-No model or no example instances: no screen yet; build them with the user
-(`conceptual-modelling`, *Model validation*).
+Branch `feature/<id>` if none. First write the whole confirmed read-back to
+`openspec/changes/<id>/inputs/seeds/story.md`: the story in the user's words, the other claims, who
+confirmed and when. Then the use case texts and rows (form: step 3; no `architecture/` folder: they
+stay in the story file), then the model and example instances as `conceptual-modelling` says. The
+read-back is the confirmation its elicit and *Model validation* ask for; note who confirmed in
+`openspec/changes/<id>/evidence/`. A model imported from another repository stays unchanged; what
+it lacks goes to the seed.
+
+Before the first screen ask only about a confirmed claim that cannot be recorded as stated, such as
+example values that contradict each other; fix your own modelling mistakes. Show the story with the
+first screen, without waiting.
 
 Read [`references/stack.md`](references/stack.md) before building: it gives the stack, commands and
 files. Copy this skill's `assets/template/` to `prototype/` at the project root, run `npm ci`
@@ -104,7 +120,7 @@ under `architecture/`; each gap, a new screen included, goes to the lead as a qu
 
 ## Boundary & Related Skills
 
-**Owns:** the order of topics, the go, the prototype loop, the screen rows' life, the fate question
+**Owns:** the one discovery session, its question round, read-back and go, the prototype loop, the screen rows' life, the fate question
 and the seed.
 **Does not own:** styles and gates (`development-style`), asking (`live-conversation`), UI tests (`ui-testing`), use cases and ADRs
 (`architecture`), the model (`conceptual-modelling`), homes and the fit test
