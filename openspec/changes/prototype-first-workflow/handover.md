@@ -2,7 +2,7 @@
 
 ## Done
 Stage 2, task 2.1 (the draft trace check `check_draft_trace.py` and `tests/test_draft_trace.py`), PR #978, merged by the merge command after this note. Review (correctness, design): no Critical; two Minor under the floor, issue #979. The checker's one unmet item, no record of the red run, was cleared by the builder's report (D-2).
-Merged PRs of this EPIC: #959 (shaping), #974 (stage 1), #978 (stage 2).
+Merged PRs of this EPIC: #959 (shaping), #974 (stage 1), #978 (stage 2). Develop, with #975, was merged in before the merge; the full gate ran on that head.
 
 ## Decided since the PLAN
 D-1 two Minor findings rejected under the floor, issue #979; D-2 red-run record cleared (evidence/decisions-log.md, Delivery decisions).
