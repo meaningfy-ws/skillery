@@ -34,7 +34,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   Steps: add D-5's sentence to *One owner per phase*.
   Keep: `assets/`. Done when: `tests/test_development_style.py` passes.
 
-- [ ] 1.6 Update the docs row and the changelog · D-1 · small 5
+- [x] 1.6 Update the docs row and the changelog · D-1 · small 5
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc`, `CHANGELOG.md`
   Steps: edit the "Say what a product must do" row outside the generated blocks; one line under
   Unreleased; run `make bundles`.
@@ -56,7 +56,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.3
 - [x] 1.4
 - [x] 1.5
-- [ ] 1.6
+- [x] 1.6
 - [ ] 1.7
 
 ## Verification
