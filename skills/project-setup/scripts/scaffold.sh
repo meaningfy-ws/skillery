@@ -210,7 +210,8 @@ if [[ "$ASSURANCE" == "critical" && "$STYLE" != "engineered" ]]; then
 fi
 # The AGENTS.md style line (D-3): a lighter style only.
 STYLE_LINE=""
-[[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (development-style.toml) → **development-style**"
+[[ "$STYLE" != "engineered" ]] && STYLE_LINE="- **Development style:** $STYLE (development-style.toml): load the **development-style** skill before you act."
+[[ "$STYLE" == "prototype-first" ]] && STYLE_LINE="${STYLE_LINE%.}, and get the fate decision before you build anything."
 SCRIPT=0 ; [[ "$ASSURANCE" == "script" && "$ARCHETYPE" != "doc-only" && "$MINIMAL" -eq 0 ]] && SCRIPT=1
 [[ "$SCRIPT" -eq 1 ]] && WITH_CI=0   # Script writes no CI workflow (design D-5)
 # The AGENTS.md tier line (design D-7): only where a profile is written.

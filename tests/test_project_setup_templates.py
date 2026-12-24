@@ -2439,8 +2439,8 @@ def test_check_all_fails_on_a_style_finding_at_every_tier(tmp_path, tier):  # de
 def test_lighter_style_renders_the_agents_line(tmp_path, style):  # development-styles 2.3, D-3
     assert _assure(tmp_path, "--style", style).returncode == 0
     lines = _text(tmp_path / "AGENTS.md").splitlines()
-    line = f"- **Development style:** {style} (development-style.toml) → **development-style**"
-    assert lines.count(line) == 1
+    prefix = f"- **Development style:** {style} (development-style.toml):"
+    [line] = [text for text in lines if text.startswith(prefix)]
     assert lines[lines.index(line) - 1].startswith("- **Assurance tier:**")
     checked = _check_style(tmp_path)
     assert checked.returncode == 0, checked.stdout + checked.stderr

@@ -1,4 +1,5 @@
 """The development-style data files: styles, phases, questions and gate (D-2)."""
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -123,6 +124,27 @@ def test_the_seed_form_holds_the_fate_decision() -> None:
 def test_discovery_ends_in_the_fate_decision_not_in_delete_or_keep() -> None:
     body = " ".join((SKILLS / "product-discovery" / "SKILL.md").read_text("utf-8").split())
     assert "delete `prototype/`, or keep it" not in body
+
+
+@pytest.mark.parametrize(
+    ("style", "order"),
+    [
+        ("prototype-first",
+         "load the **development-style** skill before you act, and get the fate decision "
+         "before you build anything."),
+        ("low-code", "load the **development-style** skill before you act."),
+    ],
+)
+def test_the_written_agents_line_orders_the_skill(
+    tmp_path: Path, style: str, order: str
+) -> None:
+    script = SKILLS / "project-setup" / "scripts" / "scaffold.sh"
+    subprocess.run(
+        ["bash", str(script), "-p", "trial", "-n", "Trial", "--style", style],
+        cwd=tmp_path, check=True, capture_output=True,
+    )
+    lines = (tmp_path / "AGENTS.md").read_text("utf-8").splitlines()
+    assert f"- **Development style:** {style} (development-style.toml): {order}" in lines
 
 
 def test_only_promote_changes_a_style() -> None:
