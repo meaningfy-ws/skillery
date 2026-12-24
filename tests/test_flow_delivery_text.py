@@ -25,7 +25,7 @@ THRESHOLDS = ROOT / "skills" / "guardrails" / "assets" / "session-thresholds.jso
 def _live_text_files():
     for top in ("skills", "agents", "docs", "tests/features"):
         for path in sorted((ROOT / top).rglob("*")):
-            if path.is_file() and path.suffix in {".md", ".feature"}:
+            if path.is_file() and path.suffix in {".md", ".adoc", ".feature"}:
                 yield path
 
 

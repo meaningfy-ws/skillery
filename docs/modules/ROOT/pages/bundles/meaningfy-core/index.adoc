@@ -60,7 +60,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 | *Langfuse* (optional)
 | session traces, read by `rule-steward` for rule usage
-| set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/environment/setup.md`)
+| set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
 
 | *Langfuse Claude Code plugin* (optional)
 | records every tool call and turn of a Claude Code session in Langfuse

@@ -605,7 +605,7 @@ def test_agent_persona_form_is_checked(tmp_path):
                     "Radu the team lead runs an epic. Use when a PLAN is gated.") == []
     assert _persona(tmp_path, "You are the **Lawyer**. You draft.", good) == [
         "agents/x.md: role line must read 'You are **<Persona> the <role>**.' "
-        "(docs/development/agent-template.md)"]
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
     assert _persona(tmp_path, "You are **Ionuț the implementer**. You build.",
                     "Ionuț the implementer builds. Use when ready.") == [
         "agents/x.md: persona 'Ionuț' must be one capitalised ASCII word"]
@@ -636,19 +636,20 @@ def test_workflow_lead_finds_exactly_one_lead_per_workflow(tmp_path):
     wf = "skills/act/assets/workflows/act.workflow.json"
     _wf(tmp_path, "act", agents=["a"])
     assert lint.workflow_lead(tmp_path) == [
-        f"{wf}: has 0 lead agents (); exactly one is required (docs/development/workflows.md)"]
+        f"{wf}: has 0 lead agents (); exactly one is required (docs/modules/ROOT/pages/development/workflows.adoc)"]
     _worker(tmp_path, "a", "lead", "act")
     assert lint.workflow_lead(tmp_path) == []
     _worker(tmp_path, "b", "lead", "act")
     assert lint.workflow_lead(tmp_path) == [
-        f"{wf}: has 2 lead agents (a, b); exactly one is required (docs/development/workflows.md)"]
+        f"{wf}: has 2 lead agents (a, b); exactly one is required "
+        "(docs/modules/ROOT/pages/development/workflows.adoc)"]
 
 
 def test_workflow_lead_counts_a_scheduled_agent_only_with_a_human_session(tmp_path):
     _wf(tmp_path, "act", agents=["s"])
     _worker(tmp_path, "s", "scheduled", "act", "- **Input:** schedule: daily.\n")
     assert lint.workflow_lead(tmp_path)[0].endswith("has 0 lead agents (); exactly one is required "
-                                                    "(docs/development/workflows.md)")
+                                                    "(docs/modules/ROOT/pages/development/workflows.adoc)")
     # sales-agent's form: the trigger list wraps onto a second line
     _worker(tmp_path, "s", "scheduled", "act", "- **Input:** schedule: daily, weekly; or a\n  human session.\n")
     assert lint.workflow_lead(tmp_path) == []
@@ -665,7 +666,8 @@ def test_lead_whose_primary_skill_hosts_no_workflow_is_flagged(tmp_path):
     (tmp_path / "skills" / "know").mkdir(parents=True)
     _worker(tmp_path, "a", "lead", "know")
     assert lint.workflow_lead(tmp_path) == [
-        "agents/a.md: a lead agent's primary skill 'know' hosts no workflow (docs/development/agent-template.md)"]
+        "agents/a.md: a lead agent's primary skill 'know' hosts no workflow "
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
 
 
 def test_agent_persona_role_line_is_one_line(tmp_path):
@@ -714,7 +716,7 @@ def test_workflow_lead_input_bullet_stops_at_the_next_bullet_or_heading(tmp_path
            "You are **S the s**.\n\n## Dispatch contract\n- **Input:** daily.\n- Output: z.\n\n"
            "### Notes\nNever open a human session.\n")
     assert lint.workflow_lead(tmp_path)[0].endswith("has 0 lead agents (); exactly one is required "
-                                                    "(docs/development/workflows.md)")
+                                                    "(docs/modules/ROOT/pages/development/workflows.adoc)")
 
 
 def test_workflow_lead_edges_that_hold(tmp_path):
@@ -1381,9 +1383,9 @@ def test_shipped_lawyer_leads_the_contract_workflow(tmp_path):
 def test_lawyer_with_corpus_repository_first_loses_the_contract_lead(tmp_path):
     assert lint.workflow_lead(_lawyer_repo(tmp_path, swap=True)) == [
         "skills/contract-practice/assets/workflows/contract.workflow.json: has 0 lead agents (); exactly one "
-        "is required (docs/development/workflows.md)",
+        "is required (docs/modules/ROOT/pages/development/workflows.adoc)",
         "agents/lawyer.md: a lead agent's primary skill 'corpus-repository' hosts no workflow "
-        "(docs/development/agent-template.md)"]
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
 
 
 def test_shipped_lawyer_passes_persona_and_conformance():

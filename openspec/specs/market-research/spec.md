@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/market-research/spec.md sha256:d24e47c49d4c738963a02aafdc27203aecd6020beb2e2807d8af422a033f22c2; edit the use case -->
+<!-- generated from architecture/use-cases/market-research/spec.md sha256:82ff80272e403700629934684c4c620c64e6d521bfbca6aadb97c3af0b7c1cb3; edit the use case -->
 # UC-W11 Market research
 
 ## Purpose
@@ -60,7 +60,7 @@ The catalogue SHALL ensure that a target market and its buyers are described wel
 #### Scenario: UC-W11.MS Main success
 - **GIVEN** The owner has a market hypothesis: a sector, a geography or a kind of buyer, B2B or B2G. The agent
   can read Odoo's deal history, the company memory and public sources. The services catalogue is in
-  `docs/practice/ai-sales/semantic-layer-services.md`.
+  `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`.
 - **WHEN** 1. The owner states the market hypothesis and the question it must answer.
 - **AND** 2. The agent asks the questions that sharpen it: segment, geography, buyer role, B2B or B2G.
 - **AND** 3. The agent reads what Meaningfy already knows: past deals and contacts in Odoo, notes in Confluence

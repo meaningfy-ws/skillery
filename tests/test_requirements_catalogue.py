@@ -260,7 +260,7 @@ def test_idle_bullet_names_the_key_and_no_number_of_minutes():
     assert not re.search(r"minutes?\b", bullet.replace("`idle_reset_minutes`", ""))
 
 
-DOC = REPO / "docs/development/token-economy.md"
+DOC = REPO / "docs/modules/ROOT/pages/development/token-economy.adoc"
 OWNERSHIP = REPO / "tests/ownership.yaml"
 CITED_ID = re.compile(r"\b(?:MP-\d+|R\d+|SK-\d+|BU-\d+|CO-\d+|SY-\d+|C\d+|LI-\d+)\b")
 

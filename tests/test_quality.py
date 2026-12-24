@@ -1056,7 +1056,8 @@ def test_each_tool_version_agrees_across_files():
                     *re.findall(r"  ls-lint-([\d.]+)-", shas)},
         "checkmake": {_one(r"^CHECKMAKE_VERSION\s*=\s*(\S+)", make),
                       *re.findall(r"  checkmake-([\d.]+)-", shas)},
-        "vale": {_one(r"Vale \(([\d.]+)\)", (ROOT / "docs/development/quality.md").read_text(encoding="utf-8"))},
+        "vale": {_one(r"Vale \(([\d.]+)\)",
+                      (ROOT / "docs/modules/ROOT/pages/development/quality.adoc").read_text(encoding="utf-8"))},
         "ruff": {ruff_pin, _one(r"^ruff==(\S+)", requirements),
                  _one(r"rev:\s*v(\S+)", (TEMPLATES / "root/dot-pre-commit-config.yaml").read_text(encoding="utf-8"))},
     }

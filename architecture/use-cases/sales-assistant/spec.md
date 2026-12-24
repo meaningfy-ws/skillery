@@ -49,7 +49,7 @@ in the Gherkin Examples table.
 **Slices:**
 
 1. Daily grooming from Claude Desktop with the scheduler: covered (`sales-operations` called by the
-   scheduled tasks; see `docs/bundles/meaningfy-sales/sales-agent.md`).
+   scheduled tasks; see `docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc`).
 2. The interactive mode (account review and email drafting on request): covered (`sales-agent` in a
    human session).
 3. Server deployment (OpenClaw): planned as a named follow-up of `add-sales-bundle`, no change yet.

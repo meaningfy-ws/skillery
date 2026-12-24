@@ -1,5 +1,5 @@
 # Traces to: openspec/changes/roadmap-lead/design.md D-4, D-5, D-6, D-8 (DEC-3, DEC-8, DEC-12, I-1 to I-4).
-# Run by the owner after the release that ships the lead and the install from docs/development/orca-bot.md
+# Run by the owner after the release that ships the lead and the install from docs/modules/ROOT/pages/development/orca-bot.adoc
 # (task 7.5); each run is recorded in evidence/acceptance-report.md (scenario, pass or fail, date, versions).
 @manual
 Feature: The roadmap lead runs the roadmap with no prompt typed

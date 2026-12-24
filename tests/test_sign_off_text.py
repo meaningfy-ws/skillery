@@ -22,9 +22,9 @@ FILES = (
 
 # Live pages that also use sign-off for other things (the review gate): only a line naming scenarios counts.
 PAGES = (
-    ROOT / "docs/development/README.md",
-    ROOT / "docs/practice/ai-coding/build-lifecycle.md",
-    ROOT / "docs/practice/roles-and-raci.md",
+    ROOT / "docs/modules/ROOT/pages/development/index.adoc",
+    ROOT / "docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc",
+    ROOT / "docs/modules/ROOT/pages/practice/roles-and-raci.adoc",
 )
 
 PATTERN = re.compile(r"signs? (them |the scenarios )?off|sign-off", re.IGNORECASE)

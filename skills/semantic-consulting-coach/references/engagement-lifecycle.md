@@ -56,7 +56,7 @@ build contract.
 That is not the sales elicitation of presale (pains, fears, values: input to a proposal); it
 produces `architecture`'s UC White and UC Blue specifications, and at the business level at most a
 sketchy UC White. What follows is the PROJECT and Epic tiers of
-`docs/practice/ai-coding/build-lifecycle.md`.
+`docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc`.
 
 ## The outcome: Semantic Layer adoption
 
@@ -76,7 +76,7 @@ The Semantic Layer decomposes into **building blocks**:
 A commercial project scopes against **one** block, **several**, or the **whole** Semantic Layer,
 always in a controlled, scoped way. The blocks are composable, not fixed contract types in an
 order: a client buys exactly the blocks it needs today and may add more later. Each block is
-catalogued as a sellable line in `docs/practice/ai-sales/semantic-layer-services.md`.
+catalogued as a sellable line in `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`.
 
 The hand-off into a build contract is the decision deliverable's ready-to-contract execution brief,
 where the package names one, which becomes the parent of the first architecture and requirement artefacts; direct-to-build hands
@@ -97,7 +97,7 @@ messaging and board-level framing.
 
 Once the contract-conformance check (Meaningfy's delivery Definition of Done) closes a contract,
 the **Solution Shipper** informs Sales/Presales, who takes the relationship from there
-(`docs/practice/roles-and-raci.md` holds the accountability cells). The relationship has no
+(`docs/modules/ROOT/pages/practice/roles-and-raci.adoc` holds the accountability cells). The relationship has no
 closing condition; it continues for as long as the relationship does.
 
 ## Known gaps

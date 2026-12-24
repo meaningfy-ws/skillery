@@ -1,4 +1,4 @@
-"""Codegen-freshness gate for docs/skill-inventory.md — same pattern as
+"""Codegen-freshness gate for docs/modules/ROOT/pages/skill-inventory.adoc — same pattern as
 tools/bundle_gen's gate: regenerate and diff against the committed
 file, so a skill/bundle change without regeneration fails the build."""
 

@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/system-architect/spec.md sha256:6cc2ef47cceb983eff2df1fd0c3a51d2d27304e7cdb109204ae64b976249878d; edit the use case -->
+<!-- generated from architecture/use-cases/system-architect/spec.md sha256:e36da5b26968cd868ddf40294b990f1bc640716916638bf2336a517cc9f75492; edit the use case -->
 # UC-W19 System architect
 
 ## Purpose
@@ -43,7 +43,7 @@ inside a service (`cosmic-python`), and the infrastructure the system runs on (U
 A design the architect rewrote, or a decision the agent should have asked about, becomes a Defect
 issue (`.github/ISSUE_TEMPLATE/defect.yml`); it ends as a fix in `architecture` or
 `modelling-conventions`, or a scenario row in `system-architect.feature`. A decision that proved
-wrong in the build comes back through the lessons loop (`docs/development/lessons-loop.md`).
+wrong in the build comes back through the lessons loop (`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 

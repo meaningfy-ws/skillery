@@ -849,8 +849,8 @@ def cmd_approve(args) -> int:
 ROUTING_FILE = Path(__file__).resolve().parents[1] / "assets/routing.md"
 ROUTING_LINE = 2  # the routing sentence is line 3 of routing.md
 POLICY_LABEL = "routing policy:"
-POLICY_MISSING = (f"{POLICY_LABEL} missing (add or replace the rules line of docs/environment/global-prompt.md "
-                  "in your global instructions)")
+POLICY_MISSING = (f"{POLICY_LABEL} missing (add or replace the rules line of "
+                  "docs/modules/ROOT/pages/environment/global-prompt.adoc in your global instructions)")
 
 
 def routing_sentence() -> str:

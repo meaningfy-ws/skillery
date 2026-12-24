@@ -5,33 +5,33 @@ knowledge. `CLAUDE.md` points here and adds only Claude Code guidance.
 
 ## What this repo is
 
-A skills/agents/docs catalogue for **Claude Code** only ([retired second CLI](docs/environment/opencode-retired.md)).
-Every artifact is one of six types: Skill (`skills/`), Agent (`agents/`, [template](docs/development/agent-template.md)),
-Doc (`docs/`), Binding (root `AGENTS.md`, `CLAUDE.md`), Mod (`mods/`, [guide](docs/development/mods.md)), Quality check (`quality/`);
-placement is in [`governance.md`](docs/development/governance.md). **A fact belongs to one skill and lives nowhere else.**
+A skills/agents/docs catalogue for **Claude Code** only ([retired second CLI](docs/modules/ROOT/pages/environment/opencode-retired.adoc)).
+Every artifact is one of six types: Skill (`skills/`), Agent (`agents/`, [template](docs/modules/ROOT/pages/development/agent-template.adoc)),
+Doc (`docs/`), Binding (root `AGENTS.md`, `CLAUDE.md`), Mod (`mods/`, [guide](docs/modules/ROOT/pages/development/mods.adoc)), Quality check (`quality/`);
+placement is in [`governance.md`](docs/modules/ROOT/pages/development/governance.adoc). **A fact belongs to one skill and lives nowhere else.**
 Enforced: `AGENTS.md` canonical, `CLAUDE.md` a thin pointer; strict YAML frontmatter; CLI-agnostic skill bodies;
 one [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml). Installs come only from the `releases` branch
-([`releasing.md`](docs/development/releasing.md)).
+([`releasing.md`](docs/modules/ROOT/pages/development/releasing.adoc)).
 
 ## Method
 
-The method is [`docs/development/README.md`](docs/development/README.md); this binding mandates it.
+The method is [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc); this binding mandates it.
 
 - **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in `openspec/changes/`
-  ([spine](docs/development/spine.md), [`openspec/`](openspec/)). A tweak that moves no boundary → a direct PR. Unsure: EPIC.
+  ([spine](docs/modules/ROOT/pages/development/spine.adoc), [`openspec/`](openspec/)). A tweak that moves no boundary → a direct PR. Unsure: EPIC.
 - **Branches.** Feature branch off `develop`, PR into `develop`; [`meaningfy-release`](skills/meaningfy-release),
   [`meaningfy-git-workflow`](skills/meaningfy-git-workflow) (conventional commits mandatory).
 - **Failure-first.** No skill or agent is written or changed without a recorded failure case.
 - **Proven triggers.** A description change ships a positive and a near-miss probe; a behavioural agent change ships a Gherkin scenario in `tests/features/`.
 - **Docs in the change.** User docs and a CHANGELOG line; issues via [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/).
-- **Done** is [§9](docs/development/README.md#9-definition-of-done) and `make validate` green.
+- **Done** is [§9](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done) and `make validate` green.
 
 ## Maintain
 
-- **Skill** ([how](docs/development/creating-skills.md)): after add, rename, re-bundle, re-describe or facet change run
-  `make skill-inventory` ([map](docs/skill-inventory.md)); declare the six [`facets.yaml`](facets.yaml) facets; keep a `## Boundary & Related Skills` body section.
+- **Skill** ([how](docs/modules/ROOT/pages/development/creating-skills.adoc)): after add, rename, re-bundle, re-describe or facet change run
+  `make skill-inventory` ([map](docs/modules/ROOT/pages/skill-inventory.adoc)); declare the six [`facets.yaml`](facets.yaml) facets; keep a `## Boundary & Related Skills` body section.
 - **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
-- **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/development/hooks.md)).
+- **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/modules/ROOT/pages/development/hooks.adoc)).
 - **Versioning:** [`VERSION`](VERSION) is the one source.
 - **Validate:** `make lint` while editing; `make validate` before every PR (CI too, plus `make validate-spine`).
 
@@ -41,7 +41,7 @@ The method is [`docs/development/README.md`](docs/development/README.md); this b
 - Edit with the edit tool, never `sed` or a script; generated files only by their generator.
 - Never save effort on understanding (*Diligence*, `guardrails`); tools per activity: `guardrails` (`references/activity-tools.md`).
 - Architecture: [`cosmic-python`](skills/cosmic-python). Subagents and context: `guardrails`. State success and failure first: [`test-strategy`](skills/test-strategy).
-- **External method skills (`superpowers`) MUST land their artifacts in the spine**, never `docs/superpowers/`; writing-plans is SUPERSEDED by the PLAN ([map](docs/development/workflows.md#superpowers--spine)).
+- **External method skills (`superpowers`) MUST land their artifacts in the spine**, never `docs/superpowers/`; writing-plans is SUPERSEDED by the PLAN ([map](docs/modules/ROOT/pages/development/workflows.adoc#superpowers-spine)).
 
 GitNexus scope in this repo: the code in `tools/`, `tests/` and skills' `scripts/`. This block lives here only (not in
 `CLAUDE.md`, a lint check enforces it); re-index with `npx gitnexus analyze --skip-agents-md`, which

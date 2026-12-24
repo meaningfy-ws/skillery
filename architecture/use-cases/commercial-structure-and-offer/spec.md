@@ -64,7 +64,7 @@ The catalogue SHALL ensure that a complete, clear commercial structure exists, w
 
 #### Scenario: UC-W12.MS Main success
 - **GIVEN** A market brief exists (UC-W11), or the owner states the target. The services catalogue
-  (`docs/practice/ai-sales/semantic-layer-services.md`) and the engagement stages
+  (`docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`) and the engagement stages
   (`skills/semantic-consulting-coach/references/engagement-lifecycle.md`) are current. The owner's
   reference materials on offer design are at hand; they are held outside the repo today.
 - **WHEN** 1. The owner names the target market and the services to package.

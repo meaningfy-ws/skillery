@@ -191,11 +191,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: as 5.14
   Steps: fixtures first (a hand-written page under `docs/` where a heading or the first cell of a table row starts with an id of the use case, decision or driver table fails; one that cites an id in prose passes; a generated view passes); add `record_single_source`.
   Keep: citing is allowed. Done when: the lint tests and `make lint` pass.
-- [ ] 5.18 to 5.51 Repoint `docs/….md` paths in three files each · D-12 · D-13 · small 0
+- [x] 5.18 to 5.51 Repoint `docs/….md` paths in three files each · D-12 · D-13 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
   Steps: replace each path by D-12, and an anchor after it by 5.2's map; in a test, the expected path; a use case file is edited at its new place, then `make specs-project`; `make bundles` after a skill or agent.
   Keep: link text; test intent; `AGENTS.md` under its size limit. Done when: the link check reports nothing for the files and their own tests pass (the tools' tests after 5.51).
-- [ ] 5.52 to 5.58 Repoint the page paths in three living specs each · D-20 · small 0
+- [x] 5.52 to 5.58 Repoint the page paths in three living specs each · D-20 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
   Steps: change each path by D-12, in place.
   Keep: every other word (`git diff --word-diff` shows path tokens only). Done when: both strict validations and 1.1's test pass.
@@ -287,7 +287,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [x] 3.1 to 3.9
 - [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
-- [ ] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
+- [x] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
 - [ ] 6.1 to 6.12, 6.13 to 6.28
 - [ ] 7.2 to 7.5
 

@@ -35,13 +35,14 @@ SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata"
 CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
 HIDE_KEY = "disable-model-invocation"
-# The lean standard (docs/development/creating-skills.md#the-lean-standard): body plus references at
-# most 24 KB (failing), body target 6 KB (advisory).
+# The lean standard (docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard):
+# body plus references at most 24 KB (failing), body target 6 KB (advisory).
 PROSE_BUDGET = 24576
 LEAN_BODY_TARGET = 6144
 SKILL_BUDGET_FILE = "skill-budget.yaml"
 
-# gherkin-writer: a DEC-7 backlog candidate (docs/development/agent-template.md), not a retired name
+# gherkin-writer: a DEC-7 backlog candidate
+# (docs/modules/ROOT/pages/development/agent-template.adoc), not a retired name
 ALL_AGENT_NAMES = {"implementer", "code-reviewer", "epic-planner", "system-architect",
                    "conceptual-modeller", "proposal-writer", "sales-agent", "team-lead",
                    "release-manager", "technical-writer", "lawyer"}
@@ -1455,7 +1456,7 @@ def body_agnosticism(repo: Path) -> list[str]:
     return out
 
 
-# ------------------------------------------- agent authoring standard (docs/development/agent-template.md)
+# ------------------------- agent authoring standard (docs/modules/ROOT/pages/development/agent-template.adoc)
 MAX_AGENT_BODY_LINES = 40
 _CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
 _AGENT_FEATURES = "tests/features/agents"
@@ -1515,8 +1516,8 @@ def _agent_feature_errors(repo: Path, rel: str, stem: str, skills) -> list[str]:
 
 
 def agent_conformance(repo: Path) -> list[str]:
-    """Every agents/*.md conforms to docs/development/agent-template.md: closed frontmatter contract, body cap,
-    dispatch contract, CLI-agnostic body, Gherkin feature file (agent-authoring-standard)."""
+    """Every agents/*.md conforms to docs/modules/ROOT/pages/development/agent-template.adoc: closed frontmatter
+    contract, body cap, dispatch contract, CLI-agnostic body, Gherkin feature file (agent-authoring-standard)."""
     agents_dir = repo / "agents"
     if not agents_dir.exists():
         return []
@@ -1551,7 +1552,7 @@ def agent_persona(repo: Path) -> list[str]:
         m = _ROLE_LINE.match(body.strip().split("\n", 1)[0])  # the role line is the body's first line
         if not m:
             out.append(f"{rel}: role line must read 'You are **<Persona> the <role>**.' "
-                       f"(docs/development/agent-template.md)")
+                       f"(docs/modules/ROOT/pages/development/agent-template.adoc)")
             continue
         persona, role = m["persona"], m["role"]
         if not _PERSONA.fullmatch(persona):
@@ -1601,14 +1602,14 @@ def workflow_lead(repo: Path) -> list[str]:
         leads = sorted(a for a, (_, primary) in workers.items() if primary == data.get("owner"))
         if len(leads) != 1:
             out.append(f"{rel.as_posix()}: has {len(leads)} lead agents ({', '.join(leads)}); exactly one "
-                       f"is required (docs/development/workflows.md)")
+                       f"is required (docs/modules/ROOT/pages/development/workflows.adoc)")
             continue
         activate = data.get("activate")
         listed = activate.get("agents") if isinstance(activate, dict) else None
         if not isinstance(listed, list) or leads[0] not in listed:
             out.append(f"{rel.as_posix()}: lead '{leads[0]}' is not in its top-level activate.agents")
     out += [f"agents/{a}.md: a lead agent's primary skill '{primary}' hosts no workflow "
-            f"(docs/development/agent-template.md)"
+            f"(docs/modules/ROOT/pages/development/agent-template.adoc)"
             for a, (type_, primary) in workers.items() if type_ == LEAD_TYPE and primary not in hosts]
     return out
 

@@ -8,11 +8,11 @@ competences, and the Work Shaper role has a documented mandate.
 ### Requirement: The role set is closed at six, and each role is named
 The catalogue SHALL document a closed set of exactly six project roles — Sales/Presales, Technical
 Consultant, Solution Architect, Work Shaper, Solution Builder, Solution Shipper — in a single file,
-`docs/practice/roles-and-raci.md`. No project role beyond these six SHALL be added as a named role or as a
+`docs/modules/ROOT/pages/practice/roles-and-raci.adoc`. No project role beyond these six SHALL be added as a named role or as a
 matrix column.
 
 #### Scenario: The role set is counted
-- **WHEN** the role definitions in `docs/practice/roles-and-raci.md` are counted
+- **WHEN** the role definitions in `docs/modules/ROOT/pages/practice/roles-and-raci.adoc` are counted
 - **THEN** exactly six role blocks are present, named Sales/Presales, Technical Consultant, Solution
   Architect, Work Shaper, Solution Builder, Solution Shipper, and no other role block exists
 
@@ -43,7 +43,7 @@ SHALL NOT be published.
   R, C, I, or `–` instead
 
 ### Requirement: Roles are documented as responsibilities-in-a-process, not competences or headcount
-The catalogue SHALL state, in `docs/practice/roles-and-raci.md`, that a role is a set of responsibilities in
+The catalogue SHALL state, in `docs/modules/ROOT/pages/practice/roles-and-raci.adoc`, that a role is a set of responsibilities in
 a process rather than a competence/profile or a headcount commitment. This distinction SHALL be
 stated explicitly, not left implicit in the role blocks alone.
 
@@ -78,13 +78,13 @@ positioning on the Architect–Builder spectrum, leaning Builder.
   Architect's technical-design mandate and the Shipper's delivery-close accountability
 
 ### Requirement: The Work Shaper positioning has one authoritative source
-`docs/practice/roles-and-raci.md` SHALL be
+`docs/modules/ROOT/pages/practice/roles-and-raci.adoc` SHALL be
 the authoritative source for this positioning statement; any other document that needs it SHALL
 cite this file rather than restate the positioning independently.
 
 #### Scenario: Another document needs the Architect-Builder positioning
 - **WHEN** another document (e.g. a per-role playbook) needs to describe where Work Shaper sits
   relative to Solution Architect and Solution Builder
-- **THEN** it cites `docs/practice/roles-and-raci.md`'s positioning statement rather than asserting its own
+- **THEN** it cites `docs/modules/ROOT/pages/practice/roles-and-raci.adoc`'s positioning statement rather than asserting its own
   independent version of that positioning
 

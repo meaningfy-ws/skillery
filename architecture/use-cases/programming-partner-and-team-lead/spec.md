@@ -51,7 +51,7 @@ developer's consent.
 A defect or a request comes in through `.github/ISSUE_TEMPLATE/` (defect, request); it leaves as a
 trigger probe in `tests/trigger_probes.yaml`, a fix in the owning skill, a scenario row in the
 agent's feature file, or an EPIC. Each EPIC ends with a retro note that becomes a skill change
-through the lessons loop (`docs/development/lessons-loop.md`).
+through the lessons loop (`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 

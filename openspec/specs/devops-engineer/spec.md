@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/devops-engineer/spec.md sha256:8c81d9b8b40f6c72588fc6b18efde3a9e5db284a8a910eb743d81fe8cd801892; edit the use case -->
+<!-- generated from architecture/use-cases/devops-engineer/spec.md sha256:78ee9a681d16c44f683c992ace908bc540078852034718d18c854d56cfdb2c47; edit the use case -->
 # UC-W6 DevOps engineer
 
 ## Purpose
@@ -27,7 +27,7 @@ how environments exist and stay healthy.
 Building, versioning and releasing an application (UC-W18, through `ci-cd-delivery` and
 `meaningfy-release`); choosing new infrastructure tooling or an observability vendor; building the
 unattended runtime and its allow-listed operations (a follow-up in `infrastructure-stacks`, contract
-in `docs/bundles/meaningfy-devops/devops-agents.md`); offering devops as a service to clients (UC-W8).
+in `docs/modules/ROOT/pages/bundles/meaningfy-devops/devops-agents.adoc`); offering devops as a service to clients (UC-W8).
 
 **Artefacts:**
 
@@ -54,7 +54,7 @@ in `docs/bundles/meaningfy-devops/devops-agents.md`); offering devops as a servi
 An intervention the engineer had to redo, or a step the agent should have checked, becomes a Defect
 issue on skillery (`.github/ISSUE_TEMPLATE/defect.yml`), drafted with `skillery-feedback`; it ends as a fix in the owning devops skill, or in
 `ci-cd-delivery` when the miss was on the delivery side. Incident retrospectives feed the same loop
-(`docs/development/lessons-loop.md`).
+(`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 

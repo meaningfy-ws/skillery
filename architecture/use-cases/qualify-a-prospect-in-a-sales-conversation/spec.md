@@ -62,7 +62,7 @@ The catalogue SHALL ensure that the prospect is assessed against the commercial 
 #### Scenario: UC-W10.MS Main success
 - **GIVEN** The notes or the transcript of the conversation exist, and the prospect is in Odoo. The commercial
   structure (UC-W12) gives the offer to qualify against; until it exists, the agent uses the services
-  catalogue `docs/practice/ai-sales/semantic-layer-services.md` and the engagement stages in
+  catalogue `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc` and the engagement stages in
   `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
 - **WHEN** 1. The salesperson gives the notes or the transcript and names the prospect.
 - **AND** 2. The agent reads the prospect's history in Odoo and the company memory.

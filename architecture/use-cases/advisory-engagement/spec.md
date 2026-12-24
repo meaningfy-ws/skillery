@@ -35,7 +35,7 @@ service), and building or delivering the solution (UC-W18, UC-W23).
 - Trigger probes for the three skills in `tests/trigger_probes.yaml`, and the trigger set
   `tests/evals/triggers/executive-communication.json`.
 - The package passes the five-part completeness check in `decision-package` (checked by reading);
-  no consulting Definition of Done exists yet (`docs/practice/ai-consulting/consulting-dod.md`).
+  no consulting Definition of Done exists yet (`docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc`).
 - Planned: Gherkin scenarios and an outcome suite from a recorded engagement (`add-advisory-agent`).
 
 **Feedback Loop:**
@@ -53,7 +53,7 @@ issue and ends as a fix in the owning skill or a scenario in the agent's feature
 
 **Open Points:**
 
-**Confidence:** medium. The steps restate `docs/practice/ai-consulting/advisory-runbook.md` and the
+**Confidence:** medium. The steps restate `docs/modules/ROOT/pages/practice/ai-consulting/advisory-runbook.adoc` and the
 released skills; the agent's shape and its test material are not decided.
 
 - Which past or current engagement can be recorded as the agent's test?

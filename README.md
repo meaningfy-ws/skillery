@@ -3,10 +3,10 @@
 The company-wide home for working with LLM agents **consistently**: reusable agent **skills**, thin
 **agents**, human **methodology & standards** docs, and the **binding templates** that wire them into
 any project. Runs on **Claude Code**; the other CLI's distribution is retired, see
-[`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
+[`docs/environment/opencode-retired.md`](docs/modules/ROOT/pages/environment/opencode-retired.adoc).
 
-**Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/bundles/README.md)
-lists them all. Terms: [glossary](docs/glossary.md).
+**Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/modules/ROOT/pages/bundles/index.adoc)
+lists them all. Terms: [glossary](docs/modules/ROOT/pages/glossary.adoc).
 
 ## What this is
 
@@ -17,7 +17,7 @@ execution wrappers; `docs/` is written for people (the development method, compa
 thin pointer that adds only Claude-specific guidance (no symlink between them). It also carries the
 **spine** — *the durable, traceable spec backbone*
 (an [OpenSpec](https://github.com/Fission-AI/OpenSpec) instance + a forked `meaningfy` schema under
-[`openspec/`](openspec) and [`docs/development/spine.md`](docs/development/spine.md)) — that threads a requirement all the way to a commit.
+[`openspec/`](openspec) and [`docs/development/spine.md`](docs/modules/ROOT/pages/development/spine.adoc)) — that threads a requirement all the way to a commit.
 External skills (stream-coding, superpowers for contributors, …) are **referenced, not copied**.
 
 ## Who it's for
@@ -37,7 +37,7 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
-[`docs/skill-inventory.md`](docs/skill-inventory.md) (a generated map + tables, not hand-maintained).
+[`docs/skill-inventory.md`](docs/modules/ROOT/pages/skill-inventory.adoc) (a generated map + tables, not hand-maintained).
 
 <!-- GENERATED:bundle:table -->
 | Bundle | Skills | What it holds | Also needs |
@@ -60,12 +60,12 @@ with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-rev
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
-[catalogue map](docs/skill-inventory.md).
+[catalogue map](docs/modules/ROOT/pages/skill-inventory.adoc).
 
 **Workers.** An agent with a persona name is a *worker*: it walks the workflow of its primary skill,
 a skill marked *(workflow)* above, and each workflow has one lead worker
-([`docs/development/workflows.md`](docs/development/workflows.md#workflow-files)). What a worker is
-and how one is written: [§ *Workers* of the agent template](docs/development/agent-template.md#workers);
+([`docs/development/workflows.md`](docs/modules/ROOT/pages/development/workflows.adoc#workflow-files)). What a worker is
+and how one is written: [§ *Workers* of the agent template](docs/modules/ROOT/pages/development/agent-template.adoc#workers);
 the agents: [the roster](architecture/modules/architecture/pages/index.adoc#agent-roster). A *workflow
 bundle* such as `vault-assistant` is a different thing: a bundle for one personal routine.
 
@@ -78,11 +78,11 @@ bundle* such as `vault-assistant` is a different thing: a bundle for one persona
 
 Runs on **Claude Code**.
 
-**Start here:** [`docs/environment/setup.md`](docs/environment/setup.md). It's the canonical
+**Start here:** [`docs/environment/setup.md`](docs/modules/ROOT/pages/environment/setup.adoc). It's the canonical
 one install page: install, verify, update, uninstall and conflicts, with a link to what each bundle needs.
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
-only at a release ([the convention](docs/development/releasing.md)). `develop` carries unreleased
+only at a release ([the convention](docs/modules/ROOT/pages/development/releasing.adoc)). `develop` carries unreleased
 work: do not install from it. claude.ai, which Claude Desktop uses, has no branch field and reads
 `develop` anyway; for released bundles, install in Claude Code with `#releases`.
 
@@ -107,8 +107,8 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
   a type: `delegated`, `lead` or `scheduled`.
 - **skill = teach / guide me; agent = delegate a whole task.** The delegated agents (e.g. `implementer`,
   `code-reviewer`) each just load the relevant skills and run them in isolation; a lead
-  (`epic-planner`, `team-lead`, …) is started as your session and works with you. How an agent is written: [`docs/development/agent-template.md`](docs/development/agent-template.md), next to the
-  skill template [`docs/development/skill-template.md`](docs/development/skill-template.md).
+  (`epic-planner`, `team-lead`, …) is started as your session and works with you. How an agent is written: [`docs/development/agent-template.md`](docs/modules/ROOT/pages/development/agent-template.adoc), next to the
+  skill template [`docs/development/skill-template.md`](docs/modules/ROOT/pages/development/skill-template.adoc).
 - Example invocations: "use the code-reviewer agent with the `design` lens on this diff" (a stage review is one
   `correctness`+`design` run; three single-lens runs, with `security`, only for a recorded risk); "use the implementer agent on task 2.1 of change `<id>`" (it reports, you commit);
   start a session with the epic-planner agent and give it your seeds; it asks its questions directly.
@@ -122,7 +122,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Find which skill, ours or an external one, serves a goal, and which Meaningfy rule wins over it | `skill-orchestration` (one row per goal: the owning skill, the external help, the override) |
 | Write docs / a README, or the manuals and architecture pages a change owes (cold-read checked) | `technical-writing` (the documentation workflow; its Quick Start has a worked example) |
 | Write a clear explainer / blog-style explanation | `explanatory-writing` |
-| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/bundles/meaningfy-core/rules.md`](docs/bundles/meaningfy-core/rules.md); settings in [`docs/environment/setup.md`](docs/environment/setup.md); the Langfuse deployment they need: [`docs/development/langfuse-deployment-spec.md`](docs/development/langfuse-deployment-spec.md)) |
+| Keep your rules for agents: load them, learn new ones, review them weekly | `rulebook` · `rule-learner` · `rule-steward`, in `meaningfy-core` (how they work: [`docs/bundles/meaningfy-core/rules.md`](docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc); settings in [`docs/environment/setup.md`](docs/modules/ROOT/pages/environment/setup.adoc); the Langfuse deployment they need: [`docs/development/langfuse-deployment-spec.md`](docs/modules/ROOT/pages/development/langfuse-deployment-spec.adoc)) |
 | Know how a piece of work (code, doc, post, offer, contract) will succeed or fail, and which checks it needs | `test-strategy` (the loop, the questions, the matrix per activity family) → the skill that owns each check |
 | Report a skill or agent that did not work, or ask for a new one | `skillery-feedback` (drafts the issue on `meaningfy-ws/skillery`, you approve) |
 
@@ -134,11 +134,11 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Stand up a new repo | `project-setup` skill → scaffolds layout, tooling, tests, docs, CI, and the spine |
 | Choose how much practice a project enforces | `assurance-profile` skill → the tier (Script, Standard, Critical) and which checks block, report or are off |
 | Say what a product or feature must do and see it as screens | `product-discovery` skill (brainstorm, clickable prototype on model data, a seed) → `epic-planning` |
-| Build one epic | [the build loop](docs/bundles/meaningfy-building/README.md#way-of-working): an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
-| Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/bundles/meaningfy-building/conformance-and-drift.md`](docs/bundles/meaningfy-building/conformance-and-drift.md) (`make check-profile`, `make check-setup`) |
-| Keep, check and query a project's architecture records | [`docs/bundles/meaningfy-building/architecture-records.md`](docs/bundles/meaningfy-building/architecture-records.md) (`make check-records`, `make records-rdf`) |
+| Build one epic | [the build loop](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc#way-of-working): an `epic-planner` session to shape it, then a `team-lead` session to deliver it (implementer → code-reviewer) |
+| Check that a scaffolded project honours its quality profile, or has drifted from the current scaffold | [`docs/bundles/meaningfy-building/conformance-and-drift.md`](docs/modules/ROOT/pages/bundles/meaningfy-building/conformance-and-drift.adoc) (`make check-profile`, `make check-setup`) |
+| Keep, check and query a project's architecture records | [`docs/bundles/meaningfy-building/architecture-records.md`](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc) (`make check-records`, `make records-rdf`) |
 | Write or fix UI tests in Cypress or Playwright | `ui-testing` (nine rules, one line per tool, the accessibility, browser and broken-screen checks) → `bdd-gherkin` (the features) |
-| Make a slow test suite quicker | `test-suite-care` (measure, map tests to scenarios, propose; you decide) → `cosmic-python` (the testing checklist); how to run it on a project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/practice/ai-coding/test-suite-audit.md) |
+| Make a slow test suite quicker | `test-suite-care` (measure, map tests to scenarios, propose; you decide) → `cosmic-python` (the testing checklist); how to run it on a project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/modules/ROOT/pages/practice/ai-coding/test-suite-audit.adoc) |
 | Ship a service | `ci-cd-delivery` (deploy contract) |
 | Cut / publish a release | `release-manager` session → `meaningfy-release` (versioning, release branches, PyPI, release notes) |
 
@@ -161,8 +161,8 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 
 | I want to… | Reach for (in order) |
 |---|---|
-| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)) → `sales-operations` |
-| Write a proposal | `proposal-writer` with `proposal-writing`, in `meaningfy-sales` (also needs `meaningfy-consulting`): [writing your first proposal](docs/bundles/meaningfy-sales/README.md#write-your-first-proposal) |
+| Groom the Odoo sales pipeline every day | `sales-agent` (scheduled; setup in [`docs/bundles/meaningfy-sales/sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)) → `sales-operations` |
+| Write a proposal | `proposal-writer` with `proposal-writing`, in `meaningfy-sales` (also needs `meaningfy-consulting`): [writing your first proposal](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc#write-your-first-proposal) |
 | Qualify a lead or score a deal | `sales-qualification` (dossier, five Ps, MEDDPICC) → `sales-accounts` (who they are) |
 | Prepare a sales meeting and its follow-up | `sales-conversations` (meeting plan, drafts) |
 
@@ -171,7 +171,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | I want to… | Reach for (in order) |
 |---|---|
 | Change, deploy, resize or retire a server or stack | `devops-engineer` (consent card before anything is applied) → `infrastructure-operations`, `stack-operations` |
-| Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`docs/bundles/meaningfy-devops/devops-agents.md`](docs/bundles/meaningfy-devops/devops-agents.md)) → `service-reliability` |
+| Check the fleet every day, answer alerts at night | `ops-watch` (scheduled; setup in [`docs/bundles/meaningfy-devops/devops-agents.md`](docs/modules/ROOT/pages/bundles/meaningfy-devops/devops-agents.adoc)) → `service-reliability` |
 | Review an infrastructure PR or plan | `infra-reviewer` (read-only; you post its report on the PR) |
 
 *Legal*
@@ -182,12 +182,12 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 
 
 **The build loop, step by step** (one epic), is on the
-[`meaningfy-building` page](docs/bundles/meaningfy-building/README.md#way-of-working). How the bundles chain, with every
-workflow and agent: [`docs/practice/README.md`](docs/practice/README.md).
+[`meaningfy-building` page](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc#way-of-working). How the bundles chain, with every
+workflow and agent: [`docs/practice/README.md`](docs/modules/ROOT/pages/practice/index.adoc).
 
 ## Uninstall & conflicts
 
-See [`setup.md` → Uninstall and conflicts](docs/environment/setup.md#5-uninstall-and-conflicts).
+See [`setup.md` → Uninstall and conflicts](docs/modules/ROOT/pages/environment/setup.adoc#5-uninstall-and-conflicts).
 
 ## Documentation
 
@@ -199,7 +199,7 @@ Set up the catalogue on your machine, for Claude Code.
 
 | Where | What | Read it when… |
 |---|---|---|
-| [`docs/environment/`](docs/environment/setup.md) | machine/tooling setup: Claude Code setup, external dependencies, MCP servers, the `openspec/` setup guide | you're installing or extending the catalogue |
+| [`docs/environment/`](docs/modules/ROOT/pages/environment/setup.adoc) | machine/tooling setup: Claude Code setup, external dependencies, MCP servers, the `openspec/` setup guide | you're installing or extending the catalogue |
 
 ### Use
 
@@ -207,14 +207,14 @@ Start at your bundle's page: it has a worked example for each main job.
 
 | Where | What | Read it when… |
 |---|---|---|
-| [`docs/bundles/`](docs/bundles/README.md) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
-| [`docs/use-cases.md`](docs/use-cases.md) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
-| [`docs/practice/ai-coding/`](docs/practice/ai-coding/build-lifecycle.md) | the build-plane lifecycle + the OpenSpec runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
+| [`docs/bundles/`](docs/modules/ROOT/pages/bundles/index.adoc) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
+| [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
+| [`docs/practice/ai-coding/`](docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc) | the build-plane lifecycle + the OpenSpec runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`development-style`](skills/development-style/SKILL.md) | the three development styles (`engineered`, `prototype-first`, `low-code`) and the gate between them | you're choosing how a repository will be built, or whether a prototype becomes a product |
-| [`docs/practice/ai-sales/`](docs/practice/ai-sales/sales-runbook.md) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
-| [`docs/practice/ai-consulting/`](docs/practice/ai-consulting/advisory-runbook.md) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
-| [`docs/practice/roles-and-raci.md`](docs/practice/roles-and-raci.md) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
-| [`docs/practice/philosophy/`](docs/practice/philosophy/art-of-coding-with-an-llm.md) | the mindset behind it all | you want the *why* |
+| [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
+| [`docs/practice/ai-consulting/`](docs/modules/ROOT/pages/practice/ai-consulting/advisory-runbook.adoc) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
+| [`docs/practice/roles-and-raci.md`](docs/modules/ROOT/pages/practice/roles-and-raci.adoc) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
+| [`docs/practice/philosophy/`](docs/modules/ROOT/pages/practice/philosophy/art-of-coding-with-an-llm.adoc) | the mindset behind it all | you want the *why* |
 
 ### Develop
 
@@ -222,23 +222,23 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 
 | Where | What | Read it when… |
 |---|---|---|
-| [`docs/development/README.md`](docs/development/README.md) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
-| [`docs/future-features.md`](docs/future-features.md) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
+| [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
+| [`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
-| `docs/practice/engineering-standards/` | [testing standard](docs/practice/engineering-standards/testing-standard.md), [project structure](docs/practice/engineering-standards/project-structure.md), [coding prompt](docs/practice/engineering-standards/coding-prompt.md) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+| `docs/practice/engineering-standards/` | [testing standard](docs/modules/ROOT/pages/practice/engineering-standards/testing-standard.adoc), [project structure](docs/modules/ROOT/pages/practice/engineering-standards/project-structure.adoc), [coding prompt](docs/modules/ROOT/pages/practice/engineering-standards/coding-prompt.adoc) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
 
 *Contributors and bot owners*
 
 | I want to… | Reach for (in order) |
 |---|---|
-| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/development/quality.md) says how to add one |
-| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/bundles/meaningfy-core/communication.md) |
-| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/development/workflow-engine.md) |
-| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/development/orca-bot-guide.md) |
-| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/development/orca-bot.md) · [`docs/development/orca-bot-new-project.md`](docs/development/orca-bot-new-project.md) |
+| Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc) says how to add one |
+| Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/modules/ROOT/pages/bundles/meaningfy-core/communication.adoc) |
+| Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/modules/ROOT/pages/development/workflow-engine.adoc) |
+| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/modules/ROOT/pages/development/orca-bot-guide.adoc) |
+| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/modules/ROOT/pages/development/orca-bot.adoc) · [`docs/development/orca-bot-new-project.md`](docs/modules/ROOT/pages/development/orca-bot-new-project.adoc) |
 
 > The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
-> ([how](docs/development/releasing.md#the-documentation-site)).
+> ([how](docs/modules/ROOT/pages/development/releasing.adoc#the-documentation-site)).
 
 ## Repository structure
 
@@ -258,11 +258,11 @@ skillery/
 ## Contributing
 
 How skills and agents are conceived, documented, tested, installed, improved and retired:
-[`docs/development/README.md`](docs/development/README.md) (mandated by `AGENTS.md`). Report a defect or
+[`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc) (mandated by `AGENTS.md`). Report a defect or
 ask for a skill/agent through the [issue templates](.github/ISSUE_TEMPLATE/).
-Structural detail: [CONTRIBUTING.md](CONTRIBUTING.md) and the [Creating Skills guide](docs/development/creating-skills.md).
+Structural detail: [CONTRIBUTING.md](CONTRIBUTING.md) and the [Creating Skills guide](docs/modules/ROOT/pages/development/creating-skills.adoc).
 Run `make validate` before opening a PR; CI runs it too. The governance method is in
-[`docs/development/governance.md`](docs/development/governance.md).
+[`docs/development/governance.md`](docs/modules/ROOT/pages/development/governance.adoc).
 
 ## Licensing
 

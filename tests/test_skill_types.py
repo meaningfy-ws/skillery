@@ -1,4 +1,5 @@
 """SK-1 `skill_type_declared`: the pieces the shared fixture harness does not run (skill-types D-4)."""
+import re
 from pathlib import Path
 
 import yaml
@@ -28,8 +29,9 @@ def test_the_check_is_blocking_with_no_waiver() -> None:
 
 
 def test_the_skill_template_passes_the_check(tmp_path: Path) -> None:
-    template = (REPO / "docs/development/skill-template.md").read_text(encoding="utf-8")
-    front = template.split("---\n")[1].replace("type: <type>", "type: practice")
+    template = (REPO / "docs/modules/ROOT/pages/development/skill-template.adoc").read_text(encoding="utf-8")
+    [block] = re.findall(r"^\[,yaml\]\n----\n(.*?)^----$", template, re.M | re.S)
+    front = block.split("---\n")[1].replace("type: <type>", "type: practice")
     assert "type: practice" in front and "posture" not in front
     files = dict(FIXTURE["pass"]["files"])
     files["skills/new/SKILL.md"] = f"---\n{front}---\n"

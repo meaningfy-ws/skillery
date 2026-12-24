@@ -1,5 +1,5 @@
 # Publishes a release on the `releases` branch, the only one Claude Code users install from
-# (repo convention: docs/development/releasing.md). It runs when a
+# (repo convention: docs/modules/ROOT/pages/development/releasing.adoc). It runs when a
 # release/X.Y.Z merge lands on main: the released tree minus work in progress (skills/agents in no
 # bundle), appended as one commit, tagged vVERSION on that commit, with a GitHub Release
 # from the CHANGELOG section. Never force-pushed and never edited by hand; its commits never enter
@@ -83,7 +83,7 @@ jobs:
 
   # The docs site: one version per release on the gh-pages branch (Antora), then the whole branch
   # deployed to GitHub Pages. A failure here leaves the release published: re-run by hand with
-  # docs_version (docs/development/releasing.md).
+  # docs_version (docs/modules/ROOT/pages/development/releasing.adoc).
   docs:
     needs: publish
     if: needs.publish.outputs.released != '' || inputs.docs_version != ''

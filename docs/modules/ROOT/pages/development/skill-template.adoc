@@ -1,8 +1,22 @@
 = Skill Title
-:description: Use this skill when <the situation or request that should fire it, with the phrases a user would say>; it <what the skill does and produces>. Not for <the closest neighbour's job> (only when a near-miss probe needs it).
-:license: Apache 2.0
-:metadata: {"purpose"=>"<purpose>", "area"=>"<area>", "subject"=>"<subject>", "type"=>"<type>", "stage"=>"<stage>", "maturity"=>"<maturity>"}
-:name: skill-name
+
+The SKILL.md opens with this YAML frontmatter.
+
+[,yaml]
+----
+---
+name: skill-name
+description: Use this skill when <the situation or request that should fire it, with the phrases a user would say>; it <what the skill does and produces>. Not for <the closest neighbour's job> (only when a near-miss probe needs it).
+license: Apache 2.0
+metadata:
+  purpose: <purpose>
+  area: <area>
+  subject: <subject>
+  type: <type>
+  stage: <stage>
+  maturity: <maturity>
+---
+----
 
 One or two sentences: the bias or mistake this skill corrects. The shape and the budget are in
 xref:development/creating-skills.adoc#the-lean-standard[`creating-skills.md` § _The lean standard_].

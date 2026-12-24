@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:3e399675fccaf5fe30c4e99736f354e39d28a471566d5238d630a5f4af83365a; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-leads-and-partnerships/spec.md sha256:8931d8cf7b734ee448e6ffc06d59cb053ffaa17f46021409f9e2be54400ef8e3; edit the use case -->
 # UC-W9 Qualify leads and partnerships
 
 ## Purpose
@@ -63,7 +63,7 @@ The catalogue SHALL ensure that the lead or partnership is ranked as worth pursu
 #### Scenario: UC-W9.MS Main success
 - **GIVEN** The lead or partner candidate is named, with its source. The agent can read Odoo and the company
   memory. The commercial structure (UC-W12) gives the Fit criteria; until it exists, Fit is judged
-  against `docs/practice/ai-sales/semantic-layer-services.md`.
+  against `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`.
 - **WHEN** 1. The salesperson names the lead or partnership candidate and where it came from.
 - **AND** 2. The agent searches Odoo and the company memory for what is already known.
 - **AND** 3. The agent researches public information on the organisation and its people.

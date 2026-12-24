@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/programming-partner-and-team-lead/spec.md sha256:7a27bc7aa6c00779fe53e2cc88ec265576c6e2826100262448a58f2cda000af7; edit the use case -->
+<!-- generated from architecture/use-cases/programming-partner-and-team-lead/spec.md sha256:0e145596c0d2dc5dae89143c3e6e7d52ce7a51f52a815e78fc0c06cfb2d63e02; edit the use case -->
 # UC-W18 Programming partner and team lead
 
 ## Purpose
@@ -52,7 +52,7 @@ developer's consent.
 A defect or a request comes in through `.github/ISSUE_TEMPLATE/` (defect, request); it leaves as a
 trigger probe in `tests/trigger_probes.yaml`, a fix in the owning skill, a scenario row in the
 agent's feature file, or an EPIC. Each EPIC ends with a retro note that becomes a skill change
-through the lessons loop (`docs/development/lessons-loop.md`).
+through the lessons loop (`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 

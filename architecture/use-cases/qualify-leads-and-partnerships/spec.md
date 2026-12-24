@@ -62,7 +62,7 @@ The catalogue SHALL ensure that the lead or partnership is ranked as worth pursu
 #### Scenario: UC-W9.MS Main success
 - **GIVEN** The lead or partner candidate is named, with its source. The agent can read Odoo and the company
   memory. The commercial structure (UC-W12) gives the Fit criteria; until it exists, Fit is judged
-  against `docs/practice/ai-sales/semantic-layer-services.md`.
+  against `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc`.
 - **WHEN** 1. The salesperson names the lead or partnership candidate and where it came from.
 - **AND** 2. The agent searches Odoo and the company memory for what is already known.
 - **AND** 3. The agent researches public information on the organisation and its people.
