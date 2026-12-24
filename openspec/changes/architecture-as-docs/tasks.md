@@ -155,7 +155,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`
   Steps: test first; change the renderer and its output path.
   Keep: the registry read. Done when: `make artefact-overview` writes and its test passes.
-- [ ] 5.9 Generate the menu · D-10
+- [x] 5.9 Generate the menu · D-10
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`; generated: `docs/modules/ROOT/nav.adoc`
   Steps: test first (every page once; sections in a fixed order; an entry for the architecture index, decisions and use cases); add the output.
   Keep: no hand-written entry. Done when: the drift test passes.

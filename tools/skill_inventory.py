@@ -46,6 +46,10 @@ SKILLS_DIR = "skills"
 FACETS_FILE = "facets.yaml"
 PAGES_DIR = "docs/modules/ROOT/pages"
 OUTPUT = f"{PAGES_DIR}/skill-inventory.adoc"
+NAV_OUTPUT = "docs/modules/ROOT/nav.adoc"
+ARCHITECTURE_PAGES_DIR = "architecture/modules/architecture/pages"
+# The top folders of PAGES_DIR in the menu's order; a folder not named here follows, by name.
+NAV_SECTIONS = ("bundles", "practice", "environment", "development")
 USE_CASES_DIR = "architecture/use-cases"
 USE_CASES_OUTPUT = f"{PAGES_DIR}/use-cases.adoc"
 BUNDLES_DIR = f"{PAGES_DIR}/bundles"
@@ -1073,6 +1077,44 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
     return outs
 
 
+def _nav_entry(page: Path, root: Path, depth: int, module: str) -> str:
+    return f"{'*' * depth} {_xref(module + page.relative_to(root).with_suffix('').as_posix(), '')}"
+
+
+def _nav_folder(folder: Path, root: Path, depth: int, module: str = "", extra: tuple[Path, ...] = ()) -> list[str]:
+    """A folder of pages: its index page, or else its name, over the `extra` pages, its own, then its folders."""
+    index = folder / "index.adoc"
+    name = re.sub(r"^ai-", "AI ", folder.name).replace("-", " ")
+    out = [_nav_entry(index, root, depth, module) if index.is_file() else f"{'*' * depth} {name[:1].upper()}{name[1:]}"]
+    pages = [*extra, *(p for p in sorted(folder.glob("*.adoc")) if p != index)]
+    out += [_nav_entry(p, root, depth + 1, module) for p in pages]
+    for sub in sorted(p for p in folder.iterdir() if p.is_dir() and any(p.rglob("*.adoc"))):
+        out += _nav_folder(sub, root, depth + 1, module)
+    return out
+
+
+def render_nav(repo: Path) -> str:
+    """The site menu, from the page tree (D-10): the home page, the sections of NAV_SECTIONS and any new
+    folder, the other top pages, the architecture, then the use cases, whose pages the build lists after."""
+    root = repo / PAGES_DIR
+    home, use_cases = root / "index.adoc", repo / USE_CASES_OUTPUT
+    under_bundles = tuple(p for p in (root / "glossary.adoc", repo / OUTPUT) if p.is_file())
+    folders = sorted((p.name for p in root.iterdir() if p.is_dir() and any(p.rglob("*.adoc"))),
+                     key=lambda n: (NAV_SECTIONS.index(n) if n in NAV_SECTIONS else len(NAV_SECTIONS), n))
+    out = ["// GENERATED: by `make skill-inventory` from the page tree. DO NOT hand-edit.",
+           _nav_entry(home, root, 1, "")]
+    for name in folders:
+        out += _nav_folder(root / name, root, 1, extra=under_bundles if name == "bundles" else ())
+    out += [_nav_entry(p, root, 1, "") for p in sorted(root.glob("*.adoc"))
+            if p not in (home, use_cases, *under_bundles)]
+    architecture = repo / ARCHITECTURE_PAGES_DIR
+    if architecture.is_dir():
+        out += _nav_folder(architecture, architecture, 1, "architecture:")
+    if use_cases.is_file():
+        out.append(_nav_entry(use_cases, root, 1, ""))
+    return "\n".join(out) + "\n"
+
+
 def drift_errors(repo: Path) -> list[str]:
     out = []
     for rel, expected in _outputs(repo):
@@ -1099,6 +1141,8 @@ def _outputs(repo: Path) -> list[tuple[str, str]]:
         outs.append((ROLES_DOC, render_roles_page(inventory)))
         if (repo / ACTIVITY_DOC).exists():
             outs.append((ACTIVITY_DOC, splice_inventory((repo / ACTIVITY_DOC).read_text(encoding="utf-8"), inventory)))
+    if (repo / HOME_PAGE).is_file():  # no home page, no site, no menu
+        outs.append((NAV_OUTPUT, render_nav(repo)))
     return outs
 
 

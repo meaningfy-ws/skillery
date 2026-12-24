@@ -15,6 +15,43 @@ def test_real_repo_generation_is_noop():
     assert skill_inventory.drift_errors(REPO) == []
 
 
+def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
+    docs = ("index", "use-cases", "later", "glossary", "skill-inventory", "new-area/page", "development/index",
+            "environment/setup", "practice/index", "practice/ai-sales/services/x", "bundles/index", "bundles/b/index",
+            "bundles/b/guide")
+    architecture = ("index", "artefacts", "decisions/adr-0002-b", "decisions/adr-0001-a")
+    for root, pages in ((skill_inventory.PAGES_DIR, docs), (skill_inventory.ARCHITECTURE_PAGES_DIR, architecture)):
+        for page in pages:
+            path = tmp_path / root / f"{page}.adoc"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("= T\n", encoding="utf-8")
+    entries = [line for line in skill_inventory.render_nav(tmp_path).splitlines() if line.startswith("*")]
+    assert entries == [
+        "* xref:index.adoc[]",
+        "* xref:bundles/index.adoc[]",
+        "** xref:glossary.adoc[]",
+        "** xref:skill-inventory.adoc[]",
+        "** xref:bundles/b/index.adoc[]",
+        "*** xref:bundles/b/guide.adoc[]",
+        "* xref:practice/index.adoc[]",
+        "** AI sales",
+        "*** Services",
+        "**** xref:practice/ai-sales/services/x.adoc[]",
+        "* Environment",
+        "** xref:environment/setup.adoc[]",
+        "* xref:development/index.adoc[]",
+        "* New area",
+        "** xref:new-area/page.adoc[]",
+        "* xref:later.adoc[]",
+        "* xref:architecture:index.adoc[]",
+        "** xref:architecture:artefacts.adoc[]",
+        "** Decisions",
+        "*** xref:architecture:decisions/adr-0001-a.adoc[]",
+        "*** xref:architecture:decisions/adr-0002-b.adoc[]",
+        "* xref:use-cases.adoc[]",
+    ]
+
+
 def test_first_sentence_trims_dense_description():
     description = 'Use to do X. Trigger on "a", "b", "c". Not a greenfield skill.'
     assert skill_inventory._first_sentence(description) == "Use to do X."
