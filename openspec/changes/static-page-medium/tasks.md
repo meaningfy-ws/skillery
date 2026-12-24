@@ -61,7 +61,7 @@
   `product-discovery`; near miss "publish our docs as a static site", expect `technical-writing`,
   `near_miss_of: product-discovery`; copy the scenarios of `features/static-mock.feature`.
   Keep: existing probes. Done when: `make test` green.
-- [ ] 2.3 Run the trial after the change · DEC-3 · DEC-4 · small 0
+- [x] 2.3 Run the trial after the change · DEC-3 · DEC-4 · small 0
   Files: `openspec/changes/static-page-medium/evidence/trial.md`
   Steps: task 1.1's run again; score and count; compare with the baseline; below 6 of 6, or either
   count above zero, is a finding for the lead.
@@ -81,7 +81,7 @@
 - [x] 1.6
 - [x] 2.1
 - [x] 2.2
-- [ ] 2.3
+- [x] 2.3
 - [ ] 2.4
 
 ## Verification
