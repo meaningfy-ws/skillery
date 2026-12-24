@@ -8,6 +8,7 @@ trivially.
 """
 from __future__ import annotations
 
+import csv
 import fnmatch
 import json
 import os
@@ -144,9 +145,12 @@ def _frontmatter(text: str) -> dict | None:
 _ARCHIVE_PREFIX = "openspec/changes/archive/"
 
 
+_PAGES_DIR = "docs/modules/ROOT/pages"
+
+
 def _iter_text_files(repo: Path):
     for path in repo.rglob("*"):
-        if path.suffix not in (".md", ".template"):
+        if path.suffix not in (".md", ".adoc", ".template"):
             continue
         if any(part in _SKIP_DIRS for part in path.relative_to(repo).parts):
             continue
@@ -273,8 +277,10 @@ def skill_size_report(repo: Path) -> list[str]:
 
 FACETS_FILE = "facets.yaml"
 CORE_BUNDLE = "meaningfy-core"
-_REGISTER_FILE = "docs/development/README.md"
-_REGISTER_SECTION = "## 8. Where things live"
+_REGISTER_FILE = "docs/modules/ROOT/pages/development/index.adoc"
+_REGISTER_SECTION = "== 8. Where things live"
+# A row of the register table starts after a blank line; its first cell is `path` or `+folder/**+`.
+_REGISTER_VIEW = re.compile(r"^\n\|\s*`\+?([^`]+?)\+?`", re.MULTILINE)
 
 
 def facets_declared(repo: Path) -> list[str]:
@@ -523,11 +529,11 @@ def _dep_skills(repo: Path, d: dict, who: str, owners: dict[str, str]) -> list[s
     return out
 
 
-FUTURE_FEATURES = "docs/future-features.md"
+FUTURE_FEATURES = f"{_PAGES_DIR}/future-features.adoc"
 
 
 def use_case_changes_registered(repo: Path) -> list[str]:
-    """A partial or missing use case names a change that docs/future-features.md lists
+    """A partial or missing use case names a change that the future-features page lists
     (rebundle-by-activity D-12). Silent without architecture/use-cases/ or without the register."""
     register = repo / FUTURE_FEATURES
     if not register.exists():
@@ -683,14 +689,8 @@ def _register_views(repo: Path) -> list[str] | None:
     start = text.find(_REGISTER_SECTION)
     if start < 0:
         return []
-    end = text.find("\n## ", start + 1)
-    section = text[start:end if end > 0 else len(text)]
-    views = []
-    for line in section.splitlines():
-        m = re.match(r"^\|\s*\[?`([^`]+)`", line)
-        if m:
-            views.append(m.group(1))
-    return views
+    end = text.find("\n== ", start + 1)
+    return _REGISTER_VIEW.findall(text[start:end if end > 0 else len(text)])
 
 
 def doc_register_complete(repo: Path) -> list[str]:
@@ -701,7 +701,8 @@ def doc_register_complete(repo: Path) -> list[str]:
         return []
     exact = {v for v in views if not v.endswith("/**")}
     prefixes = tuple(v[:-2] for v in views if v.endswith("/**"))
-    found = (p.relative_to(repo) for p in (repo / "docs").rglob("*.md"))  # nothing without docs/
+    found = (p.relative_to(repo) for p in (repo / "docs").rglob("*")  # nothing without docs/
+             if p.suffix in (".md", ".adoc"))
     docs = sorted(p.as_posix() for p in found if not _DOCS_SKIP_DIRS & set(p.parts))
     docs += [f for f in ("README.md", "AGENTS.md", "CLAUDE.md") if (repo / f).exists()]
     return [f"{f}: not in the documentation register ({_REGISTER_FILE} §8)"
@@ -819,10 +820,97 @@ def _is_illustrative(rel_parts: tuple[str, ...]) -> bool:
     return rel_parts[0] == "template" or rel_parts[-1].endswith("-template.md") or "references" in rel_parts
 
 
+# ------------------------------------------------- AsciiDoc pages (architecture-as-docs D-13)
+# A verbatim or comment block, up to the same delimiter; or one comment line.
+_ADOC_VERBATIM = re.compile(r"^(-{4,}|\.{4,}|\+{4,}|/{4,}|`{3})[^\n]*?$.*?^\1[ \t]*$|^//[^\n]*$",
+                            re.MULTILINE | re.DOTALL)
+_ADOC_CODE_SPAN = re.compile(r"(`+)(?:(?!\n\n).)+?\1", re.DOTALL)
+# `xref:target[`, `<<target>>`, `<<target,text>>`
+_ADOC_REF = re.compile(r"\bxref:([^\[\s]+)\[|<<([\w.:/#$@-]+)(?:>>|,)")
+_ADOC_FILE_LINK = re.compile(r"\blink:(?!:)([^\[\s]+)\[")
+_ADOC_ID = re.compile(r"\[\[([\w.:-]+)|\[[\w]*#([\w.:-]+?)(?=[\]%,.])|\[id=\"?([\w.:-]+)|\banchor:([\w.:-]+)\[")
+_ADOC_HEADING = re.compile(r"^={2,6}[ \t]+(.+?)[ \t]*$")
+
+
+def _adoc_prose(text: str) -> str:
+    """An AsciiDoc page without its verbatim blocks and comments; the line numbers are kept."""
+    return _ADOC_VERBATIM.sub(lambda m: "\n" * m[0].count("\n"), text)
+
+
+def _adoc_section_id(title: str) -> str:
+    """The id Asciidoctor gives a heading with `idprefix: ''` and `idseparator: '-'` (the playbooks)."""
+    title = re.sub(r"(?:\b(?:xref|link|pass):|\bhttps?://)[^\s\[]*\[([^\]]*)\]", r"\1", title)
+    title = re.sub(r"\{(?:vbar|plus)\}|(?<!\w)_+|_+(?!\w)|&#?\w+;", "", title.lower())
+    title = re.sub(r"[^ \w\-.]+", "", title)
+    return re.sub(r"[ .\-]+", "-", title).strip("-")
+
+
+def _adoc_anchors(text: str) -> set[str]:
+    """Every id a page offers: the ones it writes, and one per section heading that has none."""
+    prose = _adoc_prose(text)
+    ids = {next(filter(None, m.groups())) for m in _ADOC_ID.finditer(prose)}
+    previous, seen = "", {}
+    for line in prose.splitlines():
+        heading = _ADOC_HEADING.match(line)
+        if heading and not _ADOC_ID.match(previous):
+            slug = _adoc_section_id(heading[1])
+            seen[slug] = seen.get(slug, 0) + 1
+            ids.add(slug if seen[slug] == 1 else f"{slug}-{seen[slug]}")
+        if line.strip():
+            previous = line
+    return ids
+
+
+def _xref_pages(page: Path, target: str) -> list[Path] | None:
+    """The files an xref target may name; None for a resource this check does not resolve (another
+    component, a version, an attachment). A module's pages may sit in several components' folders."""
+    *prefix, path = target.split(":")
+    if len(prefix) > 1 or "$" in target or "@" in target:
+        return None
+    parts = page.parts
+    if "modules" not in parts or path.startswith("./"):
+        return [page.parent / path]
+    at = len(parts) - 1 - parts[::-1].index("modules")
+    component = Path(*parts[:at])
+    module = prefix[0] if prefix else parts[at + 1]
+    return [p / path for p in sorted(component.parent.glob(f"*/modules/{module}/pages"))]
+
+
+def _broken_adoc_refs(page: Path, anchors: dict[Path, set[str]]) -> list[str]:
+    """The targets of a page that name no file, or an anchor the file lacks. Antora's strict build
+    checks neither an anchor nor a page outside the site."""
+    prose = _ADOC_CODE_SPAN.sub("", _adoc_prose(page.read_text(encoding="utf-8")))
+    out = [t for t in _ADOC_FILE_LINK.findall(prose)
+           if not re.match(r"[a-z]+:|\{", t) and not (page.parent / unquote(t.split("#")[0])).exists()]
+    for m in _ADOC_REF.finditer(prose):
+        target = m[1] or m[2]
+        if m[2] and re.fullmatch(r"[A-Z][A-Z0-9_]*", target):
+            continue  # `<<PROJECT_NAME>>`: a template's placeholder
+        path, mark, fragment = target.partition("#")
+        if not mark and not path.endswith(".adoc"):
+            path, fragment = "", path  # `<<id>>`, `xref:id[]`: an anchor of this page
+        files = _xref_pages(page, path) if path else [page]
+        if files is None:
+            continue
+        found = next((f for f in files if f.is_file()), None)
+        if found is not None and fragment:
+            if found not in anchors:
+                anchors[found] = _adoc_anchors(found.read_text(encoding="utf-8"))
+        if found is None or (fragment and fragment not in anchors[found]):
+            out.append(target if path else f"#{fragment}")
+    return out
+
+
 def broken_links(repo: Path) -> list[str]:
+    """A link to a local file that does not exist: Markdown links, and in AsciiDoc pages `xref:`,
+    `<<…>>` and `link:`, whose anchors are checked too (D-13)."""
     out: list[str] = []
+    anchors: dict[Path, set[str]] = {}
     for md in _iter_text_files(repo):
         if _is_illustrative(md.relative_to(repo).parts):
+            continue
+        if md.suffix == ".adoc":
+            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(md, anchors)]
             continue
         for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
             if target.startswith(("http://", "https://", "#", "mailto:")):
@@ -1058,7 +1146,7 @@ def orphan_agent_references(repo: Path) -> list[str]:
             # proposal.md and preserved seeds (archived changes are already skipped upstream
             # at _iter_text_files via _ARCHIVE_PREFIX).
             if (_is_frozen(repo, f) or f.name.startswith("EPIC-setup")
-                    or str(f.relative_to(repo)) == "docs/environment/setup.md"
+                    or str(f.relative_to(repo)) == f"{_PAGES_DIR}/environment/setup.adoc"
                     or str(f.relative_to(repo)).startswith("openspec/changes/")):
                 continue
             if re.search(rf"\b{re.escape(agent)}\b", f.read_text(encoding="utf-8")):
@@ -1828,10 +1916,11 @@ def _appetite_of(proposal: str, budgets: dict) -> str | None:
 
 # ---------------------------------------------------- opencode is retired (P3, design D-3)
 _OPENCODE_RE = re.compile(r"opencode|dual[- ]cli|both CLIs", re.IGNORECASE)
-_OPENCODE_NOTE = "opencode-retired.md"  # the pointer every doc uses; removed before matching
-_OPENCODE_MESSAGE = "opencode is retired (docs/environment/opencode-retired.md)"
+_OPENCODE_NOTE = re.compile(r"opencode-retired\.(?:adoc|md)")  # the pointers to the note; removed before matching
+_OPENCODE_NOTE_PAGE = f"{_PAGES_DIR}/environment/opencode-retired.adoc"
+_OPENCODE_MESSAGE = f"opencode is retired ({_OPENCODE_NOTE_PAGE})"
 _OPENCODE_ALLOWED = (
-    "openspec/", "CHANGELOG.md", "docs/environment/opencode-retired.md", "docs/rules/",
+    "openspec/", "CHANGELOG.md", _OPENCODE_NOTE_PAGE, "docs/rules/",
     "docs/development/roadmap.html",  # generated: its archive log links the archived folders by name
     "tools/repo_lint/lint.py", "tests/test_repo_lint_negative.py",
     "architecture/modules/architecture/pages/decisions/",  # decision records quote history word for word (DEC-16)
@@ -1849,7 +1938,7 @@ def opencode_retired(repo: Path) -> list[str]:
     for rel in filter(None, listed.stdout.split("\0")):
         if rel.startswith(_OPENCODE_ALLOWED):
             continue
-        if _OPENCODE_RE.search(rel.replace(_OPENCODE_NOTE, "")):
+        if _OPENCODE_RE.search(_OPENCODE_NOTE.sub("", rel)):
             out.append(f"{rel}:0: {_OPENCODE_MESSAGE}")
         p = repo / rel
         if p.is_symlink() or not p.is_file():
@@ -1859,7 +1948,7 @@ def opencode_retired(repo: Path) -> list[str]:
         except UnicodeDecodeError:
             continue
         out += [f"{rel}:{n}: {_OPENCODE_MESSAGE}" for n, line in enumerate(lines, 1)
-                if _OPENCODE_RE.search(line.replace(_OPENCODE_NOTE, ""))]
+                if _OPENCODE_RE.search(_OPENCODE_NOTE.sub("", line))]
     return out
 
 
@@ -1868,9 +1957,9 @@ _OPSX_RE = re.compile(r"/opsx:[\w-]*")
 _OPSX_PATHS = ("skills", "agents", "docs", "mods", "README.md", "hooks.yaml", "dependencies.yaml")
 _OPSX_EXEMPT = ("mods/navigator/hook.ts", "skills/session-retrospective/scripts/*",  # match old transcripts
                 "mods/*/fixtures/*", "mods/*.test.ts")
-_OPSX_GUIDE = "docs/development/upgrading-to-5.md"
+_OPSX_GUIDE = f"{_PAGES_DIR}/development/upgrading-to-5.adoc"
 # that guide's section, up to the next heading of its level or higher: it states the command map
-_OPSX_MAP = re.compile(r"^(##+) Move to OpenSpec 2\.4\.2$.*?(?=^(?!\1#)##+ |\Z)", re.MULTILINE | re.DOTALL)
+_OPSX_MAP = re.compile(r"^(==+) Move to OpenSpec 2\.4\.2$.*?(?=^(?!\1=)==+ |\Z)", re.MULTILINE | re.DOTALL)
 
 
 def no_opsx_commands(repo: Path) -> CheckResult:
@@ -1890,6 +1979,90 @@ def no_opsx_commands(repo: Path) -> CheckResult:
             findings += [Finding(rel, n, f"`{command}` was removed by OpenSpec 2.0.0",
                                  "name the `/openspec-…` skill instead (design D-4)")
                          for n, line in enumerate(text.splitlines(), 1) for command in _OPSX_RE.findall(line)]
+    return CheckResult(findings)
+
+
+# ------------------------------------- one source per record (architecture-as-docs INV-4, DEC-1)
+_RECORD_TABLES = tuple(f"architecture/modules/architecture/examples/{n}.csv"
+                       for n in ("use-cases", "decisions", "drivers"))
+_GENERATED_PAGE = re.compile(r"^(?://\s*)?GENERATED:? by ", re.MULTILINE)  # not a `GENERATED:<block>` part
+# What may stand before the first word of a heading or a cell: emphasis, anchors, a link's opening.
+_LEADING_MARKUP = re.compile(r"^(?:[\s`*_+]|\[\[[^\]]*\]\]|(?:xref|link):[^\[\s]*\[|\[(?!\[))*")
+
+
+def _record_ids(repo: Path) -> set[str]:
+    ids: set[str] = set()
+    for table in _RECORD_TABLES:
+        if (repo / table).exists():
+            with (repo / table).open(encoding="utf-8", newline="") as handle:
+                ids |= {row["id"] for row in csv.DictReader(handle) if row.get("id")}
+    return ids
+
+
+def _cells(line: str) -> list[str]:
+    return re.split(r"(?<!\\)\|", line)[1:]
+
+
+def _adoc_entries(text: str):
+    """(line number, text) of each heading and each table row's first cell. A cell's row follows from
+    the column count: the `cols` attribute, else the cells of the table's first line."""
+    columns, in_table, index, declared = 0, False, 0, 0
+    for number, line in enumerate(_adoc_prose(text).splitlines(), 1):
+        cols = re.match(r"\[.*\bcols=\"([^\"]*)\"", line)
+        if cols:
+            spec = cols[1].strip()
+            repeat = re.fullmatch(r"(\d+)\*?.*", spec) if "," not in spec else None
+            declared = int(repeat[1]) if repeat else len(spec.split(","))
+        elif line.startswith("|==="):
+            in_table, index, columns = not in_table, 0, declared if not in_table else 0
+            declared = 0
+        elif in_table and "|" in line:
+            cells = _cells(line)
+            columns = columns or len(cells)
+            for cell in cells:
+                if index % columns == 0:
+                    yield number, cell
+                index += 1
+        elif not in_table and (heading := re.match(r"^=+[ \t]+(.*)", line)):
+            yield number, heading[1]
+
+
+def _markdown_entries(text: str):
+    """(line number, text) of each heading and each table row's first cell, outside fenced code."""
+    fence = None
+    for number, line in enumerate(text.splitlines(), 1):
+        opened = _FENCE.match(line)
+        if fence:
+            if opened and opened[1].startswith(fence):
+                fence = None
+        elif opened:
+            fence = opened[1]
+        elif heading := _HEADING.match(line):
+            yield number, heading[1]
+        elif line.startswith("|"):
+            yield number, _cells(line)[0]
+
+
+def record_single_source(repo: Path) -> CheckResult:
+    """INV-4: a use case, decision or driver is defined in its table's file only. No hand-written page
+    under docs/ starts a heading or a table row with its id; citing it elsewhere is allowed."""
+    ids = _record_ids(repo)
+    if not ids:
+        return CheckResult()
+    defines = re.compile(rf"({'|'.join(map(re.escape, sorted(ids)))})(?![\w-])")
+    findings: list[Finding] = []
+    for page in sorted(_iter_text_files(repo)):
+        rel = page.relative_to(repo)
+        if rel.parts[0] != "docs" or page.suffix == ".template":
+            continue
+        text = page.read_text(encoding="utf-8")
+        if _GENERATED_PAGE.search(text):
+            continue
+        entries = _adoc_entries(text) if page.suffix == ".adoc" else _markdown_entries(text)
+        for number, entry in entries:
+            if found := defines.match(_LEADING_MARKUP.sub("", entry)):
+                findings.append(Finding(rel.as_posix(), number, f"defines the record id '{found[1]}'",
+                                        "cite the id in prose, or generate the view from the record"))
     return CheckResult(findings)
 
 

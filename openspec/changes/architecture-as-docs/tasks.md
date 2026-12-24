@@ -175,19 +175,19 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/supplemental-ui/partials/header-content.hbs`, `docs/supplemental-ui/css/site.css`
   Steps: list the versions of `versions.json`; build; open the page. If the partial cannot read the file, one link to `5.1.0` on the home page, logged.
   Keep: the scaffold's templates. Done when: the built home page links to `5.1.0`.
-- [ ] 5.14 Make the lint read AsciiDoc pages · D-13
+- [x] 5.14 Make the lint read AsciiDoc pages · D-13
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `tests/lint_fixtures/`
   Steps: first one `.adoc` fixture per rule that read a page under `docs/`; `_iter_text_files` yields `.adoc`.
   Keep: each rule's meaning. Done when: the lint tests pass.
-- [ ] 5.15 Teach the link check the new targets · D-13
+- [x] 5.15 Teach the link check the new targets · D-13
   Files: as 5.14
   Steps: fixtures first (a Markdown link to a missing `.adoc` fails, to an existing one passes; an `xref` to an anchor its page lacks fails); change `broken_links`.
   Keep: the check on Markdown-to-Markdown links. Done when: the lint tests pass.
-- [ ] 5.16 Point the documentation register at the new paths · D-12
+- [x] 5.16 Point the documentation register at the new paths · D-12
   Files: as 5.14, and the register in `pages/development/index.adoc`
   Steps: fixture first; `doc_register_complete` reads `.adoc` paths; rewrite the register's paths.
   Keep: every registered page. Done when: the lint tests pass.
-- [ ] 5.17 Add the single-source rule for records · INV-4 · DEC-1 · small 40
+- [x] 5.17 Add the single-source rule for records · INV-4 · DEC-1 · small 40
   Files: as 5.14
   Steps: fixtures first (a hand-written page under `docs/` where a heading or the first cell of a table row starts with an id of the use case, decision or driver table fails; one that cites an id in prose passes; a generated view passes); add `record_single_source`.
   Keep: citing is allowed. Done when: the lint tests and `make lint` pass.

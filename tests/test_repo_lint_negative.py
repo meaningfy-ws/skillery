@@ -132,6 +132,115 @@ def test_broken_link_is_flagged(tmp_path):
     assert lint.broken_links(tmp_path)
 
 
+# ------------------------------------------------ AsciiDoc pages (architecture-as-docs D-13)
+_PAGES = "docs/modules/ROOT/pages"
+
+
+def _page(root: Path, rel: str, text: str) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_adoc_xref_to_a_missing_page_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "see xref:gone.adoc[x]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> gone.adoc"]
+
+
+def test_adoc_page_naming_a_dropped_agent_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "ask the implementer\n")
+    assert lint.orphan_agent_references(tmp_path) == [f"{_PAGES}/a.adoc references dropped agent 'implementer'"]
+
+
+def test_adoc_setup_page_may_name_a_dropped_agent(tmp_path):
+    _page(tmp_path, f"{_PAGES}/environment/setup.adoc", "ask the implementer\n")
+    assert lint.orphan_agent_references(tmp_path) == []
+
+
+def test_adoc_page_mentioning_a_removed_name_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "see MEANINGFY_PROMPT.md\n")
+    assert lint.orphan_path_mentions(tmp_path, ["MEANINGFY_PROMPT.md"])
+
+
+def test_adoc_page_is_a_duplicate_fact_candidate(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "we keep 80% coverage\n")
+    assert lint.duplicate_fact_candidates(tmp_path) == [f"[80% coverage] {_PAGES}/a.adoc"]
+
+
+@pytest.mark.parametrize("markdown, ok", [("[x](docs/modules/ROOT/pages/a.adoc)", True),
+                                          ("[x](docs/modules/ROOT/pages/a.adoc#part)", True),
+                                          ("[x](docs/modules/ROOT/pages/gone.adoc)", False)])
+def test_markdown_link_to_an_adoc_page(tmp_path, markdown, ok):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "= A\n\n== Part\n")
+    (tmp_path / "README.md").write_text(markdown, encoding="utf-8")
+    assert (lint.broken_links(tmp_path) == []) is ok
+
+
+_TARGET = """= Target
+
+[#verb-roster]
+== The verbs
+
+== Lifecycle — `skills` & *agents*
+
+== Lifecycle — `skills` & *agents*
+
+== Move to OpenSpec 2.4.2
+
+A [[inline-anchor]] here.
+
+----
+== Not a heading
+----
+"""
+
+
+@pytest.mark.parametrize("fragment", ["verb-roster", "lifecycle-skills-agents", "lifecycle-skills-agents-2",
+                                      "move-to-openspec-2-4-2", "inline-anchor"])
+def test_adoc_xref_to_an_anchor_the_page_has_passes(tmp_path, fragment):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"see xref:d/target.adoc#{fragment}[x]\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+@pytest.mark.parametrize("fragment", ["gone", "the-verbs", "not-a-heading", "target"])
+def test_adoc_xref_to_an_anchor_the_page_lacks_fails(tmp_path, fragment):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"see xref:d/target.adoc#{fragment}[x]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> d/target.adoc#{fragment}"]
+
+
+def test_adoc_in_page_reference_is_checked(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "== Here\n\n<<here,ok>> xref:#here[ok] <<gone,no>>\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> #gone"]
+
+
+def test_adoc_xref_across_components_and_relative(tmp_path):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/d/near.adoc", "xref:./target.adoc#verb-roster[x]\n")
+    _page(tmp_path, "architecture/modules/architecture/pages/index.adoc",
+          "xref:ROOT:d/target.adoc#verb-roster[x] xref:ROOT:d/target.adoc#nope[x]\n")
+    assert lint.broken_links(tmp_path) == [
+        "architecture/modules/architecture/pages/index.adoc -> ROOT:d/target.adoc#nope"]
+
+
+def test_adoc_code_and_comments_hold_no_links(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc",
+          "`+xref:gone.adoc[]+`\n// xref:gone.adoc[]\n----\nxref:gone.adoc[]\n----\n////\n<<gone,x>>\n////\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+def test_adoc_template_placeholder_is_no_reference(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "= <<PROJECT_NAME>>\n\nPython <<PYTHON_VERSION>>\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+def test_adoc_relative_link_to_a_missing_file_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "link:gone.pdf[x] link:https://x.org/gone[y]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> gone.pdf"]
+
+
 def test_too_long_skill_is_flagged(tmp_path):
     _skill(tmp_path, "cosmic-python", body="\n".join(str(i) for i in range(600)))
     assert lint.skill_too_long(tmp_path, limit=500)
@@ -892,25 +1001,33 @@ def test_unknown_required_bundle_is_flagged(tmp_path):
     assert any("unknown bundle 'ghost'" in e for e in lint.bundle_requirements(tmp_path))
 
 
+_REGISTER = "docs/modules/ROOT/pages/development/index.adoc"
+
+
 def _register(tmp_path, rows):
-    (tmp_path / "docs" / "development").mkdir(parents=True, exist_ok=True)
-    table = "\n".join(f"| `{r}` | hand-written | t | — |" for r in rows)
-    (tmp_path / "docs" / "development" / "README.md").write_text(
-        f"# M\n\n## 8. Where things live\n\n| View | Kind | Source or topic | Rendered by |\n|---|---|---|---|\n{table}\n\n## 9. Done\n",
-        encoding="utf-8")
+    views = "".join(f"| `+{r}+`\n| hand-written\n| `bundles.yaml`\n| `make x`\n\n" if r.endswith("/**")
+                    else f"| `{r}`\n| hand-written\n| `bundles.yaml`\n| `make x`\n\n" for r in rows)
+    _page(tmp_path, _REGISTER, f"= M\n\n== 8. Where things live\n\n|===\n| View | Kind | Source or topic "
+                               f"| Rendered by\n\n{views}|===\n\n== 9. Done\n")
 
 
-def test_unregistered_doc_is_flagged(tmp_path):
-    _register(tmp_path, ["docs/development/README.md"])
-    (tmp_path / "docs" / "new-guide.md").write_text("x", encoding="utf-8")
-    assert lint.doc_register_complete(tmp_path) == ["docs/new-guide.md: not in the documentation register (docs/development/README.md §8)"]
+@pytest.mark.parametrize("name", ["new-guide.adoc", "new-guide.md"])
+def test_unregistered_doc_is_flagged(tmp_path, name):
+    _register(tmp_path, [_REGISTER])
+    (tmp_path / "docs" / name).write_text("x", encoding="utf-8")
+    assert lint.doc_register_complete(tmp_path) == [f"docs/{name}: not in the documentation register ({_REGISTER} §8)"]
 
 
 def test_folder_prefix_covers_nested_docs(tmp_path):
-    _register(tmp_path, ["docs/development/README.md", "docs/ai-sales/**"])
-    (tmp_path / "docs" / "ai-sales" / "x").mkdir(parents=True)
-    (tmp_path / "docs" / "ai-sales" / "x" / "y.md").write_text("x", encoding="utf-8")
+    _register(tmp_path, [_REGISTER, "docs/ai-sales/**"])
+    _page(tmp_path, "docs/ai-sales/x/y.adoc", "x")
     assert lint.doc_register_complete(tmp_path) == []
+
+
+def test_register_takes_views_from_the_first_column_only(tmp_path):
+    # `bundles.yaml` in the source column is not a view
+    _register(tmp_path, [_REGISTER])
+    assert lint._register_views(tmp_path) == [_REGISTER]
 
 
 # ------------------------------------------- use-case catalogue (restructure-and-evaluate D-14)
@@ -1058,23 +1175,25 @@ def test_coverage_is_silent_without_use_cases(tmp_path):
 
 
 # --------------------------------------- use-case changes on the register (rebundle-by-activity D-12)
-def _features(tmp_path, text="| Visual design | UC-W1 | `add-visual-design` |"):
-    (tmp_path / "docs").mkdir(exist_ok=True)
-    (tmp_path / "docs" / "future-features.md").write_text(text, encoding="utf-8")
+_FEATURES = "docs/modules/ROOT/pages/future-features.adoc"
+
+
+def _features(tmp_path, text="| Visual design | UC-W1 | `add-visual-design`"):
+    _page(tmp_path, _FEATURES, text)
 
 
 def test_missing_use_case_with_unregistered_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-ghost"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        f"{_UC_FACTS}: change 'add-ghost' is not in docs/future-features.md"]
+        f"{_UC_FACTS}: change 'add-ghost' is not in {_FEATURES}"]
 
 
 def test_partial_use_case_without_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "partial"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        f"{_UC_FACTS}: status 'partial' needs a change listed in docs/future-features.md"]
+        f"{_UC_FACTS}: status 'partial' needs a change listed in {_FEATURES}"]
 
 
 def test_registered_change_and_covered_use_case_pass(tmp_path):
@@ -2011,7 +2130,14 @@ def _tracked(root: Path, files: dict, links: dict | None = None, deleted: tuple 
     return root
 
 
-_RETIRED = "opencode is retired (docs/environment/opencode-retired.md)"
+_RETIRED = "opencode is retired (docs/modules/ROOT/pages/environment/opencode-retired.adoc)"
+
+
+def test_opencode_adoc_note_and_the_links_to_it_pass(tmp_path):
+    note = "docs/modules/ROOT/pages/environment/opencode-retired.adoc"
+    r = _tracked(tmp_path, {note: "opencode\n",
+                            "docs/modules/ROOT/nav.adoc": "** xref:environment/opencode-retired.adoc[]\n"})
+    assert lint.opencode_retired(r) == []
 
 
 def test_opencode_hit_outside_allow_list_names_path_and_line(tmp_path):
@@ -2216,7 +2342,7 @@ def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
 
 
 # ---- removed `/opsx:` commands (architecture-as-docs D-4) ----
-_GUIDE = "docs/development/upgrading-to-5.md"
+_GUIDE = "docs/modules/ROOT/pages/development/upgrading-to-5.adoc"
 
 
 def _opsx(root: Path, rel: str, text: str = "run /opsx:propose first\n") -> list[tuple]:
@@ -2242,8 +2368,8 @@ def test_no_opsx_commands_exempt_path_passes(tmp_path, rel):
 
 
 def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
-    text = ("## Move to OpenSpec 2.4.2\n\n```bash\n# raise the pin\n```\n\n"
-            "### The map\n\n`/opsx:apply`\n\n## Next\n\n`/opsx:sync`\n")
+    text = ("=== Move to OpenSpec 2.4.2\n\n----\n# raise the pin\n----\n\n"
+            "==== The map\n\n`/opsx:apply`\n\n=== Next\n\n`/opsx:sync`\n")
     assert _opsx(tmp_path, _GUIDE, text) == [(_GUIDE, 13, "`/opsx:sync` was removed by OpenSpec 2.0.0")]
 
 
@@ -2263,9 +2389,60 @@ def test_rules_walking_docs_skip_skipped_folders(tmp_path, skipped):
     readme = tmp_path / "docs" / skipped / "x" / "README.md"
     readme.parent.mkdir(parents=True)
     readme.write_text("run /opsx:propose, see [gone](gone.md)\n", encoding="utf-8")
-    register = tmp_path / "docs" / "development" / "README.md"
-    register.parent.mkdir()
-    register.write_text("## 8. Where things live\n\n| `docs/development/**` |\n", encoding="utf-8")
+    _register(tmp_path, ["docs/modules/**"])
     assert lint.doc_register_complete(tmp_path) == []
     assert lint.no_opsx_commands(tmp_path).findings == []
     assert lint.broken_links(tmp_path) == []
+
+
+# ---------------------------------------- one source per record (architecture-as-docs INV-4, DEC-1)
+_TABLES = "architecture/modules/architecture/examples"
+
+
+def _single_source(root: Path, rel: str, text: str) -> list[tuple]:
+    for name, ident in (("use-cases", "UC-W1"), ("decisions", "ADR-0001"), ("drivers", "DR-2")):
+        _page(root, f"{_TABLES}/{name}.csv", f"id,title\n{ident},t\n")
+    _page(root, rel, text)
+    return [(f.file, f.line) for f in lint.record_single_source(root).findings]
+
+
+@pytest.mark.parametrize("name, text, line", [
+    ("a.adoc", "= T\n\n== ADR-0001: one bundle\n", 3),
+    ("a.adoc", "=== `UC-W1` Vault work\n", 1),
+    ("a.adoc", "|===\n| Id | Title\n\n| DR-2\n| speed\n|===\n", 4),
+    ("a.adoc", "|===\n| Id | Title\n| ADR-0001 | x\n|===\n", 3),
+    ("a.adoc", '[cols="1,1"]\n|===\n| x\n| y\n\n| xref:d.adoc[UC-W1]\n| z\n|===\n', 6),
+    ("a.md", "## DR-2 speed\n", 1),
+    ("a.md", "| Id | T |\n|---|---|\n| **ADR-0001** | x |\n", 3),
+])
+def test_page_defining_a_record_id_is_flagged(tmp_path, name, text, line):
+    rel = f"docs/modules/ROOT/pages/{name}"
+    assert _single_source(tmp_path, rel, text) == [(rel, line)]
+
+
+@pytest.mark.parametrize("text", [
+    "ADR-0001 and UC-W1 are cited, as DR-2 is.\n",
+    "== Why ADR-0001 holds\n",
+    "== UC-W12 is another id\n\n== DR-20\n",
+    "|===\n| Title | Id\n\n| speed\n| DR-2\n|===\n",
+    "----\n== ADR-0001\n----\n",
+])
+def test_page_citing_a_record_id_passes(tmp_path, text):
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) == []
+
+
+def test_generated_view_may_list_record_ids(tmp_path):
+    text = "= Use cases\n\n// GENERATED: by `make skill-inventory`.\n\n|===\n| Id | T\n\n| UC-W1\n| x\n|===\n"
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/use-cases.adoc", text) == []
+
+
+def test_partly_generated_page_is_hand_written(tmp_path):
+    text = "// GENERATED:bundle:summary\n// /GENERATED\n\n== ADR-0001\n"
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) != []
+
+
+def test_single_source_reads_only_docs_and_is_silent_without_tables(tmp_path):
+    assert _single_source(tmp_path, "architecture/modules/architecture/pages/decisions/a.adoc", "== ADR-0001\n") == []
+    other = tmp_path / "other"
+    _page(other, "docs/a.adoc", "== ADR-0001\n")
+    assert lint.record_single_source(other).findings == []
