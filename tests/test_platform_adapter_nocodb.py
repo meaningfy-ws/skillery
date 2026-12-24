@@ -18,7 +18,7 @@ from platform_state.adapters.nocodb import NocodbTool
 
 FILE = "nocodb/schema.json"
 ENV = {"NOCODB_TOKEN": "s3cret-token"}
-SAVED = ROOT / "openspec/changes/low-code-realisation/evidence/saved/nocodb"
+SAVED = ROOT / "openspec/changes/archive/2026-12-24-low-code-realisation/evidence/saved/nocodb"
 _SYSTEM = (("Id", "ID", 0), ("CreatedAt", "CreatedTime", 1), ("nc_order", "Order", 1))
 
 
