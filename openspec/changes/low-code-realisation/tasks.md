@@ -57,7 +57,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `T/services.py`, `tests/test_platform_state_load.py`
   Steps: tests first: the five refusals, unset `kind` read as `live`, part failure then rerun,
   removal and rename, activity kept, not-kept setting, INV-2's load tests. Done when: the tests pass.
-- [ ] 2.5 Add the command line · D-3
+- [x] 2.5 Add the command line · D-3
   Files: `T/cli.py`, `T/__init__.py`, `tests/test_platform_state_cli.py`
   Steps: test first: each command's exit codes on the fake; a missing or malformed `platform.toml`
   exits 2 with one line. Done when: the tests pass.
@@ -139,7 +139,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 2.2
 - [x] 2.3
 - [x] 2.4
-- [ ] 2.5
+- [x] 2.5
 - [ ] 3.1
 - [x] 3.2
 - [ ] 3.3
