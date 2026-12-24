@@ -51,6 +51,8 @@ export LANGFUSE_PUBLIC_KEY=pk-lf-...
 export LANGFUSE_SECRET_KEY=sk-lf-...
 ----
 
+Without these settings `rule-steward` stops and says so; loading and checking rules still work.
+
 == 3. Check it
 
 Restart Claude Code, send one message, then:
