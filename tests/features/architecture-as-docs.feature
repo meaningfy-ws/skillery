@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/architecture-as-docs/specs/ (architecture-records, catalogue-architecture,
+# Traces to: openspec/changes/archive/2026-12-24-architecture-as-docs/specs/ (architecture-records, catalogue-architecture,
 # documentation-site, user-documentation), DEC-1, DEC-2, DEC-10, DEC-14.
 # Each scenario's header names the automated test that proves it; the tests are written in delivery.
 Feature: Skillery follows its own 5.x setup

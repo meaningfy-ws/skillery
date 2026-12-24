@@ -1,7 +1,7 @@
 = Skillery architecture
 :navtitle: Architecture
 
-Scope: the catalogue as built. Change: `openspec/changes/architecture-as-docs`.
+Scope: the catalogue as built. Change: `openspec/changes/archive/2026-12-24-architecture-as-docs`.
 
 This is an _explanation_ page: it builds understanding of how *Skillery* is shaped and why.
 
