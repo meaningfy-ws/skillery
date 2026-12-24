@@ -146,8 +146,37 @@ class _Tool(port.PlatformTool):
         return models.Snapshot({})
 
 
-def test_a_tool_missing_a_port_method_cannot_be_built():
-    with pytest.raises(TypeError, match="apply"):
+@pytest.mark.parametrize("method", ["apply", "destructive", "version"])
+def test_a_tool_missing_a_port_method_cannot_be_built(method):
+    with pytest.raises(TypeError, match=method):
         _Tool()
-    with pytest.raises(TypeError, match="insert_missing"):
-        port.RowStore()
+
+
+@pytest.mark.parametrize(
+    ("interface", "method"), [("ReferenceSource", "references"), ("RowStore", "insert_missing")]
+)
+def test_a_narrow_port_cannot_be_built_without_its_method(interface, method):
+    with pytest.raises(TypeError, match=method):
+        getattr(port, interface)()
+
+
+def test_a_platform_holds_the_connection_settings_of_the_template():
+    appsmith = models.Platform(
+        url="http://127.0.0.1:8080",
+        key_env="APPSMITH_PASSWORD",
+        internal_url="http://appsmith",
+        user_env="APPSMITH_EMAIL",
+        workspace="My workspace",
+    )
+
+    assert (appsmith.internal_url, appsmith.user_env, appsmith.workspace) == (
+        "http://appsmith",
+        "APPSMITH_EMAIL",
+        "My workspace",
+    )
+
+
+def test_the_settings_only_some_platforms_need_are_optional():
+    nocodb = models.Platform(url="http://127.0.0.1:8081", key_env="NOCODB_TOKEN")
+
+    assert (nocodb.internal_url, nocodb.user_env, nocodb.workspace) == (None, None, None)

@@ -24,6 +24,32 @@ class PlatformTool(ABC):
         `activate` the new workflows to start.
         """
 
+    @abstractmethod
+    def destructive(self, target: Target, snapshot: Snapshot) -> AbstractSet[str]:
+        """What `apply` of this snapshot would remove or change the type of; writes nothing.
+
+        Each item is a `<kind>/<logical name>`, as `apply` takes it in `destroy` (D-7 rule 4).
+        """
+
+    @abstractmethod
+    def version(self, target: Target) -> str:
+        """The version the target runs, written as `platform.toml` writes it; writes nothing.
+
+        The first call made to a target: an unreachable platform or a bad key is a `PlatformError`.
+        """
+
+
+class ReferenceSource(ABC):
+    """NocoDB only: its ids, which the n8n and Appsmith adapters receive to use placeholders (D-4a)."""
+
+    @abstractmethod
+    def references(self, target: Target) -> Mapping[str, str]:
+        """Reference to value on this target, read at the time of the call; writes nothing.
+
+        `nocodb.url` (the address the other platforms use) and every `nocodb.base:`, `nocodb.table:`
+        and `nocodb.view:` reference, in the form `to_placeholders` and `fill_placeholders` take.
+        """
+
 
 class RowStore(ABC):
     """NocoDB only: demo rows."""

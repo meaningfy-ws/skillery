@@ -25,12 +25,15 @@ class PlatformError(Exception):
 
 @dataclass(frozen=True)
 class Platform:
-    """One platform of a target; `key_env` is the name of the variable holding its key, never the key."""
+    """One platform of a target; a `*_env` field names the variable holding a value, never the value."""
 
-    url: str
-    key_env: str
+    url: str  # the address this machine uses
+    key_env: str  # the API key; for Appsmith, the password
     version: str | None = None
-    cli: tuple[str, ...] = ()
+    cli: tuple[str, ...] = ()  # n8n: the command prefix
+    internal_url: str | None = None  # the address the other platforms use, only when it differs from `url`
+    user_env: str | None = None  # Appsmith: the account to sign in with
+    workspace: str | None = None  # Appsmith: where an application is imported the first time
 
 
 @dataclass(frozen=True)
