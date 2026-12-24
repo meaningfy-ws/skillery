@@ -5,7 +5,7 @@ Stage 1 (tasks 1.1 to 1.6), PR #975 (merged by the merge command after this note
 Merged PRs of this EPIC: #958 (plan).
 
 ## Decided since the PLAN
-D-1 to D-9 (evidence/decisions-log.md, Delivery decisions).
+D-1 to D-10 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
