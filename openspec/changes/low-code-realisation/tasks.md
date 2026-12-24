@@ -15,7 +15,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: two instances of each platform, pinned versions, throwaway secrets from the environment;
   `fixtures.py` builds D-5's wired fixture on A; target `platform-roundtrip` (runs 3.4's check).
   Keep: `make test` collects nothing here. Done when: both instances start and A holds the fixtures.
-- [ ] 1.3 Try the n8n round trip · D-5 · DEC-4
+- [x] 1.3 Try the n8n round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: candidates in order; record commands, volatile fields, lost settings, what can be changed
   as files. Keep: fixture data only. Done when: a row with the candidate chosen, or `none`.
@@ -126,7 +126,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 - [ ] 1.1
 - [x] 1.2
-- [ ] 1.3
+- [x] 1.3
 - [ ] 1.4
 - [ ] 1.5
 - [ ] 1.6

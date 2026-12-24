@@ -1,0 +1,116 @@
+{
+  "active": true,
+  "activeVersionId": "25ba9cc6-9c9d-4509-bbf2-b5b1f07c2a1b",
+  "connections": {
+    "Webhook": {
+      "main": [
+        [
+          {
+            "index": 0,
+            "node": "NocoDB",
+            "type": "main"
+          }
+        ]
+      ]
+    }
+  },
+  "createdAt": "2026-12-24T14:57:20.621Z",
+  "description": null,
+  "id": "mExONJbOd7Zwc5zr",
+  "isArchived": false,
+  "meta": null,
+  "name": "record-loan",
+  "nodeGroups": [],
+  "nodes": [
+    {
+      "id": "a157de34-adac-4582-bb4e-b1df7a0ab21a",
+      "name": "Webhook",
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "record-loan",
+        "responseMode": "lastNode"
+      },
+      "position": [
+        0,
+        0
+      ],
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "webhookId": "record-loan"
+    },
+    {
+      "credentials": {
+        "nocoDbApiToken": {
+          "id": "1hIWgMpARyTrsCRc",
+          "name": "nocodb"
+        }
+      },
+      "id": "bff02d82-359b-4e25-980c-50474ad25f64",
+      "name": "NocoDB",
+      "parameters": {
+        "authentication": "nocoDbApiToken",
+        "dataToSend": "mapWithFields",
+        "fieldsMapper": {
+          "mappingMode": "defineBelow",
+          "schema": [],
+          "value": {
+            "Borrower": "={{ $json.body.borrower }}"
+          }
+        },
+        "operation": "create",
+        "projectId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "piwjwi0ahfl3syz"
+        },
+        "resource": "row",
+        "table": {
+          "__rl": true,
+          "mode": "id",
+          "value": "m9lssh4p86ipmfa"
+        }
+      },
+      "position": [
+        240,
+        0
+      ],
+      "type": "n8n-nodes-base.nocoDb",
+      "typeVersion": 4
+    }
+  ],
+  "pinData": null,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "shared": [
+    {
+      "createdAt": "2026-12-24T14:57:20.624Z",
+      "project": {
+        "createdAt": "2026-12-24T14:56:17.859Z",
+        "creatorId": "b9fc9202-3986-43be-af1a-dab6a9496acc",
+        "customTelemetryTags": [],
+        "description": null,
+        "icon": null,
+        "id": "eSUgysSYc6MRzYvr",
+        "name": "Fixture Owner <fixture@example.org>",
+        "type": "personal",
+        "updatedAt": "2026-12-24T14:57:17.477Z"
+      },
+      "projectId": "eSUgysSYc6MRzYvr",
+      "role": "workflow:owner",
+      "updatedAt": "2026-12-24T14:57:20.624Z",
+      "workflowId": "mExONJbOd7Zwc5zr"
+    }
+  ],
+  "sourceWorkflowId": null,
+  "staticData": null,
+  "tags": [],
+  "triggerCount": 1,
+  "updatedAt": "2026-12-24T14:57:20.621Z",
+  "versionCounter": 1,
+  "versionId": "25ba9cc6-9c9d-4509-bbf2-b5b1f07c2a1b",
+  "versionMetadata": {
+    "description": null,
+    "name": null
+  }
+}
