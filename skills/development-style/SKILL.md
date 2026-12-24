@@ -49,6 +49,7 @@ copy their rows.
 | [`phases.tsv`](assets/phases.tsv) | each block's phases and the owner of each |
 | [`questions.tsv`](assets/questions.tsv) | the style questions; the yes of lowest rank wins, all no gives `engineered` |
 | [`gate.tsv`](assets/gate.tsv) | the outcomes each style's gate can give and the style after each |
+| [`within.tsv`](assets/within.tsv) | the phases a style does inside another phase, never as a next step |
 
 ## Rules
 
@@ -58,6 +59,14 @@ copy their rows.
 - **One owner per phase.** Follow the skill the phase names; its rules are not repeated here.
 - **Planned phases.** Say that no skill owns the phase yet, and stop. Improvise no method.
   The workflow prototype phase applies only when a process to automate is built; otherwise skip it, with no stop.
+- **Order in `low-code`.** Screens and workflows are built and approved one by one on the platform,
+  inside the phase `within.tsv` names, under the `product-discovery` skill's *Rules* and *On approval*,
+  with no `prototype/` folder and no fate question.
+- **Status in `low-code`.** Every message that waits for the person ends with the block that
+  `python3 scripts/progress.py show` prints (run it from this skill's folder with `--root <repository>`,
+  before the command); never compose it. Record each phase as work reaches it with
+  `set <block>/<n>`, adding `--skip <block>/<n>` for one that does not apply. After a drift check
+  that exits 1, add "the platform has changes not yet in git".
 - **Tier.** The style gives the default tier. A Critical repository takes `engineered` unless a
   decision id says otherwise. Tiers are `assurance-profile`'s.
 - **Code from discovery** enters engineered realisation only through a recorded promotion; what is
@@ -123,7 +132,7 @@ to a second repository; this one stays `low-code`.
 ## Boundary & Related Skills
 
 **Owns:** the two layers, the three styles, their phases and owners as data, the style questions,
-the record's keys and the promotion gate.
+the record's keys, the status block and the promotion gate.
 **Delegates:** setup, the interview, the scaffold and the record's writing → `project-setup`; tiers
 → `assurance-profile`; story, screens and the seed form → `product-discovery`; each other phase →
 the skill `phases.tsv` names.
