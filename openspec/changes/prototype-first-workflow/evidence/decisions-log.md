@@ -14,3 +14,4 @@
 ## Delivery decisions
 
 - D-1 · 2026-12-24 · stage 2 review (PR #978): two Minor findings on check_draft_trace.py rejected under the floor, listed in issue #979 · only a Critical finding is fixed; the stage needs no fix pass
+- D-2 · 2026-12-24 · stage 2 check: the one unmet item, no record of the red run of task 2.1, cleared by the builder's report · before the script existed `pytest tests/test_draft_trace.py` gave 0 passed, 0 failed, 1 error (collection FileNotFoundError for the missing script); the exit code was not captured and the test file was edited afterwards; a code change is not needed
