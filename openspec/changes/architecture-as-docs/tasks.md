@@ -135,7 +135,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 5. Stage 5: the Antora site
 
-- [ ] 5.1 Add the site scaffold · DEC-11 · D-12
+- [x] 5.1 Add the site scaffold · DEC-11 · D-12
   Files: `docs/antora.yml`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`; copied unchanged: `docs/supplemental-ui/`, `docs/stage_use_cases.py`, `docs/package.json`; generated: `docs/package-lock.json`; until 5.3 and 5.9, a stub ROOT `nav.adoc` and `index.adoc` that link only to each other
   Steps: copy from `templates/docs/`; fill the placeholders; write `version: ~` unquoted; `npm install --prefix docs`; add an empty `supplemental-ui/.nojekyll` (spike 6).
   Keep: the templates and their Antora versions; the root `package.json`. Done when: in a clone of the branch, `npx --prefix docs antora --log-failure-level=warn docs/antora-playbook.local.yml` exits 0.

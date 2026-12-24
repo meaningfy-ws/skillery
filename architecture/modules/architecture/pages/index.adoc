@@ -104,12 +104,12 @@ EPIC. The live gap map is link:../../../../docs/use-cases.md[`use-cases.md`]; th
 == The model
 
 The class view's source is link:../../../../docs/development/catalogue-architecture.class.puml[`catalogue-architecture.class.puml`]
-(PlantUML; GitHub does not render it, so a rendered SVG is committed beside it by hand whenever the
-source changes). It has six lanes: *distribution* (what gets installed), *knowledge* (what agents
+(PlantUML; GitHub does not render it, so a rendered SVG is committed to
+`docs/modules/ROOT/images/development/` by hand whenever the source changes). It has six lanes: *distribution* (what gets installed), *knowledge* (what agents
 know), *action* (what agents do and where), *external* (what it relies on), *intent* (why it
 exists) and *assurance and docs* (how we know and tell).
 
-image::../../../../docs/development/catalogue-architecture.class.svg["The catalogue's conceptual model, class view, revision 2"]
+image::ROOT:development/catalogue-architecture.class.svg["The catalogue's conceptual model, class view, revision 2"]
 
 The model has no machine-readable source. The files below are the truth; the picture names them.
 

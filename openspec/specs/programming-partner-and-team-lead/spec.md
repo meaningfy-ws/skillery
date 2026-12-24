@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/programming-partner-and-team-lead/spec.md sha256:05418dc7c32905834b387b578e43a5e6b80eee3456bf82fd05375a7b136b9661; edit the use case -->
+<!-- generated from architecture/use-cases/programming-partner-and-team-lead/spec.md sha256:7a27bc7aa6c00779fe53e2cc88ec265576c6e2826100262448a58f2cda000af7; edit the use case -->
 # UC-W18 Programming partner and team lead
 
 ## Purpose
@@ -63,9 +63,9 @@ through the lessons loop (`docs/development/lessons-loop.md`).
 4. Archive and steward the living specs: released (`spec-stewardship`).
 5. Named leads for shaping, delivery, docs and release: released (`epic-planner`, `team-lead`,
    `technical-writer`, `release-manager`; change `named-workers-and-legal`).
-5. Repository standard, delivery and release: released (`project-setup`, `ci-cd-delivery`,
+6. Repository standard, delivery and release: released (`project-setup`, `ci-cd-delivery`,
    `meaningfy-release`).
-6. Conventions every step uses: released (`meaningfy-git-workflow`, `guardrails`,
+7. Conventions every step uses: released (`meaningfy-git-workflow`, `guardrails`,
    `technical-writing` in `meaningfy-core`).
 
 **Open Points:**
