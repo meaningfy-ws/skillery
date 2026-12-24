@@ -284,6 +284,22 @@ def test_destructive_names_the_removals_and_writes_nothing():
     assert fake.writes == []
 
 
+@pytest.mark.parametrize("listed", [True, False], ids=["listed", "only used by a workflow"])
+def test_destructive_refuses_a_credential_missing_on_the_target_before_any_write(listed):
+    files = dict(exported().files)
+    if not listed:
+        files["connections.md"] = HEADING.encode()
+    fake = FakeN8n(credentials=[])
+
+    with pytest.raises(models.Refused, match=r"then load again: nocodb \(nocoDbApiToken\)$"):
+        tool(fake).destructive(target(), models.Snapshot(files))
+    assert fake.writes == []
+
+
+def test_destructive_accepts_a_credential_no_workflow_of_the_target_uses_yet():
+    assert tool(empty_instance()).destructive(target(), exported()) == set()
+
+
 # --- apply
 
 

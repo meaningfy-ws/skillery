@@ -118,24 +118,21 @@ def test_a_removal_is_refused_until_named_and_a_rename_is_one(world):
 
 
 def test_a_missing_connection_is_refused_and_listed_with_its_type(world):
-    world.change(name="record-loan", credentials={"id": "${connection:nocodb}"})
-    test = world.make_target("test", "test")
-
-    assert "nocodb (nocoDbApiToken, n8n)" in world.refused("create", target=test, yes_live=None)
-
-
-def test_a_connection_a_file_points_to_is_asked_for_even_when_it_is_not_listed(world):
-    world.change(name="record-loan", credentials={"id": "${connection:smtp}"})
-
-    assert "smtp (type unknown, n8n)" in world.refused("create")
-
-
-def test_a_listed_name_with_a_bar_matches_the_file_that_points_to_it(world):
-    world.change(name="record-loan", credentials={"id": "${connection:a|b}"})
-    (world.root / "platform/connections.md").write_bytes(connections_table(("n8n", r"a\|b", "smtp")))
+    (world.root / "platform/connections.md").write_bytes(connections_table(("nocodb", r"a\|b", "smtp")))
     commit(world.root)
 
-    assert world.refused("create").endswith("first: a|b (smtp, n8n)")
+    assert world.refused("create").endswith("first: a|b (smtp, nocodb)")
+
+
+def test_an_n8n_connection_is_left_to_its_adapter(world):
+    # The export lists only the credentials a workflow uses, so an empty target never shows one.
+    world.change(name="record-loan", credentials={"id": "${connection:nocodb}"})
+    (world.root / "platform/connections.md").write_bytes(connections_table(("n8n", "nocodb", "nocoDbApiToken")))
+    commit(world.root)
+
+    world.load(world.make_target("test", "test"), yes_live=None)
+
+    assert world.n8n.applies
 
 
 def test_an_appsmith_data_source_is_not_asked_for_before_the_load(world):

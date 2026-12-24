@@ -32,7 +32,6 @@ _OBJECTS = ("appsmith/", "nocodb/", _WORKFLOWS)
 _CONNECTIONS_COLUMNS = ("platform", "name", "type")
 _CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 _CELL_BORDER = re.compile(r"(?<!\\)\|")
-_CONNECTION_REFERENCE = re.compile(r"\$\{connection:([^}]+)\}")
 # NocoDB gives the ids the others refer to; Appsmith's screens call both (D-4a).
 _LOAD_ORDER = ("nocodb", "n8n", "appsmith")
 
@@ -218,18 +217,14 @@ def _workflows(files: Mapping[str, bytes]) -> set[str]:
 def _absent_connections(export: Mapping[str, bytes], committed: Mapping[str, bytes]) -> list[str]:
     """What the person must create before the load, each as `name (type, platform)`.
 
-    Every listed row but Appsmith's, whose data sources the import creates by name, and every n8n
-    connection a file points to, since `apply` fills its id from the target (D-4a).
+    Every listed row but Appsmith's, whose data sources the import creates by name, and n8n's, whose
+    export lists only the credentials in use: its adapter refuses a missing one in `destructive`.
     """
-    wanted = {(platform, name): kind for platform, name, kind in _rows(committed.get(_CONNECTIONS, b""))}
-    for content in committed.values():
-        for name in _CONNECTION_REFERENCE.findall(content.decode()):
-            wanted.setdefault(("n8n", name), "type unknown")
     present = {(platform, name) for platform, name, _ in _rows(export.get(_CONNECTIONS, b""))}
     return sorted(
         f"{name} ({kind}, {platform})"
-        for (platform, name), kind in wanted.items()
-        if platform != "appsmith" and (platform, name) not in present
+        for platform, name, kind in _rows(committed.get(_CONNECTIONS, b""))
+        if platform not in ("appsmith", "n8n") and (platform, name) not in present
     )
 
 

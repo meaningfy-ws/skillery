@@ -113,6 +113,9 @@ class N8nTool(PlatformTool):
 
     def destructive(self, target: Target, snapshot: Snapshot) -> AbstractSet[str]:
         wanted = _wanted(snapshot)
+        # A missing connection is refused here: this runs before a load's first write, and an export
+        # cannot show it, since it lists only the credentials a workflow uses (D-7 rule 5).
+        self._set_connection_ids(target, wanted, _listed_connections(snapshot))
         return {f"workflow/{name}" for name in self._live(target) if name not in wanted}
 
     def apply(
