@@ -161,6 +161,9 @@ class N8nTool(PlatformTool):
         key = os.environ.get(platform.key_env)
         if not key:
             raise PlatformError(f"set the environment variable {platform.key_env} to the n8n API key")
+        if not (key.isascii() and key.isprintable()):
+            # The request's own error would quote the key.
+            raise PlatformError(f"{platform.key_env} holds a line end or another character no API key has; set it again")
         url = f"{platform.url.rstrip('/')}/api/v1/{path}"
         headers = {"X-N8N-API-KEY": key, "Accept": "application/json", "Content-Type": "application/json"}
         try:

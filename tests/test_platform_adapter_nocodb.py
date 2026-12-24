@@ -327,6 +327,14 @@ def test_a_bad_token_is_a_platform_error_that_shows_no_value():
     assert "wrong" not in str(refused.value) and "s3cret" not in str(refused.value)
 
 
+@pytest.mark.parametrize("key", ["SECRETKEY\r", "SECRET\nKEY", "SECRETKEY’"])
+def test_a_token_no_header_can_hold_is_refused_without_showing_it(key):
+    # The real opener: its own error quotes the header's value.
+    with pytest.raises(models.PlatformError, match="NOCODB_TOKEN") as refused:
+        NocodbTool({"NOCODB_TOKEN": key}).version(target())
+    assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+
+
 def test_an_unset_variable_and_a_missing_platform_are_named():
     with pytest.raises(models.PlatformError, match="NOCODB_TOKEN"):
         tool(FakeNocoDB(), {}).version(target())

@@ -69,6 +69,9 @@ class _Client:
         self.url = platform.url.rstrip("/")
         self.internal_url = platform.internal_url or platform.url
         self._key = environ[platform.key_env]
+        if not (self._key.isascii() and self._key.isprintable()):
+            # The request's own error would quote the token.
+            raise PlatformError(f"{platform.key_env} holds a line end or another character no token has; set it again")
         self._opener = opener_factory(self.url)
 
     def call(self, method: str, path: str, body: object = None):

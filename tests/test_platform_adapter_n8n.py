@@ -259,6 +259,17 @@ def test_a_missing_key_variable_is_named(monkeypatch):
         tool(FakeN8n()).version(target())
 
 
+@pytest.mark.parametrize("key", ["SECRETKEY\r", "SECRET\nKEY", "SECRETKEY’"])
+def test_a_key_no_header_can_hold_is_refused_without_showing_it(monkeypatch, key):
+    monkeypatch.setenv("N8N_API_KEY", key)
+
+    # The real request: its own error quotes the header's value.
+    with pytest.raises(models.PlatformError, match="N8N_API_KEY") as refused:
+        n8n.N8nTool(NocoDB()).version(target(url="http://127.0.0.1:1"))
+
+    assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+
+
 def test_a_target_without_cli_says_which_setting_to_add():
     with pytest.raises(models.PlatformError, match="cli"):
         tool(FakeN8n()).export(target(cli=()))
