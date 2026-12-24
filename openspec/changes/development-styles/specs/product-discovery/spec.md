@@ -29,6 +29,23 @@ owner keeps named in the seed for a frontend EPIC (DEC-7).
 - **WHEN** a promotion keeps part of the prototype
 - **THEN** the seed's fate decision names that part
 
+### Requirement: A screen row's status follows approval and archive
+A screen row SHALL be `draft` until a promotion at the fate decision and `planned` from then,
+realised by the change that holds the seed and read by that user; approving the prototype alone
+SHALL NOT change it. It SHALL become `present` at the archive of the change it names, and a change
+that builds the screen SHALL NOT edit it.
+
+#### Scenario: Approval makes the rows planned
+- **GIVEN** two draft screen rows the user has read and agreed with
+- **WHEN** the fate decision is promote, with both approvals
+- **THEN** both are `planned`, with the change that holds the seed, the user's name and the date
+- **AND** the record check reports no finding for them
+
+#### Scenario: The archive makes a screen present
+- **GIVEN** a planned screen row realised by a change that has just been archived
+- **WHEN** the archive step for planned rows has run
+- **THEN** the row is `present`
+
 ### Requirement: An approved prototype becomes a seed
 On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
 holding: the approved story or its path; each screen with its `SC-` id and cited use case ids; the UX
