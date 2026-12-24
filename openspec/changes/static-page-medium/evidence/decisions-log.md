@@ -9,3 +9,9 @@
 - 2026-12-24 · DEC-4 · rewritten: the model step and a browser test per static prototype, not the model step alone; DEC-2 now says no package is needed to open the page; D-6 added, tasks 1.4 to 1.6 · the owner's answer 3; the bet is unchanged
 - 2026-12-24 · RISK-1, RISK-3 · from accepted to mitigated by D-6 · the owner's answer 3
 - 2026-12-24 · cross-check · `SKILL.md` and the manual feature are shared with `one-session-discovery` and `prototype-first-workflow`; RISK-4 and RISK-5 name them · the lead's cross-check
+
+## Delivery decisions
+
+- 2026-12-24 · D-7 · stage 1: tester no (no INV test cell starts `tester`, no security surface); security surface no (build-time script, nothing served) · the lead's Prepare
+- 2026-12-24 · D-8 · stage 1 review: five Minor findings (reviewer, PR #965) rejected under the floor, none Critical; follow-up lines: openEmptied empties arrays only (app.spec.ts:12); write OSError not mapped to exit 2 (prepare_model.py:192); CRLF on Windows would break the strip regex; test helper duplicates the subprocess setup (test_prepare_model.py:233) · the lead
+- 2026-12-24 · D-9 · baseline scores 5 of 6 because the skill asks the fate question after turn 6; the 6-of-6 target needs a seventh turn or a changed question 6 · decided at task 2.3 with the trial · the builder's finding
