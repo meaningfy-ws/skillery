@@ -37,7 +37,7 @@ _SAMPLE = ("Getting Started", ["Features"])
 # Not carried (references/nocodb.md, `platform/limits.md`): left alone in the files and on the target.
 _NOT_CARRIED = {"Formula", "Lookup", "Rollup", "QrCode", "Barcode", "Button"}
 _LINKS = {"Links", "LinkToAnotherRecord"}
-_PREFIX = re.compile(r"^nc_[a-z0-9]{4}___")  # the per-base prefix of physical and system names
+_PREFIX = re.compile(r"^nc_[a-z0-9_]{4}___")  # the per-base prefix of physical and system names
 _VIEW_TYPES = {3: "grids", 1: "forms"}
 _PLAIN = ("column_name", "uidt", "pv", "rqd", "unique", "cdf", "description")
 _FLAGS = ("pv", "rqd", "unique")

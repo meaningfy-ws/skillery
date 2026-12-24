@@ -367,6 +367,17 @@ def test_the_sample_base_is_captured_once_it_holds_work():
     assert set(schema(tool(fake).export(target()))["bases"]) == {"Getting Started"}
 
 
+@pytest.mark.parametrize("prefix", ["nc__ly9___", "nc_fys____"])
+def test_a_prefix_holding_an_underscore_is_left_out_of_a_table_name(prefix):
+    fake = fixture()
+    for table in fake.tables.values():
+        table["table_name"] = prefix + table["table_name"].rpartition("___")[2]
+
+    tables = schema(tool(fake).export(target()))["bases"]["equipment"]["tables"]
+
+    assert {name: table["table_name"] for name, table in tables.items()} == {"Items": "items", "Loans": "loans"}
+
+
 def test_export_names_everything_and_holds_no_id_and_no_record():
     fake = fixture()
     content = tool(fake).export(target()).files[FILE].decode()

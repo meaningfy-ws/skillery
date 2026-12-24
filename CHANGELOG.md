@@ -30,7 +30,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `platform-realisation`: a literal beside `{{ }}` or in a nested object under a secret-like name
   is refused; an unknown
   `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
-  back or reactivate a workflow says what was applied and what to do; an interrupted write keeps
+  back or reactivate a workflow says what was applied and what to do; a NocoDB table prefix holding
+  `_` no longer reaches the schema file; an interrupted write keeps
   `platform/`; one reader and writer for `connections.md`
   ([#973](https://github.com/meaningfy-ws/skillery/issues/973)).
 
