@@ -32,6 +32,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `meaningfy-consulting`. `meaningfy-sales` still does.
 - `product-discovery` now runs discovery as one session: one question round for story, use cases and model, one read-back and go, then screens one at a time, with the same records and checks.
 
+### Fixed
+
+- `product-discovery`: the draft trace check exits 2, not 1 or a traceback, on a schema it cannot
+  read. A promotion keeps `prototype/model/`, a wanted field goes into the repository's own model,
+  and the draft step now says what to do with the scaffold's placeholder class, the diagram file,
+  the words file, the needs heard and constraints nobody asked for.
+
 ## [5.2.0] - 2026-12-24
 
 A repository can now take a development style, so that a prototype does not become the product
