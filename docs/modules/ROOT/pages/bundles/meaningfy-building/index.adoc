@@ -259,7 +259,7 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 | Skill | What it does | Typed only
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]
-| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed.
+| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed.
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]

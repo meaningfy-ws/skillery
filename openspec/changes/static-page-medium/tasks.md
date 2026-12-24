@@ -48,7 +48,7 @@
 
 ## 2. The skill
 
-- [ ] 2.1 Teach the two media · D-4 · D-5 · D-6 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
+- [x] 2.1 Teach the two media · D-4 · D-5 · D-6 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/references/static.md`,
   `skills/product-discovery/assets/prototype-seed.md`
   Steps: re-read the three against `develop` (RISK-4); apply D-4 and D-5; `make bundles`,
@@ -79,7 +79,7 @@
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 2.1
+- [x] 2.1
 - [ ] 2.2
 - [ ] 2.3
 - [ ] 2.4
