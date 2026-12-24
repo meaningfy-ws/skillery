@@ -51,7 +51,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 
 ## 2. Fix stage after rejection (D-8)
 
-- [ ] 1.8 Give added screens and answered open items a home in the story file · D-2 · D-6 finding · small 30
+- [x] 1.8 Give added screens and answered open items a home in the story file · D-2 · D-6 finding · small 30
   Files: `skills/product-discovery/SKILL.md`, `tests/manual/product-discovery.feature`
   Steps: state where a screen added in the session and an open item answered in it are written, and
   when (at the turn it happens, not at the end); state that a resumed session reads both back before
@@ -67,7 +67,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 1.8
+- [x] 1.8
 
 ## Verification
 
