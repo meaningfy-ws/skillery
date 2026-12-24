@@ -1,25 +1,25 @@
 Feature: A low-code application lives on the platforms and in git
   A person or the agent changes it, git can recreate it, and the person knows where the work stands.
 
-  # Proved by: tests/test_platform_state_load.py
+  # Proved by: tests/test_platform_state_load.py::test_a_target_with_an_uncaptured_change_is_refused_first
   Scenario: A hand edit is not overwritten
     Given a page edited by hand since the last capture
     When a change is loaded
     Then the load is refused until the edit is captured and committed
 
-  # Proved by: tests/test_platform_state_secrets.py
+  # Proved by: tests/test_platform_state_secrets.py::test_a_refused_capture_leaves_platform_unchanged, ::test_a_literal_string_under_a_secret_name_is_refused
   Scenario: A secret does not reach git
     Given a workflow with a literal token in an authorization header
     When the state is captured
     Then nothing is written and the workflow and rule are named
 
-  # Proved by: tests/test_platform_state_load.py
+  # Proved by: tests/test_platform_state_load.py::test_a_target_of_no_declared_kind_is_live_and_needs_its_name
   Scenario: A live target needs a yes
     Given a target with no declared kind
     When a load runs without the confirmation of its name
     Then nothing is changed
 
-  # Proved by: tests/test_progress.py
+  # Proved by: tests/test_progress.py::test_status_complete_property
   Scenario: The status is complete at every phase
     When the status is shown for any style and phase
     Then it names where the person is, what is next and the options

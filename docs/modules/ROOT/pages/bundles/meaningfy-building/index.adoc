@@ -249,6 +249,8 @@ In a Claude Code session, type the sentence with your own facts.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`] sets the release job that pushes an image and the deploy request in `infrastructure-stacks`.
 |===
 
+To build an application on Appsmith, NocoDB and n8n, follow xref:bundles/meaningfy-building/low-code.adoc[build a low-code application].
+
 [#prototype-medium]
 == Prototype screens: static pages or React
 
