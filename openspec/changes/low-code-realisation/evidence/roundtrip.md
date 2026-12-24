@@ -10,6 +10,7 @@ only. Raw responses kept for the adapter tests are under `saved/`.
 |---|---|---|---|
 | n8n | 1: CLI `export:workflow` / `import:workflow`, with the public API for activity, credentials and removal | yes, after the normalisation below | task 1.6 |
 | Appsmith | 1: the instance's HTTP export and import of an application, then publish | yes: the edit-mode content is identical once data source settings are dropped | task 1.6 |
+| NocoDB | 1: read and recreate tables, fields, links and views over the meta API, with the tool's own schema file | yes for what was tried, after the normalisation below | task 1.6 |
 
 ## n8n
 
@@ -83,3 +84,49 @@ only. Raw responses kept for the adapter tests are under `saved/`.
 - **Git sync:** this edition offers it in part: `POST /api/v1/applications/ssh-keypair/{id}` answers
   201 with a key. Connecting a remote was not tried, since candidate 1 passed.
 - **Not carried:** data source URLs and secrets (hand step), the workspace, users and permissions.
+
+## NocoDB
+
+Candidate 1: there is no export or import of a schema, so the tool reads the meta API and writes its
+own file (`saved/nocodb/schema-a.json`; a raw table answer is `meta-get-table-loans.json`), then
+recreates it call by call. Candidates 2 and 3 were not needed.
+
+### Calls (header `xc-token`)
+
+| Step | Call |
+|---|---|
+| list | `GET /api/v2/meta/bases/`, `GET /api/v2/meta/bases/{base}/tables` |
+| read a table | `GET /api/v2/meta/tables/{id}` (columns, select options, link options), `.../{id}/views` |
+| read a view | `GET /api/v2/meta/views/{id}/filters`, `.../sorts`, `.../columns` |
+| create | `POST /api/v2/meta/bases/`, `.../bases/{base}/tables` (plain columns and options), `.../tables/{id}/columns` (links), `.../tables/{id}/grids` or `forms` |
+| set a view | `POST .../views/{id}/filters`, `.../sorts`; `PATCH .../views/{id}/columns/{column}` (shown, order, width) |
+
+### Checked one by one, A against an empty B
+
+| Item | Equal |
+|---|---|
+| Tables, plain columns (type, display value, required, unique, default, description) | yes |
+| Select field: option titles, colours, order | yes |
+| Links: has-many with its belongs-to side, and many-to-many, both column titles | yes, when made as below |
+| Grid views: filters, sorts, hidden column, column order and width | yes |
+| Form view: columns shown and their order | yes |
+
+### What was observed
+
+- **Normalisation:** ids are not in the file (tables, columns and views are named);
+  `meta.defaultViewColVisibility` reads `1` on A and `true` on B; system link columns carry a
+  per-base prefix (`nc_<4 characters>___`), dropped from names.
+- **Links need pairing and order.** One call makes both columns of a link and the platform names the
+  back one (`Items`, `Items1`). Made in alphabetical order, the two back columns came out swapped. So
+  the file records each link's other column, links are made in the column order of the file, and the
+  back column is renamed to the recorded title.
+- **Changing in place** (on B): proven for adding, renaming (id kept) and removing a column, adding a
+  select option and removing a filter. Not tried: changing a column's type, removing or renaming a
+  select option, removing a table or a link.
+- **Ids that belong to one instance:** base, table, view and column ids; the other two platforms
+  refer to the base, table and view ids.
+- **Not tried, so not known to be kept:** form field labels and required settings, gallery, kanban and
+  calendar views, grouping, row height, row colouring, view locks, webhooks, formula, lookup and
+  rollup columns.
+- **Not carried by design:** records, users, permissions, API tokens.
+- **Needs:** an API token with access to the base.
