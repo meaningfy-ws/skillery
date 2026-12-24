@@ -139,7 +139,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/antora.yml`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`; copied unchanged: `docs/supplemental-ui/`, `docs/stage_use_cases.py`, `docs/package.json`; generated: `docs/package-lock.json`; until 5.3 and 5.9, a stub ROOT `nav.adoc` and `index.adoc` that link only to each other
   Steps: copy from `templates/docs/`; fill the placeholders; write `version: ~` unquoted; `npm install --prefix docs`; add an empty `supplemental-ui/.nojekyll` (spike 6).
   Keep: the templates and their Antora versions; the root `package.json`. Done when: in a clone of the branch, `npx --prefix docs antora --log-failure-level=warn docs/antora-playbook.local.yml` exits 0.
-- [ ] 5.2 Rehearse the conversion on all pages · DEC-12 · D-11 · RISK-2 · small 0
+- [x] 5.2 Rehearse the conversion on all pages · DEC-12 · D-11 · RISK-2 · small 0
   Files: `evidence/conversion.md`
   Steps: adapt `inputs/kramdoc-trial/` (image, commands, `fix.py`) to D-12's paths; run it on the 99 pages in a temporary folder; record commands, script, each defect and the map of old to new anchors.
   Keep: the tree clean. Done when: the rehearsal's strict build exits 0 and the evidence holds all four.
