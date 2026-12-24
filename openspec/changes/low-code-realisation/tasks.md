@@ -88,7 +88,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: setup (folders, `platform.toml` with targets and `kind`, first capture), build, operation,
   workflow prototype, the cycle, the safety rules, `## Boundary & Related Skills`; `make bundles`,
   `make skill-inventory`. Keep: no rule of another skill restated. Done when: `make lint` passes.
-- [ ] 4.2 Write the platform references and the config template · D-1 · D-2 · D-8
+- [x] 4.2 Write the platform references and the config template · D-1 · D-2 · D-8
   Files: `PS/references/{appsmith,nocodb}.md`, `PS/references/n8n.md`, `PS/assets/platform.toml`
   Steps: from `EV/roundtrip.md` only: mechanism, versions, hand steps, what the agent may change
   as files. Done when: every claim traces to a row of the trial.
@@ -145,7 +145,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [ ] 3.3
 - [ ] 3.4
 - [ ] 4.1
-- [ ] 4.2
+- [x] 4.2
 - [ ] 4.3
 - [ ] 4.4
 - [ ] 4.5
