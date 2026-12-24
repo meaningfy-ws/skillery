@@ -22,11 +22,11 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.4 Try the Appsmith round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: as 1.3; also whether the edition offers Git sync. Done when: the Appsmith row exists.
-- [ ] 1.5 Try the NocoDB round trip · D-5 · DEC-4
+- [x] 1.5 Try the NocoDB round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: as 1.3; check views, links and select options one by one. Done when: the NocoDB row exists,
   and the lead has logged it.
-- [ ] 1.6 Try the three wired together · D-4a · D-5 · DEC-4
+- [x] 1.6 Try the three wired together · D-4a · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: load all three into B with new ids filled; record every place an id or address occurs.
   Done when: the page reads rows and the button's workflow writes one on B, and the lead has logged
@@ -128,8 +128,8 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.2
 - [x] 1.3
 - [x] 1.4
-- [ ] 1.5
-- [ ] 1.6
+- [x] 1.5
+- [x] 1.6
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3
