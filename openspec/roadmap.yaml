@@ -130,7 +130,7 @@ initiatives:
         summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: delivery-telemetry
-        summary: "Where an EPIC's time goes per stage and role, and how each stage ended, from the shared Langfuse traces and the records in git. Shaped."
+        summary: "Where an EPIC's time goes per stage and role: one more table in the session report, from the local digest. Planned."
         starts_after: []
   - id: development-lifecycles
     title: A development style per project

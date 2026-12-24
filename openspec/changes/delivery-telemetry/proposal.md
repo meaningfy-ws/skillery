@@ -1,70 +1,57 @@
-# EPIC: time and outcome per EPIC and stage
+# EPIC: time per EPIC, stage and role
 
 **Parents:** `session-retrospective` (spec)
 **Starts after:** none
 
-**Assumed:** the owner has not answered round 1 of `inputs/qa.md`; DEC-1, DEC-4 and the no-gos take its recommendations.
-
 ## Why
 
-The owner wants to shorten EPIC time by improving workflows, skills and tools. Today nobody can say
-where a delivered EPIC's time went per stage and role, or how each stage ended (`inputs/qa.md`,
-*Baseline*).
+The owner wants to shorten EPIC time. Today nobody can say where a delivered EPIC's time went per
+stage and role: the local report sums only Bash and question time, and splits one EPIC over 9 rows
+(`inputs/qa.md#baseline-the-recorded-failure`).
 
 ## Appetite
 
-MEDIUM
+TINY
 
 ## Kind
 
-general: a change to the method's scripts and skills.
+general: a change to one script of the method.
 
 ## Solution outline
 
-One command reports one EPIC, from the shared Langfuse server and the records git already holds:
-
-- per stage and role: model time, tool time by tool, time waiting for a person, other idle time;
-- per stage: its outcome (review verdicts, checks, merge) and, for the EPIC, gate and acceptance;
-- the time it could not attribute, as its own line.
-
-Run over a date window, it prints one such summary line per EPIC of the repository.
+`epic_report.py` writes one more table, `time.tsv`: per EPIC, phase with role, and stage, the hours
+of model time, tool time, waiting on a question, and idle before a prompt.
 
 ## Success measure
 
-For the first EPIC delivered after this one, the report answers the baseline question with at least
-90% (assumed) of the EPIC's model and tool time under a stage and a role. Inputs: the server's traces
-and the change folder. Baseline: unanswerable today. Not allowed: labels typed by hand after the
-run, or leaving unattributed time out of the totals.
+For `architecture-as-docs`, `time.tsv` holds the EPIC under one id, with a row per stage and role.
+Input: this machine's digest. Baseline: 9 rows and no model time. Not allowed: editing the table by hand.
 
 ## Demo
 
-The owner runs the command for one delivered EPIC and names the stage or tool that cost the most time.
+The owner opens `time.tsv` and names the stage and role that took the most time in `architecture-as-docs`.
 
 ## Key decisions
 
-- **DEC-1** EPIC, stage, role and outcome are worked out when reporting, from the branch, the `mark:` lines, the worker briefs and git's records; nothing is written to Langfuse. Because: tags are fixed at session start, and the report alone answers the question. So: no new hook, tag or score; where a session names no stage or role, `epic-delivery` gains the missing line.
-- **DEC-2** The shared Langfuse server is the source for time. Because: the work runs on several machines and bots. So: count tool calls by `tool_id`, and count parallel spans once in elapsed time.
-- **DEC-3** `session-retrospective` owns the report and reuses `epic_report.py`'s rules for marks and result lines. Because: it already owns this review. So: no new skill.
-- **DEC-4** The report holds ids, role names, numbers and verdicts only, and no figure per person. Because: privacy. So: no prompt text and no user id in its output.
+- **DEC-1** The source is the local digest; nothing is read from or written to Langfuse. Because: the digest already holds every duration, for the bots' sessions too. So: the builder changes `epic_report.py` only.
+- **DEC-2** One table with rows for every EPIC of the digest, an EPIC being one id whatever its folder or archive date. Because: that removes the 9-row split and gives project time for free. So: the existing tables stay as they are.
+- **DEC-3** Outcomes are not joined. Because: review rounds are in `rounds.tsv`, the gate and acceptance in the change folder. So: no outcome column.
 
 ## Rabbit-holes
 
-- Joining a worker's trace to its lead's through the plugin's parent-trace variables: untested; do not depend on it.
-- A wait for a coordinator or a permission prompt has no span of its own; it stays in "other idle".
+- Calls that overlap are summed, so hours can exceed elapsed time.
 
 ## No-gos
 
-- No setup tooling for machines, bots and repositories: install script, session-start check, tag standard (round 1, Q1).
-- No tags or scores written to Langfuse, no dashboard, no change to the plugin (round 1, Q2).
-- No per-person figures, and no automatic advice: the owner reads the numbers and decides.
+- No setup tooling for machines, bots and repositories; no tags or scores in Langfuse; no figure per person.
+- No sessions of other machines, no time between sessions, no better guess for a session without a mark.
 
 ---
 
 ## What Changes
 
-- `skills/session-retrospective`: the EPIC time and outcome report.
-- `skills/epic-delivery`: only if a session cannot be attributed, the line that names stage and role.
-- The Langfuse setup page: what the report reads.
+- `skills/session-retrospective/scripts/epic_report.py`: the `time.tsv` table.
+- `skills/session-retrospective/SKILL.md`, `CHANGELOG.md`: one line each.
 
 ## Capabilities
 
@@ -72,8 +59,8 @@ The owner runs the command for one delivered EPIC and names the stage or tool th
 
 ### Modified Capabilities
 
-- `session-retrospective`: a per-EPIC time and outcome report from the shared trace server.
+- `session-retrospective`: the report writes a time table.
 
 ## Impact
 
-- `skills/session-retrospective/scripts/`, `CHANGELOG.md`.
+- `tests/test_session_retrospective.py`.

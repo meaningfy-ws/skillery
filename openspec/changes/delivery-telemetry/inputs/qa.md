@@ -35,36 +35,58 @@ cannot answer it.
 
 Not checked: the server's score API, and scores on a session.
 
-## Round 1, sent to the owner through the lead: **unanswered**
+## Round 1: answered by the owner on 2026-12-24, "Confirm all four"
 
-The lead stopped without relaying it (2026-12-24), so the planner took each recommendation as an
-assumption: Q1 (a), Q2 (b), Q3 (a), Q4 (a). None widens the scope. The owner may still overrule any.
+The four recommendations stand: Q1 (a), Q2 (b), Q3 (a), Q4 (a).
+
+## Re-shape to TINY, 2026-12-24
+
+The owner asked for a tiny EPIC (seeds 7 to 9). The digest of `session_digest.py` already holds a
+duration for every model call, tool call and question, and the gap before every prompt, for all
+sessions on this machine, the bots' included. So the baseline question is answered for one EPIC by
+one new table in `epic_report.py`, with no read from Langfuse. What the cut costs:
+
+- Sessions on another machine are not counted.
+- Outcomes are not joined to the time: review rounds stay in `rounds.tsv`, the gate, the checks and
+  the acceptance stay in the change folder and the pull requests.
+- Idle time is the gap before each prompt in a session; gaps between sessions are not counted.
+- A session with no mark keeps a guessed phase and stage `-`, as today.
+
+Q2 (b) and Q4 (a) hold in this form: nothing is written to Langfuse, and the table has rows for every
+EPIC of the digest.
 
 ## Q1: Where does the reliable setup across machines, team members, bots and repositories go (seeds 3 to 5)?
 - Asked because: it was discussed but not accepted, and it is a second capability.
 - Options: (a) a follow-up EPIC `telemetry-setup` (install script, session-start check, standard tag list); (b) inside this EPIC, which makes it LARGE; (c) no tool, only the setup page.
 - Recommendation: (a). The report needs little from each machine, and it prints what it could not attribute, which gives the follow-up its baseline.
-- Answer: unanswered
+- Answer: (a), confirmed by the owner.
+- → No-gos
 
 ## Q2: Where should EPIC, stage and role show up?
 - Asked because: the plugin fixes tags when a session starts, and one lead session runs several stages, so a tag sent with the trace cannot carry the stage.
 - Options: (a) the report works them out afterwards and writes them back to Langfuse as scores, so the web pages can filter on them; (b) they appear only in the report; (c) tags sent with the trace for one-stage worker sessions only.
 - Recommendation: (b). Changed from (a) on 2026-12-24, when the owner asked for the minimum necessary and sufficient: the report alone answers the baseline question. Seed 6 accepted tags and outcome scores, so (a) stays open to the owner.
-- Answer: unanswered
+- Answer: (b), confirmed by the owner.
+- → DEC-1
 
 ## Q3: May the report break time and outcomes down by person?
 - Asked because: team members' traces carry a user id, and a per-person table is performance data.
 - Options: (a) never by person, only by role, stage and tool; (b) by machine; (c) by person.
 - Recommendation: (a). The seeds ask to improve workflows, skills and tools.
-- Answer: unanswered
+- Answer: (a), confirmed by the owner.
+- → No-gos
 
 ## Q4: What does "project execution time" need now?
 - Asked because: seed 2 names it beside EPIC time.
 - Options: (a) one summary line per EPIC of a repository over a date window, from the same report; (b) a project view of its own with branches and overlaps; (c) per EPIC and stage only for now.
 - Recommendation: (a).
-- Answer: unanswered
+- Answer: (a), confirmed by the owner.
+- → DEC-2
 
 ## Invariants and test scenarios
 
-To be settled at planning. Candidate: every turn of the window is either attributed to one EPIC or
-counted as unattributed, so no time is dropped or counted twice.
+Invariants: none, the planner's answer, for the owner to confirm in the closing round. `time.tsv` is
+derived afresh from the digest on every run and nothing else writes it, so no stored fact can drift.
+That no second is lost in the sums is a test of the table (design D-2), not an invariant.
+
+Scenarios: `features/delivery-telemetry.feature`.
