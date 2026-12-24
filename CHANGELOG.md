@@ -37,6 +37,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- Langfuse docs: each fact has one home (the setup page, the deployment spec); `setup.adoc`, the Orca
+  bot page and the two skill references link or point to it.
 - **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
   full name is now `meaningfy-core:executive-communication` (was
   `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires

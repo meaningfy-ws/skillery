@@ -146,6 +146,11 @@ version at each run, so a plugin update needs no edit here:
 }
 ----
 
+Of the trace tags, only `bot:skillery-lead` is the bot's own. The plugin, the keys, the user id, the
+check and what a trace carries are in xref:environment/langfuse-setup.adoc[`langfuse-setup.md`], and
+what `+CC_LANGFUSE_TRACE_TAGS+` does is under
+xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_].
+
 When no `meaningfy-building` version is installed, `d` is empty and the command exits 0 (the hook
 adds nothing and blocks nothing). Replace `+<version>+` with the catalogue version in use. The bot needs the `meaningfy-skillery`
 marketplace and its `meaningfy-building` plugin installed for the user that runs Orca.

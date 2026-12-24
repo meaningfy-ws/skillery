@@ -22,8 +22,8 @@ benefit. Langfuse holds traces only, never the rules themselves.
 == Access
 
 * One Langfuse *project per person*: traces contain private vault and client material.
-* *Ingest keys* per person, for the Claude Code plugin (https://github.com/langfuse/Claude-Observability-Plugin). They are stored in the OS keychain, as the plugin supports, never in a repo.
-* *Read-only API keys* per person, for the `rule-steward` skill. They are exposed to the agent as environment variables (`+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+`, `+LANGFUSE_SECRET_KEY+`), set in the user's shell profile.
+* *Ingest keys* per person, for the Claude Code plugin (https://github.com/langfuse/Claude-Observability-Plugin). How a machine installs the plugin and stores the keys is in xref:environment/langfuse-setup.adoc[`langfuse-setup.md`].
+* *Read-only API keys* per person, for the `rule-steward` skill. They are exposed to the agent as the read variables of xref:environment/langfuse-setup.adoc[`langfuse-setup.md`].
 
 == Privacy and retention (decide before real use)
 
