@@ -375,11 +375,6 @@ at any depth below it.
 | a pointer to the architecture index page
 | —
 
-| `docs/modules/ROOT/pages/future-features.adoc`
-| hand-written
-| the features still to build: use cases, bundle, agents and skills to build, material needed and in hand, and the change (`+use_case_changes_registered+` checks every partial or missing use case's change is listed)
-| —
-
 | `docs/development/roadmap.html`
 | generated
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/roadmap.yaml[`openspec/roadmap.yaml`] and the change folders under `openspec/changes/`, as a page for a browser: a fold per initiative with the priority groups of the roadmap file inside it (critical, normal, tickets, deferred) and a collapsed group of its implemented EPICs, a row per EPIC, a column per wave, a chip per stage (done, being built, ready, waiting) from its `tasks.md`, with progress figures, each EPIC's hand-over summary (first paragraph of `+## Done+`) and the archive log dated by folder name
@@ -425,7 +420,7 @@ at any depth below it.
 | Installing, verifying, updating and uninstalling; external dependencies; its external-skills table is generated from link:https://github.com/meaningfy-ws/skillery/blob/develop/dependencies.yaml[`dependencies.yaml`]
 | `make skill-inventory` (that table)
 
-| `docs/modules/ROOT/pages/glossary.adoc`
+| `docs/modules/ROOT/pages/bundles/glossary.adoc`
 | hand-written
 | One sentence and a source link per term the other pages use before explaining it
 | by hand, when the source's definition changes
@@ -518,11 +513,6 @@ at any depth below it.
 | `+docs/modules/ROOT/pages/practice/engineering-standards/**+`
 | hand-written
 | Engineering standards for Meaningfy code projects
-| —
-
-| `+docs/modules/ROOT/pages/practice/philosophy/**+`
-| hand-written
-| Essays on working with an LLM
 | —
 
 | `+docs/development/usage-reports/**+`

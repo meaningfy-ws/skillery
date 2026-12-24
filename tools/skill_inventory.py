@@ -800,7 +800,7 @@ def _workflows(repo: Path, bundle: dict, agents: dict[str, dict]) -> list[dict]:
 def render_bundle_summary(bundle: dict) -> str:
     return (f"{_adoc(bundle['description'].rstrip('.'), table=False)}.\n\n"
             f"All bundles: {_xref('bundles/index', 'which one to install')}. "
-            f"Terms: {_xref('glossary', 'glossary')}.\n")
+            f"Terms: {_xref('bundles/glossary', 'glossary')}.\n")
 
 
 # What a bundle page's install block says beyond the register, keyed by bundle.
@@ -1060,14 +1060,14 @@ def _nav_entry(page: Path, root: Path, depth: int, module: str) -> str:
     return f"{'*' * depth} {_xref(module + page.relative_to(root).with_suffix('').as_posix(), '')}"
 
 
-def _nav_folder(folder: Path, root: Path, depth: int, module: str = "", extra: tuple[Path, ...] = (),
+def _nav_folder(folder: Path, root: Path, depth: int, module: str = "",
                 groups: tuple[tuple[str, tuple[str, ...]], ...] = ()) -> list[str]:
-    """A folder of pages: its index page, or else its name, over the `extra` pages, its own, then its
-    folders. `groups` lists folders under a heading each; a folder may be in several."""
+    """A folder of pages: its index page, or else its name, over its own pages, then its folders.
+    `groups` lists folders under a heading each; a folder may be in several."""
     index = folder / "index.adoc"
     name = re.sub(r"^ai-", "AI ", folder.name).replace("-", " ")
     out = [_nav_entry(index, root, depth, module) if index.is_file() else f"{'*' * depth} {name[:1].upper()}{name[1:]}"]
-    pages = [*extra, *(p for p in sorted(folder.glob("*.adoc")) if p != index)]
+    pages = [p for p in sorted(folder.glob("*.adoc")) if p != index]
     out += [_nav_entry(p, root, depth + 1, module) for p in pages]
     subs = sorted(p for p in folder.iterdir() if p.is_dir() and any(p.rglob("*.adoc")))
     for heading, members in groups:
@@ -1086,7 +1086,6 @@ def render_nav(repo: Path) -> str:
     folder, the other top pages, the architecture, then the use cases, whose pages the build lists after."""
     root = repo / PAGES_DIR
     home, use_cases = root / "index.adoc", repo / USE_CASES_OUTPUT
-    under_bundles = tuple(p for p in (root / "glossary.adoc",) if p.is_file())
     bundles = {b["name"]: b for b in _bundles(repo)} if (repo / bundle_gen.BUNDLES_FILE).is_file() else {}
     audiences = tuple((heading, tuple(members)) for heading, members in _by_audience(bundles))
     folders = sorted((p.name for p in root.iterdir()
@@ -1095,10 +1094,8 @@ def render_nav(repo: Path) -> str:
     out = ["// GENERATED: by `make skill-inventory` from the page tree. DO NOT hand-edit.",
            _nav_entry(home, root, 1, "")]
     for name in folders:
-        out += _nav_folder(root / name, root, 1, extra=under_bundles if name == "bundles" else (),
-                           groups=audiences if name == "bundles" else ())
-    out += [_nav_entry(p, root, 1, "") for p in sorted(root.glob("*.adoc"))
-            if p not in (home, use_cases, *under_bundles)]
+        out += _nav_folder(root / name, root, 1, groups=audiences if name == "bundles" else ())
+    out += [_nav_entry(p, root, 1, "") for p in sorted(root.glob("*.adoc")) if p not in (home, use_cases)]
     architecture = repo / ARCHITECTURE_PAGES_DIR
     if architecture.is_dir():
         out += _nav_folder(architecture, architecture, 1, "architecture:")

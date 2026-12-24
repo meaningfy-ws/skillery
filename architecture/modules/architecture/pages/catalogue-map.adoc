@@ -25,7 +25,6 @@ flowchart LR
   b_meaningfy_navigator["meaningfy-navigator"]
   b_meaningfy_sales --> b_meaningfy_consulting
   b_meaningfy_building --> b_meaningfy_architecture
-  b_meaningfy_devops --> b_meaningfy_consulting
 ....
 
 == One diagram per bundle
@@ -54,6 +53,7 @@ flowchart LR
   s_systematic_debugging["systematic-debugging"]
   s_verification_before_completion["verification-before-completion"]
   s_skill_orchestration["skill-orchestration"]
+  s_executive_communication["executive-communication"]
   a_technical_writer{{"technical-writer"}}
   a_adversarial_reader{{"adversarial-reader"}}
   m_no_poll_loops["no-poll-loops (mod)"]
@@ -83,6 +83,7 @@ flowchart LR
   style s_systematic_debugging fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_verification_before_completion fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_skill_orchestration fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_executive_communication fill:#1e1e1e,color:#ffffff,stroke:#000
   style a_technical_writer fill:#5a2d82,color:#ffffff,stroke:#000
   style a_adversarial_reader fill:#5a2d82,color:#ffffff,stroke:#000
 ....
@@ -94,10 +95,8 @@ flowchart LR
 flowchart LR
   s_semantic_consulting_coach["semantic-consulting-coach"]
   s_decision_package["decision-package"]
-  s_executive_communication["executive-communication"]
   style s_semantic_consulting_coach fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_decision_package fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_executive_communication fill:#1e1e1e,color:#ffffff,stroke:#000
 ....
 
 === meaningfy-sales diagram
@@ -337,7 +336,7 @@ flowchart LR
 
 == meaningfy-core
 
-Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
+Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 
 |===
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related
@@ -529,6 +528,17 @@ Cross-cutting basics everyone installs: clear technical writing, explanatory-wri
 | `skillery-feedback`
 | `sales-conversations`, `technical-writing`, `semantic-consulting-coach`, `epic-planning`, `guardrails`, `meaningfy-voice`, `cosmic-python`
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]
+| Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email.
+| `content`
+| `cross-cutting`
+| `generic`
+| `any`
+| `stable`
+| `practice`
+| `technical-writing`, `meaningfy-voice`, `guardrails`
+| `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations`, `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns`
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/technical-writer.md[`technical-writer`] _(agent)_
 | Viorica the technical writer writes and improves documentation with the person, with a cold reader test.
 | `content`
@@ -598,7 +608,7 @@ Cross-cutting basics everyone installs: clear technical writing, explanatory-wri
 
 == meaningfy-consulting
 
-The advisory role: semantic-technologies coaching, the Decision Package, and executive communication.
+The advisory role: semantic-technologies coaching and the Decision Package.
 
 |===
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related
@@ -624,17 +634,6 @@ The advisory role: semantic-technologies coaching, the Decision Package, and exe
 | `practice`
 | `semantic-consulting-coach`, `executive-communication`
 | `semantic-consulting-coach`, `executive-communication`, `proposal-writing`, `estimation`, `writing-antipatterns`
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]
-| Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email.
-| `content`
-| `cross-cutting`
-| `generic`
-| `any`
-| `stable`
-| `practice`
-| `technical-writing`, `meaningfy-voice`, `guardrails`
-| `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations`, `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns`
 |===
 
 == meaningfy-sales
@@ -1690,7 +1689,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `stable`
 | in use and maintained
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `meaningfy-git-workflow`, `guardrails`, `semantic-consulting-coach`, `decision-package`, `executive-communication`, `proposal-writing`, `estimation`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `project-setup`, `ci-cd-delivery`, `meaningfy-release`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `epic-planner` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `meaningfy-git-workflow`, `guardrails`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `project-setup`, `ci-cd-delivery`, `meaningfy-release`, `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`, `epic-planner` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_
 
 | `deprecated`
 | kept for now; do not start using it
@@ -1708,7 +1707,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `practice`
 | how to do one craft well; loaded by one worker for one task
-| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `semantic-consulting-coach`, `decision-package`, `executive-communication`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
 
 | `policy`
 | what must or must not happen; pasted into briefs or enforced by hooks

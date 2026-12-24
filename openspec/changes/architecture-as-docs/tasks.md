@@ -222,31 +222,31 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: as 6.2, and `docs/modules/ROOT/pages/practice/index.adoc`
   Steps: test first (one mermaid per workflow file); add the renderer; write the short text from `inputs/analysis.md` section 2.
   Keep: nothing the analysis marks inferred. Done when: the drift test passes.
-- [ ] 6.6 Move `executive-communication` to core · D-15 · DEC-2
+- [x] 6.6 Move `executive-communication` to core · D-15 · DEC-2
   Files: `bundles.yaml`, `tests/test_bundle_gen.py`, `CHANGELOG.md`
   Steps: test first (devops resolves with no `meaningfy-consulting`); move the skill; drop the devops `requires`; the breaking line; `make bundles`; `make skill-inventory`.
   Keep: sales requires consulting. Done when: the test and `make bundles` pass.
-- [ ] 6.7 Correct the two pages that name the old requirement · DEC-2 · small 4
+- [x] 6.7 Correct the two pages that name the old requirement · DEC-2 · small 4
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc`, `docs/modules/ROOT/pages/environment/setup.adoc`
   Steps: remove "Requires meaningfy-consulting" from the first and the install order from the second.
   Keep: the other requirements. Done when: `grep -rn meaningfy-consulting` on the devops page's folder lists nothing.
-- [ ] 6.8 Add the operating systems table · DEC-3 (delta `user-documentation`) · small 25
+- [x] 6.8 Add the operating systems table · DEC-3 (delta `user-documentation`) · small 25
   Files: `docs/modules/ROOT/pages/environment/setup.adoc`
   Steps: one table from `inputs/analysis.md` section 6: both, differs, untested.
   Keep: "untested" where no run exists. Done when: the build passes.
-- [ ] 6.9 Delete the philosophy page · DEC-7 · small 0
+- [x] 6.9 Delete the philosophy page · DEC-7 · small 0
   Files: `docs/modules/ROOT/pages/practice/philosophy/` (removed), the register
   Steps: delete; drop its register row.
   Keep: other practice pages. Done when: the page is gone and the register names no missing page.
-- [ ] 6.10 Move the glossary under Bundles · DEC-6 · small 0
+- [x] 6.10 Move the glossary under Bundles · DEC-6 · small 0
   Files: `docs/modules/ROOT/pages/bundles/glossary.adoc`, `tools/skill_inventory.py`, `tests/test_skill_inventory.py`
   Steps: `git mv`; test first for the generated link; change it.
   Keep: the 43 terms. Done when: the drift test passes.
-- [ ] 6.11 Delete future features and point the lint at the roadmap · DEC-4
+- [x] 6.11 Delete future features and point the lint at the roadmap · DEC-4
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `openspec/roadmap.yaml`
   Steps: fixture first (a `partial` use case whose `change` is not in the roadmap fails); move the open rows to `roadmap.yaml`; change `use_case_changes_registered`; delete the page.
   Keep: finished rows stay out. Done when: the lint tests and `make roadmap` pass.
-- [ ] 6.12 Reduce the engineering standards to one page · DEC-5
+- [x] 6.12 Reduce the engineering standards to one page · DEC-5
   Files: `docs/modules/ROOT/pages/practice/engineering-standards/index.adoc` (the other pages of its folder removed)
   Steps: write the table of concern to owning skill from `inputs/analysis.md` section 10; delete the other pages.
   Keep: no rule restated. Done when: the folder holds the one page.

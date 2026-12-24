@@ -2,9 +2,9 @@
 
 // GENERATED:bundle:summary
 
-Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
+Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
 
@@ -204,6 +204,10 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/skill-orchestration/SKILL.md[`skill-orchestration`]
 | Load before answering which skill to use, and whenever a non-Meaningfy skill is used: only it names the owner and the Meaningfy rule that wins.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]
+| Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email.
 | —
 |===
 

@@ -1,7 +1,7 @@
 // GENERATED: by `make skill-inventory` from the page tree. DO NOT hand-edit.
 * xref:index.adoc[]
 * xref:bundles/index.adoc[]
-** xref:glossary.adoc[]
+** xref:bundles/glossary.adoc[]
 ** Technical
 *** xref:bundles/meaningfy-architecture/index.adoc[]
 *** xref:bundles/meaningfy-building/index.adoc[]
@@ -62,19 +62,7 @@
 **** xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[]
 **** xref:practice/ai-sales/services/software-development.adoc[]
 **** xref:practice/ai-sales/services/training-capability-building.adoc[]
-** Engineering standards
-*** xref:practice/engineering-standards/architectural-guardrails.adoc[]
-*** xref:practice/engineering-standards/coding-prompt.adoc[]
-*** xref:practice/engineering-standards/documentation-standard.adoc[]
-*** xref:practice/engineering-standards/git-and-collaboration.adoc[]
-*** xref:practice/engineering-standards/project-structure.adoc[]
-*** xref:practice/engineering-standards/testing-standard.adoc[]
-*** xref:practice/engineering-standards/worked-examples.adoc[]
-*** References
-**** xref:practice/engineering-standards/references/strategic-blueprint-checklist.adoc[]
-**** xref:practice/engineering-standards/references/stream-coding-notes.adoc[]
-** Philosophy
-*** xref:practice/philosophy/art-of-coding-with-an-llm.adoc[]
+** xref:practice/engineering-standards/index.adoc[]
 * Environment
 ** xref:environment/context-commands.adoc[]
 ** xref:environment/global-prompt.adoc[]
@@ -112,7 +100,6 @@
 ** xref:development/use-case-template.adoc[]
 ** xref:development/workflow-engine.adoc[]
 ** xref:development/workflows.adoc[]
-* xref:future-features.adoc[]
 * xref:architecture:index.adoc[]
 ** xref:architecture:artefacts.adoc[]
 ** xref:architecture:catalogue-map.adoc[]

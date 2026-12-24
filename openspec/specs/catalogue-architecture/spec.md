@@ -14,7 +14,7 @@ the `area` facet, and every name in `served_by` SHALL exist in the catalogue. Va
 #### Scenario: Adding a use case
 
 - **WHEN** a contributor adds `use-cases/UC-W22-<slug>.md` with valid frontmatter
-- **THEN** validation passes and the regenerated `docs/modules/ROOT/pages/use-cases.adoc` lists it under its area, with no
+- **THEN** validation passes and the regenerated `docs/modules/ROOT/pages/development/use-case-gap-map.adoc` lists it under its area, with no
   other file edited by hand
 
 #### Scenario: A use case naming a skill that does not exist
@@ -37,13 +37,13 @@ Validation SHALL fail otherwise.
 
 ### Requirement: The use-case view is generated
 
-`docs/modules/ROOT/pages/use-cases.adoc` SHALL be generated from the use-case files by the catalogue map generator, showing
+`docs/modules/ROOT/pages/development/use-case-gap-map.adoc` SHALL be generated from the use-case files by the catalogue map generator, showing
 each use case by area with its status and, where set, the follow-on change that closes it. Drift between
 the files and the view SHALL fail validation.
 
 #### Scenario: A stale view
 
-- **WHEN** a use case's `status` changes and `docs/modules/ROOT/pages/use-cases.adoc` is not regenerated
+- **WHEN** a use case's `status` changes and `docs/modules/ROOT/pages/development/use-case-gap-map.adoc` is not regenerated
 - **THEN** validation fails and names the regeneration command
 
 ### Requirement: Shared resources live in foundation skills, cited by name
@@ -83,7 +83,7 @@ the catalogue architecture). Every link in the three doors SHALL resolve.
 #### Scenario: A colleague who wants to use the catalogue
 
 - **WHEN** a colleague opens the README to find help for writing a proposal
-- **THEN** the Use door leads to `docs/modules/ROOT/pages/use-cases.adoc`, where the proposals use case names the skills or
+- **THEN** the Use door leads to `docs/modules/ROOT/pages/use-cases/index.adoc`, where the proposals use case names the skills or
   agent that serve it
 
 ### Requirement: Every skill and agent serves a use case

@@ -137,6 +137,15 @@ def test_dependencies_key_follows_author_before_hooks(tmp_path):
     assert list(manifest) == ["name", "version", "description", "author", "dependencies"]
 
 
+def test_dependencies_devops_needs_no_consulting_on_the_repository():
+    # architecture-as-docs DEC-2: the one skill devops used now ships in core
+    manifests = gen.plugin_manifests(REPO)
+    devops = json.loads(manifests["bundles/meaningfy-devops/.claude-plugin/plugin.json"])
+    assert not [d for d in devops["dependencies"] if d.startswith("meaningfy-consulting@")]
+    core = next(b for b in gen.load(REPO)["bundles"] if b["name"] == CORE)
+    assert "executive-communication" in core["skills"]
+
+
 def test_dependencies_bulk_gate_errors_empty_on_the_repository():
     # bulk: after `make bundles` the committed manifests equal the rendering
     assert gen.gate_errors(REPO) == []

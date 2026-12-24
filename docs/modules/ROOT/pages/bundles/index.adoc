@@ -11,7 +11,7 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | Bundle | What it holds | Also needs | External dependencies
 
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
-| Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
+| Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 | —
 | commit-commands (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
 
@@ -27,7 +27,7 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 
 | xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]
 | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
-| `meaningfy-consulting`
+| —
 | —
 
 | xref:bundles/meaningfy-navigator/index.adoc[`meaningfy-navigator`]
@@ -42,12 +42,12 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | Bundle | What it holds | Also needs | External dependencies
 
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
-| Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
+| Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
 | —
 | commit-commands (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
 
 | xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`]
-| The advisory role: semantic-technologies coaching, the Decision Package, and executive communication.
+| The advisory role: semantic-technologies coaching and the Decision Package.
 | —
 | wondel-ai-skills/meaningfy-consulting
 
@@ -85,5 +85,4 @@ flowchart LR
   b_meaningfy_navigator["meaningfy-navigator"]
   b_meaningfy_sales --> b_meaningfy_consulting
   b_meaningfy_building --> b_meaningfy_architecture
-  b_meaningfy_devops --> b_meaningfy_consulting
 ....

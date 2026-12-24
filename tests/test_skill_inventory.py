@@ -17,7 +17,7 @@ def test_real_repo_generation_is_noop():
 
 
 def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
-    docs = ("index", "use-cases/index", "later", "glossary", "new-area/page", "development/index",
+    docs = ("index", "use-cases/index", "later", "bundles/glossary", "new-area/page", "development/index",
             "environment/setup", "practice/index", "practice/ai-sales/services/x", "bundles/index", "bundles/b/index",
             "bundles/b/guide")
     architecture = ("index", "artefacts", "catalogue-map", "decisions/adr-0002-b", "decisions/adr-0001-a")
@@ -30,7 +30,7 @@ def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
     assert entries == [
         "* xref:index.adoc[]",
         "* xref:bundles/index.adoc[]",
-        "** xref:glossary.adoc[]",
+        "** xref:bundles/glossary.adoc[]",
         "** xref:bundles/b/index.adoc[]",
         "*** xref:bundles/b/guide.adoc[]",
         "* xref:practice/index.adoc[]",

@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
+  full name is now `meaningfy-core:executive-communication` (was
+  `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires
+  `meaningfy-consulting`. `meaningfy-sales` still does.
+
 ### Added
 
 - Development styles: a repository takes `engineered`, `prototype-first` or `low-code` at setup

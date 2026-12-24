@@ -50,7 +50,7 @@ SHALL fail on an unknown `type` and not on a missing one, whose presence the lin
 
 ### Requirement: The catalogue map is generated and covers skills and agents
 
-`docs/modules/ROOT/pages/skill-inventory.adoc` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent
+`architecture/modules/architecture/pages/catalogue-map.adoc` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent
 files: by bundle (requirements, edges, mods), a table per facet listing skills and agents per value,
 a `type` table for skills, and the type work list. Mods declare no facets. The drift test SHALL fail
 when the file differs from what the generator produces.
@@ -85,7 +85,7 @@ make target that renders it when it is generated. Every `docs/**/*.adoc` file, a
 
 #### Scenario: A generated view
 
-- **WHEN** a reader looks up `docs/modules/ROOT/pages/skill-inventory.adoc` in the register
+- **WHEN** a reader looks up `architecture/modules/architecture/pages/catalogue-map.adoc` in the register
 - **THEN** its row says it is generated, from which sources, by `make skill-inventory`
 
 ### Requirement: The purpose facet names Meaningfy's activities

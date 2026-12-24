@@ -14,7 +14,7 @@ Install `meaningfy-core` and the bundles for your role; xref:bundles/index.adoc[
 * xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]: Cross-cutting basics everyone installs
 * xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]: The design / modelling role
 * xref:bundles/meaningfy-building/index.adoc[`meaningfy-building`]: The delivery / developer role (also needs `meaningfy-architecture`)
-* xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]: The operations role (also needs `meaningfy-consulting`)
+* xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]: The operations role
 * xref:bundles/meaningfy-navigator/index.adoc[`meaningfy-navigator`]: Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks (not a role)
 
 .Business and operations

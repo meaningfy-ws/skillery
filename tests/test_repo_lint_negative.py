@@ -1177,31 +1177,35 @@ def test_coverage_is_silent_without_use_cases(tmp_path):
 
 
 # --------------------------------------- use-case changes on the register (rebundle-by-activity D-12)
-_FEATURES = "docs/modules/ROOT/pages/future-features.adoc"
+_ROADMAP = "openspec/roadmap.yaml"
 
 
-def _features(tmp_path, text="| Visual design | UC-W1 | `add-visual-design`"):
-    _page(tmp_path, _FEATURES, text)
+def _roadmap(tmp_path, epics=("add-visual-design",), issues=()):
+    _page(tmp_path, _ROADMAP, yaml.safe_dump({
+        "initiatives": [{"id": "features", "epics": [{"id": e, "starts_after": []} for e in epics]}],
+        "issues": [{"id": i} for i in issues]}))
 
 
-def test_missing_use_case_with_unregistered_change_is_flagged(tmp_path):
-    _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-ghost"})
-    _features(tmp_path)
+def test_partial_use_case_with_change_not_in_the_roadmap_is_flagged(tmp_path):
+    _uc_repo(tmp_path, {**_UC, "status": "partial", "change": "add-ghost"})
+    _roadmap(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        f"{_UC_FACTS}: change 'add-ghost' is not in {_FEATURES}"]
+        f"{_UC_FACTS}: change 'add-ghost' is not in {_ROADMAP}"]
 
 
 def test_partial_use_case_without_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "partial"})
-    _features(tmp_path)
+    _roadmap(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        f"{_UC_FACTS}: status 'partial' needs a change listed in {_FEATURES}"]
+        f"{_UC_FACTS}: status 'partial' needs a change listed in {_ROADMAP}"]
 
 
-def test_registered_change_and_covered_use_case_pass(tmp_path):
+@pytest.mark.parametrize("listed", [{"epics": ("add-visual-design",)},
+                                    {"epics": (), "issues": ("add-visual-design",)}])
+def test_change_listed_as_epic_or_issue_and_covered_use_case_pass(tmp_path, listed):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-visual-design"})
     _uc_repo(tmp_path, {**_UC, "id": "UC-W2", "title": "Covered"}, folder="covered")
-    _features(tmp_path)
+    _roadmap(tmp_path, **listed)
     assert lint.use_case_changes_registered(tmp_path) == []
 
 
