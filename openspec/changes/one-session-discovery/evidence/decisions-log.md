@@ -15,3 +15,5 @@
 - Rejected under the floor, Major, follow-up: `skills/product-discovery/SKILL.md:75-82`, added screens and answered open items have no stated home in the story file, so a resume can lose them.
 - Rejected under the floor, Major, follow-up: `skills/product-discovery/SKILL.md:65-66` against `:28-31` and `:85-86`, "ask only about a claim that cannot be recorded" before the first screen conflicts with "ask first" and "ask at the screen that needs it".
 - Rejected under the floor, Minor, follow-up: `skills/product-discovery/SKILL.md`, the body is over the lean target (RISK-6); move resume and record-writing detail to `references/`.
+
+2026-12-24 · D-7 · owner (item 214) skips the trial, task 1.7, until after the release: PR 964 merges on local gates without it; 1.7 stays an open todo in tasks.md and the hand-over Open is none. Undo: tick 1.7 back into the roadmap list.

@@ -1,17 +1,17 @@
-# Hand-over: one-session-discovery, after tasks 1.1 to 1.6
+# Hand-over: one-session-discovery, after stage 1
 
 ## Done
-Stage 1, tasks 1.1 to 1.6, PR #964 (open, set to draft: it waits on the trial, task 1.7).
-Merged PRs of this EPIC: none yet.
+Stage 1, tasks 1.1 to 1.6, PR #964 (merged by the merge command after this note).
+Merged PRs of this EPIC: none before it.
 
 ## Decided since the PLAN
-D-6 (evidence/decisions-log.md, Delivery decisions).
+D-6, D-7 (evidence/decisions-log.md, Delivery decisions). Owner 2026-12-24: merge without the trial; task 1.7 is now an open todo in tasks.md.
 
 ## Open
-Task 1.7 needs a person in a business or engineering role to run the trial card (evidence/trial-case.md) on released 5.2.0 and then on this branch's bundles, and to run the manual scenarios. Answer `answer one-session-discovery: <who runs it and when>`, or `answer one-session-discovery: merge without the trial` to merge now and run the trial after.
+none
 
 ## Next
-Stage 1, task 1.7. Read first: tasks.md §1, design.md D-4, evidence/trial-case.md.
+Close: acceptance report. The trial (task 1.7) is an open todo for the owner; the report must state its figures or that the trial is not yet run. Read first: tasks.md §1, design.md D-4, evidence/trial-case.md.
 
 ## Prompt
-On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: deliver task 1.7 of openspec/changes/one-session-discovery from handover.md.
+On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: run the close of openspec/changes/one-session-discovery from handover.md.

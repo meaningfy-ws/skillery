@@ -40,7 +40,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   Unreleased; run `make bundles`.
   Keep: generated blocks. Done when: `make validate` green.
 
-- [ ] 1.7 Run the trial and the manual scenarios with a business or engineering user · D-4 · DEC-6
+- Open todo (owner 2026-12-24: merge without the trial, run it after) 1.7 Run the trial and the manual scenarios with a business or engineering user · D-4 · DEC-6
   Files: `openspec/changes/one-session-discovery/evidence/trial.md`, `openspec/changes/one-session-discovery/evidence/acceptance.md`
   Steps: one person in a business or engineering role runs the card on the released 5.2.0, then on
   the branch's bundles, each in a fresh copy of one sample project, with only the run's catalogue
@@ -57,7 +57,6 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 1.7
 
 ## Verification
 
