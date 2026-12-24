@@ -273,7 +273,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `evidence/cold-read.md`
   Steps: the five tasks on the built site; the Success measure's five checks; the owner's demo.
   Keep: `--strict`. Done when: each task takes at most three pages and the owner accepts.
-- [ ] 7.5 Remove the shortening guard · D-19 · small 0
+- [x] 7.5 Remove the shortening guard · D-19 · small 0
   Files: `tests/test_spec_shortening.py` (removed)
   Steps: delete the test.
   Keep: the table and the baseline, as evidence. Done when: `make validate` passes.
