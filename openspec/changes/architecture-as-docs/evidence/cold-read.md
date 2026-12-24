@@ -30,3 +30,19 @@ Run on 2026-12-24 on the branch at task 7.2, built locally. Same reader and the 
 | 3 | 1 | `environment/setup/` | answered |
 | 4 | 3 | `bundles/meaningfy-devops/`, catalogue map, `bundles/meaningfy-core/` | answered |
 | 5 | 3 | ADR-0003, the architecture page, ADR-0001 | partly: the decision is found, no reader is recorded until task 7.3 |
+
+## Final run: after D-52 and task 7.3
+
+Run on 2026-12-24 on the site built at `ea31113`. Same reader and limits.
+
+| Task | Pages after home | Pages opened | Result |
+|---|---|---|---|
+| 1 | 1 | Work Shaper playbook | answered |
+| 2 | 1 | UC-W8, proposals and formal offers | answered |
+| 3 | 1 | `environment/setup/` | answered |
+| 4 | 3 | Bundles, `bundles/meaningfy-devops/`, `bundles/meaningfy-core/` | answered |
+| 5 | 2 | ADR-0003, the architecture page | answered, but the reason given is one sentence |
+
+All five are within three pages. Under the floor: the ADR-0003 page does not name its reader, only
+the architecture page's table does; the Bundles table shows no requirement for `meaningfy-devops`
+while its page requires `meaningfy-core`; ADR-0003's context says little on why skills are bundled.
