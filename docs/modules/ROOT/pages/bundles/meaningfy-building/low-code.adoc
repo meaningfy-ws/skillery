@@ -1,0 +1,127 @@
+= Build a low-code application with the agent
+
+For the person who knows what the application must do and will build it with the agent on
+Appsmith (screens), NocoDB (tables) and n8n (workflows). You type plain sentences; the agent runs
+the commands. A copy of the application is kept in git, a tool that remembers every saved version
+of a folder, so it can be rebuilt on new servers. Writing that copy onto the platforms is called a
+_load_.
+
+This way of working is new and experimental. It has not yet been tried from start to end by
+someone who did not build it, so tell us where it stops or confuses you.
+
+== Before you start
+
+Ask whoever runs your computers to prepare these:
+
+* Claude Code with the xref:bundles/meaningfy-building/index.adoc[`meaningfy-building` bundle]
+installed, plus git and Python 3.11 or later.
+* https://github.com/gitleaks/gitleaks[`gitleaks`] installed on the computer you work on. It looks
+for passwords and keys before anything is saved. Without it, nothing is saved.
+* The platforms you will use, running, each with its web address. These versions have been tried:
+Appsmith CE v2.8.3, NocoDB 2026.12.0, n8n 3.6.8.
+* The access the agent needs, stored in environment variables (settings the computer holds outside
+your files) before you open Claude Code:
+** Appsmith: an e-mail and a password to sign in, as `APPSMITH_EMAIL` and `APPSMITH_PASSWORD`;
+** NocoDB: an API token, as `NOCODB_TOKEN`;
+** n8n: an API key, as `N8N_API_KEY`, and a way for the agent to run n8n's own commands on the
+machine where n8n runs.
+
+Never type a password or key into the chat or into a file.
+
+[IMPORTANT]
+====
+A new Appsmith instance already holds a sample application. Delete it in Appsmith before the first
+load, or the agent will refuse to load because the instance is not empty.
+====
+
+A _target_ is one running copy of the platforms. A practice copy (the *test* target) is worth
+having beside the real one (the *live* target): changes are tried there first.
+
+With two copies, each needs its own variables. Use the names above for the test copy. For the live
+copy, use other names, for example ending in `_LIVE`, such as `NOCODB_TOKEN_LIVE`.
+
+== Start
+
+Open Claude Code in an empty folder and say what you want, naming the style, for example:
+
+_"I want an application where our team requests equipment and a manager approves it. Build it
+low-code, on Appsmith, NocoDB and n8n."_
+
+When the agent asks about your platforms, give it the web address of each. Say which copy is test
+and which is live, and the variable names each one uses. Give the names only, never the passwords
+or keys.
+
+The agent asks a few questions and waits for your yes before it records the choice. It then works
+with you through these steps: the story, the use cases, the model with examples, setting up the
+platforms, building, checking from end to end, running it, and a later review of whether to stay
+low-code. Screens and workflows are shown to you one at a time on the platform itself.
+
+== Where you are: the status block
+
+Whenever the agent waits for you, its message ends with a block like this:
+
+----
+**Where you are**
+low-code style, build (platform/2), 6 of 9
+**Done**
+- project setup (setup/1)
+- story (discovery/1)
+- use cases (discovery/2)
+- model and examples (discovery/3)
+- platform setup (platform/1)
+**Next**
+end-to-end checks (platform/3), owner: ui-testing
+**Options**
+- continue
+- go back to a finished phase
+- stop here, the state is saved
+----
+
+* *Where you are:* the step you are in, and its number out of all the steps. The codes in brackets
+are for the agent.
+* *Done:* the steps behind you.
+* *Next:* what comes after this step. "Owner" is the set of instructions the agent will follow.
+* *Options:* what you can answer. To stop, just say so; next time the agent continues from there.
+
+If the block says _the platform has changes not yet in git_, somebody changed something on screen
+that has not been saved yet. Ask the agent to capture it.
+
+== Changing things
+
+You can ask the agent for a change, or change a screen, table or workflow yourself on the platform
+and then say, for example, _"capture my page edits"_. Some changes the agent cannot safely make
+itself; it then asks you to make them on screen.
+
+Before anything changes on your live application, the agent asks for your yes. It asks again before
+it removes anything, and names what would be removed. Read the differences it shows you: anything
+you typed into a screen's settings is saved with the application, and nothing detects private data
+there.
+
+== Rebuild the application from git
+
+For new, empty servers:
+
+. Have the platforms prepared as under <<Before you start>>, and delete Appsmith's sample
+application.
+. In n8n, create each connection listed in `platform/connections.md`, under the same name, with its
+password or key. Ask the agent to read you the list.
+. Open Claude Code in your application's folder and say _"recreate the instances from git"_,
+naming the new servers' addresses.
+. Set the address and secret of each data source in Appsmith when the agent asks. The load creates
+them empty.
+. Confirm which workflows should be switched on when the agent lists them.
+
+The agent tells you what it could not recreate. Those gaps are listed in `platform/limits.md`.
+
+== What git does not hold
+
+* *Your records.* The rows in your tables are not saved. Use the platform's own backup, and agree
+who runs it. The agent will refuse to copy live records into git.
+* *Passwords, keys and tokens,* and the address and secret of each data source and connection.
+* *Users and permissions,* and the Appsmith workspace.
+* *Some table features that have not been tried:* form field labels and required settings; gallery,
+kanban and calendar views; grouping, row height and colouring; view locks; webhooks; formula, lookup
+and rollup columns. If your application uses one, check that `platform/limits.md` names it.
+
+Ask the agent to keep a copy of the folder on your team's git server: a copy that exists only on
+your computer is lost with it.

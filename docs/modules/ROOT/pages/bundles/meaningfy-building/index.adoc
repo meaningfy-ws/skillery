@@ -249,6 +249,8 @@ In a Claude Code session, type the sentence with your own facts.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`] sets the release job that pushes an image and the deploy request in `infrastructure-stacks`.
 |===
 
+To build an application on Appsmith, NocoDB and n8n, follow xref:bundles/meaningfy-building/low-code.adoc[build a low-code application].
+
 [#prototype-medium]
 == Prototype screens: static pages or React
 
@@ -295,6 +297,10 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]
 | Use to choose a repository's development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/platform-realisation/SKILL.md[`platform-realisation`]
+| Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
