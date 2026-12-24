@@ -92,38 +92,40 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `PS/references/{appsmith,nocodb}.md`, `PS/references/n8n.md`, `PS/assets/platform.toml`
   Steps: from `EV/roundtrip.md` only: mechanism, versions, hand steps, what the agent may change
   as files. Done when: every claim traces to a row of the trial.
-- [ ] 4.3 Add ownership and trigger probes · D-1
+- [x] 4.3 Add ownership and trigger probes · D-1
   Files: `tests/ownership.yaml`, `tests/trigger_probes.yaml`
   Steps: capability `platform-realisation`; one positive probe, near misses for `development-style`
   and `ui-testing`. Done when: `make lint` and the probe tests pass.
-- [ ] 4.4 Write the status script · D-10 · DEC-8
+- [x] 4.4 Write the status script · D-10 · DEC-8
   Files: `skills/development-style/scripts/progress.py`, `skills/development-style/assets/within.tsv`, `tests/test_progress.py`
   Steps: INV-1's property test first, `low-code` after `discovery/3` shows `platform/1`, then exit 2 cases. Done when: the tests pass.
-- [ ] 4.5 Give the phases their owner and the low-code rules · D-9 · D-10 · DEC-7
+- [x] 4.5 Give the phases their owner and the low-code rules · D-9 · D-10 · DEC-7
   Files: `skills/development-style/assets/phases.tsv`, `skills/development-style/SKILL.md`, `tests/test_development_style.py`
   Steps: test first: no phase of the `low-code` path is `planned`; then the data, the order rule and
   the status rule. Keep: `styles.tsv`, `gate.tsv`, `questions.tsv`. Done when: `make test` passes.
 
 ## 5. Stage 5: the user page and the trial
 
-- [ ] 5.1 Write the first-use page · DEC-9
+- [x] 5.1 Write the first-use page · DEC-9
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc`, `docs/modules/ROOT/nav.adoc`
   Steps: what to have (instances, keys, `gitleaks`), the first sentence to say, what the status block
   means, how to recreate from git, what git does not hold. No command the reader must compose.
   Done when: `make build-docs` passes and a reader who has not seen the change follows it.
-- [ ] 5.2 Record the change · DEC-1
+- [x] 5.2 Record the change · DEC-1
   Files: `CHANGELOG.md`, `README.md`
   Steps: an Unreleased entry; the skill's row. Done when: `make lint` passes.
-- [ ] 5.3 Move the scenarios · D-12
+- [x] 5.3 Move the scenarios · D-12
   Files: `tests/features/platform-realisation.feature`, `tests/features/development-styles.feature`
   Steps: move `features/platform-realisation.feature`; put the scenarios of
   `features/development-styles.feature` into `tests/features/development-styles.feature`, replacing
   its planned-phase scenario; each scenario names the test that proves it or is `@manual` with its
   run line. Done when: `make validate` passes.
-- [ ] 5.4 Run the trial and measure · D-11 · DEC-10
+## Open todos
+
+- Open todo (owner 2026-12-24: trial will be run once we release and deploy) 5.4 Run the trial and measure · D-11 · DEC-10
   Files: `EV/measure.md`, `EV/trial.md`
-  Steps: the unchanged case on the branch in a fresh `low-code` repository, by a person who did not
-  build the skill; count; recreate on empty instances from git; record every stop and whether its
+  Steps: the unchanged case on the released skill in a fresh `low-code` repository, by a person who did
+  not build the skill; count; recreate on empty instances from git; record every stop and whether its
   status block was right. Done when: both rows and the pass or fail of the success measure are written.
 
 ## Roadmap
@@ -146,14 +148,14 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.4
 - [x] 4.1
 - [x] 4.2
-- [ ] 4.3
+- [x] 4.3
 - [x] 4.4
 - [x] 4.5
-- [ ] 5.1
-- [ ] 5.2
-- [ ] 5.3
-- [ ] 5.4
+- [x] 5.1
+- [x] 5.2
+- [x] 5.3
 
 ## Verification
 
-`make validate` green, `make platform-roundtrip` green, and task 5.4's result against the success measure.
+`make validate` green and `make platform-roundtrip` green. Task 5.4's result against the success
+measure is an open todo (D-17).

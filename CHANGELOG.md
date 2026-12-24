@@ -18,6 +18,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   prototype, as well as in React; it asks which before the first screen.
 - `product-discovery` drafts use cases, needs and a model from the story and shows them, with a
   diagram to correct, before the go.
+- `platform-realisation` (experimental, in `meaningfy-building`): sets up, builds and operates
+  Appsmith, NocoDB and n8n with their state kept in git, and owns the `low-code` platform phases and
+  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses secrets,
+  and changes a live target only on the person's yes. In a `low-code` repository `development-style`
+  now prints a status block: where you are, what is done, what is next and the options.
 
 ### Changed
 
