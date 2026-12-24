@@ -8,9 +8,9 @@ only. Raw responses kept for the adapter tests are under `saved/`.
 
 | Platform | Candidate chosen (D-5) | Equal after capture A, load into empty B, capture B | Wired |
 |---|---|---|---|
-| n8n | 1: CLI `export:workflow` / `import:workflow`, with the public API for activity, credentials and removal | yes, after the normalisation below | task 1.6 |
-| Appsmith | 1: the instance's HTTP export and import of an application, then publish | yes: the edit-mode content is identical once data source settings are dropped | task 1.6 |
-| NocoDB | 1: read and recreate tables, fields, links and views over the meta API, with the tool's own schema file | yes for what was tried, after the normalisation below | task 1.6 |
+| n8n | 1: CLI `export:workflow` / `import:workflow`, with the public API for activity, credentials and removal | yes, after the normalisation below | yes |
+| Appsmith | 1: the instance's HTTP export and import of an application, then publish | yes: the edit-mode content is identical once data source settings are dropped | yes |
+| NocoDB | 1: read and recreate tables, fields, links and views over the meta API, with the tool's own schema file | yes for what was tried, after the normalisation below | yes |
 
 ## n8n
 
@@ -130,3 +130,34 @@ recreates it call by call. Candidates 2 and 3 were not needed.
   rollup columns.
 - **Not carried by design:** records, users, permissions, API tokens.
 - **Needs:** an API token with access to the base.
+
+## Wired together (task 1.6)
+
+B's three containers were recreated empty, then loaded from A's captures. A browser check on B's
+published page passed: `page reads rows: yes`, `loans before 1 after 2` after the button
+(`saved/wired-b.png`). The new row came through B's n8n workflow into B's NocoDB.
+
+**Order that works:** NocoDB schema (it gives the ids), two demo rows; n8n connection, then the
+workflow with B's ids, then activate; Appsmith import with B's ids, data source settings, publish.
+
+**Every place an id or address of A occurs in the captured files:**
+
+| Value | Place | On B |
+|---|---|---|
+| NocoDB base id | workflow `nodes[].parameters.projectId.value` | rewritten |
+| NocoDB table id | workflow `nodes[].parameters.table.value` | rewritten |
+| NocoDB table id | application `actionList[].unpublishedAction` and `publishedAction`, `actionConfiguration.path` | rewritten |
+| NocoDB view id | the same two, `actionConfiguration.queryParameters[].value` | rewritten |
+| n8n credential id | workflow `nodes[].credentials.<type>.id` | rewritten |
+| n8n workflow id | workflow `id`, `shared[].workflowId` | kept (`shared` is dropped as volatile) |
+| Appsmith workspace and application ids | inside `gitSyncId` of data sources, pages and actions | kept, harmless |
+
+**Addresses and secrets are in no captured file** once `datasourceConfiguration` is dropped. They
+live in the Appsmith data sources (URL, `xc-token` header) and the n8n credential (host, token),
+which were set on B by hand steps done over each API. Containers reach each other by service name
+(`http://nocodb-b:8080`), the host by the published port, so the address a platform uses for another
+is not the address the person opens: `platform.toml` needs the former for these settings.
+
+**Recommendation (the lead decides):** continue. All three round-trip with candidate 1 and the wired
+application works on an empty instance. The costs to carry: the id rewrites above (D-4a), the hand
+step for data sources and connections, activity to restore in n8n, and the NocoDB items not tried.
