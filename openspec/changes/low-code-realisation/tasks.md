@@ -44,7 +44,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: tests first: INV-2's capture, delete and hand-change tests, the three `drift` results,
   capture refused on a target only behind `HEAD`, all-or-nothing on one failing tool, removal refused
   without `--allow-removal`, dirty folders refused. Done when: the tests pass.
-- [ ] 2.3 Write the secret gate · D-6 · DEC-5
+- [x] 2.3 Write the secret gate · D-6 · DEC-5
   Files: `T/secrets.py`, `T/services.py`, `tests/test_platform_state_secrets.py`
   Steps: tests first: each name pattern, number and expression allowed, a listed exception, data fields dropped, URL with password, `gitleaks` absent,
   refused capture leaves `platform/` unchanged, no value in output.
@@ -132,7 +132,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.6
 - [x] 2.1
 - [x] 2.2
-- [ ] 2.3
+- [x] 2.3
 - [x] 2.4
 - [ ] 2.5
 - [ ] 3.1

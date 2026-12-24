@@ -1,11 +1,13 @@
-"""The secret gate (D-6, DEC-5). The `gitleaks` run itself is not covered: see `secrets.Gitleaks`."""
+"""The secret gate (D-6, DEC-5). The tests of the `gitleaks` run are skipped where it is not installed."""
 
+import hashlib
 import json
+import shutil
 
 import pytest
 from platform_fake import FakeGate, commit, files_of, make_repository
 
-from platform_state import models, secrets
+from platform_state import models, secrets, services
 from test_platform_state_capture import WORKFLOW, World
 
 SECRET = "s3cr3t-value-0001"
@@ -170,6 +172,70 @@ def test_gitleaks_absent_is_a_setup_error(monkeypatch, tmp_path):
 
     with pytest.raises(models.PlatformError, match="install"):
         secrets.Gitleaks().require()
+
+
+needs_gitleaks = pytest.mark.skipif(shutil.which("gitleaks") is None, reason="gitleaks is not installed")
+
+# Shaped like a GitHub token, under a name the name rule does not know; assembled so git holds none.
+TOKEN = "ghp_" + hashlib.sha256(b"fixture").hexdigest()[:36]
+
+
+def real_gate():
+    return secrets.Gate(secrets.Gitleaks())
+
+
+@needs_gitleaks
+def test_gitleaks_passes_a_clean_folder():
+    real_gate().check({WORKFLOW: models.normalise({"name": "record-loan", "nodes": []})}, None)
+
+
+@needs_gitleaks
+@pytest.mark.parametrize("note", ["", " # gitleaks:allow"])
+def test_gitleaks_refuses_and_names_file_object_and_rule_but_not_the_value(note):
+    files = {WORKFLOW: models.normalise({"name": "record-loan", "jsCode": f"const a = '{TOKEN}'{note}"})}
+
+    with pytest.raises(models.Refused) as refused:
+        real_gate().check(files, exceptions_for("jsCode"))
+
+    message = str(refused.value)
+    assert all(part in message for part in (WORKFLOW, "record-loan", "github-pat"))
+    assert TOKEN not in message
+
+
+@needs_gitleaks
+def test_no_ignore_file_or_setting_of_the_machine_lifts_a_gitleaks_finding(monkeypatch, tmp_path):
+    allow_all = "[extend]\nuseDefault = false\n[[rules]]\nid = 'none'\nregex = 'matches-nothing'\n"
+    (tmp_path / ".gitleaksignore").write_text(f"{WORKFLOW}:github-pat:2\n")
+    (tmp_path / "allow.toml").write_text(allow_all)
+    monkeypatch.chdir(tmp_path)
+    monkeypatch.setenv("GITLEAKS_CONFIG", str(tmp_path / "allow.toml"))
+    monkeypatch.setenv("GITLEAKS_CONFIG_TOML", allow_all)
+
+    with pytest.raises(models.Refused, match="github-pat"):
+        real_gate().check({WORKFLOW: models.normalise({"a": TOKEN})}, None)
+
+
+@needs_gitleaks
+def test_a_gitleaks_run_that_fails_is_a_setup_error_not_a_pass(tmp_path):
+    with pytest.raises(models.PlatformError, match="gitleaks failed"):
+        secrets.Gitleaks().scan(tmp_path / "missing")
+
+
+@needs_gitleaks
+def test_capture_and_load_run_through_gitleaks(tmp_path):
+    world = World(tmp_path / "repo")
+    world.capture(gate=real_gate())
+    commit(world.root)
+
+    services.load(world.repo, world.tools, world.target, real_gate(), yes_live="main")
+    commit(world.root)
+    before = files_of(world.root)
+    world.n8n.on("main").objects["workflows/record-loan.json"] = {"name": "record-loan", "jsCode": TOKEN}
+
+    with pytest.raises(models.Refused, match="github-pat"):
+        world.capture(gate=real_gate())
+
+    assert files_of(world.root) == before
 
 
 def test_a_refused_capture_leaves_platform_unchanged(tmp_path):

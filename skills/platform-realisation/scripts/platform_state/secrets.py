@@ -6,8 +6,10 @@ A finding names the file, the object and the rule, never the value.
 from __future__ import annotations
 
 import json
+import os
 import re
 import shutil
+import subprocess
 import tempfile
 import tomllib
 from collections.abc import Iterator, Mapping
@@ -23,6 +25,7 @@ _URL_WITH_PASSWORD = re.compile(r"""[a-z][a-z0-9+.-]*://[^/\s:@'"]*:[^/\s@'"]+@"
 _PLACEHOLDER = re.compile(r"\$\{[^}]+\}")
 _WORKFLOWS = "n8n/workflows/"
 _CARRIED_DATA = ("pinData", "staticData")
+_LEAKS = 3
 
 
 class Scanner(Protocol):
@@ -34,11 +37,7 @@ class Scanner(Protocol):
 
 
 class Gitleaks:
-    """`gitleaks dir <folder>`, which no exception overrides.
-
-    The run is not built: it has to be written and tried where `gitleaks` is installed. Until then
-    the gate is closed, so nothing enters `platform/` through it.
-    """
+    """`gitleaks dir <folder>` with its default rules, which nothing on the machine overrides."""
 
     def require(self) -> None:
         if shutil.which("gitleaks") is None:
@@ -46,7 +45,41 @@ class Gitleaks:
 
     def scan(self, folder: Path) -> None:
         self.require()
-        raise PlatformError("the gitleaks run is not built yet; nothing was written")
+        command = [
+            "gitleaks",
+            "dir",
+            str(folder),
+            f"--exit-code={_LEAKS}",  # its default, 1, is also how it reports its own failures
+            "--redact",
+            "--no-banner",
+            "--log-level=error",
+            "--ignore-gitleaks-allow",
+            f"--gitleaks-ignore-path={folder}",  # else the .gitleaksignore of the working directory
+            "--report-format=json",
+            "--report-path=-",
+        ]
+        # GITLEAKS_CONFIG and GITLEAKS_CONFIG_TOML would replace the rules.
+        env = {key: value for key, value in os.environ.items() if not key.startswith("GITLEAKS_")}
+        done = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
+        if done.returncode == _LEAKS:
+            findings = "; ".join(sorted(_reported(folder, finding) for finding in json.loads(done.stdout)))
+            raise Refused(f"gitleaks found a secret, nothing was written: {findings}")
+        if done.returncode:
+            raise PlatformError(f"gitleaks failed (exit {done.returncode}): {done.stderr.strip()}")
+
+
+def _reported(folder: Path, finding: Mapping[str, object]) -> str:
+    """One finding of the gitleaks report as file, object, rule and line: never what it matched."""
+    file = Path(str(finding["File"]))
+    where = _where(file.relative_to(folder).as_posix(), file.read_bytes())
+    return f"{where}: {finding['RuleID']} at line {finding['StartLine']}"
+
+
+def _where(path: str, content: bytes) -> str:
+    """A file and, when it carries a name, the object it describes."""
+    data = _parsed(content)
+    name = data.get("name") if isinstance(data, dict) else None
+    return f"{path} ({name})" if isinstance(name, str) else path
 
 
 class Gate:
@@ -109,12 +142,10 @@ def _allowed(exceptions: bytes | None) -> set[tuple[str, str]]:
 
 
 def _findings(path: str, content: bytes, allowed: set[tuple[str, str]]) -> Iterator[str]:
-    data = _parsed(content)
-    name = data.get("name") if isinstance(data, dict) else None
-    where = f"{path} ({name})" if isinstance(name, str) else path
+    where = _where(path, content)
     if _URL_WITH_PASSWORD.search(content.decode(errors="replace")):
         yield f"{where}: a URL holds a password"
-    for keys in _named_literals(data, (), False, path.startswith("n8n/")):
+    for keys in _named_literals(_parsed(content), (), False, path.startswith("n8n/")):
         key = ".".join(keys)
         if (path, key) not in allowed:
             yield f"{where}: a literal value under a secret-like name at {key}"
