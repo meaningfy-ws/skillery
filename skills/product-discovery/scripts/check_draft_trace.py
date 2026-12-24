@@ -38,6 +38,14 @@ def mapping(value, path: Path) -> dict:
     return value
 
 
+def names(value, path: Path) -> list[str]:
+    if value is None:
+        return []
+    if not isinstance(value, list) or not all(isinstance(name, str) for name in value):
+        raise Unreadable(f"{path}: expected a list of names, got {value!r}")
+    return value
+
+
 def read(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
@@ -55,11 +63,11 @@ def documents(schema: Path) -> Iterator[tuple[Path, dict]]:
         seen.add(path.resolve())
         try:
             document = mapping(yaml.safe_load(read(path)), path)
-        except yaml.YAMLError as error:
+        except (yaml.YAMLError, ValueError) as error:  # ValueError: an impossible date
             raise Unreadable(f"{path}: {' '.join(str(error).split())}") from error
         yield path, document
-        pending += [path.parent / f"{name}.yaml" for name in document.get("imports") or []
-                    if ":" not in str(name)]
+        pending += [path.parent / f"{name}.yaml"
+                    for name in names(document.get("imports"), path) if ":" not in name]
 
 
 def source(definition: dict, path: Path):
@@ -92,7 +100,7 @@ def elements(schema: Path, held: frozenset = frozenset()) -> list[Element]:
                 if not is_identifier(attribute, definition):
                     add(path, "attribute", f"{name}.{attribute}", definition)
             usage = dict(definitions(cls, "slot_usage", path))
-            for slot in cls.get("slots") or []:
+            for slot in names(cls.get("slots"), path):
                 uses.append((path, name, slot, source(usage.get(slot, {}), path)))
         for name, definition in definitions(document, "slots", path):
             if is_identifier(name, definition):

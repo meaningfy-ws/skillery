@@ -159,6 +159,23 @@ def test_unreadable_input_exits_2(tmp_path, capsys, broken):
     assert capsys.readouterr().err.strip()
 
 
+@pytest.mark.parametrize("text", [
+    "imports: 5",
+    "imports: linkml:types",
+    "imports: [5]",
+    "classes: {Request: {slots: owner}}",
+    "classes: {Request: {slots: [{a: 1}]}}",
+    "created_on: 2020-13-40",
+])
+def test_unreadable_schema_shape_exits_2(tmp_path, capsys, text):
+    schema = write(tmp_path, "schema.yaml", text)
+    words = write(tmp_path, "words.md", WORDS)
+    assert trace.main([str(schema), str(words)]) == 2
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert str(schema) in captured.err
+
+
 def test_command_line_exit_code(tmp_path):
     schema = write(tmp_path, "schema.yaml", {"classes": {"Request": None}})
     words = write(tmp_path, "words.md", WORDS)
