@@ -75,7 +75,8 @@ def capture(
         raise Refused(f"uncommitted changes in platform/: {', '.join(dirty)}; commit or discard them first")
     notes = _version_notes(tools, target)
     export = _export(tools, target)
-    if _compare(repo, target, export)[0] == 3:
+    # Before the first capture `HEAD` holds nothing a target could be behind, or a load could apply.
+    if _compare(repo, target, export)[0] == 3 and repo.committed_files():
         raise Refused(f"the target {target.name} is only behind HEAD; run load, there is nothing to capture")
     before = repo.working_files()
     removed = sorted(set(before) - set(export) - allow_removal)

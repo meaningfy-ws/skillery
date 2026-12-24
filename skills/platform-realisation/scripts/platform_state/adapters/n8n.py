@@ -48,8 +48,15 @@ Request = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes
 Run = Callable[[Sequence[str]], str]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is never followed: it could carry the key elsewhere."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def http_request(method: str, url: str, headers: Mapping[str, str], body: bytes | None = None) -> tuple[int, bytes]:
-    handlers = []
+    handlers: list = [_NoRedirect()]
     if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
         handlers.append(urllib.request.ProxyHandler({}))  # a proxy cannot reach this machine's ports
     request = urllib.request.Request(url, data=body, headers=dict(headers), method=method)
@@ -161,6 +168,9 @@ class N8nTool(PlatformTool):
         key = os.environ.get(platform.key_env)
         if not key:
             raise PlatformError(f"set the environment variable {platform.key_env} to the n8n API key")
+        if not (key.isascii() and key.isprintable()):
+            # The request's own error would quote the key.
+            raise PlatformError(f"{platform.key_env} holds a line end or another character no API key has; set it again")
         url = f"{platform.url.rstrip('/')}/api/v1/{path}"
         headers = {"X-N8N-API-KEY": key, "Accept": "application/json", "Content-Type": "application/json"}
         try:

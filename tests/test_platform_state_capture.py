@@ -164,6 +164,25 @@ def test_an_empty_target_never_seen_is_to_be_loaded(world):
     assert world.drift(world.make_target("test", "test")).code == 3
 
 
+def test_the_first_capture_of_empty_instances_is_written(world):
+    # SKILL.md, Setup step 4: the export still holds `connections.md` and `active.json`.
+    for tool in world.tools.values():
+        tool.targets.clear()
+
+    world.capture()
+
+    assert set(files_of(world.root)) == {"n8n/active.json", "seen.toml"}
+    commit(world.root)
+    assert world.drift().code == 0
+
+
+def test_an_empty_target_is_not_captured_over_the_committed_files(world):
+    world.captured()
+
+    with pytest.raises(models.Refused, match="load"):
+        world.capture(world.make_target("test", "test"))
+
+
 def test_an_uncommitted_capture_still_shows_as_not_in_git(world):
     world.capture()
 

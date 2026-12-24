@@ -203,6 +203,22 @@ def test_gitleaks_refuses_and_names_file_object_and_rule_but_not_the_value(note)
 
 
 @needs_gitleaks
+@pytest.mark.parametrize(
+    "path",
+    [
+        "n8n/workflows/package-lock.json",
+        "appsmith/node_modules/page.json",
+        "appsmith/vendor/logo.png",
+    ],
+)
+def test_gitleaks_skips_no_file_for_the_name_of_its_object(path):
+    with pytest.raises(models.Refused) as refused:
+        real_gate().check({path: models.normalise({"name": "Orders", "jsCode": TOKEN})}, None)
+
+    assert all(part in str(refused.value) for part in (path, "Orders", "github-pat"))
+
+
+@needs_gitleaks
 def test_no_ignore_file_or_setting_of_the_machine_lifts_a_gitleaks_finding(monkeypatch, tmp_path):
     allow_all = "[extend]\nuseDefault = false\n[[rules]]\nid = 'none'\nregex = 'matches-nothing'\n"
     (tmp_path / ".gitleaksignore").write_text(f"{WORKFLOW}:github-pat:2\n")

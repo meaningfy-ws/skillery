@@ -45,16 +45,28 @@ class Gitleaks:
 
     def scan(self, folder: Path) -> None:
         self.require()
+        if not folder.is_dir():
+            raise PlatformError(f"gitleaks failed: {folder} is not a folder")
+        # Its default rules skip files by path (`package-lock.json`, images, `node_modules/`), and a
+        # path here holds the name a person gave an object: scan copies under names it cannot skip.
+        with tempfile.TemporaryDirectory(prefix="platform-scan-") as scratch:
+            originals = {}
+            for number, file in enumerate(sorted(path for path in folder.rglob("*") if path.is_file())):
+                originals[f"{number}.txt"] = file
+                shutil.copyfile(file, Path(scratch) / f"{number}.txt")
+            self._run(Path(scratch), folder, originals)
+
+    def _run(self, scratch: Path, folder: Path, originals: Mapping[str, Path]) -> None:
         command = [
             "gitleaks",
             "dir",
-            str(folder),
+            str(scratch),
             f"--exit-code={_LEAKS}",  # its default, 1, is also how it reports its own failures
             "--redact",
             "--no-banner",
             "--log-level=error",
             "--ignore-gitleaks-allow",
-            f"--gitleaks-ignore-path={folder}",  # else the .gitleaksignore of the working directory
+            f"--gitleaks-ignore-path={scratch}",  # else the .gitleaksignore of the working directory
             "--report-format=json",
             "--report-path=-",
         ]
@@ -62,15 +74,16 @@ class Gitleaks:
         env = {key: value for key, value in os.environ.items() if not key.startswith("GITLEAKS_")}
         done = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
         if done.returncode == _LEAKS:
-            findings = "; ".join(sorted(_reported(folder, finding) for finding in json.loads(done.stdout)))
+            findings = "; ".join(
+                sorted(_reported(folder, originals[Path(item["File"]).name], item) for item in json.loads(done.stdout))
+            )
             raise Refused(f"gitleaks found a secret, nothing was written: {findings}")
         if done.returncode:
             raise PlatformError(f"gitleaks failed (exit {done.returncode}): {done.stderr.strip()}")
 
 
-def _reported(folder: Path, finding: Mapping[str, object]) -> str:
+def _reported(folder: Path, file: Path, finding: Mapping[str, object]) -> str:
     """One finding of the gitleaks report as file, object, rule and line: never what it matched."""
-    file = Path(str(finding["File"]))
     where = _where(file.relative_to(folder).as_posix(), file.read_bytes())
     return f"{where}: {finding['RuleID']} at line {finding['StartLine']}"
 

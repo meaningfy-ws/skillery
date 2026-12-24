@@ -69,6 +69,9 @@ class _Client:
         self.url = platform.url.rstrip("/")
         self.internal_url = platform.internal_url or platform.url
         self._key = environ[platform.key_env]
+        if not (self._key.isascii() and self._key.isprintable()):
+            # The request's own error would quote the token.
+            raise PlatformError(f"{platform.key_env} holds a line end or another character no token has; set it again")
         self._opener = opener_factory(self.url)
 
     def call(self, method: str, path: str, body: object = None):
@@ -303,20 +306,26 @@ def _retyped(old: Mapping, new: Mapping) -> bool:
 
 def _removals(state: Mapping, wanted: Mapping) -> set[str]:
     """Every object a load removes or changes the type of, as `<kind>/<logical name>` (D-7 rule 4)."""
-    found = {f"base/{base}" for base in state.keys() - wanted.keys()}
+    found = [("base", base) for base in state.keys() - wanted.keys()]
     for base in state.keys() & wanted.keys():
         tables, files = state[base]["tables"], wanted[base]
-        found |= {f"table/{base}/{name}" for name in tables.keys() - files.keys()}
+        found += [("table", base, name) for name in tables.keys() - files.keys()]
         for name in tables.keys() & files.keys():
             for column in tables[name]["columns"]:
                 new = _by_title(files[name]["columns"], column["title"])
                 if new is None or _retyped(column, new):
-                    found.add(f"field/{base}/{name}/{column['title']}")
+                    found.append(("field", base, name, column["title"]))
             for title, view in tables[name]["views"].items():
                 new = files[name]["views"].get(title)
                 if new is None or new["type"] != view["doc"]["type"]:
-                    found.add(f"view/{base}/{name}/{title}")
-    return found
+                    found.append(("view", base, name, title))
+    # The text is split on "/" again to remove: with one in a name it would reach another object.
+    if unclear := sorted(f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])):
+        raise Refused(
+            f"the tool cannot remove or retype {', '.join(unclear)}, a name on its path holds '/': "
+            "change it on screen, then capture"
+        )
+    return {"/".join(item) for item in found}
 
 
 def _refuse_unproven(state: Mapping, wanted: Mapping) -> None:
