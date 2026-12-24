@@ -1,7 +1,7 @@
 # Hand-over: prototype-first-workflow, after stage 3
 
 ## Done
-Stage 3, tasks 3.1 to 3.4 (the manual scenarios, the drafting step and `references/draft.md` in product discovery, the drafting allowance in the modelling skill, the build-lifecycle paragraph and the changelog line), PR #981, merged by the merge command after this note. Review (correctness, design): no Critical; three Major and four Minor under the floor, issue #979 (D-3). Checker: unmet=0. Full gate PASS on head 24539774 (make test, lint, build-docs, check-records, check-specs).
+Stage 3, tasks 3.1 to 3.4 (the manual scenarios, the drafting step and `references/draft.md` in product discovery, the drafting allowance in the modelling skill, the build-lifecycle paragraph and the changelog line), PR #981, merged by the merge command after this note. Review (correctness, design): no Critical; three Major and four Minor under the floor, issue #979. Checker: unmet=0. Full gate PASS on head 24539774 (make test, lint, build-docs, check-records, check-specs).
 Merged PRs of this EPIC: #959 (shaping), #974 (stage 1), #978 (stage 2), #981 (stage 3).
 
 ## Decided since the PLAN
