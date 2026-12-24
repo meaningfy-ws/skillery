@@ -1,0 +1,31 @@
+# Copy to platform/platform.toml. No secret here: a `*_env` key holds the NAME of an environment
+# variable, never its value.
+# kind: "test" or "live". A target with no kind is treated as live.
+# url: the address this machine uses. internal_url (only when different): the address the other
+# platforms use to reach this one, to type into their connections and data sources.
+
+[[target]]
+name = "test"
+kind = "test"
+
+[target.nocodb]
+url = "http://127.0.0.1:8081"
+# internal_url = "http://nocodb:8080"
+key_env = "NOCODB_TOKEN"
+version = "2026.12.0"
+
+[target.n8n]
+url = "http://127.0.0.1:5678"
+# internal_url = "http://n8n:5678"
+key_env = "N8N_API_KEY"
+version = "3.6.8"
+cli = "docker exec n8n n8n"
+
+[target.appsmith]
+url = "http://127.0.0.1:8080"
+user_env = "APPSMITH_EMAIL"
+key_env = "APPSMITH_PASSWORD"
+workspace = "My workspace"  # where an application is imported the first time
+version = "v2.8.3"
+
+# Add the live application as a second [[target]] with name = "main" and kind = "live".

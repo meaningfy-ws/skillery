@@ -508,3 +508,6 @@ probes:
   - probe: "this app will run on our low-code platform: choose how the repository is built, not how strict its checks are"
     expect: development-style
     near_miss_of: assurance-profile
+  # platform-realisation (task 4.1): the positive probe; the near misses are task 4.3's.
+  - probe: "I fixed the form on screen in Appsmith: capture it into git before you add the new field"
+    expect: platform-realisation

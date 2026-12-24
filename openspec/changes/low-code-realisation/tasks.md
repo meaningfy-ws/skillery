@@ -38,44 +38,44 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 2.0 Finish the engineered baseline row (D-11)
   Files: `EV/measure.md`
   Done when: the engineered row holds its measured figures or its capped stop.
-- [ ] 2.1 Write the snapshot model and normalisation · D-3 · D-4
+- [x] 2.1 Write the snapshot model and normalisation · D-3 · D-4
   Files: `T/models.py`, `T/port.py`, `tests/test_platform_state_models.py`
   Steps: tests first: stable bytes on reordered input, digest, duplicate name refused, placeholders
   written and filled, an unresolved one refused (D-4a).
   Keep: stdlib only. Done when: the tests pass.
-- [ ] 2.2 Write `capture` and `drift` · D-3 · DEC-2 · DEC-3
+- [x] 2.2 Write `capture` and `drift` · D-3 · DEC-2 · DEC-3
   Files: `T/services.py`, `tests/test_platform_state_capture.py`, `tests/platform_fake.py`
   Steps: tests first: INV-2's capture, delete and hand-change tests, the three `drift` results,
   capture refused on a target only behind `HEAD`, all-or-nothing on one failing tool, removal refused
   without `--allow-removal`, dirty folders refused. Done when: the tests pass.
-- [ ] 2.3 Write the secret gate · D-6 · DEC-5
+- [x] 2.3 Write the secret gate · D-6 · DEC-5
   Files: `T/secrets.py`, `T/services.py`, `tests/test_platform_state_secrets.py`
   Steps: tests first: each name pattern, number and expression allowed, a listed exception, data fields dropped, URL with password, `gitleaks` absent,
   refused capture leaves `platform/` unchanged, no value in output.
   Done when: the tests pass.
-- [ ] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
+- [x] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
   Files: `T/services.py`, `tests/test_platform_state_load.py`
   Steps: tests first: the five refusals, unset `kind` read as `live`, part failure then rerun,
   removal and rename, activity kept, not-kept setting, INV-2's load tests. Done when: the tests pass.
-- [ ] 2.5 Add the command line · D-3
+- [x] 2.5 Add the command line · D-3
   Files: `T/cli.py`, `T/__init__.py`, `tests/test_platform_state_cli.py`
   Steps: test first: each command's exit codes on the fake; a missing or malformed `platform.toml`
   exits 2 with one line. Done when: the tests pass.
 
 ## 3. Stage 3: the three platforms
 
-- [ ] 3.1 Write the n8n adapter · D-5 · D-6
+- [x] 3.1 Write the n8n adapter · D-5 · D-6
   Files: `T/adapters/n8n.py`, `tests/test_platform_adapter_n8n.py`
   Steps: tests first on responses saved in 1.3: allow-list, all pages read,
   placeholders, `pinData` dropped, activity. Done when: the tests pass and the n8n round trip of 3.4 passes.
-- [ ] 3.2 Write the Appsmith adapter · D-5 · D-6
+- [x] 3.2 Write the Appsmith adapter · D-5 · D-6
   Files: `T/adapters/appsmith.py`, `tests/test_platform_adapter_appsmith.py`
   Steps: as 3.1 with the candidate of 1.4. Done when: the tests pass and its round trip passes.
-- [ ] 3.3 Write the NocoDB adapter · D-5 · D-6
+- [x] 3.3 Write the NocoDB adapter · D-5 · D-6
   Files: `T/adapters/nocodb.py`, `tests/test_platform_adapter_nocodb.py`
   Steps: as 3.1; removal and type change reported as destructive; no record is read.
   Done when: the tests pass and its round trip passes.
-- [ ] 3.4 Write the round-trip check and the demo rows · D-3 · D-5 · DEC-2
+- [x] 3.4 Write the round-trip check and the demo rows · D-3 · D-5 · DEC-2
   Files: `T/demo.py`, `tests/platform/roundtrip.py`, `tests/test_platform_state_demo.py`
   Steps: test first: `demo` refuses a `live` target, reads `platform/demo/` (written with
   `linkml-convert` from the model's example instances), skips existing keys, so run twice adds nothing.
@@ -83,12 +83,12 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 4. Stage 4: the skill, the phases and the status
 
-- [ ] 4.1 Write the skill and register it · D-1 · D-8 · DEC-1
+- [x] 4.1 Write the skill and register it · D-1 · D-8 · DEC-1
   Files: `PS/SKILL.md`, `bundles.yaml`, `facets.yaml`
   Steps: setup (folders, `platform.toml` with targets and `kind`, first capture), build, operation,
   workflow prototype, the cycle, the safety rules, `## Boundary & Related Skills`; `make bundles`,
   `make skill-inventory`. Keep: no rule of another skill restated. Done when: `make lint` passes.
-- [ ] 4.2 Write the platform references and the config template · D-1 · D-2 · D-8
+- [x] 4.2 Write the platform references and the config template · D-1 · D-2 · D-8
   Files: `PS/references/{appsmith,nocodb}.md`, `PS/references/n8n.md`, `PS/assets/platform.toml`
   Steps: from `EV/roundtrip.md` only: mechanism, versions, hand steps, what the agent may change
   as files. Done when: every claim traces to a row of the trial.
@@ -135,20 +135,20 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.5
 - [x] 1.6
 - [x] 2.0
-- [ ] 2.1
-- [ ] 2.2
-- [ ] 2.3
-- [ ] 2.4
-- [ ] 2.5
-- [ ] 3.1
-- [ ] 3.2
-- [ ] 3.3
-- [ ] 3.4
-- [ ] 4.1
-- [ ] 4.2
+- [x] 2.1
+- [x] 2.2
+- [x] 2.3
+- [x] 2.4
+- [x] 2.5
+- [x] 3.1
+- [x] 3.2
+- [x] 3.3
+- [x] 3.4
+- [x] 4.1
+- [x] 4.2
 - [ ] 4.3
-- [ ] 4.4
-- [ ] 4.5
+- [x] 4.4
+- [x] 4.5
 - [ ] 5.1
 - [ ] 5.2
 - [ ] 5.3

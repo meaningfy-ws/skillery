@@ -7,6 +7,7 @@
 | Change inherited code that has weak tests | `cosmic-python`, `implementer` | `working-effectively-with-legacy-code`: to capture what the code does, find a seam and break the one blocking dependency. Not for new code, not a licence for a rewrite | tests first; `cosmic-python` wins on structure |
 | Brainstorm a product with its business user and sketch its screens, before an EPIC is shaped | `product-discovery` | | |
 | Choose a repository's development style, or pass its promotion gate | `development-style` | | |
+| Set up, build or operate Appsmith, NocoDB or n8n with their state in git | `platform-realisation` | | |
 | Shape an EPIC and gate its plan | `epic-planning`, `clarity-gate`, `epic-planner`, `plan-attacker`, `gate-runner` | | |
 | Deliver a gated plan with a lean team; check a stage; review a session | `epic-delivery`, `team-lead`, `stage-check`, `verifier`, `session-retrospective` | | |
 | Keep the living specs: archive, merge, groom | `spec-stewardship` | | |
