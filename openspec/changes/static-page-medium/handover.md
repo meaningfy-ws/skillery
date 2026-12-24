@@ -14,4 +14,4 @@ none
 The close PR `docs: static-page-medium acceptance report` is open and not merged. Waiting on the owner: `accept static-page-medium` or `reject static-page-medium: <what is wrong>`. The report marks the 6-of-6 criterion fail (5 of 6, D-9); both install counts are 0; the nine static manual scenarios were never run and the trial reached no seed.
 
 ## Prompt
-On feature/static-page-medium: Start on sonnet. Act as the roadmap lead: after the owner's answer, run accept or reject of static-page-medium from handover.md.
+On feature/static-page-medium: Start on sonnet. Act as the roadmap lead: after the owner's answer, run accept or reject of openspec/changes/static-page-medium from handover.md.
