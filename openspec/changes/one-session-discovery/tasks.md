@@ -7,7 +7,8 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [ ] 1.1 Write the trial case card · D-4 · DEC-6 · small 40
   Files: `openspec/changes/one-session-discovery/evidence/trial-case.md`
   Steps: a made-up feature of two screens (no client, project or person name); the person's answer
-  to every topic of D-1; one correction per screen; how operations, time and rounds are counted; the
+  to every topic of D-1; one correction per screen; the two measures, operations (one per message the
+  person sends) and elapsed time (first message to last screen accepted), and the round count; the
   records expected (EPIC DEC-2).
   Keep: no skill file touched. Done when: committed before any commit under `skills/`.
 
@@ -39,14 +40,14 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   Unreleased; run `make bundles`.
   Keep: generated blocks. Done when: `make validate` green.
 
-- [ ] 1.7 Run the trial and the manual scenarios with the owner · D-4 · DEC-6
+- [ ] 1.7 Run the trial and the manual scenarios with a business or engineering user · D-4 · DEC-6
   Files: `openspec/changes/one-session-discovery/evidence/trial.md`, `openspec/changes/one-session-discovery/evidence/acceptance.md`
-  Steps: run the card on the released 5.2.0, then on the branch's bundles, each in a fresh copy of
-  one sample project, with only the run's catalogue loaded (branch: `claude --plugin-dir
-  bundles/<bundle>`, installed ones off); record operations, time, rounds and records; run the manual
-  scenarios.
-  Keep: the card unchanged after the baseline. Done when: the EPIC's success measure is met, or the
-  miss is reported to the owner with the figures.
+  Steps: one person in a business or engineering role runs the card on the released 5.2.0, then on
+  the branch's bundles, each in a fresh copy of one sample project, with only the run's catalogue
+  loaded (branch: `claude --plugin-dir bundles/<bundle>`, installed ones off); record the role,
+  operations, elapsed time, rounds and records; run the manual scenarios.
+  Keep: the card unchanged after the baseline. Done when: the EPIC's success measure is met on both
+  measures, or the miss is reported to the owner with the figures.
 
 ## Roadmap
 

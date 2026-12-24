@@ -12,7 +12,7 @@ Living specs `product-discovery` (delta in `specs/`) and `development-styles` (u
 - `skills/development-style/SKILL.md#rules`, *One owner per phase*: "Follow the skill the phase names."
 - Cited, not edited: `skills/live-conversation/SKILL.md#four-ways-to-ask`,
   `skills/conceptual-modelling/SKILL.md#model-validation`, `skills/architecture/SKILL.md#rules`.
-- `tests/manual/product-discovery.feature`: run by hand by the owner; no CI lane. It only gains
+- `tests/manual/product-discovery.feature`: run by hand; no CI lane. It only gains
   scenarios (draft: `features/one-session.feature`); no test is moved or rewritten.
 
 ## Goals / Non-Goals
@@ -54,7 +54,8 @@ reads the story file and the rows, says what is recorded and goes on. Because: D
 ### D-4 The proof is a manual feature and one measured trial
 Skill prose has no unit test here, and a paid scenario run needs a cost approval the EPIC does not
 ask for. So: manual scenarios, and a trial case card (`evidence/trial-case.md`) written before any
-skill edit, run by the owner on 5.2.0 and on the branch. DEC-6.
+skill edit, run on 5.2.0 and on the branch by one person in a business or engineering role, the same
+for both runs so that the figures compare. It gives both measures: messages and elapsed time. DEC-6.
 
 ### D-5 development-style routes to the one session
 *One owner per phase* gains: the discovery phases story to screens run as one session led by
@@ -112,11 +113,17 @@ The owner's other invariant (git holds the latest platform state) does not apply
 - RISK-2 A long read-back is approved unread. Medium, medium. Mitigation: numbered claims, one
   picture, and the records are read again at approval.
 - RISK-3 Concepts confirmed all at once are modelled less carefully. Medium, medium. Mitigation: the
-  same checks; a screen correction updates the model. Accept the rest.
-- RISK-4 One trial case, and the person knows it the second time. High, low. Accept: answers are read
-  from the card and the claim covers that case only.
+  same checks; a screen correction updates the model. The rest is accepted by the owner.
+- RISK-4 One trial case, the person knows it the second time, and elapsed time also varies with the
+  agent's own speed. High, low. Accepted by the owner: answers are read from the card and the claim
+  covers that case only.
 - RISK-5 `low-code-realisation` edits the same files. High, low. Mitigation: the second to land
   rebases and keeps both rules.
+- RISK-6 `prototype-first-workflow` and `static-page-medium` also edit
+  `skills/product-discovery/SKILL.md` and its manual feature. The summed edits of the three EPICs may
+  pass that skill's prose budget; its body (6157 bytes) is already over the lean target (6144). High,
+  medium. Mitigation: replace text rather than add, move detail to `references/`, run `make lint` on
+  each landing; the later to land rebases.
 
 ## Open Questions
 

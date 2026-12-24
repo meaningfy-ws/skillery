@@ -34,7 +34,24 @@ fit: 4 · general (a change to the method, none of the three defined kinds) · c
 - Answer: "stay alert and vigilent. Cannot name one now." The planner derived them (`design.md`,
   Error matrix).
 
+## Closing round, 2026-12-24
+
+## Q: Accept RISK-3 and RISK-4?
+- Answer: "Accept both (recommended)".
+
+## Q: What counts as faster?
+- Answer: "Messages and elapsed time, as I said before". The definitions of an operation and a round
+  stand (A-1, A-3 confirmed); elapsed time is the second measure.
+- → DEC-6
+
+## Q: Who runs the trial?
+- Answer: "Any business or engineering role". Not tied to the owner or to one colleague.
+- → DEC-6
+
 ## Assumed by the planner, for the owner to correct
+
+- A-6 "Faster" needs both measures lower than the baseline.
+- A-7 One person runs both the baseline and the branch run, so that the figures compare.
 
 - A-1 "Operation" means one message the person has to send: an answer, a go, a correction, an
   approval or a decision.
