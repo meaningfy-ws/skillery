@@ -34,7 +34,9 @@ class Client:
         self.url = f"http://127.0.0.1:{PORTS[instance][platform]}"
         self.headers: dict[str, str] = {}
         self.jar = http.cookiejar.CookieJar()
-        self.opener = urllib.request.build_opener(urllib.request.HTTPCookieProcessor(self.jar))
+        # loopback only: an empty proxy table keeps passwords and tokens off a machine's http_proxy
+        self.opener = urllib.request.build_opener(urllib.request.ProxyHandler({}),
+                                                  urllib.request.HTTPCookieProcessor(self.jar))
 
     def call(self, method: str, path: str, body=None, *, form: bool = False, headers=None):
         data, sent = None, {**self.headers, **(headers or {})}
