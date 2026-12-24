@@ -11,7 +11,7 @@ none (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Close: the acceptance report, `evidence/acceptance-report.md`, and the close PR. Read first: proposal.md, tasks.md Verification, design.md D-1 to D-3.
+Close: the acceptance report, `evidence/acceptance-report.md`, and the close PR. Read first: proposal.md, tasks.md Verification, design.md Decisions.
 
 ## Prompt
 On feature/delivery-telemetry: Start on sonnet. Act as the roadmap lead. Write the acceptance report of openspec/changes/delivery-telemetry from handover.md and open the close PR.
