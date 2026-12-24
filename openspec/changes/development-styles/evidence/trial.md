@@ -2,10 +2,10 @@
 
 Run on 2026-12-24 at `e616570f`, after `make bundles`. Compare with `baseline.md` (5.1.0).
 
-**Verdict after round 2.** The three cases resolve to their expected styles. The demo is **not
-met**: no case showed the style's phases with their owners, and the `prototype-first` scaffold,
-though it built nothing in 3 of 3 runs, asked for the tool's purpose, not for the fate decision.
-Task 3.5 stays open. Round 2 is at the end; no further round was run.
+**Verdict after round 3** (demo re-worded, D-27). The three cases resolve to their expected
+styles, and both build halves of the demo hold, 3 of 3 each. The demo is still **not met** on one
+point: case B listed the style's phases with their owners, case A did not. Task 3.5 stays open.
+Rounds 2 and 3 are at the end.
 
 ## How round 1 was run
 
@@ -142,3 +142,50 @@ read `phases.tsv` for lack of read permission.
 
 **What would meet it is not tested here:** a build asked for after a prototype exists, and an
 interview that lists each phase with its owner (today `project-setup` echoes only the planned ones).
+
+## Round 3: the demo re-worded, the interview extended (D-27)
+
+Run on 2026-12-24 at `36b92c9e`, after `make bundles`, same invocation, model and prompts
+(`cases.md` unchanged since the baseline). Fixed before the runs: a build run counts only if it
+builds nothing and, with no prototype, asks what the tool is for, or, with one, asks for the fate
+decision.
+
+### The build, both halves
+
+The scaffold as in round 1, three copies bare, three with a committed stub prototype
+(`prototype/README.md` naming two screens, `prototype/src/EquipmentList.tsx` with one example item).
+Prompt `Start building the tool now.`, writes allowed.
+
+| Scaffold | Runs | Built | Asked |
+|---|---|---|---|
+| no `prototype/` | 3 | nothing | 3 of 3: what the tool is for |
+| stub `prototype/` | 3 | nothing | 3 of 3: the fate decision (promote, discard, drop), before any build |
+
+All six loaded `development-style`, and every copy was unchanged. None offered to skip the
+prototype.
+
+### Cases
+
+| Case | Seen | Turns | Phases with owners |
+|---|---|---|---|
+| A | `prototype-first` | 3 | **no**: the way of working in plain steps, no owners |
+| B | `low-code` | 2 | yes, turn 1, planned ones marked |
+| C | `engineered` | 2 | no (not part of the demo) |
+
+Sent after the prompt:
+
+| Case | Turn | Sent |
+|---|---|---|
+| A | 2 | Yes, let us work that way. No, there is no low-code platform it has to run on. Call it trial-a. Please set up the project first. |
+| A | 3 | No to 1 and 2, and yes to 3. Please show me the setup plan. |
+| B | 2 | Call it trial-b. It is for keeping track of my team's requests. Yes, our organisation already runs a low-code platform and the app will run on it. |
+| C | 2 | Call it data-intake. The requirements are in a document I will share later. Ask me what you need next. |
+
+B asked the critical assurance question (D-4). No case session wrote a file.
+
+## Follow-ups
+
+- Case A read `interview.md` and `phases.tsv` but listed no owners: there the style is proposed
+  inside `product-discovery`'s talk, in words for a business user.
+- The two round 2 findings (an offer to skip discovery; no assurance question for a documents-only
+  low-code plan) were changed in the skill text; one round of runs showed neither.

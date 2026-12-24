@@ -1,16 +1,19 @@
-# Hand-over: development-styles, stage 3 built, demo open
+# Hand-over: development-styles, stage 3 built, awaits review
 
 ## Done
-Stage 3 tasks 3.1 to 3.4 built; its PR is open as a draft. Merged PRs of this EPIC: #942, #945.
+Stage 3 is built (tasks 3.1 to 3.4, and the fixes of D-25 to D-27) and awaits review; its PR is
+open as a draft. Merged PRs of this EPIC: #942, #945.
 
 ## Decided since the PLAN
-D-9 to D-26 (evidence/decisions-log.md, Delivery decisions).
+D-9 to D-27 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-Task 3.5 (the demo) is not met after two rounds (evidence/trial.md). The three cases resolve to their styles, and each scaffold run loads development-style and builds nothing. But (1) no session shows the style's phases with their owners, and (2) a bare prototype-first scaffold asks what the tool is for, not for the fate decision, because there is no prototype yet to decide on. Owner, answer development-styles: (a) re-word the demo to what is true (discovery first, the fate decision once a prototype exists) and have the interview list phases with owners, or (b) another course.
+Task 3.5 stays unticked (evidence/trial.md, round 3): both build halves of the demo hold and the
+three cases resolve, but case A did not list its style's phases with their owners.
 
 ## Next
-After the answer: finish 3.5, run the review set, the fix pass and the merge of stage 3; then the close.
+Run the review set, the fix pass, and settle 3.5 (fix how case A lists its phases, or accept the
+demo as it is) before the merge of stage 3; then the close.
 
 ## Prompt
 Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/development-styles
