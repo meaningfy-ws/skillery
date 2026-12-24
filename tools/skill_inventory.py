@@ -909,7 +909,8 @@ def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[
 def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
     def rows(group: dict[str, dict]) -> list[list[str]]:
         return [[_xref(f"bundles/{n}/index", f"`{n}`"), _adoc(f"{b['description'].rstrip('.')}."),
-                 _adoc(_needs(n, b)), _adoc(", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—")]
+                 _adoc(_needs(n, {**b, "requires": _required(n, bundles)})),
+                 _adoc(", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—")]
                 for n, b in group.items()]
 
     heads = ["Bundle", "What it holds", "Also needs", "External dependencies"]

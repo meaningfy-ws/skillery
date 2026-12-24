@@ -31,6 +31,7 @@ def repo(tmp_path: Path) -> Path:
     for folder in ("architecture", "openspec/specs", SCHEMA, SCRIPTS):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     (tmp_path / "openspec" / "changes").mkdir(parents=True)
+    shutil.copy(ROOT / "openspec" / "architecture-read-back.txt", tmp_path / "openspec")
     # the targets source .venv/bin/activate: a stub putting the interpreter under test first on
     # PATH, so no repository .venv is needed (CI runs pytest before it creates one)
     activate = tmp_path / ".venv" / "bin" / "activate"
@@ -95,7 +96,8 @@ def test_check_records_fails_unknown_relation(repo):
 
 
 def test_present_row_needs_listed_reader(repo):
-    edit(repo / EXAMPLES / "decisions.csv", "draft,,,,", "present,,Nobody,2026-12-24,")
+    with (repo / EXAMPLES / "decisions.csv").open("a", encoding="utf-8") as table:
+        table.write("ADR-9999,A row,present,,Nobody,2026-12-24,reviewed,Read it.,L1,,\n")
 
     run = make(repo, "check-records")
 

@@ -12,6 +12,10 @@ scaffold.
 end state are for product and library repositories; a doc-only repository follows
 <<doc-only-repositories,its own steps>>.
 
+The skillery repository itself adopts the architecture and its checks, not the Standard tier, because
+the other checks were written for product code. It therefore has no `quality-profile.toml`, no
+`+QUALITY_VERSION+` pin and no layering or Semgrep check, and it has not moved to `+uv_build+`.
+
 == Before you start
 
 You need:
