@@ -7,6 +7,10 @@
 2026-12-23 · D-23 · one task per builder brief, no small-task bundles (P-0011 over `epic-delivery`'s bundle) · undo: bundle the `small` tasks
 2026-12-23 · D-24 · merge policy `local-gates`, `partial` (P-0009): `gh pr merge --admin` without waiting for CI, which overrides the older rule "merge only on green CI" (#415) · undo: say `merge-on: ci`
 
+2026-12-23 · D-25 · **owner's answer** (amends D-2): a split of a long list sentence may also repeat the words before the list, plus the few words needed to keep the rule the same (a count, a missing `SHALL`); each case is a `reworded` row with both texts, read by the owner in stage 1's pull request
+2026-12-23 · D-26 · the stage 1 shortening tasks are committed as batches, not one commit per task, because parallel builders share one table · undo: none needed
+2026-12-23 · D-27 · stage 1 review: five Criticals accepted (a split left "the requirement *…*", "neither", "the same rule", "it"/"every other subagent" or "otherwise" pointing at nothing or at the wrong rule); two Warnings re-labelled Critical because DEC-10 forbids a rule change (the GitNexus lead-only rule read as variant-only; "exit 0 otherwise" lost its condition). Each is fixed by naming what was pointed at, as a `reworded` row. The other Warnings stay under the floor: "that profile" (`sales-method-ownership`), "the list" and "that item" (`merge-policy`), "That file" and "in its place" (`epic-delivery`), the ride-along exemption stated twice (`source-changes`), and the guard keying `reworded` rows by `old` alone (the guard goes in task 7.5; a separate check found every reworded text in its spec) · undo: revert the fix commit
+
 ## Shaping and planning
 
 2026-12-23 · DEC-1 · re-shaped: from "Markdown on today's MkDocs site, no record tables, no Antora" to "5.x architecture records in `architecture/`, published by Antora" · the owner asked that skillery follow its own 5.x setup and architecture specs (`inputs/seeds/owner-request-2026-12-23-upgrade.md`; `inputs/qa.md`, round 2)

@@ -45,17 +45,7 @@ aggregation of returned findings and the interactive discussion of them occur in
 
 ### Requirement: The default review is two grouped runs
 
-`meaningfy-code-review` SHALL define a fixed set of three lenses: `correctness`, `design` and `security`. Inside an EPIC the review set SHALL be the one the epic-delivery workflow file states: one run, `correctness`+`design`, per stage, none for a small stage the file allows; from MEDIUM up, at the epic end, two runs, `correctness` and `design`, over what no stage's review saw. A standalone review outside an EPIC SHALL run `correctness` and `design`, and `security` as a third run when the caller names a security surface or a recorded risk. Each run SHALL report its findings per lens id (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7; delivery-economy DEC-14, DEC-18, D-5, D-14).
-
-#### Scenario: A full standalone review
-
-- **WHEN** a standalone review of a change outside an EPIC runs and the caller names no security surface and no risk
-- **THEN** two subagent runs execute, `correctness` and `design`, each reporting findings labelled by lens id, merged into one prioritised report
-
-#### Scenario: A standalone review of a security surface
-
-- **WHEN** the caller of a standalone review says the change parses uploaded files
-- **THEN** three runs execute, `correctness`, `design` and `security`
+`meaningfy-code-review` SHALL define a fixed set of three lenses: `correctness`, `design` and `security`. Inside an EPIC the review set SHALL be the one the epic-delivery workflow file states: one run, `correctness`+`design`, per stage, none for a small stage the file allows; from MEDIUM up, at the epic end, two runs, `correctness` and `design`, over what no stage's review saw.
 
 #### Scenario: A stage of an EPIC
 
@@ -132,6 +122,29 @@ aggregation of returned findings and the interactive discussion of them occur in
 - **WHEN** the "Checked by" value of `AP-CONTRACT-WEAKENED` names `mfy-contract-violation-caught` with a partial clause
 - **THEN** the `design` region still names `AP-CONTRACT-WEAKENED`, as its contract placement coverage requires
 
+### Requirement: The standalone review set outside an EPIC
+
+A standalone review outside an EPIC SHALL run `correctness` and `design`, and `security` as a third run when the caller names a security surface or a recorded risk.
+
+#### Scenario: A full standalone review
+
+- **WHEN** a standalone review of a change outside an EPIC runs and the caller names no security surface and no risk
+- **THEN** two subagent runs execute, `correctness` and `design`, each reporting findings labelled by lens id, merged into one prioritised report
+
+#### Scenario: A standalone review of a security surface
+
+- **WHEN** the caller of a standalone review says the change parses uploaded files
+- **THEN** three runs execute, `correctness`, `design` and `security`
+
+### Requirement: Each run reports per lens id
+
+Each run SHALL report its findings per lens id (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7; delivery-economy DEC-14, DEC-18, D-5, D-14).
+
+#### Scenario: A run of two lenses reports
+
+- **WHEN** a review run of `correctness`+`design` reports its findings
+- **THEN** each finding stands under its lens id
+
 ### Requirement: Interactive mode is a thinking-partner protocol
 
 In interactive mode `meaningfy-code-review` SHALL act as a thinking partner: explaining findings,
@@ -172,24 +185,27 @@ edit code (DEC-3, DEC-4).
 For every refactoring candidate, the review SHALL report the upstream blast radius
 (`impact … direction: upstream`) from the result the caller's brief carries — the lead runs it once
 at stage start and pastes it, at most ten lines per task — and SHALL report HIGH/CRITICAL risk with
-the recommendation. The review SHALL run no `gitnexus` tool itself. When the brief carries no impact
-result, the review SHALL say that the blast radius was not computed and proceed with the rest of
-the review (DEC-4, DEC-11, D-7).
+the recommendation. The review SHALL run no `gitnexus` tool itself.
 
 #### Scenario: High blast radius refactor
 
 - **WHEN** the brief's impact result marks a refactor candidate's upstream impact HIGH
 - **THEN** the recommendation reports that risk so the developer can weigh it before accepting
 
-#### Scenario: gitnexus unavailable
-
-- **WHEN** a standalone review is briefed without an impact result because the gitnexus index was unavailable
-- **THEN** the review states that the blast radius was not computed and proceeds, calling no `gitnexus` tool
-
 #### Scenario: The L5 lens does not re-run impact
 
 - **WHEN** a `design` run, which holds the former L5 region, reaches a refactoring candidate named in the brief's impact result
 - **THEN** it reads the radius from the brief and makes no `impact` call of its own
+
+### Requirement: A review says when the blast radius was not computed
+
+When the brief carries no impact result, the review SHALL say that the blast radius was not computed and proceed with the rest of
+the review (DEC-4, DEC-11, D-7).
+
+#### Scenario: gitnexus unavailable
+
+- **WHEN** a standalone review is briefed without an impact result because the gitnexus index was unavailable
+- **THEN** the review states that the blast radius was not computed and proceeds, calling no `gitnexus` tool
 
 ### Requirement: Cited catalogue ids are preserved with brief glosses
 
@@ -214,11 +230,7 @@ A reviewer SHALL report every Critical in full, at most five Warnings per lens, 
 most serious first, and no Suggestion unless the brief asks for refactoring. When it leaves
 Warnings out it SHALL say how many, per lens. The result line SHALL keep its fields, its `findings`
 counting what is reported; a grouped run SHALL write one result line per lens id, with the same fields. The cap SHALL be lifted when the brief says that the EPIC fixes every
-accepted finding. `meaningfy-code-review` SHALL calibrate Critical with one example per lens:
-`security` a guard that fails open; `correctness` behaviour that diverges from a spec scenario, an
-acceptance scenario with no test, or a page that states wrong behaviour; `design` a broken layer
-rule, a contradicted decision record, or a defect that loses data or hides an error
-(review-restructure DEC-7, D-7).
+accepted finding.
 
 #### Scenario: Twelve Warnings
 - **WHEN** one lens finds two Criticals and twelve Warnings
@@ -232,13 +244,22 @@ rule, a contradicted decision record, or a defect that loses data or hides an er
 - **WHEN** the brief says that the EPIC fixes every accepted finding
 - **THEN** every Warning and Suggestion is reported, one line each
 
+### Requirement: Critical is calibrated per lens
+`meaningfy-code-review` SHALL calibrate Critical with one example per lens:
+`security` a guard that fails open; `correctness` behaviour that diverges from a spec scenario, an
+acceptance scenario with no test, or a page that states wrong behaviour; `design` a broken layer
+rule, a contradicted decision record, or a defect that loses data or hides an error
+(review-restructure DEC-7, D-7).
+
+#### Scenario: A guard that fails open
+- **WHEN** the `security` lens finds a guard that fails open
+- **THEN** it rates the finding Critical
+
 ### Requirement: A lens skips what a static check enforces
 A lens SHALL NOT report a catalogue entry that a static check named in the brief enforces and that
 passed in the stage's gate report. The brief SHALL list those checks. The `correctness` lens SHALL
 report, as a Warning, a test that repeats an equivalence class or proves again at a higher tier
-what a lower one proves, citing the `cosmic-python` testing checklist. The `security` lens and the
-security checklist the tester receives SHALL include `AP-SPARQL-FROM-STRINGS`, and SHALL NOT skip
-it on a Semgrep pass, since that check sees only f-strings (review-restructure DEC-7, D-7).
+what a lower one proves, citing the `cosmic-python` testing checklist.
 
 #### Scenario: Lint already covers it
 - **WHEN** the brief lists import-linter as passed and the `design` lens meets a layer question
@@ -247,6 +268,11 @@ it on a Semgrep pass, since that check sees only f-strings (review-restructure D
 #### Scenario: A repeated test
 - **WHEN** a stage adds three parametrised cases of one equivalence class
 - **THEN** the `correctness` lens reports one Warning that cites the checklist rule
+
+### Requirement: The security lens always checks queries built from strings
+The `security` lens and the security checklist the tester receives SHALL include
+`AP-SPARQL-FROM-STRINGS`, and SHALL NOT skip
+it on a Semgrep pass, since that check sees only f-strings (review-restructure DEC-7, D-7).
 
 #### Scenario: A query built from strings
 - **WHEN** the diff builds a SPARQL query with an f-string from a variable and the `security` lens runs

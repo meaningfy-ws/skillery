@@ -12,23 +12,23 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 1. Stage 1: the specs pass OpenSpec 2.4.2
 
-- [ ] 1.1 Record the baseline and write the guard test · D-2 · D-19 · DEC-10
+- [x] 1.1 Record the baseline and write the guard test · D-2 · D-19 · DEC-10
   Files: `tests/test_spec_shortening.py`, `evidence/spec-shortening.tsv`, `evidence/spec-baseline/` (generated: per spec its sentences, requirement names and scenario names at `develop`)
   Steps: test first, over the baseline's specs only (every baseline sentence found verbatim, whitespace ignored, or in a `reworded` row whose new text is in the spec; a `docs/` path token compared as a placeholder; no baseline scenario name missing; every name absent from the baseline is a row of the table, whose columns the worked example names); write the baseline.
   Keep: no spec edited. Done when: the test passes on the untouched specs and fails on two fixtures: a sentence dropped; a `reworded` row whose new text is absent.
-- [ ] 1.2 Trial: shorten `workflow-definitions` · D-1 · D-2 · RISK-1 · small 0
+- [x] 1.2 Trial: shorten `workflow-definitions` · D-1 · D-2 · RISK-1 · small 0
   Files: `openspec/specs/workflow-definitions/spec.md`, the table of 1.1
   Steps: run `npx @fission-ai/openspec@2.4.2 validate workflow-definitions --type spec --strict`; apply D-2 (the trial: `inputs/shortening-trial/workflow-definitions.diff`); add a row per new name, written scenario and split sentence; run 1.1's test.
   Keep: D-2; `1.4.1` passes. Done when: the spec passes `2.4.2` strict and 1.1's test passes.
-- [ ] 1.3 to 1.29 Shorten two specs each · D-1 · D-2 · DEC-10 · small 0
+- [x] 1.3 to 1.29 Shorten two specs each · D-1 · D-2 · DEC-10 · small 0
   Files: the row's two `spec.md`, the table of 1.1
   Steps: as 1.2, for each.
   Keep: as 1.2. Done when: the two pass `2.4.2` strict and 1.1's test passes.
-- [ ] 1.30 Check the whole set · DEC-10 · small 0
+- [x] 1.30 Check the whole set · DEC-10 · small 0
   Files: none
   Steps: after 1.31, run `validate --all --strict` under `2.4.2` and under `1.4.1`.
   Keep: the pin. Done when: both exit 0 with no failed item.
-- [ ] 1.31 Re-base this change's deltas · D-17
+- [x] 1.31 Re-base this change's deltas · D-17
   Files: the delta files under `specs/` of this change whose spec has a new-name row, three per brief
   Steps: add a `MODIFIED` entry for each split part whose words the EPIC changes; copy each new scenario into its requirement's `MODIFIED` block; drop an entry a split made a duplicate (`catalogue-governance`, "dependency edges"); validate the change under `2.4.2`, strict.
   Keep: the deltas' meaning. Done when: the command exits 0.
@@ -283,7 +283,7 @@ files and unchanged template copies do not count towards a task's three files. `
 Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 
 - [x] 7.1
-- [ ] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
+- [x] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
 - [ ] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [ ] 3.1 to 3.9
 - [ ] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27

@@ -1,0 +1,265 @@
+{
+ "sentences": [
+  {
+   "text": "One owner each for the commercial method facts the sales skills rely on: the offer ladder and its names (`engagement-lifecycle`) and prospect qualification (`sales-qualification`), so no other skill restates them.",
+   "in_body": false
+  },
+  {
+   "text": "Established by `add-sales-bundle` (2026-10-27).",
+   "in_body": false
+  },
+  {
+   "text": "`semantic-consulting-coach/references/engagement-lifecycle.md` SHALL own the general commercial rules; every other catalogue file SHALL cite it.",
+   "in_body": true
+  },
+  {
+   "text": "A package's stage names SHALL come from its document, and no text by which a skill or an agent advises, frames or writes an offer SHALL present one package's ladder as the only offer.",
+   "in_body": true
+  },
+  {
+   "text": "The former Light/Deep names SHALL NOT be used.",
+   "in_body": true
+  },
+  {
+   "text": "Presale SHALL remain the only free stage.",
+   "in_body": true
+  },
+  {
+   "text": "a file under `skills/`, `docs/`, `use-cases/` or `agents/` says \"Light tier\" or \"Deep tier\"",
+   "in_body": false
+  },
+  {
+   "text": "the file is out of conformance",
+   "in_body": false
+  },
+  {
+   "text": "a skill describes the Proof of Value as Meaningfy's paid offer without naming it as one package's stage",
+   "in_body": false
+  },
+  {
+   "text": "the file is out of conformance and MUST point to the package in hand",
+   "in_body": false
+  },
+  {
+   "text": "a pipeline stage, its requirements text or an Odoo tag names the discovery workshop, the Proof of Value or Scaling",
+   "in_body": false
+  },
+  {
+   "text": "the file is in conformance, provided it states no duration, price or term",
+   "in_body": false
+  },
+  {
+   "text": "a worked example, or a document under `docs/practice/` that describes the roles in today's package, names that package's stages",
+   "in_body": false
+  },
+  {
+   "text": "the file is in conformance",
+   "in_body": false
+  },
+  {
+   "text": "`sales-qualification` SHALL own five-P, MEDDPICC and the prospect question bank; `presales-discovery` SHALL cite it for questions and keep only the coaching posture; `proposal-writing` SHALL NOT claim to qualify the need (DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "a probe asks \"score this deal on the five Ps\"",
+   "in_body": false
+  },
+  {
+   "text": "it routes to `sales-qualification`, and the near-miss \"coach me through a first meeting\" routes to `semantic-consulting-coach`",
+   "in_body": false
+  },
+  {
+   "text": "`sales-operations` SHALL host one sales workflow file, marked provisional, built only from the existing sales skills and agents: research and qualify, meeting, estimate and offer, pipeline kept true.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT decide any open question of the sales method and SHALL be revised when that method settles (DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a session loads `proposal-writing`",
+   "in_body": false
+  },
+  {
+   "text": "navigator shows the sales workflow, marked provisional, in its offer phase",
+   "in_body": false
+  },
+  {
+   "text": "The sales skills SHALL NOT restate the negotiation method of Voss or the offer method of Hormozi.",
+   "in_body": true
+  },
+  {
+   "text": "Where they used that method, they SHALL point to the external skills `negotiation` and `hundred-million-offers` through `skill-orchestration`.",
+   "in_body": true
+  },
+  {
+   "text": "Every Meaningfy restriction on those methods SHALL stay in the sales skills, as our own sales rules (proposal DEC-9; design D-14).",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer reads `sales-conversations` and `sales-qualification` after the cut",
+   "in_body": false
+  },
+  {
+   "text": "no passage restates either author's method, and each former passage points to the external skill through `skill-orchestration`",
+   "in_body": false
+  },
+  {
+   "text": "a second reader compares a sales file before and after the cut",
+   "in_body": false
+  },
+  {
+   "text": "every Meaningfy restriction on the method, such as \"not in B2G tenders\", is still there",
+   "in_body": false
+  },
+  {
+   "text": "No external skill SHALL set or change a price.",
+   "in_body": true
+  },
+  {
+   "text": "The price SHALL come from the commercial offering document; `negotiation`, `hundred-million-offers` and `monetizing-innovation` MAY inform how an offering is designed or a conversation is prepared (DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "the agent prepares a negotiation with the external negotiation skill loaded and the client asks for a lower price",
+   "in_body": false
+  },
+  {
+   "text": "the agent keeps the price of the offering document and offers no discount",
+   "in_body": false
+  },
+  {
+   "text": "`proposal-writing` SHALL own the offer profile in a `## Review profile` section: what makes a proposal and its statement of work succeed and fail, the reader's role (a sceptical buyer) and what that reader attacks.",
+   "in_body": true
+  },
+  {
+   "text": "The author SHALL take the criteria from that profile, adapted to the offer, and frame the offer without waiting for a confirmation, and the sceptical-buyer reader SHALL read the finished draft by the brief of `guardrails` before it is handed over.",
+   "in_body": true
+  },
+  {
+   "text": "The `proposal-writer` agent SHALL state the criteria it used when the caller passed none, SHALL draft, SHALL start the reader itself and SHALL return the draft with the criteria and the reader's report; criteria the caller passed SHALL be used as given (generic-task-test-profiles DEC-1, DEC-5, DEC-9; economy-rules DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "a caller dispatches `proposal-writer` with complete requirements and no criteria",
+   "in_body": false
+  },
+  {
+   "text": "it states the criteria from the profile, drafts, has a sceptical-buyer reader read the draft, and returns the draft with the criteria and the reader's last report",
+   "in_body": false
+  },
+  {
+   "text": "a caller dispatches `proposal-writer` with the requirements and criteria",
+   "in_body": false
+  },
+  {
+   "text": "it drafts against those criteria, has a sceptical-buyer reader read the draft, revises on the reader's findings, and returns the draft with the reader's last report",
+   "in_body": false
+  },
+  {
+   "text": "a session with no owner present writes an offer through `proposal-writing`, taking the owner's answers as yes",
+   "in_body": false
+  },
+  {
+   "text": "it starts the sceptical-buyer reader before hand-over, or says first that the offer is unread",
+   "in_body": false
+  },
+  {
+   "text": "the statement of work lists a deliverable that the price excludes, and a criterion says scope and price name the same deliverables",
+   "in_body": false
+  },
+  {
+   "text": "the reader raises a finding on that criterion and quotes both passages",
+   "in_body": false
+  },
+  {
+   "text": "Sales emails and follow-ups to clients and partners SHALL take the message profile of `executive-communication` (its `## Review profile` section): the reader's role (a busy recipient) and what that reader attacks, with the criteria of a piece taken from `sales-conversations`' acceptance criteria; `sales-conversations` SHALL hold no review profile of its own (design D-38, the owner, 2026-11-16), and SHALL point each draft it makes to that profile in its after-meeting step, naming no role of its own (DEC-18, design D-71).",
+   "in_body": true
+  },
+  {
+   "text": "In an attended session and in a scheduled run alike, the agent SHALL state the criteria without waiting for a confirmation and the reader SHALL run by the brief of `guardrails` before a draft is presented as ready to send.",
+   "in_body": true
+  },
+  {
+   "text": "A scheduled run SHALL keep the reader's report with the draft in its run note, or mark the draft *unread* when no reader starts; it SHALL start no other reviewer, since the sales agent's `Agent` is scoped to the reader (design D-62), and its *Verification* SHALL say so.",
+   "in_body": true
+  },
+  {
+   "text": "A draft picked up from a scheduled run SHALL NOT be read again unless it is revised or a criterion is corrected.",
+   "in_body": true
+  },
+  {
+   "text": "Sending SHALL stay the owner's act (DEC-3, DEC-4, DEC-5, DEC-9; economy-rules DEC-10, DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "the owner opens a working session and asks the sales agent to finish the follow-up that yesterday's close-day run drafted and read",
+   "in_body": false
+  },
+  {
+   "text": "the agent presents the draft with its criteria and the reader's report; nothing is sent, and a new read starts only after a revision",
+   "in_body": false
+  },
+  {
+   "text": "a session asked for the follow-up to a first call loads `sales-conversations` and not `executive-communication`",
+   "in_body": false
+  },
+  {
+   "text": "the skill's after-meeting step leads it to `executive-communication`'s review profile, and before hand-over it starts the busy-recipient reader or says first that the draft is unread",
+   "in_body": false
+  },
+  {
+   "text": "the close-day run drafts a follow-up",
+   "in_body": false
+  },
+  {
+   "text": "the run note holds the criteria and the busy-recipient reader's report, its *Verification* says no other reviewer ran, and nothing is sent",
+   "in_body": false
+  },
+  {
+   "text": "the close-day run cannot start the reader",
+   "in_body": false
+  },
+  {
+   "text": "the draft is marked *unread* first in the run note and is not presented as ready to send",
+   "in_body": false
+  },
+  {
+   "text": "the owner picks up three read drafts in one working session",
+   "in_body": false
+  },
+  {
+   "text": "the agent presents the three with their criteria and reports in one message, and the owner corrects any criterion in one line",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The general commercial rules have one owner",
+  "Qualification has one owner",
+  "The sales workflow is simple and provisional",
+  "The sales skills point to the external method skills",
+  "No external skill sets a price",
+  "The offer profile has one owner",
+  "Sales messages take the message profile"
+ ],
+ "scenarios": [
+  "A file uses a former name",
+  "A file presents one package as the offer",
+  "A pipeline tag names a stage",
+  "A worked example or a practice document names a stage",
+  "A user asks to qualify a prospect",
+  "A sales session",
+  "A sales file after the cut",
+  "A restriction on the method",
+  "A negotiation reaches price",
+  "Dispatched without confirmed criteria",
+  "Dispatched with confirmed criteria",
+  "A one-shot session writes an offer",
+  "Scope and price disagree",
+  "A follow-up picked up from a scheduled run",
+  "A follow-up written through sales-conversations",
+  "A scheduled run",
+  "A scheduled run where no reader starts",
+  "Several drafts picked up together"
+ ]
+}

@@ -1,0 +1,144 @@
+{
+ "sentences": [
+  {
+   "text": "How the documentation is organised by reader: one install page, one page per bundle, one developer section, and lists that follow the catalogue generated from it.",
+   "in_body": false
+  },
+  {
+   "text": "`docs/environment/setup.md` SHALL be the one install page: install, verify, external dependencies, prerequisites, update, and uninstall and conflicts.",
+   "in_body": true
+  },
+  {
+   "text": "The prerequisites of one bundle SHALL be on that bundle's page, linked from `setup.md`, except those of `meaningfy-core`, which stay in `setup.md`.",
+   "in_body": true
+  },
+  {
+   "text": "a reader looks for how to uninstall",
+   "in_body": false
+  },
+  {
+   "text": "`setup.md` holds the steps and `README.md` links to them",
+   "in_body": false
+  },
+  {
+   "text": "Each bundle of `bundles.yaml` SHALL have `docs/bundles/<bundle>/README.md`.",
+   "in_body": true
+  },
+  {
+   "text": "`make skill-inventory` SHALL render its summary, install, verify and reference blocks from the catalogue and `dependencies.yaml`, keeping the hand-written text, and SHALL render the bundle chooser.",
+   "in_body": true
+  },
+  {
+   "text": "A bundle with no page, or a stale generated block, SHALL fail validation.",
+   "in_body": true
+  },
+  {
+   "text": "`bundles.yaml` lists a bundle that has no page and validation runs",
+   "in_body": false
+  },
+  {
+   "text": "it fails and names the missing or stale file",
+   "in_body": false
+  },
+  {
+   "text": "These user guides SHALL sit in their bundle's folder under `docs/bundles/`: `rules.md` and `communication.md` (`meaningfy-core`), `architecture-records.md` and `conformance-and-drift.md` (`meaningfy-building`), `sales-agent.md`, `devops-agents.md`, `navigator.md` and `vault-assistant.md`.",
+   "in_body": true
+  },
+  {
+   "text": "The upgrade guide is not among them: it is `docs/development/upgrading-to-5.md`.",
+   "in_body": true
+  },
+  {
+   "text": "Each bundle page SHALL carry hand-written `First use` and `Way of working` sections.",
+   "in_body": true
+  },
+  {
+   "text": "the reader opens the bundle's page",
+   "in_body": false
+  },
+  {
+   "text": "it says what to do first and how the work goes",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue lists SHALL be generated, and drift SHALL fail validation: the bundle table of `README.md`, the role list of `docs/index.md` and the workflow and agent lists of `docs/practice/README.md`.",
+   "in_body": true
+  },
+  {
+   "text": "a generated block is edited by hand and validation runs",
+   "in_body": false
+  },
+  {
+   "text": "it fails and names the file",
+   "in_body": false
+  },
+  {
+   "text": "The sales setup page SHALL carry configuration keys and two example files generated from the `sales-operations` skill, in `docs/bundles/meaningfy-sales/sales-agent.md`.",
+   "in_body": true
+  },
+  {
+   "text": "a key or example line of the skill changes and the page is not regenerated",
+   "in_body": false
+  },
+  {
+   "text": "validation fails",
+   "in_body": false
+  },
+  {
+   "text": "`docs/glossary.md` SHALL hold the terms, each entry linking its source, and `README.md` and every bundle page SHALL link it.",
+   "in_body": true
+  },
+  {
+   "text": "a reader is on a bundle page",
+   "in_body": false
+  },
+  {
+   "text": "the page links the glossary",
+   "in_body": false
+  },
+  {
+   "text": "Pages for those who develop this repository SHALL sit under `docs/development/`, and `CONTRIBUTING.md` SHALL give the first steps: clone, tool versions, install and validate.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor opens `CONTRIBUTING.md`",
+   "in_body": false
+  },
+  {
+   "text": "it names `make install` as the first command",
+   "in_body": false
+  },
+  {
+   "text": "`docs/environment/mcp-setup.md` SHALL give no endpoint, token, database name or account for the Google and Odoo servers, and SHALL say that the operator of that computer sets them per deployment.",
+   "in_body": true
+  },
+  {
+   "text": "a reader reaches the Odoo configuration",
+   "in_body": false
+  },
+  {
+   "text": "the page says who sets the values and shows how a profile is created",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One install page",
+  "One generated page per bundle",
+  "User guides sit with their bundle",
+  "Catalogue lists are generated",
+  "The sales setup page needs no skill file",
+  "Terms have one glossary",
+  "Developer pages form one section",
+  "Per-deployment values are not documented"
+ ],
+ "scenarios": [
+  "A reader removes the catalogue",
+  "A bundle without a page",
+  "A reader has installed a bundle",
+  "A hand edit of a generated list",
+  "The source changes",
+  "A reader meets a term",
+  "A new contributor",
+  "A reader configures Odoo"
+ ]
+}

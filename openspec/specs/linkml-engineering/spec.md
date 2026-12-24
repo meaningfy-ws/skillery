@@ -17,16 +17,20 @@ The catalogue SHALL provide a `linkml-engineering` skill in the `meaningfy-archi
 owns the operational LinkML discipline as one workflow with three phases — **derive** (LinkML from an
 existing model or spec), **author/refine** (LinkML-specific authoring atop the shared conventions), and
 **generate & guard** (custom templates, make-target automation, multi-target generation, and the guided
-quality-gate process). It SHALL declare a `boundary` and `related_skills` in its frontmatter, reusing
-`modelling-conventions` for generic craft and delegating the model concept to `conceptual-modelling`. It
-SHALL NOT own the representation-agnostic conceptual model, the LinkML-vs-model2owl source decision,
-terminology, or generic modelling conventions.
+quality-gate process).
 
 #### Scenario: A developer with an existing model needs LinkML
 
 - **WHEN** a task asks to derive, author, or refine a LinkML schema, or to wire its generation
 - **THEN** `linkml-engineering` applies, reusing `modelling-conventions` for generic guardrails and
   adding the LinkML-specific craft
+
+### Requirement: linkml-engineering declares its boundary and what it does not own
+
+It SHALL declare a `boundary` and `related_skills` in its frontmatter, reusing
+`modelling-conventions` for generic craft and delegating the model concept to `conceptual-modelling`. It
+SHALL NOT own the representation-agnostic conceptual model, the LinkML-vs-model2owl source decision,
+terminology, or generic modelling conventions.
 
 #### Scenario: A task is about the concept or generic conventions
 
@@ -54,13 +58,11 @@ that source. It SHALL document a derivation entry point for each supported input
 
 ### Requirement: LinkML-specific authoring mechanics
 
-The skill SHALL carry the LinkML mechanics that realise the shared conventions: attributes modelled as
-top-level reusable `slots:` (realising the decoupled-property principle), the LinkML URI-as-datatype
-artifice for URI-typed values, minted `prefixes`/`default_prefix` with implicit `class_uri`/`slot_uri`
-so identifiers stay implicit by default, `enums` in place of free strings, and constraints (`required`,
-`multivalued`, bounds, `pattern`, `unique_keys`) expressed in the schema rather than in code. It SHALL
-cite the SEMIC and model2owl conventions and checkers as the external authority for the LinkML-specific
-URI/datatype/naming slice, without restating the UML-side styleguide.
+The skill SHALL carry the LinkML mechanics that realise the shared conventions, the first four of five
+being: attributes modelled as top-level reusable `slots:` (realising the decoupled-property principle),
+the LinkML URI-as-datatype artifice for URI-typed values, minted `prefixes`/`default_prefix` with
+implicit `class_uri`/`slot_uri` so identifiers stay implicit by default, and `enums` in place of free
+strings.
 
 #### Scenario: An attribute recurs across classes
 
@@ -72,20 +74,47 @@ URI/datatype/naming slice, without restating the UML-side styleguide.
 - **WHEN** a slot's values are URIs
 - **THEN** the URI-as-datatype artifice is used so the value is typed as a URI, not an opaque string
 
+### Requirement: The fifth authoring mechanic is constraints in the schema
+
+The skill SHALL carry the LinkML mechanics that realise the shared conventions, the fifth of five being:
+constraints (`required`, `multivalued`, bounds, `pattern`, `unique_keys`) expressed in the schema rather
+than in code.
+
+#### Scenario: A constraint is added
+
+- **WHEN** a constraint such as `required` or `pattern` is needed
+- **THEN** it is expressed in the schema rather than in code
+
+### Requirement: External authority for URI, datatype and naming
+
+It SHALL
+cite the SEMIC and model2owl conventions and checkers as the external authority for the LinkML-specific
+URI/datatype/naming slice, without restating the UML-side styleguide.
+
+#### Scenario: A URI or naming question is settled
+
+- **WHEN** the skill states a LinkML-specific URI, datatype or naming convention
+- **THEN** it cites the SEMIC and model2owl conventions and checkers and does not restate the UML-side
+  styleguide
+
 ### Requirement: Complete and correct OWL and SHACL generation
 
 The skill SHALL treat complete, correct OWL and SHACL generation as a first-class outcome — achievable
-because every class and property carries a stable URI (implicit by default). It SHALL enumerate the
-elements that MUST be present for the generated OWL (e.g. ontology declaration, class and property
-axioms, domains/ranges) and SHACL (e.g. node shapes per class, property shapes with paths, cardinality
-and datatype constraints) to be usable, and SHALL state that these hold even when the delivered target
-is JSON, JSON-LD, Python, or a database.
+because every class and property carries a stable URI (implicit by default).
 
 #### Scenario: Generating semantic artefacts from the schema
 
 - **WHEN** OWL and SHACL are generated from a schema authored under these conventions
 - **THEN** every class and property resolves to a stable URI and the output contains the enumerated
   MUST-have elements
+
+### Requirement: Required OWL and SHACL elements are enumerated
+
+It SHALL enumerate the
+elements that MUST be present for the generated OWL (e.g. ontology declaration, class and property
+axioms, domains/ranges) and SHACL (e.g. node shapes per class, property shapes with paths, cardinality
+and datatype constraints) to be usable, and SHALL state that these hold even when the delivered target
+is JSON, JSON-LD, Python, or a database.
 
 #### Scenario: The delivered target is non-semantic
 
@@ -99,8 +128,7 @@ The skill SHALL document custom generator templates (`--template-dir`) as the fi
 representation-specific type-setting — most importantly a strict project Pydantic base class in place of
 LinkML's generic `ConfiguredBaseModel` — and SHALL extend this to custom code generation for
 programming languages. It SHALL document make-target automation of the transformations, including
-diagram generation, so the pipeline is reproducible and outside the LLM path. Generated artefacts SHALL
-never be hand-edited; changes go to the schema or the template.
+diagram generation, so the pipeline is reproducible and outside the LLM path.
 
 #### Scenario: Generated models must obey a house base class
 
@@ -111,6 +139,16 @@ never be hand-edited; changes go to the schema or the template.
 
 - **WHEN** models, diagrams, or other artefacts are (re)generated
 - **THEN** a make target performs it deterministically, not an ad-hoc command
+
+### Requirement: Generated artefacts are never hand-edited
+
+Generated artefacts SHALL
+never be hand-edited; changes go to the schema or the template.
+
+#### Scenario: A generated artefact needs a change
+
+- **WHEN** the content of a generated artefact has to change
+- **THEN** the change is made in the schema or the template, not by hand-editing the artefact
 
 ### Requirement: Native per-module artefact generation
 
@@ -165,13 +203,7 @@ layout, and skip them otherwise.
 ### Requirement: Single-source shipping and deferred scope
 
 The skill SHALL ship to Claude Code from its single source in `skills/` (installed from there, with
-no committed per-CLI copy), and its body SHALL stay CLI-agnostic. This
-skill SHALL NOT introduce a model2owl configuration/transformation skill, an ontology/semantic-modelling
-skill, or a greenfield LinkML workflow. Custom generator code IS in scope for the
-skill — tested, projectable scripts shipped in its `scripts/linkml_neo4j/` (see the generators
-requirement above); the prior blanket deferral of "new tooling or CLI" applied to the skill's
-original, documentation-only scope and does not extend to this narrower, tested-and-projected class of
-scripts.
+no committed per-CLI copy), and its body SHALL stay CLI-agnostic.
 
 #### Scenario: The catalogue is validated
 
@@ -179,6 +211,15 @@ scripts.
 - **THEN** `linkml-engineering` resolves under `meaningfy-architecture` in `bundles.yaml`, the bundle
   renderings are in sync, the version-sync gate passes, and no deferred artefact (model2owl skill,
   ontology skill, new tooling) is present
+
+### Requirement: Deferred scope and custom generator code
+
+This skill SHALL NOT introduce a model2owl configuration/transformation skill, an ontology/semantic-modelling
+skill, or a greenfield LinkML workflow. Custom generator code IS in scope for the
+skill — tested, projectable scripts shipped in its `scripts/linkml_neo4j/` (see the generators
+requirement above); the prior blanket deferral of "new tooling or CLI" applied to the skill's
+original, documentation-only scope and does not extend to this narrower, tested-and-projected class of
+scripts.
 
 #### Scenario: A new custom generator is proposed
 
@@ -192,22 +233,31 @@ scripts.
 The catalogue SHALL provide two custom LinkML generators — a Neo4j Cypher-constraint generator and
 a neomodel OGM generator — as tested code shipped with the `linkml-engineering` skill under
 `skills/linkml-engineering/scripts/linkml_neo4j/`, each built on LinkML's `Generator` base class per
-the existing custom-generator mechanism. They SHALL live in the skill's `scripts/` (owner,
+the existing custom-generator mechanism.
+
+#### Scenario: A generator's code is proposed for placement inside the skill
+
+- **WHEN** a change proposes adding or modifying generator code under `skills/linkml-engineering/`
+- **THEN** it is accepted when the code lives in `scripts/linkml_neo4j/` and passes the generators'
+  tests in skillery's `tests/`
+
+### Requirement: The generators live in the skill's scripts folder
+
+They SHALL live in the skill's `scripts/` (owner,
 2026-10-26, rebundle-by-activity D-13) because an installed skill can reach only its own folder;
 skillery's own tests cover them, and the skill documents them in
-`references/generation-and-templates.md`. Both generators SHALL resolve relationship targets correctly when
+`references/generation-and-templates.md`.
+
+#### Scenario: An installed skill runs a generator
+
+- **WHEN** the skill is installed and a generator is needed
+- **THEN** its code is in the skill's own `scripts/`
+
+### Requirement: Generators resolve abstract relationship targets
+
+Both generators SHALL resolve relationship targets correctly when
 the LinkML range is an abstract class, by mirroring the schema's `is_a` hierarchy as real
-inheritance in generated code rather than producing a reference to an undefined class. The Cypher
-generator SHALL emit only constraint and index forms verified to work on Neo4j Community Edition,
-SHALL emit existence constraints for required multivalued scalar/enum properties, and SHALL support
-an opt-in LinkML slot annotation that lowers to a generated index statement. Neither generator
-SHALL emit application-layer validation (triggers, procedures, or any construct standing in for
-something Neo4j cannot natively enforce) as a substitute for what the neomodel generator's own
-Python-layer validation already covers. `project-setup` SHALL project both generators into a
-consuming repository as a pinned, refreshable copy (sourced from the skill's `scripts/linkml_neo4j/`,
-whose folder the caller passes when the skills are installed),
-conditional on the project using LinkML with a Neo4j target, following the same projection
-discipline already used for the `meaningfy` OpenSpec schema.
+inheritance in generated code rather than producing a reference to an undefined class.
 
 #### Scenario: A relationship's range is an abstract LinkML class
 
@@ -215,6 +265,12 @@ discipline already used for the `meaningfy` OpenSpec schema.
 - **THEN** the generated neomodel code defines that class as an abstract base with real Python
   inheritance to its concrete subclasses, and the relationship referencing it resolves to a real,
   registered class rather than an undefined name
+
+### Requirement: The Cypher generator emits verified constraints and indexes
+
+The Cypher generator SHALL emit only constraint and index forms verified to work on Neo4j Community Edition,
+SHALL emit existence constraints for required multivalued scalar/enum properties, and SHALL support
+an opt-in LinkML slot annotation that lowers to a generated index statement.
 
 #### Scenario: A required slot is multivalued
 
@@ -228,12 +284,11 @@ discipline already used for the `meaningfy` OpenSpec schema.
 - **THEN** the Cypher generator emits a corresponding `CREATE INDEX` statement, without requiring
   a hand-maintained index file
 
-#### Scenario: Projecting the generators into a consuming project
+### Requirement: No application-layer validation as a substitute
 
-- **WHEN** `project-setup` scaffolds or modernises a project that uses LinkML with a Neo4j target
-- **THEN** it projects a pinned copy of both generators from the skill's `scripts/linkml_neo4j/`, refreshable
-  later by re-running the skill and reviewing the diff, the same discipline already used for the
-  `meaningfy` OpenSpec schema
+Neither generator SHALL emit application-layer validation (triggers, procedures, or any construct standing in for
+something Neo4j cannot natively enforce) as a substitute for what the neomodel generator's own
+Python-layer validation already covers.
 
 #### Scenario: Something Neo4j cannot natively enforce
 
@@ -242,11 +297,20 @@ discipline already used for the `meaningfy` OpenSpec schema.
 - **THEN** neither generator emits a substitute enforcement mechanism for it; the neomodel
   generator's existing Python-layer validation remains the only enforcement for that construct
 
-#### Scenario: A generator's code is proposed for placement inside the skill
+### Requirement: project-setup projects both generators
 
-- **WHEN** a change proposes adding or modifying generator code under `skills/linkml-engineering/`
-- **THEN** it is accepted when the code lives in `scripts/linkml_neo4j/` and passes the generators'
-  tests in skillery's `tests/`
+`project-setup` SHALL project both generators into a
+consuming repository as a pinned, refreshable copy (sourced from the skill's `scripts/linkml_neo4j/`,
+whose folder the caller passes when the skills are installed),
+conditional on the project using LinkML with a Neo4j target, following the same projection
+discipline already used for the `meaningfy` OpenSpec schema.
+
+#### Scenario: Projecting the generators into a consuming project
+
+- **WHEN** `project-setup` scaffolds or modernises a project that uses LinkML with a Neo4j target
+- **THEN** it projects a pinned copy of both generators from the skill's `scripts/linkml_neo4j/`, refreshable
+  later by re-running the skill and reviewing the diff, the same discipline already used for the
+  `meaningfy` OpenSpec schema
 
 ### Requirement: A stable artefact is not a correct one
 `linkml-engineering` SHALL say that a generated file equal to its golden file shows stability, not
@@ -275,14 +339,17 @@ this sit one rung higher?" (`model-behaviour` DEC-2).
 `linkml-engineering`'s authoring mechanics SHALL define, once, three class annotations:
 `aggregate_root`, `value_object`, and `invariant_INV-<n>` for an invariant no LinkML construct can
 state; an invariant a class rule states SHALL carry its id at the start of the rule's
-`description`. Ids SHALL be unique within their schema. The skill SHALL state what the generators
-do with them and the LinkML version this was proven on: on 1.12.1, no Pydantic validator from a
-class rule; a SHACL-SPARQL constraint only for the boolean-guard and exclusive-value patterns;
-no check from an annotation (`model-behaviour` DEC-3, `evidence/spike.md`).
+`description`. Ids SHALL be unique within their schema.
 
 #### Scenario: An agent marks an aggregate
 - **WHEN** a modeller asks how to mark `Loan` as the aggregate root and `Dimensions` as a value object
 - **THEN** the skill gives `aggregate_root: true` and `value_object: true` as class annotations
+
+### Requirement: The skill states what the generators do with the annotations
+The skill SHALL state what the generators
+do with them and the LinkML version this was proven on: on 1.12.1, no Pydantic validator from a
+class rule; a SHACL-SPARQL constraint only for the boolean-guard and exclusive-value patterns;
+no check from an annotation (`model-behaviour` DEC-3, `evidence/spike.md`).
 
 #### Scenario: An agent is asked whether the rule will be enforced
 - **WHEN** an agent writes a class rule and is asked whether the generated Pydantic enforces it

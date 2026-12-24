@@ -13,12 +13,14 @@ The repository SHALL hold its executable checks under `quality/`, in one folder 
 one `README.md` that lists them. The folder SHALL hold at least the Meaningfy Semgrep rules with
 their fixtures, the manifest of external Semgrep sources and the ls-lint and checkmake
 configurations; a later change MAY add the rule files and configurations of another tool.
-`quality/` SHALL hold no other prose and no script; the scripts a project's checks need SHALL be `project-setup` templates
-(harden-checks-and-tests DEC-4, design D-1).
 
 #### Scenario: Looking for a check
 - **WHEN** a contributor opens `quality/README.md`
 - **THEN** it lists every check with its tool, its file and the catalogue entry or skill that owns its rule
+
+### Requirement: The quality folder holds no other prose and no script
+`quality/` SHALL hold no other prose and no script; the scripts a project's checks need SHALL be `project-setup` templates
+(harden-checks-and-tests DEC-4, design D-1).
 
 #### Scenario: A file type that is not a check
 - **WHEN** a change adds `quality/semgrep/notes.md`
@@ -68,10 +70,7 @@ skillery's CI SHALL install none of them, and skillery SHALL NOT run the checks 
 Every external Semgrep source SHALL be one entry of `quality/semgrep/external.json` with its id,
 repository, commit, rule paths, licence, the reason it was picked and its mode; a new entry SHALL
 start in mode `report-only`. No external rule text SHALL be stored in the repository. Each entry
-SHALL be approved by the owner in the pull request that adds it or changes its commit. A project
-SHALL check every entry again before it fetches or uses it, and SHALL refuse an entry whose
-repository is not `https`, whose id is not a plain name, whose rule path is not a plain relative
-path, or whose commit is not a commit id (harden-checks-and-tests DEC-6, DEC-13, design D-40).
+SHALL be approved by the owner in the pull request that adds it or changes its commit.
 
 #### Scenario: A source without a licence
 - **WHEN** an entry of `external.json` has an empty `licence`
@@ -81,21 +80,24 @@ path, or whose commit is not a commit id (harden-checks-and-tests DEC-6, DEC-13,
 - **WHEN** an entry's `commit` is `main`
 - **THEN** `make validate` fails, naming the entry and asking for a 40-character commit id
 
-#### Scenario: An entry that would write outside its folder
-- **WHEN** a project's fetched `external.json` has an entry whose id or rule path holds `..`
-- **THEN** `make quality-tools` fails, naming the entry and the field, and fetches no source
-
 #### Scenario: A new source gates at once
 - **WHEN** a pull request adds an entry with mode `gate` that the base branch does not have
 - **THEN** it is a review finding, and the entry is set to `report-only`
+
+### Requirement: A project checks every external source entry again
+A project SHALL check every entry again before it fetches or uses it, and SHALL refuse an entry whose
+repository is not `https`, whose id is not a plain name, whose rule path is not a plain relative
+path, or whose commit is not a commit id (harden-checks-and-tests DEC-6, DEC-13, design D-40).
+
+#### Scenario: An entry that would write outside its folder
+- **WHEN** a project's fetched `external.json` has an entry whose id or rule path holds `..`
+- **THEN** `make quality-tools` fails, naming the entry and the field, and fetches no source
 
 ### Requirement: Projects fetch the checks at one pin
 A project scaffolded by `project-setup` SHALL fetch `quality/` from the skillery release named by
 one variable in its Makefile into a git-ignored folder, through one `make` target. The target SHALL
 do nothing when the folder already holds that version, and SHALL leave no partial folder when the
-download fails. In skillery, `make bundles` SHALL write `v` and the root `VERSION` into that
-variable of the Makefile template, and the version-sync gate SHALL cover it
-(harden-checks-and-tests DEC-5, design D-4).
+download fails.
 
 #### Scenario: First fetch
 - **WHEN** `make quality-fetch` runs in a fresh clone whose pin names a release that holds `quality/`
@@ -109,6 +111,11 @@ variable of the Makefile template, and the version-sync gate SHALL cover it
 - **WHEN** the pin names a release that has no tag
 - **THEN** the target exits non-zero, names the pin, and `.quality/` is absent
 
+### Requirement: Skillery writes the quality pin into the Makefile template
+In skillery, `make bundles` SHALL write `v` and the root `VERSION` into that
+variable of the Makefile template, and the version-sync gate SHALL cover it
+(harden-checks-and-tests DEC-5, design D-4).
+
 #### Scenario: The pin is a rendered file
 - **WHEN** the root `VERSION` changes and `make bundles` has not been run
 - **THEN** `make validate` fails in skillery, naming the stale `QUALITY_VERSION` line of the Makefile template
@@ -119,10 +126,6 @@ Meaningfy Semgrep rules, ls-lint and checkmake from the fetched folder, and its 
 same targets. A finding of a gating rule SHALL fail the target; a finding of a report-only rule
 SHALL be printed and SHALL NOT fail it. A suppression comment without a reason SHALL fail the
 target, whether it is a `nosemgrep` or a `noqa` comment, file-wide or not, in any letter case.
-The test rules SHALL reach the project's `tests/` folder, so the project SHALL carry its own
-`.semgrepignore`. The layout check SHALL fail on a banned module file name and on a missing
-required file (harden-checks-and-tests DEC-2, DEC-8 as narrowed by design D-5, DEC-13, design D-38,
-D-40).
 
 #### Scenario: A gating rule fires
 - **WHEN** the package builds a SPARQL query with an f-string
@@ -131,6 +134,28 @@ D-40).
 #### Scenario: A report-only rule fires
 - **WHEN** only a report-only rule has findings
 - **THEN** `make check-quality` prints them and exits 0
+
+#### Scenario: A required Makefile target is removed
+- **WHEN** the project's Makefile loses its `test` target
+- **THEN** `make check-quality` fails in the checkmake step, naming the target
+
+#### Scenario: A suppression without a reason
+- **WHEN** a line carries `# nosemgrep: mfy-dict-as-model` with no reason after it
+- **THEN** `make check-quality` fails, naming the line
+
+#### Scenario: A bare suppression
+- **WHEN** a line carries `# nosemgrep` with no rule id and no reason
+- **THEN** `make check-quality` fails, naming the line
+
+#### Scenario: A file-wide noqa without a reason
+- **WHEN** a module carries `# ruff: noqa` with no reason after it
+- **THEN** `make check-quality` fails, naming the line
+
+### Requirement: The test rules and the layout check cover the project
+The test rules SHALL reach the project's `tests/` folder, so the project SHALL carry its own
+`.semgrepignore`. The layout check SHALL fail on a banned module file name and on a missing
+required file (harden-checks-and-tests DEC-2, DEC-8 as narrowed by design D-5, DEC-13, design D-38,
+D-40).
 
 #### Scenario: A network call in a unit test
 - **WHEN** a test under `tests/unit/` calls `requests.get(url)`
@@ -151,22 +176,6 @@ D-40).
 #### Scenario: A kebab-case folder
 - **WHEN** the project holds `openspec/changes/add-billing-component/`
 - **THEN** `make check-layout` passes
-
-#### Scenario: A required Makefile target is removed
-- **WHEN** the project's Makefile loses its `test` target
-- **THEN** `make check-quality` fails in the checkmake step, naming the target
-
-#### Scenario: A suppression without a reason
-- **WHEN** a line carries `# nosemgrep: mfy-dict-as-model` with no reason after it
-- **THEN** `make check-quality` fails, naming the line
-
-#### Scenario: A bare suppression
-- **WHEN** a line carries `# nosemgrep` with no rule id and no reason
-- **THEN** `make check-quality` fails, naming the line
-
-#### Scenario: A file-wide noqa without a reason
-- **WHEN** a module carries `# ruff: noqa` with no reason after it
-- **THEN** `make check-quality` fails, naming the line
 
 ### Requirement: The Ruff selection flags the hygiene cases
 A scaffolded project's Ruff selection SHALL flag a `requests` call without a timeout, a naive
@@ -190,15 +199,7 @@ the wider selection (harden-checks-and-tests DEC-2, DEC-3, issue #215).
 `quality/vale/` SHALL hold Vale's configuration and a manifest of its external styles, each entry
 with its id, repository, tag, licence, the reason it was picked and the mode `report-only`, approved
 by the developer; the packages the configuration names and the manifest's ids SHALL be the same set;
-the styles SHALL be fetched at their tag and no style file SHALL be committed. The pin SHALL be the
-release tag, not the 40-character commit that Semgrep's manifest uses, because Vale fetches a
-package as the archive its repository publishes per release; a branch name or "latest" SHALL NOT be
-a pin. The two manifests are told apart by their tool folder. Only rules the developer marked worth
-fixing, from their findings, judged against Meaningfy's voice and not against an external
-documentation skill (design D-39), SHALL be enabled, and no Meaningfy-own rule or word list SHALL be
-added. Vale's tool test SHALL run locally where Vale is installed and SHALL skip in CI, as the other
-tool tests of `quality/` do (activity-test-profiles DEC-4, No-gos; harden-checks-and-tests DEC-6,
-DEC-12; design D-8, D-9).
+the styles SHALL be fetched at their tag and no style file SHALL be committed.
 
 #### Scenario: A style file in the folder
 - **WHEN** a file other than the configuration and the manifest lies under `quality/vale/`
@@ -208,9 +209,32 @@ DEC-12; design D-8, D-9).
 - **WHEN** a manifest entry has no licence
 - **THEN** `make validate` fails, naming the entry and the field
 
+### Requirement: Vale's styles are pinned by release tag
+The pin SHALL be the
+release tag, not the 40-character commit that Semgrep's manifest uses, because Vale fetches a
+package as the archive its repository publishes per release; a branch name or "latest" SHALL NOT be
+a pin. The two manifests are told apart by their tool folder.
+
 #### Scenario: A style without a tag
 - **WHEN** a manifest entry has an empty `tag`
 - **THEN** `make validate` fails, naming the entry and the field
+
+### Requirement: Only Vale rules marked worth fixing are enabled
+Only rules the developer marked worth fixing, from their findings, judged against Meaningfy's voice and not against an external documentation skill (design D-39), SHALL be enabled,
+and no Meaningfy-own rule or word list SHALL be added.
+
+#### Scenario: A rule not marked worth fixing
+- **WHEN** the developer has not marked a Vale rule worth fixing
+- **THEN** the rule is not enabled
+
+### Requirement: Vale's tool test runs locally and skips in CI
+Vale's tool test SHALL run locally where Vale is installed and SHALL skip in CI, as the other
+tool tests of `quality/` do (activity-test-profiles DEC-4, No-gos; harden-checks-and-tests DEC-6,
+DEC-12; design D-8, D-9).
+
+#### Scenario: CI without Vale
+- **WHEN** Vale's tool test runs in CI
+- **THEN** it is skipped
 
 ### Requirement: A type-ignore comment names its code and a reason
 A scaffolded project's Ruff selection SHALL flag a `# type: ignore` without an error code
@@ -237,14 +261,18 @@ DEC-5).
 
 ### Requirement: Ports are proven by one shared suite
 A scaffolded project's `make check-port-contracts` SHALL run `scripts/quality/check_port_contracts.py`
-over the package and `tests/`. It SHALL fail, printing one `file:line: name: reason` line per finding,
+over the package and `tests/`.
+
+#### Scenario: A drifted fake
+- **WHEN** the fake's `list` returns orders in reverse and the contract asserts insertion order
+- **THEN** pytest fails `TestFakeOrderRepository` and passes the real adapter's test class
+
+### Requirement: The port contract check fails on each unproven port
+It SHALL fail, printing one `file:line: name: reason` line per finding,
 when an `abc.ABC` port named `<Thing>ABC` under an `adapters/` folder has no `<Thing>Contract` class
 under `tests/`; when a concrete subclass of the port, the fake included, has no `Test<Subclass>` class
 inheriting that contract, unless the line above its class names a decision; or when an exception named
-under `Raises:` in a port method's docstring appears in no `pytest.raises` of the contract. It SHALL
-print nothing and exit 0 otherwise, and exit 2 when a path cannot be read or parsed. The assurance
-profile SHALL list the target as off in Script, advisory in Standard and enforced in Critical
-(port-contract-tests DEC-2 to DEC-6).
+under `Raises:` in a port method's docstring appears in no `pytest.raises` of the contract.
 
 #### Scenario: A port with no contract class
 - **WHEN** `adapters/order_repository.py` defines `OrderRepositoryABC` and no `OrderRepositoryContract` exists under `tests/`
@@ -262,13 +290,15 @@ profile SHALL list the target as off in Script, advisory in Standard and enforce
 - **WHEN** `get` names `OrderNotFound` under `Raises:` and no `pytest.raises(OrderNotFound)` is in the contract
 - **THEN** the check exits 1, naming the exception
 
+### Requirement: The port contract check's exit codes and tier settings
+It SHALL
+print nothing and exit 0 when it has no finding, and exit 2 when a path cannot be read or parsed. The assurance
+profile SHALL list the target as off in Script, advisory in Standard and enforced in Critical
+(port-contract-tests DEC-2 to DEC-6).
+
 #### Scenario: A complete tree
 - **WHEN** every port has its contract and every implementation its test class
 - **THEN** the check exits 0 and prints nothing
-
-#### Scenario: A drifted fake
-- **WHEN** the fake's `list` returns orders in reverse and the contract asserts insertion order
-- **THEN** pytest fails `TestFakeOrderRepository` and passes the real adapter's test class
 
 ### Requirement: A Meaningfy rule cites the owner of what it checks
 A Meaningfy Semgrep rule SHALL cite in its message the owner of what it checks: a catalogue entry

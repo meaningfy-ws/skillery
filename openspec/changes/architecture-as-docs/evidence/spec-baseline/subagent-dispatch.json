@@ -1,0 +1,889 @@
+{
+ "sentences": [
+  {
+   "text": "How a coordinating agent uses subagents as cheaply as the work allows: it spawns one only when it pays, starts it fresh from a brief, picks the agent and model, takes back the base report, and has finished work checked by a second, fresh subagent.",
+   "in_body": false
+  },
+  {
+   "text": "Before dispatching a subagent, the coordinating agent SHALL judge whether the work is independent and parallel, would flood its own context with reads, or needs an unanchored second read; it SHALL do the work inline when it is a lookup of a few calls, a step that depends on another in sequence, or a parallel task that would touch the same files as another (DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "The judgement SHALL count the setup cost each spawn pays, multiplied by the fan-out.",
+   "in_body": true
+  },
+  {
+   "text": "the answer needs reading one known file and one search",
+   "in_body": false
+  },
+  {
+   "text": "the coordinator does it inline and spawns no subagent",
+   "in_body": false
+  },
+  {
+   "text": "two ready tasks would both edit the same file",
+   "in_body": false
+  },
+  {
+   "text": "the coordinator runs them one after the other, not as parallel subagents",
+   "in_body": false
+  },
+  {
+   "text": "A subagent SHALL start from a written brief, not from a copy of the coordinator's conversation; a copy (a fork, where the CLI offers one) SHALL be used only for a short task whose need is nuance from the conversation that would cost more to write down (DEC-1), and its prompt SHALL state that need on a line `fork-reason:`.",
+   "in_body": true
+  },
+  {
+   "text": "The brief SHALL state the goal and why, the inputs as paths rather than pasted content, what is already decided or ruled out — including decisions made only in conversation — the scope and no-gos, and the report expected; where a written artifact already holds the context, the brief SHALL point to it.",
+   "in_body": true
+  },
+  {
+   "text": "A catalogue agent SHALL preload one skill its role needs under `skills:` in its definition: builder `cosmic-python`, reviewer `meaningfy-code-review`, verifier `stage-check`.",
+   "in_body": true
+  },
+  {
+   "text": "This sentence applies in this change to the delivery workers (`implementer`, `code-reviewer`, `verifier`); the other catalogue workers follow once their floors are measured.",
+   "in_body": true
+  },
+  {
+   "text": "Whether the agent lists the `Skill` tool, and whether its MCP tools are named exactly or by wildcard, SHALL follow the variant task 1.4 selects, the one measured under 40 k tokens at start (D-3); when the exact-name variant is selected, builder and fixer name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`, `find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and `ast-grep.find_code`; reviewers the Serena read tools and `get_diagnostics_for_file` only.",
+   "in_body": true
+  },
+  {
+   "text": "GitNexus tools SHALL be on the lead only.",
+   "in_body": true
+  },
+  {
+   "text": "`ToolSearch` stays for the rare tool outside the list.",
+   "in_body": true
+  },
+  {
+   "text": "A read-only catalogue agent `verifier` (Read, Grep, Glob, Bash; role `verifier`; `stage-check` preloaded), the agent `checker` renamed, SHALL check finished work; this rename takes effect in stage 3 of `stage-sessions` (tasks 3.1 to 3.5), and until then the agent `checker` runs the verifier's procedure (DEC-7, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "Builder and fixer briefs SHALL use the builder card `epic-delivery/assets/templates/builder-brief.md` (at most 2 KB: task, design anchor, scenario file, gate command, worktree path, rules, report shape), cite `cosmic-python` principles by id, and carry Serena's six essential tool names; a subagent SHALL NOT call `initial_instructions`.",
+   "in_body": true
+  },
+  {
+   "text": "No budget or turn limit SHALL be imposed, and no stop rule beyond the card's one stop line (no new passing test after `fixer_max_red_runs` gate runs in a row); the task definition bounds the run (DEC-3, DEC-5, DEC-13, D-3, D-15; `agent-runtime` D-10; `role-rules` DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "the owner decided in conversation that a file is out of scope, and the task file does not say so",
+   "in_body": false
+  },
+  {
+   "text": "the brief states that decision",
+   "in_body": false
+  },
+  {
+   "text": "the task, its design and its scenarios are in files",
+   "in_body": false
+  },
+  {
+   "text": "the brief names their paths and does not paste their content",
+   "in_body": false
+  },
+  {
+   "text": "`agents/implementer.md` is read",
+   "in_body": false
+  },
+  {
+   "text": "`skills:` lists `cosmic-python`; when 1.4 selected the no-Skill variant, `tools:` holds no `Skill`; when 1.4 selected exact names, `tools:` holds no `mcp__serena__*` and the six Serena essentials and `ast-grep.find_code` are named one by one",
+   "in_body": false
+  },
+  {
+   "text": "the lead briefs a fixer for finding F-3",
+   "in_body": false
+  },
+  {
+   "text": "the brief follows the builder card, cites `PR-SRP` by id rather than the catalogue, names Serena's six essentials, and the fixer calls no `initial_instructions`",
+   "in_body": false
+  },
+  {
+   "text": "(stage 3) a `verifier` agent (the renamed `checker`) is dispatched on a finished task",
+   "in_body": false
+  },
+  {
+   "text": "it has Read, Grep, Glob and Bash only, preloads `stage-check` and edits no file",
+   "in_body": false
+  },
+  {
+   "text": "the lead forks itself for a short task",
+   "in_body": false
+  },
+  {
+   "text": "the fork's prompt holds a `fork-reason:` line that names the nuance the fork needs",
+   "in_body": false
+  },
+  {
+   "text": "The coordinator SHALL use a catalogue agent when one fits the task (DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for the roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged`, `checker`, `cold-reader`, `explorer`, `attack`, `gate-run-1`, `gate-run-2`, `spec-delta`, `watch`, `proposal` and `sales`: planner, reviewer-merged, attack and gate-run-1 on the large model; lead, builder, fixer, reviewer-single, checker, cold-reader, gate-run-2, spec-delta, watch, proposal and sales on the mid model; explorer on the small model.",
+   "in_body": true
+  },
+  {
+   "text": "(stage 3) In stage 3 of `stage-sessions` (tasks 3.1 to 3.5) the roles `attacker` (agent `plan-attacker`: Read, Grep, Glob), `gate-reader` (agent `gate-runner`: Read, Grep, Glob, Skill) and `verifier` (agent `verifier`: Read, Grep, Glob, Bash) SHALL be spawned by name: `verifier` replaces the role `checker`, `attacker` replaces the role `attack` and `gate-reader` replaces the role `gate-run-1`, the last two moving from the large to the mid model (DEC-7 declares Sonnet, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "The effort SHALL be `low` for checker (from stage 3 verifier) and watch and `medium` for builder and fixer.",
+   "in_body": true
+  },
+  {
+   "text": "Every catalogue agent SHALL declare `metadata.role`, and its `model:` and `effort:` SHALL equal the inventory's for that role; `make lint` SHALL fail on a mismatch.",
+   "in_body": true
+  },
+  {
+   "text": "A spawn of an agent whose row asks for a model SHALL pass it, and the brief of an agent that takes another role than its own row's SHALL start with a line `role: <id>` and pass that role's model.",
+   "in_body": true
+  },
+  {
+   "text": "Workflow definitions and briefs SHALL name roles, not models; `model_rank` stays for the \"one model up\" rule.",
+   "in_body": true
+  },
+  {
+   "text": "The owner MAY override a model for a session (DEC-5, DEC-6, DEC-15, D-2; lead-economy DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "`agents/implementer.md` declares `metadata.role: builder`",
+   "in_body": false
+  },
+  {
+   "text": "its `model:` is the mid model the inventory names for `builder`, and its `effort:` is `medium`",
+   "in_body": false
+  },
+  {
+   "text": "`agents/team-lead.md` declares `metadata.role: lead`",
+   "in_body": false
+  },
+  {
+   "text": "its `model:` is the mid model the inventory names for `lead`, and `agents/epic-planner.md` (role `planner`) keeps the large model",
+   "in_body": false
+  },
+  {
+   "text": "(stage 3) an agent with role `verifier` declares the large model",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails naming the agent, the role and the inventory's model",
+   "in_body": false
+  },
+  {
+   "text": "(stage 3) the epic-delivery workflow file states who runs the review, the check and the tests",
+   "in_body": false
+  },
+  {
+   "text": "it names the roles it declares (reviewer maps to `reviewer-single`, its `checker` key to `verifier`, tester to `builder`) and no model, and the workflow validator binds the `roles.matrix` keys to declared roles",
+   "in_body": false
+  },
+  {
+   "text": "the lead spawns a `code-reviewer` for one merged review pass",
+   "in_body": false
+  },
+  {
+   "text": "the brief starts with `role: reviewer-merged` and the spawn passes the large model",
+   "in_body": false
+  },
+  {
+   "text": "the task is to list every file that mentions a term",
+   "in_body": false
+  },
+  {
+   "text": "the coordinator dispatches an `explorer` and passes the small model, which the inventory names",
+   "in_body": false
+  },
+  {
+   "text": "the planner dispatches the plan attack and the lead dispatches gate run 1",
+   "in_body": false
+  },
+  {
+   "text": "they spawn `plan-attacker` and `gate-runner` by name on the mid model, with no general-purpose subagent",
+   "in_body": false
+  },
+  {
+   "text": "Every subagent SHALL return a report with: status (`done`, `partly done`, `blocked` or `failed`); the answer; evidence as pointers (paths, lines, commands), not pasted content; what it did not check; open questions; side effects; recommendations for actions it was not allowed to take.",
+   "in_body": true
+  },
+  {
+   "text": "A report SHALL add the fields of its purpose (exploring, researching, implementing, authoring, reviewing, verifying, test-running) as listed in the `guardrails` reference, with one exception: the adversarial reader SHALL add the reviewing fields without their verdict, as the requirement *The adversarial reader has one brief* says.",
+   "in_body": true
+  },
+  {
+   "text": "Material too long for the report SHALL go to a file, and the report SHALL carry its path and a summary (DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "A report longer than the report-length key of the guardrails data file is oversized.",
+   "in_body": true
+  },
+  {
+   "text": "a research subagent gathers more findings than fit in its report",
+   "in_body": false
+  },
+  {
+   "text": "it writes them to a file and returns the path, a summary and the base fields",
+   "in_body": false
+  },
+  {
+   "text": "an implementing subagent cannot make a test pass without changing the plan",
+   "in_body": false
+  },
+  {
+   "text": "it returns status `blocked`, what it tried, and the question for the coordinator",
+   "in_body": false
+  },
+  {
+   "text": "a subagent's report runs past the report-length key",
+   "in_body": false
+  },
+  {
+   "text": "navigator shows an oversized-report warning naming the subagent",
+   "in_body": false
+  },
+  {
+   "text": "an adversarial reader reports on a draft",
+   "in_body": false
+  },
+  {
+   "text": "its report holds the base fields and its findings, and no verdict",
+   "in_body": false
+  },
+  {
+   "text": "The coordinator SHALL use a subagent's report to decide what to do next, and SHALL NOT treat it as proof the work is right.",
+   "in_body": true
+  },
+  {
+   "text": "When a coherent unit of work is complete, the coordinator SHALL have it checked by a fresh subagent that did not do it, against the task's spec and intention, good practice, known anti-patterns and the other quality concerns that apply; the checker SHALL return the base report extended for verifying (DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "an authoring subagent reports `done` on a skill",
+   "in_body": false
+  },
+  {
+   "text": "a different, fresh subagent checks the skill against its task and the standard before the coordinator accepts it",
+   "in_body": false
+  },
+  {
+   "text": "a unit of work is still half done",
+   "in_body": false
+  },
+  {
+   "text": "no checker is dispatched yet",
+   "in_body": false
+  },
+  {
+   "text": "The discipline SHALL live in the `guardrails` skill, name no particular agent, and hold on Claude Code (DEC-8, DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "The repository's `AGENTS.md` and the `AGENTS.md` template of `project-setup` SHALL each mandate it in one line.",
+   "in_body": true
+  },
+  {
+   "text": "`project-setup` renders a new project's `AGENTS.md`",
+   "in_body": false
+  },
+  {
+   "text": "it contains the line that points subagent dispatch to `guardrails`",
+   "in_body": false
+  },
+  {
+   "text": "The thresholds that make the subagent and session-hygiene rules checkable SHALL be stated once, as data, in `skills/guardrails/assets/session-thresholds.json`: `fresh_offer_min_tokens` (90000), `compact_offer_tokens` (100000) and `context_warn_tokens` (250000) in absolute tokens, with the `*_percent` keys kept as the fallback when the CLI reports no token count; the idle time that makes a free reset, the longest base report, the most tool calls a spawn may make and still count as a lookup, the order of models from cheapest, and which events make a safe point, a task boundary and a free idle reset.",
+   "in_body": true
+  },
+  {
+   "text": "The navigator SHALL read `usage.context.tokens` first, the percent second, and SHALL print the number it used.",
+   "in_body": true
+  },
+  {
+   "text": "`guardrails` session hygiene SHALL name each key and point to the file; no other file SHALL hold the numbers (D-1; lead-economy DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "navigator decides whether to offer a compaction",
+   "in_body": false
+  },
+  {
+   "text": "it reads `compact_offer_tokens` from the guardrails data file and holds no number of its own",
+   "in_body": false
+  },
+  {
+   "text": "the CLI reports a main-thread context of 110000 tokens",
+   "in_body": false
+  },
+  {
+   "text": "navigator offers a compaction at the next safe point, printing 110000 against `compact_offer_tokens`",
+   "in_body": false
+  },
+  {
+   "text": "the CLI reports no `usage.context.tokens`",
+   "in_body": false
+  },
+  {
+   "text": "navigator falls back to the percent key and its warning says that it did",
+   "in_body": false
+  },
+  {
+   "text": "a contributor searches the skills for `100000`",
+   "in_body": false
+  },
+  {
+   "text": "it occurs in `session-thresholds.json` only",
+   "in_body": false
+  },
+  {
+   "text": "An implementing subagent's report SHALL name, for each gate run, the command, the exit code, the test counts (passed, failed, skipped) and the duration, and SHALL list the narrow checks it ran (lean-delivery DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "a builder ran the project's task gate before reporting",
+   "in_body": false
+  },
+  {
+   "text": "its report names the command, exit code, counts and duration of that run",
+   "in_body": false
+  },
+  {
+   "text": "A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run in the background and be awaited by one completion notice or one blocking wait.",
+   "in_body": true
+  },
+  {
+   "text": "A sleep loop SHALL NOT be used.",
+   "in_body": true
+  },
+  {
+   "text": "A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops and the waits built from `tail` that the `test-control` spec names, and nothing else, SHALL allow a single sleep and any other blocking wait, SHALL fail open on its own error, and its message SHALL offer the foreground first (lean-delivery DEC-12; delivery-economy DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "an agent runs a shell loop that sleeps until a CI run completes",
+   "in_body": false
+  },
+  {
+   "text": "the hook denies it with a message that offers the foreground first",
+   "in_body": false
+  },
+  {
+   "text": "an agent runs one blocking command that waits for CI checks",
+   "in_body": false
+  },
+  {
+   "text": "the hook allows it",
+   "in_body": false
+  },
+  {
+   "text": "The coordinator SHALL read several known files in one call, and reading that would cross more than a few files SHALL go to an exploring subagent.",
+   "in_body": true
+  },
+  {
+   "text": "`guardrails` SHALL state this once, as \"batch the reads\", and `epic-delivery` SHALL cite it (DEC-7, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "the coordinator needs five files it already knows",
+   "in_body": false
+  },
+  {
+   "text": "it reads them in one call",
+   "in_body": false
+  },
+  {
+   "text": "an answer needs reading across many unknown files",
+   "in_body": false
+  },
+  {
+   "text": "the coordinator dispatches an exploring subagent and takes the conclusion back",
+   "in_body": false
+  },
+  {
+   "text": "`guardrails` SHALL hold, in `references/adversarial-reader.md`, the one brief of the adversarial reader, a fresh subagent.",
+   "in_body": true
+  },
+  {
+   "text": "The brief SHALL state every part the requirement *A subagent starts fresh from a brief* asks for: the goal and why (to read the draft in a role and try to break it, so the author can fix it before the recipient reads it, with one line about who receives the piece); the draft as a path; what is already decided (the criteria and the Review profile they were stated from, the attack list its owning skill supplies, and, at a second read, the points already open with the owner, or \"none\"); the no-gos (no rewrite, no proposed wording, no verdict); and the report expected.",
+   "in_body": true
+  },
+  {
+   "text": "The brief SHALL also name the tools the reader may use, taken from the table of recommended tools per activity in `guardrails` (the rows *Read a file or a range* and *Search text*; for code or a repository, the rows for reading code as well; design D-35), and the reference SHALL NOT define a tool list of its own (DEC-12, revised 2026-11-15; design D-28).",
+   "in_body": true
+  },
+  {
+   "text": "What was decided about the piece reaches the reader as criteria and open points: the brief SHALL carry no dossier, no thread and none of the author's reasoning.",
+   "in_body": true
+  },
+  {
+   "text": "The reader SHALL return an assessment, not a verdict: the base report plus the reviewing fields without their verdict, with its findings in order of weight, each naming the criterion it bears on and quoting the draft, and then the criteria it has no finding on.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT give a verdict, a pass, a fail or a score, and SHALL NOT rewrite the draft or propose wording; the author revises and the owner judges.",
+   "in_body": true
+  },
+  {
+   "text": "What it notices that matches no criterion SHALL be returned as a proposed criterion under *Open questions*, not as a finding against a criterion.",
+   "in_body": true
+  },
+  {
+   "text": "No other skill or agent file SHALL copy the brief (generic-task-test-profiles DEC-2, DEC-5, DEC-11; economy-rules DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "the reader sees that an offer goes against the criterion \"every priced deliverable is in scope\"",
+   "in_body": false
+  },
+  {
+   "text": "its report holds a finding that names that criterion and quotes the lines of the offer that show it",
+   "in_body": false
+  },
+  {
+   "text": "the reader notices a weak opening that no criterion covers",
+   "in_body": false
+  },
+  {
+   "text": "it returns it as a proposed criterion under *Open questions*, and attaches it to no criterion",
+   "in_body": false
+  },
+  {
+   "text": "the reader has read a contract draft and has findings on two of four criteria",
+   "in_body": false
+  },
+  {
+   "text": "its report lists the two findings and the two criteria without a finding, and holds no pass, fail, score or approval",
+   "in_body": false
+  },
+  {
+   "text": "the reader has a finding on a draft",
+   "in_body": false
+  },
+  {
+   "text": "its report holds no rewritten passage, and the author revises",
+   "in_body": false
+  },
+  {
+   "text": "a contract draft is read a second time and a finding of the first read was handed to the owner as an open point",
+   "in_body": false
+  },
+  {
+   "text": "the brief lists that criterion as open, with the owner, and the reader does not raise it again",
+   "in_body": false
+  },
+  {
+   "text": "an agent briefs the reader of an offer",
+   "in_body": false
+  },
+  {
+   "text": "the brief names the tools the table of `guardrails` gives for reading prose, and no other",
+   "in_body": false
+  },
+  {
+   "text": "a file under `skills/` or `agents/`, other than `guardrails`' reference, holds the brief's line \"Do not rewrite and do not propose wording\"",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "The same reference SHALL state, once, when the profile applies.",
+   "in_body": true
+  },
+  {
+   "text": "A piece leaves the company when someone outside Meaningfy will read it and it is one of four kinds: an offer or proposal, a contract, a public post, or a client message (a sales message to a partner included).",
+   "in_body": true
+  },
+  {
+   "text": "Other text that is read outside Meaningfy (public documentation, a README, a changelog, release notes) SHALL NOT fall under this requirement.",
+   "in_body": true
+  },
+  {
+   "text": "For such a piece the author SHALL take the criteria from the owning skill's Review profile, adapted to the piece, and draft without waiting for a confirmation; the reader SHALL run before the piece is handed over, and the criteria SHALL go to the owner with the draft and the reader's report.",
+   "in_body": true
+  },
+  {
+   "text": "For an internal piece the agent SHALL state the criteria and the reader SHALL run only on request.",
+   "in_body": true
+  },
+  {
+   "text": "One piece SHALL get one profile: a piece that states scope or price is an offer, whatever its form.",
+   "in_body": true
+  },
+  {
+   "text": "A profile MAY name several reader roles; each role SHALL be read by its own fresh reader in one batch.",
+   "in_body": true
+  },
+  {
+   "text": "An unattended run SHALL start the reader as an attended session does and SHALL NOT send.",
+   "in_body": true
+  },
+  {
+   "text": "The reader's findings SHALL send the work back to the draft, except where the owning skill reserves the change to the owner: a finding on such a point SHALL be handed to the owner as an open point with the reader's quotation.",
+   "in_body": true
+  },
+  {
+   "text": "The findings of the second read SHALL go to the owner with the draft, and no third read is started.",
+   "in_body": true
+  },
+  {
+   "text": "When the owner corrects a criterion, the draft SHALL be revised and read again, the count of reads starting again.",
+   "in_body": true
+  },
+  {
+   "text": "When no reader can be started, the piece SHALL be marked *unread* and SHALL NOT be presented as ready to send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "an agent is asked to write an offer for a client",
+   "in_body": false
+  },
+  {
+   "text": "it states the criteria from `proposal-writing`'s Review profile, drafts at once, and hands the owner the offer with the criteria and the sceptical-buyer reader's report",
+   "in_body": false
+  },
+  {
+   "text": "an offer is drafted for a colleague to comment on, and is not yet to be sent",
+   "in_body": false
+  },
+  {
+   "text": "the reader is not mandatory until the offer is about to go to the client",
+   "in_body": false
+  },
+  {
+   "text": "an agent writes a changelog line or a page of public documentation",
+   "in_body": false
+  },
+  {
+   "text": "no criteria and no adversarial reader are required by this requirement",
+   "in_body": false
+  },
+  {
+   "text": "a scheduled run drafts a follow-up to a client",
+   "in_body": false
+  },
+  {
+   "text": "the run starts the busy-recipient reader, keeps its report with the draft, and sends nothing",
+   "in_body": false
+  },
+  {
+   "text": "a scheduled run drafts three client follow-ups",
+   "in_body": false
+  },
+  {
+   "text": "each draft is read by its own reader, and each is presented with its report or marked *unread*",
+   "in_body": false
+  },
+  {
+   "text": "a profile names two reader roles",
+   "in_body": false
+  },
+  {
+   "text": "two fresh readers read the draft in one batch, each in its role, and both reports go to the author",
+   "in_body": false
+  },
+  {
+   "text": "the second reader still has a finding on an offer that was revised after the first read",
+   "in_body": false
+  },
+  {
+   "text": "the agent hands the owner the draft with that finding and its quotation, and starts no third read",
+   "in_body": false
+  },
+  {
+   "text": "the owner corrects a criterion at hand-over",
+   "in_body": false
+  },
+  {
+   "text": "the draft is revised and read against the corrected criteria, and the count of reads starts again",
+   "in_body": false
+  },
+  {
+   "text": "the agent cannot start a subagent in its session, attended or unattended",
+   "in_body": false
+  },
+  {
+   "text": "it marks the piece *unread*, says so first in its report, hand-over or run note, and does not call the piece ready to send",
+   "in_body": false
+  },
+  {
+   "text": "`guardrails` §5 SHALL own the lead's model: the main session's model is chosen when it starts and never switched mid-way; the mid model leads TINY, SMALL and MEDIUM work, shaping and delivery alike; the large model leads LARGE-and-up planning and any session started for a hard call.",
+   "in_body": true
+  },
+  {
+   "text": "A lead on the mid model that meets a hard call (a decision the PLAN gives no recommendation for, a possible re-shape, or a HIGH or CRITICAL impact result) SHALL spawn one subagent on the large model with a fresh brief for that judgement and SHALL record the decision itself.",
+   "in_body": true
+  },
+  {
+   "text": "`epic-delivery` SHALL point to §5 and not restate the rule, and the hand-over note's Prompt SHALL name the model the next session starts on (lead-economy DEC-1, DEC-4, DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "the lead writes the hand-over note of a SMALL EPIC's stage",
+   "in_body": false
+  },
+  {
+   "text": "its Prompt starts with `Start on sonnet (guardrails §5).`",
+   "in_body": false
+  },
+  {
+   "text": "a sonnet lead meets a decision the PLAN gives no recommendation for",
+   "in_body": false
+  },
+  {
+   "text": "it spawns one opus subagent with a fresh brief for that judgement, and the lead records the `D-n`",
+   "in_body": false
+  },
+  {
+   "text": "a contributor reads `epic-delivery` *The team*",
+   "in_body": false
+  },
+  {
+   "text": "it points to guardrails §5 for the lead's model and states no model per appetite itself",
+   "in_body": false
+  },
+  {
+   "text": "`guardrails` session hygiene SHALL state that a gap longer than the prompt cache's lifetime is a reset point and not a pause to wait in, and that a lead with nothing to do ends its turn; it SHALL name the gap by the key `idle_reset_minutes` in `assets/session-thresholds.json` and SHALL hold no number for it in prose (economy-rules DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a lead has dispatched its workers and awaits their notices",
+   "in_body": false
+  },
+  {
+   "text": "it ends its turn rather than waiting, and the guidance calls a later gap past the cache's lifetime a reset point",
+   "in_body": false
+  },
+  {
+   "text": "a contributor reads `guardrails` §6 for the idle gap",
+   "in_body": false
+  },
+  {
+   "text": "it names `idle_reset_minutes` and no number of minutes",
+   "in_body": false
+  },
+  {
+   "text": "A stage merge inside an EPIC SHALL be a task boundary in `guardrails` session hygiene: the stage's session ends after the merge with its hand-over note committed, and the next stage starts from that note, as `epic-delivery` states (one session runs one stage).",
+   "in_body": true
+  },
+  {
+   "text": "`guardrails` SHALL point to the note's template in `epic-delivery` and SHALL NOT restate it.",
+   "in_body": true
+  },
+  {
+   "text": "No skill, agent or feature SHALL describe a stage merge as a compaction or as a point where the same session goes on, and `rule-learner` SHALL NOT flag a rule that ends the session at a stage merge (stage-sessions; economy-rules DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "a stage of an EPIC is merged and another stage follows",
+   "in_body": false
+  },
+  {
+   "text": "the guidance treats the merge as a task boundary and the next stage starts from the hand-over note",
+   "in_body": false
+  },
+  {
+   "text": "the owner says \"start a fresh session after every stage\" and `rule-learner` drafts it",
+   "in_body": false
+  },
+  {
+   "text": "the approval card carries no session-hygiene warning for it",
+   "in_body": false
+  },
+  {
+   "text": "a file under `skills/`, `agents/`, `docs/` or `tests/features/` says a stage merge is followed by the same session going on",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "The adversarial reader SHALL also run where the owning methodology skill's line places a read at a default workflow phase, whatever the piece's audience (DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "The phase data alone SHALL NOT start it (DEC-15).",
+   "in_body": true
+  },
+  {
+   "text": "The read SHALL run once per workflow run, at the exit of the phase the line names, or at the last phase the run reaches when the run ends earlier, over the phases covered so far (DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "an architecting run stops after `decide`",
+   "in_body": false
+  },
+  {
+   "text": "the read runs at the exit of `decide`, over `use-cases`, `c4` and `decide`",
+   "in_body": false
+  },
+  {
+   "text": "the documentation workflow reaches `cold-read`",
+   "in_body": false
+  },
+  {
+   "text": "the carry-out cold read of `technical-writing` runs, and no adversarial reader is started for that phase",
+   "in_body": false
+  },
+  {
+   "text": "The brief of a phase read SHALL take, for each covered phase, its `criteria.succeeds` and `criteria.fails` as the criteria, plus the attack lines of the owning skill's Review profile when it has one (DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "Besides the draft, it SHALL name each input the criteria are read against as a path, and the reader SHALL open only the draft and those inputs (DEC-16).",
+   "in_body": true
+  },
+  {
+   "text": "The findings SHALL go back to the phase's proponent; the loop's end and the *unread* rule of the existing brief SHALL apply unchanged.",
+   "in_body": true
+  },
+  {
+   "text": "a release's `bump` phase ends with a changelog highlight that states behaviour the release does not have, and the brief names the section and the saved list of merged changes",
+   "in_body": false
+  },
+  {
+   "text": "the reader, briefed from the phase's criteria, quotes the highlight as a finding",
+   "in_body": false
+  },
+  {
+   "text": "the documentation read runs at the exit of `write` with `docs-owed.md`, the change's decisions and the pages it lists as inputs, and a listed page still states the replaced behaviour",
+   "in_body": false
+  },
+  {
+   "text": "the reader quotes the stale passage as a finding against `write`'s `fails` line",
+   "in_body": false
+  },
+  {
+   "text": "the architecting read runs at the exit of `domain` and an ADR lists a single option and no consequences",
+   "in_body": false
+  },
+  {
+   "text": "the reader quotes the ADR against `decide`'s `fails` line",
+   "in_body": false
+  },
+  {
+   "text": "a phase read's brief names a draft and criteria but not the inputs the criteria are read against",
+   "in_body": false
+  },
+  {
+   "text": "the reader reads only the draft and lists each criterion it could not check under open questions",
+   "in_body": false
+  },
+  {
+   "text": "The base report SHALL hold a `Substituted:` line: what was asked, what was delivered instead and why, or \"none\".",
+   "in_body": true
+  },
+  {
+   "text": "A delivery smaller than the task asked for counts as a substitution.",
+   "in_body": true
+  },
+  {
+   "text": "The coordinator SHALL count progress from the work itself, not from a status file (`evidence-scope` DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "a brief asks for a named algorithm on four formats and the subagent delivers a simpler one on three, with all tests green",
+   "in_body": false
+  },
+  {
+   "text": "its report names both the other algorithm and the missing format on the `Substituted:` line",
+   "in_body": false
+  },
+  {
+   "text": "the subagent delivered what was asked",
+   "in_body": false
+  },
+  {
+   "text": "the line reads `Substituted: none`",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The coordinator decides whether a subagent pays",
+  "A subagent starts fresh from a brief",
+  "The subagent's agent and model are the cheapest that fit",
+  "Every subagent returns the base report, extended per purpose",
+  "The work is checked by a second pair of eyes",
+  "The coordinator meets the discipline at session start",
+  "Dispatch and hygiene thresholds are data",
+  "An implementing report is verifiable",
+  "Long commands are awaited without polling",
+  "The coordinator batches its reads",
+  "The adversarial reader has one brief",
+  "The reader runs on what leaves the company",
+  "The lead's model follows the appetite",
+  "An idle gap past the cache's lifetime is a reset point, not a wait",
+  "A stage merge inside an EPIC is a task boundary",
+  "The reader runs where a methodology skill places a phase read",
+  "A phase read's brief carries the phases' criteria and its inputs",
+  "The base report names what was substituted"
+ ],
+ "scenarios": [
+  "A short lookup is not delegated",
+  "Parallel tasks that share files are serialised",
+  "A decision taken only in chat reaches the subagent",
+  "Context already written down is pointed to",
+  "The implementer's definition",
+  "A fixer brief",
+  "The checker is read-only",
+  "A fork states its reason",
+  "The implementer's model",
+  "The team lead's model",
+  "A mismatch is caught",
+  "A workflow names a role",
+  "A reviewer takes the merged pass",
+  "A mechanical search runs on a cheaper model",
+  "An opponent is spawned by name (stage 3)",
+  "A long crawl returns a pointer",
+  "A blocked implementer says so",
+  "An oversized report is flagged",
+  "The adversarial reader's report holds no verdict",
+  "Authored work is checked before it is accepted",
+  "Checks are not run after every step",
+  "A project set up from the template carries the mandate",
+  "A tool reads a threshold",
+  "A compaction offer in tokens",
+  "No token count",
+  "One file holds the numbers",
+  "A gate run in a report",
+  "A polling loop is denied",
+  "A blocking wait is allowed",
+  "Several known files",
+  "Wide reading",
+  "A finding carries its quotation",
+  "A finding outside the criteria",
+  "No verdict",
+  "The reader is asked to improve the text",
+  "A second read",
+  "A reader of an offer",
+  "The brief is copied elsewhere",
+  "An offer",
+  "A draft for internal review",
+  "A changelog line",
+  "An unattended run",
+  "Several drafts in one unattended run",
+  "A profile with two roles",
+  "A finding remains after two reads",
+  "The criteria are corrected after the draft exists",
+  "No reader can be started",
+  "A SMALL EPIC's hand-over",
+  "A hard call on the mid model",
+  "One owner",
+  "The lead has nothing to do",
+  "The number is looked for in prose",
+  "A stage is merged",
+  "A candidate rule that ends the session at each stage",
+  "Old wording returns",
+  "The run ends before the read's phase",
+  "The how-to cold read is not this reader",
+  "A false changelog highlight",
+  "A stale passage in a page the inventory lists",
+  "An ADR with one option",
+  "A brief that names no inputs",
+  "Another method, and a smaller delivery",
+  "Nothing was substituted"
+ ]
+}

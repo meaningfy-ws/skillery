@@ -1,0 +1,137 @@
+{
+ "sentences": [
+  {
+   "text": "Every skill declares one type (methodology, practice, policy or template) in `metadata.type`; the type sets the description cap and the checks that apply, and replaces the retired `invocation` and `posture`.",
+   "in_body": false
+  },
+  {
+   "text": "Created by archiving change skill-types.",
+   "in_body": false
+  },
+  {
+   "text": "Every `skills/<name>/SKILL.md` SHALL declare `metadata.type` as one string listed under `skill_facets.type` in `facets.yaml` (`methodology`, `practice`, `policy`, `template`), names equal to those defined in `requirements.yaml`.",
+   "in_body": true
+  },
+  {
+   "text": "Agents SHALL NOT declare it.",
+   "in_body": true
+  },
+  {
+   "text": "The check `skill_type_declared` (SK-1, blocking once the migration is done) SHALL report a missing or unknown value and an agent's `metadata.type`, naming file and fix; a list is reported once, by the metadata-strings rule (DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a new skill has no `metadata.type`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails, naming its `SKILL.md` and the four allowed values",
+   "in_body": false
+  },
+  {
+   "text": "a skill declares `type: [practice, template]`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with one finding, from the metadata-strings rule, and `skill_type_declared` lists the skill as exempt",
+   "in_body": false
+  },
+  {
+   "text": "an agent declares `metadata.type: practice`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails, naming the agent file and its top-level `type:` as the place for its kind",
+   "in_body": false
+  },
+  {
+   "text": "`facets.yaml` lists `evidence` under `skill_facets.type` and `requirements.yaml` does not",
+   "in_body": false
+  },
+  {
+   "text": "`make test` fails on the two lists of type names",
+   "in_body": false
+  },
+  {
+   "text": "A skill that holds `assets/workflows/*.workflow.json` SHALL be typed `methodology`; `skill_type_declared` SHALL fail otherwise.",
+   "in_body": true
+  },
+  {
+   "text": "A methodology without a workflow file SHALL NOT fail the check; it SHALL appear in the catalogue map's type work list (DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "`estimation`, typed `practice`, gains `assets/workflows/estimate.workflow.json`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails, naming the skill, the workflow file and its type",
+   "in_body": false
+  },
+  {
+   "text": "`rulebook` is typed `methodology` and holds no workflow file",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` passes and the map's type work list names `rulebook`",
+   "in_body": false
+  },
+  {
+   "text": "No skill and no agent SHALL carry `metadata.invocation` or `metadata.posture`; `skill_type_declared` SHALL report each one with the fix \"remove it\".",
+   "in_body": true
+  },
+  {
+   "text": "A skill is a procedure, hidden from the listing, exactly when it carries `disable-model-invocation: true` (DEC-2, DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor copies an old skill with `posture: precise` and `invocation: entry`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with one finding per retired key",
+   "in_body": false
+  },
+  {
+   "text": "`docs/skill-inventory.md` SHALL hold a generated `## Type work list` with two tables: the mixed skills (a skill not typed `template` that holds a `templates/` or `assets/templates/` folder) with their type, and the methodologies with no workflow file.",
+   "in_body": true
+  },
+  {
+   "text": "The work list SHALL NOT fail any check; the existing drift test SHALL keep it current (DEC-6, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "the migration is complete and the map is regenerated",
+   "in_body": false
+  },
+  {
+   "text": "the mixed table lists 13 skills, among them `epic-delivery` as `methodology` and `infrastructure-security` as `policy`",
+   "in_body": false
+  },
+  {
+   "text": "a practice gains `assets/templates/` and the map is not regenerated",
+   "in_body": false
+  },
+  {
+   "text": "the drift test fails",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Every skill declares exactly one type",
+  "A skill that owns a workflow file is a methodology",
+  "Retired keys stay retired",
+  "The catalogue map lists the type work list"
+ ],
+ "scenarios": [
+  "An untyped skill",
+  "Two types at once",
+  "An agent given a skill type",
+  "A fifth name in one file only",
+  "A practice gains a workflow",
+  "A governance methodology without a workflow",
+  "An old template copied",
+  "The mixed skills at the end of the migration",
+  "A template folder added"
+ ]
+}

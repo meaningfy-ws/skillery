@@ -1,0 +1,142 @@
+{
+ "sentences": [
+  {
+   "text": "How the sales skills work from a commercial package: the general rules stay in the skills, each package's prices and terms stay in its own document outside the repository, and every commercial fact in an output names its source.",
+   "in_body": false
+  },
+  {
+   "text": "Each sales skill SHALL work from the user's context, the general commercial rules and the matching package document.",
+   "in_body": true
+  },
+  {
+   "text": "The sales skills are `semantic-consulting-coach`, `proposal-writing` and `decision-package`.",
+   "in_body": true
+  },
+  {
+   "text": "A sales skill SHALL NOT carry any one package's prices, terms or nuances in its own text.",
+   "in_body": true
+  },
+  {
+   "text": "Where the packages live SHALL come from the installation's configuration, and the skill SHALL ask when the installation names no place.",
+   "in_body": true
+  },
+  {
+   "text": "a user starts work on a sale",
+   "in_body": false
+  },
+  {
+   "text": "the skill takes from the user whom the work addresses and what is being sold or proposed, before it reads any package",
+   "in_body": false
+  },
+  {
+   "text": "the user asks for a proposal for a Luxembourg SME client and names the package to offer",
+   "in_body": false
+  },
+  {
+   "text": "the skill reads that package's document, and the offer, stages, prices and perks in the proposal come from it, with the general rules applied",
+   "in_body": false
+  },
+  {
+   "text": "the installation's offer catalogue names the place of the package the user asks for",
+   "in_body": false
+  },
+  {
+   "text": "the skill reads the package document from that place and does not ask where the packages live",
+   "in_body": false
+  },
+  {
+   "text": "the skill needs a package and neither the installation nor the user names where the packages are kept",
+   "in_body": false
+  },
+  {
+   "text": "it asks the user where they live, or for the document itself, and invents no commercial terms",
+   "in_body": false
+  },
+  {
+   "text": "skillery SHALL hold one package template listing the fields every package document fills in, and SHALL NOT hold any package's prices or terms.",
+   "in_body": true
+  },
+  {
+   "text": "When a skill reads a package document, it SHALL name any template field the document lacks instead of filling it in.",
+   "in_body": true
+  },
+  {
+   "text": "the package document the user names has no price and pricing basis",
+   "in_body": false
+  },
+  {
+   "text": "the skill reports the missing field and asks, and does not estimate a price",
+   "in_body": false
+  },
+  {
+   "text": "A skill that writes a commercial fact into an output SHALL name its source: the package document (its name and review date) or the general rules.",
+   "in_body": true
+  },
+  {
+   "text": "A package fact that contradicts a general rule SHALL be raised to the owner, not applied.",
+   "in_body": true
+  },
+  {
+   "text": "a proposal written from a package states a price",
+   "in_body": false
+  },
+  {
+   "text": "the price names the package document and its review date as its source",
+   "in_body": false
+  },
+  {
+   "text": "the package document offers a deliverable free of charge outside presale",
+   "in_body": false
+  },
+  {
+   "text": "the skill stops and asks the owner, and applies neither the package nor the rule silently",
+   "in_body": false
+  },
+  {
+   "text": "The sales agent's offer catalogue SHALL list each offer, its packages, where each package document lives and its status, and SHALL hold no price or price range (DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "the offer catalogue template or its configuration names a price or a price range",
+   "in_body": false
+  },
+  {
+   "text": "it is out of conformance; the price belongs to the package document",
+   "in_body": false
+  },
+  {
+   "text": "No file under `skills/` SHALL state a package's durations, prices or terms; the name of a stage alone is allowed.",
+   "in_body": true
+  },
+  {
+   "text": "Today's package SHALL leave skillery only after the owner confirms its document is placed where offerings live.",
+   "in_body": true
+  },
+  {
+   "text": "a skill file states \"4–6 weeks, calendar-boxed\" or \"1–2 day workshop\" after the change",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails on the no-package-facts test",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Skills work from a package document and the general rules",
+  "Every package document follows one light template",
+  "Every commercial fact names its source",
+  "The offer catalogue indexes the portfolio",
+  "No package's facts stay in skillery"
+ ],
+ "scenarios": [
+  "The user's context is the starting point",
+  "A proposal for a named package",
+  "The installation names where the packages live",
+  "Where the packages live is unknown",
+  "A package without a price",
+  "A proposal states a price",
+  "A package offers a free deliverable",
+  "A price in the catalogue",
+  "A skill restates a duration"
+ ]
+}

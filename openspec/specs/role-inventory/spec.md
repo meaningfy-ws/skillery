@@ -13,8 +13,14 @@ bypasses and kills are added by `role-rules`.
 `skills/guardrails/assets/role-inventory.json` SHALL be the one source, per role, of the model, the
 effort, the agents that have the role, the tools an agent may list, the rules activity, how a spawn
 names it, the command families that may use the sandbox bypass and the commands that are denied. It
-SHALL hold rows for the agents that are not ours: `general-purpose`, `Explore` and forks. Another change
-MAY add entries and rows; a new key SHALL be a logged change of this capability (DEC-12, DEC-17, D-6).
+SHALL hold rows for the agents that are not ours: `general-purpose`, `Explore` and forks.
+
+#### Scenario: The agents that are not ours have rows
+- **WHEN** the inventory is read for `general-purpose`, `Explore` and forks
+- **THEN** it holds rows for them
+
+### Requirement: Another change may add to the inventory
+Another change MAY add entries and rows; a new key SHALL be a logged change of this capability (DEC-12, DEC-17, D-6).
 
 #### Scenario: Another change adds denied commands
 - **WHEN** `delivery-economy` adds an entry with `id`, `match` and `message` to `roles.builder.deny_commands`
@@ -74,8 +80,7 @@ differs from it (DEC-12, D-7).
 Bash against those by Edit and Serena, the sandbox bypasses, whether the rules were present, and the
 warnings of the role rules against the number of spawns, and that names each Opus run outside a role that
 names Opus. A role other than the agent's own SHALL count only when the brief starts with its
-`role: <id>` line. Without the inventory the script SHALL print the other counts and say what it could not
-judge. It SHALL print counts and names only, never prompt or command text (DEC-18, D-12).
+`role: <id>` line.
 
 #### Scenario: An Opus run outside its role
 - **WHEN** a `checker` ran on Opus in the audited sessions
@@ -88,6 +93,14 @@ judge. It SHALL print counts and names only, never prompt or command text (DEC-1
 #### Scenario: The number for the switch
 - **WHEN** an audited EPIC has 40 spawns and 1 warning
 - **THEN** the last line reads `warnings 1 of 40 spawns (2.5 %)`
+
+### Requirement: The audit prints counts and names only
+Without the inventory the script SHALL print the other counts and say what it could not
+judge. It SHALL print counts and names only, never prompt or command text (DEC-18, D-12).
+
+#### Scenario: The audit runs without the inventory
+- **WHEN** the script runs without the inventory
+- **THEN** it prints the other counts and says what it could not judge, with no prompt or command text
 
 ### Requirement: A repository file adapts the inventory
 A repository MAY hold `docs/navigator/role-inventory.json`; a list it gives SHALL replace the
@@ -119,9 +132,7 @@ denied to every subagent (D-6, INV-1).
 In the mode `warn`, the spawn rule SHALL let the spawn run and tell the caller when the agent's row asks
 for a model, or no row names the agent, and the spawn passes none, and when a fork's prompt has no line
 `fork-reason:`. In the mode `deny` it SHALL refuse the same spawns. Each warning SHALL end in
-`[role-rule: spawn-model]`. The mode SHALL change to `deny` only with the audit of one delivered EPIC of
-at least 20 spawns in which the warnings of the spawn and bypass rules stayed under 5 % of the spawns
-(DEC-14, D-10).
+`[role-rule: spawn-model]`.
 
 #### Scenario: A general agent without a model
 - **WHEN** the lead spawns `general-purpose` and passes no model
@@ -134,6 +145,15 @@ at least 20 spawns in which the warnings of the spawn and bypass rules stayed un
 #### Scenario: A fork without a reason
 - **WHEN** the lead forks itself and the prompt has no `fork-reason:` line
 - **THEN** the fork runs and the lead reads that a fork needs a stated reason
+
+### Requirement: The spawn mode changes to deny only on audit evidence
+The mode SHALL change to `deny` only with the audit of one delivered EPIC of
+at least 20 spawns in which the warnings of the spawn and bypass rules stayed under 5 % of the spawns
+(DEC-14, D-10).
+
+#### Scenario: Too many warnings in the audit
+- **WHEN** the audit of a delivered EPIC of at least 20 spawns shows warnings of the spawn and bypass rules at 5 % of the spawns or more
+- **THEN** the mode does not change to `deny`
 
 ### Requirement: The sandbox bypass stays inside the role's command families
 In the mode `warn`, the bypass rule SHALL tell the caller, with the marker `[role-rule: sandbox-bypass]`,
@@ -171,16 +191,19 @@ mode, the denial SHALL become a warning (DEC-17, D-9, D-10, INV-2).
 model `sonnet`, `spawn: named` and the tools listed here: `attacker` with the agent `plan-attacker`
 (Read, Grep, Glob), `gate-reader` with the agent `gate-runner` (Read, Grep, Glob, Skill) and
 `verifier` with the agent `verifier` (Read, Grep, Glob, Bash), the agent `verifier` being the
-agent `checker` renamed, so that `checker` stands in no `agents` list. A plan attack, a gate run and
-a verification SHALL be dispatched by these names and not as general-purpose subagents (DEC-7, D-12).
-
-#### Scenario: A plan attack is dispatched
-- **WHEN** the planner dispatches the attack on a PLAN
-- **THEN** it spawns `plan-attacker`, whose row names the model `sonnet` and the tools Read, Grep and Glob
+agent `checker` renamed, so that `checker` stands in no `agents` list.
 
 #### Scenario: The verifier replaces the checker
 - **WHEN** `make lint` reads the inventory after the rename
 - **THEN** the agent `verifier` stands in the `verifier` row, `checker` stands in no list, and an `Edit` tool in `agents/verifier.md` fails the lint
+
+### Requirement: Opponent roles are dispatched by name (stage 3)
+A plan attack, a gate run and a verification SHALL be dispatched by these names
+and not as general-purpose subagents (DEC-7, D-12).
+
+#### Scenario: A plan attack is dispatched
+- **WHEN** the planner dispatches the attack on a PLAN
+- **THEN** it spawns `plan-attacker`, whose row names the model `sonnet` and the tools Read, Grep and Glob
 
 #### Scenario: A gate run is dispatched
 - **WHEN** the lead dispatches gate run 1
@@ -208,9 +231,7 @@ evidence in the task's report (DEC-10, D-13; stage-sessions DEC-6).
 A role row SHALL carry a non-empty `no_agent_reason` when no `agents/*.md` declares it as its
 `metadata.role` (rows of `skills/guardrails/assets/role-inventory.json`), and the lint check
 `role_agent_or_reason` (BU-4) SHALL report a row without one; it replaces the advisory
-`role_inventory_report`. The `reviewer-merged` role SHALL be played by `code-reviewer`; the
-`gate-run-2` row SHALL keep general-purpose with `spawn: model` and the reason "run inline by the
-planner" (agent-contract DEC-1, DEC-9).
+`role_inventory_report`.
 
 #### Scenario: A new role without an agent or a reason
 - **WHEN** a row `tester` is added that no agent declares and that has no `no_agent_reason`
@@ -219,6 +240,11 @@ planner" (agent-contract DEC-1, DEC-9).
 #### Scenario: The last agent of a role is removed
 - **WHEN** the only agent declaring a role is deleted and the row carries no reason
 - **THEN** `role_agent_or_reason` fails, naming the row
+
+### Requirement: The merged reviewer and gate run 2 have set players
+The `reviewer-merged` role SHALL be played by `code-reviewer`; the
+`gate-run-2` row SHALL keep general-purpose with `spawn: model` and the reason "run inline by the
+planner" (agent-contract DEC-1, DEC-9).
 
 #### Scenario: Gate run 2 has no catalogue agent
 - **WHEN** the lint runs on the `gate-run-2` row, which no agent declares

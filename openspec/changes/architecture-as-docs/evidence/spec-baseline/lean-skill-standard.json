@@ -1,0 +1,229 @@
+{
+ "sentences": [
+  {
+   "text": "Keep every skill to the minimum necessary: a small body read whenever the skill fires, reference prose opened only when a pointer says when and why, and material that costs no context.",
+   "in_body": false
+  },
+  {
+   "text": "The budget (24 KB of body plus references, a 6 KB body target) is enforced by `make validate` with recorded exceptions in `skill-budget.yaml`; the standard itself is written once, in `docs/development/creating-skills.md` § *The lean standard*.",
+   "in_body": false
+  },
+  {
+   "text": "Established by EPIC `lean-skills` (archived 2026-11-16).",
+   "in_body": false
+  },
+  {
+   "text": "A skill's prose (its `SKILL.md` body and its reference files, example code included) SHALL stay within the budget of DEC-2.",
+   "in_body": true
+  },
+  {
+   "text": "Files outside `SKILL.md` and `references/` SHALL NOT count; every file under `references/` counts, whatever its kind.",
+   "in_body": true
+  },
+  {
+   "text": "A skill over the budget SHALL carry a recorded, justified exception, and the catalogue check SHALL fail for a skill over the budget without one.",
+   "in_body": true
+  },
+  {
+   "text": "a change brings a skill's prose over the budget and records no exception",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the skill and its size",
+   "in_body": false
+  },
+  {
+   "text": "a skill is over the budget and records why it must be in `skill-budget.yaml`",
+   "in_body": false
+  },
+  {
+   "text": "the check passes",
+   "in_body": false
+  },
+  {
+   "text": "a skill with a recorded exception is at or under the budget",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and asks for the exception to be removed",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue check SHALL exempt a skill listed as pending in `skill-budget.yaml` from the checks its entry names, until the skill is rewritten.",
+   "in_body": true
+  },
+  {
+   "text": "Only a skill that existed when the standard was introduced SHALL be listed (enforced by review; the lint does not know when a skill was added).",
+   "in_body": true
+  },
+  {
+   "text": "The check SHALL fail for an exemption no longer needed, a name that is not a skill, or a malformed file.",
+   "in_body": true
+  },
+  {
+   "text": "A missing file SHALL mean no skill is listed.",
+   "in_body": true
+  },
+  {
+   "text": "a skill pending for its pointers now passes the pointer check",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and asks for the exemption to be removed",
+   "in_body": false
+  },
+  {
+   "text": "a skill exempt only from the pointer check goes over 24 KB of prose",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails on the budget",
+   "in_body": false
+  },
+  {
+   "text": "the method checks run on a root holding only `skills/foo/SKILL.md`, within budget and without `skill-budget.yaml`",
+   "in_body": false
+  },
+  {
+   "text": "they report no error",
+   "in_body": false
+  },
+  {
+   "text": "Every mention in a `SKILL.md` body of a file in the skill's own `references/` SHALL be one sentence of the form \"Read <file> when <situation>: it adds <what>.\" (grammar in design D-5).",
+   "in_body": true
+  },
+  {
+   "text": "No heading SHALL close the body with a list of references.",
+   "in_body": true
+  },
+  {
+   "text": "The catalogue check SHALL fail for either.",
+   "in_body": true
+  },
+  {
+   "text": "Another skill's references and fenced code SHALL NOT count.",
+   "in_body": true
+  },
+  {
+   "text": "a skill body holds a list item that is only a link to `references/patterns.md` and a topic list",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the skill, the file line and the target",
+   "in_body": false
+  },
+  {
+   "text": "a list item reads \"Read `references/alerting.md` when writing an alert rule: it adds the severity table.\"",
+   "in_body": false
+  },
+  {
+   "text": "the check passes",
+   "in_body": false
+  },
+  {
+   "text": "a skill body cites \"`test-strategy`'s matrix (`references/software.md`)\"",
+   "in_body": false
+  },
+  {
+   "text": "the pointer check ignores it",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/creating-skills.md` SHALL be the only statement of the shape of a skill (its three tiers, the body sections, the sorting of content and the five practices of DEC-11); the method, the template and any skill SHALL link to it.",
+   "in_body": true
+  },
+  {
+   "text": "a skill author looks for how large a skill may be",
+   "in_body": false
+  },
+  {
+   "text": "`creating-skills.md` gives the tiers, 24 KB and 6 KB, and the method's principle 7 links there and states no number of its own",
+   "in_body": false
+  },
+  {
+   "text": "a skill body tells the agent to use an external skill",
+   "in_body": false
+  },
+  {
+   "text": "it says in one sentence what to do when that skill is not installed: offer the install command, and if declined, work without it and say what is lost",
+   "in_body": false
+  },
+  {
+   "text": "A skill SHALL keep Meaningfy-specific rules, house conventions and preferences distilled from reviews or from the owner.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT restate general knowledge that a registered dependency states, nor a fact another skill owns; it SHALL name the dependency or cite the owner instead.",
+   "in_body": true
+  },
+  {
+   "text": "Example code copied from another project SHALL NOT live in a skill; a page for people links to the source.",
+   "in_body": true
+  },
+  {
+   "text": "a skill's passage restates a principle that a registered book rule set states",
+   "in_body": false
+  },
+  {
+   "text": "the passage is removed and the skill names that rule set for it",
+   "in_body": false
+  },
+  {
+   "text": "a skill is rewritten to the lean shape",
+   "in_body": false
+  },
+  {
+   "text": "every catalogue entry and every rule that came from a review or from the owner is still present, under the same id where it had one",
+   "in_body": false
+  },
+  {
+   "text": "an example shows a convention a model cannot infer from general knowledge",
+   "in_body": false
+  },
+  {
+   "text": "a short form of it stays in the skill as reference material",
+   "in_body": false
+  },
+  {
+   "text": "Each rewritten skill SHALL be compared, before against after, by a reader who took no part in the rewrite.",
+   "in_body": true
+  },
+  {
+   "text": "The rewrite SHALL NOT be accepted while that reader finds a Meaningfy-specific rule or distilled preference missing.",
+   "in_body": true
+  },
+  {
+   "text": "the second reader reports a Meaningfy-specific rule present before and absent after",
+   "in_body": false
+  },
+  {
+   "text": "the rule is restored before the skill's rewrite is accepted",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A skill's prose stays within the budget",
+  "Skills waiting for their rewrite are listed, and the list cannot rot",
+  "A pointer to a reference says when to open it",
+  "The lean standard is written once",
+  "A skill holds only what is Meaningfy's own",
+  "A reader who did not make the cuts confirms nothing of ours was lost"
+ ],
+ "scenarios": [
+  "A skill grows past the budget",
+  "A skill with a recorded exception",
+  "An exception that is no longer needed",
+  "A rewritten skill left on the list",
+  "A skill pending for its pointers only grows past the budget",
+  "A catalogue with no list",
+  "A bare reference link",
+  "A pointer at its point of need",
+  "A citation of another skill's reference",
+  "Looking up the budget",
+  "A skill names an external dependency",
+  "Generic knowledge held by a dependency",
+  "A rule that came from a review",
+  "An example of a house convention",
+  "The second reader finds a lost rule"
+ ]
+}

@@ -10,12 +10,7 @@ that keep them honest (inventory coverage, one home per fact, the trigger probes
 ## Requirements
 
 ### Requirement: One discipline, stated once
-The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every
-activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it
-against those criteria, decide, revise), the definition of a test (a criterion agreed before the
-work, a pass or fail result, and its evidence), the six questions (`VAL`, `VER`, `ADQ`, `ROB`, `CLR`,
-`RSK`) and the five stances (verifier, validator, adversary, cold reader, checker) (EPIC DEC-1..DEC-4,
-DEC-7). Other skills SHALL cite these, not restate them.
+The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns four things, two of them the loop every activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it against those criteria, decide, revise) and the definition of a test (a criterion agreed before the work, a pass or fail result, and its evidence) (EPIC DEC-1..DEC-4, DEC-7).
 
 #### Scenario: Looking up what a test is
 - **WHEN** a contributor asks what counts as a test for a contract review
@@ -25,19 +20,29 @@ DEC-7). Other skills SHALL cite these, not restate them.
 - **WHEN** a reviewer reports "this section feels weak" with no criterion
 - **THEN** the skill's rule turns it into a criterion or records it as an opinion, not as a failed test
 
+### Requirement: The questions and stances are owned and cited
+`test-strategy` SHALL also own the other two of its four things, the six questions (`VAL`, `VER`, `ADQ`, `ROB`, `CLR`, `RSK`) and the five stances (verifier, validator, adversary, cold reader, checker) (EPIC DEC-1..DEC-4, DEC-7).
+Other skills SHALL cite the loop, the definition, the six questions and the five stances, not restate them.
+
+#### Scenario: Another skill needs the questions
+- **WHEN** another skill needs the six questions
+- **THEN** it cites them and does not restate them
+
 ### Requirement: Every activity family has a matrix
 `test-strategy` SHALL have one reference per activity family (software, documentation, DevOps, UI,
 shaping, modelling, architecture, generic writing), each a table of question, check with its id,
 technique owner, tool, moment, decided by (a person for every `VAL` row) and status `exists`, `gap`
 or `accepted`, with at least one row for each of the six questions; a `gap` row SHALL name the EPIC
-expected to fill it or "none yet", and an `accepted` row SHALL state why the gap is left open. A
-closed family (requirement *A closed family stays closed*) SHALL hold no `gap` row. A
-`cross-cutting` reference with the same columns MAY hold checks that apply to every family; it is
-exempt from the six-question rule (DEC-6, design D-2; activity-test-profiles DEC-2).
+expected to fill it or "none yet", and an `accepted` row SHALL state why the gap is left open.
 
 #### Scenario: A family with no checks today
 - **WHEN** the UI family is read
 - **THEN** its file lists the six questions, each with a check or a `gap` row naming its EPIC
+
+### Requirement: Closed families and the cross-cutting reference
+A closed family (requirement *A closed family stays closed*) SHALL hold no `gap` row. A
+`cross-cutting` reference with the same columns MAY hold checks that apply to every family; it is
+exempt from the six-question rule (DEC-6, design D-2; activity-test-profiles DEC-2).
 
 #### Scenario: A closed family
 - **WHEN** the documentation family is read after it was closed
@@ -124,16 +129,19 @@ and cite it, never restate it (epic-delivery-test-gates DEC-2).
 - **THEN** lint may be re-run, and no test is
 
 ### Requirement: The gate ladder names each rung's owner and queue
-`test-strategy` SHALL state the gate ladder once, in `references/software.md`. It has four rungs:
+`test-strategy` SHALL state the gate ladder once, in `references/software.md`.
+
+#### Scenario: Where the ladder is stated
+- **WHEN** a reader looks for the gate ladder in `test-strategy`
+- **THEN** it is stated once, in `references/software.md`
+
+### Requirement: The gate ladder has four rungs
+The ladder SHALL have four rungs:
 the narrow check (the builder, each edit, the edited test file and lint, unqueued); the task gate
 (the builder, once per task, the selected tests plus the non-test checks, unqueued except its
 fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates
 (the lead, once per stage and once after the fix pass, queued; where the repository's merge policy
-makes CI the full run, the one after the fix pass is CI's). Heavy lanes SHALL queue where the
-project has the queue (`rdf_persistence_test_control.run_queue`, one lock per user); narrow runs and
-CI SHALL NOT. The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery`
-SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7;
-delivery-economy DEC-9).
+makes CI the full run, the one after the fix pass is CI's).
 
 #### Scenario: A builder's runs
 - **WHEN** a builder reads the ladder before editing
@@ -146,6 +154,13 @@ delivery-economy DEC-9).
 #### Scenario: CI is the full run after the fix pass
 - **WHEN** the repository's merge policy is `merge-on: ci` with `ci-lanes: all`
 - **THEN** the ladder gives the lead no local full gates after the fix pass
+
+### Requirement: Heavy lanes queue and the ladder is cited
+Heavy lanes SHALL queue where the
+project has the queue (`rdf_persistence_test_control.run_queue`, one lock per user); narrow runs and
+CI SHALL NOT. The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery`
+SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7;
+delivery-economy DEC-9).
 
 #### Scenario: CI
 - **WHEN** CI runs a heavy lane
@@ -179,9 +194,7 @@ the Meaningfy Semgrep rules, the ls-lint and checkmake checks, the
 import-contract check and the tester's stateful and contract-driven methods. The software family
 file SHALL cite each with status `exists`, and SHALL hold no row with status `gap → B`. The
 mutation row (`ADQ`, whether the tests bite) SHALL have status `accepted`, with the reason that
-the weekly mutation runs were dropped. A row
-SHALL point to the "Checked by" column of the `cosmic-python` catalogue for the per-rule detail
-and SHALL NOT list rules (harden-checks-and-tests DEC-2, DEC-14, D-35).
+the weekly mutation runs were dropped.
 
 #### Scenario: Do the tests bite
 - **WHEN** a contributor looks up `ADQ` in the software family file
@@ -190,6 +203,10 @@ and SHALL NOT list rules (harden-checks-and-tests DEC-2, DEC-14, D-35).
 #### Scenario: A gap left behind
 - **WHEN** the software family file holds a row with status `gap → B`
 - **THEN** `make validate` fails, naming the row
+
+### Requirement: Software rows point to the catalogue for rule detail
+A row SHALL point to the "Checked by" column of the `cosmic-python` catalogue for the per-rule detail
+and SHALL NOT list rules (harden-checks-and-tests DEC-2, DEC-14, D-35).
 
 #### Scenario: Which rule does Semgrep check
 - **WHEN** a contributor looks up the static rules in the software family file
@@ -268,17 +285,14 @@ D-7, D-17).
 ### Requirement: The generic-writing matrix holds the profiles as rows
 `test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer,
 contract, public post, and message, which covers sales messages), one `VAL` row for the criteria stated before
-drafting, decided by the owner, and one `ROB` row for the adversarial reader, each with status
-`exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as
-technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`,
-`executive-communication`, in that order; design D-38). Every `ROB` row SHALL name, as
-its tool, a fresh subagent briefed per `guardrails`. The `ADQ` row of that file on whether the
-writing checks would catch a bad piece SHALL have status `accepted`, with the reason that this
-work is assessed and reviewed, not tested (DEC-11), and no row of the file SHALL have a `gap`
-status that names `generic-task-test-profiles`. No row SHALL name a reader's role. Where
-`test-strategy`'s SKILL.md or the head of `generic-writing.md` quotes one of these rows or its
-status, the quotation SHALL agree with the row. The profiles SHALL add no question, stance or
-column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC-5, DEC-8).
+drafting, decided by the owner, and one `ROB` row for the adversarial reader.
+
+#### Scenario: Two rows for each profile
+- **WHEN** a contributor reads `generic-writing.md`
+- **THEN** each of the four profiles has one `VAL` row and one `ROB` row
+
+### Requirement: The profile rows carry a status, a check id and an owner
+`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer, contract, public post, and message), that `VAL` row and that `ROB` row each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).
 
 #### Scenario: Looking up the check for a contract
 - **WHEN** a contributor reads the `ROB` rows of `generic-writing.md`
@@ -292,13 +306,25 @@ column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC
 - **WHEN** `generic-writing.md` has no `ROB` row with status `exists` that names `meaningfy-voice`
 - **THEN** `make validate` fails, naming `meaningfy-voice` and `ROB`
 
-#### Scenario: The skill's example for a post
-- **WHEN** a contributor reads the six questions in `test-strategy`'s SKILL.md, column *Example in a post*
-- **THEN** the `ROB` example is the adversarial reader's read and the `ADQ` example says the gap is `accepted`, as the rows of `generic-writing.md` do
+### Requirement: The generic-writing rows name their tool, gaps and no role
+Every `ROB` row SHALL name, as
+its tool, a fresh subagent briefed per `guardrails`. The `ADQ` row of that file on whether the
+writing checks would catch a bad piece SHALL have status `accepted`, with the reason that this
+work is assessed and reviewed, not tested (DEC-11), and no row of the file SHALL have a `gap`
+status that names `generic-task-test-profiles`. No row SHALL name a reader's role.
 
 #### Scenario: A role written into test-strategy
 - **WHEN** a file under `skills/test-strategy/` names a reader's role ("sceptical buyer", "opposing counsel", "stranger scrolling", "busy recipient")
 - **THEN** `make validate` fails, naming the file
+
+### Requirement: Quotations of the generic-writing rows agree with them
+Where `test-strategy`'s SKILL.md or the head of `generic-writing.md` quotes one of these rows or its status, the quotation SHALL agree with the row.
+The profiles SHALL add no question, stance or
+column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC-5, DEC-8).
+
+#### Scenario: The skill's example for a post
+- **WHEN** a contributor reads the six questions in `test-strategy`'s SKILL.md, column *Example in a post*
+- **THEN** the `ROB` example is the adversarial reader's read and the `ADQ` example says the gap is `accepted`, as the rows of `generic-writing.md` do
 
 ### Requirement: A run that is already paid for is not repeated
 `test-strategy` SHALL state three rules beside the gate ladder, once: the seed runs only where

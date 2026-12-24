@@ -1,0 +1,153 @@
+{
+ "sentences": [
+  {
+   "text": "The one build-plane lifecycle doc, `docs/practice/ai-coding/build-lifecycle.md`: the PROJECT and EPIC tiers with one owning skill per step, requirements and use cases as one capability at two depths, and a diagram and responsibility table in the current vocabulary.",
+   "in_body": false
+  },
+  {
+   "text": "Every PROJECT-tier step in `docs/practice/ai-coding/build-lifecycle.md` (Requirements & UC, ADLC, MDLC-lite, project/repo setup) SHALL cite its owning skill(s) by name and path; the doc SHALL NOT restate those skills' rules.",
+   "in_body": true
+  },
+  {
+   "text": "a reader reads the PROJECT-tier ADLC step",
+   "in_body": false
+  },
+  {
+   "text": "the step names `architecture` as its single owning skill (ADRs, C4, UC White/Blue) and does not restate `architecture`'s internal rules",
+   "in_body": false
+  },
+  {
+   "text": "a reader reads the PROJECT-tier MDLC-lite step",
+   "in_body": false
+  },
+  {
+   "text": "the step names `conceptual-modelling` and `linkml-engineering` as owners, cross-checked by `modelling-conventions`, and names MDLC-standalone as a one-line known gap with no owning skill",
+   "in_body": false
+  },
+  {
+   "text": "Every EPIC-tier step (shape the EPIC, derive the PLAN, clarity-gate the PLAN, BDD, TDD, review, archive) SHALL cite exactly one owning skill per step.",
+   "in_body": true
+  },
+  {
+   "text": "The archive step SHALL state that a change is archived only with no open plan drift, or with each deviation recorded in the change, as `spec-stewardship` requires.",
+   "in_body": true
+  },
+  {
+   "text": "a reader reads the \"clarity-gate the PLAN\" EPIC-tier step",
+   "in_body": false
+  },
+  {
+   "text": "the step names `clarity-gate` as the sole owner of the ≥9/10 scoring gate",
+   "in_body": false
+  },
+  {
+   "text": "a reader reads the archive step",
+   "in_body": false
+  },
+  {
+   "text": "it names `spec-stewardship` as owner and says an open plan drift is reconciled or recorded as a deviation before archive",
+   "in_body": false
+  },
+  {
+   "text": "The doc SHALL present Requirements & UC elicitation as a single capability invoked at two depths (deep: White + Blue, feeding ADLC; shallow: White only, feeding the paid decision stage of the package in hand) rather than as a sequential pipeline stage, and SHALL cite the shallow invocation to `skills/semantic-consulting-coach/references/engagement-lifecycle.md` rather than restate its commercial framing.",
+   "in_body": true
+  },
+  {
+   "text": "a reader looks for the deep Requirements & UC invocation",
+   "in_body": false
+  },
+  {
+   "text": "the doc describes White + Blue use-case elicitation feeding ADLC, owned by `architecture`",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks for the shallow (White-only) invocation",
+   "in_body": false
+  },
+  {
+   "text": "the doc points to `engagement-lifecycle.md` for the commercial framing and does not restate Discovery & Onboarding packaging content",
+   "in_body": false
+  },
+  {
+   "text": "`docs/practice/ai-coding/build-lifecycle.md` SHALL open with a single named principle — \"Light steering, heavy agents, cheap verification\" — stating that agents execute and verify while humans steer and decide, and that every gate offers a low-effort artifact-based check.",
+   "in_body": true
+  },
+  {
+   "text": "The principle SHALL cite `guardrails` and `stream-coding` and SHALL NOT expand into a per-step column, maturity model, or approval workflow.",
+   "in_body": true
+  },
+  {
+   "text": "a reader opens `build-lifecycle.md`",
+   "in_body": false
+  },
+  {
+   "text": "the \"Light steering, heavy agents, cheap verification\" principle appears as one paragraph before the tier narrative, citing `guardrails` and `stream-coding`, and no per-step governance column or approval matrix appears anywhere else in the doc",
+   "in_body": false
+  },
+  {
+   "text": "The Mermaid lifecycle diagram and the developer-vs-agent responsibility table SHALL represent EPIC as `proposal.md`, PLAN as `design.md` + `tasks.md`, and the build-loop agents as `epic-planner` (the shaping lead), `team-lead` (the delivery lead), `implementer`, `code-reviewer` and `release-manager` (named-workers-and-legal DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "Neither artifact SHALL reference a single-file `EPIC.md`, a retired agent (`gherkin-writer`, `documenter`), `.claude/memory/epics/`, or `MEMORY.md`-as-truth.",
+   "in_body": true
+  },
+  {
+   "text": "a reader inspects the lifecycle diagram",
+   "in_body": false
+  },
+  {
+   "text": "its EPIC node is labelled `proposal.md` and its PLAN node is labelled `design.md` + `tasks.md`, with no node referencing a single-file `EPIC.md`",
+   "in_body": false
+  },
+  {
+   "text": "a reader inspects the responsibility table",
+   "in_body": false
+  },
+  {
+   "text": "no agent other than `epic-planner`, `team-lead`, `implementer`, `code-reviewer` and `release-manager` is named, and neither `gherkin-writer` nor `documenter` appears",
+   "in_body": false
+  },
+  {
+   "text": "`docs/practice/ai-coding/` SHALL contain exactly one build-plane lifecycle narrative doc (`build-lifecycle.md`), and no file under `docs/practice/ai-coding/` SHALL reference a retired agent (`gherkin-writer`, `documenter`) or a single-file `EPIC.md` model.",
+   "in_body": true
+  },
+  {
+   "text": "the repository is inspected",
+   "in_body": false
+  },
+  {
+   "text": "`docs/practice/ai-coding/` holds no `ai-coding-methodology.md`, `ai-coding-runbook.md`, `ai-coding-setup-guide.md` or `two-tier-methodology.md`",
+   "in_body": false
+  },
+  {
+   "text": "`repo_lint`'s `orphan_agent_references` check runs against `docs/practice/ai-coding/`",
+   "in_body": false
+  },
+  {
+   "text": "it reports zero references to `gherkin-writer` or `documenter` in that directory",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "PROJECT-tier steps each name their owning skills",
+  "EPIC-tier steps each name exactly one owner",
+  "Requirements & UC is documented as one capability at two depths, not a pipeline stage",
+  "The doc states its governance model in one named, up-front principle",
+  "The diagram and responsibility table reflect the current artifact vocabulary and agents",
+  "One build-plane lifecycle doc in docs/practice/ai-coding/"
+ ],
+ "scenarios": [
+  "ADLC step names its owner",
+  "MDLC-lite step names its owners",
+  "Clarity-gate step names its owner",
+  "Archive with open plan drift",
+  "Deep invocation is documented in this doc",
+  "Shallow invocation is a citation, not a restatement",
+  "Governance principle appears once, up front",
+  "Diagram uses current artifact vocabulary",
+  "Responsibility table names no retired agent",
+  "v1 files are absent",
+  "No live doc names a retired agent"
+ ]
+}

@@ -1,0 +1,128 @@
+{
+ "sentences": [
+  {
+   "text": "Define the `modelling-conventions` skill: the shared, representation-agnostic modelling-craft layer in `meaningfy-architecture` reused by the modelling skills the way `cosmic-python` is reused by the build skills.",
+   "in_body": false
+  },
+  {
+   "text": "Governs what the catalogue SHALL ship for generic naming discipline, modelling anti-patterns, and editor-guiding guardrails — including the two load-bearing principles (attributes decoupled into reusable first-class properties; everything identified by a stable URI, implicit by default) — and the rule that representation-specific mechanics stay with the consuming skill.",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL provide a `modelling-conventions` skill in the `meaningfy-architecture` bundle that owns representation-agnostic modelling best-practice: naming discipline, anti-patterns, and the editor-guiding guardrails a modeller follows while working.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL be authored as a reuse layer — declared as a `related_skills` dependency by `conceptual-modelling` and `linkml-engineering` — in the same way `cosmic-python` is reused by the build skills.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT contain representation-specific mechanics (LinkML syntax, UML profiles, OWL axioms); those belong to the consuming skills.",
+   "in_body": true
+  },
+  {
+   "text": "`conceptual-modelling` or `linkml-engineering` needs naming, anti-pattern, or guardrail guidance",
+   "in_body": false
+  },
+  {
+   "text": "it references `modelling-conventions` and does not restate that guidance inline",
+   "in_body": false
+  },
+  {
+   "text": "LinkML-, UML-, or OWL-specific mechanics are proposed for `modelling-conventions`",
+   "in_body": false
+  },
+  {
+   "text": "the boundary rejects them and routes them to the consuming skill that owns that representation",
+   "in_body": false
+  },
+  {
+   "text": "The skill SHALL state, as a load-bearing generic principle, that attributes are decoupled from classes and modelled as reusable, first-class properties, rather than redefined per class.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL present this as representation-agnostic (a property is a citeable concept), leaving the concrete mechanism (e.g. LinkML top-level `slots:`) to the consuming skill.",
+   "in_body": true
+  },
+  {
+   "text": "an attribute of the same meaning appears on more than one class",
+   "in_body": false
+  },
+  {
+   "text": "the principle models it once as a reusable property that classes reference",
+   "in_body": false
+  },
+  {
+   "text": "The skill SHALL state that every modelled element carries a stable identifier (a URI), minted at authoring time and kept implicit by default — made explicit only when a specific value is required — so that formal/semantic artefacts can be generated naturally.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL keep this a principle and delegate the representation-specific identifier mechanics to the consuming skills.",
+   "in_body": true
+  },
+  {
+   "text": "a class or property is added to a model",
+   "in_body": false
+  },
+  {
+   "text": "the convention ensures it is identifiable by a stable URI without requiring an explicit URI literal unless one is needed",
+   "in_body": false
+  },
+  {
+   "text": "The skill SHALL ship to Claude Code from its single source in `skills/` (installed from there, with no committed per-CLI copy), and its body SHALL stay CLI-agnostic.",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` runs over the change",
+   "in_body": false
+  },
+  {
+   "text": "`modelling-conventions` resolves under `meaningfy-architecture` in `bundles.yaml`, the bundle renderings are in sync, and the body-agnosticism gate passes",
+   "in_body": false
+  },
+  {
+   "text": "`modelling-conventions` SHALL state, as a representation-agnostic principle, that a model says where consistency lives: each aggregate has one root that owns its invariants, a value object has no identity of its own, and an invariant across two aggregates is not a model rule.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL name no annotation syntax and no rung of the constraint ladder, which `linkml-engineering` owns.",
+   "in_body": true
+  },
+  {
+   "text": "`conceptual-modelling`'s elicit step SHALL ask the developer for the aggregates, their roots and value objects, and each aggregate's invariants with an example that holds and one that breaks, citing this principle rather than restating it (`model-behaviour` DEC-2, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "an agent models `Order`, `OrderLine`, `Address` and `Customer` with the developer",
+   "in_body": false
+  },
+  {
+   "text": "it asks which class is the aggregate root, treats `Address` as a value object, and asks for at least one invariant with an example that holds and one that breaks",
+   "in_body": false
+  },
+  {
+   "text": "the skills under `skills/` are searched for \"where consistency lives\"",
+   "in_body": false
+  },
+  {
+   "text": "only `modelling-conventions/SKILL.md` states it",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "modelling-conventions is the shared modelling-craft layer",
+  "Attributes are decoupled into reusable properties",
+  "Everything is identified, as implicitly as possible",
+  "Single-source shipping",
+  "State where consistency lives"
+ ],
+ "scenarios": [
+  "A modelling skill needs generic conventions",
+  "Representation-specific detail is proposed for the shared skill",
+  "The same attribute recurs on several classes",
+  "A new class or property is introduced",
+  "The catalogue is validated",
+  "Modelling an ordering domain",
+  "The principle has one home"
+ ]
+}

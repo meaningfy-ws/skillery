@@ -1,0 +1,100 @@
+{
+ "sentences": [
+  {
+   "text": "Curating a vault without breaking it: promoting staged notes after a kind check, and tidying only after an explicit yes, with every move made through the Obsidian CLI.",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-promote` skill SHALL move a note from `00 Inbox/proposed/` into a project's `artefacts/` (in either project home that `vault-conventions` defines) or into `03 Resources/`, only after checking that the note carries `kind`, every property and every section `vault-conventions` requires for that kind.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL name each missing field or section and move nothing when one is missing.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL move by the procedure in `vault-conventions` (Moving and deleting), and SHALL NOT set `memory` or remove `private: true`.",
+   "in_body": true
+  },
+  {
+   "text": "`vault-promote` is asked to move a proposed note that has no `kind`",
+   "in_body": false
+  },
+  {
+   "text": "nothing moves, and the missing field is named",
+   "in_body": false
+  },
+  {
+   "text": "a proposed `assessment` note carries every required property",
+   "in_body": false
+  },
+  {
+   "text": "it moves to the destination the owner confirms, and every wikilink to it still resolves",
+   "in_body": false
+  },
+  {
+   "text": "a proposed `work-shape` note has no Risks section",
+   "in_body": false
+  },
+  {
+   "text": "nothing moves, and the missing section is named",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-tidy` skill SHALL first present a plan listing every move, merge, rename and delete, and every wikilink the plan affects, and SHALL apply the plan only after the owner's explicit yes.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL perform moves, renames and deletes by the procedure in `vault-conventions` (Moving and deleting).",
+   "in_body": true
+  },
+  {
+   "text": "A merge SHALL keep all content of the merged notes in the surviving note.",
+   "in_body": true
+  },
+  {
+   "text": "The plan SHALL flag every move out of `01 Projects/` or `03 Resources/`, because such a note leaves the company memory at the next ingestion run.",
+   "in_body": true
+  },
+  {
+   "text": "The plan SHALL propose moving a non-standing note at a project root into that project's `artefacts/`, and a personal project found in `01 Projects/` into `07 Perso/`.",
+   "in_body": true
+  },
+  {
+   "text": "the owner runs `vault-tidy` and declines its plan",
+   "in_body": false
+  },
+  {
+   "text": "no note is moved, merged or renamed",
+   "in_body": false
+  },
+  {
+   "text": "the plan moves a note from `03 Resources/` to `06 Archive/`",
+   "in_body": false
+  },
+  {
+   "text": "the plan says, before the yes, that the note leaves the company memory at the next run",
+   "in_body": false
+  },
+  {
+   "text": "a project root holds a memo beside its standing files",
+   "in_body": false
+  },
+  {
+   "text": "the plan proposes moving the memo into that project's `artefacts/`",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Promotion checks the kind before a note leaves staging",
+  "Tidying waits for an explicit yes"
+ ],
+ "scenarios": [
+  "A note without a kind stays staged",
+  "A complete note is promoted",
+  "A work shape lacks a required section",
+  "The owner declines the plan",
+  "A move leaves the shared scope",
+  "A loose artefact at a project root"
+ ]
+}

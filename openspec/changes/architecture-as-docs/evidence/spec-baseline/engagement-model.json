@@ -1,0 +1,169 @@
+{
+ "sentences": [
+  {
+   "text": "Meaningfy's commercial engagement model: no gate before a client's first paid purchase, a calendar-boxed Proof of Value with safeguards, build work scoped against Semantic Layer building blocks, repeat business as a plain fact, and commercial facts kept apart from coaching knowledge.",
+   "in_body": false
+  },
+  {
+   "text": "The engagement model SHALL offer two first paid purchases after presale: Discovery & Onboarding (sold in the stages and depths the package document in hand states) and direct-to-build.",
+   "in_body": true
+  },
+  {
+   "text": "A client SHALL be able to buy a build contract directly, without first completing Discovery & Onboarding; direct-to-build's precondition SHALL be an input condition (requirements/use-case elicitation done at the start of the build contract), not a gate.",
+   "in_body": true
+  },
+  {
+   "text": "a client already knows what they want and asks for a build contract without having bought Discovery & Onboarding",
+   "in_body": false
+  },
+  {
+   "text": "the model permits selling the build contract directly, with the use-case elicitation done at the start of that contract",
+   "in_body": false
+  },
+  {
+   "text": "a document states that a build engagement is valid only once Discovery & Onboarding is complete",
+   "in_body": false
+  },
+  {
+   "text": "the document is out of conformance with this requirement and the gate MUST be removed",
+   "in_body": false
+  },
+  {
+   "text": "A stage that a package sells at a fixed price and duration SHALL carry a safeguards mechanism: when agreed outcomes cannot be reached in the agreed duration for reasons outside Meaningfy's control, Meaningfy SHALL signal it and propose one of three options: a scope reduction, a short extension, or a formal stop with partial delivery.",
+   "in_body": true
+  },
+  {
+   "text": "A silent overrun SHALL NOT be an option.",
+   "in_body": true
+  },
+  {
+   "text": "The stage's name, duration and price basis SHALL come from the package document.",
+   "in_body": true
+  },
+  {
+   "text": "stakeholder unavailability, information access problems, late decision-makers, or a reorganisation puts the agreed outcomes of a fixed-frame stage, such as one package's Proof of Value, at risk within the duration its package states",
+   "in_body": false
+  },
+  {
+   "text": "Meaningfy signals this explicitly to the client and proposes one of scope reduction, a short extension, or a formal stop with partial delivery",
+   "in_body": false
+  },
+  {
+   "text": "a document derives a fixed-frame stage's price from man-days or a rate card while its package states another pricing basis",
+   "in_body": false
+  },
+  {
+   "text": "the document is out of conformance; the package's pricing basis wins (DEC-14)",
+   "in_body": false
+  },
+  {
+   "text": "The engagement model SHALL describe build work as Semantic Layer adoption, decomposed into six building blocks — modelling/ontology, software development, data mappings & integration, analytics/BI connections, agentic framework development, and training & capability building.",
+   "in_body": true
+  },
+  {
+   "text": "A commercial project SHALL be able to scope against one block, several, or the whole Semantic Layer; no block SHALL require another to be bought first.",
+   "in_body": true
+  },
+  {
+   "text": "a client requests only training & capability building",
+   "in_body": false
+  },
+  {
+   "text": "the model permits selling that block on its own",
+   "in_body": false
+  },
+  {
+   "text": "a document numbers the building blocks as sequential phases or requires one before another",
+   "in_body": false
+  },
+  {
+   "text": "the document is out of conformance — the blocks are composable and carry no implied order",
+   "in_body": false
+  },
+  {
+   "text": "A client who has closed two or more contracts SHALL be described as a repeat client, stated as a plain fact rather than as a capitalised status label (e.g., \"Partner\") or as a numbered phase (e.g., \"P3\").",
+   "in_body": true
+  },
+  {
+   "text": "Sales/Presales SHALL lead the repeat-client relationship, drawing on `executive-communication` for client-facing messaging.",
+   "in_body": true
+  },
+  {
+   "text": "a client closes a second contract with Meaningfy",
+   "in_body": false
+  },
+  {
+   "text": "the client is described as a repeat client and Sales/Presales leads that relationship — no status is awarded, recorded, or expires",
+   "in_body": false
+  },
+  {
+   "text": "a document uses a capitalised \"Partner\" label or numbers repeat business as a phase",
+   "in_body": false
+  },
+  {
+   "text": "the document is out of conformance with this requirement and MUST state the plain fact instead",
+   "in_body": false
+  },
+  {
+   "text": "`skills/semantic-consulting-coach/references/engagement-lifecycle.md` SHALL state the general commercial rules; a package's stages, durations, prices and terms SHALL live only in its package document.",
+   "in_body": true
+  },
+  {
+   "text": "`engagement-model.md` in the same folder SHALL carry only reusable coaching knowledge and SHALL cite `engagement-lifecycle.md` for general rules rather than restating them.",
+   "in_body": true
+  },
+  {
+   "text": "`engagement-lifecycle.md` is read",
+   "in_body": false
+  },
+  {
+   "text": "it states the free/paid line, the separate execution engagement, direct-to-build without a gate, the safeguards mechanism, the building blocks and the repeat-client rule",
+   "in_body": false
+  },
+  {
+   "text": "`engagement-model.md` is read",
+   "in_body": false
+  },
+  {
+   "text": "it holds the client cognitive states, the state-2 signals, the boundary-holding technique and the engagement-design questions",
+   "in_body": false
+  },
+  {
+   "text": "`engagement-model.md` states a general rule without citing `engagement-lifecycle.md`, or states a package fact",
+   "in_body": false
+  },
+  {
+   "text": "the file is out of conformance and MUST cite the owning reference or the package document instead",
+   "in_body": false
+  },
+  {
+   "text": "a general commercial rule appears in `engagement-model.md` but not in `engagement-lifecycle.md`",
+   "in_body": false
+  },
+  {
+   "text": "the rule MUST be added to `engagement-lifecycle.md` and `engagement-model.md` updated to cite it",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A client's first paid purchase has no gate",
+  "A fixed-frame stage has a safeguards mechanism",
+  "Build work is scoped against composable Semantic Layer building blocks",
+  "Repeat business is a plain fact, not a labelled phase",
+  "Commercial facts and coaching knowledge live in separate coach references"
+ ],
+ "scenarios": [
+  "A client wants to buy a build contract directly",
+  "A gate is found requiring Discovery & Onboarding before build",
+  "The Proof of Value risks running past its agreed duration",
+  "A document anchors the Proof of Value to a man-day or rate-card estimate",
+  "A client wants to buy only the training block",
+  "A document presents the blocks as fixed contract types in a set order",
+  "A client closes their second contract",
+  "A document reintroduces the \"Partner\" label or a P3 phase",
+  "The general rules are complete",
+  "The coaching reference holds coaching only",
+  "The coaching reference states a commercial fact directly",
+  "A commercial fact exists only in the coaching reference"
+ ]
+}
