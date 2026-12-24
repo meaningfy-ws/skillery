@@ -52,8 +52,9 @@ copy their rows.
 
 ## Rules
 
-- **Choosing.** Ask the questions, propose the style, and record it only on the person's yes. Say
-  which of its phases are planned. `project-setup` asks and writes the record at setup.
+- **Choosing.** Ask the questions, propose the style, and record it only on the person's yes. List
+  its phases, each with its owner or marked planned. `project-setup` asks and writes the record at
+  setup.
 - **One owner per phase.** Follow the skill the phase names; its rules are not repeated here.
 - **Planned phases.** Say that no skill owns the phase yet, and stop. Improvise no method.
   The workflow prototype phase applies only when a process to automate is built; otherwise skip it, with no stop.
@@ -92,8 +93,10 @@ Every passage takes a decision id and appends a gate entry.
 
 **`prototype-first`: the fate decision.** `discard` deletes the prototype and keeps the story;
 `drop` deletes it and records why, with no shaping; `promote` takes what was approved into
-engineered realisation. Asked to build before it is recorded: ask for it, build nothing. Only
-`promote` opens the way to a build.
+engineered realisation. Asked to build before it is recorded: ask for it, build nothing. With no
+prototype yet, ask what the tool is for and stay in discovery. Only `promote` opens the way to a
+build. Never offer to skip the prototype or to change the style so as to build: a decision id alone
+does neither.
 
 A promotion needs two approvals, both named in the entry: the business user approves the content,
 the technical owner approves the promotion. One person may hold both roles. With one missing,

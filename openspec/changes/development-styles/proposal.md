@@ -76,8 +76,8 @@ case prompt changed after the baseline run.
 ## Demo
 
 The owner runs the setup interview on the two cases and sees each resolve to its style with its
-phases and their owners; then asks a `prototype-first` project to start building and sees it ask
-for the fate decision first.
+phases and their owners; then asks a `prototype-first` project to build and sees it ask what the
+tool is for, or, once a prototype exists, ask for the fate decision first.
 
 ## Key decisions
 

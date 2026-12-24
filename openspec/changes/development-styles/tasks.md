@@ -61,32 +61,32 @@ a root folder.
 
 ## 3. Stage 3: the neighbours, the rule, the docs
 
-- [ ] 3.1 Point the default tier at the style · D-4 · DEC-7 · small 0
+- [x] 3.1 Point the default tier at the style · D-4 · DEC-7 · small 0
   Files: `assurance-profile/SKILL.md`
   Keep: tiers, levels, questions. Done when: `make lint` passes.
-- [ ] 3.2 End discovery in the fate decision · D-6 · DEC-8 · DEC-11 · DEC-12
+- [x] 3.2 End discovery in the fate decision · D-6 · DEC-8 · DEC-11 · DEC-12
   Files: `product-discovery/SKILL.md`, `product-discovery/assets/prototype-seed.md`, `tests/test_development_style.py`
   Steps: test first: the seed holds `## Fate decision` with D-6's fields and the body no longer asks
   "delete `prototype/`, or keep it"; then steps 4.1 to 4.6 per D-6.
   Keep: one seed form; the prototype loop. Done when: the tests pass.
-- [ ] 3.3 Scope P-0013 · D-7 · DEC-9 · small 0
+- [x] 3.3 Scope P-0013 · D-7 · DEC-9 · small 0
   Files: `docs/rules/P-0013 *.md`
   Steps: `rules.py update`, never a hand edit; `rules.py lint`.
   Keep: `do`, strength. Done when: `load --activity coding` prints it and lint adds no error.
-- [ ] 3.4 Name layers and styles in the docs · DEC-1 · small 0
+- [x] 3.4 Name layers and styles in the docs · DEC-1 · small 0
   Files: `docs/practice/ai-coding/build-lifecycle.md`, `README.md`, `CHANGELOG.md`
   Steps: one short section pointing to the skill; a README row; a CHANGELOG line.
   Keep: the lifecycle's steps. Done when: `make validate` passes.
-- [ ] 3.5 Run the cases again and the demo · D-8 · small 0
+- [x] 3.5 Run the cases again and the demo · D-8 · small 0
   Files: `openspec/changes/development-styles/evidence/trial.md`
-  Steps: the prompts unchanged, the branch's `bundles/` as plugins; then ask the `prototype-first` scaffold to build.
-  Done when: each case gives its expected style and the build is refused pending the fate decision.
+  Steps: the prompts unchanged, the branch's `bundles/` as plugins; ask the scaffold to build, without and with `prototype/`.
+  Done when: D-27's demo holds and each case gives its expected style.
 
 ## Roadmap
 
 - [x] 1.1, 1.2, 1.3, 1.4, 1.5
 - [x] 2.1, 2.2, 2.3, 2.4, 2.5
-- [ ] 3.1, 3.2, 3.3, 3.4, 3.5
+- [x] 3.1, 3.2, 3.3, 3.4, 3.5
 
 ## Verification
 

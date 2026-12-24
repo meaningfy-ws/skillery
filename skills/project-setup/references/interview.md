@@ -6,7 +6,7 @@ groups 3 to 6.
 | Group | Ask (recommended first) |
 |---|---|
 | 1 Identity | name; slug (kebab-case of the name); package (snake_case of the slug; one more per deployable unit, e.g. `<pkg>_dags`) |
-| 1b Style | `development-style`'s questions; *Style* below |
+| 1b Style | *Style* below |
 | 2 Archetype | Q2.1 product, library or doc-only: no default, it gates every later group |
 | 3 Assurance (product, library) | `assurance-profile`'s five questions (lighter: *Style*); the derived tier → `--assurance` |
 | 4 Runtime | Python 3.12, 3.11, 3.13 |
@@ -18,12 +18,11 @@ groups 3 to 6.
 **Style.** Ask everyone, before any technical question; the data is in `development-style`'s
 `assets/`.
 
-- Propose the yes of lowest rank; only on the person's yes, pass `--style <name>`. Name its planned
-  phases.
-- A lighter style gets only the `critical` assurance questions; all no: no `--assurance`. A yes:
-  propose `engineered`; staying lighter needs `--style <name>:<decision-id> --assurance critical`.
-  Offer no later flag its tier refuses.
-- `prototype-first`: a build asked before the fate decision is refused; ask for the decision.
+- Propose the yes of lowest rank; pass `--style <name>` only on the person's yes. With it, list the
+  chosen style's phases in order, each with its owner (`phases.tsv`), planned ones marked.
+- A lighter style gets only the `critical` assurance questions, whatever the archetype; all no: no
+  `--assurance`. A yes: propose `engineered`; lighter needs `--style <name>:<decision-id>`,
+  with `--assurance critical` where taken. Offer no later flag its tier refuses.
 
 **Q2.2, doc-only, mandatory.** Ask its purpose (knowledge base, doc site, ADR log, spec corpus,
 glossary), the elements it needs (docs buckets, `openspec/`, a published site) and what "good"

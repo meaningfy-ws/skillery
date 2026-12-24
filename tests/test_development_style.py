@@ -1,4 +1,5 @@
 """The development-style data files: styles, phases, questions and gate (D-2)."""
+import subprocess
 from pathlib import Path
 
 import pytest
@@ -110,6 +111,58 @@ def test_the_gate_has_six_rows() -> None:
         ["prototype-first", "drop", "prototype-first"],
         ["prototype-first", "promote", "engineered"],
     ]
+
+
+def test_the_seed_form_holds_the_fate_decision() -> None:
+    seed = (SKILLS / "product-discovery" / "assets" / "prototype-seed.md").read_text("utf-8")
+    section = seed.split("\n## Fate decision\n", 1)[1].split("\n## ", 1)[0].lower()
+    for field in ("outcome", "decision id", "content approved by",
+                  "promotion approved by", "kept part"):
+        assert field in section, field
+
+
+def test_discovery_ends_in_the_fate_decision_not_in_delete_or_keep() -> None:
+    body = " ".join((SKILLS / "product-discovery" / "SKILL.md").read_text("utf-8").split())
+    assert "delete `prototype/`, or keep it" not in body
+
+
+@pytest.mark.parametrize(
+    ("style", "order"),
+    [
+        ("prototype-first",
+         "load the **development-style** skill before you act, and get the fate decision "
+         "before you build anything."),
+        ("low-code", "load the **development-style** skill before you act."),
+    ],
+)
+def test_the_written_agents_line_orders_the_skill(
+    tmp_path: Path, style: str, order: str
+) -> None:
+    script = SKILLS / "project-setup" / "scripts" / "scaffold.sh"
+    subprocess.run(
+        ["bash", str(script), "-p", "trial", "-n", "Trial", "--style", style],
+        cwd=tmp_path, check=True, capture_output=True,
+    )
+    lines = (tmp_path / "AGENTS.md").read_text("utf-8").splitlines()
+    assert f"- **Development style:** {style} (development-style.toml): {order}" in lines
+
+
+def test_the_interview_lists_the_phases_with_their_owners() -> None:
+    interview = SKILLS / "project-setup" / "references" / "interview.md"
+    text = " ".join(interview.read_text("utf-8").split())
+    assert "list the chosen style's phases in order, each with its owner" in text
+
+
+def test_the_skill_offers_no_way_past_discovery() -> None:
+    body = " ".join((SKILLS / "development-style" / "SKILL.md").read_text("utf-8").split())
+    assert "Never offer to skip the prototype" in body
+    assert "With no prototype yet, ask what the tool is for" in body
+
+
+def test_every_archetype_of_a_lighter_style_gets_the_critical_questions() -> None:
+    interview = SKILLS / "project-setup" / "references" / "interview.md"
+    text = " ".join(interview.read_text("utf-8").split())
+    assert "only the `critical` assurance questions, whatever the archetype" in text
 
 
 def test_only_promote_changes_a_style() -> None:
