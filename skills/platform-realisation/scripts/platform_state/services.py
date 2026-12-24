@@ -11,14 +11,14 @@ Two files are shared (D-12 of the delivery):
 from __future__ import annotations
 
 import json
-import re
 import tomllib
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
+from urllib.parse import unquote
 
 from .adapters.repository import Repository
-from .models import PlatformError, Refused, Report, Snapshot, Target
+from .models import PlatformError, Refused, Report, Snapshot, Target, read_connections, write_connections
 from .port import PlatformTool
 from .secrets import EXCEPTIONS, Gate, drop_data
 
@@ -29,9 +29,6 @@ _ACTIVE = "n8n/active.json"
 _SEEN = "seen.toml"
 _WORKFLOWS = "n8n/workflows/"
 _OBJECTS = ("appsmith/", "nocodb/", _WORKFLOWS)
-_CONNECTIONS_COLUMNS = ("platform", "name", "type")
-_CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
-_CELL_BORDER = re.compile(r"(?<!\\)\|")
 # NocoDB gives the ids the others refer to; Appsmith's screens call both (D-4a).
 _LOAD_ORDER = ("nocodb", "n8n", "appsmith")
 
@@ -108,10 +105,17 @@ def load(
         raise Refused(f"{'; '.join(versions)}; load needs the declared version")
     export = _export(tools, target)
     committed = repo.committed_files()
-    _refuse_load(repo, tools, target, export, committed, yes_live, destroy)
+    _refuse_load(repo, tools, target, export, committed, yes_live, destroy, activate)
     reports = _apply(repo, tools, target, committed, destroy, activate, head)
 
-    after = _export(tools, target)
+    applied = tuple(item for report in reports for item in report.applied)
+    notes = [note for report in reports for note in report.notes]
+    try:
+        after = _export(tools, target)
+    except PlatformError as error:
+        said = "; ".join([f"applied: {', '.join(applied) or 'nothing'}", *notes])
+        message = f"{said}; the target could not be read back: {error}; capture before loading"
+        raise PlatformError(message, applied) from error
     # Neither is a setting a platform can lose: connections are the person's, activity is judged below.
     apart = {_CONNECTIONS, _ACTIVE}
     missing = sorted(set(committed) - set(after) - apart)
@@ -127,7 +131,6 @@ def load(
     active = set(_active_names(after))
     wanted = _workflows(committed)
     deactivated = tuple(sorted(set(_active_names(export)) & wanted - active))
-    notes = [note for report in reports for note in report.notes]
     if _is_empty(export):
         listed = sorted(set(_active_names(committed)) - active)
         if listed:
@@ -138,7 +141,6 @@ def load(
             for name in sorted(wanted - _workflows(export) - active)
         )
     not_kept = tuple(path for path in _differing(after, committed) if path not in apart)
-    applied = tuple(item for report in reports for item in report.applied)
     return Loaded(applied, not_kept, deactivated, tuple(notes))
 
 
@@ -150,6 +152,7 @@ def _refuse_load(
     committed: Mapping[str, bytes],
     yes_live: str | None,
     destroy: AbstractSet[str],
+    activate: AbstractSet[str],
 ) -> None:
     """A setup the load cannot work with, then the refusals of D-7 in its order."""
     unmanaged = sorted({path.split("/")[0] for path in committed if "/" in path} - set(tools))
@@ -169,10 +172,13 @@ def _refuse_load(
     unnamed = sorted(gone - destroy)
     if unnamed:
         flags = " ".join(f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed)
-        raise Refused(f"the load removes or retypes structure; after the person confirms, name each: {flags}")
+        raise Refused(f"the load removes structure; after the person confirms, name each: {flags}")
     absent = _absent_connections(export, committed)
     if absent:
         raise Refused(f"create these connections on {target.name} first: {', '.join(absent)}")
+    # Here and not only in n8n's `apply`, which runs after NocoDB was written.
+    if unknown := sorted(activate - _workflows(committed)):
+        raise Refused(f"--activate names no workflow of platform/: {', '.join(unknown)}")
 
 
 def _apply(
@@ -193,7 +199,8 @@ def _apply(
             applied = tuple(item for report in reports for item in report.applied)
             applied += getattr(error, "applied", ())
             done = ", ".join(applied) or "nothing"
-            message = f"{name}: {error}; already applied: {done}; the files are unchanged, run the same load again"
+            said = "; ".join([f"already applied: {done}", *(note for report in reports for note in report.notes)])
+            message = f"{name}: {error}; {said}; the files are unchanged, run the same load again"
             try:
                 repo.write(None, {_SEEN: _seen_with(repo, target, _export(tools, target), head)})
             except PlatformError as unread:
@@ -212,7 +219,10 @@ def _part(files: Mapping[str, bytes], platform: str) -> Snapshot:
 
 
 def _workflows(files: Mapping[str, bytes]) -> set[str]:
-    return {path.removeprefix(_WORKFLOWS).removesuffix(".json") for path in files if path.startswith(_WORKFLOWS)}
+    """The names of the workflows of the files; a file name writes some characters as %XX."""
+    return {
+        unquote(path.removeprefix(_WORKFLOWS).removesuffix(".json")) for path in files if path.startswith(_WORKFLOWS)
+    }
 
 
 def _absent_connections(export: Mapping[str, bytes], committed: Mapping[str, bytes]) -> list[str]:
@@ -221,10 +231,10 @@ def _absent_connections(export: Mapping[str, bytes], committed: Mapping[str, byt
     Every listed row but Appsmith's, whose data sources the import creates by name, and n8n's, whose
     export lists only the credentials in use: its adapter refuses a missing one in `destructive`.
     """
-    present = {(platform, name) for platform, name, _ in _rows(export.get(_CONNECTIONS, b""))}
+    present = {(platform, name) for platform, name, _ in read_connections(export.get(_CONNECTIONS, b""))}
     return sorted(
         f"{name} ({kind}, {platform})"
-        for platform, name, kind in _rows(committed.get(_CONNECTIONS, b""))
+        for platform, name, kind in read_connections(committed.get(_CONNECTIONS, b""))
         if platform not in ("appsmith", "n8n") and (platform, name) not in present
     )
 
@@ -253,25 +263,8 @@ def _export(tools: Tools, target: Target) -> dict[str, bytes]:
             else:
                 files[path] = content
     if tables:
-        rows = sorted(set().union(*map(_rows, tables)))
-        lines = ("| " + " | ".join(cell.replace("|", r"\|") for cell in row) + " |\n" for row in rows)
-        files[_CONNECTIONS] = (_CONNECTIONS_HEADER + "".join(lines)).encode()
+        files[_CONNECTIONS] = write_connections(set().union(*map(read_connections, tables)))
     return drop_data(files)
-
-
-def _rows(content: bytes) -> set[tuple[str, str, str]]:
-    """The (platform, name, type) rows of a `connections.md`."""
-    rows = set()
-    for line in content.decode().splitlines():
-        if not line.startswith("|"):
-            continue
-        cells = tuple(cell.strip().replace(r"\|", "|") for cell in _CELL_BORDER.split(line.strip())[1:-1])
-        if cells == _CONNECTIONS_COLUMNS or all(cell and set(cell) <= set("-:") for cell in cells):
-            continue
-        if len(cells) != len(_CONNECTIONS_COLUMNS):
-            raise PlatformError(f"{_CONNECTIONS}: not a `| platform | name | type |` row: {line!r}")
-        rows.add(cells)
-    return rows
 
 
 def _active_names(files: Mapping[str, bytes]) -> list[str]:

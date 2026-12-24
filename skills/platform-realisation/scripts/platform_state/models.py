@@ -9,6 +9,9 @@ from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
 _PLACEHOLDER = re.compile(r"\$\{((?:n8n\.url|nocodb\.url)|(?:nocodb\.(?:base|table|view)|connection):[^}]+)\}")
+_CONNECTIONS_COLUMNS = ("platform", "name", "type")
+_CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
+_CELL_BORDER = re.compile(r"(?<!\\)\|")
 
 
 class Refused(Exception):
@@ -76,6 +79,31 @@ class Report:
 def normalise(data: object) -> bytes:
     """The one byte form of an object: sorted keys, two-space indent, UTF-8."""
     return (json.dumps(data, sort_keys=True, indent=2, ensure_ascii=False) + "\n").encode()
+
+
+def write_connections(rows: Iterable[tuple[str, str, str]]) -> bytes:
+    """`connections.md` from (platform, name, type) rows, sorted; a bar in a cell is escaped."""
+    lines = []
+    for row in sorted(rows):
+        if any(cell.splitlines() not in ([], [cell]) for cell in row):
+            raise PlatformError(f"the connection name {row[1]!r} holds a line end: rename it on the platform")
+        lines.append("| " + " | ".join(cell.replace("|", r"\|") for cell in row) + " |\n")
+    return (_CONNECTIONS_HEADER + "".join(lines)).encode()
+
+
+def read_connections(content: bytes) -> set[tuple[str, str, str]]:
+    """The (platform, name, type) rows of a `connections.md`."""
+    rows = set()
+    for line in content.decode().splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = tuple(cell.strip().replace(r"\|", "|") for cell in _CELL_BORDER.split(line.strip())[1:-1])
+        if cells == _CONNECTIONS_COLUMNS or all(cell and set(cell) <= set("-:") for cell in cells):
+            continue
+        if len(cells) != len(_CONNECTIONS_COLUMNS):
+            raise PlatformError(f"connections.md: not a `| platform | name | type |` row: {line!r}")
+        rows.add(cells)
+    return rows
 
 
 def require_unique_names(kind: str, named: Iterable[tuple[str, str]]) -> None:

@@ -80,9 +80,15 @@ class Repository:
             for name, content in {**(captured or {}), **others}.items():
                 (staged / name).parent.mkdir(parents=True, exist_ok=True)
                 (staged / name).write_bytes(content)
-            if folder.exists():
-                folder.rename(Path(scratch) / "old")
-            staged.rename(folder)
+            old = Path(scratch) / "old"
+            try:
+                if folder.exists():
+                    folder.rename(old)
+                staged.rename(folder)
+            except BaseException:  # an interrupt too: leaving `scratch` would delete the old folder
+                if old.exists() and not folder.exists():
+                    old.rename(folder)
+                raise
 
     def _git(self, *args: str, may_fail: bool = False) -> bytes:
         try:

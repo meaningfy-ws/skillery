@@ -21,7 +21,7 @@ CLI_EXPORT = json.loads((SAVED / "cli-export-record-loan.json").read_text())
 CREDENTIAL = json.loads((SAVED / "api-list-credentials.json").read_text())["data"][0]
 WORKFLOW_FILE = "n8n/workflows/record-loan.json"
 A_IDS = {"base": "piwjwi0ahfl3syz", "table": "m9lssh4p86ipmfa", "credential": "1hIWgMpARyTrsCRc"}
-HEADING = "# Connections\n\n| platform | name | type |\n|---|---|---|\n"
+HEADING = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 
 
 class NocoDB(port.ReferenceSource):
@@ -516,3 +516,40 @@ def test_a_failed_import_reports_what_was_applied_and_reactivates():
     assert failure.value.applied == ("removed workflow/old",)
     assert fake.workflows[CLI_EXPORT["id"]]["active"] is True
     assert not fake.files
+
+
+def test_destructive_refuses_two_workflows_with_one_id_before_any_write():
+    fake = empty_instance()
+    one = exported()
+    copy_of = json.loads(one.files[WORKFLOW_FILE]) | {"name": "copy"}
+    files = {**one.files, "n8n/workflows/copy.json": models.normalise(copy_of)}
+
+    with pytest.raises(models.Refused, match="carry one id"):
+        tool(fake).destructive(target(), models.Snapshot(files))
+    assert fake.writes == []
+
+
+@pytest.mark.parametrize("unreachable", [False, True], ids=["activate fails", "n8n stops answering"])
+def test_a_failed_reactivation_says_how_to_start_the_workflow_again(unreachable):
+    fake = FakeN8n([CLI_EXPORT | {"active": True}])
+    fake.import_fails = True
+    fake.unactivatable = {CLI_EXPORT["name"]}
+    adapter = tool(fake)
+    snapshot = exported()
+    run = adapter._run
+
+    def down(*args):
+        raise OSError("down")
+
+    def deactivating_import(argv):
+        if "import:workflow" in argv:
+            fake.workflows[CLI_EXPORT["id"]]["active"] = False
+            if unreachable:
+                adapter._request = down
+        return run(argv)
+
+    adapter._run = deactivating_import
+
+    with pytest.raises(models.PlatformError, match=f"--activate {CLI_EXPORT['name']}") as failure:
+        adapter.apply(target(), snapshot, set(), set())
+    assert "import:workflow failed" in str(failure.value)

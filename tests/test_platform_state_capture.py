@@ -1,6 +1,7 @@
 """`capture` and `drift` on fake platforms and a real git repository (D-3, DEC-2, DEC-3, INV-2)."""
 
 import json
+from pathlib import Path
 
 import pytest
 from platform_fake import FakeGate, FakeTool, commit, connections_table, files_of, git, make_repository
@@ -260,3 +261,20 @@ def test_another_version_than_declared_warns_and_continues(world):
 def test_a_folder_that_is_not_a_git_repository_is_a_setup_error(tmp_path, world):
     with pytest.raises(models.PlatformError, match="git"):
         services.capture(Repository(tmp_path), world.tools, world.target, FakeGate())
+
+
+def test_an_interrupt_while_the_folders_are_swapped_keeps_platform(tmp_path, monkeypatch):
+    world = World(tmp_path / "repo").captured()
+    before = files_of(world.root)
+    rename = Path.rename
+
+    def interrupted(path, target):
+        if path.name == "new":
+            raise KeyboardInterrupt
+        return rename(path, target)
+
+    monkeypatch.setattr(Path, "rename", interrupted)
+
+    with pytest.raises(KeyboardInterrupt):
+        world.repo.write({}, {})
+    assert files_of(world.root) == before

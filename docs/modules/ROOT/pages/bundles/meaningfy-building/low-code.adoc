@@ -7,7 +7,9 @@ of a folder, so it can be rebuilt on new servers. Writing that copy onto the pla
 _load_.
 
 This way of working is new and experimental. It has not yet been tried from start to end by
-someone who did not build it, so tell us where it stops or confuses you.
+someone who did not build it. Where it stops or confuses you, tell the agent
+_"report this to skillery"_, or open an issue at
+https://github.com/meaningfy-ws/skillery/issues.
 
 == Before you start
 
@@ -23,8 +25,9 @@ Appsmith CE v2.8.3, NocoDB 2026.12.0, n8n 3.6.8.
 your files) before you open Claude Code:
 ** Appsmith: an e-mail and a password to sign in, as `APPSMITH_EMAIL` and `APPSMITH_PASSWORD`;
 ** NocoDB: an API token, as `NOCODB_TOKEN`;
-** n8n: an API key, as `N8N_API_KEY`, and a way for the agent to run n8n's own commands on the
-machine where n8n runs.
+** n8n: an API key, as `N8N_API_KEY`, and a command that runs n8n's own program on the machine
+where n8n runs, working from the computer you work on. With n8n in Docker it has the form
+`docker exec <container name> n8n`. Tell the agent the command when it asks about your platforms.
 
 Never type a password or key into the chat or into a file.
 
@@ -52,7 +55,7 @@ and which is live, and the variable names each one uses. Give the names only, ne
 or keys.
 
 The agent asks a few questions and waits for your yes before it records the choice. It then works
-with you through these steps: the story, the use cases, the model with examples, setting up the
+with you through these steps: project setup, the story, the use cases, the model with examples, setting up the
 platforms, building, checking from end to end, running it, and a later review of whether to stay
 low-code. Screens and workflows are shown to you one at a time on the platform itself.
 

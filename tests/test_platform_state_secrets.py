@@ -294,3 +294,93 @@ def test_capture_stops_before_the_platforms_when_the_gate_cannot_run(tmp_path):
 def test_an_empty_repository_has_nothing_to_scan(tmp_path):
     make_repository(tmp_path / "repo")
     secrets.Gate(Scanner()).check({}, None)
+
+
+@pytest.mark.parametrize("value", [f"{SECRET}{{{{ x }}}}", f"{{{{ x }}}}-{SECRET}", f"={SECRET} {{{{ x }}}}"])
+def test_a_literal_beside_an_expression_is_refused(value):
+    refusal({"token": value})
+
+
+@pytest.mark.parametrize("value", ["Bearer {{ appsmith.store.token }}", "=Basic {{ $env.AUTH }}", "{{a}}:{{b}}"])
+def test_an_authorisation_scheme_beside_an_expression_is_allowed(value):
+    check({"token": value})
+
+
+def test_a_literal_in_an_object_under_a_secret_name_is_refused():
+    assert "token.nested.value" in refusal({"token": {"nested": {"value": SECRET}}})
+
+
+def test_a_credential_reference_of_a_node_is_allowed():
+    check({"nodes": [{"credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}}}]})
+
+
+@pytest.mark.parametrize(
+    ("path", "data"),
+    [
+        (WORKFLOW, {"connections": {"Get token": {"main": [[{"node": "Save", "type": "main", "index": 0}]]}}}),
+        (
+            "nocodb/schema.json",
+            {"bases": {"Secret Santa": {"tables": {"Tokens": {
+                "table_name": "Tokens",
+                "columns": [{"title": "Owner", "uidt": "SingleLineText"}],
+                "views": {"Password resets": {"type": "grid", "columns": [{"column": "Owner"}]}},
+            }}}}},
+        ),
+        (
+            "appsmith/equipment.json",
+            {"schema": {"__root_schema__": {"children": {"password": {"label": "Password"}}}}},
+        ),
+    ],
+)
+def test_a_name_a_person_gave_an_object_is_not_a_secret_name(path, data):
+    check(data, path)
+
+
+def widget(**properties):
+    """An application file holding one widget with `properties`."""
+    canvas = {"children": [{"widgetName": "Table1", **properties}]}
+    return {"pageList": [{"unpublishedPage": {"layouts": [{"dsl": canvas}]}}]}
+
+
+@pytest.mark.parametrize(
+    "properties",
+    [
+        {"primaryColumns": {"token": {"id": "token", "label": "token", "columnType": "text"}}},
+        {"columnNameMap": {"token": "Token"}},
+        {"columnTypeMap": {"password": {"type": "text", "format": ""}}},
+        {"template": {"passwordInput": {"widgetName": "passwordInput", "type": "INPUT_WIDGET_V2"}}},
+    ],
+    ids=lambda properties: next(iter(properties)),
+)
+def test_a_name_a_person_gave_inside_a_widget_is_not_a_secret_name(properties):
+    check(widget(**properties), "appsmith/equipment.json")
+
+
+def test_a_secret_name_inside_a_column_of_a_widget_is_still_refused():
+    data = widget(primaryColumns={"token": {"menuItems": {"apiKey": SECRET}}})
+
+    assert "primaryColumns.token.menuItems.apiKey" in refusal(data, "appsmith/equipment.json")
+
+
+@pytest.mark.parametrize(
+    ("path", "data"),
+    [
+        (WORKFLOW, {"nodes": [{"name": "Get token", "parameters": {"url": "https://example.org"}}]}),
+        ("n8n/active.json", ["Get token"]),
+        ("nocodb/schema.json", {"bases": {"b": {"tables": {"t": {"columns": [
+            {"title": "token", "uidt": "SingleSelect", "options": [{"title": "password"}]},
+        ]}}}}}),
+        ("appsmith/equipment.json", {
+            "datasourceList": [{"name": "token service", "pluginId": "restapi-plugin"}],
+            "actionList": [{"unpublishedAction": {"name": "getToken", "actionConfiguration": {"body": "{}"}}}],
+        }),
+    ],
+)
+def test_a_typed_name_held_as_a_value_or_a_list_entry_is_not_a_secret_name(path, data):
+    check(data, path)
+
+
+def test_a_secret_name_inside_a_named_object_is_still_refused():
+    data = {"bases": {"Tokens": {"tables": {"Keys": {"meta": {"apiKey": SECRET}}}}}}
+
+    assert "bases.Tokens.tables.Keys.meta.apiKey" in refusal(data, "nocodb/schema.json")
