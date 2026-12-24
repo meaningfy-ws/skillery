@@ -1,2 +1,10 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,refines
 UC-W18,Programming partner and team lead,draft,,,,checked,make check-specs,architecture/use-cases/programming-partner-and-team-lead/spec.md,
+UC-W1,Vault work,draft,,,,checked,make check-specs,architecture/use-cases/vault-work/spec.md,
+UC-W2,Life coach and personal growth,draft,,,,checked,make check-specs,architecture/use-cases/life-coach-and-personal-growth/spec.md,
+UC-W3,Secretary,draft,,,,checked,make check-specs,architecture/use-cases/secretary/spec.md,
+UC-W4,Planning across horizons,draft,,,,checked,make check-specs,architecture/use-cases/planning-across-horizons/spec.md,
+UC-W5,Quick companion on the go,draft,,,,checked,make check-specs,architecture/use-cases/quick-companion-on-the-go/spec.md,
+UC-W6,DevOps engineer,draft,,,,checked,make check-specs,architecture/use-cases/devops-engineer/spec.md,
+UC-W7,Sales assistant,draft,,,,checked,make check-specs,architecture/use-cases/sales-assistant/spec.md,
+UC-W8,Proposals and formal offers,draft,,,,checked,make check-specs,architecture/use-cases/proposals-and-formal-offers/spec.md,
