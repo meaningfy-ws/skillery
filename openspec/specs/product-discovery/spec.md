@@ -232,14 +232,17 @@ On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-pl
 holding: the medium; the model classes and example instances used; each field the screens needed that
 an imported model lacks, sent to the fit test (`skills/living-specification/SKILL.md#fit-test-and-ride-along`);
 the prototype's commit; the fate decision with its id, both approvals and the kept part; and the
-user's approval and date (DEC-10). A model imported from another repository stays unchanged; a wanted
-field that a model of this repository lacks, drafted or drafted onto, SHALL be added to that model
-with the user's quote, then checked and shown in a new diagram.
+user's approval and date (DEC-10).
 
 #### Scenario: A field the model lacks goes to the fit test
 - **GIVEN** a model imported from another repository and a screen field that none of its classes carries
 - **WHEN** the seed is written
 - **THEN** the field is listed in the seed as sent to the fit test of `living-specification`
+
+### Requirement: A wanted field is added only to the repository's own model
+A model imported from another repository stays unchanged; a wanted field that a model of this
+repository lacks, drafted or drafted onto, SHALL be added to that model with the user's quote, then
+checked and shown in a new diagram.
 
 #### Scenario: A repository's own model takes a wanted field
 - **GIVEN** a model of this repository and a field the user wants on a screen that no model class carries
