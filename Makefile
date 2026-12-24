@@ -93,7 +93,7 @@ mods:
 	node --test 'mods/*/*.test.mjs'
 	for m in mods/*/; do if [ -f $$m/tsconfig.json ]; then sh tools/mod_types.sh $${m%/} || exit 1; fi; done
 
-# skill-inventory = regenerate the catalogue map docs/modules/ROOT/pages/skill-inventory.adoc (skills and agents by
+# skill-inventory = regenerate the catalogue map architecture/modules/architecture/pages/catalogue-map.adoc (skills and agents by
 # bundle and by facet, bundle requirements, relations), derived from each SKILL.md, each agent,
 # bundles.yaml and facets.yaml. Freshness enforced by tests/test_skill_inventory.py (`make test`).
 skill-inventory:

@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
+  full name is now `meaningfy-core:executive-communication` (was
+  `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires
+  `meaningfy-consulting`. `meaningfy-sales` still does.
+
 ## [5.2.0] - 2026-12-24
 
 A repository can now take a development style, so that a prototype does not become the product
@@ -74,7 +81,7 @@ run `make install` once, because `make validate` now builds the site.
 
 - From a third cold read: the sales page has numbered steps from lead to contract; no page calls a sales run read-only; each bundle page verifies after the last install command, and building has one path for a new repository and one for an existing one; `meaningfy-building` shows as optional for architecture; optional dependencies of core are marked; CONTRIBUTING says how to clone, try and check a change; the glossary defines the basic terms; the build pages agree the PLAN is gated while shaping.
 - The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
-- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/modules/ROOT/pages/glossary.adoc); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
+- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/modules/ROOT/pages/bundles/glossary.adoc); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
 - Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
 - `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
   install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
@@ -1552,7 +1559,7 @@ five-lens review set, the full checklist).
   thinking partners that design a system or build a domain model with you, saying what they think
   and plan before each step; `proposal-writer` (in `meaningfy-sales`) turns a client's requirements
   into a proposal or offer email. All three are `experimental`.
-- **[`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc):** every feature still to build, which use
+- **`docs/future-features.md`:** every feature still to build, which use
   cases it serves, the material it needs, and the change that will build it. It replaces the roadmap
   in `docs/catalogue-architecture.md`.
 - **Voice channel placeholders** in `meaningfy-voice` (`references/channels/`: LinkedIn, blog,
@@ -1561,7 +1568,7 @@ five-lens review set, the full checklist).
   (UC-W23) and content creation for LinkedIn and blogs (UC-W24); every skill now serves at least one
   use case.
 - **The use-case catalogue** (`use-cases/`, 21 White use cases) and its gap map
-  [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc): what the catalogue serves today, by area and status.
+  [`docs/use-cases.md`](docs/modules/ROOT/pages/development/use-case-gap-map.adoc): what the catalogue serves today, by area and status.
 - **Four `area` facet values:** `operations`, `business`, `legal`, `design`.
 - **[`docs/catalogue-architecture.md`](docs/modules/ROOT/pages/development/catalogue-architecture.adoc):** the catalogue's model, where
   each part lives, and the proposed target bundles, agent roster and roadmap.

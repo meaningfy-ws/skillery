@@ -16,6 +16,40 @@ The catalogue runs on *Claude Code*. You need https://docs.claude.com/claude-cod
 Each command block below says where you type it: *in a terminal*, or *in Claude Code* (in a
 running session).
 
+=== Operating systems
+
+|===
+| Part | On Windows, compared with Linux and macOS | What to know on Windows
+
+| The delivery-lead scripts of `epic-delivery` and `meaningfy-git-workflow`
+| Untested
+| Native Windows means Git Bash with CPython. No automated check runs them on Windows.
+
+| Running `rules.py` of `rulebook`
+| Differs
+| Type `python` where other systems type `python3`.
+
+| The external-skill commands of step 4
+| Differs
+| They use POSIX-shell syntax: in PowerShell run `+$env:DO_NOT_TRACK=1+` once, then each command without its `+DO_NOT_TRACK=1+` prefix.
+
+| The scheduled `rule-steward` report
+| Differs
+| Task Scheduler instead of cron. The Windows form of its read rule is untested.
+
+| The scheduled morning note of `vault-daily`
+| Differs
+| Task Scheduler instead of cron. The Windows form is untested.
+
+| The project commands that run `make` and `python3`, in projects and in this repository
+| Untested
+| No page gives a Windows form.
+
+| The automated checks of this repository
+| Untested
+| Every GitHub workflow runs on Linux only.
+|===
+
 === Step 1 — Check Node
 
 In a terminal:
@@ -82,9 +116,9 @@ same root `VERSION`.
 | ...want to see, while you work, which change you are on and which skills run (a mod, no skills)
 |===
 
-`meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` and `meaningfy-devops`
-require `meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
-xref:skill-inventory.adoc[catalogue map] lists every bundle's requirements.
+`meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` requires
+`meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
+xref:architecture:catalogue-map.adoc[catalogue map] lists every bundle's requirements.
 
 In Claude Code:
 
@@ -114,9 +148,9 @@ In Claude Code:
 ----
 
 Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*, and that each
-bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 17 / 2,
-`meaningfy-consulting` 3 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
-`meaningfy-building` 18 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
+bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 18 / 2,
+`meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
+`meaningfy-building` 19 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
 `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
@@ -218,7 +252,8 @@ bundles you installed and the bundles they require (for example `meaningfy-build
 `meaningfy-architecture`). These skills inform reasoning only; the `skill-orchestration` skill names
 which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the
 commit Meaningfy read and turns the installer's telemetry off with `+DO_NOT_TRACK=1+`; that is
-POSIX-shell syntax, so in PowerShell set the variable first.
+POSIX-shell syntax, so in PowerShell run `+$env:DO_NOT_TRACK=1+` once, then each command without its
+`+DO_NOT_TRACK=1+` prefix.
 
 // GENERATED:dependencies:external-skills-claude
 

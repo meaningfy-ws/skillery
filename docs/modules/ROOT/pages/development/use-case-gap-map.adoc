@@ -1,4 +1,4 @@
-= Use cases
+= Use case gap map
 
 // GENERATED: by `python -m tools.skill_inventory` (or `make skill-inventory`).
 // DO NOT hand-edit. Source: architecture/use-cases/*/ (spec.md, catalogue.yaml) and facets.yaml.

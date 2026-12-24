@@ -6,7 +6,8 @@ owner: {name: Meaningfy, email: info@meaningfy.ws}
 description: Meaningfy company-wide skills, agents, methodologies, and engineering standards for working with LLM agents consistently
 bundles:
   - name: meaningfy-core
-    description: "Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration)"
+    description: "Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration)"
+    audience: all
     skills:
       - technical-writing
       - explanatory-writing
@@ -25,17 +26,19 @@ bundles:
       - systematic-debugging
       - verification-before-completion
       - skill-orchestration
+      - executive-communication
     agents: [technical-writer, adversarial-reader]
     mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first]
   - name: meaningfy-consulting
-    description: "The advisory role: semantic-technologies coaching, the Decision Package, and executive communication"
+    description: "The advisory role: semantic-technologies coaching and the Decision Package"
+    audience: business
     skills:
       - semantic-consulting-coach
       - decision-package
-      - executive-communication
     agents: []
   - name: meaningfy-sales
     description: "The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent"
+    audience: business
     skills:
       - proposal-writing
       - estimation
@@ -48,6 +51,7 @@ bundles:
     requires: [meaningfy-consulting]
   - name: meaningfy-architecture
     description: "The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL)"
+    audience: technical
     skills:
       - architecture
       - conceptual-modelling
@@ -58,6 +62,7 @@ bundles:
     agents: [system-architect, conceptual-modeller]
   - name: meaningfy-building
     description: "The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release)"
+    audience: technical
     skills:
       - product-discovery
       - development-style
@@ -82,21 +87,23 @@ bundles:
     requires: [meaningfy-architecture]
   - name: meaningfy-devops
     description: "The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer"
+    audience: technical
     skills:
       - infrastructure-operations
       - stack-operations
       - service-reliability
       - infrastructure-security
     agents: [devops-engineer, ops-watch, infra-reviewer]
-    requires: [meaningfy-consulting]
   - name: meaningfy-legal
     description: "The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation"
+    audience: business
     skills:
       - contract-practice
     agents: [lawyer]
     mods: [lawyer-refusals]
   - name: vault-assistant
     description: "The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory"
+    audience: business
     skills:
       - vault-setup
       - vault-conventions
@@ -110,6 +117,7 @@ bundles:
     agents: []
   - name: meaningfy-navigator
     description: "Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop)"
+    audience: technical
     skills: []
     agents: []
     mods: [navigator]

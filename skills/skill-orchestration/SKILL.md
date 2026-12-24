@@ -42,8 +42,8 @@ Goal: "which skill for preparing a negotiation?"
    column 3 as written there, and apply the preference of column 4.
 4. A row with no external help means the Meaningfy skill alone.
 
-- Read `references/meaningfy-core.md` when the goal is writing, documentation, voice, git, guardrails, rules, testing or debugging: it adds the rows for that bundle.
-- Read `references/meaningfy-consulting.md` when the goal is advising, strategy, a decision, an executive message or managing a team: it adds the rows for that bundle.
+- Read `references/meaningfy-core.md` when the goal is writing, documentation, voice, an executive message, git, guardrails, rules, testing or debugging: it adds the rows for that bundle.
+- Read `references/meaningfy-consulting.md` when the goal is advising, strategy, a decision or managing a team: it adds the rows for that bundle.
 - Read `references/meaningfy-sales.md` when the goal is selling, positioning or marketing: it adds the rows for that bundle.
 - Read `references/meaningfy-architecture.md` when the goal is system design, domain or schema modelling: it adds the rows for that bundle.
 - Read `references/meaningfy-building.md` when the goal is planning, writing, reviewing or releasing code: it adds the rows for that bundle.

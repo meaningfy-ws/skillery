@@ -6,7 +6,7 @@ any project. Runs on **Claude Code**; the other CLI's distribution is retired, s
 [`docs/environment/opencode-retired.md`](docs/modules/ROOT/pages/environment/opencode-retired.adoc).
 
 **Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/modules/ROOT/pages/bundles/index.adoc)
-lists them all. Terms: [glossary](docs/modules/ROOT/pages/glossary.adoc).
+lists them all. Terms: [glossary](docs/modules/ROOT/pages/bundles/glossary.adoc).
 
 ## What this is
 
@@ -34,20 +34,20 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 
 ## What's inside
 
-65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
+66 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
-[`docs/skill-inventory.md`](docs/modules/ROOT/pages/skill-inventory.adoc) (a generated map + tables, not hand-maintained).
+the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).
 
 <!-- GENERATED:bundle:table -->
 | Bundle | Skills | What it holds | Also needs |
 |---|---|---|---|
-| [**meaningfy-core**](docs/modules/ROOT/pages/bundles/meaningfy-core/index.adoc) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
-| [**meaningfy-consulting**](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc) | `semantic-consulting-coach` · `decision-package` · `executive-communication` | The advisory role: semantic-technologies coaching, the Decision Package, and executive communication. | — |
+| [**meaningfy-core**](docs/modules/ROOT/pages/bundles/meaningfy-core/index.adoc) | `technical-writing` *(workflow)* · `explanatory-writing` · `writing-antipatterns` · `meaningfy-voice` · `live-conversation` · `meaningfy-git-workflow` · `guardrails` · `skillery-feedback` · `rulebook` · `rule-learner` · `rule-steward` · `corpus-repository` · `test-strategy` · `test-driven-development` · `systematic-debugging` · `verification-before-completion` · `skill-orchestration` · `executive-communication` | Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, executive communication (decision requests and reports), your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration). | — |
+| [**meaningfy-consulting**](docs/modules/ROOT/pages/bundles/meaningfy-consulting/index.adoc) | `semantic-consulting-coach` · `decision-package` | The advisory role: semantic-technologies coaching and the Decision Package. | — |
 | [**meaningfy-sales**](docs/modules/ROOT/pages/bundles/meaningfy-sales/index.adoc) | `proposal-writing` · `estimation` · `sales-pipeline-custody` · `sales-accounts` · `sales-qualification` · `sales-conversations` · `sales-operations` *(workflow)* | The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent. | `meaningfy-consulting` |
 | [**meaningfy-architecture**](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc) | `architecture` *(workflow)* · `conceptual-modelling` *(workflow)* · `modelling-conventions` · `linkml-engineering` · `formal-reasoning` · `living-specification` | The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL). | optional: `meaningfy-building`, to keep decision records |
 | [**meaningfy-building**](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) | `product-discovery` · `development-style` · `epic-planning` *(workflow)* · `epic-delivery` *(workflow)* · `epic-portfolio-review` · `session-retrospective` · `spec-stewardship` · `clarity-gate` · `bdd-gherkin` · `meaningfy-code-review` · `stage-check` · `cosmic-python` · `design-by-contract` · `test-suite-care` · `ui-testing` · `project-setup` · `assurance-profile` · `ci-cd-delivery` · `meaningfy-release` *(workflow)* | The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release). | `meaningfy-architecture` |
-| [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | `meaningfy-consulting` |
+| [**meaningfy-devops**](docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc) | `infrastructure-operations` *(workflow)* · `stack-operations` · `service-reliability` · `infrastructure-security` | The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer. | — |
 | [**meaningfy-legal**](docs/modules/ROOT/pages/bundles/meaningfy-legal/index.adoc) | `contract-practice` *(workflow)* | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. | — |
 | [**vault-assistant**](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc) | `vault-setup` · `vault-conventions` · `vault-project` · `vault-resume` · `vault-capture` · `vault-promote` · `vault-tidy` · `vault-planning` · `vault-daily` | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory. | — |
 | [**meaningfy-navigator**](docs/modules/ROOT/pages/bundles/meaningfy-navigator/index.adoc) | the `navigator` mod | Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop). | — |
@@ -60,7 +60,7 @@ with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-rev
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
-[catalogue map](docs/modules/ROOT/pages/skill-inventory.adoc).
+[catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc).
 
 **Workers.** An agent with a persona name is a *worker*: it walks the workflow of its primary skill,
 a skill marked *(workflow)* above, and each workflow has one lead worker
@@ -208,13 +208,12 @@ Start at your bundle's page: it has a worked example for each main job.
 | Where | What | Read it when… |
 |---|---|---|
 | [`docs/bundles/`](docs/modules/ROOT/pages/bundles/index.adoc) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
-| [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
+| [`docs/use-cases/`](docs/modules/ROOT/pages/use-cases/index.adoc) | every use case by audience and area: when to use it, what you get and what to start | you want to know what the catalogue can do for you |
 | [`docs/practice/ai-coding/`](docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc) | the build-plane lifecycle + the OpenSpec runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`development-style`](skills/development-style/SKILL.md) | the three development styles (`engineered`, `prototype-first`, `low-code`) and the gate between them | you're choosing how a repository will be built, or whether a prototype becomes a product |
 | [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
 | [`docs/practice/ai-consulting/`](docs/modules/ROOT/pages/practice/ai-consulting/advisory-runbook.adoc) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
 | [`docs/practice/roles-and-raci.md`](docs/modules/ROOT/pages/practice/roles-and-raci.adoc) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
-| [`docs/practice/philosophy/`](docs/modules/ROOT/pages/practice/philosophy/art-of-coding-with-an-llm.adoc) | the mindset behind it all | you want the *why* |
 
 ### Develop
 
@@ -223,9 +222,8 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | Where | What | Read it when… |
 |---|---|---|
 | [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
-| [`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
-| `docs/practice/engineering-standards/` | [testing standard](docs/modules/ROOT/pages/practice/engineering-standards/testing-standard.adoc), [project structure](docs/modules/ROOT/pages/practice/engineering-standards/project-structure.adoc), [coding prompt](docs/modules/ROOT/pages/practice/engineering-standards/coding-prompt.adoc) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+| [`docs/practice/engineering-standards/`](docs/modules/ROOT/pages/practice/engineering-standards/index.adoc) | which skill owns each engineering standard; the code rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the engineering standards |
 
 *Contributors and bot owners*
 
@@ -246,7 +244,7 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 skillery/
 ├── skills/        # flat: skills/<skill>/  (bundles group them in bundles.yaml)
 ├── agents/        # thin wrappers (no knowledge), each shipped with its primary skill's bundle
-├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map, future features
+├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map
 ├── use-cases/     # one White use case per file: what the catalogue serves (the golden thread's root)
 ├── openspec/      # live OpenSpec instance + forked `meaningfy` schema (skillery runs the spine on itself)
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)

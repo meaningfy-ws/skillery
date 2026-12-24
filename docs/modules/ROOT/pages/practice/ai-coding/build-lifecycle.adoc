@@ -326,7 +326,7 @@ tripwire) and the command→skill map in xref:development/workflows.adoc#command
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-git-workflow/SKILL.md[`meaningfy-git-workflow`]
 
 | *Testing taxonomy / data / CI lanes*
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] (narrated in xref:practice/engineering-standards/testing-standard.adoc[engineering-standards/testing-standard.md])
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] (narrated in xref:practice/engineering-standards/index.adoc[engineering standards])
 
 | *CD / deploy*
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`]

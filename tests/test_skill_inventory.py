@@ -1,10 +1,11 @@
-"""Codegen-freshness gate for docs/modules/ROOT/pages/skill-inventory.adoc — same pattern as
+"""Codegen-freshness gate for the catalogue map and the other generated views — same pattern as
 tools/bundle_gen's gate: regenerate and diff against the committed
 file, so a skill/bundle change without regeneration fails the build."""
 
 from pathlib import Path
 
 import pytest
+import yaml
 
 from tools import skill_inventory
 
@@ -16,10 +17,10 @@ def test_real_repo_generation_is_noop():
 
 
 def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
-    docs = ("index", "use-cases", "later", "glossary", "skill-inventory", "new-area/page", "development/index",
+    docs = ("index", "use-cases/index", "later", "bundles/glossary", "new-area/page", "development/index",
             "environment/setup", "practice/index", "practice/ai-sales/services/x", "bundles/index", "bundles/b/index",
             "bundles/b/guide")
-    architecture = ("index", "artefacts", "decisions/adr-0002-b", "decisions/adr-0001-a")
+    architecture = ("index", "artefacts", "catalogue-map", "decisions/adr-0002-b", "decisions/adr-0001-a")
     for root, pages in ((skill_inventory.PAGES_DIR, docs), (skill_inventory.ARCHITECTURE_PAGES_DIR, architecture)):
         for page in pages:
             path = tmp_path / root / f"{page}.adoc"
@@ -29,8 +30,7 @@ def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
     assert entries == [
         "* xref:index.adoc[]",
         "* xref:bundles/index.adoc[]",
-        "** xref:glossary.adoc[]",
-        "** xref:skill-inventory.adoc[]",
+        "** xref:bundles/glossary.adoc[]",
         "** xref:bundles/b/index.adoc[]",
         "*** xref:bundles/b/guide.adoc[]",
         "* xref:practice/index.adoc[]",
@@ -45,10 +45,11 @@ def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
         "* xref:later.adoc[]",
         "* xref:architecture:index.adoc[]",
         "** xref:architecture:artefacts.adoc[]",
+        "** xref:architecture:catalogue-map.adoc[]",
         "** Decisions",
         "*** xref:architecture:decisions/adr-0001-a.adoc[]",
         "*** xref:architecture:decisions/adr-0002-b.adoc[]",
-        "* xref:use-cases.adoc[]",
+        "* xref:use-cases/index.adoc[]",
     ]
 
 
@@ -170,7 +171,7 @@ def test_use_cases_render_groups_by_area_in_facet_order():
         {"id": "UC-W1", "title": "A", "area": "personal", "status": "missing", "file": "UC-W1-a.md",
          "primary_actor": "owner", "served_by": {}, "confidence": "high / low", "question": ""},
     ]
-    text = skill_inventory.render_use_cases(ucs, facets)
+    text = skill_inventory.render_gap_map(ucs, facets)
     assert text.index("== coding") < text.index("== personal")
     assert "== legal" not in text  # an area with no use case gets no table
     home = f"link:{skill_inventory.GITHUB}/blob/develop/architecture/use-cases"
@@ -430,7 +431,7 @@ def _bundle_repo(root, pages=()):
         (root / "agents" / f"{name}.md").write_text(
             f"---\ntype: {type_}\ndescription: {name} helps. More.\nskills:\n  - write\n"
             "metadata:\n  purpose: content\n---\nbody\n", encoding="utf-8")
-    bundle = {"skills": [], "agents": []}
+    bundle = {"audience": "technical", "skills": [], "agents": []}
     (root / "bundles.yaml").write_text(yaml.safe_dump({"name": "market", "owner": {"name": "o", "email": "o@x"},
                                                        "description": "d", "bundles": [
         {**bundle, "name": "meaningfy-core", "description": "The basics", "skills": ["write", "typed"],
@@ -524,11 +525,97 @@ def test_home_page_lists_every_bundle_by_the_head_of_its_description(tmp_path):
     assert home.startswith("Intro.") and "\nold\n" not in home
     assert "* xref:bundles/top/index.adoc[`top`]: Top (also needs `mid`)\n" in home
     assert "* xref:bundles/modded/index.adoc[`modded`]: Only a mod (not a role)\n" in home
-    role = {"description": "The role: much, detail.", "requires": [], "skills": ["s"], "mods": []}
+    role = {"description": "The role: much, detail.", "audience": "technical", "requires": [], "skills": ["s"],
+            "mods": []}
     mod = {**role, "description": "Do this: with hooks, and more.", "skills": [], "mods": ["m"]}
     assert skill_inventory.render_home_roles({"a": role, "b": mod}) == (
+        ".Technical\n"
         "* xref:bundles/a/index.adoc[`a`]: The role\n"
         "* xref:bundles/b/index.adoc[`b`]: Do this: with hooks (not a role)\n")
+
+
+def _groups(text, technical, business):
+    """The parts of `text` under the technical and the business heading."""
+    head, _, rest = text.partition(technical)
+    first, _, second = rest.partition(business)
+    assert rest and second, text
+    return first, second
+
+
+def _audiences(root):
+    """_bundle_repo with core for all, `mid` business and the rest technical."""
+    repo = _bundle_repo(root, _ALL)
+    register = repo / "bundles.yaml"
+    doc = yaml.safe_load(register.read_text(encoding="utf-8"))
+    doc["bundles"][0]["audience"], doc["bundles"][1]["audience"] = "all", "business"
+    register.write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
+    return repo
+
+
+@pytest.mark.parametrize("output, technical, business", [
+    (skill_inventory.HOME_PAGE, ".Technical\n", ".Business and operations\n"),
+    (f"{skill_inventory.BUNDLES_DIR}/index.adoc", "== Technical\n", "== Business and operations\n"),
+    (skill_inventory.NAV_OUTPUT, "** Technical\n", "** Business and operations\n"),
+])
+def test_bundle_lists_group_by_audience(tmp_path, monkeypatch, output, technical, business):
+    monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
+    repo = _audiences(tmp_path)
+    (repo / skill_inventory.HOME_PAGE).write_text("// GENERATED:bundle:roles\n// /GENERATED\n", encoding="utf-8")
+    text = dict(skill_inventory._outputs(repo))[output].split("== Requirements")[0]
+    first, second = _groups(text, technical, business)
+    for name, groups in (("meaningfy-core", (True, True)), ("mid", (False, True)), ("top", (True, False)),
+                         ("modded", (True, False))):
+        link = f"xref:bundles/{name}/index.adoc"
+        assert (first.count(link), second.count(link)) == tuple(map(int, groups)), name
+
+
+_AREAS = {"area": {"coding": "c", "sales": "s"}}
+_AGENTS = {"boss": {"type": "lead"}, "hand": {"type": "delegated"}}
+_AUDIENCE_BUNDLES = [{"name": "tech", "audience": "technical", "skills": ["x"], "agents": ["boss", "hand"]},
+                     {"name": "biz", "audience": "business", "skills": ["y"], "agents": []},
+                     {"name": "base", "audience": "all", "skills": ["z"], "agents": []}]
+
+
+def _uc(title, status="covered", area="coding", **served):
+    return {"id": "UC-W1", "title": title, "area": area, "status": status, "file": f"{title}/spec.md",
+            "trigger": f"the {title} moment", "success_guarantee": f"the {title} result", "served_by": served}
+
+
+def test_use_case_view_groups_by_audience():
+    ucs = [_uc("led", agents=["boss"], skills=["y"]), _uc("handed", agents=["hand"]), _uc("sold", area="sales",
+           skills=["y"]), _uc("shared", skills=["z"]), _uc("absent", "missing", skills=["x"]),
+           _uc("orphan", "missing", area="sales")]
+    text = skill_inventory.render_use_case_view(ucs, _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
+    technical, rest = _groups(text, "\n== Technical\n", "\n== Business and operations\n")
+    business, unserved = rest.split("\n== Not yet served\n")
+    assert [u in technical for u in ("led", "handed", "sold", "shared", "absent", "orphan")] == [
+        True, True, False, True, True, False]
+    assert [u in business for u in ("led", "handed", "sold", "shared", "absent", "orphan")] == [
+        False, False, True, True, False, False]
+    assert "orphan" in unserved and "=== sales" in unserved
+    assert "| The led moment\n| The led result\n| `+claude --agent tech:boss+`\n" in technical
+    assert "| the `hand` agent of `tech`\n" in technical
+    assert "| the `y` skill of `biz`\n" in business
+    assert "| The absent moment\n| The absent result\n| not yet available\n" in technical
+    assert "| not yet available\n" in unserved
+
+
+def test_catalogue_map_draws_one_small_diagram_per_bundle():
+    bundles = skill_inventory._bundles(REPO)
+    text = skill_inventory.generate(REPO)
+    diagrams = [block.split("\n....")[0] for block in text.split("[mermaid]\n....\n")[1:]]
+    assert len(diagrams) == len(bundles) + 1  # and the requirements
+    assert all(sum("-->" in line or "-.->" in line or "==>" in line for line in d.splitlines()) <= 40
+               for d in diagrams)
+    assert "== Relations" not in text and "== Map" not in text
+    assert "== By facet" in text
+
+
+def test_practice_page_draws_one_diagram_per_workflow_file():
+    files = list((REPO / "skills").glob("*/assets/workflows/*.workflow.json"))
+    page = dict(skill_inventory._bundle_outputs(REPO))[skill_inventory.PRACTICE_PAGE]
+    assert page.count("[mermaid]") == len(files)
+    assert 'n0["drivers"] --> n1["use-cases"]' in page
 
 
 def test_a_bundle_without_a_page_fails_the_drift_gate(tmp_path, monkeypatch):

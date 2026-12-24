@@ -202,55 +202,55 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 6. Stage 6: the site for two readers
 
-- [ ] 6.1 Add the audience key · D-16 · DEC-3
+- [x] 6.1 Add the audience key · D-16 · DEC-3
   Files: `bundles.yaml`, `tools/bundle_gen/gen.py`, `tests/test_bundle_gen.py`
   Steps: test first (a missing or unknown value fails); add the key by `inputs/analysis.md` section 4.
   Keep: bundle membership. Done when: `make bundles` passes.
-- [ ] 6.2 Group the role list, the chooser and the menu by audience · D-16 · D-10 · DEC-3
+- [x] 6.2 Group the role list, the chooser and the menu by audience · D-16 · D-10 · DEC-3
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`
   Steps: tests first (each of the three has a technical and a business group; an `all` bundle is in both); change `render_home_roles`, `render_chooser` and the menu output.
   Keep: every role and bundle once per group. Done when: the drift test passes.
-- [ ] 6.3 Split the use-case view in two · D-16 · DEC-3
+- [x] 6.3 Split the use-case view in two · D-16 · DEC-3
   Files: as 6.2
   Steps: tests first (the user view, `pages/use-cases/index.adoc`, shows trigger, success guarantee and start line (D-16) by audience and area, and "not yet available" for a `missing` one; the gap map is `pages/development/use-case-gap-map.adoc`); add the two outputs.
   Keep: one source, the use case files (INV-4). Done when: the drift test passes.
-- [ ] 6.4 Draw one diagram per bundle · DEC-8
+- [x] 6.4 Draw one diagram per bundle · DEC-8
   Files: as 6.2
   Steps: test first (no diagram above 40 edges; the two large ones gone); change `render_map` and `render_relations`; the map's page is `architecture/modules/architecture/pages/catalogue-map.adoc`.
   Keep: the facet tables. Done when: the drift test passes.
-- [ ] 6.5 Explain agents, bots and workflows on the practice page · DEC-8
+- [x] 6.5 Explain agents, bots and workflows on the practice page · DEC-8
   Files: as 6.2, and `docs/modules/ROOT/pages/practice/index.adoc`
   Steps: test first (one mermaid per workflow file); add the renderer; write the short text from `inputs/analysis.md` section 2.
   Keep: nothing the analysis marks inferred. Done when: the drift test passes.
-- [ ] 6.6 Move `executive-communication` to core · D-15 · DEC-2
+- [x] 6.6 Move `executive-communication` to core · D-15 · DEC-2
   Files: `bundles.yaml`, `tests/test_bundle_gen.py`, `CHANGELOG.md`
   Steps: test first (devops resolves with no `meaningfy-consulting`); move the skill; drop the devops `requires`; the breaking line; `make bundles`; `make skill-inventory`.
   Keep: sales requires consulting. Done when: the test and `make bundles` pass.
-- [ ] 6.7 Correct the two pages that name the old requirement · DEC-2 · small 4
+- [x] 6.7 Correct the two pages that name the old requirement · DEC-2 · small 4
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-devops/index.adoc`, `docs/modules/ROOT/pages/environment/setup.adoc`
   Steps: remove "Requires meaningfy-consulting" from the first and the install order from the second.
   Keep: the other requirements. Done when: `grep -rn meaningfy-consulting` on the devops page's folder lists nothing.
-- [ ] 6.8 Add the operating systems table · DEC-3 (delta `user-documentation`) · small 25
+- [x] 6.8 Add the operating systems table · DEC-3 (delta `user-documentation`) · small 25
   Files: `docs/modules/ROOT/pages/environment/setup.adoc`
   Steps: one table from `inputs/analysis.md` section 6: both, differs, untested.
   Keep: "untested" where no run exists. Done when: the build passes.
-- [ ] 6.9 Delete the philosophy page · DEC-7 · small 0
+- [x] 6.9 Delete the philosophy page · DEC-7 · small 0
   Files: `docs/modules/ROOT/pages/practice/philosophy/` (removed), the register
   Steps: delete; drop its register row.
   Keep: other practice pages. Done when: the page is gone and the register names no missing page.
-- [ ] 6.10 Move the glossary under Bundles · DEC-6 · small 0
+- [x] 6.10 Move the glossary under Bundles · DEC-6 · small 0
   Files: `docs/modules/ROOT/pages/bundles/glossary.adoc`, `tools/skill_inventory.py`, `tests/test_skill_inventory.py`
   Steps: `git mv`; test first for the generated link; change it.
   Keep: the 43 terms. Done when: the drift test passes.
-- [ ] 6.11 Delete future features and point the lint at the roadmap · DEC-4
+- [x] 6.11 Delete future features and point the lint at the roadmap · DEC-4
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `openspec/roadmap.yaml`
   Steps: fixture first (a `partial` use case whose `change` is not in the roadmap fails); move the open rows to `roadmap.yaml`; change `use_case_changes_registered`; delete the page.
   Keep: finished rows stay out. Done when: the lint tests and `make roadmap` pass.
-- [ ] 6.12 Reduce the engineering standards to one page · DEC-5
+- [x] 6.12 Reduce the engineering standards to one page · DEC-5
   Files: `docs/modules/ROOT/pages/practice/engineering-standards/index.adoc` (the other pages of its folder removed)
   Steps: write the table of concern to owning skill from `inputs/analysis.md` section 10; delete the other pages.
   Keep: no rule restated. Done when: the folder holds the one page.
-- [ ] 6.13 to 6.28 Repoint or remove the links to the four moved or deleted pages, three candidate files each · DEC-4 to DEC-7 · small 0
+- [x] 6.13 to 6.28 Repoint or remove the links to the four moved or deleted pages, three candidate files each · DEC-4 to DEC-7 · small 0
   Files: the files beside the task's number in `inputs/link-holders.txt`
   Steps: where the file links to the page, repoint it (glossary, engineering standards) or remove the link (philosophy, future features); a generated page through its generator; `make bundles` after a skill.
   Keep: a mere mention of the word; a removed template line joins `evidence/scaffold-diff.md`. Done when: the link check reports nothing for the files; after 6.28, `make validate` passes.
@@ -288,7 +288,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 3.1 to 3.9
 - [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [x] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
-- [ ] 6.1 to 6.12, 6.13 to 6.28
+- [x] 6.1 to 6.12, 6.13 to 6.28
 - [ ] 7.2 to 7.5
 
 Tests written and rewritten, by task, and the CI lane that still runs each: `inputs/task-batches.md`.

@@ -56,13 +56,13 @@ def test_only_the_checklist_states_the_count():
             continue
         if SKIP_DIRS & set(path.relative_to(ROOT).parts):
             continue
-        if path.name == "skill-inventory.adoc":
+        if path.name == "catalogue-map.adoc":
             continue  # generated from descriptions; checked through them
         for number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if COUNT_PATTERN.search(line):
                 hits.append(f"{path.relative_to(ROOT)}:{number}")
     assert not hits, hits
-    inventory = _text("docs", "modules", "ROOT", "pages", "skill-inventory.adoc")
+    inventory = _text("architecture", "modules", "architecture", "pages", "catalogue-map.adoc")
     assert not COUNT_PATTERN.search(inventory)
 
 

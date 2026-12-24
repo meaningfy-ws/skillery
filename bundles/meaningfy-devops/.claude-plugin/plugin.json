@@ -6,7 +6,6 @@
     "name": "Meaningfy"
   },
   "dependencies": [
-    "meaningfy-core@meaningfy-skillery",
-    "meaningfy-consulting@meaningfy-skillery"
+    "meaningfy-core@meaningfy-skillery"
   ]
 }
