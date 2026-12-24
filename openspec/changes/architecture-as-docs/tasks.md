@@ -261,7 +261,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `evidence/cold-read.md`
   Steps: the Success measure's five tasks on the published 5.1.0 site, by `adversarial-reader`; record the pages opened per task. Run before stage 1.
   Keep: no hint. Done when: five results are recorded.
-- [ ] 7.2 Say in the upgrade guide where skillery stands · DEC-15 · small 15
+- [x] 7.2 Say in the upgrade guide where skillery stands · DEC-15 · small 15
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `CHANGELOG.md`
   Steps: one paragraph (skillery keeps the architecture and its checks, not the tier); the CHANGELOG entry with the breaking lines (command names, the moved skill, the site addresses).
   Keep: the guide's steps. Done when: `make validate` passes.
