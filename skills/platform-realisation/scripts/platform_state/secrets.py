@@ -168,12 +168,16 @@ def _findings(path: str, content: bytes, allowed: set[tuple[str, str]]) -> Itera
 
 
 def _keyed_by_name(keys: tuple[str, ...], path: str) -> bool:
-    """Whether the keys of the map at `keys` are names a person gave: nodes, bases, tables, views, fields."""
+    """Whether the keys of the map at `keys` are names a person gave: nodes, bases, tables, views, columns,
+    fields, widgets."""
     if path.startswith("n8n/"):
         return keys == ("connections",)
     if path.startswith("nocodb/"):
         return keys[-1:] in (("bases",), ("tables",), ("views",))
-    return "__root_schema__" in keys and keys[-1] == "children"
+    # In a widget: a form's fields; a table's columns (`column…Map` in the older one); a list's widgets.
+    if "__root_schema__" in keys and keys[-1] == "children":
+        return True
+    return "dsl" in keys and keys[-1] in ("primaryColumns", "columnNameMap", "columnTypeMap", "template")
 
 
 def _named_literals(data: object, keys: tuple[str, ...], secret: bool, path: str) -> Iterator[tuple[str, ...]]:

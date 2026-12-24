@@ -336,6 +336,50 @@ def test_a_name_a_person_gave_an_object_is_not_a_secret_name(path, data):
     check(data, path)
 
 
+def widget(**properties):
+    """An application file holding one widget with `properties`."""
+    canvas = {"children": [{"widgetName": "Table1", **properties}]}
+    return {"pageList": [{"unpublishedPage": {"layouts": [{"dsl": canvas}]}}]}
+
+
+@pytest.mark.parametrize(
+    "properties",
+    [
+        {"primaryColumns": {"token": {"id": "token", "label": "token", "columnType": "text"}}},
+        {"columnNameMap": {"token": "Token"}},
+        {"columnTypeMap": {"password": {"type": "text", "format": ""}}},
+        {"template": {"passwordInput": {"widgetName": "passwordInput", "type": "INPUT_WIDGET_V2"}}},
+    ],
+    ids=lambda properties: next(iter(properties)),
+)
+def test_a_name_a_person_gave_inside_a_widget_is_not_a_secret_name(properties):
+    check(widget(**properties), "appsmith/equipment.json")
+
+
+def test_a_secret_name_inside_a_column_of_a_widget_is_still_refused():
+    data = widget(primaryColumns={"token": {"menuItems": {"apiKey": SECRET}}})
+
+    assert "primaryColumns.token.menuItems.apiKey" in refusal(data, "appsmith/equipment.json")
+
+
+@pytest.mark.parametrize(
+    ("path", "data"),
+    [
+        (WORKFLOW, {"nodes": [{"name": "Get token", "parameters": {"url": "https://example.org"}}]}),
+        ("n8n/active.json", ["Get token"]),
+        ("nocodb/schema.json", {"bases": {"b": {"tables": {"t": {"columns": [
+            {"title": "token", "uidt": "SingleSelect", "options": [{"title": "password"}]},
+        ]}}}}}),
+        ("appsmith/equipment.json", {
+            "datasourceList": [{"name": "token service", "pluginId": "restapi-plugin"}],
+            "actionList": [{"unpublishedAction": {"name": "getToken", "actionConfiguration": {"body": "{}"}}}],
+        }),
+    ],
+)
+def test_a_typed_name_held_as_a_value_or_a_list_entry_is_not_a_secret_name(path, data):
+    check(data, path)
+
+
 def test_a_secret_name_inside_a_named_object_is_still_refused():
     data = {"bases": {"Tokens": {"tables": {"Keys": {"meta": {"apiKey": SECRET}}}}}}
 
