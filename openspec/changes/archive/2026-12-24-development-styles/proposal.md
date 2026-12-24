@@ -129,3 +129,14 @@ tool is for, or, once a prototype exists, ask for the fate decision first.
 
 - Files: see `tasks.md`.
 - Projects scaffolded before this EPIC have no recorded style and are read as `engineered`.
+
+## Reconciliation
+
+| Promised | Delivered | PR |
+|---|---|---|
+| New skill `development-style`, its data and probes | as planned | #942 |
+| Setup asks, records and checks the style | as planned, with D-18, D-19 | #945 |
+| Default tier, fate decision, P-0013, lifecycle doc | as planned, with D-22 to D-27 | #946 |
+| Demo: each case shows its phases with their owners | `low-code` yes, `prototype-first` no (D-28) | #946 |
+
+Differences and their reasons: `deviations.md`.

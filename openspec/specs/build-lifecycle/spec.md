@@ -89,3 +89,12 @@ retired agent (`gherkin-writer`, `documenter`), `.claude/memory/epics/`, or `MEM
 #### Scenario: No live doc names a retired agent
 - **WHEN** `repo_lint`'s `orphan_agent_references` check runs against `docs/practice/ai-coding/`
 - **THEN** it reports zero references to `gherkin-writer` or `documenter` in that directory
+
+### Requirement: The lifecycle doc names the layers and the styles
+`docs/practice/ai-coding/build-lifecycle.md` SHALL name the two layers, discovery and realisation,
+and the three development styles, SHALL say that the lifecycle it narrates is engineered
+realisation, and SHALL cite the skill `development-style` without restating its phases or its gate.
+
+#### Scenario: A reader looks for the other styles
+- **WHEN** a reader opens `build-lifecycle.md`
+- **THEN** it names `engineered`, `prototype-first` and `low-code` and points to `development-style`
