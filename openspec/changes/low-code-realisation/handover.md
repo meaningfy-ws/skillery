@@ -5,7 +5,7 @@ Stage 5, tasks 4.3 and 5.1 to 5.3 (ownership and trigger probes, the first-use p
 Merged PRs of this EPIC: #958 (plan), #975 (stage 1), #982 (stages 2 and 3), and this stage's.
 
 ## Decided since the PLAN
-D-16 (stage 5 check) and D-17 (owner: task 5.4, the trial and its measure, runs after the release and deploy and is an after-the-fact owner check under Open todos in tasks.md). The success measure (low-code faster than engineered on time and operations) is not yet measured; the engineered baseline is ready for the comparison.
+See the last two Delivery decisions of evidence/decisions-log.md: the stage 5 check, and the owner's decision that task 5.4, the trial and its measure, runs after the release and deploy as an after-the-fact owner check under Open todos in tasks.md. The success measure (low-code faster than engineered on time and operations) is not yet measured; the engineered baseline is ready for the comparison.
 
 ## Open
 none
