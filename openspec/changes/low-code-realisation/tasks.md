@@ -83,7 +83,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 4. Stage 4: the skill, the phases and the status
 
-- [ ] 4.1 Write the skill and register it · D-1 · D-8 · DEC-1
+- [x] 4.1 Write the skill and register it · D-1 · D-8 · DEC-1
   Files: `PS/SKILL.md`, `bundles.yaml`, `facets.yaml`
   Steps: setup (folders, `platform.toml` with targets and `kind`, first capture), build, operation,
   workflow prototype, the cycle, the safety rules, `## Boundary & Related Skills`; `make bundles`,
@@ -144,7 +144,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.2
 - [x] 3.3
 - [x] 3.4
-- [ ] 4.1
+- [x] 4.1
 - [x] 4.2
 - [ ] 4.3
 - [x] 4.4
