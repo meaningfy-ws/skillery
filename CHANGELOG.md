@@ -1529,7 +1529,7 @@ five-lens review set, the full checklist).
   (UC-W23) and content creation for LinkedIn and blogs (UC-W24); every skill now serves at least one
   use case.
 - **The use-case catalogue** (`use-cases/`, 21 White use cases) and its gap map
-  [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc): what the catalogue serves today, by area and status.
+  [`docs/use-cases.md`](docs/modules/ROOT/pages/development/use-case-gap-map.adoc): what the catalogue serves today, by area and status.
 - **Four `area` facet values:** `operations`, `business`, `legal`, `design`.
 - **[`docs/catalogue-architecture.md`](docs/modules/ROOT/pages/development/catalogue-architecture.adoc):** the catalogue's model, where
   each part lives, and the proposed target bundles, agent roster and roadmap.

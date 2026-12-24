@@ -53,7 +53,8 @@ SCHEMA_COPY = ("openspec/schemas/meaningfy", "../../skills/project-setup/assets/
 
 _TOP_KEYS = ("name", "owner", "description", "bundles")
 _OWNER_KEYS = ("name", "email")
-_BUNDLE_KEYS = ("name", "description", "skills", "agents")
+_BUNDLE_KEYS = ("name", "description", "audience", "skills", "agents")
+AUDIENCES = ("technical", "business", "all")  # who a bundle is for; the site's lists group by it
 _BUNDLE_OPTIONAL_KEYS = ("requires", "mods")  # define-catalogue-model D-6; mods: navigator DD-4/DD-5
 _KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)
@@ -99,7 +100,10 @@ def _bundle(raw, index: int, seen: set[str]) -> dict:
     desc = raw["description"]
     if not isinstance(desc, str) or not desc.strip() or "\n" in desc:
         raise ValueError(f"{BUNDLES_FILE}: {where} key 'description' must be one non-empty line")
-    out = {"name": name, "description": desc,
+    if raw["audience"] not in AUDIENCES:
+        raise ValueError(f"{BUNDLES_FILE}: {where} has audience '{raw['audience']}', "
+                         f"not one of {', '.join(AUDIENCES)}")
+    out = {"name": name, "description": desc, "audience": raw["audience"],
            "skills": _str_list(raw["skills"], "skills", where),
            "agents": _str_list(raw["agents"], "agents", where)}
     if "requires" in raw:

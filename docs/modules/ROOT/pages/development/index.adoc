@@ -153,7 +153,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 1
 | *Decide it is a skill* — not an agent (acts), doc (narrates) or binding (mandates); not already owned; not already external
 | A one-line job statement
-| xref:development/governance.adoc[`docs/development/governance.md`], xref:skill-inventory.adoc[`skill-inventory.md`], link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
+| xref:development/governance.adoc[`docs/development/governance.md`], xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`],link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
 
 | 2
 | *Write the failure case* — the prompt, what came out, what should have
@@ -304,7 +304,7 @@ Rules of the loop:
 
 * *Every defect is reproducible or it is a question.* The template asks for the prompt and the
 output; without them the issue is answered, not fixed.
-* *Fix where the fact lives.* The owner is found through `skill-inventory.adoc` and
+* *Fix where the fact lives.* The owner is found through `catalogue-map.adoc` and
 `ownership.yaml`; the fix never lands in a second place.
 * *No fix without a probe or a test.* A description change ships with a probe; an agent change
 ships with a scenario.
@@ -340,12 +340,17 @@ at any depth below it.
 | One page per bundle and the chooser: purpose and uses written by hand; the blocks between `GENERATED` markers come from link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`], link:https://github.com/meaningfy-ws/skillery/blob/develop/dependencies.yaml[`dependencies.yaml`] and the skill, agent and workflow files
 | `make skill-inventory` (those blocks)
 
-| `docs/modules/ROOT/pages/skill-inventory.adoc`
+| `architecture/modules/architecture/pages/catalogue-map.adoc`
 | generated
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`], link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`], the skill and agent files
 | `make skill-inventory`
 
-| `docs/modules/ROOT/pages/use-cases.adoc`
+| `docs/modules/ROOT/pages/use-cases/index.adoc`
+| generated
+| the use-case catalogue link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`architecture/use-cases/`], `bundles.yaml`, `facets.yaml` and the agent files: the user's view by audience and area
+| `make skill-inventory`
+
+| `docs/modules/ROOT/pages/development/use-case-gap-map.adoc`
 | generated
 | the use-case catalogue link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`architecture/use-cases/`] (one White use case per folder, `+use_case_catalogue+` check) and link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`]: the gap map by area
 | `make skill-inventory`
@@ -689,7 +694,7 @@ xref:development/agent-template.adoc[`agent-template.adoc`].
 * Fact ownership and probes: link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`],
 link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/trigger_probes.yaml[`+tests/trigger_probes.yaml+`]; facets:
 link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`]; per-skill purpose, facets and dependencies:
-xref:skill-inventory.adoc[`skill-inventory.adoc`].
+xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`].
 * Operating rules: link:https://github.com/meaningfy-ws/skillery/blob/develop/AGENTS.md[`AGENTS.md`]; installing:
 xref:environment/setup.adoc[`environment/setup.adoc`].
 * Commits, branches, PRs: link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/meaningfy-git-workflow[`skills/meaningfy-git-workflow`];

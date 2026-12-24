@@ -27,7 +27,7 @@ def _bundles(root: Path, bundles: list[dict]):
     """Write a schema-valid bundles.yaml; each bundle is {name, skills[, agents]}."""
     doc = {"name": "m", "owner": {"name": "o", "email": "o@x"}, "description": "d",
            "bundles": [{"name": b["name"], "description": "d", "skills": b.get("skills", []),
-                        "agents": b.get("agents", [])} for b in bundles]}
+                        "audience": "technical", "agents": b.get("agents", [])} for b in bundles]}
     (root / "bundles.yaml").write_text(yaml.safe_dump(doc, sort_keys=False), encoding="utf-8")
 
 
@@ -960,7 +960,7 @@ def _req_repo(tmp_path, bundles, delegations):
     """bundles: {name: (skills, requires)}; delegations: {skill: [delegated skills]}."""
     doc = {"name": "m", "owner": {"name": "o", "email": "o@x"}, "description": "d", "bundles": []}
     for name, (skills, req) in bundles.items():
-        b = {"name": name, "description": "d", "skills": skills, "agents": []}
+        b = {"name": name, "description": "d", "audience": "all", "skills": skills, "agents": []}
         if req:
             b["requires"] = req
         doc["bundles"].append(b)

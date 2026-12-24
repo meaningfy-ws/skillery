@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate the catalogue map (docs/modules/ROOT/pages/skill-inventory.adoc): Mermaid
-diagrams plus per-bundle and per-facet tables — not a flat database dump.
+"""Generate the catalogue map (architecture/modules/architecture/pages/catalogue-map.adoc):
+Mermaid diagrams plus per-bundle and per-facet tables — not a flat database dump.
 
 Deterministic — a pure function of `skills/*/SKILL.md` frontmatter/body,
 `agents/*.md` frontmatter, `bundles.yaml` (read via `tools/bundle_gen`) and
@@ -15,21 +15,9 @@ DO NOT hand-edit the generated doc; regenerate via `python -m tools.skill_invent
 (or `make skill-inventory`). `tests/test_skill_inventory.py` fails the build on
 drift, the same codegen-freshness pattern as `tools/bundle_gen`'s gate.
 
-The Map shows four relationships:
-  - containment    (bundle -> skill/agent) one subgraph per bundle
-  - classification (skill/agent -> purpose) solid line to a light card, one per
-                                          `metadata.purpose` value in use
-  - loads          (agent -> skill)       dotted line; the agent's own `skills:`
-                                          list, first-party skills only
-  - requires       (bundle -> bundle)     a separate small graph from
-                                          bundles.yaml `requires:`
-The Relations diagram shows skill -> skill dependency/related edges:
-  - dependency     dashed thick line; mechanically parsed from each skill's own
-                   "**Delegates:**" / "**This skill DELEGATES:**" text — not
-                   hand-curated, not the full "Related" cross-reference graph
-                   (that stays in the per-bundle tables; at 20+ cross-bundle
-                   pairs alone it's a hairball at this node count, and
-                   "related" is weaker than "depends on")
+The map draws one diagram per bundle (containment, and `loads`: agent -> a skill in its
+`skills:` list) and one of the bundle requirements (`requires:` in bundles.yaml).
+Skill -> skill dependencies and related skills stay in the per-bundle tables.
 """
 from __future__ import annotations
 
@@ -45,13 +33,16 @@ from tools.bundle_gen import gen as bundle_gen
 SKILLS_DIR = "skills"
 FACETS_FILE = "facets.yaml"
 PAGES_DIR = "docs/modules/ROOT/pages"
-OUTPUT = f"{PAGES_DIR}/skill-inventory.adoc"
 NAV_OUTPUT = "docs/modules/ROOT/nav.adoc"
 ARCHITECTURE_PAGES_DIR = "architecture/modules/architecture/pages"
+OUTPUT = f"{ARCHITECTURE_PAGES_DIR}/catalogue-map.adoc"
+# The two readers the lists of the site are grouped for; a bundle of audience `all` is in both.
+AUDIENCE_GROUPS = (("technical", "Technical"), ("business", "Business and operations"))
 # The top folders of PAGES_DIR in the menu's order; a folder not named here follows, by name.
 NAV_SECTIONS = ("bundles", "practice", "environment", "development")
 USE_CASES_DIR = "architecture/use-cases"
-USE_CASES_OUTPUT = f"{PAGES_DIR}/use-cases.adoc"
+USE_CASES_OUTPUT = f"{PAGES_DIR}/use-cases/index.adoc"
+GAP_MAP_OUTPUT = f"{PAGES_DIR}/development/use-case-gap-map.adoc"
 BUNDLES_DIR = f"{PAGES_DIR}/bundles"
 PRACTICE_PAGE = f"{PAGES_DIR}/practice/index.adoc"
 HOME_PAGE = f"{PAGES_DIR}/index.adoc"
@@ -77,29 +68,9 @@ _DELEGATES = re.compile(
 )
 _BACKTICKED = re.compile(r"`([a-z0-9][a-z0-9-]*)`")
 
-# Light-but-distinct fills so each purpose reads as a card, not a container —
-# deliberately whiter/less saturated than the bundle fades below. Assigned by
-# position in facets.yaml's `purpose` order, so a new value needs no code change.
-_PURPOSE_FILLS = ["#fdf6e3", "#fdeef7", "#fff4ea", "#eafaf5", "#eef1fb",
-                  "#f1f8e9", "#fdeef0", "#f6f5ef", "#eef7fb"]
-
 _SKILL_FILL = "#1e1e1e"
-_SKILL_TEXT = "#ffffff"
+_NODE_TEXT = "#ffffff"
 _AGENT_FILL = "#5a2d82"
-
-# Dark, hue-paired-with-_PURPOSE_FILLS variants for the Relations diagram's
-# skill boxes — same white text, but colour-coded by purpose so a dense
-# relation graph is still parseable without tracing every line back to a card.
-_SKILL_FILLS_BY_PURPOSE = ["#7a5c00", "#6b1f4d", "#8a4a10", "#0f5c48", "#2b3a67",
-                           "#3d5c1f", "#7a2030", "#4a4a3a", "#1f4f6b"]
-
-# Pastel, distinct-enough fills for a fade/contained look — one per bundle, in
-# bundles.yaml's own order.
-_BUNDLE_FILLS = ["#eaf3ff", "#fff2e0", "#eafaf0", "#f5eaff"]
-
-# Tighter than Mermaid's defaults (nodeSpacing 50 / rankSpacing 50) — the
-# skill lists read as a compact index, not a spread-out chart.
-_INIT_DIRECTIVE = "%%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%"
 
 
 def _skill_dirs(repo: Path) -> dict[str, Path]:
@@ -183,7 +154,7 @@ _TEMPLATE_FOLDERS = ("templates", "assets/templates")
 def _bundles(repo: Path) -> list[dict]:
     """Bundles in bundles.yaml's own order, each with its blurb, skill and agent
     lists and its explicit requirements (core is implicit, never listed)."""
-    return [{"name": b["name"], "description": b["description"], "skills": b["skills"],
+    return [{"name": b["name"], "description": b["description"], "audience": b["audience"], "skills": b["skills"],
              "agents": b["agents"], "requires": b.get("requires", []), "mods": b.get("mods", [])}
             for b in bundle_gen.load(repo)["bundles"]]
 
@@ -358,53 +329,19 @@ def _bundle_id(name: str) -> str:
     return "b_" + name.replace("-", "_")
 
 
-def _purpose_id(purpose: str) -> str:
-    return "p_" + re.sub(r"[^a-z0-9]+", "_", purpose.lower()).strip("_")
-
-
-def _purpose_index(purpose: str, facets: dict[str, dict[str, str]]) -> int:
-    order = list(facets["purpose"])
-    return order.index(purpose) if purpose in order else -1
-
-
-def render_map(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
-               facets: dict[str, dict[str, str]]) -> str:
-    """Containment + classification + agent loads — kept apart from the
-    skill<->skill relations, which live in their own diagram."""
-    lines = [_INIT_DIRECTIVE, "flowchart LR"]
-    for b in bundles:
-        lines.append(f'  subgraph {_bundle_id(b["name"])}["{b["name"]}"]')
-        for name in b["skills"]:
-            if name in skills:  # external skills (e.g. superpowers) aren't first-party rows
-                lines.append(f'    {_node_id(name)}["{name}"]')
-        for name in b["agents"]:
-            lines.append(f'    {_agent_id(name)}{{{{"{name}"}}}}')
-        lines.append("  end")
-    lines.append("")
-    members = {**skills, **agents}
-    used = {d["facets"].get("purpose") for d in members.values()}
-    purposes = [p for p in facets["purpose"] if p in used]
-    for purpose in purposes:
-        lines.append(f'  {_purpose_id(purpose)}("{purpose}<br/><sub>{facets["purpose"][purpose]}</sub>")')
-    lines.append("")
-    for name, data in skills.items():
-        lines.append(f"  {_node_id(name)} --> {_purpose_id(data['facets']['purpose'])}")
-    for name, data in agents.items():
-        lines.append(f"  {_agent_id(name)} --> {_purpose_id(data['facets']['purpose'])}")
-    lines.append("")
-    for name, data in agents.items():
-        for target in data["loads"]:
-            lines.append(f"  {_agent_id(name)} -.-> {_node_id(target)}")
-    lines.append("")
-    for i, b in enumerate(bundles):
-        lines.append(f"  style {_bundle_id(b['name'])} fill:{_BUNDLE_FILLS[i % len(_BUNDLE_FILLS)]},stroke:#999,stroke-width:1px")
-    for purpose in purposes:
-        fill = _PURPOSE_FILLS[_purpose_index(purpose, facets) % len(_PURPOSE_FILLS)]
-        lines.append(f"  style {_purpose_id(purpose)} fill:{fill},color:#000000,stroke:#333,stroke-width:1.5px")
-    for name in skills:
-        lines.append(f"  style {_node_id(name)} fill:{_SKILL_FILL},color:{_SKILL_TEXT},stroke:#000")
-    for name in agents:
-        lines.append(f"  style {_agent_id(name)} fill:{_AGENT_FILL},color:{_SKILL_TEXT},stroke:#000")
+def render_map(bundle: dict, skills: dict[str, dict], agents: dict[str, dict]) -> str:
+    """One bundle: its agents, its skills and mods, and what each agent loads, which may be a skill
+    of another bundle."""
+    own = [s for s in bundle["skills"] if s in skills]  # external skills are not first-party rows
+    loaded = [s for a in bundle["agents"] for s in agents[a]["loads"]]
+    lines = ["flowchart LR"]
+    lines += [f'  {_node_id(s)}["{s}"]' for s in dict.fromkeys([*own, *loaded])]
+    lines += [f'  {_agent_id(a)}{{{{"{a}"}}}}' for a in bundle["agents"]]
+    lines += [f'  m_{m.replace("-", "_")}["{m} (mod)"]' for m in bundle["mods"]]
+    lines += [f"  {_agent_id(a)} -.-> {_node_id(s)}" for a in bundle["agents"] for s in agents[a]["loads"]]
+    lines += [f"  style {_node_id(s)} fill:{_SKILL_FILL},color:{_NODE_TEXT},stroke:#000" for s in own]
+    lines += [f"  style {_agent_id(a)} fill:{_AGENT_FILL},color:{_NODE_TEXT},stroke:#000"
+              for a in bundle["agents"]]
     return _mermaid(lines)
 
 
@@ -416,47 +353,6 @@ def render_requirements(bundles: list[dict]) -> str:
     for b in bundles:
         for target in b["requires"]:
             lines.append(f"  {_bundle_id(b['name'])} --> {_bundle_id(target)}")
-    return _mermaid(lines)
-
-
-def _related_only(name: str, data: dict, skills: dict[str, dict]) -> list[str]:
-    """Related-but-not-a-hard-dependency targets: the weaker relation, first-
-    party only (filters out external names like `stream-coding`/`superpowers`,
-    which have no node in this diagram)."""
-    return [t for t in data["related"] if t in skills and t != name and t not in data["depends_on"]]
-
-
-def render_relations(bundles: list[dict], skills: dict[str, dict],
-                     facets: dict[str, dict[str, str]]) -> str:
-    """Both skill<->skill relations in one diagram, grouped by bundle (same
-    containers/colours as the Map) and skill boxes colour-coded by purpose
-    — a plain uniform-dark box graph at ~90 edges was unreadable;
-    grouping + colour-coding was the fix, confirmed by rendering both ways.
-    Two distinct line styles: a **thick solid** arrow is *depends on*
-    (stronger — mechanically parsed from "Delegates" text); a **thin dashed**
-    arrow is *related* (weaker — everything else in the "Related" list)."""
-    lines = [_INIT_DIRECTIVE, "flowchart LR"]
-    for b in bundles:
-        lines.append(f'  subgraph {_bundle_id(b["name"])}["{b["name"]}"]')
-        for name in b["skills"]:
-            if name in skills:
-                lines.append(f'    {_node_id(name)}["{name}"]')
-        lines.append("  end")
-    lines.append("")
-    for name, data in skills.items():
-        for target in data["depends_on"]:
-            lines.append(f"  {_node_id(name)} ==> {_node_id(target)}")
-    lines.append("")
-    for name, data in skills.items():
-        for target in _related_only(name, data, skills):
-            lines.append(f"  {_node_id(name)} -.-> {_node_id(target)}")
-    lines.append("")
-    for i, b in enumerate(bundles):
-        lines.append(f"  style {_bundle_id(b['name'])} fill:{_BUNDLE_FILLS[i % len(_BUNDLE_FILLS)]},stroke:#999,stroke-width:1px")
-    for name, data in skills.items():
-        index = _purpose_index(data["facets"].get("purpose"), facets)
-        fill = _SKILL_FILLS_BY_PURPOSE[index % len(_SKILL_FILLS_BY_PURPOSE)] if index >= 0 else _SKILL_FILL
-        lines.append(f"  style {_node_id(name)} fill:{fill},color:#ffffff,stroke:#000")
     return _mermaid(lines)
 
 
@@ -511,8 +407,6 @@ def render_type_work_list(bundles: list[dict], skills: dict[str, dict]) -> list[
 def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
            facets: dict[str, dict[str, str]], skill_facets: dict[str, dict[str, str]] | None = None) -> str:
     total = sum(len([s for s in b["skills"] if s in skills]) for b in bundles)
-    dependency_count = sum(len(s["depends_on"]) for s in skills.values())
-    related_count = sum(len(_related_only(n, d, skills)) for n, d in skills.items())
     facet_names = list(facets)
     skill_facet_names = list(skill_facets or {})
     header = [
@@ -528,16 +422,6 @@ def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict]
         "role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root "
         f"{_github('README.md', '`README.md`')}.",
         "",
-        "== Map",
-        "",
-        "*Containers* are bundles. *Dark rectangles* are skills; *purple hexagons* are agents. "
-        "*Light rounded cards* are the `purpose` values in use (from "
-        f"{_github(FACETS_FILE, f'`{FACETS_FILE}`')}), cutting across bundles — each with its one-line "
-        "explanation. A solid line is _classified as_ (skill or agent → purpose); a dotted line is "
-        "_loads_ (agent → a first-party skill in its `+skills:+` list).",
-        "",
-        render_map(bundles, skills, agents, facets),
-        "",
         "== Bundle requirements",
         "",
         "An arrow is _requires_ (bundle → bundle it needs installed too), from `+requires:+` in "
@@ -546,21 +430,13 @@ def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict]
         "",
         render_requirements(bundles),
         "",
-        "== Relations",
+        "== One diagram per bundle",
         "",
-        "Same bundle containers as the Map, but skill boxes are now colour-coded by *purpose* "
-        "(one dark shade per value) instead of uniform dark — at this many "
-        "edges, colour is what makes the grouping legible without tracing every line. Two line "
-        f"types, not one: a *thick solid* arrow is _depends on_ ({dependency_count} edges, "
-        'mechanically parsed from each skill\'s own "Delegates" text — a skill explicitly handing '
-        f"something off to another); a *thin dashed* arrow is _related_ ({related_count} edges, "
-        'everything else in the "Related" list — weaker, a "see also" rather than a hand-off). '
-        f"Kept separate from the Map's classification edges — {dependency_count + related_count} "
-        f"relation edges plus {len(skills)} classification edges in one diagram was tried and was a "
-        "long-crossing-line mess, confirmed by actually rendering it.",
+        "*Dark rectangles* are the bundle's skills, *purple hexagons* its agents. A dotted line is _loads_ "
+        "(agent → a first-party skill in its `+skills:+` list); a plain rectangle is a loaded skill of "
+        "another bundle. What a skill depends on and relates to is in the bundle's table below.",
         "",
-        render_relations(bundles, skills, facets),
-        "",
+        *(part for b in bundles for part in (f"=== {b['name']} diagram", "", render_map(b, skills, agents), "")),
     ]
     body = []
     all_names = facet_names + skill_facet_names
@@ -662,16 +538,92 @@ def collect_use_cases(repo: Path) -> list[dict]:
     return sorted(ucs, key=lambda u: int(u["id"].removeprefix("UC-W")))
 
 
-def render_use_cases(ucs: list[dict], facets: dict[str, dict[str, str]]) -> str:
+def _in_group(audience: str, group: str) -> bool:
+    return audience in (group, "all")
+
+
+def _areas(ucs: list[dict], facets: dict[str, dict[str, str]]) -> list[str]:
+    """The areas in use, in facets.yaml order."""
+    return [a for a in facets.get("area", {}) if any(u.get("area") == a for u in ucs)]
+
+
+def _served_first(u: dict) -> tuple[str, str] | None:
+    """(kind, name) of the first agent that serves the use case, else of its first skill."""
+    served = u.get("served_by") or {}
+    for key, kind in (("agents", "agent"), ("skills", "skill")):
+        if served.get(key):
+            return kind, served[key][0]
+    return None
+
+
+def _start_line(u: dict, owners: dict[str, dict], agents: dict[str, dict]) -> str:
+    """What to start for a use case (D-16); only a lead or a scheduled agent is started by name."""
+    first = _served_first(u)
+    if u.get("status") == "missing" or first is None:
+        return "not yet available"
+    kind, name = first
+    bundle = owners[name]["name"]
+    if kind == "agent" and agents[name]["type"] in ("lead", "scheduled"):
+        return f"`+claude --agent {bundle}:{name}+`"
+    return f"the `{name}` {kind} of `{bundle}`"
+
+
+def _view_tables(ucs: list[dict], facets: dict[str, dict[str, str]], owners: dict[str, dict],
+                 agents: dict[str, dict]) -> list[str]:
+    """One table per area of what to ask for: when, what comes back and how to start it."""
+    def sentence(u: dict, field: str) -> str:
+        text = u[field]
+        return _adoc(text[:1].upper() + text[1:], base=posixpath.dirname(f"{USE_CASES_DIR}/{u['file']}"))
+
+    out: list[str] = []
+    for area in _areas(ucs, facets):
+        rows = [[_github(f"{USE_CASES_DIR}/{u['file']}", _adoc(u["title"])), sentence(u, "trigger"),
+                 sentence(u, "success_guarantee"), _start_line(u, owners, agents)]
+                for u in ucs if u.get("area") == area]
+        out += [f"=== {area}", "", *_table(["Use case", "When to use it", "What you get", "Start"], rows)]
+    return out
+
+
+def render_use_case_view(ucs: list[dict], facets: dict[str, dict[str, str]], bundles: list[dict],
+                         agents: dict[str, dict]) -> str:
+    """The user's view: by the audience of the bundle that serves each use case, then by area. A use
+    case that nothing serves has no audience and is listed after the two groups."""
+    owners = {name: b for b in bundles for name in [*b["skills"], *b["agents"]]}
+
+    def audience(u: dict) -> str | None:
+        first = _served_first(u)
+        return owners[first[1]]["audience"] if first else None
+
+    out = [
+        "= Use cases",
+        "",
+        "// GENERATED: by `python -m tools.skill_inventory` (or `make skill-inventory`).",
+        f"// DO NOT hand-edit. Source: {USE_CASES_DIR}/*/, bundles.yaml, facets.yaml and the agent files.",
+        "// tests/test_skill_inventory.py fails the build if this drifts.",
+        "",
+        "What you can ask for: when to use it, what you get and what to start. Install the bundle that is "
+        f"named first; {_xref('bundles/index', 'the bundle chooser')} lists them.",
+        "",
+    ]
+    for group, heading in AUDIENCE_GROUPS:
+        listed = [u for u in ucs if (a := audience(u)) and _in_group(a, group)]
+        if listed:
+            out += [f"== {heading}", "", *_view_tables(listed, facets, owners, agents)]
+    if unserved := [u for u in ucs if audience(u) is None]:
+        out += ["== Not yet served", "", *_view_tables(unserved, facets, owners, agents)]
+    return "\n".join(out)
+
+
+def render_gap_map(ucs: list[dict], facets: dict[str, dict[str, str]]) -> str:
     """The gap map: a count per area and status, then one table per area in facets.yaml order."""
-    areas = [a for a in facets.get("area", {}) if any(u.get("area") == a for u in ucs)]
+    areas = _areas(ucs, facets)
     def page(u: dict) -> str:
         return _github(f"{USE_CASES_DIR}/{u['file']}", u["id"])
 
     counts = [[f"`{a}`", *(str(sum(1 for u in ucs if u.get("area") == a and u.get("status") == st))
                            for st in USE_CASE_STATUSES)] for a in areas]
     out = [
-        "= Use cases",
+        "= Use case gap map",
         "",
         "// GENERATED: by `python -m tools.skill_inventory` (or `make skill-inventory`).",
         f"// DO NOT hand-edit. Source: {USE_CASES_DIR}/*/ (spec.md, catalogue.yaml) and facets.yaml.",
@@ -707,8 +659,12 @@ def render_use_cases(ucs: list[dict], facets: dict[str, dict[str, str]]) -> str:
     return "\n".join(out)
 
 
-def generate_use_cases(repo: Path) -> str:
-    return render_use_cases(collect_use_cases(repo), load_facets(repo))
+def generate_use_cases(repo: Path) -> list[tuple[str, str]]:
+    """The two views of the use case files: the user's and the gap map."""
+    ucs, facets = collect_use_cases(repo), load_facets(repo)
+    bundles, skills = collect(repo)
+    return [(USE_CASES_OUTPUT, render_use_case_view(ucs, facets, bundles, collect_agents(repo, bundles, skills))),
+            (GAP_MAP_OUTPUT, render_gap_map(ucs, facets))]
 
 
 _DEP_TABLES = {
@@ -951,15 +907,19 @@ def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[
 
 
 def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
-    rows = [[_xref(f"bundles/{n}/index", f"`{n}`"), _adoc(f"{b['description'].rstrip('.')}."),
-             _adoc(_needs(n, b)), _adoc(", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—")]
-            for n, b in bundles.items()]
+    def rows(group: dict[str, dict]) -> list[list[str]]:
+        return [[_xref(f"bundles/{n}/index", f"`{n}`"), _adoc(f"{b['description'].rstrip('.')}."),
+                 _adoc(_needs(n, b)), _adoc(", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—")]
+                for n, b in group.items()]
+
+    heads = ["Bundle", "What it holds", "Also needs", "External dependencies"]
     return "\n".join([
         "= Bundles", "",
         "// GENERATED: by `make skill-inventory`. DO NOT hand-edit. Source: bundles.yaml and",
         "// dependencies.yaml.", "",
         f"Install `{CORE_BUNDLE}` and the bundles for your role. Each name opens the bundle's page.", "",
-        *_table(["Bundle", "What it holds", "Also needs", "External dependencies"], rows),
+        *(line for heading, group in _by_audience(bundles)
+          for line in (f"== {heading}", "", *_table(heads, rows(group)))),
         "== Requirements", "",
         f"An arrow is _requires_. Every bundle also requires `{CORE_BUNDLE}`, which is never drawn.", "",
         render_requirements(list(bundles.values())), ""])
@@ -987,7 +947,23 @@ def render_home_roles(bundles: dict[str, dict]) -> str:
         needs = f" (also needs {_codes(bundle['requires'])})" if bundle["requires"] else ""
         return _adoc(f"{head}{' (not a role)' if mod_only else ''}{needs}", table=False)
 
-    return "".join(f"* {_xref(f'bundles/{n}/index', f'`{n}`')}: {line(b)}\n" for n, b in bundles.items())
+    return "\n".join(
+        f".{heading}\n" + "".join(f"* {_xref(f'bundles/{n}/index', f'`{n}`')}: {line(b)}\n" for n, b in group.items())
+        for heading, group in _by_audience(bundles))
+
+
+def _by_audience(bundles: dict[str, dict]) -> list[tuple[str, dict[str, dict]]]:
+    """(heading, bundles of that reader) for each group that has one."""
+    groups = [(heading, {n: b for n, b in bundles.items() if _in_group(b["audience"], group)})
+              for group, heading in AUDIENCE_GROUPS]
+    return [(heading, members) for heading, members in groups if members]
+
+
+def render_workflow(phases: list[str]) -> str:
+    """The phases of one workflow in the order its file lists them."""
+    nodes = [f'n{i}["{phase}"]' for i, phase in enumerate(phases)]
+    edges = [f"  {a} --> {b}" for a, b in zip(nodes, nodes[1:])]
+    return _mermaid(["flowchart LR", *(edges or [f"  {nodes[0]}"])])
 
 
 def render_practice_catalogue(bundles: dict[str, dict], agents: dict[str, dict],
@@ -1000,7 +976,10 @@ def render_practice_catalogue(bundles: dict[str, dict], agents: dict[str, dict],
               _codes(w["leads"]), " → ".join(w["phases"])] for n in bundles for w in workflows[n]]
     workers = [[_github(f"agents/{a}.md", f"`{a}`"), page(n), f"`{agents[a]['type'] or '—'}`",
                 _adoc(agents[a]["summary"])] for n, b in bundles.items() for a in b["agents"]]
+    diagrams = [line for n in bundles for w in workflows[n]
+                for line in (f"=== {_adoc(w['title'], table=False)} workflow", "", render_workflow(w["phases"]), "")]
     return "\n".join(["== Workflows", "", *_table(["Workflow", "Bundle", "Skill", "Lead", "Phases"], flows),
+                      *diagrams,
                       "== Agents", "", *_table(["Agent", "Bundle", "Type", "What it does"], workers)])
 
 
@@ -1081,15 +1060,24 @@ def _nav_entry(page: Path, root: Path, depth: int, module: str) -> str:
     return f"{'*' * depth} {_xref(module + page.relative_to(root).with_suffix('').as_posix(), '')}"
 
 
-def _nav_folder(folder: Path, root: Path, depth: int, module: str = "", extra: tuple[Path, ...] = ()) -> list[str]:
-    """A folder of pages: its index page, or else its name, over the `extra` pages, its own, then its folders."""
+def _nav_folder(folder: Path, root: Path, depth: int, module: str = "", extra: tuple[Path, ...] = (),
+                groups: tuple[tuple[str, tuple[str, ...]], ...] = ()) -> list[str]:
+    """A folder of pages: its index page, or else its name, over the `extra` pages, its own, then its
+    folders. `groups` lists folders under a heading each; a folder may be in several."""
     index = folder / "index.adoc"
     name = re.sub(r"^ai-", "AI ", folder.name).replace("-", " ")
     out = [_nav_entry(index, root, depth, module) if index.is_file() else f"{'*' * depth} {name[:1].upper()}{name[1:]}"]
     pages = [*extra, *(p for p in sorted(folder.glob("*.adoc")) if p != index)]
     out += [_nav_entry(p, root, depth + 1, module) for p in pages]
-    for sub in sorted(p for p in folder.iterdir() if p.is_dir() and any(p.rglob("*.adoc"))):
-        out += _nav_folder(sub, root, depth + 1, module)
+    subs = sorted(p for p in folder.iterdir() if p.is_dir() and any(p.rglob("*.adoc")))
+    for heading, members in groups:
+        if grouped := [s for s in subs if s.name in members]:
+            out.append(f"{'*' * (depth + 1)} {heading}")
+            for sub in grouped:
+                out += _nav_folder(sub, root, depth + 2, module)
+    for sub in subs:
+        if not any(sub.name in members for _, members in groups):
+            out += _nav_folder(sub, root, depth + 1, module)
     return out
 
 
@@ -1098,13 +1086,17 @@ def render_nav(repo: Path) -> str:
     folder, the other top pages, the architecture, then the use cases, whose pages the build lists after."""
     root = repo / PAGES_DIR
     home, use_cases = root / "index.adoc", repo / USE_CASES_OUTPUT
-    under_bundles = tuple(p for p in (root / "glossary.adoc", repo / OUTPUT) if p.is_file())
-    folders = sorted((p.name for p in root.iterdir() if p.is_dir() and any(p.rglob("*.adoc"))),
+    under_bundles = tuple(p for p in (root / "glossary.adoc",) if p.is_file())
+    bundles = {b["name"]: b for b in _bundles(repo)} if (repo / bundle_gen.BUNDLES_FILE).is_file() else {}
+    audiences = tuple((heading, tuple(members)) for heading, members in _by_audience(bundles))
+    folders = sorted((p.name for p in root.iterdir()
+                      if p.is_dir() and p != use_cases.parent and any(p.rglob("*.adoc"))),
                      key=lambda n: (NAV_SECTIONS.index(n) if n in NAV_SECTIONS else len(NAV_SECTIONS), n))
     out = ["// GENERATED: by `make skill-inventory` from the page tree. DO NOT hand-edit.",
            _nav_entry(home, root, 1, "")]
     for name in folders:
-        out += _nav_folder(root / name, root, 1, extra=under_bundles if name == "bundles" else ())
+        out += _nav_folder(root / name, root, 1, extra=under_bundles if name == "bundles" else (),
+                           groups=audiences if name == "bundles" else ())
     out += [_nav_entry(p, root, 1, "") for p in sorted(root.glob("*.adoc"))
             if p not in (home, use_cases, *under_bundles)]
     architecture = repo / ARCHITECTURE_PAGES_DIR
@@ -1131,7 +1123,7 @@ def _outputs(repo: Path) -> list[tuple[str, str]]:
     if (repo / BUNDLES_DIR).exists():
         outs += _bundle_outputs(repo)
     if (repo / USE_CASES_DIR).exists():
-        outs.append((USE_CASES_OUTPUT, generate_use_cases(repo)))
+        outs += generate_use_cases(repo)
     if (repo / DEPENDENCIES_FILE).exists():
         entries = yaml.safe_load((repo / DEPENDENCIES_FILE).read_text(encoding="utf-8")) or []
         outs += [(rel, splice_dependencies((repo / rel).read_text(encoding="utf-8"), entries))

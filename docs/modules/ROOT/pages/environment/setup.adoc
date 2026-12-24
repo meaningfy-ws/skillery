@@ -84,7 +84,7 @@ same root `VERSION`.
 
 `meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` and `meaningfy-devops`
 require `meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
-xref:skill-inventory.adoc[catalogue map] lists every bundle's requirements.
+xref:architecture:catalogue-map.adoc[catalogue map] lists every bundle's requirements.
 
 In Claude Code:
 

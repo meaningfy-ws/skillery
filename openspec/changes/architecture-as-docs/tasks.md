@@ -202,23 +202,23 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 6. Stage 6: the site for two readers
 
-- [ ] 6.1 Add the audience key · D-16 · DEC-3
+- [x] 6.1 Add the audience key · D-16 · DEC-3
   Files: `bundles.yaml`, `tools/bundle_gen/gen.py`, `tests/test_bundle_gen.py`
   Steps: test first (a missing or unknown value fails); add the key by `inputs/analysis.md` section 4.
   Keep: bundle membership. Done when: `make bundles` passes.
-- [ ] 6.2 Group the role list, the chooser and the menu by audience · D-16 · D-10 · DEC-3
+- [x] 6.2 Group the role list, the chooser and the menu by audience · D-16 · D-10 · DEC-3
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`
   Steps: tests first (each of the three has a technical and a business group; an `all` bundle is in both); change `render_home_roles`, `render_chooser` and the menu output.
   Keep: every role and bundle once per group. Done when: the drift test passes.
-- [ ] 6.3 Split the use-case view in two · D-16 · DEC-3
+- [x] 6.3 Split the use-case view in two · D-16 · DEC-3
   Files: as 6.2
   Steps: tests first (the user view, `pages/use-cases/index.adoc`, shows trigger, success guarantee and start line (D-16) by audience and area, and "not yet available" for a `missing` one; the gap map is `pages/development/use-case-gap-map.adoc`); add the two outputs.
   Keep: one source, the use case files (INV-4). Done when: the drift test passes.
-- [ ] 6.4 Draw one diagram per bundle · DEC-8
+- [x] 6.4 Draw one diagram per bundle · DEC-8
   Files: as 6.2
   Steps: test first (no diagram above 40 edges; the two large ones gone); change `render_map` and `render_relations`; the map's page is `architecture/modules/architecture/pages/catalogue-map.adoc`.
   Keep: the facet tables. Done when: the drift test passes.
-- [ ] 6.5 Explain agents, bots and workflows on the practice page · DEC-8
+- [x] 6.5 Explain agents, bots and workflows on the practice page · DEC-8
   Files: as 6.2, and `docs/modules/ROOT/pages/practice/index.adoc`
   Steps: test first (one mermaid per workflow file); add the renderer; write the short text from `inputs/analysis.md` section 2.
   Keep: nothing the analysis marks inferred. Done when: the drift test passes.

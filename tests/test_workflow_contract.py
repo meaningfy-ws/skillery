@@ -33,8 +33,8 @@ def test_a_missing_or_unparseable_source_is_one_finding_naming_it(tmp_path: Path
 
 
 _BUNDLES = ("name: m\nowner: {name: M, email: m@m.ws}\ndescription: C\nbundles:\n"
-            "  - {name: b-own, description: O, skills: %s, agents: []}\n"
-            "  - {name: b-other, description: X, skills: %s, agents: []}\n")
+            "  - {name: b-own, description: O, audience: all, skills: %s, agents: []}\n"
+            "  - {name: b-other, description: X, audience: all, skills: %s, agents: []}\n")
 
 
 @pytest.mark.parametrize("bundles, reason", [

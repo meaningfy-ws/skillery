@@ -1,7 +1,7 @@
 = Future features
 
 What the catalogue will add, and what each addition needs before it can be built. A use case that is
-`partial` or `missing` in xref:use-cases.adoc[`use-cases.md`] names its change here (`make validate`
+`partial` or `missing` in xref:development/use-case-gap-map.adoc[the gap map] names its change here (`make validate`
 checks it). A feature becomes a change in `openspec/changes/` only when its material is in hand; an
 empty bundle is never created to reserve a place.
 

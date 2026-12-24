@@ -37,7 +37,7 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
-[`docs/skill-inventory.md`](docs/modules/ROOT/pages/skill-inventory.adoc) (a generated map + tables, not hand-maintained).
+the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).
 
 <!-- GENERATED:bundle:table -->
 | Bundle | Skills | What it holds | Also needs |
@@ -60,7 +60,7 @@ with **`meaningfy-core`**; `epic-planner`, `team-lead`, `implementer`, `code-rev
 **`meaningfy-architecture`**; `proposal-writer` and `sales-agent` with **`meaningfy-sales`**; `devops-engineer`, `ops-watch` and
 `infra-reviewer` with **`meaningfy-devops`**; `lawyer` with **`meaningfy-legal`**. `meaningfy-building` requires
 `meaningfy-architecture` (install both); every bundle's requirements are in the
-[catalogue map](docs/modules/ROOT/pages/skill-inventory.adoc).
+[catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc).
 
 **Workers.** An agent with a persona name is a *worker*: it walks the workflow of its primary skill,
 a skill marked *(workflow)* above, and each workflow has one lead worker
@@ -208,7 +208,7 @@ Start at your bundle's page: it has a worked example for each main job.
 | Where | What | Read it when… |
 |---|---|---|
 | [`docs/bundles/`](docs/modules/ROOT/pages/bundles/index.adoc) | one page per bundle: install, first use, worked examples and way of working | you want to do your own job |
-| [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc) | every use case the catalogue serves, by area, with the agents and skills that serve it and what is still missing | you want to know what the catalogue can do for you |
+| [`docs/use-cases/`](docs/modules/ROOT/pages/use-cases/index.adoc) | every use case by audience and area: when to use it, what you get and what to start | you want to know what the catalogue can do for you |
 | [`docs/practice/ai-coding/`](docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc) | the build-plane lifecycle + the OpenSpec runbook + DoD/quality gates + role playbooks | you're learning how we build with agents |
 | [`development-style`](skills/development-style/SKILL.md) | the three development styles (`engineered`, `prototype-first`, `low-code`) and the gate between them | you're choosing how a repository will be built, or whether a prototype becomes a product |
 | [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |

@@ -21,8 +21,8 @@ def _doc(**over):
         "owner": {"name": "Meaningfy", "email": "info@meaningfy.ws"},
         "description": "Catalogue",
         "bundles": [
-            {"name": "b-one", "description": "First — café", "skills": ["s1"], "agents": ["ag"]},
-            {"name": "b-two", "description": "Second", "skills": ["s2"], "agents": []},
+            {"name": "b-one", "description": "First — café", "audience": "all", "skills": ["s1"], "agents": ["ag"]},
+            {"name": "b-two", "description": "Second", "audience": "business", "skills": ["s2"], "agents": []},
         ],
     }
     doc.update(over)
@@ -81,7 +81,7 @@ def test_plugin_manifests(tmp_path):
 
 
 def _bundle(name: str, **over) -> dict:
-    return {"name": name, "description": name, "skills": [], "agents": [], **over}
+    return {"name": name, "description": name, "audience": "technical", "skills": [], "agents": [], **over}
 
 
 def _deps(tmp_path: Path, bundles: list[dict]) -> dict:
@@ -242,6 +242,8 @@ def test_vocabularies_are_two_constants():
     (lambda d: d.update(extra=1), "extra"),
     (lambda d: d["bundles"][0]["skills"].append("../../../../escape-me"), "escape-me"),
     (lambda d: d["bundles"][0]["agents"].append("Bad_Agent"), "Bad_Agent"),
+    (lambda d: d["bundles"][0].pop("audience"), "audience"),
+    (lambda d: d["bundles"][0].update(audience="operations"), "audience 'operations'"),
 ])
 def test_tc07_load_rejects(tmp_path, mutate, needle):
     doc = _doc()
@@ -354,7 +356,7 @@ def test_python_cache_is_neither_copied_nor_compared(tmp_path):
 # ------------------------------------------------------------------ mods (navigator DD-4..DD-6)
 def _mod_repo(tmp_path: Path, mods=("nav",)) -> Path:
     doc = _doc()
-    doc["bundles"].append({"name": "b-mod", "description": "Mod", "skills": [], "agents": [],
+    doc["bundles"].append({"name": "b-mod", "description": "Mod", "audience": "technical", "skills": [], "agents": [],
                            "mods": list(mods)})
     repo = _repo(tmp_path, doc)
     for m in mods:

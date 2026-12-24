@@ -7,378 +7,6 @@
 
 66 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
 
-== Map
-
-*Containers* are bundles. *Dark rectangles* are skills; *purple hexagons* are agents. *Light rounded cards* are the `purpose` values in use (from link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`]), cutting across bundles — each with its one-line explanation. A solid line is _classified as_ (skill or agent → purpose); a dotted line is _loads_ (agent → a first-party skill in its `+skills:+` list).
-
-[mermaid]
-....
-%%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
-flowchart LR
-  subgraph b_meaningfy_core["meaningfy-core"]
-    s_technical_writing["technical-writing"]
-    s_explanatory_writing["explanatory-writing"]
-    s_writing_antipatterns["writing-antipatterns"]
-    s_meaningfy_voice["meaningfy-voice"]
-    s_live_conversation["live-conversation"]
-    s_meaningfy_git_workflow["meaningfy-git-workflow"]
-    s_guardrails["guardrails"]
-    s_skillery_feedback["skillery-feedback"]
-    s_rulebook["rulebook"]
-    s_rule_learner["rule-learner"]
-    s_rule_steward["rule-steward"]
-    s_corpus_repository["corpus-repository"]
-    s_test_strategy["test-strategy"]
-    s_test_driven_development["test-driven-development"]
-    s_systematic_debugging["systematic-debugging"]
-    s_verification_before_completion["verification-before-completion"]
-    s_skill_orchestration["skill-orchestration"]
-    a_technical_writer{{"technical-writer"}}
-    a_adversarial_reader{{"adversarial-reader"}}
-  end
-  subgraph b_meaningfy_consulting["meaningfy-consulting"]
-    s_semantic_consulting_coach["semantic-consulting-coach"]
-    s_decision_package["decision-package"]
-    s_executive_communication["executive-communication"]
-  end
-  subgraph b_meaningfy_sales["meaningfy-sales"]
-    s_proposal_writing["proposal-writing"]
-    s_estimation["estimation"]
-    s_sales_pipeline_custody["sales-pipeline-custody"]
-    s_sales_accounts["sales-accounts"]
-    s_sales_qualification["sales-qualification"]
-    s_sales_conversations["sales-conversations"]
-    s_sales_operations["sales-operations"]
-    a_proposal_writer{{"proposal-writer"}}
-    a_sales_agent{{"sales-agent"}}
-  end
-  subgraph b_meaningfy_architecture["meaningfy-architecture"]
-    s_architecture["architecture"]
-    s_conceptual_modelling["conceptual-modelling"]
-    s_modelling_conventions["modelling-conventions"]
-    s_linkml_engineering["linkml-engineering"]
-    s_formal_reasoning["formal-reasoning"]
-    s_living_specification["living-specification"]
-    a_system_architect{{"system-architect"}}
-    a_conceptual_modeller{{"conceptual-modeller"}}
-  end
-  subgraph b_meaningfy_building["meaningfy-building"]
-    s_product_discovery["product-discovery"]
-    s_development_style["development-style"]
-    s_epic_planning["epic-planning"]
-    s_epic_delivery["epic-delivery"]
-    s_epic_portfolio_review["epic-portfolio-review"]
-    s_session_retrospective["session-retrospective"]
-    s_spec_stewardship["spec-stewardship"]
-    s_clarity_gate["clarity-gate"]
-    s_bdd_gherkin["bdd-gherkin"]
-    s_meaningfy_code_review["meaningfy-code-review"]
-    s_stage_check["stage-check"]
-    s_cosmic_python["cosmic-python"]
-    s_design_by_contract["design-by-contract"]
-    s_test_suite_care["test-suite-care"]
-    s_ui_testing["ui-testing"]
-    s_project_setup["project-setup"]
-    s_assurance_profile["assurance-profile"]
-    s_ci_cd_delivery["ci-cd-delivery"]
-    s_meaningfy_release["meaningfy-release"]
-    a_epic_planner{{"epic-planner"}}
-    a_team_lead{{"team-lead"}}
-    a_implementer{{"implementer"}}
-    a_code_reviewer{{"code-reviewer"}}
-    a_verifier{{"verifier"}}
-    a_plan_attacker{{"plan-attacker"}}
-    a_gate_runner{{"gate-runner"}}
-    a_release_manager{{"release-manager"}}
-  end
-  subgraph b_meaningfy_devops["meaningfy-devops"]
-    s_infrastructure_operations["infrastructure-operations"]
-    s_stack_operations["stack-operations"]
-    s_service_reliability["service-reliability"]
-    s_infrastructure_security["infrastructure-security"]
-    a_devops_engineer{{"devops-engineer"}}
-    a_ops_watch{{"ops-watch"}}
-    a_infra_reviewer{{"infra-reviewer"}}
-  end
-  subgraph b_meaningfy_legal["meaningfy-legal"]
-    s_contract_practice["contract-practice"]
-    a_lawyer{{"lawyer"}}
-  end
-  subgraph b_vault_assistant["vault-assistant"]
-    s_vault_setup["vault-setup"]
-    s_vault_conventions["vault-conventions"]
-    s_vault_project["vault-project"]
-    s_vault_resume["vault-resume"]
-    s_vault_capture["vault-capture"]
-    s_vault_promote["vault-promote"]
-    s_vault_tidy["vault-tidy"]
-    s_vault_planning["vault-planning"]
-    s_vault_daily["vault-daily"]
-  end
-  subgraph b_meaningfy_navigator["meaningfy-navigator"]
-  end
-
-  p_software_development("software-development<br/><sub>build software with agents: plan, build, test, review, version</sub>")
-  p_modelling("modelling<br/><sub>ontology, conceptual and system modelling</sub>")
-  p_advising("advising<br/><sub>coach a client's decisions</sub>")
-  p_content("content<br/><sub>write and explain for people: docs, posts, blogs, messages</sub>")
-  p_offers("offers<br/><sub>commercial offers, packaging, pitch and pricing</sub>")
-  p_proposals("proposals<br/><sub>proposal and offer documents</sub>")
-  p_crm("crm<br/><sub>create, manage and groom deals and contacts</sub>")
-  p_devops("devops<br/><sub>environments, CI/CD, releases and operations</sub>")
-  p_knowledge("knowledge<br/><sub>the owner's personal notes, plans and rhythm</sub>")
-  p_contracts("contracts<br/><sub>draft, revise and align contracts and other legal agreements</sub>")
-  p_house_material("house-material<br/><sub>work from a repository of house material by its own rules</sub>")
-  p_quality("quality<br/><sub>state and check how work succeeds and fails, in any activity</sub>")
-
-  s_architecture --> p_modelling
-  s_assurance_profile --> p_software_development
-  s_bdd_gherkin --> p_software_development
-  s_ci_cd_delivery --> p_devops
-  s_clarity_gate --> p_software_development
-  s_conceptual_modelling --> p_modelling
-  s_contract_practice --> p_contracts
-  s_corpus_repository --> p_house_material
-  s_cosmic_python --> p_software_development
-  s_decision_package --> p_advising
-  s_design_by_contract --> p_software_development
-  s_development_style --> p_software_development
-  s_epic_delivery --> p_software_development
-  s_epic_planning --> p_software_development
-  s_epic_portfolio_review --> p_software_development
-  s_estimation --> p_offers
-  s_executive_communication --> p_content
-  s_explanatory_writing --> p_content
-  s_formal_reasoning --> p_modelling
-  s_guardrails --> p_software_development
-  s_infrastructure_operations --> p_devops
-  s_infrastructure_security --> p_devops
-  s_linkml_engineering --> p_modelling
-  s_live_conversation --> p_content
-  s_living_specification --> p_modelling
-  s_meaningfy_code_review --> p_software_development
-  s_meaningfy_git_workflow --> p_software_development
-  s_meaningfy_release --> p_devops
-  s_meaningfy_voice --> p_content
-  s_modelling_conventions --> p_modelling
-  s_product_discovery --> p_software_development
-  s_project_setup --> p_software_development
-  s_proposal_writing --> p_proposals
-  s_rule_learner --> p_knowledge
-  s_rule_steward --> p_knowledge
-  s_rulebook --> p_knowledge
-  s_sales_accounts --> p_crm
-  s_sales_conversations --> p_offers
-  s_sales_operations --> p_crm
-  s_sales_pipeline_custody --> p_crm
-  s_sales_qualification --> p_crm
-  s_semantic_consulting_coach --> p_advising
-  s_service_reliability --> p_devops
-  s_session_retrospective --> p_software_development
-  s_skill_orchestration --> p_knowledge
-  s_skillery_feedback --> p_knowledge
-  s_spec_stewardship --> p_software_development
-  s_stack_operations --> p_devops
-  s_stage_check --> p_quality
-  s_systematic_debugging --> p_software_development
-  s_technical_writing --> p_content
-  s_test_driven_development --> p_software_development
-  s_test_strategy --> p_quality
-  s_test_suite_care --> p_quality
-  s_ui_testing --> p_quality
-  s_vault_capture --> p_knowledge
-  s_vault_conventions --> p_knowledge
-  s_vault_daily --> p_knowledge
-  s_vault_planning --> p_knowledge
-  s_vault_project --> p_knowledge
-  s_vault_promote --> p_knowledge
-  s_vault_resume --> p_knowledge
-  s_vault_setup --> p_knowledge
-  s_vault_tidy --> p_knowledge
-  s_verification_before_completion --> p_software_development
-  s_writing_antipatterns --> p_content
-  a_technical_writer --> p_content
-  a_adversarial_reader --> p_content
-  a_proposal_writer --> p_proposals
-  a_sales_agent --> p_crm
-  a_system_architect --> p_modelling
-  a_conceptual_modeller --> p_modelling
-  a_epic_planner --> p_software_development
-  a_team_lead --> p_software_development
-  a_implementer --> p_software_development
-  a_code_reviewer --> p_software_development
-  a_verifier --> p_software_development
-  a_plan_attacker --> p_software_development
-  a_gate_runner --> p_software_development
-  a_release_manager --> p_devops
-  a_devops_engineer --> p_devops
-  a_ops_watch --> p_devops
-  a_infra_reviewer --> p_devops
-  a_lawyer --> p_contracts
-
-  a_technical_writer -.-> s_technical_writing
-  a_technical_writer -.-> s_explanatory_writing
-  a_technical_writer -.-> s_writing_antipatterns
-  a_technical_writer -.-> s_meaningfy_voice
-  a_technical_writer -.-> s_guardrails
-  a_adversarial_reader -.-> s_guardrails
-  a_proposal_writer -.-> s_proposal_writing
-  a_proposal_writer -.-> s_estimation
-  a_proposal_writer -.-> s_executive_communication
-  a_proposal_writer -.-> s_semantic_consulting_coach
-  a_proposal_writer -.-> s_guardrails
-  a_sales_agent -.-> s_sales_operations
-  a_sales_agent -.-> s_sales_pipeline_custody
-  a_sales_agent -.-> s_sales_accounts
-  a_sales_agent -.-> s_sales_qualification
-  a_sales_agent -.-> s_sales_conversations
-  a_sales_agent -.-> s_executive_communication
-  a_sales_agent -.-> s_guardrails
-  a_system_architect -.-> s_architecture
-  a_system_architect -.-> s_modelling_conventions
-  a_system_architect -.-> s_conceptual_modelling
-  a_system_architect -.-> s_live_conversation
-  a_conceptual_modeller -.-> s_conceptual_modelling
-  a_conceptual_modeller -.-> s_modelling_conventions
-  a_conceptual_modeller -.-> s_linkml_engineering
-  a_conceptual_modeller -.-> s_live_conversation
-  a_epic_planner -.-> s_epic_planning
-  a_epic_planner -.-> s_clarity_gate
-  a_epic_planner -.-> s_bdd_gherkin
-  a_epic_planner -.-> s_live_conversation
-  a_team_lead -.-> s_epic_delivery
-  a_implementer -.-> s_cosmic_python
-  a_code_reviewer -.-> s_meaningfy_code_review
-  a_verifier -.-> s_stage_check
-  a_plan_attacker -.-> s_epic_planning
-  a_gate_runner -.-> s_clarity_gate
-  a_release_manager -.-> s_meaningfy_release
-  a_release_manager -.-> s_meaningfy_git_workflow
-  a_release_manager -.-> s_guardrails
-  a_devops_engineer -.-> s_infrastructure_operations
-  a_devops_engineer -.-> s_corpus_repository
-  a_devops_engineer -.-> s_stack_operations
-  a_devops_engineer -.-> s_service_reliability
-  a_devops_engineer -.-> s_infrastructure_security
-  a_ops_watch -.-> s_service_reliability
-  a_ops_watch -.-> s_stack_operations
-  a_ops_watch -.-> s_infrastructure_operations
-  a_ops_watch -.-> s_infrastructure_security
-  a_infra_reviewer -.-> s_infrastructure_operations
-  a_infra_reviewer -.-> s_stack_operations
-  a_infra_reviewer -.-> s_infrastructure_security
-  a_lawyer -.-> s_contract_practice
-  a_lawyer -.-> s_corpus_repository
-  a_lawyer -.-> s_guardrails
-  a_lawyer -.-> s_meaningfy_git_workflow
-
-  style b_meaningfy_core fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style b_meaningfy_consulting fill:#fff2e0,stroke:#999,stroke-width:1px
-  style b_meaningfy_sales fill:#eafaf0,stroke:#999,stroke-width:1px
-  style b_meaningfy_architecture fill:#f5eaff,stroke:#999,stroke-width:1px
-  style b_meaningfy_building fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style b_meaningfy_devops fill:#fff2e0,stroke:#999,stroke-width:1px
-  style b_meaningfy_legal fill:#eafaf0,stroke:#999,stroke-width:1px
-  style b_vault_assistant fill:#f5eaff,stroke:#999,stroke-width:1px
-  style b_meaningfy_navigator fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style p_software_development fill:#fdf6e3,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_modelling fill:#fdeef7,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_advising fill:#eafaf5,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_content fill:#eef1fb,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_offers fill:#f1f8e9,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_proposals fill:#fdeef0,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_crm fill:#f6f5ef,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_devops fill:#eef7fb,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_knowledge fill:#fdf6e3,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_contracts fill:#fdeef7,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_house_material fill:#fff4ea,color:#000000,stroke:#333,stroke-width:1.5px
-  style p_quality fill:#eafaf5,color:#000000,stroke:#333,stroke-width:1.5px
-  style s_architecture fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_assurance_profile fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_bdd_gherkin fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_ci_cd_delivery fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_clarity_gate fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_conceptual_modelling fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_contract_practice fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_corpus_repository fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_cosmic_python fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_decision_package fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_design_by_contract fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_development_style fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_epic_delivery fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_epic_planning fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_epic_portfolio_review fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_estimation fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_executive_communication fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_explanatory_writing fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_formal_reasoning fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_guardrails fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_infrastructure_operations fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_infrastructure_security fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_linkml_engineering fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_live_conversation fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_living_specification fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_meaningfy_code_review fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_meaningfy_git_workflow fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_meaningfy_release fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_meaningfy_voice fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_modelling_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_product_discovery fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_project_setup fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_proposal_writing fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_rule_learner fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_rule_steward fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_rulebook fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_sales_accounts fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_sales_conversations fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_sales_operations fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_sales_pipeline_custody fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_sales_qualification fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_semantic_consulting_coach fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_service_reliability fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_session_retrospective fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_skill_orchestration fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_skillery_feedback fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_spec_stewardship fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_stack_operations fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_stage_check fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_systematic_debugging fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_technical_writing fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_test_driven_development fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_test_strategy fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_test_suite_care fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_ui_testing fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_capture fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_daily fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_planning fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_project fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_promote fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_resume fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_setup fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_vault_tidy fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_verification_before_completion fill:#1e1e1e,color:#ffffff,stroke:#000
-  style s_writing_antipatterns fill:#1e1e1e,color:#ffffff,stroke:#000
-  style a_technical_writer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_adversarial_reader fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_proposal_writer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_sales_agent fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_system_architect fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_conceptual_modeller fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_epic_planner fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_team_lead fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_implementer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_code_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_verifier fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_plan_attacker fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_gate_runner fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_release_manager fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_devops_engineer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_ops_watch fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_infra_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
-  style a_lawyer fill:#5a2d82,color:#ffffff,stroke:#000
-....
-
 == Bundle requirements
 
 An arrow is _requires_ (bundle → bundle it needs installed too), from `+requires:+` in link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`]. Every bundle implicitly requires `meaningfy-core`, which is never drawn.
@@ -400,566 +28,311 @@ flowchart LR
   b_meaningfy_devops --> b_meaningfy_consulting
 ....
 
-== Relations
+== One diagram per bundle
 
-Same bundle containers as the Map, but skill boxes are now colour-coded by *purpose* (one dark shade per value) instead of uniform dark — at this many edges, colour is what makes the grouping legible without tracing every line. Two line types, not one: a *thick solid* arrow is _depends on_ (122 edges, mechanically parsed from each skill's own "Delegates" text — a skill explicitly handing something off to another); a *thin dashed* arrow is _related_ (268 edges, everything else in the "Related" list — weaker, a "see also" rather than a hand-off). Kept separate from the Map's classification edges — 390 relation edges plus 66 classification edges in one diagram was tried and was a long-crossing-line mess, confirmed by actually rendering it.
+*Dark rectangles* are the bundle's skills, *purple hexagons* its agents. A dotted line is _loads_ (agent → a first-party skill in its `+skills:+` list); a plain rectangle is a loaded skill of another bundle. What a skill depends on and relates to is in the bundle's table below.
+
+=== meaningfy-core diagram
 
 [mermaid]
 ....
-%%{init: {'flowchart': {'nodeSpacing': 12, 'rankSpacing': 45, 'curve': 'basis'}}}%%
 flowchart LR
-  subgraph b_meaningfy_core["meaningfy-core"]
-    s_technical_writing["technical-writing"]
-    s_explanatory_writing["explanatory-writing"]
-    s_writing_antipatterns["writing-antipatterns"]
-    s_meaningfy_voice["meaningfy-voice"]
-    s_live_conversation["live-conversation"]
-    s_meaningfy_git_workflow["meaningfy-git-workflow"]
-    s_guardrails["guardrails"]
-    s_skillery_feedback["skillery-feedback"]
-    s_rulebook["rulebook"]
-    s_rule_learner["rule-learner"]
-    s_rule_steward["rule-steward"]
-    s_corpus_repository["corpus-repository"]
-    s_test_strategy["test-strategy"]
-    s_test_driven_development["test-driven-development"]
-    s_systematic_debugging["systematic-debugging"]
-    s_verification_before_completion["verification-before-completion"]
-    s_skill_orchestration["skill-orchestration"]
-  end
-  subgraph b_meaningfy_consulting["meaningfy-consulting"]
-    s_semantic_consulting_coach["semantic-consulting-coach"]
-    s_decision_package["decision-package"]
-    s_executive_communication["executive-communication"]
-  end
-  subgraph b_meaningfy_sales["meaningfy-sales"]
-    s_proposal_writing["proposal-writing"]
-    s_estimation["estimation"]
-    s_sales_pipeline_custody["sales-pipeline-custody"]
-    s_sales_accounts["sales-accounts"]
-    s_sales_qualification["sales-qualification"]
-    s_sales_conversations["sales-conversations"]
-    s_sales_operations["sales-operations"]
-  end
-  subgraph b_meaningfy_architecture["meaningfy-architecture"]
-    s_architecture["architecture"]
-    s_conceptual_modelling["conceptual-modelling"]
-    s_modelling_conventions["modelling-conventions"]
-    s_linkml_engineering["linkml-engineering"]
-    s_formal_reasoning["formal-reasoning"]
-    s_living_specification["living-specification"]
-  end
-  subgraph b_meaningfy_building["meaningfy-building"]
-    s_product_discovery["product-discovery"]
-    s_development_style["development-style"]
-    s_epic_planning["epic-planning"]
-    s_epic_delivery["epic-delivery"]
-    s_epic_portfolio_review["epic-portfolio-review"]
-    s_session_retrospective["session-retrospective"]
-    s_spec_stewardship["spec-stewardship"]
-    s_clarity_gate["clarity-gate"]
-    s_bdd_gherkin["bdd-gherkin"]
-    s_meaningfy_code_review["meaningfy-code-review"]
-    s_stage_check["stage-check"]
-    s_cosmic_python["cosmic-python"]
-    s_design_by_contract["design-by-contract"]
-    s_test_suite_care["test-suite-care"]
-    s_ui_testing["ui-testing"]
-    s_project_setup["project-setup"]
-    s_assurance_profile["assurance-profile"]
-    s_ci_cd_delivery["ci-cd-delivery"]
-    s_meaningfy_release["meaningfy-release"]
-  end
-  subgraph b_meaningfy_devops["meaningfy-devops"]
-    s_infrastructure_operations["infrastructure-operations"]
-    s_stack_operations["stack-operations"]
-    s_service_reliability["service-reliability"]
-    s_infrastructure_security["infrastructure-security"]
-  end
-  subgraph b_meaningfy_legal["meaningfy-legal"]
-    s_contract_practice["contract-practice"]
-  end
-  subgraph b_vault_assistant["vault-assistant"]
-    s_vault_setup["vault-setup"]
-    s_vault_conventions["vault-conventions"]
-    s_vault_project["vault-project"]
-    s_vault_resume["vault-resume"]
-    s_vault_capture["vault-capture"]
-    s_vault_promote["vault-promote"]
-    s_vault_tidy["vault-tidy"]
-    s_vault_planning["vault-planning"]
-    s_vault_daily["vault-daily"]
-  end
-  subgraph b_meaningfy_navigator["meaningfy-navigator"]
-  end
+  s_technical_writing["technical-writing"]
+  s_explanatory_writing["explanatory-writing"]
+  s_writing_antipatterns["writing-antipatterns"]
+  s_meaningfy_voice["meaningfy-voice"]
+  s_live_conversation["live-conversation"]
+  s_meaningfy_git_workflow["meaningfy-git-workflow"]
+  s_guardrails["guardrails"]
+  s_skillery_feedback["skillery-feedback"]
+  s_rulebook["rulebook"]
+  s_rule_learner["rule-learner"]
+  s_rule_steward["rule-steward"]
+  s_corpus_repository["corpus-repository"]
+  s_test_strategy["test-strategy"]
+  s_test_driven_development["test-driven-development"]
+  s_systematic_debugging["systematic-debugging"]
+  s_verification_before_completion["verification-before-completion"]
+  s_skill_orchestration["skill-orchestration"]
+  a_technical_writer{{"technical-writer"}}
+  a_adversarial_reader{{"adversarial-reader"}}
+  m_no_poll_loops["no-poll-loops (mod)"]
+  m_no_shell_edits["no-shell-edits (mod)"]
+  m_quiet_tools["quiet-tools (mod)"]
+  m_rules_first["rules-first (mod)"]
+  a_technical_writer -.-> s_technical_writing
+  a_technical_writer -.-> s_explanatory_writing
+  a_technical_writer -.-> s_writing_antipatterns
+  a_technical_writer -.-> s_meaningfy_voice
+  a_technical_writer -.-> s_guardrails
+  a_adversarial_reader -.-> s_guardrails
+  style s_technical_writing fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_explanatory_writing fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_writing_antipatterns fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_meaningfy_voice fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_live_conversation fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_meaningfy_git_workflow fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_guardrails fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_skillery_feedback fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_rulebook fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_rule_learner fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_rule_steward fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_corpus_repository fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_test_strategy fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_test_driven_development fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_systematic_debugging fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_verification_before_completion fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_skill_orchestration fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_technical_writer fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_adversarial_reader fill:#5a2d82,color:#ffffff,stroke:#000
+....
 
-  s_assurance_profile ==> s_project_setup
-  s_assurance_profile ==> s_epic_delivery
-  s_assurance_profile ==> s_test_strategy
-  s_assurance_profile ==> s_stage_check
-  s_assurance_profile ==> s_clarity_gate
-  s_ci_cd_delivery ==> s_project_setup
-  s_ci_cd_delivery ==> s_cosmic_python
-  s_conceptual_modelling ==> s_linkml_engineering
-  s_conceptual_modelling ==> s_architecture
-  s_conceptual_modelling ==> s_formal_reasoning
-  s_cosmic_python ==> s_test_driven_development
-  s_cosmic_python ==> s_architecture
-  s_cosmic_python ==> s_conceptual_modelling
-  s_cosmic_python ==> s_linkml_engineering
-  s_cosmic_python ==> s_project_setup
-  s_cosmic_python ==> s_bdd_gherkin
-  s_cosmic_python ==> s_ui_testing
-  s_cosmic_python ==> s_meaningfy_git_workflow
-  s_cosmic_python ==> s_guardrails
-  s_decision_package ==> s_semantic_consulting_coach
-  s_decision_package ==> s_executive_communication
-  s_development_style ==> s_project_setup
-  s_development_style ==> s_assurance_profile
-  s_development_style ==> s_product_discovery
-  s_epic_delivery ==> s_live_conversation
-  s_epic_delivery ==> s_guardrails
-  s_epic_delivery ==> s_bdd_gherkin
-  s_epic_delivery ==> s_architecture
-  s_epic_delivery ==> s_conceptual_modelling
-  s_epic_delivery ==> s_technical_writing
-  s_epic_delivery ==> s_meaningfy_code_review
-  s_epic_delivery ==> s_spec_stewardship
-  s_epic_delivery ==> s_cosmic_python
-  s_epic_delivery ==> s_test_strategy
-  s_epic_planning ==> s_clarity_gate
-  s_epic_planning ==> s_epic_delivery
-  s_epic_planning ==> s_spec_stewardship
-  s_epic_planning ==> s_bdd_gherkin
-  s_epic_planning ==> s_cosmic_python
-  s_epic_planning ==> s_technical_writing
-  s_epic_planning ==> s_explanatory_writing
-  s_epic_planning ==> s_epic_portfolio_review
-  s_epic_portfolio_review ==> s_epic_planning
-  s_epic_portfolio_review ==> s_spec_stewardship
-  s_epic_portfolio_review ==> s_clarity_gate
-  s_epic_portfolio_review ==> s_epic_delivery
-  s_estimation ==> s_proposal_writing
-  s_estimation ==> s_decision_package
-  s_executive_communication ==> s_technical_writing
-  s_executive_communication ==> s_meaningfy_voice
-  s_executive_communication ==> s_guardrails
-  s_linkml_engineering ==> s_conceptual_modelling
-  s_linkml_engineering ==> s_formal_reasoning
-  s_live_conversation ==> s_technical_writing
-  s_living_specification ==> s_architecture
-  s_living_specification ==> s_conceptual_modelling
-  s_modelling_conventions ==> s_conceptual_modelling
-  s_modelling_conventions ==> s_linkml_engineering
-  s_project_setup ==> s_cosmic_python
-  s_project_setup ==> s_architecture
-  s_project_setup ==> s_conceptual_modelling
-  s_project_setup ==> s_linkml_engineering
-  s_project_setup ==> s_ci_cd_delivery
-  s_project_setup ==> s_meaningfy_release
-  s_project_setup ==> s_development_style
-  s_project_setup ==> s_assurance_profile
-  s_project_setup ==> s_epic_planning
-  s_project_setup ==> s_spec_stewardship
-  s_project_setup ==> s_epic_delivery
-  s_project_setup ==> s_technical_writing
-  s_project_setup ==> s_meaningfy_git_workflow
-  s_project_setup ==> s_test_strategy
-  s_proposal_writing ==> s_estimation
-  s_proposal_writing ==> s_executive_communication
-  s_proposal_writing ==> s_decision_package
-  s_proposal_writing ==> s_semantic_consulting_coach
-  s_proposal_writing ==> s_guardrails
-  s_rule_learner ==> s_rulebook
-  s_rule_learner ==> s_rule_steward
-  s_rule_steward ==> s_rulebook
-  s_rule_steward ==> s_rule_learner
-  s_rulebook ==> s_rule_learner
-  s_rulebook ==> s_rule_steward
-  s_semantic_consulting_coach ==> s_executive_communication
-  s_semantic_consulting_coach ==> s_decision_package
-  s_session_retrospective ==> s_epic_delivery
-  s_session_retrospective ==> s_epic_planning
-  s_session_retrospective ==> s_rule_steward
-  s_skill_orchestration ==> s_skillery_feedback
-  s_spec_stewardship ==> s_epic_planning
-  s_spec_stewardship ==> s_clarity_gate
-  s_ui_testing ==> s_bdd_gherkin
-  s_ui_testing ==> s_cosmic_python
-  s_ui_testing ==> s_meaningfy_code_review
-  s_ui_testing ==> s_test_suite_care
-  s_ui_testing ==> s_test_strategy
-  s_vault_capture ==> s_vault_conventions
-  s_vault_capture ==> s_vault_resume
-  s_vault_capture ==> s_vault_project
-  s_vault_conventions ==> s_vault_setup
-  s_vault_daily ==> s_vault_conventions
-  s_vault_daily ==> s_vault_planning
-  s_vault_daily ==> s_meaningfy_voice
-  s_vault_daily ==> s_vault_setup
-  s_vault_planning ==> s_vault_conventions
-  s_vault_planning ==> s_vault_daily
-  s_vault_planning ==> s_vault_promote
-  s_vault_planning ==> s_vault_tidy
-  s_vault_project ==> s_vault_conventions
-  s_vault_project ==> s_vault_resume
-  s_vault_project ==> s_vault_capture
-  s_vault_promote ==> s_vault_conventions
-  s_vault_promote ==> s_vault_tidy
-  s_vault_promote ==> s_rulebook
-  s_vault_resume ==> s_vault_conventions
-  s_vault_resume ==> s_vault_capture
-  s_vault_resume ==> s_vault_project
-  s_vault_setup ==> s_vault_conventions
-  s_vault_setup ==> s_rulebook
-  s_vault_tidy ==> s_vault_conventions
-  s_vault_tidy ==> s_vault_promote
-  s_vault_tidy ==> s_vault_project
+=== meaningfy-consulting diagram
 
-  s_architecture -.-> s_epic_planning
-  s_architecture -.-> s_writing_antipatterns
-  s_architecture -.-> s_bdd_gherkin
-  s_architecture -.-> s_conceptual_modelling
-  s_architecture -.-> s_linkml_engineering
-  s_architecture -.-> s_epic_delivery
-  s_architecture -.-> s_technical_writing
-  s_architecture -.-> s_test_strategy
-  s_bdd_gherkin -.-> s_architecture
-  s_bdd_gherkin -.-> s_epic_planning
-  s_bdd_gherkin -.-> s_epic_delivery
-  s_bdd_gherkin -.-> s_clarity_gate
-  s_bdd_gherkin -.-> s_spec_stewardship
-  s_bdd_gherkin -.-> s_cosmic_python
-  s_bdd_gherkin -.-> s_ui_testing
-  s_ci_cd_delivery -.-> s_stack_operations
-  s_ci_cd_delivery -.-> s_infrastructure_security
-  s_ci_cd_delivery -.-> s_meaningfy_release
-  s_clarity_gate -.-> s_epic_planning
-  s_clarity_gate -.-> s_bdd_gherkin
-  s_clarity_gate -.-> s_spec_stewardship
-  s_clarity_gate -.-> s_guardrails
-  s_clarity_gate -.-> s_technical_writing
-  s_conceptual_modelling -.-> s_cosmic_python
-  s_conceptual_modelling -.-> s_epic_delivery
-  s_contract_practice -.-> s_corpus_repository
-  s_contract_practice -.-> s_proposal_writing
-  s_contract_practice -.-> s_sales_conversations
-  s_corpus_repository -.-> s_rulebook
-  s_corpus_repository -.-> s_project_setup
-  s_corpus_repository -.-> s_technical_writing
-  s_cosmic_python -.-> s_design_by_contract
-  s_cosmic_python -.-> s_meaningfy_code_review
-  s_cosmic_python -.-> s_ci_cd_delivery
-  s_cosmic_python -.-> s_epic_delivery
-  s_decision_package -.-> s_proposal_writing
-  s_decision_package -.-> s_estimation
-  s_decision_package -.-> s_writing_antipatterns
-  s_design_by_contract -.-> s_cosmic_python
-  s_design_by_contract -.-> s_epic_planning
-  s_design_by_contract -.-> s_meaningfy_code_review
-  s_design_by_contract -.-> s_test_strategy
-  s_development_style -.-> s_test_strategy
-  s_development_style -.-> s_architecture
-  s_development_style -.-> s_epic_planning
-  s_development_style -.-> s_epic_delivery
-  s_epic_delivery -.-> s_epic_planning
-  s_epic_delivery -.-> s_clarity_gate
-  s_epic_delivery -.-> s_meaningfy_git_workflow
-  s_epic_planning -.-> s_architecture
-  s_estimation -.-> s_sales_qualification
-  s_estimation -.-> s_sales_conversations
-  s_executive_communication -.-> s_proposal_writing
-  s_executive_communication -.-> s_sales_operations
-  s_executive_communication -.-> s_sales_pipeline_custody
-  s_executive_communication -.-> s_sales_accounts
-  s_executive_communication -.-> s_sales_conversations
-  s_executive_communication -.-> s_decision_package
-  s_executive_communication -.-> s_semantic_consulting_coach
-  s_executive_communication -.-> s_explanatory_writing
-  s_executive_communication -.-> s_writing_antipatterns
-  s_explanatory_writing -.-> s_meaningfy_voice
-  s_explanatory_writing -.-> s_technical_writing
-  s_explanatory_writing -.-> s_executive_communication
-  s_explanatory_writing -.-> s_writing_antipatterns
-  s_formal_reasoning -.-> s_conceptual_modelling
-  s_formal_reasoning -.-> s_linkml_engineering
-  s_formal_reasoning -.-> s_bdd_gherkin
-  s_formal_reasoning -.-> s_clarity_gate
-  s_guardrails -.-> s_clarity_gate
-  s_guardrails -.-> s_cosmic_python
-  s_guardrails -.-> s_meaningfy_code_review
-  s_guardrails -.-> s_epic_delivery
-  s_guardrails -.-> s_sales_pipeline_custody
-  s_guardrails -.-> s_sales_operations
-  s_infrastructure_operations -.-> s_stack_operations
-  s_infrastructure_operations -.-> s_service_reliability
-  s_infrastructure_operations -.-> s_infrastructure_security
-  s_infrastructure_operations -.-> s_ci_cd_delivery
-  s_infrastructure_operations -.-> s_meaningfy_git_workflow
-  s_infrastructure_operations -.-> s_executive_communication
-  s_infrastructure_operations -.-> s_epic_planning
-  s_infrastructure_operations -.-> s_spec_stewardship
-  s_infrastructure_operations -.-> s_clarity_gate
-  s_infrastructure_security -.-> s_infrastructure_operations
-  s_infrastructure_security -.-> s_stack_operations
-  s_infrastructure_security -.-> s_service_reliability
-  s_infrastructure_security -.-> s_meaningfy_release
-  s_infrastructure_security -.-> s_guardrails
-  s_infrastructure_security -.-> s_ci_cd_delivery
-  s_linkml_engineering -.-> s_modelling_conventions
-  s_linkml_engineering -.-> s_architecture
-  s_linkml_engineering -.-> s_cosmic_python
-  s_linkml_engineering -.-> s_project_setup
-  s_live_conversation -.-> s_executive_communication
-  s_live_conversation -.-> s_architecture
-  s_live_conversation -.-> s_conceptual_modelling
-  s_live_conversation -.-> s_epic_planning
-  s_live_conversation -.-> s_semantic_consulting_coach
-  s_live_conversation -.-> s_epic_delivery
-  s_live_conversation -.-> s_project_setup
-  s_live_conversation -.-> s_guardrails
-  s_living_specification -.-> s_test_strategy
-  s_living_specification -.-> s_clarity_gate
-  s_living_specification -.-> s_live_conversation
-  s_living_specification -.-> s_epic_planning
-  s_living_specification -.-> s_spec_stewardship
-  s_meaningfy_code_review -.-> s_cosmic_python
-  s_meaningfy_code_review -.-> s_design_by_contract
-  s_meaningfy_code_review -.-> s_guardrails
-  s_meaningfy_code_review -.-> s_meaningfy_git_workflow
-  s_meaningfy_code_review -.-> s_epic_delivery
-  s_meaningfy_git_workflow -.-> s_cosmic_python
-  s_meaningfy_git_workflow -.-> s_meaningfy_release
-  s_meaningfy_git_workflow -.-> s_meaningfy_code_review
-  s_meaningfy_release -.-> s_meaningfy_git_workflow
-  s_meaningfy_release -.-> s_ci_cd_delivery
-  s_meaningfy_release -.-> s_project_setup
-  s_meaningfy_voice -.-> s_executive_communication
-  s_meaningfy_voice -.-> s_explanatory_writing
-  s_meaningfy_voice -.-> s_writing_antipatterns
-  s_meaningfy_voice -.-> s_vault_daily
-  s_meaningfy_voice -.-> s_sales_conversations
-  s_proposal_writing -.-> s_sales_qualification
-  s_proposal_writing -.-> s_sales_conversations
-  s_proposal_writing -.-> s_writing_antipatterns
-  s_proposal_writing -.-> s_contract_practice
-  s_rule_learner -.-> s_vault_capture
-  s_rule_learner -.-> s_vault_conventions
-  s_rule_steward -.-> s_vault_planning
-  s_rule_steward -.-> s_vault_conventions
-  s_rulebook -.-> s_vault_conventions
-  s_rulebook -.-> s_vault_setup
-  s_sales_accounts -.-> s_sales_pipeline_custody
-  s_sales_accounts -.-> s_sales_qualification
-  s_sales_accounts -.-> s_sales_conversations
-  s_sales_accounts -.-> s_sales_operations
-  s_sales_accounts -.-> s_executive_communication
-  s_sales_conversations -.-> s_sales_qualification
-  s_sales_conversations -.-> s_sales_accounts
-  s_sales_conversations -.-> s_sales_pipeline_custody
-  s_sales_conversations -.-> s_sales_operations
-  s_sales_conversations -.-> s_meaningfy_voice
-  s_sales_conversations -.-> s_executive_communication
-  s_sales_conversations -.-> s_proposal_writing
-  s_sales_conversations -.-> s_estimation
-  s_sales_conversations -.-> s_semantic_consulting_coach
-  s_sales_operations -.-> s_sales_pipeline_custody
-  s_sales_operations -.-> s_sales_accounts
-  s_sales_operations -.-> s_sales_qualification
-  s_sales_operations -.-> s_sales_conversations
-  s_sales_operations -.-> s_executive_communication
-  s_sales_operations -.-> s_vault_conventions
-  s_sales_operations -.-> s_guardrails
-  s_sales_pipeline_custody -.-> s_sales_operations
-  s_sales_pipeline_custody -.-> s_sales_accounts
-  s_sales_pipeline_custody -.-> s_sales_qualification
-  s_sales_pipeline_custody -.-> s_sales_conversations
-  s_sales_pipeline_custody -.-> s_guardrails
-  s_sales_pipeline_custody -.-> s_executive_communication
-  s_sales_pipeline_custody -.-> s_semantic_consulting_coach
-  s_sales_qualification -.-> s_sales_accounts
-  s_sales_qualification -.-> s_sales_pipeline_custody
-  s_sales_qualification -.-> s_sales_conversations
-  s_sales_qualification -.-> s_sales_operations
-  s_sales_qualification -.-> s_semantic_consulting_coach
-  s_sales_qualification -.-> s_proposal_writing
-  s_sales_qualification -.-> s_estimation
-  s_semantic_consulting_coach -.-> s_proposal_writing
-  s_semantic_consulting_coach -.-> s_sales_qualification
-  s_semantic_consulting_coach -.-> s_sales_conversations
-  s_semantic_consulting_coach -.-> s_sales_pipeline_custody
-  s_semantic_consulting_coach -.-> s_writing_antipatterns
-  s_service_reliability -.-> s_infrastructure_operations
-  s_service_reliability -.-> s_stack_operations
-  s_service_reliability -.-> s_infrastructure_security
-  s_service_reliability -.-> s_executive_communication
-  s_session_retrospective -.-> s_spec_stewardship
-  s_session_retrospective -.-> s_test_strategy
-  s_skill_orchestration -.-> s_sales_conversations
-  s_skill_orchestration -.-> s_technical_writing
-  s_skill_orchestration -.-> s_semantic_consulting_coach
-  s_skill_orchestration -.-> s_epic_planning
-  s_skill_orchestration -.-> s_guardrails
-  s_skill_orchestration -.-> s_meaningfy_voice
-  s_skill_orchestration -.-> s_cosmic_python
-  s_skillery_feedback -.-> s_meaningfy_git_workflow
-  s_skillery_feedback -.-> s_guardrails
-  s_spec_stewardship -.-> s_epic_delivery
-  s_spec_stewardship -.-> s_bdd_gherkin
-  s_stack_operations -.-> s_infrastructure_operations
-  s_stack_operations -.-> s_service_reliability
-  s_stack_operations -.-> s_infrastructure_security
-  s_stack_operations -.-> s_ci_cd_delivery
-  s_stack_operations -.-> s_bdd_gherkin
-  s_stack_operations -.-> s_meaningfy_git_workflow
-  s_stage_check -.-> s_epic_delivery
-  s_stage_check -.-> s_meaningfy_code_review
-  s_stage_check -.-> s_bdd_gherkin
-  s_stage_check -.-> s_guardrails
-  s_systematic_debugging -.-> s_test_driven_development
-  s_systematic_debugging -.-> s_verification_before_completion
-  s_systematic_debugging -.-> s_test_strategy
-  s_systematic_debugging -.-> s_cosmic_python
-  s_technical_writing -.-> s_clarity_gate
-  s_technical_writing -.-> s_epic_planning
-  s_technical_writing -.-> s_epic_delivery
-  s_technical_writing -.-> s_architecture
-  s_technical_writing -.-> s_explanatory_writing
-  s_technical_writing -.-> s_writing_antipatterns
-  s_technical_writing -.-> s_executive_communication
-  s_test_driven_development -.-> s_cosmic_python
-  s_test_driven_development -.-> s_test_strategy
-  s_test_driven_development -.-> s_systematic_debugging
-  s_test_driven_development -.-> s_verification_before_completion
-  s_test_driven_development -.-> s_epic_delivery
-  s_test_strategy -.-> s_epic_delivery
-  s_test_strategy -.-> s_guardrails
-  s_test_strategy -.-> s_clarity_gate
-  s_test_strategy -.-> s_bdd_gherkin
-  s_test_strategy -.-> s_technical_writing
-  s_test_strategy -.-> s_writing_antipatterns
-  s_test_strategy -.-> s_rulebook
-  s_test_strategy -.-> s_cosmic_python
-  s_test_strategy -.-> s_meaningfy_code_review
-  s_test_suite_care -.-> s_cosmic_python
-  s_test_suite_care -.-> s_test_strategy
-  s_test_suite_care -.-> s_project_setup
-  s_test_suite_care -.-> s_epic_delivery
-  s_test_suite_care -.-> s_bdd_gherkin
-  s_test_suite_care -.-> s_ui_testing
-  s_vault_capture -.-> s_vault_daily
-  s_vault_capture -.-> s_vault_promote
-  s_vault_capture -.-> s_rule_learner
-  s_vault_conventions -.-> s_vault_project
-  s_vault_conventions -.-> s_vault_resume
-  s_vault_conventions -.-> s_vault_capture
-  s_vault_conventions -.-> s_vault_promote
-  s_vault_conventions -.-> s_vault_tidy
-  s_vault_conventions -.-> s_vault_planning
-  s_vault_conventions -.-> s_vault_daily
-  s_vault_conventions -.-> s_rulebook
-  s_vault_conventions -.-> s_rule_learner
-  s_vault_conventions -.-> s_rule_steward
-  s_vault_conventions -.-> s_sales_operations
-  s_vault_daily -.-> s_vault_capture
-  s_vault_daily -.-> s_vault_resume
-  s_vault_planning -.-> s_vault_project
-  s_vault_planning -.-> s_rule_steward
-  s_vault_project -.-> s_vault_tidy
-  s_vault_project -.-> s_vault_planning
-  s_vault_promote -.-> s_vault_capture
-  s_vault_promote -.-> s_vault_planning
-  s_vault_resume -.-> s_vault_daily
-  s_vault_setup -.-> s_vault_daily
-  s_verification_before_completion -.-> s_test_strategy
-  s_verification_before_completion -.-> s_test_driven_development
-  s_verification_before_completion -.-> s_systematic_debugging
-  s_verification_before_completion -.-> s_guardrails
-  s_verification_before_completion -.-> s_epic_delivery
-  s_writing_antipatterns -.-> s_meaningfy_voice
-  s_writing_antipatterns -.-> s_technical_writing
-  s_writing_antipatterns -.-> s_explanatory_writing
-  s_writing_antipatterns -.-> s_executive_communication
-  s_writing_antipatterns -.-> s_proposal_writing
-  s_writing_antipatterns -.-> s_decision_package
-  s_writing_antipatterns -.-> s_architecture
-  s_writing_antipatterns -.-> s_semantic_consulting_coach
+[mermaid]
+....
+flowchart LR
+  s_semantic_consulting_coach["semantic-consulting-coach"]
+  s_decision_package["decision-package"]
+  s_executive_communication["executive-communication"]
+  style s_semantic_consulting_coach fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_decision_package fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_executive_communication fill:#1e1e1e,color:#ffffff,stroke:#000
+....
 
-  style b_meaningfy_core fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style b_meaningfy_consulting fill:#fff2e0,stroke:#999,stroke-width:1px
-  style b_meaningfy_sales fill:#eafaf0,stroke:#999,stroke-width:1px
-  style b_meaningfy_architecture fill:#f5eaff,stroke:#999,stroke-width:1px
-  style b_meaningfy_building fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style b_meaningfy_devops fill:#fff2e0,stroke:#999,stroke-width:1px
-  style b_meaningfy_legal fill:#eafaf0,stroke:#999,stroke-width:1px
-  style b_vault_assistant fill:#f5eaff,stroke:#999,stroke-width:1px
-  style b_meaningfy_navigator fill:#eaf3ff,stroke:#999,stroke-width:1px
-  style s_architecture fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_assurance_profile fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_bdd_gherkin fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_ci_cd_delivery fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_clarity_gate fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_conceptual_modelling fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_contract_practice fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_corpus_repository fill:#8a4a10,color:#ffffff,stroke:#000
-  style s_cosmic_python fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_decision_package fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_design_by_contract fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_development_style fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_epic_delivery fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_epic_planning fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_epic_portfolio_review fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_estimation fill:#3d5c1f,color:#ffffff,stroke:#000
-  style s_executive_communication fill:#2b3a67,color:#ffffff,stroke:#000
-  style s_explanatory_writing fill:#2b3a67,color:#ffffff,stroke:#000
-  style s_formal_reasoning fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_guardrails fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_infrastructure_operations fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_infrastructure_security fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_linkml_engineering fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_live_conversation fill:#2b3a67,color:#ffffff,stroke:#000
-  style s_living_specification fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_meaningfy_code_review fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_meaningfy_git_workflow fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_meaningfy_release fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_meaningfy_voice fill:#2b3a67,color:#ffffff,stroke:#000
-  style s_modelling_conventions fill:#6b1f4d,color:#ffffff,stroke:#000
-  style s_product_discovery fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_project_setup fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_proposal_writing fill:#7a2030,color:#ffffff,stroke:#000
-  style s_rule_learner fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_rule_steward fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_rulebook fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_sales_accounts fill:#4a4a3a,color:#ffffff,stroke:#000
-  style s_sales_conversations fill:#3d5c1f,color:#ffffff,stroke:#000
-  style s_sales_operations fill:#4a4a3a,color:#ffffff,stroke:#000
-  style s_sales_pipeline_custody fill:#4a4a3a,color:#ffffff,stroke:#000
-  style s_sales_qualification fill:#4a4a3a,color:#ffffff,stroke:#000
-  style s_semantic_consulting_coach fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_service_reliability fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_session_retrospective fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_skill_orchestration fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_skillery_feedback fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_spec_stewardship fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_stack_operations fill:#1f4f6b,color:#ffffff,stroke:#000
-  style s_stage_check fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_systematic_debugging fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_technical_writing fill:#2b3a67,color:#ffffff,stroke:#000
-  style s_test_driven_development fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_test_strategy fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_test_suite_care fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_ui_testing fill:#0f5c48,color:#ffffff,stroke:#000
-  style s_vault_capture fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_conventions fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_daily fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_planning fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_project fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_promote fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_resume fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_setup fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_vault_tidy fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_verification_before_completion fill:#7a5c00,color:#ffffff,stroke:#000
-  style s_writing_antipatterns fill:#2b3a67,color:#ffffff,stroke:#000
+=== meaningfy-sales diagram
+
+[mermaid]
+....
+flowchart LR
+  s_proposal_writing["proposal-writing"]
+  s_estimation["estimation"]
+  s_sales_pipeline_custody["sales-pipeline-custody"]
+  s_sales_accounts["sales-accounts"]
+  s_sales_qualification["sales-qualification"]
+  s_sales_conversations["sales-conversations"]
+  s_sales_operations["sales-operations"]
+  s_executive_communication["executive-communication"]
+  s_semantic_consulting_coach["semantic-consulting-coach"]
+  s_guardrails["guardrails"]
+  a_proposal_writer{{"proposal-writer"}}
+  a_sales_agent{{"sales-agent"}}
+  a_proposal_writer -.-> s_proposal_writing
+  a_proposal_writer -.-> s_estimation
+  a_proposal_writer -.-> s_executive_communication
+  a_proposal_writer -.-> s_semantic_consulting_coach
+  a_proposal_writer -.-> s_guardrails
+  a_sales_agent -.-> s_sales_operations
+  a_sales_agent -.-> s_sales_pipeline_custody
+  a_sales_agent -.-> s_sales_accounts
+  a_sales_agent -.-> s_sales_qualification
+  a_sales_agent -.-> s_sales_conversations
+  a_sales_agent -.-> s_executive_communication
+  a_sales_agent -.-> s_guardrails
+  style s_proposal_writing fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_estimation fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_sales_pipeline_custody fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_sales_accounts fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_sales_qualification fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_sales_conversations fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_sales_operations fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_proposal_writer fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_sales_agent fill:#5a2d82,color:#ffffff,stroke:#000
+....
+
+=== meaningfy-architecture diagram
+
+[mermaid]
+....
+flowchart LR
+  s_architecture["architecture"]
+  s_conceptual_modelling["conceptual-modelling"]
+  s_modelling_conventions["modelling-conventions"]
+  s_linkml_engineering["linkml-engineering"]
+  s_formal_reasoning["formal-reasoning"]
+  s_living_specification["living-specification"]
+  s_live_conversation["live-conversation"]
+  a_system_architect{{"system-architect"}}
+  a_conceptual_modeller{{"conceptual-modeller"}}
+  a_system_architect -.-> s_architecture
+  a_system_architect -.-> s_modelling_conventions
+  a_system_architect -.-> s_conceptual_modelling
+  a_system_architect -.-> s_live_conversation
+  a_conceptual_modeller -.-> s_conceptual_modelling
+  a_conceptual_modeller -.-> s_modelling_conventions
+  a_conceptual_modeller -.-> s_linkml_engineering
+  a_conceptual_modeller -.-> s_live_conversation
+  style s_architecture fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_conceptual_modelling fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_modelling_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_linkml_engineering fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_formal_reasoning fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_living_specification fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_system_architect fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_conceptual_modeller fill:#5a2d82,color:#ffffff,stroke:#000
+....
+
+=== meaningfy-building diagram
+
+[mermaid]
+....
+flowchart LR
+  s_product_discovery["product-discovery"]
+  s_development_style["development-style"]
+  s_epic_planning["epic-planning"]
+  s_epic_delivery["epic-delivery"]
+  s_epic_portfolio_review["epic-portfolio-review"]
+  s_session_retrospective["session-retrospective"]
+  s_spec_stewardship["spec-stewardship"]
+  s_clarity_gate["clarity-gate"]
+  s_bdd_gherkin["bdd-gherkin"]
+  s_meaningfy_code_review["meaningfy-code-review"]
+  s_stage_check["stage-check"]
+  s_cosmic_python["cosmic-python"]
+  s_design_by_contract["design-by-contract"]
+  s_test_suite_care["test-suite-care"]
+  s_ui_testing["ui-testing"]
+  s_project_setup["project-setup"]
+  s_assurance_profile["assurance-profile"]
+  s_ci_cd_delivery["ci-cd-delivery"]
+  s_meaningfy_release["meaningfy-release"]
+  s_live_conversation["live-conversation"]
+  s_meaningfy_git_workflow["meaningfy-git-workflow"]
+  s_guardrails["guardrails"]
+  a_epic_planner{{"epic-planner"}}
+  a_team_lead{{"team-lead"}}
+  a_implementer{{"implementer"}}
+  a_code_reviewer{{"code-reviewer"}}
+  a_verifier{{"verifier"}}
+  a_plan_attacker{{"plan-attacker"}}
+  a_gate_runner{{"gate-runner"}}
+  a_release_manager{{"release-manager"}}
+  a_epic_planner -.-> s_epic_planning
+  a_epic_planner -.-> s_clarity_gate
+  a_epic_planner -.-> s_bdd_gherkin
+  a_epic_planner -.-> s_live_conversation
+  a_team_lead -.-> s_epic_delivery
+  a_implementer -.-> s_cosmic_python
+  a_code_reviewer -.-> s_meaningfy_code_review
+  a_verifier -.-> s_stage_check
+  a_plan_attacker -.-> s_epic_planning
+  a_gate_runner -.-> s_clarity_gate
+  a_release_manager -.-> s_meaningfy_release
+  a_release_manager -.-> s_meaningfy_git_workflow
+  a_release_manager -.-> s_guardrails
+  style s_product_discovery fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_development_style fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_epic_planning fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_epic_delivery fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_epic_portfolio_review fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_session_retrospective fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_spec_stewardship fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_clarity_gate fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_bdd_gherkin fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_meaningfy_code_review fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_stage_check fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_cosmic_python fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_design_by_contract fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_test_suite_care fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_ui_testing fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_project_setup fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_assurance_profile fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_ci_cd_delivery fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_meaningfy_release fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_epic_planner fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_team_lead fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_implementer fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_code_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_verifier fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_plan_attacker fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_gate_runner fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_release_manager fill:#5a2d82,color:#ffffff,stroke:#000
+....
+
+=== meaningfy-devops diagram
+
+[mermaid]
+....
+flowchart LR
+  s_infrastructure_operations["infrastructure-operations"]
+  s_stack_operations["stack-operations"]
+  s_service_reliability["service-reliability"]
+  s_infrastructure_security["infrastructure-security"]
+  s_corpus_repository["corpus-repository"]
+  a_devops_engineer{{"devops-engineer"}}
+  a_ops_watch{{"ops-watch"}}
+  a_infra_reviewer{{"infra-reviewer"}}
+  a_devops_engineer -.-> s_infrastructure_operations
+  a_devops_engineer -.-> s_corpus_repository
+  a_devops_engineer -.-> s_stack_operations
+  a_devops_engineer -.-> s_service_reliability
+  a_devops_engineer -.-> s_infrastructure_security
+  a_ops_watch -.-> s_service_reliability
+  a_ops_watch -.-> s_stack_operations
+  a_ops_watch -.-> s_infrastructure_operations
+  a_ops_watch -.-> s_infrastructure_security
+  a_infra_reviewer -.-> s_infrastructure_operations
+  a_infra_reviewer -.-> s_stack_operations
+  a_infra_reviewer -.-> s_infrastructure_security
+  style s_infrastructure_operations fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_stack_operations fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_service_reliability fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_infrastructure_security fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_devops_engineer fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_ops_watch fill:#5a2d82,color:#ffffff,stroke:#000
+  style a_infra_reviewer fill:#5a2d82,color:#ffffff,stroke:#000
+....
+
+=== meaningfy-legal diagram
+
+[mermaid]
+....
+flowchart LR
+  s_contract_practice["contract-practice"]
+  s_corpus_repository["corpus-repository"]
+  s_guardrails["guardrails"]
+  s_meaningfy_git_workflow["meaningfy-git-workflow"]
+  a_lawyer{{"lawyer"}}
+  m_lawyer_refusals["lawyer-refusals (mod)"]
+  a_lawyer -.-> s_contract_practice
+  a_lawyer -.-> s_corpus_repository
+  a_lawyer -.-> s_guardrails
+  a_lawyer -.-> s_meaningfy_git_workflow
+  style s_contract_practice fill:#1e1e1e,color:#ffffff,stroke:#000
+  style a_lawyer fill:#5a2d82,color:#ffffff,stroke:#000
+....
+
+=== vault-assistant diagram
+
+[mermaid]
+....
+flowchart LR
+  s_vault_setup["vault-setup"]
+  s_vault_conventions["vault-conventions"]
+  s_vault_project["vault-project"]
+  s_vault_resume["vault-resume"]
+  s_vault_capture["vault-capture"]
+  s_vault_promote["vault-promote"]
+  s_vault_tidy["vault-tidy"]
+  s_vault_planning["vault-planning"]
+  s_vault_daily["vault-daily"]
+  style s_vault_setup fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_project fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_resume fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_capture fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_promote fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_tidy fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_planning fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_vault_daily fill:#1e1e1e,color:#ffffff,stroke:#000
+....
+
+=== meaningfy-navigator diagram
+
+[mermaid]
+....
+flowchart LR
+  m_navigator["navigator (mod)"]
 ....
 
 == meaningfy-core

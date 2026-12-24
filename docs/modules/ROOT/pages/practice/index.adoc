@@ -10,6 +10,20 @@ Each xref:bundles/index.adoc[bundle] has its own page with its way of working. T
 
 xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`] sits under all of them. Who is accountable for each activity is in xref:practice/roles-and-raci.adoc[roles and RACI].
 
+== Agents, bots and workflows
+
+An *agent* is a worker of a bundle. Its type says how it runs:
+
+* A *lead* is the session you talk to. Start it with `+claude --agent <bundle>:<agent>+`.
+* A *delegated* agent does one job that another agent hands to it.
+* A *scheduled* agent runs on a trigger. You may also start it by hand.
+
+The *bot* is `skillery-lead`, set up in Orca for those who develop skillery. You pin work to the `+develop+` branch. When a pull request is merged, or on the full hour, the bot takes the first free job, does it in one session and stops. xref:development/orca-bot-guide.adoc[Working with the skillery bot] says how.
+
+A *workflow* is the phases of one activity, kept by a skill. An agent walks it and never owns it.
+
+Start a lead agent to work on something yourself, in a session. Use the bot to have an EPIC of skillery delivered from what you have put on `+develop+`.
+
 // GENERATED:bundle:catalogue
 
 == Workflows
@@ -71,6 +85,110 @@ xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`] sits under all of them.
 | `lawyer`
 | intake → draft → align → review → negotiate → sign → harvest
 |===
+
+=== Documentation workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["inventory"] --> n1["write"]
+  n1["write"] --> n2["verify"]
+  n2["verify"] --> n3["cold-read"]
+  n3["cold-read"] --> n4["publish"]
+....
+
+=== Sales (simple) workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["research"] --> n1["meet"]
+  n1["meet"] --> n2["offer"]
+  n2["offer"] --> n3["pipeline"]
+....
+
+=== Architecture workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["drivers"] --> n1["use-cases"]
+  n1["use-cases"] --> n2["c4"]
+  n2["c4"] --> n3["decide"]
+  n3["decide"] --> n4["domain"]
+....
+
+=== Conceptual modelling workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["elicit"] --> n1["model"]
+  n1["model"] --> n2["generate"]
+  n2["generate"] --> n3["validate"]
+....
+
+=== EPIC shaping workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["explore"] --> n1["variants"]
+  n1["variants"] --> n2["decide"]
+  n2["decide"] --> n3["propose"]
+  n3["propose"] --> n4["design"]
+  n4["design"] --> n5["revise"]
+....
+
+=== EPIC delivery workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["ready"] --> n1["apply"]
+  n1["apply"] --> n2["accept"]
+  n2["accept"] --> n3["archive"]
+....
+
+=== Release workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["branch"] --> n1["bump"]
+  n1["bump"] --> n2["validate"]
+  n2["validate"] --> n3["merge"]
+  n3["merge"] --> n4["publish"]
+  n4["publish"] --> n5["back-merge"]
+....
+
+=== DevOps workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["read"] --> n1["triage"]
+  n1["triage"] --> n2["check"]
+  n2["check"] --> n3["plan"]
+  n3["plan"] --> n4["dry-run"]
+  n4["dry-run"] --> n5["card"]
+  n5["card"] --> n6["apply"]
+  n6["apply"] --> n7["verify"]
+  n7["verify"] --> n8["record"]
+....
+
+=== Contract workflow
+
+[mermaid]
+....
+flowchart LR
+  n0["intake"] --> n1["draft"]
+  n1["draft"] --> n2["align"]
+  n2["align"] --> n3["review"]
+  n3["review"] --> n4["negotiate"]
+  n4["negotiate"] --> n5["sign"]
+  n5["sign"] --> n6["harvest"]
+....
 
 == Agents
 

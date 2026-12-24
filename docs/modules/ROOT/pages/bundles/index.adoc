@@ -5,6 +5,39 @@
 
 Install `meaningfy-core` and the bundles for your role. Each name opens the bundle's page.
 
+== Technical
+
+|===
+| Bundle | What it holds | Also needs | External dependencies
+
+| xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
+| Cross-cutting basics everyone installs: clear technical writing, explanatory-writing craft, the writing antipatterns catalogue, the Meaningfy company voice, the Meaningfy git/PR workflow, agentic guardrails, talking with a person in a session (live-conversation), how to report a skill or agent problem to skillery, your own rules for agents: load, learn and groom them (rulebook, rule-learner, rule-steward), working from a repository of house material by its own rules (corpus-repository), stating and checking how any work succeeds and fails (test-strategy), test-first development, systematic debugging, verification before completion, and finding which skill serves a goal (skill-orchestration).
+| —
+| commit-commands (optional), Langfuse (optional), Langfuse Claude Code plugin (optional), Vale (optional), wondel-ai-skills/meaningfy-core
+
+| xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
+| The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL).
+| optional: `meaningfy-building`, to keep decision records
+| clingo (optional), SWI-Prolog (optional), agent-rules-books/meaningfy-architecture
+
+| xref:bundles/meaningfy-building/index.adoc[`meaningfy-building`]
+| The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
+| `meaningfy-architecture`
+| ponytail, stream-coding, OpenSpec, code-review (optional), Semgrep, ls-lint, checkmake, Hypothesis, fermut, beartype (optional), Schemathesis, agent-rules-books/meaningfy-building
+
+| xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]
+| The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
+| `meaningfy-consulting`
+| —
+
+| xref:bundles/meaningfy-navigator/index.adoc[`meaningfy-navigator`]
+| Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop).
+| —
+| —
+|===
+
+== Business and operations
+
 |===
 | Bundle | What it holds | Also needs | External dependencies
 
@@ -23,21 +56,6 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | `meaningfy-consulting`
 | Google Workspace, Odoo, wondel-ai-skills/meaningfy-sales
 
-| xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
-| The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contracts), the living conceptual model, the shared modelling conventions, and the LinkML craft (LinkML → typed artefacts + OWL/SHACL).
-| optional: `meaningfy-building`, to keep decision records
-| clingo (optional), SWI-Prolog (optional), agent-rules-books/meaningfy-architecture
-
-| xref:bundles/meaningfy-building/index.adoc[`meaningfy-building`]
-| The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
-| `meaningfy-architecture`
-| ponytail, stream-coding, OpenSpec, code-review (optional), Semgrep, ls-lint, checkmake, Hypothesis, fermut, beartype (optional), Schemathesis, agent-rules-books/meaningfy-building
-
-| xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]
-| The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
-| `meaningfy-consulting`
-| —
-
 | xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`]
 | The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation.
 | —
@@ -47,11 +65,6 @@ Install `meaningfy-core` and the bundles for your role. Each name opens the bund
 | The workflow bundle for people who keep a personal Obsidian vault: set it up (vault-setup), write notes one way (vault-conventions), run projects from charter to archive (vault-project, vault-resume, vault-capture), curate (vault-promote, vault-tidy), and keep a rhythm of plans and a morning note (vault-planning, vault-daily). Needs the external obsidian@obsidian-skills plugin and the company memory.
 | —
 | obsidian-skills
-
-| xref:bundles/meaningfy-navigator/index.adoc[`meaningfy-navigator`]
-| Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop).
-| —
-| —
 |===
 
 == Requirements

@@ -98,7 +98,7 @@ include::example$rules.csv[]
 What the catalogue is made of, where each part lives, and where it is going. The model is the
 owner's revision 2 (2026-10-27) from the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md[`restructure-and-evaluate-catalogue`]
-EPIC. The live gap map is xref:ROOT:use-cases.adoc[`use-cases.md`]; this page explains the parts behind it.
+EPIC. The live gap map is xref:ROOT:development/use-case-gap-map.adoc[the use case gap map], and what each bundle holds is in the xref:catalogue-map.adoc[catalogue map]; this page explains the parts behind them.
 
 [#the-model]
 == The model
@@ -132,7 +132,7 @@ The model has no machine-readable source. The files below are the truth; the pic
 | action | *Runtime* | planned (change `extend-agent-template`) | —
 | external | *ExternalDependency* | prose tables in xref:ROOT:development/external-dependencies.adoc[`external-dependencies.md`] and xref:ROOT:environment/mcp-setup.adoc[`mcp-setup.md`]; a structured register is planned (change `add-external-dependency-register`) | —
 | external | *MemoryStore* | planned (change `add-odoo-memory-skill` for Odoo; the others with the agent that needs them) | —
-| intent | *UseCase* | link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`use-cases/`], one White use case per file; the view xref:ROOT:use-cases.adoc[`use-cases.md`] | `use_case_catalogue`, the drift test of `make skill-inventory`
+| intent | *UseCase* | link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`use-cases/`], one White use case per file; the views xref:ROOT:use-cases/index.adoc[use cases] and xref:ROOT:development/use-case-gap-map.adoc[gap map] | `use_case_catalogue`, the drift test of `make skill-inventory`
 | assurance | *Test* | probes link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/trigger_probes.yaml[`tests/trigger_probes.yaml`], trigger sets and eval cases in link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/evals/README.md[`tests/evals/`], agent Gherkin in `tests/features/agents/`, lint checks in `tools/repo_lint/` | `make validate`
 | assurance | *Doc* | the register in xref:ROOT:development/index.adoc#8-where-things-live[§8 of the method]; `door` lands with the README's three doors | `doc_register_complete`, `broken_links`
 | assurance | *Change* | an EPIC in link:https://github.com/meaningfy-ws/skillery/tree/develop/openspec/changes[`openspec/changes/`] | `make validate-spine`
@@ -216,4 +216,4 @@ xref:ROOT:future-features.adoc[`future-features.md`].
 
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`]
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`]
-* xref:ROOT:use-cases.adoc[`use-cases.md`]
+* xref:ROOT:use-cases/index.adoc[Use cases]
