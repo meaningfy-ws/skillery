@@ -52,8 +52,8 @@ Feature: A low-code application lives on the platforms and in git
     Then the agent refuses and names the platform's own backup
 
   @manual
-  # Run: in a fresh low-code repository, the cases in `evidence/cases.md` of the OpenSpec change
-  # `low-code-realisation`, under openspec/changes/ or its archive (task 5.4).
+  # Run: in a fresh low-code repository, the cases in
+  # openspec/changes/archive/2026-12-24-low-code-realisation/evidence/cases.md (task 5.4).
   Scenario: A new user is led through the work
     Given a business owner who has read the first-use page
     When they say what they want
