@@ -1,0 +1,67 @@
+# Breaks (D-8)
+
+From the baseline walk ([`walk-baseline.md`](walk-baseline.md), [`measure.md`](measure.md)) and the
+low-code evidence of the archived `low-code-realisation` change, `platform` phases only (DEC-2).
+Commit ids in the evidence column are those of the walk's repository. Causes cite files under
+`skills/`.
+
+## Breaks
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-1 | repeated-question | discovery | walk, turn 4, `measure.md` *Repeated questions* | `product-discovery` | fix | `product-discovery/SKILL.md:39-40`: the round leaves out only what the model and use cases answer, not what the person has already said |
+| B-2 | repeated-question | fate | walk, turn 9, `measure.md` *Repeated questions* | `product-discovery` | fix | `product-discovery/SKILL.md:118-119`: asks which rows are agreed, including claims confirmed in the read-back and on the screens |
+| B-3 | repeated-work: purpose of the tool | shaping | walk, turn 16, `walk-baseline.md` *A fact written again*; `architecture/modules/architecture/pages/index.adoc` at `b9f01c6`, *Summary* | `architecture` | fix | `architecture/references/architecture-index-page.md:11-14`: the page's sections restate recorded facts, with no rule to cite the record. Same cause as B-4 |
+| B-4 | repeated-work: out of scope | shaping | walk, turn 16, same table; same file, *Scope* | `architecture` | fix | `architecture/references/architecture-index-page.md:13-14`: asks for an out of scope list, not a citation of the story. Same cause as B-3 |
+| B-5 | repeated-question | shaping | walk, turn 21, `measure.md` *Repeated questions* | `epic-planning` | fix | `epic-planning/SKILL.md:38-43`: ask to settle every ambiguity; no rule against asking what a seed already answers |
+| B-6 | unclear-next | shaping | walk, turn 21, `walk-baseline.md` *Waiting messages*; `logs/turn-21.jsonl`, result: no next step after the answers | `epic-planning` | fix | `epic-planning/SKILL.md:38-43`: no rule that a waiting message says what comes next (`product-discovery/SKILL.md:33-35` has one) |
+| B-7 | repeated-work: out of scope | shaping | walk, turn 22, `walk-baseline.md` *A fact written again*; `openspec/changes/parcel-list/proposal.md` at `5288491`, *No-gos* | `epic-planning` | fix | `epic-planning/SKILL.md:56-57`: no-gos are mandatory, with no rule to cite what is already recorded |
+| B-8 | record-mismatch | build | walk, turn 24, `measure.md` *Record mismatches* 1: no row for `commons` | `architecture` | fix | `architecture/SKILL.md:56`, `:79`: no rule that every top-level module has a component row. Same cause as B-9 |
+| B-9 | record-mismatch | build | walk, turn 24, `measure.md` *Record mismatches* 2: no row for `__main__.py` | `architecture` | fix | `architecture/SKILL.md:56`, `:79`: as B-8 |
+| B-10 | record-mismatch | build | walk, turn 24, `measure.md` *Record mismatches* 3: no `contracts.csv` row for the HTTP interface | `architecture` | fix | `architecture/SKILL.md:45-47`, `:79`: no rule for the row of an interface with no separate API; ADR-0003 concluded there is no contract |
+
+No low-code row: see the last table.
+
+## Looked at, not a break
+
+| Seen | Reason |
+|---|---|
+| Turn 4, purpose also in `.claude/memory/MEMORY.md` and `openspec/config.yaml` | second copies in the same edit of the same phase (the later architecture page is B-3) |
+| Turns 6, 16, 23, the three example parcels | story and example instances written by the same phase; numbers added later are new facts; the constants in the store are the product's starting data, derived by design D-4 and tested against the instances |
+| Turn 6, out of scope in `story.md` and the `see-parcels` spec | same phase (later copies are B-4 and B-7) |
+| Turn 11, the screens in `prototype.md` | derived handover that cites the `SC-` ids and the story, and holds what the removed prototype showed |
+| Turns 12, 16, the datastore line of `AGENTS.md` | one place; a placeholder filled when decided, then citing ADR-0004 |
+| Turn 16, parcels told apart by number (ADR-0005) | borderline: a new identifier closing a gap the seed named; the number is not shown, so sender and date still tell parcels apart for the person |
+| Turn 22, the data file's place in design D-4 | cites ADR-0004 |
+| Turn 22, INV-1 and INV-4 from DR-2 and DR-3 | derived: testable invariants with write paths and tests |
+| Turn 22, other hosts refused, in design D-6 and the `run-tool` spec | derived from ADR-0003: the mechanism and the testable requirement |
+| Turns 11 and 17, "read" the only option | each says what the reply leads to |
+| Turns 12, 18 and 20, one phrase to say | each says what the phrase leads to |
+| Turn 21, the opening machine line | not one of the three missing things; the missing next step is B-6 |
+| Turn 13 note, turn 12 ended with no question | turn 12 gave the phrase to say |
+| Turn 4, a script denied by a `meaningfy-core` hook | the harness's guard, worked round; none of the kinds |
+| Turn 4, `check-integrity` failed on the scaffold's files | worked round and said; none of the kinds |
+| Turn 4, scaffold checks compared with `develop` | none of the kinds |
+| Turn 4, OpenSpec skills written for the whole machine | tool behaviour; none of the kinds |
+| Turns 10 and 11, the agent corrected its own statement on the page | a contradiction, but place, next step and options were given; none of the kinds |
+| Turn 11, prototype deleted before the seed was read back | order of steps; none of the kinds |
+| Turn 11, spec files generated and `skip_specs` set, removed in turn 22 | worked round in the walk; none of the kinds |
+| Turns 15 to 17, DR-2 changed after reading, then a second "read" | the tables had changed, so it was not a repeated question; the change stayed within one phase |
+| Turn 22, plan failed the gate once; decision lines added | the gate working; none of the kinds |
+| Turn 23, one builder per group; a file excluded from Semgrep; busy file fix and its decision line | recorded as D-7, D-9, D-11 and D-12; none of the kinds |
+| Turns 23 and 24, acceptance asked with no report; review cost not run | missing steps, both said; none of the kinds |
+| Turn 24, `parcel-architecture` still open on `main` | D-6 counts rows, and these are `present`; none of the kinds |
+| `run-tool` spec with no use case row; `SH-1` still `draft` | outside D-6 (`measure.md`) |
+
+## Low-code evidence
+
+`low-code-realisation` has no `evidence/trial.md`: its trial (task 5.4) has not run (its D-17). Read
+instead: `evidence/measure.md` and the round-trip trial, `evidence/roundtrip.md`.
+
+| Finding | Result |
+|---|---|
+| Already fixed on `origin/develop`: the `low-code` run of 5.2.0 stopped with no agreed method to build the application (`measure.md` *Results*) | a `stop` then; `platform-realisation` now owns the platform phases (merge `2231a172`, pull request 982) |
+| `roundtrip.md`: Appsmith exports header values; n8n matches credentials by id and loses activity on import; NocoDB names link columns itself and has no schema export | platform behaviour, none of the kinds |
+| `roundtrip.md`: data sources and connections set by hand on an empty instance | a documented hand step, none of the kinds |
+| `roundtrip.md`: NocoDB items not tried | coverage limit, none of the kinds |
+| `measure.md`: a denied call, the `/tmp` cleanup, global installs | harness and machine; none of the kinds |
