@@ -265,7 +265,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/modules/ROOT/pages/development/upgrading-to-5.adoc`, `CHANGELOG.md`
   Steps: one paragraph (skillery keeps the architecture and its checks, not the tier); the CHANGELOG entry with the breaking lines (command names, the moved skill, the site addresses).
   Keep: the guide's steps. Done when: `make validate` passes.
-- [ ] 7.3 The owner reads the records back · DEC-16
+- [x] 7.3 The owner reads the records back · DEC-16
   Files: the tables under `architecture/modules/architecture/examples/`, `openspec/architecture-read-back.txt`
   Steps: the lead stops and asks; after the reading, set `read_by`, `read_on` and `present` on the rows read; the owner runs `make page-read READER="<name>"`.
   Keep: no agent runs `page-read`. Done when: `make check-records` passes with a `present` driver, decision, component and 24 use cases.
