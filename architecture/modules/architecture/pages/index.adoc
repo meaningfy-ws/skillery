@@ -183,7 +183,7 @@ not here.
 
 _Approved by the owner, 2026-10-26; the built agents only._ One row per agent; `type` is the agent
 template's (a thinking partner is a `lead` agent). The agents still to build are in
-xref:ROOT:future-features.adoc[`future-features.md`].
+`openspec/roadmap.yaml`.
 
 [options="header"]
 |===
@@ -209,8 +209,7 @@ xref:ROOT:future-features.adoc[`future-features.md`].
 [#roadmap]
 == Roadmap
 
-The features still to build, with the material each needs and the change that will build it, are in
-xref:ROOT:future-features.adoc[`future-features.md`].
+The changes still to build are listed in `openspec/roadmap.yaml`.
 
 == 13. References
 

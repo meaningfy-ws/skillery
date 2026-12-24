@@ -250,7 +250,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `docs/modules/ROOT/pages/practice/engineering-standards/index.adoc` (the other pages of its folder removed)
   Steps: write the table of concern to owning skill from `inputs/analysis.md` section 10; delete the other pages.
   Keep: no rule restated. Done when: the folder holds the one page.
-- [ ] 6.13 to 6.28 Repoint or remove the links to the four moved or deleted pages, three candidate files each · DEC-4 to DEC-7 · small 0
+- [x] 6.13 to 6.28 Repoint or remove the links to the four moved or deleted pages, three candidate files each · DEC-4 to DEC-7 · small 0
   Files: the files beside the task's number in `inputs/link-holders.txt`
   Steps: where the file links to the page, repoint it (glossary, engineering standards) or remove the link (philosophy, future features); a generated page through its generator; `make bundles` after a skill.
   Keep: a mere mention of the word; a removed template line joins `evidence/scaffold-diff.md`. Done when: the link check reports nothing for the files; after 6.28, `make validate` passes.
@@ -288,7 +288,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 3.1 to 3.9
 - [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [x] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
-- [ ] 6.1 to 6.12, 6.13 to 6.28
+- [x] 6.1 to 6.12, 6.13 to 6.28
 - [ ] 7.2 to 7.5
 
 Tests written and rewritten, by task, and the CI lane that still runs each: `inputs/task-batches.md`.

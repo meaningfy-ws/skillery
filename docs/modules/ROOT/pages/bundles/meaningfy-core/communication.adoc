@@ -169,7 +169,7 @@ still bring the *quotation's own structure* from an accepted example.
 
 | *The quotation skeleton* (section order, exclusions wording, hours table with rate, VAT and total, validity, payment, change control)
 | *not covered*
-| a planned offer skill; it needs an accepted quotation as its source (`add-commercial-chain` in xref:future-features.adoc[`future-features.md`])
+| a planned offer skill; it needs an accepted quotation as its source (the `add-commercial-chain` change)
 
 | *LinkedIn, blog, offer and internal-message voice*
 | *not covered*

@@ -2,7 +2,7 @@
 
 Skillery is Meaningfy's company-wide catalogue of plugins for *Claude Code*. You install bundles of
 *skills* (reusable knowledge) and *agents* (workers), by the role you wear, to work with agents
-consistently. Terms: xref:glossary.adoc[glossary].
+consistently. Terms: xref:bundles/glossary.adoc[glossary].
 
 == Pick your role
 

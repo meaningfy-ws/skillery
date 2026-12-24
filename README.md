@@ -6,7 +6,7 @@ any project. Runs on **Claude Code**; the other CLI's distribution is retired, s
 [`docs/environment/opencode-retired.md`](docs/modules/ROOT/pages/environment/opencode-retired.adoc).
 
 **Start here:** pick your role below, then open your bundle's page; [which bundle to install](docs/modules/ROOT/pages/bundles/index.adoc)
-lists them all. Terms: [glossary](docs/modules/ROOT/pages/glossary.adoc).
+lists them all. Terms: [glossary](docs/modules/ROOT/pages/bundles/glossary.adoc).
 
 ## What this is
 
@@ -214,7 +214,6 @@ Start at your bundle's page: it has a worked example for each main job.
 | [`docs/practice/ai-sales/`](docs/modules/ROOT/pages/practice/ai-sales/sales-runbook.adoc) | the sales runbook and DoD (the commercial [engagement lifecycle](skills/semantic-consulting-coach/references/engagement-lifecycle.md) ships with `semantic-consulting-coach`), and the sellable services catalogue (one page per Semantic Layer building block, or a named gap) | you're scoping or describing a commercial offering to a client |
 | [`docs/practice/ai-consulting/`](docs/modules/ROOT/pages/practice/ai-consulting/advisory-runbook.adoc) | the Deep-tier advisory runbook, the consulting DoD, and the method docs (gap analysis, and four named-but-unowned technique stubs) | you're running or reviewing a Discovery & Onboarding Deep-tier engagement |
 | [`docs/practice/roles-and-raci.md`](docs/modules/ROOT/pages/practice/roles-and-raci.adoc) | the six project roles and the RACI matrix, cited by every domain's playbooks | you want to know who is accountable for what |
-| [`docs/practice/philosophy/`](docs/modules/ROOT/pages/practice/philosophy/art-of-coding-with-an-llm.adoc) | the mindset behind it all | you want the *why* |
 
 ### Develop
 
@@ -223,9 +222,8 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | Where | What | Read it when… |
 |---|---|---|
 | [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc) | the skillery development method, its one home: how skills and agents are conceived, documented, tested, installed, improved and retired, the authoring guide and templates, governance, the catalogue model, and how to work in this repo | you're writing, changing, reviewing or reporting on a skill or agent, or deciding where something belongs |
-| [`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc) | the features still to build, the material each needs, and the change that will build it | you want to know what is coming, or have material for a feature |
 | [`openspec/specs/catalogue-governance/`](openspec/specs/catalogue-governance/spec.md) | the governance contract the validator enforces | you need the rule behind a `make validate` failure |
-| `docs/practice/engineering-standards/` | [testing standard](docs/modules/ROOT/pages/practice/engineering-standards/testing-standard.adoc), [project structure](docs/modules/ROOT/pages/practice/engineering-standards/project-structure.adoc), [coding prompt](docs/modules/ROOT/pages/practice/engineering-standards/coding-prompt.adoc) — these **narrate**; the operational rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the full engineering standards |
+| [`docs/practice/engineering-standards/`](docs/modules/ROOT/pages/practice/engineering-standards/index.adoc) | which skill owns each engineering standard; the code rules are the [code-principles catalogue](skills/cosmic-python/references/principles-and-anti-patterns.md) | you want the engineering standards |
 
 *Contributors and bot owners*
 
@@ -246,7 +244,7 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 skillery/
 ├── skills/        # flat: skills/<skill>/  (bundles group them in bundles.yaml)
 ├── agents/        # thin wrappers (no knowledge), each shipped with its primary skill's bundle
-├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map, future features
+├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map
 ├── use-cases/     # one White use case per file: what the catalogue serves (the golden thread's root)
 ├── openspec/      # live OpenSpec instance + forked `meaningfy` schema (skillery runs the spine on itself)
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)

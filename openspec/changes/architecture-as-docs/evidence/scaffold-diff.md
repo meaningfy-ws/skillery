@@ -39,3 +39,11 @@ diff -r "$OLD" "$NEW"
 
 Line 12 of `openspec/changes/README.md` is two lines on the branch: the longer names rewrap it, and
 its other words are unchanged.
+
+### Removed reference (tasks 6.24 to 6.27)
+
+Added after the comparison above, which was not run again. The philosophy page is deleted (DEC-7).
+
+| File | `v5.1.0` | Branch |
+|---|---|---|
+| `AGENTS.md`, the `docs/` line | `methodology (ai-coding), standards (engineering-standards), and philosophy.` | `methodology (ai-coding) and standards (engineering-standards).` |

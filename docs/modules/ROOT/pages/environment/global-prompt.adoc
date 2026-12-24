@@ -2,7 +2,7 @@
 = Meaningfy engineering policy (personal global default)
 
 Paste into `+~/.claude/CLAUDE.md+` (Claude Code). This is the thin, always-on routing policy —
-not the full standard (that lives in the skills and `docs/practice/engineering-standards/`).
+not the full standard (that lives in the skills and `docs/modules/ROOT/pages/practice/engineering-standards/index.adoc`).
 
 Use the installed skills; they are the authoritative, tested standards. Do not improvise
 what a skill already knows.
@@ -27,4 +27,4 @@ plugin off: both ship skills of the same name.
 
 Non-negotiables: tests first; review before merge; human owns the PR. Flag conflicts before proceeding.
 
-Full constitution: `docs/modules/ROOT/pages/practice/engineering-standards/coding-prompt.adoc`
+Full constitution: `docs/modules/ROOT/pages/practice/engineering-standards/index.adoc`
