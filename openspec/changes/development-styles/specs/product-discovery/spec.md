@@ -46,6 +46,17 @@ that builds the screen SHALL NOT edit it.
 - **WHEN** the archive step for planned rows has run
 - **THEN** the row is `present`
 
+### Requirement: A project without an architecture folder gets no records
+In a project without an `architecture/` folder the skill SHALL create none and, on a promotion, SHALL
+give the screens, each with its use case in words, and the UX decisions in the seed only, both headed
+"no records at this tier".
+
+#### Scenario: No architecture folder, no record
+- **GIVEN** a Script-tier project without an `architecture/` folder
+- **WHEN** the fate decision is promote, with both approvals
+- **THEN** no `architecture/` folder is created
+- **AND** the seed's screen and UX sections are filled in words, headed "no records at this tier"
+
 ### Requirement: An approved prototype becomes a seed
 On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
 holding: the approved story or its path; each screen with its `SC-` id and cited use case ids; the UX
