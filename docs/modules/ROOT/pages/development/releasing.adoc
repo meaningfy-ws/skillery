@@ -71,25 +71,25 @@ If the `publish` job fails, fix the cause on `main` and re-run it by hand (`+wor
 
 == The documentation site
 
-`docs/` is published as it is to https://meaningfy-ws.github.io/skillery/, one version per release,
-with a version switcher and `latest` on the newest release. The home page is `docs/index.md`, whose
-role list is generated (`make skill-inventory`); a link to a file outside `docs/` leads to that file
-on GitHub at the released commit.
-`mkdocs.yml` holds the site config and no navigation: the folders give it.
+The pages under `docs/modules/` and `architecture/` are published to
+https://meaningfy-ws.github.io/skillery/, one version per release, with a list of versions in the
+header and `latest` on the newest release. The home page is `docs/modules/ROOT/pages/index.adoc`; it
+and the menu are generated (`make skill-inventory`).
+`docs/antora.yml` and the two playbooks beside it hold the site config.
 
-* *Left out of the site:* `docs/development/usage-reports/` (they name a machine) and `docs/rules/`.
-A link to them leads to GitHub. To change the list, edit `+exclude_docs+` in `mkdocs.yml`, the one
-place that decides it, and this line.
+* *Left out of the site:* everything outside those modules, such as `docs/development/usage-reports/`
+(they name a machine) and `docs/rules/`. A page links to such a file by its GitHub address.
 * *Publishing* is part of `releases.yml`: after a release, the `docs` job builds that release's
-sources with https://www.mkdocs.org/[MkDocs] and adds the version to the `gh-pages` branch with
-https://github.com/jimporter/mike[mike]; the `pages` job deploys the branch. If either fails,
+sources with https://antora.org/[Antora] and adds the version to the `gh-pages` branch with
+`tools/docs_site/publish.py`; the `pages` job deploys the branch. If either fails,
 the release itself stands: use _Re-run failed jobs_ on that run, or rebuild the version. A plain
 _Run workflow_ finds the version released and builds no docs.
 * *Rebuild a version:* Actions → `releases` → _Run workflow_ on `main`, with `+docs_version+` set to
-`X.Y.Z`. It publishes no release. It uses that release's pages with ``main``'s site config; `latest` moves only for the newest
-release. A release made before the site existed may fail the strict build on its own links.
-* *Locally:* `make build-docs` writes `.gates/site/`; `mkdocs serve` previews it. The build is strict (a
-broken link or anchor fails) and is part of `make validate`.
+`X.Y.Z`. It publishes no release. It builds from that release's sources; `latest` moves only for the newest
+release. A version whose tag has no `docs/antora.yml` cannot be rebuilt: its published pages stay as they are.
+* *Locally:* `make build-docs` writes `.gates/site/`; open its `index.html` to preview. The build is
+strict (a warning, such as a broken `xref`, fails it; a broken anchor does not) and is part of
+`make validate`.
 * *Repository settings, once:* Pages → _Build and deployment_ → Source = *GitHub Actions*;
 Environments → `github-pages` → allow deployment from the `main` branch (only the default branch,
 `develop`, is allowed at first).

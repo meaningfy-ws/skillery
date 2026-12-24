@@ -171,7 +171,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `tools/docs_site/publish.py`, `tests/test_docs_site.py`, `.github/workflows/releases.yml`
   Steps: tests first, on spike 3's layouts (deploy copies a built folder to `<version>/`; `latest` moves to the newest version; `5.1.0/` stays byte-equal; an older version published again leaves `latest` and the newest entry; a tag with no `docs/antora.yml` exits 1); change `deploy` and the job, which clones the tag.
   Keep: `source-ref`; the `gh-pages` layout and its root `.nojekyll`. Done when: the tests pass and a dry run on a copy of `gh-pages` leaves `5.1.0/` unchanged.
-- [ ] 5.13 Show the versions in the site header · D-9 · RISK-7 · small 30
+- [x] 5.13 Show the versions in the site header · D-9 · RISK-7 · small 30
   Files: `docs/supplemental-ui/partials/header-content.hbs`, `docs/supplemental-ui/css/site.css`
   Steps: list the versions of `versions.json`; build; open the page. If the partial cannot read the file, one link to `5.1.0` on the home page, logged.
   Keep: the scaffold's templates. Done when: the built home page links to `5.1.0`.
