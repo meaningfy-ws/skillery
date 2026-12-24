@@ -29,7 +29,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   Steps: add D-3's status, correction and resume rules.
   Keep: gates, row rules, step 4, the delivery subagent paragraph. Done when: `make lint` green.
 
-- [ ] 1.5 Route the discovery phases to the one session · D-5 · DEC-3 · small 5
+- [x] 1.5 Route the discovery phases to the one session · D-5 · DEC-3 · small 5
   Files: `skills/development-style/SKILL.md`
   Steps: add D-5's sentence to *One owner per phase*.
   Keep: `assets/`. Done when: `tests/test_development_style.py` passes.
@@ -55,7 +55,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.2
 - [x] 1.3
 - [x] 1.4
-- [ ] 1.5
+- [x] 1.5
 - [ ] 1.6
 - [ ] 1.7
 
