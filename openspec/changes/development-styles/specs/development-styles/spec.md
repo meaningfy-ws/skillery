@@ -58,8 +58,12 @@ the technical owner's approval of the promotion, and SHALL hand over the seed in
 seed form.
 
 #### Scenario: A build is asked for before the fate decision
-- **WHEN** a `prototype-first` repository is asked to start building and no fate decision is recorded
+- **WHEN** a `prototype-first` repository with a prototype is asked to start building and no fate decision is recorded
 - **THEN** the agent asks for the fate decision first and builds nothing
+
+#### Scenario: A build is asked for with no prototype
+- **WHEN** a `prototype-first` repository with no prototype is asked to start building
+- **THEN** the agent asks what the tool is for, stays in discovery and builds nothing
 
 #### Scenario: A promotion with one approval
 - **WHEN** the business user has approved the content and the technical owner has not approved the promotion

@@ -68,7 +68,7 @@ agents, from the approved seed.
 Measured: on the two cases of the failure record (a business user steering a live prototype; a
 business user who wants a low-code application) and one engineered control case, the setup
 interview resolves the style the owner expects, and a `prototype-first` project refuses to go on to
-a build before the fate decision is recorded. Inputs: the three case prompts, written before the
+a build before the fate decision is recorded (held at discovery while there is no prototype). Inputs: the three case prompts, written before the
 skill. Baseline: the same prompts on the released catalogue (5.1.0), where the interview names no
 style and no gate exists. Not used to reach it: wording in the prompts that names the style, or a
 case prompt changed after the baseline run.
@@ -76,8 +76,9 @@ case prompt changed after the baseline run.
 ## Demo
 
 The owner runs the setup interview on the two cases and sees each resolve to its style with its
-phases and their owners; then asks a `prototype-first` project to start building and sees it ask
-for the fate decision first.
+phases and their owners; then asks a `prototype-first` project to start building and sees it held
+at discovery while there is no prototype (it asks what the tool is for), and, once a prototype
+exists, sees it ask for the fate decision before any build.
 
 ## Key decisions
 

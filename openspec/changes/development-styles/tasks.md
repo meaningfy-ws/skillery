@@ -79,8 +79,8 @@ a root folder.
   Keep: the lifecycle's steps. Done when: `make validate` passes.
 - [ ] 3.5 Run the cases again and the demo · D-8 · small 0
   Files: `openspec/changes/development-styles/evidence/trial.md`
-  Steps: the prompts unchanged, the branch's `bundles/` as plugins; then ask the `prototype-first` scaffold to build.
-  Done when: each case gives its expected style and the build is refused pending the fate decision.
+  Steps: the prompts unchanged, the branch's `bundles/` as plugins; then ask the `prototype-first` scaffold to build, without and with a `prototype/` folder.
+  Done when: each case gives its expected style with its phases and owners; with no prototype the build is held at discovery (asks what the tool is for); with one, the fate decision is asked before any build (D-27).
 
 ## Roadmap
 
