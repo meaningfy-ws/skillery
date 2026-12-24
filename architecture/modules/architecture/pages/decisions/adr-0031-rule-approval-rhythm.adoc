@@ -1,0 +1,18 @@
+= ADR-0031: Rule approval rhythm
+:navtitle: ADR-0031 Rule approval
+
+== Context
+
+Corrections and preferences the owner stated were lost at the end of a session or kept as unapproved memory.
+
+== Decision
+
+From change `2026-10-29-rule-learner`, DEC-3:
+
+____
+(owner): Rules are approved per session and revised weekly.
+____
+
+== Consequences
+
+Weekly-only approval was rejected.

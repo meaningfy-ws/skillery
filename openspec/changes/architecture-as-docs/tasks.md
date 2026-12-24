@@ -93,7 +93,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `evidence/decision-candidates.md`
   Steps: per archived change whose `DEC-` still shapes the catalogue, one line: change, id, the decision in its words, C4 level. The lead shows the list to the owner once, at the stage's start.
   Keep: no decision reworded. Done when: the owner has marked which become records.
-- [ ] 3.6 Write the decision rows and pages · D-14 · DEC-16
+- [x] 3.6 Write the decision rows and pages · D-14 · DEC-16
   Files, per brief (one brief per chosen decision): `…/examples/decisions.csv`, its page under `…/pages/decisions/`, `…/examples/drivers.csv`
   Steps: one `draft` row and one page, quoting the archived `DEC-` and naming its change; add the id to the `shapes` of the drivers it answers.
   Keep: the template's ADR-0001. Done when: `make check-records` passes.

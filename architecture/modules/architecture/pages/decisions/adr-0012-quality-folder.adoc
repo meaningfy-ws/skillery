@@ -1,0 +1,18 @@
+= ADR-0012: Checks live in quality/
+:navtitle: ADR-0012 Quality folder
+
+== Context
+
+The quality rules were prose that agents and reviewers had to remember.
+
+== Decision
+
+From change `2026-12-05-harden-checks-and-tests`, DEC-4:
+
+____
+A new top-level folder `quality/` holds the checks, as a sixth artifact type in `governance.md`; the top-level folder check allows it.
+____
+
+== Consequences
+
+`quality/` holds only executable rule files and configurations. What a rule enforces and why stays with the skill that owns it.

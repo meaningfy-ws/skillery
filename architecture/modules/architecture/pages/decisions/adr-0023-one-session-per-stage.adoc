@@ -1,0 +1,18 @@
+= ADR-0023: One session per stage
+:navtitle: ADR-0023 Session per stage
+
+== Context
+
+Delivery spent most of its tokens re-reading long sessions, because one session ran a whole EPIC.
+
+== Decision
+
+From change `2026-12-14-stage-sessions`, DEC-1:
+
+____
+One session per stage.
+____
+
+== Consequences
+
+A stage merge ends the session, and the next one starts from `handover.md`. Compaction at each merge was rejected.

@@ -1,0 +1,18 @@
+= ADR-0021: Local gates are the merge gate
+:navtitle: ADR-0021 Local merge gate
+
+== Context
+
+Delivery spent most of its tokens re-reading long sessions; the change reshaped the delivery method. The decision gives its own reason: CI servers are unreliable.
+
+== Decision
+
+From change `2026-12-14-stage-sessions`, DEC-4:
+
+____
+Local gates are the merge gate, and CI is fully advisory (owner, 2026-12-14).
+____
+
+== Consequences
+
+No CI state blocks a merge: a red, missing or pending run is reported in the PR body, and a red run becomes a follow-up. A check that must protect the merge lives in the local gates.

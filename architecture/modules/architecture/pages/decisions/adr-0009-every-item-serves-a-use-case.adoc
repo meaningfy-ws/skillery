@@ -1,0 +1,18 @@
+= ADR-0009: Every skill and agent serves a use case
+:navtitle: ADR-0009 Serve a use case
+
+== Context
+
+Many use cases were partial or missing, and some activities had no use case at all.
+
+== Decision
+
+From change `2026-10-26-rebundle-by-activity`, DEC-3:
+
+____
+Every skill and agent serves at least one use case, checked by the validator.
+____
+
+== Consequences
+
+The catalogue is read from the use cases inwards: an orphan is either given its use case or retired.

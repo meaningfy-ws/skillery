@@ -1,0 +1,18 @@
+= ADR-0010: Thin agents, thick skills
+:navtitle: ADR-0010 Thin agents
+
+== Context
+
+Skillery had a skill authoring standard and none for agents, and nothing checked that agents stayed thin.
+
+== Decision
+
+From change `2026-10-26-agent-authoring-standard`, DEC-1:
+
+____
+An agent body states role, job, dispatch contract and glue only; any reusable method moves to a skill.
+____
+
+== Consequences
+
+The rule is enforced, not advised, and the body length of an agent is capped.

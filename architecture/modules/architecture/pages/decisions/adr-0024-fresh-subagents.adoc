@@ -1,0 +1,18 @@
+= ADR-0024: Subagents start fresh
+:navtitle: ADR-0024 Fresh subagents
+
+== Context
+
+Nothing told the coordinator when to spawn a subagent, what to give it or how to check the work.
+
+== Decision
+
+From change `2026-10-27-subagent-dispatch`, DEC-1:
+
+____
+Fresh by default; fork only by exception.
+____
+
+== Consequences
+
+A subagent starts from a brief, never a copy of the conversation. A fork is for a short task whose need is nuance that would cost more to write down.

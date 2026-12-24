@@ -1,0 +1,18 @@
+= ADR-0006: Skills are never copied
+:navtitle: ADR-0006 No skill copies
+
+== Context
+
+`.opencode/skills/` was a committed, byte-identical copy of `skills/`, kept equal by a drift gate and a commit chore.
+
+== Decision
+
+From change `2026-10-26-single-source-distribution`, DEC-1:
+
+____
+Skills are never copied inside the repo.
+____
+
+== Consequences
+
+The installer's source becomes `skills/` and the skills drift gate is deleted.

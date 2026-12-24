@@ -1,0 +1,18 @@
+= ADR-0017: Four skill types
+:navtitle: ADR-0017 Skill types
+
+== Context
+
+A skill's type decides how it is loaded, and no skill had a type field.
+
+== Decision
+
+From change `2026-12-16-skill-types`, DEC-1:
+
+____
+Four types only; enforcement merges into policy and governance into methodology (handbook, 2026-12-14).
+____
+
+== Consequences
+
+The entry states no further consequence.

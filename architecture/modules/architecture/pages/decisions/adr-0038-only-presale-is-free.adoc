@@ -1,0 +1,18 @@
+= ADR-0038: Only presale is free
+:navtitle: ADR-0038 Only presale free
+
+== Context
+
+The engagement phases page stated that orientation is free, which the owner said is commercially wrong.
+
+== Decision
+
+From change `2026-10-29-define-blc-engagement-model`, DEC-1:
+
+____
+Presale is the only free stage.
+____
+
+== Consequences
+
+The spine rule changes from "orientation is free / deciding is paid" to "presale is free; everything with a deliverable is sold".
