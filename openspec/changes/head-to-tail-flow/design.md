@@ -214,14 +214,15 @@ run again from an empty folder.
 - **RISK-1 to RISK-4:** accepted in `inputs/qa.md#q7-what-could-go-wrong-correct-only-what-is-wrong`;
   RISK-2's release is now D-1's pin (DEC-9).
 - **RISK-5** One run per walk, so time and operations vary by chance and a good fix set can fail D-7.
-  Likely; medium. Accept: the report gives the numbers per segment.
+  Likely; medium. Accepted by the owner, 2026-12-24, with D-7's strict rule: one run per walk, not
+  above the baseline; the report gives the numbers per segment.
 - **RISK-6** A low-code break's fix is proven by its scenario only, not by a walk (DEC-2). Possible;
-  medium. Accept: named as such in the acceptance report.
+  medium. Accepted by the owner, 2026-12-24: named as such in the acceptance report.
 - **RISK-7** An agent plays the person, so ease for a real business user is not measured. Certain;
-  low. Accept: the owner sees the product and the run at acceptance.
+  low. Accepted by the owner, 2026-12-24: the owner sees the product and the run at acceptance.
 - **RISK-8** One walk delivers one change, so the update and delete paths of INV-3 are not exercised.
-  Certain; medium. Accept: `living-specification` holds them today, and the report says "not
-  exercised"; a second change on the walk's product would be a longer walk.
+  Certain; medium. Accepted by the owner, 2026-12-24: `living-specification` holds them today, and
+  the report says "not exercised".
 
 ## Open Questions
 

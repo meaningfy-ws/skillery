@@ -43,10 +43,11 @@ no `fix` break this stage is dropped.
   Steps: build D-7's ref and `diff -r`; move the baseline folder (D-3); run as 2.1; on a failed walk,
   do D-7's one rework and one more walk. Dropped when no break is `fix`.
   Keep: `cases.md` and D-1's values. Done when: the second row and D-7's pass or fail are written.
-- [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7
+- [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
   Files: `EV/acceptance-report.md`, `CHANGELOG.md`
   Steps: both rows side by side; each break with what fixed it or why not; the DEC-3 candidates not
-  done; the INV-3 paths not exercised; where the built application and its architecture page are.
+  done; the low-code fixes named as proven by scenario only; the INV-3 update and delete paths as
+  "not exercised"; where the built application and its architecture page are.
   With no `fix` break: one row, delete `specs/` and set `skip_specs: true` in `.openspec.yaml`.
   Keep: numbers as measured. Done when: `make validate` passes.
 
