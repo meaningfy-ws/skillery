@@ -1,0 +1,49 @@
+= Developer: playbook (working with the lead)
+
+____
+_Developer_ is not a seventh role. It is the seat in the agent team held by whichever role decides
+at that point: the Work Shaper while shaping, the Solution Builder in an epic session. See
+xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.md`].
+____
+
+You work with one agent: the *lead*, your main session. It asks you the questions, briefs the
+other agents, checks their work and commits. The picture is in
+xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.md`]; the rules are in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`].
+
+== Your stages
+
+* *Shaping session*: you decide the why, the appetite and the success measure, and each key
+decision the lead puts to you. See
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+* *At the PLAN gate*: there is no scenario sign-off; the traceability check, the clarity gate and
+the acceptance demo validate the scenarios.
+* *During the stages*: you answer the questions the PLAN did not settle, and decide how to handle
+a gap in an external library. A gap in one of our own libraries is never worked around; the lead
+reports it upstream.
+* *After the last stage*: when the EPIC delivers or changes a use case, you accept it at the
+acceptance demo, or name what is wrong.
+* *End of an iteration*: you decide what the validation review changes.
+
+== Working with the lead
+
+* Every question comes with its terms explained, the options, and one option recommended with a
+reason. Pick one, or say "choose what is best" and the lead records its choice, which you can
+overrule later.
+* By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+without asking. To be asked first, withdraw that for a named EPIC, for example "ask before each
+commit and merge for ``pass:c[<id>]``" (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#authority[`epic-delivery` → Authority]).
+* Only you, or a domain expert for the model, can validate. The lead prepares the evidence and
+recommends; it never accepts on your behalf.
+
+== Skills behind it
+
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]: sessions, the team, the loop,
+authority, our libraries.
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]: the EPIC and the PLAN you approve.
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`]: the EPIC's scenarios.
+
+== Your done
+
+The EPIC is accepted (at the acceptance demo when it delivers or changes a use case), its docs are current, and it is archived. See
+xref:practice/ai-coding/dod-quality-gates.adoc#delivery-release[`dod-quality-gates.md`].

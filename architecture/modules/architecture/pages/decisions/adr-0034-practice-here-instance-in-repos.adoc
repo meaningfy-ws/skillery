@@ -1,0 +1,18 @@
+= ADR-0034: Practice here, instance in the repositories
+:navtitle: ADR-0034 Practice and instance
+
+== Context
+
+The infrastructure was well written down, but the practice did not yet hold by itself.
+
+== Decision
+
+From change `2026-10-27-add-devops-bundle`, DEC-1:
+
+____
+skillery holds the practice and the expectations; the repos hold the instance (owner, 2026-10-27).
+____
+
+== Consequences
+
+Rules, procedures, standards and checks live in the devops skills. What is specific to an installation lives in its repository, and duplicated method moves to the skill.

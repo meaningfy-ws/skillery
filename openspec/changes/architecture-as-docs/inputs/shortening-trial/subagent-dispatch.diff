@@ -1,0 +1,446 @@
+diff --git a/openspec/specs/subagent-dispatch/spec.md b/openspec/specs/subagent-dispatch/spec.md
+index 6ee7b882..ebf9cf67 100644
+--- a/openspec/specs/subagent-dispatch/spec.md
++++ b/openspec/specs/subagent-dispatch/spec.md
+@@ -26,31 +26,7 @@ setup cost each spawn pays, multiplied by the fan-out.
+ A subagent SHALL start from a written brief, not from a copy of the coordinator's conversation; a copy
+ (a fork, where the CLI offers one) SHALL be used only for a short task whose need is nuance from the
+ conversation that would cost more to write down (DEC-1), and its prompt SHALL state that need on a line
+-`fork-reason:`. The brief SHALL state the goal and why, the
+-inputs as paths rather than pasted content, what is already decided or ruled out — including
+-decisions made only in conversation — the scope and no-gos, and the report expected; where a written
+-artifact already holds the context, the brief SHALL point to it. A catalogue agent SHALL preload
+-one skill its role needs under `skills:` in its definition: builder `cosmic-python`, reviewer
+-`meaningfy-code-review`, verifier `stage-check`. This sentence applies in this change to the
+-delivery workers (`implementer`, `code-reviewer`, `verifier`); the other catalogue workers follow
+-once their floors are measured. Whether the agent lists the `Skill` tool, and
+-whether its MCP tools are named exactly or by wildcard, SHALL follow the variant task 1.4 selects,
+-the one measured under 40 k tokens at start (D-3); when the exact-name variant is selected, builder
+-and fixer name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`,
+-`find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and
+-`ast-grep.find_code`;
+-reviewers the Serena read tools and `get_diagnostics_for_file` only. GitNexus tools SHALL be on the lead only. `ToolSearch` stays
+-for the rare tool outside the list. A read-only catalogue agent `verifier` (Read, Grep, Glob, Bash;
+-role `verifier`; `stage-check` preloaded), the agent `checker` renamed, SHALL check finished work;
+-this rename takes effect in stage 3 of `stage-sessions` (tasks 3.1 to 3.5), and until then the
+-agent `checker` runs the verifier's procedure (DEC-7, D-12). Builder and fixer briefs SHALL
+-use the builder card
+-`epic-delivery/assets/templates/builder-brief.md` (at most 2 KB: task, design anchor, scenario
+-file, gate command, worktree path, rules, report shape), cite `cosmic-python` principles by id, and
+-carry Serena's six essential tool names; a subagent SHALL NOT call `initial_instructions`. No
+-budget or turn limit SHALL be imposed, and no stop rule beyond the card's one stop line (no new
+-passing test after `fixer_max_red_runs` gate runs in a row); the task definition bounds the run
+-(DEC-3, DEC-5, DEC-13, D-3, D-15; `agent-runtime` D-10; `role-rules` DEC-7).
++`fork-reason:`.
+ 
+ #### Scenario: A decision taken only in chat reaches the subagent
+ - **WHEN** the owner decided in conversation that a file is out of scope, and the task file does not
+@@ -64,6 +40,13 @@ passing test after `fixer_max_red_runs` gate runs in a row); the task definition
+ #### Scenario: The implementer's definition
+ - **WHEN** `agents/implementer.md` is read
+ - **THEN** `skills:` lists `cosmic-python`; when 1.4 selected the no-Skill variant, `tools:` holds no `Skill`; when 1.4 selected exact names, `tools:` holds no `mcp__serena__*` and the six Serena essentials and `ast-grep.find_code` are named one by one
++- **AND** Whether the agent lists the `Skill` tool, and
++whether its MCP tools are named exactly or by wildcard, SHALL follow the variant task 1.4 selects,
++the one measured under 40 k tokens at start (D-3); when the exact-name variant is selected, builder
++and fixer name the six Serena essentials `serena.get_symbols_overview`, `find_symbol`,
++`find_referencing_symbols`, `replace_symbol_body`, `insert_after_symbol`, `get_diagnostics_for_file` and
++`ast-grep.find_code`;
++reviewers the Serena read tools and `get_diagnostics_for_file` only.
+ 
+ #### Scenario: A fixer brief
+ - **WHEN** the lead briefs a fixer for finding F-3
+@@ -78,29 +61,18 @@ passing test after `fixer_max_red_runs` gate runs in a row); the task definition
+ - **THEN** the fork's prompt holds a `fork-reason:` line that names the nuance the fork needs
+ 
+ ### Requirement: The subagent's agent and model are the cheapest that fit
+-The coordinator SHALL use a catalogue agent when one fits the task (DEC-7). The model and, where one is
++The coordinator SHALL use a catalogue agent when one fits the task (DEC-7).
++
++#### Scenario: The implementer's model
++- **WHEN** `agents/implementer.md` declares `metadata.role: builder`
++- **THEN** its `model:` is the mid model the inventory names for `builder`, and its `effort:` is `medium`
++- **AND** The model and, where one is
+ set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for the
+ roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged`, `checker`,
+ `cold-reader`, `explorer`, `attack`, `gate-run-1`, `gate-run-2`, `spec-delta`,
+ `watch`, `proposal` and `sales`: planner, reviewer-merged, attack and gate-run-1 on the large model; lead,
+ builder, fixer, reviewer-single, checker, cold-reader, gate-run-2, spec-delta,
+-watch, proposal and sales on the mid model; explorer on the small model. (stage 3) In stage 3 of
+-`stage-sessions` (tasks 3.1 to 3.5) the roles `attacker` (agent `plan-attacker`: Read, Grep, Glob),
+-`gate-reader` (agent `gate-runner`: Read, Grep, Glob, Skill) and `verifier` (agent `verifier`: Read,
+-Grep, Glob, Bash) SHALL be spawned by name: `verifier` replaces the role `checker`, `attacker`
+-replaces the role `attack` and `gate-reader` replaces the role `gate-run-1`, the last two moving from
+-the large to the mid model (DEC-7 declares Sonnet, D-12). The effort SHALL be `low` for checker (from
+-stage 3 verifier) and watch and `medium` for builder and fixer. Every catalogue agent SHALL declare
+-`metadata.role`, and its `model:` and `effort:` SHALL equal the inventory's for that role; `make lint`
+-SHALL fail on a mismatch. A spawn of an agent whose row asks for a model SHALL pass it, and the brief of
+-an agent that takes another role than its own row's SHALL start with a line `role: <id>` and pass that
+-role's model. Workflow definitions and briefs SHALL name roles, not models; `model_rank` stays
+-for the "one model up" rule. The owner MAY override a model for a session (DEC-5, DEC-6, DEC-15,
+-D-2; lead-economy DEC-2).
+-
+-#### Scenario: The implementer's model
+-- **WHEN** `agents/implementer.md` declares `metadata.role: builder`
+-- **THEN** its `model:` is the mid model the inventory names for `builder`, and its `effort:` is `medium`
++watch, proposal and sales on the mid model; explorer on the small model.
+ 
+ #### Scenario: The team lead's model
+ - **WHEN** `agents/team-lead.md` declares `metadata.role: lead`
+@@ -129,13 +101,7 @@ D-2; lead-economy DEC-2).
+ ### Requirement: Every subagent returns the base report, extended per purpose
+ Every subagent SHALL return a report with: status (`done`, `partly done`, `blocked` or `failed`); the
+ answer; evidence as pointers (paths, lines, commands), not pasted content; what it did not check;
+-open questions; side effects; recommendations for actions it was not allowed to take. A report SHALL
+-add the fields of its purpose (exploring, researching, implementing, authoring, reviewing, verifying,
+-test-running) as listed in the `guardrails` reference, with one exception: the adversarial reader
+-SHALL add the reviewing fields without their verdict, as the requirement *The adversarial reader
+-has one brief* says. Material too long for the report SHALL go to a
+-file, and the report SHALL carry its path and a summary (DEC-4). A report longer than the
+-report-length key of the guardrails data file is oversized.
++open questions; side effects; recommendations for actions it was not allowed to take.
+ 
+ #### Scenario: A long crawl returns a pointer
+ - **WHEN** a research subagent gathers more findings than fit in its report
+@@ -185,9 +151,7 @@ data, in `skills/guardrails/assets/session-thresholds.json`: `fresh_offer_min_to
+ `*_percent` keys kept as the fallback when the CLI reports no token count; the idle time that makes
+ a free reset, the longest base report, the most tool calls a spawn may make and still count as a
+ lookup, the order of models from cheapest, and which events make a safe point, a task boundary and
+-a free idle reset. The navigator SHALL read `usage.context.tokens` first, the percent second, and
+-SHALL print the number it used. `guardrails` session hygiene SHALL name each key and point to the
+-file; no other file SHALL hold the numbers (D-1; lead-economy DEC-3).
++a free idle reset.
+ 
+ #### Scenario: A tool reads a threshold
+ - **WHEN** navigator decides whether to offer a compaction
+@@ -216,12 +180,7 @@ test counts (passed, failed, skipped) and the duration, and SHALL list the narro
+ 
+ ### Requirement: Long commands are awaited without polling
+ A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run in the
+-background and be awaited by one completion notice or one blocking wait. A sleep loop SHALL NOT be
+-used. A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops and the
+-waits built from `tail` that the `test-control` spec names, and nothing else,
+-SHALL allow a single sleep and any other blocking wait,
+-SHALL fail open on its own error, and its message SHALL offer the foreground first
+-(lean-delivery DEC-12; delivery-economy DEC-5).
++background and be awaited by one completion notice or one blocking wait.
+ 
+ #### Scenario: A polling loop is denied
+ - **WHEN** an agent runs a shell loop that sleeps until a CI run completes
+@@ -246,29 +205,18 @@ reads", and `epic-delivery` SHALL cite it (DEC-7, D-8).
+ 
+ ### Requirement: The adversarial reader has one brief
+ `guardrails` SHALL hold, in `references/adversarial-reader.md`, the one brief of the adversarial
+-reader, a fresh subagent. The brief SHALL state every part the requirement *A subagent starts
++reader, a fresh subagent.
++
++#### Scenario: A finding carries its quotation
++- **WHEN** the reader sees that an offer goes against the criterion "every priced deliverable is in scope"
++- **THEN** its report holds a finding that names that criterion and quotes the lines of the offer that show it
++- **AND** The brief SHALL state every part the requirement *A subagent starts
+ fresh from a brief* asks for: the goal and why (to read the draft in a role and try to break it,
+ so the author can fix it before the recipient reads it, with one line about who receives the
+ piece); the draft as a path; what is already decided (the criteria and the Review profile they
+ were stated from, the attack list its owning skill supplies, and, at a second read, the points
+ already open with the owner, or "none"); the no-gos (no rewrite, no proposed wording, no verdict);
+-and the report expected. The brief SHALL also name the tools the reader may use, taken from the
+-table of recommended tools per activity in `guardrails` (the rows *Read a file or a range* and
+-*Search text*; for code or a repository, the rows for reading code as well; design D-35), and the
+-reference SHALL NOT define a tool list of its own (DEC-12, revised 2026-11-15; design D-28). What
+-was decided about the piece reaches the reader as criteria and open points: the brief SHALL carry
+-no dossier, no thread and none of the author's reasoning. The reader SHALL return an assessment,
+-not a verdict: the base report plus the reviewing fields without their verdict, with its findings
+-in order of weight, each naming the criterion it bears on and quoting the draft, and then the
+-criteria it has no finding on. It SHALL NOT give a verdict, a pass, a fail or a score, and SHALL
+-NOT rewrite the draft or propose wording; the author revises and the owner judges. What it notices
+-that matches no criterion SHALL be returned as a proposed criterion under *Open questions*, not as
+-a finding against a criterion. No other skill or agent file SHALL copy the brief
+-(generic-task-test-profiles DEC-2, DEC-5, DEC-11; economy-rules DEC-10).
+-
+-#### Scenario: A finding carries its quotation
+-- **WHEN** the reader sees that an offer goes against the criterion "every priced deliverable is in scope"
+-- **THEN** its report holds a finding that names that criterion and quotes the lines of the offer that show it
++and the report expected.
+ 
+ #### Scenario: A finding outside the criteria
+ - **WHEN** the reader notices a weak opening that no criterion covers
+@@ -295,24 +243,7 @@ a finding against a criterion. No other skill or agent file SHALL copy the brief
+ - **THEN** `make validate` fails, naming the file
+ 
+ ### Requirement: The reader runs on what leaves the company
+-The same reference SHALL state, once, when the profile applies. A piece leaves the company when
+-someone outside Meaningfy will read it and it is one of four kinds: an offer or proposal, a
+-contract, a public post, or a client message (a sales message to a partner included). Other
+-text that is read outside Meaningfy (public documentation, a README, a changelog, release notes)
+-SHALL NOT fall under this requirement. For such a piece the author SHALL take the criteria from the
+-owning skill's Review profile, adapted to the piece, and draft without waiting for a confirmation;
+-the reader SHALL run before the piece is handed over, and the criteria SHALL go to the owner with
+-the draft and the reader's report. For an internal piece the agent SHALL state the criteria and the
+-reader SHALL run only on request. One piece SHALL get one profile: a piece that states scope or
+-price is an offer, whatever its form. A profile MAY name several reader roles; each role SHALL be
+-read by its own fresh reader in one batch. An unattended run SHALL start the reader as an attended
+-session does and SHALL NOT send. The reader's findings SHALL send the work back to the draft,
+-except where the owning skill reserves the change to the owner: a finding on such a point SHALL be
+-handed to the owner as an open point with the reader's quotation. The findings of the second read
+-SHALL go to the owner with the draft, and no third read is started. When the owner corrects a
+-criterion, the draft SHALL be revised and read again, the count of reads starting again. When no
+-reader can be started, the piece SHALL be marked *unread* and SHALL NOT be presented as ready to
+-send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
++The same reference SHALL state, once, when the profile applies.
+ 
+ #### Scenario: An offer
+ - **WHEN** an agent is asked to write an offer for a client
+@@ -353,12 +284,7 @@ send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
+ ### Requirement: The lead's model follows the appetite
+ `guardrails` §5 SHALL own the lead's model: the main session's model is chosen when it starts and
+ never switched mid-way; the mid model leads TINY, SMALL and MEDIUM work, shaping and delivery alike;
+-the large model leads LARGE-and-up planning and any session started for a hard call. A lead on the
+-mid model that meets a hard call (a decision the PLAN gives no recommendation for, a possible
+-re-shape, or a HIGH or CRITICAL impact result) SHALL spawn one subagent on the large model with a
+-fresh brief for that judgement and SHALL record the decision itself. `epic-delivery` SHALL point to
+-§5 and not restate the rule, and the hand-over note's Prompt SHALL name the model the next session
+-starts on (lead-economy DEC-1, DEC-4, DEC-5).
++the large model leads LARGE-and-up planning and any session started for a hard call.
+ 
+ #### Scenario: A SMALL EPIC's hand-over
+ - **WHEN** the lead writes the hand-over note of a SMALL EPIC's stage
+@@ -389,10 +315,7 @@ number for it in prose (economy-rules DEC-9).
+ ### Requirement: A stage merge inside an EPIC is a task boundary
+ A stage merge inside an EPIC SHALL be a task boundary in `guardrails` session hygiene: the stage's
+ session ends after the merge with its hand-over note committed, and the next stage starts from that
+-note, as `epic-delivery` states (one session runs one stage). `guardrails` SHALL point to the note's
+-template in `epic-delivery` and SHALL NOT restate it. No skill, agent or feature SHALL describe a
+-stage merge as a compaction or as a point where the same session goes on, and `rule-learner` SHALL
+-NOT flag a rule that ends the session at a stage merge (stage-sessions; economy-rules DEC-13).
++note, as `epic-delivery` states (one session runs one stage).
+ 
+ #### Scenario: A stage is merged
+ - **WHEN** a stage of an EPIC is merged and another stage follows
+@@ -462,3 +385,228 @@ progress from the work itself, not from a status file (`evidence-scope` DEC-3).
+ #### Scenario: Nothing was substituted
+ - **WHEN** the subagent delivered what was asked
+ - **THEN** the line reads `Substituted: none`
++
++### Requirement: The brief states the work
++The brief SHALL state the goal and why, the inputs as paths rather than pasted content, what is already decided or ruled out — including
++decisions made only in conversation — the scope and no-gos, and the report expected; where a written
++artifact already holds the context, the brief SHALL point to it.
++
++#### Scenario: A brief states goal and scope
++- **WHEN** a brief is written
++- **THEN** it states goal, inputs, decisions, scope and report
++
++### Requirement: A catalogue agent preloads one skill
++A catalogue agent SHALL preload one skill its role needs under `skills:` in its definition: builder `cosmic-python`, reviewer
++`meaningfy-code-review`, verifier `stage-check`. This sentence applies in this change to the
++delivery workers (`implementer`, `code-reviewer`, `verifier`); the other catalogue workers follow
++once their floors are measured.
++
++#### Scenario: A delivery worker preloads its skill
++- **WHEN** a delivery worker's definition is read
++- **THEN** `skills:` lists its role's skill
++
++### Requirement: GitNexus stays with the lead
++GitNexus tools SHALL be on the lead only. `ToolSearch` stays
++for the rare tool outside the list.
++
++#### Scenario: A worker without GitNexus
++- **WHEN** a worker's tools are read
++- **THEN** they hold no GitNexus tool
++
++### Requirement: A read-only verifier checks finished work
++A read-only catalogue agent `verifier` (Read, Grep, Glob, Bash; role `verifier`; `stage-check` preloaded), the agent `checker` renamed, SHALL check finished work;
++this rename takes effect in stage 3 of `stage-sessions` (tasks 3.1 to 3.5), and until then the
++agent `checker` runs the verifier's procedure (DEC-7, D-12).
++
++#### Scenario: Finished work goes to the verifier
++- **WHEN** a task is finished
++- **THEN** the read-only verifier checks it
++
++### Requirement: Builder and fixer briefs use the card
++Builder and fixer briefs SHALL use the builder card
++`epic-delivery/assets/templates/builder-brief.md` (at most 2 KB: task, design anchor, scenario
++file, gate command, worktree path, rules, report shape), cite `cosmic-python` principles by id, and
++carry Serena's six essential tool names; a subagent SHALL NOT call `initial_instructions`.
++
++#### Scenario: A builder brief follows the card
++- **WHEN** a builder is briefed
++- **THEN** the brief follows the builder card
++
++### Requirement: The task bounds the run
++No budget or turn limit SHALL be imposed, and no stop rule beyond the card's one stop line (no new
++passing test after `fixer_max_red_runs` gate runs in a row); the task definition bounds the run
++(DEC-3, DEC-5, DEC-13, D-3, D-15; `agent-runtime` D-10; `role-rules` DEC-7).
++
++#### Scenario: No turn limit
++- **WHEN** a subagent is dispatched
++- **THEN** no budget or turn limit is set
++
++### Requirement: Challenge roles are spawned by name
++(stage 3) In stage 3 of `stage-sessions` (tasks 3.1 to 3.5) the roles `attacker` (agent `plan-attacker`: Read, Grep, Glob), `gate-reader` (agent `gate-runner`: Read, Grep, Glob, Skill) and `verifier` (agent `verifier`: Read, Grep, Glob, Bash) SHALL be spawned by name: `verifier` replaces the role `checker`, `attacker`
++replaces the role `attack` and `gate-reader` replaces the role `gate-run-1`, the last two moving from
++the large to the mid model (DEC-7 declares Sonnet, D-12).
++
++#### Scenario: A renamed role
++- **WHEN** stage 3 spawns a checker
++- **THEN** it spawns `verifier` by name
++
++### Requirement: Effort and declared role
++The effort SHALL be `low` for checker (from stage 3 verifier) and watch and `medium` for builder and fixer. Every catalogue agent SHALL declare
++`metadata.role`, and its `model:` and `effort:` SHALL equal the inventory's for that role; `make lint`
++SHALL fail on a mismatch.
++
++#### Scenario: A declared role matches
++- **WHEN** an agent declares a role
++- **THEN** its model and effort equal the inventory's
++
++### Requirement: A spawn passes the role's model
++A spawn of an agent whose row asks for a model SHALL pass it, and the brief of an agent that takes another role than its own row's SHALL start with a line `role: <id>` and pass that
++role's model. Workflow definitions and briefs SHALL name roles, not models; `model_rank` stays
++for the "one model up" rule. The owner MAY override a model for a session (DEC-5, DEC-6, DEC-15,
++D-2; lead-economy DEC-2).
++
++#### Scenario: A row that asks for a model
++- **WHEN** an agent's row asks for a model
++- **THEN** the spawn passes it
++
++### Requirement: A report adds the fields of its purpose
++A report SHALL add the fields of its purpose (exploring, researching, implementing, authoring, reviewing, verifying,
++test-running) as listed in the `guardrails` reference, with one exception: the adversarial reader
++SHALL add the reviewing fields without their verdict, as the requirement *The adversarial reader
++has one brief* says.
++
++#### Scenario: A review report
++- **WHEN** a reviewing subagent reports
++- **THEN** it adds the reviewing fields
++
++### Requirement: Long material goes to a file
++Material too long for the report SHALL go to a file, and the report SHALL carry its path and a summary (DEC-4). A report longer than the
++report-length key of the guardrails data file is oversized.
++
++#### Scenario: Too much material
++- **WHEN** material is too long for the report
++- **THEN** it goes to a file
++
++### Requirement: The navigator reads the thresholds
++The navigator SHALL read `usage.context.tokens` first, the percent second, and SHALL print the number it used. `guardrails` session hygiene SHALL name each key and point to the
++file; no other file SHALL hold the numbers (D-1; lead-economy DEC-3).
++
++#### Scenario: The number used is printed
++- **WHEN** the navigator checks a threshold
++- **THEN** it prints the number it used
++
++### Requirement: Polling loops are denied
++A sleep loop SHALL NOT be used. A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops and the
++waits built from `tail` that the `test-control` spec names, and nothing else,
++SHALL allow a single sleep and any other blocking wait,
++SHALL fail open on its own error, and its message SHALL offer the foreground first
++(lean-delivery DEC-12; delivery-economy DEC-5).
++
++#### Scenario: A single sleep
++- **WHEN** an agent runs a single sleep
++- **THEN** the hook allows it
++
++### Requirement: The brief names the reader's tools
++The brief SHALL also name the tools the reader may use, taken from the table of recommended tools per activity in `guardrails` (the rows *Read a file or a range* and
++*Search text*; for code or a repository, the rows for reading code as well; design D-35), and the
++reference SHALL NOT define a tool list of its own (DEC-12, revised 2026-11-15; design D-28).
++
++#### Scenario: Tools come from the table
++- **WHEN** a reader is briefed
++- **THEN** its tools are taken from the table
++
++### Requirement: The reader gets no dossier
++What was decided about the piece reaches the reader as criteria and open points: the brief SHALL carry
++no dossier, no thread and none of the author's reasoning.
++
++#### Scenario: No thread in the brief
++- **WHEN** a reader is briefed
++- **THEN** the brief carries no dossier or thread
++
++### Requirement: The reader returns an assessment
++The reader SHALL return an assessment, not a verdict: the base report plus the reviewing fields without their verdict, with its findings
++in order of weight, each naming the criterion it bears on and quoting the draft, and then the
++criteria it has no finding on.
++
++#### Scenario: Findings in order of weight
++- **WHEN** the reader reports
++- **THEN** its findings are in order of weight
++
++### Requirement: The reader judges and rewrites nothing
++It SHALL NOT give a verdict, a pass, a fail or a score, and SHALL NOT rewrite the draft or propose wording; the author revises and the owner judges. What it notices
++that matches no criterion SHALL be returned as a proposed criterion under *Open questions*, not as
++a finding against a criterion.
++
++#### Scenario: A reader gives no score
++- **WHEN** the reader reports
++- **THEN** it gives no score
++
++### Requirement: The reader's brief has one copy
++No other skill or agent file SHALL copy the brief (generic-task-test-profiles DEC-2, DEC-5, DEC-11; economy-rules DEC-10).
++
++#### Scenario: One copy
++- **WHEN** skills and agents are searched
++- **THEN** none copies the brief
++
++### Requirement: Which pieces leave the company
++A piece leaves the company when someone outside Meaningfy will read it and it is one of four kinds: an offer or proposal, a contract, a public post, or a client message (a sales message to a partner included). Other text that is read outside Meaningfy (public documentation, a README, a changelog, release notes) SHALL NOT fall under this requirement.
++
++#### Scenario: A release note
++- **WHEN** release notes are written
++- **THEN** the requirement does not apply
++
++### Requirement: The profile run depends on who reads
++For such a piece the author SHALL take the criteria from the owning skill's Review profile, adapted to the piece, and draft without waiting for a confirmation;
++the reader SHALL run before the piece is handed over, and the criteria SHALL go to the owner with
++the draft and the reader's report. For an internal piece the agent SHALL state the criteria and the
++reader SHALL run only on request.
++
++#### Scenario: An internal piece
++- **WHEN** a piece is internal
++- **THEN** the reader runs only on request
++
++### Requirement: One profile, one reader per role
++One piece SHALL get one profile: a piece that states scope or price is an offer, whatever its form. A profile MAY name several reader roles; each role SHALL be
++read by its own fresh reader in one batch. An unattended run SHALL start the reader as an attended
++session does and SHALL NOT send.
++
++#### Scenario: A priced piece
++- **WHEN** a piece states a price
++- **THEN** it takes the offer profile
++
++### Requirement: Findings go back to the draft
++The reader's findings SHALL send the work back to the draft, except where the owning skill reserves the change to the owner: a finding on such a point SHALL be
++handed to the owner as an open point with the reader's quotation. The findings of the second read
++SHALL go to the owner with the draft, and no third read is started.
++
++#### Scenario: A reserved point
++- **WHEN** a finding is on a point reserved to the owner
++- **THEN** it is handed over as an open point
++
++### Requirement: A corrected criterion restarts the reads
++When the owner corrects a criterion, the draft SHALL be revised and read again, the count of reads starting again. When no
++reader can be started, the piece SHALL be marked *unread* and SHALL NOT be presented as ready to
++send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
++
++#### Scenario: A correction restarts
++- **WHEN** the owner corrects a criterion
++- **THEN** the count of reads starts again
++
++### Requirement: A hard call goes to the large model
++A lead on the mid model that meets a hard call (a decision the PLAN gives no recommendation for, a possible re-shape, or a HIGH or CRITICAL impact result) SHALL spawn one subagent on the large model with a
++fresh brief for that judgement and SHALL record the decision itself. `epic-delivery` SHALL point to
++§5 and not restate the rule, and the hand-over note's Prompt SHALL name the model the next session
++starts on (lead-economy DEC-1, DEC-4, DEC-5).
++
++#### Scenario: A hard call is delegated
++- **WHEN** a mid-model lead meets a hard call
++- **THEN** it spawns one large-model subagent
++
++### Requirement: The stage merge rule is stated once
++`guardrails` SHALL point to the note's template in `epic-delivery` and SHALL NOT restate it. No skill, agent or feature SHALL describe a
++stage merge as a compaction or as a point where the same session goes on, and `rule-learner` SHALL
++NOT flag a rule that ends the session at a stage merge (stage-sessions; economy-rules DEC-13).
++
++#### Scenario: A pointer, not a copy
++- **WHEN** `guardrails` mentions the note's template
++- **THEN** it points to `epic-delivery`

@@ -5,7 +5,7 @@ through `make check-quality`. This is the only prose file in `quality/`. It list
 tool that runs it, its file and the skill that owns the rule it checks. The rule text lives in
 that skill; each check's message cites it.
 
-To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/development/quality.md).
+To add a check, a source or a tool, see [`docs/development/quality.md`](../docs/modules/ROOT/pages/development/quality.adoc).
 
 | Check | Tool | File | Owner |
 |---|---|---|---|

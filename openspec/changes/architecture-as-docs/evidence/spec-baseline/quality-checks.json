@@ -1,0 +1,722 @@
+{
+ "sentences": [
+  {
+   "text": "The shared, executable checks in `quality/` (Semgrep rules, external rule sources, ls-lint and checkmake configurations) and how skillery tests them, together with how a project scaffolded by `project-setup` fetches them at one pin and runs them through `make`, and the Ruff selection that flags the hygiene cases.",
+   "in_body": false
+  },
+  {
+   "text": "The rule text each check enforces lives in its owning skill.",
+   "in_body": false
+  },
+  {
+   "text": "The repository SHALL hold its executable checks under `quality/`, in one folder per tool, with one `README.md` that lists them.",
+   "in_body": true
+  },
+  {
+   "text": "The folder SHALL hold at least the Meaningfy Semgrep rules with their fixtures, the manifest of external Semgrep sources and the ls-lint and checkmake configurations; a later change MAY add the rule files and configurations of another tool.",
+   "in_body": true
+  },
+  {
+   "text": "`quality/` SHALL hold no other prose and no script; the scripts a project's checks need SHALL be `project-setup` templates (harden-checks-and-tests DEC-4, design D-1).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor opens `quality/README.md`",
+   "in_body": false
+  },
+  {
+   "text": "it lists every check with its tool, its file and the catalogue entry or skill that owns its rule",
+   "in_body": false
+  },
+  {
+   "text": "a change adds `quality/semgrep/notes.md`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "a change adds `quality/import-contracts/check_contracts.py`, a Python file that is no rule's fixture",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "A Meaningfy Semgrep rule SHALL have the id prefix `mfy-`, SHALL carry in its message the text of the rule it checks and the fix in one sentence, and SHALL ship with a fixture file beside it that marks at least one bad case (`ruleid:`) and one good case (`ok:`) (harden-checks-and-tests DEC-15, design D-3, D-8, D-40; rules-to-checks DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "a change adds `quality/semgrep/rules/mfy-x.yml`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "`mfy-contract-violation-caught` cites `design-by-contract:AP-CONTRACT-WEAKENED` in its message",
+   "in_body": false
+  },
+  {
+   "text": "the message form is accepted and `make validate` stays green",
+   "in_body": false
+  },
+  {
+   "text": "a rule file under `quality/semgrep/` has no fixture file beside it",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, locally and in CI, naming the rule",
+   "in_body": false
+  },
+  {
+   "text": "a rule's fixture has a `ruleid:` line and no `ok:` line",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the fixture",
+   "in_body": false
+  },
+  {
+   "text": "a rule is edited so that it no longer flags its `ruleid:` line, and Semgrep is installed",
+   "in_body": false
+  },
+  {
+   "text": "the local `make validate` fails, naming the rule",
+   "in_body": false
+  },
+  {
+   "text": "Tests of `quality/` that need Semgrep, ls-lint or checkmake SHALL run in the local `make validate` when the tool is installed and SHALL skip with a message naming the missing tool otherwise; skillery's CI SHALL install none of them, and skillery SHALL NOT run the checks on its own code (harden-checks-and-tests DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "the CI job runs the test suite without Semgrep installed",
+   "in_body": false
+  },
+  {
+   "text": "the Semgrep rule tests are reported as skipped with \"semgrep not on PATH\", and the job is green",
+   "in_body": false
+  },
+  {
+   "text": "Every external Semgrep source SHALL be one entry of `quality/semgrep/external.json` with its id, repository, commit, rule paths, licence, the reason it was picked and its mode; a new entry SHALL start in mode `report-only`.",
+   "in_body": true
+  },
+  {
+   "text": "No external rule text SHALL be stored in the repository.",
+   "in_body": true
+  },
+  {
+   "text": "Each entry SHALL be approved by the owner in the pull request that adds it or changes its commit.",
+   "in_body": true
+  },
+  {
+   "text": "A project SHALL check every entry again before it fetches or uses it, and SHALL refuse an entry whose repository is not `https`, whose id is not a plain name, whose rule path is not a plain relative path, or whose commit is not a commit id (harden-checks-and-tests DEC-6, DEC-13, design D-40).",
+   "in_body": true
+  },
+  {
+   "text": "an entry of `external.json` has an empty `licence`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry",
+   "in_body": false
+  },
+  {
+   "text": "an entry's `commit` is `main`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry and asking for a 40-character commit id",
+   "in_body": false
+  },
+  {
+   "text": "a project's fetched `external.json` has an entry whose id or rule path holds `..`",
+   "in_body": false
+  },
+  {
+   "text": "`make quality-tools` fails, naming the entry and the field, and fetches no source",
+   "in_body": false
+  },
+  {
+   "text": "a pull request adds an entry with mode `gate` that the base branch does not have",
+   "in_body": false
+  },
+  {
+   "text": "it is a review finding, and the entry is set to `report-only`",
+   "in_body": false
+  },
+  {
+   "text": "A project scaffolded by `project-setup` SHALL fetch `quality/` from the skillery release named by one variable in its Makefile into a git-ignored folder, through one `make` target.",
+   "in_body": true
+  },
+  {
+   "text": "The target SHALL do nothing when the folder already holds that version, and SHALL leave no partial folder when the download fails.",
+   "in_body": true
+  },
+  {
+   "text": "In skillery, `make bundles` SHALL write `v` and the root `VERSION` into that variable of the Makefile template, and the version-sync gate SHALL cover it (harden-checks-and-tests DEC-5, design D-4).",
+   "in_body": true
+  },
+  {
+   "text": "`make quality-fetch` runs in a fresh clone whose pin names a release that holds `quality/`",
+   "in_body": false
+  },
+  {
+   "text": "`.quality/` holds the `quality/` tree of that release and `.quality/.version` reads the pin",
+   "in_body": false
+  },
+  {
+   "text": "`make quality-fetch` runs offline and `.quality/.version` equals the pin",
+   "in_body": false
+  },
+  {
+   "text": "it exits 0 without a download",
+   "in_body": false
+  },
+  {
+   "text": "the pin names a release that has no tag",
+   "in_body": false
+  },
+  {
+   "text": "the target exits non-zero, names the pin, and `.quality/` is absent",
+   "in_body": false
+  },
+  {
+   "text": "the root `VERSION` changes and `make bundles` has not been run",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails in skillery, naming the stale `QUALITY_VERSION` line of the Makefile template",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project's `make check-quality` SHALL run, besides Ruff, mypy and import-linter, the Meaningfy Semgrep rules, ls-lint and checkmake from the fetched folder, and its CI SHALL run the same targets.",
+   "in_body": true
+  },
+  {
+   "text": "A finding of a gating rule SHALL fail the target; a finding of a report-only rule SHALL be printed and SHALL NOT fail it.",
+   "in_body": true
+  },
+  {
+   "text": "A suppression comment without a reason SHALL fail the target, whether it is a `nosemgrep` or a `noqa` comment, file-wide or not, in any letter case.",
+   "in_body": true
+  },
+  {
+   "text": "The test rules SHALL reach the project's `tests/` folder, so the project SHALL carry its own `.semgrepignore`.",
+   "in_body": true
+  },
+  {
+   "text": "The layout check SHALL fail on a banned module file name and on a missing required file (harden-checks-and-tests DEC-2, DEC-8 as narrowed by design D-5, DEC-13, design D-38, D-40).",
+   "in_body": true
+  },
+  {
+   "text": "the package builds a SPARQL query with an f-string",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the rule and the catalogue entry",
+   "in_body": false
+  },
+  {
+   "text": "only a report-only rule has findings",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` prints them and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "a test under `tests/unit/` calls `requests.get(url)`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the rule and the testing checklist item",
+   "in_body": false
+  },
+  {
+   "text": "a test under `tests/integration/` calls `requests.get(url)`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` passes",
+   "in_body": false
+  },
+  {
+   "text": "the package holds a file named `utils.py`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails in the ls-lint step, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "the project has no `ruff.toml`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-layout` fails, naming `ruff.toml`",
+   "in_body": false
+  },
+  {
+   "text": "the project holds `openspec/changes/add-billing-component/`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-layout` passes",
+   "in_body": false
+  },
+  {
+   "text": "the project's Makefile loses its `test` target",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails in the checkmake step, naming the target",
+   "in_body": false
+  },
+  {
+   "text": "a line carries `# nosemgrep: mfy-dict-as-model` with no reason after it",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the line",
+   "in_body": false
+  },
+  {
+   "text": "a line carries `# nosemgrep` with no rule id and no reason",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the line",
+   "in_body": false
+  },
+  {
+   "text": "a module carries `# ruff: noqa` with no reason after it",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the line",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project's Ruff selection SHALL flag a `requests` call without a timeout, a naive `datetime`, a bare `except` and a blind `except Exception`, and SHALL hold every Ruff code that a catalogue entry names as the tool that checks it.",
+   "in_body": true
+  },
+  {
+   "text": "`project-setup` SHALL state how an existing project adopts the wider selection (harden-checks-and-tests DEC-2, DEC-3, issue #215).",
+   "in_body": true
+  },
+  {
+   "text": "a module calls `requests.get(url)` with no `timeout`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with `S113`",
+   "in_body": false
+  },
+  {
+   "text": "a module calls `datetime.datetime.now()` with no `tz`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with `DTZ005`",
+   "in_body": false
+  },
+  {
+   "text": "a catalogue entry names `Ruff PLR2004` and the template's selection does not include it",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails in skillery, naming the entry and the code",
+   "in_body": false
+  },
+  {
+   "text": "`quality/vale/` SHALL hold Vale's configuration and a manifest of its external styles, each entry with its id, repository, tag, licence, the reason it was picked and the mode `report-only`, approved by the developer; the packages the configuration names and the manifest's ids SHALL be the same set; the styles SHALL be fetched at their tag and no style file SHALL be committed.",
+   "in_body": true
+  },
+  {
+   "text": "The pin SHALL be the release tag, not the 40-character commit that Semgrep's manifest uses, because Vale fetches a package as the archive its repository publishes per release; a branch name or \"latest\" SHALL NOT be a pin.",
+   "in_body": true
+  },
+  {
+   "text": "The two manifests are told apart by their tool folder.",
+   "in_body": true
+  },
+  {
+   "text": "Only rules the developer marked worth fixing, from their findings, judged against Meaningfy's voice and not against an external documentation skill (design D-39), SHALL be enabled, and no Meaningfy-own rule or word list SHALL be added.",
+   "in_body": true
+  },
+  {
+   "text": "Vale's tool test SHALL run locally where Vale is installed and SHALL skip in CI, as the other tool tests of `quality/` do (activity-test-profiles DEC-4, No-gos; harden-checks-and-tests DEC-6, DEC-12; design D-8, D-9).",
+   "in_body": true
+  },
+  {
+   "text": "a file other than the configuration and the manifest lies under `quality/vale/`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "a manifest entry has no licence",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry and the field",
+   "in_body": false
+  },
+  {
+   "text": "a manifest entry has an empty `tag`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry and the field",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project's Ruff selection SHALL flag a `# type: ignore` without an error code (`PGH003`) and an `Any` in a function signature (`ANN401`).",
+   "in_body": true
+  },
+  {
+   "text": "The rule `mfy-suppression-without-reason` SHALL fail a `# type: ignore[<code>]` comment without a ` -- <reason>`, in any letter case, as it fails a `noqa` or `nosemgrep` comment (strict-typing DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "a module line carries `# type: ignore`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with `PGH003`",
+   "in_body": false
+  },
+  {
+   "text": "a module line carries `# type: ignore[arg-type]`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-quality` fails, naming the line",
+   "in_body": false
+  },
+  {
+   "text": "a module line carries `# type: ignore[arg-type] -- legacy call, issue #9`",
+   "in_body": false
+  },
+  {
+   "text": "neither `make lint` nor `make check-semgrep` reports it",
+   "in_body": false
+  },
+  {
+   "text": "a function declares a parameter of type `Any`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with `ANN401`",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project's `make check-port-contracts` SHALL run `scripts/quality/check_port_contracts.py` over the package and `tests/`.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL fail, printing one `file:line: name: reason` line per finding, when an `abc.ABC` port named `<Thing>ABC` under an `adapters/` folder has no `<Thing>Contract` class under `tests/`; when a concrete subclass of the port, the fake included, has no `Test<Subclass>` class inheriting that contract, unless the line above its class names a decision; or when an exception named under `Raises:` in a port method's docstring appears in no `pytest.raises` of the contract.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL print nothing and exit 0 otherwise, and exit 2 when a path cannot be read or parsed.",
+   "in_body": true
+  },
+  {
+   "text": "The assurance profile SHALL list the target as off in Script, advisory in Standard and enforced in Critical (port-contract-tests DEC-2 to DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "`adapters/order_repository.py` defines `OrderRepositoryABC` and no `OrderRepositoryContract` exists under `tests/`",
+   "in_body": false
+  },
+  {
+   "text": "the check exits 1, naming the port's file and line",
+   "in_body": false
+  },
+  {
+   "text": "`FakeOrderRepository` subclasses the port and no `TestFakeOrderRepository` inherits `OrderRepositoryContract`",
+   "in_body": false
+  },
+  {
+   "text": "the check exits 1, naming the fake",
+   "in_body": false
+  },
+  {
+   "text": "the line above `class MongoOrderRepository(OrderRepositoryABC):` is `# no test backend: DEC-4`",
+   "in_body": false
+  },
+  {
+   "text": "the check reports nothing for it",
+   "in_body": false
+  },
+  {
+   "text": "`get` names `OrderNotFound` under `Raises:` and no `pytest.raises(OrderNotFound)` is in the contract",
+   "in_body": false
+  },
+  {
+   "text": "the check exits 1, naming the exception",
+   "in_body": false
+  },
+  {
+   "text": "every port has its contract and every implementation its test class",
+   "in_body": false
+  },
+  {
+   "text": "the check exits 0 and prints nothing",
+   "in_body": false
+  },
+  {
+   "text": "the fake's `list` returns orders in reverse and the contract asserts insertion order",
+   "in_body": false
+  },
+  {
+   "text": "pytest fails `TestFakeOrderRepository` and passes the real adapter's test class",
+   "in_body": false
+  },
+  {
+   "text": "A Meaningfy Semgrep rule SHALL cite in its message the owner of what it checks: a catalogue entry id, a testing checklist item, an entry id of `design-by-contract`, or for the suppression rule the suppression convention of `project-setup`.",
+   "in_body": true
+  },
+  {
+   "text": "a rule's message cites testing checklist item 17",
+   "in_body": false
+  },
+  {
+   "text": "the message form is accepted and `make validate` stays green",
+   "in_body": false
+  },
+  {
+   "text": "A rule file SHALL end in `.yaml`; a `.yml` file under `quality/semgrep/` SHALL be refused.",
+   "in_body": true
+  },
+  {
+   "text": "The fixture check SHALL need no Semgrep installation (rules-to-checks DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` runs where Semgrep is not installed",
+   "in_body": false
+  },
+  {
+   "text": "the fixture check still runs and passes for a rule with a good and a bad case",
+   "in_body": false
+  },
+  {
+   "text": "A new Meaningfy Semgrep rule SHALL start in `quality/semgrep/report-only/`, SHALL be run on one real project, and SHALL move to `quality/semgrep/rules/` only after its findings there were read and the owner approved the move in the pull request.",
+   "in_body": true
+  },
+  {
+   "text": "Only a rule in `rules/` SHALL count as a check that takes an entry out of review (rules-to-checks DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "`mfy-test-without-assert` ran report-only on the trial project, its findings were read, and the owner approved the move",
+   "in_body": false
+  },
+  {
+   "text": "it moves to `quality/semgrep/rules/` and testing rule 17's \"Checked by\" value names it",
+   "in_body": false
+  },
+  {
+   "text": "a new rule has not run on a real project",
+   "in_body": false
+  },
+  {
+   "text": "it stays in `report-only/` with an end date, and its entry still counts as reviewed",
+   "in_body": false
+  },
+  {
+   "text": "Every rule under `quality/semgrep/report-only/` SHALL carry an end date in its `metadata`.",
+   "in_body": true
+  },
+  {
+   "text": "By that date it SHALL gate or be removed.",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` SHALL fail a report-only rule that has no end date and one whose end date has passed, naming the rule and the date.",
+   "in_body": true
+  },
+  {
+   "text": "External rule sources SHALL NOT need an end date (rules-to-checks DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "`mfy-dict-as-model` stays in `report-only/` with no end date in its `metadata`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the rule",
+   "in_body": false
+  },
+  {
+   "text": "a report-only rule's end date is earlier than today",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the rule and its date",
+   "in_body": false
+  },
+  {
+   "text": "an entry of `quality/semgrep/external.json` has mode `report-only` and no end date",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` stays green",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project's `make lint` SHALL run a second Ruff pass, `C901` only, over its `entrypoints/` and `adapters/` folders with a maximum complexity of 5, beside the project-wide ceiling of 10 (rules-to-checks DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a function in `adapters/` has a cyclomatic complexity of 6",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails with one `C901` line for it",
+   "in_body": false
+  },
+  {
+   "text": "a function in `services/` has a cyclomatic complexity of 6",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` passes",
+   "in_body": false
+  },
+  {
+   "text": "A scaffolded project SHALL have a make target, `check-features`, that fails when a scenario of a `.feature` file under its feature test folder is bound to no test, or a test binds a scenario name that no `.feature` file holds, printing one line per finding.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL run in the project's full gates (rules-to-checks DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "`tests/feature/example.feature` gains a scenario that no test module binds",
+   "in_body": false
+  },
+  {
+   "text": "`make check-features` fails with one line naming the file and the scenario",
+   "in_body": false
+  },
+  {
+   "text": "`make check-features` runs on a new skeleton",
+   "in_body": false
+  },
+  {
+   "text": "it passes and prints nothing beyond its result line",
+   "in_body": false
+  },
+  {
+   "text": "`quality/setup-manifest.json` SHALL be written by `make bundles` from scaffold runs per archetype and tier, holding the toolkit version, the pins, the standard files and the hash of each scaffolded `scripts/quality/` file.",
+   "in_body": true
+  },
+  {
+   "text": "A test SHALL fail when it differs from a fresh one, and one when the three OpenSpec pin values differ.",
+   "in_body": true
+  },
+  {
+   "text": "`openspec/openspec-version.txt` is raised and the template's `OPENSPEC_VERSION` is not",
+   "in_body": false
+  },
+  {
+   "text": "the one-value test fails naming the values",
+   "in_body": false
+  },
+  {
+   "text": "a file under `project-setup/assets/templates/quality/` changes and `make bundles` was not run",
+   "in_body": false
+  },
+  {
+   "text": "the freshness test fails naming the manifest",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The quality folder holds the shared checks",
+  "Every Meaningfy Semgrep rule has a fixture test",
+  "The quality folder's tool tests run locally and skip in CI",
+  "External rule sources are recorded, pinned and never copied",
+  "Projects fetch the checks at one pin",
+  "Projects run the shared checks through make",
+  "The Ruff selection flags the hygiene cases",
+  "Vale's styles are pinned, never copied",
+  "A type-ignore comment names its code and a reason",
+  "Ports are proven by one shared suite",
+  "A Meaningfy rule cites the owner of what it checks",
+  "Rule files end in yaml and the fixture check needs no Semgrep",
+  "A new Meaningfy rule gates after a trial on a real project",
+  "A report-only Meaningfy rule carries an end date",
+  "Edge layers carry a lower complexity ceiling",
+  "Every feature scenario is bound to a test",
+  "The setup manifest describes each release"
+ ],
+ "scenarios": [
+  "Looking for a check",
+  "A file type that is not a check",
+  "A script under quality",
+  "A rule file with another extension",
+  "A rule that cites the contract entries",
+  "A Semgrep rule without a fixture",
+  "A fixture with no good case",
+  "A rule that stops matching",
+  "CI without Semgrep",
+  "A source without a licence",
+  "A source pinned to a branch",
+  "An entry that would write outside its folder",
+  "A new source gates at once",
+  "First fetch",
+  "Already fetched, no network",
+  "A pin that does not exist",
+  "The pin is a rendered file",
+  "A gating rule fires",
+  "A report-only rule fires",
+  "A network call in a unit test",
+  "A network call in an integration test",
+  "A generic module name",
+  "A required file is missing",
+  "A kebab-case folder",
+  "A required Makefile target is removed",
+  "A suppression without a reason",
+  "A bare suppression",
+  "A file-wide noqa without a reason",
+  "A request without a timeout",
+  "A naive datetime",
+  "A code the catalogue names is not selected",
+  "A style file in the folder",
+  "A style without a licence",
+  "A style without a tag",
+  "A blanket ignore",
+  "An ignore with a code and no reason",
+  "An ignore with a code and a reason",
+  "Any in a signature",
+  "A port with no contract class",
+  "An implementation with no test class",
+  "An exempt real adapter",
+  "A named exception never proven",
+  "A complete tree",
+  "A drifted fake",
+  "A rule that cites a checklist item",
+  "A fixture check on a machine without Semgrep",
+  "A rule proven on a real project",
+  "A rule not yet proven",
+  "No end date",
+  "The end date has passed",
+  "An external source",
+  "A branchy adapter",
+  "The same function in a service",
+  "An unbound scenario",
+  "A freshly scaffolded skeleton",
+  "The OpenSpec pin raised in one place",
+  "A template changed without regenerating"
+ ]
+}

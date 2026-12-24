@@ -1,0 +1,175 @@
+{
+ "sentences": [
+  {
+   "text": "The morning note from live sources, the master to-do list, and reply drafts that are never sent.",
+   "in_body": false
+  },
+  {
+   "text": "The `vault-daily` skill SHALL, when run at the vault root, write `04 Daily/YYYY-MM-DD.md` with `kind: daily`, `private: true` and the sections: calendar, needs a reply (with drafts), FYI, to-do (Urgent, In progress, Waiting, Waiting on replies, Meeting prep), plans (this week's objectives from `05 To Do/Objectives YYYY.md`) and notes.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL read the mail and calendar connectors and the time zone from the owner profile, and SHALL refuse to run, naming what is missing, when the profile is absent.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT fetch weather or use any web tool.",
+   "in_body": true
+  },
+  {
+   "text": "the owner runs `vault-daily` with every source reachable",
+   "in_body": false
+  },
+  {
+   "text": "today's note exists with every section and `private: true`",
+   "in_body": false
+  },
+  {
+   "text": "the profile names the Outlook connectors",
+   "in_body": false
+  },
+  {
+   "text": "mail and calendar are read through those connectors and the same sections are written",
+   "in_body": false
+  },
+  {
+   "text": "the vault's agent instructions carry no owner profile",
+   "in_body": false
+  },
+  {
+   "text": "no note is written, and the missing fields and `vault-setup` are named",
+   "in_body": false
+  },
+  {
+   "text": "The inbox SHALL be read from the previous daily note's date (24 hours back when there is none), at most 72 hours; sent mail from the previous note's date and at least 10 days back.",
+   "in_body": true
+  },
+  {
+   "text": "Promotions, Social and Spam SHALL be excluded, and beyond 50 inbox messages the rest SHALL be reported as a count.",
+   "in_body": true
+  },
+  {
+   "text": "The previous note's date SHALL be the only checkpoint; no processed-mail log SHALL be kept.",
+   "in_body": true
+  },
+  {
+   "text": "the skill runs on Monday and the previous note is from Friday",
+   "in_body": false
+  },
+  {
+   "text": "the inbox is read from Friday, and no file other than the note and the to-do list changes",
+   "in_body": false
+  },
+  {
+   "text": "`05 To Do/To-Do.md` SHALL be the master list with the to-do sections of the note.",
+   "in_body": true
+  },
+  {
+   "text": "Each run SHALL remove items ticked in the previous daily note, add an action item only when no open item covers it (otherwise extend that item), and copy the open items into today's note.",
+   "in_body": true
+  },
+  {
+   "text": "Waiting on replies SHALL hold one item per question the owner asked in sent mail, removed when answered.",
+   "in_body": true
+  },
+  {
+   "text": "Each item SHALL be one line ending in a link.",
+   "in_body": true
+  },
+  {
+   "text": "When a tick cannot be matched to an item with confidence, the item stays and the notes say so.",
+   "in_body": true
+  },
+  {
+   "text": "an item was ticked in yesterday's note",
+   "in_body": false
+  },
+  {
+   "text": "it is gone from `To-Do.md` and from today's note",
+   "in_body": false
+  },
+  {
+   "text": "a counterpart answers a question listed under Waiting on replies",
+   "in_body": false
+  },
+  {
+   "text": "the next run removes it and says so in the notes",
+   "in_body": false
+  },
+  {
+   "text": "The skill SHALL NOT send, reply to, forward, trash, label or mark as spam any message, write to the calendar, send a chat message, or use the Drive connector.",
+   "in_body": true
+  },
+  {
+   "text": "Replies SHALL be created as drafts, only for threads that have none, in the company voice: neutral and factual, briefly acknowledging attitude, implication or emotion where the message carries it.",
+   "in_body": true
+  },
+  {
+   "text": "The note, not the draft, SHALL tell the owner what the tone of a message signals.",
+   "in_body": true
+  },
+  {
+   "text": "a message needs a reply",
+   "in_body": false
+  },
+  {
+   "text": "a draft exists in the mailbox and the sent folder is unchanged",
+   "in_body": false
+  },
+  {
+   "text": "a client writes that a delay is unacceptable",
+   "in_body": false
+  },
+  {
+   "text": "the draft acknowledges the frustration in one sentence and answers factually, and the note flags the tone for the owner",
+   "in_body": false
+  },
+  {
+   "text": "A second run on the same day SHALL skip threads that already have a draft and append an `Update HH:MM` section, never rewriting the owner's edits.",
+   "in_body": true
+  },
+  {
+   "text": "A source that cannot be reached SHALL leave one line in the notes, and the rest of the note SHALL still be written.",
+   "in_body": true
+  },
+  {
+   "text": "Recalls SHALL follow the limits in `vault-conventions`.",
+   "in_body": true
+  },
+  {
+   "text": "the owner edited today's note and runs the skill again",
+   "in_body": false
+  },
+  {
+   "text": "the edits remain and an update section is appended",
+   "in_body": false
+  },
+  {
+   "text": "the mail connector is unavailable",
+   "in_body": false
+  },
+  {
+   "text": "the note is written with its calendar and to-do sections and one line naming the missing source",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The morning note is written from live sources",
+  "The mail window has no log",
+  "The master to-do list stays one line per item",
+  "Drafts only, in an attentive voice",
+  "Re-runs are safe and failures visible"
+ ],
+ "scenarios": [
+  "The note is written",
+  "One skill serves a Gmail and an Outlook user",
+  "No owner profile",
+  "Window after a weekend",
+  "A tick flows back",
+  "An answered question leaves the list",
+  "A reply is drafted, not sent",
+  "A frustrated message",
+  "Second run the same day",
+  "A connector is signed out"
+ ]
+}

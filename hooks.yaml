@@ -2,7 +2,7 @@
 #   binding axes: mechanism = git | ci | agent | mod ; phase = quality | phase-gate
 #   provenance: { skill: <name> } OR { rule: "<MUST/NEVER rule in a binding>" }
 # A single intent MAY carry several bindings (e.g. a ci PR-check AND an agent pre-apply gate).
-version: 5.1.0
+version: 5.2.0
 
 hooks:
   # ---- git / quality ----
@@ -77,7 +77,7 @@ hooks:
     provenance: { rule: "DEC-12 AGENTS canonical" }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: body-agnosticism
-    intent: No new /opsx:- or .claude/-style Claude-isms in skill bodies
+    intent: No new CLI-specific command or .claude/-style Claude-isms in skill bodies
     provenance: { skill: distribution }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: skill-frontmatter-lint
@@ -315,7 +315,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: phase-gate, trigger: tool.call(Bash) }]
 
-  # ---- agent / the Orca bot's stage sessions (docs/development/orca-bot.md) ----
+  # ---- agent / the Orca bot's stage sessions (docs/modules/ROOT/pages/development/orca-bot.adoc) ----
   - id: stage-feed
     intent: Tell the bot's coordinator, at its first prompt, the hand-over of the stage pull request whose merge started it (Prompt, Next and Open), and name any problem the shared hand-over check finds, then the branch census line (clean, or the findings count) for any merge; reads GitHub and git only, adds nothing it cannot name
     provenance: { skill: epic-delivery }

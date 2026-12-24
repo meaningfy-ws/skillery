@@ -1,0 +1,463 @@
+= meaningfy-building
+
+// GENERATED:bundle:summary
+
+The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
+
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+
+// /GENERATED
+
+== What it is for
+
+Building clean, layered, well-tested Python through an AI build loop.
+
+== What you can do
+
+* Stand up a new repository and choose how much practice it enforces.
+* Say what a product or feature must do and see it as screens.
+* Shape an EPIC and its plan, then have a lean agent team deliver it.
+* Review a change before its pull request.
+* Write UI tests, or make a slow test suite quicker.
+* Ship a service and cut a release.
+
+// GENERATED:bundle:install
+
+== Install
+
+Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`], xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`].
+
+First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
+In Claude Code:
+
+----
+/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-architecture@meaningfy-skillery
+/plugin install meaningfy-building@meaningfy-skillery
+----
+
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.
+
+=== External dependencies
+
+==== Required
+
+|===
+| Dependency | What it is | Install
+
+| *ponytail*
+| laziness/YAGNI discipline
+| plugin marketplace
+
+| *stream-coding*
+| doc-first method
+| plugin / repo skill
+
+| *OpenSpec*
+| `@fission-ai/openspec`, the spine engine + `+/openspec-*+` skills
+| `npm i -g @fission-ai/openspec@2.4.2`
+
+| *agent-rules-books/meaningfy-building*
+| book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes+`
+|===
+
+==== Optional
+
+|===
+| Dependency | What it is | Install
+
+| *code-review* (optional)
+| read-only PR-review _runner_
+| `/plugin install code-review@claude-plugins-official`
+
+| *beartype* (optional)
+| optional run-time check of a package's type hints, `make beartype-tests`; MIT, https://github.com/beartype/beartype[beartype/beartype]
+| none to install; `make beartype-tests` fetches it with `+uv run --with+`
+|===
+
+==== Installed by a project's own commands
+
+|===
+| Dependency | What it is | Install
+
+| *Semgrep*
+| the static-rule engine that runs the Meaningfy rules of `quality/semgrep/`; LGPL-2.1, https://github.com/semgrep/semgrep[semgrep/semgrep]
+| pip, from `requirements-quality.txt` (skillery) or `make quality-tools` (a project)
+
+| *ls-lint*
+| the file-name linter behind `quality/ls-lint/`; MIT, https://github.com/loeffel-io/ls-lint[loeffel-io/ls-lint]
+| the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
+
+| *checkmake*
+| the Makefile linter behind `quality/checkmake/`; MIT, https://github.com/checkmake/checkmake[checkmake/checkmake]
+| the release binary on PATH (skillery, by hand) or `make quality-tools` (a project, checked against `scripts/quality/tools.sha256`)
+
+| *Hypothesis*
+| the property-based testing library of the tester and, from stage 3 of `harden-checks-and-tests`, of `+tests/test_quality_properties.py+`; MPL-2.0, https://github.com/HypothesisWorks/hypothesis[HypothesisWorks/hypothesis]
+| pip, from `requirements-quality.txt` (skillery) or the project's `test` group
+
+| *fermut*
+| the mutation testing tool of `make mutate-changed`, run by the tester in Critical projects; MIT OR Apache-2.0, https://github.com/KovantAI/fermut[KovantAI/fermut]
+| pip, from `requirements-quality.txt` (skillery); a project's `make mutate-changed` fetches it with `+uv run --with+`
+
+| *Schemathesis*
+| contract-driven API tests from an OpenAPI schema, used by the tester; MIT, https://github.com/schemathesis/schemathesis[schemathesis/schemathesis]
+| pip, in the project's `test` group
+|===
+
+=== External skills of the bundles it needs
+
+|===
+| Dependency | What it is | Install
+
+| *agent-rules-books/meaningfy-architecture*
+| book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes+`
+
+| *wondel-ai-skills/meaningfy-core*
+| technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
+|===
+
+// /GENERATED
+
+== Prerequisites
+
+Requires `meaningfy-architecture`. OpenSpec needs Node 22.20 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
+
+. *ponytail*, in Claude Code:
++
+[,bash]
+----
+/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail
+----
+
+. *OpenSpec*, the spine engine (`+/openspec-*+` skills), in a terminal:
++
+[,bash]
+----
+npm i -g @fission-ai/openspec@2.4.2
+----
+
+. *stream-coding*, in a terminal:
++
+[,bash]
+----
+git clone https://github.com/frmoretto/stream-coding /tmp/stream-coding
+mkdir -p ~/.claude/skills/stream-coding
+cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjust the source path if the repo's layout differs
+----
+
+Then take the path that fits your repository.
+
+=== A new repository
+
+. Open Claude Code in an empty folder and say what you are building. link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] interviews you, shows the plan, waits for your yes and scaffolds the repository, with `AGENTS.md`, `CLAUDE.md`, `openspec/` and the `meaningfy` schema (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/spine-projection.md[what gets projected]). A Script-tier skeleton gets no `openspec/`, so steps 3 and 4 do not apply to it.
+. In a terminal, in the new folder, run `make install`, then `make check-all`. The repository uses https://docs.astral.sh/uv/getting-started/installation/[uv]; if it was not installed when scaffolding, install it and run `make lock` first.
+. Register the spine commands:
++
+[,bash]
+----
+npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
+----
+
+. Check: run `/openspec-propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
+
+=== An existing repository
+
+. Open Claude Code in the repository and ask for link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`], for example _"project the spine / set up openspec here"_. It link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/references/modernizing-existing-projects.md[modernises the repository] as a shaped change that you approve before any of it lands, assessing first with a dry run that writes nothing. While the change is applied, run `make check-all` after each commit and do not go on while it is red.
+. Once `openspec/` is there, register the spine commands:
++
+[,bash]
+----
+npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
+----
+
+. Check: run `/openspec-propose` in Claude Code, as above.
+
+// GENERATED:bundle:verify
+
+== Verify
+
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+
+// /GENERATED
+
+== First use
+
+For a new repository, open a session in an empty folder and say what you are building; link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] interviews you and scaffolds it. For work in an existing repository that has the spine, start the planner and give it your seeds; it asks its questions directly:
+
+----
+claude --agent meaningfy-building:epic-planner
+----
+
+To hand the gated plan over, start the team lead in the repository and name the change whose plan passed the clarity gate (its `evidence/clarity-gate.md` records a pass), for example `+run this epic: <change-id>+`:
+
+----
+claude --agent meaningfy-building:team-lead
+----
+
+By default the lead commits, pushes, opens the pull request and merges without asking; you can withdraw that for one named EPIC (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#authority[authority]). One session runs one stage: the stage's merge ends the session, the lead writes the line to start a fresh one with, and after the last stage a fresh session runs the close.
+
+To release, start the release manager and say what to release or hotfix, for example `cut a release`:
+
+----
+claude --agent meaningfy-building:release-manager
+----
+
+== Worked examples
+
+In a Claude Code session, type the sentence with your own facts.
+
+|===
+| To | Type | What happens
+
+| Stand up a repository
+| `A REST API for order processing, on PostgreSQL, that we deploy.`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] interviews you, you confirm, and it scaffolds the layout, tests, agent files, `openspec/`, docs and CI.
+
+| Say what a product must do
+| `Our clerks lose track of requests; show me.`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] asks, reads back, waits for your go, then builds screens on example data.
+
+| Shape an EPIC
+| to the planner: `the lint should flag a skill over 24 KB`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`] asks its questions in rounds, capped by appetite, writes the proposal, then derives, attacks and gates the plan, and closes with one decision round.
+
+| Deliver it
+| to the team lead: `+run this epic: <change-id>+`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`] prepares one stage, briefs builders, checks their reports and merges its pull request; the merge ends the session, and you start a fresh one for the next stage.
+
+| Review before a pull request
+| `pre-PR review`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-code-review/SKILL.md[`meaningfy-code-review`] reviews the change through its lenses.
+
+| Write a UI test
+| `write a UI test: a user logs in, then filters the list of orders by status`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ui-testing/SKILL.md[`ui-testing`] writes the scenario and its test, with stable selectors, no fixed waits and an accessibility check.
+
+| Speed up a slow test suite
+| `our tests take too long`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/test-suite-care/SKILL.md[`test-suite-care`] measures, maps tests to scenarios and proposes; you decide what lands.
+
+| Ship a service
+| `how do we deploy this repo`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`] sets the release job that pushes an image and the deploy request in `infrastructure-stacks`.
+|===
+
+// GENERATED:bundle:reference
+
+== Skills
+
+A *typed only* skill runs when you type its name; the agent never starts it on its own.
+
+|===
+| Skill | What it does | Typed only
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]
+| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]
+| Use to choose a repository's development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
+| Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]
+| Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-portfolio-review/SKILL.md[`epic-portfolio-review`]
+| Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/session-retrospective/SKILL.md[`session-retrospective`]
+| Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI's local transcripts, then read the signals and the rounds table instead of guessing.
+| yes
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`]
+| Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`]
+| Quality gate for specifications before they drive implementation.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`]
+| Write BDD Gherkin feature files and fabricate test data from a specification.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-code-review/SKILL.md[`meaningfy-code-review`]
+| The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/stage-check/SKILL.md[`stage-check`]
+| Use when checking a finished delivery stage or briefing its checker: 'check this stage against its briefs', 'four-eyes pass', 'stage verdict'.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`]
+| Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/design-by-contract/SKILL.md[`design-by-contract`]
+| Use when a task names an INV- row or a port, or its fake, and a Python contract must be placed or kept: 'add a postcondition for INV-3', 'where does this invariant live', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/test-suite-care/SKILL.md[`test-suite-care`]
+| Use when a test suite has grown slow or large and must shrink without losing a specified feature: 'our tests take too long', 'which tests can we drop'.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ui-testing/SKILL.md[`ui-testing`]
+| Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', flaky waits, accessibility checks.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`]
+| Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers, TDD and BDD tests, AGENTS.md, openspec, CI and docs.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/assurance-profile/SKILL.md[`assurance-profile`]
+| Use to choose or change a project's assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`]
+| Continuous Delivery for Meaningfy application repos: the deploy request and release standard.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`]
+| The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing.
+| —
+|===
+
+== Agents
+
+|===
+| Agent | Type | What it does
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]
+| `lead`
+| Vasile the planner runs two kinds of session: a shaping session turns the person's seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person's merge and deferral decisions.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/team-lead.md[`team-lead`]
+| `lead`
+| Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the workers, checks each stage.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/implementer.md[`implementer`]
+| `delegated`
+| Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as tested production code, test-first.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/code-reviewer.md[`code-reviewer`]
+| `delegated`
+| Mircea the reviewer reviews a change through one review lens (correctness, design or security) and reports prioritised findings; read-only.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/verifier.md[`verifier`]
+| `delegated`
+| Paula the verifier checks one finished stage of an OpenSpec change against its briefs, decisions and spec scenarios; read-only.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/plan-attacker.md[`plan-attacker`]
+| `delegated`
+| Lazar the plan attacker attacks one PLAN as the planner's opponent and reports counterexamples; read-only.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/gate-runner.md[`gate-runner`]
+| `delegated`
+| Dorin the gate runner reads one PLAN as the independent reader, scores it against the clarity gate and reports the gaps; read-only.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/release-manager.md[`release-manager`]
+| `lead`
+| Nelu the release manager cuts a release: chooses the version, prepares the changelog, runs the release or hotfix branch and publish steps.
+|===
+
+== Workflows
+
+|===
+| Workflow | Skill | Lead | Phases
+
+| EPIC shaping
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
+| `epic-planner`
+| explore → variants → decide → propose → design → revise
+
+| EPIC delivery
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]
+| `team-lead`
+| ready → apply → accept → archive
+
+| Release
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`]
+| `release-manager`
+| branch → bump → validate → merge → publish → back-merge
+|===
+
+// /GENERATED
+
+== Way of working
+
+One EPIC at a time, on the xref:practice/ai-coding/build-lifecycle.adoc[build lifecycle]:
+
+. *Say what it must do* (optional). link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] turns a product talk into a clickable prototype and a seed. It is experimental.
+. *Shape* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`] writes the EPIC and its plan, link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] the scenarios, and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`] scores the plan.
+. *Deliver* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/team-lead.md[`team-lead`], following link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]: builders write tested code on link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`], then each stage is reviewed (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-code-review/SKILL.md[`meaningfy-code-review`]) and checked (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/stage-check/SKILL.md[`stage-check`]) as the appetite sets (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json[review sets]).
+. *Close*: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`] archives the change into the living specs.
+. *Release* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/release-manager.md[`release-manager`] and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`].
+
+The build loop, step by step, with its OpenSpec verbs (full map in xref:development/workflows.adoc[workflows]):
+
+|===
+| # | Step | OpenSpec verb | Driven by
+
+| 1
+| Gather seeds + elicit (incl. test-scenario interview)
+| `explore`
+| *epic-planner* lead (asks you in the session) ◦ `epic-planning`
+
+| 2
+| Shape the EPIC (= `proposal.md`)
+| `propose`
+| *epic-planner* lead ◦ `epic-planning`
+
+| 3
+| Derive the PLAN (`design.md` + `tasks.md`) *+ author `.feature` scenarios* (design-phase artifact)
+| —
+| *epic-planner* lead ◦ `epic-planning` *+ `bdd-gherkin`*
+
+| 4
+| Gate the PLAN (≥9/10, *incl. scenario coverage*)
+| —
+| `clarity-gate` skill
+
+| 5
+| Deliver stage by stage: *step definitions + code* (TDD, layered), review and check scaled to the appetite, the lead commits
+| `apply`
+| `epic-delivery` (the lead) → *implementer* agent ◦ `cosmic-python` + `test-driven-development`
+
+| 6
+| Review lenses, dispatched within each stage of step 5 (not a separate later step)
+| `verify` (opt-in, enabled with `openspec config`)
+| *code-reviewer* agent ◦ `meaningfy-code-review`
+
+| 7
+| Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs
+| `sync` / `archive`
+| `epic-delivery` + `spec-stewardship` skill
+|===
+
+BDD scenario authoring is a *design-phase* activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); only *step definitions* are written at implement time.
+
+*Runbooks and playbooks:* xref:practice/ai-coding/openspec-runbook.adoc[the OpenSpec runbook], xref:practice/ai-coding/working-with-agents.adoc[working with agents], xref:practice/ai-coding/dod-quality-gates.adoc[the quality gates], xref:practice/ai-coding/test-suite-audit.adoc[auditing a slow test suite], and by role: xref:practice/ai-coding/playbooks/developer.adoc[Developer], xref:practice/ai-coding/playbooks/work-shaper.adoc[Work Shaper], xref:practice/ai-coding/playbooks/solution-builder.adoc[Solution Builder], xref:practice/ai-coding/playbooks/solution-shipper.adoc[Solution Shipper]. To move an existing project to the 5.x setup, follow xref:development/upgrading-to-5.adoc[upgrading to 5].
+
+*Project checks:* xref:bundles/meaningfy-building/conformance-and-drift.adoc[conformance and drift] · xref:bundles/meaningfy-building/architecture-records.adoc[architecture records].
+
+== The spine: a capability, not a bundle
+
+The *spine* (_the durable, traceable spec backbone_) is *not* a marketplace bundle you install. It is two things working together:
+
+. *A capability*: the lifecycle-driving skills, all shipped in this bundle: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-code-review/SKILL.md[`meaningfy-code-review`] and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`].
+. *Projected assets*: the live OpenSpec instance, the forked `meaningfy` schema (under link:https://github.com/meaningfy-ws/skillery/tree/develop/openspec[`openspec/`]) and the xref:development/spine.adoc[spine conventions]. The link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] skill projects them into a target repository; they are not installed as a skill.
+
+So: install `meaningfy-building` to get the skills; run `project-setup` to lay the spine assets into your repository. There is no `meaningfy-spine` plugin.

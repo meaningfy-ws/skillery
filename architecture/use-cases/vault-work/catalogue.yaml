@@ -1,0 +1,18 @@
+area: personal
+status: covered
+change: add-vault-local-config
+served_by:
+  agents: []
+  skills:
+  - vault-setup
+  - vault-conventions
+  - vault-project
+  - vault-resume
+  - vault-capture
+  - vault-promote
+  - vault-tidy
+  - vault-planning
+  - vault-daily
+  - rulebook
+  - rule-learner
+  - rule-steward

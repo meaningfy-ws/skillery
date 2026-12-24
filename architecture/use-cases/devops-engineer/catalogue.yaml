@@ -1,0 +1,17 @@
+area: operations
+status: partial
+change: add-devops-bundle
+served_by:
+  agents:
+  - devops-engineer
+  - ops-watch
+  - infra-reviewer
+  skills:
+  - ci-cd-delivery
+  - meaningfy-release
+  - infrastructure-operations
+  - stack-operations
+  - service-reliability
+  - infrastructure-security
+  - skillery-feedback
+  - test-strategy

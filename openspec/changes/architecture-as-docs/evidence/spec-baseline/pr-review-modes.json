@@ -1,0 +1,600 @@
+{
+ "sentences": [
+  {
+   "text": "Define the two modes of a Meaningfy PR review (standalone vs interactive), where each runs, how interactive mode is entered, and the fit-and-refactoring investigation that both modes perform.",
+   "in_body": false
+  },
+  {
+   "text": "The review remains read-only; refactoring output is recommendations only.",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-code-review` SHALL define exactly two review modes — **standalone** and **interactive** — and SHALL state where each runs: standalone is performed by the `code-reviewer` agent (a read-only subagent that runs to completion), and interactive is performed in the **main thread** where a back-and-forth with the developer is possible.",
+   "in_body": true
+  },
+  {
+   "text": "The skill SHALL NOT require the `code-reviewer` subagent to hold a conversation (DEC-1).",
+   "in_body": true
+  },
+  {
+   "text": "a review is requested and the developer has not started discussing the PR code",
+   "in_body": false
+  },
+  {
+   "text": "the standalone mode runs to completion via the `code-reviewer` agent and returns prioritised findings without dialogue",
+   "in_body": false
+  },
+  {
+   "text": "the developer starts discussing the PR code or the returned findings",
+   "in_body": false
+  },
+  {
+   "text": "the review continues in interactive mode in the main thread, not inside the `code-reviewer` subagent",
+   "in_body": false
+  },
+  {
+   "text": "The standalone review analysis SHALL always be triggered as subagent execution(s), isolated from the implementation/main context.",
+   "in_body": true
+  },
+  {
+   "text": "The review MUST NOT be run inline in the implementation context.",
+   "in_body": true
+  },
+  {
+   "text": "Only aggregation of returned findings and the interactive discussion of them occur in the main thread (DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a standalone review is triggered",
+   "in_body": false
+  },
+  {
+   "text": "the analysis runs in one or more subagents, never inline in the implementation context",
+   "in_body": false
+  },
+  {
+   "text": "the subagent passes complete",
+   "in_body": false
+  },
+  {
+   "text": "their findings are aggregated and surfaced in the main thread, where interactive discussion may continue",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-code-review` SHALL define a fixed set of three lenses: `correctness`, `design` and `security`.",
+   "in_body": true
+  },
+  {
+   "text": "Inside an EPIC the review set SHALL be the one the epic-delivery workflow file states: one run, `correctness`+`design`, per stage, none for a small stage the file allows; from MEDIUM up, at the epic end, two runs, `correctness` and `design`, over what no stage's review saw.",
+   "in_body": true
+  },
+  {
+   "text": "A standalone review outside an EPIC SHALL run `correctness` and `design`, and `security` as a third run when the caller names a security surface or a recorded risk.",
+   "in_body": true
+  },
+  {
+   "text": "Each run SHALL report its findings per lens id (review-restructure DEC-2, DEC-3, DEC-6, D-4, D-7; delivery-economy DEC-14, DEC-18, D-5, D-14).",
+   "in_body": true
+  },
+  {
+   "text": "a standalone review of a change outside an EPIC runs and the caller names no security surface and no risk",
+   "in_body": false
+  },
+  {
+   "text": "two subagent runs execute, `correctness` and `design`, each reporting findings labelled by lens id, merged into one prioritised report",
+   "in_body": false
+  },
+  {
+   "text": "the caller of a standalone review says the change parses uploaded files",
+   "in_body": false
+  },
+  {
+   "text": "three runs execute, `correctness`, `design` and `security`",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `correctness` and `design` for a stage of a LARGE EPIC",
+   "in_body": false
+  },
+  {
+   "text": "it reviews through both lenses and reports per lens id, no decision needed because the group is in the review set",
+   "in_body": false
+  },
+  {
+   "text": "the last build stage of a MEDIUM EPIC of three stages is reviewed",
+   "in_body": false
+  },
+  {
+   "text": "two runs execute, `correctness` and `design`, over the last stage's own diff, the files listed by at least two of the EPIC's pull requests, the stages whose review was skipped, the docs and the spec deltas",
+   "in_body": false
+  },
+  {
+   "text": "the caller asks for the deep review of a LARGE change and cites `RISK-2`, a row of the PLAN that names the stage's files",
+   "in_body": false
+  },
+  {
+   "text": "three subagents run, `correctness`, `design` and `security`, and the three reports are merged",
+   "in_body": false
+  },
+  {
+   "text": "the caller cites `RISK-2` for a MEDIUM change and asks for the deep review",
+   "in_body": false
+  },
+  {
+   "text": "the set of the MEDIUM appetite runs with the risk named as a focus, and the review says that the deep review applies from LARGE up",
+   "in_body": false
+  },
+  {
+   "text": "the reviewer is asked to apply `security` only",
+   "in_body": false
+  },
+  {
+   "text": "exactly that lens runs as one subagent and reports only its findings",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `security` and `correctness` as one group and the brief cites a `D-n` or an active project rule that authorises it",
+   "in_body": false
+  },
+  {
+   "text": "it reviews through both lenses and reports per lens id",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `security` and `design` as one group and no recorded decision",
+   "in_body": false
+  },
+  {
+   "text": "it refuses with \"one lens, the group correctness+design, or the deep review as three runs\"",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with L1, L2, L3, L4 and L5, or with all three new lenses, for one run",
+   "in_body": false
+  },
+  {
+   "text": "it refuses with the same message, adding the map for the retired ids; the deep review is three runs",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with lenses L2 and L3",
+   "in_body": false
+  },
+  {
+   "text": "it answers with \"L1 is `security`; L2 is `correctness`; L3, L4, L5 and any group of them are `design`; L1+L2 is `correctness`, plus `security` only on a named surface or risk; L2+L3 is `correctness`+`design`\" and the accepted groups, and reviews nothing until briefed again",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `correctness` and `design` for a SMALL EPIC",
+   "in_body": false
+  },
+  {
+   "text": "it reviews through both lenses, as the SMALL review set states",
+   "in_body": false
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `correctness` and `design` for a stage of a MEDIUM EPIC",
+   "in_body": false
+  },
+  {
+   "text": "it reviews through both lenses, as the MEDIUM review set states",
+   "in_body": false
+  },
+  {
+   "text": "the `correctness` lens evaluates the change",
+   "in_body": false
+  },
+  {
+   "text": "it checks conformance to the EPIC's requirements/specs and their acceptance criteria, not the implementation plan",
+   "in_body": false
+  },
+  {
+   "text": "the \"Checked by\" value of `PR-COMPONENT-FIRST` names an import-linter contract with no partial clause",
+   "in_body": false
+  },
+  {
+   "text": "the `design` region of `meaningfy-code-review` no longer names `PR-COMPONENT-FIRST`, and `make validate` stays green",
+   "in_body": false
+  },
+  {
+   "text": "the \"Checked by\" value of `AP-LOGIC-IN-EDGES` names a Ruff pass with a partial clause",
+   "in_body": false
+  },
+  {
+   "text": "the `design` region still names `AP-LOGIC-IN-EDGES`",
+   "in_body": false
+  },
+  {
+   "text": "the \"Checked by\" value of `AP-CONTRACT-WEAKENED` names `mfy-contract-violation-caught` with a partial clause",
+   "in_body": false
+  },
+  {
+   "text": "the `design` region still names `AP-CONTRACT-WEAKENED`, as its contract placement coverage requires",
+   "in_body": false
+  },
+  {
+   "text": "In interactive mode `meaningfy-code-review` SHALL act as a thinking partner: explaining findings, weighing trade-offs against the cited principles, and co-designing fixes with the developer.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL remain read-only — it MUST NOT modify code — and SHALL leave application of accepted changes to the `implementer` (DEC-2, DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "the developer questions or pushes back on a finding in interactive mode",
+   "in_body": false
+  },
+  {
+   "text": "the review responds with reasoned, principle-cited discussion and proposes options, without editing any file",
+   "in_body": false
+  },
+  {
+   "text": "the developer and the review agree on a fix",
+   "in_body": false
+  },
+  {
+   "text": "the review records the recommendation and defers the edit to the `implementer`, making no change itself",
+   "in_body": false
+  },
+  {
+   "text": "Both modes SHALL assess whether the change fits the existing code and honours the architecture and named principles (`cosmic-python` layering, SOLID, KISS/DRY — cited by id, not restated), and SHALL propose how the new code and the existing code it touches could be refactored toward a more elegant, crisp, effective solution.",
+   "in_body": true
+  },
+  {
+   "text": "The investigation SHALL produce **recommendations only** and SHALL NOT edit code (DEC-3, DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "the new code is a near-duplicate of a sibling or breaks a layer boundary",
+   "in_body": false
+  },
+  {
+   "text": "the review reports the misfit citing the relevant catalogue id and recommends a concrete refactor toward a better fit",
+   "in_body": false
+  },
+  {
+   "text": "the change touches existing code that could be simplified or consolidated for a crisper result",
+   "in_body": false
+  },
+  {
+   "text": "the review recommends the refactor of that existing code as part of the investigation, without applying it",
+   "in_body": false
+  },
+  {
+   "text": "For every refactoring candidate, the review SHALL report the upstream blast radius (`impact … direction: upstream`) from the result the caller's brief carries — the lead runs it once at stage start and pastes it, at most ten lines per task — and SHALL report HIGH/CRITICAL risk with the recommendation.",
+   "in_body": true
+  },
+  {
+   "text": "The review SHALL run no `gitnexus` tool itself.",
+   "in_body": true
+  },
+  {
+   "text": "When the brief carries no impact result, the review SHALL say that the blast radius was not computed and proceed with the rest of the review (DEC-4, DEC-11, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "the brief's impact result marks a refactor candidate's upstream impact HIGH",
+   "in_body": false
+  },
+  {
+   "text": "the recommendation reports that risk so the developer can weigh it before accepting",
+   "in_body": false
+  },
+  {
+   "text": "a standalone review is briefed without an impact result because the gitnexus index was unavailable",
+   "in_body": false
+  },
+  {
+   "text": "the review states that the blast radius was not computed and proceeds, calling no `gitnexus` tool",
+   "in_body": false
+  },
+  {
+   "text": "a `design` run, which holds the former L5 region, reaches a refactoring candidate named in the brief's impact result",
+   "in_body": false
+  },
+  {
+   "text": "it reads the radius from the brief and makes no `impact` call of its own",
+   "in_body": false
+  },
+  {
+   "text": "`meaningfy-code-review` SHALL keep citing `cosmic-python` catalogue entries by their stable ids (`AP-*`, `PR-*`, `BP-*`) and SHALL keep a brief human gloss alongside each cited id.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT restate the rule text nor relocate any catalogue entry; the four intake anti-patterns (`AP-IO-IN-MODELS`, `AP-FREESTR-ANYLAYER`, `AP-DICT-AS-MODEL`, `AP-DUP-CONST`) already live in the catalogue and stay there (DEC-5, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "the checklist references an architecture or code-quality rule",
+   "in_body": false
+  },
+  {
+   "text": "it shows the cited id plus a one-line gloss and does not copy the catalogue's rule text",
+   "in_body": false
+  },
+  {
+   "text": "the change is validated against single-source-of-authority",
+   "in_body": false
+  },
+  {
+   "text": "no `cosmic-python` catalogue entry has been moved, renamed, or restated, and `make validate` stays green",
+   "in_body": false
+  },
+  {
+   "text": "A reviewer SHALL report every Critical in full, at most five Warnings per lens, one line each, the most serious first, and no Suggestion unless the brief asks for refactoring.",
+   "in_body": true
+  },
+  {
+   "text": "When it leaves Warnings out it SHALL say how many, per lens.",
+   "in_body": true
+  },
+  {
+   "text": "The result line SHALL keep its fields, its `findings` counting what is reported; a grouped run SHALL write one result line per lens id, with the same fields.",
+   "in_body": true
+  },
+  {
+   "text": "The cap SHALL be lifted when the brief says that the EPIC fixes every accepted finding.",
+   "in_body": true
+  },
+  {
+   "text": "`meaningfy-code-review` SHALL calibrate Critical with one example per lens: `security` a guard that fails open; `correctness` behaviour that diverges from a spec scenario, an acceptance scenario with no test, or a page that states wrong behaviour; `design` a broken layer rule, a contradicted decision record, or a defect that loses data or hides an error (review-restructure DEC-7, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "one lens finds two Criticals and twelve Warnings",
+   "in_body": false
+  },
+  {
+   "text": "the report holds both Criticals in full and five Warnings of one line, says that seven were left out, and ends in the unchanged result line with `findings=7`",
+   "in_body": false
+  },
+  {
+   "text": "a `correctness`+`design` run finds six Warnings in `design` and three in `correctness`",
+   "in_body": false
+  },
+  {
+   "text": "it reports five for `design` and three for `correctness`",
+   "in_body": false
+  },
+  {
+   "text": "the brief says that the EPIC fixes every accepted finding",
+   "in_body": false
+  },
+  {
+   "text": "every Warning and Suggestion is reported, one line each",
+   "in_body": false
+  },
+  {
+   "text": "A lens SHALL NOT report a catalogue entry that a static check named in the brief enforces and that passed in the stage's gate report.",
+   "in_body": true
+  },
+  {
+   "text": "The brief SHALL list those checks.",
+   "in_body": true
+  },
+  {
+   "text": "The `correctness` lens SHALL report, as a Warning, a test that repeats an equivalence class or proves again at a higher tier what a lower one proves, citing the `cosmic-python` testing checklist.",
+   "in_body": true
+  },
+  {
+   "text": "The `security` lens and the security checklist the tester receives SHALL include `AP-SPARQL-FROM-STRINGS`, and SHALL NOT skip it on a Semgrep pass, since that check sees only f-strings (review-restructure DEC-7, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "the brief lists import-linter as passed and the `design` lens meets a layer question",
+   "in_body": false
+  },
+  {
+   "text": "it does not report on the entries import-linter enforces and gives its time to what no check enforces",
+   "in_body": false
+  },
+  {
+   "text": "a stage adds three parametrised cases of one equivalence class",
+   "in_body": false
+  },
+  {
+   "text": "the `correctness` lens reports one Warning that cites the checklist rule",
+   "in_body": false
+  },
+  {
+   "text": "the diff builds a SPARQL query with an f-string from a variable and the `security` lens runs",
+   "in_body": false
+  },
+  {
+   "text": "it reports it and cites `AP-SPARQL-FROM-STRINGS`",
+   "in_body": false
+  },
+  {
+   "text": "A lens run SHALL read the diff, the specs and the stage's gate report, look for defects in what the diff changed, and cite a `cosmic-python` catalogue id where one applies.",
+   "in_body": true
+  },
+  {
+   "text": "Its lens region SHALL decide which findings are its own; the run SHALL NOT be required to check every entry of the region one by one, and SHALL stay silent where nothing is wrong (delivery-economy DEC-15, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "a `design` run finds a function that swallows an error and the brief lists no check for it",
+   "in_body": false
+  },
+  {
+   "text": "it reports the defect with the catalogue id it reads up for it, without walking the rest of the region first",
+   "in_body": false
+  },
+  {
+   "text": "a `correctness` run finds the diff agrees with every scenario it touches",
+   "in_body": false
+  },
+  {
+   "text": "it reports no findings and its result line says `findings=0`",
+   "in_body": false
+  },
+  {
+   "text": "The `design` region SHALL cover contract placement: the four contract entries of `design-by-contract`, and a defensive re-check of a precondition inside a contracted function.",
+   "in_body": true
+  },
+  {
+   "text": "The `correctness` region SHALL cover property quality: a property that a plausible wrong implementation would also pass is a finding.",
+   "in_body": true
+  },
+  {
+   "text": "Both SHALL cite the ids and SHALL NOT restate the rules.",
+   "in_body": true
+  },
+  {
+   "text": "No lens SHALL be added (contracts-in-code DEC-10; seed WP 11).",
+   "in_body": true
+  },
+  {
+   "text": "a `design` run reviews a stage whose model validator checks an invariant that spans two aggregates",
+   "in_body": false
+  },
+  {
+   "text": "it reports a finding under `design`, citing `BP-INVARIANT-IN-MODEL`",
+   "in_body": false
+  },
+  {
+   "text": "a `design` run reviews a function whose body tests again the precondition its contract states",
+   "in_body": false
+  },
+  {
+   "text": "it reports a finding under `design`",
+   "in_body": false
+  },
+  {
+   "text": "a `correctness` run reviews a property that asserts only that a result is not empty",
+   "in_body": false
+  },
+  {
+   "text": "it reports a finding under `correctness`, naming a wrong implementation the property would pass",
+   "in_body": false
+  },
+  {
+   "text": "`correctness` SHALL cover that the specs, tests and docs agree with the code, `design` architecture conformance, principles and clean code, fit and refactoring, and `security` security and safety (lean-shaping-planning DEC-6; D-5).",
+   "in_body": true
+  },
+  {
+   "text": "a reviewer is asked which lens checks that the specs and the code agree",
+   "in_body": false
+  },
+  {
+   "text": "the answer is `correctness`",
+   "in_body": false
+  },
+  {
+   "text": "Each lens SHALL anchor its region to existing catalogue ids, those of `cosmic-python` and the contract entries of `design-by-contract`.",
+   "in_body": true
+  },
+  {
+   "text": "Together the regions SHALL cover the entries of both that no gating check fully enforces.",
+   "in_body": true
+  },
+  {
+   "text": "A region SHALL NOT name an entry whose \"Checked by\" value is a gating check with no partial clause, and the skill SHALL NOT mint new catalogue entries for the lenses (contracts-in-code DEC-10; rules-to-checks DEC-5, DEC-21).",
+   "in_body": true
+  },
+  {
+   "text": "the regions of the three lenses are read",
+   "in_body": false
+  },
+  {
+   "text": "every id they name is an entry of `cosmic-python` or `design-by-contract`",
+   "in_body": false
+  },
+  {
+   "text": "The deep review SHALL be three runs, `correctness`, `design` and `security`, run only from LARGE up and only when the caller asks for it on a recorded risk: a `RISK-` row of the PLAN that names the stage or its files, or a decision recorded under `## Delivery decisions` in the change's `evidence/decisions-log.md`, cited in the brief.",
+   "in_body": true
+  },
+  {
+   "text": "A MEDIUM change with a recorded risk keeps its set, the risk named as a focus.",
+   "in_body": true
+  },
+  {
+   "text": "the caller asks for the deep review of a LARGE change and cites no `RISK-` row and no decision",
+   "in_body": false
+  },
+  {
+   "text": "the set of the appetite runs, not the deep review",
+   "in_body": false
+  },
+  {
+   "text": "The `code-reviewer` agent SHALL accept a single lens or the group `correctness`+`design`, and SHALL refuse any other several-lens brief that cites no recorded decision or active project rule, including one that puts all three lenses in one run.",
+   "in_body": true
+  },
+  {
+   "text": "A brief that names a retired lens id (L1 to L5) SHALL be answered with the map to the new ids and the accepted groups.",
+   "in_body": true
+  },
+  {
+   "text": "the `code-reviewer` agent is briefed with `correctness`, `design` and `security` for one run and no recorded decision",
+   "in_body": false
+  },
+  {
+   "text": "it refuses with \"one lens, the group correctness+design, or the deep review as three runs\"",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The review skill defines two modes with distinct homes",
+  "The review analysis always runs in isolated subagents",
+  "The default review is two grouped runs",
+  "Interactive mode is a thinking-partner protocol",
+  "Both modes perform a fit-and-refactoring investigation",
+  "Refactor recommendations carry gitnexus blast radius",
+  "Cited catalogue ids are preserved with brief glosses",
+  "A review reports what can be fixed",
+  "A lens skips what a static check enforces",
+  "A review run is diff-driven",
+  "The design and correctness regions cover contracts and properties",
+  "The three lenses cover specs, design and security",
+  "Each lens anchors its region to catalogue ids",
+  "The deep review is three runs on a recorded risk",
+  "The code-reviewer agent refuses unrecorded lens groups"
+ ],
+ "scenarios": [
+  "Standalone is the default",
+  "Interactive runs in the main thread",
+  "Review is requested",
+  "Findings return to the main thread",
+  "A full standalone review",
+  "A standalone review of a security surface",
+  "A stage of an EPIC",
+  "The epic end",
+  "A deep review on a recorded risk",
+  "A MEDIUM change with a recorded risk",
+  "A single-lens review",
+  "Merged lenses with a recorded decision",
+  "Merged lenses without a decision",
+  "Five lenses in one run",
+  "A retired lens id",
+  "Merged lenses for a SMALL EPIC",
+  "Merged lenses for a MEDIUM EPIC",
+  "Spec-correctness lens checks requirements, not the plan",
+  "A fully checked entry leaves the region",
+  "A partially checked entry stays in the region",
+  "A contract entry partly checked",
+  "Developer engages with a finding",
+  "A fix is agreed in interactive mode",
+  "New code that fits poorly",
+  "Touched existing code can be improved",
+  "High blast radius refactor",
+  "gitnexus unavailable",
+  "The L5 lens does not re-run impact",
+  "A checklist line cites an id with a gloss",
+  "No catalogue relocation",
+  "Twelve Warnings",
+  "A grouped run",
+  "The cap is lifted",
+  "Lint already covers it",
+  "A repeated test",
+  "A query built from strings",
+  "A defect outside the obvious entries",
+  "A clean diff",
+  "A misplaced contract",
+  "A re-checked precondition",
+  "A property without teeth",
+  "A lens named by its coverage",
+  "A region names only existing ids",
+  "A deep review without a recorded risk",
+  "All three lenses in one run"
+ ]
+}

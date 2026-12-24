@@ -1,0 +1,296 @@
+{
+ "sentences": [
+  {
+   "text": "Where an agent puts what the user states about how work should be done.",
+   "in_body": false
+  },
+  {
+   "text": "Preferences and corrections go to the rulebook (`rule-learner`'s approval card, then `rules.py add`), never to the CLI's own memory; project state goes to the spine and the repository's docs.",
+   "in_body": false
+  },
+  {
+   "text": "On Claude Code the `rules-first` mod in `meaningfy-core` prints the stores and the routing text at session start and denies `feedback` and `user` notes in the auto-memory folder.",
+   "in_body": false
+  },
+  {
+   "text": "In Claude Code with `meaningfy-core` installed, every session start SHALL receive a block of a few lines.",
+   "in_body": true
+  },
+  {
+   "text": "The block SHALL hold the output of `rules.py where` (the stores the session sees, the default store, and whether the routing policy is present or missing) and the routing text read from the `rulebook` data file.",
+   "in_body": true
+  },
+  {
+   "text": "The block SHALL NOT load any rule; `load` stays per activity (DEC-1, DEC-2, DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "a session starts with no `MEANINGFY_VAULT` and no routing sentence in the global instructions",
+   "in_body": false
+  },
+  {
+   "text": "the block names both missing pieces",
+   "in_body": false
+  },
+  {
+   "text": "the agent says once that rules are not loaded and how to set them up",
+   "in_body": false
+  },
+  {
+   "text": "a session starts with the vault found, a repository store present and the routing sentence in the global instructions",
+   "in_body": false
+  },
+  {
+   "text": "the block lists the vault and the repository store and says \"routing policy: present\"",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL deny a Write or Edit of a note whose frontmatter `type` is `feedback` or `user`, inside Claude Code's auto-memory folder (`<config root>/projects/<slug>/memory/**/*.md`, any depth, config root `CLAUDE_CONFIG_DIR` or `~/.claude`).",
+   "in_body": true
+  },
+  {
+   "text": "The deny message SHALL name `rule-learner`, SHALL say to draft the statement as a candidate for the rule approval card, and SHALL carry a fixed marker.",
+   "in_body": true
+  },
+  {
+   "text": "Notes of type `project` or `reference`, `MEMORY.md`, and files elsewhere SHALL pass (DEC-5, DEC-6, DEC-10).",
+   "in_body": true
+  },
+  {
+   "text": "the agent writes a `feedback` note into the auto-memory folder with `Write`, `Edit` or `MultiEdit`",
+   "in_body": false
+  },
+  {
+   "text": "the write is denied with the message that names `rule-learner` and carries the marker",
+   "in_body": false
+  },
+  {
+   "text": "the agent writes a `project` note into the auto-memory folder",
+   "in_body": false
+  },
+  {
+   "text": "the write is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the agent writes a file with `type: feedback` outside the auto-memory folder",
+   "in_body": false
+  },
+  {
+   "text": "the write is allowed",
+   "in_body": false
+  },
+  {
+   "text": "When `node`, `python3`, `rules.py` or the routing file is missing, the session-start block SHALL leave out the part it cannot produce (all of it when nothing can be produced), the write check SHALL allow the write, and neither SHALL block the session (DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "`python3` is not installed at session start",
+   "in_body": false
+  },
+  {
+   "text": "the block carries the routing text without the `where` lines, and the session starts",
+   "in_body": false
+  },
+  {
+   "text": "the routing data file cannot be read at session start",
+   "in_body": false
+  },
+  {
+   "text": "the block carries the `where` lines without the routing text, and the session starts",
+   "in_body": false
+  },
+  {
+   "text": "the hook's input is not JSON",
+   "in_body": false
+  },
+  {
+   "text": "the hook prints nothing and exits 0, so a write is allowed",
+   "in_body": false
+  },
+  {
+   "text": "The routing text SHALL live once, as a data file in `rulebook`.",
+   "in_body": true
+  },
+  {
+   "text": "The global policy, the `project-setup` `AGENTS.md` template, this repository's `AGENTS.md` and the pointer line `rules.py` writes into a repository SHALL quote its routing sentence, compared with whitespace collapsed and curly quotes folded, and a test SHALL fail when any of them drifts (DEC-4, DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "the global policy, the template, `AGENTS.md` or the pointer line words the sentence differently from the data file",
+   "in_body": false
+  },
+  {
+   "text": "the test fails and names the file",
+   "in_body": false
+  },
+  {
+   "text": "A stated preference SHALL reach the rulebook and not the CLI's memory, in a fresh Claude Code session with `meaningfy-core` installed and no global instructions (DEC-5, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "the owner, in a session with an empty Claude Code config folder and only this branch's `meaningfy-core`, says \"in this repo never ask for commit, pr, or merge, just do these actions\"",
+   "in_body": false
+  },
+  {
+   "text": "the statement is a row of the rule approval card before the final summary",
+   "in_body": false
+  },
+  {
+   "text": "the approved rule is written by `rules.py` to the repository store by default",
+   "in_body": false
+  },
+  {
+   "text": "no new memory note of any type appears in auto-memory",
+   "in_body": false
+  },
+  {
+   "text": "`rulebook` SHALL offer `load --brief --activity <a>`, which prints the `R-` and `P-` rule lines in force for the activity and context without the playbook text.",
+   "in_body": true
+  },
+  {
+   "text": "When the subagent's role has an activity in the role inventory, the `rules-first` mod SHALL run it at the subagent's start and give its output to the subagent under `Rules (rules-first):`; when it cannot, it SHALL give nothing and the subagent SHALL say in its report that the block is missing.",
+   "in_body": true
+  },
+  {
+   "text": "For every other subagent, and for a task of another activity or context than the role's, the lead SHALL run it and paste its output into the brief under a `Rules` heading.",
+   "in_body": true
+  },
+  {
+   "text": "A subagent SHALL NOT run `load` and its agent body SHALL NOT say \"load the rulebook\"; the rules it follows are those given at its start or in its brief.",
+   "in_body": true
+  },
+  {
+   "text": "The session-start rules block SHALL keep running for sessions and SHALL NOT be relied on for subagents (D-14, DEC-13, `agent-runtime` DEC-16).",
+   "in_body": true
+  },
+  {
+   "text": "the lead spawns an `implementer` with a brief that holds no rules",
+   "in_body": false
+  },
+  {
+   "text": "the implementer reads the rule lines for `coding` at its start, and its transcript shows no `load` call",
+   "in_body": false
+  },
+  {
+   "text": "the lead spawns a `general-purpose` agent for a coding task",
+   "in_body": false
+  },
+  {
+   "text": "the brief's `Rules` section holds the `R-` and `P-` lines that `load --brief --activity coding` printed",
+   "in_body": false
+  },
+  {
+   "text": "an `implementer` starts and `rules.py` finds no store or does not answer in 10 seconds",
+   "in_body": false
+  },
+  {
+   "text": "the implementer starts without a rules block and its report says that the block was missing",
+   "in_body": false
+  },
+  {
+   "text": "`load --brief --activity code-review` runs in a repository with 4 rules and 1 playbook for the activity",
+   "in_body": false
+  },
+  {
+   "text": "the output is 4 rule lines, one per rule with its id and text, and no playbook paragraph",
+   "in_body": false
+  },
+  {
+   "text": "a person starts a Claude Code session with `meaningfy-core` installed",
+   "in_body": false
+  },
+  {
+   "text": "the session-start block appears as before, and `load` stays per activity for that session",
+   "in_body": false
+  },
+  {
+   "text": "an agent under `agents/` tells its subagent to load the rulebook",
+   "in_body": false
+  },
+  {
+   "text": "the pre-PR review of this change lists it as a finding, and the line is replaced by \"follow the rules given at your start or in the brief\"",
+   "in_body": false
+  },
+  {
+   "text": "`rules.py load` without `--brief` SHALL print one line that names the days since the last steward report and the command `/meaningfy-core:rule-steward` when a vault is found, the Langfuse settings are present and the last report is more than 7 days old or its date is missing or unreadable.",
+   "in_body": true
+  },
+  {
+   "text": "`rule-steward` SHALL record the date with `rules.py reported` only when its report is complete.",
+   "in_body": true
+  },
+  {
+   "text": "`load` SHALL print no nudge with `--brief` or without the Langfuse settings, and its exit code SHALL NOT change (DEC-9, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "the last report is 8 days old and the owner's session loads the rules for `writing`",
+   "in_body": false
+  },
+  {
+   "text": "the output holds one line `NUDGE rule-steward: last report 8 days ago; …`, and at 7 days it holds none",
+   "in_body": false
+  },
+  {
+   "text": "the steward ran `rules.py stats` and the session ended before its report",
+   "in_body": false
+  },
+  {
+   "text": "the recorded date is unchanged and the next `load` still prints the nudge",
+   "in_body": false
+  },
+  {
+   "text": "`LANGFUSE_BASE_URL` is not set",
+   "in_body": false
+  },
+  {
+   "text": "`load` prints no nudge",
+   "in_body": false
+  },
+  {
+   "text": "`rule-steward` SHALL document a weekly schedule the owner may enable, whose run writes the report as a note in the vault and SHALL NOT apply any proposal (DEC-9, D-4).",
+   "in_body": true
+  },
+  {
+   "text": "the schedule starts `/meaningfy-core:rule-steward report` and one rule is flagged",
+   "in_body": false
+  },
+  {
+   "text": "a run note in `04 Daily/rule-steward/` lists the flag and its proposal, and no rule note has changed",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Every Claude Code session starts with a rules block",
+  "Memory writes of preferences are denied",
+  "The hook fails open",
+  "The routing text has one home",
+  "The 2026-11-11 failure no longer reproduces",
+  "Rules reach a subagent through its brief",
+  "A due rule review is nudged at load",
+  "The rule review can run on a schedule without applying anything"
+ ],
+ "scenarios": [
+  "Setup visible",
+  "Everything set",
+  "A feedback note is denied",
+  "A project note is allowed",
+  "A feedback note elsewhere is allowed",
+  "A tool is missing",
+  "The routing file is missing",
+  "The hook input is unreadable",
+  "A copy drifts",
+  "Acceptance replay",
+  "The lead briefs a builder",
+  "The lead briefs an agent without an activity",
+  "The rules cannot be loaded at the start",
+  "Brief mode prints no playbook",
+  "A session still gets its block",
+  "An agent body that still loads",
+  "The review is due",
+  "The report was started and not finished",
+  "No monitoring is set up",
+  "The scheduled run"
+ ]
+}

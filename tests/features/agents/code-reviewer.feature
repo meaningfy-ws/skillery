@@ -1,4 +1,4 @@
-# Traces to: agents/code-reviewer.md (Dispatch contract, Report); docs/development/agent-template.md; D-16; openspec/changes/lean-delivery (DEC-5, DEC-9, DEC-11); openspec/changes/review-restructure (DEC-2, DEC-3, DEC-7; D-4, D-7).
+# Traces to: agents/code-reviewer.md (Dispatch contract, Report); docs/modules/ROOT/pages/development/agent-template.adoc; D-16; openspec/changes/lean-delivery (DEC-5, DEC-9, DEC-11); openspec/changes/review-restructure (DEC-2, DEC-3, DEC-7; D-4, D-7).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: code-reviewer reviews one change through one lens or the group correctness+design, or several where a decision merges them
   A caller runs a pre-PR review as one run per lens or as the group correctness+design, or as three

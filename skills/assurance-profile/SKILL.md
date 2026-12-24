@@ -27,7 +27,9 @@ Never copy a level or a question into another file; point here.
 
 ## Orders
 
-Levels: `off < advisory < enforced`. Tiers: `script < standard < critical`; Standard is the default.
+Levels: `off < advisory < enforced`. Tiers: `script < standard < critical`. The default tier is the
+`default_tier` of the repository's development style (`development-style`, `assets/styles.tsv`);
+`engineered`, also the reading with no recorded style, gives Standard.
 
 ## Rules
 

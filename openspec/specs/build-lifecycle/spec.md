@@ -1,14 +1,14 @@
 # build-lifecycle Specification
 
 ## Purpose
-The one build-plane lifecycle doc, `docs/practice/ai-coding/build-lifecycle.md`: the PROJECT and
+The one build-plane lifecycle doc, `docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc`: the PROJECT and
 EPIC tiers with one owning skill per step, requirements and use cases as one capability at two
 depths, and a diagram and responsibility table in the current vocabulary.
 
 ## Requirements
 
 ### Requirement: PROJECT-tier steps each name their owning skills
-Every PROJECT-tier step in `docs/practice/ai-coding/build-lifecycle.md` (Requirements & UC, ADLC, MDLC-lite, project/repo setup) SHALL cite its owning skill(s) by name and path; the doc SHALL NOT restate those skills' rules.
+Every PROJECT-tier step in `docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc` (Requirements & UC, ADLC, MDLC-lite, project/repo setup) SHALL cite its owning skill(s) by name and path; the doc SHALL NOT restate those skills' rules.
 
 #### Scenario: ADLC step names its owner
 - **WHEN** a reader reads the PROJECT-tier ADLC step
@@ -48,13 +48,13 @@ commercial framing.
   restate Discovery & Onboarding packaging content
 
 ### Requirement: The doc states its governance model in one named, up-front principle
-`docs/practice/ai-coding/build-lifecycle.md` SHALL open with a single named principle — "Light steering, heavy
+`docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc` SHALL open with a single named principle — "Light steering, heavy
 agents, cheap verification" — stating that agents execute and verify while humans steer and decide,
 and that every gate offers a low-effort artifact-based check. The principle SHALL cite `guardrails`
 and `stream-coding` and SHALL NOT expand into a per-step column, maturity model, or approval workflow.
 
 #### Scenario: Governance principle appears once, up front
-- **WHEN** a reader opens `build-lifecycle.md`
+- **WHEN** a reader opens `build-lifecycle.adoc`
 - **THEN** the "Light steering, heavy agents, cheap verification" principle appears as one paragraph
   before the tier narrative, citing `guardrails` and `stream-coding`, and no per-step governance
   column or approval matrix appears anywhere else in the doc
@@ -77,15 +77,24 @@ retired agent (`gherkin-writer`, `documenter`), `.claude/memory/epics/`, or `MEM
   `release-manager` is named, and neither `gherkin-writer` nor `documenter` appears
 
 ### Requirement: One build-plane lifecycle doc in docs/practice/ai-coding/
-`docs/practice/ai-coding/` SHALL contain exactly one build-plane lifecycle narrative doc
-(`build-lifecycle.md`), and no file under `docs/practice/ai-coding/` SHALL reference a retired agent
+`docs/modules/ROOT/pages/practice/ai-coding/` SHALL contain exactly one build-plane lifecycle narrative doc
+(`build-lifecycle.adoc`), and no file under `docs/modules/ROOT/pages/practice/ai-coding/` SHALL reference a retired agent
 (`gherkin-writer`, `documenter`) or a single-file `EPIC.md` model.
 
 #### Scenario: v1 files are absent
 - **WHEN** the repository is inspected
-- **THEN** `docs/practice/ai-coding/` holds no `ai-coding-methodology.md`, `ai-coding-runbook.md`,
+- **THEN** `docs/modules/ROOT/pages/practice/ai-coding/` holds no `ai-coding-methodology.md`, `ai-coding-runbook.md`,
   `ai-coding-setup-guide.md` or `two-tier-methodology.md`
 
 #### Scenario: No live doc names a retired agent
-- **WHEN** `repo_lint`'s `orphan_agent_references` check runs against `docs/practice/ai-coding/`
+- **WHEN** `repo_lint`'s `orphan_agent_references` check runs against `docs/modules/ROOT/pages/practice/ai-coding/`
 - **THEN** it reports zero references to `gherkin-writer` or `documenter` in that directory
+
+### Requirement: The lifecycle doc names the layers and the styles
+`docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc` SHALL name the two layers, discovery and realisation,
+and the three development styles, SHALL say that the lifecycle it narrates is engineered
+realisation, and SHALL cite the skill `development-style` without restating its phases or its gate.
+
+#### Scenario: A reader looks for the other styles
+- **WHEN** a reader opens `build-lifecycle.md`
+- **THEN** it names `engineered`, `prototype-first` and `low-code` and points to `development-style`

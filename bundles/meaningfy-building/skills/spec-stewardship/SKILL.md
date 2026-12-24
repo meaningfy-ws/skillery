@@ -26,13 +26,13 @@ conventions (those are OpenSpec's and the `meaningfy` schema's) — it *runs* th
 Where a project keeps `architecture/`, its records, use cases and model are truth this skill cares
 for (rule of change: `living-specification`).
 
-## The change lifecycle (maps to the OpenSpec `/opsx` verbs)
+## The change lifecycle (maps to the OpenSpec verbs)
 
 ```
 author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + tasks.md + specs/ deltas)
-  → implement            /opsx:apply  (TDD; the implementer agent drives this)
-  → verify               /opsx:verify (change satisfies its specs)
-  → sync / archive       /opsx:sync | /opsx:archive
+  → implement            /openspec-apply-change  (TDD; the implementer agent drives this)
+  → verify               tests and review (change satisfies its specs)
+  → sync / archive       /openspec-sync-specs | /openspec-archive-change
         archive validates the deltas, merges them into openspec/specs/<cap>/spec.md
         (RENAMED → REMOVED → MODIFIED → ADDED), then moves the change to
         openspec/changes/archive/<date>-<id>/
@@ -43,7 +43,7 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
   reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
-  the accept line that records a deviation (`docs/bundles/meaningfy-navigator/navigator.md`).
+  the accept line that records a deviation (`docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc`).
   Before the last merge, `proposal.md` is reconciled too: its reconciliation table rows final, each
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.

@@ -37,11 +37,14 @@ def test_a_line_removed_from_a_sales_source_changes_the_generated_blocks(tmp_pat
 
 def test_sales_setup_blocks_hold_the_halt_rule_every_key_and_both_files():
     blocks = skill_inventory.render_sales_setup(ROOT)
-    assert "HALT: configuration <key> missing" in blocks["sales-config"]
-    assert [x for x in blocks["sales-config"].splitlines() if x.startswith("| `")] == [
-        x for x in _text(_sales("configuration.md")).splitlines() if x.startswith("| `")]
-    assert f"```yaml\n{_text(_sales('sales-config.example.yaml'))}```\n" in blocks["sales-config"]
-    assert blocks["offer-catalogue"] == f"```markdown\n{_text(_sales('offer-catalogue.example.md'))}```\n"
+    assert "`+HALT: configuration <key> missing+`" in blocks["sales-config"]
+    keys = [x.split("|")[1].strip().strip("`") for x in _text(_sales("configuration.md")).splitlines()
+            if x.startswith("| `")]
+    rows = [x.strip("|+` ") for x in blocks["sales-config"].splitlines()
+            if x.startswith("| `") and " " not in x[2:]]
+    assert rows == keys
+    assert f"[,yaml]\n----\n{_text(_sales('sales-config.example.yaml'))}----\n" in blocks["sales-config"]
+    assert blocks["offer-catalogue"] == f"[,markdown]\n----\n{_text(_sales('offer-catalogue.example.md'))}----\n"
     assert "references/" not in blocks["sales-config"]
 
 
@@ -49,15 +52,18 @@ def test_the_openspec_register_and_install_commands_name_the_pinned_version():
     pin = _text("openspec/openspec-version.txt").strip()
     entry = next(d for d in yaml.safe_load(_text("dependencies.yaml")) if d["name"] == "OpenSpec")
     assert entry["pin"] == pin
-    pages = (f"docs/bundles/meaningfy-{b}/README.md" for b in ("building", "devops", "navigator"))
+    pages = (_page(f"meaningfy-{b}") for b in ("building", "devops", "navigator"))
     for path in ("dependencies.yaml", *pages):
-        found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`\n]", _text(path))
+        found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`+\n]", _text(path))
         assert found and set(found) == {f"@{pin}"}, path
 
 
+def _page(bundle: str) -> str:
+    return f"{skill_inventory.BUNDLES_DIR}/{bundle}/index.adoc"
+
+
 def _block(bundle: str, key: str) -> str:
-    page = _text(f"docs/bundles/{bundle}/README.md")
-    return page.split(f"<!-- GENERATED:bundle:{key} -->\n")[1].split("<!-- /GENERATED -->")[0]
+    return _text(_page(bundle)).split(f"// GENERATED:bundle:{key}\n")[1].split("// /GENERATED")[0]
 
 
 BUNDLES = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
@@ -65,17 +71,17 @@ BUNDLES = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
 
 @pytest.mark.parametrize("bundle", BUNDLES)
 def test_every_bundle_page_links_the_glossary_and_verifies_after_its_last_command(bundle):
-    assert "../../glossary.md" in _block(bundle, "summary")
-    assert _block(bundle, "verify").rstrip().endswith("setup.md#step-6--verify).")
-    after = _text(f"docs/bundles/{bundle}/README.md").split("<!-- GENERATED:bundle:verify -->")[1]
-    assert not re.search(r"^ *```bash|npm i -g |^/plugin ", after, re.MULTILINE)
+    assert "xref:glossary.adoc[" in _block(bundle, "summary")
+    assert _block(bundle, "verify").rstrip().endswith("setup.adoc#step-6-verify[`setup.md`, Step 6].")
+    after = _text(_page(bundle)).split("// GENERATED:bundle:verify\n")[1]
+    assert not re.search(r"^\[,bash\]|npm i -g |^/plugin ", after, re.MULTILINE)
 
 
 def test_a_bundle_page_lists_the_external_skills_of_the_bundles_it_needs():
     install = _block("meaningfy-building", "install")
     for entry in yaml.safe_load(_text("dependencies.yaml")):
         if entry.get("bundle") in ("meaningfy-core", "meaningfy-architecture", "meaningfy-building"):
-            assert entry["claude_install"] in install, entry["name"]
+            assert entry["claude_install"].strip("`") in install, entry["name"]
     assert "Node 22.20" in install
 
 
@@ -84,6 +90,7 @@ def test_the_architecture_install_says_decision_records_need_the_building_bundle
 
 
 def test_every_glossary_entry_links_its_source_and_the_readme_links_the_glossary():
-    rows = [x for x in _text("docs/glossary.md").splitlines() if x.startswith("| **")]
-    assert rows and all("](" in x for x in rows)
-    assert "](docs/glossary.md)" in _text("README.md")
+    glossary = f"{skill_inventory.PAGES_DIR}/glossary.adoc"
+    rows = [x for x in re.split(r"\n\n+", _text(glossary)) if x.startswith("| *")]
+    assert rows and all(re.search(r"(?:link:|xref:|https?://)\S*\[", x) for x in rows)
+    assert f"]({glossary})" in _text("README.md")

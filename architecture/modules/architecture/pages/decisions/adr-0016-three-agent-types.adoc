@@ -1,0 +1,18 @@
+= ADR-0016: Three agent types
+:navtitle: ADR-0016 Agent types
+
+== Context
+
+Nothing said what input an agent expects or what it returns, and some new agents were to run in a different runtime.
+
+== Decision
+
+From change `2026-10-26-agent-authoring-standard`, DEC-3:
+
+____
+Three agent types, declared in frontmatter: `delegated` | `lead` | `scheduled`.
+____
+
+== Consequences
+
+The type decides which runtime facts the dispatch contract must state.

@@ -23,23 +23,23 @@ In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or late
    [`CHANGELOG.md`](CHANGELOG.md).
 6. To try unreleased work, from your fork or a branch: run `make bundles`, push a throwaway branch,
    install it with `#<branch>` in a scratch config, then delete the branch. Never install from a
-   local path ([testing unreleased work](docs/development/releasing.md#testing-unreleased-work)).
-7. Releases are cut by a maintainer, as [`releasing.md`](docs/development/releasing.md#cutting-a-release)
+   local path ([testing unreleased work](docs/modules/ROOT/pages/development/releasing.adoc#testing-unreleased-work)).
+7. Releases are cut by a maintainer, as [`releasing.md`](docs/modules/ROOT/pages/development/releasing.adoc#cutting-a-release)
    describes.
 
-Then read the method, [`docs/development/README.md`](docs/development/README.md).
+Then read the method, [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc).
 
 ## How a change gets in
 
 1. **Raise or pick an issue.** Use the templates in [`.github/ISSUE_TEMPLATE/`](.github/ISSUE_TEMPLATE/):
    **Defect** for a skill or agent that misbehaved, fired wrongly or failed to install; **Request**
    for a new skill or agent. The loop they feed is
-   [§7 of the development method](docs/development/README.md#7-feedback-and-improvement-loop).
+   [§7 of the development method](docs/modules/ROOT/pages/development/index.adoc#7-feedback-and-improvement-loop).
 2. **Choose the path**, EPIC or direct PR, by the change-path rule in
-   [§3 of the development method](docs/development/README.md#3-lifecycle--skills).
+   [§3 of the development method](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills).
 3. **Branch from `develop`** (fork first if you are external) and follow the authoring guide,
-   [`docs/development/creating-skills.md`](docs/development/creating-skills.md). Agents follow
-   [`docs/development/agent-template.md`](docs/development/agent-template.md).
+   [`docs/development/creating-skills.md`](docs/modules/ROOT/pages/development/creating-skills.adoc). Agents follow
+   [`docs/development/agent-template.md`](docs/modules/ROOT/pages/development/agent-template.adoc).
 4. **Run `make validate`** until it is green. CI runs it again on the PR.
 5. **Open a pull request into `develop`** with a conventional-commit title, what changed and why,
    the linked issue, and the before/after on the failure case. Branch naming and PR mechanics are
@@ -48,12 +48,12 @@ Then read the method, [`docs/development/README.md`](docs/development/README.md)
 
 ## When is it done?
 
-When every line of the [Definition of Done](docs/development/README.md#9-definition-of-done) is true
+When every line of the [Definition of Done](docs/modules/ROOT/pages/development/index.adoc#9-definition-of-done) is true
 and `make validate` is green. That is the only checklist; this page has none of its own.
 
 ## Tools for the tests of `quality/`
 
-See [`docs/development/quality.md`](docs/development/quality.md#how-skillery-tests-the-checks):
+See [`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc#how-skillery-tests-the-checks):
 without the tools (Semgrep, Ruff, ls-lint, checkmake, Vale), their tests skip. Vale is the release
 binary on `PATH`; its test fetches the pinned styles into a temporary folder.
 

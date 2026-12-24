@@ -17,8 +17,16 @@ consumption from its source.
 that is the **single source of authority** for code principles, best-practices, and anti-patterns,
 with one exception: the entries on contracts in code (`BP-CONTRACT-AT-PORT`,
 `BP-INVARIANT-IN-MODEL`, `BP-COMMAND-QUERY`, `AP-CONTRACT-WEAKENED`) SHALL be owned by the
-`design-by-contract` skill, in the same table form. No id SHALL be defined by both skills. Every
-other skill, agent, or binding SHALL reference catalogue entries **by their stable id** and SHALL
+`design-by-contract` skill, in the same table form. No id SHALL be defined by both skills.
+
+#### Scenario: A contract entry has one owner
+
+- **WHEN** `BP-COMMAND-QUERY` is looked up
+- **THEN** it is defined in `design-by-contract` only, and `cosmic-python` defines no entry with that id
+
+### Requirement: Catalogue entries are cited by id and name the seed principles
+
+Every other skill, agent, or binding SHALL reference catalogue entries **by their stable id** and SHALL
 NOT restate the rule text. The catalogue SHALL name the four seed principles explicitly, including
 `design-for-reuse-and-compactness` (contracts-in-code DEC-4; owner decision 10).
 
@@ -36,11 +44,6 @@ NOT restate the rule text. The catalogue SHALL name the four seed principles exp
 
 - **WHEN** the catalogue is reviewed against the seed principles
 - **THEN** `design-for-reuse-and-compactness` exists as a named entry, not merely implied by a reuse rule
-
-#### Scenario: A contract entry has one owner
-
-- **WHEN** `BP-COMMAND-QUERY` is looked up
-- **THEN** it is defined in `design-by-contract` only, and `cosmic-python` defines no entry with that id
 
 ### Requirement: Free strings and raw dicts are rejected in every layer
 
@@ -62,7 +65,7 @@ rules to **all layers**, including `adapters` and `entrypoints` — not only `mo
 The implement phase SHALL include a survey-&-reuse step: before writing a new file/class, read the
 sibling files and search for existing constants, enums, models, and helpers, then decide
 reuse / extend / refactor-to-fit. This SHALL be enforced on a surface the harness honours
-(the `implementer` agent wrapper) and recorded in `docs/development/workflows.md`.
+(the `implementer` agent wrapper) and recorded in `docs/modules/ROOT/pages/development/workflows.adoc`.
 
 #### Scenario: Implementer surveys before creating a file
 
@@ -88,11 +91,7 @@ the implement phase.
 `tools/repo_lint/lint.py` SHALL fail the build when the single-source-of-authority property is broken:
 every `skills/*/SKILL.md` SHALL have a `## Boundary & Related Skills` section; `Related`/`Delegates`
 links SHALL be reciprocal; every skill named in an `agents/*.md` list SHALL exist and the agent's skills
-SHALL cover the delegations its primary skill declares; ownership claims SHALL be blocking. `make
-validate` SHALL also fail when a default workflow file names a skill or agent that is neither in the
-catalogue nor in the `skills:` list of a `dependencies.yaml` entry, when such a list holds a
-non-kebab name, a name listed in two entries or a name of a `skills/` directory, and when a `mod`
-hook binding and the mod's strict rules disagree.
+SHALL cover the delegations its primary skill declares; ownership claims SHALL be blocking.
 
 #### Scenario: A skill without a Boundary section fails CI
 
@@ -108,6 +107,13 @@ hook binding and the mod's strict rules disagree.
 
 - **WHEN** an `agents/*.md` primary skill delegates to a skill the agent does not load
 - **THEN** the validator reports the misalignment and fails the build
+
+### Requirement: Validation checks workflow files, dependency skill lists and mod rules
+
+`make validate` SHALL also fail when a default workflow file names a skill or agent that is neither in the
+catalogue nor in the `skills:` list of a `dependencies.yaml` entry, when such a list holds a
+non-kebab name, a name listed in two entries or a name of a `skills/` directory, and when a `mod`
+hook binding and the mod's strict rules disagree.
 
 #### Scenario: A workflow file names a missing skill fails CI
 
@@ -182,31 +188,30 @@ The testing checklist of `cosmic-python` SHALL carry, as numbered rules, that ev
 something, that no two parametrised cases fall in one equivalence class beyond the required ones,
 that a behaviour proven at a lower tier is not proven again at a higher one unless the higher test
 runs something real, that a test over the project's threshold carries the `slow` marker, and that
-a file of adversarial tests is named by feature. Its rules on shared data and on quarantine SHALL
+a file of adversarial tests is named by feature.
+
+#### Scenario: A behaviour already proven lower
+- **WHEN** a behaviour is proven at a lower tier and a higher test would run nothing real
+- **THEN** it is not proven again at the higher tier
+
+### Requirement: The testing checklist bounds shared set-up, skips and the test set
+Its rules on shared data and on quarantine SHALL
 say that costly set-up is shared only where tests do not change it, and that a skip or expected
 failure carries an issue link unless it skips for a tool the machine lacks. It SHALL carry the
 stopping rule: a test writer writes the minimal necessary and sufficient set, one test per spec
 scenario, error-matrix row or rule branch, adds no case for confidence, and a builder's report
-names the case each new test covers. Its rule on rule tables SHALL ask for a positive case per
-rule and a negative case per distinct failure branch, rules that fail through one branch sharing
-one. Its rule on property-based tests SHALL name stateful tests and Schemathesis with when each
-fits, and SHALL say that a property is written instead of the example cases of its invariant,
-never on top of them. The checklist SHALL give the source of each added rule once.
-The quality checks of `bdd-gherkin` SHALL include that no step joins two actions, and that an
-`Examples:` table has one row per equivalence class or boundary, no two rows in one class.
-The catalogue entry `BP-COVERAGE-PER-LAYER` SHALL keep its coverage floor and SHALL say that
-coverage reports gaps against the scenarios and that no test is added only to raise it.
-`test-suite-care` SHALL cite these rules by number and SHALL NOT restate them (test-suite-care
-DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #389 items 1 to 3,
-6 and 7).
-
-#### Scenario: An audit finds a broken rule
-- **WHEN** an audit finds a skipped test with no issue link
-- **THEN** the report lists it under "Broken rules" with the rule's number, not the rule's text
+names the case each new test covers.
 
 #### Scenario: Where to stop
 - **WHEN** a builder has written one test for each of the task's three scenarios and two error-matrix rows, and considers a sixth case "for confidence" in the same equivalence class
 - **THEN** the stopping rule says not to write it, and the builder's report names the scenario or row of each of the five tests
+
+### Requirement: The testing checklist rules on rule tables and property-based tests
+Its rule on rule tables SHALL ask for a positive case per
+rule and a negative case per distinct failure branch, rules that fail through one branch sharing
+one. Its rule on property-based tests SHALL name stateful tests and Schemathesis with when each
+fits, and SHALL say that a property is written instead of the example cases of its invariant,
+never on top of them. The checklist SHALL give the source of each added rule once.
 
 #### Scenario: Rules that fail through one branch
 - **WHEN** four rules of a validation rule set reject their input through the same code path
@@ -216,6 +221,12 @@ DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #38
 - **WHEN** a round-trip invariant can only be covered by sampling its input space
 - **THEN** one Hypothesis property is written in place of example cases for that invariant, not beside them
 
+### Requirement: Scenario quality checks and the coverage entry keep the suite small
+The quality checks of `bdd-gherkin` SHALL include that no step joins two actions, and that an
+`Examples:` table has one row per equivalence class or boundary, no two rows in one class.
+The catalogue entry `BP-COVERAGE-PER-LAYER` SHALL keep its coverage floor and SHALL say that
+coverage reports gaps against the scenarios and that no test is added only to raise it.
+
 #### Scenario: Examples rows in one class
 - **WHEN** a `Scenario Outline` has two `Examples:` rows that fall in the same equivalence class
 - **THEN** `bdd-gherkin`'s quality check flags the second row
@@ -224,17 +235,22 @@ DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #38
 - **WHEN** a layer's coverage is under 80% and every scenario of the layer has its test
 - **THEN** the uncovered code is read as a missing scenario or as dead code, and no test is added only to raise the number
 
+### Requirement: The test-suite-care skill cites the testing rules by number
+`test-suite-care` SHALL cite these rules by number and SHALL NOT restate them (test-suite-care
+DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #389 items 1 to 3,
+6 and 7).
+
+#### Scenario: An audit finds a broken rule
+- **WHEN** an audit finds a skipped test with no issue link
+- **THEN** the report lists it under "Broken rules" with the rule's number, not the rule's text
+
 ### Requirement: Every catalogued rule names its checker
 The `cosmic-python` skill SHALL record how each of its rules is checked, for every entry of its
 catalogue, every rule of its clean-code and SOLID sections and every item of its testing
 checklist; the `design-by-contract` skill SHALL do the same for each entry it owns. A record is
 one or more of Ruff (with the
 rule code), import-linter, a Meaningfy Semgrep rule (with its id), ls-lint or a `make` gate the
-project template already has, or "review only, because" followed by the reason. A named Semgrep
-rule SHALL exist under `quality/`, and every rule in the gating and the report-only rule folders
-of `quality/` SHALL be named by at least one entry; the suppression rule, which checks a
-`project-setup` convention, is kept in its own folder and is exempt (harden-checks-and-tests
-DEC-2, DEC-3, DEC-15, design D-3, D-6; contracts-in-code DEC-4).
+project template already has, or "review only, because" followed by the reason.
 
 #### Scenario: A catalogue entry without a checker
 - **WHEN** a catalogue entry has no "Checked by" value
@@ -243,6 +259,12 @@ DEC-2, DEC-3, DEC-15, design D-3, D-6; contracts-in-code DEC-4).
 #### Scenario: A review-only entry without a reason
 - **WHEN** the "Checked by" value of `AP-DUP-VALIDATION` is "review only" with nothing after it
 - **THEN** `make validate` fails, naming the entry
+
+### Requirement: Semgrep rules and catalogue entries name each other
+A named Semgrep rule SHALL exist under `quality/`, and every rule in the gating and the report-only
+rule folders of `quality/` SHALL be named by at least one entry; the suppression rule, which checks a
+`project-setup` convention, is kept in its own folder and is exempt (harden-checks-and-tests
+DEC-2, DEC-3, DEC-15, design D-3, D-6; contracts-in-code DEC-4).
 
 #### Scenario: A checker that does not exist
 - **WHEN** an entry names the Semgrep rule `mfy-dict-as-model` and no rule file under `quality/` defines that id

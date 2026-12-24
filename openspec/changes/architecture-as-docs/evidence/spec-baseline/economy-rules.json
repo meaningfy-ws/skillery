@@ -1,0 +1,169 @@
+{
+ "sentences": [
+  {
+   "text": "The catalogue of the token-economy requirements (`skills/guardrails/assets/requirements.yaml`): one id per rule, one entry per fact, with the data test that keeps it checkable, and where each rule sits in the `guardrails` sections.",
+   "in_body": false
+  },
+  {
+   "text": "Created by archiving change economy-rules.",
+   "in_body": false
+  },
+  {
+   "text": "Each token-economy rule and requirement SHALL be stated once, under a stable id, in the catalogue artefact that owns it: the text of the meta principle, MP-1..MP-4, R1 and R2 in `skills/guardrails/SKILL.md`, and the ids, one-line statements and the four skill types in `skills/guardrails/assets/requirements.yaml` (X-1).",
+   "in_body": true
+  },
+  {
+   "text": "A doc that explains them SHALL point to that owner by id and SHALL NOT restate the rule (DEC-1, DEC-17).",
+   "in_body": true
+  },
+  {
+   "text": "a lint check, a quality check or an EPIC enforces a token-economy requirement",
+   "in_body": false
+  },
+  {
+   "text": "it cites the requirement's id, and the id resolves to exactly one entry in `requirements.yaml`",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/token-economy.md` gives the text of R1 instead of pointing to `guardrails`",
+   "in_body": false
+  },
+  {
+   "text": "the catalogue test fails on the doc, and review rejects it under the single-source rule of `AGENTS.md`",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/token-economy.md` cites `SK-13`",
+   "in_body": false
+  },
+  {
+   "text": "the catalogue test fails, naming the id",
+   "in_body": false
+  },
+  {
+   "text": "Each entry of `requirements.yaml` SHALL carry `id`, `family`, a one-line `statement`, `level` (the handbook's scope), `enforcement` (the intended mechanisms) and `source` (handbook, proposed, assigned or audit); an entry whose source is `proposed` or `assigned` SHALL carry a `note` naming its basis in the seeds.",
+   "in_body": true
+  },
+  {
+   "text": "Ids SHALL keep the handbook's names (X-3); an id the handbook does not give SHALL NOT be created without `source: assigned`, and a requirement the seeds do not state with its text SHALL be marked `proposed`, the lead's proposal for the owner to accept or reject (X-13).",
+   "in_body": true
+  },
+  {
+   "text": "The file SHALL hold no check level and no enforced flag: those are lint-contract's registry's (X-4) (DEC-4, DEC-5).",
+   "in_body": true
+  },
+  {
+   "text": "`BU-1` is read from the catalogue",
+   "in_body": false
+  },
+  {
+   "text": "its `source` is `proposed` and its `note` reads \"proposed by the lead from\" the handbook's *What a complete bundle ships* passage",
+   "in_body": false
+  },
+  {
+   "text": "two entries carry `SK-5`",
+   "in_body": false
+  },
+  {
+   "text": "`tests/test_requirements_catalogue.py` fails, naming the id",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/token-economy.md` cites `BU-6`, which has no entry",
+   "in_body": false
+  },
+  {
+   "text": "`tests/test_requirements_catalogue.py` fails on the dangling citation, naming `BU-6`",
+   "in_body": false
+  },
+  {
+   "text": "`requirements.yaml` SHALL define exactly four skill types (methodology, practice, policy, template), each with what it answers, how it is loaded and what it holds.",
+   "in_body": true
+  },
+  {
+   "text": "No facet, frontmatter field or skill SHALL be changed by this definition; adopting the types is `skill-types`' (X-5, DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor adds an \"evidence\" type to the catalogue",
+   "in_body": false
+  },
+  {
+   "text": "`tests/test_requirements_catalogue.py` fails on the count of types",
+   "in_body": false
+  },
+  {
+   "text": "`guardrails` SHALL state R1 in §1 (decision bounds), with its clause that a model spend is always escalated: the lead proposes it, the owner accepts or rejects it, and nothing is spent until it is accepted (X-12, X-19); R2 as §5's bullet on the opponent of a unit of work, and the meta principle with MP-1..MP-4 at the opening of §6 (session hygiene), each id-led; each section's \"Enforced by\" line SHALL name the catalogue.",
+   "in_body": true
+  },
+  {
+   "text": "No section SHALL be renumbered, and `guardrails` SHALL stay within its prose budget or carry a recorded exception that names this EPIC (DEC-7, DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a skill points to \"guardrails §5\" for the fresh opponent of a unit of work",
+   "in_body": false
+  },
+  {
+   "text": "§5 holds R2 in that place, and the pointer still resolves",
+   "in_body": false
+  },
+  {
+   "text": "a lead needs a paid model run, such as a scenario run",
+   "in_body": false
+  },
+  {
+   "text": "it proposes the spend to the owner and spends nothing until the owner accepts it",
+   "in_body": false
+  },
+  {
+   "text": "`R2` is in the catalogue and not in `guardrails/SKILL.md`",
+   "in_body": false
+  },
+  {
+   "text": "`tests/test_requirements_catalogue.py` fails, naming `R2`",
+   "in_body": false
+  },
+  {
+   "text": "`docs/development/README.md` SHALL state, as a principle, that every session has one goal and names its goal, inputs, done condition, stop, output and next trigger; its Definition of Done SHALL ask that each session type a change describes states those six fields, and that where `tests/scenarios/` holds a scenario for a changed skill the pull request records its result, a run that spends on a model needing the owner's acceptance of the lead's proposal first (X-12, DEC-14).",
+   "in_body": true
+  },
+  {
+   "text": "a pull request adds a session type to a skill without its next trigger",
+   "in_body": false
+  },
+  {
+   "text": "the Definition of Done is not met",
+   "in_body": false
+  },
+  {
+   "text": "a pull request changes a skill that has a scenario under `tests/scenarios/`",
+   "in_body": false
+  },
+  {
+   "text": "the pull request records the scenario's result, and any run on a paid model cites the owner's acceptance of the proposed spend",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Every economy rule and requirement has one owner and an id",
+  "A catalogue entry says where it came from",
+  "The four skill types are defined in the catalogue",
+  "The rules sit in the guardrails sections they govern",
+  "Skillery's method states the iteration contract"
+ ],
+ "scenarios": [
+  "A check cites a requirement",
+  "The handbook doc restates a rule",
+  "The doc cites an unknown id",
+  "A proposed requirement",
+  "A duplicated id",
+  "A citation of an id with no entry",
+  "A fifth type",
+  "A skill cites guardrails §5",
+  "A session wants to spend on a model",
+  "An id missing from guardrails",
+  "A change describes a new session type",
+  "A skill with a scenario changes"
+ ]
+}

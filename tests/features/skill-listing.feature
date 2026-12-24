@@ -100,7 +100,7 @@ Feature: Our skills stay visible in the listing, and procedures are started by a
 
     # Traces to: distribution, "A new installer"
     Scenario: A new installer
-      Given a person follows docs/environment/setup.md to the last step of its install section
+      Given a person follows docs/modules/ROOT/pages/environment/setup.adoc to the last step of its install section
       Then no step installs superpowers
       And the three disciplines are listed under meaningfy-core
 
@@ -109,7 +109,7 @@ Feature: Our skills stay visible in the listing, and procedures are started by a
     # Traces to: distribution, "Skills do not fire on a smaller model"
     Scenario: Skills do not fire on a smaller model
       Given a person works on a model with a 200,000-token context
-      When the person looks in docs/environment/setup.md for why a skill does not fire
+      When the person looks in docs/modules/ROOT/pages/environment/setup.adoc for why a skill does not fire
       Then the guide names "skillListingBudgetFraction"
       And it names the command that lists the hidden descriptions
 

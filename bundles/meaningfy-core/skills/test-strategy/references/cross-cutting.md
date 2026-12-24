@@ -24,7 +24,7 @@ Checks that apply to every family: how agents report and check each other, the h
 | VER | CHK-129 Lint group, agents and hooks | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |
 | VER | CHK-131 `make validate` pytest suites | repository tests | pytest | `make validate`; CI | the verifier | exists |
 | VER | CHK-133 `validate-spine` job | `spec-stewardship` | `make validate-spine` | CI; on demand | the verifier | exists |
-| VER | CHK-134 Definition of Done checklist | `docs/development/README.md` | the section 9 checklist | before a PR | the verifier | exists |
+| VER | CHK-134 Definition of Done checklist | `docs/modules/ROOT/pages/development/index.adoc` | the section 9 checklist | before a PR | the verifier | exists |
 | VER | CHK-135 `make skill-inventory` freshness | repository tests | `tests/test_skill_inventory.py` | `make validate` | the verifier | exists |
 | VER | CHK-136 Review-set choice by appetite | `epic-delivery` | the `reviews` data of the workflow file | per stage | the verifier | exists |
 | VER | CHK-137 No open plan drift at archive | `spec-stewardship` | `deviations.md` | archive | the verifier | exists |

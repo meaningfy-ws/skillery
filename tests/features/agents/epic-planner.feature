@@ -1,4 +1,4 @@
-# Traces to: agents/epic-planner.md (Dispatch contract, Report, Glue); docs/development/agent-template.md;
+# Traces to: agents/epic-planner.md (Dispatch contract, Report, Glue); docs/modules/ROOT/pages/development/agent-template.adoc;
 # named-workers-and-legal D-6, D-15; delivery-process-and-tools DEC-2, DEC-19; D-17 (spec epic-shape).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person

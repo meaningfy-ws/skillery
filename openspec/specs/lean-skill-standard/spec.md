@@ -5,7 +5,7 @@ Keep every skill to the minimum necessary: a small body read whenever the skill 
 prose opened only when a pointer says when and why, and material that costs no context. The budget
 (24 KB of body plus references, a 6 KB body target) is enforced by `make validate` with recorded
 exceptions in `skill-budget.yaml`; the standard itself is written once, in
-`docs/development/creating-skills.md` § *The lean standard*. Established by EPIC `lean-skills`
+`docs/modules/ROOT/pages/development/creating-skills.adoc` § *The lean standard*. Established by EPIC `lean-skills`
 (archived 2026-11-16).
 
 ## Requirements
@@ -69,13 +69,13 @@ either. Another skill's references and fenced code SHALL NOT count.
 - **THEN** the pointer check ignores it
 
 ### Requirement: The lean standard is written once
-`docs/development/creating-skills.md` SHALL be the only statement of the shape of a skill (its
+`docs/modules/ROOT/pages/development/creating-skills.adoc` SHALL be the only statement of the shape of a skill (its
 three tiers, the body sections, the sorting of content and the five practices of DEC-11); the
 method, the template and any skill SHALL link to it.
 
 #### Scenario: Looking up the budget
 - **WHEN** a skill author looks for how large a skill may be
-- **THEN** `creating-skills.md` gives the tiers, 24 KB and 6 KB, and the method's principle 7 links
+- **THEN** `creating-skills.adoc` gives the tiers, 24 KB and 6 KB, and the method's principle 7 links
   there and states no number of its own
 
 #### Scenario: A skill names an external dependency

@@ -31,14 +31,17 @@ The skill SHALL run a planning session or a review session for a named horizon (
 period's reviews for longer horizons), the plan for the period and the project files touched, and
 SHALL write a review record to `04 Daily/reviews/` named for the period (`YYYY-Www`, `YYYY-MM`,
 `YYYY-Qn`, `YYYY`) with wins, misses, what carries over and what the next period should focus on.
-A planning session SHALL start from the latest review of the same horizon when one exists. The skill
-SHALL ask the owner for every objective and SHALL NOT invent one.
 
 #### Scenario: A weekly review is written
 
 - **WHEN** the owner runs a review for the past week
 - **THEN** `04 Daily/reviews/YYYY-Www.md` exists with wins, misses, carry-over and next focus, and
   no plan changes without the owner's answer
+
+### Requirement: Planning starts from the last review and the owner's objectives
+
+A planning session SHALL start from the latest review of the same horizon when one exists. The skill
+SHALL ask the owner for every objective and SHALL NOT invent one.
 
 #### Scenario: No objectives are set yet
 

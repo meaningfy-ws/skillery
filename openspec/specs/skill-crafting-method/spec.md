@@ -9,31 +9,43 @@ on-demand evals, and why the method stays inside skillery for now.
 
 ### Requirement: The method states what it owns and what it adopts by reference
 
-`docs/development/README.md` SHALL keep as its own text only what no published method covers: the
+`docs/modules/ROOT/pages/development/index.adoc` SHALL keep as its own text only what no published method covers: the
 three readers, the principles of ownership and installability, the change path, the posture rule,
-the agent lifecycle, the issue loop, and the Definition of Done. For writing and testing a single
-skill, it SHALL cite the adopted methods instead of restating them: superpowers `writing-skills`,
+the agent lifecycle, the issue loop, and the Definition of Done.
+
+#### Scenario: The method keeps only its own text
+
+- **WHEN** a topic is covered by a published method
+- **THEN** `docs/modules/ROOT/pages/development/index.adoc` keeps no text of its own for it
+
+### Requirement: Adopted methods are cited and declared
+
+For writing and testing a single skill, it SHALL cite the adopted methods
+instead of restating them: superpowers `writing-skills`,
 the agentskills.io specification and its guides, the Claude Code skill and eval docs, and OWASP
 Agentic Skills Top 10. Each adopted method SHALL be declared as a dependency in
-`docs/environment/setup.md` with the version or date it was read. The size of a skill is
-skillery's own rule, the lean standard (`lean-skill-standard`): the method SHALL link to it, and
-the agentskills.io limits SHALL be cited only as the specification's outer limit.
+`docs/modules/ROOT/pages/environment/setup.adoc` with the version or date it was read.
 
 #### Scenario: An adopted rule is cited, not restated
 
 - **WHEN** the method needs the description limits of a skill
 - **THEN** it cites the agentskills.io specification and its guide
 
+#### Scenario: An adopted method is declared
+
+- **WHEN** a reader looks up `skill-creator` in `docs/modules/ROOT/pages/environment/setup.adoc`
+- **THEN** its source and the date or version it was read are listed
+
+### Requirement: The size of a skill is skillery's own rule
+
+The size of a skill is skillery's own rule, the lean standard (`lean-skill-standard`): the method SHALL link to it, and
+the agentskills.io limits SHALL be cited only as the specification's outer limit.
+
 #### Scenario: The size budget is skillery's own
 
 - **WHEN** the method needs the size budget of a skill
-- **THEN** it links to the lean standard in `creating-skills.md`, which states 24 KB of prose and a
+- **THEN** it links to the lean standard in `creating-skills.adoc`, which states 24 KB of prose and a
   6 KB body target
-
-#### Scenario: An adopted method is declared
-
-- **WHEN** a reader looks up `skill-creator` in `docs/environment/setup.md`
-- **THEN** its source and the date or version it was read are listed
 
 ### Requirement: Behavioural tests are proportionate to the change
 
@@ -78,21 +90,33 @@ The method SHALL state that a rule which must hold every time belongs in a hook,
 Every file of an external skill, and every URL it tells the agent to read, SHALL be read before the
 skill is declared or vendored. It SHALL be pinned to a commit or content hash, and a provenance note
 (source, commit, licence, date, reviewer) SHALL be recorded. A skill body SHALL NOT tell the agent to
-fetch and follow live remote instructions. An agent SHALL get the fewest tools its job needs, and a
-tool denial SHALL survive rendering to every CLI or be recorded as a gap. An agent whose job needs
-the project's code-intelligence tools MAY omit its tool list and inherit the session's tools, only
-when it denies `Agent` and its body limits it to those tools (lean-delivery DEC-11). The method
-SHALL cite OWASP AST01, AST02, AST03, AST05, AST07 and AST10 for these rules.
+fetch and follow live remote instructions.
 
 #### Scenario: A skill tells the agent to read a live URL
 
 - **WHEN** a skill body instructs the agent to fetch a remote page and follow it
 - **THEN** review asks for a snapshot in `references/` instead
 
+### Requirement: An agent gets the fewest tools its job needs
+
+An agent SHALL get the fewest tools its job needs, and a
+tool denial SHALL survive rendering to every CLI or be recorded as a gap. An agent whose job needs
+the project's code-intelligence tools MAY omit its tool list and inherit the session's tools, only
+when it denies `Agent` and its body limits it to those tools (lean-delivery DEC-11).
+
 #### Scenario: An agent inherits the session's tools
 
 - **WHEN** an agent declares no tool list
 - **THEN** the catalogue's lint accepts it only if its `disallowedTools` names `Agent`
+
+### Requirement: The third-party rules cite OWASP
+
+The method SHALL cite OWASP AST01, AST02, AST03, AST05, AST07 and AST10 for these rules.
+
+#### Scenario: The rules name their source
+
+- **WHEN** the method states the rules for third-party content
+- **THEN** it cites OWASP AST01, AST02, AST03, AST05, AST07 and AST10
 
 ### Requirement: Behavioural evals run on demand
 

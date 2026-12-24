@@ -318,9 +318,9 @@ async function userPromptSubmit(input: HookInput, ctx: Ctx): Promise<HookOutput>
   return say(`Navigator: ${p.key} accepted${target.kind === 'file' ? ` in ${relativeTo(session?.state.root?.path ?? null, target.path)}` : ' for this session'}.`)
 }
 
-const ARCHIVE_PROMPT = /^\s*\/opsx:archive(?:\s|$)/
+const ARCHIVE_PROMPT = /^\s*\/(?:openspec-archive-change|opsx:archive)(?:\s|$)/
 
-/** DD-36: a person's own `/opsx:archive` is judged as the model's `Skill` call for it would be. A warning or a refusal is said to
+/** DD-36: a person's own `/openspec-archive-change` (or the older `/opsx:archive`, D-30) is judged as the model's `Skill` call for it would be. A warning or a refusal is said to
  *  the model (context) and to the person (message); the prompt itself is never blocked, and nothing is recorded here: the model's
  *  call goes through `PreToolUse`, which records. */
 async function archivePrompt(input: HookInput, ctx: Ctx, nonce: string): Promise<HookOutput> {

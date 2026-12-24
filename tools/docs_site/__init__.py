@@ -1,1 +1,1 @@
-"""The documentation site: the MkDocs hook and the publishing of one release's version."""
+"""The documentation site: the publishing of one release's version."""

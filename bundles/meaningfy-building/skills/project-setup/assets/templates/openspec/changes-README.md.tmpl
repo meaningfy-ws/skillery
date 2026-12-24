@@ -4,12 +4,13 @@ Each in-flight unit of work is a directory `openspec/changes/<id>/` carrying the
 
 | File / dir | Meaningfy noun | Authored with |
 |---|---|---|
-| `proposal.md` | **EPIC** (the Shape-Up work shape) | `/opsx:propose` (or `/opsx:explore` first) |
-| `design.md` + `tasks.md` | **PLAN** (clarity gate scores the pair ≥9/10) | `/opsx:propose` / `epic-planning` |
+| `proposal.md` | **EPIC** (the Shape-Up work shape) | `/openspec-propose` (or `/openspec-explore` first) |
+| `design.md` + `tasks.md` | **PLAN** (clarity gate scores the pair ≥9/10) | `/openspec-propose` / `epic-planning` |
 | `specs/<cap>/spec.md` | normative requirements (SHALL + GWT deltas) | the proposal's Capabilities |
 | `inputs/` | **seed inputs** (briefs, notes, codebase analysis) | preserved, never groomed |
 
-Implement with `/opsx:apply` (tracks `tasks.md`). `/opsx:sync` / `/opsx:archive` merge the spec
+Implement with `/openspec-apply-change` (tracks `tasks.md`).
+`/openspec-sync-specs` / `/openspec-archive-change` merge the spec
 deltas into `openspec/specs/` and move the change under `archive/`. The durable truth is the use cases in
 `architecture/use-cases/`, and `openspec/specs/` for a spec no `use-cases.csv` row names.
 

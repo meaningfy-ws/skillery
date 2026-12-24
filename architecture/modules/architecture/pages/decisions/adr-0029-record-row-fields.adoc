@@ -1,0 +1,18 @@
+= ADR-0029: Fields of a record row
+:navtitle: ADR-0029 Record fields
+
+== Context
+
+A scaffolded project's architecture was prose a tool could not read, with no record of what exists, who read it or how it is confirmed.
+
+== Decision
+
+From change `2026-12-22-architecture-records`, DEC-10:
+
+____
+Each row carries `status` (draft, planned, present, as `living-specification` defines them), `realised_by` (required when planned), `read_by` and `read_on` (required when planned or present), `confirmation_strength` (generated, checked, reviewed) and `confirmation` (always: the command or test, or the reason when reviewed).
+____
+
+== Consequences
+
+The entry states no further consequence.

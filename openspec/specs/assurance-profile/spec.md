@@ -3,7 +3,9 @@
 ## Purpose
 
 Each project declares one assurance tier (Script, Standard or Critical) in `quality-profile.toml`; the scaffold turns it into the Makefile's blocking and advisory check lists, and a Script project has no spine.
+
 ## Requirements
+
 ### Requirement: One registry decides which check each tier enforces
 The skill `assurance-profile` SHALL keep one data file, `assets/tiers.tsv`, with one row per concept:
 its id, its enforcer (`make`, `tester` or `method`), its make target when the enforcer is `make`,
@@ -20,14 +22,19 @@ its enforcer is `make`. No other file SHALL restate the levels.
 - **THEN** the scaffold exits 1 with one line naming the file, the line number and the field, and writes nothing
 
 ### Requirement: The scaffold renders the gate lists from the tier
-`scaffold.sh` SHALL take `--assurance script|standard|critical`, default `standard`, and SHALL render
-the Makefile's `CHECKS` from the registry's `make` rows enforced at that tier and `ADVISORY` from
-those advisory, in registry row order. `make check-all` SHALL run `CHECKS` and fail on a failure, then
-run `ADVISORY` and report a failure without failing.
+`scaffold.sh` SHALL take `--assurance script|standard|critical`, whose default is the default tier of
+the repository's development style (`standard` for `engineered`), and SHALL render the Makefile's
+`CHECKS` from the registry's `make` rows enforced at that tier and `ADVISORY` from those advisory, in
+registry row order. `make check-all` SHALL run `CHECKS` and fail on a failure, then run `ADVISORY`
+and report a failure without failing.
 
 #### Scenario: Without the flag the lists are the Standard column's
-- **WHEN** a product is scaffolded without `--assurance`
+- **WHEN** a product is scaffolded without `--assurance` and without `--style`
 - **THEN** `CHECKS` and `ADVISORY` are the registry's `make` rows at enforced and at advisory in the Standard column, in row order
+
+#### Scenario: A lighter style gives its default tier
+- **WHEN** a product is scaffolded with `--style prototype-first` and no `--assurance`
+- **THEN** the profile's tier is `script` and the lists are the Script column's
 
 #### Scenario: Script blocks only the cheap checks
 - **WHEN** a product is scaffolded with `--assurance script` and the registry this change ships
@@ -142,4 +149,3 @@ Critical.
 #### Scenario: Two scaffolds
 - **WHEN** one project is scaffolded at the Script tier and another at the Standard tier
 - **THEN** `check-models` is in neither `CHECKS` nor `ADVISORY` of the first, and in `CHECKS` of the second
-

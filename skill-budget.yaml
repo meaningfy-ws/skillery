@@ -1,5 +1,5 @@
 # Skills over the 24 KB prose budget for a recorded reason (DEC-2). Exempt from the budget only.
-# Every other skill meets the lean standard: docs/development/creating-skills.md#the-lean-standard
+# Every other skill meets the lean standard: docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard
 over_budget:
   guardrails: "the rules R1, R2 and MP-1..MP-4 added by the economy-rules EPIC (design.md D-5), with R1's model-spend clause; offsets in touched text are spent; a fix for core-lean remains open"
   epic-delivery: "the delivery method itself (brief templates, stage steps with triggers T1-T3, check ledger, library rule), cited by about 25 test-strategy checks; assessment-epic-delivery.md"

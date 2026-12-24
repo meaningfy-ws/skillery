@@ -1,0 +1,18 @@
+= ADR-0002: One bundle definition
+:navtitle: ADR-0002 One bundle definition
+
+== Context
+
+The catalogue promised one set of sources and did not deliver it: a bundle lived in a Claude-specific file and was re-expressed in `bundles.json`.
+
+== Decision
+
+From change `2026-10-26-single-source-distribution`, DEC-2:
+
+____
+`bundles.yaml` is the single bundle definition.
+____
+
+== Consequences
+
+One neutral file has two renderings. The reason given is that the next three bundles must be declared once.

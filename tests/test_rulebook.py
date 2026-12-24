@@ -625,7 +625,7 @@ def test_t1_the_three_skills_ship_in_meaningfy_core():
 
 
 def test_t2_the_global_prompt_routes_sessions_to_the_rule_skills():
-    prompt = _text("docs/environment/global-prompt.md")
+    prompt = _text("docs/modules/ROOT/pages/environment/global-prompt.adoc")
     assert all(w in prompt for w in ("meaningfy-core:rulebook", "meaningfy-core:rule-learner", "unattended",
                                      "final summary", "say so once"))
 
@@ -655,10 +655,10 @@ def test_descriptions_cover_any_session_and_stay_short(skill):
 
 
 def test_user_docs_name_the_move():
-    rules = _text("docs/bundles/meaningfy-core/rules.md")
-    assert "## Where your rules work" in rules and "## Quick Start" in rules
+    rules = _text("docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc")
+    assert "\n== Where your rules work" in rules and "\n== Quick Start" in rules
     assert "vault-assistant" not in rules.split("All three skills are")[1].split("\n")[0]
-    assert '"env"' in _text("docs/environment/setup.md")
+    assert '"env"' in _text("docs/modules/ROOT/pages/environment/setup.adoc")
     rows = {r.split("|")[1].strip().split("**")[1]: r for r in _text("README.md").splitlines()
             if r.startswith("| [**")}
     assert all(f"`{s}`" in rows["meaningfy-core"] and f"`{s}`" not in rows["vault-assistant"]
@@ -951,8 +951,8 @@ def test_t20_where_describes_each_case(tmp_path, vault):
                         f"repository: none (no .git found)\ndefault store: vault\n{MISSING_POLICY}\n-- end --\n")
 
 
-MISSING_POLICY = ("routing policy: missing (add or replace the rules line of docs/environment/global-prompt.md "
-                  "in your global instructions)")
+MISSING_POLICY = ("routing policy: missing (add or replace the rules line of "
+                  "docs/modules/ROOT/pages/environment/global-prompt.adoc in your global instructions)")
 ROUTING = ROOT / "skills/rulebook/assets/routing.md"
 
 
@@ -1196,7 +1196,8 @@ def test_steward_lints_the_vault_only_and_project_setup_only_cites():
 
 
 def test_user_docs_cover_the_repository_store():
-    rules = _text("docs/bundles/meaningfy-core/rules.md").split("## Rules in a repository")[1].split("\n## ")[0]
+    page = _text("docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc")
+    rules = page.split("\n== Rules in a repository")[1].split("\n== ")[0]
     assert all(s in rules for s in ("P-0001", "to vault", "CONFLICT R-0001 vs P-0002"))
     assert "docs/rules/" in _text("CHANGELOG.md")
 

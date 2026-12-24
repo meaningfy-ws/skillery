@@ -11,9 +11,7 @@ The `design-by-contract` skill SHALL hold the contract practice for Python code:
 contracts in code, the four catalogue entries it owns, and the literature rules that place a
 contract and choose an invariant's home. It SHALL sit in the `meaningfy-building` bundle and
 declare the six facets. Its body plus `references/` SHALL be at most 8,192 bytes, its body under
-6,144. The per-layer contract table and the code examples SHALL be `assets/`. A rule a script or a
-hook enforces SHALL NOT be written as prose. `cosmic-python` SHALL hold no contract rule or entry,
-and its prose SHALL NOT grow (contracts-in-code DEC-3, DEC-7; gap G3).
+6,144. The per-layer contract table and the code examples SHALL be `assets/`.
 
 #### Scenario: A task names an invariant
 - **WHEN** a builder's task reads "add a precondition and a postcondition for INV-3 on the order repository port"
@@ -31,13 +29,20 @@ and its prose SHALL NOT grow (contracts-in-code DEC-3, DEC-7; gap G3).
 - **WHEN** the skill's body plus references exceed 8,192 bytes
 - **THEN** `make validate` fails on the skill's prose budget
 
+### Requirement: Enforced rules stay out of prose and contract rules out of cosmic-python
+A rule a script or a hook enforces SHALL NOT be written as prose. `cosmic-python` SHALL hold no
+contract rule or entry, and its prose SHALL NOT grow (contracts-in-code DEC-3, DEC-7; gap G3).
+
+#### Scenario: A contract rule offered to cosmic-python
+- **WHEN** a change adds a contract rule or entry to `cosmic-python`, or writes as prose a rule a script or a hook enforces
+- **THEN** the change breaks this requirement
+
 ### Requirement: A contract states only what a row names
 A function SHALL get a contract only when an `INV-` row, an error-matrix row or a port names it. A
 concrete adapter or a fake SHALL inherit its port's contracts and SHALL add no precondition:
 icontract joins an added precondition to the port's with OR, so a stricter one is never checked
 and a weaker one lets a test pass a call the port refuses (`evidence/spike-report.md`, question a).
-A private helper and a test SHALL carry none. A contract SHALL NOT duplicate the validation done
-once at the trust boundary (contracts-in-code DEC-9, DEC-10).
+A private helper and a test SHALL carry none.
 
 #### Scenario: A contract added for confidence
 - **WHEN** a `design` review reads a postcondition on a private helper that no `INV-` row, error-matrix row or port names
@@ -46,6 +51,14 @@ once at the trust boundary (contracts-in-code DEC-9, DEC-10).
 #### Scenario: A precondition on an implementation
 - **WHEN** a fake adds a precondition, stricter or weaker than its port's
 - **THEN** a `design` review reports it as a breach of `CC-LSP`, because no run-time check sees it
+
+### Requirement: A contract does not repeat trust-boundary validation
+A contract SHALL NOT duplicate the validation done once at the trust boundary (contracts-in-code
+DEC-9, DEC-10).
+
+#### Scenario: A contract that repeats boundary validation
+- **WHEN** a contract duplicates the validation done once at the trust boundary
+- **THEN** the contract breaks this requirement
 
 ### Requirement: Contracts are on in every test run
 Contracts SHALL be checked in every test run of a scaffolded project. Whether they run in
@@ -66,7 +79,14 @@ DEC-5).
 Before any pin, a spike SHALL show whether icontract, the contract library the seed chose, works:
 on an abstract port method whose contract a fake inherits, on an async function, under the strict
 type check, and with its production switch. It SHALL record the answers with running code in
-the change's `evidence/`. The `project-setup` template SHALL then pin icontract in the runtime
+the change's `evidence/`.
+
+#### Scenario: The spike fails on ports
+- **WHEN** the spike shows that a fake does not inherit its port's contract
+- **THEN** no pin is added, and the EPIC is re-shaped to model invariants and the review regions, as a logged event
+
+### Requirement: The scaffold template pins what the spike confirms
+The `project-setup` template SHALL then pin icontract in the runtime
 dependencies. It SHALL pin icontract-hypothesis in the test group only if the spike shows that it
 works with the pinned Hypothesis (contracts-in-code DEC-2, DEC-6).
 
@@ -77,7 +97,3 @@ works with the pinned Hypothesis (contracts-in-code DEC-2, DEC-6).
 #### Scenario: The contract strategy plugin breaks the pinned Hypothesis
 - **WHEN** the spike shows that installing icontract-hypothesis makes `import hypothesis` fail
 - **THEN** the template does not pin it, and the skill names plain Hypothesis tests over contracted functions instead
-
-#### Scenario: The spike fails on ports
-- **WHEN** the spike shows that a fake does not inherit its port's contract
-- **THEN** no pin is added, and the EPIC is re-shaped to model invariants and the review regions, as a logged event

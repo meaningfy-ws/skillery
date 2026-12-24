@@ -461,6 +461,16 @@ test('DD-36 a typed /opsx:archive is judged like the Skill call: the warning or 
   assert.deepEqual(onlyReminder(await pre(strict, prompt(strict, '/opsx:archived'))), {}) // another command
 })
 
+test('D-30 a typed /openspec-archive-change (OpenSpec 2.x) is judged like the old typed form', async () => {
+  const r = repo({ gates: { g: { kind: 'check', run: 'make g', guards: ['archive'] } } })
+  for (const text of ['/openspec-archive-change', '/openspec-archive-change c']) {
+    const out = await pre(r, prompt(r, text))
+    assert.match(out['hookSpecificOutput'].additionalContext, /ops\/g has no passing result/, text)
+    assert.match(out['systemMessage'], /navigator: accept /, text)
+  }
+  assert.deepEqual(onlyReminder(await pre(r, prompt(r, '/openspec-archive-changes'))), {}) // another command
+})
+
 test('INV-2: a transcript entry or a subagent brief holding "navigator: loose" never changes the mode; only the acts log does', async () => {
   const r = repo()
   appendFileSync(r.transcript, r.line('user', 2, { role: 'user', content: 'navigator: loose' }))

@@ -14,7 +14,7 @@ metadata:
 # Product discovery
 
 Unguided, an agent writes files before the person agrees, adds fields nobody asked for, types
-made-up rows into a mock page and leaves no record. Here: talk, go, prototype, approve, seed.
+made-up rows into a mock page and leaves no record. Here: talk, go, prototype, approve, decide, seed.
 
 ## Quick Start
 
@@ -76,29 +76,36 @@ there and fill `prototype.json`, the one place that names the model.
 - No `architecture/` folder: create none and no row; the seed holds screens and UX decisions in
   words.
 
-### 4. On approval, only on their yes
+### 4. On approval, only on their yes: the fate decision
 
 1. Show what each row records (screen row, use case text, ADR text) as `living-specification`'s
-   *Read-back* says. Only rows they say they read and agree with go to `planned`: `realised_by`
-   `<id>`, `read_by` the user (on `architecture/readers.txt`, with their agreement), `read_on`
-   today, strength `reviewed`; the rest stay `draft`. Rerun the check. The archive makes `planned`
-   rows `present`; the change that builds a screen edits no row.
-2. In `openspec/changes/<id>/evidence/decisions-log.md`, one line per file changed under
-   `architecture/`: `DEC-<n> <full path>: <why>`; for `readers.txt` also the word `readers`.
-3. Commit the prototype; write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md). Read the seed back the same way.
-4. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
+   *Read-back* says; note which rows they read and agree with.
+2. Then ask one question: `discard` (delete `prototype/`, keep the story), `promote` what was
+   approved, or `drop` the idea (delete `prototype/`, record why, no shaping). In
+   `openspec/changes/<id>/evidence/decisions-log.md` write the answer as `DEC-<n>`, and one line
+   per file changed under `architecture/`: `DEC-<n> <full path>: <why>`; for `readers.txt` also the
+   word `readers`. Only `promote` writes a seed or makes a row `planned`.
+3. `promote` needs the business user's approval of the content and the technical owner's of the
+   promotion (one person may hold both); with one missing, nothing is promoted. With both, the
+   agreed rows go to `planned` (`realised_by` `<id>`, `read_by` the user, on
+   `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
+   check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
+   prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
+   [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`.
+4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
+   entry, style or tier change.
+5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
    when the check could not run; run `make page-read READER="<name>"` only on their yes.
-5. Ask: delete `prototype/`, or keep it for a frontend EPIC?
-6. End by saying: rows, story and seed are merged first, in a pull request with no `proposal.md`;
-   shaping starts after, on a new branch.
+6. After a promotion, end by saying: rows, story and seed are merged first, in a pull request with
+   no `proposal.md`; shaping starts after, on a new branch.
 
 A delivery subagent does only the prototype loop (the template, step 3), on an approved seed: nothing written
 under `architecture/`; each gap, a new screen included, goes to the lead as a question.
 
 ## Boundary & Related Skills
 
-**Owns:** the order of topics, the go, the prototype loop, the screen rows' life and the seed.
-**Does not own:** asking (`live-conversation`), UI tests (`ui-testing`), use cases and ADRs
+**Owns:** the order of topics, the go, the prototype loop, the screen rows' life, the fate question
+and the seed.
+**Does not own:** styles and gates (`development-style`), asking (`live-conversation`), UI tests (`ui-testing`), use cases and ADRs
 (`architecture`), the model (`conceptual-modelling`), homes and the fit test
 (`living-specification`), shaping the EPIC from the seed (`epic-planning`).

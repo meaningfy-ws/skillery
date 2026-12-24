@@ -493,3 +493,12 @@ probes:
   # product-discovery (task 3.5): the brainstorm with the business user and the screens.
   - probe: "let's brainstorm the product with our business user and sketch the screens"
     expect: product-discovery
+  # development-style (task 1.5): one positive and two near misses.
+  - probe: "which development style should this repository take: engineered, prototype-first or low-code?"
+    expect: development-style
+  - probe: "the business user likes the prototype: can we build from it, or do we record the fate decision first?"
+    expect: development-style
+    near_miss_of: product-discovery
+  - probe: "this app will run on our low-code platform: choose how the repository is built, not how strict its checks are"
+    expect: development-style
+    near_miss_of: assurance-profile

@@ -12,7 +12,7 @@ from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
 SCHEMA_REL = "skills/guardrails/assets/schemas/agent.schema.yaml"
-_DOC = "docs/development/agent-template.md"
+_DOC = "docs/modules/ROOT/pages/development/agent-template.adoc"
 
 
 def _finding(rel: str, message: str, fix: str) -> Finding:

@@ -3,7 +3,9 @@
 ## Purpose
 A business user's story becomes a live prototype on the model's example instances, held by three
 gates, recorded as screen rows and handed to shaping as a seed.
+
 ## Requirements
+
 ### Requirement: The brainstorm writes nothing before the go
 The `product-discovery` skill SHALL run the brainstorm with the question rounds, read-back and words
 per role of `live-conversation`, citing it and restating none of them, and SHALL write the business
@@ -93,12 +95,17 @@ prototype SHALL load no other JSON file.
 - **THEN** validation fails, names the instance's file, and no JSON is written from it
 
 ### Requirement: The prototype lives in its own folder and leaves at exit
-The prototype SHALL live in `prototype/` at the project root on the change's branch, and at exit
-SHALL be either deleted or kept as the start of a later frontend EPIC (DEC-7).
+The prototype SHALL live in `prototype/` at the project root on the change's branch, and SHALL leave
+it by the fate decision: deleted on discard or drop; on promotion deleted, or the part the technical
+owner keeps named in the seed for a frontend EPIC (DEC-7).
 
 #### Scenario: The prototype has one home
 - **WHEN** a prototype is built for a change
 - **THEN** its code is under `prototype/` at the project root on that change's branch
+
+#### Scenario: A kept part is named
+- **WHEN** a promotion keeps part of the prototype
+- **THEN** the seed's fate decision names that part
 
 ### Requirement: Three gates guard the prototype code
 The prototype SHALL be guarded by its own scripts: a strict `tsc` type check, ESLint and Playwright,
@@ -130,50 +137,7 @@ The record schema in `quality/architecture-records/records.yaml` SHALL hold a sc
 `screens.csv` table with ids `SC-<n>`, the common record fields and a relation `serves` to use cases,
 which `check_records.py` checks and `render_records.py` renders. Each screen row SHALL cite at least
 one use case id (`UC-W<n>`, `UC-B<n>.<m>`), not scenario ids; UX decisions SHALL be recorded as ADRs
-(DEC-4, DEC-5). A screen row SHALL be `draft` until the user approves the prototype and `planned`
-from then, realised by the change that holds the seed and read by that user; it SHALL become `present`
-at the archive of the change it names, and a change that builds the screen SHALL NOT edit it. For each
-file it changes under `architecture/`, the skill SHALL write a line with a decision id and the file's
-path to the change's `evidence/decisions-log.md`, for `readers.txt` also with the word `readers`. Where
-the project records the reading of its architecture page, the skill SHALL ask the approving user to read
-the page and SHALL record the reading only on their word. In a project without an
-`architecture/` folder the skill SHALL create none and SHALL give the screens, each with its use case
-in words, and the UX decisions in the seed only, both headed "no records at this tier". A
-schema that lacks the class of a table present SHALL be a setup error, exit 2.
-
-#### Scenario: Approval makes the rows planned
-- **GIVEN** two draft screen rows
-- **WHEN** the user approves the prototype
-- **THEN** both are `planned`, with the change that holds the seed, the user's name and the date
-- **AND** the record check reports no finding for them
-
-#### Scenario: Each changed architecture file has its line
-- **GIVEN** an approval that changed `screens.csv` and added the user to `readers.txt`
-- **WHEN** the change's `evidence/decisions-log.md` is read
-- **THEN** one line names a decision id and the full path of `screens.csv`
-- **AND** another names a decision id, the full path of `readers.txt` and the word `readers`
-
-#### Scenario: The page reading waits for the user
-- **GIVEN** a project whose `Makefile` has the target `page-read`, and a user who approved the prototype
-  but has not said that they read the architecture page
-- **WHEN** the skill closes the approval
-- **THEN** it asks the user to read the page and records no reading
-
-#### Scenario: The archive makes a screen present
-- **GIVEN** a planned screen row realised by a change that has just been archived
-- **WHEN** the archive step for planned rows has run
-- **THEN** the row is `present`
-
-#### Scenario: No architecture folder, no record
-- **GIVEN** a Script-tier project without an `architecture/` folder
-- **WHEN** the user approves the prototype
-- **THEN** no `architecture/` folder is created
-- **AND** the seed's screen and UX sections are filled in words, headed "no records at this tier"
-
-#### Scenario: A schema older than the script is a setup error
-- **GIVEN** a `screens.csv` and a schema without the screen class
-- **WHEN** `make check-records` or `make records-rdf` runs
-- **THEN** it exits 2 with one line that says to raise `QUALITY_VERSION`
+(DEC-4, DEC-5).
 
 #### Scenario: A screen citing an unknown use case is rejected
 - **GIVEN** a screen row `SC-2` citing `UC-W9`, which no use case row carries
@@ -195,28 +159,89 @@ schema that lacks the class of a table present SHALL be a setup error, exit 2.
 - **WHEN** `make records-rdf` runs
 - **THEN** the Turtle holds one subject for `SC-1` with a triple to the IRI of `UC-W1`
 
-### Requirement: An approved prototype becomes a seed
-On the user's approval the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning`
-reads, holding: the approved story or its path; each screen with its `SC-` id and cited use case
-ids; the UX decisions' `ADR-` ids; each domain interface with its operations; the model classes and
-example instances used; each field the screens needed that the model lacks, sent to the fit test
-(`skills/living-specification/SKILL.md#fit-test-and-ride-along`); the prototype's commit; and the
-user's approval and date (DEC-10). The seed and the records SHALL be merged before the change has a
-`proposal.md`; a change that has one SHALL NOT be used for a new discovery.
+### Requirement: A screen row's status follows approval and archive
+A screen row SHALL be `draft` until a promotion at the fate decision and `planned` from then,
+realised by the change that holds the seed and read by that user; approving the prototype alone
+SHALL NOT change it. It SHALL become `present` at the archive of the change it names, and a change
+that builds the screen SHALL NOT edit it.
 
-#### Scenario: Discovery is merged before shaping
-- **GIVEN** an approved prototype whose rows and seed are on the change's branch
-- **WHEN** the user asks to shape the EPIC
-- **THEN** the branch is merged first, without a `proposal.md`, and shaping starts on a new branch
+#### Scenario: Approval makes the rows planned
+- **GIVEN** two draft screen rows the user has read and agreed with
+- **WHEN** the fate decision is promote, with both approvals
+- **THEN** both are `planned`, with the change that holds the seed, the user's name and the date
+- **AND** the record check reports no finding for them
+
+#### Scenario: The archive makes a screen present
+- **GIVEN** a planned screen row realised by a change that has just been archived
+- **WHEN** the archive step for planned rows has run
+- **THEN** the row is `present`
+
+### Requirement: Architecture changes are logged and the page reading is asked
+For each file it changes under `architecture/`, the skill SHALL write a line with a decision id and the file's
+path to the change's `evidence/decisions-log.md`, for `readers.txt` also with the word `readers`. Where
+the project records the reading of its architecture page, the skill SHALL ask the approving user to read
+the page and SHALL record the reading only on their word.
+
+#### Scenario: Each changed architecture file has its line
+- **GIVEN** an approval that changed `screens.csv` and added the user to `readers.txt`
+- **WHEN** the change's `evidence/decisions-log.md` is read
+- **THEN** one line names a decision id and the full path of `screens.csv`
+- **AND** another names a decision id, the full path of `readers.txt` and the word `readers`
+
+#### Scenario: The page reading waits for the user
+- **GIVEN** a project whose `Makefile` has the target `page-read`, and a user who approved the prototype
+  but has not said that they read the architecture page
+- **WHEN** the skill closes the approval
+- **THEN** it asks the user to read the page and records no reading
+
+### Requirement: A project without an architecture folder gets no records
+In a project without an `architecture/` folder the skill SHALL create none and, on a promotion, SHALL
+give the screens, each with its use case in words, and the UX decisions in the seed only, both headed
+"no records at this tier".
+
+#### Scenario: No architecture folder, no record
+- **GIVEN** a Script-tier project without an `architecture/` folder
+- **WHEN** the fate decision is promote, with both approvals
+- **THEN** no `architecture/` folder is created
+- **AND** the seed's screen and UX sections are filled in words, headed "no records at this tier"
+
+### Requirement: A schema without a present table's class is a setup error
+A schema that lacks the class of a table present SHALL be a setup error, exit 2.
+
+#### Scenario: A schema older than the script is a setup error
+- **GIVEN** a `screens.csv` and a schema without the screen class
+- **WHEN** `make check-records` or `make records-rdf` runs
+- **THEN** it exits 2 with one line that says to raise `QUALITY_VERSION`
+
+### Requirement: An approved prototype becomes a seed
+On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
+holding: the approved story or its path; each screen with its `SC-` id and cited use case ids; the UX
+decisions' `ADR-` ids; each domain interface with its operations.
 
 #### Scenario: The seed holds every section
-- **WHEN** the user approves the prototype
+- **WHEN** the prototype is promoted
 - **THEN** `inputs/seeds/prototype.md` exists and holds each of the listed sections
+
+### Requirement: The seed also holds the model used, the gaps, the commit and the approval
+On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
+holding: the model classes and example instances used; each field the screens needed that the model
+lacks, sent to the fit test (`skills/living-specification/SKILL.md#fit-test-and-ride-along`); the
+prototype's commit; the fate decision with its id, both approvals and the kept part; and the user's
+approval and date (DEC-10).
 
 #### Scenario: A field the model lacks goes to the fit test
 - **GIVEN** a screen field that no model class carries
 - **WHEN** the seed is written
 - **THEN** the field is listed in the seed as sent to the fit test of `living-specification`
+
+### Requirement: The discovery is merged before shaping
+The seed and the records SHALL be merged before the change has a `proposal.md`; a change that has one
+SHALL NOT be used for a new discovery.
+
+#### Scenario: Discovery is merged before shaping
+- **GIVEN** a promoted prototype whose rows and seed are on the change's branch
+- **WHEN** the user asks to shape the EPIC
+- **THEN** the branch is merged first, without a `proposal.md`, and shaping starts on a new branch
 
 ### Requirement: The stack lives in one reference
 The skill SHALL state its stack (React, Vite, shadcn) in one file of its `references/`, not in its
@@ -239,3 +264,16 @@ runs the skill otherwise (DEC-12).
 - **WHEN** the UX designer row of `team-and-briefs.md` is read
 - **THEN** it names `product-discovery` and not "the design skills"
 
+### Requirement: The session ends in the fate decision
+Once the user has approved the screens and records, the skill SHALL ask for the fate decision, one of
+discard the prototype, promote what was approved, or drop the idea, and SHALL record it with a
+decision id. It SHALL promote only with the business user's approval of the content and the technical
+owner's approval of the promotion, and SHALL set screen rows to `planned` only on a promotion.
+
+#### Scenario: Discard
+- **WHEN** the fate decision is discard
+- **THEN** `prototype/` is deleted, the story stays, and no seed is written
+
+#### Scenario: One approval is not a promotion
+- **WHEN** the business user approves the content and the technical owner has not approved
+- **THEN** no seed is written and no row becomes `planned`

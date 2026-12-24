@@ -1,0 +1,18 @@
+= ADR-0032: Project state lives in the repository
+:navtitle: ADR-0032 Project state
+
+== Context
+
+A rule the owner stated was saved to the CLI's own memory, not to the rulebook.
+
+== Decision
+
+From change `2026-11-15-rules-first-memory`, DEC-6:
+
+____
+*(owner, Q-1)*: Project state belongs in the spine and the repository's docs.
+____
+
+== Consequences
+
+The routing text says so. The hook does not deny `project` or `reference` notes, and existing notes are not moved.

@@ -1,0 +1,12 @@
+area: coding
+status: covered
+served_by:
+  agents:
+  - conceptual-modeller
+  skills:
+  - conceptual-modelling
+  - modelling-conventions
+  - linkml-engineering
+  - live-conversation
+  - formal-reasoning
+  - test-strategy

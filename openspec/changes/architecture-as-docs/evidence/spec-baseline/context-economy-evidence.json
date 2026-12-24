@@ -1,0 +1,53 @@
+{
+ "sentences": [
+  {
+   "text": "Keep every claim about the start-up cost of a session, or of a lever that cuts it, tied to a recorded measurement, and every start-up cut tied to a same-day before-and-after pair.",
+   "in_body": false
+  },
+  {
+   "text": "Created by archiving change `context-economy`, whose evidence folder is the first such record.",
+   "in_body": false
+  },
+  {
+   "text": "A claim about what a session start-up or a lever costs in tokens SHALL cite a file under `openspec/changes/archive/2026-12-17-context-economy/evidence/` or a later change's evidence folder that states its method, its first-call totals (`cache_creation + cache_read + input`) and what it did not prove.",
+   "in_body": true
+  },
+  {
+   "text": "a recommendation names a saving, such as connectors off or a path-scoped rule",
+   "in_body": false
+  },
+  {
+   "text": "it points to an evidence file that holds the measured totals and a \"Not proven\" list",
+   "in_body": false
+  },
+  {
+   "text": "A change that cuts the start-up load SHALL record, in one evidence file, the first-call total of each variant before and after the cut, measured the same day with the same command, model and settings, so that the only difference between the two runs of a pair is the cut itself.",
+   "in_body": true
+  },
+  {
+   "text": "the listed descriptions are shortened on a branch",
+   "in_body": false
+  },
+  {
+   "text": "the evidence file holds two first-call totals, one loading the base commit's `bundles/` and one loading the branch's, and their difference",
+   "in_body": false
+  },
+  {
+   "text": "the after run uses another model or another plugin set than the before run",
+   "in_body": false
+  },
+  {
+   "text": "the pair is not a proof and is run again",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Token-cost claims cite a recorded measurement",
+  "A start-up cut ships with its before-and-after pair"
+ ],
+ "scenarios": [
+  "A lever is recommended",
+  "The descriptions are cut",
+  "A pair differs in more than the cut"
+ ]
+}

@@ -5,7 +5,7 @@ The truth for <<PROJECT_NAME>> is the use cases in `architecture/use-cases/`, an
 
 - A `<name>/spec.md` with a marker line is a generated copy of `architecture/use-cases/<name>/spec.md`:
   edit the use case, then run `make specs-project`. `make check-specs` reports a copy that differs.
-- Deltas in `openspec/changes/<id>/specs/` merge **here** on `/opsx:archive`; then run
+- Deltas in `openspec/changes/<id>/specs/` merge **here** on `/openspec-archive-change`; then run
   `make specs-absorb CHANGE=<id>` to bring them into the use cases.
 - Anything under `.claude/` (incl. `MEMORY.md`) is a regenerable index, not authority.
 - Validate shape with `openspec validate --strict`.

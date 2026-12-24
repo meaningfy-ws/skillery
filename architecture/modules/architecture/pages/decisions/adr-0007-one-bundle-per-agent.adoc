@@ -1,0 +1,18 @@
+= ADR-0007: One bundle per agent
+:navtitle: ADR-0007 One bundle per agent
+
+== Context
+
+Every Claude Code plugin auto-discovered all the agents on top of the listed ones.
+
+== Decision
+
+From change `2026-10-26-single-source-distribution`, DEC-3:
+
+____
+An agent belongs to exactly one bundle, declared in `bundles.yaml`.
+____
+
+== Consequences
+
+The three existing agents move to `meaningfy-building`. A sibling change, `agent-authoring-standard`, makes this a lint rule.

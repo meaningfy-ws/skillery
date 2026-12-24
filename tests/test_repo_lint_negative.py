@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tools.repo_lint import lint
+from tools.repo_lint import contract, lint
 
 
 def _skill(root: Path, name: str, frontmatter_name: str | None = "USE_NAME", body: str = "body"):
@@ -130,6 +130,115 @@ def test_agent_in_one_bundle_passes(tmp_path):
 def test_broken_link_is_flagged(tmp_path):
     (tmp_path / "doc.md").write_text("see [x](missing-file.md)", encoding="utf-8")
     assert lint.broken_links(tmp_path)
+
+
+# ------------------------------------------------ AsciiDoc pages (architecture-as-docs D-13)
+_PAGES = "docs/modules/ROOT/pages"
+
+
+def _page(root: Path, rel: str, text: str) -> Path:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+def test_adoc_xref_to_a_missing_page_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "see xref:gone.adoc[x]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> gone.adoc"]
+
+
+def test_adoc_page_naming_a_dropped_agent_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "ask the implementer\n")
+    assert lint.orphan_agent_references(tmp_path) == [f"{_PAGES}/a.adoc references dropped agent 'implementer'"]
+
+
+def test_adoc_setup_page_may_name_a_dropped_agent(tmp_path):
+    _page(tmp_path, f"{_PAGES}/environment/setup.adoc", "ask the implementer\n")
+    assert lint.orphan_agent_references(tmp_path) == []
+
+
+def test_adoc_page_mentioning_a_removed_name_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "see MEANINGFY_PROMPT.md\n")
+    assert lint.orphan_path_mentions(tmp_path, ["MEANINGFY_PROMPT.md"])
+
+
+def test_adoc_page_is_a_duplicate_fact_candidate(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "we keep 80% coverage\n")
+    assert lint.duplicate_fact_candidates(tmp_path) == [f"[80% coverage] {_PAGES}/a.adoc"]
+
+
+@pytest.mark.parametrize("markdown, ok", [("[x](docs/modules/ROOT/pages/a.adoc)", True),
+                                          ("[x](docs/modules/ROOT/pages/a.adoc#part)", True),
+                                          ("[x](docs/modules/ROOT/pages/gone.adoc)", False)])
+def test_markdown_link_to_an_adoc_page(tmp_path, markdown, ok):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "= A\n\n== Part\n")
+    (tmp_path / "README.md").write_text(markdown, encoding="utf-8")
+    assert (lint.broken_links(tmp_path) == []) is ok
+
+
+_TARGET = """= Target
+
+[#verb-roster]
+== The verbs
+
+== Lifecycle — `skills` & *agents*
+
+== Lifecycle — `skills` & *agents*
+
+== Move to OpenSpec 2.4.2
+
+A [[inline-anchor]] here.
+
+----
+== Not a heading
+----
+"""
+
+
+@pytest.mark.parametrize("fragment", ["verb-roster", "lifecycle-skills-agents", "lifecycle-skills-agents-2",
+                                      "move-to-openspec-2-4-2", "inline-anchor"])
+def test_adoc_xref_to_an_anchor_the_page_has_passes(tmp_path, fragment):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"see xref:d/target.adoc#{fragment}[x]\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+@pytest.mark.parametrize("fragment", ["gone", "the-verbs", "not-a-heading", "target"])
+def test_adoc_xref_to_an_anchor_the_page_lacks_fails(tmp_path, fragment):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"see xref:d/target.adoc#{fragment}[x]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> d/target.adoc#{fragment}"]
+
+
+def test_adoc_in_page_reference_is_checked(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "== Here\n\n<<here,ok>> xref:#here[ok] <<gone,no>>\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> #gone"]
+
+
+def test_adoc_xref_across_components_and_relative(tmp_path):
+    _page(tmp_path, f"{_PAGES}/d/target.adoc", _TARGET)
+    _page(tmp_path, f"{_PAGES}/d/near.adoc", "xref:./target.adoc#verb-roster[x]\n")
+    _page(tmp_path, "architecture/modules/architecture/pages/index.adoc",
+          "xref:ROOT:d/target.adoc#verb-roster[x] xref:ROOT:d/target.adoc#nope[x]\n")
+    assert lint.broken_links(tmp_path) == [
+        "architecture/modules/architecture/pages/index.adoc -> ROOT:d/target.adoc#nope"]
+
+
+def test_adoc_code_and_comments_hold_no_links(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc",
+          "`+xref:gone.adoc[]+`\n// xref:gone.adoc[]\n----\nxref:gone.adoc[]\n----\n////\n<<gone,x>>\n////\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+def test_adoc_template_placeholder_is_no_reference(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "= <<PROJECT_NAME>>\n\nPython <<PYTHON_VERSION>>\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+def test_adoc_relative_link_to_a_missing_file_is_flagged(tmp_path):
+    _page(tmp_path, f"{_PAGES}/a.adoc", "link:gone.pdf[x] link:https://x.org/gone[y]\n")
+    assert lint.broken_links(tmp_path) == [f"{_PAGES}/a.adoc -> gone.pdf"]
 
 
 def test_too_long_skill_is_flagged(tmp_path):
@@ -342,6 +451,17 @@ def test_body_agnosticism_allowlisted_skill_passes(tmp_path):
     assert lint.body_agnosticism(tmp_path) == []
 
 
+def test_body_agnosticism_openspec_skill_invocation_is_flagged(tmp_path):
+    _skill(tmp_path, "cosmic-python", body="Run `/openspec-propose` first")
+    assert lint.body_agnosticism(tmp_path)
+
+
+def test_body_agnosticism_openspec_paths_pass(tmp_path):
+    body = "See skills/openspec-x/ and ../openspec-x, [runbook](docs/openspec-runbook.md) and /openspec-runbook.md"
+    _skill(tmp_path, "cosmic-python", body=body)
+    assert lint.body_agnosticism(tmp_path) == []
+
+
 def test_clean_fixture_passes_all(tmp_path):
     _skill(tmp_path, "cosmic-python")
     _skill(tmp_path, "project-setup")
@@ -467,7 +587,7 @@ def test_agent_contract_missing_refuses_is_flagged(tmp_path):
 
 def test_agent_body_cli_ism_is_flagged(tmp_path):
     assert _conforming(tmp_path, body=_GOOD_BODY + "\nWrite .claude/memory/x.md") == [
-        "agents/x.md: body has a CLI-specific (/opsx: or .claude/) reference"]
+        "agents/x.md: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference"]
 
 
 def _persona(root: Path, role_line: str, description: str) -> list[str]:
@@ -485,7 +605,7 @@ def test_agent_persona_form_is_checked(tmp_path):
                     "Radu the team lead runs an epic. Use when a PLAN is gated.") == []
     assert _persona(tmp_path, "You are the **Lawyer**. You draft.", good) == [
         "agents/x.md: role line must read 'You are **<Persona> the <role>**.' "
-        "(docs/development/agent-template.md)"]
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
     assert _persona(tmp_path, "You are **Ionuț the implementer**. You build.",
                     "Ionuț the implementer builds. Use when ready.") == [
         "agents/x.md: persona 'Ionuț' must be one capitalised ASCII word"]
@@ -516,19 +636,20 @@ def test_workflow_lead_finds_exactly_one_lead_per_workflow(tmp_path):
     wf = "skills/act/assets/workflows/act.workflow.json"
     _wf(tmp_path, "act", agents=["a"])
     assert lint.workflow_lead(tmp_path) == [
-        f"{wf}: has 0 lead agents (); exactly one is required (docs/development/workflows.md)"]
+        f"{wf}: has 0 lead agents (); exactly one is required (docs/modules/ROOT/pages/development/workflows.adoc)"]
     _worker(tmp_path, "a", "lead", "act")
     assert lint.workflow_lead(tmp_path) == []
     _worker(tmp_path, "b", "lead", "act")
     assert lint.workflow_lead(tmp_path) == [
-        f"{wf}: has 2 lead agents (a, b); exactly one is required (docs/development/workflows.md)"]
+        f"{wf}: has 2 lead agents (a, b); exactly one is required "
+        "(docs/modules/ROOT/pages/development/workflows.adoc)"]
 
 
 def test_workflow_lead_counts_a_scheduled_agent_only_with_a_human_session(tmp_path):
     _wf(tmp_path, "act", agents=["s"])
     _worker(tmp_path, "s", "scheduled", "act", "- **Input:** schedule: daily.\n")
     assert lint.workflow_lead(tmp_path)[0].endswith("has 0 lead agents (); exactly one is required "
-                                                    "(docs/development/workflows.md)")
+                                                    "(docs/modules/ROOT/pages/development/workflows.adoc)")
     # sales-agent's form: the trigger list wraps onto a second line
     _worker(tmp_path, "s", "scheduled", "act", "- **Input:** schedule: daily, weekly; or a\n  human session.\n")
     assert lint.workflow_lead(tmp_path) == []
@@ -545,7 +666,8 @@ def test_lead_whose_primary_skill_hosts_no_workflow_is_flagged(tmp_path):
     (tmp_path / "skills" / "know").mkdir(parents=True)
     _worker(tmp_path, "a", "lead", "know")
     assert lint.workflow_lead(tmp_path) == [
-        "agents/a.md: a lead agent's primary skill 'know' hosts no workflow (docs/development/agent-template.md)"]
+        "agents/a.md: a lead agent's primary skill 'know' hosts no workflow "
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
 
 
 def test_agent_persona_role_line_is_one_line(tmp_path):
@@ -594,7 +716,7 @@ def test_workflow_lead_input_bullet_stops_at_the_next_bullet_or_heading(tmp_path
            "You are **S the s**.\n\n## Dispatch contract\n- **Input:** daily.\n- Output: z.\n\n"
            "### Notes\nNever open a human session.\n")
     assert lint.workflow_lead(tmp_path)[0].endswith("has 0 lead agents (); exactly one is required "
-                                                    "(docs/development/workflows.md)")
+                                                    "(docs/modules/ROOT/pages/development/workflows.adoc)")
 
 
 def test_workflow_lead_edges_that_hold(tmp_path):
@@ -881,25 +1003,33 @@ def test_unknown_required_bundle_is_flagged(tmp_path):
     assert any("unknown bundle 'ghost'" in e for e in lint.bundle_requirements(tmp_path))
 
 
+_REGISTER = "docs/modules/ROOT/pages/development/index.adoc"
+
+
 def _register(tmp_path, rows):
-    (tmp_path / "docs" / "development").mkdir(parents=True, exist_ok=True)
-    table = "\n".join(f"| `{r}` | hand-written | t | — |" for r in rows)
-    (tmp_path / "docs" / "development" / "README.md").write_text(
-        f"# M\n\n## 8. Where things live\n\n| View | Kind | Source or topic | Rendered by |\n|---|---|---|---|\n{table}\n\n## 9. Done\n",
-        encoding="utf-8")
+    views = "".join(f"| `+{r}+`\n| hand-written\n| `bundles.yaml`\n| `make x`\n\n" if r.endswith("/**")
+                    else f"| `{r}`\n| hand-written\n| `bundles.yaml`\n| `make x`\n\n" for r in rows)
+    _page(tmp_path, _REGISTER, f"= M\n\n== 8. Where things live\n\n|===\n| View | Kind | Source or topic "
+                               f"| Rendered by\n\n{views}|===\n\n== 9. Done\n")
 
 
-def test_unregistered_doc_is_flagged(tmp_path):
-    _register(tmp_path, ["docs/development/README.md"])
-    (tmp_path / "docs" / "new-guide.md").write_text("x", encoding="utf-8")
-    assert lint.doc_register_complete(tmp_path) == ["docs/new-guide.md: not in the documentation register (docs/development/README.md §8)"]
+@pytest.mark.parametrize("name", ["new-guide.adoc", "new-guide.md"])
+def test_unregistered_doc_is_flagged(tmp_path, name):
+    _register(tmp_path, [_REGISTER])
+    (tmp_path / "docs" / name).write_text("x", encoding="utf-8")
+    assert lint.doc_register_complete(tmp_path) == [f"docs/{name}: not in the documentation register ({_REGISTER} §8)"]
 
 
 def test_folder_prefix_covers_nested_docs(tmp_path):
-    _register(tmp_path, ["docs/development/README.md", "docs/ai-sales/**"])
-    (tmp_path / "docs" / "ai-sales" / "x").mkdir(parents=True)
-    (tmp_path / "docs" / "ai-sales" / "x" / "y.md").write_text("x", encoding="utf-8")
+    _register(tmp_path, [_REGISTER, "docs/ai-sales/**"])
+    _page(tmp_path, "docs/ai-sales/x/y.adoc", "x")
     assert lint.doc_register_complete(tmp_path) == []
+
+
+def test_register_takes_views_from_the_first_column_only(tmp_path):
+    # `bundles.yaml` in the source column is not a view
+    _register(tmp_path, [_REGISTER])
+    assert lint._register_views(tmp_path) == [_REGISTER]
 
 
 # ------------------------------------------- use-case catalogue (restructure-and-evaluate D-14)
@@ -908,17 +1038,36 @@ _UC = {"id": "UC-W1", "title": "Vault work", "primary_actor": "the owner", "trig
        "status": "covered"}
 
 
-_UC_BODY = "\n\n".join(f"## {h}\n\nx" for h in lint.USE_CASE_SECTIONS)
+_UC_SPEC = "architecture/use-cases/vault-work/spec.md"
+_UC_FACTS = "architecture/use-cases/vault-work/catalogue.yaml"
 
 
-def _uc_repo(tmp_path, fm, name="UC-W1-vault-work.md", body=_UC_BODY):
+def _uc_spec(fm):
+    """The use case form: the facts the lint reads from the body (D-8)."""
+    out = [f"# {fm['id']} {fm['title']}", "## Purpose"]
+    if "trigger" in fm:
+        out.append(f"**Trigger:** {fm['trigger']}")
+    out += [f"**{h}:**\n\nx" for h in lint.USE_CASE_SECTIONS]
+    out += ["## Requirements", f"### Requirement: {fm['id']} {fm['title']}"]
+    if "success_guarantee" in fm:
+        out.append(f"The catalogue SHALL ensure that {fm['success_guarantee']}.")
+    if "primary_actor" in fm:
+        out.append(f"**Level:** White · **Primary actor:** {fm['primary_actor']} · **Scope:** x")
+    out += [f"#### Scenario: {fm['id']}.MS Main success\n- **GIVEN** p\n- **WHEN** 1. s\n- **THEN** g",
+            f"#### Scenario: {fm['id']}.E1a e\n- **WHEN** e\n- **THEN** h\n- **AND** minimal guarantee"]
+    return "\n\n".join(out) + "\n"
+
+
+def _uc_repo(tmp_path, fm, folder="vault-work", spec=None):
     (tmp_path / "facets.yaml").write_text(
         yaml.safe_dump({"facets": {"area": {"personal": "x"}}}), encoding="utf-8")
     if not (tmp_path / "skills" / "s").exists():
         _skill_fm(tmp_path, "s", {"name": "s", "description": "x"})
-    (tmp_path / "use-cases").mkdir(exist_ok=True)
-    (tmp_path / "use-cases" / name).write_text(
-        f"---\n{yaml.safe_dump(fm, sort_keys=False)}---\n\n{body}\n", encoding="utf-8")
+    home = tmp_path / "architecture" / "use-cases" / folder
+    home.mkdir(parents=True, exist_ok=True)
+    (home / "spec.md").write_text(_uc_spec(fm) if spec is None else spec, encoding="utf-8")
+    (home / "catalogue.yaml").write_text(yaml.safe_dump(
+        {k: v for k, v in fm.items() if k in ("area", "served_by", "status", "change")}), encoding="utf-8")
 
 
 def test_valid_use_case_passes(tmp_path):
@@ -931,21 +1080,49 @@ def test_use_case_unknown_area_is_flagged(tmp_path):
     assert any("area 'selling'" in e for e in lint.use_case_catalogue(tmp_path))
 
 
-def test_use_case_missing_field_is_flagged(tmp_path):
-    fm = {k: v for k, v in _UC.items() if k != "success_guarantee"}
-    _uc_repo(tmp_path, fm)
-    assert any("success_guarantee" in e for e in lint.use_case_catalogue(tmp_path))
+@pytest.mark.parametrize("field, where", [
+    ("primary_actor", _UC_SPEC), ("trigger", _UC_SPEC), ("success_guarantee", _UC_SPEC),
+    ("area", _UC_FACTS), ("served_by", _UC_FACTS), ("status", _UC_FACTS)])
+def test_use_case_missing_field_is_flagged(tmp_path, field, where):
+    _uc_repo(tmp_path, {k: v for k, v in _UC.items() if k != field})
+    assert lint.use_case_catalogue(tmp_path) == [f"{where}: missing '{field}'"]
 
 
-def test_use_case_id_must_match_file_name(tmp_path):
-    _uc_repo(tmp_path, _UC, name="UC-W2-vault-work.md")
-    assert any("does not match" in e for e in lint.use_case_catalogue(tmp_path))
+def test_use_case_without_its_title_line_is_flagged(tmp_path):
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace("# UC-W1 Vault work\n", "# Vault work\n", 1))
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_SPEC}: missing 'id'", f"{_UC_SPEC}: missing 'title'"]
+
+
+@pytest.mark.parametrize("folder", ["vault-work", "vault-work-use-case"])
+def test_use_case_folder_named_after_the_title_passes(tmp_path, folder):
+    _uc_repo(tmp_path, _UC, folder=folder)
+    assert lint.use_case_catalogue(tmp_path) == []
+
+
+def test_use_case_folder_must_match_title(tmp_path):
+    _uc_repo(tmp_path, _UC, folder="vault")
+    assert lint.use_case_catalogue(tmp_path) == [
+        "architecture/use-cases/vault/spec.md: folder does not match the title 'Vault work'"]
 
 
 def test_use_case_duplicate_id_is_flagged(tmp_path):
     _uc_repo(tmp_path, _UC)
-    _uc_repo(tmp_path, _UC, name="UC-W1-other.md")
+    _uc_repo(tmp_path, _UC, folder="vault-work-use-case")
     assert any("duplicate id" in e for e in lint.use_case_catalogue(tmp_path))
+
+
+@pytest.mark.parametrize("name", ["spec.md", "catalogue.yaml"])
+def test_use_case_folder_needs_both_files(tmp_path, name):
+    _uc_repo(tmp_path, _UC)
+    (tmp_path / "architecture" / "use-cases" / "vault-work" / name).unlink()
+    assert lint.use_case_catalogue(tmp_path) == [f"architecture/use-cases/vault-work: no {name}"]
+
+
+@pytest.mark.parametrize("text", ["a: [", "- a\n"])
+def test_use_case_unreadable_catalogue_is_flagged(tmp_path, text):
+    _uc_repo(tmp_path, _UC)
+    (tmp_path / _UC_FACTS).write_text(text, encoding="utf-8")
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_FACTS}: not a YAML mapping"]
 
 
 def test_use_case_unknown_served_by_name_is_flagged(tmp_path):
@@ -959,16 +1136,23 @@ def test_use_case_bad_status_is_flagged(tmp_path):
     assert any("status 'done'" in e for e in lint.use_case_catalogue(tmp_path))
 
 
-def test_use_case_missing_a_template_section_is_flagged(tmp_path):
-    # rebundle-by-activity group 11: every section of docs/development/use-case-template.md.
-    _uc_repo(tmp_path, _UC, body=_UC_BODY.replace("## Evidence\n\nx", ""))
-    assert lint.use_case_catalogue(tmp_path) == ["use-cases/UC-W1-vault-work.md: body has no '## Evidence'"]
+@pytest.mark.parametrize("cut, message", [
+    ("**Evidence:**", "no '**Evidence:**' block"),
+    ("**Brief Description:**", "no '**Brief Description:**' block"),
+    ("- **GIVEN** p", "no Preconditions (GIVEN)"),
+    (".MS Main success", "no Main Success Scenario (.MS)"),
+    (".E1a e", "no Extensions (.E)"),
+    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN)")])
+def test_use_case_missing_a_template_section_is_flagged(tmp_path, cut, message):
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace(cut, ""))
+    assert f"{_UC_SPEC}: {message}" in lint.use_case_catalogue(tmp_path)
 
 
-def test_use_case_body_needs_brief_and_no_lifted_sections(tmp_path):
-    _uc_repo(tmp_path, _UC, body="## Trigger\n\nx")
-    errs = lint.use_case_catalogue(tmp_path)
-    assert any("Brief Description" in e for e in errs) and any("'Trigger'" in e for e in errs)
+def test_use_case_catalogue_must_not_repeat_a_spec_fact(tmp_path):
+    _uc_repo(tmp_path, _UC)
+    facts = tmp_path / _UC_FACTS
+    facts.write_text(facts.read_text(encoding="utf-8") + "trigger: t\n", encoding="utf-8")
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_FACTS}: 'trigger' belongs in spec.md only"]
 
 
 # -------------------------------------------------- use-case coverage (rebundle-by-activity D-2)
@@ -993,28 +1177,30 @@ def test_coverage_is_silent_without_use_cases(tmp_path):
 
 
 # --------------------------------------- use-case changes on the register (rebundle-by-activity D-12)
-def _features(tmp_path, text="| Visual design | UC-W1 | `add-visual-design` |"):
-    (tmp_path / "docs").mkdir(exist_ok=True)
-    (tmp_path / "docs" / "future-features.md").write_text(text, encoding="utf-8")
+_FEATURES = "docs/modules/ROOT/pages/future-features.adoc"
+
+
+def _features(tmp_path, text="| Visual design | UC-W1 | `add-visual-design`"):
+    _page(tmp_path, _FEATURES, text)
 
 
 def test_missing_use_case_with_unregistered_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-ghost"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        "use-cases/UC-W1-vault-work.md: change 'add-ghost' is not in docs/future-features.md"]
+        f"{_UC_FACTS}: change 'add-ghost' is not in {_FEATURES}"]
 
 
 def test_partial_use_case_without_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "partial"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        "use-cases/UC-W1-vault-work.md: status 'partial' needs a change listed in docs/future-features.md"]
+        f"{_UC_FACTS}: status 'partial' needs a change listed in {_FEATURES}"]
 
 
 def test_registered_change_and_covered_use_case_pass(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-visual-design"})
-    _uc_repo(tmp_path, {**_UC, "id": "UC-W2"}, name="UC-W2-covered.md")
+    _uc_repo(tmp_path, {**_UC, "id": "UC-W2", "title": "Covered"}, folder="covered")
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == []
 
@@ -1054,8 +1240,8 @@ def test_unknown_top_level_folder_is_flagged(tmp_path):
     for d in ("skills", "docs", "spine", ".venv", "bundles"):
         (tmp_path / d).mkdir()
     assert lint.top_level_folders(tmp_path) == [
-        "spine/: not an allowed top-level folder (allowed: skills, agents, mods, use-cases, openspec, "
-        "docs, tools, tests, quality, .github, .claude-plugin)"]
+        "spine/: not an allowed top-level folder (allowed: skills, agents, mods, openspec, "
+        "docs, tools, tests, quality, architecture, .github, .claude-plugin)"]
 
 
 def test_mods_top_level_folder_is_allowed(tmp_path):
@@ -1197,9 +1383,9 @@ def test_shipped_lawyer_leads_the_contract_workflow(tmp_path):
 def test_lawyer_with_corpus_repository_first_loses_the_contract_lead(tmp_path):
     assert lint.workflow_lead(_lawyer_repo(tmp_path, swap=True)) == [
         "skills/contract-practice/assets/workflows/contract.workflow.json: has 0 lead agents (); exactly one "
-        "is required (docs/development/workflows.md)",
+        "is required (docs/modules/ROOT/pages/development/workflows.adoc)",
         "agents/lawyer.md: a lead agent's primary skill 'corpus-repository' hosts no workflow "
-        "(docs/development/agent-template.md)"]
+        "(docs/modules/ROOT/pages/development/agent-template.adoc)"]
 
 
 def test_shipped_lawyer_passes_persona_and_conformance():
@@ -1946,7 +2132,14 @@ def _tracked(root: Path, files: dict, links: dict | None = None, deleted: tuple 
     return root
 
 
-_RETIRED = "opencode is retired (docs/environment/opencode-retired.md)"
+_RETIRED = "opencode is retired (docs/modules/ROOT/pages/environment/opencode-retired.adoc)"
+
+
+def test_opencode_adoc_note_and_the_links_to_it_pass(tmp_path):
+    note = "docs/modules/ROOT/pages/environment/opencode-retired.adoc"
+    r = _tracked(tmp_path, {note: "opencode\n",
+                            "docs/modules/ROOT/nav.adoc": "** xref:environment/opencode-retired.adoc[]\n"})
+    assert lint.opencode_retired(r) == []
 
 
 def test_opencode_hit_outside_allow_list_names_path_and_line(tmp_path):
@@ -1964,6 +2157,12 @@ def test_opencode_in_the_captured_review_fixture_passes_but_not_beside_it(tmp_pa
     fixture = "tests/scenarios/meaningfy-building/epic-portfolio-review/review-f6274ee9/input/history.json"
     r = _tracked(tmp_path, {fixture: "opencode\n", fixture.replace("history", "other"): "opencode\n"})
     assert lint.opencode_retired(r) == [f"{fixture.replace('history', 'other')}:1: {_RETIRED}"]
+
+
+def test_opencode_in_a_decision_record_passes_but_not_in_another_architecture_page(tmp_path):
+    pages = "architecture/modules/architecture/pages"
+    r = _tracked(tmp_path, {f"{pages}/decisions/adr-0004-x.adoc": "opencode\n", f"{pages}/index.adoc": "opencode\n"})
+    assert lint.opencode_retired(r) == [f"{pages}/index.adoc:1: {_RETIRED}"]
 
 
 def test_opencode_path_match_reports_line_zero(tmp_path):
@@ -2142,3 +2341,110 @@ def test_oes_tc19_backticked_plugin_skill_name_is_read_whole(tmp_path):
 def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
     notes = ["| Note | `estimation` | | pref |"]
     assert _orch_repo(tmp_path, {"notes.md": notes}) == ["skill-orchestration: references/notes.md is not a bundle"]
+
+
+# ---- removed `/opsx:` commands (architecture-as-docs D-4) ----
+_GUIDE = "docs/modules/ROOT/pages/development/upgrading-to-5.adoc"
+
+
+def _opsx(root: Path, rel: str, text: str = "run /opsx:propose first\n") -> list[tuple]:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return [(f.file, f.line, f.message) for f in lint.no_opsx_commands(root).findings]
+
+
+@pytest.mark.parametrize("rel", ["skills/a/SKILL.md", "skills/a/scripts/s.sh", "agents/a.md",
+                                 "docs/bundles/b/README.md", "mods/navigator/README.md", "README.md",
+                                 "hooks.yaml", "dependencies.yaml"])
+def test_no_opsx_commands(tmp_path, rel):
+    assert _opsx(tmp_path, rel) == [(rel, 1, "`/opsx:propose` was removed by OpenSpec 2.0.0")]
+
+
+@pytest.mark.parametrize("rel", ["tests/test_x.py", "mods/navigator/hook.ts", "mods/navigator/lib/fixtures/o.jsonl",
+                                 "mods/navigator/hook-adapter.test.ts", "skills/session-retrospective/scripts/x.py",
+                                 "skills/a/node_modules/p/README.md", "openspec/specs/x/spec.md",
+                                 "CHANGELOG.md", "tools/repo_lint/lint.py"])
+def test_no_opsx_commands_exempt_path_passes(tmp_path, rel):
+    assert _opsx(tmp_path, rel) == []
+
+
+def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
+    text = ("=== Move to OpenSpec 2.4.2\n\n----\n# raise the pin\n----\n\n"
+            "==== The map\n\n`/opsx:apply`\n\n=== Next\n\n`/opsx:sync`\n")
+    assert _opsx(tmp_path, _GUIDE, text) == [(_GUIDE, 13, "`/opsx:sync` was removed by OpenSpec 2.0.0")]
+
+
+def test_no_opsx_commands_is_blocking():
+    rows = contract.load_registry(contract.REGISTRY)
+    assert [(r.level, r.due) for r in rows if r.id == "no_opsx_commands"] == [("blocking", None)]
+
+
+# ---- generated and skipped folders (architecture-as-docs D-5) ----
+def test_build_top_level_folder_is_generated(tmp_path):
+    (tmp_path / "build").mkdir()
+    assert lint.top_level_folders(tmp_path) == []
+
+
+@pytest.mark.parametrize("skipped", sorted(lint._SKIP_DIRS - {"bundles"}))  # docs/bundles/ is real docs
+def test_rules_walking_docs_skip_skipped_folders(tmp_path, skipped):
+    readme = tmp_path / "docs" / skipped / "x" / "README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("run /opsx:propose, see [gone](gone.md)\n", encoding="utf-8")
+    _register(tmp_path, ["docs/modules/**"])
+    assert lint.doc_register_complete(tmp_path) == []
+    assert lint.no_opsx_commands(tmp_path).findings == []
+    assert lint.broken_links(tmp_path) == []
+
+
+# ---------------------------------------- one source per record (architecture-as-docs INV-4, DEC-1)
+_TABLES = "architecture/modules/architecture/examples"
+
+
+def _single_source(root: Path, rel: str, text: str) -> list[tuple]:
+    for name, ident in (("use-cases", "UC-W1"), ("decisions", "ADR-0001"), ("drivers", "DR-2")):
+        _page(root, f"{_TABLES}/{name}.csv", f"id,title\n{ident},t\n")
+    _page(root, rel, text)
+    return [(f.file, f.line) for f in lint.record_single_source(root).findings]
+
+
+@pytest.mark.parametrize("name, text, line", [
+    ("a.adoc", "= T\n\n== ADR-0001: one bundle\n", 3),
+    ("a.adoc", "=== `UC-W1` Vault work\n", 1),
+    ("a.adoc", "|===\n| Id | Title\n\n| DR-2\n| speed\n|===\n", 4),
+    ("a.adoc", "|===\n| Id | Title\n| ADR-0001 | x\n|===\n", 3),
+    ("a.adoc", '[cols="1,1"]\n|===\n| x\n| y\n\n| xref:d.adoc[UC-W1]\n| z\n|===\n', 6),
+    ("a.md", "## DR-2 speed\n", 1),
+    ("a.md", "| Id | T |\n|---|---|\n| **ADR-0001** | x |\n", 3),
+])
+def test_page_defining_a_record_id_is_flagged(tmp_path, name, text, line):
+    rel = f"docs/modules/ROOT/pages/{name}"
+    assert _single_source(tmp_path, rel, text) == [(rel, line)]
+
+
+@pytest.mark.parametrize("text", [
+    "ADR-0001 and UC-W1 are cited, as DR-2 is.\n",
+    "== Why ADR-0001 holds\n",
+    "== UC-W12 is another id\n\n== DR-20\n",
+    "|===\n| Title | Id\n\n| speed\n| DR-2\n|===\n",
+    "----\n== ADR-0001\n----\n",
+])
+def test_page_citing_a_record_id_passes(tmp_path, text):
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) == []
+
+
+def test_generated_view_may_list_record_ids(tmp_path):
+    text = "= Use cases\n\n// GENERATED: by `make skill-inventory`.\n\n|===\n| Id | T\n\n| UC-W1\n| x\n|===\n"
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/use-cases.adoc", text) == []
+
+
+def test_partly_generated_page_is_hand_written(tmp_path):
+    text = "// GENERATED:bundle:summary\n// /GENERATED\n\n== ADR-0001\n"
+    assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) != []
+
+
+def test_single_source_reads_only_docs_and_is_silent_without_tables(tmp_path):
+    assert _single_source(tmp_path, "architecture/modules/architecture/pages/decisions/a.adoc", "== ADR-0001\n") == []
+    other = tmp_path / "other"
+    _page(other, "docs/a.adoc", "== ADR-0001\n")
+    assert lint.record_single_source(other).findings == []

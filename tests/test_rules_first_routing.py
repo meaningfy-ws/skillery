@@ -37,7 +37,7 @@ def _bullet(prefix):
     def place(text):
         out, inside = [], False
         for ln in text.splitlines():
-            if inside and (ln.startswith("- ") or not ln.strip()):
+            if inside and (ln.startswith(prefix[:2]) or not ln.strip()):  # the next bullet of the same mark
                 break
             if ln.startswith(prefix):
                 inside = True
@@ -49,7 +49,8 @@ def _bullet(prefix):
 
 # file, the place in it, how to cut the place out
 BINDINGS = [
-    ("docs/environment/global-prompt.md", "the bullet '- Your own rules'", _bullet("- Your own rules")),
+    ("docs/modules/ROOT/pages/environment/global-prompt.adoc", "the bullet '* Your own rules'",
+     _bullet("* Your own rules")),
     ("skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl", "the '.claude/' section", _section_after("## `.claude/`")),
     ("AGENTS.md", "the '- **Rules:**' line", _line_starting("- **Rules:**")),
 ]

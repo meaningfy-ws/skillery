@@ -77,3 +77,11 @@ checks:
     function: tools.repo_lint.checks.plan_shape:shape_kind
     requirement: C4
     level: blocking
+  - id: no_opsx_commands
+    function: tools.repo_lint.lint:no_opsx_commands
+    requirement: SK-4
+    level: blocking
+  - id: record_single_source
+    function: tools.repo_lint.lint:record_single_source
+    requirement: SY-2
+    level: blocking

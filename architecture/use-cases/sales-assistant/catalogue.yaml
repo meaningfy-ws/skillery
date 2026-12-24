@@ -1,0 +1,14 @@
+area: sales
+status: covered
+change: add-sales-bundle
+served_by:
+  agents:
+  - sales-agent
+  - adversarial-reader
+  skills:
+  - sales-operations
+  - sales-pipeline-custody
+  - sales-accounts
+  - sales-qualification
+  - sales-conversations
+  - guardrails

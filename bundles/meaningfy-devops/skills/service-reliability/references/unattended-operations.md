@@ -59,4 +59,4 @@ a time (a second trigger waits, then re-reads the state), and grants only: Prome
 dedicated read-only credential it holds itself (from Vaultwarden, never shown to the agent, never a
 shared admin credential), posts to `#infra-alerts` and `#operations`, issues and comments, and
 `workflow_dispatch` on the allow-listed operations. **No SSH key and no cloud token.** The full
-contract is in skillery's `docs/bundles/meaningfy-devops/devops-agents.md`.
+contract is in skillery's `docs/modules/ROOT/pages/bundles/meaningfy-devops/devops-agents.adoc`.

@@ -1,0 +1,18 @@
+= ADR-0033: An assurance-profile skill
+:navtitle: ADR-0033 Assurance profile
+
+== Context
+
+A one-off script and a critical service got the same checks, with no per-project choice.
+
+== Decision
+
+From change `2026-12-20-assurance-profile`, DEC-1:
+
+____
+`assurance-profile` is a new `policy` skill in `meaningfy-building` (owner decision 1).
+____
+
+== Consequences
+
+`project-setup` gets the flag, one interview row and the templates, and states no tier fact.

@@ -1,0 +1,656 @@
+{
+ "sentences": [
+  {
+   "text": "The catalogue holds one discipline for knowing how any work succeeds and how it fails, before the work starts: the `test-strategy` skill.",
+   "in_body": false
+  },
+  {
+   "text": "This capability covers what that skill owns (the loop, the definition of a test, the six questions, the five stances), the matrix that maps each activity family and question to the check that answers it, the inventory behind the matrix, and the proofs that keep them honest (inventory coverage, one home per fact, the trigger probes).",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL hold one skill, `test-strategy` in `meaningfy-core`, that owns the loop every activity follows (state how the work succeeds and how it fails before doing it, do it, challenge it against those criteria, decide, revise), the definition of a test (a criterion agreed before the work, a pass or fail result, and its evidence), the six questions (`VAL`, `VER`, `ADQ`, `ROB`, `CLR`, `RSK`) and the five stances (verifier, validator, adversary, cold reader, checker) (EPIC DEC-1..DEC-4, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "Other skills SHALL cite these, not restate them.",
+   "in_body": true
+  },
+  {
+   "text": "a contributor asks what counts as a test for a contract review",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` defines it, and `contract-practice` states no competing definition",
+   "in_body": false
+  },
+  {
+   "text": "a reviewer reports \"this section feels weak\" with no criterion",
+   "in_body": false
+  },
+  {
+   "text": "the skill's rule turns it into a criterion or records it as an opinion, not as a failed test",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` SHALL have one reference per activity family (software, documentation, DevOps, UI, shaping, modelling, architecture, generic writing), each a table of question, check with its id, technique owner, tool, moment, decided by (a person for every `VAL` row) and status `exists`, `gap` or `accepted`, with at least one row for each of the six questions; a `gap` row SHALL name the EPIC expected to fill it or \"none yet\", and an `accepted` row SHALL state why the gap is left open.",
+   "in_body": true
+  },
+  {
+   "text": "A closed family (requirement *A closed family stays closed*) SHALL hold no `gap` row.",
+   "in_body": true
+  },
+  {
+   "text": "A `cross-cutting` reference with the same columns MAY hold checks that apply to every family; it is exempt from the six-question rule (DEC-6, design D-2; activity-test-profiles DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "the UI family is read",
+   "in_body": false
+  },
+  {
+   "text": "its file lists the six questions, each with a check or a `gap` row naming its EPIC",
+   "in_body": false
+  },
+  {
+   "text": "the documentation family is read after it was closed",
+   "in_body": false
+  },
+  {
+   "text": "its file lists the six questions, each with a check or an `accepted` row stating why the gap is left open",
+   "in_body": false
+  },
+  {
+   "text": "Every check found in the catalogue SHALL appear in `references/inventory.md` with an id `CHK-<n>` (an unpadded number), and every id SHALL be cited by at least one family file or the `cross-cutting` reference; `make validate` SHALL fail on an uncited or an undefined id, and on a family file without a row for one of the six questions (DEC-12, design D-7).",
+   "in_body": true
+  },
+  {
+   "text": "`inventory.md` defines `CHK-7` and no family file nor `cross-cutting.md` cites it",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming `CHK-7`",
+   "in_body": false
+  },
+  {
+   "text": "`devops.md` has no row for `ROB`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming `devops.md` and `ROB`",
+   "in_body": false
+  },
+  {
+   "text": "`software.md` cites `CHK-99` and the inventory has no such id",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming `software.md` and `CHK-99`",
+   "in_body": false
+  },
+  {
+   "text": "A family file SHALL name the owning skill of each technique and SHALL NOT restate its steps; each owning skill SHALL carry one line naming the questions it answers in the matrix (DEC-5, DEC-8, design D-8).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor looks for how to write a property test",
+   "in_body": false
+  },
+  {
+   "text": "`software.md` points to `cosmic-python`'s testing checklist, which holds the rule",
+   "in_body": false
+  },
+  {
+   "text": "The skill's Quick Start SHALL take a non-code activity (a LinkedIn post) through the loop: its success and failure stated first, then the checks taken from the `generic-writing` matrix, each citing its row (DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "an agent is asked to write a LinkedIn post and loads `test-strategy`",
+   "in_body": false
+  },
+  {
+   "text": "it states how the post succeeds and fails before drafting, and runs the checks the `generic-writing` rows name",
+   "in_body": false
+  },
+  {
+   "text": "`tests/trigger_probes.yaml` SHALL hold two positive probes for `test-strategy` and near-miss probes against `clarity-gate`, `bdd-gherkin`, `technical-writing` and `meaningfy-code-review` (DEC-12).",
+   "in_body": true
+  },
+  {
+   "text": "the probe \"write Gherkin scenarios for this acceptance criterion\" is evaluated",
+   "in_body": false
+  },
+  {
+   "text": "it expects `bdd-gherkin`, as a near-miss of `test-strategy`",
+   "in_body": false
+  },
+  {
+   "text": "The software matrix SHALL hold an `ADQ` row for the test suite audit, owned by `test-suite-care` (the UI matrix row is deferred with stage 2, design D-43).",
+   "in_body": true
+  },
+  {
+   "text": "The rows of the testing checklist SHALL name the developer's lanes among their moments.",
+   "in_body": true
+  },
+  {
+   "text": "The matrix's questions, stances and columns SHALL NOT change (test-suite-care DEC-9; design D-13).",
+   "in_body": true
+  },
+  {
+   "text": "someone reads the software matrix for the adequacy of the tests",
+   "in_body": false
+  },
+  {
+   "text": "a row names the test suite audit, its owner `test-suite-care` and \"the developer\" as the one who decides",
+   "in_body": false
+  },
+  {
+   "text": "The UI family file SHALL name `ui-testing` as the technique owner of its `VER`, `ROB`, `ADQ` and `RSK` rows, with `ADQ` held by the broken-screen check and `RSK` by the browser and device matrix, each with its own check id in the inventory; `CHK-58` SHALL point to `ui-testing` (DEC-3, DEC-4, design D-7).",
+   "in_body": true
+  },
+  {
+   "text": "someone reads the `ADQ` row of the UI matrix",
+   "in_body": false
+  },
+  {
+   "text": "it names the broken-screen check, its id, the owner `ui-testing` and status `exists`",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` SHALL state, once, that a test run whose result is already known is not run, and that the next gate which runs that test anyway is its evidence.",
+   "in_body": true
+  },
+  {
+   "text": "A non-test check (lint, types, architecture, docs) MAY be re-run, because it is cheap.",
+   "in_body": true
+  },
+  {
+   "text": "Its *Before you hand over* rows SHALL re-run only the checks whose result is now uncertain.",
+   "in_body": true
+  },
+  {
+   "text": "`epic-delivery` SHALL apply the principle and cite it, never restate it (epic-delivery-test-gates DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "a check's last run was green and nothing it reads has changed in a way that could change the outcome",
+   "in_body": false
+  },
+  {
+   "text": "it is not re-run, and the next scheduled gate is its evidence",
+   "in_body": false
+  },
+  {
+   "text": "a formatting fix follows a green lint run",
+   "in_body": false
+  },
+  {
+   "text": "lint may be re-run, and no test is",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` SHALL state the gate ladder once, in `references/software.md`.",
+   "in_body": true
+  },
+  {
+   "text": "It has four rungs: the narrow check (the builder, each edit, the edited test file and lint, unqueued); the task gate (the builder, once per task, the selected tests plus the non-test checks, unqueued except its fast-lane fallback); the seed (the lead, at stage start, in the background, queued); the full gates (the lead, once per stage and once after the fix pass, queued; where the repository's merge policy makes CI the full run, the one after the fix pass is CI's).",
+   "in_body": true
+  },
+  {
+   "text": "Heavy lanes SHALL queue where the project has the queue (`rdf_persistence_test_control.run_queue`, one lock per user); narrow runs and CI SHALL NOT.",
+   "in_body": true
+  },
+  {
+   "text": "The ladder SHALL cite *When a check runs* and not restate it, and `epic-delivery` SHALL cite the rungs and never restate them (test-gate-ladder DEC-1, DEC-2, DEC-7; delivery-economy DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a builder reads the ladder before editing",
+   "in_body": false
+  },
+  {
+   "text": "it runs the edited test file and lint per edit, and the task gate once per task, and neither takes the queue",
+   "in_body": false
+  },
+  {
+   "text": "a lead starts a stage that builders will follow",
+   "in_body": false
+  },
+  {
+   "text": "the ladder gives it the seed in the background and the full gates once before the PR and once after the fix pass, both through the queue where the project has one",
+   "in_body": false
+  },
+  {
+   "text": "the repository's merge policy is `merge-on: ci` with `ci-lanes: all`",
+   "in_body": false
+  },
+  {
+   "text": "the ladder gives the lead no local full gates after the fix pass",
+   "in_body": false
+  },
+  {
+   "text": "CI runs a heavy lane",
+   "in_body": false
+  },
+  {
+   "text": "the ladder says it does not queue",
+   "in_body": false
+  },
+  {
+   "text": "a reader looks for the rung table in `epic-delivery`",
+   "in_body": false
+  },
+  {
+   "text": "`stage-loop.md` step 2 cites `test-strategy` `references/software.md`, *The gate ladder*, and has no table of its own",
+   "in_body": false
+  },
+  {
+   "text": "The seed rung SHALL state two facts of pytest-testmon 2.4.0, and no other skill SHALL state them: with `-m` or `-k`, testmon turns selection off unless `--testmon-forceselect` is set; beside pytest-cov with branch coverage on, it raises `TestmonException` and records nothing, so the seed runs without coverage, as its own run (test-gate-ladder DEC-3, DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a seed or a selection run passes `-m \"unit or feature\"`",
+   "in_body": false
+  },
+  {
+   "text": "the rung says it also needs `--testmon-forceselect`, or testmon selects nothing",
+   "in_body": false
+  },
+  {
+   "text": "someone proposes recording the selection data in the full gates' coverage run",
+   "in_body": false
+  },
+  {
+   "text": "the rung says testmon 2.4.0 aborts there with `TestmonException` and records nothing, so the seed stays a run of its own without coverage",
+   "in_body": false
+  },
+  {
+   "text": "a skill other than `test-strategy` states `--testmon-forceselect` or `TestmonException`",
+   "in_body": false
+  },
+  {
+   "text": "`tests/test_test_strategy.py` fails and names the file",
+   "in_body": false
+  },
+  {
+   "text": "The inventory of `test-strategy` SHALL hold one `CHK-<n>` for each of: the wider Ruff selection, the Meaningfy Semgrep rules, the ls-lint and checkmake checks, the import-contract check and the tester's stateful and contract-driven methods.",
+   "in_body": true
+  },
+  {
+   "text": "The software family file SHALL cite each with status `exists`, and SHALL hold no row with status `gap → B`.",
+   "in_body": true
+  },
+  {
+   "text": "The mutation row (`ADQ`, whether the tests bite) SHALL have status `accepted`, with the reason that the weekly mutation runs were dropped.",
+   "in_body": true
+  },
+  {
+   "text": "A row SHALL point to the \"Checked by\" column of the `cosmic-python` catalogue for the per-rule detail and SHALL NOT list rules (harden-checks-and-tests DEC-2, DEC-14, D-35).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor looks up `ADQ` in the software family file",
+   "in_body": false
+  },
+  {
+   "text": "the mutation row has status `accepted` and states that the weekly mutation runs were dropped",
+   "in_body": false
+  },
+  {
+   "text": "the software family file holds a row with status `gap → B`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the row",
+   "in_body": false
+  },
+  {
+   "text": "a contributor looks up the static rules in the software family file",
+   "in_body": false
+  },
+  {
+   "text": "the row points to the catalogue's \"Checked by\" column and holds no rule list",
+   "in_body": false
+  },
+  {
+   "text": "For the documentation and shaping families, a check SHALL be added only where a recorded failure exists that it would have caught, one technique or tool per gap, in the skill that owns the activity.",
+   "in_body": true
+  },
+  {
+   "text": "Once a family is closed, each of its matrix rows SHALL have the status `exists` or `accepted`, and an `accepted` row SHALL state why (activity-test-profiles DEC-2, DEC-6, DEC-7, DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "the shaping stage's survey records a PLAN whose invariant missed a write path, found only by the tester after the stage was built",
+   "in_body": false
+  },
+  {
+   "text": "the stage adds the invariants technique to `epic-planning`, with a worked example showing it catching that failure, and the row becomes `exists`",
+   "in_body": false
+  },
+  {
+   "text": "a stage's survey finds no failure for a gap row of its family",
+   "in_body": false
+  },
+  {
+   "text": "no check is added, and the row becomes `accepted` with the reason and the sources searched",
+   "in_body": false
+  },
+  {
+   "text": "a stage's survey records no failure for any gap row of its family",
+   "in_body": false
+  },
+  {
+   "text": "the stage ships only the survey record and the `accepted` rows, and edits no skill other than the family's rows in `test-strategy`",
+   "in_body": false
+  },
+  {
+   "text": "When the developer takes a family out of the EPIC that a `gap` row names, the row SHALL become `accepted`, decided by the developer, with a reason that says it was not surveyed, names the EPIC and the date, and says that an issue recording a failure reopens it; no survey SHALL be needed for it (activity-test-profiles DEC-3, DEC-9; design D-53).",
+   "in_body": true
+  },
+  {
+   "text": "the DevOps family leaves `activity-test-profiles` with its `ADQ` row still `gap → C`",
+   "in_body": false
+  },
+  {
+   "text": "the row becomes `accepted` with a reason naming the EPIC, the date and \"not surveyed\", and no row in `devops.md` names C",
+   "in_body": false
+  },
+  {
+   "text": "A change that fills a family's `gap` rows, or accepts them after a survey, SHALL keep the survey in its `evidence/` folder: the rows, the failures found with their sources, the sources searched, and one decision per gap row and per candidate check, `fill` or `accept`; the developer SHALL confirm the decisions before a check is written.",
+   "in_body": true
+  },
+  {
+   "text": "A tool's findings SHALL count as a failure only for a rule the developer marks as worth fixing (activity-test-profiles DEC-3, DEC-7; design D-5, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "a tool's run on a real docs tree produces findings and the developer marks none of its rules as worth fixing",
+   "in_body": false
+  },
+  {
+   "text": "the tool is not adopted, its `gap` row becomes `accepted`, and the run's summary stays in `evidence/`",
+   "in_body": false
+  },
+  {
+   "text": "a diff adds a check whose decision line names no failure id",
+   "in_body": false
+  },
+  {
+   "text": "the checker reports it and the check is removed before the PR",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` SHALL fail when a closed family's file holds a row whose status is not exactly `exists` or `accepted`, or an `accepted` row without a reason.",
+   "in_body": true
+  },
+  {
+   "text": "A family is closed when its file is in the list of closed families that the tests of `test-strategy` hold.",
+   "in_body": true
+  },
+  {
+   "text": "A closed family SHALL stay gap-free: a failure found later SHALL be recorded as an issue, and the change that takes the issue reopens the row (design D-11, D-30).",
+   "in_body": true
+  },
+  {
+   "text": "a later change adds a `gap → D` row to `documentation.md`, which is a closed family",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming `documentation.md` and the row",
+   "in_body": false
+  },
+  {
+   "text": "A tool SHALL be adopted as a check of a family only after one recorded run on a real tree of the kind it will check.",
+   "in_body": true
+  },
+  {
+   "text": "The run SHALL be read-only, and its summary, kept in the change's `evidence/` folder, SHALL name no host, address, client, person or secret path.",
+   "in_body": true
+  },
+  {
+   "text": "A tool that found nothing to read SHALL be recorded as not run and SHALL NOT be adopted (activity-test-profiles DEC-7; design D-7, D-17).",
+   "in_body": true
+  },
+  {
+   "text": "Vale is run on skillery's `docs/` with the candidate packages",
+   "in_body": false
+  },
+  {
+   "text": "the tree is unchanged afterwards, and `evidence/toolrun-vale.md` holds the version, the command, counts per rule and three examples per rule",
+   "in_body": false
+  },
+  {
+   "text": "a candidate tool finds no file of the kind it checks in the tree",
+   "in_body": false
+  },
+  {
+   "text": "its summary says so, and the tool is not adopted",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy`'s `references/generic-writing.md` SHALL hold, for each of the four profiles (offer, contract, public post, and message, which covers sales messages), one `VAL` row for the criteria stated before drafting, decided by the owner, and one `ROB` row for the adversarial reader, each with status `exists`, the profile's check id defined in `references/inventory.md`, and the owning skill as technique owner (`proposal-writing`, `contract-practice`, `meaningfy-voice`, `executive-communication`, in that order; design D-38).",
+   "in_body": true
+  },
+  {
+   "text": "Every `ROB` row SHALL name, as its tool, a fresh subagent briefed per `guardrails`.",
+   "in_body": true
+  },
+  {
+   "text": "The `ADQ` row of that file on whether the writing checks would catch a bad piece SHALL have status `accepted`, with the reason that this work is assessed and reviewed, not tested (DEC-11), and no row of the file SHALL have a `gap` status that names `generic-task-test-profiles`.",
+   "in_body": true
+  },
+  {
+   "text": "No row SHALL name a reader's role.",
+   "in_body": true
+  },
+  {
+   "text": "Where `test-strategy`'s SKILL.md or the head of `generic-writing.md` quotes one of these rows or its status, the quotation SHALL agree with the row.",
+   "in_body": true
+  },
+  {
+   "text": "The profiles SHALL add no question, stance or column to the matrix (generic-task-test-profiles DEC-5, DEC-6; test-strategy DEC-5, DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a contributor reads the `ROB` rows of `generic-writing.md`",
+   "in_body": false
+  },
+  {
+   "text": "one row names `contract-practice` as technique owner and a subagent briefed per `guardrails` as the tool, with status `exists`",
+   "in_body": false
+  },
+  {
+   "text": "a `ROB` row of `generic-writing.md` names `executive-communication` and that skill has no `## Review profile` section",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the skill",
+   "in_body": false
+  },
+  {
+   "text": "`generic-writing.md` has no `ROB` row with status `exists` that names `meaningfy-voice`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming `meaningfy-voice` and `ROB`",
+   "in_body": false
+  },
+  {
+   "text": "a contributor reads the six questions in `test-strategy`'s SKILL.md, column *Example in a post*",
+   "in_body": false
+  },
+  {
+   "text": "the `ROB` example is the adversarial reader's read and the `ADQ` example says the gap is `accepted`, as the rows of `generic-writing.md` do",
+   "in_body": false
+  },
+  {
+   "text": "a file under `skills/test-strategy/` names a reader's role (\"sceptical buyer\", \"opposing counsel\", \"stranger scrolling\", \"busy recipient\")",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` SHALL state three rules beside the gate ladder, once: the seed runs only where builders will run the selection it records; a seed that passed on the commit being gated is that commit's unit and feature result, so no other run of those lanes is needed before the full gates; and the full gates are one `make check-all`, never that and its lanes again by hand (DEC-5, D-8).",
+   "in_body": true
+  },
+  {
+   "text": "no builder will run `make test-changed` in the stage",
+   "in_body": false
+  },
+  {
+   "text": "the rule says not to seed",
+   "in_body": false
+  },
+  {
+   "text": "the seed passed on a commit and nothing changed since",
+   "in_body": false
+  },
+  {
+   "text": "its result stands for the unit and feature lanes and `make test-fast` is not run",
+   "in_body": false
+  },
+  {
+   "text": "`make check-all` passed",
+   "in_body": false
+  },
+  {
+   "text": "`make test-unit` and `make test-feature` are not run on the same commit",
+   "in_body": false
+  },
+  {
+   "text": "`test-strategy` SHALL state that a pass holds only for the object checked (the inputs, the content and the step), that a report names that object and what is not covered, and that checks not run, refused, fallen back or timed out are counted apart from passes.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL be the one home of this rule; other skills SHALL cite it or state only their own step (`evidence-scope` DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "wording was revised until 20 of 20 queries passed and someone asks whether it works",
+   "in_body": false
+  },
+  {
+   "text": "the agent says the 20 queries were used for tuning and asks for queries its author has not seen",
+   "in_body": false
+  },
+  {
+   "text": "our tool and a trusted tool disagree on an input, and the specification supports ours",
+   "in_body": false
+  },
+  {
+   "text": "the agent settles it by the specification, against the reference, and keeps the case as a test",
+   "in_body": false
+  },
+  {
+   "text": "a check exits 0 and its output is empty or lacks expected rows",
+   "in_body": false
+  },
+  {
+   "text": "the agent counts it as not run, not as a pass",
+   "in_body": false
+  },
+  {
+   "text": "a subagent reports a typo fix",
+   "in_body": false
+  },
+  {
+   "text": "its report has at most 16 lines and asks for no further run, split or review",
+   "in_body": false
+  },
+  {
+   "text": "`references/check-scope.md` SHALL hold one table with, per activity, what a pass covers, what it misses, the cheapest second check and its owner.",
+   "in_body": true
+  },
+  {
+   "text": "Every `CHK-` id in it SHALL be defined in `references/inventory.md`.",
+   "in_body": true
+  },
+  {
+   "text": "Where no check exists the row SHALL say \"gap\"; it SHALL NOT invent one.",
+   "in_body": true
+  },
+  {
+   "text": "the table cites a `CHK-` id that `inventory.md` does not define",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the id",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One discipline, stated once",
+  "Every activity family has a matrix",
+  "The matrix covers every check the catalogue has",
+  "Techniques stay with their owners",
+  "A non-code activity uses the skill",
+  "The skill's trigger is proven against its neighbours",
+  "The matrix names the audit of a test suite",
+  "The UI matrix has no open gap",
+  "A check runs only when its result is uncertain",
+  "The gate ladder names each rung's owner and queue",
+  "The seed's testmon traps are stated once",
+  "The software rows name the static and import-contract checks",
+  "A family's gaps are filled from recorded failures or accepted",
+  "A gap row left by its EPIC is accepted",
+  "A family's failures come from a recorded survey",
+  "A closed family stays closed",
+  "A tool is adopted only after a run on a real tree",
+  "The generic-writing matrix holds the profiles as rows",
+  "A run that is already paid for is not repeated",
+  "A pass names what it covers",
+  "Each activity names what its pass misses"
+ ],
+ "scenarios": [
+  "Looking up what a test is",
+  "A review finding without a criterion",
+  "A family with no checks today",
+  "A closed family",
+  "A check left out of the matrix",
+  "A family without a robustness row",
+  "A family file cites an unknown check",
+  "The Python testing checklist",
+  "Writing a post",
+  "A Gherkin request",
+  "Which check says a suite is worth its cost",
+  "Who checks that UI scenarios catch a broken screen",
+  "A certain result",
+  "A cheap non-test check",
+  "A builder's runs",
+  "The lead's runs",
+  "CI is the full run after the fix pass",
+  "CI",
+  "One home for the rungs",
+  "A seed filtered by marker",
+  "A seed folded into the coverage run",
+  "A copy elsewhere",
+  "Do the tests bite",
+  "A gap left behind",
+  "Which rule does Semgrep check",
+  "A gap with a recorded failure",
+  "A gap without a failure",
+  "A stage with no failure at all",
+  "A family that left the EPIC",
+  "A candidate tool with only noise",
+  "A check proposed without a failure",
+  "A gap row added later",
+  "Vale on the docs tree",
+  "A tool with nothing to read",
+  "Looking up the check for a contract",
+  "A row whose owning skill holds no profile",
+  "An owning skill without its rows",
+  "The skill's example for a post",
+  "A role written into test-strategy",
+  "A stage the lead does alone",
+  "A seed on the gated commit",
+  "Lanes by hand after the full gate",
+  "A score on the cases used for tuning",
+  "A trusted reference that is wrong",
+  "A clean exit with nothing in it",
+  "A one-line fix",
+  "An id that the inventory does not define"
+ ]
+}

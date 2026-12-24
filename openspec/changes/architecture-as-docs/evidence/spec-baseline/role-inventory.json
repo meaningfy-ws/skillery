@@ -1,0 +1,462 @@
+{
+ "sentences": [
+  {
+   "text": "One data file, `skills/guardrails/assets/role-inventory.json`, states per role what an agent may use: model, effort, tools, rules activity and guard patterns.",
+   "in_body": false
+  },
+  {
+   "text": "The lint holds each catalogue agent to its row, the role and activity tables are rendered from it, hooks find a call's role from its agent type, and one audit shows how subagents ran.",
+   "in_body": false
+  },
+  {
+   "text": "Created by `agent-runtime`; the rules that act on spawns, bypasses and kills are added by `role-rules`.",
+   "in_body": false
+  },
+  {
+   "text": "`skills/guardrails/assets/role-inventory.json` SHALL be the one source, per role, of the model, the effort, the agents that have the role, the tools an agent may list, the rules activity, how a spawn names it, the command families that may use the sandbox bypass and the commands that are denied.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL hold rows for the agents that are not ours: `general-purpose`, `Explore` and forks.",
+   "in_body": true
+  },
+  {
+   "text": "Another change MAY add entries and rows; a new key SHALL be a logged change of this capability (DEC-12, DEC-17, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "`delivery-economy` adds an entry with `id`, `match` and `message` to `roles.builder.deny_commands`",
+   "in_body": false
+  },
+  {
+   "text": "the schema check passes and no code changes",
+   "in_body": false
+  },
+  {
+   "text": "A hook SHALL take a call with neither `agent_id` nor `agent_type` as the role `lead`.",
+   "in_body": true
+  },
+  {
+   "text": "Otherwise it SHALL look up `agent_type`, without the prefix of a bundle of this catalogue, in the `agents` lists, and SHALL take an agent that no row names, or that another plugin provides, as `unlisted`.",
+   "in_body": true
+  },
+  {
+   "text": "An agent name SHALL stand in the `agents` list of one role only.",
+   "in_body": true
+  },
+  {
+   "text": "A builder SHALL be a call that has an `agent_id` and the role `builder` (D-6, INV-1).",
+   "in_body": true
+  },
+  {
+   "text": "a session started with `--agent ops-watch` runs a command, so the call has an `agent_type` and no `agent_id`",
+   "in_body": false
+  },
+  {
+   "text": "its role is `watch`",
+   "in_body": false
+  },
+  {
+   "text": "a hook receives a call with an `agent_id` and the `agent_type` `meaningfy-building:implementer`",
+   "in_body": false
+  },
+  {
+   "text": "its role is `builder`",
+   "in_body": false
+  },
+  {
+   "text": "a hook receives a call with no `agent_id` and no `agent_type`",
+   "in_body": false
+  },
+  {
+   "text": "its role is `lead`",
+   "in_body": false
+  },
+  {
+   "text": "a hook receives a call with an `agent_id` and the `agent_type` `other-plugin:implementer`",
+   "in_body": false
+  },
+  {
+   "text": "its role is `unlisted`",
+   "in_body": false
+  },
+  {
+   "text": "a hook receives a call of the project's own agent `data-loader`, which no row names",
+   "in_body": false
+  },
+  {
+   "text": "its role is `unlisted`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` SHALL fail when the inventory breaks its schema, when an agent name stands in two `agents` lists, or when a catalogue agent's `metadata.role`, `model`, `effort` or `tools` disagrees with its row; the row's tools are the most an agent may list.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT check agents outside the catalogue (DEC-12, DEC-13, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "`agents/checker.md` lists `Edit` under `tools:`",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails and names the agent, the role `checker` and the tool",
+   "in_body": false
+  },
+  {
+   "text": "the row `builder` has the effort `medium` and `agents/implementer.md` declares none",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` fails and names the agent and the expected effort",
+   "in_body": false
+  },
+  {
+   "text": "`make skill-inventory` SHALL render the activity table of `activity-tools.md` and the role table of `docs/development/agent-roles.md` from the inventory, and `make validate` SHALL fail when a rendered table differs from it (DEC-12, D-7).",
+   "in_body": true
+  },
+  {
+   "text": "someone changes a cell of the activity table and not the inventory",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails and names the file and the command that renders it",
+   "in_body": false
+  },
+  {
+   "text": "`session-retrospective` SHALL hold one script that counts, per agent type, the models used, the writes by Bash against those by Edit and Serena, the sandbox bypasses, whether the rules were present, and the warnings of the role rules against the number of spawns, and that names each Opus run outside a role that names Opus.",
+   "in_body": true
+  },
+  {
+   "text": "A role other than the agent's own SHALL count only when the brief starts with its `role: <id>` line.",
+   "in_body": true
+  },
+  {
+   "text": "Without the inventory the script SHALL print the other counts and say what it could not judge.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL print counts and names only, never prompt or command text (DEC-18, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "a `checker` ran on Opus in the audited sessions",
+   "in_body": false
+  },
+  {
+   "text": "the audit lists it as an Opus run outside its role",
+   "in_body": false
+  },
+  {
+   "text": "two `general-purpose` agents ran on Opus and only one brief starts with `role: attack`",
+   "in_body": false
+  },
+  {
+   "text": "the audit lists the other one as an Opus run outside its role",
+   "in_body": false
+  },
+  {
+   "text": "an audited EPIC has 40 spawns and 1 warning",
+   "in_body": false
+  },
+  {
+   "text": "the last line reads `warnings 1 of 40 spawns (2.5 %)`",
+   "in_body": false
+  },
+  {
+   "text": "A repository MAY hold `docs/navigator/role-inventory.json`; a list it gives SHALL replace the catalogue's list of the same key.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL NOT change a mode: the key `modes` in it SHALL be reported to the calling model and ignored (DEC-12, DEC-17, D-6).",
+   "in_body": true
+  },
+  {
+   "text": "`docs/navigator/role-inventory.json` gives `roles.builder.deny_commands` an empty list",
+   "in_body": false
+  },
+  {
+   "text": "a builder in that repository is held only to the commands denied to every subagent",
+   "in_body": false
+  },
+  {
+   "text": "the repository's file holds the key `modes`",
+   "in_body": false
+  },
+  {
+   "text": "the key is reported to the calling model and ignored",
+   "in_body": false
+  },
+  {
+   "text": "Denied commands SHALL apply only to a call that has an `agent_id`; a session started as an agent (`--agent`) and the lead SHALL NOT be held to them.",
+   "in_body": true
+  },
+  {
+   "text": "An `unlisted` subagent SHALL be held to the commands denied to every subagent (D-6, INV-1).",
+   "in_body": true
+  },
+  {
+   "text": "a session started with `--agent ops-watch` runs a command, so the call has an `agent_type` and no `agent_id`",
+   "in_body": false
+  },
+  {
+   "text": "its role is `watch`, and the commands denied to every subagent are not denied to it",
+   "in_body": false
+  },
+  {
+   "text": "a hook receives a call of the project's own agent `data-loader`, which no row names",
+   "in_body": false
+  },
+  {
+   "text": "its role is `unlisted`, and the commands denied to every subagent are denied to it",
+   "in_body": false
+  },
+  {
+   "text": "In the mode `warn`, the spawn rule SHALL let the spawn run and tell the caller when the agent's row asks for a model, or no row names the agent, and the spawn passes none, and when a fork's prompt has no line `fork-reason:`.",
+   "in_body": true
+  },
+  {
+   "text": "In the mode `deny` it SHALL refuse the same spawns.",
+   "in_body": true
+  },
+  {
+   "text": "Each warning SHALL end in `[role-rule: spawn-model]`.",
+   "in_body": true
+  },
+  {
+   "text": "The mode SHALL change to `deny` only with the audit of one delivered EPIC of at least 20 spawns in which the warnings of the spawn and bypass rules stayed under 5 % of the spawns (DEC-14, D-10).",
+   "in_body": true
+  },
+  {
+   "text": "the lead spawns `general-purpose` and passes no model",
+   "in_body": false
+  },
+  {
+   "text": "the spawn runs and the lead reads that it must pass a model or name a catalogue agent",
+   "in_body": false
+  },
+  {
+   "text": "the lead spawns `meaningfy-building:implementer` and passes no model",
+   "in_body": false
+  },
+  {
+   "text": "the spawn runs without a warning",
+   "in_body": false
+  },
+  {
+   "text": "the lead forks itself and the prompt has no `fork-reason:` line",
+   "in_body": false
+  },
+  {
+   "text": "the fork runs and the lead reads that a fork needs a stated reason",
+   "in_body": false
+  },
+  {
+   "text": "In the mode `warn`, the bypass rule SHALL tell the caller, with the marker `[role-rule: sandbox-bypass]`, when a Bash call bypasses the sandbox and a part of the command is neither harmless nor in a command family of the role; in the mode `deny` it SHALL refuse the call (DEC-14, D-10).",
+   "in_body": true
+  },
+  {
+   "text": "a builder bypasses the sandbox for `cd /w && uv run pytest tests/a.py`",
+   "in_body": false
+  },
+  {
+   "text": "the call runs without a warning",
+   "in_body": false
+  },
+  {
+   "text": "a builder bypasses the sandbox for `uv run pytest tests/a.py && rm -rf build`",
+   "in_body": false
+  },
+  {
+   "text": "the call runs and the builder reads that `rm -rf build` may not use the bypass",
+   "in_body": false
+  },
+  {
+   "text": "Every subagent's `pkill -f` and `killall` SHALL be denied, bare or inside a wrapper such as `timeout` or `bash -c`, with the advice to kill the process id it started.",
+   "in_body": true
+  },
+  {
+   "text": "The denial SHALL hold when the inventory is missing or broken.",
+   "in_body": true
+  },
+  {
+   "text": "The lead's SHALL NOT be denied.",
+   "in_body": true
+  },
+  {
+   "text": "When the person has set the guard engine to its loose mode, the denial SHALL become a warning (DEC-17, D-9, D-10, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "a builder runs `timeout 60 bash -c 'pkill -f pytest'`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied and names the way to stop only its own process",
+   "in_body": false
+  },
+  {
+   "text": "the inventory is not valid JSON and a subagent runs `killall node`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied and the reason says that the inventory cannot be read",
+   "in_body": false
+  },
+  {
+   "text": "the person has set the loose mode and a subagent runs `pkill -f pytest`",
+   "in_body": false
+  },
+  {
+   "text": "the call runs and the subagent reads the advice to kill only the process it started",
+   "in_body": false
+  },
+  {
+   "text": "`skills/guardrails/assets/role-inventory.json` SHALL hold a row for each opponent role, each with the model `sonnet`, `spawn: named` and the tools listed here: `attacker` with the agent `plan-attacker` (Read, Grep, Glob), `gate-reader` with the agent `gate-runner` (Read, Grep, Glob, Skill) and `verifier` with the agent `verifier` (Read, Grep, Glob, Bash), the agent `verifier` being the agent `checker` renamed, so that `checker` stands in no `agents` list.",
+   "in_body": true
+  },
+  {
+   "text": "A plan attack, a gate run and a verification SHALL be dispatched by these names and not as general-purpose subagents (DEC-7, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "the planner dispatches the attack on a PLAN",
+   "in_body": false
+  },
+  {
+   "text": "it spawns `plan-attacker`, whose row names the model `sonnet` and the tools Read, Grep and Glob",
+   "in_body": false
+  },
+  {
+   "text": "`make lint` reads the inventory after the rename",
+   "in_body": false
+  },
+  {
+   "text": "the agent `verifier` stands in the `verifier` row, `checker` stands in no list, and an `Edit` tool in `agents/verifier.md` fails the lint",
+   "in_body": false
+  },
+  {
+   "text": "the lead dispatches gate run 1",
+   "in_body": false
+  },
+  {
+   "text": "it spawns `gate-runner` and not a general-purpose subagent",
+   "in_body": false
+  },
+  {
+   "text": "An agent of the catalogue SHALL drop an MCP tool from its `tools:` list when the role-inventory audit shows that agents of its role did not use it, and `team-lead` SHALL load `epic-delivery` only and drop GitNexus and Serena, since delivery runs no `impact`.",
+   "in_body": true
+  },
+  {
+   "text": "No tool SHALL be dropped without the audit evidence in the task's report (DEC-10, D-13; stage-sessions DEC-6).",
+   "in_body": true
+  },
+  {
+   "text": "the audit shows `implementer` called no `mcp__ast-grep__find_code` in its runs",
+   "in_body": false
+  },
+  {
+   "text": "the tool leaves `agents/implementer.md`, and the task's report names the audit rows",
+   "in_body": false
+  },
+  {
+   "text": "a task would drop an MCP tool and the audit has no row for it",
+   "in_body": false
+  },
+  {
+   "text": "the tool stays and the task reports that no evidence was found",
+   "in_body": false
+  },
+  {
+   "text": "`agents/team-lead.md` is changed under this requirement",
+   "in_body": false
+  },
+  {
+   "text": "it loads only the `epic-delivery` skill and lists no GitNexus or Serena tool",
+   "in_body": false
+  },
+  {
+   "text": "A role row SHALL carry a non-empty `no_agent_reason` when no `agents/*.md` declares it as its `metadata.role` (rows of `skills/guardrails/assets/role-inventory.json`), and the lint check `role_agent_or_reason` (BU-4) SHALL report a row without one; it replaces the advisory `role_inventory_report`.",
+   "in_body": true
+  },
+  {
+   "text": "The `reviewer-merged` role SHALL be played by `code-reviewer`; the `gate-run-2` row SHALL keep general-purpose with `spawn: model` and the reason \"run inline by the planner\" (agent-contract DEC-1, DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "a row `tester` is added that no agent declares and that has no `no_agent_reason`",
+   "in_body": false
+  },
+  {
+   "text": "`role_agent_or_reason` fails, naming the row and the fix \"add the reason\"",
+   "in_body": false
+  },
+  {
+   "text": "the only agent declaring a role is deleted and the row carries no reason",
+   "in_body": false
+  },
+  {
+   "text": "`role_agent_or_reason` fails, naming the row",
+   "in_body": false
+  },
+  {
+   "text": "the lint runs on the `gate-run-2` row, which no agent declares",
+   "in_body": false
+  },
+  {
+   "text": "`role_agent_or_reason` passes on the reason \"run inline by the planner\"",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One data file states what each role may use",
+  "The role of a call comes from the agent type",
+  "The lint holds each catalogue agent to its row",
+  "The role and activity tables are rendered",
+  "One audit shows how subagents ran",
+  "A repository file adapts the inventory",
+  "Denied commands apply to subagents only",
+  "A spawn names an agent with a model, or passes one",
+  "The sandbox bypass stays inside the role's command families",
+  "A subagent does not kill processes by pattern",
+  "Opponent roles have named agents (stage 3)",
+  "Agents drop MCP tools their audit shows unused (stage 3)",
+  "A role with no catalogue agent records why"
+ ],
+ "scenarios": [
+  "Another change adds denied commands",
+  "An agent runs as the main session",
+  "A builder is recognised",
+  "The lead is recognised",
+  "Another plugin's agent with one of our names",
+  "A project agent without a role",
+  "A tool outside the row",
+  "Effort differs",
+  "A table is edited by hand",
+  "An Opus run outside its role",
+  "A general agent on Opus, with and without its role",
+  "The number for the switch",
+  "A repository replaces a list",
+  "A repository tries to change a mode",
+  "An agent runs as the main session",
+  "A project agent without a role",
+  "A general agent without a model",
+  "A catalogue agent by name",
+  "A fork without a reason",
+  "A test run with the bypass",
+  "A command outside the families",
+  "A wrapped kill",
+  "The inventory is broken",
+  "The engine is in its loose mode",
+  "A plan attack is dispatched",
+  "The verifier replaces the checker",
+  "A gate run is dispatched",
+  "An unused tool is dropped",
+  "No audit evidence",
+  "The team lead's tools",
+  "A new role without an agent or a reason",
+  "The last agent of a role is removed",
+  "Gate run 2 has no catalogue agent"
+ ]
+}

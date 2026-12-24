@@ -1,0 +1,18 @@
+= ADR-0003: Bundles follow activities
+:navtitle: ADR-0003 Bundles follow activities
+
+== Context
+
+The bundles were grouped by who wrote the skills, not by the work Meaningfy does.
+
+== Decision
+
+From change `2026-10-26-rebundle-by-activity`, DEC-1:
+
+____
+Bundles follow activities, and a bundle exists only when it holds something.
+____
+
+== Consequences
+
+A planned bundle with no member is a register row, never an empty entry in `bundles.yaml`, because an empty plugin installs nothing and confuses the installer.

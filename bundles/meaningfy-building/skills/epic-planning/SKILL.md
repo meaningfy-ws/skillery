@@ -26,16 +26,16 @@ round settles the counted files and the exception list; the answers become `DEC-
 no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap fixed; run 2,
 9/10, logged in `evidence/clarity-gate.md`.
 
-## Workflow (maps to the OpenSpec `/opsx` build-tier flow)
+## Workflow (maps to the OpenSpec build-tier flow)
 
 **Mark first.** Your first reply holds on its own line `mark: change=<id> phase=shape stage=-` from
 seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at step 6. In the reply,
 never in a file (form: `epic-delivery`).
 
-1. **Seed intake** (`/opsx:explore`). Read every seed and supporting input and list what you read.
+1. **Seed intake** (`/openspec-explore`). Read every seed and supporting input and list what you read.
    Read `references/seed-intake.md` before you start eliciting: it adds the seed sources, the
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
-2. **Elicit** (`/opsx:explore`). Ask *clarifying questions*, **one concern per question, together in
+2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
@@ -50,7 +50,7 @@ never in a file (form: `epic-delivery`).
    cannot ask), return the open concerns as one question round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
-4. **Shape the EPIC** (`/opsx:propose` → `proposal.md`). Use the `meaningfy` schema's
+4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
    `proposal.md` template (`openspec/schemas/meaningfy/templates/proposal.md` in a spine-wired repo):
    why, appetite, **kind** (ask; the kinds table), outline, success measure,
    demo, **key decisions** (each with a citeable `DEC-` id), rabbit-holes,
