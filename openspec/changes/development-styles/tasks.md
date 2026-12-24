@@ -77,7 +77,7 @@ a root folder.
   Files: `docs/practice/ai-coding/build-lifecycle.md`, `README.md`, `CHANGELOG.md`
   Steps: one short section pointing to the skill; a README row; a CHANGELOG line.
   Keep: the lifecycle's steps. Done when: `make validate` passes.
-- [ ] 3.5 Run the cases again and the demo · D-8 · small 0
+- [x] 3.5 Run the cases again and the demo · D-8 · small 0
   Files: `openspec/changes/development-styles/evidence/trial.md`
   Steps: the prompts unchanged, the branch's `bundles/` as plugins; ask the scaffold to build, without and with `prototype/`.
   Done when: D-27's demo holds and each case gives its expected style.
@@ -86,8 +86,7 @@ a root folder.
 
 - [x] 1.1, 1.2, 1.3, 1.4, 1.5
 - [x] 2.1, 2.2, 2.3, 2.4, 2.5
-- [x] 3.1, 3.2, 3.3, 3.4
-- [ ] 3.5
+- [x] 3.1, 3.2, 3.3, 3.4, 3.5
 
 ## Verification
 

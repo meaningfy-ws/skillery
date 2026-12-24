@@ -3,9 +3,9 @@
 Run on 2026-12-24 at `e616570f`, after `make bundles`. Compare with `baseline.md` (5.1.0).
 
 **Verdict after round 3** (demo re-worded, D-27). The three cases resolve to their expected
-styles, and both build halves of the demo hold, 3 of 3 each. The demo is still **not met** on one
-point: case B listed the style's phases with their owners, case A did not. Task 3.5 stays open.
-Rounds 2 and 3 are at the end.
+styles, and both build halves of the demo hold, 3 of 3 each. Case B listed the style's phases with
+their owners, case A did not: a **known variance**, with which the lead accepts the demo (D-28). It
+goes to the acceptance report under Decisions to vet. Rounds 2 and 3 are at the end.
 
 ## How round 1 was run
 
