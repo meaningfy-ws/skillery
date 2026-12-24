@@ -50,9 +50,10 @@ SHALL fail on an unknown `type` and not on a missing one, whose presence the lin
 
 ### Requirement: The catalogue map is generated and covers skills and agents
 
-`architecture/modules/architecture/pages/catalogue-map.adoc` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent
-files: by bundle (requirements, edges, mods), a table per facet listing skills and agents per value,
-a `type` table for skills, and the type work list. Mods declare no facets. The drift test SHALL fail
+The catalogue map SHALL be a page of the site's architecture section, generated from `bundles.yaml`,
+`facets.yaml` and the skill and agent files: by bundle (requirements, edges, mods) with one diagram per
+bundle, a table per facet listing skills and agents per value, a `type` table for skills, and the type
+work list. No diagram SHALL have more than 40 edges. Mods declare no facets. The drift test SHALL fail
 when the file differs from what the generator produces.
 
 #### Scenario: An agent's facet changes
@@ -71,21 +72,29 @@ when the file differs from what the generator produces.
 - **WHEN** a reader opens the map's by-bundle view
 - **THEN** `meaningfy-navigator` lists the mod `navigator` and no facet table lists it
 
+#### Scenario: The diagrams of the map
+
+- **WHEN** the map is generated
+- **THEN** it holds one diagram per bundle, none has more than 40 edges, and no diagram draws every
+  bundle's skills and agents at once
+
 ### Requirement: The documentation register covers every documentation view
 
-`docs/modules/ROOT/pages/development/index.adoc` §8 SHALL hold the documentation register. Each row SHALL name a view (a
-path or a glob), its kind (generated or hand-written), its source or the one topic it owns, and the
-make target that renders it when it is generated. Every `docs/**/*.adoc` file, and `README.md`,
-`AGENTS.md` and `CLAUDE.md`, SHALL match a row. Validation SHALL fail for a file that matches none.
+`docs/modules/ROOT/pages/development/index.adoc` §8 SHALL hold the documentation register. Each row
+SHALL name a view (a path or a glob), its kind (generated or hand-written), its source or the one topic
+it owns, and the make target that renders it when it is generated. Every `docs/**/*.adoc` and
+`docs/**/*.md` file, and `README.md`, `AGENTS.md` and `CLAUDE.md`, SHALL match a row. Validation SHALL
+fail for a file that matches none.
 
 #### Scenario: A new doc without a register row
 
-- **WHEN** a contributor adds `docs/modules/ROOT/pages/environment/new-guide.adoc` and no register row matches it
+- **WHEN** a contributor adds `docs/modules/ROOT/pages/environment/new-guide.adoc` and no register row
+  matches it
 - **THEN** validation fails, naming the file
 
 #### Scenario: A generated view
 
-- **WHEN** a reader looks up `architecture/modules/architecture/pages/catalogue-map.adoc` in the register
+- **WHEN** a reader looks up the catalogue map in the register
 - **THEN** its row says it is generated, from which sources, by `make skill-inventory`
 
 ### Requirement: The purpose facet names Meaningfy's activities

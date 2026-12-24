@@ -58,10 +58,9 @@ validator SHALL NOT pin a second list of names.
 ### Requirement: External method skills land in the spine
 
 External method skills SHALL NOT create a parallel spec/plan tree; examples are `superpowers`
-brainstorming / writing-plans / executing-plans, where someone has them installed. In a spine-wired repo their artifacts SHALL land in
-`openspec/changes/<id>/`: a brainstorming design feeds the EPIC (`proposal.md`), `writing-plans` is
-superseded by the PLAN (`design.md` + `tasks.md`), and execution is tracked via `/opsx:apply`. The
-catalogue SHALL NOT need them: elicitation is `epic-planning`'s.
+brainstorming / writing-plans / executing-plans, where someone has them installed. In a spine-wired repo
+their artifacts SHALL land in `openspec/changes/<id>/`. The catalogue SHALL NOT need them: elicitation is
+`epic-planning`'s.
 
 #### Scenario: A brainstorming design is shaped as the EPIC
 
@@ -73,6 +72,12 @@ catalogue SHALL NOT need them: elicitation is `epic-planning`'s.
 
 - **WHEN** a person starts `epic-planning` without `superpowers`
 - **THEN** the elicitation runs, and the person is not asked to install it
+
+#### Scenario: A plan is written and executed
+
+- **WHEN** a contributor uses `writing-plans` or `executing-plans` in a spine-wired repo
+- **THEN** `writing-plans` is superseded by the PLAN (`design.md` + `tasks.md`), and execution is
+  tracked via `/openspec-apply-change`
 
 ### Requirement: The repo work loop and the done-checklist are normative
 The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it.
@@ -264,6 +269,11 @@ or into a required bundle.
 - **WHEN** a `meaningfy-core` skill names a skill of another bundle on its `**Delegates:**` line
 - **THEN** validation fails, because `meaningfy-core` requires nothing
 
+#### Scenario: Devops is installed alone
+
+- **WHEN** a reader looks up `executive-communication` and `meaningfy-devops` in `bundles.yaml`
+- **THEN** `executive-communication` is in `meaningfy-core`, and `meaningfy-devops` requires no bundle
+
 ### Requirement: A hand-off that breaks a bundle rule is reworded or moved
 A hand-off that would break one of these rules SHALL be reworded as
 "related" or the skill moved; a requirement SHALL NOT be added to hide a cycle.
@@ -295,7 +305,7 @@ otherwise.
 
 ### Requirement: Only the agreed top-level folders exist
 The repository's top level SHALL hold only the folders `skills/`, `agents/`, `mods/`, `quality/`,
-`use-cases/`, `openspec/`, `docs/`, `tools/`, `tests/`, `.github/` and `.claude-plugin/`, besides
+`architecture/`, `openspec/`, `docs/`, `tools/`, `tests/`, `.github/` and `.claude-plugin/`, besides
 root files, hidden tool folders and the generated, committed `bundles/`. Validation SHALL fail
 otherwise (harden-checks-and-tests DEC-4).
 
