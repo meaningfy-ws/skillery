@@ -3,7 +3,7 @@
 **Parents:** `session-retrospective` (spec)
 **Starts after:** none
 
-**Draft:** round 1 of `inputs/qa.md` is unanswered; DEC-1 and the no-gos rest on its recommendations.
+**Assumed:** the owner has not answered round 1 of `inputs/qa.md`; DEC-1, DEC-4 and the no-gos take its recommendations.
 
 ## Why
 

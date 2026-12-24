@@ -37,6 +37,9 @@ Not checked: the server's score API, and scores on a session.
 
 ## Round 1, sent to the owner through the lead: **unanswered**
 
+The lead stopped without relaying it (2026-12-24), so the planner took each recommendation as an
+assumption: Q1 (a), Q2 (b), Q3 (a), Q4 (a). None widens the scope. The owner may still overrule any.
+
 ## Q1: Where does the reliable setup across machines, team members, bots and repositories go (seeds 3 to 5)?
 - Asked because: it was discussed but not accepted, and it is a second capability.
 - Options: (a) a follow-up EPIC `telemetry-setup` (install script, session-start check, standard tag list); (b) inside this EPIC, which makes it LARGE; (c) no tool, only the setup page.
