@@ -49,7 +49,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: tests first: each name pattern, number and expression allowed, a listed exception, data fields dropped, URL with password, `gitleaks` absent,
   refused capture leaves `platform/` unchanged, no value in output.
   Done when: the tests pass.
-- [ ] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
+- [x] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
   Files: `T/services.py`, `tests/test_platform_state_load.py`
   Steps: tests first: the five refusals, unset `kind` read as `live`, part failure then rerun,
   removal and rename, activity kept, not-kept setting, INV-2's load tests. Done when: the tests pass.
@@ -133,7 +133,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 2.1
 - [x] 2.2
 - [ ] 2.3
-- [ ] 2.4
+- [x] 2.4
 - [ ] 2.5
 - [ ] 3.1
 - [ ] 3.2

@@ -1,4 +1,4 @@
-"""The use cases on a target: `capture` and `drift` (D-3, D-8, INV-2).
+"""The use cases on a target: `capture`, `drift` and `load` (D-3, D-7, D-8, INV-2).
 
 `tools` maps a platform's name, which is also its folder under `platform/`, to its adapter.
 Two files are written by more than one hand, and each adapter's export holds only its own part:
@@ -11,6 +11,7 @@ Two files are written by more than one hand, and each adapter's export holds onl
 from __future__ import annotations
 
 import json
+import re
 import tomllib
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
@@ -26,8 +27,22 @@ Tools = Mapping[str, PlatformTool]
 _CONNECTIONS = "connections.md"
 _ACTIVE = "n8n/active.json"
 _SEEN = "seen.toml"
-_OBJECTS = ("appsmith/", "nocodb/", "n8n/workflows/")
+_WORKFLOWS = "n8n/workflows/"
+_OBJECTS = ("appsmith/", "nocodb/", _WORKFLOWS)
 _CONNECTIONS_HEADER = "# Connections whose secret the person supplies\n\n"
+_CONNECTION_REFERENCE = re.compile(r"\$\{connection:([^}]+)\}")
+# NocoDB gives the ids the others refer to; Appsmith's screens call both (D-4a).
+_LOAD_ORDER = ("nocodb", "n8n", "appsmith")
+
+
+@dataclass(frozen=True)
+class Loaded:
+    """What a `load` did; `not_kept` paths or `deactivated` workflows mean it did not all hold."""
+
+    applied: tuple[str, ...] = ()
+    not_kept: tuple[str, ...] = ()
+    deactivated: tuple[str, ...] = ()
+    notes: tuple[str, ...] = ()
 
 
 @dataclass(frozen=True)
@@ -71,6 +86,150 @@ def capture(
     repo.write(files, {_SEEN: _seen_with(repo, target, export, head)})
     changed = tuple(sorted(path for path in files.keys() | before.keys() if files.get(path) != before.get(path)))
     return Report(changed, notes)
+
+
+def load(
+    repo: Repository,
+    tools: Tools,
+    target: Target,
+    gate: Gate,
+    yes_live: str | None = None,
+    destroy: AbstractSet[str] = frozenset(),
+    activate: AbstractSet[str] = frozenset(),
+) -> Loaded:
+    """Make the target equal to the committed files, then capture it (D-7).
+
+    Every refusal of D-7 comes before the first change to the target.
+    """
+    gate.require()
+    head = repo.head()
+    versions = _version_notes(tools, target)
+    if versions:
+        raise Refused(f"{'; '.join(versions)}; load needs the declared version")
+    export = _export(tools, target)
+    committed = repo.committed_files()
+    _refuse_load(repo, tools, target, export, committed, yes_live, destroy)
+    reports = _apply(repo, tools, target, committed, destroy, activate, head)
+
+    after = _export(tools, target)
+    before = repo.working_files()
+    files = _merged_with(before, after)
+    # What the services write themselves is not a setting a platform can lose.
+    merged = {_CONNECTIONS, _ACTIVE}
+    missing = sorted(set(committed) - set(after) - merged)
+    try:
+        if missing:
+            raise Refused(f"applied, but the target lacks {', '.join(missing)}; no file was changed")
+        gate.check(files, repo.read(EXCEPTIONS))
+    except Refused:
+        repo.write(None, {_SEEN: _seen_with(repo, target, after, head)})
+        raise
+    repo.write(files, {_SEEN: _seen_with(repo, target, after, head)})
+
+    active = set(_active_names(after, target))
+    wanted = _workflows(committed)
+    deactivated = tuple(sorted(set(_active_names(export, target)) & wanted - active))
+    notes = [note for report in reports for note in report.notes]
+    if _is_empty(export):
+        listed = sorted({name for names in _active(committed).values() for name in names} - active)
+        if listed:
+            notes.append(f"active elsewhere; after the person confirms, --activate each: {', '.join(listed)}")
+    else:
+        notes.extend(
+            f"new workflow {name} is not active; --activate {name} starts it"
+            for name in sorted(wanted - _workflows(export) - active)
+        )
+    not_kept = tuple(path for path in _differing(after, committed) if path not in merged)
+    applied = tuple(item for report in reports for item in report.applied)
+    return Loaded(applied, not_kept, deactivated, tuple(notes))
+
+
+def _refuse_load(
+    repo: Repository,
+    tools: Tools,
+    target: Target,
+    export: Mapping[str, bytes],
+    committed: Mapping[str, bytes],
+    yes_live: str | None,
+    destroy: AbstractSet[str],
+) -> None:
+    """A setup the load cannot work with, then the refusals of D-7 in its order."""
+    unmanaged = sorted({path.split("/")[0] for path in committed if "/" in path} - set(tools))
+    if unmanaged:
+        raise PlatformError(f"platform.toml names no {', '.join(unmanaged)} for {target.name}")
+    current = _for_target(export, target)
+    seen = _seen(repo).get(target.name)
+    if not _is_empty(current) and (seen is None or seen["digest"] != Snapshot(current).digest):
+        raise Refused(f"the target {target.name} holds changes git has not captured; capture and commit first")
+    dirty = [path for path in repo.uncommitted((".",)) if path != _SEEN]
+    if dirty:
+        raise Refused(f"uncommitted changes in platform/: {', '.join(dirty)}; commit first")
+    if target.kind != "test" and yes_live != target.name:
+        raise Refused(f"{target.name} is live; after the person's yes, repeat with --yes-live {target.name}")
+    gone = set()
+    for name, tool in tools.items():
+        gone |= tool.destructive(target, _part(committed, name))
+    unnamed = sorted(gone - destroy)
+    if unnamed:
+        flags = " ".join(f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed)
+        raise Refused(f"the load removes or retypes structure; after the person confirms, name each: {flags}")
+    absent = sorted(_referenced_connections(committed) - _connections(export).keys())
+    if absent:
+        types = _connections(committed)
+        named = ", ".join(f"{name} ({types.get(name, 'type unknown')})" for name in absent)
+        raise Refused(f"create these connections on {target.name} first: {named}")
+
+
+def _apply(
+    repo: Repository,
+    tools: Tools,
+    target: Target,
+    committed: Mapping[str, bytes],
+    destroy: AbstractSet[str],
+    activate: AbstractSet[str],
+    head: str,
+) -> list[Report]:
+    """Apply each platform's files; on a failure record the target as it now is and say what was done."""
+    reports: list[Report] = []
+    for name in sorted(tools, key=_LOAD_ORDER.index):
+        try:
+            reports.append(tools[name].apply(target, _part(committed, name), destroy, activate))
+        except (Refused, PlatformError) as error:
+            applied = tuple(item for report in reports for item in report.applied)
+            applied += getattr(error, "applied", ())
+            done = ", ".join(applied) or "nothing"
+            message = f"{name}: {error}; already applied: {done}; the files are unchanged, run the same load again"
+            try:
+                repo.write(None, {_SEEN: _seen_with(repo, target, _export(tools, target), head)})
+            except PlatformError as unread:
+                message = f"{message} (the target could not be read back: {unread}; capture before loading)"
+            if isinstance(error, Refused):
+                raise Refused(message) from error
+            raise PlatformError(message, applied) from error
+    return reports
+
+
+def _part(files: Mapping[str, bytes], platform: str) -> Snapshot:
+    return Snapshot({path: content for path, content in files.items() if path.startswith(f"{platform}/")})
+
+
+def _workflows(files: Mapping[str, bytes]) -> set[str]:
+    return {path.removeprefix(_WORKFLOWS).removesuffix(".json") for path in files if path.startswith(_WORKFLOWS)}
+
+
+def _referenced_connections(files: Mapping[str, bytes]) -> set[str]:
+    """The connections an `apply` must find on the target, to fill their ids (D-4a)."""
+    return {name for content in files.values() for name in _CONNECTION_REFERENCE.findall(content.decode())}
+
+
+def _connections(files: Mapping[str, bytes]) -> dict[str, str]:
+    """Name to type; one name may stand for a connection on two platforms."""
+    found: dict[str, list[str]] = {}
+    for line in files.get(_CONNECTIONS, b"").decode().splitlines():
+        if line.startswith("- "):
+            name, _, kind = line[2:].rpartition(": ")
+            found.setdefault(name or kind, []).append(kind)
+    return {name: ", ".join(kinds) for name, kinds in found.items()}
 
 
 def _version_notes(tools: Tools, target: Target) -> tuple[str, ...]:
