@@ -20,7 +20,7 @@ sys.path.insert(0, str(ROOT / "skills/platform-realisation/scripts"))
 from platform_state import models, port  # noqa: E402
 from platform_state.adapters.appsmith import AppsmithTool  # noqa: E402
 
-SAVED = ROOT / "openspec/changes/low-code-realisation/evidence/saved/appsmith/export-equipment.json"
+SAVED = ROOT / "openspec/changes/archive/2026-12-24-low-code-realisation/evidence/saved/appsmith/export-equipment.json"
 ENV = {"APPSMITH_EMAIL": "person@example.org", "APPSMITH_PASSWORD": "not-a-real-password"}
 TABLE, VIEW = "m9lssh4p86ipmfa", "vwfa6fv7gr6dkwlu"
 A_IDS = {"nocodb.url": "http://nocodb-a:8080", "nocodb.table:equipment/Loans": TABLE,
