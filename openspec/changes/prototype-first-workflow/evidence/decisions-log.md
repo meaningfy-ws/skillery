@@ -10,3 +10,7 @@
 - 2026-12-24 · PLAN · the draft now sits in a scratch folder until the go, and quotes come from a words file, not the story file · `one-session-discovery` writes nothing before the go and puts the agent's claims in the story file
 - 2026-12-24 · DEC-6 · baseline on the released 5.2.0, not on `develop` · owner's answer A to Q4
 - 2026-12-24 · closing round · answered · the owner: "Accept all ten (recommended)"; DEC-3, DEC-4, DEC-5 and the diagram's place confirmed, RISK-1 to RISK-6 accepted
+
+## Delivery decisions
+
+- D-1 · 2026-12-24 · stage 2 review (PR #978): two Minor findings on check_draft_trace.py rejected under the floor, listed in issue #979 · only a Critical finding is fixed; the stage needs no fix pass
