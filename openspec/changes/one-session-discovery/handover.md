@@ -11,7 +11,7 @@ D-6, D-7, D-8 (evidence/decisions-log.md, Delivery decisions). Owner 2026-12-24:
 none
 
 ## Next
-Close: update evidence/acceptance-report.md for the fix (section 2, section 4), open a new close PR and ask the owner again. The trial (task 1.7) is still the owner's todo.
+Accept: the new close PR holds the updated evidence/acceptance-report.md; the trial (task 1.7) is still the owner's todo. On `accept one-session-discovery`: add evidence/acceptance.md, merge the close PR after the local gates, then the docs stage if owed, the archive and the close-out.
 
 ## Prompt
-On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: run the close of openspec/changes/one-session-discovery from handover.md.
+On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: accept one-session-discovery per the owner's answer, from handover.md.
