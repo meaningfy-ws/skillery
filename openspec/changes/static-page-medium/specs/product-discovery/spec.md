@@ -8,8 +8,8 @@ medium SHALL be confirmed and SHALL keep the story, the screen rows and the exam
 each screen the skill SHALL say what was done, what comes next and the choices.
 
 #### Scenario: The medium is asked, not assumed
-- **GIVEN** a user who has said go and has named no medium
-- **WHEN** the screens are about to start
+- **GIVEN** a user who has named no medium
+- **WHEN** the one question round is asked
 - **THEN** both media are offered with a recommendation and nothing is installed before the answer
 
 #### Scenario: A change of medium is confirmed

@@ -12,12 +12,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- `product-discovery` can show screens as static pages opened from disk, with a browser test per
+  prototype, as well as in React; it asks which before the first screen.
+
 ### Changed
 
 - **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
   full name is now `meaningfy-core:executive-communication` (was
   `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires
   `meaningfy-consulting`. `meaningfy-sales` still does.
+- `product-discovery` now runs discovery as one session: one question round for story, use cases and model, one read-back and go, then screens one at a time, with the same records and checks.
 
 ## [5.2.0] - 2026-12-24
 

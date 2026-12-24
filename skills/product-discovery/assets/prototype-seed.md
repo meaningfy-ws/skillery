@@ -3,6 +3,8 @@
 > Before shaping: if this seed and its rows are not merged, say first that they are merged first,
 > in a pull request with no `proposal.md`. Shaping starts after the merge.
 
+Medium: <static|react>
+
 ## Approved story
 
 <the story, or its path: `inputs/seeds/story.md`>
@@ -24,7 +26,8 @@
 
 ## Domain interfaces
 
-<!-- The contract a backend must serve. -->
+<!-- The contract a backend must serve; for a static mock, written from what each screen reads
+     and changes. -->
 
 | Domain | Operation | Parameters | Returns |
 |---|---|---|---|

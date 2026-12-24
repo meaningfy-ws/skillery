@@ -47,8 +47,9 @@ undefined it shows `No data: run the model step.` and renders no screen. No `fet
 another host.
 
 ### D-4 What the skill says
-`SKILL.md` gains the medium question (DEC-3) after the go and before the first screen, asked together
-with whatever else is open then, and recorded in `inputs/seeds/story.md` as `Medium: static|react`.
+`SKILL.md` gains the medium question (DEC-3) as a row of the one question round, before the go, asked
+when there is no `prototype/`; the read-back holds `Medium: static|react`, so it is recorded with the
+story in `inputs/seeds/story.md` (changed in delivery by D-11).
 Step 3 names each medium's checks; the React gates are scoped to React, and a static screen is done
 when the model step and `uv run npm run e2e` pass, with no test skipped. `description` names both
 media. `references/static.md` holds the copy commands, the model step, the page's rules (D-3), the test
@@ -61,9 +62,9 @@ medium from the seed and, without it, asks the lead and nobody else. With `proto
 is committed.
 
 ### D-5 Status and options
-The skill's medium question names both options, what each needs and the recommendation (static: a
-browser opens it; its test needs Node 22.13 or later, the packages and Chromium). After each
-screen the reply says what was built, what comes next and the choices (another change, another
+The medium row of the question round names both options, what each needs and the recommendation
+(static: a browser opens it; its test needs Node 22.13 or later, the packages and Chromium). After
+each screen the reply says what was built, what comes next and the choices (another change, another
 screen, approve). Because: the owner's first invariant.
 
 ### D-6 The browser test of a static prototype
