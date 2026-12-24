@@ -15,7 +15,7 @@ and 4 change no code; fix tasks carry their own impact lines. One PR per stage. 
 
 ## 2. Stage 2: the baseline walk and the fix plan (riskiest: 2.1)
 
-- [ ] 2.1 Pin the commit, run the baseline walk and measure it · D-1 · D-3 · D-4 · D-5 · D-6 · DEC-2 · DEC-5 · DEC-9
+- [x] 2.1 Pin the commit, run the baseline walk and measure it · D-1 · D-3 · D-4 · D-5 · D-6 · DEC-2 · DEC-5 · DEC-9
   Files: `EV/measure.md`, `EV/walk-baseline.md`
   Steps: pick D-1's pin and check it lists both `openspec/changes/archive/*-<id>` folders; run D-1
   with D-3's operator and D-5's counter; write `measure.md` (pin, model, CLI version, commands, the
@@ -54,7 +54,7 @@ no `fix` break this stage is dropped.
 ## Roadmap
 
 - [x] 1.1
-- [ ] 2.1
+- [x] 2.1
 - [ ] 2.2
 - [ ] 2.3
 - [ ] 4.1
