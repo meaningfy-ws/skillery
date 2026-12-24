@@ -1,0 +1,1139 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>meaningfy-sales :: Skillery</title>
+    <link rel="prev" href="../meaningfy-navigator/navigator.html">
+    <link rel="next" href="sales-agent.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../skill-inventory.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Engineering standards</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/architectural-guardrails.html">ADR: Architectural Guardrails for Python (Tooling)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/coding-prompt.html">Meaningfy Coding Prompt</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/documentation-standard.html">Documentation Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/git-and-collaboration.html">Git &amp; Collaboration (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/project-structure.html">Project Structure (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/testing-standard.html">Testing Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/worked-examples.html">Worked examples: layered Python in real code</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">References</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/engineering-standards/references/strategic-blueprint-checklist.html">Strategic Blueprint Checklist — superseded</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/engineering-standards/references/stream-coding-notes.html">Stream Coding: Documentation-First Development Methodology</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Philosophy</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/philosophy/art-of-coding-with-an-llm.html">The Art of Coding with an LLM Agent</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../future-features.html">Future features</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../use-cases.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Skillery</a></li>
+    <li><a href="../index.html">Bundles</a></li>
+    <li><a href="index.html">meaningfy-sales</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">meaningfy-sales</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The commercial role: proposal and offer writing, estimation, and the sales pipeline (daily operations and custody, accounts, qualification, conversations), with a proposal writer and a sales agent.</p>
+</div>
+<div class="paragraph">
+<p>All bundles: <a href="../index.html" class="xref page">which one to install</a>. Terms: <a href="../../glossary.html" class="xref page">glossary</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-it-is-for"><a class="anchor" href="#what-it-is-for"></a>What it is for</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Commercial work: proposals, estimates and the upkeep of the sales pipelines.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-you-can-do"><a class="anchor" href="#what-you-can-do"></a>What you can do</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Write proposals and offers, and estimate work.</p>
+</li>
+<li>
+<p>Run the daily grooming of the Odoo sales pipelines (<a href="sales-agent.html" class="xref page">setting up the sales agent</a>).</p>
+</li>
+<li>
+<p>Qualify a lead or score a deal.</p>
+</li>
+<li>
+<p>Prepare a sales meeting and its follow-up.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="install"><a class="anchor" href="#install"></a>Install</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Also needs <a href="../meaningfy-core/index.html" class="xref page"><code>meaningfy-core</code></a>, <a href="../meaningfy-consulting/index.html" class="xref page"><code>meaningfy-consulting</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>First check that Node is on <code>PATH</code> (<code>node --version</code>): the hooks of <code>meaningfy-core</code> run on it, and without it they do not run. 23.6 or later covers every bundle.</p>
+</div>
+<div class="paragraph">
+<p>In Claude Code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-consulting@meaningfy-skillery
+/plugin install meaningfy-sales@meaningfy-skillery</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>npx</code> commands below are typed in a terminal and need Node 22.20 or later (npm <code>engines</code>); <code>DO_NOT_TRACK=1</code> is POSIX-shell syntax, so in PowerShell set the variable first.</p>
+</div>
+<div class="sect2">
+<h3 id="external-dependencies"><a class="anchor" href="#external-dependencies"></a>External dependencies</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Google Workspace</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gmail, Drive, Calendar</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a block in <code>.mcp.json</code> (<a href="../../environment/mcp-setup.html" class="xref page"><code>mcp-setup.md</code></a> Step 3)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Odoo</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a block in <code>.mcp.json</code> (<a href="../../environment/mcp-setup.html" class="xref page"><code>mcp-setup.md</code></a> Step 3)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-sales</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sales and marketing method skills from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill negotiation hundred-million-offers mom-test obviously-awesome jobs-to-be-done influence-psychology predictable-revenue monetizing-innovation storybrand-messaging one-page-marketing made-to-stick crossing-the-chasm scorecard-marketing --agent claude-code --global --yes</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="external-skills-of-the-bundles-it-needs"><a class="anchor" href="#external-skills-of-the-bundles-it-needs"></a>External skills of the bundles it needs</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-consulting</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">strategy and management skills from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-core</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">technical-documentation from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Google Workspace and Odoo serve the sales agent; <a href="#write-your-first-proposal">writing your first proposal</a> needs no Odoo connection.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="verify"><a class="anchor" href="#verify"></a>Verify</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>After every command above, verify the install: <a href="../../environment/setup.html#step-6-verify" class="xref page"><code>setup.md</code>, Step 6</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="write-your-first-proposal"><a class="anchor" href="#write-your-first-proposal"></a>Write your first proposal</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This needs no Odoo connection and no sales agent setup. It needs no offer catalogue either: give the package document&#8217;s path or paste it. With a catalogue, <code>proposal-writing</code> finds the document itself.</p>
+</div>
+<div class="paragraph">
+<p>Have ready:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the client&#8217;s requirements;</p>
+</li>
+<li>
+<p>the package document, pasted or as a path, when the offer is a package: the price and its basis come only from it. For a bespoke offer, the price comes from you;</p>
+</li>
+<li>
+<p>the form you want, a formal proposal or a proposal email;</p>
+</li>
+<li>
+<p>the name of the file for the draft.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>The client is past presale: they ask what to do first and why, not whether this is relevant to them. Then, in a Claude Code session, type for example:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>use the proposal-writer agent to write a &lt;formal proposal or proposal email&gt; for &lt;client&gt;: &lt;their requirements&gt;. The package document is at &lt;path&gt;. Put the draft in &lt;file&gt;.</pre>
+</div>
+</div>
+<div class="paragraph">
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/agents/proposal-writer.md"><code>proposal-writer</code></a>, with <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/proposal-writing/SKILL.md"><code>proposal-writing</code></a>, comes back with one of two things: the questions it needs answered, each with a recommended answer and no draft; or, in your file, the proposal draft (with its Statement of Work, the SoW) or the email, with the scope (in and out), the price and its source, the executive summary, the estimate where one was run, and the report of an adversarial reader. Nothing is sent to the client.</p>
+</div>
+<div class="paragraph">
+<p>The company-style PDF is not built yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="prerequisites"><a class="anchor" href="#prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Requires <code>meaningfy-consulting</code>. The sales agent needs Odoo and its config (<a href="sales-agent.html" class="xref page">setting up the sales agent</a>). No package document ships with the bundle: after installing, write your offer catalogue from the <a href="sales-agent.html#your-offer-catalogue" class="xref page">example</a> and name that note in <code>offer_catalogue</code> of your <code>sales-config.yaml</code> (<a href="sales-agent.html" class="xref page">setting up the sales agent</a>, prerequisites 4 and 5). It says where each package document lives, and the skills read the package from there.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="first-use"><a class="anchor" href="#first-use"></a>First use</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Set up the prerequisites and write your <code>sales-config.yaml</code> and offer catalogue, as <a href="sales-agent.html#useful-only-with-its-prerequisites" class="xref page">setting up the sales agent</a> lists.</p>
+</li>
+<li>
+<p>Run one close day by hand: start Costel and say "close day". It writes to Odoo and may make mail drafts and calendar holds without guests; each is logged in the run note with its old value, so it can be reversed, and nothing is sent or deleted.</p>
+<div class="listingblock">
+<div class="content">
+<pre>claude --agent meaningfy-sales:sales-agent</pre>
+</div>
+</div>
+</li>
+<li>
+<p>Check that the run note opens with the decisions it needs from you, then <a href="sales-agent.html#scheduling-the-runs" class="xref page">schedule the runs</a>.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="worked-examples"><a class="anchor" href="#worked-examples"></a>Worked examples</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In a Claude Code session, type the sentence with your own names and facts.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">To</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Estimate work</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>estimate this engagement</code>, with its parts of work</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/estimation/SKILL.md"><code>estimation</code></a> gives each part a three-point effort, adds contingency and lists the assumptions and exclusions; never the price of a package.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run the sales day</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>open the sales day</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-operations/SKILL.md"><code>sales-operations</code></a> works the Odoo pipeline and writes one run note.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Qualify or score a deal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Score the Acme Data deal; we had the discovery call yesterday.</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-qualification/SKILL.md"><code>sales-qualification</code></a> reads the deal and the call notes, fills MEDDPICC with each element sourced or open, scores the five Ps and names the next step.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Prepare a meeting</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Prepare tomorrow's call with the head of data at Acme Pharma; we met at the data summit.</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-conversations/SKILL.md"><code>sales-conversations</code></a> reads the dossier and the person&#8217;s profile and fills a meeting plan: the commitment to ask for, an insight and calibrated questions.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="skills"><a class="anchor" href="#skills"></a>Skills</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A <strong>typed only</strong> skill runs when you type its name; the agent never starts it on its own.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Skill</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+<th class="tableblock halign-left valign-top">Typed only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/proposal-writing/SKILL.md"><code>proposal-writing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Produce the proposal and Statement of Work (SoW) with an explicit in/out scope boundary.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/estimation/SKILL.md"><code>estimation</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges and contingency.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when an Odoo deal or lead is placed, moved, starred or checked for rot, or before a sales agent writes to Odoo: the five pipelines, write policy.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-accounts/SKILL.md"><code>sales-accounts</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a company or person must be found, added, profiled or deduplicated in Odoo before any contact is created, or a won client&#8217;s health reviewed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-qualification/SKILL.md"><code>sales-qualification</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a Meaningfy deal or lead needs homework, a dossier or qualification ("research this lead", "score this deal on the five Ps"); keeps the Odoo dossier and MEDDPICC.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-conversations/SKILL.md"><code>sales-conversations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a Meaningfy sales or partner meeting needs a plan, call notes need a follow-up draft, a quiet deal needs a revival email or an objection needs an answer ("prepare my meeting with X").</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-operations/SKILL.md"><code>sales-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use to run Meaningfy&#8217;s sales day on its Odoo pipeline: open day, close day, weekly review, working or intake session ("open the sales day", "weekly pipeline review"); writes one run note.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="agents"><a class="anchor" href="#agents"></a>Agents</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Agent</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/agents/proposal-writer.md"><code>proposal-writer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mariana the proposal writer writes a sendable proposal or offer email from client requirements, with estimate and executive framing.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/agents/sales-agent.md"><code>sales-agent</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scheduled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Costel the sales agent keeps Meaningfy&#8217;s Odoo sales pipelines true and moving, with logged, reversible writes and decision cards.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="workflows"><a class="anchor" href="#workflows"></a>Workflows</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Workflow</th>
+<th class="tableblock halign-left valign-top">Skill</th>
+<th class="tableblock halign-left valign-top">Lead</th>
+<th class="tableblock halign-left valign-top">Phases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sales (simple)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-operations/SKILL.md"><code>sales-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">research → meet → offer → pipeline</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="way-of-working"><a class="anchor" href="#way-of-working"></a>Way of working</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Every day</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/agents/sales-agent.md"><code>sales-agent</code></a> runs <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-operations/SKILL.md"><code>sales-operations</code></a> and keeps the pipelines through <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a>; you decide and send (<a href="sales-agent.html#your-day-and-your-week" class="xref page">your day and your week</a>).</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="from-lead-to-contract"><a class="anchor" href="#from-lead-to-contract"></a>From lead to contract</h3>
+<div class="paragraph">
+<p>Type each sentence in a Claude Code session, with your own names and facts. Presale is the only free stage: anything that produces a deliverable is sold. Steps 1 to 3 need Odoo; the draft in step 3 also needs Google Workspace and <code>second_sender</code> in your <code>sales-config.yaml</code>; step 7 needs the <a href="sales-agent.html" class="xref page">sales agent set up</a>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Record the person.</strong> Type <code>Add Anna Schmidt, head of data at Acme Pharma, whom we met at the data summit.</code> You get the contact, found or added after a search of Odoo, or a decision card when the match is not clear. A name with nothing agreed stays a lead; a meeting held or agreed, a reply that shows interest or an agreed follow-up makes it an opportunity (<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-accounts/SKILL.md"><code>sales-accounts</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a>).</p>
+</li>
+<li>
+<p><strong>Qualify.</strong> Type <code>research this lead</code>, or <code>Score the Acme Data deal; we had the discovery call yesterday.</code> You get a dossier in the Odoo record, as deep as its stage needs. A new lead gets a short one: summary, lead source, pain hypothesis, one question that would qualify it, a provisional attention score and the next step. Later stages get the full one, with each MEDDPICC element sourced or open and the five Ps score (<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-qualification/SKILL.md"><code>sales-qualification</code></a>).</p>
+</li>
+<li>
+<p><strong>Meet.</strong> Type <code>Prepare tomorrow's call with the head of data at Acme Pharma.</code> You get a one-screen plan as an internal note on the deal. Afterwards give your call notes; a follow-up is drafted the same day in Gmail, never sent (<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-conversations/SKILL.md"><code>sales-conversations</code></a>).</p>
+</li>
+<li>
+<p><strong>Decide the next move.</strong> Type <code>use semantic-consulting-coach: we had the first call with &lt;client&gt;, and this was said: &lt;notes&gt;. Should we stop, go deeper or propose the paid stage?</code> The choice is de-prioritise, deepen discovery or introduce the paid stage (<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a>); a client who already knows what they want built goes direct to build, separately scoped.</p>
+</li>
+<li>
+<p><strong>Offer.</strong> Type <code>use the proposal-writer agent to write a &lt;formal proposal or proposal email&gt; for &lt;client&gt;: &lt;their requirements&gt;. The package document is at &lt;path&gt;. Put the draft in &lt;file&gt;.</code> You get the draft, or the questions it needs answered first; you send it (<a href="#write-your-first-proposal">writing your first proposal</a>).</p>
+</li>
+<li>
+<p><strong>Contract.</strong> After the client&#8217;s yes, with the <a href="../meaningfy-legal/index.html" class="xref page">legal bundle</a> installed, start <code>claude --agent meaningfy-legal:lawyer</code> in your contract repository and type <code>Draft the contract for &lt;client&gt;: &lt;what was agreed&gt;.</code> Tolic asks in one round for what the documents do not answer, then drafts on a branch; signing and sending stay yours.</p>
+</li>
+<li>
+<p><strong>Record won or lost.</strong> A deal of your own client is won when the contract is signed, not at the yes; a tender when it is awarded and signed, a framework work order when the order is signed, and a partner&#8217;s client already when a discovery workshop is agreed. Then, in the run note, write <code>Owner: Acme Data is won</code>; write <code>lost</code> at any time. The next run applies it (<a href="sales-agent.html#answering-the-agent" class="xref page">answering the agent</a>, <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a>).</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p><strong>Runbook and playbooks:</strong> <a href="../../practice/ai-sales/sales-runbook.html" class="xref page">the sales runbook</a>, <a href="../../practice/ai-sales/sales-dod.html" class="xref page">the sales Definition of Done</a>, the <a href="../../practice/ai-sales/playbooks/sales-presales.html" class="xref page">Sales/Presales playbook</a> and the <a href="../../practice/ai-sales/semantic-layer-services.html" class="xref page">Semantic Layer services</a> we can sell. How this bundle chains with the others is in <a href="../../practice/index.html" class="xref page">working across bundles</a>.</p>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../meaningfy-navigator/navigator.html">Navigator — see where the work stands</a></span>
+  <span class="next"><a href="sales-agent.html">sales-agent</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="250" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

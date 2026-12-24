@@ -1,9 +1,0 @@
-{
-  "name": "epic-delivery", "extends": "epic-delivery",
-  "gates": {
-    "clarity":    { "kind": "skill", "skill": "clarity-gate" },
-    "full-gates": { "kind": "check", "run": "make validate", "guards": ["ship", "merge"] },
-    "acceptance": { "kind": "file", "glob": "openspec/changes/{change}/evidence/acceptance.md", "guards": ["archive"] },
-    "openspec":   { "kind": "check", "inline": true, "run": "openspec validate {change} --strict", "guards": ["archive"] }
-  }
-}

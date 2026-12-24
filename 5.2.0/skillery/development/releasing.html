@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Releasing skillery :: Skillery</title>
+    <link rel="prev" href="quality.html">
+    <link rel="next" href="skill-template.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../skill-inventory.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Engineering standards</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/architectural-guardrails.html">ADR: Architectural Guardrails for Python (Tooling)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/coding-prompt.html">Meaningfy Coding Prompt</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/documentation-standard.html">Documentation Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/git-and-collaboration.html">Git &amp; Collaboration (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/project-structure.html">Project Structure (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/testing-standard.html">Testing Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/worked-examples.html">Worked examples: layered Python in real code</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">References</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/engineering-standards/references/strategic-blueprint-checklist.html">Strategic Blueprint Checklist — superseded</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/engineering-standards/references/stream-coding-notes.html">Stream Coding: Documentation-First Development Methodology</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Philosophy</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/philosophy/art-of-coding-with-an-llm.html">The Art of Coding with an LLM Agent</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../future-features.html">Future features</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../use-cases.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Skillery</a></li>
+    <li><a href="index.html">Skills and Agents Development Method</a></li>
+    <li><a href="releasing.html">Releasing skillery</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Releasing skillery</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>How this repository releases, and where people install from. The general release method (SemVer,
+GitFlow release branches, changelog) is the <code>meaningfy-release</code> skill&#8217;s; this page is skillery&#8217;s own
+convention on top of it.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-convention"><a class="anchor" href="#the-convention"></a>The convention</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Branch</th>
+<th class="tableblock halign-left valign-top">Holds</th>
+<th class="tableblock halign-left valign-top">Who writes it</th>
+<th class="tableblock halign-left valign-top">Installable?</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>develop</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the sources: <code>skills/</code>, <code>agents/</code>, <code>bundles.yaml</code>, docs, tools; work in progress included</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">feature PRs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>no</strong>: unreleased work, though claude.ai reads it (below)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>release/X.Y.Z</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the release being stabilised (version bump, dated CHANGELOG)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the maintainer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>main</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the released sources, one merge per release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">release PRs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>releases</code></strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">each released tree with its generated <code>bundles/</code>, minus work in progress; one commit per release, tagged <code>vX.Y.Z</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only <code>.github/workflows/releases.yml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>yes, the only install source</strong></p></td>
+</tr>
+</tbody>
+</table>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Install only from <code>releases</code>.</strong> Claude Code and <code>npx skills add</code> both read
+<code>meaningfy-ws/skillery#releases</code>. A marketplace added without <code>#releases</code> tracks <code>develop</code> and
+picks up unreleased work: re-add it. claude.ai (Claude Desktop) has no branch field and reads the
+default branch, <code>develop</code>, so <code>develop</code> must always carry a valid <code>bundles/</code> tree.</p>
+</li>
+<li>
+<p><strong><code>bundles/</code> is committed everywhere and never hand-edited.</strong> <code>make bundles</code> generates it as
+relative symlinks into <code>skills/</code> and <code>agents/</code> plus one <code>.claude-plugin/plugin.json</code> per bundle
+(claude.ai&#8217;s sync, used by Claude Desktop, needs the <code>plugin.json</code>); commit the result. On
+<code>releases</code> the workflow replaces each symlink with a real copy and refuses a tree that still holds
+one, so an install works on Windows with default git settings (#176).</p>
+</li>
+<li>
+<p><strong>Release tags live on <code>releases</code>.</strong> <code>vX.Y.Z</code> points at the release commit on <code>releases</code>, the tree
+people install, so <code>meaningfy-ws/skillery#vX.Y.Z</code> pins one exact release. The workflow creates the
+tag; nobody tags by hand. (Releases up to <code>v3.3.0</code> were tagged on <code>main</code>.)</p>
+</li>
+<li>
+<p><strong>Only released items ship.</strong> A skill or agent listed in no bundle is work in progress and is
+left out of the <code>releases</code> tree (<code>python -m tools.bundle_gen unreleased</code>).</p>
+</li>
+<li>
+<p><strong>The version is visible.</strong> Each bundle&#8217;s <code>plugin.json</code> carries <code>VERSION</code>, so <code>/plugin</code> shows the
+release number, and a release is a new version for every installed bundle.</p>
+</li>
+<li>
+<p><strong><code>releases</code> is append-only.</strong> Never edit, rebase or force-push it; installed marketplaces update
+with <code>/plugin marketplace update</code>.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="cutting-a-release"><a class="anchor" href="#cutting-a-release"></a>Cutting a release</h2>
+<div class="sectionbody">
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>From an up-to-date <code>develop</code>, branch <code>release/X.Y.Z</code> (MINOR for additions, MAJOR when users must
+act, PATCH for fixes).</p>
+</li>
+<li>
+<p>Set <code>VERSION</code> to <code>X.Y.Z</code>, set <code>version:</code> in <code>hooks.yaml</code> to match, run <code>make bundles</code> (it writes
+the version into <code>.claude-plugin/marketplace.json</code>,
+<code>package.json</code> and the <code>QUALITY_VERSION</code> pin of
+<code>skills/project-setup/assets/templates/root/Makefile.tmpl</code>), and turn <code>## [Unreleased]</code> into <code>## [X.Y.Z] - &lt;date&gt;</code> under a fresh empty
+<code>## [Unreleased]</code>.</p>
+</li>
+<li>
+<p><code>make validate</code>; open the PR <code>release/X.Y.Z</code> → <code>main</code>; merge it when CI is green.</p>
+</li>
+<li>
+<p>The merge runs <code>releases.yml</code>: it appends the release commit to <code>releases</code>, tags it <code>vX.Y.Z</code> and
+publishes the GitHub Release from the CHANGELOG section. Check the run is green.</p>
+</li>
+<li>
+<p>Check the install: in a scratch <code>CLAUDE_CONFIG_DIR</code>, <code>claude plugin marketplace add meaningfy-ws/skillery#releases</code>, install each bundle, and <code>claude plugin details</code> lists exactly
+its <code>bundles.yaml</code> members.</p>
+</li>
+<li>
+<p>Back-merge <code>main</code> → <code>develop</code> by PR; delete <code>release/X.Y.Z</code>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>If the <code>publish</code> job fails, fix the cause on <code>main</code> and re-run it by hand (<code>workflow_dispatch</code>, with
+<code>docs_version</code> empty); it skips a version whose tag already exists. For a failed docs job, see
+<a href="#the-documentation-site">The documentation site</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-documentation-site"><a class="anchor" href="#the-documentation-site"></a>The documentation site</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The pages under <code>docs/modules/</code> and <code>architecture/</code> are published to
+<a href="https://meaningfy-ws.github.io/skillery/" class="bare">https://meaningfy-ws.github.io/skillery/</a>, one version per release, with a list of versions in the
+header and <code>latest</code> on the newest release. The home page is <code>docs/modules/ROOT/pages/index.adoc</code>; it
+and the menu are generated (<code>make skill-inventory</code>).
+<code>docs/antora.yml</code> and the two playbooks beside it hold the site config.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Left out of the site:</strong> everything outside those modules, such as <code>docs/development/usage-reports/</code>
+(they name a machine) and <code>docs/rules/</code>. A page links to such a file by its GitHub address.</p>
+</li>
+<li>
+<p><strong>Publishing</strong> is part of <code>releases.yml</code>: after a release, the <code>docs</code> job builds that release&#8217;s
+sources with <a href="https://antora.org/">Antora</a> and adds the version to the <code>gh-pages</code> branch with
+<code>tools/docs_site/publish.py</code>; the <code>pages</code> job deploys the branch. If either fails,
+the release itself stands: use <em>Re-run failed jobs</em> on that run, or rebuild the version. A plain
+<em>Run workflow</em> finds the version released and builds no docs.</p>
+</li>
+<li>
+<p><strong>Rebuild a version:</strong> Actions → <code>releases</code> → <em>Run workflow</em> on <code>main</code>, with <code>docs_version</code> set to
+<code>X.Y.Z</code>. It publishes no release. It builds from that release&#8217;s sources; <code>latest</code> moves only for the newest
+release. A version whose tag has no <code>docs/antora.yml</code> cannot be rebuilt: its published pages stay as they are.</p>
+</li>
+<li>
+<p><strong>Locally:</strong> <code>make build-docs</code> writes <code>.gates/site/</code>; open its <code>index.html</code> to preview. The build is
+strict (a warning, such as a broken <code>xref</code>, fails it; a broken anchor does not) and is part of
+<code>make validate</code>.</p>
+</li>
+<li>
+<p><strong>Repository settings, once:</strong> Pages → <em>Build and deployment</em> → Source = <strong>GitHub Actions</strong>;
+Environments → <code>github-pages</code> → allow deployment from the <code>main</code> branch (only the default branch,
+<code>develop</code>, is allowed at first).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="testing-unreleased-work"><a class="anchor" href="#testing-unreleased-work"></a>Testing unreleased work</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Run <code>make bundles</code>, push a throwaway branch, install it with <code>#&lt;branch&gt;</code> in a scratch config, then delete
+the branch. Never install from a local path: a local marketplace does not load the bundles' agents.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="quality.html">Quality checks</a></span>
+  <span class="next"><a href="skill-template.html">Skill Title</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="250" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>

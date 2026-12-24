@@ -1,0 +1,974 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Set up Langfuse for rule monitoring :: Skillery</title>
+    <link rel="prev" href="global-prompt.html">
+    <link rel="next" href="mcp-setup.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../skill-inventory.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Engineering standards</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/architectural-guardrails.html">ADR: Architectural Guardrails for Python (Tooling)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/coding-prompt.html">Meaningfy Coding Prompt</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/documentation-standard.html">Documentation Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/git-and-collaboration.html">Git &amp; Collaboration (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/project-structure.html">Project Structure (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/testing-standard.html">Testing Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/engineering-standards/worked-examples.html">Worked examples: layered Python in real code</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">References</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/engineering-standards/references/strategic-blueprint-checklist.html">Strategic Blueprint Checklist — superseded</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/engineering-standards/references/stream-coding-notes.html">Stream Coding: Documentation-First Development Methodology</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Philosophy</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/philosophy/art-of-coding-with-an-llm.html">The Art of Coding with an LLM Agent</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../future-features.html">Future features</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../use-cases.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Skillery</a></li>
+    <li>Environment</li>
+    <li><a href="langfuse-setup.html">Set up Langfuse for rule monitoring</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Set up Langfuse for rule monitoring</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>This guide connects one machine to the company Langfuse server. Langfuse records every tool call
+of a Claude Code session, and <code>rule-steward</code> reads those records back to see which rules are used.
+Setup takes two parts: the Langfuse plugin writes the traces, and three environment variables let
+<code>stats</code> read them. How the rules work is in <a href="../bundles/meaningfy-core/rules.html" class="xref page"><code>rules.md</code></a>; the server itself is specified in
+<a href="../development/langfuse-deployment-spec.html" class="xref page"><code>langfuse-deployment-spec.md</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>The same traces show where the work went: which repository, which branch, which subagent, how many
+tokens. <a href="#what-a-trace-carries">What a trace carries</a> lists each data point and where to find it.</p>
+</div>
+<div class="paragraph">
+<p>You need the server&#8217;s address and a key pair from the Langfuse project&#8217;s settings (<strong>API Keys</strong>).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="1-install-the-plugin"><a class="anchor" href="#1-install-the-plugin"></a>1. Install the plugin</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugin&#8217;s hook runs as a <code>uv</code> script and falls back to <code>python3</code>. Install <code>uv</code> first:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">which uv || curl -LsSf https://astral.sh/uv/install.sh | sh</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Then add the plugin and give it the server and keys:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">claude plugin marketplace add langfuse/Claude-Observability-Plugin
+claude plugin install langfuse-observability@langfuse-observability \
+  --config LANGFUSE_BASE_URL=https://langfuse.example.org \
+  --config LANGFUSE_PUBLIC_KEY=pk-lf-... \
+  --config LANGFUSE_SECRET_KEY=sk-lf-... \
+  --config LANGFUSE_USER_ID=your.name@meaningfy.ws</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The secret key goes to the OS keychain, not to a file. To avoid keys on the command line, run
+<code>/plugin configure langfuse-observability@langfuse-observability</code> inside a session instead.
+The other values land in <code>~/.claude/settings.json</code>, under <code>pluginConfigs</code>, and the plugin is switched
+on there under <code>enabledPlugins</code>. <code>/plugin configure</code> also lists the optional settings.</p>
+</div>
+<div class="paragraph">
+<p><code>LANGFUSE_USER_ID</code> puts your name on every trace, which is what the Langfuse <strong>Users</strong> page ("Start
+tracking users") asks for. Without it, traces have no user. Use the same id on every machine.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="2-set-the-read-variables"><a class="anchor" href="#2-set-the-read-variables"></a>2. Set the read variables</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugin only writes. <code>stats</code> reads with these variables, set in your shell profile and never in git:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">export LANGFUSE_BASE_URL=https://langfuse.example.org
+export LANGFUSE_PUBLIC_KEY=pk-lf-...
+export LANGFUSE_SECRET_KEY=sk-lf-...</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="3-check-it"><a class="anchor" href="#3-check-it"></a>3. Check it</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Restart Claude Code, send one message, then:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">claude plugin list                          # langfuse-observability ... enabled
+tail -5 ~/.claude/state/langfuse_hook.log   # a new "Processed N turns" line</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The trace appears in the Langfuse UI a few seconds later. To check the read side, run <code>stats</code> with
+the <code>rulebook</code> script; a window with no <code>rules.py</code> call yet ends with a warning, not an error.</p>
+</div>
+<div class="paragraph">
+<p>Then open the newest trace, named <code>Claude Code Turn</code>, and check three things:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The <code>Conversational Turn</code> span shows <code>cwd</code>, <code>git_branch</code> and <code>project</code> in its metadata.</p>
+</li>
+<li>
+<p>An <code>LLM Call</code> shows a usage breakdown with <code>input</code>, <code>output</code> and the cache counts.</p>
+</li>
+<li>
+<p>Each tool call appears once. Compare the <code>tool_id</code> values in the metadata of the <code>Tool: ...</code> spans.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A one-off run is enough for this check. Start it in a repository:
+<code>claude -p "Run the bash command: echo hello"</code>. The log line says <code>Processed 0 turns</code> for such a run,
+because the turn is sent while it is still open; the trace is there all the same.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-a-trace-carries"><a class="anchor" href="#what-a-trace-carries"></a>What a trace carries</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The plugin sends one trace per turn: your message and everything Claude does until it stops. The
+trace holds a root span, <code>Conversational Turn</code>, with one <code>LLM Call</code> per model response and one
+<code>Tool: &lt;name&gt;</code> span per tool call under it. A subagent adds a <code>Subagent: &lt;description&gt;</code> span with its
+own <code>Subagent LLM Call</code> and tool spans. Every observation carries the session id, your user id and the
+trace&#8217;s tags.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Data point</th>
+<th class="tableblock halign-left valign-top">Traced</th>
+<th class="tableblock halign-left valign-top">Where to find it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Repository, branch, working directory, worktree</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes, per trace</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Metadata of <code>Conversational Turn</code>: <code>cwd</code>, <code>git_branch</code>, <code>project</code>. <code>project</code> is the last folder of <code>cwd</code>, so in a worktree it is the worktree&#8217;s name and the repository is the folder above <code>.claude/worktrees/</code> in <code>cwd</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One record per event</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mostly</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <em>Known limits</em>: a long turn with background subagents can be sent twice.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Subagent type, description, dispatching call</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Tool: Agent</code> has <code>subagent_type</code>, <code>subagent_description</code>, <code>subagent_transcript_path</code> and its own <code>tool_id</code>. The <code>Subagent: ...</code> span has <code>agent_type</code>, <code>description</code> and <code>transcript_path</code>. The transcript file name is the same on both, and that joins a subagent to the call that started it.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Token split</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>usageDetails</code> of each <code>LLM Call</code> and <code>Subagent LLM Call</code>: <code>input</code>, <code>output</code>, <code>cache_read_input_tokens</code>, <code>input_cache_creation_5m</code>, <code>input_cache_creation_1h</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Epic id</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read it from <code>git_branch</code> when the branch is named after the change, or from the file paths in the tool inputs (<code>openspec/changes/&lt;id&gt;/</code>).</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Waiting on the person</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no flag</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A <code>Tool: AskUserQuestion</code> span lasts as long as the person took to answer. Time spent on a permission prompt is inside the tool span it belongs to and cannot be told apart.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Skills loaded</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tags <code>skill:&lt;name&gt;</code> for the turn and <code>subagent-skill:&lt;name&gt;</code> for its subagents, on every observation. The option is <code>CC_LANGFUSE_SKILL_TAGS</code>, on by default.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Phase, stage or task, review outcome</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no field</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The lead states them in the session&#8217;s text: the mark line (<code>epic-delivery</code>, <code>references/team-and-briefs.md</code>) and the result line. <code>session-retrospective</code>'s scripts read them from the transcripts; Langfuse does not.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cost</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">not yet</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">See <em>Known limits</em>: the server needs a price for each model.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="sect2">
+<h3 id="add-your-own-tags"><a class="anchor" href="#add-your-own-tags"></a>Add your own tags</h3>
+<div class="paragraph">
+<p>The plugin reads <code>CC_LANGFUSE_TRACE_TAGS</code>, a comma-separated list such as <code>repo:my-repo,team:data</code>,
+and puts those tags on every observation. That makes them usable as a filter on tool calls and model
+calls, where the trace metadata is not. Up to 20 tags are kept.</p>
+</div>
+<div class="paragraph">
+<p>The value is read from the environment Claude Code itself runs in. Set it in the <code>env</code> block of a
+settings file, for example a repository&#8217;s <code>.claude/settings.local.json</code>, or in the shell that starts
+<code>claude</code>. A session hook cannot set it: what a <code>SessionStart</code> hook exports reaches the Bash tool, not
+other hooks. So the tags are fixed when the session starts and do not follow a branch change.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="claude-desktop"><a class="anchor" href="#claude-desktop"></a>Claude Desktop</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The desktop app&#8217;s <strong>Code</strong> mode runs Claude Code on the same machine, so the plugin installed above
+traces it too. <strong>Chat</strong> mode and cloud sessions are not traced. Two things to check:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The desktop app does not read your shell profile. If <code>uv</code> is not on the PATH the app sees, the hook
+runs with <code>python3</code>; if neither is there, nothing is traced and the log gets no new line.</p>
+</li>
+<li>
+<p>If the plugin is also added in claude.ai, <code>claude plugin list</code> warns that the synced copy is not
+loaded because the local one has the same name. That is expected: the local install wins.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="known-limits"><a class="anchor" href="#known-limits"></a>Known limits</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Langfuse v4 <code>events_only</code> servers</strong> accept traces only through OpenTelemetry and serve reads only
+from <code>GET /api/public/v2/observations</code>. The plugin and <code>stats</code> both use those.</p>
+</li>
+<li>
+<p><strong>Long outputs are cut</strong> at 20,000 characters by default (<code>CC_LANGFUSE_MAX_CHARS</code>). <code>stats</code> counts a
+cut <code>load</code> or <code>check</code> as truncated.</p>
+</li>
+<li>
+<p><strong>Cost stays empty until the server knows the model.</strong> Langfuse prices a call from a model
+definition, and it ships none for the current Claude models. An owner of the project adds one per
+model under <strong>Settings → Models</strong>: the match pattern is the model name shown on an <code>LLM Call</code>, and
+the prices are per token for the five usage keys in the table above. Calls sent before that stay
+without a cost.</p>
+</li>
+<li>
+<p><strong>A long turn can be recorded twice.</strong> A turn that waits on background subagents is sent in several
+steps, and the plugin sometimes starts it again from the beginning. The trace then has two
+<code>Conversational Turn</code> spans and every tool call twice, with the same <code>tool_id</code>. Count by <code>tool_id</code>,
+not by span, when you add up such a trace. No setting avoids it.</p>
+</li>
+<li>
+<p><strong>A very large turn can lose spans.</strong> The plugin gives itself five seconds to send a turn and never
+holds Claude Code up; what is not sent by then is dropped.</p>
+</li>
+<li>
+<p><strong>A remote session must reach the server.</strong> A cloud session behind a network allow-list cannot run
+the weekly review until the Langfuse host is allowed there; run it locally instead.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="global-prompt.html">Meaningfy engineering policy (personal global default)</a></span>
+  <span class="next"><a href="mcp-setup.html">MCP server setup (Claude Code)</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="250" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>

@@ -1,0 +1,1309 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Keep and check a project&#8217;s architecture records :: Skillery</title>
+    <link rel="prev" href="index.html">
+    <link rel="next" href="conformance-and-drift.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../skill-inventory.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="3">
+    <a class="nav-link" href="architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Engineering standards</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/architectural-guardrails.html">ADR: Architectural Guardrails for Python (Tooling)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/coding-prompt.html">Meaningfy Coding Prompt</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/documentation-standard.html">Documentation Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/git-and-collaboration.html">Git &amp; Collaboration (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/project-structure.html">Project Structure (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/testing-standard.html">Testing Standard (Engineering Standard)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/engineering-standards/worked-examples.html">Worked examples: layered Python in real code</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">References</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/engineering-standards/references/strategic-blueprint-checklist.html">Strategic Blueprint Checklist — superseded</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/engineering-standards/references/stream-coding-notes.html">Stream Coding: Documentation-First Development Methodology</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Philosophy</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/philosophy/art-of-coding-with-an-llm.html">The Art of Coding with an LLM Agent</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../future-features.html">Future features</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../use-cases.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Skillery</a></li>
+    <li><a href="../index.html">Bundles</a></li>
+    <li><a href="index.html">meaningfy-building</a></li>
+    <li><a href="architecture-records.html">Keep and check a project&#8217;s architecture records</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Keep and check a project&#8217;s architecture records</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>How to record, in a project scaffolded by <code>project-setup</code>, its drivers, decisions and other
+architecture records as tables, check them, and query them. The rules live in the
+<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/architecture/SKILL.md"><code>architecture</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
+allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>You need: a scaffolded code repository with an <code>architecture/</code> folder (every tier writes it, except
+Script without docs), <code>make</code>, <code>uv</code>, <code>curl</code> and network access, and a <code>QUALITY_VERSION</code> in the
+<code>Makefile</code> that names a release newer than 4.6.0. For a project scaffolded before this layout,
+start at <a href="#move-an-existing-project">Move an existing project</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="1-find-the-records"><a class="anchor" href="#1-find-the-records"></a>1. Find the records</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The tables are CSV (comma-separated values) files in
+<code>architecture/modules/architecture/examples/</code>, one per kind. ADR (architecture decision record)
+prose lives in <code>architecture/modules/architecture/pages/decisions/</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Table</th>
+<th class="tableblock halign-left valign-top">Record</th>
+<th class="tableblock halign-left valign-top">Id</th>
+<th class="tableblock halign-left valign-top">Extra columns</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>drivers.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Driver</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DR-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>source</code>, <code>shapes</code> (decisions), <code>owned_by</code> (stakeholders), <code>priority</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>decisions.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Decision</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ADR-&lt;nnnn&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>level</code> (<code>L1</code> to <code>L4</code>), <code>file</code>, <code>supersedes</code> (decisions)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>use-cases.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>UC-W&lt;n&gt;</code>, <code>UC-B&lt;n&gt;.&lt;m&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>file</code>, <code>refines</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>contracts.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Contract</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CT-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>file</code>, <code>guarded_by</code> (cross-cutting rules)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>components.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Component</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>C-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>package</code>, <code>depends_on</code> (components), <code>runs_on</code> (nodes)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>risks.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standing risk, debt or threat</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>RK-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>kind</code>, <code>priority</code>, <code>measure</code>, <code>concerns</code> (components, decisions), <code>mitigated_by</code> (cross-cutting rules, decisions, contracts)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>rules.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Cross-cutting rule</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>XC-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>nodes.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Node</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DN-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>environment</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>stakeholders.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stakeholder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SH-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>expectation</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>screens.csv</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Screen of the prototype</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SC-&lt;n&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>serves</code> (use cases)</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A new project ships <code>drivers.csv</code> and <code>decisions.csv</code>, each with one draft row to replace, and
+<code>stakeholders.csv</code>, <code>nodes.csv</code>, <code>components.csv</code>, <code>contracts.csv</code>, <code>risks.csv</code> and <code>rules.csv</code> with
+a header only. Create <code>use-cases.csv</code> when you have the first use case. The <code>artefacts.csv</code> in the
+same folder is not a records table: it lists the project&#8217;s architecture artefacts and what checks
+each (<a href="../../development/architecture-artefacts.html" class="xref page">overview</a>).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="2-add-or-edit-a-record"><a class="anchor" href="#2-add-or-edit-a-record"></a>2. Add or edit a record</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The session that designs writes a row, with the project&#8217;s owner. A person listed in
+<code>architecture/readers.txt</code> reads it back (<code>read_by</code>, <code>read_on</code>) before it is <code>planned</code> or <code>present</code>,
+and <code>confirmation_strength</code> with <code>confirmation</code> says what proves it.</p>
+</div>
+<div class="paragraph">
+<p>Every table starts with these columns, followed by its extra columns:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation</code></pre>
+</div>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><code>status</code>: <code>draft</code>, <code>planned</code> or <code>present</code>.</p>
+</li>
+<li>
+<p><code>realised_by</code>: the change that will realise the record, in kebab-case. Required when <code>planned</code>.</p>
+</li>
+<li>
+<p><code>read_by</code>, <code>read_on</code>: who read the record back, and the date (<code>YYYY-MM-DD</code>). Required when
+<code>planned</code> or <code>present</code>.</p>
+</li>
+<li>
+<p><code>confirmation_strength</code> (<code>generated</code>, <code>checked</code> or <code>reviewed</code>) and <code>confirmation</code> (the command
+or test, or the reason when <code>reviewed</code>): always required, as are <code>id</code>, <code>title</code> and <code>status</code>.</p>
+</li>
+<li>
+<p>A relation cell (<code>shapes</code>, <code>owned_by</code>, <code>depends_on</code>, <code>runs_on</code>, <code>guarded_by</code>, <code>concerns</code>,
+<code>mitigated_by</code>, <code>supersedes</code>, <code>refines</code>) holds ids separated by spaces. Only a <code>UC-B</code> row carries
+<code>refines</code>, and it names <code>UC-W</code> ids.</p>
+</li>
+<li>
+<p>A <code>risks.csv</code> row needs a <code>kind</code> (<code>risk</code>, <code>debt</code> or <code>threat</code>); a <code>planned</code> or <code>present</code> one also
+needs a <code>priority</code> (a positive integer, 1 the highest) and a <code>measure</code>, what is done about it or
+why it is accepted. Keep the rows in priority order, 1 first: the page shows them as they stand.</p>
+</li>
+<li>
+<p>A node needs an <code>environment</code>.</p>
+</li>
+<li>
+<p><code>file</code> is a path to the record&#8217;s prose. A decision&#8217;s is relative to <code>pages/</code>
+(<code>decisions/adr-0001-….adoc</code>); a contract&#8217;s and a use case&#8217;s are relative to the project root. A
+use case&#8217;s is required, as <code>architecture/use-cases/&lt;name&gt;/spec.md</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>When a row&#8217;s file must exist, inside the project:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Row</th>
+<th class="tableblock halign-left valign-top">File must exist</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>present</code>, any table with a <code>file</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes; it may sit at the path a <code>planned</code> row of the same id names, while a change moves it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>planned</code> decision</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes, the decision is its page</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>planned</code> contract or use case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no, the change that builds it writes it</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>draft</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A contract may instead give an <code>https://</code> address, which is not read. A path that is absolute or
+leaves the project fails. Commit the file: a git-ignored one passes locally and fails in CI.</p>
+</div>
+<div class="paragraph">
+<p>List each reader in <code>architecture/readers.txt</code>, one person&#8217;s name per line (create the file; a new
+project has none). Never list an agent. For example, a driver planned by the change
+<code>add-rate-limit</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">DR-3,Requests are rate limited per client,planned,add-rate-limit,Maria Ionescu,2026-12-22,checked,make test-rate-limit,Operations,ADR-0001</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To change something that is already <code>present</code>, including an empty cell or a risk&#8217;s rank, add a
+second, <code>planned</code> or <code>draft</code>, row with the same id beside it. One id has at most one <code>present</code> row
+and one other row per table.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="3-check-the-records"><a class="anchor" href="#3-check-the-records"></a>3. Check the records</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">make check-records</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It fetches the schema into <code>.quality/</code> at the project&#8217;s <code>QUALITY_VERSION</code>, then checks every row,
+every cited id, every reader, the files named above, that each <code>planned</code> row&#8217;s <code>realised_by</code> is an
+open change in <code>openspec/changes/</code>, and the <a href="#record-a-reading-of-the-page">reading of the architecture page</a>.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Only the two progress lines, exit 0:</strong> all records pass. A missing folder or a table with no
+rows also passes; the check never asks for a full set.</p>
+</li>
+<li>
+<p><strong>Findings:</strong> one line each, <code>table: record: field: message</code>, for example:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">drivers.csv: DR-2: shapes: cites ADR-0099, which no Decision defines</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Fix that cell in that row. The record reads <code>row &lt;n&gt;</code> when the id is missing or the row has too
+many cells, and <code>header</code> when a column name is empty or repeated.</p>
+</div>
+</li>
+<li>
+<p><strong>Setup error:</strong> one line starting <code>check-records:</code>, for example:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">check-records: no schema at .quality/architecture-records/records.yaml; raise QUALITY_VERSION</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Here the pinned release predates the schema: raise <code>QUALITY_VERSION</code> in the <code>Makefile</code> to one
+that ships it. For <code>LinkML missing</code>, run <code>uv sync</code> (LinkML is the modelling language the schema
+is written in).</p>
+</div>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each script exits 0 when clean, 1 on findings and 2 on a setup error; <code>make</code> reports either failure
+as its own (<code>Error 1</code> or <code>Error 2</code>). At the Standard and Critical tiers the check is enforced, so it
+is part of <code>make check-all</code>. At the Script tier it is off. In product and library projects, the CI
+job <code>artefacts</code> also runs it on pull requests.</p>
+</div>
+<div class="sect2">
+<h3 id="record-a-reading-of-the-page"><a class="anchor" href="#record-a-reading-of-the-page"></a>Record a reading of the page</h3>
+<div class="paragraph">
+<p>Once a table has a <code>planned</code> or <code>present</code> row, a listed person reads the architecture page
+(<code>architecture/modules/architecture/pages/index.adoc</code>) beside the tables, then records it:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">make page-read READER="Maria Ionescu"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It writes <code>openspec/architecture-read-back.txt</code>; commit that file. It refuses a name that is not in
+<code>readers.txt</code>, or a missing page. <code>make check-records</code> fails until the record matches the tables:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">architecture page: read-back: the records changed since the reading; a person on architecture/readers.txt reads the page beside drivers.csv, then runs make page-read READER="&lt;name&gt;"</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Any change to a <code>planned</code> or <code>present</code> row asks for a new reading. Row order, an empty new column,
+a <code>draft</code> row, the page&#8217;s prose and the <code>status</code>, <code>realised_by</code>, <code>read_by</code> and <code>read_on</code> cells do
+not.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The person who reads the <code>planned</code> rows back while shaping a change reads the page in the same
+sitting.</p>
+</li>
+<li>
+<p>An unattended lead never runs <code>page-read</code>: it stops before the merge and asks.</p>
+</li>
+<li>
+<p>If two branches each record a reading, merge, read the merged page and run <code>page-read</code> again.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A record does not prove that the person read the page, that the page agrees with the records, or
+that its prose, a contract or the model is unchanged. An agent could type a listed name.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="check-the-use-case-files"><a class="anchor" href="#check-the-use-case-files"></a>Check the use case files</h3>
+<div class="paragraph">
+<p><code>make check-specs</code> also checks the form of the use case files, and prints one
+<code>&lt;use case file&gt;: form: &lt;problem&gt;</code> line for each:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a file that no <code>use-cases.csv</code> row names, or a requirement in it that no row names;</p>
+</li>
+<li>
+<p>a scenario whose name does not start with a scenario id (such as <code>UC-W1.MS</code>), has another use
+case&#8217;s id, or repeats an id;</p>
+</li>
+<li>
+<p>a <code>present</code> row whose id is not in its file.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="4-query-the-records"><a class="anchor" href="#4-query-the-records"></a>4. Query the records</h2>
+<div class="sectionbody">
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">make records-rdf</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It runs <code>check-records</code> first, then writes <code>build/architecture.ttl</code>: the records as Turtle, a text
+format of RDF (Resource Description Framework). Each id becomes <code>RECORDS_BASE</code> plus the id, taken
+from the <code>present</code> row when there are two. If any record fails the check, nothing is written and an
+earlier file stays. The default base is <code>https://example.org/&lt;project&gt;/architecture/</code>; set your own
+in the <code>Makefile</code>, or per run:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">make records-rdf RECORDS_BASE=https://data.example.com/s/</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Nothing checks that the file is fresh: run <code>make records-rdf</code> again before each query.</p>
+</div>
+<div class="paragraph">
+<p>To answer "which drivers shape no decision?", save this SPARQL (the RDF query language) script as
+<code>query.py</code> in the project root:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-python hljs" data-lang="python">from rdflib import Graph
+
+graph = Graph().parse("build/architecture.ttl")
+rows = graph.query("""
+    PREFIX arch: &lt;https://github.com/meaningfy-ws/skillery/quality/architecture-records/&gt;
+    SELECT ?driver ?title WHERE {
+      ?driver a arch:Driver ; arch:title ?title .
+      FILTER NOT EXISTS { ?driver arch:shapes ?decision }
+    }
+    ORDER BY ?driver
+""")
+for row in rows:
+    print(row.driver, row.title, sep="  ")</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Run <code>uv run python query.py</code>. With a <code>DR-2</code> whose <code>shapes</code> cell is empty, in a project <code>s</code> with the
+default base, it prints:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-text hljs" data-lang="text">https://example.org/s/architecture/DR-2  Orders are acknowledged within two seconds</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>A product or library project also has seven ready queries in <code>scripts/quality/</code>; a draft row never
+counts:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">File</th>
+<th class="tableblock halign-left valign-top">Question</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-dependent-components.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which components depend on each component, directly or through others?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-superseded-decisions.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which decision does a later one supersede?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-unguarded-contracts.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which contract does no rule guard?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-unmitigated-threats.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which threat does nothing mitigate?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-unrefined-use-cases.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which White use case does no Blue one refine?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-unserved-use-cases.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which White use case does no screen serve, itself or through a Blue one?</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>records-unshaped-decisions.rq</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which decision does no driver shape?</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Run one with its file name:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">make records-rdf
+uv run sparqlquery build/architecture.ttl --queryfile scripts/quality/records-unshaped-decisions.rq</code></pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="move-an-existing-project"><a class="anchor" href="#move-an-existing-project"></a>Move an existing project</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The architecture page and the ADRs moved from <code>docs/modules/ROOT/pages/</code> to <code>architecture/</code>. From
+the project root, re-run the scaffold from a skillery checkout, with the archetype and tier flags
+you used before:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">bash &lt;skillery&gt;/skills/project-setup/scripts/scaffold.sh -p &lt;package&gt; -n "&lt;project name&gt;" --skip-existing</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>It adds the files you lack, <code>architecture/</code> and the two records scripts among them, and keeps every
+file you have. Then:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Copy your text from <code>docs/modules/ROOT/pages/architecture/index.adoc</code> into
+<code>architecture/modules/architecture/pages/index.adoc</code>. Keep the new page&#8217;s <code>include::</code> blocks
+in place of your typed tables.</p>
+</li>
+<li>
+<p>Move your ADRs from <code>docs/modules/ROOT/pages/adr/</code> to
+<code>architecture/modules/architecture/pages/decisions/</code>; your ADR-0001 replaces the scaffolded one.
+Drop each ADR&#8217;s status table and any mention of the old folder.</p>
+</li>
+<li>
+<p>Turn your old tables into rows of <code>drivers.csv</code> and <code>decisions.csv</code>, replacing the placeholder
+rows. Start each as <code>draft</code>, and make it <code>present</code> once someone has read it back. Delete the old
+pages.</p>
+</li>
+<li>
+<p>In <code>nav.adoc</code> and the pages that link there, use <code>xref:architecture:index.adoc[...]</code> and
+<code>xref:architecture:decisions/&lt;file&gt;.adoc[...]</code>. In the moved pages, prefix links to other pages
+with <code>ROOT:</code>, as in <code>xref:ROOT:requirements/index.adoc[...]</code>.</p>
+</li>
+<li>
+<p>In both <code>docs/antora-playbook*.yml</code> files, replace <code>start_path: docs</code> with
+<code>start_paths: [docs, architecture]</code>. In <code>.github/workflows/docs.yaml</code>, add
+<code>- "architecture/**"</code> to the <code>paths</code> list.</p>
+</li>
+<li>
+<p><a href="#switch-on-the-checks">Switch on the checks</a>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>A project that already has the records layout skips the steps above and does these, in this order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Raise <code>QUALITY_VERSION</code> in the <code>Makefile</code> to the release that has <code>nodes.csv</code> and
+<code>stakeholders.csv</code>.</p>
+</li>
+<li>
+<p>Copy <code>check_records.py</code> and <code>render_records.py</code> again from the skillery checkout,
+<code>skills/project-setup/assets/templates/quality/</code>, over your copies.</p>
+</li>
+<li>
+<p>Add the header-only tables the page includes (without them the site shows "Unresolved include
+directive" and the build still passes).</p>
+</li>
+<li>
+<p>Add the new columns to the tables you have. Fill <code>kind</code> on each risk row, and <code>priority</code> and
+<code>measure</code> on each <code>planned</code> or <code>present</code> one.</p>
+</li>
+<li>
+<p>Copy the four sections (Stakeholders, Deployment, Risks, debts and threats, Cross-cutting rules)
+into your page, then <a href="#switch-on-the-checks">switch on the checks</a>.</p>
+</li>
+</ol>
+</div>
+<div class="sect2">
+<h3 id="switch-on-the-checks"><a class="anchor" href="#switch-on-the-checks"></a>Switch on the checks</h3>
+<div class="paragraph">
+<p>Both lists above end here. <code>make check-setup</code> does not compare targets, <code>CHECKS</code> or the CI workflow.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Raise <code>QUALITY_VERSION</code> in the <code>Makefile</code> to <code>v5.0.0</code> or later; with an older one the
+<code>artefacts</code> job fails.</p>
+</li>
+<li>
+<p>Re-run the scaffold as above: it adds the files you still lack and prints your <code>CHECKS</code> and
+<code>ADVISORY</code> lists. It keeps old copies, so copy every <code>.py</code> file of
+<code>skills/project-setup/assets/templates/quality/</code> over <code>scripts/quality/</code>. Copy the whole of
+<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
+<code>scripts/quality/assurance-tiers.tsv</code>, and <code>limits.tsv</code> beside it over <code>assurance-limits.tsv</code>.</p>
+</li>
+<li>
+<p>Set <code>CHECKS</code> and <code>ADVISORY</code> in the <code>Makefile</code> to the printed lists. From the
+<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
+them that you lack, and these:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>targets: <code>generate-models</code>, <code>page-read</code>, <code>records-rdf</code>, <code>specs-project</code>, <code>specs-absorb</code>,
+<code>records-flip</code>, <code>install-checks</code>, <code>check-artefacts</code>;</p>
+</li>
+<li>
+<p>variables: <code>MODEL_DIR</code>, <code>MODEL_SCHEMA</code>, <code>PYDANTIC_FLAGS</code>, <code>PAGE_READ_BACK</code>, <code>RECORDS_BASE</code>,
+<code>DERIVE</code>;</p>
+</li>
+<li>
+<p>macros: <code>model-extra</code>, <code>model-files</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Where you already have <code>check-records</code>, <code>check-architecture</code> or <code>records-flip</code>, replace it with
+the template&#8217;s: an older copy skips the page reading or the <code>.importlinter</code> derivation.
+Write your project&#8217;s slug (its kebab-case repository name) for <code>&lt;&lt;PROJECT_SLUG&gt;&gt;</code>.</p>
+</div>
+</li>
+<li>
+<p>Product and library projects: copy the job <code>artefacts</code> of
+<a href="https://github.com/meaningfy-ws/skillery/blob/4fb6c59ad76807010afe8f500e2e7b1f60d6e2e0/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
+<code>.github/workflows/ci.yaml</code>, with your Python version for <code>&lt;&lt;PYTHON_VERSION&gt;&gt;</code>.</p>
+</li>
+<li>
+<p>Add <code>** xref:architecture:artefacts.adoc[Artefacts]</code> to <code>docs/modules/ROOT/nav.adoc</code>, and delete
+any status section left in your ADR pages: a decision&#8217;s status is its row&#8217;s.</p>
+</li>
+<li>
+<p><a href="#record-a-reading-of-the-page">Record a reading</a> if any row is <code>planned</code> or <code>present</code>, then run
+<code>make install</code>, <code>make check-records</code> and <code>make check-profile</code>.</p>
+</li>
+<li>
+<p><code>make check-integrity</code> lists each gate script and source file you added or changed. Name those
+paths in a commit message of the branch, on a line with a decision id (such as <code>D-1</code>).</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="index.html">meaningfy-building</a></span>
+  <span class="next"><a href="conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="250" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

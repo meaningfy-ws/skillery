@@ -1,9 +1,0 @@
-{
-  "name": "documentation", "extends": "documentation",
-  "gates": {
-    "owed":      { "kind": "file", "glob": "openspec/changes/*/evidence/docs-owed.md" },
-    "docs-gate": { "kind": "check", "run": "make validate", "guards": ["ship"] },
-    "cold-read": { "kind": "file", "glob": "openspec/changes/*/evidence/cold-read.md" },
-    "published": { "kind": "command", "match": "\\bgh pr create(?![\\w-])(?![^&;|]*\\s(-h|--help|--dry-run)(?![\\w-]))" }
-  }
-}
