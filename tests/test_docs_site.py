@@ -1,7 +1,10 @@
 """The docs site: the strict build and the choice of `latest`."""
 
+import json
+import os
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -95,17 +98,116 @@ def test_only_the_newest_release_takes_latest(version, tags, expected):
     assert publish.is_newest(version, tags) is expected
 
 
-def test_mike_commands_for_the_newest_release():
-    assert publish.mike_commands("5.0.0", newest=True, push=True) == [
-        ["mike", "deploy", "--push", "--alias-type=copy", "--update-aliases", "5.0.0", "latest"],
-        ["mike", "set-default", "--push", "latest"],
-    ]
+def write(root, files):
+    for name, text in files.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
 
 
-def test_mike_commands_for_an_older_release_leave_latest():
-    assert publish.mike_commands("4.6.0", newest=False, push=False) == [
-        ["mike", "deploy", "--alias-type=copy", "4.6.0"],
-    ]
+def commit(root, message):
+    git(root, "add", "-A")
+    git(root, "commit", "-qm", message)
+
+
+def show(root, spec):
+    return subprocess.run(["git", "show", spec], cwd=root, check=True,
+                          capture_output=True, text=True).stdout
+
+
+def object_id(root, spec):
+    return subprocess.run(["git", "rev-parse", spec], cwd=root, check=True,
+                          capture_output=True, text=True).stdout.strip()
+
+
+def publish_cli(cwd, *args):
+    identity = {f"GIT_{who}_{what}": "t@localhost"
+                for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}
+    return subprocess.run([sys.executable, str(ROOT / "tools/docs_site/publish.py"), *args],
+                          cwd=cwd, capture_output=True, text=True,
+                          env={**os.environ, **identity})
+
+
+@pytest.fixture
+def published(tmp_path):
+    """A repository whose `gh-pages` has spike 3's layout, with 5.1.0 as the only version."""
+    repo = tmp_path / "repo"
+    repo.mkdir()
+    git(repo, "init", "-q", "-b", "gh-pages")
+    git(repo, "config", "core.hooksPath", "/dev/null")
+    git(repo, "config", "commit.gpgsign", "false")
+    entry = {"version": "5.1.0", "title": "5.1.0", "aliases": ["latest"]}
+    write(repo, {".nojekyll": "", "index.html": "to latest/", "versions.json": json.dumps([entry]),
+                 "5.1.0/index.html": "mkdocs", "latest/index.html": "mkdocs"})
+    commit(repo, "5.1.0")
+    git(repo, "checkout", "-q", "-b", "main")
+    git(repo, "tag", "v5.1.0")
+    return repo
+
+
+def deploy(repo, tmp_path, version, text):
+    git(repo, "tag", "-f", f"v{version}")
+    site = tmp_path / f"site-{version}-{text}"
+    write(site, {"index.html": text, f"skillery/{text}.html": text})
+    done = publish_cli(repo, "deploy", version, str(site))
+    assert done.returncode == 0, done.stderr
+
+
+def aliases(repo):
+    return [(v["version"], v["aliases"]) for v in json.loads(show(repo, "gh-pages:versions.json"))]
+
+
+def test_deploy_keeps_earlier_versions(published, tmp_path):
+    before = {name: object_id(published, f"gh-pages:{name}")
+              for name in ("5.1.0", "index.html", ".nojekyll")}
+    deploy(published, tmp_path, "5.2.0", "antora")
+    assert {name: object_id(published, f"gh-pages:{name}") for name in before} == before
+    assert object_id(published, "gh-pages:latest") == object_id(published, "gh-pages:5.2.0")
+    assert show(published, "gh-pages:latest/index.html") == "antora"
+    assert aliases(published) == [("5.2.0", ["latest"]), ("5.1.0", [])]
+
+
+def test_an_older_version_published_again_leaves_latest(published, tmp_path):
+    deploy(published, tmp_path, "5.2.0", "old")
+    deploy(published, tmp_path, "5.10.0", "newest")
+    latest = object_id(published, "gh-pages:latest")
+    deploy(published, tmp_path, "5.2.0", "again")
+    assert object_id(published, "gh-pages:latest") == latest
+    assert show(published, "gh-pages:5.2.0/index.html") == "again"
+    assert "old.html" not in show(published, "gh-pages:5.2.0/skillery")
+    assert aliases(published) == [("5.10.0", ["latest"]), ("5.2.0", []), ("5.1.0", [])]
+
+
+def test_deploy_from_a_fresh_clone_pushes_gh_pages(published, tmp_path):
+    """The release job has `origin/gh-pages` only, and archives the local branch afterwards."""
+    clone = tmp_path / "clone"
+    git(tmp_path, "clone", "-q", "--branch", "main", str(published), str(clone))
+    git(clone, "config", "core.hooksPath", "/dev/null")
+    git(clone, "config", "commit.gpgsign", "false")
+    write(tmp_path / "site", {"index.html": "antora"})
+    done = publish_cli(clone, "deploy", "5.1.0", str(tmp_path / "site"), "--push")
+    assert done.returncode == 0, done.stderr
+    assert show(published, "gh-pages:latest/index.html") == "antora"
+    assert object_id(clone, "gh-pages") == object_id(published, "gh-pages")
+
+
+def test_an_empty_build_is_not_published(published, tmp_path):
+    (tmp_path / "site").mkdir()
+    done = publish_cli(published, "deploy", "5.1.0", str(tmp_path / "site"))
+    assert done.returncode == 1
+    assert show(published, "gh-pages:5.1.0/index.html") == "mkdocs"
+
+
+@pytest.mark.parametrize(("files", "status"), [
+    ({"docs/antora.yml": "name: skillery\n"}, 0),
+    ({"mkdocs.yml": "site_name: skillery\n"}, 1),
+])
+def test_a_tag_without_antora_sources_is_refused(published, files, status):
+    write(published, files)
+    commit(published, "sources")
+    git(published, "tag", "v5.2.0")
+    done = publish_cli(published, "source-ref", "5.2.0")
+    assert done.returncode == status, done.stderr
+    assert done.stdout.strip() == ("v5.2.0" if status == 0 else "")
 
 
 @pytest.mark.parametrize(("subject", "expected"), [
@@ -119,4 +221,4 @@ def test_docs_are_built_from_the_sources_of_the_release(subject, expected):
 @pytest.mark.parametrize("version", ["v5.0.0", "latest", "5.0", "5.0.0; rm -rf /"])
 def test_a_version_is_three_numbers(version):
     with pytest.raises(ValueError):
-        publish.mike_commands(version, newest=True, push=False)
+        publish.is_newest(version, [])

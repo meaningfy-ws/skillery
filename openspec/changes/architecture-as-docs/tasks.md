@@ -167,7 +167,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: removed: `mkdocs.yml`, `tools/docs_site/hook.py`, `requirements-docs.txt`
   Steps: delete the three; remove their mentions from `Makefile`.
   Keep: `tools/docs_site/publish.py`. Done when: `make build-docs` passes.
-- [ ] 5.12 Publish a version with Antora · D-9 · DEC-14
+- [x] 5.12 Publish a version with Antora · D-9 · DEC-14
   Files: `tools/docs_site/publish.py`, `tests/test_docs_site.py`, `.github/workflows/releases.yml`
   Steps: tests first, on spike 3's layouts (deploy copies a built folder to `<version>/`; `latest` moves to the newest version; `5.1.0/` stays byte-equal; an older version published again leaves `latest` and the newest entry; a tag with no `docs/antora.yml` exits 1); change `deploy` and the job, which clones the tag.
   Keep: `source-ref`; the `gh-pages` layout and its root `.nojekyll`. Done when: the tests pass and a dry run on a copy of `gh-pages` leaves `5.1.0/` unchanged.
