@@ -23,8 +23,23 @@ PORTS = {
 STATE = Path(os.environ.get("PLATFORM_STATE", Path(tempfile.gettempdir()) / "platform-roundtrip-state.json"))
 
 
+REPOSITORY = Path(__file__).resolve().parents[2]
+
+
 def password() -> str:
-    return f"Pf1!{os.environ['PLATFORM_SECRET'][:16]}"
+    secret = os.environ["PLATFORM_SECRET"]
+    if len(secret) < 16:
+        raise SystemExit("PLATFORM_SECRET needs at least 16 characters")
+    return f"Pf1!{secret[:16]}"
+
+
+def write_state(state: dict) -> None:
+    """Keys and ids, to a new file only this user reads; never inside the repository."""
+    if STATE.resolve().is_relative_to(REPOSITORY):
+        raise SystemExit(f"PLATFORM_STATE must be outside the repository: {STATE}")
+    STATE.unlink(missing_ok=True)  # an old file, or a link put there, keeps neither its mode nor its target
+    with os.fdopen(os.open(STATE, os.O_WRONLY | os.O_CREAT | os.O_EXCL, 0o600), "w") as handle:
+        json.dump(state, handle, indent=2)
 
 
 class Client:
@@ -216,8 +231,7 @@ def main() -> None:
             state["a"]["nocodb"] = build_nocodb(nocodb)
             state["a"]["n8n"] = build_n8n(n8n, nocodb_token, state["a"]["nocodb"])
             state["a"]["appsmith"] = build_appsmith(appsmith, workspace, nocodb_token, state["a"]["nocodb"])
-    with os.fdopen(os.open(STATE, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600), "w") as handle:
-        json.dump(state, handle, indent=2)
+    write_state(state)
     print(f"fixtures built on A; accounts on A and B; state in {STATE}")
 
 

@@ -34,7 +34,8 @@ python3 <this skill's folder>/scripts/epic_report.py ~/retro/2026-11-15
    (exit 2, nothing written), the default included when the home folder is kept in git; the
    report refuses such a folder too. The folder is made readable by you only.
 2. `epic_report.py` reads that folder and writes `epics.tsv`, `phases.tsv`, `rounds.tsv`,
-   `review-cost.tsv` and `signals.txt`.
+   `review-cost.tsv`, `signals.txt` and `time.tsv`: hours per epic, phase with role, and stage
+   (summed hours, overlapping calls counted each; this machine's sessions only).
 3. Read `signals.txt` first: the totals, cost by phase, the guessed share of cost and review rounds
    by role. `epics.tsv` is per epic; `phases.tsv` is per phase and stage. Then open `rounds.tsv`, one row per review round
    (`repo, epic, session, stage, role, lens, round, findings, accepted, verdict`), to see which

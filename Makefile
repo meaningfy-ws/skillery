@@ -89,13 +89,12 @@ prototype-e2e:
 
 # platform-roundtrip = capture, load into an empty instance and compare, per platform, on disposable
 # containers. Needs Docker and PLATFORM_SECRET (any throwaway value); run by hand before a stage PR that
-# touches an adapter, no CI lane.
+# touches an adapter, no CI lane. The instances are removed after the run, also a failed one.
 PLATFORM_COMPOSE = docker compose -f tests/platform/compose.yaml
 
 platform-roundtrip:
 	$(PLATFORM_COMPOSE) down -v
-	$(PLATFORM_COMPOSE) up -d --wait
-	. .venv/bin/activate && PLATFORM_COMPOSE="$(PLATFORM_COMPOSE)" python tests/platform/roundtrip.py
+	$(PLATFORM_COMPOSE) up -d --wait && . .venv/bin/activate && PLATFORM_COMPOSE="$(PLATFORM_COMPOSE)" python tests/platform/roundtrip.py; status=$$?; $(PLATFORM_COMPOSE) down -v; exit $$status
 
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:

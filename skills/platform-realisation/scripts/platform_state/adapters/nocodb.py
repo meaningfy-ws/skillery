@@ -23,12 +23,13 @@ from ..models import (
     Target,
     normalise,
     require_unique_names,
+    write_connections,
 )
 from ..port import PlatformTool, ReferenceSource, RowStore
 
 _FILE = "nocodb/schema.json"
 # NocoDB has no connections of its own: its part of `connections.md` is the header only (D-12).
-_CONNECTIONS = b"# Connections\n\n| platform | name | type |\n|---|---|---|\n"
+_CONNECTIONS = write_connections(())
 _TIMEOUT = 120
 _PAGE_ROWS = 1000
 # Every fresh instance holds this base with this one table: it is nobody's work until it holds more.
@@ -36,7 +37,7 @@ _SAMPLE = ("Getting Started", ["Features"])
 # Not carried (references/nocodb.md, `platform/limits.md`): left alone in the files and on the target.
 _NOT_CARRIED = {"Formula", "Lookup", "Rollup", "QrCode", "Barcode", "Button"}
 _LINKS = {"Links", "LinkToAnotherRecord"}
-_PREFIX = re.compile(r"^nc_[a-z0-9]{4}___")  # the per-base prefix of physical and system names
+_PREFIX = re.compile(r"^nc_[a-z0-9_]{4}___")  # the per-base prefix of physical and system names
 _VIEW_TYPES = {3: "grids", 1: "forms"}
 _PLAIN = ("column_name", "uidt", "pv", "rqd", "unique", "cdf", "description")
 _FLAGS = ("pv", "rqd", "unique")
@@ -67,7 +68,7 @@ class _Client:
         if not environ.get(platform.key_env):
             raise PlatformError(f"set the environment variable {platform.key_env}")
         self.url = platform.url.rstrip("/")
-        self.internal_url = platform.internal_url or platform.url
+        self.internal_url = (platform.internal_url or platform.url).rstrip("/")
         self._key = environ[platform.key_env]
         if not (self._key.isascii() and self._key.isprintable()):
             # The request's own error would quote the token.

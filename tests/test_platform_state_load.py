@@ -258,3 +258,47 @@ def test_load_stops_before_the_platforms_when_the_gate_cannot_run(world):
         world.load(gate=FakeGate(models.PlatformError("gitleaks is not installed")))
 
     assert world.applied() == []
+
+
+def test_an_unreadable_target_after_a_load_names_what_was_applied(world):
+    world.change()
+    apply = world.tools["appsmith"].apply
+
+    def apply_then_stop_answering(*args):
+        report = apply(*args)
+        world.n8n.export_error = models.PlatformError("n8n is down")
+        return report
+
+    world.tools["appsmith"].apply = apply_then_stop_answering
+
+    with pytest.raises(models.PlatformError, match="workflow/record-loan.*capture before") as failure:
+        world.load()
+    assert "workflow/record-loan" in failure.value.applied
+
+
+@pytest.mark.parametrize("error", [models.PlatformError("appsmith is down"), models.Refused("appsmith says no")])
+def test_a_note_of_an_earlier_platform_is_kept_when_a_later_one_fails(world, error):
+    world.change()
+    apply = world.tools["n8n"].apply
+
+    def apply_with_a_note(*args):
+        report = apply(*args)
+        return models.Report(report.applied, ("could not reactivate; add --activate record-loan to the next load",))
+
+    world.tools["n8n"].apply = apply_with_a_note
+    world.tools["appsmith"].apply_error = error
+
+    with pytest.raises(type(error), match="add --activate record-loan to the next load"):
+        world.load()
+
+
+def test_an_unknown_activate_name_is_refused_before_any_platform_is_written(world):
+    world.refused("nothing-like-it", activate={"nothing-like-it"})
+
+
+def test_activate_takes_the_name_of_a_workflow_whose_file_name_is_escaped(world):
+    world.change("n8n/workflows/a%2Fb.json", name="a/b")
+
+    world.load(destroy={"workflow/record-loan"}, activate={"a/b"})
+
+    assert world.applied()

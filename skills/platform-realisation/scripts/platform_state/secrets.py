@@ -23,6 +23,9 @@ EXCEPTIONS = "secret-exceptions.toml"
 _SECRET_NAME = re.compile(r"password|passwd|secret|token|api[-_]?key|authorization|cookie", re.IGNORECASE)
 _URL_WITH_PASSWORD = re.compile(r"""[a-z][a-z0-9+.-]*://[^/\s:@'"]*:[^/\s@'"]+@""", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"\$\{[^}]+\}")
+_EXPRESSION = re.compile(r"\{\{.*?\}\}|\$\{[^}]+\}", re.DOTALL)
+# What may stand beside an expression: the scheme of an `Authorization` header and separators.
+_BESIDE = re.compile(r"(?:\b(?:bearer|basic|token)\b|[\s:])*", re.IGNORECASE)
 _WORKFLOWS = "n8n/workflows/"
 _CARRIED_DATA = ("pinData", "staticData")
 _LEAKS = 3
@@ -158,28 +161,51 @@ def _findings(path: str, content: bytes, allowed: set[tuple[str, str]]) -> Itera
     where = _where(path, content)
     if _URL_WITH_PASSWORD.search(content.decode(errors="replace")):
         yield f"{where}: a URL holds a password"
-    for keys in _named_literals(_parsed(content), (), False, path.startswith("n8n/")):
+    for keys in _named_literals(_parsed(content), (), False, path):
         key = ".".join(keys)
         if (path, key) not in allowed:
             yield f"{where}: a literal value under a secret-like name at {key}"
 
 
-def _named_literals(data: object, keys: tuple[str, ...], secret: bool, n8n: bool) -> Iterator[tuple[str, ...]]:
+def _keyed_by_name(keys: tuple[str, ...], path: str) -> bool:
+    """Whether the keys of the map at `keys` are names a person gave: nodes, bases, tables, views, columns,
+    fields, widgets."""
+    if path.startswith("n8n/"):
+        return keys == ("connections",)
+    if path.startswith("nocodb/"):
+        return keys[-1:] in (("bases",), ("tables",), ("views",))
+    # In a widget: a form's fields; a table's columns (`column…Map` in the older one); a list's widgets.
+    if "__root_schema__" in keys and keys[-1] == "children":
+        return True
+    return "dsl" in keys and keys[-1] in ("primaryColumns", "columnNameMap", "columnTypeMap", "template")
+
+
+def _named_literals(data: object, keys: tuple[str, ...], secret: bool, path: str) -> Iterator[tuple[str, ...]]:
     """The key paths of literal strings under a secret-like key, header or parameter."""
+    n8n = path.startswith("n8n/")
     if isinstance(data, dict):
         # A header or parameter is a pair: its name under `name` or `key`, its content under `value`.
         pair = any(isinstance(data.get(k), str) and _SECRET_NAME.search(data[k]) for k in ("name", "key"))
+        named = _keyed_by_name(keys, path)
         for key, item in data.items():
-            under = bool(_SECRET_NAME.search(key)) or (pair and key == "value")
-            yield from _named_literals(item, (*keys, key), under, n8n)
+            under = secret or (not named and bool(_SECRET_NAME.search(key))) or (pair and key == "value")
+            # A node's `credentials` are keyed by type (`…Token`) and hold a reference, not the secret.
+            if n8n and keys[-1:] == ("credentials",) and isinstance(item, dict) and item.keys() <= {"id", "name"}:
+                under = False
+            yield from _named_literals(item, (*keys, key), under, path)
     elif isinstance(data, list):
         for index, item in enumerate(data):
-            yield from _named_literals(item, (*keys, str(index)), secret, n8n)
+            yield from _named_literals(item, (*keys, str(index)), secret, path)
     elif secret and isinstance(data, str) and data and not _is_expression(data, n8n):
         yield keys
 
 
 def _is_expression(value: str, n8n: bool) -> bool:
     if n8n and value.startswith("="):
-        return True
-    return ("{{" in value and "}}" in value) or bool(_PLACEHOLDER.fullmatch(value))
+        if "{{" not in value:
+            return True
+        value = value[1:]
+    if "{{" in value:
+        rest, found = _EXPRESSION.subn(" ", value)
+        return bool(found) and bool(_BESIDE.fullmatch(rest))
+    return bool(_PLACEHOLDER.fullmatch(value))

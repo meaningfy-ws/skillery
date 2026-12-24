@@ -353,7 +353,7 @@ def test_a_short_list_is_a_platform_error():
 def test_export_writes_the_schema_and_connections_with_no_rows():
     snapshot = tool(fixture()).export(target())
     assert set(snapshot.files) == {FILE, "connections.md"}
-    assert snapshot.files["connections.md"] == b"# Connections\n\n| platform | name | type |\n|---|---|---|\n"
+    assert snapshot.files["connections.md"] == b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 
 
 def test_export_of_a_fresh_instance_holds_no_schema_because_the_sample_base_is_left_out():
@@ -365,6 +365,17 @@ def test_the_sample_base_is_captured_once_it_holds_work():
     base = next(iter(fake.bases))
     fake.add_table(base, "Mine", "mine", [text("Name", pv=True)])
     assert set(schema(tool(fake).export(target()))["bases"]) == {"Getting Started"}
+
+
+@pytest.mark.parametrize("prefix", ["nc__ly9___", "nc_fys____"])
+def test_a_prefix_holding_an_underscore_is_left_out_of_a_table_name(prefix):
+    fake = fixture()
+    for table in fake.tables.values():
+        table["table_name"] = prefix + table["table_name"].rpartition("___")[2]
+
+    tables = schema(tool(fake).export(target()))["bases"]["equipment"]["tables"]
+
+    assert {name: table["table_name"] for name, table in tables.items()} == {"Items": "items", "Loans": "loans"}
 
 
 def test_export_names_everything_and_holds_no_id_and_no_record():
@@ -544,6 +555,12 @@ def test_a_type_change_is_destructive_and_made_when_named():
     assert not fake.writes
     apply(fake, wanted, {"field/equipment/Loans/Due"})
     assert fake.column("Loans", "Due")["uidt"] == "LongText"
+
+
+def test_the_internal_address_is_referenced_without_a_trailing_slash():
+    references = tool(fixture()).references(target(internal_url="http://nocodb:8080/"))
+
+    assert references["nocodb.url"] == "http://nocodb:8080"
 
 
 def test_a_removed_table_takes_the_links_to_it_first_so_none_is_left_as_text():

@@ -14,18 +14,32 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- `session-retrospective` writes `time.tsv`: model, tool, question and idle hours per EPIC, phase with role, and stage.
 - `product-discovery` can show screens as static pages opened from disk, with a browser test per
   prototype, as well as in React; it asks which before the first screen.
 - `product-discovery` drafts use cases, needs and a model from the story and shows them, with a
   diagram to correct, before the go.
 - `platform-realisation` (experimental, in `meaningfy-building`): sets up, builds and operates
   Appsmith, NocoDB and n8n with their state kept in git, and owns the `low-code` platform phases and
-  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses secrets,
+  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses the
+  secrets its name rules and `gitleaks` find (not data typed into a widget),
   and changes a live target only on the person's yes. In a `low-code` repository `development-style`
   now prints a status block: where you are, what is done, what is next and the options.
 
+### Fixed
+
+- `platform-realisation`: a literal beside `{{ }}` or in a nested object under a secret-like name
+  is refused; an unknown
+  `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
+  back or reactivate a workflow says what was applied and what to do; a NocoDB table prefix holding
+  `_` no longer reaches the schema file; an interrupted write keeps
+  `platform/`; one reader and writer for `connections.md`
+  ([#973](https://github.com/meaningfy-ws/skillery/issues/973)).
+
 ### Changed
 
+- Langfuse docs: each fact has one home (the setup page, the deployment spec); `setup.adoc`, the Orca
+  bot page and the two skill references link or point to it.
 - **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
   full name is now `meaningfy-core:executive-communication` (was
   `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires

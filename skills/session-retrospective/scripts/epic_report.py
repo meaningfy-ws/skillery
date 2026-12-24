@@ -2,7 +2,7 @@
 """Turn session_digest.py output into per-epic and waste-signal tables.
 
 Usage: epic_report.py DIGEST_DIR [--evidence FILE ...]
-       (writes epics.tsv, phases.tsv, rounds.tsv, review-cost.tsv, signals.txt there)
+       (writes epics.tsv, phases.tsv, time.tsv, rounds.tsv, review-cost.tsv, signals.txt there)
 
 Review cost (review-restructure D-5): per epic, stage, role, lens and risk flag, the runs, units, cost,
 findings, accepted and critical, with recall per lens and RECALL MISS / SKIP MISS lines in signals.txt.
@@ -40,6 +40,8 @@ SKILL_PHASE = [("shape", r"brainstorm|epic-planning|opsx:propose|opsx:explore|op
                ("release", r"release|git-workflow|commit|finishing"),
                ("archive", r"archive|spec-stewardship|opsx:sync|sync-specs")]
 SPAN_END = r"spec-stewardship|opsx:archive|openspec-archive|meaningfy-release"  # only these end a mark's span (a commit skill does not)
+TIME_PART = {"llm": "model", "bash": "tool", "tool": "tool", "file": "tool", "skill": "tool", "ask": "ask",
+             "prompt": "idle"}  # no dispatch: the subagent's own events carry its time
 
 
 def role_of(a):
@@ -84,7 +86,8 @@ def aggregate(sessions, agents, events):
 
     E = defaultdict(lambda: {"usd": 0.0, "main_usd": 0.0, "sub_usd": 0.0, "cr": 0, "cw": 0, "out": 0, "calls": 0, "sessions": set(),
                              "first": "9", "last": "", "bash_s": 0.0, "bash_n": 0, "bash_err": 0, "ask_s": 0.0, "ask_n": 0,
-                             "roles": Counter(), "cmd_s": Counter(), "cmd_n": Counter(), "phase_usd": Counter(), "prompts": 0, "compact": 0})
+                             "roles": Counter(), "cmd_s": Counter(), "cmd_n": Counter(), "phase_usd": Counter(), "prompts": 0, "compact": 0,
+                             "time": defaultdict(Counter)})
     guess, read_paths, cmd_repeat = {}, Counter(), Counter()
     lead, spawn = {}, {}  # session -> the lead's mark in force; (session, agent) -> the mark in force at its spawn
     rounds, rounds_by_key, bad_marks = [], {}, 0
@@ -111,14 +114,15 @@ def aggregate(sessions, agents, events):
         x["sessions"].add(sid)
         if e["ts"]:
             x["first"], x["last"] = min(x["first"], e["ts"]), max(x["last"], e["ts"])
+        who = ph + "/" + agent_role.get((sid, e["agent"]), "other") if e["agent"] else ph
+        if k in TIME_PART:
+            x["time"][(who, stage)][TIME_PART[k]] += max(e.get("idle_s" if k == "prompt" else "dur_s") or 0, 0)
         if k == "llm":
             usd = usd_of(e, cost, sess_units)
             x["usd"] += usd
             x["sub_usd" if e["agent"] else "main_usd"] += usd
             x["cr"] += e["cr"]; x["cw"] += e["cw"]; x["out"] += e["out"]; x["calls"] += 1
-            if e["agent"]:
-                ph += "/" + agent_role.get((sid, e["agent"]), "other")
-            x["phase_usd"][(ph, stage)] += usd
+            x["phase_usd"][(who, stage)] += usd
         elif k == "bash":
             x["bash_s"] += e["dur_s"] or 0; x["bash_n"] += 1; x["bash_err"] += e["err"]
             x["cmd_s"][e["name"]] += e["dur_s"] or 0; x["cmd_n"][e["name"]] += 1
@@ -192,6 +196,19 @@ def write_tables(D, rows, rounds=()):
             for (ph, stage), usd in x["phase_usd"].most_common():
                 if usd >= 1:
                     f.write(f"{repo}\t{epic}\t{ph}\t{stage}\t{usd:.0f}\n")
+
+
+def write_time(D, rows):
+    """time.tsv: hours per epic (repos merged, archive date dropped), phase with role, and stage."""
+    total = defaultdict(Counter)
+    for (_repo, epic), x in rows:
+        for (who, stage), parts in x["time"].items():
+            total[(re.sub(r"^\d{4}-\d{2}-\d{2}-", "", epic), stage, who)].update(parts)
+    with fresh(D / "time.tsv") as f:
+        f.write("epic\tphase\tstage\tmodel_h\ttool_h\task_h\tidle_h\n")
+        for (epic, stage, who), parts in sorted(total.items()):
+            if any(parts.values()):
+                f.write("\t".join([epic, who, stage, *(f"{parts[p] / 3600:.2f}" for p in ("model", "tool", "ask", "idle"))]) + "\n")
 
 
 def agent_usage(sessions, agents, events):
@@ -362,9 +379,10 @@ def main(digest_dir, evidence=()):
     rows, cost, cmd_repeat, read_paths, rounds, bad_marks = aggregate(sessions, agents, events)
     spent, warn = cost_rows(rounds, agent_usage(sessions, agents, events), evidence_rounds(evidence))
     write_tables(D, rows, rounds)
+    write_time(D, rows)
     write_review(D, review_table(spent))
     write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds, bad_marks, review_lines(spent, warn))
-    print(f"{len(rows)} epic rows -> {D}/epics.tsv, phases.tsv, rounds.tsv, review-cost.tsv, signals.txt")
+    print(f"{len(rows)} epic rows -> {D}/epics.tsv, phases.tsv, time.tsv, rounds.tsv, review-cost.tsv, signals.txt")
 
 
 def cli(argv=None):
