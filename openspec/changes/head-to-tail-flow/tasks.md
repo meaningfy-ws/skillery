@@ -8,7 +8,7 @@ and 4 change no code; fix tasks carry their own impact lines. One PR per stage. 
 
 ## 1. Stage 1: the fixed case
 
-- [ ] 1.1 Write and commit the case · D-2 · D-3 · D-4 · DEC-8 · small 30
+- [x] 1.1 Write and commit the case · D-2 · D-3 · D-4 · DEC-8 · small 30
   Files: `EV/cases.md`
   Steps: copy D-2's table, D-3's answers and D-4's three checks; name no style, phase or skill in the story.
   Keep: unchanged after this commit. Done when: all three are in the file.
@@ -53,7 +53,7 @@ no `fix` break this stage is dropped.
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3
