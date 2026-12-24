@@ -120,10 +120,12 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   `features/development-styles.feature` into `tests/features/development-styles.feature`, replacing
   its planned-phase scenario; each scenario names the test that proves it or is `@manual` with its
   run line. Done when: `make validate` passes.
-- [ ] 5.4 Run the trial and measure · D-11 · DEC-10
+## Open todos
+
+- Open todo (owner 2026-12-24: trial will be run once we release and deploy) 5.4 Run the trial and measure · D-11 · DEC-10
   Files: `EV/measure.md`, `EV/trial.md`
-  Steps: the unchanged case on the branch in a fresh `low-code` repository, by a person who did not
-  build the skill; count; recreate on empty instances from git; record every stop and whether its
+  Steps: the unchanged case on the released skill in a fresh `low-code` repository, by a person who did
+  not build the skill; count; recreate on empty instances from git; record every stop and whether its
   status block was right. Done when: both rows and the pass or fail of the success measure are written.
 
 ## Roadmap
@@ -152,8 +154,8 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 5.1
 - [x] 5.2
 - [x] 5.3
-- [ ] 5.4
 
 ## Verification
 
-`make validate` green, `make platform-roundtrip` green, and task 5.4's result against the success measure.
+`make validate` green and `make platform-roundtrip` green. Task 5.4's result against the success
+measure is an open todo (D-17).
