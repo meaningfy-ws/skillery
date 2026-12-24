@@ -48,6 +48,41 @@ def test_facet_gaps_names_missing_and_unknown_values():
     ]
 
 
+def _plant_use_case(root, folder, ident, extra=""):
+    home = root / "architecture/use-cases" / folder
+    home.mkdir(parents=True)
+    (home / "catalogue.yaml").write_text(
+        "area: coding\nstatus: partial\nchange: add-x\nserved_by:\n  skills:\n  - x\n", encoding="utf-8")
+    (home / "spec.md").write_text(
+        f"# {ident} The {folder}\n\n## Purpose\n\n**Trigger:** a moment\ncomes due\n\n**Open Points:**\n\n"
+        f"**Confidence:** medium.{extra}\n\n## Requirements\n\n### Requirement: {ident} The {folder}\n"
+        "The catalogue SHALL ensure that a plan, e.g. a weekly one, exists.\n"
+        "**Level:** White · **Primary actor:** the owner, away · **Scope:** the catalogue\n\n"
+        "#### Scenario: x\n- **WHEN** y\n", encoding="utf-8")
+
+
+def test_use_cases_are_read_from_catalogue_yaml_and_the_body_in_number_order(tmp_path):
+    _plant_use_case(tmp_path, "later", "UC-W10")
+    _plant_use_case(tmp_path, "sooner", "UC-W2", "\n\n- What shape\n  has it?")
+    first, second = skill_inventory.collect_use_cases(tmp_path)
+    assert first == {
+        "id": "UC-W2", "title": "The sooner", "file": "sooner/spec.md", "primary_actor": "the owner, away",
+        "trigger": "a moment comes due", "success_guarantee": "a plan, e.g. a weekly one, exists",
+        "area": "coding", "status": "partial", "change": "add-x", "served_by": {"skills": ["x"]},
+        "confidence": "medium", "question": "What shape has it?",
+    }
+    assert second["id"] == "UC-W10"
+    assert second["question"] == ""  # the requirements' bullets are not Open Points
+
+
+def test_a_use_case_without_a_field_fails_naming_it(tmp_path):
+    _plant_use_case(tmp_path, "broken", "UC-W1")
+    spec = tmp_path / "architecture/use-cases/broken/spec.md"
+    spec.write_text(spec.read_text(encoding="utf-8").replace("**Trigger:**", "Trigger:"), encoding="utf-8")
+    with pytest.raises(ValueError, match="broken/spec.md: cannot read trigger"):
+        skill_inventory.collect_use_cases(tmp_path)
+
+
 def test_use_cases_render_groups_by_area_in_facet_order():
     facets = {"area": {"coding": "c", "personal": "p", "legal": "l"}}
     ucs = [
@@ -60,9 +95,10 @@ def test_use_cases_render_groups_by_area_in_facet_order():
     text = skill_inventory.render_use_cases(ucs, facets)
     assert text.index("## coding") < text.index("## personal")
     assert "## legal" not in text  # an area with no use case gets no table
-    assert "| [UC-W2](../use-cases/UC-W2-b.md) B | dev | `partial` | `x` | `add-x` | high |" in text
-    assert "| [UC-W1](../use-cases/UC-W1-a.md) A | owner | `missing` | — | — | high / low |" in text
-    assert "| [UC-W2](../use-cases/UC-W2-b.md) | high | Which repo? |" in text
+    home = "../architecture/use-cases"
+    assert f"| [UC-W2]({home}/UC-W2-b.md) B | dev | `partial` | `x` | `add-x` | high |" in text
+    assert f"| [UC-W1]({home}/UC-W1-a.md) A | owner | `missing` | — | — | high / low |" in text
+    assert f"| [UC-W2]({home}/UC-W2-b.md) | high | Which repo? |" in text
     assert "| `coding` | 0 | 1 | 0 |" in text
 
 
@@ -182,7 +218,7 @@ def test_unreleased_section_lists_wip_skills_and_agents():
 
 
 def test_confidence_and_first_question_are_read_from_open_points():
-    body = ("## Open Points\n\n**Confidence:** high for year to day; low for the life plan.\n\n"
+    body = ("**Open Points:**\n\n**Confidence:** high for year to day; low for the life plan.\n\n"
             "- What shape does the life plan take?\n- Another?\n")
     assert skill_inventory._open_points(body) == ("high / low", "What shape does the life plan take?")
     assert skill_inventory._open_points("no section") == ("—", "")

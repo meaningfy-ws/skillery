@@ -1,0 +1,7 @@
+area: business
+status: partial
+change: add-business-partners
+served_by:
+  agents: []
+  skills:
+  - semantic-consulting-coach

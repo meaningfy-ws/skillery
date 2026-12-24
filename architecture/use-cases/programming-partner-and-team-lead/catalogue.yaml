@@ -1,0 +1,42 @@
+area: coding
+status: covered
+served_by:
+  agents:
+  - epic-planner
+  - team-lead
+  - implementer
+  - code-reviewer
+  - verifier
+  - plan-attacker
+  - gate-runner
+  - release-manager
+  - technical-writer
+  skills:
+  - development-style
+  - product-discovery
+  - epic-planning
+  - epic-delivery
+  - epic-portfolio-review
+  - session-retrospective
+  - spec-stewardship
+  - clarity-gate
+  - bdd-gherkin
+  - meaningfy-code-review
+  - stage-check
+  - cosmic-python
+  - design-by-contract
+  - test-driven-development
+  - systematic-debugging
+  - verification-before-completion
+  - test-suite-care
+  - ui-testing
+  - project-setup
+  - assurance-profile
+  - ci-cd-delivery
+  - meaningfy-release
+  - meaningfy-git-workflow
+  - guardrails
+  - technical-writing
+  - rulebook
+  - rule-learner
+  - test-strategy
