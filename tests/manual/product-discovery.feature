@@ -55,7 +55,8 @@ Feature: A business user talks a product into a prototype and a seed
       Then he is told that the rows and the seed are merged first, in a pull request without a proposal
 
     Scenario: A field the model lacks goes to the fit test
-      Given a screen shows a field the owner asked for and no model class carries
+      Given the model is imported from another repository
+      And a screen shows a field the owner asked for and no model class carries
       When the owner promotes the prototype
       Then the seed lists that field as sent to the fit test
 
@@ -225,3 +226,14 @@ Feature: A business user talks a product into a prototype and a seed
       When the owner promotes the prototype
       And the technical owner has not reviewed the model
       Then nothing is promoted and the agent asks for the review
+
+    Scenario: A need the story does not state is asked
+      Given the owner's story says nothing about who may see the data
+      When the agent drafts from it
+      Then the one question round asks who may see the data
+      And no driver is written for it before the owner answers
+
+    Scenario: A screen correction changes the model
+      Given the model was drafted from the story and a screen is shown
+      When the owner corrects the screen in a way that changes the model
+      Then the same message shows the new diagram and asks no new question round

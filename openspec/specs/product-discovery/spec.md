@@ -230,14 +230,22 @@ decisions' `ADR-` ids; each domain interface with its operations.
 ### Requirement: The seed also holds the model used, the gaps, the commit and the approval
 On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
 holding: the medium; the model classes and example instances used; each field the screens needed that
-the model lacks, sent to the fit test (`skills/living-specification/SKILL.md#fit-test-and-ride-along`);
+an imported model lacks, sent to the fit test (`skills/living-specification/SKILL.md#fit-test-and-ride-along`);
 the prototype's commit; the fate decision with its id, both approvals and the kept part; and the
-user's approval and date (DEC-10).
+user's approval and date (DEC-10). A model imported from another repository stays unchanged; a wanted
+field that a model of this repository lacks, drafted or drafted onto, SHALL be added to that model
+with the user's quote, then checked and shown in a new diagram.
 
 #### Scenario: A field the model lacks goes to the fit test
-- **GIVEN** a screen field that no model class carries
+- **GIVEN** a model imported from another repository and a screen field that none of its classes carries
 - **WHEN** the seed is written
 - **THEN** the field is listed in the seed as sent to the fit test of `living-specification`
+
+#### Scenario: A repository's own model takes a wanted field
+- **GIVEN** a model of this repository and a field the user wants on a screen that no model class carries
+- **WHEN** the screen is built
+- **THEN** the model gains the field with the user's quote, the draft trace check passes and the new diagram shows it
+- **AND** the seed does not list it as sent to the fit test
 
 ### Requirement: The discovery is merged before shaping
 The seed and the records SHALL be merged before the change has a `proposal.md`; a change that has one

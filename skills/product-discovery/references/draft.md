@@ -7,15 +7,21 @@ unreviewed: never call the model validated.
 ## The step
 
 1. Draft in a scratch folder outside the repository. Every class, attribute, slot, enumeration,
-   value and `slots` entry you add, identifiers aside, carries `annotations.source`: a quote of at
-   least two words the user typed (`slot_usage` for a use of an existing slot). Add nothing "every
-   system has". An existing model is drafted onto: keep it whole and leave its elements as they are.
+   value and `slots` entry you add, an `id` identifier aside, carries `annotations.source`: a quote
+   of at least two words the user typed (`slot_usage` for a use of an existing slot). The quote asks
+   for the element; a detail of one example does not. Add nothing "every system has", and no
+   `required` or other constraint their words do not ask for. An existing model of this repository is
+   drafted onto: keep it whole, comments included, and leave its elements as they are. An imported
+   one stays unchanged; what it lacks goes to the seed. A scaffold's placeholder class (`Thing`,
+   "Replace with the first real domain entity") is not part of the model: remove it and draft the
+   real classes under their own names.
 2. Keep the words file, `words.md`, beside it: only what the user typed, verbatim (story, answers,
-   corrections), appended as given. Never your read-back.
+   corrections), each reply appended before you act on it, the go too. Never your read-back.
 3. Check (below). What has no quote is removed, or goes into the session's one question round. A
    bare yes to something you proposed is no quote: ask them to say it in a sentence, or leave it out.
 4. After the round, update and check again. Then put into the read-back: the terms in plain words,
-   permissible values among them; two or three example records; the needs heard; the diagram. Ask
+   permissible values among them; two or three example records; the needs heard, as a list of its
+   own under that name, apart from the story claims (none: say so); the diagram. Ask
    "what is wrong or missing?" and say it is a draft nobody has reviewed, what comes next and the
    options.
 
@@ -40,8 +46,9 @@ and why, show none as checked, and let the user go on with terms and records, or
 ## The diagram
 
 `uv run gen-erdiagram <model>` prints a fenced `mermaid` block. Generate it at every showing, put it
-in the reply as printed, and write the same block to a scratch file whose path you give. Never draw
-or edit it by hand and never commit it. If it does not render for them, give the file's path; terms
+in the reply as printed, overwrite `diagram.md` beside `words.md` in the scratch folder with the
+same block, and give that file's full path in the reply. Never draw or edit it by hand and never
+commit it. If it does not render for them, give the file's path; terms
 and records stand beside it.
 
 The user corrects in their own words. Append the words, change the model (never the diagram), check,
