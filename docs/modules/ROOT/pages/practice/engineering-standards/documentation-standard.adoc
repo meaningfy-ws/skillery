@@ -60,7 +60,7 @@ natural habitat.
 
 == Related Standards
 
-* `docs/practice/engineering-standards/project-structure.md` — canonical repo layout, including
+* `docs/modules/ROOT/pages/practice/engineering-standards/project-structure.adoc` — canonical repo layout, including
 where `docs/` sits relative to root modules.
-* `docs/practice/engineering-standards/git-and-collaboration.md` — branching and commit conventions
+* `docs/modules/ROOT/pages/practice/engineering-standards/git-and-collaboration.adoc` — branching and commit conventions
 that interact with doc promotion workflows.

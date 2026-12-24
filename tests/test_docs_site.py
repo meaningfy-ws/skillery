@@ -26,7 +26,8 @@ def git(cwd, *args):
 
 def small_site(root, link):
     """A committed repository with the real Makefile and playbook and two pages."""
-    for name in ("Makefile", "docs/antora-playbook.local.yml", "docs/supplemental-ui"):
+    for name in ("Makefile", "docs/antora-playbook.local.yml", "docs/extensions",
+                 "docs/supplemental-ui"):
         source, target = ROOT / name, root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(source, target) if source.is_dir() else shutil.copy(source, target)
@@ -77,6 +78,32 @@ def test_make_build_docs_builds_the_working_tree_of_a_linked_worktree(tmp_path):
     assert build.returncode == 0, build.stdout + build.stderr
     assert (linked / ".gates/site/skillery/new.html").is_file()
     assert not (linked / ".gates/site/skillery/other.html").exists()
+
+
+REPO_URL = "https://github.com/meaningfy-ws/skillery"
+
+
+@needs_antora
+@pytest.mark.parametrize(("docs_ref", "ref"), [("0ceb90db", "0ceb90db"), (None, "develop")])
+def test_a_link_leaves_the_docs_folder(tmp_path, monkeypatch, docs_ref, ref):
+    """A link to a repository file leads to it on GitHub at the built commit (DOCS_REF)."""
+    monkeypatch.delenv("DOCS_REF", raising=False)
+    if docs_ref:
+        monkeypatch.setenv("DOCS_REF", docs_ref)
+    links = [f"link:{REPO_URL}/{kind}/develop/skills/x[{kind}]" for kind in ("blob", "tree")]
+    other = "link:https://github.com/other/repo/blob/develop/x[other]"
+    small_site(tmp_path, "\n\n".join([*links, other]))
+    build = build_docs(tmp_path)
+    assert build.returncode == 0, build.stdout + build.stderr
+    page = (tmp_path / ".gates/site/skillery/index.html").read_text()
+    for kind in ("blob", "tree"):
+        assert f'href="{REPO_URL}/{kind}/{ref}/skills/x"' in page
+    assert 'href="https://github.com/other/repo/blob/develop/x"' in page
+
+
+@pytest.mark.parametrize("name", ["antora-playbook.yml", "antora-playbook.local.yml"])
+def test_every_playbook_pins_repository_links(name):
+    assert "./extensions/repo-links.js" in (ROOT / "docs" / name).read_text()
 
 
 @pytest.mark.parametrize("name", ["Makefile", ".github/workflows/releases.yml",

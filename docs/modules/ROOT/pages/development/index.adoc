@@ -258,7 +258,7 @@ moves only at a release and carries the release tags: the Claude marketplace
 `+npx skills add meaningfy-ws/skillery#releases+`. How a release is cut and published:
 xref:development/releasing.adoc[`releasing.md`].
 * *Declared dependencies.* External skills, MCP servers and tools a bundle needs are listed where
-the user installs (`docs/environment/setup.md`), with the exact command and the version that was
+the user installs (`docs/modules/ROOT/pages/environment/setup.adoc`), with the exact command and the version that was
 tested.
 * *Fresh-install check before release.* A clean machine or profile installs the bundle, lists the
 loaded skills, and runs one Quick Start. If the count or the names are not what the README says,
@@ -304,7 +304,7 @@ Rules of the loop:
 
 * *Every defect is reproducible or it is a question.* The template asks for the prompt and the
 output; without them the issue is answered, not fixed.
-* *Fix where the fact lives.* The owner is found through `skill-inventory.md` and
+* *Fix where the fact lives.* The owner is found through `skill-inventory.adoc` and
 `ownership.yaml`; the fix never lands in a second place.
 * *No fix without a probe or a test.* A description change ships with a probe; an agent change
 ships with a scenario.
@@ -588,6 +588,11 @@ at any depth below it.
 | `docs/modules/ROOT/pages/development/skill-template.adoc`
 | hand-written
 | The skill file template
+| —
+
+| `docs/modules/ROOT/examples/skill-template.md`
+| hand-written
+| The skill file to copy, included in the skill template page
 | —
 
 | `docs/modules/ROOT/pages/development/creating-skills.adoc`

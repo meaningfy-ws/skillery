@@ -130,7 +130,7 @@ graph TD
         ARCHIVE["Archive\nspec-stewardship -> openspec/specs/"]
     end
 
-    DELIVERY["Delivery & Release\n(release-manager)\nsee dod-quality-gates.md"]
+    DELIVERY["Delivery & Release\n(release-manager)\nsee dod-quality-gates.adoc"]
 
     REQ --> ADLC --> MDLC --> SETUP --> SEEDS
     SEEDS --> SHAPE --> PLAN --> BDD --> GATE

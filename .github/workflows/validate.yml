@@ -30,14 +30,15 @@ jobs:
       # tracked symlinks only under bundles/ (generated links into skills/ and agents/)
       - run: test -z "$(git ls-files -s | awk '$1 == 120000 && $4 !~ /^bundles\//')"
       - run: python -m tools.bundle_gen check
-      - run: python -m pytest tests/ -q -n auto
-      # the make target activates .venv: a venv that sees the packages installed above
-      - run: python -m venv --system-site-packages .venv && make check-records check-specs
-      # the strict docs build the release runs: a broken link or anchor fails before it, not after
+      # the docs toolchain before pytest, so that the tests that build with Antora run
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
       - run: npm ci --no-audit --no-fund --prefix docs
+      - run: python -m pytest tests/ -q -n auto
+      # the make target activates .venv: a venv that sees the packages installed above
+      - run: python -m venv --system-site-packages .venv && make check-records check-specs
+      # the strict docs build the release runs: a broken link or anchor fails before it, not after
       - run: make build-docs
       - run: npm ci --no-audit --no-fund
       - run: make mods

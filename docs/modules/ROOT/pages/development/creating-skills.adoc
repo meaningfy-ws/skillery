@@ -49,7 +49,7 @@ Start from the template:
 [,bash]
 ----
 mkdir -p skills/my-new-skill
-cp docs/development/skill-template.md skills/my-new-skill/SKILL.md
+cp docs/modules/ROOT/examples/skill-template.md skills/my-new-skill/SKILL.md
 ----
 
 Skills are flat: one directory per skill directly under `skills/`. Bundles group them, not folders.

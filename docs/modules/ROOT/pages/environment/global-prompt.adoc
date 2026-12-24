@@ -27,4 +27,4 @@ plugin off: both ship skills of the same name.
 
 Non-negotiables: tests first; review before merge; human owns the PR. Flag conflicts before proceeding.
 
-Full constitution: `docs/practice/engineering-standards/coding-prompt.md`
+Full constitution: `docs/modules/ROOT/pages/practice/engineering-standards/coding-prompt.adoc`

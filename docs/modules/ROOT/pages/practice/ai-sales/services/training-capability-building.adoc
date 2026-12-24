@@ -34,7 +34,7 @@ Package.
 
 == Owning skill(s)
 
-*No owning skill exists.* Confirmed twice over: `roles-and-raci.md` names the activity and its
+*No owning skill exists.* Confirmed twice over: `roles-and-raci.adoc` names the activity and its
 accountable role but cites no skill, and a full search of `skills/` for training-related content
 turns up nothing to cite instead.
 

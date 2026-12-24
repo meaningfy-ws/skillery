@@ -41,3 +41,5 @@ antora:
       snippet_length: 250
     # Runs the copy step of a component's descriptor (docs/antora.yml: the use case pages).
     - require: '@antora/collector-extension'
+    # Repository links follow the built commit (DOCS_REF), not `develop`.
+    - require: ./extensions/repo-links.js

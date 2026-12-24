@@ -94,29 +94,37 @@ jobs:
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0  # the release tags and gh-pages
+          persist-credentials: false  # npm packages and Antora run here: no token on disk
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
       - uses: actions/setup-node@v4
         with:
           node-version: "22"
-      - name: Build this version from its sources and add it to gh-pages
+      - name: Build this version from its sources
         env:
           REQUESTED: ${{ inputs.docs_version }}
           RELEASED: ${{ needs.publish.outputs.released }}
         run: |
           version="${REQUESTED:-${RELEASED#v}}"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          echo "VERSION=$version" >> "$GITHUB_ENV"
           ref=$(python tools/docs_site/publish.py source-ref "$version")
           # a clone, because Antora refuses a linked worktree
           src="$RUNNER_TEMP/src"
           git clone --no-checkout . "$src"
           git -C "$src" checkout --detach "$ref"
           npm ci --no-audit --no-fund --prefix "$src/docs"
-          (cd "$src" && npx --prefix docs antora --log-failure-level=warn \
+          (cd "$src" && DOCS_REF="$ref" npx --prefix docs antora --log-failure-level=warn \
             --to-dir "$RUNNER_TEMP/site" docs/antora-playbook.local.yml)
-          python tools/docs_site/publish.py deploy "$version" "$RUNNER_TEMP/site" --push
+      # the only step with the token: gh serves it to git from the environment, never from a file
+      - name: Add the version to gh-pages and push it
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          python tools/docs_site/publish.py deploy "$VERSION" "$RUNNER_TEMP/site" --push
           mkdir _pages
           git archive gh-pages | tar -x -C _pages
       - uses: actions/upload-pages-artifact@v3

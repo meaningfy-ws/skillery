@@ -17,7 +17,7 @@ import sys
 import tempfile
 from pathlib import Path
 
-_VERSION = re.compile(r"\d+\.\d+\.\d+")
+_VERSION = re.compile(r"\d+\.\d+\.\d+", re.ASCII)
 _BRANCH = "gh-pages"
 
 

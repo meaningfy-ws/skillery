@@ -47,7 +47,7 @@ Every artifact is exactly one of these, and that decides its home:
 | An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check's message cites it — see xref:development/quality.adoc[`quality.md`]
 |===
 
-Authoring governance (`docs/development/`, incl. `docs/development/skill-template.md`) and distribution
+Authoring governance (`docs/modules/ROOT/pages/development/`, incl. `docs/modules/ROOT/examples/skill-template.md`) and distribution
 (`bundles.yaml`, rendered to `.claude-plugin/` and `bundles/`) sit alongside as supporting infrastructure. The durable
 spec *spine* (`docs/development/` + `openspec/`) is projected into project repos by the
 `project-setup` skill. Each non-core bundle declares `meaningfy-core` and the bundles it `requires`
