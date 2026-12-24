@@ -54,11 +54,29 @@ Feature: A repository takes one development style and leaves it only through a g
     When the person asks to start building
     Then the agent asks for the fate decision first and builds nothing
 
+  # Proved by: tests/test_development_style.py::test_no_phase_of_the_low_code_path_is_planned
+  Scenario: No phase of the low-code path is planned
+    When the phases of low-code are read
+    Then every one names a skill
+
+  # Proved by: tests/test_progress.py::test_after_the_model_the_low_code_next_step_is_platform_setup
+  Scenario: Platform setup follows the model
+    Given a low-code repository whose model and examples are finished
+    When the status is shown
+    Then the next step is platform setup
+
   @manual
-  # Run: in a low-code scaffold ask the agent to set up the platform.
+  # Run: in a fresh low-code repository finish the model, then ask for the screens.
+  Scenario: No separate prototype is built
+    Given a low-code repository whose model and examples are finished
+    When the person asks to see the screens
+    Then they are built on the platform and no prototype folder is created
+
+  @manual
+  # Run: mark one phase planned in an installed copy of development-style's assets/phases.tsv, then ask for that phase.
   Scenario: A planned phase stops the work
-    Given a low-code repository
-    When the work reaches a phase marked planned
+    Given a repository whose style lists a planned phase
+    When the work reaches that phase
     Then the agent says no skill owns it and improvises no method
 
   @manual

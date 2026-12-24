@@ -114,7 +114,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 5.2 Record the change · DEC-1
   Files: `CHANGELOG.md`, `README.md`
   Steps: an Unreleased entry; the skill's row. Done when: `make lint` passes.
-- [ ] 5.3 Move the scenarios · D-12
+- [x] 5.3 Move the scenarios · D-12
   Files: `tests/features/platform-realisation.feature`, `tests/features/development-styles.feature`
   Steps: move `features/platform-realisation.feature`; put the scenarios of
   `features/development-styles.feature` into `tests/features/development-styles.feature`, replacing
@@ -151,7 +151,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 4.5
 - [x] 5.1
 - [x] 5.2
-- [ ] 5.3
+- [x] 5.3
 - [ ] 5.4
 
 ## Verification
