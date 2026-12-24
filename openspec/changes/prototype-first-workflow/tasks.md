@@ -2,7 +2,7 @@
 
 ## 1. Baseline
 
-- [ ] 1.1 Record the case and run the baseline on 5.2.0 · DEC-6
+- [x] 1.1 Record the case and run the baseline on 5.2.0 · DEC-6
   Files: `openspec/changes/prototype-first-workflow/evidence/case.md`, `openspec/changes/prototype-first-workflow/evidence/baseline.md`
   Steps: write an invented story that names no class or field and states one need about users or access, with the fixed answers, two example cases with a value for every fact the story names, and one correction to the model; commit; run it in a fresh headless session with the released 5.2.0 bundles only (installed plugins off), writing allowed in a scratch repository scaffolded at the Standard tier.
   Keep: no skill file is edited. Done when: the measures of the EPIC are recorded; if 5.2.0 showed a generated diagram for correction, invented no element, recorded the stated need and asked no term one by one, stop and ask the developer to close the EPIC.
@@ -42,7 +42,7 @@
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 2.1
 - [ ] 3.1
 - [ ] 3.2
