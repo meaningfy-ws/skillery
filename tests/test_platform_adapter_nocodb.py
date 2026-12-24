@@ -565,6 +565,31 @@ def test_views_and_bases_missing_from_the_files_are_destructive():
     assert [b["title"] for b in fake.bases.values()] == ["Getting Started"]
 
 
+@pytest.mark.parametrize("gone", ["base", "table", "field", "view"])
+def test_a_removal_whose_name_holds_a_slash_is_refused_so_that_no_other_object_goes(gone):
+    # "<kind>/<logical name>" is split on "/": `base/equipment/old` would delete the base `equipment`.
+    fake = fixture()
+    base, loans = next(b for b, v in fake.bases.items() if v["title"] == "equipment"), fake.table("Loans")["id"]
+    wanted = tool(fake).export(target())
+    if gone == "base":
+        fake.add_table(fake.add_base("equipment/old"), "Kept", "kept", [text("Name", pv=True)])
+    elif gone == "table":
+        fake.add_table(base, "Loans/old", "loans_old", [text("Name", pv=True)])
+    elif gone == "field":
+        fake.add_column(loans, text("Due/old"))
+    else:
+        fake.add_view(loans, "New loan/old", "grids")
+    fake.writes.clear()
+
+    with pytest.raises(models.Refused, match="on screen"):
+        tool(fake).destructive(target(), wanted)
+    name = {"base": "equipment/old", "table": "equipment/Loans/old", "field": "equipment/Loans/Due/old",
+            "view": "equipment/Loans/New loan/old"}[gone]
+    with pytest.raises(models.Refused, match="on screen"):
+        apply(fake, wanted, {f"{gone}/{name}"})
+    assert not fake.writes
+
+
 @pytest.mark.parametrize(
     "change",
     [
