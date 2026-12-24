@@ -43,7 +43,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: tests first: stable bytes on reordered input, digest, duplicate name refused, placeholders
   written and filled, an unresolved one refused (D-4a).
   Keep: stdlib only. Done when: the tests pass.
-- [ ] 2.2 Write `capture` and `drift` · D-3 · DEC-2 · DEC-3
+- [x] 2.2 Write `capture` and `drift` · D-3 · DEC-2 · DEC-3
   Files: `T/services.py`, `tests/test_platform_state_capture.py`, `tests/platform_fake.py`
   Steps: tests first: INV-2's capture, delete and hand-change tests, the three `drift` results,
   capture refused on a target only behind `HEAD`, all-or-nothing on one failing tool, removal refused
@@ -53,7 +53,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: tests first: each name pattern, number and expression allowed, a listed exception, data fields dropped, URL with password, `gitleaks` absent,
   refused capture leaves `platform/` unchanged, no value in output.
   Done when: the tests pass.
-- [ ] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
+- [x] 2.4 Write `load` and its refusals · D-7 · DEC-3 · DEC-6
   Files: `T/services.py`, `tests/test_platform_state_load.py`
   Steps: tests first: the five refusals, unset `kind` read as `live`, part failure then rerun,
   removal and rename, activity kept, not-kept setting, INV-2's load tests. Done when: the tests pass.
@@ -136,9 +136,9 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.6
 - [x] 2.0
 - [x] 2.1
-- [ ] 2.2
+- [x] 2.2
 - [ ] 2.3
-- [ ] 2.4
+- [x] 2.4
 - [ ] 2.5
 - [ ] 3.1
 - [ ] 3.2
