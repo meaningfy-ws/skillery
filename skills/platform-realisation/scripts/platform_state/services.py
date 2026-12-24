@@ -247,18 +247,19 @@ def _version_notes(tools: Tools, target: Target) -> tuple[str, ...]:
 def _export(tools: Tools, target: Target) -> dict[str, bytes]:
     """The target's whole state as files; any failing platform fails all of them."""
     files: dict[str, bytes] = {}
-    connections: set[tuple[str, str, str]] = set()
+    tables: list[bytes] = []
     for tool in tools.values():
         for path, content in tool.export(target).files.items():
             if path == _CONNECTIONS:
-                connections |= _rows(content)
+                tables.append(content)
             elif path in files:
                 raise PlatformError(f"two platforms wrote {path}")
             else:
                 files[path] = content
-    if connections:
-        table = "".join(f"| {' | '.join(row)} |\n" for row in sorted(connections))
-        files[_CONNECTIONS] = (_CONNECTIONS_HEADER + table).encode()
+    if tables:
+        rows = sorted(set().union(*map(_rows, tables)))
+        lines = ("| " + " | ".join(cell.replace("|", r"\|") for cell in row) + " |\n" for row in rows)
+        files[_CONNECTIONS] = (_CONNECTIONS_HEADER + "".join(lines)).encode()
     return drop_data(files)
 
 
@@ -268,7 +269,7 @@ def _rows(content: bytes) -> set[tuple[str, str, str]]:
     for line in content.decode().splitlines():
         if not line.startswith("|"):
             continue
-        cells = tuple(cell.strip() for cell in _CELL_BORDER.split(line.strip())[1:-1])
+        cells = tuple(cell.strip().replace(r"\|", "|") for cell in _CELL_BORDER.split(line.strip())[1:-1])
         if cells == _CONNECTIONS_COLUMNS or all(cell and set(cell) <= set("-:") for cell in cells):
             continue
         if len(cells) != len(_CONNECTIONS_COLUMNS):

@@ -1,7 +1,7 @@
 """`load` and its refusals on fake platforms (D-7, DEC-3, DEC-6, INV-2)."""
 
 import pytest
-from platform_fake import FakeGate, commit, files_of
+from platform_fake import FakeGate, commit, connections_table, files_of
 
 from platform_state import models, services
 from test_platform_state_capture import WORKFLOW, World
@@ -128,6 +128,14 @@ def test_a_connection_a_file_points_to_is_asked_for_even_when_it_is_not_listed(w
     world.change(name="record-loan", credentials={"id": "${connection:smtp}"})
 
     assert "smtp (type unknown, n8n)" in world.refused("create")
+
+
+def test_a_listed_name_with_a_bar_matches_the_file_that_points_to_it(world):
+    world.change(name="record-loan", credentials={"id": "${connection:a|b}"})
+    (world.root / "platform/connections.md").write_bytes(connections_table(("n8n", r"a\|b", "smtp")))
+    commit(world.root)
+
+    assert world.refused("create").endswith("first: a|b (smtp, n8n)")
 
 
 def test_an_appsmith_data_source_is_not_asked_for_before_the_load(world):

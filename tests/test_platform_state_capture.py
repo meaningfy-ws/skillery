@@ -78,6 +78,27 @@ def test_the_connections_of_all_platforms_are_merged_into_one_table(world):
     )
 
 
+def test_a_bar_in_a_name_stays_escaped_and_in_its_cell(world):
+    world.n8n.on("main").connections = {r"a\|b": "smtp"}
+    world.tools["appsmith"].on("main").connections = {}
+
+    world.capture()
+
+    assert files_of(world.root)["connections.md"] == connections_table(("n8n", r"a\|b", "smtp"))
+
+
+def test_a_table_with_no_rows_is_kept_so_the_last_connection_needs_no_removal(world):
+    world.captured()
+    export = world.n8n.export
+    world.n8n.export = lambda target: models.Snapshot({**export(target).files, "connections.md": connections_table()})
+    world.n8n.on("main").connections = {}
+    world.tools["appsmith"].on("main").connections = {}
+
+    world.capture()
+
+    assert files_of(world.root)["connections.md"] == connections_table()
+
+
 def test_a_connections_row_that_is_not_three_cells_is_a_setup_error(world):
     export = world.n8n.export
     world.n8n.export = lambda target: models.Snapshot({**export(target).files, "connections.md": b"| n8n | x |\n"})
