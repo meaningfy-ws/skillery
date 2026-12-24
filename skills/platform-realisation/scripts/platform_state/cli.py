@@ -1,4 +1,4 @@
-"""`capture`, `drift` and `load` on a target of `platform/platform.toml`, run from the repository's root (D-3).
+"""`capture`, `drift`, `load` and `demo` on a target of `platform/platform.toml`, from the repository's root (D-3).
 
 Exit codes: 0 done; 1 refused, the platform changed, or a load that did not all hold; 2 setup or
 platform error; 3 (`drift`) the target is only behind `HEAD`.
@@ -24,6 +24,7 @@ from . import services
 from .adapters.appsmith import AppsmithTool
 from .adapters.n8n import N8nTool
 from .adapters.repository import Repository
+from .demo import demo
 from .models import Platform, PlatformError, Refused, Target
 from .port import PlatformTool
 from .secrets import Gate, Gitleaks
@@ -95,7 +96,8 @@ def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     capture = commands.add_parser("capture", help="write the target's state to platform/")
     drift = commands.add_parser("drift", help="compare the target with git; write nothing")
     load = commands.add_parser("load", help="apply platform/ to the target, then capture")
-    for command in (capture, drift, load):
+    rows = commands.add_parser("demo", help="insert platform/demo/ into a test target")
+    for command in (capture, drift, load, rows):
         command.add_argument("--target", required=True)
     capture.add_argument("--allow-removal", action="append", default=[], metavar="PATH")
     load.add_argument("--yes-live", metavar="NAME", help="the person's yes for this live target")
@@ -142,7 +144,14 @@ def _load(args: argparse.Namespace, repo: Repository, tools: services.Tools, tar
     return 1 if loaded.not_kept or loaded.deactivated else 0
 
 
-_COMMANDS = {"capture": _capture, "drift": _drift, "load": _load}
+def _demo(args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate) -> int:
+    report = demo(repo, tools, target)
+    _say(report.notes)
+    _say(report.applied or [f"no demo rows in platform/demo/ for {target.name}"])
+    return 0
+
+
+_COMMANDS = {"capture": _capture, "drift": _drift, "load": _load, "demo": _demo}
 
 
 def _say(lines) -> None:

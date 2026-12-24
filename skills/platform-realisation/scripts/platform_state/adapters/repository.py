@@ -51,6 +51,10 @@ class Repository:
                     files[path.relative_to(folder).as_posix()] = path.read_bytes()
         return files
 
+    def demo_files(self) -> dict[str, bytes]:
+        """The person's demo rows, by file name; `capture` never touches them."""
+        return {path.name: path.read_bytes() for path in (self.root / FOLDER / "demo").glob("*.json")}
+
     def read(self, path: str) -> bytes | None:
         file = self.root / FOLDER / path
         return file.read_bytes() if file.is_file() else None

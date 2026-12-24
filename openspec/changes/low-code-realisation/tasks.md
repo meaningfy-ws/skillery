@@ -75,7 +75,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `T/adapters/nocodb.py`, `tests/test_platform_adapter_nocodb.py`
   Steps: as 3.1; removal and type change reported as destructive; no record is read.
   Done when: the tests pass and its round trip passes.
-- [ ] 3.4 Write the round-trip check and the demo rows · D-3 · D-5 · DEC-2
+- [x] 3.4 Write the round-trip check and the demo rows · D-3 · D-5 · DEC-2
   Files: `T/demo.py`, `tests/platform/roundtrip.py`, `tests/test_platform_state_demo.py`
   Steps: test first: `demo` refuses a `live` target, reads `platform/demo/` (written with
   `linkml-convert` from the model's example instances), skips existing keys, so run twice adds nothing.
@@ -143,7 +143,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.1
 - [x] 3.2
 - [x] 3.3
-- [ ] 3.4
+- [x] 3.4
 - [ ] 4.1
 - [x] 4.2
 - [ ] 4.3
