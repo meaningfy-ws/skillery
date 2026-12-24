@@ -9,4 +9,4 @@
 - 2026-12-24 · DEC-2 · was "plain words and example records, never a diagram or LinkML"; now the person also sees and corrects a diagram of the model · owner's answer B to Q2
 - 2026-12-24 · PLAN · the draft now sits in a scratch folder until the go, and quotes come from a words file, not the story file · `one-session-discovery` writes nothing before the go and puts the agent's claims in the story file
 - 2026-12-24 · DEC-6 · baseline on the released 5.2.0, not on `develop` · owner's answer A to Q4
-- 2026-12-24 · closing round · open · DEC-3, DEC-4, DEC-5, where the diagram is seen, and RISK-1 to RISK-6 await the owner
+- 2026-12-24 · closing round · answered · the owner: "Accept all ten (recommended)"; DEC-3, DEC-4, DEC-5 and the diagram's place confirmed, RISK-1 to RISK-6 accepted

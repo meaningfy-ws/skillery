@@ -155,4 +155,4 @@ changes the plain-words terms, not the diagram, and the message says so.
 
 ## Open Questions
 
-None for the builder. The owner's open choices are in `evidence/decisions-log.md`, *closing round*.
+None.

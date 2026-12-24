@@ -72,6 +72,24 @@ Relayed by the lead. Words in quotes are the owner's own.
 - Answer: A, a baseline run on 5.2.0 as the first task.
 - → DEC-6
 
+## Closing round, the owner's answer (2026-12-24)
+
+Ten points, each with the planner's recommendation as option A. The owner's words: "Accept all ten
+(recommended)".
+
+| Point | Accepted |
+|---|---|
+| What may justify a model element (DEC-3) | only words the user typed |
+| Who checks the drafted model (DEC-4) | draft until the technical owner reviews it at promotion |
+| Where the step lives (DEC-5) | `product-discovery`, no new skill |
+| Where the diagram is seen (`design.md` D-5) | a Mermaid block in the reply and a file to open |
+| RISK-1 quote without support, example values unchecked | accepted; read-back and review guard it |
+| RISK-2 corrected diagram taken as validated | accepted; draft status and reviewer named |
+| RISK-3 5.2.0 baseline lacks `one-session-discovery` | accepted; no second run |
+| RISK-4 discarded prototype takes the model | accepted; words and story stay |
+| RISK-5 prose budget of `product-discovery` | accepted; at most 400 bytes, detail in a reference file |
+| RISK-6 a business user may not read the diagram | accepted; terms and examples stand beside it |
+
 ## Test scenarios and invariants
 
 The owner gave no edge cases ("stay alert and vigilent. Cannot name one now"). The invariants are the

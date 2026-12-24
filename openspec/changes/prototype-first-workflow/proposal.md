@@ -50,8 +50,7 @@ in the diagram and sees it change.
 
 ## Key decisions
 
-DEC-1, DEC-2 and DEC-6 are the owner's answers of 2026-12-24; DEC-3 to DEC-5 are the planner's and
-not yet confirmed (`inputs/qa.md`).
+The owner answered or accepted every decision on 2026-12-24 (`inputs/qa.md`).
 
 - **DEC-1** Draft requirements are use cases plus architecture drivers, in the existing records. Because: both forms exist and a promotion already hands records over. So: no new document and no new record class. Not: a requirements document; a second home for the same facts.
 - **DEC-2** The person sees plain-words terms, example records and a diagram of the model, and corrects the diagram in the session; they are not asked to define terms one by one, and see no LinkML. Because: the owner wants the model itself checked by the person, "Also a diagram of the model, to correct in the session". So: the diagram is generated from the model, and a correction changes the model, never the diagram.
