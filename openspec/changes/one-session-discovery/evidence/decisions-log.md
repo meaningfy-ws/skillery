@@ -16,6 +16,8 @@
 - Rejected under the floor, Major, follow-up: `skills/product-discovery/SKILL.md:65-66` against `:28-31` and `:85-86`, "ask only about a claim that cannot be recorded" before the first screen conflicts with "ask first" and "ask at the screen that needs it".
 - Rejected under the floor, Minor, follow-up: `skills/product-discovery/SKILL.md`, the body is over the lean target (RISK-6); move resume and record-writing detail to `references/`.
 
+2026-12-24 · D-9 · owner accepted the acceptance report (PR 969, item 215, event e2289) with the trial 1.7 and two D-6 follow-ups still open; no docs owed (`evidence/docs-owed.md`). Archive follows with those recorded as open todos. Undo: none, the accept is the owner's.
+
 2026-12-24 · D-8 · owner rejected the acceptance report (PR 966, item 215): "fix the lost-screens gap first". Fix stage 2, task 1.8: the skill states where screens added in a session and open items answered in it are written and when, a resumed session reads them back, a manual scenario covers the resume. The other two D-6 findings stay follow-ups; the trial 1.7 stays the owner's todo. Undo: drop task 1.8.
 
 2026-12-24 · D-7 · owner (item 214) skips the trial, task 1.7, until after the release: PR 964 merges on local gates without it; 1.7 stays an open todo in tasks.md and the hand-over Open is none. Undo: tick 1.7 back into the roadmap list.
