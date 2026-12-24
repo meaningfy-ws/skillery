@@ -130,13 +130,13 @@ initiatives:
         summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
       - id: delivery-telemetry
-        summary: "Where an EPIC's time goes per stage and role: one more table in the session report, from the local digest. Planned."
+        summary: "Where an EPIC's time goes per stage and role: one more table in the session report, from the local digest."
         starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal
     notes:
-      - "2026-12-23 (owner): three development styles (`engineered`, `prototype-first`, `low-code`), chosen per project, as paths through two layers (discovery, then engineered or platform realisation), as an initiative; the frame EPIC `development-styles` is shaped first. The three rows after it have no change folder and are not shaped."
+      - "2026-12-23 (owner): three development styles (`engineered`, `prototype-first`, `low-code`), chosen per project, as paths through two layers (discovery, then engineered or platform realisation), as an initiative; the frame EPIC `development-styles` is shaped first."
     epics:
       - id: development-styles
         summary: "A development style per project (engineered, prototype-first, low-code) in a new small skill: the phases and their owners, the three questions at setup, the promotion gate."
@@ -148,7 +148,7 @@ initiatives:
         summary: "Discovery drafts use cases, architecture drivers and a LinkML model from the user's narrative, each model element quoting the user."
         starts_after: [one-session-discovery]
       - id: static-page-medium
-        summary: "Static pages with JavaScript as a second prototype medium, opened from disk on the model's example instances. Shaped and planned."
+        summary: "Static pages with JavaScript as a second prototype medium, opened from disk on the model's example instances."
         starts_after: [development-styles]
       - id: low-code-realisation
         summary: "Setup, build and operation on Appsmith, NocoDB and n8n: the latest platform state in git, safe loading, status and next step, a first-use page and a measured trial."
