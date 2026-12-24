@@ -96,10 +96,10 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `tests/ownership.yaml`, `tests/trigger_probes.yaml`
   Steps: capability `platform-realisation`; one positive probe, near misses for `development-style`
   and `ui-testing`. Done when: `make lint` and the probe tests pass.
-- [ ] 4.4 Write the status script · D-10 · DEC-8
+- [x] 4.4 Write the status script · D-10 · DEC-8
   Files: `skills/development-style/scripts/progress.py`, `skills/development-style/assets/within.tsv`, `tests/test_progress.py`
   Steps: INV-1's property test first, `low-code` after `discovery/3` shows `platform/1`, then exit 2 cases. Done when: the tests pass.
-- [ ] 4.5 Give the phases their owner and the low-code rules · D-9 · D-10 · DEC-7
+- [x] 4.5 Give the phases their owner and the low-code rules · D-9 · D-10 · DEC-7
   Files: `skills/development-style/assets/phases.tsv`, `skills/development-style/SKILL.md`, `tests/test_development_style.py`
   Steps: test first: no phase of the `low-code` path is `planned`; then the data, the order rule and
   the status rule. Keep: `styles.tsv`, `gate.tsv`, `questions.tsv`. Done when: `make test` passes.
