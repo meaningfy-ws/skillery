@@ -222,7 +222,7 @@ In a Claude Code session, type the sentence with your own facts.
 
 | Say what a product must do
 | `Our clerks lose track of requests; show me.`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] asks, reads back, waits for your go, then builds screens on example data.
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] asks one round of questions, reads it back, waits for your go, then shows screens on example data one at a time.
 
 | Shape an EPIC
 | to the planner: `the lint should flag a skill over 24 KB`
