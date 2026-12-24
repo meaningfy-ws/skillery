@@ -111,7 +111,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: what to have (instances, keys, `gitleaks`), the first sentence to say, what the status block
   means, how to recreate from git, what git does not hold. No command the reader must compose.
   Done when: `make build-docs` passes and a reader who has not seen the change follows it.
-- [ ] 5.2 Record the change · DEC-1
+- [x] 5.2 Record the change · DEC-1
   Files: `CHANGELOG.md`, `README.md`
   Steps: an Unreleased entry; the skill's row. Done when: `make lint` passes.
 - [ ] 5.3 Move the scenarios · D-12
@@ -150,7 +150,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 4.4
 - [x] 4.5
 - [x] 5.1
-- [ ] 5.2
+- [x] 5.2
 - [ ] 5.3
 - [ ] 5.4
 

@@ -16,6 +16,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - `product-discovery` can show screens as static pages opened from disk, with a browser test per
   prototype, as well as in React; it asks which before the first screen.
+- `platform-realisation` (experimental, in `meaningfy-building`): sets up, builds and operates
+  Appsmith, NocoDB and n8n with their state kept in git, and owns the `low-code` platform phases and
+  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses secrets,
+  and changes a live target only on the person's yes. In a `low-code` repository `development-style`
+  now prints a status block: where you are, what is done, what is next and the options.
 
 ### Changed
 
