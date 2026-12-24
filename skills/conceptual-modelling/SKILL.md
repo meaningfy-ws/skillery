@@ -37,7 +37,9 @@ from it, outside the LLM path. Only product (programming) projects need it; a do
 The navigator mod tracks these phases from
 [`assets/workflows/modelling.workflow.json`](assets/workflows/modelling.workflow.json).
 
-1. **Elicit** each concept with a definition for a domain reader; the developer confirms it. Ask for
+1. **Elicit** each concept with a definition for a domain reader; the developer confirms it. In
+   `product-discovery` the model may instead be drafted from the narrative and corrected on its
+   diagram; it stays a draft until the developer confirms its definitions. Ask for
    the aggregates, their roots, value objects and invariants (an example that holds, one that
    breaks), as `modelling-conventions` rule 3 and `linkml-engineering`'s authoring mechanics state.
 2. **Model** in the chosen source, applying `modelling-conventions`; the source decision is recorded.
@@ -98,7 +100,7 @@ and ubiquitous-language rules.
 
 | Question | If not | Action |
 |---|---|---|
-| Does every class and property have a definition the developer confirmed? | the elicit phase is not done | confirm with the developer |
+| Does every class and property have a definition the developer confirmed? | the elicit phase is not done; a model drafted in `product-discovery` is still a draft | confirm with the developer |
 | Is the source decision recorded? | the source was defaulted | decide with the team, record it |
 | Does `make generate-models` exit cleanly, the diff only where expected? | the model does not generate | fix the model, not the output |
 | Do example instances and competency questions with agreed answers exist? | the model is unvalidated | write them |
