@@ -21,6 +21,7 @@ import yaml
 
 from tools.bundle_gen import gen as bundle_gen
 from tools import skill_inventory
+from tools.repo_lint.contract import CheckResult, Finding  # no cycle: `contract` imports `lint` inside `run`
 
 SKILLS_DIR = "skills"
 README = "README.md"
@@ -1213,10 +1214,11 @@ VERSION_FILE = "VERSION"
 HOOKS_INVENTORY = "hooks.yaml"
 _VALID_MECHANISM = {"git", "ci", "agent", "mod"}
 _VALID_PHASE = {"quality", "phase-gate"}
-# The ONLY skill bodies allowed to carry a CLI-specific (/opsx: or .claude/) reference.
+# The ONLY skill bodies allowed to carry a CLI-specific (/opsx:, /openspec-* or .claude/) reference.
 # Source: the `distribution` spec, requirement "Skill bodies are CLI-agnostic" — any other body fails the guard.
 _BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
-_CLI_ISM = re.compile(r"/opsx:|\.claude/")
+# The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
+_CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
 
 
 def agents_canonical_invariant(repo: Path) -> list[str]:
@@ -1309,14 +1311,14 @@ def mod_bindings_match(repo: Path) -> list[str]:
 
 def body_agnosticism(repo: Path) -> list[str]:
     """Skill bodies are CLI-agnostic except the recorded allowlist (delegated spine / scaffolder /
-    per-CLI permission file). Any OTHER SKILL.md body introducing a /opsx: or .claude/ reference is
+    per-CLI permission file). Any OTHER SKILL.md body introducing a /opsx:, /openspec-* or .claude/ reference is
     a new Claude-ism and fails — so the recorded cosmetic gaps cannot silently spread."""
     out: list[str] = []
     for name, path in _skill_paths(repo).items():
         if name in _BODY_AGNOSTIC_ALLOWLIST:
             continue
         if _CLI_ISM.search(path.read_text(encoding="utf-8")):
-            out.append(f"{name}: SKILL.md body has a CLI-specific (/opsx: or .claude/) reference "
+            out.append(f"{name}: SKILL.md body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference "
                        f"not in the body-agnosticism allowlist")
     return out
 
@@ -1360,7 +1362,7 @@ def _agent_body_errors(rel: str, body: str) -> list[str]:
     if not re.search(r"^## Report[ \t]*$", unfenced, re.MULTILINE):
         out.append(f"{rel}: no '## Report' section")
     if _CLI_ISM.search(body):
-        out.append(f"{rel}: body has a CLI-specific (/opsx: or .claude/) reference")
+        out.append(f"{rel}: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference")
     return out
 
 
@@ -1814,6 +1816,35 @@ def opencode_retired(repo: Path) -> list[str]:
         out += [f"{rel}:{n}: {_OPENCODE_MESSAGE}" for n, line in enumerate(lines, 1)
                 if _OPENCODE_RE.search(line.replace(_OPENCODE_NOTE, ""))]
     return out
+
+
+# ---------------------------------------- removed `/opsx:` commands (architecture-as-docs D-4)
+_OPSX_RE = re.compile(r"/opsx:[\w-]*")
+_OPSX_PATHS = ("skills", "agents", "docs", "mods", "README.md", "hooks.yaml", "dependencies.yaml")
+_OPSX_EXEMPT = ("mods/navigator/hook.ts", "skills/session-retrospective/scripts/*",  # match old transcripts
+                "mods/*/fixtures/*", "mods/*.test.ts")
+_OPSX_GUIDE = "docs/development/upgrading-to-5.md"
+# that guide's section, up to the next heading of its level or higher: it states the command map
+_OPSX_MAP = re.compile(r"^(##+) Move to OpenSpec 2\.4\.2$.*?(?=^(?!\1#)##+ |\Z)", re.MULTILINE | re.DOTALL)
+
+
+def no_opsx_commands(repo: Path) -> CheckResult:
+    """OpenSpec 2.0.0 removed the `/opsx:` commands: nothing the catalogue ships names one."""
+    findings: list[Finding] = []
+    for top in _OPSX_PATHS:
+        root = repo / top
+        for path in [root] if root.is_file() else sorted(root.rglob("*")):
+            rel = path.relative_to(repo).as_posix()
+            if (not path.is_file() or {"__pycache__", *_INSTALLED_FOLDERS} & set(path.parts)
+                    or any(fnmatch.fnmatch(rel, g) for g in _OPSX_EXEMPT)):
+                continue
+            text = path.read_text(encoding="utf-8", errors="ignore")
+            if rel == _OPSX_GUIDE:  # blank the section, keep the line numbers
+                text = _OPSX_MAP.sub(lambda m: "\n" * m[0].count("\n"), text)
+            findings += [Finding(rel, n, f"`{command}` was removed by OpenSpec 2.0.0",
+                                 "name the `/openspec-…` skill instead (design D-4)")
+                         for n, line in enumerate(text.splitlines(), 1) for command in _OPSX_RE.findall(line)]
+    return CheckResult(findings)
 
 
 _ORCH_SKILL = "skill-orchestration"

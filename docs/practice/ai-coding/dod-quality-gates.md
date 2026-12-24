@@ -5,7 +5,7 @@
 **Purpose:** the single authority for the **build-tier**, **Builder's-DoD-only** quality-gate
 ladder: the Definition of Done for one Epic and its automated gates. Other docs summarise these
 definitions rather than restating them. See [build-lifecycle.md](build-lifecycle.md) for the model
-and [opsx-runbook.md](opsx-runbook.md) for the flow.
+and [openspec-runbook.md](openspec-runbook.md) for the flow.
 
 For the commercial-plane Shipper's DoD (contract conformance), see
 [`docs/practice/ai-sales/sales-dod.md`](../ai-sales/sales-dod.md) (a different audience, cadence, and

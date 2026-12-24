@@ -77,7 +77,7 @@ hooks:
     provenance: { rule: "DEC-12 AGENTS canonical" }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: body-agnosticism
-    intent: No new /opsx:- or .claude/-style Claude-isms in skill bodies
+    intent: No new CLI-specific command or .claude/-style Claude-isms in skill bodies
     provenance: { skill: distribution }
     bindings: [{ mechanism: git, phase: quality, trigger: pre-commit }]
   - id: skill-frontmatter-lint

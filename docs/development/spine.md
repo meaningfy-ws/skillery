@@ -24,7 +24,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 
 ## Conventions (this directory)
 
-- [`workflows.md`](workflows.md) — the `/opsx` verb roster, the named Meaningfy
+- [`workflows.md`](workflows.md) — the OpenSpec verb roster, the named Meaningfy
   workflow patterns, the profile, and the command → driving-skill map.
 - [`workflows.md#work-shaping`](workflows.md#work-shaping-seed--gated-plan) — how an initiative's
   EPICs are shaped on one branch and each delivered on its own.
@@ -55,7 +55,7 @@ as the artifact-lifecycle engine, with a thin Meaningfy fork of its schema.
 - **`openspec validate --strict`** — *structural*, checks artifact shape and
   delta format. **CI-automated** (see [`../Makefile`](../../Makefile) target
   `validate-spine`). Locally, run `make validate-spine` or `npx @fission-ai/openspec@<pin>`, not a
-  globally installed `openspec`: versions disagree. The pinned 1.4.1 looks for SHALL or MUST only
-  in a requirement's first sentence, so a delta a newer CLI accepts can fail CI.
+  globally installed `openspec`: versions disagree. For example, the pinned 2.4.2 fails, under
+  `--strict`, a requirement over 500 characters, which an older CLI accepts.
 
 They are complementary: structure is mechanical, clarity is judgement.

@@ -26,13 +26,13 @@ conventions (those are OpenSpec's and the `meaningfy` schema's) — it *runs* th
 Where a project keeps `architecture/`, its records, use cases and model are truth this skill cares
 for (rule of change: `living-specification`).
 
-## The change lifecycle (maps to the OpenSpec `/opsx` verbs)
+## The change lifecycle (maps to the OpenSpec verbs)
 
 ```
 author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + tasks.md + specs/ deltas)
-  → implement            /opsx:apply  (TDD; the implementer agent drives this)
-  → verify               /opsx:verify (change satisfies its specs)
-  → sync / archive       /opsx:sync | /opsx:archive
+  → implement            /openspec-apply-change  (TDD; the implementer agent drives this)
+  → verify               tests and review (change satisfies its specs)
+  → sync / archive       /openspec-sync-specs | /openspec-archive-change
         archive validates the deltas, merges them into openspec/specs/<cap>/spec.md
         (RENAMED → REMOVED → MODIFIED → ADDED), then moves the change to
         openspec/changes/archive/<date>-<id>/

@@ -26,7 +26,7 @@ STYLES_FILE="$SCRIPT_DIR/../../development-style/assets/styles.tsv"
 STYLE_GATE_FILE="$SCRIPT_DIR/../../development-style/assets/gate.tsv"
 STYLE="" ; STYLE_ARG="" ; STYLE_GIVEN=0 ; DECISION_ID=""
 # OpenSpec version this skill pins schemas against (kept in sync with openspec/openspec-version.txt).
-OPENSPEC_PIN="1.4.1"
+OPENSPEC_PIN="2.4.2"
 
 usage() {
   cat <<'EOF'
@@ -397,7 +397,7 @@ scaffold_openspec() {
   render "$TPL/openspec/config.yaml.tmpl"      "$TARGET/openspec/config.yaml"
   render "$TPL/openspec/specs-README.md.tmpl"  "$TARGET/openspec/specs/README.md"
   render "$TPL/openspec/changes-README.md.tmpl" "$TARGET/openspec/changes/README.md"
-  keepdir "openspec/changes/archive" "Archived (completed) changes land here after /opsx:archive."
+  keepdir "openspec/changes/archive" "Archived (completed) changes land here after /openspec-archive-change."
   # The use cases are the source of openspec/specs/ (make specs-project), so both exist together.
   render "$TPL/quality/project_specs.py"        "$TARGET/scripts/quality/project_specs.py"
   render "$TPL/quality/flip_records.py"         "$TARGET/scripts/quality/flip_records.py"
@@ -774,7 +774,7 @@ Done. Next steps:
   1. cd "$TARGET" && make lock      # if uv.lock was not generated above
   2. make install                   # installs all dependency groups
   3. make check-all                 # lint + types + architecture + tests should be green
-  4. Install the OpenSpec /opsx:* commands (core profile) so the spine is drivable:
+  4. Install the OpenSpec /openspec-* commands (core profile) so the spine is drivable:
        npx -y @fission-ai/openspec@$OPENSPEC_PIN init --tools claude --profile core
      (the meaningfy schema under openspec/schemas/meaningfy/ is already PINNED @ $OPENSPEC_PIN)
   5. Install the Meaningfy skillery (+ ponytail) so AGENTS.md's skill routing resolves:
@@ -783,6 +783,6 @@ Done. Next steps:
        /plugin install meaningfy-building@meaningfy-skillery
        /plugin marketplace add DietrichGebert/ponytail && /plugin install ponytail@ponytail
   6. Work the Definition-of-Done in SKILL.md "Before you hand over", then shape your first EPIC with
-     /opsx:propose -> openspec/changes/<id>/proposal.md (EPIC) + design.md/tasks.md (PLAN);
-     gate the PLAN with clarity-gate (≥9/10) before /opsx:apply.
+     /openspec-propose -> openspec/changes/<id>/proposal.md (EPIC) + design.md/tasks.md (PLAN);
+     gate the PLAN with clarity-gate (≥9/10) before /openspec-apply-change.
 EOF

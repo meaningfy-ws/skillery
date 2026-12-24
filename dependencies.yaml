@@ -37,13 +37,13 @@
   claude_install: plugin command
 - name: OpenSpec
   kind: cli-tool
-  summary: '`@fission-ai/openspec`, the spine engine + `/opsx:*`'
+  summary: '`@fission-ai/openspec`, the spine engine + `/openspec-*` skills'
   source: npm @fission-ai/openspec
-  pin: '1.4.1'
+  pin: '2.4.2'
   provenance: not reviewed
   used_by: the spine (project-setup, epic-planning, spec-stewardship)
   skills: [openspec-explore, openspec-propose, openspec-apply-change, openspec-archive-change, openspec-update-change, openspec-sync-specs]
-  claude_install: '`npm i -g @fission-ai/openspec@1.4.1`'
+  claude_install: '`npm i -g @fission-ai/openspec@2.4.2`'
 - name: obsidian-skills
   kind: plugin
   summary: '`obsidian@obsidian-skills`: obsidian-markdown, obsidian-bases, obsidian-cli; MIT, [kepano/obsidian-skills](https://github.com/kepano/obsidian-skills)'
