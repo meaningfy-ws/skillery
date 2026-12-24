@@ -4,7 +4,7 @@
 Feature: Skillery follows its own 5.x setup
   The catalogue keeps checked architecture records, publishes with Antora and pins a current OpenSpec.
 
-  # Proved by: tests/test_spec_shortening.py::test_spec_shortening_keeps_rules
+  # Proved during delivery by a guard removed at the close (D-19); its table and baseline stay in the change's evidence.
   Scenario: A long requirement is shortened
     When a requirement over 500 characters is split into two requirements and a scenario
     Then every sentence the spec had before is still in it, word for word, and no scenario is missing
