@@ -12,7 +12,7 @@ none
 
 ## Next
 The accept is done (evidence/acceptance.md, the owner's standing instruction of 2026-12-20) and the
-close PR is merged. Next: the docs stage if owed, then the archive and the close-out, one step per
+close PR (#948) is merged. Next: the docs stage if owed, then the archive and the close-out, one step per
 session.
 
 ## Prompt
