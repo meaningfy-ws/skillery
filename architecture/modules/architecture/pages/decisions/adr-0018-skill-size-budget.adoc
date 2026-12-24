@@ -1,0 +1,18 @@
+= ADR-0018: A size budget per skill
+:navtitle: ADR-0018 Skill budget
+
+== Context
+
+The skills were large and growing, and much of the text restated general knowledge or repeated itself.
+
+== Decision
+
+From change `2026-11-16-lean-skills`, DEC-2:
+
+____
+Budget per skill: 24 KB of prose (body plus references), with a body target of 6 KB.
+____
+
+== Consequences
+
+Templates, assets and scripts are outside the budget. A skill that needs more records a justified exception. A body-only budget was rejected.

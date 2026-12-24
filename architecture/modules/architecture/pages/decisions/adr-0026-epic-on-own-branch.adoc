@@ -1,0 +1,18 @@
+= ADR-0026: Each EPIC on its own branch
+:navtitle: ADR-0026 EPIC branch
+
+== Context
+
+Eight EPICs were shaped and planned on one branch, and the method had no words for it. The owner wanted each EPIC built start to finish on its own branch, in parallel.
+
+== Decision
+
+From change `2026-12-15-initiative-flow`, DEC-2:
+
+____
+Each EPIC is delivered start to finish on its own branch in its own worktree, off `develop` once its PLAN is there and its `Starts after:` is met; all its stage PRs come from it (X-16).
+____
+
+== Consequences
+
+The entry states no further consequence.

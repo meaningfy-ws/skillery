@@ -1,0 +1,18 @@
+= ADR-0013: External skills complement skillery
+:navtitle: ADR-0013 External skills
+
+== Context
+
+A second source of skills covered ground skillery lacked, and nothing told an agent for which goal to use it.
+
+== Decision
+
+From change `2026-12-13-orchestrate-external-skills`, DEC-1:
+
+____
+External skills complete, extend and strengthen skillery; they are not rivals of each other or of ours.
+____
+
+== Consequences
+
+Skillery keeps the framework and points to external skills for a purpose.

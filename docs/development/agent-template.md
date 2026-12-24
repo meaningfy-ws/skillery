@@ -56,7 +56,7 @@ agent file under this standard is the worker.
   capitalised ASCII word, without diacritics. The persona lives only in the text: the file and
   dispatch name stay the role (`agents/lawyer.md`, `name: lawyer`), and skill names never carry a
   persona. The agents are listed in the roster of
-  [`catalogue-architecture.md`](catalogue-architecture.md#agent-roster).
+  [`catalogue-architecture.md`](../../architecture/modules/architecture/pages/index.adoc#agent-roster).
 - **A lead's primary skill is an activity skill**
   ([`creating-skills.md` § *Activity skills*](creating-skills.md#activity-skills)).
 - **Workflows.** A workflow is an asset of its activity skill. A worker walks a workflow and never

@@ -1,0 +1,18 @@
+= ADR-0037: Company memory is read only from a vault
+:navtitle: ADR-0037 Company memory
+
+== Context
+
+Agents wrote at random into a vault, and the vault method was to be put in skillery.
+
+== Decision
+
+From change `2026-09-15-add-vault-assistant`, DEC-13:
+
+____
+The company memory is recalled, never written, from a vault session.
+____
+
+== Consequences
+
+The ingestion pipeline carries what a person opted in. Cognee's own Claude Code plugin is not used. Governing memory use outside a vault is a separate, later change.

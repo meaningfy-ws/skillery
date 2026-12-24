@@ -1,0 +1,18 @@
+= ADR-0004: Four neutral habits stay enforced
+:navtitle: ADR-0004 Neutral habits
+
+== Context
+
+Opencode parity had been dropped, yet every opencode gate still ran and nobody at Meaningfy installed on opencode.
+
+== Decision
+
+From change `2026-11-29-retire-opencode-distribution`, DEC-2:
+
+____
+Four neutral habits stay enforced: `AGENTS.md` canonical, strict-YAML frontmatter, CLI-agnostic skill bodies, and a single `VERSION` with a single manifest.
+____
+
+== Consequences
+
+The reason given is that the habits cost little, help any agent loader and keep a revival cheap. Dropping the agnostic-body rule was rejected.

@@ -1,0 +1,18 @@
+= ADR-0039: Package template, never prices
+:navtitle: ADR-0039 No package prices
+
+== Context
+
+The sales skills carried one package's specifics as if they were the company's only offer.
+
+== Decision
+
+From change `2026-12-23-commercial-portfolio`, DEC-7:
+
+____
+skillery holds the package template and the general rules, never a package's prices or terms.
+____
+
+== Consequences
+
+Having no template at all was rejected: every package would differ, and the skill could not tell a missing price from a free stage.

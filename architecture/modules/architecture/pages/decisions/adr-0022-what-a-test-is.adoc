@@ -1,0 +1,18 @@
+= ADR-0022: What a test is
+:navtitle: ADR-0022 What a test is
+
+== Context
+
+Only software had a shared idea of how work fails and succeeds, and even there the knowledge was in pieces.
+
+== Decision
+
+From change `2026-11-14-test-strategy`, DEC-3:
+
+____
+A test is a criterion agreed before the work, a pass or fail result, and its evidence.
+____
+
+== Consequences
+
+A review finding without a criterion is either turned into one or recorded as an opinion.

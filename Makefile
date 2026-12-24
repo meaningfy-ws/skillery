@@ -1,11 +1,39 @@
-.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt -r requirements-docs.txt
 	npm ci --no-audit --no-fund
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build
-validate: lint test mods build-docs
+# + the architecture records
+validate: lint test mods build-docs check-records
+
+# The architecture records in architecture/, checked by the scaffold's own scripts where they are
+# (no copy, no QUALITY_VERSION). check-records also checks that the architecture page was read;
+# page-read records that reading, a listed person's act, so neither validate nor CI runs it.
+ARCH_SCRIPTS = skills/project-setup/assets/templates/quality
+ARCH_SCHEMA = quality/architecture-records/records.yaml
+PAGE_READ_BACK = openspec/architecture-read-back.txt
+RECORDS_BASE ?= https://example.org/skillery/architecture/
+
+check-records:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_records.py architecture $(ARCH_SCHEMA) openspec/changes
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_page.py architecture $(PAGE_READ_BACK)
+
+# page-read READER="<name on architecture/readers.txt>"
+page-read:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
+
+records-rdf: check-records
+	@mkdir -p build
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/render_records.py architecture $(ARCH_SCHEMA) $(RECORDS_BASE) build/architecture.ttl
+
+# specs-project = write openspec/specs/ from architecture/use-cases/; a spec no use case names stays
+specs-project:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/project_specs.py architecture openspec
+
+check-specs:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/project_specs.py architecture openspec --check
 
 # build-docs = the documentation site in .gates/site/; strict, so a broken link or anchor fails (mkdocs.yml).
 # `mkdocs serve` previews it. Publishing is the release workflow's (docs/development/releasing.md).

@@ -1,0 +1,18 @@
+= ADR-0030: The rule store follows the work
+:navtitle: ADR-0030 Rule store
+
+== Context
+
+The rule skills reached only vault sessions, so a rule stated in a code repository was lost.
+
+== Decision
+
+From change `2026-10-29-rules-in-every-session`, DEC-2:
+
+____
+(owner, 2026-10-29, confirmed the same day): The store follows the work.
+____
+
+== Consequences
+
+In a git repository, rules go to the repository's `docs/` folder with a pointer in its `AGENTS.md`. Otherwise the vault is the default. A dedicated rules repository is never used.
