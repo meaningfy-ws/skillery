@@ -85,7 +85,7 @@ EPIC of the digest.
 
 ## Invariants and test scenarios
 
-Invariants: none, the planner's answer, for the owner to confirm in the closing round. `time.tsv` is
+Invariants: none, the planner's answer, confirmed by the lead in the closing round of 2026-12-24. `time.tsv` is
 derived afresh from the digest on every run and nothing else writes it, so no stored fact can drift.
 That no second is lost in the sums is a test of the table (design D-2), not an invariant.
 
