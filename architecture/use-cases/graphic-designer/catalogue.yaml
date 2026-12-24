@@ -1,0 +1,7 @@
+area: design
+status: missing
+change: add-visual-design
+served_by:
+  agents: []
+  skills:
+  - test-strategy

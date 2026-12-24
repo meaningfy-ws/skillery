@@ -1,0 +1,10 @@
+area: coding
+status: covered
+served_by:
+  agents:
+  - system-architect
+  skills:
+  - architecture
+  - live-conversation
+  - living-specification
+  - test-strategy
