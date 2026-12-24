@@ -55,7 +55,7 @@
   `make skill-inventory`.
   Keep: every rule not naming a medium; the body states no stack and grows by at most 600 bytes
   (RISK-5). Done when: `make lint` green.
-- [ ] 2.2 Add the trigger probes and manual scenarios · D-4 · D-5 · small 0
+- [x] 2.2 Add the trigger probes and manual scenarios · D-4 · D-5 · small 0
   Files: `tests/trigger_probes.yaml`, `tests/manual/product-discovery.feature`
   Steps: positive "mock up these screens as a static page so I can see them today", expect
   `product-discovery`; near miss "publish our docs as a static site", expect `technical-writing`,
@@ -80,7 +80,7 @@
 - [x] 1.5
 - [x] 1.6
 - [x] 2.1
-- [ ] 2.2
+- [x] 2.2
 - [ ] 2.3
 - [ ] 2.4
 
