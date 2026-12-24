@@ -16,7 +16,7 @@ sys.path.insert(0, str(ROOT / "skills/platform-realisation/scripts"))
 from platform_state import models, port  # noqa: E402
 from platform_state.adapters import n8n  # noqa: E402
 
-SAVED = ROOT / "openspec/changes/low-code-realisation/evidence/saved/n8n"
+SAVED = ROOT / "openspec/changes/archive/2026-12-24-low-code-realisation/evidence/saved/n8n"
 CLI_EXPORT = json.loads((SAVED / "cli-export-record-loan.json").read_text())
 CREDENTIAL = json.loads((SAVED / "api-list-credentials.json").read_text())["data"][0]
 WORKFLOW_FILE = "n8n/workflows/record-loan.json"
