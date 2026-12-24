@@ -25,20 +25,30 @@
   Files: `skills/product-discovery/assets/static/index.html`, `assets/static/app.js`,
   `assets/static/prototype.json`
   Steps: write the three files; open the page after the model step and before it.
-  Keep: `assets/template/`. Done when: `make bundles` passes; task 1.4 proves the texts of D-3.
-- [ ] 1.4 Test the static page in a browser · D-1 · D-3 · DEC-2 · small 3
-  Files: `tests/prototype/browser_gate.py`, `skills/product-discovery/assets/static/.gitignore`
-  Steps: a test copies the static template and the script to a temporary folder and opens
-  `index.html` by file address with the installed Playwright, no web server: `No data` before the
-  model step, `No screens yet.` after it; with the fixture model and a list added to `app.js`, the
-  instance titles show, one holding `<b>` as literal text; no file of `assets/static/` holds
-  `http://`, `https://` or `fetch(`.
-  Keep: the React browser tests. Done when: `make bundles`, then `make prototype-e2e` green (job
-  `prototype-e2e`).
+  Keep: `assets/template/`. Done when: `make bundles` passes; task 1.6 proves the texts of D-3.
+- [ ] 1.4 Add the test setup of the static template · D-1 · D-6 · DEC-4 · small 30
+  Files: `skills/product-discovery/assets/static/package.json`, `assets/static/package-lock.json`,
+  `assets/static/playwright.config.ts`
+  Steps: pin `@playwright/test` as `assets/template/package.json` does; make the lock file with
+  `npm install --package-lock-only`; never write it by hand.
+  Keep: the page files of 1.3. Done when: `npm ci` passes in a copy and `make bundles` passes.
+- [ ] 1.5 Add the static template's browser test · D-6 · DEC-4 · small 30
+  Files: `skills/product-discovery/assets/static/tests/app.spec.ts`, `assets/static/.gitignore`
+  Steps: write the home test and the helper that empties the data (D-6).
+  Keep: the page files. Done when: `make bundles` passes; task 1.6 proves the test.
+- [ ] 1.6 Prove the static test and page in the repository · D-3 · D-6 · DEC-2 · DEC-4 · small 0
+  Files: `tests/prototype/browser_gate.py`, `tests/prototype/conftest.py`
+  Steps: one `npm ci` of a copy of the static template per session. On a copy with the script:
+  `No data` before the model step; `npm run e2e` passes on the clean template; with the fixture
+  model, a list screen in `app.js` and its two tests of D-6 it passes, one title holding `<b>` shown
+  as literal text; it fails, naming the test, on a row typed beside the data, on the data replaced by
+  typed rows, and on a removed heading of the earlier home screen; no file of the template but
+  `package-lock.json` holds `http://`, `https://` or `fetch(`.
+  Keep: the React browser tests. Done when: `make prototype-e2e` green (job `prototype-e2e`).
 
 ## 2. The skill
 
-- [ ] 2.1 Teach the two media · D-4 · D-5 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
+- [ ] 2.1 Teach the two media · D-4 · D-5 · D-6 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/references/static.md`,
   `skills/product-discovery/assets/prototype-seed.md`
   Steps: re-read the three against `develop` (RISK-4); apply D-4 and D-5; `make bundles`,
@@ -67,6 +77,8 @@
 - [ ] 1.2
 - [ ] 1.3
 - [ ] 1.4
+- [ ] 1.5
+- [ ] 1.6
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3

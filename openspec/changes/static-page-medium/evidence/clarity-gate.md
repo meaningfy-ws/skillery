@@ -22,3 +22,17 @@ ambiguously. All three fixed.
 - run 1, 2026-12-24, 8.8/10, fail
 - run 2, 2026-12-24, 9.3/10, pass
 
+Plan attack on the revision for the owner's answer 3 (a browser test per static prototype),
+2026-12-24, inline. Each break fixed before run 3:
+
+| Break | Fix |
+|---|---|
+| The static template gets a `package.json`, so "a `package.json` means React" misreads it | D-4 uses `vite.config.ts` |
+| A test that only compares strings lets a typed row equal to the data pass | D-6 empties the data and counts rows |
+| `data.js` overwrites the emptied data before the page reads it | D-6 defines `window.DATA` read-only |
+| A detail screen cannot be reached once the lists are empty | D-6 limits the empty-data test to screens reached without a row |
+| The first screen changes home, so the shipped home test fails and invites a skip | D-6 says it is rewritten |
+| Installing before the first screen breaks the success measure | D-6 installs after the screen is seen |
+
+- run 3, 2026-12-24, 9.2/10, pass
+

@@ -1,4 +1,4 @@
-# Traces to: proposal.md Demo, DEC-2..DEC-6; design.md D-3..D-5, INV-3. Nothing binds the steps.
+# Traces to: proposal.md Demo, DEC-2..DEC-6; design.md D-3..D-6, INV-3. Nothing binds the steps.
 @manual
 Feature: A business user sees screens as static pages
   The owner plays the business user.
@@ -11,6 +11,17 @@ Feature: A business user sees screens as static pages
     When the agent is about to build the first screen
     Then it names static and React, what each needs, and which it recommends and why
     And it installs nothing before the owner answers
+
+  Scenario: A static screen is tested after it is seen
+    Given the owner chose static and has seen the first screen
+    When the agent sets up the browser test
+    Then it says what it installs before installing it
+    And it reports the test's result before it calls the screen ready
+
+  Scenario: A failed or missing test is reported with the next step
+    Given a machine where the test cannot be installed
+    When the first static screen is shown
+    Then the agent says the screen is untested, what is needed, and that nothing is promoted yet
 
   Scenario: A static screen opens from disk with the model's data
     When the owner chooses static

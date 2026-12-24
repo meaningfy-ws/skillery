@@ -29,6 +29,16 @@ was sent; what the planner assumed is below and goes to the closing decision rou
 | A-3 | Static is recommended unless the person wants a real backend or to keep the code | "quick and live" |
 | A-4 | One check for a static mock, the model step; no type check, lint or browser test | "not more" testing |
 
+## Closing round, answered by the owner 2026-12-24
+
+| Question | Answer |
+|---|---|
+| When is the medium asked? | A, inside discovery, before the first screen |
+| Which medium is recommended? | A, static unless a real backend or kept code is needed |
+| What checks a static mock? | B, in the owner's words "Add a browser test per static prototype", with the package install it needs; RISK-1 and RISK-3 mitigated by that test |
+
+This settles A-2 and A-3 as assumed and replaces A-4.
+
 ## Invariants
 
 The owner's first fact (status, next, options) applies here (`design.md`, INV-3). The second

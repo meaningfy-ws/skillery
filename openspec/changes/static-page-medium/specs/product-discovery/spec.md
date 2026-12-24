@@ -19,8 +19,8 @@ each screen the skill SHALL say what was done, what comes next and the choices.
 
 ### Requirement: A static mock opens from disk
 The static template SHALL be plain HTML and JavaScript that needs no package, build step or server
-and loads nothing from another host. It SHALL show model data as text, never as markup, and SHALL say
-that the model step must run when its data is missing. Its one check SHALL be the model step.
+to open and loads nothing from another host. It SHALL show model data as text, never as markup, and
+SHALL say that the model step must run when its data is missing.
 
 #### Scenario: Data is shown from disk
 - **GIVEN** a static prototype whose model step has run
@@ -30,6 +30,28 @@ that the model step must run when its data is missing. Its one check SHALL be th
 #### Scenario: Data not yet prepared
 - **WHEN** the page is opened before the model step
 - **THEN** it says that the model step must run
+
+### Requirement: A static prototype has its own browser test
+Each static prototype SHALL have a Playwright test of its own, with one test per screen that reads
+the expected values from the prepared data, and a check that no data row shows when the data is
+empty. Its packages SHALL be installed after the first screen has been seen, and the skill SHALL say
+what it installs. A screen SHALL NOT be called ready or promoted while the test fails or has not run,
+and no test SHALL be skipped to pass.
+
+#### Scenario: A typed row fails the test
+- **GIVEN** a static screen with a row typed into `app.js`
+- **WHEN** the browser test runs
+- **THEN** it fails and names the test
+
+#### Scenario: A broken earlier screen fails the test
+- **GIVEN** two static screens with their tests
+- **WHEN** a change to the second removes content of the first and the test runs
+- **THEN** it fails and names the first screen's test
+
+#### Scenario: A test that cannot run is reported
+- **GIVEN** a machine without Node
+- **WHEN** the first static screen is shown
+- **THEN** the skill says the screen is untested and what is needed
 
 ### Requirement: The static model step writes one file
 In static mode the model step SHALL validate the instances as for the React prototype and write them
@@ -115,7 +137,8 @@ The skill SHALL name the model's folder by citing its owner, never by a path (DE
 The React prototype SHALL be guarded by its own scripts: a strict `tsc` type check, ESLint and
 Playwright, with no `tiers.tsv` row; the skill SHALL cite `ui-testing` for Playwright craft. None of
 the gates SHALL be passed by loosening `strict`, disabling a lint rule, skipping a test or typing a
-value `any` (DEC-8). A static mock has none of these three; its check is the model step.
+value `any` (DEC-8). A static mock has no type check or lint; its browser test is its own
+requirement.
 
 #### Scenario: A lint violation fails lint
 - **GIVEN** a React prototype file with a lint violation
