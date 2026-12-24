@@ -197,6 +197,7 @@ def test_a_connections_row_of_another_shape_is_refused(content):
         models.read_connections(content)
 
 
-def test_a_connection_name_with_a_line_end_is_refused():
+@pytest.mark.parametrize("name", ["a\nb", "a\n", "a\r"])
+def test_a_connection_name_with_a_line_end_is_refused(name):
     with pytest.raises(models.PlatformError, match="rename"):
-        models.write_connections({("n8n", "a\nb", "smtp")})
+        models.write_connections({("n8n", name, "smtp")})

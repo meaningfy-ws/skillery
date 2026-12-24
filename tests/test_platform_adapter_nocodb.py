@@ -535,14 +535,15 @@ def test_a_removal_is_reported_as_destructive_and_refused_until_named():
     assert tool(fake).export(target()) == wanted
 
 
-def test_a_type_change_is_refused_even_when_named():
+def test_a_type_change_is_destructive_and_made_when_named():
     fake = fixture()
     wanted = edited(tool(fake).export(target()), lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"))
-    with pytest.raises(models.Refused, match="change it on screen"):
-        tool(fake).destructive(target(), wanted)
-    with pytest.raises(models.Refused, match="change it on screen"):
-        apply(fake, wanted, {"field/equipment/Loans/Due"})
+    assert tool(fake).destructive(target(), wanted) == {"field/equipment/Loans/Due"}
+    with pytest.raises(models.Refused):
+        apply(fake, wanted)
     assert not fake.writes
+    apply(fake, wanted, {"field/equipment/Loans/Due"})
+    assert fake.column("Loans", "Due")["uidt"] == "LongText"
 
 
 def test_the_internal_address_is_referenced_without_a_trailing_slash():

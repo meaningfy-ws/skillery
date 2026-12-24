@@ -199,7 +199,8 @@ def _apply(
             applied = tuple(item for report in reports for item in report.applied)
             applied += getattr(error, "applied", ())
             done = ", ".join(applied) or "nothing"
-            message = f"{name}: {error}; already applied: {done}; the files are unchanged, run the same load again"
+            said = "; ".join([f"already applied: {done}", *(note for report in reports for note in report.notes)])
+            message = f"{name}: {error}; {said}; the files are unchanged, run the same load again"
             try:
                 repo.write(None, {_SEEN: _seen_with(repo, target, _export(tools, target), head)})
             except PlatformError as unread:

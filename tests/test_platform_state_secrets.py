@@ -312,3 +312,31 @@ def test_a_literal_in_an_object_under_a_secret_name_is_refused():
 
 def test_a_credential_reference_of_a_node_is_allowed():
     check({"nodes": [{"credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}}}]})
+
+
+@pytest.mark.parametrize(
+    ("path", "data"),
+    [
+        (WORKFLOW, {"connections": {"Get token": {"main": [[{"node": "Save", "type": "main", "index": 0}]]}}}),
+        (
+            "nocodb/schema.json",
+            {"bases": {"Secret Santa": {"tables": {"Tokens": {
+                "table_name": "Tokens",
+                "columns": [{"title": "Owner", "uidt": "SingleLineText"}],
+                "views": {"Password resets": {"type": "grid", "columns": [{"column": "Owner"}]}},
+            }}}}},
+        ),
+        (
+            "appsmith/equipment.json",
+            {"schema": {"__root_schema__": {"children": {"password": {"label": "Password"}}}}},
+        ),
+    ],
+)
+def test_a_name_a_person_gave_an_object_is_not_a_secret_name(path, data):
+    check(data, path)
+
+
+def test_a_secret_name_inside_a_named_object_is_still_refused():
+    data = {"bases": {"Tokens": {"tables": {"Keys": {"meta": {"apiKey": SECRET}}}}}}
+
+    assert "bases.Tokens.tables.Keys.meta.apiKey" in refusal(data, "nocodb/schema.json")

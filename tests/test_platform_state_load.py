@@ -276,6 +276,22 @@ def test_an_unreadable_target_after_a_load_names_what_was_applied(world):
     assert "workflow/record-loan" in failure.value.applied
 
 
+@pytest.mark.parametrize("error", [models.PlatformError("appsmith is down"), models.Refused("appsmith says no")])
+def test_a_note_of_an_earlier_platform_is_kept_when_a_later_one_fails(world, error):
+    world.change()
+    apply = world.tools["n8n"].apply
+
+    def apply_with_a_note(*args):
+        report = apply(*args)
+        return models.Report(report.applied, ("could not reactivate; add --activate record-loan to the next load",))
+
+    world.tools["n8n"].apply = apply_with_a_note
+    world.tools["appsmith"].apply_error = error
+
+    with pytest.raises(type(error), match="add --activate record-loan to the next load"):
+        world.load()
+
+
 def test_an_unknown_activate_name_is_refused_before_any_platform_is_written(world):
     world.refused("nothing-like-it", activate={"nothing-like-it"})
 

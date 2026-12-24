@@ -306,30 +306,20 @@ def _retyped(old: Mapping, new: Mapping) -> bool:
 
 
 def _removals(state: Mapping, wanted: Mapping) -> set[str]:
-    """Every object a load removes, as `<kind>/<logical name>` (D-7 rule 4).
-
-    A change of type is refused here, so no name confirms it: it is not proven as a file edit (D-8).
-    """
+    """Every object a load removes or changes the type of, as `<kind>/<logical name>` (D-7 rule 4)."""
     found = [("base", base) for base in state.keys() - wanted.keys()]
-    retyped = []
     for base in state.keys() & wanted.keys():
         tables, files = state[base]["tables"], wanted[base]
         found += [("table", base, name) for name in tables.keys() - files.keys()]
         for name in tables.keys() & files.keys():
             for column in tables[name]["columns"]:
                 new = _by_title(files[name]["columns"], column["title"])
-                if new is None:
+                if new is None or _retyped(column, new):
                     found.append(("field", base, name, column["title"]))
-                elif _retyped(column, new):
-                    retyped.append(f"{base}/{name}/{column['title']}")
             for title, view in tables[name]["views"].items():
                 new = files[name]["views"].get(title)
                 if new is None or new["type"] != view["doc"]["type"]:
                     found.append(("view", base, name, title))
-    if retyped:
-        raise Refused(
-            f"the tool cannot change the type of {', '.join(sorted(retyped))}: change it on screen, then capture"
-        )
     # The text is split on "/" again to remove: with one in a name it would reach another object.
     if unclear := sorted(f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])):
         raise Refused(
@@ -400,7 +390,12 @@ class _Load:
                     self.client.meta("DELETE", f"views/{table['views'][rest[1]]['id']}")
                 else:
                     column = _by_title(table["columns"], rest[1])
+                    new = _by_title(self.wanted[base][rest[0]]["columns"], rest[1])
                     ident = table["ids"][rest[1]]
+                    if new and "link" not in new and "link" not in column:
+                        self.client.meta("PATCH", f"columns/{ident}", _column_body(new))
+                        self.applied.append(item)
+                        continue
                     if ident not in gone:
                         self.client.meta("DELETE", f"columns/{ident}")
                         gone.add(ident)

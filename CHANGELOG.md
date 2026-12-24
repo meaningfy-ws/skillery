@@ -27,8 +27,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
-- `platform-realisation`: a NocoDB column type change is refused (make it on screen, then capture);
-  a literal beside `{{ }}` or in a nested object under a secret-like name is refused; an unknown
+- `platform-realisation`: a literal beside `{{ }}` or in a nested object under a secret-like name
+  is refused; an unknown
   `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
   back or reactivate a workflow says what was applied and what to do; an interrupted write keeps
   `platform/`; one reader and writer for `connections.md`

@@ -85,7 +85,7 @@ def write_connections(rows: Iterable[tuple[str, str, str]]) -> bytes:
     """`connections.md` from (platform, name, type) rows, sorted; a bar in a cell is escaped."""
     lines = []
     for row in sorted(rows):
-        if any(len(cell.splitlines()) > 1 for cell in row):
+        if any(cell.splitlines() not in ([], [cell]) for cell in row):
             raise PlatformError(f"the connection name {row[1]!r} holds a line end: rename it on the platform")
         lines.append("| " + " | ".join(cell.replace("|", r"\|") for cell in row) + " |\n")
     return (_CONNECTIONS_HEADER + "".join(lines)).encode()
