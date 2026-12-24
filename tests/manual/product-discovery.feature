@@ -5,6 +5,8 @@
 # The one-session rule traces to: openspec/changes/one-session-discovery/specs/product-discovery/spec.md,
 # design.md D-1 to D-5 and INV-1. A person in a business or engineering role runs its scenarios; each
 # run is recorded in that change's evidence/acceptance.md.
+# The resume of added screens and answered items traces to: design.md D-2, D-3;
+# evidence/decisions-log.md D-8; tasks.md 1.8.
 @manual
 Feature: A business user talks a product into a prototype and a seed
   The owner plays the business user and brainstorms a feature of two screens.
@@ -115,6 +117,11 @@ Feature: A business user talks a product into a prototype and a seed
       Given the session stopped after the first screen was accepted
       When it is resumed
       Then the message says what is recorded and what comes next, and asks no answered question
+
+    Scenario: A resume keeps added screens and answered items
+      Given the person added a screen and answered an open item, and the session then stopped
+      When it is resumed
+      Then the story file holds both, and before the next screen the message counts the added screen and does not ask the item again
 
     Scenario Outline: Every pause says where we are
       When the session waits for the person at <pause>

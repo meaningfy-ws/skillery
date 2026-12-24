@@ -74,11 +74,12 @@ there and fill `prototype.json`, the one place that names the model.
 
 - One screen of the confirmed list per turn, as "screen n of m", with what comes next and the options:
   correct, accept or stop. Write its row on acceptance. A new screen asked for joins the list;
-  restate m.
+  restate m. That screen, or an answer to an open item, goes into the story file in the same turn,
+  not at the end: the screen into the screen list, the answer beside its open item.
 - A correction that proves a recorded claim wrong updates that record in the same turn; rerun its
   check and say which record changed, with no new round.
-- On resume, no story file: run the round again. With one, read it and the rows, say what is
-  recorded, write only what is missing and continue at the first screen with no row; no
+- On resume, no story file: run the round again. With one, read it (added screens and answered
+  items too) and the rows before showing a screen, say what is recorded, write only what is missing and continue at the first screen with no row; no
   `architecture/` folder: say no row shows what was accepted and show the screens again.
 - Mock data is the model's example instances through the model step; never typed rows. A new case
   is a new instance, with the user's values; rerun the step.
