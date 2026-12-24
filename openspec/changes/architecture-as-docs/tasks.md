@@ -81,11 +81,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `Makefile`, `tests/test_architecture_targets.py`, `.gitignore`
   Steps: tests first (each target exits 0 on the copied component; `check-records` exits 1 on an unknown relation and on a `present` row whose reader is not listed; `check-specs` exits 1 on a use case edited after projection; `test_projection_leaves_foreign_specs`); add `check-records`, `page-read`, `records-rdf`, `check-specs`, `specs-project` calling the template scripts with `.venv`'s Python (arguments: spike 6); `check-records` joins `validate`; ignore `build/`.
   Keep: no `QUALITY_VERSION`; `page-read` outside `validate`. Done when: the tests pass.
-- [ ] 3.3 Wire the checks into the lint and CI · D-5 · small 10
+- [x] 3.3 Wire the checks into the lint and CI · D-5 · small 10
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `.github/workflows/validate.yml`
   Steps: tests first (a `build/` folder on disk passes the folder check; a `docs/node_modules/x/README.md` passes the lint); add `build` to the generated folders; each rule that walks `docs/` skips `_SKIP_DIRS`; add the `make check-records` step.
   Keep: the check for any other unknown folder. Done when: `make records-rdf`, then `make lint`, pass.
-- [ ] 3.4 Write the driver rows · D-14 · DEC-16
+- [x] 3.4 Write the driver rows · D-14 · DEC-16
   Files: `architecture/modules/architecture/examples/drivers.csv`
   Steps: one `draft` row per driver found in D-14's sources, `source` naming the file.
   Keep: no driver without a source. Done when: `make check-records` passes.
@@ -97,7 +97,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files, per brief (one brief per chosen decision): `…/examples/decisions.csv`, its page under `…/pages/decisions/`, `…/examples/drivers.csv`
   Steps: one `draft` row and one page, quoting the archived `DEC-` and naming its change; add the id to the `shapes` of the drivers it answers.
   Keep: the template's ADR-0001. Done when: `make check-records` passes.
-- [ ] 3.7 Write the component and stakeholder rows and the readers list · D-14 · DEC-16 · small 20
+- [x] 3.7 Write the component and stakeholder rows and the readers list · D-14 · DEC-16 · small 20
   Files: `…/examples/components.csv`, `…/examples/stakeholders.csv`, `architecture/readers.txt`
   Steps: one component per bundle; three stakeholders; the owner as the one reader.
   Keep: no agent as reader. Done when: `make check-records` passes.

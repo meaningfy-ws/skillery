@@ -1066,7 +1066,7 @@ def test_unknown_top_level_folder_is_flagged(tmp_path):
         (tmp_path / d).mkdir()
     assert lint.top_level_folders(tmp_path) == [
         "spine/: not an allowed top-level folder (allowed: skills, agents, mods, use-cases, openspec, "
-        "docs, tools, tests, quality, .github, .claude-plugin)"]
+        "docs, tools, tests, quality, architecture, .github, .claude-plugin)"]
 
 
 def test_mods_top_level_folder_is_allowed(tmp_path):
@@ -2190,3 +2190,22 @@ def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
 def test_no_opsx_commands_is_blocking():
     rows = contract.load_registry(contract.REGISTRY)
     assert [(r.level, r.due) for r in rows if r.id == "no_opsx_commands"] == [("blocking", None)]
+
+
+# ---- generated and skipped folders (architecture-as-docs D-5) ----
+def test_build_top_level_folder_is_generated(tmp_path):
+    (tmp_path / "build").mkdir()
+    assert lint.top_level_folders(tmp_path) == []
+
+
+@pytest.mark.parametrize("skipped", sorted(lint._SKIP_DIRS - {"bundles"}))  # docs/bundles/ is real docs
+def test_rules_walking_docs_skip_skipped_folders(tmp_path, skipped):
+    readme = tmp_path / "docs" / skipped / "x" / "README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("run /opsx:propose, see [gone](gone.md)\n", encoding="utf-8")
+    register = tmp_path / "docs" / "development" / "README.md"
+    register.parent.mkdir()
+    register.write_text("## 8. Where things live\n\n| `docs/development/**` |\n", encoding="utf-8")
+    assert lint.doc_register_complete(tmp_path) == []
+    assert lint.no_opsx_commands(tmp_path).findings == []
+    assert lint.broken_links(tmp_path) == []

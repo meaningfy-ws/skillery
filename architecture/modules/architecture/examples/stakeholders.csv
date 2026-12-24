@@ -1,1 +1,4 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,expectation
+SH-1,Technical reader,draft,,,,reviewed,Read against DEC-3 of architecture-as-docs; a role that no command can check.,A labelled group for technical bundles on the one site.
+SH-2,Business reader,draft,,,,reviewed,Read against DEC-3 of architecture-as-docs; a role that no command can check.,A labelled group for business bundles on the one site.
+SH-3,Maintainer,draft,,,,reviewed,Read against the D-14 sources of architecture-as-docs; a role that no command can check.,"One site to keep up, not two."

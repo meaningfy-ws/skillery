@@ -67,6 +67,8 @@ _DELEGATES = re.compile(r"→\s*follow|\bfollow\b|\bsee\b|\bowned by\b|\bdelegat
 # `bundles/` holds symlinks into skills/ and agents/ (rendered from bundles.yaml); walking it
 # would report every skill twice. Prose/link checks skip it.
 _SKIP_DIRS = {".git", ".venv", "node_modules", ".idea", "__pycache__", ".claude", "bundles", ".worktrees"}
+# Under docs/ the name `bundles` is a documentation folder, not the rendered one.
+_DOCS_SKIP_DIRS = _SKIP_DIRS - {"bundles"}
 
 
 # ---------------------------------------------------------------- read layer
@@ -506,7 +508,7 @@ def use_case_changes_registered(repo: Path) -> list[str]:
 
 TOP_LEVEL_FOLDERS = ("skills", "agents", "mods", "use-cases", "openspec", "docs", "tools", "tests", "quality",
                      "architecture", ".github", ".claude-plugin")
-_GENERATED_FOLDERS = ("bundles",)  # make bundles, committed symlinks; never hand-edit
+_GENERATED_FOLDERS = ("bundles", "build")  # make bundles (committed symlinks), make records-rdf (ignored)
 _INSTALLED_FOLDERS = ("node_modules",)  # npm ci (make install), git-ignored like .venv
 
 
@@ -658,7 +660,8 @@ def doc_register_complete(repo: Path) -> list[str]:
         return []
     exact = {v for v in views if not v.endswith("/**")}
     prefixes = tuple(v[:-2] for v in views if v.endswith("/**"))
-    docs = sorted(p.relative_to(repo).as_posix() for p in (repo / "docs").rglob("*.md")) if (repo / "docs").exists() else []
+    found = (p.relative_to(repo) for p in (repo / "docs").rglob("*.md"))  # nothing without docs/
+    docs = sorted(p.as_posix() for p in found if not _DOCS_SKIP_DIRS & set(p.parts))
     docs += [f for f in ("README.md", "AGENTS.md", "CLAUDE.md") if (repo / f).exists()]
     return [f"{f}: not in the documentation register ({_REGISTER_FILE} §8)"
             for f in docs if f not in exact and not f.startswith(prefixes)]
@@ -1835,7 +1838,8 @@ def no_opsx_commands(repo: Path) -> CheckResult:
         root = repo / top
         for path in [root] if root.is_file() else sorted(root.rglob("*")):
             rel = path.relative_to(repo).as_posix()
-            if (not path.is_file() or {"__pycache__", *_INSTALLED_FOLDERS} & set(path.parts)
+            skipped = _DOCS_SKIP_DIRS if top == "docs" else {"__pycache__", *_INSTALLED_FOLDERS}
+            if (not path.is_file() or skipped & set(path.relative_to(repo).parts)
                     or any(fnmatch.fnmatch(rel, g) for g in _OPSX_EXEMPT)):
                 continue
             text = path.read_text(encoding="utf-8", errors="ignore")
