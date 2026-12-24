@@ -1,0 +1,63 @@
+> Derives from: EPIC one-session-discovery (`proposal.md`)
+
+Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
+
+## 1. One-session discovery
+
+- [ ] 1.1 Write the trial case card · D-4 · DEC-6 · small 40
+  Files: `openspec/changes/one-session-discovery/evidence/trial-case.md`
+  Steps: a made-up feature of two screens (no client, project or person name); the person's answer
+  to every topic of D-1; one correction per screen; how operations, time and rounds are counted; the
+  records expected (EPIC DEC-2).
+  Keep: no skill file touched. Done when: committed before any commit under `skills/`.
+
+- [ ] 1.2 Add the manual scenarios · D-4 · INV-1 · small 40
+  Files: `tests/manual/product-discovery.feature`
+  Steps: move the scenarios of this change's `features/one-session.feature` into the file, with its
+  trace line.
+  Keep: the existing scenarios. Done when: every scenario of the draft is in the file.
+
+- [ ] 1.3 Make steps 1 and 2 one round, one read-back, one go · D-1 · D-2 · DEC-1 · small 30
+  Files: `skills/product-discovery/SKILL.md`
+  Steps: replace the topic list with D-1's groups; state the read-back, the go, the story file and
+  the write order; update the Quick Start and *Owns*.
+  Keep: nothing written before the go; nothing invented; the description. Done when: `make lint` green.
+
+- [ ] 1.4 Make the screen loop one screen per turn · D-3 · DEC-5 · small 20
+  Files: `skills/product-discovery/SKILL.md`
+  Steps: add D-3's status, correction and resume rules.
+  Keep: gates, row rules, step 4, the delivery subagent paragraph. Done when: `make lint` green.
+
+- [ ] 1.5 Route the discovery phases to the one session · D-5 · DEC-3 · small 5
+  Files: `skills/development-style/SKILL.md`
+  Steps: add D-5's sentence to *One owner per phase*.
+  Keep: `assets/`. Done when: `tests/test_development_style.py` passes.
+
+- [ ] 1.6 Update the docs row and the changelog · D-1 · small 5
+  Files: `docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc`, `CHANGELOG.md`
+  Steps: edit the "Say what a product must do" row outside the generated blocks; one line under
+  Unreleased; run `make bundles`.
+  Keep: generated blocks. Done when: `make validate` green.
+
+- [ ] 1.7 Run the trial and the manual scenarios with the owner · D-4 · DEC-6
+  Files: `openspec/changes/one-session-discovery/evidence/trial.md`, `openspec/changes/one-session-discovery/evidence/acceptance.md`
+  Steps: run the card on the released 5.2.0, then on the branch's bundles, each in a fresh copy of
+  one sample project, with only the run's catalogue loaded (branch: `claude --plugin-dir
+  bundles/<bundle>`, installed ones off); record operations, time, rounds and records; run the manual
+  scenarios.
+  Keep: the card unchanged after the baseline. Done when: the EPIC's success measure is met, or the
+  miss is reported to the owner with the figures.
+
+## Roadmap
+
+- [ ] 1.1
+- [ ] 1.2
+- [ ] 1.3
+- [ ] 1.4
+- [ ] 1.5
+- [ ] 1.6
+- [ ] 1.7
+
+## Verification
+
+`make validate` and `make validate-spine` green; trial and manual scenarios recorded in `evidence/`.
