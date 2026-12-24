@@ -245,7 +245,7 @@ skillery/
 ├── skills/        # flat: skills/<skill>/  (bundles group them in bundles.yaml)
 ├── agents/        # thin wrappers (no knowledge), each shipped with its primary skill's bundle
 ├── docs/          # development/ (the method's one home) · practice/ (company practice) · environment/ · use cases, catalogue map
-├── use-cases/     # one White use case per file: what the catalogue serves (the golden thread's root)
+├── architecture/  # the architecture records and use cases: what the catalogue serves (the golden thread's root)
 ├── openspec/      # live OpenSpec instance + forked `meaningfy` schema (skillery runs the spine on itself)
 ├── tools/ + tests/# the validator (make validate), the bundle renderer (make bundles)
 ├── bundles.yaml   # the one bundle definition: each skill and agent in exactly one bundle

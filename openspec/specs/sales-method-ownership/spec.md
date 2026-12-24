@@ -15,7 +15,8 @@ one package's ladder as the only offer. The former Light/Deep names SHALL NOT be
 remain the only free stage.
 
 #### Scenario: A file uses a former name
-- **WHEN** a file under `skills/`, `docs/`, `use-cases/` or `agents/` says "Light tier" or "Deep tier"
+- **WHEN** a file under `skills/`, `docs/`, `architecture/use-cases/` or `agents/` says "Light tier" or
+  "Deep tier"
 - **THEN** the file is out of conformance
 
 #### Scenario: A file presents one package as the offer
@@ -29,7 +30,7 @@ remain the only free stage.
 - **THEN** the file is in conformance, provided it states no duration, price or term
 
 #### Scenario: A worked example or a practice document names a stage
-- **WHEN** a worked example, or a document under `docs/practice/` that describes the roles in today's
+- **WHEN** a worked example, or a document under `docs/modules/ROOT/pages/practice/` that describes the roles in today's
   package, names that package's stages
 - **THEN** the file is in conformance
 
