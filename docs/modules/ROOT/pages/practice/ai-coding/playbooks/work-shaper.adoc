@@ -23,8 +23,8 @@ its boundary, but the activity itself (turning a decided scope into a shaped, bu
 build-plane work, which is why this playbook lives here rather than in a separate cross-domain tier.
 
 Start that session with `+claude --agent meaningfy-building:epic-planner+`. A
-xref:development/orca-bot-guide.adoc[bot] never shapes or plans: it takes over delivery once you mark the
-plan's pull request ready.
+xref:development/orca-bot-guide.adoc[bot] does not start shaping or planning by itself: it takes over
+delivery once you mark the plan's pull request ready.
 
 == Your stages
 

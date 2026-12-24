@@ -269,7 +269,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: the tables under `architecture/modules/architecture/examples/`, `openspec/architecture-read-back.txt`
   Steps: the lead stops and asks; after the reading, set `read_by`, `read_on` and `present` on the rows read; the owner runs `make page-read READER="<name>"`.
   Keep: no agent runs `page-read`. Done when: `make check-records` passes with a `present` driver, decision, component and 24 use cases.
-- [ ] 7.4 Run the cold read and the demo · DEC-3 · small 0
+- [x] 7.4 Run the cold read and the demo · DEC-3 · small 0
   Files: `evidence/cold-read.md`
   Steps: the five tasks on the built site; the Success measure's five checks; the owner's demo.
   Keep: `--strict`. Done when: each task takes at most three pages and the owner accepts.
@@ -289,7 +289,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [x] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
 - [x] 6.1 to 6.12, 6.13 to 6.28
-- [ ] 7.2 to 7.5
+- [x] 7.2 to 7.5
 
 Tests written and rewritten, by task, and the CI lane that still runs each: `inputs/task-batches.md`.
 

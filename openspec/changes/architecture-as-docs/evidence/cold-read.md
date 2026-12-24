@@ -43,6 +43,14 @@ Run on 2026-12-24 on the site built at `ea31113`. Same reader and limits.
 | 4 | 3 | Bundles, `bundles/meaningfy-devops/`, `bundles/meaningfy-core/` | answered |
 | 5 | 2 | ADR-0003, the architecture page | answered, but the reason given is one sentence |
 
+The Success measure's five checks on the same day: OpenSpec 2.4.2 strict validation 107 of 107;
+`make check-records` and `make check-specs` exit 0 with 39 decisions, 19 drivers, 9 components,
+3 stakeholders and 24 use cases `present`; Markdown pages under `docs/` outside the exempt folders:
+**1, target 0** (`docs/modules/ROOT/examples/skill-template.md`, a file to copy, kept by D-46); the
+strict Antora build and `no_opsx_commands` pass in the gates.
+
+The owner accepted the delivered site on 2026-12-24, with the devops row fixed (D-54).
+
 All five are within three pages. Under the floor: the ADR-0003 page does not name its reader, only
 the architecture page's table does; the Bundles table shows no requirement for `meaningfy-devops`
 while its page requires `meaningfy-core`; ADR-0003's context says little on why skills are bundled.
