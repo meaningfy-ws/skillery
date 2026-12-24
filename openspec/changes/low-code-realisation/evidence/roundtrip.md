@@ -9,6 +9,7 @@ only. Raw responses kept for the adapter tests are under `saved/`.
 | Platform | Candidate chosen (D-5) | Equal after capture A, load into empty B, capture B | Wired |
 |---|---|---|---|
 | n8n | 1: CLI `export:workflow` / `import:workflow`, with the public API for activity, credentials and removal | yes, after the normalisation below | task 1.6 |
+| Appsmith | 1: the instance's HTTP export and import of an application, then publish | yes: the edit-mode content is identical once data source settings are dropped | task 1.6 |
 
 ## n8n
 
@@ -48,3 +49,37 @@ only. Raw responses kept for the adapter tests are under `saved/`.
 - **Not carried:** credential values (by design). `pinData` and `staticData` are part of the export
   and are dropped by the tool (D-6).
 - **Needs:** command access to the n8n container or host for `<cli>`, and an API key.
+
+## Appsmith
+
+### Commands
+
+| Step | Call |
+|---|---|
+| sign in | `POST /api/v1/login` (form), with `X-Requested-By: Appsmith`, `Origin` and the `X-XSRF-TOKEN` cookie value |
+| capture | `GET /api/v1/applications/export/{applicationId}` |
+| load, first time | `POST /api/v1/applications/import/{workspaceId}` (multipart `file`) |
+| load, again | the same with `?applicationId={id}`; without it a second application `equipment (1)` appears |
+| publish | `POST /api/v1/applications/publish/{applicationId}`; an import publishes nothing |
+
+### What was observed
+
+- **The export carries secrets.** The REST data source's header values are exported as written,
+  here the NocoDB API token (`datasourceList[].datasourceConfiguration.headers`). The tool must drop
+  `datasourceConfiguration` (D-6 allow-list); the header name `xc-token` also matches D-6 rule 1.
+- A file without `datasourceConfiguration` imports. The data sources are created on B by name with
+  no URL and no headers; the person sets them once. A later import into the same application keeps
+  what was set, although the answer still lists them as `unConfiguredDatasourceList`.
+- Actions refer to their data source and page by name (`nocodb`, `Page1`), widgets keep their ids.
+- Import into the existing application changes it in place: an edited action body was applied, and
+  an action left out of the file was removed. So D-7's "equal to the files" holds for an application.
+- **Volatile:** the published copies (`pageList[].publishedPage`, `actionList[].publishedAction`,
+  `exportedApplication.publishedPages`), which appear only after publishing and may differ from the
+  edit copy. `gitSyncId`, `updatedAt`, `createdAt` and `columnUpdatedAt` travelled unchanged.
+- **Ids that belong to one instance:** the application id (not in the file), and the NocoDB table and
+  view ids inside action paths and query parameters.
+- **Changing as files:** proven for an action's body and for removing an action. Not tried: widgets
+  and pages.
+- **Git sync:** this edition offers it in part: `POST /api/v1/applications/ssh-keypair/{id}` answers
+  201 with a key. Connecting a remote was not tried, since candidate 1 passed.
+- **Not carried:** data source URLs and secrets (hand step), the workspace, users and permissions.

@@ -19,7 +19,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `EV/roundtrip.md`
   Steps: candidates in order; record commands, volatile fields, lost settings, what can be changed
   as files. Keep: fixture data only. Done when: a row with the candidate chosen, or `none`.
-- [ ] 1.4 Try the Appsmith round trip · D-5 · DEC-4
+- [x] 1.4 Try the Appsmith round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: as 1.3; also whether the edition offers Git sync. Done when: the Appsmith row exists.
 - [ ] 1.5 Try the NocoDB round trip · D-5 · DEC-4
@@ -127,7 +127,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [ ] 1.1
 - [x] 1.2
 - [x] 1.3
-- [ ] 1.4
+- [x] 1.4
 - [ ] 1.5
 - [ ] 1.6
 - [ ] 2.1
