@@ -1,8 +1,10 @@
 """The n8n adapter against a double of n8n's API and command line, seeded with the answers saved in the trial."""
 
 import copy
+import http.server
 import json
 import sys
+import threading
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -268,6 +270,40 @@ def test_a_key_no_header_can_hold_is_refused_without_showing_it(monkeypatch, key
         n8n.N8nTool(NocoDB()).version(target(url="http://127.0.0.1:1"))
 
     assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+
+
+def test_a_redirect_is_not_followed_so_the_key_stays_with_its_host():
+    received = []
+
+    class Elsewhere(http.server.BaseHTTPRequestHandler):
+        def do_GET(self):
+            received.append(self.headers.get("X-N8N-API-KEY"))
+            self.send_response(200)
+            self.end_headers()
+            self.wfile.write(b'{"data": []}')
+
+        def log_message(self, *args):
+            pass
+
+    class Redirecting(Elsewhere):
+        def do_GET(self):
+            self.send_response(302)
+            self.send_header("Location", f"http://127.0.0.1:{other.server_port}/x")
+            self.end_headers()
+
+    servers = [http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) for handler in (Elsewhere, Redirecting)]
+    other, first = servers
+    for server in servers:
+        threading.Thread(target=server.serve_forever, daemon=True).start()
+    try:
+        with pytest.raises(models.PlatformError, match="302"):
+            n8n.N8nTool(NocoDB()).version(target(url=f"http://127.0.0.1:{first.server_port}"))
+    finally:
+        for server in servers:
+            server.shutdown()
+            server.server_close()
+
+    assert received == []
 
 
 def test_a_target_without_cli_says_which_setting_to_add():

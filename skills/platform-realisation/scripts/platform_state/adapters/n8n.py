@@ -48,8 +48,15 @@ Request = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes
 Run = Callable[[Sequence[str]], str]
 
 
+class _NoRedirect(urllib.request.HTTPRedirectHandler):
+    """A redirect is never followed: it could carry the key elsewhere."""
+
+    def redirect_request(self, *args, **kwargs):
+        return None
+
+
 def http_request(method: str, url: str, headers: Mapping[str, str], body: bytes | None = None) -> tuple[int, bytes]:
-    handlers = []
+    handlers: list = [_NoRedirect()]
     if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
         handlers.append(urllib.request.ProxyHandler({}))  # a proxy cannot reach this machine's ports
     request = urllib.request.Request(url, data=body, headers=dict(headers), method=method)
