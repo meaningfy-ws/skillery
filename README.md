@@ -34,7 +34,7 @@ Bundles are organised by the **role (hat) you wear** — install `meaningfy-core
 
 ## What's inside
 
-65 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
+66 skills in **9 bundles: 7 role bundles, 1 workflow bundle and the `meaningfy-navigator` mod** — every skill and every agent lives in exactly one bundle (no duplication); the
 table below is bundle-level only. For the per-skill picture — purpose, which cross-cutting concern
 each one serves, and which skills depend on which — see
 the [catalogue map](architecture/modules/architecture/pages/catalogue-map.adoc) (a generated map + tables, not hand-maintained).

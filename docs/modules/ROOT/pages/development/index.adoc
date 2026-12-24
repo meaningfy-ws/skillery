@@ -153,7 +153,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 1
 | *Decide it is a skill* — not an agent (acts), doc (narrates) or binding (mandates); not already owned; not already external
 | A one-line job statement
-| xref:development/governance.adoc[`docs/development/governance.md`], xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`],link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
+| xref:development/governance.adoc[`docs/development/governance.md`], xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`], link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
 
 | 2
 | *Write the failure case* — the prompt, what came out, what should have

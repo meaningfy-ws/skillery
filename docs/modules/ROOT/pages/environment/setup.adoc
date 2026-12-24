@@ -22,7 +22,7 @@ running session).
 | Part | On Linux and macOS, and on Windows | What to know on Windows
 
 | The delivery-lead scripts of `epic-delivery` and `meaningfy-git-workflow`
-| Both
+| Untested
 | Native Windows means Git Bash with CPython. No automated check runs them on Windows.
 
 | Running `rules.py` of `rulebook`
@@ -149,8 +149,8 @@ In Claude Code:
 
 Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*, and that each
 bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 18 / 2,
-`meaningfy-consulting` 2 / 0,`meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
-`meaningfy-building` 18 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
+`meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
+`meaningfy-building` 19 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
 `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
