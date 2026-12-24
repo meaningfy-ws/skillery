@@ -33,8 +33,8 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 2. **Plan.** Show the resolved profile and the file tree; wait for a yes. An empty folder gets
    `git init` on the chosen default branch.
 3. **Scaffold.** `scripts/scaffold.sh -p <package> -n "<Name>" -a <product|library|doc-only>`; flags: `scripts/scaffold.sh --help`. With
-   `--neo4j`, pass `--linkml-generators <linkml-engineering folder>/scripts/linkml_neo4j`: skills
-   install apart, so no sibling is found. Idempotent; never clobbers unasked (it prompts, or fails
+   `--neo4j`, pass `--linkml-generators <linkml-engineering folder>/scripts/linkml_neo4j`.
+   Idempotent; never clobbers unasked (it prompts, or fails
    without a terminal).
 4. **Fill the pillars.**
    - Read `references/config-files.md` when you edit or migrate a root tool file: it adds the suppression rule.
@@ -55,7 +55,8 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 
 ## Rules
 
-**Archetypes** fix the gates:
+**Archetypes.** Each fixes its gates. CI runs the light ones and, for product or library (never
+doc-only), the job `artefacts`; `make check-all` runs the rest:
 
 | Archetype | `architecture/model/` | Deploy | Gates, besides `openspec validate --strict` |
 |---|---|---|---|
@@ -114,8 +115,7 @@ regenerated in CI, or committed with a codegen check.
 ## Boundary & Related Skills
 
 **Owns:** the scaffold and the spine projection: layout, root configs, test harness, agentic
-files, `openspec/`, docs, CI and infra templates, the `architecture/model/` home, the CD stub. Other
-skills fill these containers.
+files, `openspec/`, docs, CI and infra templates, the `architecture/model/` home, the CD stub.
 **Delegates:** layering and the code catalogue → `cosmic-python`; ADRs → `architecture`; the model
 → `conceptual-modelling`; LinkML gates → `linkml-engineering`; deploy → `ci-cd-delivery`; release
 → `meaningfy-release`; development styles → `development-style`; tiers and the gap rubric →
