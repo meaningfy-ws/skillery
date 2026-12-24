@@ -97,8 +97,8 @@ include::example$rules.csv[]
 
 What the catalogue is made of, where each part lives, and where it is going. The model is the
 owner's revision 2 (2026-10-27) from the
-link:../../../../openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md[`restructure-and-evaluate-catalogue`]
-EPIC. The live gap map is link:../../../../docs/use-cases.md[`use-cases.md`]; this page explains the parts behind it.
+link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md[`restructure-and-evaluate-catalogue`]
+EPIC. The live gap map is xref:ROOT:use-cases.adoc[`use-cases.md`]; this page explains the parts behind it.
 
 [#the-model]
 == The model
@@ -120,29 +120,29 @@ The model has no machine-readable source. The files below are the truth; the pic
 |===
 | Lane | Class | Held by | Checked by
 
-| distribution | *Catalogue* | link:../../../../VERSION[`VERSION`], rendered into `.claude-plugin/marketplace.json` | `bundle_gates` (version sync)
-| distribution | *Bundle* | link:../../../../bundles.yaml[`bundles.yaml`], rendered by `make bundles` | `bundle_gates`, `bundle_requirements`, `expected_bundle_membership`
-| distribution | *Binding* | link:../../../../AGENTS.md[`AGENTS.md`], link:../../../../CLAUDE.md[`CLAUDE.md`], `project-setup`'s agentic templates (link:../../../../skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[`AGENTS.md.tmpl`]) | `agents_canonical_invariant`
-| distribution | *ConfigItem* | hooks only: link:../../../../hooks.yaml[`hooks.yaml`]; commands, rules and settings are planned (change `add-config-items`, later) | `hooks_inventory_shape`
-| knowledge | *Skill* | `skills/<name>/SKILL.md`, its `type` and five facets from link:../../../../facets.yaml[`facets.yaml`]; `kind` stays conceptual | `+frontmatter_*+`, `facets_declared`, `boundary_section_present`
+| distribution | *Catalogue* | link:https://github.com/meaningfy-ws/skillery/blob/develop/VERSION[`VERSION`], rendered into `.claude-plugin/marketplace.json` | `bundle_gates` (version sync)
+| distribution | *Bundle* | link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`], rendered by `make bundles` | `bundle_gates`, `bundle_requirements`, `expected_bundle_membership`
+| distribution | *Binding* | link:https://github.com/meaningfy-ws/skillery/blob/develop/AGENTS.md[`AGENTS.md`], link:https://github.com/meaningfy-ws/skillery/blob/develop/CLAUDE.md[`CLAUDE.md`], `project-setup`'s agentic templates (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[`AGENTS.md.tmpl`]) | `agents_canonical_invariant`
+| distribution | *ConfigItem* | hooks only: link:https://github.com/meaningfy-ws/skillery/blob/develop/hooks.yaml[`hooks.yaml`]; commands, rules and settings are planned (change `add-config-items`, later) | `hooks_inventory_shape`
+| knowledge | *Skill* | `skills/<name>/SKILL.md`, its `type` and five facets from link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`]; `kind` stays conceptual | `+frontmatter_*+`, `facets_declared`, `boundary_section_present`
 | knowledge | *Resource* | every other file in a skill folder (`references/`, `assets/`, `scripts/`); shared ones sit in a foundation skill such as `meaningfy-voice` | `cross_skill_paths`
 | knowledge | *ToolPolicy* | an agent's `tools` / `disallowedTools`; a skill's optional `allowed-tools` (none declared today) | `agent_conformance`, `frontmatter_keys`
-| action | *Agent* | `agents/<name>.md`, written to link:../../../../docs/development/agent-template.md[`docs/development/agent-template.md`] | `agent_conformance`, `agent_bundle_membership`
+| action | *Agent* | `agents/<name>.md`, written to xref:ROOT:development/agent-template.adoc[`docs/development/agent-template.md`] | `agent_conformance`, `agent_bundle_membership`
 | action | *DispatchContract* | the dispatch section of each agent body | `agent_conformance`
 | action | *Runtime* | planned (change `extend-agent-template`) | —
-| external | *ExternalDependency* | prose tables in link:../../../../docs/development/external-dependencies.md[`external-dependencies.md`] and link:../../../../docs/environment/mcp-setup.md[`mcp-setup.md`]; a structured register is planned (change `add-external-dependency-register`) | —
+| external | *ExternalDependency* | prose tables in xref:ROOT:development/external-dependencies.adoc[`external-dependencies.md`] and xref:ROOT:environment/mcp-setup.adoc[`mcp-setup.md`]; a structured register is planned (change `add-external-dependency-register`) | —
 | external | *MemoryStore* | planned (change `add-odoo-memory-skill` for Odoo; the others with the agent that needs them) | —
-| intent | *UseCase* | link:../../../../use-cases/[`use-cases/`], one White use case per file; the view link:../../../../docs/use-cases.md[`use-cases.md`] | `use_case_catalogue`, the drift test of `make skill-inventory`
-| assurance | *Test* | probes link:../../../../tests/trigger_probes.yaml[`tests/trigger_probes.yaml`], trigger sets and eval cases in link:../../../../tests/evals/README.md[`tests/evals/`], agent Gherkin in `tests/features/agents/`, lint checks in `tools/repo_lint/` | `make validate`
+| intent | *UseCase* | link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`use-cases/`], one White use case per file; the view xref:ROOT:use-cases.adoc[`use-cases.md`] | `use_case_catalogue`, the drift test of `make skill-inventory`
+| assurance | *Test* | probes link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/trigger_probes.yaml[`tests/trigger_probes.yaml`], trigger sets and eval cases in link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/evals/README.md[`tests/evals/`], agent Gherkin in `tests/features/agents/`, lint checks in `tools/repo_lint/` | `make validate`
 | assurance | *Doc* | the register in xref:ROOT:development/index.adoc#8-where-things-live[§8 of the method]; `door` lands with the README's three doors | `doc_register_complete`, `broken_links`
-| assurance | *Change* | an EPIC in link:../../../../openspec/changes/[`openspec/changes/`] | `make validate-spine`
+| assurance | *Change* | an EPIC in link:https://github.com/meaningfy-ws/skillery/tree/develop/openspec/changes[`openspec/changes/`] | `make validate-spine`
 |===
 
 [#areas-and-the-ai--domains]
 == Areas and the `ai-*` domains
 
 The `area` facet says which part of Meaningfy's work a skill, agent or use case serves.
-link:../../../../openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md[`define-ai-domains`] organises the human docs into
+link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md[`define-ai-domains`] organises the human docs into
 three domains. The two lists meet like this:
 
 [options="header"]
@@ -183,7 +183,7 @@ not here.
 
 _Approved by the owner, 2026-10-26; the built agents only._ One row per agent; `type` is the agent
 template's (a thinking partner is a `lead` agent). The agents still to build are in
-link:../../../../docs/future-features.md[`future-features.md`].
+xref:ROOT:future-features.adoc[`future-features.md`].
 
 [options="header"]
 |===
@@ -210,10 +210,10 @@ link:../../../../docs/future-features.md[`future-features.md`].
 == Roadmap
 
 The features still to build, with the material each needs and the change that will build it, are in
-link:../../../../docs/future-features.md[`future-features.md`].
+xref:ROOT:future-features.adoc[`future-features.md`].
 
 == 13. References
 
-* link:../../../../README.md[`README.md`]
-* link:../../../../bundles.yaml[`bundles.yaml`]
-* link:../../../../docs/use-cases.md[`use-cases.md`]
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`]
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`]
+* xref:ROOT:use-cases.adoc[`use-cases.md`]

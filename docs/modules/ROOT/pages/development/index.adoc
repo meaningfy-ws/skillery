@@ -357,7 +357,7 @@ at any depth below it.
 
 | `architecture/modules/architecture/pages/index.adoc`
 | hand-written
-| the catalogue's conceptual model (class view source `docs/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents
+| the catalogue's conceptual model (class view source `docs/modules/ROOT/images/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents
 | —
 
 | `docs/development/catalogue-architecture.md`
