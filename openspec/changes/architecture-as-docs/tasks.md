@@ -120,11 +120,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `architecture/use-cases/<white-name-kebab>/spec.md`, its `catalogue.yaml`, `use-cases.csv`
   Steps: as 4.1; the folder name comes from the title; on `conflict` the folder takes `-use-case`.
   Keep: every sentence. Done when: `make specs-project`, `make check-specs` and `make check-records` pass.
-- [ ] 4.25 Point the lint at the new home · D-6
+- [x] 4.25 Point the lint at the new home · D-6
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `tests/lint_fixtures/`
   Steps: fixtures and tests first; change `USE_CASES_DIR`, the glob, `TOP_LEVEL_FOLDERS`, `_LINKABLE_TOPDIRS`; the three use-case rules read `catalogue.yaml`.
   Keep: the rules' meaning. Done when: `make lint` and the lint tests pass.
-- [ ] 4.26 Point the generator and the template at the new home · D-6
+- [x] 4.26 Point the generator and the template at the new home · D-6
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`, `docs/development/use-case-template.md`
   Steps: test first; `collect_use_cases` reads `catalogue.yaml` and the body; reduce the template page to a pointer to the shipped form; `make skill-inventory`.
   Keep: the rendered page's content. Done when: the drift test passes.
