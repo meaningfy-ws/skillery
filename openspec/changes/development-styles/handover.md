@@ -1,8 +1,8 @@
-# Hand-over: development-styles, after stage 3
+# Hand-over: development-styles, close PR open
 
 ## Done
-Stage 3, PR #946 (merged by the merge command after this note; tasks 3.1 to 3.5, the demo accepted
-by D-28). Every build box is ticked. Merged PRs of this EPIC: #942, #945, #946.
+The acceptance report `evidence/acceptance-report.md` is written and the close PR is open on
+feature/two-coding-styles. Stages 1 to 3 merged (#942, #945, #946).
 
 ## Decided since the PLAN
 D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
@@ -11,9 +11,10 @@ D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The close: the acceptance report `evidence/acceptance-report.md` and the close PR, never merged by
-the lead. Put D-28's variance and the eight findings of D-29 under Decisions to vet.
+The accept is done (evidence/acceptance.md, the owner's standing instruction of 2026-12-20) and the
+close PR is merged. Next: the docs stage if owed, then the archive and the close-out, one step per
+session.
 
 ## Prompt
-Start on sonnet. Act as the roadmap lead. Run the close of openspec/changes/development-styles
-from handover.md: the acceptance report and its close PR.
+Start on sonnet. Act as the roadmap lead. Take the step after the accept of
+openspec/changes/development-styles from handover.md.
