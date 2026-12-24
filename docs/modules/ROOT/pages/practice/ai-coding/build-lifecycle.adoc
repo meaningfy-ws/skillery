@@ -33,6 +33,12 @@ here is *engineered realisation*. A repository takes one of three development st
 `engineered`, `prototype-first` or `low-code`. Their phases and the passage between them are
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]'s.
 
+In discovery the business user tells the story in their own words and is asked to define no term.
+Before the go they see a draft: the terms in plain words, example records, the needs heard and a
+diagram of the model. They say what is wrong or missing, and the model changes and the diagram is
+generated again. The draft is unreviewed until the technical owner reviews it at a promotion. The
+steps are link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]'s.
+
 '''
 
 == 1. Two nested altitudes

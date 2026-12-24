@@ -16,6 +16,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 - `product-discovery` can show screens as static pages opened from disk, with a browser test per
   prototype, as well as in React; it asks which before the first screen.
+- `product-discovery` drafts use cases, needs and a model from the story and shows them, with a
+  diagram to correct, before the go.
 
 ### Changed
 
