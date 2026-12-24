@@ -294,3 +294,21 @@ def test_capture_stops_before_the_platforms_when_the_gate_cannot_run(tmp_path):
 def test_an_empty_repository_has_nothing_to_scan(tmp_path):
     make_repository(tmp_path / "repo")
     secrets.Gate(Scanner()).check({}, None)
+
+
+@pytest.mark.parametrize("value", [f"{SECRET}{{{{ x }}}}", f"{{{{ x }}}}-{SECRET}", f"={SECRET} {{{{ x }}}}"])
+def test_a_literal_beside_an_expression_is_refused(value):
+    refusal({"token": value})
+
+
+@pytest.mark.parametrize("value", ["Bearer {{ appsmith.store.token }}", "=Basic {{ $env.AUTH }}", "{{a}}:{{b}}"])
+def test_an_authorisation_scheme_beside_an_expression_is_allowed(value):
+    check({"token": value})
+
+
+def test_a_literal_in_an_object_under_a_secret_name_is_refused():
+    assert "token.nested.value" in refusal({"token": {"nested": {"value": SECRET}}})
+
+
+def test_a_credential_reference_of_a_node_is_allowed():
+    check({"nodes": [{"credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}}}]})

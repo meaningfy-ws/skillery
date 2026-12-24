@@ -20,9 +20,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   diagram to correct, before the go.
 - `platform-realisation` (experimental, in `meaningfy-building`): sets up, builds and operates
   Appsmith, NocoDB and n8n with their state kept in git, and owns the `low-code` platform phases and
-  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses secrets,
+  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses the
+  secrets its name rules and `gitleaks` find (not data typed into a widget),
   and changes a live target only on the person's yes. In a `low-code` repository `development-style`
   now prints a status block: where you are, what is done, what is next and the options.
+
+### Fixed
+
+- `platform-realisation`: a NocoDB column type change is refused (make it on screen, then capture);
+  a literal beside `{{ }}` or in a nested object under a secret-like name is refused; an unknown
+  `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
+  back or reactivate a workflow says what was applied and what to do; an interrupted write keeps
+  `platform/`; one reader and writer for `connections.md`
+  ([#973](https://github.com/meaningfy-ws/skillery/issues/973)).
 
 ### Changed
 

@@ -19,6 +19,12 @@ Feature: A low-code application lives on the platforms and in git
     When a load runs without the confirmation of its name
     Then nothing is changed
 
+  # Proved by: tests/test_platform_adapter_nocodb.py::test_a_removal_is_reported_as_destructive_and_refused_until_named
+  Scenario: A field would be removed
+    Given a live target
+    When a load would remove a field that the confirmation does not name
+    Then nothing is removed and the field is named
+
   # Proved by: tests/test_progress.py::test_status_complete_property
   Scenario: The status is complete at every phase
     When the status is shown for any style and phase
@@ -46,7 +52,8 @@ Feature: A low-code application lives on the platforms and in git
     Then the agent refuses and names the platform's own backup
 
   @manual
-  # Run: evidence/cases.md in a fresh low-code repository (task 5.4).
+  # Run: in a fresh low-code repository, the cases in `evidence/cases.md` of the OpenSpec change
+  # `low-code-realisation`, under openspec/changes/ or its archive (task 5.4).
   Scenario: A new user is led through the work
     Given a business owner who has read the first-use page
     When they say what they want

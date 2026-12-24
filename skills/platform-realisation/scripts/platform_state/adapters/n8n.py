@@ -8,13 +8,13 @@ from __future__ import annotations
 
 import json
 import os
-import re
+import shlex
 import subprocess
 import time
 import urllib.error
 import urllib.parse
 import urllib.request
-from collections.abc import Callable, Iterable, Mapping, Sequence
+from collections.abc import Callable, Mapping, Sequence
 from collections.abc import Set as AbstractSet
 
 from ..models import (
@@ -26,8 +26,10 @@ from ..models import (
     Target,
     fill_placeholders,
     normalise,
+    read_connections,
     require_unique_names,
     to_placeholders,
+    write_connections,
 )
 from ..port import PlatformTool, ReferenceSource
 
@@ -115,7 +117,7 @@ class N8nTool(PlatformTool):
             _file_of(name): normalise(to_placeholders(workflow, references)) for name, workflow in workflows.items()
         }
         files[_ACTIVE] = normalise(sorted(name for name, item in live.items() if item["active"]))
-        files[_CONNECTIONS] = _connections_table(connections)
+        files[_CONNECTIONS] = write_connections(("n8n", name, kind) for name, kind in connections)
         return Snapshot(files)
 
     def destructive(self, target: Target, snapshot: Snapshot) -> AbstractSet[str]:
@@ -123,7 +125,10 @@ class N8nTool(PlatformTool):
         # A missing connection is refused here: this runs before a load's first write, and an export
         # cannot show it, since it lists only the credentials a workflow uses (D-7 rule 5).
         self._set_connection_ids(target, wanted, _listed_connections(snapshot))
-        return {f"workflow/{name}" for name in self._live(target) if name not in wanted}
+        live = self._live(target)
+        # Two files with one id are refused here too: `apply` runs after NocoDB was written.
+        _set_workflow_ids(wanted, live)
+        return {f"workflow/{name}" for name in live if name not in wanted}
 
     def apply(
         self, target: Target, snapshot: Snapshot, destroy: AbstractSet[str], activate: AbstractSet[str]
@@ -210,15 +215,22 @@ class N8nTool(PlatformTool):
     def _activate(self, target: Target, names: AbstractSet[str], notes: list[str]) -> None:
         if not names:
             return
-        live = self._live(target)
+        try:
+            live, unread = self._live(target), None
+        except PlatformError as error:
+            live, unread = {}, error
         for name in sorted(names):
             try:
+                if unread:
+                    raise unread
                 if name not in live:
                     raise PlatformError("it is not on the target")
                 if not live[name]["active"]:
                     self._call(target, "POST", f"workflows/{live[name]['id']}/activate")
             except PlatformError as error:
-                notes.append(f"workflow {name} could not be activated: {error}")
+                # A later load cannot tell it was active, so the person is told how to ask for it.
+                again = f"add --activate {shlex.quote(name)} to the next load"
+                notes.append(f"workflow {name} could not be activated: {error}; {again}")
 
     def _left_inactive(self, target: Target, snapshot: Snapshot, before: Mapping[str, dict]) -> list[str]:
         """The workflows the person may want to start: new ones, and those `active.json` names."""
@@ -335,24 +347,10 @@ def _allowed(workflow: Mapping) -> dict:
     return kept
 
 
-def _connections_table(connections: Iterable[tuple[str, str]]) -> bytes:
-    """The n8n rows of `connections.md` (D-12); `connections` holds (name, type)."""
-    rows = (f"| n8n | {_cell(name)} | {_cell(kind)} |\n" for name, kind in sorted(connections))
-    return ("# Connections\n\n| platform | name | type |\n|---|---|---|\n" + "".join(rows)).encode()
-
-
-def _cell(text: str) -> str:
-    return text.replace("|", "\\|")
-
-
 def _listed_connections(snapshot: Snapshot) -> set[tuple[str, str]]:
     """(type, name) of the n8n rows of `connections.md`; the other platforms' rows are not ours."""
-    listed = set()
-    for line in snapshot.files.get(_CONNECTIONS, b"").decode().splitlines():
-        cells = [cell.strip().replace("\\|", "|") for cell in re.split(r"(?<!\\)\|", line)]
-        if len(cells) == 5 and cells[1] == "n8n":
-            listed.add((cells[3], cells[2]))
-    return listed
+    rows = read_connections(snapshot.files.get(_CONNECTIONS, b""))
+    return {(kind, name) for platform, name, kind in rows if platform == "n8n"}
 
 
 def _file_of(name: str) -> str:

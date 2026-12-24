@@ -353,7 +353,7 @@ def test_a_short_list_is_a_platform_error():
 def test_export_writes_the_schema_and_connections_with_no_rows():
     snapshot = tool(fixture()).export(target())
     assert set(snapshot.files) == {FILE, "connections.md"}
-    assert snapshot.files["connections.md"] == b"# Connections\n\n| platform | name | type |\n|---|---|---|\n"
+    assert snapshot.files["connections.md"] == b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 
 
 def test_export_of_a_fresh_instance_holds_no_schema_because_the_sample_base_is_left_out():
@@ -535,15 +535,20 @@ def test_a_removal_is_reported_as_destructive_and_refused_until_named():
     assert tool(fake).export(target()) == wanted
 
 
-def test_a_type_change_is_destructive_and_made_when_named():
+def test_a_type_change_is_refused_even_when_named():
     fake = fixture()
     wanted = edited(tool(fake).export(target()), lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"))
-    assert tool(fake).destructive(target(), wanted) == {"field/equipment/Loans/Due"}
-    with pytest.raises(models.Refused):
-        apply(fake, wanted)
+    with pytest.raises(models.Refused, match="change it on screen"):
+        tool(fake).destructive(target(), wanted)
+    with pytest.raises(models.Refused, match="change it on screen"):
+        apply(fake, wanted, {"field/equipment/Loans/Due"})
     assert not fake.writes
-    apply(fake, wanted, {"field/equipment/Loans/Due"})
-    assert fake.column("Loans", "Due")["uidt"] == "LongText"
+
+
+def test_the_internal_address_is_referenced_without_a_trailing_slash():
+    references = tool(fixture()).references(target(internal_url="http://nocodb:8080/"))
+
+    assert references["nocodb.url"] == "http://nocodb:8080"
 
 
 def test_a_removed_table_takes_the_links_to_it_first_so_none_is_left_as_text():

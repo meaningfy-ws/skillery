@@ -207,7 +207,7 @@ def test_export_writes_one_file_per_application_and_the_connections():
     assert snapshot.files["connections.md"].decode() == (
         "# Connections\n\n"
         "| platform | name | type |\n"
-        "|---|---|---|\n"
+        "| --- | --- | --- |\n"
         "| appsmith | n8n | restapi-plugin |\n"
         "| appsmith | nocodb | restapi-plugin |\n"
     )
@@ -215,7 +215,7 @@ def test_export_writes_one_file_per_application_and_the_connections():
 
 def test_a_data_source_name_that_would_break_the_table_is_refused():
     document = saved()
-    document["datasourceList"][0]["name"] = "a|b"
+    document["datasourceList"][0]["name"] = "a\nb"
 
     with pytest.raises(models.PlatformError, match="rename"):
         exported(FakeAppsmith(document))
@@ -265,6 +265,17 @@ def test_export_writes_the_n8n_address_the_platforms_use_as_a_placeholder():
     document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = "http://n8n-a:5678/webhook/x"
 
     assert "${n8n.url}/webhook/x" in exported(FakeAppsmith(document)).files[FILE].decode()
+
+
+def test_the_n8n_address_is_a_placeholder_when_it_ends_in_a_slash():
+    document = saved()
+    document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = "http://n8n-a:5678/webhook/x"
+    slashed = target()
+    slashed.platforms["n8n"] = models.Platform(url="http://n8n-a:5678/", key_env="N8N_API_KEY")
+
+    snapshot = tool(FakeAppsmith(document)).export(slashed)
+
+    assert "${n8n.url}/webhook/x" in snapshot.files[FILE].decode()
 
 
 def test_export_is_the_same_whatever_the_instance_orders_and_numbers():

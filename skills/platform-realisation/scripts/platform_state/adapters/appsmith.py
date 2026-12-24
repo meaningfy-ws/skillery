@@ -26,6 +26,7 @@ from ..models import (
     normalise,
     require_unique_names,
     to_placeholders,
+    write_connections,
 )
 from ..port import PlatformTool, ReferenceSource
 
@@ -207,15 +208,6 @@ def _allowed(exported: Mapping) -> dict:
     }
 
 
-def _connections(sources: set[tuple[str, str]]) -> bytes:
-    """This platform's rows of `connections.md`; the services merge the platforms' rows (D-12)."""
-    for name, _ in sources:
-        if "|" in name or "\n" in name:
-            raise PlatformError(f"the data source name {name!r} cannot be written in a table: rename it in Appsmith")
-    rows = "".join(f"| appsmith | {name} | {kind} |\n" for name, kind in sorted(sources))
-    return f"# Connections\n\n| platform | name | type |\n|---|---|---|\n{rows}".encode()
-
-
 def _page_names(document: Mapping) -> set[str]:
     return {page["unpublishedPage"]["name"] for page in _live(document.get("pageList") or [], "unpublishedPage")}
 
@@ -271,7 +263,7 @@ class AppsmithTool(PlatformTool):
             connections |= {(source["name"], source["pluginId"]) for source in document["datasourceList"]}
             files[f"{_FOLDER}{name}.json"] = normalise(to_placeholders(document, values))
         if connections:
-            files["connections.md"] = _connections(connections)
+            files["connections.md"] = write_connections(("appsmith", name, kind) for name, kind in connections)
         return Snapshot(files)
 
     def destructive(self, target: Target, snapshot: Snapshot) -> AbstractSet[str]:
@@ -314,7 +306,7 @@ class AppsmithTool(PlatformTool):
     def _values(self, target: Target) -> dict[str, str]:
         values = dict(self._references.references(target)) if "nocodb" in target.platforms else {}
         if n8n := target.platforms.get("n8n"):
-            values["n8n.url"] = n8n.internal_url or n8n.url
+            values["n8n.url"] = (n8n.internal_url or n8n.url).rstrip("/")
         return values
 
     @staticmethod

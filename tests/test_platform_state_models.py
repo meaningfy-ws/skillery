@@ -180,3 +180,23 @@ def test_the_settings_only_some_platforms_need_are_optional():
     nocodb = models.Platform(url="http://127.0.0.1:8081", key_env="NOCODB_TOKEN")
 
     assert (nocodb.internal_url, nocodb.user_env, nocodb.workspace) == (None, None, None)
+
+
+def test_connections_are_written_and_read_back_with_a_bar_in_a_name():
+    rows = {("n8n", "mail|out", "smtp"), ("appsmith", "crm", "restapi-plugin")}
+
+    written = models.write_connections(rows)
+
+    assert written.startswith(b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n| appsmith |")
+    assert models.read_connections(written) == rows
+
+
+@pytest.mark.parametrize("content", [b"| n8n | a |\n", b"| n8n | a | b | c |\n"])
+def test_a_connections_row_of_another_shape_is_refused(content):
+    with pytest.raises(models.PlatformError, match="connections.md"):
+        models.read_connections(content)
+
+
+def test_a_connection_name_with_a_line_end_is_refused():
+    with pytest.raises(models.PlatformError, match="rename"):
+        models.write_connections({("n8n", "a\nb", "smtp")})

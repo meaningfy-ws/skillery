@@ -23,6 +23,9 @@ EXCEPTIONS = "secret-exceptions.toml"
 _SECRET_NAME = re.compile(r"password|passwd|secret|token|api[-_]?key|authorization|cookie", re.IGNORECASE)
 _URL_WITH_PASSWORD = re.compile(r"""[a-z][a-z0-9+.-]*://[^/\s:@'"]*:[^/\s@'"]+@""", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"\$\{[^}]+\}")
+_EXPRESSION = re.compile(r"\{\{.*?\}\}|\$\{[^}]+\}", re.DOTALL)
+# What may stand beside an expression: the scheme of an `Authorization` header and separators.
+_BESIDE = re.compile(r"(?:\b(?:bearer|basic|token)\b|[\s:])*", re.IGNORECASE)
 _WORKFLOWS = "n8n/workflows/"
 _CARRIED_DATA = ("pinData", "staticData")
 _LEAKS = 3
@@ -170,7 +173,10 @@ def _named_literals(data: object, keys: tuple[str, ...], secret: bool, n8n: bool
         # A header or parameter is a pair: its name under `name` or `key`, its content under `value`.
         pair = any(isinstance(data.get(k), str) and _SECRET_NAME.search(data[k]) for k in ("name", "key"))
         for key, item in data.items():
-            under = bool(_SECRET_NAME.search(key)) or (pair and key == "value")
+            under = secret or bool(_SECRET_NAME.search(key)) or (pair and key == "value")
+            # A node's `credentials` are keyed by type (`…Token`) and hold a reference, not the secret.
+            if n8n and keys[-1:] == ("credentials",) and isinstance(item, dict) and item.keys() <= {"id", "name"}:
+                under = False
             yield from _named_literals(item, (*keys, key), under, n8n)
     elif isinstance(data, list):
         for index, item in enumerate(data):
@@ -181,5 +187,10 @@ def _named_literals(data: object, keys: tuple[str, ...], secret: bool, n8n: bool
 
 def _is_expression(value: str, n8n: bool) -> bool:
     if n8n and value.startswith("="):
-        return True
-    return ("{{" in value and "}}" in value) or bool(_PLACEHOLDER.fullmatch(value))
+        if "{{" not in value:
+            return True
+        value = value[1:]
+    if "{{" in value:
+        rest, found = _EXPRESSION.subn(" ", value)
+        return bool(found) and bool(_BESIDE.fullmatch(rest))
+    return bool(_PLACEHOLDER.fullmatch(value))
