@@ -59,3 +59,4 @@
   - Minor · `skills/product-discovery/SKILL.md:95` · only a promotion says to commit and merge, so a `discard` or `drop` record can stay unmerged (correctness lens)
   - Minor · `skills/product-discovery/SKILL.md:99` · the same gap for `discard` and `drop`: draft rows, decision and gate entry (design lens)
   - Minor · `skills/project-setup/references/interview.md:23` · "whatever the archetype" contradicts line 3, which skips the assurance group for `doc-only`
+- 2026-12-24 · D-30 · close, lead: the docs stage owes nothing · stage 3 task 3.4 already wrote the pages the EPIC changed (build lifecycle, README, CHANGELOG), so `evidence/docs-owed.md` says "no docs owed" and the archive follows · undo: list the pages owed in docs-owed.md and run the docs stage
