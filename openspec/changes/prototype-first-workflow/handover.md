@@ -11,7 +11,7 @@ none (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2, D-3, evidence/baseline.md. For task 4.1: the baseline never asked for the case's two real examples; its transcript is local under ~/.claude/projects/-tmp-pfw-baseline-7cvWpK-repo.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md (the check), evidence/baseline.md. For task 4.1: the baseline never asked for the case's two real examples; its transcript is local under ~/.claude/projects/-tmp-pfw-baseline-7cvWpK-repo.
 
 ## Prompt
 On feature/prototype-first-workflow: start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/prototype-first-workflow from handover.md.
