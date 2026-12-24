@@ -505,7 +505,7 @@ def use_case_changes_registered(repo: Path) -> list[str]:
 
 
 TOP_LEVEL_FOLDERS = ("skills", "agents", "mods", "use-cases", "openspec", "docs", "tools", "tests", "quality",
-                     ".github", ".claude-plugin")
+                     "architecture", ".github", ".claude-plugin")
 _GENERATED_FOLDERS = ("bundles",)  # make bundles, committed symlinks; never hand-edit
 _INSTALLED_FOLDERS = ("node_modules",)  # npm ci (make install), git-ignored like .venv
 

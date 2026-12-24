@@ -73,7 +73,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 3. Stage 3: the architecture records
 
-- [ ] 3.1 Copy the architecture component · D-5 · DEC-1
+- [x] 3.1 Copy the architecture component · D-5 · DEC-1
   Files: `architecture/` (copy of `skills/project-setup/assets/templates/architecture/`), `tools/repo_lint/lint.py`
   Steps: copy; fill the placeholders with `Skillery` and `skillery`; write `version: ~` unquoted in `architecture/antora.yml`; add `architecture` to `TOP_LEVEL_FOLDERS`.
   Keep: the template. Done when: `make lint` passes.
