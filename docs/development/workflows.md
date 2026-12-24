@@ -1,12 +1,14 @@
 # Meaningfy spine workflows & profiles
 
-How the Meaningfy build tier drives OpenSpec's `/opsx` commands. This is the
+How the Meaningfy build tier drives OpenSpec's workflow skills. This is the
 single home for the verb roster — every other doc references this file by anchor
 rather than re-listing verbs.
 
-## The canonical `/opsx` verb roster {#verb-roster}
+## The canonical OpenSpec verb roster {#verb-roster}
 
-OpenSpec exposes these workflow verbs as `/opsx:<verb>` slash-commands / skills
+OpenSpec exposes these workflow verbs as `/openspec-…` skills (the core ones: `/openspec-propose`,
+`/openspec-explore`, `/openspec-apply-change`, `/openspec-update-change`, `/openspec-sync-specs`,
+`/openspec-archive-change`)
 (authoritative for the pinned version — see [`openspec-version.txt`](../../openspec/openspec-version.txt)):
 
 | Verb | What it does |
@@ -16,6 +18,7 @@ OpenSpec exposes these workflow verbs as `/opsx:<verb>` slash-commands / skills
 | `new` | start a change scaffold (granular flow) |
 | `continue` | resume an in-flight change |
 | `apply` | implement the change's tasks (tracks `tasks.md`) |
+| `update` | revise a change's planning artifacts and keep them coherent |
 | `ff` | fast-forward through stages |
 | `verify` | check a change against its specs |
 | `sync` | sync delta specs into main specs without archiving |
@@ -24,13 +27,13 @@ OpenSpec exposes these workflow verbs as `/opsx:<verb>` slash-commands / skills
 | `onboard` | guided walkthrough of one change cycle |
 
 - **Core profile** (what `openspec init --profile core` installs): `propose`,
-  `explore`, `apply`, `sync`, `archive`.
+  `explore`, `apply`, `update`, `sync`, `archive`.
 - **Expanded set** (adds): `new`, `continue`, `ff`, `verify`, `bulk-archive`,
   `onboard`. Enabled by selecting the non-core workflows via `openspec config`
-  (profile becomes `custom`), then `openspec update` to regenerate the commands.
+  (profile becomes `custom`), then `openspec update` to regenerate the skills.
 
 > **Profile decision.** skillery's spine ships on the **core** profile for now
-> (5 verbs, deterministic, non-interactive install). The expanded set is opt-in
+> (6 verbs, deterministic, non-interactive install). The expanded set is opt-in
 > per repo via `openspec config` — adopt it when a project's flow needs the
 > granular `new`/`continue`/`verify` steps. (This supersedes EPIC-02 R6's
 > assumption of an `expanded` preset: the real profile enum is `core | custom`.)
@@ -225,7 +228,7 @@ Which skill owns each verb. This is the concrete
 "how is it used", and the single-owner map EPIC-05 builds the methodology on
 (so no behaviour is owned twice — RISK-4).
 
-| `/opsx` verb | Driven by |
+| OpenSpec verb | Driven by |
 |---|---|
 | `explore` | [`epic-planning`](../../skills/epic-planning) elicitation |
 | `propose` | [`epic-planning`](../../skills/epic-planning) (shapes the EPIC = proposal.md) |
@@ -251,7 +254,7 @@ same names, so switch the `superpowers` plugin off unless you need `writing-skil
 |---|---|---|
 | `brainstorming` | thinking method during `explore` / shaping | feeds the **EPIC** (`proposal.md`) — not a separate `docs/superpowers/specs/` design |
 | `writing-plans` | **superseded** inside a spine repo | the **PLAN** (`design.md` + `tasks.md`), derived by [`epic-planning`](../../skills/epic-planning/SKILL.md) and gated by [`clarity-gate`](../../skills/clarity-gate/SKILL.md) |
-| `subagent-driven-development` / `executing-plans` | execution harness | runs `tasks.md`, tracked via `/opsx:apply` |
+| `subagent-driven-development` / `executing-plans` | execution harness | runs `tasks.md`, tracked via `/openspec-apply-change` |
 
 The three skills that ship here as `meaningfy-core` wrappers keep their names and roles:
 

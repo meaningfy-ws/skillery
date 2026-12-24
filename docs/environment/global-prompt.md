@@ -22,7 +22,7 @@ what a skill already knows.
 In a **spine repo**, the artefacts of outside method skills (such as `superpowers`, optional) land in the
 spine, never a `docs/superpowers/` tree: a design feeds the EPIC (`openspec/changes/<id>/proposal.md`);
 writing-plans is **superseded** by the PLAN (`design.md`+`tasks.md`, clarity-gated); execution via
-`test-driven-development`, tracked by `/opsx:apply`. If you keep `superpowers` installed, switch its
+`test-driven-development`, tracked by `/openspec-apply-change`. If you keep `superpowers` installed, switch its
 plugin off: both ship skills of the same name.
 
 Non-negotiables: tests first; review before merge; human owns the PR. Flag conflicts before proceeding.

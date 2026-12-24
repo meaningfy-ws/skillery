@@ -1,8 +1,8 @@
-# The `/opsx` Runbook (v2)
+# The OpenSpec Runbook (v2)
 
 **Audience:** Meaningfy developers running the EPIC-tier build loop with Claude Code.
 
-**Purpose:** the day-to-day `/opsx` workflow: how a single Epic moves from seed to archived spec.
+**Purpose:** the day-to-day OpenSpec workflow: how a single Epic moves from seed to archived spec.
 For the *why* see [build-lifecycle.md](build-lifecycle.md); for the repo layout see
 [openspec-setup-guide.md](../../environment/openspec-setup-guide.md); for the gates see
 [dod-quality-gates.md](dod-quality-gates.md).
@@ -17,8 +17,8 @@ role's view of it.
 
 ## 1. The verb roster (summary: point, don't duplicate)
 
-OpenSpec exposes the build loop as `/opsx:<verb>` commands. skillery ships the **core profile**
-(`propose`, `explore`, `apply`, `sync`, `archive`); an expanded set (`new`, `continue`, `ff`,
+OpenSpec exposes the build loop as `/openspec-…` skills. skillery ships the **core profile**
+(`propose`, `explore`, `apply`, `update`, `sync`, `archive`); an expanded set (`new`, `continue`, `ff`,
 `verify`, `bulk-archive`, `onboard`) is opt-in per repo. The full table and the command→driving-skill
 map are the single source in [`docs/development/workflows.md`](../../development/workflows.md#verb-roster); do not
 re-list verbs elsewhere.
@@ -31,20 +31,20 @@ The main per-Epic loop (see [`docs/development/workflows.md`](../../development/
 for the canonical pattern):
 
 ```
-/opsx:propose   → author the EPIC (proposal.md, Shape-Up shape)
-  derive PLAN   → design.md + tasks.md (the clarity-gate target)
-  (bdd)         → .feature acceptance off the spec deltas
-  clarity-gate  → score the PLAN pair ≥9/10 (semantic; not CI)
-/opsx:apply     → TDD implementation
-/opsx:verify    → change satisfies its specs
-/opsx:sync | /opsx:archive → merge deltas into openspec/specs/ (the durable truth)
+/openspec-propose       → author the EPIC (proposal.md, Shape-Up shape)
+  derive PLAN           → design.md + tasks.md (the clarity-gate target)
+  (bdd)                 → .feature acceptance off the spec deltas
+  clarity-gate          → score the PLAN pair ≥9/10 (semantic; not CI)
+/openspec-apply-change  → TDD implementation
+  spec check            → change satisfies its specs
+/openspec-sync-specs | /openspec-archive-change → merge deltas into openspec/specs/ (the durable truth)
 ```
 
 Each verb has exactly one driving discipline; see the command→skill map in
 [`docs/development/workflows.md`](../../development/workflows.md#command--driving-meaningfy-discipline).
 
-**Where the delivery loop sits.** `/opsx:apply` is where the team works. Between the gated PLAN and
-`/opsx:archive`, the lead runs the PLAN stage by stage: prepare, build, challenge, decide and fix,
+**Where the delivery loop sits.** `/openspec-apply-change` is where the team works. Between the gated PLAN and
+`/openspec-archive-change`, the lead runs the PLAN stage by stage: prepare, build, challenge, decide and fix,
 check, merge, each stage one PR. After the last stage come the acceptance demo (only when the EPIC delivers or changes a use case), the docs the EPIC owes, and the archive. The
 loop is owned by [`epic-delivery`](../../../skills/epic-delivery/SKILL.md); the people's view is
 [working-with-agents.md](working-with-agents.md).
@@ -55,11 +55,11 @@ loop is owned by [`epic-delivery`](../../../skills/epic-delivery/SKILL.md); the 
 
 Authoring is owned by [`epic-planning`](../../../skills/epic-planning/SKILL.md):
 
-1. **Seed intake** (`/opsx:explore`): read every human seed (briefs, notes, ADRs, sample data,
+1. **Seed intake** (`/openspec-explore`): read every human seed (briefs, notes, ADRs, sample data,
    brownfield codebase analysis) and enumerate what was read.
 2. **Elicit**: a myriad of clarifying questions, one concern per question, asked together in rounds; no silent assumptions.
 3. **Archive the seeds** to `changes/<id>/inputs/`: preserved, never groomed (traceability).
-4. **Shape the EPIC** (`/opsx:propose` → `proposal.md`): appetite, why, solution, key decisions
+4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`): appetite, why, solution, key decisions
    (`DEC-` ids), rabbit-holes, no-gos; cite the golden-thread parent.
 5. **Derive the PLAN** (`design.md` + `tasks.md`) and **gate it** with
    [`clarity-gate`](../../../skills/clarity-gate/SKILL.md) at ≥9/10 before implementation.
@@ -74,8 +74,8 @@ There is no single mandated input format; the shaped EPIC is the truth, the seed
 Once the change is implemented and verified, the living-spec lifecycle is owned by
 [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md):
 
-- `/opsx:sync` merges delta specs into the main specs without archiving;
-- `/opsx:archive` validates the deltas (`openspec validate --strict`), merges them into
+- `/openspec-sync-specs` merges delta specs into the main specs without archiving;
+- `/openspec-archive-change` validates the deltas (`openspec validate --strict`), merges them into
   `openspec/specs/<cap>/spec.md`, and moves the change to `openspec/changes/archive/`.
 - Archive is **deterministic**, kept out of the LLM-generation path. Seed inputs survive with the
   archived change.

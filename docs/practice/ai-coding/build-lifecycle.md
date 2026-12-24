@@ -3,8 +3,8 @@
 **Audience:** Developers and technical leads building Meaningfy systems with Claude Code.
 
 **Purpose:** the *why* and *what* of the build-plane lifecycle: how a Meaningfy software contract
-gets built, end to end. For the operational *how*, see [opsx-runbook.md](opsx-runbook.md) (day-to-day
-`/opsx` flow), [openspec-setup-guide.md](../../environment/openspec-setup-guide.md) (the `openspec/` layout), and
+gets built, end to end. For the operational *how*, see [openspec-runbook.md](openspec-runbook.md) (day-to-day
+OpenSpec flow), [openspec-setup-guide.md](../../environment/openspec-setup-guide.md) (the `openspec/` layout), and
 [dod-quality-gates.md](dod-quality-gates.md) (the build-tier gate set). This doc narrates and
 points; it never restates a skill's rules.
 
@@ -87,7 +87,7 @@ the EPIC at the acceptance demo when it delivers or changes a use case, the lead
 [`epic-delivery`](../../../skills/epic-delivery/SKILL.md); the people's view is
 [working-with-agents.md](working-with-agents.md).
 
-These map directly onto the `/opsx` build-tier loop; see [`docs/development/workflows.md`](../../development/workflows.md#verb-roster)
+These map directly onto the OpenSpec build-tier loop; see [`docs/development/workflows.md`](../../development/workflows.md#verb-roster)
 for the verb roster and the command→skill map. The EPIC↔change↔file mapping is defined in
 [`docs/development/epic-change-memory-mapping.md`](../../development/epic-change-memory-mapping.md). Delivery & release
 sits past the archive step, as a separate lane; see the diagram below and
@@ -228,7 +228,7 @@ tripwire) and the command→skill map in [`docs/development/workflows.md`](../..
 
 | Capability | Owner |
 |---|---|
-| **Artifact lifecycle**: `specs/` store, change/delta authoring, `validate --strict`, archive, the `/opsx` verbs | **OpenSpec** (external engine; conventions in [`docs/development/`](../../development/spine.md)) |
+| **Artifact lifecycle**: `specs/` store, change/delta authoring, `validate --strict`, archive, the OpenSpec verbs | **OpenSpec** (external engine; conventions in [`docs/development/`](../../development/spine.md)) |
 | **Doc-first philosophy + generate-verify-integrate execution loop** | **stream-coding** (external skill) |
 | **Brainstorming, TDD (red-green-refactor), systematic-debugging, verification-before-completion, subagent-driven-development** | `test-driven-development`, `systematic-debugging` and `verification-before-completion` (wrappers in `meaningfy-core`); brainstorming and `subagent-driven-development` come from **superpowers** (optional); note: `writing-plans` is **SUPERSEDED** by the PLAN / `tasks.md` inside a spine repo |
 | **EPIC + PLAN authoring** | [`epic-planning`](../../../skills/epic-planning/SKILL.md) |

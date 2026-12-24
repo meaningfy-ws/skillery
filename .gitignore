@@ -240,6 +240,8 @@ node_modules/
 .claude/settings.local.json
 .claude/commands/
 .claude/skills/
+# OpenSpec 2.x writes its generated skills here (`openspec update`)
+.agents/
 
 tests/evals/*/results/
 

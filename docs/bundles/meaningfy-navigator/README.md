@@ -42,8 +42,8 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ## Prerequisites
 
-Node 23.6 or later. Its archive check in delivery work runs `openspec validate`; install OpenSpec, in a terminal, with `npm i -g @fission-ai/openspec@1.4.1`
-(Node 20.19 or later). See [using navigator](navigator.md).
+Node 23.6 or later. Its archive check in delivery work runs `openspec validate`; install OpenSpec, in a terminal, with `npm i -g @fission-ai/openspec@2.4.2`
+(Node 22.20 or later). See [using navigator](navigator.md).
 
 <!-- GENERATED:bundle:verify -->
 ## Verify

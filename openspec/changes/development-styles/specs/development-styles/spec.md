@@ -4,17 +4,19 @@
 The skill `development-style` SHALL define two layers, discovery and realisation, realisation being
 either engineered realisation or platform realisation, and SHALL define exactly three development
 styles as paths through them: `engineered` (engineered realisation), `prototype-first` (discovery,
-then the promotion gate) and `low-code` (discovery, then platform realisation). The discovery phases
-SHALL be one list shared by every style that has them. No other skill SHALL restate the layers or
-the styles.
-
-#### Scenario: Two styles share the discovery phases
-- **WHEN** the phases of `prototype-first` and of `low-code` are read
-- **THEN** their discovery phases are the same list, held once
+then the promotion gate) and `low-code` (discovery, then platform realisation).
 
 #### Scenario: A prototype medium is not a style
 - **WHEN** a person asks for a React prototype or for static pages
 - **THEN** the style is `prototype-first` and the medium is a property of its discovery, never a fourth style
+
+### Requirement: The layers and the styles are held once
+The discovery phases SHALL be one list shared by every style that has them. No other skill SHALL
+restate the layers or the styles.
+
+#### Scenario: Two styles share the discovery phases
+- **WHEN** the phases of `prototype-first` and of `low-code` are read
+- **THEN** their discovery phases are the same list, held once
 
 ### Requirement: A repository takes one style at setup
 A repository SHALL have exactly one development style at a time. The setup interview SHALL propose
@@ -53,8 +55,7 @@ A repository's style SHALL change only through the promotion gate, with a decisi
 `prototype-first` the gate SHALL be the fate decision, one of discard the prototype, promote what was
 approved, or drop the idea; a promotion SHALL need the business user's approval of the content and
 the technical owner's approval of the promotion, and SHALL hand over the seed in `product-discovery`'s
-seed form. For `low-code` the gate SHALL be a re-assessment at named moments, one of harden, hand a
-part to engineered realisation, or carry on.
+seed form.
 
 #### Scenario: A build is asked for before the fate decision
 - **WHEN** a `prototype-first` repository is asked to start building and no fate decision is recorded
@@ -67,6 +68,14 @@ part to engineered realisation, or carry on.
 #### Scenario: A style edited without a decision
 - **WHEN** the recorded style differs from the last one a decision id names
 - **THEN** a check reports it
+
+### Requirement: The low-code gate is a re-assessment
+For `low-code` the gate SHALL be a re-assessment at named moments, one of harden, hand a
+part to engineered realisation, or carry on.
+
+#### Scenario: A named moment is reached
+- **WHEN** a `low-code` repository reaches a named moment of its gate
+- **THEN** the re-assessment is one of harden, hand a part to engineered realisation, or carry on
 
 ### Requirement: No prototype code enters engineered realisation undecided
 Code written during discovery SHALL NOT enter engineered realisation without a recorded promotion

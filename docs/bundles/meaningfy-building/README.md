@@ -45,7 +45,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |---|---|---|
 | **ponytail** | laziness/YAGNI discipline | plugin marketplace |
 | **stream-coding** | doc-first method | plugin / repo skill |
-| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/opsx:*` | `npm i -g @fission-ai/openspec@1.4.1` |
+| **OpenSpec** | `@fission-ai/openspec`, the spine engine + `/openspec-*` skills | `npm i -g @fission-ai/openspec@2.4.2` |
 | **agent-rules-books/meaningfy-building** | book rule sets from Meaningfy's fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy's overrides | `DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes` |
 
 #### Optional
@@ -76,7 +76,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 ## Prerequisites
 
-Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
+Requires `meaningfy-architecture`. OpenSpec needs Node 22.20 or later (npm `engines`). Install these once on your machine, after the plugins above, then run the `npx` commands of the tables above.
 
 1. **ponytail**, in Claude Code:
 
@@ -85,10 +85,10 @@ Requires `meaningfy-architecture`. OpenSpec needs Node 20.19 or later (npm `engi
    /plugin install ponytail@ponytail
    ```
 
-2. **OpenSpec**, the spine engine (`/opsx:*` commands), in a terminal:
+2. **OpenSpec**, the spine engine (`/openspec-*` skills), in a terminal:
 
    ```bash
-   npm i -g @fission-ai/openspec@1.4.1
+   npm i -g @fission-ai/openspec@2.4.2
    ```
 
 3. **stream-coding**, in a terminal:
@@ -108,10 +108,10 @@ Then take the path that fits your repository.
 3. Register the spine commands:
 
    ```bash
-   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
    ```
 
-4. Check: run `/opsx:propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
+4. Check: run `/openspec-propose` in Claude Code. It should prompt you for a change description rather than say the command is unknown.
 
 ### An existing repository
 
@@ -119,10 +119,10 @@ Then take the path that fits your repository.
 2. Once `openspec/` is there, register the spine commands:
 
    ```bash
-   npx -y @fission-ai/openspec@1.4.1 init --tools claude --profile core
+   npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
    ```
 
-3. Check: run `/opsx:propose` in Claude Code, as above.
+3. Check: run `/openspec-propose` in Claude Code, as above.
 
 <!-- GENERATED:bundle:verify -->
 ## Verify
@@ -226,9 +226,9 @@ One EPIC at a time, on the [build lifecycle](../../practice/ai-coding/build-life
 4. **Close**: [`spec-stewardship`](../../../skills/spec-stewardship/SKILL.md) archives the change into the living specs.
 5. **Release** with [`release-manager`](../../../agents/release-manager.md) and [`meaningfy-release`](../../../skills/meaningfy-release/SKILL.md).
 
-The build loop, step by step, with its `/opsx` verbs (full map in [workflows](../../development/workflows.md)):
+The build loop, step by step, with its OpenSpec verbs (full map in [workflows](../../development/workflows.md)):
 
-| # | Step | `/opsx` verb | Driven by |
+| # | Step | OpenSpec verb | Driven by |
 |---|------|-------------|-----------|
 | 1 | Gather seeds + elicit (incl. test-scenario interview) | `explore` | **epic-planner** lead (asks you in the session) ◦ `epic-planning` |
 | 2 | Shape the EPIC (= `proposal.md`) | `propose` | **epic-planner** lead ◦ `epic-planning` |
@@ -240,7 +240,7 @@ The build loop, step by step, with its `/opsx` verbs (full map in [workflows](..
 
 BDD scenario authoring is a **design-phase** activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); only **step definitions** are written at implement time.
 
-**Runbooks and playbooks:** [the `/opsx` runbook](../../practice/ai-coding/opsx-runbook.md), [working with agents](../../practice/ai-coding/working-with-agents.md), [the quality gates](../../practice/ai-coding/dod-quality-gates.md), [auditing a slow test suite](../../practice/ai-coding/test-suite-audit.md), and by role: [Developer](../../practice/ai-coding/playbooks/developer.md), [Work Shaper](../../practice/ai-coding/playbooks/work-shaper.md), [Solution Builder](../../practice/ai-coding/playbooks/solution-builder.md), [Solution Shipper](../../practice/ai-coding/playbooks/solution-shipper.md). To move an existing project to the 5.x setup, follow [upgrading to 5](../../development/upgrading-to-5.md).
+**Runbooks and playbooks:** [the OpenSpec runbook](../../practice/ai-coding/openspec-runbook.md), [working with agents](../../practice/ai-coding/working-with-agents.md), [the quality gates](../../practice/ai-coding/dod-quality-gates.md), [auditing a slow test suite](../../practice/ai-coding/test-suite-audit.md), and by role: [Developer](../../practice/ai-coding/playbooks/developer.md), [Work Shaper](../../practice/ai-coding/playbooks/work-shaper.md), [Solution Builder](../../practice/ai-coding/playbooks/solution-builder.md), [Solution Shipper](../../practice/ai-coding/playbooks/solution-shipper.md). To move an existing project to the 5.x setup, follow [upgrading to 5](../../development/upgrading-to-5.md).
 
 **Project checks:** [conformance and drift](conformance-and-drift.md) · [architecture records](architecture-records.md).
 

@@ -7,7 +7,7 @@ the repository's development style (`standard` for `engineered`), and SHALL rend
 registry row order. `make check-all` SHALL run `CHECKS` and fail on a failure, then run `ADVISORY`
 and report a failure without failing.
 
-#### Scenario: Without the flags the lists are the Standard column's
+#### Scenario: Without the flag the lists are the Standard column's
 - **WHEN** a product is scaffolded without `--assurance` and without `--style`
 - **THEN** `CHECKS` and `ADVISORY` are the registry's `make` rows at enforced and at advisory in the Standard column, in row order
 

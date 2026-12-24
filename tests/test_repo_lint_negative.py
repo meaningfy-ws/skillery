@@ -10,7 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
-from tools.repo_lint import lint
+from tools.repo_lint import contract, lint
 
 
 def _skill(root: Path, name: str, frontmatter_name: str | None = "USE_NAME", body: str = "body"):
@@ -342,6 +342,17 @@ def test_body_agnosticism_allowlisted_skill_passes(tmp_path):
     assert lint.body_agnosticism(tmp_path) == []
 
 
+def test_body_agnosticism_openspec_skill_invocation_is_flagged(tmp_path):
+    _skill(tmp_path, "cosmic-python", body="Run `/openspec-propose` first")
+    assert lint.body_agnosticism(tmp_path)
+
+
+def test_body_agnosticism_openspec_paths_pass(tmp_path):
+    body = "See skills/openspec-x/ and ../openspec-x, [runbook](docs/openspec-runbook.md) and /openspec-runbook.md"
+    _skill(tmp_path, "cosmic-python", body=body)
+    assert lint.body_agnosticism(tmp_path) == []
+
+
 def test_clean_fixture_passes_all(tmp_path):
     _skill(tmp_path, "cosmic-python")
     _skill(tmp_path, "project-setup")
@@ -467,7 +478,7 @@ def test_agent_contract_missing_refuses_is_flagged(tmp_path):
 
 def test_agent_body_cli_ism_is_flagged(tmp_path):
     assert _conforming(tmp_path, body=_GOOD_BODY + "\nWrite .claude/memory/x.md") == [
-        "agents/x.md: body has a CLI-specific (/opsx: or .claude/) reference"]
+        "agents/x.md: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference"]
 
 
 def _persona(root: Path, role_line: str, description: str) -> list[str]:
@@ -2142,3 +2153,40 @@ def test_oes_tc19_backticked_plugin_skill_name_is_read_whole(tmp_path):
 def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
     notes = ["| Note | `estimation` | | pref |"]
     assert _orch_repo(tmp_path, {"notes.md": notes}) == ["skill-orchestration: references/notes.md is not a bundle"]
+
+
+# ---- removed `/opsx:` commands (architecture-as-docs D-4) ----
+_GUIDE = "docs/development/upgrading-to-5.md"
+
+
+def _opsx(root: Path, rel: str, text: str = "run /opsx:propose first\n") -> list[tuple]:
+    path = root / rel
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text, encoding="utf-8")
+    return [(f.file, f.line, f.message) for f in lint.no_opsx_commands(root).findings]
+
+
+@pytest.mark.parametrize("rel", ["skills/a/SKILL.md", "skills/a/scripts/s.sh", "agents/a.md",
+                                 "docs/bundles/b/README.md", "mods/navigator/README.md", "README.md",
+                                 "hooks.yaml", "dependencies.yaml"])
+def test_no_opsx_commands(tmp_path, rel):
+    assert _opsx(tmp_path, rel) == [(rel, 1, "`/opsx:propose` was removed by OpenSpec 2.0.0")]
+
+
+@pytest.mark.parametrize("rel", ["tests/test_x.py", "mods/navigator/hook.ts", "mods/navigator/lib/fixtures/o.jsonl",
+                                 "mods/navigator/hook-adapter.test.ts", "skills/session-retrospective/scripts/x.py",
+                                 "skills/a/node_modules/p/README.md", "openspec/specs/x/spec.md",
+                                 "CHANGELOG.md", "tools/repo_lint/lint.py"])
+def test_no_opsx_commands_exempt_path_passes(tmp_path, rel):
+    assert _opsx(tmp_path, rel) == []
+
+
+def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
+    text = ("## Move to OpenSpec 2.4.2\n\n```bash\n# raise the pin\n```\n\n"
+            "### The map\n\n`/opsx:apply`\n\n## Next\n\n`/opsx:sync`\n")
+    assert _opsx(tmp_path, _GUIDE, text) == [(_GUIDE, 13, "`/opsx:sync` was removed by OpenSpec 2.0.0")]
+
+
+def test_no_opsx_commands_is_blocking():
+    rows = contract.load_registry(contract.REGISTRY)
+    assert [(r.level, r.due) for r in rows if r.id == "no_opsx_commands"] == [("blocking", None)]
