@@ -13,18 +13,14 @@ metadata:
 
 # Project Setup
 
-This skill interviews first, scaffolds with
-`scripts/scaffold.sh`, projects the `openspec/` spine, and modernises an existing repo as a shaped
-change, never in place.
+Interview first, then scaffold. An existing repo is modernised as a shaped change, never in place.
 
 ## Quick Start
 
 "A REST API for order processing, on PostgreSQL, that we deploy." The interview resolves product,
 service, FastAPI, LinkML, PostgreSQL, deployable, package `orders`; the developer confirms. Then
-`scripts/scaffold.sh -p orders -n "Order Processing" -a product --deployable` writes a top-level
-`orders/`, root tool files, `.serena/project.yml`, `tests/` by tier, `AGENTS.md` with its `CLAUDE.md`
-pointer, `openspec/`, `architecture/model/`, `docs/`, `infra/`, CI and a `deploy.yaml` stub; `make check-all` is
-green.
+`scripts/scaffold.sh -p orders -n "Order Processing" -a product --deployable` writes the `orders/`
+package and everything under *Owns* below; `make check-all` is green.
 
 ## Workflow
 
@@ -32,13 +28,13 @@ Commit only when told. Read
 `references/modernizing-existing-projects.md` when the repo already exists, instead of steps 1 to 3:
 it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared checks.
 
-1. **Interview.** Read `references/interview.md` before the first question: it adds the eight
-   groups, the archetype filter, the doc-only elicitation and the echo-back.
+1. **Interview.** Read `references/interview.md` before the first question: it adds the groups, the
+   development style, the filters and the echo-back.
 2. **Plan.** Show the resolved profile and the file tree; wait for a yes. An empty folder gets
    `git init` on the chosen default branch.
 3. **Scaffold.** `scripts/scaffold.sh -p <package> -n "<Name>" -a <product|library|doc-only>`; flags: `scripts/scaffold.sh --help`. With
-   `--neo4j`, pass `--linkml-generators <linkml-engineering folder>/scripts/linkml_neo4j`: skills
-   install apart, so no sibling is found. Idempotent; never clobbers unasked (it prompts, or fails
+   `--neo4j`, pass `--linkml-generators <linkml-engineering folder>/scripts/linkml_neo4j`.
+   Idempotent; never clobbers unasked (it prompts, or fails
    without a terminal).
 4. **Fill the pillars.**
    - Read `references/config-files.md` when you edit or migrate a root tool file: it adds the suppression rule.
@@ -59,19 +55,19 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 
 ## Rules
 
-**Archetypes.** The archetype fixes the gates. CI runs only the light ones and, for product or library
-(never doc-only), the job `artefacts`; the rest run locally with `make check-all`:
+**Archetypes.** Each fixes its gates. CI runs the light ones and, for product or library (never
+doc-only), the job `artefacts`; `make check-all` runs the rest:
 
-| Archetype | `architecture/model/` | Deploy | Gates |
+| Archetype | `architecture/model/` | Deploy | Gates, besides `openspec validate --strict` |
 |---|---|---|---|
-| product | yes | conditional | `openspec validate --strict`, codegen in sync, `check-architecture`, coverage ≥ 80 %, code review |
-| library | no | no | `openspec validate --strict`, `check-architecture` (domain, adapters), coverage ≥ 80 %, code review |
-| doc-only | no | no | `openspec validate --strict`, docs build, link and structure checks |
+| product | yes | conditional | codegen in sync, `check-architecture`, coverage ≥ 80 %, code review |
+| library | no | no | `check-architecture` (domain, adapters), coverage ≥ 80 %, code review |
+| doc-only | no | no | docs build, link and structure checks |
 
 - `architecture/model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s
   layer (`make generate-models` with diagrams, custom templates, one artefact set per module, gates
   chosen with the user); otherwise no LinkML gates.
-- Release seam (`meaningfy-release`'s content): a library gets a `release.yml` stub and
+- Release seam: a library gets a `release.yml` stub and
   `SECURITY.md`; a product gets `SECURITY.md` and `ci-cd-delivery`'s image path; doc-only, neither.
 - `clarity-gate` is never a CI step.
 
@@ -93,8 +89,7 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 | D12 | CI calls `make` targets; the Makefile is the dev UX, no tox |
 | D13 ✱ | the `openspec/` spine projected, schema pinned |
 
-Shared checks: skillery's `quality/` at `QUALITY_VERSION`, never copied. `ponytail` keeps code
-minimal.
+Shared checks: skillery's `quality/` at `QUALITY_VERSION`, never copied.
 
 **Settings.** With settings, `cosmic-python:PR-CONFIG-DECOUPLED` is the only way; start from the
 settings pattern in `assets/settings/config_resolver.py`.
@@ -110,7 +105,7 @@ regenerated in CI, or committed with a codegen check.
 | Question | If not | Action |
 |---|---|---|
 | `make install && make check-all` green on the skeleton, `check-quality` included? | broken scaffold | fix first |
-| `test ! -L AGENTS.md && test ! -L CLAUDE.md && grep -qx '@AGENTS.md' CLAUDE.md`? | D8 broken | regular files; `AGENTS.md` routes, never restates the standard |
+| `test ! -L AGENTS.md && test ! -L CLAUDE.md && grep -qx '@AGENTS.md' CLAUDE.md`? | D8 broken | regular files |
 | `MEMORY.md` an index of ≤ 200 lines? | a second source | cut to pointers |
 | `openspec/` complete, `openspec validate --strict` green, commands installed? | no spine | re-project |
 | No `src/`, minimal `pyproject.toml`, one `VERSION` source? | D1, D2 broken | lift, strip `[tool.*]` |
@@ -120,14 +115,13 @@ regenerated in CI, or committed with a codegen check.
 ## Boundary & Related Skills
 
 **Owns:** the scaffold and the spine projection: layout, root configs, test harness, agentic
-files, `openspec/`, docs, CI and infra templates, the `architecture/model/` home, the CD stub. It makes the
-containers; other skills fill them.
+files, `openspec/`, docs, CI and infra templates, the `architecture/model/` home, the CD stub.
 **Delegates:** layering and the code catalogue → `cosmic-python`; ADRs → `architecture`; the model
 → `conceptual-modelling`; LinkML gates → `linkml-engineering`; deploy → `ci-cd-delivery`; release
-→ `meaningfy-release`; tiers and the gap rubric → `assurance-profile`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
+→ `meaningfy-release`; development styles → `development-style`; tiers and the gap rubric →
+`assurance-profile`; EPIC and PLAN → `epic-planning`; the spine lifecycle → `spec-stewardship`;
 delivery → `epic-delivery`; prose → `technical-writing`; git → `meaningfy-git-workflow`; test
 policy → `test-strategy`.
-**Related:** `ci-cd-delivery`, `meaningfy-release`, `linkml-engineering`; external `ponytail`,
-`stream-coding`.
+**Related:** external `ponytail`, `stream-coding`.
 
 Answers `VER, ADQ` in `test-strategy`'s matrix (`references/software.md`).

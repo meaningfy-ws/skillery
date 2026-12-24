@@ -32,28 +32,28 @@ a root folder.
 
 ## 2. Stage 2: the scaffold records and checks the style
 
-- [ ] 2.1 Write the style check · D-1 · D-5 · DEC-10
+- [x] 2.1 Write the style check · D-1 · D-5 · DEC-10
   Files: `project-setup/assets/templates/quality/check_style.py`, `tests/test_check_style.py`
   Steps: the Invariants tests first, plus clean record, no record and finding (e); then pure
   functions returning findings, and `main`.
   Keep: stdlib only. Done when: the tests pass.
-- [ ] 2.2 Add `--style` and the record · D-1 · D-3 · D-4 · DEC-3 · DEC-7
+- [x] 2.2 Add `--style` and the record · D-1 · D-3 · D-4 · DEC-3 · DEC-7
   Files: `project-setup/scripts/scaffold.sh`, `project-setup/assets/templates/root/development-style.toml.tmpl`, `tests/test_project_setup_templates.py`
   Steps: tests first: recorded; `engineered` differs only by record and check; default tier
   per style; D-3's refusals write nothing; record kept under `--force`; `--minimal`; installs
   `check_style.py` and `style-gate.tsv`; a kept `Makefile` without `check-style` is warned about.
   Keep: flags and output of existing runs; `tiers.tsv`. Done when: the tests pass;
   `tools/setup_manifest.py` output is in sync.
-- [ ] 2.3 Wire the gate and the agent line · D-3 · D-5 · small 10
+- [x] 2.3 Wire the gate and the agent line · D-3 · D-5 · small 10
   Files: `project-setup/assets/templates/root/Makefile.tmpl`, `.../agentic/AGENTS.md.tmpl`, `tests/test_project_setup_templates.py`
   Steps: tests first: `check-all` fails on a finding at every tier; a lighter style renders D-3's
   line.
   Keep: `CHECKS`, `ADVISORY`. Done when: the tests pass.
-- [ ] 2.4 Run the check in CI · D-5 · small 6
+- [x] 2.4 Run the check in CI · D-5 · small 6
   Files: `project-setup/assets/templates/ci/{ci,ci-doc-only}.yaml.tmpl`
   Steps: one `make check-style` step in the light job of each.
   Keep: other steps. Done when: the template tests pass.
-- [ ] 2.5 Ask the style in the interview · D-3 · D-4 · DEC-3 · DEC-6 · small 0
+- [x] 2.5 Ask the style in the interview · D-3 · D-4 · DEC-3 · DEC-6 · small 0
   Files: `project-setup/references/interview.md`, `project-setup/SKILL.md`
   Steps: a style group between identity and archetype, citing `development-style`'s data; D-4's
   assurance rule; echo the planned phases; the flag; one Delegates entry.
@@ -85,7 +85,7 @@ a root folder.
 ## Roadmap
 
 - [x] 1.1, 1.2, 1.3, 1.4, 1.5
-- [ ] 2.1, 2.2, 2.3, 2.4, 2.5
+- [x] 2.1, 2.2, 2.3, 2.4, 2.5
 - [ ] 3.1, 3.2, 3.3, 3.4, 3.5
 
 ## Verification

@@ -421,7 +421,11 @@ reindex: ## Re-index the code for GitNexus (the lead runs it at stage start and 
 #-----------------------------------------------------------------------------
 # Aggregates
 #-----------------------------------------------------------------------------
-.PHONY: check-quality check-all ci-quick ci-full
+.PHONY: check-style check-quality check-all ci-quick ci-full
+
+# A prerequisite of check-all, not a row of CHECKS: no tier switches it off.
+check-style: ## Check the development style record (development-style.toml)
+	@ python3 scripts/quality/check_style.py
 
 check-quality: lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile ## Static checks: lint, types, architecture, bindings, Semgrep, layout, Makefile
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) All quality checks passed$(END_BUILD_PRINT)"
@@ -435,7 +439,7 @@ check-quality: lint typecheck check-architecture check-bindings check-semgrep ch
 CHECKS = <<CHECKS>>
 ADVISORY = <<ADVISORY>>
 
-check-all: ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.toml); JOBS=n to change; put its result line in the PR body
+check-all: check-style ## Full local gate: CHECKS block, ADVISORY reports (quality-profile.toml); JOBS=n to change; put its result line in the PR body
 	@ $(MAKE) -k -O -j$(JOBS) $(CHECKS)
 	@ $(if $(strip $(ADVISORY)),$(MAKE) -k -O -j$(JOBS) $(ADVISORY) || echo "$(ICON_WARNING) advisory checks failed: $(ADVISORY) (not blocking)")
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Full verification suite passed$(END_BUILD_PRINT)"

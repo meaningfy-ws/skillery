@@ -1,19 +1,21 @@
-# Hand-over: development-styles, after stage 1
+# Hand-over: development-styles, after stage 2
 
 ## Done
-Stage 1, PR #942 (merged by the merge command after this note).
-Merged PRs of this EPIC: #942.
+Stage 2, PR #945 (merged by the merge command after this note).
+Merged PRs of this EPIC: #942, #945.
 
 ## Decided since the PLAN
-D-9 to D-17 (evidence/decisions-log.md, Delivery decisions).
+D-9 to D-21 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md (Decisions and Invariants),
-specs/development-styles/spec.md, D-17 (what stage 1 left for later stages).
+Stage 3, task 3.1. Read first: tasks.md §3, design.md (Decisions and the overlap table with
+`architecture-as-docs`, whose stage 2 is on develop: re-check the three MODIFIED deltas against the
+shortened living specs), D-17 and D-21 in the log (settle what the fate decision offers in a
+`low-code` or `engineered` repository before task 3.2).
 
 ## Prompt
-On feature/two-coding-styles: start on sonnet. Act as the roadmap lead. Deliver stage 2 of
-openspec/changes/development-styles from handover.md.
+Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/development-styles
+from handover.md, on a branch of the EPIC from develop.
