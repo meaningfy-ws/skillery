@@ -847,7 +847,7 @@ The delivery / developer role: product discovery, the spine build loop (epic-pla
 | Skill / agent | Summary | purpose | area | subject | stage | maturity | type | Depends on / loads | Related
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]
-| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed.
+| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed.
 | `software-development`
 | `coding`
 | `spec-driven`

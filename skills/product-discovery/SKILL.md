@@ -1,6 +1,6 @@
 ---
 name: product-discovery
-description: Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed. Not for UI tests (ui-testing).
+description: Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed. Not for UI tests (ui-testing).
 license: Apache 2.0
 metadata:
   purpose: software-development
@@ -44,9 +44,10 @@ send one message, asked and worded as `live-conversation` says, with only what t
 | Story | who uses it and for what; today and what hurts; start to end; what can go wrong; what is out; how they know it works |
 | Use cases | who does what to reach which result; what each screen shows and lets them do |
 | Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
+| Medium, if no `prototype/` | **static** (recommended): opens in a browser; its test, installed once a screen is seen, needs Node 22.13+, packages and Chromium. **React** needs those first; for a real backend or code to keep |
 
 Read back once, as numbered claims: story; use cases; the recorded model and use cases you will use,
-by name; things with definitions and examples, and a picture of their links; competency questions with answers; screen list; open items; change id (the
+by name; things with definitions and examples, and a picture of their links; competency questions with answers; screen list; `Medium: static|react`; open items; change id (the
 change the user names, else a new kebab-case id; also a new one if that change has a `proposal.md`).
 A correction re-confirms only that claim; only an explicit yes is the go. Before it: no file, no
 branch. An unanswered item is open: never fill it; ask at the screen that needs it. If no screen can
@@ -66,9 +67,10 @@ Before the first screen ask only about a confirmed claim that cannot be recorded
 example values that contradict each other; fix your own modelling mistakes. Show the story with the
 first screen, without waiting.
 
-Read [`references/stack.md`](references/stack.md) before building: it gives the stack, commands and
-files. Copy this skill's `assets/template/` to `prototype/` at the project root, run `npm ci`
-there and fill `prototype.json`, the one place that names the model.
+Read [`references/static.md`](references/static.md) when static: it gives the stack. Read
+[`references/stack.md`](references/stack.md) when React: it gives the stack. `prototype/`
+keeps one medium (no `Medium:` line but a `vite.config.ts`: React). To change it, ask, commit the old one and
+rebuild the approved screens.
 
 ### 3. Loop: a screen, the user's word, the gates, a draft row
 
@@ -85,8 +87,9 @@ there and fill `prototype.json`, the one place that names the model.
   is a new instance, with the user's values; rerun the step.
 - A field the user did not mention, in the model or not: ask before showing it. If wanted and no
   model class carries it, show its label with no value and list it in the seed.
-- The gates `typecheck`, `lint` and `e2e` pass without loosening `strict`, disabling a rule,
-  skipping a test, typing `any` or editing their configuration. Playwright craft: `ui-testing`.
+- React: `typecheck`, `lint` and `e2e` pass without loosening `strict`, disabling a rule, typing
+  `any` or editing their configuration. Static: the model step and `uv run npm run e2e` pass. No
+  test is skipped; no screen is ready or promoted before. Playwright craft: `ui-testing`.
 - Each screen gets a row in `architecture/modules/architecture/examples/screens.csv`:
   `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,serves`; id
   `SC-<n>`, status `draft`, strength `generated`, `serves` one or more use case ids, every other
@@ -129,7 +132,8 @@ there and fill `prototype.json`, the one place that names the model.
    no `proposal.md`; shaping starts after, on a new branch.
 
 A delivery subagent does only the prototype loop (the template, step 3), on an approved seed: nothing written
-under `architecture/`; each gap, a new screen included, goes to the lead as a question.
+under `architecture/`; each gap, a new screen included, goes to the lead as a question. No medium
+in the seed: ask only the lead.
 
 ## Boundary & Related Skills
 

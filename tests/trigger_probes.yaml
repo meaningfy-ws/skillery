@@ -493,6 +493,12 @@ probes:
   # product-discovery (task 3.5): the brainstorm with the business user and the screens.
   - probe: "let's brainstorm the product with our business user and sketch the screens"
     expect: product-discovery
+  # static-page-medium (task 2.2): the static medium, and publishing docs as its near miss.
+  - probe: "mock up these screens as a static page so I can see them today"
+    expect: product-discovery
+  - probe: "publish our docs as a static site"
+    expect: technical-writing
+    near_miss_of: product-discovery
   # development-style (task 1.5): one positive and two near misses.
   - probe: "which development style should this repository take: engineered, prototype-first or low-code?"
     expect: development-style

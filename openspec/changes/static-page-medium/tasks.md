@@ -48,25 +48,25 @@
 
 ## 2. The skill
 
-- [ ] 2.1 Teach the two media · D-4 · D-5 · D-6 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
+- [x] 2.1 Teach the two media · D-4 · D-5 · D-6 · DEC-1 · DEC-3 · DEC-4 · DEC-5 · DEC-6 · small 0
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/references/static.md`,
   `skills/product-discovery/assets/prototype-seed.md`
   Steps: re-read the three against `develop` (RISK-4); apply D-4 and D-5; `make bundles`,
   `make skill-inventory`.
   Keep: every rule not naming a medium; the body states no stack and grows by at most 600 bytes
   (RISK-5). Done when: `make lint` green.
-- [ ] 2.2 Add the trigger probes and manual scenarios · D-4 · D-5 · small 0
+- [x] 2.2 Add the trigger probes and manual scenarios · D-4 · D-5 · small 0
   Files: `tests/trigger_probes.yaml`, `tests/manual/product-discovery.feature`
   Steps: positive "mock up these screens as a static page so I can see them today", expect
   `product-discovery`; near miss "publish our docs as a static site", expect `technical-writing`,
   `near_miss_of: product-discovery`; copy the scenarios of `features/static-mock.feature`.
   Keep: existing probes. Done when: `make test` green.
-- [ ] 2.3 Run the trial after the change · DEC-3 · DEC-4 · small 0
+- [x] 2.3 Run the trial after the change · DEC-3 · DEC-4 · small 0
   Files: `openspec/changes/static-page-medium/evidence/trial.md`
   Steps: task 1.1's run again; score and count; compare with the baseline; below 6 of 6, or either
   count above zero, is a finding for the lead.
   Keep: skill files during the run. Done when: the file holds both results.
-- [ ] 2.4 Tell users · DEC-1 · small 0
+- [x] 2.4 Tell users · DEC-1 · small 0
   Files: `README.md`, `CHANGELOG.md`
   Steps: the `product-discovery` row names static pages or React; one line under *Unreleased*.
   Keep: other rows. Done when: `make validate` and `make validate-spine` green.
@@ -79,10 +79,10 @@
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 2.1
-- [ ] 2.2
-- [ ] 2.3
-- [ ] 2.4
+- [x] 2.1
+- [x] 2.2
+- [x] 2.3
+- [x] 2.4
 
 ## Verification
 
