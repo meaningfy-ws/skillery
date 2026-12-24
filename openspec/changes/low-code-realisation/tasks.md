@@ -64,7 +64,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 3. Stage 3: the three platforms
 
-- [ ] 3.1 Write the n8n adapter · D-5 · D-6
+- [x] 3.1 Write the n8n adapter · D-5 · D-6
   Files: `T/adapters/n8n.py`, `tests/test_platform_adapter_n8n.py`
   Steps: tests first on responses saved in 1.3: allow-list, all pages read,
   placeholders, `pinData` dropped, activity. Done when: the tests pass and the n8n round trip of 3.4 passes.
