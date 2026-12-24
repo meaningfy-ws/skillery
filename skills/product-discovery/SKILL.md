@@ -30,6 +30,10 @@ or approved; the model gives only the names and values of what they asked for. A
 and so is a model field they did not mention,
 a loading, empty or error message and the Back button: ask first, or leave out.
 
+**Every message that waits for the person says where the session stands, what comes next and the
+options**: the round, the read-back, a blocking question, a screen, the approval, the fate question
+and a resume.
+
 ### 1. One round, one read-back, writing nothing
 
 Story, use cases, model and screens are one session. Read the project's model and use cases, then
@@ -68,6 +72,14 @@ there and fill `prototype.json`, the one place that names the model.
 
 ### 3. Loop: a screen, the user's word, the gates, a draft row
 
+- One screen of the confirmed list per turn, as "screen n of m", with what comes next and the options:
+  correct, accept or stop. Write its row on acceptance. A new screen asked for joins the list;
+  restate m.
+- A correction that proves a recorded claim wrong updates that record in the same turn; rerun its
+  check and say which record changed, with no new round.
+- On resume, no story file: run the round again. With one, read it and the rows, say what is
+  recorded, write only what is missing and continue at the first screen with no row; no
+  `architecture/` folder: say no row shows what was accepted and show the screens again.
 - Mock data is the model's example instances through the model step; never typed rows. A new case
   is a new instance, with the user's values; rerun the step.
 - A field the user did not mention, in the model or not: ask before showing it. If wanted and no

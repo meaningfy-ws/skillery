@@ -24,7 +24,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   the write order; update the Quick Start and *Owns*.
   Keep: nothing written before the go; nothing invented; the description. Done when: `make lint` green.
 
-- [ ] 1.4 Make the screen loop one screen per turn · D-3 · DEC-5 · small 20
+- [x] 1.4 Make the screen loop one screen per turn · D-3 · DEC-5 · small 20
   Files: `skills/product-discovery/SKILL.md`
   Steps: add D-3's status, correction and resume rules.
   Keep: gates, row rules, step 4, the delivery subagent paragraph. Done when: `make lint` green.
@@ -54,7 +54,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 - [x] 1.1
 - [x] 1.2
 - [x] 1.3
-- [ ] 1.4
+- [x] 1.4
 - [ ] 1.5
 - [ ] 1.6
 - [ ] 1.7
