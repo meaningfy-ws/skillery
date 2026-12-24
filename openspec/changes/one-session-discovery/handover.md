@@ -11,7 +11,7 @@ D-6, D-7 (evidence/decisions-log.md, Delivery decisions). Owner 2026-12-24: merg
 none
 
 ## Next
-Close: acceptance report. The trial (task 1.7) is an open todo for the owner; the report must state its figures or that the trial is not yet run. Read first: tasks.md §1, design.md D-4, evidence/trial-case.md.
+Accept: the close PR holds evidence/acceptance-report.md; the trial (task 1.7) has not run and is an open todo for the owner. On `accept one-session-discovery`: add evidence/acceptance.md, merge the close PR after the local gates, then the docs stage if owed, the archive and the close-out.
 
 ## Prompt
-On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: run the close of openspec/changes/one-session-discovery from handover.md.
+On feature/one-session-discovery: Start on sonnet. Act as the roadmap lead: accept one-session-discovery per the owner's answer, from handover.md.
