@@ -508,6 +508,12 @@ probes:
   - probe: "this app will run on our low-code platform: choose how the repository is built, not how strict its checks are"
     expect: development-style
     near_miss_of: assurance-profile
-  # platform-realisation (task 4.1): the positive probe; the near misses are task 4.3's.
+  # platform-realisation (tasks 4.1 and 4.3): one positive and two near misses.
   - probe: "I fixed the form on screen in Appsmith: capture it into git before you add the new field"
     expect: platform-realisation
+  - probe: "my Appsmith and NocoDB app is built: which phase of the low-code path comes next, and may we move to engineered?"
+    expect: development-style
+    near_miss_of: platform-realisation
+  - probe: "write a Playwright test that changes a value in the Appsmith form on screen and checks it is saved"
+    expect: ui-testing
+    near_miss_of: platform-realisation

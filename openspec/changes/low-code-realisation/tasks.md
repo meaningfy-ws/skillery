@@ -92,7 +92,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Files: `PS/references/{appsmith,nocodb}.md`, `PS/references/n8n.md`, `PS/assets/platform.toml`
   Steps: from `EV/roundtrip.md` only: mechanism, versions, hand steps, what the agent may change
   as files. Done when: every claim traces to a row of the trial.
-- [ ] 4.3 Add ownership and trigger probes · D-1
+- [x] 4.3 Add ownership and trigger probes · D-1
   Files: `tests/ownership.yaml`, `tests/trigger_probes.yaml`
   Steps: capability `platform-realisation`; one positive probe, near misses for `development-style`
   and `ui-testing`. Done when: `make lint` and the probe tests pass.
@@ -106,15 +106,15 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 5. Stage 5: the user page and the trial
 
-- [ ] 5.1 Write the first-use page · DEC-9
+- [x] 5.1 Write the first-use page · DEC-9
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc`, `docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc`, `docs/modules/ROOT/nav.adoc`
   Steps: what to have (instances, keys, `gitleaks`), the first sentence to say, what the status block
   means, how to recreate from git, what git does not hold. No command the reader must compose.
   Done when: `make build-docs` passes and a reader who has not seen the change follows it.
-- [ ] 5.2 Record the change · DEC-1
+- [x] 5.2 Record the change · DEC-1
   Files: `CHANGELOG.md`, `README.md`
   Steps: an Unreleased entry; the skill's row. Done when: `make lint` passes.
-- [ ] 5.3 Move the scenarios · D-12
+- [x] 5.3 Move the scenarios · D-12
   Files: `tests/features/platform-realisation.feature`, `tests/features/development-styles.feature`
   Steps: move `features/platform-realisation.feature`; put the scenarios of
   `features/development-styles.feature` into `tests/features/development-styles.feature`, replacing
@@ -146,12 +146,12 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 3.4
 - [x] 4.1
 - [x] 4.2
-- [ ] 4.3
+- [x] 4.3
 - [x] 4.4
 - [x] 4.5
-- [ ] 5.1
-- [ ] 5.2
-- [ ] 5.3
+- [x] 5.1
+- [x] 5.2
+- [x] 5.3
 - [ ] 5.4
 
 ## Verification
