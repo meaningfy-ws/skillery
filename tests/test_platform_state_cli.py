@@ -181,6 +181,17 @@ def test_a_load_that_left_a_workflow_inactive_exits_1_and_names_it(shell):
     assert (code, "left inactive: record-loan" in out) == (1, True)
 
 
+def test_load_prints_the_notes_of_an_adapter(shell, monkeypatch):
+    shell.captured().change(nodes=4)
+    apply = shell.n8n.apply
+    note = "workflow record-loan could not be activated: n8n answered 400"
+    monkeypatch.setattr(shell.n8n, "apply", lambda *args: models.Report(apply(*args).applied, (note,)))
+
+    code, out, _ = shell.run("load", "--target", "main", "--yes-live", "main")
+
+    assert (code, note in out) == (0, True)
+
+
 def test_a_missing_gitleaks_exits_2(shell):
     code, *_ = shell.run("capture", "--target", "main", gate=FakeGate(models.PlatformError("install gitleaks")))
 
