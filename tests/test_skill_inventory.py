@@ -511,7 +511,8 @@ def test_bundle_page_omits_empty_sections(tmp_path):
 
 def test_chooser_lists_every_bundle_with_requirements(tmp_path):
     text = _bundle_outs(tmp_path)[_CHOOSER]
-    assert "| xref:bundles/top/index.adoc[`top`]\n| Top.\n| `mid`\n| —\n" in text
+    # as on the bundle's page: core leads, although no bundle declares it
+    assert "| xref:bundles/top/index.adoc[`top`]\n| Top.\n| `meaningfy-core`, `mid`\n| —\n" in text
     assert "| xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]\n| The basics.\n| —\n| by-name\n" in text
     assert "b_top --> b_mid" in text
     assert "\n// GENERATED: by `make skill-inventory`" in text
@@ -657,7 +658,7 @@ def test_an_optional_need_shows_in_both_bundle_tables(tmp_path, monkeypatch):
     (repo / "README.md").write_text("<!-- GENERATED:bundle:table -->\n<!-- /GENERATED -->\n", encoding="utf-8")
     outs = dict(skill_inventory._outputs(repo))
     assert "| Only a mod. | optional: `top`, for records |" in outs["README.md"]
-    assert "| Only a mod.\n| optional: `top`, for records\n" in outs[_CHOOSER]
+    assert "| Only a mod.\n| `meaningfy-core`; optional: `top`, for records\n" in outs[_CHOOSER]
 
 
 def test_an_optional_dependency_is_marked(tmp_path):

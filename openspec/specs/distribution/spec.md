@@ -6,7 +6,9 @@ How the catalogue ships to Claude Code from one set of sources: one `VERSION` an
 tree through `make bundles`, under a drift gate; `AGENTS.md` stays canonical, frontmatter strict
 YAML and skill bodies CLI-agnostic; external dependencies are registered once; and the retired
 second distribution stays out, checked by lint, until an EPIC revives it.
+
 ## Requirements
+
 ### Requirement: Single version source
 The repository SHALL contain a root `VERSION` file as the only source of version truth. The
 bundle renderer SHALL write its value into the Claude `marketplace.json` `metadata.version`, every
@@ -141,8 +143,8 @@ a repository: the shared git-hook config and the Claude Code agent-hook bindings
 
 ### Requirement: Skill bodies are CLI-agnostic
 Skill bodies SHALL be CLI-agnostic, or any residual CLI-specific operational reference (e.g. a
-`/opsx:`-style command form or a `.claude/` path) SHALL be neutralised to CLI-agnostic phrasing or
-recorded as a known cosmetic gap.
+`/openspec-*` command such as `/openspec-apply-change`, or a `.claude/` path) SHALL be neutralised to
+CLI-agnostic phrasing or recorded as a known cosmetic gap.
 
 #### Scenario: A behavioural skill references a CLI-specific command form
 - **WHEN** a skill body names a command or path in a CLI-specific form
@@ -171,11 +173,11 @@ single hierarchy: `README.md` (front door) → `docs/modules/ROOT/pages/environm
   `README.md`) and leads to `docs/modules/ROOT/pages/environment/setup.adoc`
 
 ### Requirement: One neutral bundle manifest
-The repository SHALL define every bundle once, in the root `bundles.yaml`, as an ordered list of
-bundles each carrying exactly `name`, `description`, `skills` (names of `skills/` directories) and
-`agents` (stems of `agents/*.md` files), plus top-level `name`, `owner` and `description`; no other
-file SHALL define bundle membership. Every bundle list SHALL be rendered from or read from
-`bundles.yaml`, and an unknown or missing key SHALL fail validation.
+The repository SHALL define every bundle once, in the root `bundles.yaml`, as an ordered list of bundles
+each carrying `name`, `description`, `skills`, `agents` and `audience`, optionally `requires` and `mods`,
+and no other key, plus top-level `name`, `owner` and `description`; no other file SHALL define bundle
+membership. Every bundle list SHALL be rendered from or read from `bundles.yaml`, and an unknown or
+missing key SHALL fail validation.
 
 #### Scenario: A bundle is declared once
 - **WHEN** a contributor adds, moves or removes a skill or agent from a bundle
@@ -186,6 +188,11 @@ file SHALL define bundle membership. Every bundle list SHALL be rendered from or
 - **WHEN** `bundles.yaml` carries an unknown key, lacks a bundle `description`, or repeats a bundle
   name
 - **THEN** `make validate` fails and names the key or bundle
+
+#### Scenario: The values of a bundle's keys
+- **WHEN** a contributor fills in a bundle's keys
+- **THEN** `skills` holds names of `skills/` directories, `agents` holds stems of `agents/*.md` files,
+  and `audience` is `technical`, `business` or `all`
 
 ### Requirement: Skills and agents are installed from their single source
 Skills SHALL be installed from `skills/` and agents from `agents/`; the repository SHALL NOT contain
@@ -435,4 +442,3 @@ how a person sees which descriptions are missing, and which setting raises it (D
 #### Scenario: Skills do not fire on a smaller model
 - **WHEN** a person works on a model with a 200,000-token context and looks in the guide for why a skill does not fire
 - **THEN** the guide names `skillListingBudgetFraction` and the command that lists the hidden descriptions
-
