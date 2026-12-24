@@ -5,28 +5,29 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 1. Stage 1: the baseline and the round-trip trial
 
-- [ ] 1.1 Commit the trial case, then its two baselines on 5.2.0 · D-11 · DEC-10
+- [x] 1.1 Commit the trial case, then its two baselines on 5.2.0 · D-11 · DEC-10
   Files: `EV/cases.md`, `EV/measure.md`
   Steps: the case first, neutral, naming no style, in its own commit; then one engineered run to a
   running application and one `low-code` run to its stop, each counted as D-11.
-  Keep: the case unchanged afterwards. Done when: two rows exist before any `PS` file.
-- [ ] 1.2 Add disposable instances and the fixtures · D-5 · D-12
+  Keep: the case unchanged afterwards. Done when: the `low-code` row exists and the engineered row
+  is the named task 2.0 (D-3 of the delivery decisions).
+- [x] 1.2 Add disposable instances and the fixtures · D-5 · D-12
   Files: `tests/platform/compose.yaml`, `tests/platform/fixtures.py`, `Makefile`
   Steps: two instances of each platform, pinned versions, throwaway secrets from the environment;
   `fixtures.py` builds D-5's wired fixture on A; target `platform-roundtrip` (runs 3.4's check).
   Keep: `make test` collects nothing here. Done when: both instances start and A holds the fixtures.
-- [ ] 1.3 Try the n8n round trip · D-5 · DEC-4
+- [x] 1.3 Try the n8n round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: candidates in order; record commands, volatile fields, lost settings, what can be changed
   as files. Keep: fixture data only. Done when: a row with the candidate chosen, or `none`.
-- [ ] 1.4 Try the Appsmith round trip · D-5 · DEC-4
+- [x] 1.4 Try the Appsmith round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: as 1.3; also whether the edition offers Git sync. Done when: the Appsmith row exists.
-- [ ] 1.5 Try the NocoDB round trip · D-5 · DEC-4
+- [x] 1.5 Try the NocoDB round trip · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: as 1.3; check views, links and select options one by one. Done when: the NocoDB row exists,
   and the lead has logged it.
-- [ ] 1.6 Try the three wired together · D-4a · D-5 · DEC-4
+- [x] 1.6 Try the three wired together · D-4a · D-5 · DEC-4
   Files: `EV/roundtrip.md`
   Steps: load all three into B with new ids filled; record every place an id or address occurs.
   Done when: the page reads rows and the button's workflow writes one on B, and the lead has logged
@@ -34,6 +35,9 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 2. Stage 2: the state tool without platforms
 
+- [x] 2.0 Finish the engineered baseline row (D-11)
+  Files: `EV/measure.md`
+  Done when: the engineered row holds its measured figures or its capped stop.
 - [ ] 2.1 Write the snapshot model and normalisation · D-3 · D-4
   Files: `T/models.py`, `T/port.py`, `tests/test_platform_state_models.py`
   Steps: tests first: stable bytes on reordered input, digest, duplicate name refused, placeholders
@@ -124,12 +128,13 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## Roadmap
 
-- [ ] 1.1
-- [ ] 1.2
-- [ ] 1.3
-- [ ] 1.4
-- [ ] 1.5
-- [ ] 1.6
+- [x] 1.1
+- [x] 1.2
+- [x] 1.3
+- [x] 1.4
+- [x] 1.5
+- [x] 1.6
+- [x] 2.0
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3
