@@ -71,6 +71,9 @@ jobs:
       - name: Bindings check
         run: make check-bindings
 
+      - name: Style check
+        run: make check-style
+
   artefacts:
     name: Artefact checks
     # Pull requests only: the checks compare against the target branch.
