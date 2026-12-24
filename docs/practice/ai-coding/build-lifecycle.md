@@ -24,6 +24,16 @@ workflow.
 
 ---
 
+## Layers and styles
+
+There are two layers: **discovery** settles what to build with a business user, and **realisation**
+builds and keeps it, as code or as configuration on a low-code platform. The lifecycle narrated
+here is **engineered realisation**. A repository takes one of three development styles:
+`engineered`, `prototype-first` or `low-code`. Their phases and the passage between them are
+[`development-style`](../../../skills/development-style/SKILL.md)'s.
+
+---
+
 ## 1. Two nested altitudes
 
 Work is shaped at two nested altitudes. The **PROJECT tier** runs once, up front, human-led. The

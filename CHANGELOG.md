@@ -12,6 +12,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- Development styles: a repository takes `engineered`, `prototype-first` or `low-code` at setup
+  (new skill `development-style`, `--style` on the scaffold, checked by `make check-all`), and
+  `product-discovery` now ends in a fate decision: discard, promote or drop.
+
 ## [5.1.0] - 2026-12-23
 
 The documentation is now a website, <https://meaningfy-ws.github.io/skillery/>, published by each

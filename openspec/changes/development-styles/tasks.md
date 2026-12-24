@@ -73,7 +73,7 @@ a root folder.
   Files: `docs/rules/P-0013 *.md`
   Steps: `rules.py update`, never a hand edit; `rules.py lint`.
   Keep: `do`, strength. Done when: `load --activity coding` prints it and lint adds no error.
-- [ ] 3.4 Name layers and styles in the docs · DEC-1 · small 0
+- [x] 3.4 Name layers and styles in the docs · DEC-1 · small 0
   Files: `docs/practice/ai-coding/build-lifecycle.md`, `README.md`, `CHANGELOG.md`
   Steps: one short section pointing to the skill; a README row; a CHANGELOG line.
   Keep: the lifecycle's steps. Done when: `make validate` passes.
@@ -86,7 +86,8 @@ a root folder.
 
 - [x] 1.1, 1.2, 1.3, 1.4, 1.5
 - [x] 2.1, 2.2, 2.3, 2.4, 2.5
-- [ ] 3.1, 3.2, 3.3, 3.4, 3.5
+- [x] 3.1, 3.2, 3.3, 3.4
+- [ ] 3.5
 
 ## Verification
 
