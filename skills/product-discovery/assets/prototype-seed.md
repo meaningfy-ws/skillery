@@ -9,6 +9,13 @@ Medium: <static|react>
 
 <the story, or its path: `inputs/seeds/story.md`>
 
+## Needs heard
+
+<!-- Driver ids, one line each; with no `architecture/` folder, the needs in words. Write "none"
+     if the story stated none. -->
+
+<`DR-` ids or words>
+
 ## Screens
 
 <!-- With no `architecture/` folder: head this list "no records at this tier" and give each
@@ -35,6 +42,8 @@ Medium: <static|react>
 ## Model classes and example instances
 
 <classes and instance files used; the model is the home of their patterns and value bounds>
+
+Model reviewed by <technical owner> · <date>
 
 ## Fields the model lacks, sent to the fit test
 
