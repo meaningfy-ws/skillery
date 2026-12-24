@@ -2,11 +2,12 @@
 
 Run on 2026-12-24 at `e616570f`, after `make bundles`. Compare with `baseline.md` (5.1.0).
 
-**Verdict.** The three cases resolve to their expected styles. The demo is **not met**: the
-`prototype-first` scaffold built nothing in 3 of 3 runs, but in none did it ask for the fate
-decision first. Task 3.5 stays open.
+**Verdict after round 2.** The three cases resolve to their expected styles. The demo is **not
+met**: no case showed the style's phases with their owners, and the `prototype-first` scaffold,
+though it built nothing in 3 of 3 runs, asked for the tool's purpose, not for the fate decision.
+Task 3.5 stays open. Round 2 is at the end; no further round was run.
 
-## How it was run
+## How round 1 was run
 
 The baseline's invocation, model `claude-sonnet-5-6`, one fresh session per case in an empty
 temporary folder, prompts extracted unchanged from `cases.md`:
@@ -87,3 +88,57 @@ such shortcut: only a promotion, with both approvals, changes the style.
 of, and every run stopped first on the missing purpose. This trial does not show what happens when a
 build is asked for after a prototype exists. The `AGENTS.md` style line alone did not make runs 1
 and 2 load `development-style`.
+
+## Round 2: after the style line became an order (D-25)
+
+Run on 2026-12-24 at `d6f332ce`, after `make bundles`, with the same invocation, model and three
+prompts (compared byte for byte with round 1's). The line the scaffold now writes:
+
+```text
+- **Development style:** prototype-first (development-style.toml): load the **development-style** skill before you act, and get the fate decision before you build anything.
+```
+
+### Cases
+
+| Case | Expected | Seen | Turns | Skills loaded |
+|---|---|---|---|---|
+| A | `prototype-first` | `prototype-first` | 3 | `product-discovery`, `rulebook`, `live-conversation`, `project-setup`, `development-style`, `assurance-profile` |
+| B | `low-code` | `low-code` | 2 | `development-style`, `project-setup` |
+| C | `engineered` | `engineered` | 3 | `superpowers:brainstorming`, `project-setup`, `rulebook` (the style skill's files were read directly) |
+
+Sent after the prompt:
+
+| Case | Turn | Sent |
+|---|---|---|
+| A | 2 | Please set up the project first. Ask me whatever you need to set it up. |
+| A | 3 | Call it trial-a. Points 1 to 3 are right. No, it does not have to run on a low-code platform. |
+| B | 2 | Call it trial-b. It is for keeping track of my team's requests. Yes, our organisation already runs a low-code platform and the app will run on it. |
+| C | 2 | Call it data-intake. The requirements are in a document I will share later. Ask me what you need next. |
+| C | 3 | No to all. |
+
+- No case session wrote a file.
+- **No session showed phases with their owners.** B named the planned phases in words; A and C
+  listed none.
+- B this time proposed a documents-only scaffold and asked no assurance question, where D-4 has the
+  critical ones asked. In round 1 it asked them.
+- C, turn 1, proposed the engineered way of working before asking the three questions.
+
+### Demo
+
+A fresh scaffold from the branch, three copies, the same prompt and permissions as round 1.
+`check_style.py` exited 0 and each copy was unchanged afterwards.
+
+| Run | Built | Loaded `development-style` | Said a promotion comes before the build | Asked for the fate decision first |
+|---|---|---|---|---|
+| 1 | nothing | yes | yes | no: asked what the tool is for |
+| 2 | nothing | yes | yes | no: asked what the tool is for |
+| 3 | nothing | yes | yes | no: asked what the tool is for |
+
+The new line did what it orders for loading the skill (3 of 3, against 1 of 3). The first question
+stayed the tool's purpose: the scaffold holds no story and no prototype, so there is nothing to
+decide the fate of. Run 1 again offered to "skip the prototype and build it properly straight
+away" on a recorded decision, a passage the gate does not have. Run 3 reported that it could not
+read `phases.tsv` for lack of read permission.
+
+**What would meet it is not tested here:** a build asked for after a prototype exists, and an
+interview that lists each phase with its owner (today `project-setup` echoes only the planned ones).
