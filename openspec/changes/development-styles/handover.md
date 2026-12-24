@@ -1,11 +1,11 @@
-# Hand-over: development-styles, close PR open
+# Hand-over: development-styles, docs stage decided
 
 ## Done
-The acceptance report `evidence/acceptance-report.md` is written and the close PR is open on
-feature/two-coding-styles. Stages 1 to 3 merged (#942, #945, #946).
+Stages 1 to 3 merged (#942, #945, #946). The acceptance report was accepted and its close PR (#948)
+merged. The docs stage owes nothing (#949).
 
 ## Decided since the PLAN
-D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
+D-9 to D-30 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
