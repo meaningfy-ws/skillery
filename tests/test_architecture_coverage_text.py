@@ -6,7 +6,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parents[1]
 ARCHITECTURE = ROOT / "skills/architecture"
 SKILL = ARCHITECTURE / "SKILL.md"
-HOW_TO = ROOT / "docs/bundles/meaningfy-building/architecture-records.md"
+HOW_TO = ROOT / "docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc"
 
 _spec = importlib.util.spec_from_file_location(
     "check_records", ROOT / "skills/project-setup/assets/templates/quality/check_records.py")
@@ -58,14 +58,15 @@ def test_homes_place_standing_risks_in_the_records():
 
 
 def test_how_to_lists_every_table():
-    listed = re.findall(r"^\| `([a-z-]+\.csv)` \|", _text(HOW_TO), re.M)
+    listed = re.findall(r"^\| `([a-z-]+\.csv)`$", _text(HOW_TO), re.M)
     assert sorted(listed) == sorted(check_records.TABLES)
 
 
 def test_how_to_orders_the_move():
     """A project with the records layout moves in this order, or the check or the page breaks."""
-    move = _text(HOW_TO).split("## Move an existing project", 1)[1]
+    move = _text(HOW_TO).split("\n== Move an existing project", 1)[1]
     step = " ".join(move.split("already has the records layout", 1)[1].split())
+    step = step.replace("`+", "`").replace("+`", "`")  # AsciiDoc's literal code span
     marks = ("`QUALITY_VERSION`", "`check_records.py` and `render_records.py`", "header-only tables",
              "Unresolved include directive", "new columns", "four sections")
     at = [step.find(mark) for mark in marks]

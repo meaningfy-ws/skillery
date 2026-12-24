@@ -1,6 +1,6 @@
 # External dependency register (rebundle-by-activity D-7): one entry per dependency the catalogue
 # references but does not ship. `make skill-inventory` renders the tables in
-# docs/development/external-dependencies.md and mcp-setup.md; `make validate` checks the fields.
+# docs/modules/ROOT/pages/development/external-dependencies.adoc and mcp-setup.adoc; `make validate` checks the fields.
 - name: superpowers
   kind: plugin
   summary: optional, for contributors (writing-skills, brainstorming, review and subagent harness skills); switch it off otherwise, since three wrappers in meaningfy-core carry the same skill names
@@ -198,7 +198,7 @@
   pin: 'unpinned: the deployed server version'
   provenance: MIT (Langfuse core), not reviewed
   used_by: rule-steward (`rules.py stats`)
-  claude_install: set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/environment/setup.md`)
+  claude_install: set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
   why: rule usage (loaded, cited, overridden, violated) for the weekly rule review
   hosting: self-hosted
 - name: Langfuse Claude Code plugin

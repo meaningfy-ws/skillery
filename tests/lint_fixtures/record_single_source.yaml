@@ -1,0 +1,17 @@
+# SY-2 fixture (architecture-as-docs INV-4, DEC-1): a record id is defined in its table, not typed again on a page.
+pass:
+  files:
+    architecture/modules/architecture/examples/decisions.csv: |
+      id,title
+      ADR-0001,t
+    docs/modules/ROOT/pages/a.adoc: |
+      ADR-0001 decides this.
+fail:
+  files:
+    architecture/modules/architecture/examples/decisions.csv: |
+      id,title
+      ADR-0001,t
+    docs/modules/ROOT/pages/a.adoc: |
+      == ADR-0001: one bundle
+  expect:
+    - {file: docs/modules/ROOT/pages/a.adoc, message: "defines the record id 'ADR-0001'"}

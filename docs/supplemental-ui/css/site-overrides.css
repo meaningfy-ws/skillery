@@ -1,0 +1,46 @@
+/*
+ * Brand tweaks loaded after the default UI's css/site.css (partials/head-meta.hbs).
+ * Do not name this file site.css: that would replace the default stylesheet.
+ */
+
+/* Brand the top navbar. Swap the colour for your project's primary brand colour. */
+.navbar {
+  background: #0e1f2f;
+}
+
+.navbar-brand .navbar-item {
+  color: #fff;
+  font-weight: 500;
+}
+
+/* Optional brand logo in the navbar (drop the file in supplemental-ui/img/). */
+.navbar .logo {
+  height: 2.25rem;
+  margin: 0 0.5rem;
+}
+
+/* The list of published versions (partials/header-content.hbs). */
+/* The default UI's display: flex on navbar items would otherwise override `hidden`. */
+.navbar .versions[hidden] {
+  display: none;
+}
+
+.navbar .versions summary {
+  cursor: pointer;
+}
+
+.navbar .versions ul {
+  position: absolute;
+  top: 100%;
+  right: 0;
+  z-index: 10;
+  margin: 0;
+  padding: 0.5rem 1rem;
+  list-style: none;
+  background: #fff;
+}
+
+/* Match in-page links to the brand accent. */
+.doc a {
+  color: #1565c0;
+}

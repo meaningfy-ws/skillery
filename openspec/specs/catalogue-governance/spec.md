@@ -79,24 +79,24 @@ The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC 
 
 #### Scenario: One checklist
 - **WHEN** a contributor looks for what "done" means for a skill or agent change
-- **THEN** `AGENTS.md` and `CONTRIBUTING.md` both route to `docs/development/README.md` §9, and no other file carries a done or submission checklist for changes to this repository's skills and agents (`docs/practice/ai-coding/` defines the product-project Definition of Done and is out of scope)
+- **THEN** `AGENTS.md` and `CONTRIBUTING.md` both route to `docs/modules/ROOT/pages/development/index.adoc` §9, and no other file carries a done or submission checklist for changes to this repository's skills and agents (`docs/modules/ROOT/pages/practice/ai-coding/` defines the product-project Definition of Done and is out of scope)
 
 ### Requirement: The Definition of Done is one checklist
-The Definition of Done SHALL exist as exactly one checklist, in `docs/development/README.md` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.
+The Definition of Done SHALL exist as exactly one checklist, in `docs/modules/ROOT/pages/development/index.adoc` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.
 
 #### Scenario: The checklist matches the tooling
 - **WHEN** the Definition of Done names a command
 - **THEN** that command is a `make` target that exists
 
 ### Requirement: External skills are referenced, vendored only with provenance
-External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/development/governance.md` and checked by the Definition of Done. A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.
+External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/modules/ROOT/pages/development/governance.adoc` and checked by the Definition of Done. A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.
 
 #### Scenario: A vendored skill carries provenance
 - **WHEN** a reviewer finds a skill under `skills/` whose content originates outside Meaningfy
 - **THEN** it carries a provenance note naming source, commit, licence and date, or the review rejects it
 
 ### Requirement: Agents conform to the agent authoring standard
-Every `agents/<name>.md` SHALL conform to the agent standard in `docs/development/agent-template.md` — its closed
+Every `agents/<name>.md` SHALL conform to the agent standard in `docs/modules/ROOT/pages/development/agent-template.adoc` — its closed
 frontmatter contract (including a declared `type` of `delegated`, `lead` or `scheduled`), its body cap,
 its `## Dispatch contract` section with the labels **Input**, **Output**, **Side effects** and
 **Refuses**, its `## Report` section stating how the agent reports back, and CLI-agnostic body text — and the validator SHALL reject any agent that does not.
@@ -223,15 +223,15 @@ validation, for a `procedure` skill too; listed skills are held to the lower cap
 
 ### Requirement: Authoring guidance has one home
 
-Step-by-step authoring guidance for this repository SHALL live in `docs/development/creating-skills.md` as
+Step-by-step authoring guidance for this repository SHALL live in `docs/modules/ROOT/pages/development/creating-skills.adoc` as
 Meaningfy deltas plus citations of the adopted methods. `CONTRIBUTING.md` SHALL be a short entry page
-that links to that guide and to the Definition of Done. `docs/development/agent-skills-spec.md` SHALL cite the
+that links to that guide and to the Definition of Done. `docs/modules/ROOT/pages/development/agent-skills-spec.adoc` SHALL cite the
 agentskills.io specification and carry only skillery's field notes.
 
 #### Scenario: A contributor opens CONTRIBUTING.md
 
 - **WHEN** a contributor reads `CONTRIBUTING.md`
-- **THEN** it links to `docs/development/creating-skills.md` and to `docs/development/README.md` §9, and holds no
+- **THEN** it links to `docs/modules/ROOT/pages/development/creating-skills.adoc` and to `docs/modules/ROOT/pages/development/index.adoc` §9, and holds no
   authoring steps of its own
 
 #### Scenario: Boundary and related skills are described correctly
@@ -273,15 +273,15 @@ A hand-off that would break one of these rules SHALL be reworded as
 - **THEN** it is reworded as "related" or the skill is moved, and no requirement is added to hide a cycle
 
 ### Requirement: The development method has one home
-The skillery development method SHALL have one home, `docs/development/`, covering how to build skills
+The skillery development method SHALL have one home, `docs/modules/ROOT/pages/development/`, covering how to build skills
 and agents, governance, the catalogue model and how to work in this repository; its entry point is
-`docs/development/README.md`. `AGENTS.md`, the README's Develop door and `CONTRIBUTING.md` SHALL point
+`docs/modules/ROOT/pages/development/index.adoc`. `AGENTS.md`, the README's Develop door and `CONTRIBUTING.md` SHALL point
 to that entry point and restate nothing. The method SHALL NOT be a skill, SHALL be in no bundle and
 SHALL never be installed.
 
 #### Scenario: A contributor looks for how to write a skill
 - **WHEN** a contributor follows the Develop door of the README or the pointer in `AGENTS.md`
-- **THEN** they reach `docs/development/README.md`, which lists the authoring guide, the templates,
+- **THEN** they reach `docs/modules/ROOT/pages/development/index.adoc`, which lists the authoring guide, the templates,
   governance and the catalogue model in the same folder
 
 ### Requirement: An installed skill links nothing outside its own folder
@@ -290,7 +290,7 @@ own folder. A skill SHALL state a fact itself or name the skill that owns it. Va
 otherwise.
 
 #### Scenario: A skill links into the repository's docs
-- **WHEN** a skill's file links to `../../docs/<page>.md`
+- **WHEN** a skill's file links to `../../docs/modules/ROOT/pages/<page>.adoc`
 - **THEN** `make validate` fails, naming the file and the link
 
 ### Requirement: Only the agreed top-level folders exist
@@ -324,7 +324,7 @@ CLI entry point, and both paths SHALL produce the same run note.
 The catalogue SHALL have a fifth artifact type, **Mod**, home `mods/<name>/`: a Claude Code hooks
 module that observes session events, displays state and runs commands a person could type. A mod
 SHALL carry no method: no rule text, threshold or phase list that a skill owns; it SHALL read such
-facts from skill assets (DEC-2, DEC-6). `docs/development/governance.md` and the `AGENTS.md` type
+facts from skill assets (DEC-2, DEC-6). `docs/modules/ROOT/pages/development/governance.adoc` and the `AGENTS.md` type
 table SHALL list the type and its rule.
 
 #### Scenario: A threshold written into a mod
@@ -423,7 +423,7 @@ zero or several bundles or without its file (D-25).
 The catalogue SHALL have a sixth artifact type, **Quality check**, home `quality/`: an executable
 rule file or a tool configuration that projects fetch and run. A quality check SHALL carry no rule
 text of its own: what it enforces and why SHALL stay with the skill that owns the rule, and the
-check SHALL name that owner. `docs/development/governance.md`, the `AGENTS.md` type table and
+check SHALL name that owner. `docs/modules/ROOT/pages/development/governance.adoc`, the `AGENTS.md` type table and
 `CLAUDE.md` SHALL name six types (harden-checks-and-tests DEC-4, design D-36).
 
 #### Scenario: A Semgrep rule that explains its own standard

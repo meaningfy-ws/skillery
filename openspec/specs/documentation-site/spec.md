@@ -7,7 +7,7 @@ release.
 ### Requirement: The docs folder is published as it is
 The documentation site SHALL be built from `docs/` by MkDocs as configured in `mkdocs.yml`, with no
 hand-written navigation. A link to a file outside `docs/`, or to a page left out of the site, SHALL
-lead to that file on GitHub at the built commit. The home page SHALL be `docs/index.md`, whose role
+lead to that file on GitHub at the built commit. The home page SHALL be `docs/modules/ROOT/pages/index.adoc`, whose role
 list is generated from `bundles.yaml`.
 
 #### Scenario: A link leaves the docs folder

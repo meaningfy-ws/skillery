@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:bf40a6d0b7233ccbb2a2aae94c1cb4a5bd783c3bd1b267925b1d42343cbb1b5b; edit the use case -->
+<!-- generated from architecture/use-cases/sales-assistant/spec.md sha256:272b0b99363f3672f4d734df754928094f80f1aef8a19cac574550bde197fce2; edit the use case -->
 # UC-W7 Sales assistant
 
 ## Purpose
@@ -50,7 +50,7 @@ in the Gherkin Examples table.
 **Slices:**
 
 1. Daily grooming from Claude Desktop with the scheduler: covered (`sales-operations` called by the
-   scheduled tasks; see `docs/bundles/meaningfy-sales/sales-agent.md`).
+   scheduled tasks; see `docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc`).
 2. The interactive mode (account review and email drafting on request): covered (`sales-agent` in a
    human session).
 3. Server deployment (OpenClaw): planned as a named follow-up of `add-sales-bundle`, no change yet.

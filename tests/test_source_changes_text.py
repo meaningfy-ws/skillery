@@ -14,7 +14,7 @@ SETUP = "skills/project-setup/SKILL.md"
 INTERVIEW = "skills/project-setup/references/interview.md"
 MODERNIZING = "skills/project-setup/references/modernizing-existing-projects.md"
 AGENTS_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
-NAVIGATOR = "docs/bundles/meaningfy-navigator/navigator.md"
+NAVIGATOR = "docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc"
 USE_CASE = "architecture/use-cases/conceptual-modeller-and-ontology-engineer/spec.md"
 
 

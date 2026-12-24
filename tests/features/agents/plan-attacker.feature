@@ -1,4 +1,4 @@
-# Traces to: agents/plan-attacker.md (Dispatch contract, Report); skills/epic-planning step 7; docs/development/agent-template.md; DEC-7, D-12; spec role-inventory (Opponent roles have named agents).
+# Traces to: agents/plan-attacker.md (Dispatch contract, Report); skills/epic-planning step 7; docs/modules/ROOT/pages/development/agent-template.adoc; DEC-7, D-12; spec role-inventory (Opponent roles have named agents).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: plan-attacker attacks one PLAN as the planner's opponent and reports where it breaks
   The plan attacker is the planner's opponent: read-only, it did not write the PLAN, and it reports

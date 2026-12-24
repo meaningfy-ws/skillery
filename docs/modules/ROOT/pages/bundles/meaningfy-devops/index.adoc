@@ -1,0 +1,159 @@
+= meaningfy-devops
+
+// GENERATED:bundle:summary
+
+The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
+
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+
+// /GENERATED
+
+== What it is for
+
+Operating Meaningfy's servers and stacks with an agent (xref:bundles/meaningfy-devops/devops-agents.adoc[the devops agents]).
+
+== What you can do
+
+* Change, deploy, resize or retire a server or stack, with a consent card before anything is applied.
+* Check the fleet every day and answer alerts at night.
+* Get a second reading of an infrastructure change before it runs or merges.
+
+// GENERATED:bundle:install
+
+== Install
+
+Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`], xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`].
+
+First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
+In Claude Code:
+
+----
+/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-consulting@meaningfy-skillery
+/plugin install meaningfy-devops@meaningfy-skillery
+----
+
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.
+
+=== External skills of the bundles it needs
+
+|===
+| Dependency | What it is | Install
+
+| *wondel-ai-skills/meaningfy-consulting*
+| strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes+`
+
+| *wondel-ai-skills/meaningfy-core*
+| technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
+|===
+
+// /GENERATED
+
+== Prerequisites
+
+Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session (xref:bundles/meaningfy-devops/devops-agents.adoc[the devops agents]). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/references/change-shapes.md[`change-shapes.md`]): install OpenSpec, which needs Node 22.20 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@2.4.2`
+
+// GENERATED:bundle:verify
+
+== Verify
+
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+
+// /GENERATED
+
+== First use
+
+Check out `infrastructure-stacks` with `cloud-infrastructure` beside it, unlock your Vaultwarden session, start Sandu in `infrastructure-stacks` and say what you need:
+
+----
+claude --agent meaningfy-devops:devops-engineer
+----
+
+Nothing is applied until you answer yes on the consent card. The full steps are in xref:bundles/meaningfy-devops/devops-agents.adoc#interactive-sessions-devops-engineer[the devops agents].
+
+== Worked examples
+
+|===
+| To | Type | What happens
+
+| Change a stack
+| to Sandu: `+<stack> ran out of memory last night and took the server down. Make it not happen again.+`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/SKILL.md[`infrastructure-operations`] reads the state, proposes a plan, dry-runs it and waits for your yes on the consent card.
+
+| Run the daily check-up by hand
+| `+claude --agent meaningfy-devops:ops-watch "daily check-up"+`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/ops-watch.md[`ops-watch`] checks the fleet and reports; it needs what xref:bundles/meaningfy-devops/devops-agents.adoc#the-unattended-watch-ops-watch[its runtime contract] lists.
+
+| Get a second reading
+| nothing: for a non-trivial change the engineer asks for it
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/infra-reviewer.md[`infra-reviewer`] reads the plan, and again the branch, and its report is posted on the pull request before you decide to merge.
+|===
+
+// GENERATED:bundle:reference
+
+== Skills
+
+A *typed only* skill runs when you type its name; the agent never starts it on its own.
+
+|===
+| Skill | What it does | Typed only
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/SKILL.md[`infrastructure-operations`]
+| Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, retire a service, read a terraform plan or write an ansible role; gives the safe-change protocol with its consent card and the standard templates.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/stack-operations/SKILL.md[`stack-operations`]
+| Use when deploying or changing a Docker Compose stack in the stacks repository ("deploy a stack", "roll back", "upgrade postgres"); holds the per-stack minimum and the health-gated deploy.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/service-reliability/SKILL.md[`service-reliability`]
+| Use when someone asks "is everything ok" about Meaningfy's servers, runs the daily check-up, says an alert fired or the site is down, opens an incident, writes a postmortem or checks a backup; holds the monitoring, incident and backup standards.
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-security/SKILL.md[`infrastructure-security`]
+| Use when someone joins or leaves, a secret is rotated or used, or a port may be exposed on Meaningfy infrastructure: access, secrets, exposure rules.
+| —
+|===
+
+== Agents
+
+|===
+| Agent | Type | What it does
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/devops-engineer.md[`devops-engineer`]
+| `lead`
+| Sandu the devops engineer changes the infrastructure with a non-devops person, asking consent by card.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/ops-watch.md[`ops-watch`]
+| `scheduled`
+| Petrica the infra operator watches the infrastructure unattended: runs the daily check-up and answers alerts with allow-listed operations.
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/infra-reviewer.md[`infra-reviewer`]
+| `delegated`
+| Lilia the infrastructure reviewer reviews one infrastructure plan or PR and reports findings and blast radius; read-only.
+|===
+
+== Workflows
+
+|===
+| Workflow | Skill | Lead | Phases
+
+| DevOps
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/SKILL.md[`infrastructure-operations`]
+| `devops-engineer`
+| read → triage → check → plan → dry-run → card → apply → verify → record
+|===
+
+// /GENERATED
+
+== Way of working
+
+* *A change you ask for*: link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/devops-engineer.md[`devops-engineer`] follows link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/SKILL.md[`infrastructure-operations`] from reading the state to recording what was done, using link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/stack-operations/SKILL.md[`stack-operations`] for stacks and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-security/SKILL.md[`infrastructure-security`] for access and secrets.
+* *A second reading*: link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/infra-reviewer.md[`infra-reviewer`] reviews the change before it runs or merges.
+* *While nobody is there*: link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/ops-watch.md[`ops-watch`] runs the daily check-up and answers alerts with link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/service-reliability/SKILL.md[`service-reliability`]; xref:bundles/meaningfy-devops/devops-agents.adoc#the-unattended-watch-ops-watch[setting up the watch].
+
+Runbooks for your servers and stacks live in the infrastructure repositories, not here. How this bundle chains with the others is in xref:practice/index.adoc[working across bundles].

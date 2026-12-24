@@ -51,7 +51,7 @@ developer's consent.
 A defect or a request comes in through `.github/ISSUE_TEMPLATE/` (defect, request); it leaves as a
 trigger probe in `tests/trigger_probes.yaml`, a fix in the owning skill, a scenario row in the
 agent's feature file, or an EPIC. Each EPIC ends with a retro note that becomes a skill change
-through the lessons loop (`docs/development/lessons-loop.md`).
+through the lessons loop (`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 
@@ -62,9 +62,9 @@ through the lessons loop (`docs/development/lessons-loop.md`).
 4. Archive and steward the living specs: released (`spec-stewardship`).
 5. Named leads for shaping, delivery, docs and release: released (`epic-planner`, `team-lead`,
    `technical-writer`, `release-manager`; change `named-workers-and-legal`).
-5. Repository standard, delivery and release: released (`project-setup`, `ci-cd-delivery`,
+6. Repository standard, delivery and release: released (`project-setup`, `ci-cd-delivery`,
    `meaningfy-release`).
-6. Conventions every step uses: released (`meaningfy-git-workflow`, `guardrails`,
+7. Conventions every step uses: released (`meaningfy-git-workflow`, `guardrails`,
    `technical-writing` in `meaningfy-core`).
 
 **Open Points:**

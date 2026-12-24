@@ -18,11 +18,11 @@ owner by id and SHALL NOT restate the rule (DEC-1, DEC-17).
 - **THEN** it cites the requirement's id, and the id resolves to exactly one entry in `requirements.yaml`
 
 #### Scenario: The handbook doc restates a rule
-- **WHEN** `docs/development/token-economy.md` gives the text of R1 instead of pointing to `guardrails`
+- **WHEN** `docs/modules/ROOT/pages/development/token-economy.adoc` gives the text of R1 instead of pointing to `guardrails`
 - **THEN** the catalogue test fails on the doc, and review rejects it under the single-source rule of `AGENTS.md`
 
 #### Scenario: The doc cites an unknown id
-- **WHEN** `docs/development/token-economy.md` cites `SK-13`
+- **WHEN** `docs/modules/ROOT/pages/development/token-economy.adoc` cites `SK-13`
 - **THEN** the catalogue test fails, naming the id
 
 ### Requirement: A catalogue entry says where it came from
@@ -47,7 +47,7 @@ file SHALL hold no check level and no enforced flag: those are lint-contract's r
 - **THEN** `tests/test_requirements_catalogue.py` fails, naming the id
 
 #### Scenario: A citation of an id with no entry
-- **WHEN** `docs/development/token-economy.md` cites `BU-6`, which has no entry
+- **WHEN** `docs/modules/ROOT/pages/development/token-economy.adoc` cites `BU-6`, which has no entry
 - **THEN** `tests/test_requirements_catalogue.py` fails on the dangling citation, naming `BU-6`
 
 ### Requirement: The four skill types are defined in the catalogue
@@ -84,7 +84,7 @@ No section SHALL be renumbered, and
 - **THEN** §5 holds R2 in that place, and the pointer still resolves
 
 ### Requirement: Skillery's method states the iteration contract
-`docs/development/README.md` SHALL state, as a principle, that every session has one goal and names
+`docs/modules/ROOT/pages/development/index.adoc` SHALL state, as a principle, that every session has one goal and names
 its goal, inputs, done condition, stop, output and next trigger; its Definition of Done SHALL ask
 that each session type a change describes states those six fields, and that where `tests/scenarios/`
 holds a scenario for a changed skill the pull request records its result, a run that spends on a

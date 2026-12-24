@@ -1,4 +1,4 @@
-# Traces to: agents/gate-runner.md (Dispatch contract, Report); skills/clarity-gate; skills/epic-planning (step 8); docs/development/agent-template.md; D-12, DEC-7; spec role-inventory (A gate run is dispatched by name); spec subagent-dispatch (A subagent starts fresh from a brief).
+# Traces to: agents/gate-runner.md (Dispatch contract, Report); skills/clarity-gate; skills/epic-planning (step 8); docs/modules/ROOT/pages/development/agent-template.adoc; D-12, DEC-7; spec role-inventory (A gate run is dispatched by name); spec subagent-dispatch (A subagent starts fresh from a brief).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: gate-runner scores a PLAN as the independent reader and reports the score and the gaps
   The gate-runner is gate run 1: read-only, it did not write the PLAN, and it reports the score

@@ -68,7 +68,7 @@ DEC-13, D-7).
 
 ### Requirement: The role and activity tables are rendered
 `make skill-inventory` SHALL render the activity table of `activity-tools.md` and the role table of
-`docs/development/agent-roles.md` from the inventory, and `make validate` SHALL fail when a rendered table
+`docs/modules/ROOT/pages/development/agent-roles.adoc` from the inventory, and `make validate` SHALL fail when a rendered table
 differs from it (DEC-12, D-7).
 
 #### Scenario: A table is edited by hand

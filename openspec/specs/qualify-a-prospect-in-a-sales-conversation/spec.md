@@ -1,4 +1,4 @@
-<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:d0f12e6bd99117b20e66a0ec3001439bab3ceefcb405f7c9ba736ddf46b10872; edit the use case -->
+<!-- generated from architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md sha256:f887d6f1449964f9c746144387a86b2bc0c6da93bd4dbf8b3bf2c2a0603523ab; edit the use case -->
 # UC-W10 Qualify a prospect in a sales conversation
 
 ## Purpose
@@ -63,7 +63,7 @@ The catalogue SHALL ensure that the prospect is assessed against the commercial 
 #### Scenario: UC-W10.MS Main success
 - **GIVEN** The notes or the transcript of the conversation exist, and the prospect is in Odoo. The commercial
   structure (UC-W12) gives the offer to qualify against; until it exists, the agent uses the services
-  catalogue `docs/practice/ai-sales/semantic-layer-services.md` and the engagement stages in
+  catalogue `docs/modules/ROOT/pages/practice/ai-sales/semantic-layer-services.adoc` and the engagement stages in
   `skills/semantic-consulting-coach/references/engagement-lifecycle.md`.
 - **WHEN** 1. The salesperson gives the notes or the transcript and names the prospect.
 - **AND** 2. The agent reads the prospect's history in Odoo and the company memory.

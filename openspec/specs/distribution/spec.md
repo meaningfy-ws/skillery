@@ -59,7 +59,7 @@ Templates SHALL use environment-variable placeholders for all credentials.
 ### Requirement: External dependencies are registered once
 Every external plugin, skill, and MCP server the catalogue references SHALL have one entry in the
 external dependency register `dependencies.yaml`, carrying its `claude_install` path. The
-dependency tables in `docs/environment/` SHALL be rendered from the register by
+dependency tables in `docs/modules/ROOT/pages/environment/` SHALL be rendered from the register by
 `make skill-inventory`, never edited by hand. The external dependencies themselves SHALL NOT be
 generated.
 
@@ -72,7 +72,7 @@ generated.
 - **THEN** `make validate` fails and names the entry
 
 ### Requirement: Claude install runbook
-`docs/environment/setup.md` SHALL present the Claude Code install path as a literal numbered
+`docs/modules/ROOT/pages/environment/setup.adoc` SHALL present the Claude Code install path as a literal numbered
 sequence of steps, where each step names exactly one runnable action — a copy-paste command block
 or a single external link — plus at most one line of rationale, and the sequence SHALL end with a
 verification step naming a command and its expected output. Each bundle, role or workflow SHALL
@@ -94,15 +94,15 @@ have a documented install path.
 
 ### Requirement: Version pins are linked from the runbook
 Version numbers and dependency pins SHALL be linked to their single
-source (`docs/environment/setup.md`) rather than restated in the runbook.
+source (`docs/modules/ROOT/pages/environment/setup.adoc`) rather than restated in the runbook.
 
 #### Scenario: Version pins are not duplicated in the runbook
 - **WHEN** a runbook step installs a versioned external dependency
-- **THEN** the step links to `docs/environment/setup.md` for the pinned version rather than
+- **THEN** the step links to `docs/modules/ROOT/pages/environment/setup.adoc` for the pinned version rather than
   restating the version number inline
 
 ### Requirement: Hook intent inventory
-The repository SHALL contain a committed `docs/development/` inventory as the single source of hook
+The repository SHALL contain a committed `docs/modules/ROOT/pages/development/` inventory as the single source of hook
 intent, with both a machine-readable form and a human-readable table visible in the repo structure.
 Each entry SHALL record intent, trigger, mechanism, phase, binding, and provenance, and a single
 intent MAY carry several bindings. Provenance SHALL be either a source skill or an imperative rule
@@ -110,7 +110,7 @@ in a binding (a MUST/NEVER rule in `CLAUDE.md`/`AGENTS.md`).
 
 #### Scenario: Inventory is the single source of hook intent
 - **WHEN** a hook intent exists
-- **THEN** it appears once in the committed `docs/development/` inventory with its mechanism,
+- **THEN** it appears once in the committed `docs/modules/ROOT/pages/development/` inventory with its mechanism,
   phase, and provenance, and the human-readable table is visible in the repo structure
 
 ### Requirement: Hook bindings are classified
@@ -158,17 +158,17 @@ documents SHALL link this rule rather than restate it.
 #### Scenario: Authoring rule has one home
 - **WHEN** a contributor looks up the target and the authoring habits for a change
 - **THEN** the canonical rule is in `AGENTS.md`, and other docs (`CREATING_SKILLS.md`,
-  `CONTRIBUTING.md`, `docs/environment/setup.md`, `README.md`) link to it without restating it
+  `CONTRIBUTING.md`, `docs/modules/ROOT/pages/environment/setup.adoc`, `README.md`) link to it without restating it
 
 ### Requirement: Installation documentation forms one hierarchy
 Installation documentation SHALL form a
-single hierarchy: `README.md` (front door) → `docs/environment/setup.md` (canon) →
-`docs/environment/setup.md` (runbook).
+single hierarchy: `README.md` (front door) → `docs/modules/ROOT/pages/environment/setup.adoc` (canon) →
+`docs/modules/ROOT/pages/environment/setup.adoc` (runbook).
 
 #### Scenario: Install entry is the canon
 - **WHEN** a reader sets out to install the catalogue
-- **THEN** the documented install path starts at `docs/environment/setup.md` (front door
-  `README.md`) and leads to `docs/environment/setup.md`
+- **THEN** the documented install path starts at `docs/modules/ROOT/pages/environment/setup.adoc` (front door
+  `README.md`) and leads to `docs/modules/ROOT/pages/environment/setup.adoc`
 
 ### Requirement: One neutral bundle manifest
 The repository SHALL define every bundle once, in the root `bundles.yaml`, as an ordered list of
@@ -388,7 +388,7 @@ skillery SHALL NOT ship, generate, test or document an opencode distribution.
 ### Requirement: A lint fails on opencode mentions
 A lint in `make validate` SHALL fail on every case-insensitive match of `opencode`, `dual-cli`, `dual cli`
 or `both CLIs`, in a tracked file's path or text, outside a closed allow-list of path prefixes
-(`openspec/`, `CHANGELOG.md`, `docs/environment/opencode-retired.md`, `docs/rules/`, the lint's
+(`openspec/`, `CHANGELOG.md`, `docs/modules/ROOT/pages/environment/opencode-retired.adoc`, `docs/rules/`, the lint's
 own file and its tests), SHALL skip a tracked path that no longer exists on disk, and SHALL report
 each hit as `<path>:<line>`.
 
@@ -402,20 +402,20 @@ each hit as `<path>:<line>`.
 
 ### Requirement: The opencode lint ignores links to the retirement note
 Before matching, the lint SHALL remove the substring
-`opencode-retired.md` from each path and each line, so a line that only links the retirement note
+`opencode-retired.adoc` from each path and each line, so a line that only links the retirement note
 passes and a line that also names opencode elsewhere fails.
 
 #### Scenario: A link to the retirement note passes
-- **WHEN** a line outside the allow-list only links `opencode-retired.md`
+- **WHEN** a line outside the allow-list only links `opencode-retired.adoc`
 - **THEN** the lint passes; a line that also says opencode elsewhere still fails
 
 ### Requirement: The retirement note says what was removed
-`docs/environment/opencode-retired.md` SHALL
+`docs/modules/ROOT/pages/environment/opencode-retired.adoc` SHALL
 say what was removed and why, and SHALL name the last release that held the opencode distribution
 as the point a revival starts from.
 
 #### Scenario: The revival release is named
-- **WHEN** a reader opens `docs/environment/opencode-retired.md`
+- **WHEN** a reader opens `docs/modules/ROOT/pages/environment/opencode-retired.adoc`
 - **THEN** it names the release to revive from, and the removed parts
 
 ### Requirement: The recommended install needs no superpowers
@@ -425,11 +425,11 @@ a person who has it installed may switch it off, since the catalogue ships skill
 (DEC-10, D-5).
 
 #### Scenario: A new installer
-- **WHEN** a person follows `docs/environment/setup.md` to its last step
+- **WHEN** a person follows `docs/modules/ROOT/pages/environment/setup.adoc` to its last step
 - **THEN** no step installs `superpowers`, and the three disciplines are listed under `meaningfy-core`
 
 ### Requirement: The setup guide explains the skill listing
-`docs/environment/setup.md` SHALL say that the skill listing has a budget of 1 % of the model's context,
+`docs/modules/ROOT/pages/environment/setup.adoc` SHALL say that the skill listing has a budget of 1 % of the model's context,
 how a person sees which descriptions are missing, and which setting raises it (DEC-7, D-1).
 
 #### Scenario: Skills do not fire on a smaller model

@@ -42,7 +42,7 @@ inside a service (`cosmic-python`), and the infrastructure the system runs on (U
 A design the architect rewrote, or a decision the agent should have asked about, becomes a Defect
 issue (`.github/ISSUE_TEMPLATE/defect.yml`); it ends as a fix in `architecture` or
 `modelling-conventions`, or a scenario row in `system-architect.feature`. A decision that proved
-wrong in the build comes back through the lessons loop (`docs/development/lessons-loop.md`).
+wrong in the build comes back through the lessons loop (`docs/modules/ROOT/pages/development/lessons-loop.adoc`).
 
 **Slices:**
 

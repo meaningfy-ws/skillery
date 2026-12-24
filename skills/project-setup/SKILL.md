@@ -50,8 +50,8 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 6. **Hand off.** Install what `AGENTS.md` routes to (OpenSpec 2.4.2 with `--profile core`, the
    skillery bundles `meaningfy-core` and `meaningfy-building` from `meaningfy-ws/skillery#releases`,
    `ponytail`) with the running CLI's commands (`dependencies.yaml`, skillery's
-   `docs/environment/setup.md`); summarise what is made, stubbed and next. If the person declines
-   one, its routes will not resolve: say so. The first EPIC is `/openspec-propose`.
+   `docs/modules/ROOT/pages/environment/setup.adoc`); summarise what is made, stubbed and next. A declined
+   one leaves its routes unresolved: say so. The first EPIC is `/openspec-propose`.
 
 ## Rules
 

@@ -1,0 +1,124 @@
+= Working with agents
+
+*Audience:* developers who build a Meaningfy system with a team of AI agents.
+
+*Purpose:* what a working day looks like when agents deliver an EPIC: the sessions, the team, the
+loop of a stage, and what you decide and when. This page narrates. Every rule it mentions lives in
+the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`] skill; read the skill for the rule,
+read this page for the picture.
+
+'''
+
+== The short version
+
+You are the product manager and the owner. You set the direction, answer questions and accept the
+EPIC. One agent, the *lead*, runs the work for you. It is the only agent
+that talks to you. It briefs other agents for one job each, checks what they bring back, and
+commits. Agents check that the work is built right. You check that it is the right thing.
+
+== Sessions
+
+Work runs in sessions, not sprints
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#sessions[`epic-delivery` → Sessions]).
+
+* A *shaping session* turns a need into EPICs. You talk with the architect and the planner;
+the session ends with one change per EPIC, its PLAN gated. The method for this half is
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`] and
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`].
+* An *epic session* starts from the gated PLAN of one EPIC (one not gated returns to shaping) and
+delivers it stage by stage. Each stage ends in one PR.
+* A *validation review* closes an iteration: did each EPIC deliver its value, did each decision
+hold?
+
+== The team
+
+Two people and a handful of agents
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#the-team[`epic-delivery` → The team];
+the briefs are in link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/references/team-and-briefs.md[`team-and-briefs.md`]).
+
+* *You, the developer*, decide.
+* *A domain expert* joins when the model changes, to say whether it means what the domain means.
+* *The lead* is your main session. It asks its open questions together in one round, each with options and a
+recommendation, records your answers and keeps the spine and the docs current.
+* *The members* each do one job: an architect and a planner while shaping; a builder, a reviewer
+and a checker while delivering. An adversarial tester joins a stage on its condition (`epic-delivery`, the stage loop's Prepare), and a UX designer when
+screens change.
+
+Members never ask you anything. If a member needs a decision, the lead brings it to you.
+
+== The loop of a stage
+
+Each stage runs the same six steps: prepare, build, challenge, decide and fix, check, merge
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#the-loop-of-a-stage[`epic-delivery` → The loop]; the
+detail is in link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/references/stage-loop.md[`stage-loop.md`]).
+
+The loop scales with the EPIC's appetite: a small EPIC gets one review pass, a larger one more
+review, a checker and a tester. The review set of each appetite is in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json[`epic-delivery.workflow.json`]. You do not pay for a
+large loop on a small change.
+
+== What you decide, and when
+
+|===
+| When | You decide | The lead brings you
+
+| Shaping
+| The why, the appetite and the success measure; each key decision
+| Options with a recommendation, one plain sentence per term
+
+| During a stage
+| Questions the PLAN did not answer; how to handle a gap in an external library
+| Options with a recommendation
+
+| After the last stage
+| Whether the EPIC is accepted (the acceptance demo, when it delivers or changes a use case)
+| The use case, run against the success measure
+
+| End of an iteration
+| What the validation review changes
+| Each EPIC and decision, against what happened
+|===
+
+When you say "choose what is best", the lead decides and records the choice as its own. You can
+overrule it later.
+
+The acceptance demo's first real run is recorded; the validation review is still *provisional*,
+until its first real run confirms or reshapes it
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/references/verification-validation.md[`verification-validation.md`]).
+
+== Our libraries
+
+When a library we build ourselves falls short, the task stops and the gap is reported upstream.
+Nobody works around it. When an external library falls short, the lead gives you the options and you
+decide (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/references/dependencies.md[`dependencies.md`]).
+
+== Commits and authority
+
+By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
+without asking. You can withdraw that for one named EPIC, for example "ask before each commit and
+merge for ``pass:c[<id>]``"; the limits of the grant are in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#authority[`epic-delivery` → Authority].
+
+How a merge is earned is the repository's *merge policy*, one line in `AGENTS.md` or a rule:
+
+----
+- **Merge policy:** merge-on: local-gates; ci-lanes: partial
+----
+
+`merge-on: local-gates`, the default, lets the full-gates result the lead pasted in the PR body earn
+the merge; CI is advisory, and the merge report says when it did not run or was not waited for.
+`merge-on: ci` opts out: the lead merges only when every CI run on the head commit succeeded. Under
+`merge-on: ci`, `ci-lanes: all` says CI runs every lane, so the lead runs no local full gates after
+the fix pass. Silence means `local-gates` and `partial`. The lead reads the line at the start of
+every stage and writes it in the PR body.
+
+Unattended, when nobody can answer, a question that is yours stops the stage before the merge and
+waits for you in the hand-over note. The detail of both is in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md#authority[`epic-delivery` → Authority].
+
+== In a project
+
+A project scaffolded by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] carries its own
+short version of this page under `+docs/.../develop/+`: who the people are, the project's standing
+rules, its libraries and gates. Your role in the wider process is in
+xref:practice/ai-coding/playbooks/developer.adoc[the developer playbook].

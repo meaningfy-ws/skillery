@@ -1,0 +1,59 @@
+= Solution Architect: playbook
+
+Install and first use: the xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture` page].
+
+____
+Role definition, mandate, and RACI cells:
+xref:practice/roles-and-raci.adoc#solution-architect[`roles-and-raci.md`].
+____
+
+____
+Your place in the agent team: you are the developer for architecture and model decisions; you work
+through the architect and bring in the domain expert. See
+xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.md`] and
+xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.md`].
+____
+
+== Your stages
+
+* *ADLC (architecture & system design)*: you are accountable (`A/R`) for ADRs, C4 views, Use-Case
+White/Blue. Front-loaded and kept stable before Epics are carved. See
+xref:practice/ai-coding/build-lifecycle.adoc#project-tier-upfront-human-led[`build-lifecycle.md`].
+* *Requirements & UC, deep depth (White + Blue)*: you are accountable (`A/R`), whether handed
+off from a completed Proof of Value engagement or elicited fresh on direct-to-build. See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+* *MDLC-lite*: you are accountable (`A`) for the domain/technical modelling within a software
+contract; the Solution Builder does the work (`R`). See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+You consult (`C`) during Epic shaping (documented collaboration with the Work Shaper, not a
+role conflation). See xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+== Skills you invoke
+
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`]: ADRs, C4, contracts, UC White/Blue.
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/conceptual-modelling/SKILL.md[`conceptual-modelling`]: the living domain
+model and its source decision.
+
+Full list: xref:practice/roles-and-raci.adoc#solution-architect[`roles-and-raci.md`].
+
+== Handed to you by
+
+* The *Technical Consultant*, via the Decision Package's execution brief, or direct-to-build's
+own elicitation, hands you the decided scope for deep requirements/architecture work. See
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../../ai-sales/engagement-lifecycle.md`].
+
+== You hand off to
+
+* The stabilised architecture is sliced into a backlog of shaped Epics, handed to the *Work
+Shaper* for Epic shaping (where you then consult, `C`). See
+xref:practice/ai-coding/build-lifecycle.adoc#project-tier-upfront-human-led[`build-lifecycle.md`].
+* MDLC-lite modelling work is handed to the *Solution Builder* for execution (`R`), under your
+accountability (`A`). See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+== Your done
+
+Architecture is done when it has stabilised (kept stable _before_ Epics are carved), per this
+build plane's deliberate divergence from canonical Shape Up. See
+xref:practice/ai-coding/build-lifecycle.adoc#3-labelled-divergence-from-canonical-shape-up[`build-lifecycle.md`].

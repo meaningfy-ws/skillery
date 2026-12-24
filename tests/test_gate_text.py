@@ -52,17 +52,17 @@ def test_rows_by_appetite_replace_the_minimums():
 def test_only_the_checklist_states_the_count():
     hits = []
     for path in sorted(ROOT.rglob("*")):
-        if not path.is_file() or path.suffix not in {".md", ".yaml", ".yml", ".json"}:
+        if not path.is_file() or path.suffix not in {".md", ".adoc", ".yaml", ".yml", ".json"}:
             continue
         if SKIP_DIRS & set(path.relative_to(ROOT).parts):
             continue
-        if path.name == "skill-inventory.md":
+        if path.name == "skill-inventory.adoc":
             continue  # generated from descriptions; checked through them
         for number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
             if COUNT_PATTERN.search(line):
                 hits.append(f"{path.relative_to(ROOT)}:{number}")
     assert not hits, hits
-    inventory = _text("docs", "skill-inventory.md")
+    inventory = _text("docs", "modules", "ROOT", "pages", "skill-inventory.adoc")
     assert not COUNT_PATTERN.search(inventory)
 
 

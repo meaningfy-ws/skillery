@@ -58,7 +58,7 @@ folder whole or writes a rule note by hand.
    vocabulary offers (`--context audience=client --context channel=email`). Load again when the
    activity or the context changes. `load` returns only what applies.
    **The "say once" rule:** when `load` exits 3, tell the owner once per session, "Your rules are not loaded: set
-   `MEANINGFY_VAULT` (see https://github.com/meaningfy-ws/skillery/blob/develop/docs/environment/setup.md)", do not run `load` again in that session, and carry
+   `MEANINGFY_VAULT` (see https://github.com/meaningfy-ws/skillery/blob/develop/docs/modules/ROOT/pages/environment/setup.adoc)", do not run `load` again in that session, and carry
    on. Scheduled and unattended runs skip `load` altogether.
 2. **Follow the winners.** Each `R-` line is a rule in force for this context. A rule without a slot
    applies alongside the others.

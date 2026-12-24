@@ -135,67 +135,67 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 5. Stage 5: the Antora site
 
-- [ ] 5.1 Add the site scaffold · DEC-11 · D-12
+- [x] 5.1 Add the site scaffold · DEC-11 · D-12
   Files: `docs/antora.yml`, `docs/antora-playbook.yml`, `docs/antora-playbook.local.yml`; copied unchanged: `docs/supplemental-ui/`, `docs/stage_use_cases.py`, `docs/package.json`; generated: `docs/package-lock.json`; until 5.3 and 5.9, a stub ROOT `nav.adoc` and `index.adoc` that link only to each other
   Steps: copy from `templates/docs/`; fill the placeholders; write `version: ~` unquoted; `npm install --prefix docs`; add an empty `supplemental-ui/.nojekyll` (spike 6).
   Keep: the templates and their Antora versions; the root `package.json`. Done when: in a clone of the branch, `npx --prefix docs antora --log-failure-level=warn docs/antora-playbook.local.yml` exits 0.
-- [ ] 5.2 Rehearse the conversion on all pages · DEC-12 · D-11 · RISK-2 · small 0
+- [x] 5.2 Rehearse the conversion on all pages · DEC-12 · D-11 · RISK-2 · small 0
   Files: `evidence/conversion.md`
   Steps: adapt `inputs/kramdoc-trial/` (image, commands, `fix.py`) to D-12's paths; run it on the 99 pages in a temporary folder; record commands, script, each defect and the map of old to new anchors.
   Keep: the tree clean. Done when: the rehearsal's strict build exits 0 and the evidence holds all four.
-- [ ] 5.3 Convert the pages in one run · DEC-12 · D-11 · D-12
+- [x] 5.3 Convert the pages in one run · DEC-12 · D-11 · D-12
   Files: every page under `docs/` outside `docs/rules/` and `usage-reports/` (converted), `evidence/conversion.md`
   Steps: from a clean tree run 5.2's commands by D-12; links between pages become `xref:`, anchors follow 5.2's map, links to files outside the site GitHub addresses; build strict; hand-fix only rejected pages and list each.
   Keep: wording; 99 pages in, 99 out. Done when: the strict local build passes and `find docs -name '*.md'` lists only `docs/rules/` and `usage-reports/`.
-- [ ] 5.4 to 5.7 Make the renderers of `tools/skill_inventory.py` write AsciiDoc, one group each: helpers; map and use cases; bundles; home, chooser, practice and roles · DEC-13
+- [x] 5.4 to 5.7 Make the renderers of `tools/skill_inventory.py` write AsciiDoc, one group each: helpers; map and use cases; bundles; home, chooser, practice and roles · DEC-13
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py` (5.6 also `tests/test_bundle_pages_text.py`)
   Steps: tests first; change the row's functions; a generated-file marker is `// GENERATED: …`.
   Keep: every generated row, edge and fact. Done when: the row's check passes.
-- [ ] 5.8 Make the artefact overview write AsciiDoc · DEC-13 · small 30
+- [x] 5.8 Make the artefact overview write AsciiDoc · DEC-13 · small 30
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`
   Steps: test first; change the renderer and its output path.
   Keep: the registry read. Done when: `make artefact-overview` writes and its test passes.
-- [ ] 5.9 Generate the menu · D-10
+- [x] 5.9 Generate the menu · D-10
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`; generated: `docs/modules/ROOT/nav.adoc`
   Steps: test first (every page once; sections in a fixed order; an entry for the architecture index, decisions and use cases); add the output.
   Keep: no hand-written entry. Done when: the drift test passes.
-- [ ] 5.10 Build with Antora · DEC-11
+- [x] 5.10 Build with Antora · DEC-11
   Files: `Makefile`, `.github/workflows/validate.yml`, `tests/test_docs_site.py`
   Steps: tests first (a broken `xref` fails `make build-docs`; it passes when run in a linked worktree); `build-docs` copies the files of `git ls-files -co --exclude-standard` to a `mktemp` folder, links `docs/node_modules` into it, commits there and builds (spike 6) with `--log-failure-level=warn --to-dir` the checkout's `.gates/site`; `install` and the workflow run `npm ci --prefix docs`.
   Keep: `build-docs` inside `validate`. Done when: the tests and `make build-docs` pass in this worktree.
-- [ ] 5.11 Remove MkDocs · DEC-11 · small 0
+- [x] 5.11 Remove MkDocs · DEC-11 · small 0
   Files: removed: `mkdocs.yml`, `tools/docs_site/hook.py`, `requirements-docs.txt`
   Steps: delete the three; remove their mentions from `Makefile`.
   Keep: `tools/docs_site/publish.py`. Done when: `make build-docs` passes.
-- [ ] 5.12 Publish a version with Antora · D-9 · DEC-14
+- [x] 5.12 Publish a version with Antora · D-9 · DEC-14
   Files: `tools/docs_site/publish.py`, `tests/test_docs_site.py`, `.github/workflows/releases.yml`
   Steps: tests first, on spike 3's layouts (deploy copies a built folder to `<version>/`; `latest` moves to the newest version; `5.1.0/` stays byte-equal; an older version published again leaves `latest` and the newest entry; a tag with no `docs/antora.yml` exits 1); change `deploy` and the job, which clones the tag.
   Keep: `source-ref`; the `gh-pages` layout and its root `.nojekyll`. Done when: the tests pass and a dry run on a copy of `gh-pages` leaves `5.1.0/` unchanged.
-- [ ] 5.13 Show the versions in the site header · D-9 · RISK-7 · small 30
+- [x] 5.13 Show the versions in the site header · D-9 · RISK-7 · small 30
   Files: `docs/supplemental-ui/partials/header-content.hbs`, `docs/supplemental-ui/css/site.css`
   Steps: list the versions of `versions.json`; build; open the page. If the partial cannot read the file, one link to `5.1.0` on the home page, logged.
   Keep: the scaffold's templates. Done when: the built home page links to `5.1.0`.
-- [ ] 5.14 Make the lint read AsciiDoc pages · D-13
+- [x] 5.14 Make the lint read AsciiDoc pages · D-13
   Files: `tools/repo_lint/lint.py`, `tests/test_repo_lint_negative.py`, `tests/lint_fixtures/`
   Steps: first one `.adoc` fixture per rule that read a page under `docs/`; `_iter_text_files` yields `.adoc`.
   Keep: each rule's meaning. Done when: the lint tests pass.
-- [ ] 5.15 Teach the link check the new targets · D-13
+- [x] 5.15 Teach the link check the new targets · D-13
   Files: as 5.14
   Steps: fixtures first (a Markdown link to a missing `.adoc` fails, to an existing one passes; an `xref` to an anchor its page lacks fails); change `broken_links`.
   Keep: the check on Markdown-to-Markdown links. Done when: the lint tests pass.
-- [ ] 5.16 Point the documentation register at the new paths · D-12
+- [x] 5.16 Point the documentation register at the new paths · D-12
   Files: as 5.14, and the register in `pages/development/index.adoc`
   Steps: fixture first; `doc_register_complete` reads `.adoc` paths; rewrite the register's paths.
   Keep: every registered page. Done when: the lint tests pass.
-- [ ] 5.17 Add the single-source rule for records · INV-4 · DEC-1 · small 40
+- [x] 5.17 Add the single-source rule for records · INV-4 · DEC-1 · small 40
   Files: as 5.14
   Steps: fixtures first (a hand-written page under `docs/` where a heading or the first cell of a table row starts with an id of the use case, decision or driver table fails; one that cites an id in prose passes; a generated view passes); add `record_single_source`.
   Keep: citing is allowed. Done when: the lint tests and `make lint` pass.
-- [ ] 5.18 to 5.51 Repoint `docs/….md` paths in three files each · D-12 · D-13 · small 0
+- [x] 5.18 to 5.51 Repoint `docs/….md` paths in three files each · D-12 · D-13 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
   Steps: replace each path by D-12, and an anchor after it by 5.2's map; in a test, the expected path; a use case file is edited at its new place, then `make specs-project`; `make bundles` after a skill or agent.
   Keep: link text; test intent; `AGENTS.md` under its size limit. Done when: the link check reports nothing for the files and their own tests pass (the tools' tests after 5.51).
-- [ ] 5.52 to 5.58 Repoint the page paths in three living specs each · D-20 · small 0
+- [x] 5.52 to 5.58 Repoint the page paths in three living specs each · D-20 · small 0
   Files: the files beside the task's number in `inputs/path-files.txt`
   Steps: change each path by D-12, in place.
   Keep: every other word (`git diff --word-diff` shows path tokens only). Done when: both strict validations and 1.1's test pass.
@@ -287,7 +287,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [x] 3.1 to 3.9
 - [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
-- [ ] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
+- [x] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
 - [ ] 6.1 to 6.12, 6.13 to 6.28
 - [ ] 7.2 to 7.5
 

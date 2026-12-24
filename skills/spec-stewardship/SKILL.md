@@ -43,7 +43,7 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 - **No open plan drift at archive.** A change is archived only when what was built matches its
   EPIC and PLAN: each drift is either reconciled into the PLAN or recorded as a deviation, with its
   reason, in the change's `deviations.md`. The navigator mod's *Archive check* lists what is open, and the person, not the model, types
-  the accept line that records a deviation (`docs/bundles/meaningfy-navigator/navigator.md`).
+  the accept line that records a deviation (`docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc`).
   Before the last merge, `proposal.md` is reconciled too: its reconciliation table rows final, each
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
