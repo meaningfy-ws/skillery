@@ -45,8 +45,8 @@ send one message, asked and worded as `live-conversation` says, with only what t
 | Use cases | who does what to reach which result; what each screen shows and lets them do |
 | Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
 
-Read back once, as numbered claims: story; use cases; things with definitions and examples, and a
-picture of their links; competency questions with answers; screen list; open items; change id (the
+Read back once, as numbered claims: story; use cases; the recorded model and use cases you will use,
+by name; things with definitions and examples, and a picture of their links; competency questions with answers; screen list; open items; change id (the
 change the user names, else a new kebab-case id; also a new one if that change has a `proposal.md`).
 A correction re-confirms only that claim; only an explicit yes is the go. Before it: no file, no
 branch. An unanswered item is open: never fill it; ask at the screen that needs it. If no screen can
