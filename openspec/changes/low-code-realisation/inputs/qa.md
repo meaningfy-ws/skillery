@@ -88,6 +88,26 @@ fit: 4 · general (a change to the method and its assets) · consulted: none
   `static-page-medium`.
 - → DEC-11
 
+## Closing round
+
+Answered by the owner on 2026-12-24. Asked: points 1 to 3 and 5 to 10 with the recommendation
+"accept"; answer: "Accept all nine (recommended)".
+
+1. Git holds structure, configuration and demo data, no live records and no secrets. → DEC-2
+2. Screens are built and corrected on Appsmith, with no React prototype first. → DEC-7
+3. Hand edits reach git at the next capture, with no scheduled capture. → RISK-7 accepted
+5. A secret under an unrevealing name could pass the scan. → DEC-5, RISK-1 accepted
+6. A workflow that writes data can damage it once active; new ones stay inactive on live. → RISK-2 accepted
+7. A platform that cannot be recreated returns the EPIC to shaping. → DEC-4, RISK-3 accepted
+8. A platform upgrade can change the export. → RISK-5 accepted
+9. "Faster" is one measured run per lifecycle, low-code lower on both and recreated from git. → DEC-10, RISK-8 accepted
+10. No finished low-code failure is recorded yet; the trial records one. → RISK-6 accepted
+
+## Q: Are the instances self-hosted community editions?
+- Asked because: point 4; the round-trip trial needs disposable copies (A-3).
+- Answer: "Yes, all three self-hosted community editions".
+- → confirms the editions of A-3; that a copy runs in local containers stays assumed.
+
 ## Unconfirmed assumptions (shown in round 1, none named wrong)
 
 1. Low-code has no unit tests of platform configuration; functional demos and end-to-end checks.
