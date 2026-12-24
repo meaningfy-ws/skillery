@@ -116,7 +116,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `architecture/use-cases/programming-partner-and-team-lead/spec.md`, its `catalogue.yaml`, `…/examples/use-cases.csv`
   Steps: `git mv`; apply D-8; move the four catalogue facts; add the `draft` row; run `make specs-project`, `make check-specs` and strict validation of the projected spec.
   Keep: every sentence. Done when: the three commands pass. A refusal changes D-8 before 4.2.
-- [ ] 4.2 to 4.24 Convert one use case each, UC-W1 to UC-W24 without UC-W18, in number order · D-6 · D-7 · D-8 · small 0
+- [x] 4.2 to 4.24 Convert one use case each, UC-W1 to UC-W24 without UC-W18, in number order · D-6 · D-7 · D-8 · small 0
   Files: `architecture/use-cases/<white-name-kebab>/spec.md`, its `catalogue.yaml`, `use-cases.csv`
   Steps: as 4.1; the folder name comes from the title; on `conflict` the folder takes `-use-case`.
   Keep: every sentence. Done when: `make specs-project`, `make check-specs` and `make check-records` pass.
@@ -128,7 +128,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py`, `docs/development/use-case-template.md`
   Steps: test first; `collect_use_cases` reads `catalogue.yaml` and the body; reduce the template page to a pointer to the shipped form; `make skill-inventory`.
   Keep: the rendered page's content. Done when: the drift test passes.
-- [ ] 4.27 Wire the projection check · D-5 · small 5
+- [x] 4.27 Wire the projection check · D-5 · small 5
   Files: `Makefile`, `.github/workflows/validate.yml`
   Steps: delete the empty `use-cases/`; `check-specs` joins `validate` and the workflow.
   Keep: the existing specs. Done when: `make validate` passes and strict validation has no failed item.
@@ -286,7 +286,7 @@ Stage 0 is task 7.1 alone. Each stage is one pull request into `develop`.
 - [x] 1.1, 1.2, 1.3 to 1.29, 1.31, 1.30
 - [x] 2.1 to 2.5, 2.6 to 2.12, 2.13 to 2.15, 2.17, 2.16
 - [x] 3.1 to 3.9
-- [ ] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
+- [x] 4.1, 4.2 to 4.24, 4.25, 4.26, 4.27
 - [ ] 5.1 to 5.17, 5.18 to 5.51, 5.52 to 5.58
 - [ ] 6.1 to 6.12, 6.13 to 6.28
 - [ ] 7.2 to 7.5

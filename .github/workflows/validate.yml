@@ -32,7 +32,7 @@ jobs:
       - run: python -m tools.bundle_gen check
       - run: python -m pytest tests/ -q -n auto
       # the make target activates .venv: a venv that sees the packages installed above
-      - run: python -m venv --system-site-packages .venv && make check-records
+      - run: python -m venv --system-site-packages .venv && make check-records check-specs
       # the strict docs build the release runs: a broken link or anchor fails before it, not after
       - run: pip install -r requirements-docs.txt
       - run: mkdocs build  # never --quiet: strict then counts no warnings
