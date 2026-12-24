@@ -68,6 +68,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
      *Read-back* says. A row whose content the read-back or an accepted screen, with the choices made
      on it, confirmed is agreed: do not ask about it again. Ask only about what a text says that
      neither confirmed, in the same message as step 2's question.
+     Their answer to the message that shows the rows counts as the reading.
   ```
   Impact: none, prose.
   Keep: both promotion approvals (item 3), the showing of each row, the round's table, the description.
@@ -179,7 +180,8 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   stated twice, held by the existing tests and lint. The three edits remove two sentences of
   `## Traceability` (*Before you hand over*, row 1, holds them), two names of `**Related:**` (*It does
   not own* names both) and row 2 of *Before you hand over* (the intro and *Diagrams* both say one C4
-  question per diagram).
+  question per diagram). After the edits run `make skill-inventory`: the shorter `**Related:**` changes
+  the generated `architecture/modules/architecture/pages/catalogue-map.adoc`.
   Old, `skills/architecture/references/business-requirements-to-architecture.md`:
   ```text
   A decision you cannot trace is unjustified: add the requirement or remove the decision. A
@@ -240,11 +242,11 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   ```
   New:
   ```text
-  `read_by` is a person on `architecture/readers.txt`, never an agent. A new module or HTTP server needs a row (`references/architecture-index-page.md`, *Rows*).
+  `read_by` is a person on `architecture/readers.txt`, never an agent. Read `references/architecture-index-page.md` when adding a module or server: it adds the *Rows* rule.
   ```
   Impact: none, prose.
   Keep: the `**Records.**` paragraph stays one line; `SKILL.md` at most 9063 bytes.
-  Done when: the test fails before the edit and passes after; `wc -c` gives 8985 for `SKILL.md`;
+  Done when: the test fails before the edit and passes after; `wc -c` gives 8996 for `SKILL.md`;
   `make lint` (the architecture prose budget, 24576 bytes) and `make test` pass.
 - [ ] 3.9 CHANGELOG lines for the fixes · D-9 · small 6
   Files: `CHANGELOG.md`
