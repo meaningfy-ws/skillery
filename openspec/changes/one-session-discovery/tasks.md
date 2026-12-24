@@ -4,7 +4,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 
 ## 1. One-session discovery
 
-- [ ] 1.1 Write the trial case card · D-4 · DEC-6 · small 40
+- [x] 1.1 Write the trial case card · D-4 · DEC-6 · small 40
   Files: `openspec/changes/one-session-discovery/evidence/trial-case.md`
   Steps: a made-up feature of two screens (no client, project or person name); the person's answer
   to every topic of D-1; one correction per screen; the two measures, operations (one per message the
@@ -51,7 +51,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 1.2
 - [ ] 1.3
 - [ ] 1.4
