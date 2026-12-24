@@ -89,7 +89,9 @@ rebuild the approved screens.
 - Mock data is the model's example instances through the model step; never typed rows. A new case
   is a new instance, with the user's values; rerun the step.
 - A field the user did not mention, in the model or not: ask before showing it. If wanted and no
-  model class carries it, show its label with no value and list it in the seed.
+  model class carries it: a model of this repository, drafted or drafted onto, takes it with their
+  quote, then the draft's check and a new diagram; with an imported model, show its label with no
+  value and list it in the seed.
 - React: `typecheck`, `lint` and `e2e` pass without loosening `strict`, disabling a rule, typing
   `any` or editing their configuration. Static: the model step and `uv run npm run e2e` pass. No
   test is skipped; no screen is ready or promoted before. Playwright craft: `ui-testing`.
@@ -126,7 +128,7 @@ rebuild the approved screens.
    `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
    prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`.
+   [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`, never `prototype/model/`.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also

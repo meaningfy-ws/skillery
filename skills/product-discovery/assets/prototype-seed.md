@@ -43,6 +43,9 @@ Medium: <static|react>
 
 <classes and instance files used; the model is the home of their patterns and value bounds>
 
+<!-- Required when this session drafted the model or drafted onto it. When it did neither (an
+     imported model), write "Model not drafted here". -->
+
 Model reviewed by <technical owner> · <date>
 
 ## Fields the model lacks, sent to the fit test
