@@ -221,3 +221,50 @@ def test_unreadable_input(repo, name, text):
     assert (result.returncode, result.stdout) == (2, "")
     (line,) = result.stderr.splitlines()
     assert Path(name).name in line
+
+
+# ---- adversarial: odd import lines (INV-3) ----------------------------------------------------------
+
+
+def test_non_utf8_source_with_a_huge_import_line_is_still_read(repo):
+    put(repo, "prototype/cart.py", "")
+    huge = "import " + ", ".join(["os"] * 200_000) + ", prototype\n"
+    (repo / "app.py").write_bytes(b"# caf\xe9\n" + huge.encode())
+    assert_finding(repo, "app.py", "prototype")
+
+
+# ---- adversarial: malformed records (INV-1, INV-2) --------------------------------------------------
+
+
+@pytest.mark.parametrize("style", ['["low-code"]', "{ a = 1 }", "7", "2026-01-01"])
+def test_non_string_style(repo, style):
+    put(repo, RECORD, f"style = {style}\n" + entry("setup", "low-code"))
+    assert_finding(repo, RECORD, "unknown")
+
+
+@pytest.mark.parametrize("key", ["decision", "content_approved_by", "promotion_approved_by"])
+@pytest.mark.parametrize("value", ["true", "4", '["Ana"]', '"  "'])
+def test_non_string_or_blank_gate_value(repo, key, value):
+    others = {name: text for name, text in PROMOTION.items() if name != key}
+    promotion = entry("promote", "engineered", **others) + f"{key} = {value}\n"
+    put(repo, RECORD, record("engineered", entry("setup", "prototype-first"), promotion))
+    result = run(repo)
+    assert result.returncode == 1, result.stderr
+    (line,) = result.stdout.splitlines()
+    assert line.startswith(f"{RECORD}: ")
+
+
+@pytest.mark.parametrize("content", [
+    pytest.param(b'style = "low-code" # \xe9\n', id="non-utf8"),
+    pytest.param(None, id="symlink-loop"),
+])
+def test_hostile_record(repo, content):
+    path = repo / RECORD
+    if content is None:
+        path.symlink_to(RECORD)
+    else:
+        path.write_bytes(content)
+    result = run(repo)
+    assert result.returncode == 2, result.stderr[-300:]
+    (line,) = result.stderr.splitlines()
+    assert RECORD in line

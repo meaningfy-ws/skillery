@@ -36,3 +36,10 @@
 - 2026-12-24 · D-18 · stage 2: a record with a duplicate key is unreadable (exit 2), not a finding · TOML cannot parse it · undo: pre-scan the file for repeated keys
 - 2026-12-24 · D-19 · stage 2: with a record present, a Critical lighter style needs the decision id on the record's last entry, not only on the flag; the style's default tier is not applied to `doc-only` · the record is never rewritten and `doc-only` has no tier · undo: change the two branches in `scaffold.sh`
 - 2026-12-24 · D-20 · stage 2: the CI templates keep their `paths-ignore` for Markdown, so a change to `AGENTS.md` alone is checked locally by `check-all`, not in CI · D-5 changes no other CI behaviour · undo: narrow the filter
+- 2026-12-24 · D-21 · stage 2: review and tester found nothing Critical, so there is no fix pass; the tester's nine first-run failures were deleted and these lines stay below the floor · a plain import of `prototype/` is caught and no line breaks a record in ordinary use · undo: open the issue from these lines:
+  - the check misses an import of `prototype/` behind a UTF-8 BOM, a second statement, a backslash continuation, a `)` in a comment, a one-line block comment, a comment inside `import()` or a symlink
+  - a deeply nested record raises `RecursionError` (exit 1) instead of exit 2
+  - `--minimal` accepts an unknown recorded style
+  - a kept `AGENTS.md` without the style line, and a kept CI workflow without the step, are not warned about
+  - the interview does not say to hold the scaffold until the style is confirmed; without `--style` it records `engineered`
+  - `scaffold.sh` and `check_style.py` read the record with two parsers, which differ on a blank decision id and an inline `gate` list

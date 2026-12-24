@@ -2460,3 +2460,44 @@ def test_missing_development_style_data_names_the_bundle(tmp_path, extra):
     assert done.returncode == 1, done.stdout + done.stderr
     assert "development-style" in done.stderr and "meaningfy-building" in done.stderr
     assert not (tmp_path / "out").exists()
+
+
+# ---- development-styles stage 2, adversarial: hostile input to --style and the record ---------------
+
+
+@needs_bash
+@pytest.mark.parametrize("value", [
+    "low-code:$(touch pwned)", "low-code:`id`", "low-code:DEC|x", "low-code:DEC&", "low-code:../x",
+    "$(touch pwned)", "../engineered", "-low-code",
+])
+def test_adv_style_injection_writes_nothing(tmp_path, value):
+    done = _assure(tmp_path, "--style", value)
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert not list(tmp_path.iterdir()) and not (ROOT / "pwned").exists()
+
+
+@needs_bash
+@pytest.mark.parametrize("body", [
+    pytest.param('style = "low-code"\nstyle = "engineered"\n', id="two-styles"),
+    pytest.param('style = ["low-code"]\n', id="list"),
+    pytest.param('style = "low-code|x"\n', id="metachar"),
+    pytest.param(None, id="dangling-link"),
+])
+def test_adv_style_hostile_record_refused(tmp_path, body):
+    repo, outside = tmp_path / "repo", tmp_path / "outside.toml"
+    repo.mkdir()
+    if body is None:
+        (repo / STYLE_RECORD).symlink_to(outside)
+    else:
+        (repo / STYLE_RECORD).write_text(body, encoding="utf-8")
+    done = _assure(repo, "--force")
+    assert done.returncode == 2, done.stdout + done.stderr
+    assert not outside.exists() and len(list(repo.iterdir())) == 1
+
+
+@needs_bash
+def test_adv_style_crlf_record_is_read(tmp_path):
+    (tmp_path / STYLE_RECORD).write_bytes(b'style = "low-code"\r\n')
+    done = _assure(tmp_path, "--dry-run")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "assurance: script" in done.stdout
