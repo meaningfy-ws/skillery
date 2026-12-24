@@ -35,7 +35,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 
 ## 2. Stage 2: the state tool without platforms
 
-- [ ] 2.0 Finish the engineered baseline row (D-11)
+- [x] 2.0 Finish the engineered baseline row (D-11)
   Files: `EV/measure.md`
   Done when: the engineered row holds its measured figures or its capped stop.
 - [ ] 2.1 Write the snapshot model and normalisation · D-3 · D-4
@@ -134,7 +134,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 1.4
 - [x] 1.5
 - [x] 1.6
-- [ ] 2.0
+- [x] 2.0
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3
