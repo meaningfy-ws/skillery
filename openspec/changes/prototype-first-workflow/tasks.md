@@ -20,7 +20,7 @@
   Files: `tests/manual/product-discovery.feature`
   Steps: rebase on what `one-session-discovery` and, if landed, `static-page-medium` left; append the scenarios of `evidence/draft.feature`.
   Keep: every existing scenario. Done when: every scenario of the draft is in the file.
-- [ ] 3.2 Add the drafting step to discovery · D-1 · D-4 · D-5 · DEC-1 · DEC-2 · DEC-4
+- [x] 3.2 Add the drafting step to discovery · D-1 · D-4 · D-5 · DEC-1 · DEC-2 · DEC-4
   Files: `skills/product-discovery/SKILL.md`, `skills/product-discovery/references/draft.md`, `skills/product-discovery/assets/prototype-seed.md`
   Steps: read the skill as it stands; write `references/draft.md` (D-4, D-5); add the pointer and let "No model or no example instances" lead to it; add the seed sections; run `make bundles` and `make skill-inventory`.
   Keep: one question round, nothing written before the go, "The prototype invents nothing", the screen loop, the fate question; `SKILL.md` grows by at most 400 bytes. Done when: `make lint` is green and each requirement of the spec delta has a sentence in the skill or its reference.

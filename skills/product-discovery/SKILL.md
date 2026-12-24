@@ -46,8 +46,11 @@ send one message, asked and worded as `live-conversation` says, with only what t
 | Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
 | Medium, if no `prototype/` | **static** (recommended): opens in a browser; its test, installed once a screen is seen, needs Node 22.13+, packages and Chromium. **React** needs those first; for a real backend or code to keep |
 
+Read [`references/draft.md`](references/draft.md) when a story is told, with or without a model: it
+adds the draft of use cases, drivers, model and instances, its check and diagram.
+
 Read back once, as numbered claims: story; use cases; the recorded model and use cases you will use,
-by name; things with definitions and examples, and a picture of their links; competency questions with answers; screen list; `Medium: static|react`; open items; change id (the
+by name; the draft's terms, records, needs and diagram; competency questions with answers; screen list; `Medium: static|react`; open items; change id (the
 change the user names, else a new kebab-case id; also a new one if that change has a `proposal.md`).
 A correction re-confirms only that claim; only an explicit yes is the go. Before it: no file, no
 branch. An unanswered item is open: never fill it; ask at the screen that needs it. If no screen can
@@ -58,8 +61,8 @@ be listed, ask in the read-back only what the first one needs.
 Branch `feature/<id>` if none. First write the whole confirmed read-back to
 `openspec/changes/<id>/inputs/seeds/story.md`: the story in the user's words, the other claims, who
 confirmed and when. Then the use case texts and rows (form: step 3; no `architecture/` folder: they
-stay in the story file), then the model and example instances as `conceptual-modelling` says. The
-read-back is the confirmation its elicit and *Model validation* ask for; note who confirmed in
+stay in the story file), then move the draft to its homes. The read-back
+confirms its claims, not the model, which stays unreviewed; note who confirmed in
 `openspec/changes/<id>/evidence/`. A model imported from another repository stays unchanged; what
 it lacks goes to the seed.
 
@@ -118,7 +121,7 @@ rebuild the approved screens.
    per file changed under `architecture/`: `DEC-<n> <full path>: <why>`; for `readers.txt` also the
    word `readers`. Only `promote` writes a seed or makes a row `planned`.
 3. `promote` needs the business user's approval of the content and the technical owner's of the
-   promotion (one person may hold both); with one missing, nothing is promoted. With both, the
+   promotion (one person may hold both); with one missing, or the drafted model unreviewed, nothing is promoted. With both, the
    agreed rows go to `planned` (`realised_by` `<id>`, `read_by` the user, on
    `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
