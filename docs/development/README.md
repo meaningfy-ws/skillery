@@ -253,7 +253,7 @@ at any depth below it.
 | `docs/index.md` | hand-written | The documentation site's home page; its role list is generated from [`bundles.yaml`](../../bundles.yaml) between `GENERATED` markers | `make skill-inventory` (that list) |
 | `docs/bundles/**` | hand-written | One page per bundle and the chooser: purpose and uses written by hand; the blocks between `GENERATED` markers come from [`bundles.yaml`](../../bundles.yaml), [`dependencies.yaml`](../../dependencies.yaml) and the skill, agent and workflow files | `make skill-inventory` (those blocks) |
 | `docs/skill-inventory.md` | generated | [`bundles.yaml`](../../bundles.yaml), [`facets.yaml`](../../facets.yaml), the skill and agent files | `make skill-inventory` |
-| `docs/use-cases.md` | generated | the use-case catalogue [`use-cases/`](../../use-cases/) (one White use case per file, `use_case_catalogue` check) and [`facets.yaml`](../../facets.yaml): the gap map by area | `make skill-inventory` |
+| `docs/use-cases.md` | generated | the use-case catalogue [`architecture/use-cases/`](../../architecture/use-cases/) (one White use case per folder, `use_case_catalogue` check) and [`facets.yaml`](../../facets.yaml): the gap map by area | `make skill-inventory` |
 | `docs/development/agent-roles.md` | generated | the role inventory [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json): each role's model, effort and tool ceiling | `make skill-inventory` |
 | `docs/development/architecture-artefacts.md` | generated | the scaffold's [registry of artefacts](../../skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv): who confirms and what checks each artefact of a project | `make artefact-overview` |
 | `architecture/modules/architecture/pages/index.adoc` | hand-written | the catalogue's conceptual model (class view source `docs/development/catalogue-architecture.class.puml`), where each class lives, the area↔domain mapping, the target structure and the built agents | — |
@@ -310,7 +310,7 @@ at any depth below it.
 | `docs/development/lessons-loop.md` | hand-written | How lessons flow back into skills and specs | — |
 | `docs/development/upgrading-to-5.md` | hand-written | How to upgrade a project from 2.x, 3.x or 4.x to the 5.x setup | — |
 | `docs/development/releasing.md` | hand-written | Skillery's release convention: install only from the `releases` branch, tags on it, and the release steps | — |
-| `docs/development/use-case-template.md` | hand-written | How a use case is written: the Cockburn core plus slices, artefacts, evidence and the feedback loop (`use_case_catalogue` checks its sections) | — |
+| `docs/development/use-case-template.md` | hand-written | Where a use case's form and files are: the `architecture` skill's templates, the folders under `architecture/use-cases/` and the use-case map | — |
 | `docs/development/hooks.md` | hand-written | The hook intent register (`hooks.yaml`) and how to read it | — |
 | `docs/development/hook-bindings.md` | hand-written | How each hook intent is bound on each CLI | — |
 | `docs/environment/global-prompt.md` | hand-written | A developer's personal always-on routing prompt | — |

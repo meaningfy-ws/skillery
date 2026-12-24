@@ -919,17 +919,36 @@ _UC = {"id": "UC-W1", "title": "Vault work", "primary_actor": "the owner", "trig
        "status": "covered"}
 
 
-_UC_BODY = "\n\n".join(f"## {h}\n\nx" for h in lint.USE_CASE_SECTIONS)
+_UC_SPEC = "architecture/use-cases/vault-work/spec.md"
+_UC_FACTS = "architecture/use-cases/vault-work/catalogue.yaml"
 
 
-def _uc_repo(tmp_path, fm, name="UC-W1-vault-work.md", body=_UC_BODY):
+def _uc_spec(fm):
+    """The use case form: the facts the lint reads from the body (D-8)."""
+    out = [f"# {fm['id']} {fm['title']}", "## Purpose"]
+    if "trigger" in fm:
+        out.append(f"**Trigger:** {fm['trigger']}")
+    out += [f"**{h}:**\n\nx" for h in lint.USE_CASE_SECTIONS]
+    out += ["## Requirements", f"### Requirement: {fm['id']} {fm['title']}"]
+    if "success_guarantee" in fm:
+        out.append(f"The catalogue SHALL ensure that {fm['success_guarantee']}.")
+    if "primary_actor" in fm:
+        out.append(f"**Level:** White · **Primary actor:** {fm['primary_actor']} · **Scope:** x")
+    out += [f"#### Scenario: {fm['id']}.MS Main success\n- **GIVEN** p\n- **WHEN** 1. s\n- **THEN** g",
+            f"#### Scenario: {fm['id']}.E1a e\n- **WHEN** e\n- **THEN** h\n- **AND** minimal guarantee"]
+    return "\n\n".join(out) + "\n"
+
+
+def _uc_repo(tmp_path, fm, folder="vault-work", spec=None):
     (tmp_path / "facets.yaml").write_text(
         yaml.safe_dump({"facets": {"area": {"personal": "x"}}}), encoding="utf-8")
     if not (tmp_path / "skills" / "s").exists():
         _skill_fm(tmp_path, "s", {"name": "s", "description": "x"})
-    (tmp_path / "use-cases").mkdir(exist_ok=True)
-    (tmp_path / "use-cases" / name).write_text(
-        f"---\n{yaml.safe_dump(fm, sort_keys=False)}---\n\n{body}\n", encoding="utf-8")
+    home = tmp_path / "architecture" / "use-cases" / folder
+    home.mkdir(parents=True, exist_ok=True)
+    (home / "spec.md").write_text(_uc_spec(fm) if spec is None else spec, encoding="utf-8")
+    (home / "catalogue.yaml").write_text(yaml.safe_dump(
+        {k: v for k, v in fm.items() if k in ("area", "served_by", "status", "change")}), encoding="utf-8")
 
 
 def test_valid_use_case_passes(tmp_path):
@@ -942,21 +961,49 @@ def test_use_case_unknown_area_is_flagged(tmp_path):
     assert any("area 'selling'" in e for e in lint.use_case_catalogue(tmp_path))
 
 
-def test_use_case_missing_field_is_flagged(tmp_path):
-    fm = {k: v for k, v in _UC.items() if k != "success_guarantee"}
-    _uc_repo(tmp_path, fm)
-    assert any("success_guarantee" in e for e in lint.use_case_catalogue(tmp_path))
+@pytest.mark.parametrize("field, where", [
+    ("primary_actor", _UC_SPEC), ("trigger", _UC_SPEC), ("success_guarantee", _UC_SPEC),
+    ("area", _UC_FACTS), ("served_by", _UC_FACTS), ("status", _UC_FACTS)])
+def test_use_case_missing_field_is_flagged(tmp_path, field, where):
+    _uc_repo(tmp_path, {k: v for k, v in _UC.items() if k != field})
+    assert lint.use_case_catalogue(tmp_path) == [f"{where}: missing '{field}'"]
 
 
-def test_use_case_id_must_match_file_name(tmp_path):
-    _uc_repo(tmp_path, _UC, name="UC-W2-vault-work.md")
-    assert any("does not match" in e for e in lint.use_case_catalogue(tmp_path))
+def test_use_case_without_its_title_line_is_flagged(tmp_path):
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace("# UC-W1 Vault work\n", "# Vault work\n", 1))
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_SPEC}: missing 'id'", f"{_UC_SPEC}: missing 'title'"]
+
+
+@pytest.mark.parametrize("folder", ["vault-work", "vault-work-use-case"])
+def test_use_case_folder_named_after_the_title_passes(tmp_path, folder):
+    _uc_repo(tmp_path, _UC, folder=folder)
+    assert lint.use_case_catalogue(tmp_path) == []
+
+
+def test_use_case_folder_must_match_title(tmp_path):
+    _uc_repo(tmp_path, _UC, folder="vault")
+    assert lint.use_case_catalogue(tmp_path) == [
+        "architecture/use-cases/vault/spec.md: folder does not match the title 'Vault work'"]
 
 
 def test_use_case_duplicate_id_is_flagged(tmp_path):
     _uc_repo(tmp_path, _UC)
-    _uc_repo(tmp_path, _UC, name="UC-W1-other.md")
+    _uc_repo(tmp_path, _UC, folder="vault-work-use-case")
     assert any("duplicate id" in e for e in lint.use_case_catalogue(tmp_path))
+
+
+@pytest.mark.parametrize("name", ["spec.md", "catalogue.yaml"])
+def test_use_case_folder_needs_both_files(tmp_path, name):
+    _uc_repo(tmp_path, _UC)
+    (tmp_path / "architecture" / "use-cases" / "vault-work" / name).unlink()
+    assert lint.use_case_catalogue(tmp_path) == [f"architecture/use-cases/vault-work: no {name}"]
+
+
+@pytest.mark.parametrize("text", ["a: [", "- a\n"])
+def test_use_case_unreadable_catalogue_is_flagged(tmp_path, text):
+    _uc_repo(tmp_path, _UC)
+    (tmp_path / _UC_FACTS).write_text(text, encoding="utf-8")
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_FACTS}: not a YAML mapping"]
 
 
 def test_use_case_unknown_served_by_name_is_flagged(tmp_path):
@@ -970,16 +1017,23 @@ def test_use_case_bad_status_is_flagged(tmp_path):
     assert any("status 'done'" in e for e in lint.use_case_catalogue(tmp_path))
 
 
-def test_use_case_missing_a_template_section_is_flagged(tmp_path):
-    # rebundle-by-activity group 11: every section of docs/development/use-case-template.md.
-    _uc_repo(tmp_path, _UC, body=_UC_BODY.replace("## Evidence\n\nx", ""))
-    assert lint.use_case_catalogue(tmp_path) == ["use-cases/UC-W1-vault-work.md: body has no '## Evidence'"]
+@pytest.mark.parametrize("cut, message", [
+    ("**Evidence:**", "no '**Evidence:**' block"),
+    ("**Brief Description:**", "no '**Brief Description:**' block"),
+    ("- **GIVEN** p", "no Preconditions (GIVEN)"),
+    (".MS Main success", "no Main Success Scenario (.MS)"),
+    (".E1a e", "no Extensions (.E)"),
+    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN)")])
+def test_use_case_missing_a_template_section_is_flagged(tmp_path, cut, message):
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace(cut, ""))
+    assert f"{_UC_SPEC}: {message}" in lint.use_case_catalogue(tmp_path)
 
 
-def test_use_case_body_needs_brief_and_no_lifted_sections(tmp_path):
-    _uc_repo(tmp_path, _UC, body="## Trigger\n\nx")
-    errs = lint.use_case_catalogue(tmp_path)
-    assert any("Brief Description" in e for e in errs) and any("'Trigger'" in e for e in errs)
+def test_use_case_catalogue_must_not_repeat_a_spec_fact(tmp_path):
+    _uc_repo(tmp_path, _UC)
+    facts = tmp_path / _UC_FACTS
+    facts.write_text(facts.read_text(encoding="utf-8") + "trigger: t\n", encoding="utf-8")
+    assert lint.use_case_catalogue(tmp_path) == [f"{_UC_FACTS}: 'trigger' belongs in spec.md only"]
 
 
 # -------------------------------------------------- use-case coverage (rebundle-by-activity D-2)
@@ -1013,19 +1067,19 @@ def test_missing_use_case_with_unregistered_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-ghost"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        "use-cases/UC-W1-vault-work.md: change 'add-ghost' is not in docs/future-features.md"]
+        f"{_UC_FACTS}: change 'add-ghost' is not in docs/future-features.md"]
 
 
 def test_partial_use_case_without_change_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "partial"})
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == [
-        "use-cases/UC-W1-vault-work.md: status 'partial' needs a change listed in docs/future-features.md"]
+        f"{_UC_FACTS}: status 'partial' needs a change listed in docs/future-features.md"]
 
 
 def test_registered_change_and_covered_use_case_pass(tmp_path):
     _uc_repo(tmp_path, {**_UC, "status": "missing", "change": "add-visual-design"})
-    _uc_repo(tmp_path, {**_UC, "id": "UC-W2"}, name="UC-W2-covered.md")
+    _uc_repo(tmp_path, {**_UC, "id": "UC-W2", "title": "Covered"}, folder="covered")
     _features(tmp_path)
     assert lint.use_case_changes_registered(tmp_path) == []
 
@@ -1065,7 +1119,7 @@ def test_unknown_top_level_folder_is_flagged(tmp_path):
     for d in ("skills", "docs", "spine", ".venv", "bundles"):
         (tmp_path / d).mkdir()
     assert lint.top_level_folders(tmp_path) == [
-        "spine/: not an allowed top-level folder (allowed: skills, agents, mods, use-cases, openspec, "
+        "spine/: not an allowed top-level folder (allowed: skills, agents, mods, openspec, "
         "docs, tools, tests, quality, architecture, .github, .claude-plugin)"]
 
 

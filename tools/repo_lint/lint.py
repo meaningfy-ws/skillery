@@ -299,24 +299,56 @@ def facets_declared(repo: Path) -> list[str]:
     return out
 
 
-USE_CASES_DIR = "use-cases"
-USE_CASE_FIELDS = ("id", "title", "primary_actor", "trigger", "success_guarantee", "area",
-                   "served_by", "status")
+USE_CASES_DIR = "architecture/use-cases"
 USE_CASE_STATUSES = ("covered", "partial", "missing")
-# The body sections, in order (docs/development/use-case-template.md).
-USE_CASE_SECTIONS = ("Brief Description", "Stakeholders and Interests", "Preconditions",
-                     "Minimal Guarantees", "Main Success Scenario", "Extensions", "Out of Scope",
+# The bold-labelled blocks of spec.md (architecture-as-docs D-8).
+USE_CASE_SECTIONS = ("Brief Description", "Stakeholders and Interests", "Out of Scope",
                      "Artefacts", "Evidence", "Feedback Loop", "Slices", "Open Points")
-# Lifted into frontmatter (D-14), so they never appear as body sections.
-_UC_LIFTED = ("Trigger", "Success Guarantee", "Primary Actor")
+# Each fact has one home: spec.md (by its pattern there) or catalogue.yaml (D-6).
+_UC_SPEC_FIELDS = {"primary_actor": r"\*\*Primary actor:\*\*[ \t]*[^·\s]",
+                   "trigger": r"^\*\*Trigger:\*\*[ \t]*\S",
+                   "success_guarantee": r"^The catalogue SHALL \S"}
+_UC_CATALOGUE_FIELDS = ("area", "served_by", "status")
+# The sections the form carries as parts of its scenarios.
+_UC_SCENARIO_PARTS = {"Preconditions (GIVEN)": r"^- \*\*GIVEN\*\* ",
+                      "Main Success Scenario (.MS)": r"^#### Scenario: \S+\.MS ",
+                      "Extensions (.E)": r"^#### Scenario: \S+\.E\d"}
+
+
+def _use_case_folders(repo: Path) -> list[Path]:
+    root = repo / USE_CASES_DIR
+    return sorted(d for d in root.iterdir() if d.is_dir()) if root.exists() else []
+
+
+def _use_case_facts(folder: Path) -> dict | None:
+    """catalogue.yaml as a mapping; None where it is absent or not one."""
+    path = folder / "catalogue.yaml"
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+    except yaml.YAMLError:
+        return None
+    return data if isinstance(data, dict) else None
+
+
+def _use_case_body(rel: str, text: str) -> list[str]:
+    """spec.md's share of the rule: its fields and every section of the form."""
+    out = [f"{rel}: missing '{k}'" for k, pattern in _UC_SPEC_FIELDS.items()
+           if not re.search(pattern, text, re.MULTILINE)]
+    out += [f"{rel}: no '**{h}:**' block" for h in USE_CASE_SECTIONS
+            if not re.search(rf"^\*\*{re.escape(h)}:\*\*", text, re.MULTILINE)]
+    out += [f"{rel}: no {part}" for part, pattern in _UC_SCENARIO_PARTS.items()
+            if not re.search(pattern, text, re.MULTILINE)]
+    extensions = [b for b in re.split(r"^#### Scenario: ", text, flags=re.MULTILINE)
+                  if re.match(r"\S+\.E\d", b)]
+    if not any("\n- **AND** " in b.partition("\n- **THEN** ")[2] for b in extensions):
+        out.append(f"{rel}: no Minimal Guarantees (AND under an extension's THEN)")
+    return out
 
 
 def use_case_catalogue(repo: Path) -> list[str]:
-    """Every `use-cases/*.md` holds a White use case whose frontmatter passes D-14's "Checked"
-    column (restructure-and-evaluate-catalogue). Silent where the repo has no use-cases/."""
-    root = repo / USE_CASES_DIR
-    if not root.exists():
-        return []
+    """Every `architecture/use-cases/<name>/` holds a White use case: spec.md in the use case form and
+    catalogue.yaml with its catalogue facts (architecture-as-docs D-6 to D-8). Silent where the repo
+    has no architecture/use-cases/."""
     vocab = (yaml.safe_load((repo / FACETS_FILE).read_text(encoding="utf-8")) or {}).get(
         "facets", {}) if (repo / FACETS_FILE).exists() else {}
     areas = vocab.get("area", {})
@@ -324,22 +356,36 @@ def use_case_catalogue(repo: Path) -> list[str]:
     agents = {p.stem for p in (repo / "agents").glob("*.md")} if (repo / "agents").exists() else set()
     seen: dict[str, str] = {}
     out: list[str] = []
-    for p in sorted(root.glob("*.md")):
-        rel = f"{USE_CASES_DIR}/{p.name}"
-        text = p.read_text(encoding="utf-8")
-        fm = _frontmatter(text)
-        if not isinstance(fm, dict):
-            out.append(f"{rel}: no YAML frontmatter")
+    for folder in _use_case_folders(repo):
+        home = f"{USE_CASES_DIR}/{folder.name}"
+        absent = [f"{home}: no {n}" for n in ("spec.md", "catalogue.yaml") if not (folder / n).exists()]
+        if absent:
+            out += absent
             continue
-        out += [f"{rel}: missing '{k}'" for k in USE_CASE_FIELDS if not fm.get(k) and k != "served_by"]
-        if "served_by" not in fm:
-            out.append(f"{rel}: missing 'served_by'")
-        uid = str(fm.get("id", ""))
-        if uid and not p.stem.startswith(f"{uid}-"):
-            out.append(f"{rel}: id '{uid}' does not match the file name")
-        if uid in seen:
-            out.append(f"{rel}: duplicate id '{uid}' (also {seen[uid]})")
-        seen.setdefault(uid, rel)
+        rel = f"{home}/spec.md"
+        text = (folder / "spec.md").read_text(encoding="utf-8")
+        title = re.match(r"# (UC-W\d+) (.+)", text)
+        if not title:
+            out += [f"{rel}: missing 'id'", f"{rel}: missing 'title'"]
+        else:
+            uid, name = title[1], title[2].strip()
+            slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
+            if folder.name not in (slug, f"{slug}-use-case"):  # D-7
+                out.append(f"{rel}: folder does not match the title '{name}'")
+            if uid in seen:
+                out.append(f"{rel}: duplicate id '{uid}' (also {seen[uid]})")
+            seen.setdefault(uid, rel)
+        out += _use_case_body(rel, text)
+
+        rel = f"{home}/catalogue.yaml"
+        fm = _use_case_facts(folder)
+        if fm is None:
+            out.append(f"{rel}: not a YAML mapping")
+            continue
+        out += [f"{rel}: '{k}' belongs in spec.md only"
+                for k in ("id", "title", *_UC_SPEC_FIELDS) if k in fm]
+        out += [f"{rel}: missing '{k}'" for k in _UC_CATALOGUE_FIELDS
+                if (k not in fm if k == "served_by" else not fm.get(k))]
         if fm.get("area") and fm["area"] not in areas:
             out.append(f"{rel}: area '{fm['area']}' is not in {FACETS_FILE}")
         if fm.get("status") and fm["status"] not in USE_CASE_STATUSES:
@@ -352,22 +398,17 @@ def use_case_catalogue(repo: Path) -> list[str]:
                 for a in served.get("agents") or [] if a not in agents]
         out += [f"{rel}: served_by skill '{s}' is not in skills/"
                 for s in served.get("skills") or [] if s not in skills]
-        headings = re.findall(r"^##\s+(.+?)\s*$", _body(text), re.MULTILINE)
-        out += [f"{rel}: body has no '## {h}'" for h in USE_CASE_SECTIONS if h not in headings]
-        out += [f"{rel}: '{h}' is a body section; it belongs in frontmatter only"
-                for h in headings if h.split(" (")[0] in _UC_LIFTED]
     return out
 
 
 def use_case_coverage(repo: Path) -> list[str]:
     """Every skill and agent appears in the served_by of at least one use case (rebundle-by-activity
-    D-2). Silent where the repo has no use-cases/."""
-    root = repo / USE_CASES_DIR
-    if not root.exists():
+    D-2). Silent where the repo has no architecture/use-cases/."""
+    if not (repo / USE_CASES_DIR).exists():
         return []
     served: set[str] = set()
-    for p in root.glob("*.md"):
-        by = (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("served_by") or {}
+    for folder in _use_case_folders(repo):
+        by = (_use_case_facts(folder) or {}).get("served_by") or {}
         if isinstance(by, dict):
             served |= {f"agents/{a}" for a in by.get("agents") or []}
             served |= {f"skills/{s}" for s in by.get("skills") or []}
@@ -487,18 +528,18 @@ FUTURE_FEATURES = "docs/future-features.md"
 
 def use_case_changes_registered(repo: Path) -> list[str]:
     """A partial or missing use case names a change that docs/future-features.md lists
-    (rebundle-by-activity D-12). Silent without use-cases/ or without the register."""
-    root, register = repo / USE_CASES_DIR, repo / FUTURE_FEATURES
-    if not root.exists() or not register.exists():
+    (rebundle-by-activity D-12). Silent without architecture/use-cases/ or without the register."""
+    register = repo / FUTURE_FEATURES
+    if not register.exists():
         return []
     text = register.read_text(encoding="utf-8")
     out: list[str] = []
-    for p in sorted(root.glob("*.md")):
-        fm = _frontmatter(p.read_text(encoding="utf-8")) or {}
+    for folder in _use_case_folders(repo):
+        fm = _use_case_facts(folder) or {}
         status, change = fm.get("status"), str(fm.get("change") or "")
         if status not in ("partial", "missing"):
             continue
-        rel = f"{USE_CASES_DIR}/{p.name}"
+        rel = f"{USE_CASES_DIR}/{folder.name}/catalogue.yaml"
         if not change:
             out.append(f"{rel}: status '{status}' needs a change listed in {FUTURE_FEATURES}")
         elif not re.search(rf"(?<![\w-]){re.escape(change)}(?![\w-])", text):
@@ -506,7 +547,7 @@ def use_case_changes_registered(repo: Path) -> list[str]:
     return out
 
 
-TOP_LEVEL_FOLDERS = ("skills", "agents", "mods", "use-cases", "openspec", "docs", "tools", "tests", "quality",
+TOP_LEVEL_FOLDERS = ("skills", "agents", "mods", "openspec","docs", "tools", "tests", "quality",
                      "architecture", ".github", ".claude-plugin")
 _GENERATED_FOLDERS = ("bundles", "build")  # make bundles (committed symlinks), make records-rdf (ignored)
 _INSTALLED_FOLDERS = ("node_modules",)  # npm ci (make install), git-ignored like .venv
@@ -1040,7 +1081,7 @@ def orphan_path_mentions(repo: Path, banned: list[str]) -> list[str]:
 
 # Top-level repo dirs a spec may link into; bounds the auto-fixer so it never
 # rewrites an incidental same-named sibling file.
-_LINKABLE_TOPDIRS = {"skills", "docs", "openspec", "agents", "tools", "tests", "use-cases"}
+_LINKABLE_TOPDIRS = {"skills", "docs", "openspec", "agents", "tools", "tests", "architecture"}
 
 
 def groomed_spec_purpose(repo: Path) -> list[str]:

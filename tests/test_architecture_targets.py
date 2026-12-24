@@ -28,7 +28,7 @@ The system SHALL show a skill.
 @pytest.fixture
 def repo(tmp_path: Path) -> Path:
     shutil.copy(ROOT / "Makefile", tmp_path)
-    for folder in ("architecture", SCHEMA, SCRIPTS):
+    for folder in ("architecture", "openspec/specs", SCHEMA, SCRIPTS):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     (tmp_path / "openspec" / "changes").mkdir(parents=True)
     # the targets source .venv/bin/activate: a stub putting the interpreter under test first on
@@ -57,9 +57,8 @@ def add_use_case(repo: Path) -> Path:
     use_case = repo / "architecture" / "use-cases" / "read-a-skill" / "spec.md"
     use_case.parent.mkdir(parents=True)
     use_case.write_text(USE_CASE, encoding="utf-8")
-    (repo / EXAMPLES / "use-cases.csv").write_text(
-        "id,title,status,file\nUC-W1,Read a skill,draft,architecture/use-cases/read-a-skill/spec.md\n",
-        encoding="utf-8")
+    with (repo / EXAMPLES / "use-cases.csv").open("a", encoding="utf-8") as table:
+        table.write("UC-W1,Read a skill,draft,,,,,,architecture/use-cases/read-a-skill/spec.md,\n")
     return use_case
 
 

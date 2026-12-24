@@ -5,8 +5,8 @@ install:
 	npm ci --no-audit --no-fund
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build
-# + the architecture records
-validate: lint test mods build-docs check-records
+# + the architecture records + the projected use-case specs
+validate: lint test mods build-docs check-records check-specs
 
 # The architecture records in architecture/, checked by the scaffold's own scripts where they are
 # (no copy, no QUALITY_VERSION). check-records also checks that the architecture page was read;
