@@ -5,7 +5,7 @@ Stage 3 is built (tasks 3.1 to 3.5, the demo accepted by D-28) and awaits review
 as a draft. Merged PRs of this EPIC: #942, #945.
 
 ## Decided since the PLAN
-D-9 to D-28 (evidence/decisions-log.md, Delivery decisions).
+D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
