@@ -112,7 +112,7 @@ files and unchanged template copies do not count towards a task's three files. `
 
 ## 4. Stage 4: the use cases
 
-- [ ] 4.1 Proof: convert UC-W18 · D-6 · D-7 · D-8
+- [x] 4.1 Proof: convert UC-W18 · D-6 · D-7 · D-8
   Files: `architecture/use-cases/programming-partner-and-team-lead/spec.md`, its `catalogue.yaml`, `…/examples/use-cases.csv`
   Steps: `git mv`; apply D-8; move the four catalogue facts; add the `draft` row; run `make specs-project`, `make check-specs` and strict validation of the projected spec.
   Keep: every sentence. Done when: the three commands pass. A refusal changes D-8 before 4.2.
