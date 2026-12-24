@@ -65,6 +65,15 @@ def test_every_owner_is_a_skill_or_planned() -> None:
         assert row[3] in skills | {"planned", "development-style"}, row
 
 
+def test_no_phase_of_the_low_code_path_is_planned() -> None:
+    blocks = _blocks()
+    planned = [
+        (block, n) for block in _paths()["low-code"]
+        for n, _, owner in blocks[block] if owner == "planned"
+    ]
+    assert planned == []
+
+
 def test_the_three_questions_their_wording_styles_and_ranks() -> None:
     assert _rows(ASSETS / "questions.tsv") == [
         ["1", "Is a business user steering the work live?", "prototype-first", "2"],

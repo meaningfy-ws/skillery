@@ -5,7 +5,7 @@
 // agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.
 // tests/test_skill_inventory.py fails the build if this drifts.
 
-66 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
+67 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
 
 == Bundle requirements
 
@@ -178,6 +178,7 @@ flowchart LR
 flowchart LR
   s_product_discovery["product-discovery"]
   s_development_style["development-style"]
+  s_platform_realisation["platform-realisation"]
   s_epic_planning["epic-planning"]
   s_epic_delivery["epic-delivery"]
   s_epic_portfolio_review["epic-portfolio-review"]
@@ -221,6 +222,7 @@ flowchart LR
   a_release_manager -.-> s_guardrails
   style s_product_discovery fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_development_style fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_platform_realisation fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_epic_planning fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_epic_delivery fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_epic_portfolio_review fill:#1e1e1e,color:#ffffff,stroke:#000
@@ -868,6 +870,17 @@ The delivery / developer role: product discovery, the spine build loop (epic-pla
 | `project-setup`, `assurance-profile`, `product-discovery`
 | `test-strategy`, `architecture`, `epic-planning`, `epic-delivery`
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/platform-realisation/SKILL.md[`platform-realisation`]
+| Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.
+| `software-development`
+| `coding`
+| `spec-driven`
+| `shape`
+| `experimental`
+| `methodology`
+| `development-style`, `product-discovery`, `ui-testing`, `conceptual-modelling`, `linkml-engineering`
+| `test-strategy`, `infrastructure-operations`
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
 | Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style.
 | `software-development`
@@ -1491,6 +1504,9 @@ Computed from the skill folders; each row is work left for the skill's type. *Mi
 | `development-style`
 | meaningfy-building
 
+| `platform-realisation`
+| meaningfy-building
+
 | `epic-portfolio-review`
 | meaningfy-building
 
@@ -1509,7 +1525,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `software-development`
 | build software with agents: plan, build, test, review, version
-| `meaningfy-git-workflow`, `guardrails`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `product-discovery`, `development-style`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `project-setup`, `assurance-profile`, `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_
+| `meaningfy-git-workflow`, `guardrails`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `project-setup`, `assurance-profile`, `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_
 
 | `modelling`
 | ontology, conceptual and system modelling
@@ -1567,7 +1583,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `coding`
 | building software with AI agents
-| `meaningfy-git-workflow`, `guardrails`, `test-driven-development`, `systematic-debugging`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `living-specification`, `product-discovery`, `development-style`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_
+| `meaningfy-git-workflow`, `guardrails`, `test-driven-development`, `systematic-debugging`, `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_
 
 | `consulting`
 | advising clients
@@ -1625,7 +1641,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `spec-driven`
 | specification-first work (OpenSpec, EPICs)
-| `living-specification`, `product-discovery`, `development-style`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `stage-check`, `epic-planner` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_
+| `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `stage-check`, `epic-planner` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_
 
 | `git-release`
 | git, versions and releases
@@ -1655,7 +1671,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `shape`
 | shaping work and its plan
-| `product-discovery`, `development-style`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `epic-planner` _(agent)_
+| `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-portfolio-review`, `spec-stewardship`, `clarity-gate`, `epic-planner` _(agent)_
 
 | `design`
 | designing the system or model
@@ -1685,7 +1701,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `experimental`
 | in trial; may change or go
-| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `living-specification`, `product-discovery`, `development-style`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_, `lawyer` _(agent)_
+| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_, `lawyer` _(agent)_
 
 | `stable`
 | in use and maintained
@@ -1703,7 +1719,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `methodology`
 | when, in what order, with which goal and opponent; loaded by the coordinator, one phase at a time
-| `technical-writing`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `sales-operations`, `architecture`, `conceptual-modelling`, `living-specification`, `product-discovery`, `development-style`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `meaningfy-release`, `infrastructure-operations`, `contract-practice`
+| `technical-writing`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `skill-orchestration`, `sales-operations`, `architecture`, `conceptual-modelling`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `meaningfy-release`, `infrastructure-operations`, `contract-practice`
 
 | `practice`
 | how to do one craft well; loaded by one worker for one task

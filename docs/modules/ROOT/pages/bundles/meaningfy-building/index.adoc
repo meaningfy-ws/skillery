@@ -297,6 +297,10 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 | Use to choose a repository's development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".
 | —
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/platform-realisation/SKILL.md[`platform-realisation`]
+| Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.
+| —
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
 | Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style.
 | —
