@@ -1,0 +1,11 @@
+= Strategic Blueprint Checklist — superseded
+
+____
+*Absorbed (EPIC-07).* This product-blueprint checklist (MVP / personas / metrics) has been
+reconciled into the single Proof of Value discovery framework owned by the *`decision-package`* skill —
+see link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`skills/decision-package/`]
+and its `references/blueprint-absorbed.md` (which records exactly which items were mapped into
+decision-readiness and which were dropped). There is now *one* discovery framework, not two.
+
+Use the `decision-package` skill for discovery and the Decision Package deliverable.
+____

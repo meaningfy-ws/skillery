@@ -1,0 +1,4 @@
+= Catalogue architecture
+
+The catalogue's model, areas, agent roster and target structure are in the
+link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/modules/architecture/pages/index.adoc[architecture index page].

@@ -103,7 +103,7 @@ EPIC. The live gap map is link:../../../../docs/use-cases.md[`use-cases.md`]; th
 [#the-model]
 == The model
 
-The class view's source is link:../../../../docs/development/catalogue-architecture.class.puml[`catalogue-architecture.class.puml`]
+The class view's source is link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/modules/ROOT/images/development/catalogue-architecture.class.puml[`catalogue-architecture.class.puml`]
 (PlantUML; GitHub does not render it, so a rendered SVG is committed to
 `docs/modules/ROOT/images/development/` by hand whenever the source changes). It has six lanes: *distribution* (what gets installed), *knowledge* (what agents
 know), *action* (what agents do and where), *external* (what it relies on), *intent* (why it
@@ -134,7 +134,7 @@ The model has no machine-readable source. The files below are the truth; the pic
 | external | *MemoryStore* | planned (change `add-odoo-memory-skill` for Odoo; the others with the agent that needs them) | —
 | intent | *UseCase* | link:../../../../use-cases/[`use-cases/`], one White use case per file; the view link:../../../../docs/use-cases.md[`use-cases.md`] | `use_case_catalogue`, the drift test of `make skill-inventory`
 | assurance | *Test* | probes link:../../../../tests/trigger_probes.yaml[`tests/trigger_probes.yaml`], trigger sets and eval cases in link:../../../../tests/evals/README.md[`tests/evals/`], agent Gherkin in `tests/features/agents/`, lint checks in `tools/repo_lint/` | `make validate`
-| assurance | *Doc* | the register in link:../../../../docs/development/README.md#8-where-things-live[§8 of the method]; `door` lands with the README's three doors | `doc_register_complete`, `broken_links`
+| assurance | *Doc* | the register in xref:ROOT:development/index.adoc#8-where-things-live[§8 of the method]; `door` lands with the README's three doors | `doc_register_complete`, `broken_links`
 | assurance | *Change* | an EPIC in link:../../../../openspec/changes/[`openspec/changes/`] | `make validate-spine`
 |===
 

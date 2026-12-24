@@ -1,3 +1,33 @@
-= Skillery Documentation
+= Meaningfy Agent Skills (Skillery)
 
-This page is a placeholder until the documentation pages are converted.
+Skillery is Meaningfy's company-wide catalogue of plugins for *Claude Code*. You install bundles of
+*skills* (reusable knowledge) and *agents* (workers), by the role you wear, to work with agents
+consistently. Terms: xref:glossary.adoc[glossary].
+
+== Pick your role
+
+Install `meaningfy-core` and the bundles for your role; xref:bundles/index.adoc[the bundle chooser] compares them.
+
+// GENERATED:bundle:roles
+
+* xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]: Cross-cutting basics everyone installs
+* xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`]: The advisory role
+* xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]: The commercial role (also needs `meaningfy-consulting`)
+* xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]: The design / modelling role
+* xref:bundles/meaningfy-building/index.adoc[`meaningfy-building`]: The delivery / developer role (also needs `meaningfy-architecture`)
+* xref:bundles/meaningfy-devops/index.adoc[`meaningfy-devops`]: The operations role (also needs `meaningfy-consulting`)
+* xref:bundles/meaningfy-legal/index.adoc[`meaningfy-legal`]: The legal role
+* xref:bundles/vault-assistant/index.adoc[`vault-assistant`]: The workflow bundle for people who keep a personal Obsidian vault
+* xref:bundles/meaningfy-navigator/index.adoc[`meaningfy-navigator`]: Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks (not a role)
+
+// /GENERATED
+
+*Install:* xref:environment/setup.adoc[Setup]: install, verify, update, uninstall and conflicts.
+
+*How the bundles work together:* xref:practice/index.adoc[Working across bundles].
+
+*Develop skillery:* link:https://github.com/meaningfy-ws/skillery/blob/develop/CONTRIBUTING.md[CONTRIBUTING], then xref:development/index.adoc[the method].
+
+Pick a release with the version switcher at the top. Source:
+https://github.com/meaningfy-ws/skillery[the repository on GitHub]. The opening summary is derived
+from the link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[README], which is authoritative.

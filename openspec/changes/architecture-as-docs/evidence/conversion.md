@@ -508,3 +508,28 @@ Links from outside `docs/` whose anchor changes (the script does not touch these
 - `mkdocs.yml`, the drift tests of the generators and the lint rules that read `docs/**/*.md` will
   not hold between 5.3 and the tasks that change them (5.4 to 5.16).
 - 5.3's `find docs -name '*.md'` also lists files under `docs/node_modules/`: exclude that folder.
+
+## Real run (task 5.3)
+
+Run on the clean worktree at `28e538bc`, with the script copied verbatim from "Script" above into a
+temporary folder. `docs/` pages are unchanged since the rehearsal's `3ed91bfa`.
+
+| Check | Result |
+|---|---|
+| Script | `pages 99 moved ['development/catalogue-architecture.class.puml'] unmapped 0` |
+| Pages | 99 in, 99 `.adoc` out; `index.adoc` replaced the stub of task 5.1 |
+| `.md` under `docs/` (without `node_modules/`) | only in `docs/rules/` and `usage-reports/` |
+| Strict build, in a throwaway copy of the worktree with its own repository | exit 0, before and after the hand fix |
+| Pages rejected and fixed by hand | 0 |
+
+The wording comparison of "Source against result" was not run again.
+
+Hand fix, in `architecture/modules/architecture/pages/index.adoc` (not a converted page), for two
+links the conversion broke without a build warning:
+
+- line 106, the `.puml` link: now the GitHub address of the file under
+  `docs/modules/ROOT/images/development/`;
+- line 137: now `xref:ROOT:development/index.adoc#8-where-things-live`.
+
+Still broken on the same page, and in no file list of `inputs/path-files.txt`: the links to `.md`
+paths under `docs/` on lines 101, 130, 133 (two), 135, 186, 213 and 219.

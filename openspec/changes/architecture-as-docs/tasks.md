@@ -143,7 +143,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `evidence/conversion.md`
   Steps: adapt `inputs/kramdoc-trial/` (image, commands, `fix.py`) to D-12's paths; run it on the 99 pages in a temporary folder; record commands, script, each defect and the map of old to new anchors.
   Keep: the tree clean. Done when: the rehearsal's strict build exits 0 and the evidence holds all four.
-- [ ] 5.3 Convert the pages in one run · DEC-12 · D-11 · D-12
+- [x] 5.3 Convert the pages in one run · DEC-12 · D-11 · D-12
   Files: every page under `docs/` outside `docs/rules/` and `usage-reports/` (converted), `evidence/conversion.md`
   Steps: from a clean tree run 5.2's commands by D-12; links between pages become `xref:`, anchors follow 5.2's map, links to files outside the site GitHub addresses; build strict; hand-fix only rejected pages and list each.
   Keep: wording; 99 pages in, 99 out. Done when: the strict local build passes and `find docs -name '*.md'` lists only `docs/rules/` and `usage-reports/`.
