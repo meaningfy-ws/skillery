@@ -1066,7 +1066,7 @@ def test_unknown_top_level_folder_is_flagged(tmp_path):
         (tmp_path / d).mkdir()
     assert lint.top_level_folders(tmp_path) == [
         "spine/: not an allowed top-level folder (allowed: skills, agents, mods, use-cases, openspec, "
-        "docs, tools, tests, quality, .github, .claude-plugin)"]
+        "docs, tools, tests, quality, architecture, .github, .claude-plugin)"]
 
 
 def test_mods_top_level_folder_is_allowed(tmp_path):
@@ -1977,6 +1977,12 @@ def test_opencode_in_the_captured_review_fixture_passes_but_not_beside_it(tmp_pa
     assert lint.opencode_retired(r) == [f"{fixture.replace('history', 'other')}:1: {_RETIRED}"]
 
 
+def test_opencode_in_a_decision_record_passes_but_not_in_another_architecture_page(tmp_path):
+    pages = "architecture/modules/architecture/pages"
+    r = _tracked(tmp_path, {f"{pages}/decisions/adr-0004-x.adoc": "opencode\n", f"{pages}/index.adoc": "opencode\n"})
+    assert lint.opencode_retired(r) == [f"{pages}/index.adoc:1: {_RETIRED}"]
+
+
 def test_opencode_path_match_reports_line_zero(tmp_path):
     r = _tracked(tmp_path, {".opencode-version": "1\n"})
     assert lint.opencode_retired(r) == [f".opencode-version:0: {_RETIRED}"]
@@ -2190,3 +2196,22 @@ def test_no_opsx_commands_exempts_only_the_guide_map_section(tmp_path):
 def test_no_opsx_commands_is_blocking():
     rows = contract.load_registry(contract.REGISTRY)
     assert [(r.level, r.due) for r in rows if r.id == "no_opsx_commands"] == [("blocking", None)]
+
+
+# ---- generated and skipped folders (architecture-as-docs D-5) ----
+def test_build_top_level_folder_is_generated(tmp_path):
+    (tmp_path / "build").mkdir()
+    assert lint.top_level_folders(tmp_path) == []
+
+
+@pytest.mark.parametrize("skipped", sorted(lint._SKIP_DIRS - {"bundles"}))  # docs/bundles/ is real docs
+def test_rules_walking_docs_skip_skipped_folders(tmp_path, skipped):
+    readme = tmp_path / "docs" / skipped / "x" / "README.md"
+    readme.parent.mkdir(parents=True)
+    readme.write_text("run /opsx:propose, see [gone](gone.md)\n", encoding="utf-8")
+    register = tmp_path / "docs" / "development" / "README.md"
+    register.parent.mkdir()
+    register.write_text("## 8. Where things live\n\n| `docs/development/**` |\n", encoding="utf-8")
+    assert lint.doc_register_complete(tmp_path) == []
+    assert lint.no_opsx_commands(tmp_path).findings == []
+    assert lint.broken_links(tmp_path) == []

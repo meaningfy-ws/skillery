@@ -1,0 +1,18 @@
+= ADR-0019: Loose by default, strict opt-in
+:navtitle: ADR-0019 Loose by default
+
+== Context
+
+A skipped workflow and work drifting from the plan were found late.
+
+== Decision
+
+From change `2026-11-09-navigator`, DEC-5:
+
+____
+loose by default, strict opt-in per repo, mode always visible, drop-to-loose always available.
+____
+
+== Consequences
+
+A repository opts in by declaring `mode: strict` in its own workflow file. The reason given is that steering surprises people unless it is chosen and visible.

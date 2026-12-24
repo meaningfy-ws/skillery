@@ -1,0 +1,18 @@
+= ADR-0015: One job per agent
+:navtitle: ADR-0015 One job per agent
+
+== Context
+
+Two packages of new agents were queued and there was no agent authoring standard.
+
+== Decision
+
+From change `2026-10-26-agent-authoring-standard`, DEC-2:
+
+____
+One job per agent.
+____
+
+== Consequences
+
+An agent's description names one job in one sentence. "Review and fix" is two agents.

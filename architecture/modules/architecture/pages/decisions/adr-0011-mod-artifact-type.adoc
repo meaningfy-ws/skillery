@@ -1,0 +1,18 @@
+= ADR-0011: Mod is an artifact type
+:navtitle: ADR-0011 Mod type
+
+== Context
+
+While an agent works, the person beside it cannot see what the method says should be happening. A TSX module is none of skill, agent, doc or binding.
+
+== Decision
+
+From change `2026-11-09-navigator`, DEC-2:
+
+____
+a fifth artifact type, Mod, home `mods/<name>/`; rule: *a mod observes, displays and calls commands; it carries no method*.
+____
+
+== Consequences
+
+Hiding a mod in `tools/` or in a skill's `scripts/` was rejected.
