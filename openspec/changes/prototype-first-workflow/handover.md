@@ -11,7 +11,7 @@ Delivery decisions 1 to 5: stage 2 and stage 3 findings under the floor, red-run
 none
 
 ## Next
-The close: write `evidence/acceptance-report.md` on feature/prototype-first-workflow and open the close PR `docs: prototype-first-workflow acceptance report`; never merge it before the owner answers. The report's demo is `evidence/trial.md`; the owner's run of the scenarios of `evidence/draft.feature` (reading the diagram where they work) is still to be done and goes under "Left open", with the four trial defects.
+The close PR carries the acceptance report and `evidence/acceptance.md` (the owner accepted in chat on 2026-12-24); after it merges, the docs stage (docs owed: decide at the close), then the archive and the close-out. No release: it waits for head-to-tail-flow and the owner's yes. The owner's run of the scenarios of `evidence/draft.feature` stays in the open todos of tasks.md.
 
 ## Prompt
 On feature/prototype-first-workflow: start on sonnet. Act as the team lead. Run the close of openspec/changes/prototype-first-workflow from handover.md.

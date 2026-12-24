@@ -50,6 +50,10 @@
 - [x] 3.4
 - [x] 4.1
 
+## Open todos
+
+- After the fact, the owner: run the scenarios of `evidence/draft.feature`, reading the diagram where they work.
+
 ## Verification
 
 `make validate` green, and `evidence/trial.md` beside `evidence/baseline.md` on the same case.
