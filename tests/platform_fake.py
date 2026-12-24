@@ -32,6 +32,12 @@ def FakeGate(error=None):
     return secrets.Gate(_NoScanner(error))
 
 
+def connections_table(*rows):
+    """`connections.md` as D-12 writes it; `rows` holds (platform, name, type)."""
+    head = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
+    return (head + "".join(f"| {platform} | {name} | {kind} |\n" for platform, name, kind in rows)).encode()
+
+
 @dataclass
 class State:
     """What one target holds on one platform."""
@@ -63,17 +69,18 @@ class FakeTool(port.PlatformTool):
         state = self.on(target.name)
         files = {f"{self.platform}/{path}": models.normalise(data) for path, data in state.objects.items()}
         if state.connections:
-            lines = sorted(f"- {name}: {kind}\n" for name, kind in state.connections.items())
-            files["connections.md"] = "".join(lines).encode()
+            files["connections.md"] = connections_table(
+                *((self.platform, name, kind) for name, kind in sorted(state.connections.items()))
+            )
         if self.platform == "n8n":
-            files["n8n/active.json"] = models.normalise({target.name: sorted(state.active)})
+            files["n8n/active.json"] = models.normalise(sorted(state.active))
         return models.Snapshot(files)
 
     def _wanted(self, snapshot):
         return {
             path.removeprefix(f"{self.platform}/"): json.loads(content)
             for path, content in snapshot.files.items()
-            if path != "n8n/active.json"
+            if path not in ("n8n/active.json", "connections.md")
         }
 
     def destructive(self, target, snapshot):

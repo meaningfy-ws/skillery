@@ -121,12 +121,29 @@ def test_a_missing_connection_is_refused_and_listed_with_its_type(world):
     world.change(name="record-loan", credentials={"id": "${connection:nocodb}"})
     test = world.make_target("test", "test")
 
-    assert "nocodb (nocoDbApiToken" in world.refused("create", target=test, yes_live=None)
+    assert "nocodb (nocoDbApiToken, n8n)" in world.refused("create", target=test, yes_live=None)
 
 
-def test_a_connection_no_file_points_to_by_id_is_not_asked_for_before_the_load(world):
-    # Appsmith creates its data sources by name during the import, so they cannot exist before it.
+def test_a_connection_a_file_points_to_is_asked_for_even_when_it_is_not_listed(world):
+    world.change(name="record-loan", credentials={"id": "${connection:smtp}"})
+
+    assert "smtp (type unknown, n8n)" in world.refused("create")
+
+
+def test_an_appsmith_data_source_is_not_asked_for_before_the_load(world):
+    # The import creates it by name, so it cannot exist on an empty target.
+    world.n8n.on("test").connections = {"nocodb": "nocoDbApiToken"}
+
     world.load(world.make_target("test", "test"), yes_live=None)
+
+
+def test_every_adapter_is_given_the_merged_connections_with_its_own_files(world):
+    world.load()
+
+    for name, tool in world.tools.items():
+        files = tool.applies[-1][1].files
+        assert files["connections.md"] == files_of(world.root)["connections.md"]
+        assert {path.split("/")[0] for path in files} == {name, "connections.md"}
 
 
 def test_another_version_than_declared_refuses_the_load(world):

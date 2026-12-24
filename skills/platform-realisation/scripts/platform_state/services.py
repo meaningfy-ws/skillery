@@ -1,11 +1,11 @@
 """The use cases on a target: `capture`, `drift` and `load` (D-3, D-7, D-8, INV-2).
 
 `tools` maps a platform's name, which is also its folder under `platform/`, to its adapter.
-Two files are written by more than one hand, and each adapter's export holds only its own part:
+Two files are shared (D-12 of the delivery):
 
-- `connections.md`: one `- <name>: <type>` line per connection of the target whose secret the
-  person supplies; the services write the union.
-- `n8n/active.json`: `{"<target>": [names]}`; the services keep the entries of the other targets.
+- `connections.md`: a `| platform | name | type |` table. Each adapter's export holds its own rows,
+  the services merge them, and every adapter is given the merged file.
+- `n8n/active.json`: the sorted list of the active workflows' names, written by the n8n adapter.
 """
 
 from __future__ import annotations
@@ -18,7 +18,7 @@ from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 
 from .adapters.repository import Repository
-from .models import PlatformError, Refused, Report, Snapshot, Target, normalise
+from .models import PlatformError, Refused, Report, Snapshot, Target
 from .port import PlatformTool
 from .secrets import EXCEPTIONS, Gate, drop_data
 
@@ -29,7 +29,9 @@ _ACTIVE = "n8n/active.json"
 _SEEN = "seen.toml"
 _WORKFLOWS = "n8n/workflows/"
 _OBJECTS = ("appsmith/", "nocodb/", _WORKFLOWS)
-_CONNECTIONS_HEADER = "# Connections whose secret the person supplies\n\n"
+_CONNECTIONS_COLUMNS = ("platform", "name", "type")
+_CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
+_CELL_BORDER = re.compile(r"(?<!\\)\|")
 _CONNECTION_REFERENCE = re.compile(r"\$\{connection:([^}]+)\}")
 # NocoDB gives the ids the others refer to; Appsmith's screens call both (D-4a).
 _LOAD_ORDER = ("nocodb", "n8n", "appsmith")
@@ -77,15 +79,13 @@ def capture(
     if _compare(repo, target, export)[0] == 3:
         raise Refused(f"the target {target.name} is only behind HEAD; run load, there is nothing to capture")
     before = repo.working_files()
-    files = _merged_with(before, export)
-    removed = sorted(set(before) - set(files) - allow_removal)
+    removed = sorted(set(before) - set(export) - allow_removal)
     if removed:
         flags = " ".join(f"--allow-removal {path}" for path in removed)
         raise Refused(f"the capture would remove files; after the person confirms, name each: {flags}")
-    gate.check(files, repo.read(EXCEPTIONS))
-    repo.write(files, {_SEEN: _seen_with(repo, target, export, head)})
-    changed = tuple(sorted(path for path in files.keys() | before.keys() if files.get(path) != before.get(path)))
-    return Report(changed, notes)
+    gate.check(export, repo.read(EXCEPTIONS))
+    repo.write(export, {_SEEN: _seen_with(repo, target, export, head)})
+    return Report(_differing(export, before), notes)
 
 
 def load(
@@ -112,26 +112,24 @@ def load(
     reports = _apply(repo, tools, target, committed, destroy, activate, head)
 
     after = _export(tools, target)
-    before = repo.working_files()
-    files = _merged_with(before, after)
-    # What the services write themselves is not a setting a platform can lose.
-    merged = {_CONNECTIONS, _ACTIVE}
-    missing = sorted(set(committed) - set(after) - merged)
+    # Neither is a setting a platform can lose: connections are the person's, activity is judged below.
+    apart = {_CONNECTIONS, _ACTIVE}
+    missing = sorted(set(committed) - set(after) - apart)
     try:
         if missing:
             raise Refused(f"applied, but the target lacks {', '.join(missing)}; no file was changed")
-        gate.check(files, repo.read(EXCEPTIONS))
+        gate.check(after, repo.read(EXCEPTIONS))
     except Refused:
         repo.write(None, {_SEEN: _seen_with(repo, target, after, head)})
         raise
-    repo.write(files, {_SEEN: _seen_with(repo, target, after, head)})
+    repo.write(after, {_SEEN: _seen_with(repo, target, after, head)})
 
-    active = set(_active_names(after, target))
+    active = set(_active_names(after))
     wanted = _workflows(committed)
-    deactivated = tuple(sorted(set(_active_names(export, target)) & wanted - active))
+    deactivated = tuple(sorted(set(_active_names(export)) & wanted - active))
     notes = [note for report in reports for note in report.notes]
     if _is_empty(export):
-        listed = sorted({name for names in _active(committed).values() for name in names} - active)
+        listed = sorted(set(_active_names(committed)) - active)
         if listed:
             notes.append(f"active elsewhere; after the person confirms, --activate each: {', '.join(listed)}")
     else:
@@ -139,7 +137,7 @@ def load(
             f"new workflow {name} is not active; --activate {name} starts it"
             for name in sorted(wanted - _workflows(export) - active)
         )
-    not_kept = tuple(path for path in _differing(after, committed) if path not in merged)
+    not_kept = tuple(path for path in _differing(after, committed) if path not in apart)
     applied = tuple(item for report in reports for item in report.applied)
     return Loaded(applied, not_kept, deactivated, tuple(notes))
 
@@ -157,9 +155,8 @@ def _refuse_load(
     unmanaged = sorted({path.split("/")[0] for path in committed if "/" in path} - set(tools))
     if unmanaged:
         raise PlatformError(f"platform.toml names no {', '.join(unmanaged)} for {target.name}")
-    current = _for_target(export, target)
     seen = _seen(repo).get(target.name)
-    if not _is_empty(current) and (seen is None or seen["digest"] != Snapshot(current).digest):
+    if not _is_empty(export) and (seen is None or seen["digest"] != Snapshot(export).digest):
         raise Refused(f"the target {target.name} holds changes git has not captured; capture and commit first")
     dirty = [path for path in repo.uncommitted((".",)) if path != _SEEN]
     if dirty:
@@ -173,11 +170,9 @@ def _refuse_load(
     if unnamed:
         flags = " ".join(f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed)
         raise Refused(f"the load removes or retypes structure; after the person confirms, name each: {flags}")
-    absent = sorted(_referenced_connections(committed) - _connections(export).keys())
+    absent = _absent_connections(export, committed)
     if absent:
-        types = _connections(committed)
-        named = ", ".join(f"{name} ({types.get(name, 'type unknown')})" for name in absent)
-        raise Refused(f"create these connections on {target.name} first: {named}")
+        raise Refused(f"create these connections on {target.name} first: {', '.join(absent)}")
 
 
 def _apply(
@@ -210,26 +205,32 @@ def _apply(
 
 
 def _part(files: Mapping[str, bytes], platform: str) -> Snapshot:
-    return Snapshot({path: content for path, content in files.items() if path.startswith(f"{platform}/")})
+    """What one adapter is given: its own folder and the connections, of which it reads its rows."""
+    return Snapshot(
+        {path: data for path, data in files.items() if path.startswith(f"{platform}/") or path == _CONNECTIONS}
+    )
 
 
 def _workflows(files: Mapping[str, bytes]) -> set[str]:
     return {path.removeprefix(_WORKFLOWS).removesuffix(".json") for path in files if path.startswith(_WORKFLOWS)}
 
 
-def _referenced_connections(files: Mapping[str, bytes]) -> set[str]:
-    """The connections an `apply` must find on the target, to fill their ids (D-4a)."""
-    return {name for content in files.values() for name in _CONNECTION_REFERENCE.findall(content.decode())}
+def _absent_connections(export: Mapping[str, bytes], committed: Mapping[str, bytes]) -> list[str]:
+    """What the person must create before the load, each as `name (type, platform)`.
 
-
-def _connections(files: Mapping[str, bytes]) -> dict[str, str]:
-    """Name to type; one name may stand for a connection on two platforms."""
-    found: dict[str, list[str]] = {}
-    for line in files.get(_CONNECTIONS, b"").decode().splitlines():
-        if line.startswith("- "):
-            name, _, kind = line[2:].rpartition(": ")
-            found.setdefault(name or kind, []).append(kind)
-    return {name: ", ".join(kinds) for name, kinds in found.items()}
+    Every listed row but Appsmith's, whose data sources the import creates by name, and every n8n
+    connection a file points to, since `apply` fills its id from the target (D-4a).
+    """
+    wanted = {(platform, name): kind for platform, name, kind in _rows(committed.get(_CONNECTIONS, b""))}
+    for content in committed.values():
+        for name in _CONNECTION_REFERENCE.findall(content.decode()):
+            wanted.setdefault(("n8n", name), "type unknown")
+    present = {(platform, name) for platform, name, _ in _rows(export.get(_CONNECTIONS, b""))}
+    return sorted(
+        f"{name} ({kind}, {platform})"
+        for (platform, name), kind in wanted.items()
+        if platform != "appsmith" and (platform, name) not in present
+    )
 
 
 def _version_notes(tools: Tools, target: Target) -> tuple[str, ...]:
@@ -246,49 +247,46 @@ def _version_notes(tools: Tools, target: Target) -> tuple[str, ...]:
 def _export(tools: Tools, target: Target) -> dict[str, bytes]:
     """The target's whole state as files; any failing platform fails all of them."""
     files: dict[str, bytes] = {}
-    connections: set[str] = set()
+    connections: set[tuple[str, str, str]] = set()
     for tool in tools.values():
         for path, content in tool.export(target).files.items():
             if path == _CONNECTIONS:
-                connections.update(line for line in content.decode().splitlines() if line.startswith("- "))
+                connections |= _rows(content)
             elif path in files:
                 raise PlatformError(f"two platforms wrote {path}")
             else:
                 files[path] = content
     if connections:
-        files[_CONNECTIONS] = (_CONNECTIONS_HEADER + "".join(f"{line}\n" for line in sorted(connections))).encode()
+        table = "".join(f"| {' | '.join(row)} |\n" for row in sorted(connections))
+        files[_CONNECTIONS] = (_CONNECTIONS_HEADER + table).encode()
     return drop_data(files)
 
 
-def _for_target(files: Mapping[str, bytes], target: Target) -> dict[str, bytes]:
-    """`files` as far as they speak of this target: the other targets' active names left out."""
-    view = dict(files)
-    if _ACTIVE in view:
-        view[_ACTIVE] = normalise({target.name: _active_names(view, target)})
-    return view
+def _rows(content: bytes) -> set[tuple[str, str, str]]:
+    """The (platform, name, type) rows of a `connections.md`."""
+    rows = set()
+    for line in content.decode().splitlines():
+        if not line.startswith("|"):
+            continue
+        cells = tuple(cell.strip() for cell in _CELL_BORDER.split(line.strip())[1:-1])
+        if cells == _CONNECTIONS_COLUMNS or all(cell and set(cell) <= set("-:") for cell in cells):
+            continue
+        if len(cells) != len(_CONNECTIONS_COLUMNS):
+            raise PlatformError(f"{_CONNECTIONS}: not a `| platform | name | type |` row: {line!r}")
+        rows.add(cells)
+    return rows
 
 
-def _active_names(files: Mapping[str, bytes], target: Target) -> list[str]:
-    return _active(files).get(target.name, [])
-
-
-def _active(files: Mapping[str, bytes]) -> dict[str, list[str]]:
+def _active_names(files: Mapping[str, bytes]) -> list[str]:
     if _ACTIVE not in files:
-        return {}
+        return []
     try:
-        data = json.loads(files[_ACTIVE])
+        names = json.loads(files[_ACTIVE])
     except ValueError as error:
         raise PlatformError(f"platform/{_ACTIVE} is not JSON: {error}") from None
-    if not isinstance(data, dict):
-        raise PlatformError(f"platform/{_ACTIVE} must map each target's name to its active workflows")
-    return data
-
-
-def _merged_with(before: Mapping[str, bytes], export: Mapping[str, bytes]) -> dict[str, bytes]:
-    files = dict(export)
-    if _ACTIVE in files:
-        files[_ACTIVE] = normalise({**_active(before), **_active(files)})
-    return files
+    if not isinstance(names, list):
+        raise PlatformError(f"platform/{_ACTIVE} must be a list of the active workflows' names")
+    return names
 
 
 def _is_empty(export: Mapping[str, bytes]) -> bool:
@@ -301,15 +299,14 @@ def _differing(one: Mapping[str, bytes], other: Mapping[str, bytes]) -> tuple[st
 
 
 def _compare(repo: Repository, target: Target, export: Mapping[str, bytes]) -> tuple[int, tuple[str, ...]]:
-    current = _for_target(export, target)
-    paths = _differing(current, _for_target(repo.committed_files(), target))
+    paths = _differing(export, repo.committed_files())
     if not paths:
         return 0, ()
     seen = _seen(repo).get(target.name)
     if seen is None:
-        behind = _is_empty(current)
+        behind = _is_empty(export)
     else:
-        behind = seen["digest"] == Snapshot(current).digest
+        behind = seen["digest"] == Snapshot(export).digest
     return (3 if behind else 1), paths
 
 
@@ -326,7 +323,7 @@ def _seen(repo: Repository) -> dict[str, dict[str, str]]:
 
 def _seen_with(repo: Repository, target: Target, export: Mapping[str, bytes], head: str) -> bytes:
     seen = _seen(repo)
-    seen[target.name] = {"digest": Snapshot(_for_target(export, target)).digest, "commit": head}
+    seen[target.name] = {"digest": Snapshot(export).digest, "commit": head}
     # A JSON string is a valid TOML basic string.
     tables = (
         f"[{json.dumps(name)}]\ndigest = {json.dumps(entry['digest'])}\ncommit = {json.dumps(entry['commit'])}\n"

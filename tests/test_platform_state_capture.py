@@ -3,7 +3,7 @@
 import json
 
 import pytest
-from platform_fake import FakeGate, FakeTool, commit, files_of, git, make_repository
+from platform_fake import FakeGate, FakeTool, commit, connections_table, files_of, git, make_repository
 
 from platform_state import models, services
 from platform_state.adapters.repository import Repository
@@ -68,26 +68,28 @@ def test_first_capture_equals_export(world):
     assert (world.drift().code, world.drift().paths) == (0, ())
 
 
-def test_the_connections_of_all_platforms_are_listed_once_each(world):
-    world.tools["appsmith"].on("main").connections = {"nocodb": "nocoDbApiToken", "smtp": "smtp"}
+def test_the_connections_of_all_platforms_are_merged_into_one_table(world):
+    world.tools["appsmith"].on("main").connections = {"smtp": "smtp", "nocodb": "restapi"}
 
     world.capture()
 
-    lines = [line for line in files_of(world.root)["connections.md"].decode().splitlines() if line.startswith("-")]
-    assert lines == ["- nocodb: nocoDbApiToken", "- smtp: smtp"]
+    assert files_of(world.root)["connections.md"] == connections_table(
+        ("appsmith", "nocodb", "restapi"), ("appsmith", "smtp", "smtp"), ("n8n", "nocodb", "nocoDbApiToken")
+    )
 
 
-def test_each_target_keeps_its_own_active_names(world):
-    world.captured()
-    test = world.make_target("test", "test")
-    for tool in world.tools.values():
-        tool.targets["test"] = tool.on("main")
+def test_a_connections_row_that_is_not_three_cells_is_a_setup_error(world):
+    export = world.n8n.export
+    world.n8n.export = lambda target: models.Snapshot({**export(target).files, "connections.md": b"| n8n | x |\n"})
 
-    world.capture(test)
+    with pytest.raises(models.PlatformError, match="connections.md"):
+        world.capture()
 
-    assert json.loads(files_of(world.root)["n8n/active.json"]) == {"main": ["record-loan"], "test": ["record-loan"]}
-    commit(world.root)
-    assert (world.drift().code, world.drift(test).code) == (0, 0)
+
+def test_the_active_names_are_one_list(world):
+    world.capture()
+
+    assert json.loads(files_of(world.root)["n8n/active.json"]) == ["record-loan"]
 
 
 def test_a_capture_of_an_unchanged_target_changes_no_object_file(world):
