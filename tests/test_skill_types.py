@@ -28,7 +28,8 @@ def test_the_check_is_blocking_with_no_waiver() -> None:
 
 
 def test_the_skill_template_passes_the_check(tmp_path: Path) -> None:
-    template = (REPO / "docs/development/skill-template.md").read_text(encoding="utf-8")
+    template = (REPO / "docs/modules/ROOT/examples/skill-template.md").read_text(encoding="utf-8")
+    assert template.startswith("---\n"), "a copy must open with its frontmatter"
     front = template.split("---\n")[1].replace("type: <type>", "type: practice")
     assert "type: practice" in front and "posture" not in front
     files = dict(FIXTURE["pass"]["files"])

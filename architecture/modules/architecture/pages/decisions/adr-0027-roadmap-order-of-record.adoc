@@ -1,0 +1,18 @@
+= ADR-0027: roadmap.yaml is the order of record
+:navtitle: ADR-0027 Order of record
+
+== Context
+
+The roadmap page was typed by hand and had already drifted from the changes it described.
+
+== Decision
+
+From change `2026-12-15-roadmap-spine`, DEC-2:
+
+____
+(by recommendation) `roadmap.yaml` is the order of record; a proposal's `Starts after:` line is a checked copy, and a proposal with no such line is not checked.
+____
+
+== Consequences
+
+Generating the line into proposals, and taking the proposals as the source, were rejected.

@@ -1,0 +1,9 @@
+# Promotion gate: one row per outcome a style's gate can give.
+# Fields, tab-separated: style outcome style_after
+# Blank lines and lines starting with # are ignored.
+prototype-first	discard	prototype-first
+prototype-first	drop	prototype-first
+prototype-first	promote	engineered
+low-code	harden	low-code
+low-code	hand-over	low-code
+low-code	carry-on	low-code

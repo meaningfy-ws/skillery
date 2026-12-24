@@ -9,9 +9,7 @@ after an explicit yes, with every move made through the Obsidian CLI.
 The `vault-promote` skill SHALL move a note from `00 Inbox/proposed/` into a project's `artefacts/`
 (in either project home that `vault-conventions` defines) or into `03 Resources/`, only after checking
 that the note carries `kind`, every property and every section `vault-conventions` requires for that
-kind. It SHALL name each missing field or section and move nothing when one is missing. It SHALL move
-by the procedure in `vault-conventions` (Moving and deleting), and SHALL NOT set `memory` or remove
-`private: true`.
+kind. It SHALL name each missing field or section and move nothing when one is missing.
 
 #### Scenario: A note without a kind stays staged
 
@@ -28,20 +26,32 @@ by the procedure in `vault-conventions` (Moving and deleting), and SHALL NOT set
 - **WHEN** a proposed `work-shape` note has no Risks section
 - **THEN** nothing moves, and the missing section is named
 
+### Requirement: Promotion moves by the conventions and keeps the privacy marks
+It SHALL move
+by the procedure in `vault-conventions` (Moving and deleting), and SHALL NOT set `memory` or remove
+`private: true`.
+
+#### Scenario: A private note is promoted
+- **WHEN** `vault-promote` moves a note marked `private: true`
+- **THEN** it moves by the procedure in `vault-conventions`, stays private, and `memory` is not set
+
 ### Requirement: Tidying waits for an explicit yes
 
 The `vault-tidy` skill SHALL first present a plan listing every move, merge, rename and delete, and
 every wikilink the plan affects, and SHALL apply the plan only after the owner's explicit yes. It SHALL
 perform moves, renames and deletes by the procedure in `vault-conventions` (Moving and deleting). A
-merge SHALL keep all content of the merged notes in the surviving note. The plan SHALL flag every move
-out of `01 Projects/` or `03 Resources/`, because such a note leaves the company memory at the next
-ingestion run. The plan SHALL propose moving a non-standing note at a project root into that project's
-`artefacts/`, and a personal project found in `01 Projects/` into `07 Perso/`.
+merge SHALL keep all content of the merged notes in the surviving note.
 
 #### Scenario: The owner declines the plan
 
 - **WHEN** the owner runs `vault-tidy` and declines its plan
 - **THEN** no note is moved, merged or renamed
+
+### Requirement: The tidying plan flags and proposes moves
+The plan SHALL flag every move
+out of `01 Projects/` or `03 Resources/`, because such a note leaves the company memory at the next
+ingestion run. The plan SHALL propose moving a non-standing note at a project root into that project's
+`artefacts/`, and a personal project found in `01 Projects/` into `07 Perso/`.
 
 #### Scenario: A move leaves the shared scope
 

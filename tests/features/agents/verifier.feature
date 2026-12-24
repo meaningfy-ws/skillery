@@ -1,4 +1,4 @@
-# Traces to: agents/verifier.md (Dispatch contract, Report); skills/stage-check; docs/development/agent-template.md; D-2, D-3, D-7, D-14, D-41; spec subagent-dispatch (A subagent starts fresh from a brief).
+# Traces to: agents/verifier.md (Dispatch contract, Report); skills/stage-check; docs/modules/ROOT/pages/development/agent-template.adoc; D-2, D-3, D-7, D-14, D-41; spec subagent-dispatch (A subagent starts fresh from a brief).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: verifier checks one finished stage against its briefs and reports a verdict
   The verifier is the stage's four-eyes pass: read-only, it did not build, test or review the stage,

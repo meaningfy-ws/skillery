@@ -1,19 +1,58 @@
-.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project
 
 install:
-	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt -r requirements-docs.txt
+	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
 	npm ci --no-audit --no-fund
+	npm ci --no-audit --no-fund --prefix docs
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build
-validate: lint test mods build-docs
+# + the architecture records + the projected use-case specs
+validate: lint test mods build-docs check-records check-specs
 
-# build-docs = the documentation site in .gates/site/; strict, so a broken link or anchor fails (mkdocs.yml).
-# `mkdocs serve` previews it. Publishing is the release workflow's (docs/development/releasing.md).
+# The architecture records in architecture/, checked by the scaffold's own scripts where they are
+# (no copy, no QUALITY_VERSION). check-records also checks that the architecture page was read;
+# page-read records that reading, a listed person's act, so neither validate nor CI runs it.
+ARCH_SCRIPTS = skills/project-setup/assets/templates/quality
+ARCH_SCHEMA = quality/architecture-records/records.yaml
+PAGE_READ_BACK = openspec/architecture-read-back.txt
+RECORDS_BASE ?= https://example.org/skillery/architecture/
+
+check-records:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_records.py architecture $(ARCH_SCHEMA) openspec/changes
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_page.py architecture $(PAGE_READ_BACK)
+
+# page-read READER="<name on architecture/readers.txt>"
+page-read:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_page.py architecture $(PAGE_READ_BACK) --record "$(READER)"
+
+records-rdf: check-records
+	@mkdir -p build
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/render_records.py architecture $(ARCH_SCHEMA) $(RECORDS_BASE) build/architecture.ttl
+
+# specs-project = write openspec/specs/ from architecture/use-cases/; a spec no use case names stays
+specs-project:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/project_specs.py architecture openspec
+
+check-specs:
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/project_specs.py architecture openspec --check
+
+# build-docs = the documentation site of the working tree in .gates/site/; a warning, such as a broken
+# xref, fails it (a broken anchor does not). Antora refuses a linked worktree, so it builds a throwaway
+# repository holding the files git sees here. Publishing is the release workflow's
+# (docs/modules/ROOT/pages/development/releasing.adoc).
 build-docs:
 	@mkdir -p .gates
-	@# never --quiet: in MkDocs 1.x it hides the warnings before strict counts them, so nothing fails
-	. .venv/bin/activate && NO_MKDOCS_2_WARNING=1 mkdocs build > .gates/build-docs.log 2>&1 \
-		|| { cat .gates/build-docs.log; exit 1; }
+	@# never --quiet: it silences the warnings that must be read in the log
+	tmp=$$(mktemp -d) && trap 'rm -rf "$$tmp"' EXIT \
+		&& git ls-files -z -co --exclude-standard | tar --null --ignore-failed-read -T - -cf - 2>/dev/null | tar -xf - -C "$$tmp" \
+		&& unset GIT_DIR GIT_WORK_TREE GIT_INDEX_FILE \
+		&& git -C "$$tmp" init -q && git -C "$$tmp" add -A \
+		&& git -C "$$tmp" -c user.name=build -c user.email=build@localhost -c commit.gpgsign=false \
+			-c core.hooksPath=/dev/null commit -qm build \
+		&& ln -sfn "$(CURDIR)/docs/node_modules" "$$tmp/docs/node_modules" \
+		&& { (cd "$$tmp" && docs/node_modules/.bin/antora --log-failure-level=warn --clean \
+			--to-dir "$(CURDIR)/.gates/site" docs/antora-playbook.local.yml) > .gates/build-docs.log 2>&1 \
+			|| { cat .gates/build-docs.log; exit 1; }; }
 
 # validate-quiet = validate through the quiet gate: the full log goes to .gates/validate.log,
 # the terminal gets the verdict only.
@@ -54,7 +93,7 @@ mods:
 	node --test 'mods/*/*.test.mjs'
 	for m in mods/*/; do if [ -f $$m/tsconfig.json ]; then sh tools/mod_types.sh $${m%/} || exit 1; fi; done
 
-# skill-inventory = regenerate the catalogue map docs/skill-inventory.md (skills and agents by
+# skill-inventory = regenerate the catalogue map docs/modules/ROOT/pages/skill-inventory.adoc (skills and agents by
 # bundle and by facet, bundle requirements, relations), derived from each SKILL.md, each agent,
 # bundles.yaml and facets.yaml. Freshness enforced by tests/test_skill_inventory.py (`make test`).
 skill-inventory:
@@ -66,7 +105,7 @@ skill-inventory:
 roadmap:
 	. .venv/bin/activate && python -m tools.roadmap
 
-# artefact-overview = regenerate docs/development/architecture-artefacts.md from the scaffold's
+# artefact-overview = regenerate docs/modules/ROOT/pages/development/architecture-artefacts.adoc from the scaffold's
 # registry of artefacts; exits 1 and writes nothing on a registry problem. Freshness enforced by
 # tests/test_artefact_overview.py.
 artefact-overview:

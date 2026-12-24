@@ -1,0 +1,18 @@
+= ADR-0008: Core requires nothing
+:navtitle: ADR-0008 Core requires nothing
+
+== Context
+
+Skill-to-skill dependencies crossed into bundles nobody had declared as needed, including a cycle.
+
+== Decision
+
+From change `2026-10-26-define-catalogue-model`, DEC-4:
+
+____
+`meaningfy-core` requires nothing, and the requirement graph is acyclic.
+____
+
+== Consequences
+
+A dependency that would break either rule is reworded as "related" or the skill moves. Cycles are not declared away.

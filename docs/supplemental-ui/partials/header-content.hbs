@@ -1,0 +1,42 @@
+{{!--
+  Minimal branding header for the Antora default UI.
+  Replace the brand text/logo with your project's, and keep the Lunr search box wired in.
+--}}
+<header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="{{{or site.url (or siteRootUrl siteRootPath)}}}">{{site.title}}</a>
+      <div class="navbar-item search hide-for-print">
+        {{#if env.SITE_SEARCH_PROVIDER}}
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs"{{#if page.home}} autofocus{{/if}}>
+        </div>
+        {{/if}}
+      </div>
+      {{#if siteRootPath}}
+      {{!-- versions.json sits one folder above the published site; without it the list stays hidden --}}
+      <details class="navbar-item versions hide-for-print" data-root="{{{siteRootPath}}}/.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+      {{/if}}
+    </div>
+  </nav>
+</header>

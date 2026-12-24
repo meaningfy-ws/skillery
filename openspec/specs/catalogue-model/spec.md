@@ -50,7 +50,7 @@ SHALL fail on an unknown `type` and not on a missing one, whose presence the lin
 
 ### Requirement: The catalogue map is generated and covers skills and agents
 
-`docs/skill-inventory.md` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent
+`docs/modules/ROOT/pages/skill-inventory.adoc` SHALL be generated from `bundles.yaml`, `facets.yaml` and the skill and agent
 files: by bundle (requirements, edges, mods), a table per facet listing skills and agents per value,
 a `type` table for skills, and the type work list. Mods declare no facets. The drift test SHALL fail
 when the file differs from what the generator produces.
@@ -73,19 +73,19 @@ when the file differs from what the generator produces.
 
 ### Requirement: The documentation register covers every documentation view
 
-`docs/development/README.md` §8 SHALL hold the documentation register. Each row SHALL name a view (a
+`docs/modules/ROOT/pages/development/index.adoc` §8 SHALL hold the documentation register. Each row SHALL name a view (a
 path or a glob), its kind (generated or hand-written), its source or the one topic it owns, and the
-make target that renders it when it is generated. Every `docs/**/*.md` file, and `README.md`,
+make target that renders it when it is generated. Every `docs/**/*.adoc` file, and `README.md`,
 `AGENTS.md` and `CLAUDE.md`, SHALL match a row. Validation SHALL fail for a file that matches none.
 
 #### Scenario: A new doc without a register row
 
-- **WHEN** a contributor adds `docs/environment/new-guide.md` and no register row matches it
+- **WHEN** a contributor adds `docs/modules/ROOT/pages/environment/new-guide.adoc` and no register row matches it
 - **THEN** validation fails, naming the file
 
 #### Scenario: A generated view
 
-- **WHEN** a reader looks up `docs/skill-inventory.md` in the register
+- **WHEN** a reader looks up `docs/modules/ROOT/pages/skill-inventory.adoc` in the register
 - **THEN** its row says it is generated, from which sources, by `make skill-inventory`
 
 ### Requirement: The purpose facet names Meaningfy's activities

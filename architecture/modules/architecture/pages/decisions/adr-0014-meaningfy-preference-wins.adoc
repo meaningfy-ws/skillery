@@ -1,0 +1,18 @@
+= ADR-0014: A Meaningfy preference wins
+:navtitle: ADR-0014 Preference wins
+
+== Context
+
+Nothing said which Meaningfy preference stood above an external skill.
+
+== Decision
+
+From change `2026-12-13-orchestrate-external-skills`, DEC-7:
+
+____
+A Meaningfy preference always wins.
+____
+
+== Consequences
+
+Each known conflict gets a stated override. Leaving out every skill that conflicts was rejected.

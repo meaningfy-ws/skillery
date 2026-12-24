@@ -1,0 +1,303 @@
+{
+ "sentences": [
+  {
+   "text": "How a branch lives and dies: one EPIC has one branch and one worktree; a census lists stray branches; a claim stops two sessions writing one worktree; a close-out removes finished work and nothing else; and roadmap pages merge without conflict.",
+   "in_body": false
+  },
+  {
+   "text": "A live EPIC `<id>` (a change folder under `openspec/changes/` that is not archived) SHALL have at most one EPIC branch, `feature/<id>`, and one EPIC worktree, named `<id>`.",
+   "in_body": true
+  },
+  {
+   "text": "The worktree SHALL be at `<repo>/.worktrees/<id>` for every tool, Orca included, unless the spike check L-1 fails, in which case it SHALL be in the one place P-0012 names for that tool (`branch-discipline` DEC-1).",
+   "in_body": true
+  },
+  {
+   "text": "Branch names SHALL use only the prefixes `feature/`, `release/` and `hotfix/` (`branch-discipline` DEC-11).",
+   "in_body": true
+  },
+  {
+   "text": "Orca creates a worktree named `branch-discipline` for skillery",
+   "in_body": false
+  },
+  {
+   "text": "it is at `<repo>/.worktrees/branch-discipline`, on the branch `feature/branch-discipline`",
+   "in_body": false
+  },
+  {
+   "text": "`feat/x` is created while `feature/x` exists for the live EPIC `x`",
+   "in_body": false
+  },
+  {
+   "text": "the census reports `feat/x` as a duplicate of `feature/x` and as a forbidden prefix",
+   "in_body": false
+  },
+  {
+   "text": "A stage with one builder SHALL work on `feature/<id>` in the EPIC worktree.",
+   "in_body": true
+  },
+  {
+   "text": "A stage that runs builders in parallel SHALL give each a task branch `feature/<id>-t<n>-<m>` off `feature/<id>`, in a child worktree `<id>--t<n>-<m>`.",
+   "in_body": true
+  },
+  {
+   "text": "The lead SHALL merge each task back through a PR into `feature/<id>` whose body names `openspec/changes/<id>`, with a merge commit and `--delete-branch`, and SHALL remove the child worktree.",
+   "in_body": true
+  },
+  {
+   "text": "stage 2 of EPIC `x` runs tasks 2.1 and 2.2 in parallel",
+   "in_body": false
+  },
+  {
+   "text": "each has its own branch `feature/x-t2-1` and `feature/x-t2-2`, each returns by a PR into `feature/x`, and after the stage merges neither branch nor child worktree remains",
+   "in_body": false
+  },
+  {
+   "text": "the stage PR of stage 2 has merged and `feature/x-t2-1` still exists",
+   "in_body": false
+  },
+  {
+   "text": "the census reports it as a task branch whose stage merged",
+   "in_body": false
+  },
+  {
+   "text": "`make branches` SHALL list every worktree, local branch and remote branch not accounted for by a live change, an open PR, a release or hotfix in flight, or `develop`, `main` and `releases`, and every worktree with an unpushed commit or a dirty tree.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL read `git worktree list`, never a fixed path, and SHALL change no branch, worktree or remote (it may refresh remote-tracking refs).",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL run at the bot's session start and in the Assessment session.",
+   "in_body": true
+  },
+  {
+   "text": "every branch and worktree belongs to a live change or a base branch, and none has an unpushed commit or a dirty tree",
+   "in_body": false
+  },
+  {
+   "text": "the census prints one line saying so and exits 0",
+   "in_body": false
+  },
+  {
+   "text": "`feature/x` exists on the remote and `x` is archived",
+   "in_body": false
+  },
+  {
+   "text": "the census reports `feature/x` as the branch of an archived EPIC",
+   "in_body": false
+  },
+  {
+   "text": "a worktree's branch has a commit that is on neither its remote nor `develop`",
+   "in_body": false
+  },
+  {
+   "text": "the census reports the worktree, its branch and the number of unpushed commits",
+   "in_body": false
+  },
+  {
+   "text": "After an EPIC's archive PR merges, the lead SHALL remove its EPIC worktree and any task worktree, delete its local and remote branches, and prune.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL refuse, and name why, when any of them holds a commit missing from both its remote and `develop`, or has a dirty tree.",
+   "in_body": true
+  },
+  {
+   "text": "EPIC `x` is archived and `feature/x` is pushed and merged",
+   "in_body": false
+  },
+  {
+   "text": "the close-out removes the worktree `x` and deletes `feature/x` locally and on the remote",
+   "in_body": false
+  },
+  {
+   "text": "EPIC `x` is archived and its worktree holds one unpushed commit",
+   "in_body": false
+  },
+  {
+   "text": "the close-out deletes nothing and names the worktree and the commit",
+   "in_body": false
+  },
+  {
+   "text": "A merge that touches `docs/development/roadmap.html` on both sides SHALL take the generator's output on the merged inputs.",
+   "in_body": true
+  },
+  {
+   "text": "A merge driver that `make worktree-setup` installs SHALL keep the current side so the merge raises no conflict, and the hooks it installs SHALL put the regenerated page into the merge commit once every input is merged: `post-merge` for a merge `git merge` completes, `pre-commit` for a merge concluded by `git commit`, and `pre-merge-commit` to stop a merge whose generator fails.",
+   "in_body": true
+  },
+  {
+   "text": "When the driver or the hooks are not installed, or the generator fails, the merge SHALL leave a normal conflict or stop before the commit.",
+   "in_body": true
+  },
+  {
+   "text": "two branches each change a change folder and regenerate the roadmap, and one is merged into the other",
+   "in_body": false
+  },
+  {
+   "text": "the merge completes without a conflict and the page equals the generator's output",
+   "in_body": false
+  },
+  {
+   "text": "the generator exits non-zero while the merge commit is being prepared",
+   "in_body": false
+  },
+  {
+   "text": "the merge commit is not made and the output names the generator's error",
+   "in_body": false
+  },
+  {
+   "text": "two branches change the roadmap page and `make worktree-setup` was never run",
+   "in_body": false
+  },
+  {
+   "text": "the merge leaves a normal conflict on the page",
+   "in_body": false
+  },
+  {
+   "text": "`make worktree-setup` SHALL make a fresh worktree able to run `make roadmap` and `make validate`, by linking `.venv` and `node_modules` from the main checkout, and SHALL install the merge driver.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL be skillery's Orca repo setup hook.",
+   "in_body": true
+  },
+  {
+   "text": "a worktree is created and `make worktree-setup` runs in it",
+   "in_body": false
+  },
+  {
+   "text": "`make roadmap` succeeds there and the roadmap merge driver is configured",
+   "in_body": false
+  },
+  {
+   "text": "A session SHALL take the worktree claim before its first write and release it at its end.",
+   "in_body": true
+  },
+  {
+   "text": "The claim SHALL record its kind and an optional task (`take stage --task 2.1`), and `show --json` SHALL print it as JSON.",
+   "in_body": true
+  },
+  {
+   "text": "A live claim held by another session SHALL stop the taker with one line naming the holder (`branch-discipline` DEC-13, DEC-7, D-2).",
+   "in_body": true
+  },
+  {
+   "text": "a session runs `take stage --task 2.1` on a free worktree and then `show --json`",
+   "in_body": false
+  },
+  {
+   "text": "the JSON names kind `stage` and task `2.1`",
+   "in_body": false
+  },
+  {
+   "text": "a shaping session holds the claim on worktree `x` and a stage session tries to take it",
+   "in_body": false
+  },
+  {
+   "text": "the stage session stops with one line naming the shaping session and writes nothing",
+   "in_body": false
+  },
+  {
+   "text": "the holder's process has ended and the worktree has no uncommitted changes",
+   "in_body": false
+  },
+  {
+   "text": "a new session takes the claim",
+   "in_body": false
+  },
+  {
+   "text": "the holder's process has ended and the worktree has uncommitted changes",
+   "in_body": false
+  },
+  {
+   "text": "the take is refused and the census reports `STALE-CLAIM` for the worktree",
+   "in_body": false
+  },
+  {
+   "text": "two sessions take the claim on a free worktree at the same moment",
+   "in_body": false
+  },
+  {
+   "text": "exactly one holds it and the other stops naming it",
+   "in_body": false
+  },
+  {
+   "text": "a session holding the claim is resumed with a new process over a dirty tree",
+   "in_body": false
+  },
+  {
+   "text": "it re-takes its own claim",
+   "in_body": false
+  },
+  {
+   "text": "the close-out of `x` runs while another session holds the claim on worktree `x`",
+   "in_body": false
+  },
+  {
+   "text": "it deletes nothing and names the holder",
+   "in_body": false
+  },
+  {
+   "text": "For kinds `plan` and `stage`, a dead holder's claim SHALL be taken over only over a clean tree, whatever the holder string, because every bot session shares one; over a dirty tree the take SHALL be refused, except by its own holder resuming (D-2, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "a dead `stage` claim has the same holder string as the new bot session and the tree is dirty",
+   "in_body": false
+  },
+  {
+   "text": "the take is refused, and over a clean tree it is taken over",
+   "in_body": false
+  },
+  {
+   "text": "A shaping session SHALL end by commit, push, release, then open the PR as a draft (D-2).",
+   "in_body": true
+  },
+  {
+   "text": "a shaping session has committed and pushed its work",
+   "in_body": false
+  },
+  {
+   "text": "it releases the claim and then opens the PR as a draft",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "One EPIC, one branch, one worktree, in one place",
+  "Task branches for parallel builders only",
+  "The census reports strays and never deletes",
+  "The close-out at archive leaves nothing behind",
+  "Generated roadmap pages merge without conflict",
+  "A fresh worktree can run the gates",
+  "One writer per worktree",
+  "A dead plan or stage claim is taken over only over a clean tree",
+  "The shaping session releases its claim before its PR"
+ ],
+ "scenarios": [
+  "Orca creates an EPIC worktree",
+  "A second branch for a live EPIC",
+  "A parallel stage",
+  "A task branch left behind",
+  "A clean repository",
+  "The branch of an archived EPIC",
+  "Work that exists only locally",
+  "A clean close",
+  "Unpushed work at close",
+  "Two EPICs change the roadmap",
+  "The generator fails",
+  "The driver is not installed",
+  "A new worktree",
+  "A claim records its task",
+  "A live claim stops a second taker",
+  "A dead claim over a clean tree",
+  "A dead claim over a dirty tree",
+  "Two sessions take at once",
+  "A resumed session",
+  "Close-out over a live claim",
+  "Bot sessions share a holder string",
+  "A shaping session ends"
+ ]
+}

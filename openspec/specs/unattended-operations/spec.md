@@ -10,8 +10,7 @@ When no human is in the session, an agent SHALL decide each action from the unat
 data: *act and report* for listed reversible actions without consequence; *park and notify* for
 anything that significantly raises cost, blocks something for long, risks critical data loss, touches
 data, applies infrastructure code or changes security; *never* for destroying, deleting data, moving
-or printing a secret, or opening exposure to the internet. An action the policy does not list SHALL be
-parked (DEC-7).
+or printing a secret, or opening exposure to the internet.
 
 #### Scenario: A container is crash-looping at night
 - **WHEN** an alert reports a restarting container and the policy lists "restart a container" as act
@@ -27,6 +26,9 @@ parked (DEC-7).
 #### Scenario: The fix risks losing data
 - **WHEN** the fix would restore, delete or overwrite data
 - **THEN** it parks the action and notifies, whatever the urgency
+
+### Requirement: Unlisted actions are parked
+An action the policy does not list SHALL be parked (DEC-7).
 
 #### Scenario: An action is not in the policy
 - **WHEN** the agent considers an action the policy does not list

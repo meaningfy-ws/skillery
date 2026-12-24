@@ -14,9 +14,18 @@ parallel spec tree. The durable rules the validator and contributors hold the ca
 The catalogue SHALL group skills, agents and mods into **bundles** declared in `bundles.yaml`: the
 role bundles (today `meaningfy-core`, `meaningfy-consulting`, `meaningfy-architecture`,
 `meaningfy-building`), the workflow bundle (`vault-assistant`), which only people who keep a
-personal vault install, and the Claude Code-only bundle `meaningfy-navigator`. Every skill SHALL
-belong to **exactly one** bundle, every agent SHALL belong to **exactly one** bundle, and every mod
-SHALL belong to **exactly one** bundle, several plain mods and at most one modules mod per bundle (DEC-3). The disk layout SHALL be flat
+personal vault install, and the Claude Code-only bundle `meaningfy-navigator`.
+
+#### Scenario: A new bundle needs no validator change
+
+- **WHEN** a change adds a bundle entry (e.g. `meaningfy-devops`) to `bundles.yaml`
+- **THEN** the validator accepts the bundle name and checks its skills and agents like any other bundle's, with no edit to validator code
+
+### Requirement: Each skill, agent and mod has one bundle and the layout is flat
+
+Every skill SHALL belong to **exactly one** bundle, every agent SHALL belong to **exactly one**
+bundle, and every mod SHALL belong to **exactly one** bundle, several plain mods and at most one
+modules mod per bundle (DEC-3). The disk layout SHALL be flat
 (`skills/<skill>/`, `agents/<agent>.md`, `mods/<mod>/`); bundle grouping lives only in
 `bundles.yaml`, and the set of valid bundle names is whatever `bundles.yaml` declares — the
 validator SHALL NOT pin a second list of names.
@@ -40,11 +49,6 @@ validator SHALL NOT pin a second list of names.
 
 - **WHEN** the validator enumerates `skills/`
 - **THEN** each `skills/<skill>/SKILL.md` is discovered and keyed by its directory name
-
-#### Scenario: A new bundle needs no validator change
-
-- **WHEN** a change adds a bundle entry (e.g. `meaningfy-devops`) to `bundles.yaml`
-- **THEN** the validator accepts the bundle name and checks its skills and agents like any other bundle's, with no edit to validator code
 
 #### Scenario: A bundle lists several mods
 - **WHEN** a bundle lists two plain mods
@@ -71,36 +75,31 @@ catalogue SHALL NOT need them: elicitation is `epic-planning`'s.
 - **THEN** the elicitation runs, and the person is not asked to install it
 
 ### Requirement: The repo work loop and the done-checklist are normative
-The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it. The Definition of Done SHALL exist as exactly one checklist, in `docs/development/README.md` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.
+The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it.
 
 #### Scenario: One checklist
 - **WHEN** a contributor looks for what "done" means for a skill or agent change
-- **THEN** `AGENTS.md` and `CONTRIBUTING.md` both route to `docs/development/README.md` §9, and no other file carries a done or submission checklist for changes to this repository's skills and agents (`docs/practice/ai-coding/` defines the product-project Definition of Done and is out of scope)
+- **THEN** `AGENTS.md` and `CONTRIBUTING.md` both route to `docs/modules/ROOT/pages/development/index.adoc` §9, and no other file carries a done or submission checklist for changes to this repository's skills and agents (`docs/modules/ROOT/pages/practice/ai-coding/` defines the product-project Definition of Done and is out of scope)
+
+### Requirement: The Definition of Done is one checklist
+The Definition of Done SHALL exist as exactly one checklist, in `docs/modules/ROOT/pages/development/index.adoc` §9; `CONTRIBUTING.md` SHALL link to it and SHALL NOT carry a second checklist.
 
 #### Scenario: The checklist matches the tooling
 - **WHEN** the Definition of Done names a command
 - **THEN** that command is a `make` target that exists
 
 ### Requirement: External skills are referenced, vendored only with provenance
-External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/development/governance.md` and checked by the Definition of Done. A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.
+External skills SHALL be declared as dependencies and linked, not copied into `skills/`; this rule SHALL be stated in `docs/modules/ROOT/pages/development/governance.adoc` and checked by the Definition of Done. A skill adopted into `skills/` from an external source SHALL carry a provenance note (source, commit, licence, date) and SHALL be reviewed in full before any upstream change is pulled.
 
 #### Scenario: A vendored skill carries provenance
 - **WHEN** a reviewer finds a skill under `skills/` whose content originates outside Meaningfy
 - **THEN** it carries a provenance note naming source, commit, licence and date, or the review rejects it
 
 ### Requirement: Agents conform to the agent authoring standard
-Every `agents/<name>.md` SHALL conform to the agent standard in `docs/development/agent-template.md` — its closed
+Every `agents/<name>.md` SHALL conform to the agent standard in `docs/modules/ROOT/pages/development/agent-template.adoc` — its closed
 frontmatter contract (including a declared `type` of `delegated`, `lead` or `scheduled`), its body cap,
 its `## Dispatch contract` section with the labels **Input**, **Output**, **Side effects** and
-**Refuses**, its `## Report` section stating how the agent reports back, and CLI-agnostic body text — and the validator SHALL reject any agent that does not. The
-bundle that lists an agent (per "Skills are organised into role bundles with single ownership") SHALL
-also list the agent's primary skill, the first non-namespaced, non-external entry of its `skills:`
-list. Each agent SHALL have `tests/features/agents/<name>.feature` containing a Scenario Outline with
-Examples and a Background that names every entry of the agent's `skills:` list. Each agent SHALL
-carry a persona name: its role line reads `You are **<Persona> the <role>**.` and its description
-starts with the same `<Persona> the <role>`, where `<Persona>` is one capitalised ASCII word; its file
-and `name` stay the role (named-workers-and-legal DEC-4, D-1). Every `lead` agent's `tools` list
-SHALL contain `Agent` (DEC-7, D-2).
+**Refuses**, its `## Report` section stating how the agent reports back, and CLI-agnostic body text — and the validator SHALL reject any agent that does not.
 
 #### Scenario: An agent without a declared type is rejected
 - **WHEN** the validator reads an agent whose frontmatter has no `type` field
@@ -138,6 +137,12 @@ SHALL contain `Agent` (DEC-7, D-2).
 - **WHEN** an agent body contains `.claude/memory/`
 - **THEN** the validator reports the CLI-specific reference for that agent
 
+### Requirement: An agent ships with its primary skill and its scenarios
+The bundle that lists an agent (per "Skills are organised into role bundles with single ownership") SHALL
+also list the agent's primary skill, the first non-namespaced, non-external entry of its `skills:`
+list. Each agent SHALL have `tests/features/agents/<name>.feature` containing a Scenario Outline with
+Examples and a Background that names every entry of the agent's `skills:` list.
+
 #### Scenario: An agent in a bundle without its primary skill is rejected
 - **WHEN** `code-reviewer` (primary skill `meaningfy-code-review`) is listed in a bundle that does not
   list `meaningfy-code-review`
@@ -147,6 +152,12 @@ SHALL contain `Agent` (DEC-7, D-2).
 - **WHEN** an agent has no feature file, or its feature file has no Scenario Outline with Examples, or
   its Background omits one of the agent's skills
 - **THEN** the validator names the agent and the missing element
+
+### Requirement: Agents carry a persona name and lead agents can delegate
+Each agent SHALL carry a persona name: its role line reads `You are **<Persona> the <role>**.` and its
+description starts with the same `<Persona> the <role>`, where `<Persona>` is one capitalised ASCII word;
+its file and `name` stay the role (named-workers-and-legal DEC-4, D-1). Every `lead` agent's `tools` list
+SHALL contain `Agent` (DEC-7, D-2).
 
 #### Scenario: An agent without a persona name is rejected
 - **WHEN** an agent's role line reads `You are the **Lawyer**.`, or its persona is `Ionuț`, or its
@@ -190,8 +201,7 @@ specification (`name`, `description`, `license`, `compatibility`, `metadata`, `a
 key on the recorded Claude-only list (`argument-hint`, `disable-model-invocation`), and every
 `metadata` value SHALL be a string. A description longer than 1,024 characters SHALL fail
 validation, for a `procedure` skill too; listed skills are held to the lower caps of
-`skill-listing-budget`. `SKILL.md` bodies over 500 lines or about
-5,000 tokens SHALL be reported as advisory notes.
+`skill-listing-budget`.
 
 #### Scenario: A skill declares a version at the top level
 
@@ -203,6 +213,9 @@ validation, for a `procedure` skill too; listed skills are held to the lower cap
 - **WHEN** a skill description has 1,025 characters
 - **THEN** validation fails for that skill
 
+### Requirement: Long skill bodies are reported
+`SKILL.md` bodies over 500 lines or about 5,000 tokens SHALL be reported as advisory notes.
+
 #### Scenario: A long body is reported
 
 - **WHEN** a `SKILL.md` body has 520 lines
@@ -210,15 +223,15 @@ validation, for a `procedure` skill too; listed skills are held to the lower cap
 
 ### Requirement: Authoring guidance has one home
 
-Step-by-step authoring guidance for this repository SHALL live in `docs/development/creating-skills.md` as
+Step-by-step authoring guidance for this repository SHALL live in `docs/modules/ROOT/pages/development/creating-skills.adoc` as
 Meaningfy deltas plus citations of the adopted methods. `CONTRIBUTING.md` SHALL be a short entry page
-that links to that guide and to the Definition of Done. `docs/development/agent-skills-spec.md` SHALL cite the
+that links to that guide and to the Definition of Done. `docs/modules/ROOT/pages/development/agent-skills-spec.adoc` SHALL cite the
 agentskills.io specification and carry only skillery's field notes.
 
 #### Scenario: A contributor opens CONTRIBUTING.md
 
 - **WHEN** a contributor reads `CONTRIBUTING.md`
-- **THEN** it links to `docs/development/creating-skills.md` and to `docs/development/README.md` §9, and holds no
+- **THEN** it links to `docs/modules/ROOT/pages/development/creating-skills.adoc` and to `docs/modules/ROOT/pages/development/index.adoc` §9, and holds no
   authoring steps of its own
 
 #### Scenario: Boundary and related skills are described correctly
@@ -232,8 +245,7 @@ A bundle in `bundles.yaml` SHALL list, under `requires:`, every other bundle tha
 depends on; `meaningfy-core` is implicit and SHALL NOT be listed. `meaningfy-core` SHALL require no
 bundle, and the requirement graph SHALL be acyclic. Every "depends on" edge between skills (a skill
 named on another skill's `**Delegates:**` line) that crosses bundles SHALL point into `meaningfy-core`
-or into a required bundle. A hand-off that would break one of these rules SHALL be reworded as
-"related" or the skill moved; a requirement SHALL NOT be added to hide a cycle.
+or into a required bundle.
 
 #### Scenario: An undeclared cross-bundle dependency
 
@@ -252,16 +264,24 @@ or into a required bundle. A hand-off that would break one of these rules SHALL 
 - **WHEN** a `meaningfy-core` skill names a skill of another bundle on its `**Delegates:**` line
 - **THEN** validation fails, because `meaningfy-core` requires nothing
 
+### Requirement: A hand-off that breaks a bundle rule is reworded or moved
+A hand-off that would break one of these rules SHALL be reworded as
+"related" or the skill moved; a requirement SHALL NOT be added to hide a cycle.
+
+#### Scenario: A hand-off would break a bundle rule
+- **WHEN** a hand-off would break one of the bundle requirement rules
+- **THEN** it is reworded as "related" or the skill is moved, and no requirement is added to hide a cycle
+
 ### Requirement: The development method has one home
-The skillery development method SHALL have one home, `docs/development/`, covering how to build skills
+The skillery development method SHALL have one home, `docs/modules/ROOT/pages/development/`, covering how to build skills
 and agents, governance, the catalogue model and how to work in this repository; its entry point is
-`docs/development/README.md`. `AGENTS.md`, the README's Develop door and `CONTRIBUTING.md` SHALL point
+`docs/modules/ROOT/pages/development/index.adoc`. `AGENTS.md`, the README's Develop door and `CONTRIBUTING.md` SHALL point
 to that entry point and restate nothing. The method SHALL NOT be a skill, SHALL be in no bundle and
 SHALL never be installed.
 
 #### Scenario: A contributor looks for how to write a skill
 - **WHEN** a contributor follows the Develop door of the README or the pointer in `AGENTS.md`
-- **THEN** they reach `docs/development/README.md`, which lists the authoring guide, the templates,
+- **THEN** they reach `docs/modules/ROOT/pages/development/index.adoc`, which lists the authoring guide, the templates,
   governance and the catalogue model in the same folder
 
 ### Requirement: An installed skill links nothing outside its own folder
@@ -270,7 +290,7 @@ own folder. A skill SHALL state a fact itself or name the skill that owns it. Va
 otherwise.
 
 #### Scenario: A skill links into the repository's docs
-- **WHEN** a skill's file links to `../../docs/<page>.md`
+- **WHEN** a skill's file links to `../../docs/modules/ROOT/pages/<page>.adoc`
 - **THEN** `make validate` fails, naming the file and the link
 
 ### Requirement: Only the agreed top-level folders exist
@@ -304,7 +324,7 @@ CLI entry point, and both paths SHALL produce the same run note.
 The catalogue SHALL have a fifth artifact type, **Mod**, home `mods/<name>/`: a Claude Code hooks
 module that observes session events, displays state and runs commands a person could type. A mod
 SHALL carry no method: no rule text, threshold or phase list that a skill owns; it SHALL read such
-facts from skill assets (DEC-2, DEC-6). `docs/development/governance.md` and the `AGENTS.md` type
+facts from skill assets (DEC-2, DEC-6). `docs/modules/ROOT/pages/development/governance.adoc` and the `AGENTS.md` type
 table SHALL list the type and its rule.
 
 #### Scenario: A threshold written into a mod
@@ -326,14 +346,17 @@ Working conventions (never poll; edit files with the edit tool and not a shell o
 filtering command output allowed and generated files written only by their generator (D-31); read a
 range when it is known; read several known files in one call) and one line pointing to the tool
 table in `guardrails`. It SHALL NOT carry its own tool rules or the word "mandatory" for code
-tools. The template SHALL state a size budget for `AGENTS.md` once, in a comment on its first line
-(`<!-- size budget: 12000 characters -->`), and a lint check SHALL fail when this repository's
-`AGENTS.md` or the template, measured without that comment, is larger. `CLAUDE.md` SHALL keep
-only what is Claude-only and point to the table (DEC-8, DEC-12, D-13, D-14).
+tools.
 
 #### Scenario: A project is scaffolded
 - **WHEN** a project is scaffolded from the template
 - **THEN** its `AGENTS.md` holds the four habit lines, the table pointer and the budget comment
+
+### Requirement: The instruction template states a size budget
+The template SHALL state a size budget for `AGENTS.md` once, in a comment on its first line
+(`<!-- size budget: 12000 characters -->`), and a lint check SHALL fail when this repository's
+`AGENTS.md` or the template, measured without that comment, is larger. `CLAUDE.md` SHALL keep
+only what is Claude-only and point to the table (DEC-8, DEC-12, D-13, D-14).
 
 #### Scenario: A binding over budget
 - **WHEN** `AGENTS.md` is larger than the budget
@@ -347,38 +370,45 @@ only what is Claude-only and point to the table (DEC-8, DEC-12, D-13, D-14).
 The instruction template and this repository's `AGENTS.md` SHALL say, the latter in its GitNexus
 block between its markers, that the code index and the impact check run once at the start of a
 piece of work (a stage, or a task worked alone), the impact on each task's symbols before its
-brief, and the change check once before that piece's last commit, both by the lead; that a session
-without a lead runs the impact check once before its first edit and the change check once before
-its commit, and brings a HIGH or CRITICAL result to the developer; and SHALL NOT say "before every
-edit", "before every commit" or "per lens". The implementer and the reviewer SHALL run neither and
-SHALL take the impact result from the brief; a HIGH or CRITICAL impact result SHALL reach the
-developer through the lead before the brief. The repository SHALL re-index with
-`npx gitnexus analyze --skip-agents-md` so that the edited block stays, and the template's re-index
-line SHALL name that full command (DEC-11, D-7).
-
-#### Scenario: A session without a lead
-- **WHEN** a single session makes a direct-PR fix with no lead
-- **THEN** it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer
+brief, and the change check once before that piece's last commit, both by the lead.
 
 #### Scenario: A task is briefed
 - **WHEN** the lead briefs a builder for a task
 - **THEN** the impact check has run once on the task's symbols at the stage's start, at most ten lines of its result are in the brief, and the builder runs none
 
-#### Scenario: A HIGH impact result
-- **WHEN** the impact check on a task's symbols returns HIGH or CRITICAL
-- **THEN** the lead brings it to the developer before the brief
-
 #### Scenario: The lead can run the checks
 - **WHEN** the `team-lead` agent is read
 - **THEN** its `tools:` list carries `mcp__gitnexus__*` and `ToolSearch`, so the lead can run the checks at the two points, and its description is unchanged
 
-#### Scenario: A re-index
-- **WHEN** the repository is re-indexed with `--skip-agents-md`
-- **THEN** the GitNexus block still says the two points of a piece of work
-
 #### Scenario: A stage ends
 - **WHEN** the lead prepares the stage's last commit before its pull request
 - **THEN** the index, the change check and the impact check have run once since the stage's tasks were built, and no reviewer ran an impact check of its own
+
+### Requirement: The bindings cover a session without a lead and bar the old wording
+The instruction template and this repository's `AGENTS.md` SHALL also say, the latter in its GitNexus
+block between its markers, that a session without a lead runs the impact check once before its first
+edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the
+developer. The instruction template and this repository's `AGENTS.md` SHALL NOT say "before every
+edit", "before every commit" or "per lens".
+
+#### Scenario: A session without a lead
+- **WHEN** a single session makes a direct-PR fix with no lead
+- **THEN** it runs the impact check once before its first edit and the change check once before its commit, and brings a HIGH or CRITICAL result to the developer
+
+### Requirement: Builders take the impact result and the re-index keeps the block
+The implementer and the reviewer SHALL run neither the impact check nor the change check and
+SHALL take the impact result from the brief; a HIGH or CRITICAL impact result SHALL reach the
+developer through the lead before the brief. The repository SHALL re-index with
+`npx gitnexus analyze --skip-agents-md` so that the edited block stays, and the template's re-index
+line SHALL name that full command (DEC-11, D-7).
+
+#### Scenario: A HIGH impact result
+- **WHEN** the impact check on a task's symbols returns HIGH or CRITICAL
+- **THEN** the lead brings it to the developer before the brief
+
+#### Scenario: A re-index
+- **WHEN** the repository is re-indexed with `--skip-agents-md`
+- **THEN** the GitNexus block still says the two points of a piece of work
 
 ### Requirement: An agent without a local skill has no primary skill
 An agent whose `skills:` list holds no local skill (none un-namespaced and not external) SHALL have
@@ -393,7 +423,7 @@ zero or several bundles or without its file (D-25).
 The catalogue SHALL have a sixth artifact type, **Quality check**, home `quality/`: an executable
 rule file or a tool configuration that projects fetch and run. A quality check SHALL carry no rule
 text of its own: what it enforces and why SHALL stay with the skill that owns the rule, and the
-check SHALL name that owner. `docs/development/governance.md`, the `AGENTS.md` type table and
+check SHALL name that owner. `docs/modules/ROOT/pages/development/governance.adoc`, the `AGENTS.md` type table and
 `CLAUDE.md` SHALL name six types (harden-checks-and-tests DEC-4, design D-36).
 
 #### Scenario: A Semgrep rule that explains its own standard

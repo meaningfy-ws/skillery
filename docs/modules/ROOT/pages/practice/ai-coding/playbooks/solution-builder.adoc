@@ -1,0 +1,59 @@
+= Solution Builder: playbook
+
+____
+Role definition, mandate, and RACI cells:
+xref:practice/roles-and-raci.adoc#solution-builder[`roles-and-raci.md`].
+____
+
+____
+Your place in the agent team: you are the developer in an epic session; you work through the lead,
+who briefs the builder, reviewer and checker. See
+xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.md`] and
+xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.md`].
+____
+
+== Your stages
+
+* *Project/repo setup*: you are accountable (`A/R`). See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+* *Epic build (BDD/TDD)*: you are accountable (`A/R`) for the build loop: BDD features, TDD
+implementation, review. See
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+* *Review*: you do the work (`R`); the Solution Shipper signs off (`A`). See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+* *Release & deploy*: you do the work (`R`); the Solution Shipper is accountable (`A`). See
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+You consult (`C`) during Epic shaping (documented collaboration with the Work Shaper, not a
+role conflation). See xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+== Skills you invoke
+
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`]: layered architecture + TDD.
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`]: `.feature` scenarios and test data.
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/linkml-engineering/SKILL.md[`linkml-engineering`]: LinkML schema authoring
+and generation, where the plane is a model build.
+
+Full list: xref:practice/roles-and-raci.adoc#solution-builder[`roles-and-raci.md`].
+
+== Handed to you by
+
+* The *Work Shaper* hands you the shaped, clarity-gated Epic (PLAN) to build. See
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+* The *Solution Architect* hands you MDLC-lite modelling work under their accountability (`A`).
+See xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+
+== You hand off to
+
+* Discovered work during execution is reported back to the *Work Shaper*, who maps it into
+stories/tasks. See
+xref:practice/roles-and-raci.adoc#solution-builder[`roles-and-raci.md`].
+* The built increment hands off to the *Solution Shipper* at the Delivery & Release gate: your
+DoD closes on the SDLC plane, the Shipper's closes on the commercial plane, in parallel. See
+xref:practice/ai-coding/dod-quality-gates.adoc#delivery-release[`dod-quality-gates.md`].
+
+== Your done
+
+The Epic's DoD: built right (tests green, coverage met, architecture check clean, review passed)
+and right thing built (acceptance criteria and `.feature` scenarios demonstrably pass). See
+xref:practice/ai-coding/dod-quality-gates.adoc#delivery-release[`dod-quality-gates.md`].

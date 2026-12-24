@@ -1,0 +1,93 @@
+{
+ "sentences": [
+  {
+   "text": "The documentation of each release is readable on the web: `docs/` published as it is, one version per release.",
+   "in_body": false
+  },
+  {
+   "text": "The documentation site SHALL be built from `docs/` by MkDocs as configured in `mkdocs.yml`, with no hand-written navigation.",
+   "in_body": true
+  },
+  {
+   "text": "A link to a file outside `docs/`, or to a page left out of the site, SHALL lead to that file on GitHub at the built commit.",
+   "in_body": true
+  },
+  {
+   "text": "The home page SHALL be `docs/index.md`, whose role list is generated from `bundles.yaml`.",
+   "in_body": true
+  },
+  {
+   "text": "a published page links to an existing file under `skills/`",
+   "in_body": false
+  },
+  {
+   "text": "the site's link leads to that file on GitHub at the built commit",
+   "in_body": false
+  },
+  {
+   "text": "The site SHALL leave out `docs/development/usage-reports/` and `docs/rules/`, listed once in `exclude_docs` of `mkdocs.yml`.",
+   "in_body": true
+  },
+  {
+   "text": "a published page links to a page under `docs/rules/`",
+   "in_body": false
+  },
+  {
+   "text": "the site's link leads to that page on GitHub",
+   "in_body": false
+  },
+  {
+   "text": "The `releases` workflow SHALL, after it publishes a release, build that release's sources with the site configuration and tooling of `main`, add the version to the `gh-pages` branch with mike and deploy the branch to GitHub Pages.",
+   "in_body": true
+  },
+  {
+   "text": "`latest` SHALL move only when the version is the newest release tag.",
+   "in_body": true
+  },
+  {
+   "text": "A run with `docs_version` set SHALL rebuild that version and publish no release.",
+   "in_body": true
+  },
+  {
+   "text": "a release that is the newest tag is published",
+   "in_body": false
+  },
+  {
+   "text": "its version is added to the site and `latest` points to it",
+   "in_body": false
+  },
+  {
+   "text": "the workflow runs with `docs_version` set to a version older than the newest tag",
+   "in_body": false
+  },
+  {
+   "text": "that version is rebuilt, `latest` stays, and no release is published",
+   "in_body": false
+  },
+  {
+   "text": "`make build-docs` SHALL fail on a broken link or anchor and SHALL be part of `make validate`.",
+   "in_body": true
+  },
+  {
+   "text": "a page under `docs/` links to a missing file",
+   "in_body": false
+  },
+  {
+   "text": "`make build-docs` fails",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "The docs folder is published as it is",
+  "Usage reports and rules are not published",
+  "Each release publishes its own version",
+  "The site build is strict and part of validation"
+ ],
+ "scenarios": [
+  "A link leaves the docs folder",
+  "A link to an unpublished page",
+  "A new release",
+  "An older version is rebuilt",
+  "A broken link"
+ ]
+}

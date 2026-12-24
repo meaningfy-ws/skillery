@@ -12,6 +12,44 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.2.0] - 2026-12-24
+
+A repository can now take a development style, so that a prototype does not become the product
+without a decision. This release also moves to OpenSpec 2.4.2 and republishes the documentation site
+with Antora.
+
+**Action needed**
+
+- **OpenSpec 2.4.2 replaces 1.4.1**, and with it the `/opsx:*` commands are gone: type
+  `/openspec-explore`, `/openspec-propose`, `/openspec-apply-change`, `/openspec-archive-change` and
+  `/openspec-sync-specs` instead. It needs Node 22.20 or later. In a project already set up, follow
+  [Move to OpenSpec 2.4.2](docs/modules/ROOT/pages/development/upgrading-to-5.adoc). The CI files the
+  scaffold writes set up no Node version.
+- **Addresses on the documentation site have changed**: update bookmarks and links to single pages.
+- Contributors to this repository run `make install` again.
+
+### Added
+
+- Development styles: a repository takes `engineered` (the default), `prototype-first` or `low-code`
+  (new skill `development-style`, in `meaningfy-building`). Only a recorded promotion gate ends or
+  changes a style.
+- `project-setup` asks the style before the archetype. The scaffold takes `--style`, records it in
+  `development-style.toml` and adds a style check that `make check-all` and both CI templates run. A
+  repository with no record is `engineered`.
+- `product-discovery` ends in a fate decision: discard, promote or drop. A promotion needs the business
+  user's approval of the content and the technical owner's approval of the promotion.
+
+### Changed
+
+- The default assurance tier now follows the development style (`assurance-profile`): `standard` for
+  `engineered`, `script` for `prototype-first` and `low-code`.
+- The `navigator` mod treats `/openspec-archive-change` as it treats `/opsx:archive`.
+- The documentation is written in AsciiDoc, under `docs/modules/`, and built with Antora instead of
+  MkDocs; the site header lists the published versions.
+- For contributors: the catalogue keeps its own architecture records and its use cases under
+  `architecture/` (the former `use-cases/`), and `make validate` checks both. Long requirements in the
+  living specs are split, to pass OpenSpec 2.4.2.
+
 ## [5.1.0] - 2026-12-23
 
 The documentation is now a website, <https://meaningfy-ws.github.io/skillery/>, published by each
@@ -27,16 +65,16 @@ run `make install` once, because `make validate` now builds the site.
 - The usage reports and `docs/rules/` are left out of the site (`exclude_docs` in `mkdocs.yml`).
 - The site's home page is a one-screen landing page, `docs/index.md`; its bundle list is generated
   from `bundles.yaml` by `make skill-inventory`.
-- one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
+- one upgrade guide for projects set up under 2.x, 3.x or 4.x: [Upgrade a project to the 5.x setup](docs/modules/ROOT/pages/development/upgrading-to-5.adoc).
 - first steps for contributors in [`CONTRIBUTING.md`](CONTRIBUTING.md#first-steps).
-- one page per bundle, with install command, skills, agents, workflows and external dependencies: [Bundles](docs/bundles/README.md). `make skill-inventory` renders those parts, and `make validate` fails on a bundle with no page.
-- on each bundle page, a first use and a way of working; [working across bundles](docs/practice/README.md) says how they chain and lists every workflow and agent. Optional external dependencies are marked as such.
+- one page per bundle, with install command, skills, agents, workflows and external dependencies: [Bundles](docs/modules/ROOT/pages/bundles/index.adoc). `make skill-inventory` renders those parts, and `make validate` fails on a bundle with no page.
+- on each bundle page, a first use and a way of working; [working across bundles](docs/modules/ROOT/pages/practice/index.adoc) says how they chain and lists every workflow and agent. Optional external dependencies are marked as such.
 
 ### Changed
 
 - From a third cold read: the sales page has numbered steps from lead to contract; no page calls a sales run read-only; each bundle page verifies after the last install command, and building has one path for a new repository and one for an existing one; `meaningfy-building` shows as optional for architecture; optional dependencies of core are marked; CONTRIBUTING says how to clone, try and check a change; the glossary defines the basic terms; the build pages agree the PLAN is gated while shaping.
 - The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
-- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/glossary.md); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
+- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/modules/ROOT/pages/glossary.adoc); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
 - Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
 - `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
   install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
@@ -55,22 +93,22 @@ run `make install` once, because `make validate` now builds the site.
 ## [5.0.0] - 2026-12-23
 
 **Upgrading from 4.6.** Four changes need your action. Read the entries below for the detail; the
-steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/development/upgrading-to-5.md).
+steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/modules/ROOT/pages/development/upgrading-to-5.adoc).
 
 - Project already scaffolded: to raise `QUALITY_VERSION` to `v5.0.0`, follow
-  [Move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project), then
-  [Switch on the checks](docs/bundles/meaningfy-building/architecture-records.md#switch-on-the-checks).
+  [Move an existing project](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project), then
+  [Switch on the checks](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#switch-on-the-checks).
 - Scaffold run again on an existing project: the architecture page and the ADRs now live in
   `architecture/`; move your text there and delete the old pages, by the same guide.
 - Roadmap: update the skills and the generator together, delete `docs/development/roadmap.md`, stop
   passing `--format`, and remove a typed `branch` and any yaml `appetite` that the proposal also states.
 - Sales and consulting skills: write your offer catalogue and package documents
-  ([`sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)); without a price in the package document,
+  ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)); without a price in the package document,
   `proposal-writing` asks for it and writes no draft.
 
 ### Added
 
-- generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/bundles/meaningfy-building/architecture-records.md#4-query-the-records)). An existing project copies from the templates:
+- generated views of the architecture records (`project-setup`, `spec-stewardship`): `make architecture-derive` writes `.importlinter` from the `package` and `depends_on` cells of `components.csv`, the docs site gets one page per use case file, and seven record queries ship in `scripts/quality/` ([how-to](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#4-query-the-records)). An existing project copies from the templates:
   - `Makefile`: the `DERIVE` variable, the `architecture-derive` target, the `--check` line of `check-architecture`, the last line of `records-flip` and `--log-failure-level=warn` in `build-docs`.
   - docs and workflow: `docs/package.json`, both Antora playbooks, `docs/antora.yml`, `docs/stage_use_cases.py` and `.github/workflows/docs.yaml` (it now runs `make install-antora`); keep `build/` git-ignored. Without `stage_use_cases.py` the docs build fails with the new descriptor.
   - `scripts/quality/`: `derive_importlinter.py` and the seven `records-*.rq` files. With no `screens.csv`, or a pinned schema that lacks a relation a query reads, `records-unserved-use-cases` returns every White use case, `records-unguarded-contracts` every contract and `records-unmitigated-threats` nothing.
@@ -83,30 +121,30 @@ steps for a project, in order, are in [Upgrade a project to the 5.x setup](docs/
   - the seed lists the fields your model lacks but does not send them to the fit test: raise them yourself when you shape the EPIC;
   - it may add small screen texts or behaviour nobody asked for, such as a loading or error message: check the prototype for them before you approve.
 - mutation on changed code, Critical tier only and outside every gate: a re-scaffolded project has `make mutate-changed BASE=<ref> HEAD=<ref>` (fermut) and `make beartype-tests`, the adversarial tester reports each surviving mutant as killed, equivalent or open, and the integrity guard counts `# fermut: ignore` (`project-setup`, `epic-delivery`, `test-suite-care`).
-- architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
+- architecture records cover stakeholders (`stakeholders.csv`), deployment (`nodes.csv`, `runs_on`), and risks, debts and threats (`risks.csv`); the scaffolded page shows them, the contracts and the cross-cutting rules (`rules.csv`) by include ([how to move an existing project](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project)) (`project-setup`, `architecture`, `living-specification`).
 - use cases are written once, in `architecture/use-cases/`; `make specs-project` copies them to `openspec/specs/` for OpenSpec (`make specs-absorb CHANGE=<id>` after an archive, `make check-specs` to verify), and the requirements page only points to them.
 - five Semgrep rules gate after a trial: `mfy-test-without-assert`, `mfy-model-copy-update`, `mfy-skip-without-issue`, `mfy-contract-violation-caught`, `mfy-model-not-on-strict-base`; `mfy-adapter-built-in-service` and `mfy-io-in-domain` stay report-only until a project with those layers has proven them, and no layer rule reads `tests/`; a report-only rule needs an end date (`make validate`), `make check-features` and an edge complexity pass (ceiling 5) join the gates, and the code-review regions drop the entries a gating check fully enforces (`cosmic-python`, `design-by-contract`, `meaningfy-code-review`, `project-setup`).
 - `architecture` names the architecture records (the `architecture/` tables, checked by `make check-records`) as the source, and an Enterprise Architect model as a view of them; its index-page reference points to the template's includes.
 - profile and setup drift checks: `make check-profile` fails a project whose enforced checks or config floors are not in force, `make check-setup` reports setup drift against the release manifest and never gates (`RUBRIC=1` prints the gap rubric, `FAN=1` the fan counts); the lead runs it at an EPIC's start and the checker reads the profile lines (`assurance-profile`, `project-setup`, `epic-delivery`, `stage-check`).
 - port contract check: `check_port_contracts.py`, `make check-port-contracts`
-- architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/bundles/meaningfy-building/architecture-records.md)).
-- **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project ([upgrade guide](docs/development/upgrading-to-5.md)).
+- architecture records: a scaffolded project keeps them as tables in `architecture/`, `make check-records` rejects a bad row (in `check-all` from Standard) and `make records-rdf` renders them as Turtle ([how-to](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc)).
+- **Breaking for a re-scaffold:** the architecture page and ADRs move from `docs/modules/ROOT/pages/` to `architecture/`; the how-to says how to move an existing project ([upgrade guide](docs/modules/ROOT/pages/development/upgrading-to-5.adoc)).
 - `decision-package` starts with a package gate: it states the document read and the deliverable it names before it opens the template, and never assumes the package document; the reading protocol now says where the offer catalogue is configured (`sales-config.yaml`, `MEANINGFY_VAULT`).
 - skills now read a commercial package from a document you name instead of stating package facts themselves (`proposal-writing`, `decision-package`, `semantic-consulting-coach`); copy `offering-template.md` to where your offerings live and fill it in.
 - the sales skills, the sales workflow and `proposal-writer` take the price from the package document, or from you for a bespoke offer, and no longer from `estimation`; a document price below the estimate is quoted as it stands and the gap reported to you; with no price in the document, `proposal-writing` asks for it and writes no draft (`sales-conversations`, `sales-qualification`, `sales-pipeline-custody`, `sales-accounts`, `sales-operations`, `semantic-consulting-coach`).
-- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md)).
+- where the packages live is read from your installation: `proposal-writing`, `decision-package` and `semantic-consulting-coach` take the place of a package document from your offer catalogue ("Where its document lives") and ask only when it names none; no package document ships with the skills, so write the catalogue after installing ([`sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc)).
 - design-by-contract: a builder places a contract for an `INV-` row or a port in the right form and layer (`design-by-contract`, in `meaningfy-building`).
 - the guard watches `architecture/` and each file a present row names, and keeps present records and read-backs; `make records-flip CHANGE=<id>` makes an archived change's records present; `make check-fit` reports a development change that edits the source (`integrity-guard`, `project-setup`, `living-specification`, `spec-stewardship`).
-- artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/development/architecture-artefacts.md)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
+- artefact governance: a scaffolded project lists its architecture artefacts in `artefacts.csv` ([overview](docs/modules/ROOT/pages/development/architecture-artefacts.adoc)), has `make generate-models` and `make check-models`, records who read the architecture page (`make page-read READER="<name>"`), and, for product and library projects, runs the checks of `CHECKS` that the registry cites on every pull request (CI job `artefacts`, `make check-artefacts`) (`project-setup`, `assurance-profile`).
 
 ### Changed
 
-- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/bundles/meaningfy-building/architecture-records.md#3-check-the-records), [upgrade guide](docs/development/upgrading-to-5.md)). To upgrade:
-  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/bundles/meaningfy-building/architecture-records.md#move-an-existing-project); one that has the layout follows the second list there;
-  - both then [switch on the checks](docs/bundles/meaningfy-building/architecture-records.md#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
+- **Breaking for an existing project:** `make check-records` fails a `present` row or `planned` decision whose file is missing, and a page with no current reading once a row is `planned` or `present`; `make check-specs` now fails on use case form ([guide](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#3-check-the-records), [upgrade guide](docs/modules/ROOT/pages/development/upgrading-to-5.adoc)). To upgrade:
+  - a project without the records layout (any project scaffolded by 4.6.0 or earlier) first follows [Move an existing project](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project); one that has the layout follows the second list there;
+  - both then [switch on the checks](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#switch-on-the-checks): set `CHECKS` and `ADVISORY` to the lists the scaffold re-run prints, and copy the scripts, targets and CI job `artefacts`.
 
   `make check-setup` does not compare targets, `CHECKS` or the CI workflow, so follow the lists.
-- **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone ([upgrade guide](docs/development/upgrading-to-5.md)). Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
+- **Breaking for a roadmap:** `make roadmap` and `skillery-roadmap` write one page, `docs/development/roadmap.html`, and the `--format` option is gone ([upgrade guide](docs/modules/ROOT/pages/development/upgrading-to-5.adoc)). Update both the skills and the generator, and delete `docs/development/roadmap.md`. A branch cut before this that merges `develop` gets a modify/delete conflict on that file: run `git rm docs/development/roadmap.md`, then `git commit`. An EPIC entry may no longer type `branch` (it is derived). A size under `## Appetite` is now read without bold, so a yaml `appetite` beside it becomes "typed twice": remove the yaml one.
 - roadmap: a row and the archive log show the proposal's `# EPIC:` title, and the yaml `summary` only where there is none; `summary` is now optional. Move anything only a shaped EPIC's summary says to its initiative's `notes`.
 - the model moves to `architecture/model/`; `MODEL_DIR=model` keeps it in place.
 - the PLAN of an EPIC may exceed the byte budget of its appetite by up to 20%; `make lint` fails only above that (`clarity-gate`, rule P-0018).
@@ -334,7 +372,7 @@ Highlights: delivery runs one session per EPIC, and the opponent roles are named
 - Navigator role rules: a subagent's `pkill -f` or `killall` is refused, also inside `timeout` or
   `bash -c`, and a spawn with no model or a sandbox bypass outside the role's commands gets a
   warning. A repository may replace a role's denied commands in `docs/navigator/role-inventory.json`.
-  Nothing to do on upgrade; see [Navigator](docs/bundles/meaningfy-navigator/navigator.md#the-role-rules).
+  Nothing to do on upgrade; see [Navigator](docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc#the-role-rules).
 - Test control for parallel sessions: a builder subagent is refused the heavy lanes (`make test`,
   `make validate`, `uv sync` and others) and told to run `make test-changed`; `no-poll-loops`
   refuses waits built from `tail`; `scaffold.sh --test-queue` gives a Python project a shared test
@@ -344,7 +382,7 @@ Highlights: delivery runs one session per EPIC, and the opponent roles are named
   advises starting a fresh session from the hand-over note. `quiet-gate.sh` wraps a gate command and
   prints one `PASS` or `FAIL` line with the commit and the log path, so a gate costs a few lines of
   context. `validate.yml` runs nightly and opens one issue (or comments on the open one) when it is
-  red. See [Workflows](docs/development/workflows.md).
+  red. See [Workflows](docs/modules/ROOT/pages/development/workflows.adoc).
 - Fewer fresh contexts per EPIC stage: planning pastes each task's impact lines into `tasks.md`, so
   delivery runs no impact; consecutive small-marked tasks go to one builder; from MEDIUM a narrow
   verifier reads only the fix diff, the accepted findings and the brief items, because the
@@ -651,7 +689,7 @@ below for the detail.
 
 - **The opencode distribution is retired.** The catalogue now installs on Claude Code only.
   If you use opencode, pin `meaningfy-ws/skillery#v3.24.0`, the last release that carries it.
-  What was removed, why, and how to bring it back: [`docs/environment/opencode-retired.md`](docs/environment/opencode-retired.md).
+  What was removed, why, and how to bring it back: [`docs/environment/opencode-retired.md`](docs/modules/ROOT/pages/environment/opencode-retired.adoc).
 
 ### Changed
 
@@ -855,7 +893,7 @@ five-lens review set, the full checklist).
   each one. The testing checklist of `cosmic-python` gains rules 17 to 21 and a Sources table;
   scaffolded projects get `make test-fast`, `make test-changed`, `make profile-tests` and a `slow`
   marker; `epic-delivery` distils a stage's adversarial tests in the fix pass. How to run an audit
-  on your project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/practice/ai-coding/test-suite-audit.md).
+  on your project: [`docs/practice/ai-coding/test-suite-audit.md`](docs/modules/ROOT/pages/practice/ai-coding/test-suite-audit.adoc).
 
 ## [3.18.0] - 2026-11-16
 
@@ -1019,7 +1057,7 @@ five-lens review set, the full checklist).
 ### Added
 
 - The lean skill standard (EPIC `lean-skills`, stage 1), for anyone writing or changing a skill:
-  [`creating-skills.md` § *The lean standard*](docs/development/creating-skills.md#the-lean-standard)
+  [`creating-skills.md` § *The lean standard*](docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard)
   sets three tiers (body, references, material), a budget of 24 KB of prose per skill (body plus
   `references/`) with a 6 KB body target, the body's shape, how content is sorted, and five
   practices. `make validate` now fails a skill over budget (`prose_budget`) and a pointer to a
@@ -1090,7 +1128,7 @@ five-lens review set, the full checklist).
   another worktree of the same repository, inside the checkout (`.claude/worktrees/…`) or beside it,
   the band moves to that worktree's branch and change. A subagent's edits count in its own worktree,
   and `/clear`, `/resume` and `/branch` keep the worktree followed. Details names the tree read
-  (`reading <path> · <branch>`). See [Worktrees](docs/bundles/meaningfy-navigator/navigator.md#worktrees).
+  (`reading <path> · <branch>`). See [Worktrees](docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc#worktrees).
 - `meaningfy-navigator`: the release workflow starts from its commands: creating a `release/` or
   `hotfix/` branch, `gh release create v1.2`, or pushing a version tag. A local `git tag` does not.
 - `meaningfy-navigator`: the unused-skill check judges each agent apart, so a skill preloaded into a
@@ -1100,7 +1138,7 @@ five-lens review set, the full checklist).
   decision under `## Delivery decisions` in the change's `design.md`. `code-reviewer` accepts several
   lenses when the appetite or that recorded decision allows it. Recording such a decision no longer
   marks the clarity gate stale. Reinstall `meaningfy-building`. See
-  [Review sets](docs/development/workflows.md#review-sets).
+  [Review sets](docs/modules/ROOT/pages/development/workflows.adoc#review-sets).
 - Every default workflow that names a lead has a scenario and a test that its lead activates it
   (#188). Tolic the lawyer's live trial in a contract repository is still open: report what is off
   with `skillery-feedback`.
@@ -1115,7 +1153,7 @@ five-lens review set, the full checklist).
   check**, **Validate**, **Review**, **Switch to strict**/**Switch to loose** and **Less**. **Unfold**,
   **Fold** and **Mode** are gone. The status line reads `no change for branch <branch>` or
   `no repository` where it read `no open change`. See
-  [What you see](docs/bundles/meaningfy-navigator/navigator.md#what-you-see).
+  [What you see](docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc#what-you-see).
 - `meaningfy-navigator`: the change is the one your branch names, matched on whole parts of the
   branch name; with none it follows nothing instead of the most recently edited change. An archived
   change is followed only if the session was following it.
@@ -1214,7 +1252,7 @@ five-lens review set, the full checklist).
   `openspec/changes/*/evidence/acceptance.md`) beside the other gates. A repository whose full checks
   are another target, such as `make validate`, sets it in `full-gates`; the documentation workflow's
   `docs-gate` is `make build-docs` by default and is overridden the same way. See
-  [Workflow files](docs/development/workflows.md#workflow-files).
+  [Workflow files](docs/modules/ROOT/pages/development/workflows.adoc#workflow-files).
 - `implementer` and `code-reviewer`: no tool list, so they use the session's tools (MCP included),
   and neither can start another agent. On opencode both get the skill tool and a denied `task`
   permission. The reviewer's L2 text reads the stage's gate report.
@@ -1320,7 +1358,7 @@ five-lens review set, the full checklist).
   descriptions no longer contain `<` or `>`, and `make validate` rejects a skill description that does.
 - `rule-steward`'s usage count works on Langfuse v4 servers in `events_only` mode: `stats` now reads
   `GET /api/public/v2/observations`, page by cursor, instead of the endpoint those servers no longer serve.
-- New guide [`docs/environment/langfuse-setup.md`](docs/environment/langfuse-setup.md): install the Langfuse
+- New guide [`docs/environment/langfuse-setup.md`](docs/modules/ROOT/pages/environment/langfuse-setup.adoc): install the Langfuse
   plugin for the CLI and Claude Desktop, tag traces with your user id, and check that traces arrive.
 
 ## [3.8.0] - 2026-10-29
@@ -1336,19 +1374,19 @@ five-lens review set, the full checklist).
   repository there, so answer `N to vault` for a personal preference. `load` reports a
   `CONFLICT R-… vs P-…` when a team rule and a personal rule disagree, and `rules.py where` shows the
   stores a session sees. To use them: add the rules line of
-  [`docs/environment/global-prompt.md`](docs/environment/global-prompt.md) to your global
+  [`docs/environment/global-prompt.md`](docs/modules/ROOT/pages/environment/global-prompt.adoc) to your global
   instructions, set `MEANINGFY_VAULT` (also in the `env` key of `~/.claude/settings.json` if you use
   the Desktop Code tab), and the `LANGFUSE_*` settings for the weekly review
-  ([`docs/environment/setup.md`](docs/environment/setup.md)). Claude Desktop chat and claude.ai cannot
-  reach your vault. Guide: [`docs/environment/rules.md`](docs/bundles/meaningfy-core/rules.md).
+  ([`docs/environment/setup.md`](docs/modules/ROOT/pages/environment/setup.adoc)). Claude Desktop chat and claude.ai cannot
+  reach your vault. Guide: [`docs/environment/rules.md`](docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc).
 - **`formal-reasoning` (`meaningfy-architecture`, experimental).** When a question has an exact answer,
   your agent runs a quick test on an engine instead of reasoning in prose: clingo for rule sets
   (conflicts, dead rules, minimal fixes), SWI-Prolog for closure and competency questions over a
   knowledge base. One script runs the tests, agreed before the run, and prints each rule's
   paraphrase beside it. Install the engine you need first
-  ([`docs/bundles/meaningfy-architecture/README.md`](docs/bundles/meaningfy-architecture/README.md#reasoning-engines-for-formal-reasoning-optional));
+  ([`docs/bundles/meaningfy-architecture/README.md`](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc#reasoning-engines-for-formal-reasoning-optional));
   the skill never installs it, and says so in one line when none is present.
-- **A guide to the voice and communication skills** ([`docs/environment/communication.md`](docs/bundles/meaningfy-core/communication.md)):
+- **A guide to the voice and communication skills** ([`docs/environment/communication.md`](docs/modules/ROOT/pages/bundles/meaningfy-core/communication.adoc)):
   which skill owns what, the registers and channel profiles, what is covered and what is not yet
   (the quotation skeleton, most channel profiles), the guardrails, and how to add a register, a
   channel or a genre.
@@ -1397,7 +1435,7 @@ five-lens review set, the full checklist).
   unattended-action policy says so and reporting to `#infra-alerts` and GitHub issues. Skills:
   `infrastructure-operations`, `stack-operations` (with a compose check, `check_stack.py`),
   `service-reliability` (with the policy decider, `decide_action.py`) and `infrastructure-security`.
-  Setup: [`docs/environment/devops-agents.md`](docs/bundles/meaningfy-devops/devops-agents.md).
+  Setup: [`docs/environment/devops-agents.md`](docs/modules/ROOT/pages/bundles/meaningfy-devops/devops-agents.adoc).
 - **`skillery-feedback` in `meaningfy-core`.** Say "report this to skillery" when a skill or agent
   lets you down, or "we need a skill for X": the agent collects the prompt, the output and the
   version, removes anything private, shows you the draft and files the issue on
@@ -1418,7 +1456,7 @@ five-lens review set, the full checklist).
   and asks you only through decision cards at the top of its run note. Its skills: `sales-operations`,
   `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`. It needs
   Odoo, Google Workspace and a `sales-config.yaml` in your vault; setup and scheduling are in
-  [`docs/environment/sales-agent.md`](docs/bundles/meaningfy-sales/sales-agent.md).
+  [`docs/environment/sales-agent.md`](docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc).
   Its daily note is one file a day: a morning plan (whom to talk to, answer or chase, re-checked
   against Odoo so finished work is not carried) and an evening record that gives every deal touched
   a next step. Every item needing attention is listed, ranked P1–P3 with day-over-day counts; the
@@ -1481,7 +1519,7 @@ five-lens review set, the full checklist).
 
 ### Action needed (contributors)
 
-- **[`docs/development/releasing.md`](docs/development/releasing.md) is the release convention:**
+- **[`docs/development/releasing.md`](docs/modules/ROOT/pages/development/releasing.adoc) is the release convention:**
   `.github/workflows/releases.yml` (was `dist.yml`) publishes `releases` and tags it when a
   `release/X.Y.Z` merge lands on `main`; do not tag by hand.
 
@@ -1514,7 +1552,7 @@ five-lens review set, the full checklist).
   thinking partners that design a system or build a domain model with you, saying what they think
   and plan before each step; `proposal-writer` (in `meaningfy-sales`) turns a client's requirements
   into a proposal or offer email. All three are `experimental`.
-- **[`docs/future-features.md`](docs/future-features.md):** every feature still to build, which use
+- **[`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc):** every feature still to build, which use
   cases it serves, the material it needs, and the change that will build it. It replaces the roadmap
   in `docs/catalogue-architecture.md`.
 - **Voice channel placeholders** in `meaningfy-voice` (`references/channels/`: LinkedIn, blog,
@@ -1523,9 +1561,9 @@ five-lens review set, the full checklist).
   (UC-W23) and content creation for LinkedIn and blogs (UC-W24); every skill now serves at least one
   use case.
 - **The use-case catalogue** (`use-cases/`, 21 White use cases) and its gap map
-  [`docs/use-cases.md`](docs/use-cases.md): what the catalogue serves today, by area and status.
+  [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc): what the catalogue serves today, by area and status.
 - **Four `area` facet values:** `operations`, `business`, `legal`, `design`.
-- **[`docs/catalogue-architecture.md`](docs/development/catalogue-architecture.md):** the catalogue's model, where
+- **[`docs/catalogue-architecture.md`](docs/modules/ROOT/pages/development/catalogue-architecture.adoc):** the catalogue's model, where
   each part lives, and the proposed target bundles, agent roster and roadmap.
 - **[`evals/README.md`](tests/evals/README.md):** how to run a skill's trigger set or an outcome suite, and
   that every model run is approved with its estimate first.
@@ -1558,7 +1596,7 @@ five-lens review set, the full checklist).
 
 ### Action needed (contributors)
 
-- **A use case follows [`docs/development/use-case-template.md`](docs/development/use-case-template.md):**
+- **A use case follows [`docs/development/use-case-template.md`](docs/modules/ROOT/pages/development/use-case-template.adoc):**
   the Cockburn core plus Extensions, Out of Scope, Artefacts, Evidence, Feedback Loop, Slices and Open
   Points (with a confidence rating); `use_case_catalogue` fails a missing section.
 - **A skill or agent in no bundle is work in progress, not an error.** It may live on `develop`; the

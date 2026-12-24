@@ -10,7 +10,7 @@ const SCRIPT = fileURLToPath(new URL("./quiet-tools.mjs", import.meta.url));
 const NOISY = [
   ["sed -n with a file", "sed -n '1,40p' src/app.py", READ_FILE],
   ["sed -n with the flag after the script", "sed -n 10,20p README.md", READ_FILE],
-  ["cat of a file", "cat docs/development/mods.md", READ_FILE],
+  ["cat of a file", "cat docs/modules/ROOT/pages/development/mods.adoc", READ_FILE],
   ["head of a file", "head -n 50 tools/validate.py", READ_FILE],
   ["tail of a file", "tail -n 100 build.log", READ_FILE],
   ["cat after a separator", "cd x && cat a.txt", READ_FILE],

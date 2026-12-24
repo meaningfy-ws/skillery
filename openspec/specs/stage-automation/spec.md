@@ -3,9 +3,7 @@
 ## Purpose
 
 The Orca binding of a stage session: who starts it, what the coordinator is told at its start, what it must leave at its end (a valid hand-over), and the guard against a stale hand-over. Two hooks of the `skillery-lead` bot do the telling and the gating, both using one hand-over check.
-
 ## Requirements
-
 ### Requirement: Orca starts stage sessions and no hook does
 A stage session SHALL be started only by the Orca bot's automations (`github.pr_merged` for the next
 stage, `github.pr_opened` with `EPIC` in the title for planning). The bot's hooks SHALL read GitHub
@@ -20,8 +18,7 @@ stop a session or write to Orca (DEC-1, D-4, INV-3).
 `skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over:
 the five headings of the template in order; `Next` names a task id of `tasks.md`, or its first non-blank
 line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
-`design.md`. `tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
-own (DEC-9, D-1, D-12, INV-2).
+`design.md`.
 
 #### Scenario: A valid note passes
 - **WHEN** the note has the five headings in order, `Next` names task 1.2 of `tasks.md`, `Prompt` names the change folder and its cited `D-1` exists in `design.md`
@@ -38,6 +35,14 @@ own (DEC-9, D-1, D-12, INV-2).
 #### Scenario: A broken note is named
 - **WHEN** `Next` names task 9.9, absent from `tasks.md`
 - **THEN** the script prints `Next names no existing task: ['9.9']` and exits 1
+
+### Requirement: The test and both hooks share the hand-over check
+`tests/test_handover.py` and both hooks SHALL use this script and define no rule of their
+own (DEC-9, D-1, D-12, INV-2).
+
+#### Scenario: A hook checks a note
+- **WHEN** `tests/test_handover.py` or a hook checks a hand-over
+- **THEN** it uses `check-handover.py` and defines no rule of its own
 
 ### Requirement: The hand-over check reads a pull request
 Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the
@@ -115,7 +120,7 @@ because `stop_hook_active` resets at each new turn (D-3, INV-4).
 ### Requirement: The bot's hooks have a stable home and a recorded binding
 The bot's `.claude/settings.json` SHALL call the two scripts through a command that resolves the newest
 installed `meaningfy-building` version at each run, so that a plugin update needs no settings edit.
-`docs/development/orca-bot.md` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app
+`docs/**/orca-bot.adoc` SHALL record the bot's `SOUL.md`, its settings and hooks block, its app
 settings and connectors, and the three automations as `orca automations create` commands, with no
 secret, and SHALL say how to re-create the settings file (DEC-7, D-5, D-7).
 
@@ -142,13 +147,13 @@ request is the event that starts planning where the bot is installed (DEC-8, D-9
 - **THEN** a draft pull request titled with `EPIC` holds `proposal.md` and `inputs/`, and the shaping session ends
 
 ### Requirement: One Roadmap lead automation replaces two
-`docs/development/orca-bot.md` SHALL ship one automation, "Roadmap lead", with two triggers:
+`docs/modules/ROOT/pages/development/orca-bot.adoc` SHALL ship one automation, "Roadmap lead", with two triggers:
 `github.pr_merged` on `develop` and an hourly tick. Both SHALL use the same precheck and the same
 prompt, and SHALL replace "Next stage after merge" and "Plan shaped EPICs". "Fix failed CI on a stage
 PR" SHALL stay (DEC-6, D-7).
 
 #### Scenario: The owner reads the install page
-- **WHEN** the owner reads `docs/development/orca-bot.md`
+- **WHEN** the owner reads `docs/modules/ROOT/pages/development/orca-bot.adoc`
 - **THEN** it lists "Roadmap lead" with the merge and tick triggers and does not list "Next stage after merge" or "Plan shaped EPICs"
 
 #### Scenario: The renderer prints both triggers
@@ -190,3 +195,4 @@ A census that cannot run SHALL add one `stage-feed: <reason>` line on stderr and
 #### Scenario: A merge event that is not a stage
 - **WHEN** a merge-event prompt arrives for a pull request that is not a stage PR
 - **THEN** the feed prints only the census line
+

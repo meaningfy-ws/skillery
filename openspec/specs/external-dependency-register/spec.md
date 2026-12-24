@@ -2,9 +2,7 @@
 
 ## Purpose
 One structured record per external dependency the catalogue relies on (plugin, skill-pack, CLI tool, MCP server, service or framework), validated by lint, from which the external-dependency tables and the MCP setup table are rendered.
-
 ## Requirements
-
 ### Requirement: External dependencies are recorded once, in a structured register
 
 Every external plugin, skill, CLI tool, MCP server, service or framework the catalogue relies on SHALL
@@ -20,7 +18,7 @@ an unknown `kind`, or a missing `pin` (the per-CLI fields left with opencode, de
 
 ### Requirement: The compatibility tables are rendered from the register
 
-The dependency tables in `docs/development/external-dependencies.md` and `mcp-setup.md` SHALL be
+The dependency tables in `docs/modules/ROOT/pages/development/external-dependencies.adoc` and `mcp-setup.adoc` SHALL be
 generated from `dependencies.yaml` between generated-section markers, and drift between the register
 and the docs SHALL fail validation. The prose around the tables stays hand-written.
 
@@ -81,7 +79,7 @@ updated.
 ### Requirement: The per-bundle install table is generated from the register
 The register SHALL generate a table of external skills per bundle, with their Claude Code install
 commands, from the entries that have a `bundle` key, between generated-section markers, in
-`docs/environment/setup.md`. Drift between the register and that document SHALL fail
+`docs/modules/ROOT/pages/environment/setup.adoc`. Drift between the register and that document SHALL fail
 validation. Nothing SHALL install these skills automatically (D-7; Claude Code only, D-28).
 
 #### Scenario: A register edit without regeneration
@@ -91,3 +89,14 @@ validation. Nothing SHALL install these skills automatically (D-7; Claude Code o
 #### Scenario: A reader sets up a bundle
 - **WHEN** a reader follows the Claude Code setup document for a bundle with external skills
 - **THEN** the document lists those skills and the command that installs them
+
+### Requirement: Bundle pages group dependencies by who installs them
+A bundle page SHALL list the register entries of its bundle: those with its `bundle` key, and, for an
+entry without that key, those whose `used_by` names the bundle or one of its skills or agents. It SHALL
+group them as required, optional (`optional` key) and installed by a project's own commands
+(`per_project` key), and SHALL list the external skills of the bundles it requires.
+
+#### Scenario: An optional dependency
+- **WHEN** a register entry of a bundle has `optional: true`
+- **THEN** that bundle's page lists it under Optional
+

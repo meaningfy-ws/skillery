@@ -1,0 +1,7 @@
+area: personal
+status: partial
+change: add-personal-assistants
+served_by:
+  agents: []
+  skills:
+  - vault-capture

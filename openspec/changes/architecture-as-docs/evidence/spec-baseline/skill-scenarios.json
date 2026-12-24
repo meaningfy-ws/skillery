@@ -1,0 +1,214 @@
+{
+ "sentences": [
+  {
+   "text": "Behavioural evidence for skills: mock scenarios in a fixed folder layout, run by a scenario runner, compared against stored baselines, with model spend gated by the owner's approvals ledger.",
+   "in_body": false
+  },
+  {
+   "text": "Each mock scenario SHALL be a folder `tests/scenarios/<bundle>/<methodology>/<id>/` holding `input/`, `expected.md`, `limits.yaml`, `scenario.yaml` and an executable `score`.",
+   "in_body": true
+  },
+  {
+   "text": "`limits.yaml` SHALL name a pinned model id per role and the structural limits (sessions, workers, review runs) and SHALL NOT hold a token or money figure.",
+   "in_body": true
+  },
+  {
+   "text": "The test suite SHALL fail on a folder that breaks this shape.",
+   "in_body": true
+  },
+  {
+   "text": "a scenario's `limits.yaml` holds a key `max_cost_usd`",
+   "in_body": false
+  },
+  {
+   "text": "the layout test fails and names the scenario and the key",
+   "in_body": false
+  },
+  {
+   "text": "a role in `limits.yaml` names the alias `sonnet` instead of a full model id",
+   "in_body": false
+  },
+  {
+   "text": "the layout test fails and names the role",
+   "in_body": false
+  },
+  {
+   "text": "The runner SHALL start each run as a fresh headless session in an isolated scratch home outside the repository, and SHALL append one record per run, failed runs included, holding the scenario, the covered skills, the bundle version, the CLI version, the models per role, the status, the score, the decisions, the sessions, the workers, the review runs, the tokens per phase, the cost and the approval id.",
+   "in_body": true
+  },
+  {
+   "text": "Tokens SHALL be read from the scratch home's transcripts, not from a telemetry service.",
+   "in_body": true
+  },
+  {
+   "text": "a run passes its time limit",
+   "in_body": false
+  },
+  {
+   "text": "a record with status `infra` is appended, no score is given, and the run is charged its cap until its cost is known",
+   "in_body": false
+  },
+  {
+   "text": "The copied login SHALL be denied to the session's file tools, SHALL be removed when the run ends, and any scratch home left by a killed run SHALL be removed at the next run's start.",
+   "in_body": true
+  },
+  {
+   "text": "A run whose transcript holds the login token SHALL be recorded `invalid` and SHALL NOT be uploaded.",
+   "in_body": true
+  },
+  {
+   "text": "a run ends with an error",
+   "in_body": false
+  },
+  {
+   "text": "the scratch home no longer holds the copied login",
+   "in_body": false
+  },
+  {
+   "text": "The compare step SHALL give one verdict per scenario: `PASS`, `FAIL`, `INCOMPARABLE`, `STALE`, `INSUFFICIENT` or `NO-BASELINE`, over the latest successful runs of the scenario's current content only.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL give `FAIL` when the median score drops below the baseline's by more than the policy tolerance, a structural limit is broken, or the median cost rises more than the policy margin over the baseline median without an owner decision that names the scenario.",
+   "in_body": true
+  },
+  {
+   "text": "a scenario's median cost rises beyond the margin over its baseline and no decision is cited",
+   "in_body": false
+  },
+  {
+   "text": "the verdict is `FAIL` and names the scenario, the baseline figure and the measured figure",
+   "in_body": false
+  },
+  {
+   "text": "The compare step SHALL give `INCOMPARABLE` when the model ids or the CLI version differ from the baseline's, and `INSUFFICIENT` when fewer successful runs than the policy asks exist.",
+   "in_body": true
+  },
+  {
+   "text": "A run that failed for infrastructure reasons SHALL NOT be scored.",
+   "in_body": true
+  },
+  {
+   "text": "Each verdict SHALL say which scenario, models and CLI version it covers.",
+   "in_body": true
+  },
+  {
+   "text": "the candidate runs on another CLI version than the baseline",
+   "in_body": false
+  },
+  {
+   "text": "the verdict is `INCOMPARABLE` and asks for a new baseline under an approval",
+   "in_body": false
+  },
+  {
+   "text": "A scenario's `baseline.json` SHALL be written only by the accept step, from comparable records with the policy's number of runs and a `PASS` verdict, or a `FAIL` on cost alone with a cited owner decision that exists in the change, or `NO-BASELINE` for the first baseline.",
+   "in_body": true
+  },
+  {
+   "text": "the accept step is given records whose verdict is `FAIL` on score",
+   "in_body": false
+  },
+  {
+   "text": "it refuses and the baseline is unchanged",
+   "in_body": false
+  },
+  {
+   "text": "No scenario or evaluation SHALL run a model without a dated owner approval, recorded in the running change's own approvals file, that names the scenario and its models, a per-run cap and a ceiling, and whose ceiling less the recorded spend covers its estimate.",
+   "in_body": true
+  },
+  {
+   "text": "No such run SHALL start in CI on push, pull request or release.",
+   "in_body": true
+  },
+  {
+   "text": "the runner is asked to start model runs without a dated approval covering their estimate",
+   "in_body": false
+  },
+  {
+   "text": "it refuses, starts nothing and names the approval it needs and the estimate",
+   "in_body": false
+  },
+  {
+   "text": "the runner is started with the environment variable `CI` set",
+   "in_body": false
+  },
+  {
+   "text": "it refuses and starts nothing",
+   "in_body": false
+  },
+  {
+   "text": "Recorded spend SHALL charge a run that left no record at its full cap.",
+   "in_body": true
+  },
+  {
+   "text": "Two runner calls SHALL NOT spend under the same change at once.",
+   "in_body": true
+  },
+  {
+   "text": "Each run SHALL be capped at the smaller of the per-run cap and the remaining amount.",
+   "in_body": true
+  },
+  {
+   "text": "a run is killed before its record is written and another run is asked under the same approval",
+   "in_body": false
+  },
+  {
+   "text": "the killed run counts at its full cap against the ceiling",
+   "in_body": false
+  },
+  {
+   "text": "Every model run of a scenario or an evaluation case SHALL be recorded in a file of the change that ran it, with its cost and the approval it ran under, and its approval SHALL be a seven-column row of that change's approvals file.",
+   "in_body": true
+  },
+  {
+   "text": "An upload to a tracing service SHALL be a copy: no verdict, spend sum or approval decision SHALL read from it.",
+   "in_body": true
+  },
+  {
+   "text": "an upload dropped a run that the change's record holds",
+   "in_body": false
+  },
+  {
+   "text": "the verdict and the spend are computed from the record and the run counts",
+   "in_body": false
+  },
+  {
+   "text": "The runner SHALL list as affected each scenario whose covered skill or agent files, or whose own folder, differ in content from the hashes in its baseline, and each scenario that has no baseline.",
+   "in_body": true
+  },
+  {
+   "text": "a file under a skill that a scenario covers changes",
+   "in_body": false
+  },
+  {
+   "text": "that scenario is listed as affected and the others are not",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A scenario is a well-formed folder",
+  "Each run is recorded from its local transcripts",
+  "The copied login is guarded and removed",
+  "A skill change is compared with the previous version's baseline",
+  "A verdict says what it compares",
+  "A baseline changes only by acceptance",
+  "Model runs are approved and started locally",
+  "Recorded spend and run caps hold under one ceiling",
+  "The change's files are the record of its model runs",
+  "A change lists the scenarios it affects"
+ ],
+ "scenarios": [
+  "A limits file with a budget",
+  "A model alias",
+  "A run that times out",
+  "The login after a failed run",
+  "A change raises cost without a decision",
+  "The CLI changed",
+  "Accepting a failed run",
+  "No approval for the spend",
+  "Started in CI",
+  "A killed run",
+  "The tracing service holds fewer runs than the record",
+  "A covered skill is edited"
+ ]
+}

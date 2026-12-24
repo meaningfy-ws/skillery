@@ -107,7 +107,8 @@ def _missing(*keys: str) -> Callable[[dict], str | None]:
 def workflow_phase_contract(repo: Path) -> CheckResult:
     """SK-7: every phase names what it `loads` and where it goes `next`."""
     return _each_phase(repo, _missing("loads", "next"),
-                       "add the missing keys to the phase (docs/development/workflows.md, the phase contract)")
+                       "add the missing keys to the phase "
+                       "(docs/modules/ROOT/pages/development/workflows.adoc, the phase contract)")
 
 
 def workflow_phase_roles(repo: Path) -> CheckResult:

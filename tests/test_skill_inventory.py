@@ -1,4 +1,4 @@
-"""Codegen-freshness gate for docs/skill-inventory.md — same pattern as
+"""Codegen-freshness gate for docs/modules/ROOT/pages/skill-inventory.adoc — same pattern as
 tools/bundle_gen's gate: regenerate and diff against the committed
 file, so a skill/bundle change without regeneration fails the build."""
 
@@ -13,6 +13,43 @@ REPO = Path(__file__).resolve().parents[1]
 
 def test_real_repo_generation_is_noop():
     assert skill_inventory.drift_errors(REPO) == []
+
+
+def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
+    docs = ("index", "use-cases", "later", "glossary", "skill-inventory", "new-area/page", "development/index",
+            "environment/setup", "practice/index", "practice/ai-sales/services/x", "bundles/index", "bundles/b/index",
+            "bundles/b/guide")
+    architecture = ("index", "artefacts", "decisions/adr-0002-b", "decisions/adr-0001-a")
+    for root, pages in ((skill_inventory.PAGES_DIR, docs), (skill_inventory.ARCHITECTURE_PAGES_DIR, architecture)):
+        for page in pages:
+            path = tmp_path / root / f"{page}.adoc"
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text("= T\n", encoding="utf-8")
+    entries = [line for line in skill_inventory.render_nav(tmp_path).splitlines() if line.startswith("*")]
+    assert entries == [
+        "* xref:index.adoc[]",
+        "* xref:bundles/index.adoc[]",
+        "** xref:glossary.adoc[]",
+        "** xref:skill-inventory.adoc[]",
+        "** xref:bundles/b/index.adoc[]",
+        "*** xref:bundles/b/guide.adoc[]",
+        "* xref:practice/index.adoc[]",
+        "** AI sales",
+        "*** Services",
+        "**** xref:practice/ai-sales/services/x.adoc[]",
+        "* Environment",
+        "** xref:environment/setup.adoc[]",
+        "* xref:development/index.adoc[]",
+        "* New area",
+        "** xref:new-area/page.adoc[]",
+        "* xref:later.adoc[]",
+        "* xref:architecture:index.adoc[]",
+        "** xref:architecture:artefacts.adoc[]",
+        "** Decisions",
+        "*** xref:architecture:decisions/adr-0001-a.adoc[]",
+        "*** xref:architecture:decisions/adr-0002-b.adoc[]",
+        "* xref:use-cases.adoc[]",
+    ]
 
 
 def test_first_sentence_trims_dense_description():
@@ -37,6 +74,47 @@ def test_tolerant_frontmatter_survives_unquoted_colon():
     assert "description" in fm
 
 
+def test_table_renders_asciidoc_with_one_line_per_cell():
+    assert skill_inventory._table(["A", "B"], [["1", ""], ["3", "4"]]) == [
+        "|===", "| A | B", "", "| 1", "|", "", "| 3", "| 4", "|===", ""]
+
+
+def test_mermaid_is_a_literal_block():
+    assert skill_inventory._mermaid(["flowchart LR", "  a --> b"]) == "[mermaid]\n....\nflowchart LR\n  a --> b\n...."
+
+
+@pytest.mark.parametrize("markdown,asciidoc", [
+    ("plain `name` here", "plain `name` here"),
+    ("`mcp__serena__*`", "`+mcp__serena__*+`"),
+    ("set `DO_NOT_TRACK=1`, then", "set `+DO_NOT_TRACK=1+`, then"),
+    ("**bold** and *italic*", "*bold* and _italic_"),
+    ("a | b", "a \\| b"),
+    ("[w](https://example.org)", "https://example.org[w]"),
+    ("[s](../environment/setup.md#y)", "xref:environment/setup.adoc#y[s]"),
+    ("[b](../bundles/x/README.md)", "xref:bundles/x/index.adoc[b]"),
+    ("[here](#a-part)", "<<a-part,here>>"),
+    ("[f](../../../../facets.yaml)", f"link:{skill_inventory.GITHUB}/blob/develop/docs/facets.yaml[f]"),
+])
+def test_inline_markdown_becomes_asciidoc(markdown, asciidoc):
+    assert skill_inventory._adoc(markdown) == asciidoc
+
+
+def test_splice_picks_the_marker_of_the_file_type():
+    adoc = skill_inventory._splice_bundle_page(
+        "p.adoc", "a\n// GENERATED:bundle:k\n\nold\n\n// /GENERATED\nz\n", {"k": "new\n"})
+    assert adoc == "a\n// GENERATED:bundle:k\n\nnew\n\n// /GENERATED\nz\n"
+    markdown = skill_inventory._splice_bundle_page(
+        "p.md", "<!-- GENERATED:bundle:k -->\nold\n<!-- /GENERATED -->\n", {"k": "new\n"})
+    assert markdown == "<!-- GENERATED:bundle:k -->\nnew\n<!-- /GENERATED -->\n"
+
+
+def test_dependency_blocks_of_an_asciidoc_page_are_asciidoc_tables():
+    text = "// GENERATED:dependencies:plugins\n\nold\n\n// /GENERATED\n"
+    assert skill_inventory.splice_dependencies(text, [_DEP]) == (
+        "// GENERATED:dependencies:plugins\n\n|===\n| Dependency | Used by | Claude install\n\n"
+        "| *stream-coding* (doc-first method)\n| clarity-gate\n| plugin\n|===\n\n// /GENERATED\n")
+
+
 def test_facet_gaps_names_missing_and_unknown_values():
     facets = {"purpose": {"writing": "x"}, "stage": {"any": "y"}}
     bundles = [{"skills": ["a", "ext"], "agents": ["ag"]}]
@@ -46,6 +124,41 @@ def test_facet_gaps_names_missing_and_unknown_values():
         "a: missing metadata.stage",
         "ag: metadata.stage 'nope' is not in facets.yaml",
     ]
+
+
+def _plant_use_case(root, folder, ident, extra=""):
+    home = root / "architecture/use-cases" / folder
+    home.mkdir(parents=True)
+    (home / "catalogue.yaml").write_text(
+        "area: coding\nstatus: partial\nchange: add-x\nserved_by:\n  skills:\n  - x\n", encoding="utf-8")
+    (home / "spec.md").write_text(
+        f"# {ident} The {folder}\n\n## Purpose\n\n**Trigger:** a moment\ncomes due\n\n**Open Points:**\n\n"
+        f"**Confidence:** medium.{extra}\n\n## Requirements\n\n### Requirement: {ident} The {folder}\n"
+        "The catalogue SHALL ensure that a plan, e.g. a weekly one, exists.\n"
+        "**Level:** White · **Primary actor:** the owner, away · **Scope:** the catalogue\n\n"
+        "#### Scenario: x\n- **WHEN** y\n", encoding="utf-8")
+
+
+def test_use_cases_are_read_from_catalogue_yaml_and_the_body_in_number_order(tmp_path):
+    _plant_use_case(tmp_path, "later", "UC-W10")
+    _plant_use_case(tmp_path, "sooner", "UC-W2", "\n\n- What shape\n  has it?")
+    first, second = skill_inventory.collect_use_cases(tmp_path)
+    assert first == {
+        "id": "UC-W2", "title": "The sooner", "file": "sooner/spec.md", "primary_actor": "the owner, away",
+        "trigger": "a moment comes due", "success_guarantee": "a plan, e.g. a weekly one, exists",
+        "area": "coding", "status": "partial", "change": "add-x", "served_by": {"skills": ["x"]},
+        "confidence": "medium", "question": "What shape has it?",
+    }
+    assert second["id"] == "UC-W10"
+    assert second["question"] == ""  # the requirements' bullets are not Open Points
+
+
+def test_a_use_case_without_a_field_fails_naming_it(tmp_path):
+    _plant_use_case(tmp_path, "broken", "UC-W1")
+    spec = tmp_path / "architecture/use-cases/broken/spec.md"
+    spec.write_text(spec.read_text(encoding="utf-8").replace("**Trigger:**", "Trigger:"), encoding="utf-8")
+    with pytest.raises(ValueError, match="broken/spec.md: cannot read trigger"):
+        skill_inventory.collect_use_cases(tmp_path)
 
 
 def test_use_cases_render_groups_by_area_in_facet_order():
@@ -58,17 +171,18 @@ def test_use_cases_render_groups_by_area_in_facet_order():
          "primary_actor": "owner", "served_by": {}, "confidence": "high / low", "question": ""},
     ]
     text = skill_inventory.render_use_cases(ucs, facets)
-    assert text.index("## coding") < text.index("## personal")
-    assert "## legal" not in text  # an area with no use case gets no table
-    assert "| [UC-W2](../use-cases/UC-W2-b.md) B | dev | `partial` | `x` | `add-x` | high |" in text
-    assert "| [UC-W1](../use-cases/UC-W1-a.md) A | owner | `missing` | — | — | high / low |" in text
-    assert "| [UC-W2](../use-cases/UC-W2-b.md) | high | Which repo? |" in text
-    assert "| `coding` | 0 | 1 | 0 |" in text
+    assert text.index("== coding") < text.index("== personal")
+    assert "== legal" not in text  # an area with no use case gets no table
+    home = f"link:{skill_inventory.GITHUB}/blob/develop/architecture/use-cases"
+    assert f"| {home}/UC-W2-b.md[UC-W2] B\n| dev\n| `partial`\n| `x`\n| `add-x`\n| high\n" in text
+    assert f"| {home}/UC-W1-a.md[UC-W1] A\n| owner\n| `missing`\n| —\n| —\n| high / low\n" in text
+    assert f"| {home}/UC-W2-b.md[UC-W2]\n| high\n| Which repo?\n" in text
+    assert "| `coding`\n| 0\n| 1\n| 0\n" in text
 
 
 _DEP = {"name": "stream-coding", "kind": "skill", "summary": "doc-first method", "used_by": "clarity-gate",
         "claude_install": "plugin"}
-_COMPAT = "docs/development/external-dependencies.md"
+_COMPAT = "docs/modules/ROOT/pages/development/external-dependencies.adoc"
 
 
 def test_plugins_table_has_the_claude_columns_only():
@@ -84,7 +198,7 @@ def test_dependency_register_edit_without_regeneration_is_drift(tmp_path, monkey
     (tmp_path / skill_inventory.OUTPUT).write_text("", encoding="utf-8")
     (tmp_path / _COMPAT).parent.mkdir(parents=True)
     (tmp_path / _COMPAT).write_text(
-        "intro\n<!-- GENERATED:dependencies:plugins -->\nold table\n<!-- /GENERATED -->\noutro\n",
+        "intro\n// GENERATED:dependencies:plugins\n\nold table\n\n// /GENERATED\noutro\n",
         encoding="utf-8")
     (tmp_path / "dependencies.yaml").write_text(yaml.safe_dump([_DEP]), encoding="utf-8")
     assert skill_inventory.drift_errors(tmp_path) == [
@@ -134,12 +248,13 @@ def test_activity_table_renders_the_inventory_rows():
 
 
 def test_role_table_renders_one_row_per_role_with_played_by_in_brackets():
-    lines = skill_inventory.render_roles(_INV["roles"]).splitlines()
-    assert lines[0] == ("| Role | Agents (played by) | Model | Effort | Spawn | Activity | Tools allowed | Bypass |")
-    assert lines[2] == ("| `builder` | implementer | sonnet | medium | named | coding "
-                        "| Read, `mcp__serena__*` | git-write, test-run |")
-    assert lines[3] == "| `fixer` | (implementer) | sonnet |  | named |  |  |  |"
-    assert lines[4] == "| `general` | general-purpose | null |  | model |  |  |  |"
+    table = skill_inventory.render_roles(_INV["roles"])
+    assert table.startswith("|===\n| Role | Agents (played by) | Model | Effort | Spawn | Activity | Tools allowed "
+                            "| Bypass\n")
+    assert ("\n\n| `builder`\n| implementer\n| sonnet\n| medium\n| named\n| coding\n"
+            "| Read, `+mcp__serena__*+`\n| git-write, test-run\n") in table
+    assert "\n\n| `fixer`\n| (implementer)\n| sonnet\n|\n| named\n|\n|\n|\n" in table
+    assert "\n\n| `general`\n| general-purpose\n| null\n|\n| model\n|\n|\n|\n" in table
 
 
 def test_roles_page_says_it_is_rendered_and_holds_the_table():
@@ -168,7 +283,7 @@ def test_a_hand_edit_of_the_activity_table_is_drift(tmp_path, monkeypatch):
 
 def test_a_hand_edit_of_the_role_table_is_drift(tmp_path, monkeypatch):
     monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
-    page = skill_inventory.render_roles_page(_INV).replace("| sonnet | medium |", "| opus | medium |")
+    page = skill_inventory.render_roles_page(_INV).replace("| sonnet\n| medium\n", "| opus\n| medium\n")
     _inventory_repo(tmp_path, activity_body=skill_inventory.render_activities(_INV["activities"]), roles_page=page)
     assert skill_inventory.drift_errors(tmp_path) == [
         f"{skill_inventory.ROLES_DOC} is stale — regenerate with `make skill-inventory`"]
@@ -176,13 +291,13 @@ def test_a_hand_edit_of_the_role_table_is_drift(tmp_path, monkeypatch):
 
 def test_unreleased_section_lists_wip_skills_and_agents():
     text = skill_inventory.render_unreleased({"draft-skill": {"summary": "Drafts things."}}, ["draft-agent"])
-    assert text.startswith("## Unreleased (WIP)")
-    assert "| `draft-skill` | skill | Drafts things. |" in text and "| `draft-agent` | agent |" in text
+    assert text.startswith("== Unreleased (WIP)")
+    assert "| `draft-skill`\n| skill\n| Drafts things.\n" in text and "| `draft-agent`\n| agent\n|\n" in text
     assert skill_inventory.render_unreleased({}, []) == ""
 
 
 def test_confidence_and_first_question_are_read_from_open_points():
-    body = ("## Open Points\n\n**Confidence:** high for year to day; low for the life plan.\n\n"
+    body = ("**Open Points:**\n\n**Confidence:** high for year to day; low for the life plan.\n\n"
             "- What shape does the life plan take?\n- Another?\n")
     assert skill_inventory._open_points(body) == ("high / low", "What shape does the life plan take?")
     assert skill_inventory._open_points("no section") == ("—", "")
@@ -264,16 +379,17 @@ def test_type_work_list_names_mixed_skills_and_methodologies_without_workflow(tm
         ("flow-method", {"type_": "methodology", "workflow": True}),
     ])
     text = skill_inventory.generate(repo)
-    work = text.split("## Type work list", 1)[1].split("\n## ", 1)[0]
-    assert "| `mixed` | `practice` | `assets/templates` |" in work
+    work = text.split("\n== Type work list", 1)[1].split("\n== ", 1)[0]
+    assert "| `mixed`\n| `practice`\n| `assets/templates`\n" in work
     assert "pure-template" not in work and "flow-method" not in work
-    assert "| `bare-method` | b |" in work
+    assert "| `bare-method`\n| b\n" in work
 
 
 def test_untyped_skill_renders_dash_and_generation_succeeds(tmp_path, monkeypatch):
     repo = _plant_repo(tmp_path, monkeypatch, [("loose", {})])
     text = skill_inventory.generate(repo)
-    assert "| [`loose`](../skills/loose/SKILL.md) | D loose. | `content` | `—` |" in text
+    link = f"link:{skill_inventory.GITHUB}/blob/develop/skills/loose/SKILL.md[`loose`]"
+    assert f"| {link}\n| D loose.\n| `content`\n| `—`\n" in text
 
 
 def test_unknown_skill_type_fails_generation(tmp_path, monkeypatch):
@@ -285,11 +401,11 @@ def test_unknown_skill_type_fails_generation(tmp_path, monkeypatch):
 def test_type_table_lists_skills_by_type(tmp_path, monkeypatch):
     repo = _plant_repo(tmp_path, monkeypatch, [("a", {"type_": "policy"})])
     text = skill_inventory.generate(repo)
-    assert "### type" in text and "| `policy` | o | `a` |" in text
-    assert "### purpose" in text  # the `facets:` tables are unchanged
+    assert "=== type" in text and "| `policy`\n| o\n| `a`\n" in text
+    assert "=== purpose" in text  # the `facets:` tables are unchanged
 
 
-# Bundle pages: the generated blocks of docs/bundles/<bundle>/README.md and the chooser.
+# Bundle pages: the generated blocks of pages/bundles/<bundle>/index.adoc and the chooser.
 def _bundle_repo(root, pages=()):
     """core (two skills, two agents, a workflow), `mid`, `top` requiring it, and a mods-only bundle."""
     import json
@@ -330,17 +446,19 @@ def _bundle_repo(root, pages=()):
         {"name": "nobody", "kind": "plugin", "used_by": "typed-more, rewrite", "claude_install": "x"},
     ]), encoding="utf-8")
     for name in pages:
-        page = root / "docs/bundles" / name / "README.md"
+        page = root / skill_inventory.BUNDLES_DIR / name / "index.adoc"
         page.parent.mkdir(parents=True)
-        page.write_text(f"# {name}\n\n<!-- GENERATED:bundle:summary -->\n<!-- /GENERATED -->\n\n"
-                        "## What it is for\n\nBy hand.\n\n<!-- GENERATED:bundle:install -->\n<!-- /GENERATED -->\n\n"
-                        "<!-- GENERATED:bundle:verify -->\n<!-- /GENERATED -->\n\n"
-                        "## First use\n\nType it.\n\n<!-- GENERATED:bundle:reference -->\nold\n"
-                        "<!-- /GENERATED -->\n\n## Way of working\n\nIn order.\n", encoding="utf-8")
+        page.write_text(f"= {name}\n\n// GENERATED:bundle:summary\n// /GENERATED\n\n"
+                        "== What it is for\n\nBy hand.\n\n// GENERATED:bundle:install\n// /GENERATED\n\n"
+                        "// GENERATED:bundle:verify\n// /GENERATED\n\n"
+                        "== First use\n\nType it.\n\n// GENERATED:bundle:reference\nold\n"
+                        "// /GENERATED\n\n== Way of working\n\nIn order.\n", encoding="utf-8")
     return root
 
 
 _ALL = ("meaningfy-core", "mid", "top", "modded")
+_CHOOSER = f"{skill_inventory.BUNDLES_DIR}/index.adoc"
+_GH = f"link:{skill_inventory.GITHUB}"
 
 
 def _bundle_outs(root):
@@ -348,17 +466,19 @@ def _bundle_outs(root):
 
 
 def _page(outs, name):
-    return outs[f"docs/bundles/{name}/README.md"]
+    return outs[f"{skill_inventory.BUNDLES_DIR}/{name}/index.adoc"]
 
 
 def test_bundle_page_lists_skills_agents_workflows_and_keeps_hand_text(tmp_path):
     page = _page(_bundle_outs(tmp_path), "meaningfy-core")
     assert "By hand." in page and "\nold\n" not in page
     assert "The basics." in page
-    assert "| [`write`](../../../skills/write/SKILL.md) | Does write. | — |" in page
-    assert "| [`typed`](../../../skills/typed/SKILL.md) | Does typed. | yes |" in page
-    assert "| [`writer`](../../../agents/writer.md) | `lead` | writer helps. |" in page
-    assert "| Writing | [`write`](../../../skills/write/SKILL.md) | `writer` | draft → verify |" in page
+    write = f"{_GH}/blob/develop/skills/write/SKILL.md[`write`]"
+    typed = f"{_GH}/blob/develop/skills/typed/SKILL.md[`typed`]"
+    assert f"| {write}\n| Does write.\n| —\n" in page
+    assert f"| {typed}\n| Does typed.\n| yes\n" in page
+    assert f"| {_GH}/blob/develop/agents/writer.md[`writer`]\n| `lead`\n| writer helps.\n" in page
+    assert f"| Writing\n| {write}\n| `writer`\n| draft → verify\n" in page
     assert "Needs no other bundle." in page
 
 
@@ -374,70 +494,73 @@ def test_bundle_page_installs_the_requirements_first(tmp_path):
 def test_bundle_page_names_its_external_dependencies_and_rebases_their_links(tmp_path):
     outs = _bundle_outs(tmp_path)
     core = _page(outs, "meaningfy-core")
-    assert "| **by-name** | a [page](../../development/setup.md#x) | see [web](https://example.org) |" in core
-    assert skill_inventory._register_cell("[up](../environment/setup.md#y)") == "[up](../../environment/setup.md#y)"
+    assert ("| *by-name*\n| a xref:development/setup.adoc#x[page]\n"
+            "| see https://example.org[web]\n") in core
     assert "by-field" not in core and "nobody" not in core
-    assert "| **by-field** | — | `add` |" in _page(outs, "mid")
+    assert "| *by-field*\n| —\n| `add`\n" in _page(outs, "mid")
     assert "External dependencies" not in _page(outs, "top")
 
 
 def test_bundle_page_omits_empty_sections(tmp_path):
     page = _page(_bundle_outs(tmp_path), "modded")
-    assert "[`nav`](../../../mods/nav/)" in page
-    for heading in ("## Skills", "## Agents", "## Workflows"):
+    assert f"* {_GH}/tree/develop/mods/nav[`nav`]" in page
+    for heading in ("== Skills", "== Agents", "== Workflows"):
         assert heading not in page
 
 
 def test_chooser_lists_every_bundle_with_requirements(tmp_path):
-    text = _bundle_outs(tmp_path)["docs/bundles/README.md"]
-    assert "| [`top`](top/README.md) | Top. | `mid` | — |" in text
-    assert "| [`meaningfy-core`](meaningfy-core/README.md) | The basics. | — | by-name |" in text
+    text = _bundle_outs(tmp_path)[_CHOOSER]
+    assert "| xref:bundles/top/index.adoc[`top`]\n| Top.\n| `mid`\n| —\n" in text
+    assert "| xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]\n| The basics.\n| —\n| by-name\n" in text
     assert "b_top --> b_mid" in text
+    assert "\n// GENERATED: by `make skill-inventory`" in text
 
 
 def test_home_page_lists_every_bundle_by_the_head_of_its_description(tmp_path):
     repo = _bundle_repo(tmp_path, _ALL)
-    (repo / "docs/index.md").write_text(
-        "Intro.\n\n<!-- GENERATED:bundle:roles -->\nold\n<!-- /GENERATED -->\n", encoding="utf-8")
-    home = dict(skill_inventory._bundle_outputs(repo))["docs/index.md"]
+    (repo / skill_inventory.HOME_PAGE).write_text(
+        "Intro.\n\n// GENERATED:bundle:roles\nold\n// /GENERATED\n", encoding="utf-8")
+    home = dict(skill_inventory._bundle_outputs(repo))[skill_inventory.HOME_PAGE]
     assert home.startswith("Intro.") and "\nold\n" not in home
-    assert "- [`top`](bundles/top/README.md): Top (also needs `mid`)\n" in home
-    assert "- [`modded`](bundles/modded/README.md): Only a mod (not a role)\n" in home
+    assert "* xref:bundles/top/index.adoc[`top`]: Top (also needs `mid`)\n" in home
+    assert "* xref:bundles/modded/index.adoc[`modded`]: Only a mod (not a role)\n" in home
     role = {"description": "The role: much, detail.", "requires": [], "skills": ["s"], "mods": []}
     mod = {**role, "description": "Do this: with hooks, and more.", "skills": [], "mods": ["m"]}
     assert skill_inventory.render_home_roles({"a": role, "b": mod}) == (
-        "- [`a`](bundles/a/README.md): The role\n"
-        "- [`b`](bundles/b/README.md): Do this: with hooks (not a role)\n")
+        "* xref:bundles/a/index.adoc[`a`]: The role\n"
+        "* xref:bundles/b/index.adoc[`b`]: Do this: with hooks (not a role)\n")
 
 
 def test_a_bundle_without_a_page_fails_the_drift_gate(tmp_path, monkeypatch):
     monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
     repo = _bundle_repo(tmp_path, ("meaningfy-core", "mid", "top"))
+    missing = f"{skill_inventory.BUNDLES_DIR}/modded/index.adoc"
     for rel, text in skill_inventory._outputs(repo):
-        if rel != "docs/bundles/modded/README.md":
+        if rel != missing:
             (repo / rel).parent.mkdir(parents=True, exist_ok=True)
             (repo / rel).write_text(text, encoding="utf-8")
-    assert skill_inventory.drift_errors(repo) == ["missing generated file: docs/bundles/modded/README.md"]
+    assert skill_inventory.drift_errors(repo) == [f"missing generated file: {missing}"]
 
 
 def test_a_bundle_page_without_its_markers_fails_generation(tmp_path):
     repo = _bundle_repo(tmp_path, _ALL)
-    (repo / "docs/bundles/mid/README.md").write_text("# mid\n", encoding="utf-8")
-    with pytest.raises(ValueError, match="docs/bundles/mid/README.md"):
+    rel = f"{skill_inventory.BUNDLES_DIR}/mid/index.adoc"
+    (repo / rel).write_text("= mid\n", encoding="utf-8")
+    with pytest.raises(ValueError, match=rel):
         skill_inventory._bundle_outputs(repo)
 
 
 def test_bundle_page_keeps_first_use_between_install_and_skills(tmp_path):
     page = _page(_bundle_outs(tmp_path), "meaningfy-core")
-    order = [page.index(h) for h in ("## Install", "## First use", "## Skills", "## Way of working")]
+    order = [page.index(h) for h in ("== Install", "== First use", "== Skills", "== Way of working")]
     assert order == sorted(order)
 
 
 def test_verify_has_its_own_block_after_every_install_command(tmp_path):
     page = _page(_bundle_outs(tmp_path), "meaningfy-core")
-    order = [page.index(t) for t in ("## Install", "## Verify", "step-6--verify", "## First use")]
+    order = [page.index(t) for t in ("== Install", "== Verify", "step-6-verify", "== First use")]
     assert order == sorted(order)
-    assert page.count("step-6--verify") == 1
+    assert page.count("step-6-verify") == 1
 
 
 def test_an_optional_need_shows_in_both_bundle_tables(tmp_path, monkeypatch):
@@ -447,7 +570,7 @@ def test_an_optional_need_shows_in_both_bundle_tables(tmp_path, monkeypatch):
     (repo / "README.md").write_text("<!-- GENERATED:bundle:table -->\n<!-- /GENERATED -->\n", encoding="utf-8")
     outs = dict(skill_inventory._outputs(repo))
     assert "| Only a mod. | optional: `top`, for records |" in outs["README.md"]
-    assert "| Only a mod. | optional: `top`, for records |" in outs["docs/bundles/README.md"]
+    assert "| Only a mod.\n| optional: `top`, for records\n" in outs[_CHOOSER]
 
 
 def test_an_optional_dependency_is_marked(tmp_path):
@@ -456,9 +579,9 @@ def test_an_optional_dependency_is_marked(tmp_path):
     register.write_text(register.read_text(encoding="utf-8").replace("name: by-name", "name: by-name\n  optional: true"),
                         encoding="utf-8")
     outs = dict(skill_inventory._bundle_outputs(repo))
-    assert "| **by-name** (optional) |" in _page(outs, "meaningfy-core")
-    assert "| by-name (optional) |" in outs["docs/bundles/README.md"]
-    assert "**by-field** (optional)" not in _page(outs, "mid")
+    assert "| *by-name* (optional)\n" in _page(outs, "meaningfy-core")
+    assert "| by-name (optional)\n" in outs[_CHOOSER]
+    assert "*by-field* (optional)" not in _page(outs, "mid")
 
 
 def test_bundle_page_groups_its_dependencies_by_who_installs_them(tmp_path):
@@ -469,10 +592,10 @@ def test_bundle_page_groups_its_dependencies_by_who_installs_them(tmp_path):
     register.write_text(register.read_text(encoding="utf-8") + extra, encoding="utf-8")
     outs = dict(skill_inventory._bundle_outputs(repo))
     core = _page(outs, "meaningfy-core")
-    order = [core.index(t) for t in ("#### Required", "**by-name**", "#### Optional", "**extra**",
-                                     "#### Installed by a project's own commands", "**tool**")]
+    order = [core.index(t) for t in ("==== Required", "*by-name*", "==== Optional", "*extra*",
+                                     "==== Installed by a project's own commands", "*tool*")]
     assert order == sorted(order)
-    assert "####" not in _page(outs, "mid")  # one required group needs no heading
+    assert "====" not in _page(outs, "mid")  # one required group needs no heading
 
 
 def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, monkeypatch):
@@ -482,24 +605,26 @@ def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, m
                                     encoding="utf-8")
     text = dict(skill_inventory._outputs(repo))["README.md"]
     assert text.startswith("Intro.\n") and "\nold\n" not in text
-    assert ("| [**meaningfy-core**](docs/bundles/meaningfy-core/README.md) | `write` *(workflow)* · `typed` "
+    pages = skill_inventory.BUNDLES_DIR
+    assert (f"| [**meaningfy-core**]({pages}/meaningfy-core/index.adoc) | `write` *(workflow)* · `typed` "
             "| The basics. | — |") in text
-    assert "| [**top**](docs/bundles/top/README.md) | — | Top. | `mid` |" in text
-    assert "| [**modded**](docs/bundles/modded/README.md) | the `nav` mod | Only a mod. | — |" in text
+    assert f"| [**top**]({pages}/top/index.adoc) | — | Top. | `mid` |" in text
+    assert f"| [**modded**]({pages}/modded/index.adoc) | the `nav` mod | Only a mod. | — |" in text
 
 
 def test_practice_page_lists_every_workflow_and_agent(tmp_path, monkeypatch):
     monkeypatch.setattr(skill_inventory, "generate", lambda r: "")
     repo = _bundle_repo(tmp_path, _ALL)
-    page = repo / "docs/practice/README.md"
+    page = repo / skill_inventory.PRACTICE_PAGE
     page.parent.mkdir(parents=True)
-    page.write_text("By hand.\n<!-- GENERATED:bundle:catalogue -->\n<!-- /GENERATED -->\n", encoding="utf-8")
-    text = dict(skill_inventory._outputs(repo))["docs/practice/README.md"]
-    core = "[`meaningfy-core`](../bundles/meaningfy-core/README.md)"
-    assert f"| Writing | {core} | [`write`](../../skills/write/SKILL.md) | `writer` | draft → verify |" in text
-    assert f"| [`helper`](../../agents/helper.md) | {core} | `delegated` | helper helps. |" in text
+    page.write_text("By hand.\n// GENERATED:bundle:catalogue\n// /GENERATED\n", encoding="utf-8")
+    text = dict(skill_inventory._outputs(repo))[skill_inventory.PRACTICE_PAGE]
+    core = "xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]"
+    write = f"{_GH}/blob/develop/skills/write/SKILL.md[`write`]"
+    assert f"| Writing\n| {core}\n| {write}\n| `writer`\n| draft → verify\n" in text
+    assert f"| {_GH}/blob/develop/agents/helper.md[`helper`]\n| {core}\n| `delegated`\n| helper helps.\n" in text
 
 
 def test_every_bundle_of_the_catalogue_has_a_page():
     names = [b["name"] for b in skill_inventory._bundles(REPO)]
-    assert [n for n in names if not (REPO / "docs/bundles" / n / "README.md").is_file()] == []
+    assert [n for n in names if not (REPO / skill_inventory.BUNDLES_DIR / n / "index.adoc").is_file()] == []

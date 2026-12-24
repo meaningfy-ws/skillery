@@ -1,0 +1,18 @@
+= ADR-0036: The vault carries the person
+:navtitle: ADR-0036 Vault and person
+
+== Context
+
+A colleague's vault kept two drifting copies of every skill and hard-coded one person's paths and apps into them.
+
+== Decision
+
+From change `2026-09-15-add-vault-assistant`, DEC-5:
+
+____
+The skill carries the method; the vault carries the person.
+____
+
+== Consequences
+
+Skills read the owner profile and the write rules from the vault's agent instructions and never restate them. `vault-daily` refuses to run when the profile is missing.

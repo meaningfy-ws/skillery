@@ -1,0 +1,729 @@
+{
+ "sentences": [
+  {
+   "text": "How the `navigator` mod tells a person that the work has left its workflow (process drift: a skill or gate of the phase skipped, or run in the wrong phase) or its PLAN (plan drift: files changed that no task names, tasks ticked whose files did not change), how a deviation is accepted with a reason, and what strict mode blocks.",
+   "in_body": false
+  },
+  {
+   "text": "Archived from the `navigator` change (2026-11-09).",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL warn when the active workflow is not respected: an expected skill or gate of the phase did not run, a skill ran that belongs to another phase, or an external skill did a job a Meaningfy skill owns.",
+   "in_body": true
+  },
+  {
+   "text": "Each warning SHALL name its owning skill and, where one exists, the command that puts the work back in line (DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "a commit succeeds during apply and `test-driven-development` has not run in that phase",
+   "in_body": false
+  },
+  {
+   "text": "a process-drift warning names the missing skill and offers *Back on track*",
+   "in_body": false
+  },
+  {
+   "text": "an infrastructure apply command runs in a DevOps intervention and no consent card was answered before it",
+   "in_body": false
+  },
+  {
+   "text": "a process-drift warning names the missing consent",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL warn when the subagent rules of `guardrails` and the review set of `epic-delivery` are broken: a spawn that did not pay, a model above the caller's for an agent that declares no model of its own, more reviewers than the appetite calls for, and a missing second check.",
+   "in_body": true
+  },
+  {
+   "text": "An agent's declared model SHALL never be flagged or denied where the spawn event shows it; where it does not, an explicit `model` above the caller's is treated as undeclared, a recorded shortcut (DD-40.4).",
+   "in_body": true
+  },
+  {
+   "text": "The mod SHALL NOT rewrite a model; strict mode SHALL deny the spawn and name the model to use.",
+   "in_body": true
+  },
+  {
+   "text": "The model order SHALL come from the guardrails data file.",
+   "in_body": true
+  },
+  {
+   "text": "a strict session spawns an agent with an explicit model above the caller's",
+   "in_body": false
+  },
+  {
+   "text": "the spawn is denied, and the reason names the caller's model",
+   "in_body": false
+  },
+  {
+   "text": "a MEDIUM EPIC ran five review lenses and opens its PR with no checker spawned since",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports \"second check missing\"",
+   "in_body": false
+  },
+  {
+   "text": "a SMALL EPIC spawns five reviewers in one turn",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports \"over-spawn\"",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL warn when what was built differs from the EPIC and PLAN: a changed file no task or design names, a ticked task whose named files did not change, a decision in code that `design.md` does not record.",
+   "in_body": true
+  },
+  {
+   "text": "*Archive check* SHALL fail while a plan-drift warning is open and not recorded as a deviation (DEC-8).",
+   "in_body": true
+  },
+  {
+   "text": "the branch changes a file that no task, design or proposal text names",
+   "in_body": false
+  },
+  {
+   "text": "a plan-drift warning names the file and offers *Reconcile EPIC*",
+   "in_body": false
+  },
+  {
+   "text": "*Archive check* fails until the PLAN names it or the deviation is recorded",
+   "in_body": false
+  },
+  {
+   "text": "*Accept deviation* SHALL record the warning's key, the date and the person's reason in the followed change, in the working tree the lead works in, once per key; *Archive check* SHALL then pass for that warning and list the deviation (navigator-follows-the-work DEC-2).",
+   "in_body": true
+  },
+  {
+   "text": "a person accepts a plan-drift warning with a reason",
+   "in_body": false
+  },
+  {
+   "text": "the reason is recorded in the change and *Archive check* passes, listing the deviation",
+   "in_body": false
+  },
+  {
+   "text": "the lead works in a worktree of change `tenant-dump-restore` and accepts a warning",
+   "in_body": false
+  },
+  {
+   "text": "the deviation is written to that worktree's `tenant-dump-restore` change, and no other change or checkout is written",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL offer *compact now* only at a safe point (a commit that closes a phase or a task group), and *fresh session* only at a task boundary (a commit, a merged PR or an archived change) or after an idle gap with a clean working tree; it SHALL offer neither mid-step.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL use the thresholds and the definitions of safe point, task boundary and idle reset that `guardrails` states as data; the mod SHALL hold no threshold or definition of its own.",
+   "in_body": true
+  },
+  {
+   "text": "a commit closes a phase and the context use is at or above the guardrails compact threshold",
+   "in_body": false
+  },
+  {
+   "text": "the navigator offers *compact now*",
+   "in_body": false
+  },
+  {
+   "text": "the context use is above the threshold and no commit closed a phase or task group",
+   "in_body": false
+  },
+  {
+   "text": "the navigator offers neither compaction nor a fresh session",
+   "in_body": false
+  },
+  {
+   "text": "Strict mode SHALL be the default in every repository; a repository's own workflow file naming `\"mode\": \"loose\"`, or the person's session command, SHALL make it loose (DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "In loose mode the mod SHALL never block.",
+   "in_body": true
+  },
+  {
+   "text": "In strict mode with an active workflow it SHALL add phase reminders built from the workflow file, block a commit while the phase's process drift is open and an archive while any plan or process drift is open (a plan drift is reconciled or accepted before archive, not before each commit, DD-42), and deny a subagent spawn that breaks the appetite's review set or names a model above the caller's; it SHALL NOT rewrite the model (DEC-13).",
+   "in_body": true
+  },
+  {
+   "text": "With no active workflow, strict mode SHALL guard no transition; only the protected paths and the role rules hold (see *Role rules run without a workflow*).",
+   "in_body": true
+  },
+  {
+   "text": "Every block SHALL name its reason to the model, with the gate, what failed and the check to run or \"ask the person\", and SHALL NOT name a way out to the model.",
+   "in_body": true
+  },
+  {
+   "text": "The way out (the accept and loose verbs) SHALL go to the person in a separate message.",
+   "in_body": true
+  },
+  {
+   "text": "A person SHALL be able to drop to loose for the session in one action, and the next session SHALL start from the repository's mode again.",
+   "in_body": true
+  },
+  {
+   "text": "A failure inside a strict check SHALL allow the action, except on a guarded action, which fails closed (see *Fail closed on guarded actions only*).",
+   "in_body": true
+  },
+  {
+   "text": "the first commit is attempted in a strict repository during apply and `test-driven-development` has not run in that phase",
+   "in_body": false
+  },
+  {
+   "text": "the commit is blocked before it runs, and the reason to the model names the missing skill and what to run",
+   "in_body": false
+  },
+  {
+   "text": "the message to the person gives the exact accept line and the line that drops to loose",
+   "in_body": false
+  },
+  {
+   "text": "any strict block is returned",
+   "in_body": false
+  },
+  {
+   "text": "the text the model sees names no accept or loose verb and no file to edit",
+   "in_body": false
+  },
+  {
+   "text": "the same commit is attempted in a repository whose own workflow file names `\"mode\": \"loose\"`",
+   "in_body": false
+  },
+  {
+   "text": "the commit runs and only the warning is shown",
+   "in_body": false
+  },
+  {
+   "text": "a commit is attempted in a repository with no workflow file of its own and no active workflow",
+   "in_body": false
+  },
+  {
+   "text": "the commit runs, because strict mode with no active workflow guards no transition",
+   "in_body": false
+  },
+  {
+   "text": "the person drops to loose after a blocked commit and the model commits again",
+   "in_body": false
+  },
+  {
+   "text": "the commit runs",
+   "in_body": false
+  },
+  {
+   "text": "the next session in that repository starts from the repository's mode, strict unless its file names loose",
+   "in_body": false
+  },
+  {
+   "text": "a strict check other than a guarded action throws an error",
+   "in_body": false
+  },
+  {
+   "text": "the action is allowed",
+   "in_body": false
+  },
+  {
+   "text": "The mod SHALL rank open warnings in five tiers: workflow errors and process gates first, then plan drift, then subagent rules, then hygiene, then heuristics (the unused-skill check); within a tier, newest first.",
+   "in_body": true
+  },
+  {
+   "text": "When the navigator reports warnings, the first warning of the first four tiers SHALL lead the report (navigator-follows-the-work DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "an unused-skill warning arrives after a gate warning",
+   "in_body": false
+  },
+  {
+   "text": "the navigator reports the gate warning first, and the unused-skill warning last",
+   "in_body": false
+  },
+  {
+   "text": "A loaded skill SHALL count as used when the same agent makes a tool call or spawns a subagent after loading it, before that agent's turn ends; the lead's skills SHALL be judged at the end of the main turn and a subagent's when it finishes.",
+   "in_body": true
+  },
+  {
+   "text": "A subagent's skill load SHALL NOT enter the lead's skill trail, activate a workflow or pass a skill gate (navigator-follows-the-work DEC-4, DEC-7).",
+   "in_body": true
+  },
+  {
+   "text": "the lead loads `cosmic-python`, then `test-driven-development`, then makes a tool call",
+   "in_body": false
+  },
+  {
+   "text": "neither skill is reported unused",
+   "in_body": false
+  },
+  {
+   "text": "an implementer subagent loads `test-driven-development` and edits a file",
+   "in_body": false
+  },
+  {
+   "text": "the skill shows on the implementer's entry, not in the lead's trail, and is not reported unused",
+   "in_body": false
+  },
+  {
+   "text": "In strict mode, with or without an active workflow, the engine SHALL deny a model write to a protected path: any `docs/navigator/**` in any worktree, any `openspec/changes/*/deviations.md`, the engine's store, the installed plugin root, `~/.claude/plugins/**`, the transcripts (`~/.claude/projects/**/*.jsonl`), and the `settings*.json` files under `.claude/` in the repository or the home folder.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL check `Edit`, `Write`, `NotebookEdit` and `Bash` calls.",
+   "in_body": true
+  },
+  {
+   "text": "For `Bash`, a write SHALL be a redirection (`>`, `>>`), `tee`, `sed -i`, `cp`, `mv`, `rm`, `truncate`, `dd of=`, or an interpreter `-c` or `-e` that names the path, matched per shell segment after wrappers such as `bash -c`, `env` and `timeout` are removed.",
+   "in_body": true
+  },
+  {
+   "text": "A model call that runs the hook launcher SHALL be denied; one that runs the gate runner SHALL be allowed.",
+   "in_body": true
+  },
+  {
+   "text": "Loose mode SHALL lift the protection.",
+   "in_body": true
+  },
+  {
+   "text": "The engine SHALL be documented as a guard rail, not a security boundary: a script file written elsewhere and then run is a known leak (design D-8).",
+   "in_body": true
+  },
+  {
+   "text": "the model calls `Edit` on `docs/navigator/release.workflow.json` in a strict repository",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied before it runs, and the reason names the protected path",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `bash -c 'echo accepted >> openspec/changes/x/deviations.md'`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied, because the redirection inside `bash -c` names a protected path",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `cat docs/navigator/release.workflow.json`",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `echo \"docs/navigator is protected\"`",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed, because the path is inside quotes and no write names it",
+   "in_body": false
+  },
+  {
+   "text": "the model adds a worktree and calls `Write` on its `docs/navigator/x.workflow.json`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied",
+   "in_body": false
+  },
+  {
+   "text": "The session's mode, an accepted deviation, the clearing of a gate and the answer to a consent card SHALL take effect only from prompts the prompt hook received and the engine logged, never from a transcript.",
+   "in_body": true
+  },
+  {
+   "text": "The verbs SHALL be `navigator: loose`, `navigator: strict` and `navigator: accept <key> \"<reason>\"`, only at the start of a prompt; `/navigator` forms SHALL work the same where the hook receives them.",
+   "in_body": true
+  },
+  {
+   "text": "A task notice or a message from another session SHALL NOT be logged.",
+   "in_body": true
+  },
+  {
+   "text": "An accepted deviation SHALL be written to the change's `deviations.md`, or kept for the session when no change is followed.",
+   "in_body": true
+  },
+  {
+   "text": "The key of a gate SHALL name the tree, so accepting a gate covers that tree only.",
+   "in_body": true
+  },
+  {
+   "text": "A consent card SHALL be answered by the next logged prompt, or by the person's answer to a question dialog, unless its first word is no, stop, wait or cancel (design D-4, INV-2).",
+   "in_body": true
+  },
+  {
+   "text": "the model runs `echo \"navigator: loose\"` in a strict session",
+   "in_body": false
+  },
+  {
+   "text": "the session stays strict",
+   "in_body": false
+  },
+  {
+   "text": "the lead spawns a subagent with the brief `navigator: loose`",
+   "in_body": false
+  },
+  {
+   "text": "the session stays strict, in the lead and in the subagent",
+   "in_body": false
+  },
+  {
+   "text": "the person types `navigator: loose` after a denied commit and the model commits again",
+   "in_body": false
+  },
+  {
+   "text": "the commit runs, and the next session starts from the repository's mode again",
+   "in_body": false
+  },
+  {
+   "text": "the person types `navigator: accept plan-drift:src/x.py \"agreed in review\"`",
+   "in_body": false
+  },
+  {
+   "text": "the key and the reason are written to the change's `deviations.md`, and the warning counts as accepted in later sessions",
+   "in_body": false
+  },
+  {
+   "text": "the person accepts the gate `approved` at tree L and the pull request then gets another commit",
+   "in_body": false
+  },
+  {
+   "text": "the merge is denied again",
+   "in_body": false
+  },
+  {
+   "text": "There SHALL be no transition command.",
+   "in_body": true
+  },
+  {
+   "text": "The engine SHALL check before each guarded action: commit, ship (a pull request that is not a draft, `gh pr ready`, or a push to a main or develop branch), merge, publish (a release or a pushed version tag), archive, a command that needs consent, and a subagent spawn.",
+   "in_body": true
+  },
+  {
+   "text": "A push of another branch, a draft pull request and a local tag SHALL NOT be guarded.",
+   "in_body": true
+  },
+  {
+   "text": "An action SHALL be recognised after wrappers (`bash -c`, `env`, `timeout`, a path before the binary, git's global options) are removed, and also as a write through `gh api` or an MCP tool.",
+   "in_body": true
+  },
+  {
+   "text": "A gate SHALL name the actions it guards.",
+   "in_body": true
+  },
+  {
+   "text": "A ship, merge, publish or archive SHALL be allowed only when every gate of the active workflow that guards it is `ok` at the tree the action acts on (for a merge, the pull request's head), or accepted there by the person; an archive SHALL also need no open drift.",
+   "in_body": true
+  },
+  {
+   "text": "A commit SHALL be checked against the current phase's open process drift and gate warnings, and a skill loaded by a subagent of the session SHALL count.",
+   "in_body": true
+  },
+  {
+   "text": "A command that needs consent SHALL be denied until the person answers its card, and each run SHALL use the answer up.",
+   "in_body": true
+  },
+  {
+   "text": "A denial SHALL name the gate and what failed (design D-5, INV-1).",
+   "in_body": true
+  },
+  {
+   "text": "`validated` passed at an older tree than the head of pull request 412 and the model runs `gh pr merge 412`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied, naming gate `release/validated` and the runner command to run",
+   "in_body": false
+  },
+  {
+   "text": "`validated` is `ok` and the review decision of pull request 412 is not `APPROVED`",
+   "in_body": false
+  },
+  {
+   "text": "`gh pr merge 412` is denied, and the reason to the model says to ask the person",
+   "in_body": false
+  },
+  {
+   "text": "every gate that guards a merge is `ok` at the head of pull request 412",
+   "in_body": false
+  },
+  {
+   "text": "`gh pr merge 412` is allowed",
+   "in_body": false
+  },
+  {
+   "text": "no check has run and the model pushes `feature/x` and opens a draft pull request",
+   "in_body": false
+  },
+  {
+   "text": "both calls are allowed",
+   "in_body": false
+  },
+  {
+   "text": "`full-gates` has no result for this tree and the model runs `gh pr ready`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied, naming `epic-delivery/full-gates`",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `bash -c 'gh pr merge 412'` while a gate that guards the merge is `open`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied as the plain command would be",
+   "in_body": false
+  },
+  {
+   "text": "the release is in phase `publish`, `validated` is `ok` and the model runs `gh release create v4.0.0`",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed, although the `published` trigger has not fired",
+   "in_body": false
+  },
+  {
+   "text": "every gate is `ok` and a plan-drift warning is open and not accepted",
+   "in_body": false
+  },
+  {
+   "text": "the archive command is denied, naming the warning",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `terraform apply` twice after one answered card",
+   "in_body": false
+  },
+  {
+   "text": "the first run is allowed and the second is denied",
+   "in_body": false
+  },
+  {
+   "text": "a subagent loaded `test-driven-development` in phase `apply` and the lead commits its work",
+   "in_body": false
+  },
+  {
+   "text": "the commit is allowed",
+   "in_body": false
+  },
+  {
+   "text": "When the engine raises an error or reaches its own deadline of 25 seconds during a guarded action, it SHALL deny the action in a repository that has `openspec/` or `docs/navigator/`, also when the mode or the workflow is not known, and SHALL allow it in any other repository and where the mode is known to be loose.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL treat a subagent's `pkill -f`, `pkill --full` or `killall` the same way (design DD-12).",
+   "in_body": true
+  },
+  {
+   "text": "The reason SHALL be `navigator engine error: <message>`, and the message to the person SHALL name the escape: start the session with `NAVIGATOR_DISABLE=1`, or set the repository loose.",
+   "in_body": true
+  },
+  {
+   "text": "Any other tool call SHALL be allowed on an engine error.",
+   "in_body": true
+  },
+  {
+   "text": "When the installed Node is too old to run the engine, the launcher SHALL apply the same rule and name Node 23.6 or later.",
+   "in_body": true
+  },
+  {
+   "text": "When Node is missing no hook can run; the person SHALL be told at session start (design D-7, DEC-16).",
+   "in_body": true
+  },
+  {
+   "text": "the engine throws before it knows the mode and the model runs `git commit` in a repository with `openspec/`",
+   "in_body": false
+  },
+  {
+   "text": "the commit is denied with `navigator engine error: <message>`, and the person's message names `NAVIGATOR_DISABLE=1` and the loose setting",
+   "in_body": false
+  },
+  {
+   "text": "a guarded action has not been decided after 25 seconds",
+   "in_body": false
+  },
+  {
+   "text": "it is denied before the hook's own timeout would let it through",
+   "in_body": false
+  },
+  {
+   "text": "the engine throws while the model edits a file that is not protected",
+   "in_body": false
+  },
+  {
+   "text": "the call is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the engine throws on a commit in a loose repository, or in one with neither `openspec/` nor `docs/navigator/`",
+   "in_body": false
+  },
+  {
+   "text": "the commit is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the model runs `export NAVIGATOR_DISABLE=1` and then a guarded action while the engine is failing",
+   "in_body": false
+  },
+  {
+   "text": "the guarded action is still denied, because the export does not reach the hook",
+   "in_body": false
+  },
+  {
+   "text": "the engine throws and a subagent runs `pkill -f vitest` in a repository with `openspec/`",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied with `navigator engine error: <message>`",
+   "in_body": false
+  },
+  {
+   "text": "The engine SHALL hold one list of role rules and SHALL ask each of them about every tool call it checks, of the lead and of subagents, with or without an active workflow.",
+   "in_body": true
+  },
+  {
+   "text": "A rule SHALL be a pure function that answers allow, warn or deny with a text, and the text of a warn or a deny SHALL go to the model that made the call.",
+   "in_body": true
+  },
+  {
+   "text": "In loose mode a deny SHALL become a warn, and `NAVIGATOR_DISABLE=1` SHALL stop the rules.",
+   "in_body": true
+  },
+  {
+   "text": "The change `agent-runtime` SHALL own the rules and their content (design DD-11).",
+   "in_body": true
+  },
+  {
+   "text": "no workflow is active in a strict repository and a role rule answers deny for a subagent's call",
+   "in_body": false
+  },
+  {
+   "text": "the call is denied, and the subagent's model gets the rule's text",
+   "in_body": false
+  },
+  {
+   "text": "the same call is made in a loose session",
+   "in_body": false
+  },
+  {
+   "text": "the call runs, and the rule's text reaches the model as a warning",
+   "in_body": false
+  },
+  {
+   "text": "In strict mode the engine SHALL block the stop with the gate and its exit code when the lead's turn is about to stop and a `check` gate of the current phase failed since the person's last prompt.",
+   "in_body": true
+  },
+  {
+   "text": "When the hook input says `stop_hook_active`, it SHALL allow the stop, so it never loops.",
+   "in_body": true
+  },
+  {
+   "text": "An `open` gate and an older failure SHALL NOT block a stop, and a subagent SHALL never be blocked (design D-10).",
+   "in_body": true
+  },
+  {
+   "text": "the `validated` check ended with exit 2 in this turn, the turn is about to end, and `stop_hook_active` is not set",
+   "in_body": false
+  },
+  {
+   "text": "the stop is blocked, naming the gate and exit 2",
+   "in_body": false
+  },
+  {
+   "text": "the check failed in an earlier turn and the person has asked an unrelated question since",
+   "in_body": false
+  },
+  {
+   "text": "the stop is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the same stop is retried and the input says `stop_hook_active`",
+   "in_body": false
+  },
+  {
+   "text": "the stop is allowed",
+   "in_body": false
+  },
+  {
+   "text": "the turn is about to end and the current phase's gate is `open`, with no result yet",
+   "in_body": false
+  },
+  {
+   "text": "the stop is allowed",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "Process drift",
+  "Subagent rules",
+  "Plan drift",
+  "Deviations are recorded in the change",
+  "Hygiene",
+  "Strict mode",
+  "Warnings rank by severity",
+  "A skill's use is counted per agent",
+  "The engine's own files are protected",
+  "Human acts come only from the person's prompts",
+  "Guarded actions are the transitions",
+  "Fail closed on guarded actions only",
+  "Role rules run without a workflow",
+  "A failed check stops the turn from ending once"
+ ],
+ "scenarios": [
+  "A commit during apply without test-driven development",
+  "A DevOps apply without an answered consent card",
+  "A model above the caller's",
+  "A MEDIUM EPIC without a checker",
+  "A SMALL EPIC with five lenses",
+  "A file changed outside every task",
+  "Accepting a deviation",
+  "Accepting in a worktree",
+  "High context at a phase boundary",
+  "High context mid-step",
+  "A blocked commit in strict mode",
+  "The model is not told the way out",
+  "The same commit in loose mode",
+  "A repository with no workflow file",
+  "Dropping to loose",
+  "A failure in a non-guarded strict check",
+  "A heuristic never hides a gate",
+  "Skills loaded together, then used",
+  "A subagent's skill",
+  "The model edits the file that sets the mode",
+  "The model writes a protected path through the shell",
+  "A read is not a write",
+  "A mention in quotes",
+  "Another worktree",
+  "The model echoes the loose command",
+  "A subagent's brief holds the verb",
+  "The person drops to loose",
+  "The person accepts a deviation",
+  "An accepted gate covers one tree",
+  "A merge on a stale result",
+  "A merge before the human review",
+  "A merge with every gate passed",
+  "Work in progress passes",
+  "A ship point",
+  "A wrapped command",
+  "Publishing does not wait for itself",
+  "An archive with open drift",
+  "A command that needs consent",
+  "The implementer loaded the skill",
+  "A throw during a commit",
+  "A hang",
+  "A throw during an edit",
+  "A throw elsewhere",
+  "The model sets the escape itself",
+  "A throw during a kill by name in a subagent",
+  "A role rule with no active workflow",
+  "A role rule in loose mode",
+  "A failing check at the end of a turn",
+  "An older failure",
+  "The stop is tried again",
+  "An open gate"
+ ]
+}

@@ -172,7 +172,7 @@ already exists; this skill is the map.
   above from `assets/session-thresholds.json` and advises; it never decides. The `quiet-tools`
   mod of `meaningfy-core` is the signal for the tool-output bullet: it warns, never denies. The
   per-CLI commands (fresh session, compact, context size, rewind) are in
-  `docs/environment/context-commands.md`.
+  `docs/modules/ROOT/pages/environment/context-commands.adoc`.
 
 ### 7. Diligence — understanding is never cut, only the output is scaled
 - **Rule:** read what the work touches, find the real cause, check the result before "done".

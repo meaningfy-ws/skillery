@@ -1,0 +1,12 @@
+area: business
+status: partial
+change: add-content-creation
+served_by:
+  agents: []
+  skills:
+  - technical-writing
+  - explanatory-writing
+  - writing-antipatterns
+  - meaningfy-voice
+  - test-strategy
+  - guardrails

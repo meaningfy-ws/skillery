@@ -4,7 +4,7 @@
 # flags (NON-BLOCKING) when a non-owner skill's SKILL.md contains a defining
 # claim pattern. `owner: external:<name>` means the owner is an external skill
 # (stream-coding/openspec), so ANY local skill claiming it is flagged.
-# docs/practice/ai-coding/build-lifecycle.md §7 narrates this; this file is the tripwire.
+# docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc §7 narrates this; this file is the tripwire.
 capabilities:
   - tag: clarity-rubric
     owner: clarity-gate
@@ -126,3 +126,7 @@ capabilities:
   - tag: prototype-invents-nothing
     owner: product-discovery
     claim_patterns: ["prototype invents nothing"]
+  # development-styles (task 1.5, DEC-8): the layers, styles, style questions and promotion gate have one home.
+  - tag: development-styles
+    owner: development-style
+    claim_patterns: ["only the promotion gate", "the yes of lowest rank wins"]

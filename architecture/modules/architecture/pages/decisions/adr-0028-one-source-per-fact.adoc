@@ -1,0 +1,18 @@
+= ADR-0028: Every fact has one source
+:navtitle: ADR-0028 One source
+
+== Context
+
+Nothing said which architecture artefacts are written sources and which are derived by a command.
+
+== Decision
+
+From change `2026-12-23-artefact-governance`, DEC-1:
+
+____
+Every fact has one source, and every other place that shows it is derived by a command and guarded by a check (owner, O-1, O-2, O-5).
+____
+
+== Consequences
+
+That change adds no second copy of any fact.

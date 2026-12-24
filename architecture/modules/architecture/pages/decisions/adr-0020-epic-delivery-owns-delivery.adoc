@@ -1,0 +1,18 @@
+= ADR-0020: One skill owns delivery
+:navtitle: ADR-0020 Delivery owner
+
+== Context
+
+The delivery practice of sibling repositories existed only as two hand-written runbooks, and no skill owned executing a PLAN.
+
+== Decision
+
+From change `2026-11-08-align-agent-team-delivery`, DEC-1:
+
+____
+a new skill, `epic-delivery` (bundle `meaningfy-building`), owns delivery: sessions, the team, the loop and its scaling, the brief's standing rules, authority, the question format, verification vs validation, the upstream rule.
+____
+
+== Consequences
+
+Splitting delivery over `guardrails` and `spec-stewardship`, or writing only a doc, was rejected.

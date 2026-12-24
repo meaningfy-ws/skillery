@@ -1,0 +1,148 @@
+= meaningfy-legal
+
+// GENERATED:bundle:summary
+
+The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation.
+
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+
+// /GENERATED
+
+== What it is for
+
+Contract work in your own contract repository. It has had no live trial yet.
+
+== What you can do
+
+* Draft, revise or align a contract: start a `lawyer` session (Tolic) in your contract repository.
+* Propose clause changes, each on a branch with a pull request you approve.
+
+// GENERATED:bundle:install
+
+== Install
+
+Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`].
+
+First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
+
+In Claude Code:
+
+----
+/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-legal@meaningfy-skillery
+----
+
+The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); `+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.
+
+=== External dependencies
+
+==== Optional
+
+|===
+| Dependency | What it is | Install
+
+| *Overleaf* (optional)
+| —
+| a block in `.mcp.json` (xref:environment/mcp-setup.adoc[`mcp-setup.md`] Step 3)
+|===
+
+=== External skills of the bundles it needs
+
+|===
+| Dependency | What it is | Install
+
+| *wondel-ai-skills/meaningfy-core*
+| technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
+| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
+|===
+
+// /GENERATED
+
+== Prerequisites
+
+It needs a checkout of your contract repository, and Node for its `lawyer-refusals` hook: without Node the refusals do not run. The Overleaf MCP server is optional.
+
+// GENERATED:bundle:verify
+
+== Verify
+
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+
+// /GENERATED
+
+== First use
+
+In your contract repository, start a session with Tolic the lawyer and say what is being agreed and with whom:
+
+----
+claude --agent meaningfy-legal:lawyer
+----
+
+Tolic asks in one round for what the documents in hand do not answer, then drafts on a branch. The link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md#quick-start[worked example] shows what you get back: the draft, its open points and the points for a qualified lawyer.
+
+== Worked examples
+
+|===
+| To | Type | What happens
+
+| Draft a contract
+| to Tolic: `Draft the freelance contract for the data-migration mission with our consultant. It mirrors the client addendum we signed last week.`
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md[`contract-practice`] asks in one round for what the documents do not say, then drafts on a branch.
+
+| Propose a clause change
+| to Tolic: `propose a new clause version`
+| The clause change goes on a branch with a pull request you approve.
+|===
+
+// GENERATED:bundle:reference
+
+== Skills
+
+A *typed only* skill runs when you type its name; the agent never starts it on its own.
+
+|===
+| Skill | What it does | Typed only
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md[`contract-practice`]
+| Use when drafting, revising or aligning a contract in a contract repository: "draft the freelance contract for this mission", "the client sent back their version", "propose a new clause version".
+| —
+|===
+
+== Agents
+
+|===
+| Agent | Type | What it does
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/lawyer.md[`lawyer`]
+| `lead`
+| Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch with a PR the owner approves.
+|===
+
+== Workflows
+
+|===
+| Workflow | Skill | Lead | Phases
+
+| Contract
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md[`contract-practice`]
+| `lawyer`
+| intake → draft → align → review → negotiate → sign → harvest
+|===
+
+== Mods
+
+* link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/lawyer-refusals[`lawyer-refusals`]
+
+// /GENERATED
+
+== Way of working
+
+link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/lawyer.md[`lawyer`] follows link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/contract-practice/SKILL.md#the-contract-workflow[`contract-practice`] in the order intake, draft, align, review, negotiate, sign, harvest:
+
+. *Intake and draft.* You describe the need; the draft is written from your repository's library, with unknowns marked.
+. *Align and review.* The draft is checked against its parent and back-to-back contracts and read whole, and you get the open points and the lawyer-review list.
+. *Negotiate and sign.* The counterparty's changes are sorted and the draft revised. Sending, signing and registering stay yours.
+. *Harvest.* What the contract taught is proposed back to the library.
+
+How work is branched, recorded and reviewed is set by your contract repository, which Tolic reads through link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/corpus-repository/SKILL.md[`corpus-repository`]. The bundle has had no live trial yet. How it chains with sales is in xref:practice/index.adoc[working across bundles].

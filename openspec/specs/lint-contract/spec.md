@@ -11,6 +11,12 @@ Every check added after `lint-contract` SHALL be a row of `tools/repo_lint/regis
 (the function's snake_case name, unique across all checks), `function`, `requirement` and `level`.
 The `requirement` SHALL be an id of `skills/guardrails/assets/requirements.yaml`; the `level` SHALL be
 `blocking` or `advisory`, and an advisory row SHALL name an `owner` and a `due` date (`YYYY-MM-DD`).
+
+#### Scenario: An advisory check past its date
+- **WHEN** an advisory row's `due` is before the run date
+- **THEN** the JSON marks the check `overdue: true` and the exit code is unchanged (DEC-8)
+
+### Requirement: Rows that break the registry contract are reported
 The checks `check_cites_requirement` (LI-2) and `check_declares_level` (LI-4) SHALL report a row
 that breaks this, as blocking findings (DEC-5, DEC-10, DEC-11; design D-4).
 
@@ -22,32 +28,30 @@ that breaks this, as blocking findings (DEC-5, DEC-10, DEC-11; design D-4).
 - **WHEN** a registry row has `level: advisory` and an `owner` but no `due`
 - **THEN** `check_declares_level` reports a blocking finding naming the row's id
 
-#### Scenario: An advisory check past its date
-- **WHEN** an advisory row's `due` is before the run date
-- **THEN** the JSON marks the check `overdue: true` and the exit code is unchanged (DEC-8)
-
 ### Requirement: Every contract check is proven both ways by a fixture pair
 Every registry row SHALL have `tests/lint_fixtures/<id>.yaml` holding a `pass` file tree and a `fail`
 file tree with at least one `expect` entry (`file`, `message` text). The harness
 `tests/test_lint_fixtures.py` SHALL run each row's function on both trees: the `pass` tree SHALL give no
 finding, every `expect` entry SHALL be met by a finding with that file whose message contains that
-text, and every finding SHALL carry a non-empty fix. `check_has_fixture` (LI-3) SHALL report a row
+text, and every finding SHALL carry a non-empty fix.
+
+#### Scenario: A fail tree the check no longer catches
+- **WHEN** a change to a check makes its `fail` tree give no finding for an `expect` entry
+- **THEN** `make test` fails, naming the row and the unmet entry
+
+### Requirement: A row without a readable fixture is reported
+`check_has_fixture` (LI-3) SHALL report a row
 without a readable fixture holding both trees (DEC-6; design D-5).
 
 #### Scenario: A row without a fixture
 - **WHEN** a registry row exists and `tests/lint_fixtures/<id>.yaml` does not
 - **THEN** `check_has_fixture` reports a blocking finding naming the missing file
 
-#### Scenario: A fail tree the check no longer catches
-- **WHEN** a change to a check makes its `fail` tree give no finding for an `expect` entry
-- **THEN** `make test` fails, naming the row and the unmet entry
-
 ### Requirement: One run writes one deterministic JSON result
 `python -m tools.repo_lint --json <path>` SHALL write one JSON object per run with `schema`
 `repo-lint/1`, `ok`, and per check `id`, `requirement`, `level`, `legacy`, `owner`, `due`, `overdue`,
 `status`, `findings` and `exempt`. Keys and findings SHALL be sorted and no timestamp written, so the
-same tree on the same date gives byte-identical output. No check SHALL call a model or the network,
-and no contract check SHALL read git or the clock; `make lint` SHALL write `.gates/lint.json` (LI-1, LI-7; DEC-3; design D-3).
+same tree on the same date gives byte-identical output.
 
 #### Scenario: Two runs of the same tree
 - **WHEN** the lint runs twice on an unchanged tree with `REPO_LINT_DATE` fixed and `socket.socket` raising
@@ -56,6 +60,14 @@ and no contract check SHALL read git or the clock; `make lint` SHALL write `.gat
 #### Scenario: An unwritable JSON path
 - **WHEN** `--json` names a path that cannot be written
 - **THEN** the lint prints one line on stderr and exits 1
+
+### Requirement: Checks stay off the model, the network, git and the clock
+No check SHALL call a model or the network,
+and no contract check SHALL read git or the clock; `make lint` SHALL write `.gates/lint.json` (LI-1, LI-7; DEC-3; design D-3).
+
+#### Scenario: A lint run with no network
+- **WHEN** `make lint` runs with no model and no network available
+- **THEN** no check calls either and `.gates/lint.json` is written
 
 ### Requirement: A finding names the file, the rule and the fix, and a skipped item is reported
 Each finding of a contract check SHALL carry `file`, `line` (or null), `message` and a non-empty `fix`,

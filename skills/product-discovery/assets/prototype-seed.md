@@ -43,7 +43,15 @@
 
 ## Prototype commit
 
-<commit hash; `prototype/` deleted or kept>
+<commit hash>
+
+## Fate decision
+
+- Outcome: promote
+- Decision id: <`DEC-` id>
+- Content approved by: <business user> · <date>
+- Promotion approved by: <technical owner> · <date>
+- Kept part of `prototype/`: <paths, or "none">
 
 ## Approval
 

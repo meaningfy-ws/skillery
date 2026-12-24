@@ -1,0 +1,18 @@
+= ADR-0035: Sales method, never CRM data
+:navtitle: ADR-0035 No CRM data
+
+== Context
+
+The sales agent lived in one person's vault and carried Meaningfy's Odoo data and people's names inside its skills.
+
+== Decision
+
+From change `2026-10-27-add-sales-bundle`, DEC-3:
+
+____
+Skillery holds method, never Meaningfy's CRM data.
+____
+
+== Consequences
+
+Skillery is public, so CRM ids, names, ratings and price ranges stay in the owner's vault configuration, and skills name roles, not people.

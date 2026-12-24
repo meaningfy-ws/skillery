@@ -1,0 +1,655 @@
+{
+ "sentences": [
+  {
+   "text": "Keep the code-principles standard **single-sourced and enforced**: one catalogue (`cosmic-python:references/principles-and-anti-patterns.md`) owns the principles, best-practices, and anti-patterns; every skill, agent, and binding cites entries by id rather than restating them; and the validator fails the build when single-source-of-authority is broken.",
+   "in_body": false
+  },
+  {
+   "text": "Also fixes recurring code defects (free strings / raw dicts in any layer), positions BDD scenario authoring in the design phase, mandates component-first organisation with enforced import guardrails for larger projects, and decouples config consumption from its source.",
+   "in_body": false
+  },
+  {
+   "text": "`cosmic-python` SHALL own one catalogue file (`skills/cosmic-python/references/principles-and-anti-patterns.md`) that is the **single source of authority** for code principles, best-practices, and anti-patterns, with one exception: the entries on contracts in code (`BP-CONTRACT-AT-PORT`, `BP-INVARIANT-IN-MODEL`, `BP-COMMAND-QUERY`, `AP-CONTRACT-WEAKENED`) SHALL be owned by the `design-by-contract` skill, in the same table form.",
+   "in_body": true
+  },
+  {
+   "text": "No id SHALL be defined by both skills.",
+   "in_body": true
+  },
+  {
+   "text": "Every other skill, agent, or binding SHALL reference catalogue entries **by their stable id** and SHALL NOT restate the rule text.",
+   "in_body": true
+  },
+  {
+   "text": "The catalogue SHALL name the four seed principles explicitly, including `design-for-reuse-and-compactness` (contracts-in-code DEC-4; owner decision 10).",
+   "in_body": true
+  },
+  {
+   "text": "`meaningfy-code-review` (or an agent wrapper) needs an architecture or code-quality rule",
+   "in_body": false
+  },
+  {
+   "text": "it cites the catalogue entry id (e.g. `AP-DICT-AS-MODEL`) and does not copy the rule text",
+   "in_body": false
+  },
+  {
+   "text": "the same principle text appears both in the catalogue and verbatim in a citing skill",
+   "in_body": false
+  },
+  {
+   "text": "it is a single-source-of-authority breach and the duplicate is replaced by an id citation",
+   "in_body": false
+  },
+  {
+   "text": "the catalogue is reviewed against the seed principles",
+   "in_body": false
+  },
+  {
+   "text": "`design-for-reuse-and-compactness` exists as a named entry, not merely implied by a reuse rule",
+   "in_body": false
+  },
+  {
+   "text": "`BP-COMMAND-QUERY` is looked up",
+   "in_body": false
+  },
+  {
+   "text": "it is defined in `design-by-contract` only, and `cosmic-python` defines no entry with that id",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue and `meaningfy-code-review` SHALL apply the no-free-strings and prefer-models-over-dicts rules to **all layers**, including `adapters` and `entrypoints` — not only `models` and `services`.",
+   "in_body": true
+  },
+  {
+   "text": "review encounters a literal dict such as `{\"head\": {\"vars\": []}, \"results\": {\"bindings\": []}}` in an adapter",
+   "in_body": false
+  },
+  {
+   "text": "it is flagged against `AP-DICT-AS-MODEL` and `AP-DUP-CONST` with a file:line and a fix",
+   "in_body": false
+  },
+  {
+   "text": "the same structural constants are defined in more than one sibling module",
+   "in_body": false
+  },
+  {
+   "text": "review reports `AP-DUP-CONST` and the fix is to lift them to one shared module and import",
+   "in_body": false
+  },
+  {
+   "text": "The implement phase SHALL include a survey-&-reuse step: before writing a new file/class, read the sibling files and search for existing constants, enums, models, and helpers, then decide reuse / extend / refactor-to-fit.",
+   "in_body": true
+  },
+  {
+   "text": "This SHALL be enforced on a surface the harness honours (the `implementer` agent wrapper) and recorded in `docs/development/workflows.md`.",
+   "in_body": true
+  },
+  {
+   "text": "the `implementer` agent begins a task that adds a new module",
+   "in_body": false
+  },
+  {
+   "text": "it first reads sibling modules and greps for reusable symbols, and reuses or extends them rather than redefining equivalents",
+   "in_body": false
+  },
+  {
+   "text": "`bdd-gherkin` scenario authoring SHALL be a **design-phase** activity producing `.feature` files as a PLAN artifact that `clarity-gate` can score for coverage; `epic-planning` elicitation SHALL include a test-scenario / assertion / edge-case interview.",
+   "in_body": true
+  },
+  {
+   "text": "Step definitions and production code SHALL remain in the implement phase.",
+   "in_body": true
+  },
+  {
+   "text": "an EPIC's PLAN is gated by `clarity-gate`",
+   "in_body": false
+  },
+  {
+   "text": "the authored `.feature` scenarios (with edge cases) are present as a design artifact and their coverage is scored, while step definitions are deferred to the implement phase",
+   "in_body": false
+  },
+  {
+   "text": "`tools/repo_lint/lint.py` SHALL fail the build when the single-source-of-authority property is broken: every `skills/*/SKILL.md` SHALL have a `## Boundary & Related Skills` section; `Related`/`Delegates` links SHALL be reciprocal; every skill named in an `agents/*.md` list SHALL exist and the agent's skills SHALL cover the delegations its primary skill declares; ownership claims SHALL be blocking.",
+   "in_body": true
+  },
+  {
+   "text": "`make validate` SHALL also fail when a default workflow file names a skill or agent that is neither in the catalogue nor in the `skills:` list of a `dependencies.yaml` entry, when such a list holds a non-kebab name, a name listed in two entries or a name of a `skills/` directory, and when a `mod` hook binding and the mod's strict rules disagree.",
+   "in_body": true
+  },
+  {
+   "text": "the validator runs over a `skills/*/SKILL.md` that has no `## Boundary & Related Skills` section",
+   "in_body": false
+  },
+  {
+   "text": "the build fails with that file named",
+   "in_body": false
+  },
+  {
+   "text": "skill A lists skill B under Related/Delegates but B does not list A",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the asymmetry and fails the build",
+   "in_body": false
+  },
+  {
+   "text": "an `agents/*.md` primary skill delegates to a skill the agent does not load",
+   "in_body": false
+  },
+  {
+   "text": "the validator reports the misalignment and fails the build",
+   "in_body": false
+  },
+  {
+   "text": "a default workflow file names a skill that is neither in `skills/` nor in a `dependencies.yaml` `skills:` list",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file and the skill",
+   "in_body": false
+  },
+  {
+   "text": "`superpowers` and another entry of `dependencies.yaml` both list `brainstorming` under `skills:`",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the skill and both entries",
+   "in_body": false
+  },
+  {
+   "text": "A larger project SHALL be organised **component-first** (`<root>/<component>/{models,adapters,services, entrypoints}` plus one inward-looking `core`/`commons` component), never layer-first with components nested inside layers, and never two layouts in parallel.",
+   "in_body": true
+  },
+  {
+   "text": "Component and tier boundaries SHALL be enforced by import-linter and the contracts SHALL be groomed when components are added/renamed/refactored.",
+   "in_body": true
+  },
+  {
+   "text": "a project grows beyond a single small service",
+   "in_body": false
+  },
+  {
+   "text": "each component owns its layers, a `core`/`commons` component is imported by others and imports none of them, and `.importlinter` contracts enforce per-component layers + tier hierarchy + commons isolation",
+   "in_body": false
+  },
+  {
+   "text": "When a project has settings, code SHALL consume them through typed config classes resolved by an injected resolver (keyed by field name), never via scattered direct environment reads; projects with no settings skip this entirely.",
+   "in_body": true
+  },
+  {
+   "text": "The principle is mandatory; the `env_property`/`ConfigResolverABC` implementation is a reference.",
+   "in_body": true
+  },
+  {
+   "text": "code reads a configuration value",
+   "in_body": false
+  },
+  {
+   "text": "it reads a typed field off a config class (resolver-injected), and the resolver can be swapped (e.g. a default resolver in tests) without changing the consumer",
+   "in_body": false
+  },
+  {
+   "text": "The rule for building model objects in tests SHALL be stated once, in `cosmic-python`'s testing checklist: polyfactory factories, with a small builder only where a factory cannot express the object.",
+   "in_body": true
+  },
+  {
+   "text": "`project-setup`'s testing setup SHALL keep only the wiring and point to the checklist; it SHALL NOT restate the TDD/BDD loop, which it cites (test-strategy DEC-9).",
+   "in_body": true
+  },
+  {
+   "text": "`polyfactory` MAY still appear in dependency lists.",
+   "in_body": true
+  },
+  {
+   "text": "a builder reads `project-setup`'s testing setup for fixture advice",
+   "in_body": false
+  },
+  {
+   "text": "it finds a pointer to the checklist item, and no second rule",
+   "in_body": false
+  },
+  {
+   "text": "a skill other than the checklist states how to build test objects with polyfactory, outside a dependency list",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the file",
+   "in_body": false
+  },
+  {
+   "text": "A rewrite of `cosmic-python` (the lean standard) SHALL keep every catalogue id with its spelling and meaning, so that every citer (skills, agents, rule messages) stays true.",
+   "in_body": true
+  },
+  {
+   "text": "The clean-code and SOLID rules SHALL be catalogue entries of their own, one short line each, with ids, so that each can be tied to the check that enforces it.",
+   "in_body": true
+  },
+  {
+   "text": "a Semgrep rule message cites `cosmic-python:AP-DICT-AS-MODEL` after the rewrite",
+   "in_body": false
+  },
+  {
+   "text": "the catalogue still holds `AP-DICT-AS-MODEL` with the same meaning",
+   "in_body": false
+  },
+  {
+   "text": "a reviewer looks for the extraction threshold",
+   "in_body": false
+  },
+  {
+   "text": "it finds one catalogue entry, `CC-EXTRACT-THRESHOLD`, with one number, and no second threshold anywhere in the skill",
+   "in_body": false
+  },
+  {
+   "text": "The testing checklist of `cosmic-python` SHALL carry, as numbered rules, that every test asserts something, that no two parametrised cases fall in one equivalence class beyond the required ones, that a behaviour proven at a lower tier is not proven again at a higher one unless the higher test runs something real, that a test over the project's threshold carries the `slow` marker, and that a file of adversarial tests is named by feature.",
+   "in_body": true
+  },
+  {
+   "text": "Its rules on shared data and on quarantine SHALL say that costly set-up is shared only where tests do not change it, and that a skip or expected failure carries an issue link unless it skips for a tool the machine lacks.",
+   "in_body": true
+  },
+  {
+   "text": "It SHALL carry the stopping rule: a test writer writes the minimal necessary and sufficient set, one test per spec scenario, error-matrix row or rule branch, adds no case for confidence, and a builder's report names the case each new test covers.",
+   "in_body": true
+  },
+  {
+   "text": "Its rule on rule tables SHALL ask for a positive case per rule and a negative case per distinct failure branch, rules that fail through one branch sharing one.",
+   "in_body": true
+  },
+  {
+   "text": "Its rule on property-based tests SHALL name stateful tests and Schemathesis with when each fits, and SHALL say that a property is written instead of the example cases of its invariant, never on top of them.",
+   "in_body": true
+  },
+  {
+   "text": "The checklist SHALL give the source of each added rule once.",
+   "in_body": true
+  },
+  {
+   "text": "The quality checks of `bdd-gherkin` SHALL include that no step joins two actions, and that an `Examples:` table has one row per equivalence class or boundary, no two rows in one class.",
+   "in_body": true
+  },
+  {
+   "text": "The catalogue entry `BP-COVERAGE-PER-LAYER` SHALL keep its coverage floor and SHALL say that coverage reports gaps against the scenarios and that no test is added only to raise it.",
+   "in_body": true
+  },
+  {
+   "text": "`test-suite-care` SHALL cite these rules by number and SHALL NOT restate them (test-suite-care DEC-10; design D-8; harden-checks-and-tests DEC-16, design D-54, D-55; issue #389 items 1 to 3, 6 and 7).",
+   "in_body": true
+  },
+  {
+   "text": "an audit finds a skipped test with no issue link",
+   "in_body": false
+  },
+  {
+   "text": "the report lists it under \"Broken rules\" with the rule's number, not the rule's text",
+   "in_body": false
+  },
+  {
+   "text": "a builder has written one test for each of the task's three scenarios and two error-matrix rows, and considers a sixth case \"for confidence\" in the same equivalence class",
+   "in_body": false
+  },
+  {
+   "text": "the stopping rule says not to write it, and the builder's report names the scenario or row of each of the five tests",
+   "in_body": false
+  },
+  {
+   "text": "four rules of a validation rule set reject their input through the same code path",
+   "in_body": false
+  },
+  {
+   "text": "the table has four positive cases and one shared negative case, plus the test that every rule has a row",
+   "in_body": false
+  },
+  {
+   "text": "a round-trip invariant can only be covered by sampling its input space",
+   "in_body": false
+  },
+  {
+   "text": "one Hypothesis property is written in place of example cases for that invariant, not beside them",
+   "in_body": false
+  },
+  {
+   "text": "a `Scenario Outline` has two `Examples:` rows that fall in the same equivalence class",
+   "in_body": false
+  },
+  {
+   "text": "`bdd-gherkin`'s quality check flags the second row",
+   "in_body": false
+  },
+  {
+   "text": "a layer's coverage is under 80% and every scenario of the layer has its test",
+   "in_body": false
+  },
+  {
+   "text": "the uncovered code is read as a missing scenario or as dead code, and no test is added only to raise the number",
+   "in_body": false
+  },
+  {
+   "text": "The `cosmic-python` skill SHALL record how each of its rules is checked, for every entry of its catalogue, every rule of its clean-code and SOLID sections and every item of its testing checklist; the `design-by-contract` skill SHALL do the same for each entry it owns.",
+   "in_body": true
+  },
+  {
+   "text": "A record is one or more of Ruff (with the rule code), import-linter, a Meaningfy Semgrep rule (with its id), ls-lint or a `make` gate the project template already has, or \"review only, because\" followed by the reason.",
+   "in_body": true
+  },
+  {
+   "text": "A named Semgrep rule SHALL exist under `quality/`, and every rule in the gating and the report-only rule folders of `quality/` SHALL be named by at least one entry; the suppression rule, which checks a `project-setup` convention, is kept in its own folder and is exempt (harden-checks-and-tests DEC-2, DEC-3, DEC-15, design D-3, D-6; contracts-in-code DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "a catalogue entry has no \"Checked by\" value",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry",
+   "in_body": false
+  },
+  {
+   "text": "the \"Checked by\" value of `AP-DUP-VALIDATION` is \"review only\" with nothing after it",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry",
+   "in_body": false
+  },
+  {
+   "text": "an entry names the Semgrep rule `mfy-dict-as-model` and no rule file under `quality/` defines that id",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry and the rule id",
+   "in_body": false
+  },
+  {
+   "text": "`quality/semgrep/rules/` holds a rule id that no catalogue entry, bullet or checklist item names",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the rule id",
+   "in_body": false
+  },
+  {
+   "text": "the \"Checked by\" value of `AP-CONTRACT-WEAKENED` names a `make` target the project template does not have",
+   "in_body": false
+  },
+  {
+   "text": "`make validate` fails, naming the entry and the target",
+   "in_body": false
+  },
+  {
+   "text": "The catalogue SHALL hold one anti-pattern entry for a SPARQL query built by formatting or concatenating strings, checked by a Meaningfy Semgrep rule; it is the one entry this change adds (harden-checks-and-tests DEC-3).",
+   "in_body": true
+  },
+  {
+   "text": "a module holds `f\"SELECT ?s WHERE {{ ?s rdfs:label '{name}' }}\"`",
+   "in_body": false
+  },
+  {
+   "text": "the Semgrep rule reports it, citing the catalogue entry id",
+   "in_body": false
+  },
+  {
+   "text": "a module holds a SPARQL query as a plain string constant with no interpolation",
+   "in_body": false
+  },
+  {
+   "text": "the rule stays silent",
+   "in_body": false
+  },
+  {
+   "text": "A project scaffolded by `project-setup` SHALL fail its architecture check when a top-level module or subpackage of the root package is listed by no layer of its import-linter contract, or when an `ignore_imports` or `exhaustive_ignores` entry has no comment line directly above it that names a recorded decision (an id of the form `DEC-<n>`, `D-<n>` or `ADR-<n>`).",
+   "in_body": true
+  },
+  {
+   "text": "A freshly scaffolded project SHALL pass the check (harden-checks-and-tests DEC-11, design D-11).",
+   "in_body": true
+  },
+  {
+   "text": "a pull request adds the subpackage `billing` and no layer in `.importlinter` lists it",
+   "in_body": false
+  },
+  {
+   "text": "`make check-architecture` fails, naming `billing`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-architecture` runs on a project just scaffolded, with its `commons` package and `__main__` module",
+   "in_body": false
+  },
+  {
+   "text": "it passes",
+   "in_body": false
+  },
+  {
+   "text": "a pull request adds `loader.services -> api.adapters` to `ignore_imports` with no decision comment above it",
+   "in_body": false
+  },
+  {
+   "text": "`make check-architecture` fails, naming the entry",
+   "in_body": false
+  },
+  {
+   "text": "the line above the entry is `; ADR-7 legacy bridge, removed with the loader rewrite`",
+   "in_body": false
+  },
+  {
+   "text": "the check passes",
+   "in_body": false
+  },
+  {
+   "text": "Each of `cosmic-python`'s testing rules 6, 14, 15 and 17 SHALL name a gating check in its \"Checked by\" value, and so SHALL the catalogue entries `BP-STRICT-BASE-MODEL`, `CC-LSP` and `AP-LOGIC-IN-EDGES`.",
+   "in_body": true
+  },
+  {
+   "text": "`BP-INJECT-ADAPTERS`, `CC-DIP` and `AP-IO-IN-MODELS` SHALL name their report-only Semgrep rule (`mfy-adapter-built-in-service`, `mfy-io-in-domain`) with what stays reviewed, until it gates.",
+   "in_body": true
+  },
+  {
+   "text": "A partial value SHALL say what stays reviewed (rules-to-checks DEC-3, D-12).",
+   "in_body": true
+  },
+  {
+   "text": "a test function in `tests/unit/` has no `assert`, no `pytest.raises`, no `pytest.warns` and no call named `assert_*`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` fails with one line citing testing rule 17",
+   "in_body": false
+  },
+  {
+   "text": "a property test calls a contracted function and carries a suppression of `mfy-test-without-assert` with its reason",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` passes",
+   "in_body": false
+  },
+  {
+   "text": "a function in `services/` calls the constructor of a class imported from `adapters/` in its body",
+   "in_body": false
+  },
+  {
+   "text": "`mfy-adapter-built-in-service` reports it as one line citing `BP-INJECT-ADAPTERS`, and `make check-semgrep` still passes while the rule is report-only",
+   "in_body": false
+  },
+  {
+   "text": "a service writes `loader = loader or PackageLoader()`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` passes",
+   "in_body": false
+  },
+  {
+   "text": "a class in `domain/` inherits `BaseModel` directly",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` fails with one line citing `BP-STRICT-BASE-MODEL`",
+   "in_body": false
+  },
+  {
+   "text": "the class in `commons/` that defines the strict base inherits `BaseModel`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` passes",
+   "in_body": false
+  },
+  {
+   "text": "a function in `domain/` calls `open(` or `Path.read_text`",
+   "in_body": false
+  },
+  {
+   "text": "`mfy-io-in-domain` reports it as one line citing `AP-IO-IN-MODELS`, and `make check-semgrep` still passes while the rule is report-only",
+   "in_body": false
+  },
+  {
+   "text": "a test carries `pytest.mark.skip` whose reason holds no issue link",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` fails with one line citing testing rule 14",
+   "in_body": false
+  },
+  {
+   "text": "a test carries `pytest.mark.skipif` on a tool that is not on the machine",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` passes",
+   "in_body": false
+  },
+  {
+   "text": "a test calls `model_copy(update=` on a model",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` fails with one line citing testing rule 6",
+   "in_body": false
+  },
+  {
+   "text": "code outside `tests/` catches an icontract violation",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` fails with one line citing `AP-CONTRACT-WEAKENED`",
+   "in_body": false
+  },
+  {
+   "text": "a test asserts a violation with `pytest.raises`",
+   "in_body": false
+  },
+  {
+   "text": "`make check-semgrep` passes",
+   "in_body": false
+  },
+  {
+   "text": "Of the 22 testing rules at most 14, and of the 40 catalogue entries at most 20, SHALL be \"review only\" (rules-to-checks DEC-4).",
+   "in_body": true
+  },
+  {
+   "text": "the \"Checked by\" values are counted when this change closes",
+   "in_body": false
+  },
+  {
+   "text": "at most 14 of the 22 testing rules and at most 20 of the 40 catalogue entries say \"review only\"",
+   "in_body": false
+  },
+  {
+   "text": "When a rule becomes a check, the clause the check enforces SHALL move into the check's message or output and SHALL leave the prose of the testing checklist or the catalogue; no other prose file SHALL receive it.",
+   "in_body": true
+  },
+  {
+   "text": "The edits to `cosmic-python`'s reference files SHALL delete at least as many bytes as they add (rules-to-checks DEC-19).",
+   "in_body": true
+  },
+  {
+   "text": "`mfy-model-copy-update` gates",
+   "in_body": false
+  },
+  {
+   "text": "its message says that `model_copy(update=…)` skips validation, and testing rule 6 no longer carries that sentence",
+   "in_body": false
+  },
+  {
+   "text": "the change's edits to the two `cosmic-python` reference files are summed",
+   "in_body": false
+  },
+  {
+   "text": "the sum is zero or negative, and the prose budget lint stays green",
+   "in_body": false
+  }
+ ],
+ "requirements": [
+  "A single catalogue owns the code principles, best-practices, and anti-patterns",
+  "Free strings and raw dicts are rejected in every layer",
+  "New code is surveyed for reuse before it is written",
+  "BDD scenarios are authored in the design phase",
+  "The validator enforces single-source-of-authority",
+  "Larger projects are organised component-first with enforced, groomed guardrails",
+  "Application configuration is consumed decoupled from its source",
+  "The test-data rule has one home",
+  "Catalogue ids survive a rewrite of the owning skill",
+  "The testing checklist carries the rules that keep a suite small and quick",
+  "Every catalogued rule names its checker",
+  "SPARQL is not built from strings",
+  "Import contracts are checked on every pull request",
+  "A rule with a decidable shape is checked, not reviewed",
+  "Few rules stay review only",
+  "A promoted rule's text lives in its check"
+ ],
+ "scenarios": [
+  "A citer references a rule by id",
+  "A restated rule is rejected",
+  "The compactness principle is present",
+  "A contract entry has one owner",
+  "A literal structural key in an adapter is flagged",
+  "A constant duplicated across sibling files is flagged",
+  "Implementer surveys before creating a file",
+  "Feature scenarios exist before implementation",
+  "A skill without a Boundary section fails CI",
+  "A non-reciprocal Related link fails CI",
+  "An agent skills list out of step with its skill's delegations fails CI",
+  "A workflow file names a missing skill fails CI",
+  "A malformed dependency skills list fails CI",
+  "A component-first layout with core",
+  "Config consumed without knowing the source",
+  "Looking up how to build a test object",
+  "The rule restated elsewhere",
+  "A citer of an existing id after the rewrite",
+  "A clean-code rule is looked up",
+  "An audit finds a broken rule",
+  "Where to stop",
+  "Rules that fail through one branch",
+  "A property and its examples",
+  "Examples rows in one class",
+  "Coverage below the floor",
+  "A catalogue entry without a checker",
+  "A review-only entry without a reason",
+  "A checker that does not exist",
+  "A rule nothing cites",
+  "A contract entry names a missing make gate",
+  "A query built with an f-string",
+  "A constant query",
+  "A new component outside every contract",
+  "A fresh scaffold",
+  "An ignored import without a decision",
+  "An ignored import with a decision",
+  "A test that asserts nothing",
+  "A contract as the oracle",
+  "A concrete adapter built in a service",
+  "The production default of an injected adapter",
+  "A model off the strict base",
+  "The shared base itself",
+  "A file read in the domain",
+  "A skip without an issue link",
+  "A skip for a missing tool",
+  "Validation skipped in a test",
+  "A caught contract violation",
+  "An expected violation in a test",
+  "The count at the close",
+  "Rule 6 promoted",
+  "The byte sum"
+ ]
+}

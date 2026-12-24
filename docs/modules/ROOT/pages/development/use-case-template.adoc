@@ -1,0 +1,11 @@
+= How a use case is written here
+
+A use case follows the form the `architecture` skill ships: the convention in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/references/use-cases-cockburn.md[`use-cases-cockburn.md`], filled from
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/assets/use-case-template-white.md[`use-case-template-white.md`] with
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/assets/use-case-template-blue.md[`use-case-template-blue.md`] appended.
+
+In this repository each use case is a folder under link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`architecture/use-cases/`]:
+`spec.md` holds the text, and `catalogue.yaml` beside it holds `area`, `+served_by+`, `status` and, while
+`partial` or `missing`, `change`. `make skill-inventory` renders both into the
+xref:use-cases.adoc[use-case map].

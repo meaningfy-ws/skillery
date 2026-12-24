@@ -1,0 +1,10 @@
+id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,package,depends_on,runs_on
+C-1,meaningfy-core holds the cross-cutting basics everyone installs.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-2,meaningfy-consulting holds the advisory role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-3,meaningfy-sales holds the commercial role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-2,
+C-4,meaningfy-architecture holds the design and modelling role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-5,meaningfy-building holds the delivery and developer role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-4,
+C-6,meaningfy-devops holds the operations role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,C-2,
+C-7,meaningfy-legal holds the legal role.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-8,vault-assistant holds the workflow for people who keep a personal Obsidian vault.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,
+C-9,meaningfy-navigator holds the hooks that keep Claude Code on the workflow.,draft,,,,reviewed,Read against bundles.yaml; no check compares this row with it.,,,

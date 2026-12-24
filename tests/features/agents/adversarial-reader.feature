@@ -1,4 +1,4 @@
-# Traces to: agents/adversarial-reader.md (Dispatch contract, Report); skills/guardrails; docs/development/agent-template.md; D-1, D-9, D-44; spec subagent-dispatch (The adversarial reader has one brief).
+# Traces to: agents/adversarial-reader.md (Dispatch contract, Report); skills/guardrails; docs/modules/ROOT/pages/development/agent-template.adoc; D-1, D-9, D-44; spec subagent-dispatch (The adversarial reader has one brief).
 # Run by hand per CLI (agent-template.md "Tests"); the validator checks the shape.
 Feature: adversarial-reader reads one draft in a role and reports where it breaks
   The reader is read-only and given a brief and a draft path only. It returns an assessment, with a

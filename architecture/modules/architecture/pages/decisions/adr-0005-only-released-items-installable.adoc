@@ -1,0 +1,18 @@
+= ADR-0005: Only released items are installable
+:navtitle: ADR-0005 Released items only
+
+== Context
+
+The change regrouped the bundles by the work Meaningfy does.
+
+== Decision
+
+From change `2026-10-26-rebundle-by-activity`, DEC-14:
+
+____
+Only released items are installable *(re-shape 2026-10-27, a hard rule)*.
+____
+
+== Consequences
+
+Being listed in `bundles.yaml` is the one release marker. An unlisted skill or agent is work in progress, is never published, and nothing released may depend on it.

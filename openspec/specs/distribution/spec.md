@@ -59,7 +59,7 @@ Templates SHALL use environment-variable placeholders for all credentials.
 ### Requirement: External dependencies are registered once
 Every external plugin, skill, and MCP server the catalogue references SHALL have one entry in the
 external dependency register `dependencies.yaml`, carrying its `claude_install` path. The
-dependency tables in `docs/environment/` SHALL be rendered from the register by
+dependency tables in `docs/modules/ROOT/pages/environment/` SHALL be rendered from the register by
 `make skill-inventory`, never edited by hand. The external dependencies themselves SHALL NOT be
 generated.
 
@@ -72,12 +72,11 @@ generated.
 - **THEN** `make validate` fails and names the entry
 
 ### Requirement: Claude install runbook
-`docs/environment/setup.md` SHALL present the Claude Code install path as a literal numbered
+`docs/modules/ROOT/pages/environment/setup.adoc` SHALL present the Claude Code install path as a literal numbered
 sequence of steps, where each step names exactly one runnable action — a copy-paste command block
 or a single external link — plus at most one line of rationale, and the sequence SHALL end with a
 verification step naming a command and its expected output. Each bundle, role or workflow SHALL
-have a documented install path. Version numbers and dependency pins SHALL be linked to their single
-source (`docs/environment/setup.md`) rather than restated in the runbook.
+have a documented install path.
 
 #### Scenario: Each bundle is installable
 - **WHEN** a team member follows the documented install path for a bundle
@@ -93,42 +92,52 @@ source (`docs/environment/setup.md`) rather than restated in the runbook.
 - **THEN** that step is a verification step naming a command to run and the output that confirms
   success
 
+### Requirement: Version pins are linked from the runbook
+Version numbers and dependency pins SHALL be linked to their single
+source (`docs/modules/ROOT/pages/environment/setup.adoc`) rather than restated in the runbook.
+
 #### Scenario: Version pins are not duplicated in the runbook
 - **WHEN** a runbook step installs a versioned external dependency
-- **THEN** the step links to `docs/environment/setup.md` for the pinned version rather than
+- **THEN** the step links to `docs/modules/ROOT/pages/environment/setup.adoc` for the pinned version rather than
   restating the version number inline
 
 ### Requirement: Hook intent inventory
-The repository SHALL contain a committed `docs/development/` inventory as the single source of hook
+The repository SHALL contain a committed `docs/modules/ROOT/pages/development/` inventory as the single source of hook
 intent, with both a machine-readable form and a human-readable table visible in the repo structure.
 Each entry SHALL record intent, trigger, mechanism, phase, binding, and provenance, and a single
 intent MAY carry several bindings. Provenance SHALL be either a source skill or an imperative rule
-in a binding (a MUST/NEVER rule in `CLAUDE.md`/`AGENTS.md`). Each binding SHALL be classified on two
+in a binding (a MUST/NEVER rule in `CLAUDE.md`/`AGENTS.md`).
+
+#### Scenario: Inventory is the single source of hook intent
+- **WHEN** a hook intent exists
+- **THEN** it appears once in the committed `docs/modules/ROOT/pages/development/` inventory with its mechanism,
+  phase, and provenance, and the human-readable table is visible in the repo structure
+
+### Requirement: Hook bindings are classified
+Each binding SHALL be classified on two
 axes — **mechanism**: `git` (single shared implementation), `ci` (shared PR/Actions check), `agent`
 (the intent rendered into a Claude Code agent hook), or `mod` (a rule enforced by a Claude Code mod
 in strict mode); and **phase**: `quality` (commit/push-time) or `phase-gate`
 (workflow-transition-time). Every `mod` binding SHALL match one rule id in the mod's strict rules,
-and every such rule id SHALL have a `mod` binding. Setup SHALL be able to project the inventory into
-a repository: the shared git-hook config and the Claude Code agent-hook bindings.
-
-#### Scenario: Inventory is the single source of hook intent
-- **WHEN** a hook intent exists
-- **THEN** it appears once in the committed `docs/development/` inventory with its mechanism,
-  phase, and provenance, and the human-readable table is visible in the repo structure
+and every such rule id SHALL have a `mod` binding.
 
 #### Scenario: git hooks share one implementation
 - **WHEN** a hook is classified as git-mechanism
 - **THEN** a single shared implementation serves it and is not duplicated
 
-#### Scenario: Setup projects hooks
-- **WHEN** setup projects the inventory into a repository
-- **THEN** the shared git-hook configuration is written once and the Claude Code agent-hook
-  bindings are written
-
 #### Scenario: A mod binding without its rule
 - **WHEN** `hooks.yaml` has a `mod` binding whose id no strict rule of the mod carries, or the mod
   has a strict rule with no `mod` binding
 - **THEN** `make validate` fails, naming the id
+
+### Requirement: Setup projects the hook inventory
+Setup SHALL be able to project the inventory into
+a repository: the shared git-hook config and the Claude Code agent-hook bindings.
+
+#### Scenario: Setup projects hooks
+- **WHEN** setup projects the inventory into a repository
+- **THEN** the shared git-hook configuration is written once and the Claude Code agent-hook
+  bindings are written
 
 ### Requirement: Skill bodies are CLI-agnostic
 Skill bodies SHALL be CLI-agnostic, or any residual CLI-specific operational reference (e.g. a
@@ -144,19 +153,22 @@ The repository SHALL document, in exactly one canonical location (the root `AGEN
 that skillery targets Claude Code, together with the neutral authoring habits it keeps: `AGENTS.md`
 canonical with `CLAUDE.md` a pointer, strict-YAML frontmatter, CLI-agnostic skill bodies, and one
 `VERSION` with one manifest (`bundles.yaml`, with `make bundles` after a membership change). Other
-documents SHALL link this rule rather than restate it. Installation documentation SHALL form a
-single hierarchy: `README.md` (front door) → `docs/environment/setup.md` (canon) →
-`docs/environment/setup.md` (runbook).
+documents SHALL link this rule rather than restate it.
 
 #### Scenario: Authoring rule has one home
 - **WHEN** a contributor looks up the target and the authoring habits for a change
 - **THEN** the canonical rule is in `AGENTS.md`, and other docs (`CREATING_SKILLS.md`,
-  `CONTRIBUTING.md`, `docs/environment/setup.md`, `README.md`) link to it without restating it
+  `CONTRIBUTING.md`, `docs/modules/ROOT/pages/environment/setup.adoc`, `README.md`) link to it without restating it
+
+### Requirement: Installation documentation forms one hierarchy
+Installation documentation SHALL form a
+single hierarchy: `README.md` (front door) → `docs/modules/ROOT/pages/environment/setup.adoc` (canon) →
+`docs/modules/ROOT/pages/environment/setup.adoc` (runbook).
 
 #### Scenario: Install entry is the canon
 - **WHEN** a reader sets out to install the catalogue
-- **THEN** the documented install path starts at `docs/environment/setup.md` (front door
-  `README.md`) and leads to `docs/environment/setup.md`
+- **THEN** the documented install path starts at `docs/modules/ROOT/pages/environment/setup.adoc` (front door
+  `README.md`) and leads to `docs/modules/ROOT/pages/environment/setup.adoc`
 
 ### Requirement: One neutral bundle manifest
 The repository SHALL define every bundle once, in the root `bundles.yaml`, as an ordered list of
@@ -177,33 +189,38 @@ file SHALL define bundle membership. Every bundle list SHALL be rendered from or
 
 ### Requirement: Skills and agents are installed from their single source
 Skills SHALL be installed from `skills/` and agents from `agents/`; the repository SHALL NOT contain
-a hand-maintained copy of any skill or agent file. Claude Code bundles SHALL reach their skills and
-agents through generated relative symlinks under `bundles/<bundle>/` into `skills/` and `agents/`,
-and each bundle SHALL carry a generated `bundles/<bundle>/.claude-plugin/plugin.json` (name,
-version, description, author) — claude.ai's marketplace sync, used by Claude Desktop, needs it
-(fix-desktop-marketplace-install DEC-6, variant C). `make bundles` writes them, the repository
-commits them on every branch, and nobody edits them by hand; `make validate` SHALL fail when a link
-is missing, is a copy, or points elsewhere, or when a `plugin.json` differs from its rendering.
+a hand-maintained copy of any skill or agent file.
 
 #### Scenario: No hand-maintained copy exists
 - **WHEN** the `develop` branch is inspected
 - **THEN** every skill or agent entry under `bundles/` is a relative symlink to its `skills/` or
   `agents/` source
 
-#### Scenario: The repository holds no symlinks
-- **WHEN** any branch is inspected
-- **THEN** no tracked path outside `bundles/` is a symlink; under `bundles/`, only the generated
-  links into `skills/` and `agents/` are
-
 #### Scenario: A content edit needs regeneration
 - **WHEN** a contributor edits the body of an existing `skills/<name>/SKILL.md`
 - **THEN** no regeneration is needed for the body (the bundle link follows the source), and
   `make validate` still passes; a change to `bundles.yaml` does need `make bundles` (next scenario)
 
+### Requirement: Bundles reach their sources through generated links
+Claude Code bundles SHALL reach their skills and
+agents through generated relative symlinks under `bundles/<bundle>/` into `skills/` and `agents/`,
+and each bundle SHALL carry a generated `bundles/<bundle>/.claude-plugin/plugin.json` (name,
+version, description, author) — claude.ai's marketplace sync, used by Claude Desktop, needs it
+(fix-desktop-marketplace-install DEC-6, variant C).
+
+#### Scenario: The repository holds no symlinks
+- **WHEN** any branch is inspected
+- **THEN** no tracked path outside `bundles/` is a symlink; under `bundles/`, only the generated
+  links into `skills/` and `agents/` are
+
 #### Scenario: Every bundle carries its plugin manifest
 - **WHEN** `make bundles` has run
 - **THEN** each bundle in `bundles.yaml` has `bundles/<bundle>/.claude-plugin/plugin.json` whose
   `name` and `description` match the bundle and whose `version` equals `VERSION`
+
+### Requirement: Bundle links and manifests are generated and checked
+`make bundles` writes them, the repository commits them on every branch, and nobody edits them by hand; `make validate` SHALL fail when a link
+is missing, is a copy, or points elsewhere, or when a `plugin.json` differs from its rendering.
 
 #### Scenario: A bundle change needs regeneration
 - **WHEN** a contributor changes a bundle's description or membership in `bundles.yaml` without
@@ -337,7 +354,14 @@ SHALL run as part of `make validate`.
 
 ### Requirement: Committed renderings
 Rendered artefacts SHALL NOT be committed unless the tool that consumes them reads them from the
-repository itself. Exactly three renderings SHALL be committed: `.claude-plugin/marketplace.json`
+repository itself.
+
+#### Scenario: A rendering no tool reads from the repository
+- **WHEN** the tool that consumes a rendered artefact does not read it from the repository
+- **THEN** the artefact is not committed
+
+### Requirement: Three renderings are committed
+Exactly three renderings SHALL be committed: `.claude-plugin/marketplace.json`
 (read by Claude Code's marketplace clone), the `bundles/` copy tree (read by claude.ai's marketplace
 sync from the default branch) and the `openspec/schemas/meaningfy` schema copy. They SHALL be
 generated by `make bundles`, committed on every branch and never edited by hand, and the
@@ -355,16 +379,18 @@ generated by `make bundles`, committed on every branch and never edited by hand,
   fails when it differs
 
 ### Requirement: opencode is retired
-skillery SHALL NOT ship, generate, test or document an opencode distribution. A lint in
-`make validate` SHALL fail on every case-insensitive match of `opencode`, `dual-cli`, `dual cli`
+skillery SHALL NOT ship, generate, test or document an opencode distribution.
+
+#### Scenario: No opencode distribution is shipped
+- **WHEN** skillery is shipped, generated, tested or documented
+- **THEN** no opencode distribution is part of it
+
+### Requirement: A lint fails on opencode mentions
+A lint in `make validate` SHALL fail on every case-insensitive match of `opencode`, `dual-cli`, `dual cli`
 or `both CLIs`, in a tracked file's path or text, outside a closed allow-list of path prefixes
-(`openspec/`, `CHANGELOG.md`, `docs/environment/opencode-retired.md`, `docs/rules/`, the lint's
+(`openspec/`, `CHANGELOG.md`, `docs/modules/ROOT/pages/environment/opencode-retired.adoc`, `docs/rules/`, the lint's
 own file and its tests), SHALL skip a tracked path that no longer exists on disk, and SHALL report
-each hit as `<path>:<line>`. Before matching, the lint SHALL remove the substring
-`opencode-retired.md` from each path and each line, so a line that only links the retirement note
-passes and a line that also names opencode elsewhere fails. `docs/environment/opencode-retired.md` SHALL
-say what was removed and why, and SHALL name the last release that held the opencode distribution
-as the point a revival starts from.
+each hit as `<path>:<line>`.
 
 #### Scenario: A stray mention fails the lint
 - **WHEN** a tracked file outside the allow-list mentions opencode
@@ -374,12 +400,22 @@ as the point a revival starts from.
 - **WHEN** only files under the allow-list mention opencode
 - **THEN** the lint passes
 
+### Requirement: The opencode lint ignores links to the retirement note
+Before matching, the lint SHALL remove the substring
+`opencode-retired.adoc` from each path and each line, so a line that only links the retirement note
+passes and a line that also names opencode elsewhere fails.
+
 #### Scenario: A link to the retirement note passes
-- **WHEN** a line outside the allow-list only links `opencode-retired.md`
+- **WHEN** a line outside the allow-list only links `opencode-retired.adoc`
 - **THEN** the lint passes; a line that also says opencode elsewhere still fails
 
+### Requirement: The retirement note says what was removed
+`docs/modules/ROOT/pages/environment/opencode-retired.adoc` SHALL
+say what was removed and why, and SHALL name the last release that held the opencode distribution
+as the point a revival starts from.
+
 #### Scenario: The revival release is named
-- **WHEN** a reader opens `docs/environment/opencode-retired.md`
+- **WHEN** a reader opens `docs/modules/ROOT/pages/environment/opencode-retired.adoc`
 - **THEN** it names the release to revive from, and the removed parts
 
 ### Requirement: The recommended install needs no superpowers
@@ -389,11 +425,11 @@ a person who has it installed may switch it off, since the catalogue ships skill
 (DEC-10, D-5).
 
 #### Scenario: A new installer
-- **WHEN** a person follows `docs/environment/setup.md` to its last step
+- **WHEN** a person follows `docs/modules/ROOT/pages/environment/setup.adoc` to its last step
 - **THEN** no step installs `superpowers`, and the three disciplines are listed under `meaningfy-core`
 
 ### Requirement: The setup guide explains the skill listing
-`docs/environment/setup.md` SHALL say that the skill listing has a budget of 1 % of the model's context,
+`docs/modules/ROOT/pages/environment/setup.adoc` SHALL say that the skill listing has a budget of 1 % of the model's context,
 how a person sees which descriptions are missing, and which setting raises it (DEC-7, D-1).
 
 #### Scenario: Skills do not fire on a smaller model

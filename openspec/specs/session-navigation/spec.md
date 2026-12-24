@@ -39,11 +39,7 @@ The `navigator` mod SHALL read every repository fact (open changes, branch, task
 plan-drift diff, the clean-tree check) in the git working tree the lead works in: the session's
 root at start, then the working tree of the lead's latest file write when that tree belongs to the
 same repository, whether it lies inside or beside the main checkout. It SHALL NOT use the main
-working tree of a worktree session. A subagent's events SHALL use the subagent's own directory, and
-a subagent's write SHALL NOT change what the lead follows. The followed change SHALL be the open
-change the followed branch names, matched on whole name segments (the longest wins), else the
-archived change it names; with neither, the mod SHALL follow no change and say so. It SHALL NOT
-pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185).
+working tree of a worktree session.
 
 #### Scenario: A session moves into a worktree
 - **WHEN** a session started in the main checkout writes a file in a worktree of the same repository on branch `feature/tenant-dump-restore`, where that change has 4 of 8 tasks ticked
@@ -53,13 +49,20 @@ pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #18
 - **WHEN** the session writes into a worktree that lies beside the main checkout (`../repo-topic`) of the same repository
 - **THEN** the navigator follows that worktree's branch and change
 
-#### Scenario: A branch that names no change
-- **WHEN** the followed branch is `docs/shape-backlog` and the open changes are `aggregate-events` and `release-pipeline`
-- **THEN** the navigator says there is no change for branch `docs/shape-backlog`, and no change's tasks, gates or warnings are reported
-
 #### Scenario: A write elsewhere
 - **WHEN** the lead writes a file outside any repository, or in another repository
 - **THEN** the followed worktree and change do not change
+
+### Requirement: Subagents and the followed change
+A subagent's events SHALL use the subagent's own directory, and
+a subagent's write SHALL NOT change what the lead follows. The followed change SHALL be the open
+change the followed branch names, matched on whole name segments (the longest wins), else the
+archived change it names; with neither, the mod SHALL follow no change and say so. It SHALL NOT
+pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185).
+
+#### Scenario: A branch that names no change
+- **WHEN** the followed branch is `docs/shape-backlog` and the open changes are `aggregate-events` and `release-pipeline`
+- **THEN** the navigator says there is no change for branch `docs/shape-backlog`, and no change's tasks, gates or warnings are reported
 
 #### Scenario: A subagent in its own worktree
 - **WHEN** a subagent spawned with its own worktree writes files there
@@ -93,9 +96,7 @@ The `navigator` mod SHALL read the session's context size from `usage.context.to
 SHALL fall back to the `*_percent` keys of `session-thresholds.json` only when the CLI reports no
 token count. It SHALL offer a fresh session at `fresh_offer_min_tokens` (90 000), a compaction at
 `compact_offer_tokens` (100 000) and warn at `context_warn_tokens` (250 000), reading the three
-keys from `skills/guardrails/assets/session-thresholds.json`. Every hygiene warning SHALL print
-the number it used and its unit (tokens, or percent with the fallback said), and SHALL NOT block
-any action, also in strict mode (D-1, DEC-4; lead-economy DEC-3).
+keys from `skills/guardrails/assets/session-thresholds.json`.
 
 #### Scenario: A session passes the compaction threshold
 - **WHEN** `usage.context.tokens` reads 102 300 at the end of a turn, right after a commit
@@ -113,6 +114,11 @@ any action, also in strict mode (D-1, DEC-4; lead-economy DEC-3).
 - **WHEN** a session on a 1 M window reads 260 000 tokens, 26 % of the window
 - **THEN** the navigator warns at `context_warn_tokens` with `260 000 tokens`, although the percent keys alone would stay silent
 
+### Requirement: Hygiene warnings show their number and block nothing
+Every hygiene warning SHALL print
+the number it used and its unit (tokens, or percent with the fallback said), and SHALL NOT block
+any action, also in strict mode (D-1, DEC-4; lead-economy DEC-3).
+
 #### Scenario: Strict mode
 - **WHEN** strict mode is on and a session passes 250 000 tokens
 - **THEN** the warning shows and no action, dispatch or edit is blocked
@@ -122,17 +128,17 @@ The navigator SHALL do all enforcing in command hooks (`hooks.json` under `hooks
 over one core library, so it holds in the Claude Code CLI, the desktop app, Orca and subagents
 (DEC-12). The hook adapter SHALL derive the state by replay (workflow-definitions, *State is derived,
 never written by the model*) and act on `PreToolUse`, `PostToolUse`, `UserPromptSubmit`,
-`SessionStart` and `Stop`. A subagent's guarded action SHALL be checked against the session's state,
-as the lead's is. The in-app module SHALL stay as an optional extra that tracks the session and
-answers the `/navigator` commands; it SHALL NOT decide, so a session with both never denies or
-reports twice. The core files added by this change SHALL import no skillery-specific module, and a
-test SHALL check it (DEC-6). Each hook SHALL declare a `timeout` of 30 seconds and decide within 25.
-A call that is not a guarded action SHALL be decided within 300 milliseconds at the 95th percentile
-(design D-1, D-7).
+`SessionStart` and `Stop`.
 
 #### Scenario: A denial in an Orca session
 - **WHEN** an Orca session in a strict repository runs `git commit` while the phase's process drift is open
 - **THEN** the `PreToolUse` command hook denies the commit, although the in-app module is not loaded
+
+### Requirement: Subagent actions and the in-app module
+A subagent's guarded action SHALL be checked against the session's state,
+as the lead's is. The in-app module SHALL stay as an optional extra that tracks the session and
+answers the `/navigator` commands; it SHALL NOT decide, so a session with both never denies or
+reports twice.
 
 #### Scenario: A subagent commits
 - **WHEN** a subagent runs `gh pr merge` while a required gate is `open`
@@ -141,6 +147,12 @@ A call that is not a guarded action SHALL be decided within 300 milliseconds at 
 #### Scenario: Both runtimes in one session
 - **WHEN** the in-app module and the hooks both run in a session and a guarded action is refused
 - **THEN** the person sees one denial and the module adds none
+
+### Requirement: The core boundary and the hook time budget
+The core files added by this change SHALL import no skillery-specific module, and a
+test SHALL check it (DEC-6). Each hook SHALL declare a `timeout` of 30 seconds and decide within 25.
+A call that is not a guarded action SHALL be decided within 300 milliseconds at the 95th percentile
+(design D-1, D-7).
 
 #### Scenario: The core stays free of skillery names
 - **WHEN** a new core file imports `change.ts`, `plan-drift.ts`, `lean.ts` or `dispatch.ts`
@@ -151,10 +163,7 @@ After a tool call that changes the phase, the state of a gate or the stage, the 
 return one JSON line as additional context: the change, the phase, stage n of m, tasks done of
 total, gates passed, failed and open, the most severe open warning with a count of the others, and
 the next step; with it one instruction: show this progress as an inline card with
-`orca-chat-visuals` when `ORCA_CHAT_SCRATCH_DIR` is set, else as one line. The stage SHALL be the
-first numbered section of `tasks.md` with an open task. It SHALL return nothing when the progress did not change. The engine SHALL produce the data
-and the model SHALL render it; the report SHALL be advisory and SHALL NOT block any action
-(DEC-2, RISK-4).
+`orca-chat-visuals` when `ORCA_CHAT_SCRATCH_DIR` is set, else as one line.
 
 #### Scenario: A phase change
 - **WHEN** the navigator moves from `apply` to `accept`
@@ -164,6 +173,16 @@ and the model SHALL render it; the report SHALL be advisory and SHALL NOT block 
 - **WHEN** a `check` gate goes from `open` to `fail`
 - **THEN** the progress line shows the gate as failed
 
+#### Scenario: Outside Orca
+- **WHEN** `ORCA_CHAT_SCRATCH_DIR` is not set
+- **THEN** the instruction asks for one text line, not a card
+
+### Requirement: The progress report's stage, silence and advisory nature
+The stage SHALL be the
+first numbered section of `tasks.md` with an open task. It SHALL return nothing when the progress did not change. The engine SHALL produce the data
+and the model SHALL render it; the report SHALL be advisory and SHALL NOT block any action
+(DEC-2, RISK-4).
+
 #### Scenario: A stage end
 - **WHEN** the last task of a stage is ticked
 - **THEN** the progress line shows the next stage and its number
@@ -171,10 +190,6 @@ and the model SHALL render it; the report SHALL be advisory and SHALL NOT block 
 #### Scenario: Nothing changed
 - **WHEN** a hook call changes no phase, gate state or stage
 - **THEN** no progress report is returned
-
-#### Scenario: Outside Orca
-- **WHEN** `ORCA_CHAT_SCRATCH_DIR` is not set
-- **THEN** the instruction asks for one text line, not a card
 
 ### Requirement: The reminder comes from the hooks
 At `SessionStart` (startup, resume and compact) and at `UserPromptSubmit`, the hook adapter SHALL
@@ -192,15 +207,22 @@ additional context, so they reach the model in every runtime; the prompt compose
 ### Requirement: The navigator offers a fresh session at a stage merge and a phase exit
 The `navigator` mod SHALL read the events at which it offers a fresh session from the data key
 `fresh_offer_at` of `skills/guardrails/assets/session-thresholds.json`. At those events (a stage
-merge and a phase exit) the offer SHALL be `fresh`, with no token floor. `pr-merged` SHALL count
-only when a change is open with an unticked task, so that the last stage's merge and any other
-merge keep today's rule; `phase-left` SHALL count only when the working tree is clean, that is,
-after a commit. One offer SHALL be made per boundary. This supersedes DD-44, under which a stage
+merge and a phase exit) the offer SHALL be `fresh`, with no token floor. This supersedes DD-44, under which a stage
 merge was a compaction (DEC-2, D-3).
 
 #### Scenario: A stage merges inside an open EPIC
 - **WHEN** a stage's pull request merges while tasks of the EPIC remain unticked and the context stands at 40 000 tokens
 - **THEN** the navigator offers a fresh session, not a compaction, and the offer does not wait for `fresh_offer_min_tokens`
+
+#### Scenario: The events are data
+- **WHEN** `fresh_offer_at` lists only `pr-merged`
+- **THEN** a phase exit after a commit raises no fresh offer
+
+### Requirement: When a boundary counts for the fresh offer
+`pr-merged` SHALL count
+only when a change is open with an unticked task, so that the last stage's merge and any other
+merge keep today's rule; `phase-left` SHALL count only when the working tree is clean, that is,
+after a commit. One offer SHALL be made per boundary.
 
 #### Scenario: A non-stage merge
 - **WHEN** a pull request merges and no change is open with an unticked task
@@ -217,7 +239,3 @@ merge was a compaction (DEC-2, D-3).
 #### Scenario: A merge then an archive in one turn
 - **WHEN** one turn holds a stage merge and then a phase exit by archive
 - **THEN** the navigator offers a fresh session once
-
-#### Scenario: The events are data
-- **WHEN** `fresh_offer_at` lists only `pr-merged`
-- **THEN** a phase exit after a commit raises no fresh offer

@@ -12,8 +12,7 @@ An agent asking the owner to decide SHALL use the decision card owned by `execut
 (`references/decision-request.md`): the decision as a question and its deadline with the reason;
 a recommendation; up to three options each with its consequence, one being "do nothing"; the two or
 three facts needed, each marked confirmed (source, date), assumed or unknown; what "yes" will write;
-the reply form. The card SHALL be at most 150 words and SHALL NOT consist of a record id, a link or a
-pointer to another note (DEC-5).
+the reply form.
 
 #### Scenario Outline: A card is checked
 - **WHEN** a run note contains a decision request `<case>`
@@ -29,6 +28,14 @@ pointer to another note (DEC-5).
 #### Scenario: A sales run note is opened
 - **WHEN** the owner opens any sales run note
 - **THEN** the first section is "Decisions needed", cards ordered by deadline, and every other item needing attention follows in a list ranked P1–P3 before the collapsed log
+
+### Requirement: A decision card is short and stands on its own
+The card SHALL be at most 150 words and SHALL NOT consist of a record id, a link or a
+pointer to another note (DEC-5).
+
+#### Scenario: A card that only points elsewhere
+- **WHEN** a card is longer than 150 words or consists of a record id, a link or a pointer to another note
+- **THEN** it fails
 
 ### Requirement: An asynchronous approval request carries its context and its options
 `writing-antipatterns` SHALL mark, for an approval request read later, assumed shared context (A13)

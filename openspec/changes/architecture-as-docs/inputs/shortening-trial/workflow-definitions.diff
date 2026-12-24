@@ -1,0 +1,254 @@
+diff --git a/openspec/specs/workflow-definitions/spec.md b/openspec/specs/workflow-definitions/spec.md
+index 8d72bf49..3a7702d7 100644
+--- a/openspec/specs/workflow-definitions/spec.md
++++ b/openspec/specs/workflow-definitions/spec.md
+@@ -21,9 +21,7 @@ The nine default workflow files SHALL live in one host skill each: epic-shaping
+ `conceptual-modelling`, release in `meaningfy-release`, DevOps (with interactive intervention,
+ incident, check-up and unattended variants) in `infrastructure-operations`, sales in
+ `sales-operations`, documentation in `technical-writing` (DEC-13, DEC-8; lean-delivery DEC-9), and
+-contract in `contract-practice` (named-workers-and-legal D-10). Each host skill SHALL point to its
+-file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
+-(named-workers-and-legal DEC-3).
++contract in `contract-practice` (named-workers-and-legal D-10).
+ 
+ #### Scenario: Looking up the DevOps workflow
+ - **WHEN** a contributor looks for the DevOps phases the navigator uses
+@@ -46,6 +44,15 @@ file. A skill that hosts a workflow is an activity skill; any other skill is a k
+ - **THEN** `contract-practice` points to its workflow file, whose phases are intake, draft, align,
+   review, negotiate, sign and harvest, and which declares no gates
+ 
++### Requirement: Host skills point to their workflow files
++Each host skill SHALL point to its
++file. A skill that hosts a workflow is an activity skill; any other skill is a know-how skill
++(named-workers-and-legal DEC-3).
++
++#### Scenario: A host skill names its file
++- **WHEN** a skill hosts a workflow
++- **THEN** it points to its file
++
+ ### Requirement: Repo workflow files override
+ A repository SHALL be able to add or override workflows with files in its own docs. A repo file with
+ a default's name SHALL replace that default; a repo file that extends a default SHALL replace only
+@@ -67,12 +74,7 @@ Each process SHALL have a default workflow file in its owning skill, with the ph
+ `epic-delivery`; architecting (drivers, use cases, C4, decide, domain) in
+ `architecture`; modelling (elicit, model, generate, validate) in `conceptual-modelling`; release
+ (branch, bump, validate, merge, publish, back-merge) in
+-`meaningfy-release`. Architecting's `domain` phase SHALL be owned by `conceptual-modelling`, so
+-**Next step** hands the session over to modelling (DEC-3). `verify` is replaced by `accept`
+-(lean-delivery DEC-13). Release work SHALL always run the release workflow: the release commands
+-its workflow file lists (creating a `release/` or `hotfix/` branch, `gh release create`, pushing a
+-version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the navigator SHALL ask
+-for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).
++`meaningfy-release`.
+ 
+ #### Scenario: A shaping session sees only shaping
+ - **WHEN** a session loads `epic-planning` and the change has no tasks yet
+@@ -98,6 +100,25 @@ for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).
+ - **WHEN** a session tags a commit or pushes a `release/` branch without loading `meaningfy-release`
+ - **THEN** the release workflow does not activate
+ 
++### Requirement: Modelling owns the domain phase
++Architecting's `domain` phase SHALL be owned by `conceptual-modelling`, so
++**Next step** hands the session over to modelling (DEC-3). `verify` is replaced by `accept`
++(lean-delivery DEC-13).
++
++#### Scenario: The domain phase has its owner
++- **WHEN** the architecting workflow reaches `domain`
++- **THEN** `conceptual-modelling` owns the phase
++
++### Requirement: Release work always runs the release workflow
++Release work SHALL always run the release workflow: the release commands
++its workflow file lists (creating a `release/` or `hotfix/` branch, `gh release create`, pushing a
++version tag) SHALL activate it whether or not `meaningfy-release` was loaded, and the navigator SHALL ask
++for the skill while it is not (navigator-follows-the-work DEC-5, Q-19).
++
++#### Scenario: A release command activates the workflow
++- **WHEN** a session runs a release command the workflow file lists
++- **THEN** the release workflow activates
++
+ ### Requirement: A passed file gate advances the phase
+ A file gate that a written file matches SHALL advance the phase the way a passed command gate does:
+ into the phase after the gate's phase, when that phase has no `enter`, never backwards, and never
+@@ -189,12 +210,7 @@ it and reject only a malformed value (test-strategy DEC-10, design D-5).
+ ### Requirement: State is derived, never written by the model
+ The command hooks SHALL derive the workflow state (phase, gates, mode, accepted deviations) from the
+ session's main transcript, the repository's files, the stored check results and the log of the
+-person's prompts, through the same signal reducer as the in-app module. The model SHALL have no
+-command that sets it. One transcript entry MAY give several signals, each with its own id. A cache of
+-the replay SHALL be only a speed-up: a missing, corrupt or foreign cache SHALL cause a full replay. A
+-half-written last entry SHALL be read at the next call. With the same repository reads, a full and an
+-incremental replay SHALL give the same state; a full replay after later reads SHALL add no denial. An
+-unknown entry SHALL be skipped, never raise an error (design D-2, INV-3).
++person's prompts, through the same signal reducer as the in-app module.
+ 
+ #### Scenario: The cache is lost mid-session
+ - **WHEN** `test-driven-development` was loaded in phase `apply`, the cache file is then deleted and the model commits
+@@ -212,22 +228,27 @@ unknown entry SHALL be skipped, never raise an error (design D-2, INV-3).
+ - **WHEN** the transcript holds an entry of a kind the engine does not know
+ - **THEN** the entry is skipped and the replay continues
+ 
++### Requirement: The derived state is replayed
++The model SHALL have no
++command that sets it. One transcript entry MAY give several signals, each with its own id. A cache of
++the replay SHALL be only a speed-up: a missing, corrupt or foreign cache SHALL cause a full replay. A
++half-written last entry SHALL be read at the next call.
++
++#### Scenario: A bad cache is replayed
++- **WHEN** the cache is missing, corrupt or foreign
++- **THEN** a full replay runs
++
++### Requirement: Full and incremental replay agree
++With the same repository reads, a full and an incremental replay SHALL give the same state; a full replay after later reads SHALL add no denial. An
++unknown entry SHALL be skipped, never raise an error (design D-2, INV-3).
++
++#### Scenario: Two ways of replay
++- **WHEN** a full and an incremental replay use the same repository reads
++- **THEN** they give the same state
++
+ ### Requirement: A gate passes on a result
+ A workflow file SHALL be able to declare a gate of kind `check` with `run` (the command), `inline`
+-(default false) and `timeout` (the kill limit in seconds, default 900). A `check` or `file` gate SHALL
+-be able to carry `guards`, a list of the actions it guards: ship, merge, publish, archive.
+-`workflowError` SHALL reject a `check` gate without a non-empty `run` and an unknown action. A gate
+-that guards an action SHALL be a `check` gate or a `file` gate. A `check` gate SHALL be `ok` at a tree
+-when its result for that tree has exit 0, `fail` when that result has another exit, and `open` when
+-there is none. The tree SHALL be the git tree of the tracked content, so a check that ran before a
+-commit counts after a commit of exactly that content, and any later change makes it stale. The tree
+-SHALL leave out `openspec/changes/*/handover.md`, so a hand-over note committed after the check keeps
+-the result. A `file` gate that guards an action SHALL pass when the file exists and is not empty, in any session.
+-
+-A gate of kind `command` SHALL only record an event and advance the phase; it SHALL guard nothing and
+-SHALL match only the start of a shell segment outside quotes. A `check` gate that turns `ok` SHALL
+-advance the phase as a passed command gate does. The `criteria` text SHALL stay as the human-readable
+-statement of the gate (design D-3, D-5, DEC-7).
++(default false) and `timeout` (the kill limit in seconds, default 900).
+ 
+ #### Scenario: A typed command passes nothing
+ - **WHEN** the model runs `make validate` or `echo make validate`, whatever its exit
+@@ -261,18 +282,49 @@ statement of the gate (design D-3, D-5, DEC-7).
+ - **WHEN** a workflow file declares `{"kind": "check", "run": ""}`
+ - **THEN** `workflowError` reports the file, the phase and the gate
+ 
++### Requirement: A gate names the actions it guards
++A `check` or `file` gate SHALL
++be able to carry `guards`, a list of the actions it guards: ship, merge, publish, archive.
++`workflowError` SHALL reject a `check` gate without a non-empty `run` and an unknown action. A gate
++that guards an action SHALL be a `check` gate or a `file` gate.
++
++#### Scenario: An unknown action is rejected
++- **WHEN** a gate guards an unknown action
++- **THEN** `workflowError` rejects it
++
++### Requirement: A check gate reads the result of a tree
++A `check` gate SHALL be `ok` at a tree
++when its result for that tree has exit 0, `fail` when that result has another exit, and `open` when
++there is none. The tree SHALL be the git tree of the tracked content, so a check that ran before a
++commit counts after a commit of exactly that content, and any later change makes it stale.
++
++#### Scenario: A tree without a result
++- **WHEN** a `check` gate has no result for the tree
++- **THEN** it is `open`
++
++### Requirement: Hand-over notes and file gates
++The tree SHALL leave out `openspec/changes/*/handover.md`, so a hand-over note committed after the check keeps
++the result. A `file` gate that guards an action SHALL pass when the file exists and is not empty, in any session.
++
++#### Scenario: A file gate with its file
++- **WHEN** the file of a guarding `file` gate exists and is not empty
++- **THEN** the gate passes
++
++### Requirement: Command gates only record and advance
++A gate of kind `command` SHALL only record an event and advance the phase; it SHALL guard nothing and
++SHALL match only the start of a shell segment outside quotes. A `check` gate that turns `ok` SHALL
++advance the phase as a passed command gate does. The `criteria` text SHALL stay as the human-readable
++statement of the gate (design D-3, D-5, DEC-7).
++
++#### Scenario: A command gate guards nothing
++- **WHEN** a command matches a gate of kind `command`
++- **THEN** an event is recorded and nothing is guarded
++
+ ### Requirement: A check runs by its runner, within a time budget
+ The gate runner (`gate.mjs <workflow>/<gate>`) SHALL accept nothing but the name of a declared gate,
+ SHALL run that gate's `run` at the repository root, SHALL pass its output and exit code through, and
+ SHALL write the result by rename to the engine's store inside the git folder, under the workflow, the
+-gate and the tree. The store SHALL be the same for the runner, the hooks and every worktree. The
+-runner SHALL list untracked files, which the tree does not cover. A check that changes tracked files
+-SHALL be recorded as a failure `tree changed`, and one over its `timeout` as a failure `timeout`. A
+-gate marked `inline` SHALL be run live by the hook at each guarded action, for 10 seconds at most,
+-and never read from a stored result; any other check SHALL never run inside a hook, and the denial
+-SHALL name the runner command. `{change}` and `{pr}` in a `run` or a `glob` SHALL be filled from the
+-followed change and the action's pull request, only with a safe name; one that cannot be filled SHALL
+-leave the gate `open` (design D-3, error matrix).
++gate and the tree.
+ 
+ #### Scenario: An inline check reads remote state
+ - **WHEN** pull request 412 was approved, the approval is then dismissed, and the model runs `gh pr merge 412`
+@@ -298,14 +350,36 @@ leave the gate `open` (design D-3, error matrix).
+ - **WHEN** the runner is killed after writing its temporary file and before the rename
+ - **THEN** no result is recorded for that tree and an earlier one stays in force
+ 
++### Requirement: The result store is shared
++The store SHALL be the same for the runner, the hooks and every worktree. The
++runner SHALL list untracked files, which the tree does not cover. A check that changes tracked files
++SHALL be recorded as a failure `tree changed`, and one over its `timeout` as a failure `timeout`.
++
++#### Scenario: A check over its time
++- **WHEN** a check runs over its `timeout`
++- **THEN** it is recorded as a failure `timeout`
++
++### Requirement: Inline gates run live
++A gate marked `inline` SHALL be run live by the hook at each guarded action, for 10 seconds at most,
++and never read from a stored result; any other check SHALL never run inside a hook, and the denial
++SHALL name the runner command.
++
++#### Scenario: A gate that is not inline
++- **WHEN** a gate is not marked `inline`
++- **THEN** it never runs inside a hook
++
++### Requirement: Placeholders in gate commands are filled safely
++`{change}` and `{pr}` in a `run` or a `glob` SHALL be filled from the
++followed change and the action's pull request, only with a safe name; one that cannot be filled SHALL
++leave the gate `open` (design D-3, error matrix).
++
++#### Scenario: A placeholder that cannot be filled
++- **WHEN** `{change}` cannot be filled
++- **THEN** the gate stays `open`
++
+ ### Requirement: A phase can limit the tools of the model
+ A phase SHALL be able to carry `deny`, a list of rules `{"tools": [...], "paths": [...], "except":
+-[...]}`, validated by `workflowError`. In strict mode the engine SHALL deny a tool call that matches a
+-rule of the current phase, for paths inside the repository only, and SHALL give the phase and the
+-rule as the reason. All six phases of `epic-shaping` SHALL allow `Edit`, `Write` and `NotebookEdit`
+-only under `openspec/**` and `docs/**`; no other default workflow SHALL carry a `deny` rule in this
+-change. Loading the clarity gate or the change-update skill SHALL NOT activate `epic-shaping` while
+-the followed change has a ticked task (design D-9).
++[...]}`, validated by `workflowError`.
+ 
+ #### Scenario: A re-gate during delivery
+ - **WHEN** 3 of 8 tasks are ticked, the lead loads `clarity-gate` and then edits a source file
+@@ -331,6 +405,25 @@ the followed change has a ticked task (design D-9).
+ - **WHEN** the same source edit is attempted in loose mode
+ - **THEN** the call is allowed
+ 
++### Requirement: Strict mode denies what a phase rule matches
++In strict mode the engine SHALL deny a tool call that matches a
++rule of the current phase, for paths inside the repository only, and SHALL give the phase and the
++rule as the reason. All six phases of `epic-shaping` SHALL allow `Edit`, `Write` and `NotebookEdit`
++only under `openspec/**` and `docs/**`; no other default workflow SHALL carry a `deny` rule in this
++change.
++
++#### Scenario: A denied call gives its reason
++- **WHEN** a tool call matches a rule of the current phase in strict mode
++- **THEN** it is denied with the phase and the rule
++
++### Requirement: A re-gate does not restart shaping
++Loading the clarity gate or the change-update skill SHALL NOT activate `epic-shaping` while
++the followed change has a ticked task (design D-9).
++
++#### Scenario: A ticked task keeps delivery
++- **WHEN** the followed change has a ticked task and the clarity gate is loaded
++- **THEN** `epic-shaping` does not activate
++
+ ### Requirement: A repository opts out of strict mode in its workflow file
+ Every repository SHALL be strict by default. A repository SHALL be loose only when one of its own
+ workflow files declares `"mode": "loose"`, and the person's session switch SHALL override both for

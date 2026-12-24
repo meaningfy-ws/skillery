@@ -1,0 +1,14 @@
+= Skillery architecture artefacts
+:navtitle: Artefacts
+
+One row per architecture artefact of this project: where it is, which skill owns it, and how it is
+checked. A source names the workflow phase in which a person acts and how that person's reading is
+recorded; a derived artefact names what it is made from and the `make` target that makes it.
+
+The `checks` column names rows of the assurance tiers. A check runs only where
+`scripts/quality/assurance-tiers.tsv` exists and the project's tier sets it.
+
+[%header,format=csv]
+|===
+include::example$artefacts.csv[]
+|===

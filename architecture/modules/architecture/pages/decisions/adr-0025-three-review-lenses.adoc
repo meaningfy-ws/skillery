@@ -1,0 +1,18 @@
+= ADR-0025: Three review lenses
+:navtitle: ADR-0025 Review lenses
+
+== Context
+
+Reviews cost little but returned little: five lenses reported one defect at several scales.
+
+== Decision
+
+From change `2026-12-14-review-restructure`, DEC-2:
+
+____
+Three lenses: `correctness` (L2's region), `design` (L3, L4 and L5) and `security` (L1).
+____
+
+== Consequences
+
+The lenses have word ids, and the `cosmic-python` catalogue is regrouped, not edited. No lenses, five lenses and the L ids were rejected.

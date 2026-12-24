@@ -1,0 +1,9 @@
+= Skill Title
+
+Copy `docs/modules/ROOT/examples/skill-template.md` to `skills/<name>/SKILL.md`;
+xref:development/creating-skills.adoc#the-lean-standard[_The lean standard_] gives the shape and the budget.
+
+[,markdown]
+----
+include::example$skill-template.md[]
+----
