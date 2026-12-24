@@ -3,7 +3,8 @@
 For the person who knows what the application must do and will build it with the agent on
 Appsmith (screens), NocoDB (tables) and n8n (workflows). You type plain sentences; the agent runs
 the commands. A copy of the application is kept in git, a tool that remembers every saved version
-of a folder, so it can be rebuilt on new servers.
+of a folder, so it can be rebuilt on new servers. Writing that copy onto the platforms is called a
+_load_.
 
 This way of working is new and experimental. It has not yet been tried from start to end by
 someone who did not build it, so tell us where it stops or confuses you.
@@ -33,8 +34,11 @@ A new Appsmith instance already holds a sample application. Delete it in Appsmit
 load, or the agent will refuse to load because the instance is not empty.
 ====
 
-A practice copy of the platforms (called a *test* target) is worth having beside the real one
-(the *live* target): changes are tried there first.
+A _target_ is one running copy of the platforms. A practice copy (the *test* target) is worth
+having beside the real one (the *live* target): changes are tried there first.
+
+With two copies, each needs its own variables. Use the names above for the test copy. For the live
+copy, use other names, for example ending in `_LIVE`, such as `NOCODB_TOKEN_LIVE`.
 
 == Start
 
@@ -42,6 +46,10 @@ Open Claude Code in an empty folder and say what you want, naming the style, for
 
 _"I want an application where our team requests equipment and a manager approves it. Build it
 low-code, on Appsmith, NocoDB and n8n."_
+
+When the agent asks about your platforms, give it the web address of each. Say which copy is test
+and which is live, and the variable names each one uses. Give the names only, never the passwords
+or keys.
 
 The agent asks a few questions and waits for your yes before it records the choice. It then works
 with you through these steps: the story, the use cases, the model with examples, setting up the
