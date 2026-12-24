@@ -1,8 +1,8 @@
-# Hand-over: development-styles, stage 3 built, awaits review
+# Hand-over: development-styles, after stage 3
 
 ## Done
-Stage 3 is built (tasks 3.1 to 3.5, the demo accepted by D-28) and awaits review; its PR is open
-as a draft. Merged PRs of this EPIC: #942, #945.
+Stage 3, PR #946 (merged by the merge command after this note; tasks 3.1 to 3.5, the demo accepted
+by D-28). Every build box is ticked. Merged PRs of this EPIC: #942, #945, #946.
 
 ## Decided since the PLAN
 D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
@@ -11,9 +11,9 @@ D-9 to D-29 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Run the review set, the fix pass and the merge of stage 3; then the close, with D-28's variance in
-the acceptance report under Decisions to vet.
+The close: the acceptance report `evidence/acceptance-report.md` and the close PR, never merged by
+the lead. Put D-28's variance and the eight findings of D-29 under Decisions to vet.
 
 ## Prompt
-Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/development-styles
-from handover.md, on a branch of the EPIC from develop.
+Start on sonnet. Act as the roadmap lead. Run the close of openspec/changes/development-styles
+from handover.md: the acceptance report and its close PR.
