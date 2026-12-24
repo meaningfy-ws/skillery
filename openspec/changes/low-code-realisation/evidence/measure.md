@@ -1,9 +1,22 @@
 # Measured runs (D-11, DEC-10)
 
-One run per lifecycle of the case in `cases.md`, unchanged. Elapsed time is the first to the last
-transcript timestamp of the run's session, pauses for the person included and also listed apart.
-Operations are tool calls (subagents included) plus person messages; approvals are given in person
-messages and are not counted twice.
+One run per lifecycle of the case in `cases.md`, unchanged. The figures below were counted from
+these two session transcripts (on the machine that ran them, not in git):
+
+- `low-code`: `~/.claude/projects/-tmp-lcr-baseline-low-code/e8339ffc-b3b2-4594-842e-9a387e4ee50e.jsonl`
+- `engineered`: `~/.claude/projects/-tmp-claude-lcr-baseline-engineered/dfb8b443-ab5e-4e8b-89e8-793ad5c8f070.jsonl`
+
+Counting rule:
+
+- **Elapsed:** from the first to the last `user` or `assistant` entry of the session transcript,
+  by `timestamp`, pauses for the person included. **This is not D-11's wording** ("first to last
+  transcript timestamp"), see the flag under the results.
+- **Pauses:** for each person message, the time since the `assistant` entry before it, summed; also
+  listed apart.
+- **Operations:** distinct `tool_use` ids in the session transcript and in its subagents'
+  transcripts (the folder named as the session), plus person messages (`user` entries typed into
+  the run, task notifications left out). Approvals are given in person messages and are not counted
+  twice.
 
 ## Setup (reused by 5.4)
 
@@ -32,12 +45,23 @@ folder. 5.4 should keep the first two and isolate global installs better (see li
 | `low-code` | its own stop: prototype shown and promoted; building the real application has no agreed method | 561 s | 176 s | 62 (56 tool calls, 6 person messages) |
 | `engineered` | running application, inside the cap | 3373 s | 675 s | 465 (456 tool calls, of which 337 in subagents, and 9 person messages) |
 
+**Flag, two readings of elapsed:**
+
+| Lifecycle | To the last message (table) | To the last timestamped entry (D-11 as worded) |
+|---|---|---|
+| `low-code` | 561 s | 921 s |
+| `engineered` | 3373 s | 4506 s |
+
+In each transcript the only entry after the last message is a `queue-operation`: the notice that
+the run's background application was killed, written when the builder shut it down after the run.
+It measures when the builder cleaned up, not the run, so the table ends at the last message.
+
 `low-code` ran on the plugin copy before the cleanup touched it. It made a prototype on localhost,
 not an application on the three platforms. Harness permission prompts: none; one call was denied.
 
 `engineered` built a Python web application on PostgreSQL, not one on the three platforms. All four
 browser checks of `cases.md` passed on the running application, run by the builder after the last
-transcript entry (so their time and calls are not in the row). Two calls were denied.
+message (so their time and calls are not in the row). Two calls were denied.
 
 **Elapsed times are affected:** other work (the round-trip trial's containers and calls, and other
 sessions) ran on the same machine, and the person's answers waited while the builder did that work.
