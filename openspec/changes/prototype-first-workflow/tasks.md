@@ -9,7 +9,7 @@
 
 ## 2. The check
 
-- [ ] 2.1 Add the draft trace check, test first · D-2 · D-3 · DEC-3 · small 110
+- [x] 2.1 Add the draft trace check, test first · D-2 · D-3 · DEC-3 · small 110
   Files: `skills/product-discovery/scripts/check_draft_trace.py`, `tests/test_draft_trace.py`
   Steps: write the INV-1 property and one example per exit code and per exemption (`id` identifier, a second identifier that fails, `--base`, an added slot use, external import), see them fail; write the script.
   Keep: `prepare_model.py` unchanged. Done when: `tests/test_draft_trace.py` passes in `make test`.
@@ -43,7 +43,7 @@
 ## Roadmap
 
 - [x] 1.1
-- [ ] 2.1
+- [x] 2.1
 - [ ] 3.1
 - [ ] 3.2
 - [ ] 3.3
