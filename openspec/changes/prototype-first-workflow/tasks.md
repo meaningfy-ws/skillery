@@ -16,7 +16,7 @@
 
 ## 3. The step
 
-- [ ] 3.1 Add the manual scenarios · DEC-2 · small 40
+- [x] 3.1 Add the manual scenarios · DEC-2 · small 40
   Files: `tests/manual/product-discovery.feature`
   Steps: rebase on what `one-session-discovery` and, if landed, `static-page-medium` left; append the scenarios of `evidence/draft.feature`.
   Keep: every existing scenario. Done when: every scenario of the draft is in the file.
