@@ -1,5 +1,7 @@
 = Agent roles
 
+// GENERATED: by `make skill-inventory`. DO NOT hand-edit.
+
 Each role of the agent runtime: its model, effort, spawn rule, rules activity, tools and the command families it may run without a warning. This table is rendered from `skills/guardrails/assets/role-inventory.json` by `make skill-inventory`; do not edit it by hand.
 
 |===

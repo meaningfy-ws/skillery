@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""Generate the catalogue map (docs/skill-inventory.md): Mermaid diagrams plus
-per-bundle and per-facet tables — not a flat database dump.
+"""Generate the catalogue map (docs/modules/ROOT/pages/skill-inventory.adoc): Mermaid
+diagrams plus per-bundle and per-facet tables — not a flat database dump.
 
 Deterministic — a pure function of `skills/*/SKILL.md` frontmatter/body,
 `agents/*.md` frontmatter, `bundles.yaml` (read via `tools/bundle_gen`) and
@@ -8,7 +8,8 @@ Deterministic — a pure function of `skills/*/SKILL.md` frontmatter/body,
 explanation). Every skill and agent declares one value per facet under its
 frontmatter `metadata`; a missing or unknown value fails generation (see
 `facet_gaps`) rather than silently dropping the artifact from a table.
-It also renders the generated blocks of the bundle pages (docs/bundles/).
+It also renders the generated blocks of the bundle pages (pages/bundles/). Pages are
+AsciiDoc; README.md and the skills' files stay Markdown.
 
 DO NOT hand-edit the generated doc; regenerate via `python -m tools.skill_inventory`
 (or `make skill-inventory`). `tests/test_skill_inventory.py` fails the build on
@@ -43,22 +44,23 @@ from tools.bundle_gen import gen as bundle_gen
 
 SKILLS_DIR = "skills"
 FACETS_FILE = "facets.yaml"
-OUTPUT = "docs/skill-inventory.md"
+PAGES_DIR = "docs/modules/ROOT/pages"
+OUTPUT = f"{PAGES_DIR}/skill-inventory.adoc"
 USE_CASES_DIR = "architecture/use-cases"
-USE_CASES_OUTPUT = "docs/use-cases.md"
-BUNDLES_DIR = "docs/bundles"
-PRACTICE_PAGE = "docs/practice/README.md"
-HOME_PAGE = "docs/index.md"
-SALES_PAGE = "docs/bundles/meaningfy-sales/sales-agent.md"
+USE_CASES_OUTPUT = f"{PAGES_DIR}/use-cases.adoc"
+BUNDLES_DIR = f"{PAGES_DIR}/bundles"
+PRACTICE_PAGE = f"{PAGES_DIR}/practice/index.adoc"
+HOME_PAGE = f"{PAGES_DIR}/index.adoc"
+SALES_PAGE = f"{BUNDLES_DIR}/meaningfy-sales/sales-agent.adoc"
 SALES_SKILL = "skills/sales-operations"
 DEPENDENCIES_FILE = "dependencies.yaml"
 # The docs whose tables render from the register, between GENERATED:dependencies:<table> markers.
-DEPENDENCY_DOCS = ("docs/development/external-dependencies.md","docs/environment/mcp-setup.md",
-                   "docs/environment/setup.md", "skills/skill-orchestration/assets/install.md")
+DEPENDENCY_DOCS = (f"{PAGES_DIR}/development/external-dependencies.adoc", f"{PAGES_DIR}/environment/mcp-setup.adoc",
+                   f"{PAGES_DIR}/environment/setup.adoc", "skills/skill-orchestration/assets/install.md")
 # The role inventory renders the role page and, between GENERATED:inventory:activities markers, the
 # activity table (agent-runtime D-7).
 ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
-ROLES_DOC = "docs/development/agent-roles.md"
+ROLES_DOC = f"{PAGES_DIR}/development/agent-roles.adoc"
 ACTIVITY_DOC = "skills/guardrails/references/activity-tools.md"
 DEPENDENCY_KINDS = ("plugin", "skill", "cli-tool", "mcp-server", "service", "framework")
 USE_CASE_STATUSES = ("covered", "partial", "missing")
@@ -249,6 +251,97 @@ def facet_gaps(bundles: list[dict], skills: dict[str, dict], agents: dict[str, d
     return sorted(gaps)
 
 
+GITHUB = "https://github.com/meaningfy-ws/skillery"
+# Characters AsciiDoc would read inside a plain code span.
+_SPAN_SPECIAL = re.compile(r"""[*_#^~+{<\[\]'"\\|]|\.\.\.|->|=>|<-|<=|--|\((?:C|R|TM)\)|&#?\w+;|://""")
+_INLINE = re.compile(
+    r"(?<!`)(?P<tick>`+)(?!`)(?P<code>.+?)(?<!`)(?P=tick)(?!`)"
+    r"|\[(?P<label>(?:`[^`]*`|[^\[\]`])*)\]\((?P<target>[^)\s]+)\)"
+    r"|\*\*(?P<bold>.+?)\*\*"
+    r"|(?<![\w*])\*(?=[^\s*])(?P<italic>.+?)(?<=[^\s*])\*(?![\w*])",
+    re.DOTALL,
+)
+
+
+def _code_span(inner: str, before: str, after: str) -> str:
+    """One AsciiDoc code span that shows `inner` letter for letter."""
+    special = _SPAN_SPECIAL.search(inner)
+    edge = inner != inner.strip()
+    # AsciiDoc opens no constrained span beside a letter or a quote, nor after ; : } +
+    tight = any(c.isalnum() or c in "\"'`" for c in (before, after) if c) or before in tuple(";:}+")
+    if not (special or edge or tight):
+        return f"`{inner}`"
+    if not (edge or tight) and "+" not in inner:
+        return f"`+{inner}+`"
+    if not (special or edge):
+        return f"``{inner}``"
+    return "``pass:c[" + inner.replace("]", "\\]") + "]``"
+
+
+def _link(target: str, label: str, base: str) -> str:
+    """A link written in Markdown from the folder `base`: in-page, another page of the site, or a
+    file of the repository, which the site reaches on GitHub."""
+    if target.startswith(("http:", "https:", "mailto:")):
+        return f"{target}[{label}]"
+    path, _, fragment = target.partition("#")
+    if not path:
+        return f"<<{fragment},{label}>>"
+    full = posixpath.normpath(posixpath.join(base, path))
+    anchor = f"#{fragment}" if fragment else ""
+    if full.startswith(f"{PAGES_DIR}/") and full.endswith((".md", ".adoc")):
+        page = re.sub(r"(^|/)README\.(md|adoc)$", r"\1index.adoc", full.removeprefix(f"{PAGES_DIR}/"))
+        return f"xref:{page.removesuffix('.md').removesuffix('.adoc')}.adoc{anchor}[{label}]"
+    folder = path.endswith("/") or not posixpath.splitext(full)[1]
+    return f"link:{GITHUB}/{'tree' if folder else 'blob'}/develop/{full}{anchor}[{label}]"
+
+
+def _adoc(markdown: str, *, table: bool = True, base: str = "") -> str:
+    """The inline Markdown of a source file (code spans, links, bold, italic) as AsciiDoc; `table`
+    escapes the cell separator, `base` is the folder its relative links are written from."""
+    base = base or f"{PAGES_DIR}/development"
+
+    def plain(text: str) -> str:
+        return text.replace("|", "\\|") if table else text
+
+    out, end = [], 0
+    for m in _INLINE.finditer(markdown):
+        out.append(plain(markdown[end:m.start()]))
+        end = m.end()
+        if m["code"] is not None:
+            inner = m["code"].replace("\\|", "|") if table else m["code"]
+            out.append(plain(_code_span(inner, markdown[m.start() - 1:m.start()], markdown[end:end + 1])))
+        elif m["label"] is not None:
+            out.append(_link(m["target"], _adoc(m["label"], table=table, base=base), base))
+        elif m["bold"] is not None:
+            out.append(f"*{_adoc(m['bold'], table=table, base=base)}*")
+        else:
+            out.append(f"_{_adoc(m['italic'], table=table, base=base)}_")
+    out.append(plain(markdown[end:]))
+    return "".join(out)
+
+
+def _xref(page: str, label: str) -> str:
+    return f"xref:{page}.adoc[{label}]"
+
+
+def _github(path: str, label: str) -> str:
+    """A link to a file, or with a trailing `/` a folder, of the repository on GitHub."""
+    kind = "tree" if path.endswith("/") else "blob"
+    return f"link:{GITHUB}/{kind}/develop/{path.rstrip('/')}[{label}]"
+
+
+def _table(heads: list[str], rows: list[list[str]]) -> list[str]:
+    """An AsciiDoc table, one line per cell; the cells are AsciiDoc already."""
+    out = ["|===", "| " + " | ".join(heads)]
+    for row in rows:
+        out += ["", *(f"| {cell}".rstrip() for cell in row)]
+    return [*out, "|===", ""]
+
+
+def _mermaid(lines: list[str]) -> str:
+    return "\n".join(["[mermaid]", "....", *lines, "...."])
+
+
 def _node_id(name: str) -> str:
     return "s_" + name.replace("-", "_")
 
@@ -274,7 +367,7 @@ def render_map(bundles: list[dict], skills: dict[str, dict], agents: dict[str, d
                facets: dict[str, dict[str, str]]) -> str:
     """Containment + classification + agent loads — kept apart from the
     skill<->skill relations, which live in their own diagram."""
-    lines = ["```mermaid", _INIT_DIRECTIVE, "flowchart LR"]
+    lines = [_INIT_DIRECTIVE, "flowchart LR"]
     for b in bundles:
         lines.append(f'  subgraph {_bundle_id(b["name"])}["{b["name"]}"]')
         for name in b["skills"]:
@@ -308,20 +401,18 @@ def render_map(bundles: list[dict], skills: dict[str, dict], agents: dict[str, d
         lines.append(f"  style {_node_id(name)} fill:{_SKILL_FILL},color:{_SKILL_TEXT},stroke:#000")
     for name in agents:
         lines.append(f"  style {_agent_id(name)} fill:{_AGENT_FILL},color:{_SKILL_TEXT},stroke:#000")
-    lines.append("```")
-    return "\n".join(lines)
+    return _mermaid(lines)
 
 
 def render_requirements(bundles: list[dict]) -> str:
     """bundle -> required bundle, from bundles.yaml `requires:` (core implicit)."""
-    lines = ["```mermaid", "flowchart LR"]
+    lines = ["flowchart LR"]
     for b in bundles:
         lines.append(f'  {_bundle_id(b["name"])}["{b["name"]}"]')
     for b in bundles:
         for target in b["requires"]:
             lines.append(f"  {_bundle_id(b['name'])} --> {_bundle_id(target)}")
-    lines.append("```")
-    return "\n".join(lines)
+    return _mermaid(lines)
 
 
 def _related_only(name: str, data: dict, skills: dict[str, dict]) -> list[str]:
@@ -340,7 +431,7 @@ def render_relations(bundles: list[dict], skills: dict[str, dict],
     Two distinct line styles: a **thick solid** arrow is *depends on*
     (stronger — mechanically parsed from "Delegates" text); a **thin dashed**
     arrow is *related* (weaker — everything else in the "Related" list)."""
-    lines = ["```mermaid", _INIT_DIRECTIVE, "flowchart LR"]
+    lines = [_INIT_DIRECTIVE, "flowchart LR"]
     for b in bundles:
         lines.append(f'  subgraph {_bundle_id(b["name"])}["{b["name"]}"]')
         for name in b["skills"]:
@@ -362,8 +453,7 @@ def render_relations(bundles: list[dict], skills: dict[str, dict],
         index = _purpose_index(data["facets"].get("purpose"), facets)
         fill = _SKILL_FILLS_BY_PURPOSE[index % len(_SKILL_FILLS_BY_PURPOSE)] if index >= 0 else _SKILL_FILL
         lines.append(f"  style {_node_id(name)} fill:{fill},color:#ffffff,stroke:#000")
-    lines.append("```")
-    return "\n".join(lines)
+    return _mermaid(lines)
 
 
 def _codes(names: list[str]) -> str:
@@ -376,23 +466,23 @@ def render_by_facet(bundles: list[dict], skills: dict[str, dict], agents: dict[s
     """One table per facet: value (with its facets.yaml line) -> skills and agents;
     then one per `skill_facets` facet, skills only."""
     members = [n for b in bundles for n in b["skills"] if n in skills] + list(agents)
-    out = ["## By facet", "",
-           f"One table per facet in [`{FACETS_FILE}`](../{FACETS_FILE}): each value, its one-line "
-           "explanation, and the skills and agents (*agent* marked) that declare it. "
-           "Skill-only facets (`skill_facets`) list skills alone.", ""]
+    out = ["== By facet", "",
+           f"One table per facet in {_github(FACETS_FILE, f'`{FACETS_FILE}`')}: each value, its one-line "
+           "explanation, and the skills and agents (_agent_ marked) that declare it. "
+           "Skill-only facets (`+skill_facets+`) list skills alone.", ""]
     for facet, values in facets.items():
-        out += [f"### {facet}", "", "| Value | Meaning | Skills and agents |", "|---|---|---|"]
+        rows = []
         for value, meaning in values.items():
-            names = [f"`{n}` *(agent)*" if n in agents else f"`{n}`" for n in members
+            names = [f"`{n}` _(agent)_" if n in agents else f"`{n}`" for n in members
                      if (agents.get(n) or skills[n])["facets"].get(facet) == value]
-            out.append(f"| `{value}` | {meaning} | {', '.join(names) if names else '—'} |")
-        out.append("")
+            rows.append([f"`{value}`", _adoc(meaning), ", ".join(names) or "—"])
+        out += [f"=== {facet}", "", *_table(["Value", "Meaning", "Skills and agents"], rows)]
     for facet, values in (skill_facets or {}).items():
-        out += [f"### {facet}", "", "| Value | Meaning | Skills |", "|---|---|---|"]
+        rows = []
         for value, meaning in values.items():
             names = [f"`{n}`" for n in members if n in skills and skills[n]["facets"].get(facet) == value]
-            out.append(f"| `{value}` | {meaning} | {', '.join(names) if names else '—'} |")
-        out.append("")
+            rows.append([f"`{value}`", _adoc(meaning), ", ".join(names) or "—"])
+        out += [f"=== {facet}", "", *_table(["Value", "Meaning", "Skills"], rows)]
     return out
 
 
@@ -404,16 +494,14 @@ def render_type_work_list(bundles: list[dict], skills: dict[str, dict]) -> list[
              if skills[n]["facets"].get("type") not in (None, "template") and skills[n]["template_folder"]]
     bare = [(n, bundle) for bundle, n in listed
             if skills[n]["facets"].get("type") == "methodology" and not skills[n]["workflow"]]
-    out = ["## Type work list", "",
-           "Computed from the skill folders; each row is work left for the skill's type. **Mixed**: "
-           "a skill that is not a `template` yet holds a templates folder. **Methodologies without a "
-           "workflow file**: no `assets/workflows/*.workflow.json`.", "",
-           "### Mixed skills", "", "| Skill | Type | Folder |", "|---|---|---|"]
-    out += [f"| `{n}` | `{t}` | `{f}` |" for n, t, f in mixed] or ["| — | — | — |"]
-    out += ["", "### Methodologies without a workflow file", "", "| Skill | Bundle |", "|---|---|"]
-    out += [f"| `{n}` | {b} |" for n, b in bare] or ["| — | — |"]
-    out.append("")
-    return out
+    mixed_rows = [[f"`{n}`", f"`{t}`", f"`{f}`"] for n, t, f in mixed] or [["—"] * 3]
+    bare_rows = [[f"`{n}`", b] for n, b in bare] or [["—"] * 2]
+    return ["== Type work list", "",
+            "Computed from the skill folders; each row is work left for the skill's type. *Mixed*: "
+            "a skill that is not a `template` yet holds a templates folder. *Methodologies without a "
+            "workflow file*: no `+assets/workflows/*.workflow.json+`.", "",
+            "=== Mixed skills", "", *_table(["Skill", "Type", "Folder"], mixed_rows),
+            "=== Methodologies without a workflow file", "", *_table(["Skill", "Bundle"], bare_rows)]
 
 
 def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict],
@@ -424,44 +512,44 @@ def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict]
     facet_names = list(facets)
     skill_facet_names = list(skill_facets or {})
     header = [
-        "# Catalogue map",
+        "= Catalogue map",
         "",
-        "<!-- GENERATED by `python -m tools.skill_inventory` (or `make skill-inventory`) —",
-        "     DO NOT hand-edit. Source: each skill's SKILL.md frontmatter/body, each",
-        "     agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.",
-        "     tests/test_skill_inventory.py fails the build if this drifts. -->",
+        "// GENERATED: by `python -m tools.skill_inventory` (or `make skill-inventory`).",
+        "// DO NOT hand-edit. Source: each skill's SKILL.md frontmatter/body, each",
+        "// agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.",
+        "// tests/test_skill_inventory.py fails the build if this drifts.",
         "",
         f"{total} skills and {len(agents)} agents across {len(bundles)} bundles (role bundles plus the "
         "`vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your "
-        "role, and the bundles they require — see [Bundle requirements](#bundle-requirements) and the root "
-        "[`README.md`](../README.md).",
+        "role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root "
+        f"{_github('README.md', '`README.md`')}.",
         "",
-        "## Map",
+        "== Map",
         "",
-        "**Containers** are bundles. **Dark rectangles** are skills; **purple hexagons** are agents. "
-        "**Light rounded cards** are the `purpose` values in use (from "
-        f"[`{FACETS_FILE}`](../{FACETS_FILE})), cutting across bundles — each with its one-line "
-        "explanation. A solid line is *classified as* (skill or agent → purpose); a dotted line is "
-        "*loads* (agent → a first-party skill in its `skills:` list).",
+        "*Containers* are bundles. *Dark rectangles* are skills; *purple hexagons* are agents. "
+        "*Light rounded cards* are the `purpose` values in use (from "
+        f"{_github(FACETS_FILE, f'`{FACETS_FILE}`')}), cutting across bundles — each with its one-line "
+        "explanation. A solid line is _classified as_ (skill or agent → purpose); a dotted line is "
+        "_loads_ (agent → a first-party skill in its `+skills:+` list).",
         "",
         render_map(bundles, skills, agents, facets),
         "",
-        "## Bundle requirements",
+        "== Bundle requirements",
         "",
-        "An arrow is *requires* (bundle → bundle it needs installed too), from `requires:` in "
-        f"[`bundles.yaml`](../bundles.yaml). Every bundle implicitly requires `{CORE_BUNDLE}`, which is "
+        "An arrow is _requires_ (bundle → bundle it needs installed too), from `+requires:+` in "
+        f"{_github('bundles.yaml', '`bundles.yaml`')}. Every bundle implicitly requires `{CORE_BUNDLE}`, which is "
         "never drawn.",
         "",
         render_requirements(bundles),
         "",
-        "## Relations",
+        "== Relations",
         "",
-        "Same bundle containers as the Map, but skill boxes are now colour-coded by **purpose** "
+        "Same bundle containers as the Map, but skill boxes are now colour-coded by *purpose* "
         "(one dark shade per value) instead of uniform dark — at this many "
         "edges, colour is what makes the grouping legible without tracing every line. Two line "
-        f"types, not one: a **thick solid** arrow is *depends on* ({dependency_count} edges, "
+        f"types, not one: a *thick solid* arrow is _depends on_ ({dependency_count} edges, "
         'mechanically parsed from each skill\'s own "Delegates" text — a skill explicitly handing '
-        f"something off to another); a **thin dashed** arrow is *related* ({related_count} edges, "
+        f"something off to another); a *thin dashed* arrow is _related_ ({related_count} edges, "
         'everything else in the "Related" list — weaker, a "see also" rather than a hand-off). '
         f"Kept separate from the Map's classification edges — {dependency_count + related_count} "
         f"relation edges plus {len(skills)} classification edges in one diagram was tried and was a "
@@ -471,35 +559,26 @@ def render(bundles: list[dict], skills: dict[str, dict], agents: dict[str, dict]
         "",
     ]
     body = []
+    all_names = facet_names + skill_facet_names
+    heads = ["Skill / agent", "Summary", *all_names, "Depends on / loads", "Related"]
     for b in bundles:
-        body.append(f"## {b['name']}")
-        body.append("")
-        body.append(b["description"] + ".")
-        body.append("")
-        all_names = facet_names + skill_facet_names
-        body.append("| Skill / agent | Summary | " + " | ".join(all_names) + " | Depends on / loads | Related |")
-        body.append("|---|---|" + "---|" * len(all_names) + "---|---|")
+        rows = []
         for name in b["skills"]:
             data = skills.get(name)
             if data is None:  # external (e.g. superpowers) — no first-party SKILL.md to describe
                 continue
-            cells = " | ".join(f"`{data['facets'].get(f, '—')}`" for f in all_names)
-            body.append(
-                f"| [`{name}`](../skills/{name}/SKILL.md) | {data['summary']} | {cells} | "
-                f"{_codes(data['depends_on'])} | {_codes(data['related'])} |"
-            )
+            rows.append([_github(f"skills/{name}/SKILL.md", f"`{name}`"), _adoc(data["summary"]),
+                         *(f"`{data['facets'].get(f, '—')}`" for f in all_names),
+                         _codes(data["depends_on"]), _codes(data["related"])])
         for name in b["agents"]:  # an agent has no skill facet: shown `—`
             data = agents[name]
-            cells = " | ".join([f"`{data['facets'].get(f, '—')}`" for f in facet_names]
-                               + ["—" for _ in skill_facet_names])
-            body.append(
-                f"| [`{name}`](../agents/{name}.md) *(agent)* | {data['summary']} | {cells} | "
-                f"{_codes(data['skills'])} | — |"
-            )
+            rows.append([f"{_github(f'agents/{name}.md', f'`{name}`')} _(agent)_", _adoc(data["summary"]),
+                         *(f"`{data['facets'].get(f, '—')}`" for f in facet_names),
+                         *("—" for _ in skill_facet_names), _codes(data["skills"]), "—"])
         for name in b["mods"]:  # a mod declares no facets (navigator, catalogue-model delta)
-            body.append(f"| [`{name}`](../mods/{name}/) *(mod)* | Claude Code mod | "
-                        + " | ".join("—" for _ in all_names) + " | — | — |")
-        body.append("")
+            rows.append([f"{_github(f'mods/{name}/', f'`{name}`')} _(mod)_", "Claude Code mod",
+                         *("—" for _ in all_names), "—", "—"])
+        body += [f"== {b['name']}", "", _adoc(b["description"], table=False) + ".", "", *_table(heads, rows)]
     return "\n".join(header + body + render_type_work_list(bundles, skills)
                      + render_by_facet(bundles, skills, agents, facets, skill_facets))
 
@@ -509,11 +588,11 @@ def render_unreleased(wip_skills: dict[str, dict], wip_agents: list[str]) -> str
     (rebundle-by-activity D-14). Empty when there are none."""
     if not wip_skills and not wip_agents:
         return ""
-    rows = [f"| `{n}` | skill | {d['summary']} |" for n, d in sorted(wip_skills.items())]
-    rows += [f"| `{n}` | agent | |" for n in sorted(wip_agents)]
-    return "\n".join(["## Unreleased (WIP)", "",
+    rows = [[f"`{n}`", "skill", _adoc(d["summary"])] for n, d in sorted(wip_skills.items())]
+    rows += [[f"`{n}`", "agent", ""] for n in sorted(wip_agents)]
+    return "\n".join(["== Unreleased (WIP)", "",
                       "Listed in no bundle: on `develop` only, never in a release or an install.", "",
-                      "| Name | Kind | Summary |", "|---|---|---|", *rows, ""])
+                      *_table(["Name", "Kind", "Summary"], rows)])
 
 
 def generate(repo: Path) -> str:
@@ -582,49 +661,45 @@ def collect_use_cases(repo: Path) -> list[dict]:
 def render_use_cases(ucs: list[dict], facets: dict[str, dict[str, str]]) -> str:
     """The gap map: a count per area and status, then one table per area in facets.yaml order."""
     areas = [a for a in facets.get("area", {}) if any(u.get("area") == a for u in ucs)]
+    def page(u: dict) -> str:
+        return _github(f"{USE_CASES_DIR}/{u['file']}", u["id"])
+
+    counts = [[f"`{a}`", *(str(sum(1 for u in ucs if u.get("area") == a and u.get("status") == st))
+                           for st in USE_CASE_STATUSES)] for a in areas]
     out = [
-        "# Use cases",
+        "= Use cases",
         "",
-        "<!-- GENERATED by `python -m tools.skill_inventory` (or `make skill-inventory`) —",
-        f"     DO NOT hand-edit. Source: {USE_CASES_DIR}/*/ (spec.md, catalogue.yaml) and facets.yaml.",
-        "     tests/test_skill_inventory.py fails the build if this drifts. -->",
+        "// GENERATED: by `python -m tools.skill_inventory` (or `make skill-inventory`).",
+        f"// DO NOT hand-edit. Source: {USE_CASES_DIR}/*/ (spec.md, catalogue.yaml) and facets.yaml.",
+        "// tests/test_skill_inventory.py fails the build if this drifts.",
         "",
-        f"{len(ucs)} White use cases in [`{USE_CASES_DIR}/`](../{USE_CASES_DIR}/), one folder each. "
-        "**Status** is `covered` when the agents and skills that serve it do the whole job, "
+        f"{len(ucs)} White use cases in {_github(f'{USE_CASES_DIR}/', f'`+{USE_CASES_DIR}/+`')}, one folder each. "
+        "*Status* is `covered` when the agents and skills that serve it do the whole job, "
         "`partial` when they do part of it or a drafted change holds its materials, `missing` when "
-        "nothing in the catalogue serves it. **Change** is the follow-on change that closes it.",
+        "nothing in the catalogue serves it. *Change* is the follow-on change that closes it.",
         "",
-        "## Gap map",
+        "== Gap map",
         "",
-        "| Area | " + " | ".join(USE_CASE_STATUSES) + " |",
-        "|---|" + "---|" * len(USE_CASE_STATUSES),
+        *_table(["Area", *USE_CASE_STATUSES], counts),
     ]
     for a in areas:
-        counts = [sum(1 for u in ucs if u.get("area") == a and u.get("status") == st)
-                  for st in USE_CASE_STATUSES]
-        out.append(f"| `{a}` | " + " | ".join(map(str, counts)) + " |")
-    out.append("")
-    for a in areas:
-        out += [f"## {a}", "", facets["area"][a][:1].upper() + facets["area"][a][1:] + ".", "",
-                "| Use case | Primary actor | Status | Served by | Change | Confidence |",
-                "|---|---|---|---|---|---|"]
+        rows = []
         for u in (u for u in ucs if u.get("area") == a):
             served = u.get("served_by") or {}
-            names = [f"`{n}` *(agent)*" for n in served.get("agents") or []]
+            names = [f"`{n}` _(agent)_" for n in served.get("agents") or []]
             names += [f"`{n}`" for n in served.get("skills") or []]
             change = f"`{u['change']}`" if u.get("change") else "—"
-            out.append(f"| [{u['id']}](../{USE_CASES_DIR}/{u['file']}) {u['title']} | "
-                       f"{u.get('primary_actor', '—')} | `{u.get('status')}` | "
-                       f"{', '.join(names) or '—'} | {change} | {u.get('confidence', '—')} |")
-        out.append("")
-    out += ["## What needs the owner", "",
+            rows.append([f"{page(u)} {_adoc(u['title'])}", _adoc(u.get("primary_actor", "—")),
+                         f"`{u.get('status')}`", ", ".join(names) or "—", change, u.get("confidence", "—")])
+        meaning = facets["area"][a]
+        out += [f"== {a}", "", _adoc(meaning[:1].upper() + meaning[1:], table=False) + ".", "",
+                *_table(["Use case", "Primary actor", "Status", "Served by", "Change", "Confidence"], rows)]
+    out += ["== What needs the owner", "",
             "How sure each use case's text is (its Open Points) and the first question only the owner "
-            "can answer. **high**: restates decisions taken; **medium**: extrapolated from the brief and "
-            "the catalogue; **low**: a first guess to extend.", "",
-            "| Use case | Confidence | First open question |", "|---|---|---|"]
-    out += [f"| [{u['id']}](../{USE_CASES_DIR}/{u['file']}) | {u.get('confidence', '—')} | "
-            f"{u.get('question') or '—'} |" for u in ucs]
-    out.append("")
+            "can answer. *high*: restates decisions taken; *medium*: extrapolated from the brief and "
+            "the catalogue; *low*: a first guess to extend.", "",
+            *_table(["Use case", "Confidence", "First open question"],
+                    [[page(u), u.get("confidence", "—"), _adoc(u.get("question") or "—")] for u in ucs])]
     return "\n".join(out)
 
 
@@ -650,35 +725,46 @@ _DEP_TABLES = {
 }
 _INSTALL_SKILLS = re.compile(r"--skill .*?(?= --agent|`|$)")
 _DEP_BLOCK = re.compile(r"(<!-- GENERATED:dependencies:([a-z-]+) -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
+_DEP_BLOCK_ADOC = re.compile(r"(// GENERATED:dependencies:([a-z-]+)\n).*?(// /GENERATED)", re.DOTALL)
 _INV_BLOCK = re.compile(r"(<!-- GENERATED:inventory:activities -->\n).*?(<!-- /GENERATED -->)", re.DOTALL)
 
 
-def render_dependencies(entries: list[dict], table: str) -> str:
+def render_dependencies(entries: list[dict], table: str, *, adoc: bool = False) -> str:
     """One table of the external dependency register (rebundle-by-activity D-7); cells hold the
-    register's Markdown as written, only the name is made bold."""
+    register's Markdown as written, only the name is made bold. `adoc` writes it for a page."""
     keep, heads, fields = _DEP_TABLES[table]
-    lines = ["| " + " | ".join(heads) + " |", "|" + "---|" * len(heads)]
+    rows: list[list[str]] = []
     for d in filter(keep, entries):
         if table == "external-skills-install":
             cmd = str(d.get("claude_install", ""))
             if not _INSTALL_SKILLS.search(cmd):
                 raise ValueError(f"dependencies.yaml: '{d['name']}' claude_install has no '--skill'")
-            lines += [f"| {d['bundle']} | {s} | {_INSTALL_SKILLS.sub(lambda _m, s=s: f'--skill {s}', cmd, count=1)} |"
-                      for s in d["skills"]]
+            rows += [[d["bundle"], s, _INSTALL_SKILLS.sub(lambda _m, s=s: f"--skill {s}", cmd, count=1)]
+                     for s in d["skills"]]
             continue
         cells = [", ".join(d[f]) if isinstance(d.get(f), list) else str(d.get(f, "")) for f in fields]
         if not table.startswith("external-skills-"):
             cells.insert(0, f"**{d['name']}**" + (f" ({d['summary']})" if d.get("summary") else ""))
-        lines.append("| " + " | ".join(cells) + " |")
-    return "\n".join(lines) + "\n"
+        rows.append(cells)
+    if adoc:
+        return "\n".join(_table(list(heads), [[_adoc(c) for c in row] for row in rows]))
+    return "\n".join(_md_table(list(heads), rows))
 
 
 def splice_dependencies(text: str, entries: list[dict]) -> str:
+    """Fill the register tables, in the markup each block's markers are written in."""
+    text = _DEP_BLOCK_ADOC.sub(
+        lambda m: f"{m[1]}\n{render_dependencies(entries, m[2], adoc=True)}\n{m[3]}", text)
     return _DEP_BLOCK.sub(lambda m: m.group(1) + render_dependencies(entries, m.group(2)) + m.group(3), text)
 
 
 def _cells(values: list) -> str:
     return "| " + " | ".join(values) + " |"
+
+
+def _md_table(heads: list[str], rows: list[list[str]]) -> list[str]:
+    """A Markdown table, for the targets that stay Markdown (the README and the skills' files)."""
+    return [_cells(heads), "|" + "---|" * len(heads), *map(_cells, rows), ""]
 
 
 def render_activities(activities: list[dict]) -> str:
@@ -689,20 +775,21 @@ def render_activities(activities: list[dict]) -> str:
 
 
 def render_roles(roles: dict[str, dict]) -> str:
-    """The role table of docs/development/agent-roles.md; an agent that only plays the role is bracketed."""
-    lines = [_cells(["Role", "Agents (played by)", "Model", "Effort", "Spawn", "Activity", "Tools allowed",
-                     "Bypass"]), "|" + "---|" * 8]
+    """The role table of the agent roles page; an agent that only plays the role is bracketed."""
+    rows = []
     for name, r in roles.items():
         agents = list(r["agents"]) + [f"({a})" for a in r.get("played_by") or []]
         tools = ", ".join(f"`{t}`" if "*" in t else t for t in (r.get("tools") or {}).get("allow") or [])
-        lines.append(_cells([f"`{name}`", ", ".join(agents), str(r["model"] if r["model"] is not None else "null"),
-                             r.get("effort", ""), r["spawn"], r.get("activity", ""), tools,
-                             ", ".join(r["bypass"])]))
-    return "\n".join(lines) + "\n"
+        rows.append([_adoc(cell) for cell in (
+            f"`{name}`", ", ".join(agents), str(r["model"] if r["model"] is not None else "null"),
+            r.get("effort", ""), r["spawn"], r.get("activity", ""), tools, ", ".join(r["bypass"]))])
+    return "\n".join(_table(["Role", "Agents (played by)", "Model", "Effort", "Spawn", "Activity",
+                             "Tools allowed", "Bypass"], rows))
 
 
 def render_roles_page(inventory: dict) -> str:
-    return ("# Agent roles\n\n"
+    return ("= Agent roles\n\n"
+            "// GENERATED: by `make skill-inventory`. DO NOT hand-edit.\n\n"
             "Each role of the agent runtime: its model, effort, spawn rule, rules activity, tools and the "
             "command families it may run without a warning. This table is rendered from "
             f"`{ROLE_INVENTORY}` by `make skill-inventory`; do not edit it by hand.\n\n"
@@ -735,18 +822,6 @@ def _bundle_dependencies(bundle: dict, entries: list[dict]) -> list[dict]:
             if (d["bundle"] == bundle["name"] if d.get("bundle") else named.search(str(d.get("used_by", ""))))]
 
 
-# A relative link in a register cell is written from docs/development/, the register's rendered home.
-_REGISTER_LINK = re.compile(r"\]\((?![a-z]+:|#)([^)]+)\)")
-
-
-def _register_cell(value: object) -> str:
-    """The cell as a bundle page (two folders below docs/) must write it."""
-    def rebase(m: re.Match) -> str:
-        return f"]({posixpath.relpath(posixpath.join('docs/development', m.group(1)), f'{BUNDLES_DIR}/bundle')})"
-
-    return _REGISTER_LINK.sub(rebase, str(value or "—"))
-
-
 def _workflows(repo: Path, bundle: dict, agents: dict[str, dict]) -> list[dict]:
     """The workflows the bundle's skills host; the lead is the activated lead or scheduled agent
     whose primary skill is the workflow's owner (`repo_lint` `workflow_lead`)."""
@@ -762,13 +837,10 @@ def _workflows(repo: Path, bundle: dict, agents: dict[str, dict]) -> list[dict]:
     return out
 
 
-def _table(heads: list[str], rows: list[list[str]]) -> list[str]:
-    return [_cells(heads), "|" + "---|" * len(heads), *map(_cells, rows), ""]
-
-
 def render_bundle_summary(bundle: dict) -> str:
-    return (f"{bundle['description'].rstrip('.')}.\n\nAll bundles: [which one to install](../README.md). "
-            "Terms: [glossary](../../glossary.md).\n")
+    return (f"{_adoc(bundle['description'].rstrip('.'), table=False)}.\n\n"
+            f"All bundles: {_xref('bundles/index', 'which one to install')}. "
+            f"Terms: {_xref('glossary', 'glossary')}.\n")
 
 
 # What a bundle page's install block says beyond the register, keyed by bundle.
@@ -799,38 +871,38 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
     """The install section of one bundle page: the bundles first, then its external dependencies."""
     bundle = bundles[name]
     required = _required(name, bundles)
-    needs = ", ".join(f"[`{r}`](../{r}/README.md)" for r in required)
-    out = ["## Install", "", f"Also needs {needs}." if required else "Needs no other bundle.", "",
-           "First check that Node is on `PATH` (`node --version`): the hooks of `meaningfy-core` run on it, and "
+    needs = ", ".join(_xref(f"bundles/{r}/index", f"`{r}`") for r in required)
+    out = ["== Install", "", f"Also needs {needs}." if required else "Needs no other bundle.", "",
+           "First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and "
            "without it they do not run. 23.6 or later covers every bundle.", "",
-           "In Claude Code:", "", "```",
+           "In Claude Code:", "", "----",
            "/plugin marketplace add meaningfy-ws/skillery#releases",
-           *[f"/plugin install {b}@{marketplace}" for b in [*required, name]], "```", ""]
+           *[f"/plugin install {b}@{marketplace}" for b in [*required, name]], "----", ""]
     dependencies = _bundle_dependencies(bundle, entries)
     inherited = [d for d in entries if d.get("bundle") in required]
     if any("npx skills@" in str(d.get("claude_install")) for d in [*dependencies, *inherited]):
         out += ["The `npx` commands below are typed in a terminal and need Node 22.20 or later (npm `engines`); "
-                "`DO_NOT_TRACK=1` is POSIX-shell syntax, so in PowerShell set the variable first.", ""]
+                "`+DO_NOT_TRACK=1+` is POSIX-shell syntax, so in PowerShell set the variable first.", ""]
     if dependencies:
-        out += ["### External dependencies", ""]
+        out += ["=== External dependencies", ""]
         out += _dependency_tables(dependencies)
     if inherited:
-        out += ["### External skills of the bundles it needs", ""]
+        out += ["=== External skills of the bundles it needs", ""]
         out += _table(["Dependency", "What it is", "Install"], _dependency_rows(inherited))
     if note := _INSTALL_NOTES.get(name):
-        out += [note, ""]
+        out += [_adoc(note, table=False, base=f"{BUNDLES_DIR}/{name}"), ""]
     return "\n".join(out)
 
 
 def render_bundle_verify() -> str:
     """Its own block, placed after the page's last install command."""
-    return ("## Verify\n\nAfter every command above, verify the install: "
-            "[`setup.md`, Step 6](../../environment/setup.md#step-6--verify).\n")
+    return ("== Verify\n\nAfter every command above, verify the install: "
+            f"xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].\n")
 
 
 def _dependency_rows(dependencies: list[dict]) -> list[list[str]]:
-    return [[f"**{d['name']}**{' (optional)' if d.get('optional') else ''}",
-             _register_cell(d.get("summary")), _register_cell(d.get("claude_install"))] for d in dependencies]
+    return [[f"*{d['name']}*{' (optional)' if d.get('optional') else ''}",
+             _adoc(str(d.get("summary") or "—")), _adoc(str(d.get("claude_install") or "—"))] for d in dependencies]
 
 
 def _dependency_tables(dependencies: list[dict]) -> list[str]:
@@ -844,7 +916,7 @@ def _dependency_tables(dependencies: list[dict]) -> list[str]:
     out: list[str] = []
     for title, rows in filled.items():
         if list(filled) != ["Required"]:
-            out += [f"#### {title}", ""]
+            out += [f"==== {title}", ""]
         out += _table(["Dependency", "What it is", "Install"], _dependency_rows(rows))
     return out
 
@@ -854,38 +926,38 @@ def render_bundle_reference(bundle: dict, skills: dict[str, dict], agents: dict[
     """What one bundle holds; a section with nothing to list is omitted."""
     out: list[str] = []
     if listed := [s for s in bundle["skills"] if s in skills]:
-        out += ["## Skills", "", "A **typed only** skill runs when you type its name; the agent never "
+        out += ["== Skills", "", "A *typed only* skill runs when you type its name; the agent never "
                 "starts it on its own.", ""]
         out += _table(["Skill", "What it does", "Typed only"],
-                      [[f"[`{s}`](../../../skills/{s}/SKILL.md)", skills[s]["summary"],
+                      [[_github(f"skills/{s}/SKILL.md", f"`{s}`"), _adoc(skills[s]["summary"]),
                         "yes" if skills[s]["typed_only"] else "—"] for s in listed])
     if bundle["agents"]:
-        out += ["## Agents", ""]
+        out += ["== Agents", ""]
         out += _table(["Agent", "Type", "What it does"],
-                      [[f"[`{a}`](../../../agents/{a}.md)", f"`{agents[a]['type'] or '—'}`", agents[a]["summary"]]
-                       for a in bundle["agents"]])
+                      [[_github(f"agents/{a}.md", f"`{a}`"), f"`{agents[a]['type'] or '—'}`",
+                        _adoc(agents[a]["summary"])] for a in bundle["agents"]])
     if workflows:
-        out += ["## Workflows", ""]
+        out += ["== Workflows", ""]
         out += _table(["Workflow", "Skill", "Lead", "Phases"],
-                      [[w["title"], f"[`{w['skill']}`](../../../skills/{w['skill']}/SKILL.md)",
+                      [[_adoc(w["title"]), _github(f"skills/{w['skill']}/SKILL.md", f"`{w['skill']}`"),
                         _codes(w["leads"]), " → ".join(w["phases"])] for w in workflows])
     if bundle["mods"]:
-        out += ["## Mods", ""] + [f"- [`{m}`](../../../mods/{m}/)" for m in bundle["mods"]] + [""]
+        out += ["== Mods", ""] + [f"* {_github(f'mods/{m}/', f'`{m}`')}" for m in bundle["mods"]] + [""]
     return "\n".join(out)
 
 
 def render_chooser(bundles: dict[str, dict], entries: list[dict]) -> str:
-    rows = [[f"[`{n}`]({n}/README.md)", f"{b['description'].rstrip('.')}.", _needs(n, b),
-             ", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—"]
+    rows = [[_xref(f"bundles/{n}/index", f"`{n}`"), _adoc(f"{b['description'].rstrip('.')}."),
+             _adoc(_needs(n, b)), _adoc(", ".join(map(_dep_name, _bundle_dependencies(b, entries))) or "—")]
             for n, b in bundles.items()]
     return "\n".join([
-        "# Bundles", "",
-        "<!-- GENERATED by `make skill-inventory` — DO NOT hand-edit. Source: bundles.yaml and",
-        "     dependencies.yaml. -->", "",
+        "= Bundles", "",
+        "// GENERATED: by `make skill-inventory`. DO NOT hand-edit. Source: bundles.yaml and",
+        "// dependencies.yaml.", "",
         f"Install `{CORE_BUNDLE}` and the bundles for your role. Each name opens the bundle's page.", "",
         *_table(["Bundle", "What it holds", "Also needs", "External dependencies"], rows),
-        "## Requirements", "",
-        f"An arrow is *requires*. Every bundle also requires `{CORE_BUNDLE}`, which is never drawn.", "",
+        "== Requirements", "",
+        f"An arrow is _requires_. Every bundle also requires `{CORE_BUNDLE}`, which is never drawn.", "",
         render_requirements(list(bundles.values())), ""])
 
 
@@ -896,9 +968,9 @@ def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> st
                  for s in bundle["skills"] if s in skills]
         return " · ".join(names) or ", ".join(f"the `{m}` mod" for m in bundle["mods"]) or "—"
 
-    rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/README.md)", holds(b), f"{b['description'].rstrip('.')}.",
+    rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/index.adoc)", holds(b), f"{b['description'].rstrip('.')}.",
              _needs(n, b)] for n, b in bundles.items()]
-    return "\n".join(_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
+    return "\n".join(_md_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
 
 
 def render_home_roles(bundles: dict[str, dict]) -> str:
@@ -909,31 +981,36 @@ def render_home_roles(bundles: dict[str, dict]) -> str:
         mod_only = bundle["mods"] and not bundle["skills"]
         head = bundle["description"].split("," if mod_only else ":")[0].rstrip(".")
         needs = f" (also needs {_codes(bundle['requires'])})" if bundle["requires"] else ""
-        return f"{head}{' (not a role)' if mod_only else ''}{needs}"
+        return _adoc(f"{head}{' (not a role)' if mod_only else ''}{needs}", table=False)
 
-    return "".join(f"- [`{n}`](bundles/{n}/README.md): {line(b)}\n" for n, b in bundles.items())
+    return "".join(f"* {_xref(f'bundles/{n}/index', f'`{n}`')}: {line(b)}\n" for n, b in bundles.items())
 
 
 def render_practice_catalogue(bundles: dict[str, dict], agents: dict[str, dict],
                               workflows: dict[str, list[dict]]) -> str:
-    """Every workflow and agent across bundles, for docs/practice/README.md."""
+    """Every workflow and agent across bundles, for the practice page."""
     def page(name: str) -> str:
-        return f"[`{name}`](../bundles/{name}/README.md)"
+        return _xref(f"bundles/{name}/index", f"`{name}`")
 
-    flows = [[w["title"], page(n), f"[`{w['skill']}`](../../skills/{w['skill']}/SKILL.md)", _codes(w["leads"]),
-              " → ".join(w["phases"])] for n in bundles for w in workflows[n]]
-    workers = [[f"[`{a}`](../../agents/{a}.md)", page(n), f"`{agents[a]['type'] or '—'}`", agents[a]["summary"]]
-               for n, b in bundles.items() for a in b["agents"]]
-    return "\n".join(["## Workflows", "", *_table(["Workflow", "Bundle", "Skill", "Lead", "Phases"], flows),
-                      "## Agents", "", *_table(["Agent", "Bundle", "Type", "What it does"], workers)])
+    flows = [[_adoc(w["title"]), page(n), _github(f"skills/{w['skill']}/SKILL.md", f"`{w['skill']}`"),
+              _codes(w["leads"]), " → ".join(w["phases"])] for n in bundles for w in workflows[n]]
+    workers = [[_github(f"agents/{a}.md", f"`{a}`"), page(n), f"`{agents[a]['type'] or '—'}`",
+                _adoc(agents[a]["summary"])] for n, b in bundles.items() for a in b["agents"]]
+    return "\n".join(["== Workflows", "", *_table(["Workflow", "Bundle", "Skill", "Lead", "Phases"], flows),
+                      "== Agents", "", *_table(["Agent", "Bundle", "Type", "What it does"], workers)])
 
 
 _BUNDLE_BLOCK = r"(<!-- GENERATED:bundle:{} -->\n).*?(<!-- /GENERATED -->)"
+_BUNDLE_BLOCK_ADOC = r"(// GENERATED:bundle:{}\n).*?(// /GENERATED)"
 
 
 def _splice_bundle_page(rel: str, text: str, blocks: dict[str, str]) -> str:
+    adoc = rel.endswith(".adoc")
     for key, body in blocks.items():
-        text, found = re.subn(_BUNDLE_BLOCK.format(key), lambda m, body=body: m.group(1) + body + m.group(2),
+        pattern = _BUNDLE_BLOCK_ADOC if adoc else _BUNDLE_BLOCK
+        if adoc:  # a blank line on each side keeps the comment markers apart from the block
+            body = "\n" + body.strip("\n") + "\n\n"
+        text, found = re.subn(pattern.format(key), lambda m, body=body: m.group(1) + body + m.group(2),
                               text, flags=re.DOTALL)
         if found != 1:
             raise ValueError(f"{rel}: needs exactly one GENERATED:bundle:{key} block")
@@ -950,15 +1027,18 @@ def render_sales_setup(repo: Path) -> dict[str, str]:
         raise ValueError(f"{SALES_SKILL}/references/configuration.md: needs the HALT rule and the key table")
 
     def fenced(name: str, language: str) -> str:
-        return f"```{language}\n{(skill / 'assets' / name).read_text(encoding='utf-8')}```\n"
+        return f"[,{language}]\n----\n{(skill / 'assets' / name).read_text(encoding='utf-8')}----\n"
 
-    return {"sales-config": f"{halt[0]}\n\n{table[0]}\n\n{fenced('sales-config.example.yaml', 'yaml')}",
+    cells = [[c.strip() for c in re.split(r"(?<!\\)\|", line.strip().strip("|"))] for line in table[0].splitlines()]
+    heads, rows = cells[0], cells[2:]  # the second line is Markdown's delimiter
+    keys = "\n".join(_table(heads, [[_adoc(c) for c in row] for row in rows]))
+    return {"sales-config": f"{_adoc(halt[0], table=False)}\n\n{keys}\n{fenced('sales-config.example.yaml', 'yaml')}",
             "offer-catalogue": fenced("offer-catalogue.example.md", "markdown")}
 
 
 def _bundle_skeleton(name: str) -> str:
-    return f"# {name}\n\n" + "\n".join(
-        f"<!-- GENERATED:bundle:{key} -->\n<!-- /GENERATED -->\n" for key in ("summary", "install", "verify", "reference"))
+    return f"= {name}\n\n" + "\n".join(
+        f"// GENERATED:bundle:{key}\n// /GENERATED\n" for key in ("summary", "install", "verify", "reference"))
 
 
 def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
@@ -970,10 +1050,10 @@ def _bundle_outputs(repo: Path) -> list[tuple[str, str]]:
     register = repo / DEPENDENCIES_FILE
     entries = (yaml.safe_load(register.read_text(encoding="utf-8")) or []) if register.exists() else []
     marketplace = bundle_gen.load(repo)["name"]
-    outs = [(f"{BUNDLES_DIR}/README.md", render_chooser(bundles, entries))]
+    outs = [(f"{BUNDLES_DIR}/index.adoc", render_chooser(bundles, entries))]
     workflows = {name: _workflows(repo, bundle, agents) for name, bundle in bundles.items()}
     for name, bundle in bundles.items():
-        rel = f"{BUNDLES_DIR}/{name}/README.md"
+        rel = f"{BUNDLES_DIR}/{name}/index.adoc"
         text = (repo / rel).read_text(encoding="utf-8") if (repo / rel).exists() else _bundle_skeleton(name)
         outs.append((rel, _splice_bundle_page(rel, text, {
             "summary": render_bundle_summary(bundle),
@@ -1026,7 +1106,7 @@ def main() -> None:
     repo = Path(__file__).resolve().parents[1]
     (repo / BUNDLES_DIR).mkdir(parents=True, exist_ok=True)
     for rel, text in _outputs(repo):
-        (repo / rel).parent.mkdir(exist_ok=True)
+        (repo / rel).parent.mkdir(parents=True, exist_ok=True)
         (repo / rel).write_text(text, encoding="utf-8")
         print(f"wrote {rel}")
 

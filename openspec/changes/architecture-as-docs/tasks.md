@@ -147,11 +147,11 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: every page under `docs/` outside `docs/rules/` and `usage-reports/` (converted), `evidence/conversion.md`
   Steps: from a clean tree run 5.2's commands by D-12; links between pages become `xref:`, anchors follow 5.2's map, links to files outside the site GitHub addresses; build strict; hand-fix only rejected pages and list each.
   Keep: wording; 99 pages in, 99 out. Done when: the strict local build passes and `find docs -name '*.md'` lists only `docs/rules/` and `usage-reports/`.
-- [ ] 5.4 to 5.7 Make the renderers of `tools/skill_inventory.py` write AsciiDoc, one group each: helpers; map and use cases; bundles; home, chooser, practice and roles · DEC-13
+- [x] 5.4 to 5.7 Make the renderers of `tools/skill_inventory.py` write AsciiDoc, one group each: helpers; map and use cases; bundles; home, chooser, practice and roles · DEC-13
   Files: `tools/skill_inventory.py`, `tests/test_skill_inventory.py` (5.6 also `tests/test_bundle_pages_text.py`)
   Steps: tests first; change the row's functions; a generated-file marker is `// GENERATED: …`.
   Keep: every generated row, edge and fact. Done when: the row's check passes.
-- [ ] 5.8 Make the artefact overview write AsciiDoc · DEC-13 · small 30
+- [x] 5.8 Make the artefact overview write AsciiDoc · DEC-13 · small 30
   Files: `tools/artefact_overview.py`, `tests/test_artefact_overview.py`
   Steps: test first; change the renderer and its output path.
   Keep: the registry read. Done when: `make artefact-overview` writes and its test passes.

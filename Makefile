@@ -94,7 +94,7 @@ skill-inventory:
 roadmap:
 	. .venv/bin/activate && python -m tools.roadmap
 
-# artefact-overview = regenerate docs/development/architecture-artefacts.md from the scaffold's
+# artefact-overview = regenerate docs/modules/ROOT/pages/development/architecture-artefacts.adoc from the scaffold's
 # registry of artefacts; exits 1 and writes nothing on a registry problem. Freshness enforced by
 # tests/test_artefact_overview.py.
 artefact-overview:
