@@ -12,7 +12,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
   records expected (EPIC DEC-2).
   Keep: no skill file touched. Done when: committed before any commit under `skills/`.
 
-- [ ] 1.2 Add the manual scenarios · D-4 · INV-1 · small 40
+- [x] 1.2 Add the manual scenarios · D-4 · INV-1 · small 40
   Files: `tests/manual/product-discovery.feature`
   Steps: move the scenarios of this change's `features/one-session.feature` into the file, with its
   trace line.
@@ -52,7 +52,7 @@ Impact lines: none; the tasks edit prose and a manual feature, no code symbol.
 ## Roadmap
 
 - [x] 1.1
-- [ ] 1.2
+- [x] 1.2
 - [ ] 1.3
 - [ ] 1.4
 - [ ] 1.5
