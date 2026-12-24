@@ -342,6 +342,17 @@ def test_body_agnosticism_allowlisted_skill_passes(tmp_path):
     assert lint.body_agnosticism(tmp_path) == []
 
 
+def test_body_agnosticism_openspec_skill_invocation_is_flagged(tmp_path):
+    _skill(tmp_path, "cosmic-python", body="Run `/openspec-propose` first")
+    assert lint.body_agnosticism(tmp_path)
+
+
+def test_body_agnosticism_openspec_paths_pass(tmp_path):
+    body = "See skills/openspec-x/ and ../openspec-x, [runbook](docs/openspec-runbook.md) and /openspec-runbook.md"
+    _skill(tmp_path, "cosmic-python", body=body)
+    assert lint.body_agnosticism(tmp_path) == []
+
+
 def test_clean_fixture_passes_all(tmp_path):
     _skill(tmp_path, "cosmic-python")
     _skill(tmp_path, "project-setup")
@@ -467,7 +478,7 @@ def test_agent_contract_missing_refuses_is_flagged(tmp_path):
 
 def test_agent_body_cli_ism_is_flagged(tmp_path):
     assert _conforming(tmp_path, body=_GOOD_BODY + "\nWrite .claude/memory/x.md") == [
-        "agents/x.md: body has a CLI-specific (/opsx: or .claude/) reference"]
+        "agents/x.md: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference"]
 
 
 def _persona(root: Path, role_line: str, description: str) -> list[str]:

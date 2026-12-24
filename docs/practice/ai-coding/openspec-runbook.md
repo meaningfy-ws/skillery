@@ -18,7 +18,7 @@ role's view of it.
 ## 1. The verb roster (summary: point, don't duplicate)
 
 OpenSpec exposes the build loop as `/openspec-…` skills. skillery ships the **core profile**
-(`propose`, `explore`, `apply`, `sync`, `archive`); an expanded set (`new`, `continue`, `ff`,
+(`propose`, `explore`, `apply`, `update`, `sync`, `archive`); an expanded set (`new`, `continue`, `ff`,
 `verify`, `bulk-archive`, `onboard`) is opt-in per repo. The full table and the command→driving-skill
 map are the single source in [`docs/development/workflows.md`](../../development/workflows.md#verb-roster); do not
 re-list verbs elsewhere.

@@ -1214,10 +1214,11 @@ VERSION_FILE = "VERSION"
 HOOKS_INVENTORY = "hooks.yaml"
 _VALID_MECHANISM = {"git", "ci", "agent", "mod"}
 _VALID_PHASE = {"quality", "phase-gate"}
-# The ONLY skill bodies allowed to carry a CLI-specific (/opsx: or .claude/) reference.
+# The ONLY skill bodies allowed to carry a CLI-specific (/opsx:, /openspec-* or .claude/) reference.
 # Source: the `distribution` spec, requirement "Skill bodies are CLI-agnostic" — any other body fails the guard.
 _BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
-_CLI_ISM = re.compile(r"/opsx:|\.claude/")
+# The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
+_CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
 
 
 def agents_canonical_invariant(repo: Path) -> list[str]:
@@ -1310,14 +1311,14 @@ def mod_bindings_match(repo: Path) -> list[str]:
 
 def body_agnosticism(repo: Path) -> list[str]:
     """Skill bodies are CLI-agnostic except the recorded allowlist (delegated spine / scaffolder /
-    per-CLI permission file). Any OTHER SKILL.md body introducing a /opsx: or .claude/ reference is
+    per-CLI permission file). Any OTHER SKILL.md body introducing a /opsx:, /openspec-* or .claude/ reference is
     a new Claude-ism and fails — so the recorded cosmetic gaps cannot silently spread."""
     out: list[str] = []
     for name, path in _skill_paths(repo).items():
         if name in _BODY_AGNOSTIC_ALLOWLIST:
             continue
         if _CLI_ISM.search(path.read_text(encoding="utf-8")):
-            out.append(f"{name}: SKILL.md body has a CLI-specific (/opsx: or .claude/) reference "
+            out.append(f"{name}: SKILL.md body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference "
                        f"not in the body-agnosticism allowlist")
     return out
 
@@ -1361,7 +1362,7 @@ def _agent_body_errors(rel: str, body: str) -> list[str]:
     if not re.search(r"^## Report[ \t]*$", unfenced, re.MULTILINE):
         out.append(f"{rel}: no '## Report' section")
     if _CLI_ISM.search(body):
-        out.append(f"{rel}: body has a CLI-specific (/opsx: or .claude/) reference")
+        out.append(f"{rel}: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference")
     return out
 
 

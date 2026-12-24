@@ -7,7 +7,8 @@ rather than re-listing verbs.
 ## The canonical OpenSpec verb roster {#verb-roster}
 
 OpenSpec exposes these workflow verbs as `/openspec-…` skills (the core ones: `/openspec-propose`,
-`/openspec-explore`, `/openspec-apply-change`, `/openspec-sync-specs`, `/openspec-archive-change`)
+`/openspec-explore`, `/openspec-apply-change`, `/openspec-update-change`, `/openspec-sync-specs`,
+`/openspec-archive-change`)
 (authoritative for the pinned version — see [`openspec-version.txt`](../../openspec/openspec-version.txt)):
 
 | Verb | What it does |
@@ -17,6 +18,7 @@ OpenSpec exposes these workflow verbs as `/openspec-…` skills (the core ones: 
 | `new` | start a change scaffold (granular flow) |
 | `continue` | resume an in-flight change |
 | `apply` | implement the change's tasks (tracks `tasks.md`) |
+| `update` | revise a change's planning artifacts and keep them coherent |
 | `ff` | fast-forward through stages |
 | `verify` | check a change against its specs |
 | `sync` | sync delta specs into main specs without archiving |
@@ -25,13 +27,13 @@ OpenSpec exposes these workflow verbs as `/openspec-…` skills (the core ones: 
 | `onboard` | guided walkthrough of one change cycle |
 
 - **Core profile** (what `openspec init --profile core` installs): `propose`,
-  `explore`, `apply`, `sync`, `archive`.
+  `explore`, `apply`, `update`, `sync`, `archive`.
 - **Expanded set** (adds): `new`, `continue`, `ff`, `verify`, `bulk-archive`,
   `onboard`. Enabled by selecting the non-core workflows via `openspec config`
-  (profile becomes `custom`), then `openspec update` to regenerate the commands.
+  (profile becomes `custom`), then `openspec update` to regenerate the skills.
 
 > **Profile decision.** skillery's spine ships on the **core** profile for now
-> (5 verbs, deterministic, non-interactive install). The expanded set is opt-in
+> (6 verbs, deterministic, non-interactive install). The expanded set is opt-in
 > per repo via `openspec config` — adopt it when a project's flow needs the
 > granular `new`/`continue`/`verify` steps. (This supersedes EPIC-02 R6's
 > assumption of an `expanded` preset: the real profile enum is `core | custom`.)
