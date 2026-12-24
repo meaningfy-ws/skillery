@@ -138,9 +138,12 @@ initiatives:
       - id: development-styles
         summary: "A development style per project (engineered, prototype-first, low-code) in a new small skill: the phases and their owners, the three questions at setup, the promotion gate."
         starts_after: []
+      - id: one-session-discovery
+        summary: "Discovery as one session with one question round for story, use cases and model; screens still shown and corrected one by one, with the same records and checks."
+        starts_after: []
       - id: prototype-first-workflow
-        summary: "From a narrative to draft requirements and a LinkML model behind the scenes, then the React prototype on a typed port with a mock and a live adapter. Prototyping a workflow (a process to automate) has no owning skill yet. Not shaped."
-        starts_after: [development-styles]
+        summary: "Discovery drafts use cases, architecture drivers and a LinkML model from the user's narrative, each model element quoting the user."
+        starts_after: [one-session-discovery]
       - id: static-page-medium
         summary: "Static pages with JavaScript as a second prototype medium; not shaped."
         starts_after: [development-styles]
