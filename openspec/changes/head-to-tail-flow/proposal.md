@@ -1,0 +1,97 @@
+# EPIC: A development flow that holds from head to tail
+
+**Parents:** seed `inputs/seeds/2026-12-24-owner-words.md`; `development-styles` DEC-1, DEC-4, DEC-10, DEC-11
+**Starts after:** `prototype-first-workflow` archived, `low-code-realisation` archived
+
+**Draft:** every decision below rests on the planner's recommendation; round 1 in `inputs/qa.md` is
+unanswered.
+
+## Why
+
+The owner wants to build a whole application smoothly, from a first story to running software, with
+the architecture kept current, clean docs and short feedback, and without repeated steps. The
+catalogue now has three development styles, but each EPIC so far proved its own part. No run has gone
+from a story through a promotion to a built product.
+
+Reading the skills shows likely breaks, none of them recorded yet (`inputs/analysis-check.md`):
+
+- after a promotion, no rule says which engineered phases discovery has already done;
+- the drafted driver rows may stay `draft`, which a PLAN may not cite;
+- the platform phases name no owner of the architecture records.
+
+## Appetite
+
+LARGE: one measured walk before and after, and fixes in several skills that already own the steps.
+
+## Kind
+
+general: a change to the method and its assets.
+
+## Solution outline
+
+- One small application is walked from a story to a running product, on the released catalogue that
+  holds both predecessor EPICs. Every break is written down: work repeated, a question asked twice,
+  an unclear next step, a record that no longer matches.
+- Each recorded break is fixed in the skill that owns the step.
+- After the fixes, the person's story carries through the promotion into shaping and build without
+  being told again, and the architecture records match what is built after each delivered change.
+- The same walk runs again and is compared with the first.
+
+## Success measure
+
+Inputs: one invented application with fixed answers, committed before the first walk. Baseline: the
+walk on the released catalogue that holds both predecessor EPICs. Measured: questions that ask again
+for something already told, elapsed time, operations (agent tool calls plus the person's messages and
+approvals), and record rows that do not match the built product. Passed when repeated questions and
+mismatched rows are none and time and operations are not higher than the baseline. Not used to reach
+it: a case or answers changed after the baseline, or help beyond the skills.
+
+## Demo
+
+The owner tells the story of a small application once, promotes its prototype, and sees it shaped,
+built and running without being asked for the same thing again, with the architecture page showing
+what was built.
+
+## Key decisions
+
+- **DEC-1** This is one EPIC that records breaks first and fixes only those. Because: no failure is recorded yet. So: the baseline walk is the first task, and with no break the EPIC closes with no change. Not: an initiative planned now; its EPICs would rest on guesses.
+- **DEC-2** One walk proves the flow: `prototype-first` through the promotion to a running product. Because: its second half is the `engineered` path. So: `low-code` breaks come from the trial of `low-code-realisation`, not from a second walk.
+- **DEC-3** A practice moves from one style to another only where a recorded failure asks for it. Because: the owner's minimum-necessary rule. So: the candidates of `inputs/qa.md` Q3 with no failure are listed at close as not done.
+- **DEC-4** Architecture records are current after each delivered change, through the statuses of `living-specification`. Because: the owner asked for incremental upkeep. So: no second record method and no new document.
+- **DEC-5** Speed is measured as elapsed time and operations, as `low-code-realisation` measures them. Because: two measures of one thing drift. So: the walk cites that definition.
+- **DEC-6** Each fix lands in the skill that owns the step; no new skill or agent. Because: a fact has one home.
+
+## Rabbit-holes
+
+- **"Pleasant" has no measure of its own.** Repeated questions and unclear next steps stand in for it.
+- **One walk is not proof for every application.** It proves the joins between phases.
+- **What the predecessors leave.** Their skills are read at the start of delivery, not assumed here.
+- **The size of the fixes is unknown until the walk.** If they outgrow `LARGE`, the EPIC is re-shaped.
+
+## No-gos
+
+- No hosting or backups of the platforms, no live data migration, no hand-over of a low-code part to a second repository.
+- No engineered realisation running unattended beneath a business user's session.
+- No new development style, prototype medium or platform.
+- No new skill, agent, record class or document kind.
+- No change to a gate's approvals or to the assurance tiers.
+- No fix for a break that was not recorded.
+
+---
+
+## What Changes
+
+- A recorded walk before and after (DEC-1, DEC-2).
+- Fixes in the owning skills, named by the walk; likely `development-style`, `product-discovery`, `architecture` and `platform-realisation` (DEC-6).
+
+## Capabilities
+
+### New Capabilities
+
+### Modified Capabilities
+- `development-styles`: what carries over at a promotion, and record upkeep along a style's path.
+
+## Impact
+
+- Edits files both predecessors edit, so delivery starts after them.
+- The delta spec holds the two outcomes known now; it is completed with the PLAN, once the walk names the breaks.
