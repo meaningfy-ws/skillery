@@ -3,8 +3,10 @@
 Each test runs the repository's Makefile in a temporary tree holding the copied component, the
 schema and the template scripts, so no test writes into the checkout.
 """
+import shlex
 import shutil
 import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -29,7 +31,11 @@ def repo(tmp_path: Path) -> Path:
     for folder in ("architecture", SCHEMA, SCRIPTS):
         shutil.copytree(ROOT / folder, tmp_path / folder)
     (tmp_path / "openspec" / "changes").mkdir(parents=True)
-    (tmp_path / ".venv").symlink_to((ROOT / ".venv").resolve())
+    # the targets source .venv/bin/activate: a stub putting the interpreter under test first on
+    # PATH, so no repository .venv is needed (CI runs pytest before it creates one)
+    activate = tmp_path / ".venv" / "bin" / "activate"
+    activate.parent.mkdir(parents=True)
+    activate.write_text(f'PATH={shlex.quote(str(Path(sys.executable).parent))}:"$PATH"\n', encoding="utf-8")
     return tmp_path
 
 
