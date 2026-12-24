@@ -5,7 +5,9 @@ How a person reviews where agent-session time and cost went: the `session-retros
 two scripts read the local Claude Code transcripts, take phase and stage from the lead's mark lines
 and round outcomes from result lines, keep private text out of repositories, and warn when the
 transcript format drifts. Created by the change `delivery-retrospective` (archived 2026-11-16).
+
 ## Requirements
+
 ### Requirement: A skill holds the review scripts
 The skill `session-retrospective` SHALL hold `session_digest.py` and `epic_report.py` in its
 `scripts/` folder and SHALL say how to run a review over the local Claude Code transcripts and how
@@ -260,3 +262,18 @@ with exit 2, naming it (DEC-8).
 - **WHEN** an evidence file repeats a result line whose epic, stage, role and lens a transcript round already has
 - **THEN** the report counts the round once and adds nothing for the file's line
 
+### Requirement: The report writes a time table per EPIC, stage and role
+
+`epic_report.py` SHALL write `time.tsv` with one row per EPIC, phase with role, and stage, giving the
+hours of model time, tool time, waiting on a question and idle before a prompt. An EPIC SHALL have
+one id in it, whatever folder its sessions ran in and whether its id carries an archive date.
+
+#### Scenario: One EPIC seen under two folders and a dated id
+
+- **WHEN** the digest holds events of one EPIC from two repository names, one under its dated archive id
+- **THEN** `time.tsv` holds them under the one undated id
+
+#### Scenario: Time is split by kind
+
+- **WHEN** a stage holds a model call, a Bash call, a question and a prompt after a gap
+- **THEN** its row gives each duration in its own column
