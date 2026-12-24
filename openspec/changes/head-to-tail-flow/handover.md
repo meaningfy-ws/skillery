@@ -1,19 +1,19 @@
-# Hand-over: head-to-tail-flow, after stage 1
+# Hand-over: head-to-tail-flow, after stage 2
 
 ## Done
-Stage 1, PR #992 (merged by the merge command after this note).
-Merged PRs of this EPIC: #983, #992.
+Stage 2, PR #998 (merged by the merge command after this note).
+Merged PRs of this EPIC: #983, #992, #998.
 
 ## Decided since the PLAN
-none (evidence/decisions-log.md, Delivery decisions).
+D-10 to D-21 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Both predecessors are archived on `develop` (`low-code-realisation`, and `prototype-first-workflow` by PR #990); the pinned commit must list both `openspec/changes/archive/*-<id>` folders.
-Read first: tasks.md §2, the design.md decisions task 2.1 cites, evidence/cases.md.
-For the 2.1 brief (stage 1 checker's note): design.md has the operator send two fixed nudges at a stop (the breaks decision), and `cases.md` does not carry them; the brief says who sends them, and `cases.md` stays unchanged.
+Stage 3, task 3.1. Read first: tasks.md §3, evidence/breaks.md, the design.md decisions the task cites, D-16 to D-21.
+The tasks run in order: 3.8 fits its size limit only after 3.6. A new line in the decisions log starts `<date> · D-n ·`, or `check-handover.py` refuses the note. Issue #999 holds the review findings left open; its W6 bears on 3.7, its W3 on 4.1.
+For stage 4 (second walk): keep `~/walks/head-to-tail/` with the baseline and the CLI binary `claude-2.1.358`; use the same settings as the baseline (D-11, D-12). The baseline ran on a loaded machine (D-14), so its elapsed times are disturbed. The low-code trial has not run (D-15).
 
 ## Prompt
-On feature/head-to-tail-flow: Start on opus (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/head-to-tail-flow from handover.md.
+On feature/head-to-tail-flow: Start on opus (guardrails §5). Act as the team lead. Deliver stage 3 of openspec/changes/head-to-tail-flow from handover.md.
