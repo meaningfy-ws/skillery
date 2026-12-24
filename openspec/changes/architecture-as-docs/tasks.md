@@ -77,7 +77,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `architecture/` (copy of `skills/project-setup/assets/templates/architecture/`), `tools/repo_lint/lint.py`
   Steps: copy; fill the placeholders with `Skillery` and `skillery`; write `version: ~` unquoted in `architecture/antora.yml`; add `architecture` to `TOP_LEVEL_FOLDERS`.
   Keep: the template. Done when: `make lint` passes.
-- [ ] 3.2 Add the check targets · D-5 · DEC-15 · small 25
+- [x] 3.2 Add the check targets · D-5 · DEC-15 · small 25
   Files: `Makefile`, `tests/test_architecture_targets.py`, `.gitignore`
   Steps: tests first (each target exits 0 on the copied component; `check-records` exits 1 on an unknown relation and on a `present` row whose reader is not listed; `check-specs` exits 1 on a use case edited after projection; `test_projection_leaves_foreign_specs`); add `check-records`, `page-read`, `records-rdf`, `check-specs`, `specs-project` calling the template scripts with `.venv`'s Python (arguments: spike 6); `check-records` joins `validate`; ignore `build/`.
   Keep: no `QUALITY_VERSION`; `page-read` outside `validate`. Done when: the tests pass.
@@ -89,7 +89,7 @@ files and unchanged template copies do not count towards a task's three files. `
   Files: `architecture/modules/architecture/examples/drivers.csv`
   Steps: one `draft` row per driver found in D-14's sources, `source` naming the file.
   Keep: no driver without a source. Done when: `make check-records` passes.
-- [ ] 3.5 List the decision candidates · D-14 · DEC-16
+- [x] 3.5 List the decision candidates · D-14 · DEC-16
   Files: `evidence/decision-candidates.md`
   Steps: per archived change whose `DEC-` still shapes the catalogue, one line: change, id, the decision in its words, C4 level. The lead shows the list to the owner once, at the stage's start.
   Keep: no decision reworded. Done when: the owner has marked which become records.

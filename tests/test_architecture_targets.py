@@ -1,0 +1,129 @@
+"""The architecture Make targets (change architecture-as-docs, task 3.2, D-5, DEC-15).
+
+Each test runs the repository's Makefile in a temporary tree holding the copied component, the
+schema and the template scripts, so no test writes into the checkout.
+"""
+import shutil
+import subprocess
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+SCRIPTS = "skills/project-setup/assets/templates/quality"
+SCHEMA = "quality/architecture-records"
+EXAMPLES = "architecture/modules/architecture/examples"
+READER = "A Reader"
+USE_CASE = """### Requirement: UC-W1 Read a skill
+The system SHALL show a skill.
+
+#### Scenario: UC-W1.MS the skill is shown
+- **WHEN** a person asks
+- **THEN** the skill is shown
+"""
+
+
+@pytest.fixture
+def repo(tmp_path: Path) -> Path:
+    shutil.copy(ROOT / "Makefile", tmp_path)
+    for folder in ("architecture", SCHEMA, SCRIPTS):
+        shutil.copytree(ROOT / folder, tmp_path / folder)
+    (tmp_path / "openspec" / "changes").mkdir(parents=True)
+    (tmp_path / ".venv").symlink_to((ROOT / ".venv").resolve())
+    return tmp_path
+
+
+def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
+    return subprocess.run(["make", "--no-print-directory", *args], cwd=repo, capture_output=True, text=True)
+
+
+def output(run: subprocess.CompletedProcess) -> str:
+    return run.stdout + run.stderr
+
+
+def edit(path: Path, old: str, new: str) -> None:
+    text = path.read_text(encoding="utf-8")
+    assert old in text
+    path.write_text(text.replace(old, new), encoding="utf-8")
+
+
+def add_use_case(repo: Path) -> Path:
+    use_case = repo / "architecture" / "use-cases" / "read-a-skill" / "spec.md"
+    use_case.parent.mkdir(parents=True)
+    use_case.write_text(USE_CASE, encoding="utf-8")
+    (repo / EXAMPLES / "use-cases.csv").write_text(
+        "id,title,status,file\nUC-W1,Read a skill,draft,architecture/use-cases/read-a-skill/spec.md\n",
+        encoding="utf-8")
+    return use_case
+
+
+@pytest.mark.parametrize("target", ["check-records", "records-rdf", "check-specs", "specs-project"])
+def test_target_passes_on_the_copied_component(repo, target):
+    run = make(repo, target)
+
+    assert run.returncode == 0, output(run)
+
+
+def test_records_rdf_writes_the_turtle_under_build(repo):
+    make(repo, "records-rdf")
+
+    assert "ADR-0001" in (repo / "build" / "architecture.ttl").read_text(encoding="utf-8")
+
+
+def test_page_read_records_a_listed_reader(repo):
+    (repo / "architecture" / "readers.txt").write_text(f"{READER}\n", encoding="utf-8")
+
+    run = make(repo, "page-read", f"READER={READER}")
+
+    assert run.returncode == 0, output(run)
+    assert READER in (repo / "openspec" / "architecture-read-back.txt").read_text(encoding="utf-8")
+
+
+def test_check_records_fails_unknown_relation(repo):
+    edit(repo / EXAMPLES / "drivers.csv", "ADR-0001", "ADR-9999")
+
+    run = make(repo, "check-records")
+
+    # make reports the script's status 1 as "Error 1"
+    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert "cites ADR-9999" in run.stdout
+
+
+def test_present_row_needs_listed_reader(repo):
+    edit(repo / EXAMPLES / "decisions.csv", "draft,,,,", "present,,Nobody,2026-12-24,")
+
+    run = make(repo, "check-records")
+
+    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert "Nobody is not on readers.txt" in run.stdout
+
+
+def test_check_specs_fails_stale_projection(repo):
+    use_case = add_use_case(repo)
+    assert make(repo, "specs-project").returncode == 0
+    assert make(repo, "check-specs").returncode == 0
+    edit(use_case, "show a skill", "list a skill")
+
+    run = make(repo, "check-specs")
+
+    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert "stale" in run.stdout
+
+
+def test_projection_leaves_foreign_specs(repo):
+    add_use_case(repo)
+    foreign = repo / "openspec" / "specs" / "other" / "spec.md"
+    foreign.parent.mkdir(parents=True)
+    foreign.write_text("# other\n", encoding="utf-8")
+
+    run = make(repo, "specs-project")
+
+    assert run.returncode == 0, output(run)
+    assert foreign.read_text(encoding="utf-8") == "# other\n"
+
+
+def test_validate_checks_the_records_and_never_records_a_reading():
+    run = make(ROOT, "--dry-run", "validate")
+
+    assert "check_records.py" in run.stdout
+    assert "--record" not in run.stdout

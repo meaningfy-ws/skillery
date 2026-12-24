@@ -1,6 +1,6 @@
 # Decision candidates (task 3.5)
 
-Mark the numbers that become decision records. `*` = recommended; recommended lines come first under each heading.
+Marked by the owner on 2026-12-24: all 38 become decision records (D-34). `*` = recommended; recommended lines come first under each heading.
 
 **Read:** 109 archived change folders, 108 of them with `DEC-` entries, about 1,300 entries. I scanned the opening line of each in `proposal.md`, `design.md` and `EPIC.md`, and read the listed ones further. Currency was checked against the repository for the main points only, not line by line.
 
