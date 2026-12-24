@@ -10,7 +10,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
   Steps: the case first, neutral, naming no style, in its own commit; then one engineered run to a
   running application and one `low-code` run to its stop, each counted as D-11.
   Keep: the case unchanged afterwards. Done when: two rows exist before any `PS` file.
-- [ ] 1.2 Add disposable instances and the fixtures · D-5 · D-12
+- [x] 1.2 Add disposable instances and the fixtures · D-5 · D-12
   Files: `tests/platform/compose.yaml`, `tests/platform/fixtures.py`, `Makefile`
   Steps: two instances of each platform, pinned versions, throwaway secrets from the environment;
   `fixtures.py` builds D-5's wired fixture on A; target `platform-roundtrip` (runs 3.4's check).
@@ -125,7 +125,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 ## Roadmap
 
 - [ ] 1.1
-- [ ] 1.2
+- [x] 1.2
 - [ ] 1.3
 - [ ] 1.4
 - [ ] 1.5
