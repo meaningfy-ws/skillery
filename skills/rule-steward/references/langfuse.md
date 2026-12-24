@@ -7,14 +7,15 @@ capture. The Langfuse deployment itself is specified in
 
 ## Settings
 
+Set on the owner's machine, never in git (a shell profile or the CLI's environment settings).
 `stats` reads `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`. How to set them,
 what a trace carries, the tag variable and the known limits are in the skillery repository's
 `docs/modules/ROOT/pages/environment/langfuse-setup.adoc`.
 
 `stats` calls `GET /api/public/v2/observations` with these keys (HTTP basic authentication), asking
 for the `io` field group and following `meta.cursor` page by page across the window. Why this
-endpoint: the setup page's *Known limits* (`events_only` servers); `/api/public/observations` answers
-404 there. A missing variable, an HTTP error or no answer exits 3 and
+endpoint: the setup page's *Known limits* (`events_only` servers); on an `events_only` server,
+`/api/public/observations` answers 404. A missing variable, an HTTP error or no answer exits 3 and
 names the problem.
 
 ## How events are found
