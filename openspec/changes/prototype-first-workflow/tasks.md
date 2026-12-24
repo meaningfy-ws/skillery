@@ -35,7 +35,7 @@
 
 ## 4. Proof
 
-- [ ] 4.1 Run the case on the changed skills · DEC-6
+- [x] 4.1 Run the case on the changed skills · DEC-6
   Files: `openspec/changes/prototype-first-workflow/evidence/trial.md`
   Steps: rerun `evidence/case.md` unchanged with the branch's bundles; record the measures beside the baseline; run the check on the drafted model; the owner runs the scenarios of `evidence/draft.feature`, reading the diagram where they work.
   Keep: the case as committed. Done when: no element lacks a source, the stated need is recorded, no term was asked one by one, the diagram showed the correction, and `make validate` is green.
@@ -48,7 +48,7 @@
 - [x] 3.2
 - [x] 3.3
 - [x] 3.4
-- [ ] 4.1
+- [x] 4.1
 
 ## Verification
 
