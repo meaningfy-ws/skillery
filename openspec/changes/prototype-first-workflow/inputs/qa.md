@@ -52,6 +52,26 @@ to decide and report the choice. **The four answers below are the planner's, not
   the EPIC is closed with no change.
 - → DEC-6
 
+## Round 1, the owner's answers (2026-12-24, after the first plan; they decide)
+
+Relayed by the lead. Words in quotes are the owner's own.
+
+## Q: What are the draft architecture requirements?
+- Answer: A, use cases plus drivers, as the planner had assumed.
+- → DEC-1
+
+## Q: What does the business user see of the model?
+- Answer: B, "Also a diagram of the model, to correct in the session", besides plain-words terms and
+  example records. This replaces the planner's answer.
+- → DEC-2
+
+## Q: A separate EPIC?
+- Answer: A, separate, after `one-session-discovery` is archived.
+
+## Q: Which failure record?
+- Answer: A, a baseline run on 5.2.0 as the first task.
+- → DEC-6
+
 ## Test scenarios and invariants
 
 The owner gave no edge cases ("stay alert and vigilent. Cannot name one now"). The invariants are the

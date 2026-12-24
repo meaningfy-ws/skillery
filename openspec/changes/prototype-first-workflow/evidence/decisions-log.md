@@ -5,4 +5,8 @@
 - 2026-12-24 · round 1 · four questions decided by the planner, not the owner · the lead stopped without answering and told the planner to decide
 - 2026-12-24 · appetite · MEDIUM, not the SMALL proposed in the round · DEC-3 adds a check with tests
 - 2026-12-24 · roadmap · the `one-session-discovery` row copied verbatim from its planner's uncommitted edit · the dependency edge needs the id
-- 2026-12-24 · closing round · open · RISK-1 to RISK-4 and DEC-1 to DEC-6 await the owner
+- 2026-12-24 · round 1 · the owner answered all four questions; DEC-1 and DEC-6 confirmed · owner's answers decide
+- 2026-12-24 · DEC-2 · was "plain words and example records, never a diagram or LinkML"; now the person also sees and corrects a diagram of the model · owner's answer B to Q2
+- 2026-12-24 · PLAN · the draft now sits in a scratch folder until the go, and quotes come from a words file, not the story file · `one-session-discovery` writes nothing before the go and puts the agent's claims in the story file
+- 2026-12-24 · DEC-6 · baseline on the released 5.2.0, not on `develop` · owner's answer A to Q4
+- 2026-12-24 · closing round · open · DEC-3, DEC-4, DEC-5, where the diagram is seen, and RISK-1 to RISK-6 await the owner
