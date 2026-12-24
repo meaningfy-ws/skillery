@@ -69,7 +69,7 @@ a root folder.
   Steps: test first: the seed holds `## Fate decision` with D-6's fields and the body no longer asks
   "delete `prototype/`, or keep it"; then steps 4.1 to 4.6 per D-6.
   Keep: one seed form; the prototype loop. Done when: the tests pass.
-- [ ] 3.3 Scope P-0013 · D-7 · DEC-9 · small 0
+- [x] 3.3 Scope P-0013 · D-7 · DEC-9 · small 0
   Files: `docs/rules/P-0013 *.md`
   Steps: `rules.py update`, never a hand edit; `rules.py lint`.
   Keep: `do`, strength. Done when: `load --activity coding` prints it and lint adds no error.
