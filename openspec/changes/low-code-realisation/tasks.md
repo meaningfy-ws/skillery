@@ -140,7 +140,7 @@ Impact: every code file is new; no indexed symbol changes. One PR per stage. `PS
 - [x] 2.3
 - [x] 2.4
 - [x] 2.5
-- [ ] 3.1
+- [x] 3.1
 - [x] 3.2
 - [x] 3.3
 - [ ] 3.4
