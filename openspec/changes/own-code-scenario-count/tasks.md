@@ -31,7 +31,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: 1. Add the rule of D-2 with its examples. 2. Add the table from ROWS and TOTAL. 3. Run CHECK-3 and compare TOTAL's last number with COUNT's number of lines.
   Reuses: `EV/scenarios.tsv`.
   Keep: no number typed by hand. Done when: CHECK-3 prints nothing and the two numbers are equal.
-- [ ] 1.6 Have the sample read a second time · D-4 · DEC-3 · small 0
+- [x] 1.6 Have the sample read a second time · D-4 · DEC-3 · small 0
   Files: `EV/second-reading.tsv`, `EV/feature-sorting.md`, `EV/scenarios.tsv`
   Steps: 1. Print the sample. 2. Brief one read-only subagent with D-2's text and the sample's paths and lines. 3. Save its answer and count the agreeing lines. 4. Below nine in ten, do D-4's one repeat, then CHECK-1 to CHECK-3 again. 5. Write the result or results under the table.
   Reuses: `EV/scenarios.tsv`.

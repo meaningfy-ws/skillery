@@ -110,3 +110,17 @@ scenario. `of which proved`: `code` scenarios with a `Proved by` comment directl
 | tests/manual/roadmap-page.feature | 0 | 0 | 0 | 4 | 4 |
 | tests/manual/strict-typing.feature | 0 | 0 | 0 | 6 | 6 |
 | total | 126 | 92 | 308 | 189 | 623 |
+
+## The second reading
+
+The sample of D-4: every 15th line of `scenarios.tsv` whose class is not `manual`, 28 lines. One
+read-only subagent got the rule above with its examples and the 28 paths and lines, not the
+classes, and was told to open no file under `openspec/`. Its answer is `second-reading.tsv`.
+
+Result, 2026-12-26: 28 of 28 classes agree (22 `agent`, 6 `code`), by the `grep -c` of D-4. The
+threshold is nine in ten, 26 of 28: passed at the first reading, so no repeat was run and
+`scenarios.tsv` was not changed.
+
+The reader named a doubt on nine of the 28 and settled each as the sorter did. Five of the nine are
+the case of the second delivery decision in `decisions-log.md`: an agent or a session runs a command
+or writes a file, and a hook or a command answers.
