@@ -154,6 +154,9 @@ initiatives:
         summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
         starts_after: [own-code-repository-tools]
         appetite: LARGE
+      - id: own-code-tests
+        summary: "The existing test files leave the Ruff list of `own-code-gate`, by rule family, with no test deleted, skipped or weakened; split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: [own-code-gate]
   - id: development-lifecycles
     title: A development style per project
     group: normal
