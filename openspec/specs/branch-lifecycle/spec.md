@@ -115,18 +115,7 @@ SHALL be skillery's Orca repo setup hook.
 A session SHALL take the worktree claim before its first write and release it at its end. The claim
 SHALL record its kind and an optional task (`take stage --task 2.1`), and `show --json` SHALL print
 it as JSON. A live claim held by another session SHALL stop the taker with one line naming the
-holder (`branch-discipline` DEC-13, DEC-7, D-2). The claim SHALL record the session id the runtime
-gives, and that session SHALL be able to release it in a later turn, under another process. On Linux a
-claim whose process has ended SHALL stay live while another agent process of its session, or one working
-in its worktree or a task worktree of it, runs on the host.
-
-#### Scenario: A release in a later turn
-- **WHEN** a session takes the claim, its process ends, and it runs `release` under a new process
-- **THEN** the claim is released, and another session's `release` with the same holder string is refused
-
-#### Scenario: A lead hands off to a worker
-- **WHEN** the holder's process has ended and a worker's process runs in the worktree
-- **THEN** another session's take is refused, and after the worker ends the claim is dead
+holder (`branch-discipline` DEC-13, DEC-7, D-2).
 
 #### Scenario: A claim records its task
 - **WHEN** a session runs `take stage --task 2.1` on a free worktree and then `show --json`
@@ -155,6 +144,20 @@ in its worktree or a task worktree of it, runs on the host.
 #### Scenario: Close-out over a live claim
 - **WHEN** the close-out of `x` runs while another session holds the claim on worktree `x`
 - **THEN** it deletes nothing and names the holder
+
+### Requirement: A claim outlives the process that took it
+The claim SHALL record the session id the runtime gives, and that session SHALL be able to release it
+in a later turn, under another process. On Linux a claim whose process has ended SHALL stay live while
+another agent process of its session, or one working in its worktree or a task worktree of it, runs on
+the host.
+
+#### Scenario: A release in a later turn
+- **WHEN** a session takes the claim, its process ends, and it runs `release` under a new process
+- **THEN** the claim is released, and another session's `release` with the same holder string is refused
+
+#### Scenario: A lead hands off to a worker
+- **WHEN** the holder's process has ended and a worker's process runs in the worktree
+- **THEN** another session's take is refused, and after the worker ends the claim is dead
 
 ### Requirement: A dead plan or stage claim is taken over only over a clean tree
 For kinds `plan` and `stage`, a dead holder's claim SHALL be taken over only over a clean tree,
