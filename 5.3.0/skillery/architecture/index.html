@@ -1,0 +1,2407 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Skillery architecture :: Skillery</title>
+    <link rel="prev" href="../development/workflows.html">
+    <link rel="next" href="artefacts.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Technical</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/low-code.html">Build a low-code application with the agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Business and operations</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/engineering-standards/index.html">Engineering standards</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/use-case-gap-map.html">Use case gap map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item is-current-page" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="catalogue-map.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../use-cases/index.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Skillery</a></li>
+    <li><a href="index.html">Architecture</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Skillery architecture</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Scope: the catalogue as built. Change: <code>openspec/changes/archive/2026-12-24-architecture-as-docs</code>.</p>
+</div>
+<div class="paragraph">
+<p>This is an <em>explanation</em> page: it builds understanding of how <strong>Skillery</strong> is shaped and why.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="1-summary"><a class="anchor" href="#1-summary"></a>1. Summary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Skillery is a curated, self-validating catalogue of agent skills, thin agents, methodology and
+standards docs, and binding templates, and it runs on Claude Code. Each bundle is defined once, in
+<code>bundles.yaml</code> (<a href="decisions/adr-0002-single-bundle-definition.html" class="xref page">ADR-0002</a>). Skills carry the
+knowledge and agents stay thin (<a href="decisions/adr-0010-thin-agents.html" class="xref page">ADR-0010</a>).</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="2-scope"><a class="anchor" href="#2-scope"></a>2. Scope</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><strong>In scope</strong>: the parts of the catalogue described under <a href="#the-model">The model</a>, installed as bundles
+by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
+</div>
+<div class="paragraph">
+<p><strong>Out of scope</strong>: distribution for the other CLI, which is retired.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="3-stakeholders"><a class="anchor" href="#3-stakeholders"></a>3. Stakeholders</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">expectation</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SH-1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Technical reader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against DEC-3 of architecture-as-docs; a role that no command can check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A labelled group for technical bundles on the one site.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SH-2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Business reader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against DEC-3 of architecture-as-docs; a role that no command can check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A labelled group for business bundles on the one site.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">SH-3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Maintainer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against the D-14 sources of architecture-as-docs; a role that no command can check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One site to keep up, not two.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="4-architecture-drivers"><a class="anchor" href="#4-architecture-drivers"></a>4. Architecture drivers</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3333%;">
+<col style="width: 8.3337%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">source</th>
+<th class="tableblock halign-left valign-top">shapes</th>
+<th class="tableblock halign-left valign-top">owned_by</th>
+<th class="tableblock halign-left valign-top">priority</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A fact belongs to one skill and lives nowhere else.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Semantic de-duplication is assisted-manual (a candidate report + a single-authority sign-off matrix), not fully automated.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0006 ADR-0028</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AGENTS.md</code> canonical, <code>CLAUDE.md</code> a thin pointer.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make lint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0004</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Strict YAML frontmatter.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make lint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0004</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CLI-agnostic skill bodies.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source states it as enforced and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0004</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One <code>VERSION</code> and one <code>bundles.yaml</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source states it as enforced and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0002 ADR-0004</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installs come only from the <code>releases</code> branch.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source states it as enforced and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0005</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">No skill or agent is written or changed without a recorded failure case.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A description change ships a positive and a near-miss probe; a behavioural agent change ships a Gherkin scenario in <code>tests/features/</code>.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Docs in the change: user docs and a CHANGELOG line.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">AGENTS.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0001</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every artifact is exactly one of six types, and that decides its home.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">docs/modules/ROOT/pages/development/governance.adoc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0011 ADR-0012</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-12</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An agent carries no knowledge.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names a check for the agent template (<code>agent_conformance</code>), none for this rule as a whole.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">docs/modules/ROOT/pages/development/governance.adoc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0010</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External skills are referenced, not vendored; an adopted copy carries a provenance note and a review.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The validator cannot detect drift in external skills.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">docs/modules/ROOT/pages/development/governance.adoc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0013</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A mod observes and points: no rule text, threshold or phase list is written into a mod.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">docs/modules/ROOT/pages/development/governance.adoc</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0011</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-15</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A requirement has an id in the catalogue; a doc or a check cites the id and never restates the rule.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source names no check for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">docs/modules/ROOT/pages/development/governance.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each use case the catalogue serves is described in one file, with a generated gap map.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source Purpose names no check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openspec/specs/catalogue-architecture/spec.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0009</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-17</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Foundation skills instead of cross-skill paths.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source Purpose names no check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openspec/specs/catalogue-architecture/spec.md</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Documentation is entered through three doors (Install, Use, Develop).</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source Purpose names no check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openspec/specs/catalogue-architecture/spec.md</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every skill and agent declares its facets from one vocabulary file.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make lint</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openspec/specs/catalogue-model/spec.md</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DR-20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The catalogue describes itself: the bundles each bundle requires, the generated catalogue map and the documentation register.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source Purpose names no check.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">openspec/specs/catalogue-model/spec.md</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0008</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="5-context-c4-level-1"><a class="anchor" href="#5-context-c4-level-1"></a>5. Context (C4 level 1)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This view is not written yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="6-containers-c4-level-2"><a class="anchor" href="#6-containers-c4-level-2"></a>6. Containers (C4 level 2)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This view is not written yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="7-components-c4-level-3"><a class="anchor" href="#7-components-c4-level-3"></a>7. Components (C4 level 3)</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This view is not written yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="8-key-flows"><a class="anchor" href="#8-key-flows"></a>8. Key flows</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>This section is not written yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="9-deployment"><a class="anchor" href="#9-deployment"></a>9. Deployment</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 1. Nodes</caption>
+<colgroup>
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1111%;">
+<col style="width: 11.1112%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">environment</th>
+</tr>
+</thead>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 2. Components and the nodes they run on</caption>
+<colgroup>
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.091%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">package</th>
+<th class="tableblock halign-left valign-top">depends_on</th>
+<th class="tableblock halign-left valign-top">runs_on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-core holds the cross-cutting basics everyone installs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-consulting holds the advisory role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-sales holds the commercial role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-architecture holds the design and modelling role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-building holds the delivery and developer role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-4</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-devops holds the operations role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-legal holds the legal role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">vault-assistant holds the workflow for people who keep a personal Obsidian vault.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-navigator holds the hooks that keep Claude Code on the workflow.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="10-decisions"><a class="anchor" href="#10-decisions"></a>10. Decisions</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.091%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">level</th>
+<th class="tableblock halign-left valign-top">file</th>
+<th class="tableblock halign-left valign-top">supersedes</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0001</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Record architecture decisions</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every decision has a page under pages/decisions/ and a row here.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0001-record-architecture-decisions.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0002</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One bundle definition</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0002-single-bundle-definition.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0003</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Bundles follow activities</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0003-bundles-follow-activities.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0004</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Four neutral habits stay enforced</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0004-four-neutral-habits.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0005</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Only released items are installable</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0005-only-released-items-installable.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0006</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Skills are never copied</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0006-skills-never-copied.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0007</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One bundle per agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0007-one-bundle-per-agent.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0008</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Core requires nothing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0008-core-requires-nothing.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0009</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every skill and agent serves a use case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The source says the validator checks it and names no command.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0009-every-item-serves-a-use-case.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0010</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thin agents, thick skills</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0010-thin-agents.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0011</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mod is an artifact type</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0011-mod-artifact-type.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0012</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Checks live in quality/</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0012-quality-folder.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0013</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">External skills complement skillery</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0013-external-skills-complement.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0014</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A Meaningfy preference wins</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0014-meaningfy-preference-wins.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0015</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One job per agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0015-one-job-per-agent.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0016</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Three agent types</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0016-three-agent-types.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0017</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Four skill types</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0017-four-skill-types.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0018</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A size budget per skill</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0018-skill-size-budget.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0019</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Loose by default, strict opt-in</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0019-loose-by-default.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0020</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One skill owns delivery</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0020-epic-delivery-owns-delivery.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0021</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Local gates are the merge gate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0021-local-gates-merge.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0022</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What a test is</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0022-what-a-test-is.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0023</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One session per stage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0023-one-session-per-stage.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0024</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Subagents start fresh</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0024-fresh-subagents.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0025</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Three review lenses</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0025-three-review-lenses.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0026</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Each EPIC on its own branch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0026-epic-on-own-branch.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0027</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">roadmap.yaml is the order of record</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0027-roadmap-order-of-record.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0028</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every fact has one source</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0028-one-source-per-fact.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0029</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Fields of a record row</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0029-record-row-fields.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0030</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rule store follows the work</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0030-rule-store-follows-work.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0031</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Rule approval rhythm</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0031-rule-approval-rhythm.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0032</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Project state lives in the repository</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0032-project-state-in-spine.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0033</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An assurance-profile skill</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0033-assurance-profile-skill.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0034</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Practice here, instance in the repositories</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0034-practice-here-instance-in-repos.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0035</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sales method, never CRM data</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0035-method-not-crm-data.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0036</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The vault carries the person</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0036-vault-carries-the-person.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0037</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Company memory is read only from a vault</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0037-company-memory-read-only.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0038</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Only presale is free</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0038-only-presale-is-free.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ADR-0039</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Package template, never prices</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The record quotes the archived decision and names no command for it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">L1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">decisions/adr-0039-package-template-without-prices.adoc</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><strong>Open questions:</strong> not written yet.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="11-risks-debts-and-threats"><a class="anchor" href="#11-risks-debts-and-threats"></a>11. Risks, debts and threats</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 3. Risks, debts and threats, priority 1 first</caption>
+<colgroup>
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6923%;">
+<col style="width: 7.6924%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">kind</th>
+<th class="tableblock halign-left valign-top">priority</th>
+<th class="tableblock halign-left valign-top">measure</th>
+<th class="tableblock halign-left valign-top">concerns</th>
+<th class="tableblock halign-left valign-top">mitigated_by</th>
+</tr>
+</thead>
+</table>
+<table class="tableblock frame-all grid-all stretch">
+<caption class="title">Table 4. Contracts and the rules that guard them</caption>
+<colgroup>
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+<col style="width: 10%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">file</th>
+<th class="tableblock halign-left valign-top">guarded_by</th>
+</tr>
+</thead>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="12-cross-cutting-rules"><a class="anchor" href="#12-cross-cutting-rules"></a>12. Cross-cutting rules</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+<col style="width: 12.5%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+</tr>
+</thead>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-catalogue"><a class="anchor" href="#the-catalogue"></a>The catalogue</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>What the catalogue is made of, where each part lives, and where it is going. The model is the
+owner&#8217;s revision 2 (2026-10-27) from the
+<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md"><code>restructure-and-evaluate-catalogue</code></a>
+EPIC. The live gap map is <a href="../development/use-case-gap-map.html" class="xref page">the use case gap map</a>, and what each bundle holds is in the <a href="catalogue-map.html" class="xref page">catalogue map</a>; this page explains the parts behind them.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-model"><a class="anchor" href="#the-model"></a>The model</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The class view&#8217;s source is <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/docs/modules/ROOT/images/development/catalogue-architecture.class.puml"><code>catalogue-architecture.class.puml</code></a>
+(PlantUML; GitHub does not render it, so a rendered SVG is committed to
+<code>docs/modules/ROOT/images/development/</code> by hand whenever the source changes). It has six lanes: <strong>distribution</strong> (what gets installed), <strong>knowledge</strong> (what agents
+know), <strong>action</strong> (what agents do and where), <strong>external</strong> (what it relies on), <strong>intent</strong> (why it
+exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
+</div>
+<div class="imageblock">
+<div class="content">
+<img src="../_images/development/catalogue-architecture.class.svg" alt="The catalogue&#8217;s conceptual model, class view, revision 2">
+</div>
+</div>
+<div class="paragraph">
+<p>The model has no machine-readable source. The files below are the truth; the picture names them.</p>
+</div>
+<div class="sect2">
+<h3 id="where-each-class-lives"><a class="anchor" href="#where-each-class-lives"></a>Where each class lives</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Lane</th>
+<th class="tableblock halign-left valign-top">Class</th>
+<th class="tableblock halign-left valign-top">Held by</th>
+<th class="tableblock halign-left valign-top">Checked by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Catalogue</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/VERSION"><code>VERSION</code></a>, rendered into <code>.claude-plugin/marketplace.json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code> (version sync)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Bundle</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a>, rendered by <code>make bundles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code>, <code>bundle_requirements</code>, <code>expected_bundle_membership</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Binding</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/AGENTS.md"><code>AGENTS.md</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/CLAUDE.md"><code>CLAUDE.md</code></a>, <code>project-setup&#8217;s agentic templates (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">`AGENTS.md.tmpl</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents_canonical_invariant</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ConfigItem</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hooks only: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a>; commands, rules and settings are planned (change <code>add-config-items</code>, later)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>hooks_inventory_shape</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">knowledge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Skill</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills/&lt;name&gt;/SKILL.md</code>, its <code>type</code> and five facets from <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/facets.yaml"><code>facets.yaml</code></a>; <code>kind</code> stays conceptual</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>frontmatter_*</code>, <code>facets_declared</code>, <code>boundary_section_present</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">knowledge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Resource</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">every other file in a skill folder (<code>references/</code>, <code>assets/</code>, <code>scripts/</code>); shared ones sit in a foundation skill such as <code>meaningfy-voice</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross_skill_paths</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">knowledge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ToolPolicy</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">an agent&#8217;s <code>tools</code> / <code>disallowedTools</code>; a skill&#8217;s optional <code>allowed-tools</code> (none declared today)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agent_conformance</code>, <code>frontmatter_keys</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">action</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Agent</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents/&lt;name&gt;.md</code>, written to <a href="../development/agent-template.html" class="xref page"><code>docs/development/agent-template.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agent_conformance</code>, <code>agent_bundle_membership</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">action</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>DispatchContract</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the dispatch section of each agent body</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agent_conformance</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">action</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Runtime</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">planned (change <code>extend-agent-template</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">external</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ExternalDependency</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">prose tables in <a href="../development/external-dependencies.html" class="xref page"><code>external-dependencies.md</code></a> and <a href="../environment/mcp-setup.html" class="xref page"><code>mcp-setup.md</code></a>; a structured register is planned (change <code>add-external-dependency-register</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">external</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>MemoryStore</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">planned (change <code>add-odoo-memory-skill</code> for Odoo; the others with the agent that needs them)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">intent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>UseCase</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases"><code>use-cases/</code></a>, one White use case per file; the views <a href="../use-cases/index.html" class="xref page">use cases</a> and <a href="../development/use-case-gap-map.html" class="xref page">gap map</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>use_case_catalogue</code>, the drift test of <code>make skill-inventory</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Test</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">probes <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>, trigger sets and eval cases in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/evals/README.md"><code>tests/evals/</code></a>, agent Gherkin in <code>tests/features/agents/</code>, lint checks in <code>tools/repo_lint/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Doc</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the register in <a href="../development/index.html#8-where-things-live" class="xref page">§8 of the method</a>; <code>door</code> lands with the README&#8217;s three doors</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>doc_register_complete</code>, <code>broken_links</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Change</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">an EPIC in <a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes"><code>openspec/changes/</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="areas-and-the-ai--domains"><a class="anchor" href="#areas-and-the-ai--domains"></a>Areas and the <code>ai-*</code> domains</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>area</code> facet says which part of Meaningfy&#8217;s work a skill, agent or use case serves.
+<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md"><code>define-ai-domains</code></a> organises the human docs into
+three domains. The two lists meet like this:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"><code>area</code></th>
+<th class="tableblock halign-left valign-top"><code>ai-*</code> domain</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ai-coding</code> (building)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ai-sales</code> (selling)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>consulting</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ai-consulting</code> (advising)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none yet; the nearest is <code>ai-coding</code> (delivery and operations)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>business</code>, <code>legal</code>, <code>design</code>, <code>personal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none; they serve the company and the owner, not a client process</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">every domain</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A domain is a client-facing process with its lifecycle, runbook and playbooks; an area is a tag. An
+area without a domain needs no domain doc until it has a process to describe.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="target-structure"><a class="anchor" href="#target-structure"></a>Target structure</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><em>Approved by the owner, 2026-10-26.</em> Bundles by activity, existing and planned. The
+re-bundling itself is the change <code>rebundle-by-activity</code>; moving a skill between bundles happens there,
+not here.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Bundle</th>
+<th class="tableblock halign-left valign-top">Areas</th>
+<th class="tableblock halign-left valign-top">Skills</th>
+<th class="tableblock halign-left valign-top">Agents</th>
+<th class="tableblock halign-left valign-top">Requires</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">sales</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">proposals and estimates; the five sales skills (operations, pipeline custody, accounts, qualification, conversations); the commercial chain</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposal-writer</code>, <code>sales-agent</code>; planned: <code>qualifier</code>, <code>offer-designer</code>, <code>demo-builder</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-consulting</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-devops</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">operations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">infrastructure operations, stack operations, service reliability, infrastructure security</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops-engineer</code>, <code>ops-watch</code>, <code>infra-reviewer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-consulting</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-legal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">legal</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">contract practice (the contract workflow)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lawyer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-business</code> <em>(planned)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">business</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">negotiation, internal communication</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">planned: <code>business-coach</code>, <code>negotiation-partner</code>, <code>internal-comms</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-consulting</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-design</code> <em>(planned)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">design</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">visual identity, diagram and slide styles</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">planned: <code>graphic-designer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="agent-roster"><a class="anchor" href="#agent-roster"></a>Agent roster</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><em>Approved by the owner, 2026-10-26; the built agents only.</em> One row per agent; <code>type</code> is the agent
+template&#8217;s (a thinking partner is a <code>lead</code> agent). The agents still to build are in
+<code>openspec/roadmap.yaml</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.6666%;">
+<col style="width: 16.667%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Agent</th>
+<th class="tableblock halign-left valign-top">Persona</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">Use cases</th>
+<th class="tableblock halign-left valign-top">Bundle</th>
+<th class="tableblock halign-left valign-top">Change</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planner</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vasile the planner</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-building</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists (lead since <code>named-workers-and-legal</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>team-lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Radu the team lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-building</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>named-workers-and-legal</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>implementer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ionut the implementer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-building</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>code-reviewer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mircea the reviewer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-building</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>release-manager</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nelu the release manager</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-building</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>named-workers-and-legal</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>technical-writer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Viorica the technical writer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>named-workers-and-legal</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>adversarial-reader</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Toma the adversarial reader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W7, UC-W8, UC-W16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-core</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>generic-task-test-profiles</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>system-architect</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ana the architect</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-architecture</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>conceptual-modeller</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Doina the modeller</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-architecture</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposal-writer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mariana the proposal writer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-agent</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Costel the sales agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">scheduled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">exists</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops-engineer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Sandu the devops engineer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-devops</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add-devops-bundle</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ops-watch</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Petrica the infra operator</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">scheduled</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-devops</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add-devops-bundle</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>infra-reviewer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lilia the infrastructure reviewer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">delegated</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-devops</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>add-devops-bundle</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lawyer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tolic the lawyer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lead</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UC-W16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-legal</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>named-workers-and-legal</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="roadmap"><a class="anchor" href="#roadmap"></a>Roadmap</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The changes still to build are listed in <code>openspec/roadmap.yaml</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="13-references"><a class="anchor" href="#13-references"></a>13. References</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/README.md"><code>README.md</code></a></p>
+</li>
+<li>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a></p>
+</li>
+<li>
+<p><a href="../use-cases/index.html" class="xref page">Use cases</a></p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../development/workflows.html">Meaningfy spine workflows &amp; profiles</a></span>
+  <span class="next"><a href="artefacts.html">Artefacts</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="250" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>
