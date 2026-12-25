@@ -3,7 +3,8 @@
 ``prepare_model.py <prototype.json> <output folder>``. ``prototype.json`` is
 ``{"schema": "<path>", "instances": [{"class": "<C>", "file": "<path>"}]}``, its paths relative to
 it; an empty ``schema`` means no model yet. Exit 1: an instance breaks the model. Exit 2: the step
-cannot run. After any failure the output folder is gone, so no gate reads old data.
+cannot run. The output folder is named ``generated``; any other target is refused untouched. After
+any other failure it is gone, so no gate reads old data.
 
 ``prepare_model.py --static <prototype.json> <path>/data.js`` writes that one file instead,
 ``window.DATA = {<file stem>: <instances>};``, and removes it alone after a failure.
@@ -17,6 +18,15 @@ import sys
 import tempfile
 from pathlib import Path
 from typing import ClassVar
+
+
+# Names that `export const <name>` cannot take in a module, and `mode`, which domains.ts uses itself.
+RESERVED = frozenset(
+    "arguments await break case catch class const continue debugger default delete do else enum eval "
+    "export extends false finally for function if implements import in instanceof interface let mode "
+    "new null package private protected public return static super switch this throw true try typeof "
+    "undefined var void while with yield".split()
+)
 
 
 class Stop(Exception):
@@ -44,7 +54,7 @@ def read_instances(path: Path, name: str) -> object:
 
     try:
         return yaml.load(path.read_text(encoding="utf-8"), Loader=Loader)
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, RecursionError, ValueError, yaml.YAMLError) as error:
         raise cannot_read(name) from error
 
 
@@ -84,6 +94,9 @@ def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]
             )
             if result.returncode:
                 lines = result.stdout.splitlines() or result.stderr.strip().splitlines()[-1:]
+                if not lines:
+                    raise Stop(2, f"prepare-model: {name}: linkml-validate failed with exit "
+                                  f"{result.returncode} and no output")
                 failures += [f"{name}: {line.replace(f'{folder}/', '')}" for line in lines]
     if failures:
         raise Stop(1, *failures)
@@ -92,8 +105,9 @@ def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]
 def domain_switch(folder: Path) -> str:
     """Wire both adapters of each domain folder; ``vite --mode live`` picks the live one."""
     names = sorted(path.name for path in folder.iterdir() if path.is_dir()) if folder.is_dir() else []
+    taken = RESERVED | {f"{name}{suffix}" for name in names for suffix in ("Live", "Mock", "Port", "Both")}
     for name in names:
-        if not re.fullmatch(r"[a-z][a-zA-Z0-9]*", name):
+        if name in taken or not re.fullmatch(r"[a-z][a-zA-Z0-9]*", name):
             raise Stop(2, f"prepare-model: {name}: not a domain name")
     if not names:
         return "export {}\n"
@@ -112,7 +126,7 @@ def domain_switch(folder: Path) -> str:
 
 
 def to_json(data: object) -> str:
-    return json.dumps(data, indent=2, ensure_ascii=False)
+    return json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False)
 
 
 def find_validator() -> str:
@@ -134,6 +148,8 @@ def read_settings(source: Path) -> tuple[str, list[tuple[str, str]]]:
         settings = json.loads(source.read_text(encoding="utf-8"))
         schema_name = settings["schema"]
         entries = [(entry["class"], entry["file"]) for entry in settings["instances"]]
+        if not all(isinstance(text, str) for text in (schema_name, *sum(entries, ()))):
+            raise TypeError("a setting is no text")
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise cannot_read(source) from error
     return schema_name, entries
@@ -158,8 +174,14 @@ def read_model(
         stem = Path(name).stem
         if stem in rows:
             raise Stop(2, f"prepare-model: {stem}: duplicate")
-        rows[stem] = drop_blanks(view, target, read_instances(source.parent / name, name))
-        instances.append((target, name, to_json(rows[stem]) + "\n"))
+        data = read_instances(source.parent / name, name)
+        try:  # YAML can hold what a JSON file cannot: a binary, `.nan`, an alias to its own parent
+            rows[stem] = drop_blanks(view, target, data)
+            text = to_json(rows[stem]) + "\n"
+            text.encode("utf-8")
+            instances.append((target, name, text))
+        except (RecursionError, TypeError, ValueError) as error:
+            raise Stop(2, f"prepare-model: cannot read {name}: {error}") from error
     validate(validator, schema, instances)
     return rows
 
@@ -193,12 +215,12 @@ def write_static(source: Path, target: Path) -> None:
 
 
 def write(out: Path, files: dict[str, str]) -> None:
-    """Make ``out`` hold exactly ``files``."""
+    """Make ``out`` hold exactly ``files``; a link in it is removed, never followed."""
     out.mkdir(parents=True, exist_ok=True)
     for path in out.iterdir():
-        if path.is_dir():
+        if path.is_dir() and not path.is_symlink():
             shutil.rmtree(path)
-        elif path.name not in files:
+        elif path.is_symlink() or path.name not in files:
             path.unlink()
     for name, text in files.items():
         (out / name).write_text(text, encoding="utf-8")
@@ -217,6 +239,9 @@ def main(argv: list[str]) -> int:
     source, out = Path(paths[0]), Path(paths[1])
     if static and (out.name != "data.js" or out.is_dir() or out.is_symlink()):
         print(f"prepare-model: {out}: the target must be a data.js file", file=sys.stderr)
+        return 2
+    if not static and (out.name != "generated" or out.is_symlink()):
+        print(f"prepare-model: {out}: the target must be a folder named generated", file=sys.stderr)
         return 2
 
     def discard() -> None:

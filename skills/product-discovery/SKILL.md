@@ -81,6 +81,10 @@ rebuild the approved screens.
 
 ### 3. Loop: a screen, the user's word, the gates, a draft row
 
+A delivery subagent does only this loop, on an approved seed: nothing written under `architecture/`;
+each gap, a new screen included, goes to the lead as a question. No medium in the seed: ask only the
+lead.
+
 - One screen of the confirmed list per turn, as "screen n of m", with what comes next and the options:
   correct, accept or stop. Write its row on acceptance. A new screen asked for joins the list;
   restate m. That screen, or an answer to an open item, goes into the story file in the same turn,
@@ -98,7 +102,8 @@ rebuild the approved screens.
   value and list it in the seed.
 - React: `typecheck`, `lint` and `e2e` pass without loosening `strict`, disabling a rule, typing
   `any` or editing their configuration. Static: the model step and `uv run npm run e2e` pass. No
-  test is skipped; no screen is ready or promoted before. Playwright craft: `ui-testing`.
+  test is skipped; no screen is ready or promoted before. Playwright craft: `ui-testing`,
+  except its UI-1 and UI-8.
 - Each screen gets a row in `architecture/modules/architecture/examples/screens.csv`:
   `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,serves`; id
   `SC-<n>`, status `draft`, strength `generated`, `serves` one or more use case ids, every other
@@ -109,9 +114,10 @@ rebuild the approved screens.
   `id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,file,refines`.
   Fill `id`, `title`, `status` `draft`, strength `generated`, `confirmation` (why it stands),
   `file` (that full path, from
-  `architecture/` on, unlike `decisions.csv`); `refines` only on a Blue row; the rest stay empty. UX decisions are ADRs
-  (`architecture`, *Rules*).
-- Run `make check-records`. First grep `scripts/quality/check_records.py` for `screens.csv`; absent,
+  `architecture/` on, unlike `decisions.csv`); `refines` only on a Blue row; the rest stay empty.
+- A UX decision is an ADR (`architecture`, *Rules*): a page and a `decisions.csv` row.
+- Run `make check-records`. Its failure for the page reading stays until step 4.5: go on.
+  First grep `scripts/quality/check_records.py` for `screens.csv`; absent,
   or exit 2 on the schema (raise `QUALITY_VERSION`), say the rows are unchecked and the scaffold
   needs updating.
 - No `architecture/` folder: create none and no row; the seed holds screens and UX decisions in
@@ -143,12 +149,9 @@ rebuild the approved screens.
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
    when the check could not run; run `make page-read READER="<name>"` only on their yes.
-6. After a promotion, end by saying: rows, story and seed are merged first, in a pull request with
-   no `proposal.md`; shaping starts after, on a new branch.
-
-A delivery subagent does only the prototype loop (the template, step 3), on an approved seed: nothing written
-under `architecture/`; each gap, a new screen included, goes to the lead as a question. No medium
-in the seed: ask only the lead.
+6. After a promotion, end by saying: every file the session wrote, with the use case and ADR texts,
+   `readers.txt`, `evidence/` and the kept part of `prototype/`, is merged first, in a reviewed pull
+   request (`meaningfy-git-workflow`) with no `proposal.md`; shaping starts after, on a new branch.
 
 ## Boundary & Related Skills
 

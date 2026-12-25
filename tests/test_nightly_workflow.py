@@ -47,9 +47,8 @@ def test_job_runs_only_on_a_red_scheduled_run(job):
 def test_issues_write_is_job_level_only(wf, job):
     assert job["permissions"] == {"issues": "write"}
     assert "permissions" not in wf
-    for name, other in wf["jobs"].items():
-        if name != "nightly-issue":
-            assert "permissions" not in other
+    declared = {name: other["permissions"] for name, other in wf["jobs"].items() if "permissions" in other}
+    assert declared == {"nightly-issue": {"issues": "write"}, "prototype-e2e": {"contents": "read"}}
 
 
 def test_script_searches_the_open_labelled_issue_before_creating(job):
