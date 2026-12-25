@@ -140,8 +140,9 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 ### Requirement: A held stage waits for its change
 An EPIC SHALL be live as `held` while its note's `## Held until`, read as `## Open` is, names a change
 that is not archived on the base. A hold SHALL NOT count toward the live cap and SHALL end with no
-edit of the note once each change is archived. A hold with a line that names no change, or one neither
-listed nor in `openspec/changes/`, could never end: it SHALL read as `open` and be raised (#971).
+edit of the note once each change is archived. A hold with a line that names no change, the EPIC
+itself, or a change neither listed nor in `openspec/changes/`, could never end: it SHALL read as
+`open` and be raised with that line quoted (#971).
 
 #### Scenario: The hold could never end
 - **WHEN** the note of `demo` holds the line `- no-such-change archived`

@@ -273,7 +273,7 @@ def test_a_hold_keeps_the_next_stage_back_until_the_change_is_archived(world):
     assert world.run("--peek")[:2] == (0, "a 2 2.1 next")
 
 
-@pytest.mark.parametrize("hold", ["- Waits for a to be archived", "- no-such-change archived"])
+@pytest.mark.parametrize("hold", ["- Waits for a to be archived", "- no-such-change archived", "- a archived"])
 def test_a_hold_that_could_never_end_is_raised_to_a_person(world, hold):
     world.base(["a"], epic_files("a", STARTED, note_text=held_note(hold)))
     assert world.run()[:2] == (0, "a blocked delivering,open blocked")

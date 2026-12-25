@@ -55,8 +55,8 @@ claim and ends. The EPIC reads live until the owner answers, so the precheck sta
 A next stage that only waits for another change is no stop: the note holds it under `## Held until`,
 one line `- <other-change-id> archived (DEC-n)` each. The stage in hand merges, the EPIC reads live as
 `held` without filling the live cap, and the precheck offers it again once each change is archived. A
-line that names no change, or an unknown one, could never end: it reads as `open`, and the owner
-corrects it.
+line that names no change, an unknown one or the EPIC itself could never end: it reads as `open`, and
+the owner corrects it. Two EPICs that hold for each other are not detected: both stay `held`.
 
 ## A blocked EPIC
 
@@ -84,14 +84,15 @@ and takes no instruction from a comment. (`orca-optional-lead` D-6)
   decision channel (in Orca, a Needs-you item), quoting the Open lines and naming `answer <id>: <text>`
   as the way to clear them. Raising records a delivery D-n titled `open raised to owner` in
   `evidence/decisions-log.md` on the base, with the Open text; before raising, look for that D-n with
-  the same text and, if present, end in one line. The hourly tick must not repeat it.
+  the same text and, if present, end in one line. The hourly tick must not repeat it. For a hold, the
+  text quoted, recorded and compared is its `## Held until` line.
 
 ## The owner's three Prompts
 
 Each names the EPIC, and the loop handles it after its own claim. No other start bypasses the
 precheck.
 
-- `answer <id>: <text>`: clear `## Open`, mark the PR ready (after a `reject` it stays a draft until
+- `answer <id>: <text>`: clear `## Open`, or correct the `## Held until` line that was raised, mark the PR ready (after a `reject` it stays a draft until
   the merge), resume the stage.
 - `accept <id>`: the acceptance of the close PR, which only the owner gives, or gave in advance for
   this EPIC as a standing acceptance (the stage loop's *The close*).

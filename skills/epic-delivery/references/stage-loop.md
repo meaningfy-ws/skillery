@@ -29,7 +29,8 @@ review set of each appetite is in
      after the PLAN was gated: a change inside the PLAN is a `D-n`, one that breaks the bet a stop.
      Stage n>1 runs `git fetch origin && git merge --ff-only origin/develop`; when it refuses, rebase
      onto `origin/develop`. In a repository that squashes, `git switch -C <branch> origin/develop`
-     (every commit is merged, the note last). The resync after a stage merge and the stop on a
+     (every commit is merged, the note last, except a pushed *Standing acceptance* line, which the
+     lead cherry-picks back). The resync after a stage merge and the stop on a
      commit outside a PR are `meaningfy-git-workflow`'s (`references/branch-lifecycle.md`, *The EPIC
      branch*).
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`

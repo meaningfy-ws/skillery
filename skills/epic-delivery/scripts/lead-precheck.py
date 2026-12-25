@@ -165,7 +165,7 @@ def open_questions(tree: Path) -> set[str]:
 
 def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[str], set[str]]:
     """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971), and
-    those whose hold could never end, because a line names no change or an unknown one."""
+    those whose hold could never end, because a line names no change, an unknown one or the note's own."""
     sys.dont_write_bytecode = True  # as in load_derive
     spec = importlib.util.spec_from_file_location("check_handover_script", Path(__file__).with_name("check-handover.py"))
     handover = importlib.util.module_from_spec(spec)
@@ -174,7 +174,7 @@ def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[st
     for note in (tree / "openspec" / "changes").glob("*/handover.md"):
         waits_for = {id_ for _, id_ in handover.holds(note.read_text(encoding="utf-8"))} - archived
         if waits_for:
-            (held if waits_for <= known else endless).add(note.parent.name)
+            (held if waits_for <= known - {note.parent.name} else endless).add(note.parent.name)
     return held, endless
 
 
