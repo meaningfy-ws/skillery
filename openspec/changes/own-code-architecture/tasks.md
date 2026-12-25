@@ -16,7 +16,7 @@ change's folder. Each stage ends with `make validate`.
   Steps: 1. write `test_each_fault_is_named`, one case per fault of D-1 on a temporary tree, with the case ids `no-row`, `two-rows`, `path-gone`, `whole-root`, `no-node`, `unnamed-node`, each asserting the one line; 2. write `problems(root)`.
   Reuses: the `ROOT` and `EXAMPLES` constants as `tests/test_architecture_targets.py` writes them; `csv` of the standard library; new function, because no script may change and `check_records.py` knows no path.
   Keep: no path, id or excepted file is written in the test; the file gets no entry on `own-code-gate`'s list. Done when: the six cases pass.
-- [ ] 1.3 Write the nodes and the rows of `tools/` · D-2 · D-3 · DEC-1 · DEC-2 · small 10
+- [x] 1.3 Write the nodes and the rows of `tools/` · D-2 · D-3 · DEC-1 · DEC-2 · small 10
   Files: `EX/nodes.csv`, `EX/components.csv`
   Steps: 1. add DN-1 to DN-4; 2. read each area of C-11, C-16, C-19, C-20, C-22 and C-26 against its code; 3. add its row.
   Reuses: the audit's section 1 (`own-code-gate`, `inputs/seeds/python-audit-report.md`).
