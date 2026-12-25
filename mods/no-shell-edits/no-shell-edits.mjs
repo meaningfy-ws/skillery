@@ -74,7 +74,8 @@ function deniedCommand(words) {
   // Named files only: a folder, a glob, a variable or a quoted (so unread) path may be many files.
   const paths = rest.filter((w) => !w.startsWith("-") && !/^\d*[<>]/.test(w));
   const namedFiles = paths.length > 0 && paths.every((w) => looksLikeFile(w) && !/^:|[*?$'{[]/.test(w));
-  if (takesSide && namedFiles &&(sub === "checkout" || sub === "restore")) return false;
+  const pathsFromList = rest.some((w) => w.startsWith("--pathspec-from-file"));
+  if (takesSide && namedFiles && !pathsFromList && (sub === "checkout" || sub === "restore")) return false;
   if (sub === "restore") return !rest.includes("--staged") || rest.includes("--worktree");
   if (sub !== "checkout") return false;
   if (rest.includes("-b") || rest.includes("-B") || rest.includes("--orphan")) return false;

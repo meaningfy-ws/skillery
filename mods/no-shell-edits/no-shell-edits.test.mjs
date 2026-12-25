@@ -36,6 +36,7 @@ const DENIED = [
   "git restore --ours {a,b}.py",
   "git restore --ours $DIR/a.py",
   "git restore --ours --pathspec-from-file=list.txt",
+  "git restore --ours --pathspec-from-file list.txt",
   "python3 -c \"import json; json.dump({}, open('/home/u/.claude.json','w'))\"",
 ];
 // The route the message names for the CLI's own settings (#450).
