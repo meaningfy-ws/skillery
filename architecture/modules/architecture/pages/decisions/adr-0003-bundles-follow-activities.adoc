@@ -3,7 +3,14 @@
 
 == Context
 
-The bundles were grouped by who wrote the skills, not by the work Meaningfy does.
+The bundles were grouped by who wrote the skills, not by the work Meaningfy does. The
+owner's activities (software development, modelling, client delivery and project management, content,
+offers and pricing, proposals, CRM, devops) had no matching bundles. The sales and devops packages
+were about to land and needed bundles to land in, and every change made before the structure was
+settled would have had to be moved again.
+
+Who read this decision, and when, is in its row under
+xref:architecture:index.adoc#10-decisions[Decisions].
 
 == Decision
 

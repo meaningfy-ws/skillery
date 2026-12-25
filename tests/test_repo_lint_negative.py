@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tools import skill_inventory
 from tools.repo_lint import contract, lint
 
 
@@ -234,6 +235,22 @@ def test_adoc_code_and_comments_hold_no_links(tmp_path):
 def test_adoc_template_placeholder_is_no_reference(tmp_path):
     _page(tmp_path, f"{_PAGES}/a.adoc", "= <<PROJECT_NAME>>\n\nPython <<PYTHON_VERSION>>\n")
     assert lint.broken_links(tmp_path) == []
+
+
+_REPO_URL = "https://github.com/meaningfy-ws/skillery"
+
+
+@pytest.mark.parametrize("path, ok", [
+    ("blob/develop/docs/a%20b.md", True), ("blob/develop/docs/a%20b.md#part", True), ("tree/develop/docs", True),
+    ("tree/develop/docs/", True), ("blob/develop/docs/gone.md", False), ("tree/develop/gone", False),
+    ("blob/develop/docs", False), ("blob/v5.0.0/docs/gone.md", True), ("issues/1", True)])
+def test_link_to_a_file_of_this_repository_on_github(tmp_path, path, ok):
+    _page(tmp_path, "docs/a b.md", "x\n")
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"link:{_REPO_URL}/{path}[x] and {_REPO_URL}/{path}[y]\n")
+    _page(tmp_path, "README.md", f"[x]({_REPO_URL}/{path})\n")
+    target = f"{_REPO_URL}/{path}"
+    assert sorted(lint.broken_links(tmp_path)) == ([] if ok else [
+        f"README.md -> {target}", *[f"{_PAGES}/a.adoc -> {target}"] * 2])
 
 
 def test_adoc_relative_link_to_a_missing_file_is_flagged(tmp_path):
@@ -1059,8 +1076,8 @@ def _uc_spec(fm):
     out += ["## Requirements", f"### Requirement: {fm['id']} {fm['title']}"]
     if "success_guarantee" in fm:
         out.append(f"The catalogue SHALL ensure that {fm['success_guarantee']}.")
-    if "primary_actor" in fm:
-        out.append(f"**Level:** White · **Primary actor:** {fm['primary_actor']} · **Scope:** x")
+    actor = f"**Primary actor:** {fm['primary_actor']} · " if "primary_actor" in fm else ""
+    out.append(f"**Level:** White · {actor}**Scope:** x")
     out += [f"#### Scenario: {fm['id']}.MS Main success\n- **GIVEN** p\n- **WHEN** 1. s\n- **THEN** g",
             f"#### Scenario: {fm['id']}.E1a e\n- **WHEN** e\n- **THEN** h\n- **AND** minimal guarantee"]
     return "\n\n".join(out) + "\n"
@@ -1094,6 +1111,20 @@ def test_use_case_unknown_area_is_flagged(tmp_path):
 def test_use_case_missing_field_is_flagged(tmp_path, field, where):
     _uc_repo(tmp_path, {k: v for k, v in _UC.items() if k != field})
     assert lint.use_case_catalogue(tmp_path) == [f"{where}: missing '{field}'"]
+
+
+@pytest.mark.parametrize("old, new, field", [
+    (" · **Scope:** x", "", "primary_actor"),
+    ("SHALL ensure that g", "SHALL give g", "success_guarantee"),
+    ("\n\n**Level:**", "\n\nMore.\n\n**Scope:**", "success_guarantee")])
+def test_use_case_the_generator_cannot_read_is_flagged(tmp_path, old, new, field):
+    """The lint and the generator read spec.md by the same patterns (#961)."""
+    spec = _uc_spec(_UC)
+    assert old in spec
+    _uc_repo(tmp_path, _UC, spec=spec.replace(old, new))
+    with pytest.raises(ValueError, match=field):
+        skill_inventory.collect_use_cases(tmp_path)
+    assert f"{_UC_SPEC}: missing '{field}'" in lint.use_case_catalogue(tmp_path)
 
 
 def test_use_case_without_its_title_line_is_flagged(tmp_path):
@@ -2460,6 +2491,17 @@ def test_page_defining_a_record_id_is_flagged(tmp_path, name, text, line):
 ])
 def test_page_citing_a_record_id_passes(tmp_path, text):
     assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) == []
+
+
+@pytest.mark.parametrize("cols, columns", [
+    ("3*", 3), ("3", 3), ("1,2*", 3), ("2*,1", 3), ("2*<.^1a,m", 3), ("1;2", 2), ("3a", 1), ("30%,~", 2), ("1,", 2)])
+def test_single_source_counts_the_columns_as_asciidoctor_does(tmp_path, cols, columns):
+    row = "| x\n" * (columns - 1)
+    text = f'[cols="{cols}"]\n|===\n| h\n{row}| ADR-0001\n{row}|===\n'
+    assert _single_source(tmp_path / "first", "docs/a.adoc", text) == [("docs/a.adoc", 3 + columns)]
+    if columns > 1:
+        text = f'[cols="{cols}"]\n|===\n{row}| ADR-0001\n|===\n'
+        assert _single_source(tmp_path / "last", "docs/a.adoc", text) == []
 
 
 def test_generated_view_may_list_record_ids(tmp_path):

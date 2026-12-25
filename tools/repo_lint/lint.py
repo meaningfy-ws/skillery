@@ -22,7 +22,10 @@ import yaml
 
 from tools.bundle_gen import gen as bundle_gen
 from tools import skill_inventory
-from tools.repo_lint.contract import CheckResult, Finding  # no cycle: `contract` imports `lint` inside `run`
+from tools.repo_lint import contract
+from tools.repo_lint.contract import CheckResult, Finding
+from tools.roadmap import derive as roadmap_derive
+from tools.skill_inventory import USE_CASE_STATUSES, USE_CASES_DIR
 
 SKILLS_DIR = "skills"
 README = "README.md"
@@ -306,15 +309,11 @@ def facets_declared(repo: Path) -> list[str]:
     return out
 
 
-USE_CASES_DIR = "architecture/use-cases"
-USE_CASE_STATUSES = ("covered", "partial", "missing")
 # The bold-labelled blocks of spec.md (architecture-as-docs D-8).
 USE_CASE_SECTIONS = ("Brief Description", "Stakeholders and Interests", "Out of Scope",
                      "Artefacts", "Evidence", "Feedback Loop", "Slices", "Open Points")
-# Each fact has one home: spec.md (by its pattern there) or catalogue.yaml (D-6).
-_UC_SPEC_FIELDS = {"primary_actor": r"\*\*Primary actor:\*\*[ \t]*[^·\s]",
-                   "trigger": r"^\*\*Trigger:\*\*[ \t]*\S",
-                   "success_guarantee": r"^The catalogue SHALL \S"}
+# Each fact has one home: spec.md (by the pattern the generator reads it with) or catalogue.yaml (D-6).
+_UC_SPEC_FIELDS = skill_inventory._UC_BODY
 _UC_CATALOGUE_FIELDS = ("area", "served_by", "status")
 # The sections the form carries as parts of its scenarios.
 _UC_SCENARIO_PARTS = {"Preconditions (GIVEN)": r"^- \*\*GIVEN\*\* ",
@@ -340,7 +339,7 @@ def _use_case_facts(folder: Path) -> dict | None:
 def _use_case_body(rel: str, text: str) -> list[str]:
     """spec.md's share of the rule: its fields and every section of the form."""
     out = [f"{rel}: missing '{k}'" for k, pattern in _UC_SPEC_FIELDS.items()
-           if not re.search(pattern, text, re.MULTILINE)]
+           if not pattern.search(text)]
     out += [f"{rel}: no '**{h}:**' block" for h in USE_CASE_SECTIONS
             if not re.search(rf"^\*\*{re.escape(h)}:\*\*", text, re.MULTILINE)]
     out += [f"{rel}: no {part}" for part, pattern in _UC_SCENARIO_PARTS.items()
@@ -370,11 +369,11 @@ def use_case_catalogue(repo: Path) -> list[str]:
             continue
         rel = f"{home}/spec.md"
         text = (folder / "spec.md").read_text(encoding="utf-8")
-        title = re.match(r"# (UC-W\d+) (.+)", text)
+        title = skill_inventory._UC_TITLE.match(text)
         if not title:
             out += [f"{rel}: missing 'id'", f"{rel}: missing 'title'"]
         else:
-            uid, name = title[1], title[2].strip()
+            uid, name = title["id"], title["title"].strip()
             slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
             if folder.name not in (slug, f"{slug}-use-case"):  # D-7
                 out.append(f"{rel}: folder does not match the title '{name}'")
@@ -531,7 +530,7 @@ def _dep_skills(repo: Path, d: dict, who: str, owners: dict[str, str]) -> list[s
     return out
 
 
-ROADMAP = "openspec/roadmap.yaml"
+ROADMAP = roadmap_derive.ROADMAP_FILE
 
 
 def _roadmap_ids(path: Path) -> set[str]:
@@ -885,12 +884,23 @@ def _xref_pages(page: Path, target: str) -> list[Path] | None:
     return [p / path for p in sorted(component.parent.glob(f"*/modules/{module}/pages"))]
 
 
-def _broken_adoc_refs(page: Path, anchors: dict[Path, set[str]]) -> list[str]:
+# A link to a file or a folder of this repository, by its address on GitHub.
+_REPO_LINK = re.compile(rf"{re.escape(skill_inventory.GITHUB)}/(blob|tree)/develop/([^\s\[\]()#?]+)[^\s\[\]()]*")
+
+
+def _broken_repo_links(repo: Path, text: str) -> list[str]:
+    """The addresses on GitHub in `text` that name no file (`blob`) or no folder (`tree`) of this repository."""
+    return [m[0] for m in _REPO_LINK.finditer(text)
+            if not ((repo / unquote(m[2])).is_file() if m[1] == "blob" else (repo / unquote(m[2])).is_dir())]
+
+
+def _broken_adoc_refs(repo: Path, page: Path, anchors: dict[Path, set[str]]) -> list[str]:
     """The targets of a page that name no file, or an anchor the file lacks. Antora's strict build
     checks neither an anchor nor a page outside the site."""
     prose = _ADOC_CODE_SPAN.sub("", _adoc_prose(page.read_text(encoding="utf-8")))
-    out = [t for t in _ADOC_FILE_LINK.findall(prose)
-           if not re.match(r"[a-z]+:|\{", t) and not (page.parent / unquote(t.split("#")[0])).exists()]
+    out = _broken_repo_links(repo, prose)
+    out += [t for t in _ADOC_FILE_LINK.findall(prose)
+            if not re.match(r"[a-z]+:|\{", t) and not (page.parent / unquote(t.split("#")[0])).exists()]
     for m in _ADOC_REF.finditer(prose):
         target = m[1] or m[2]
         if m[2] and re.fullmatch(r"[A-Z][A-Z0-9_]*", target):
@@ -911,17 +921,19 @@ def _broken_adoc_refs(page: Path, anchors: dict[Path, set[str]]) -> list[str]:
 
 
 def broken_links(repo: Path) -> list[str]:
-    """A link to a local file that does not exist: Markdown links, and in AsciiDoc pages `xref:`,
-    `<<…>>` and `link:`, whose anchors are checked too (D-13)."""
+    """A link to a file of this repository that does not exist: Markdown links, and in AsciiDoc pages
+    `xref:`, `<<…>>` and `link:`, whose anchors are checked too (D-13). An address on GitHub counts
+    when it names `develop`."""
     out: list[str] = []
     anchors: dict[Path, set[str]] = {}
     for md in _iter_text_files(repo):
         if _is_illustrative(md.relative_to(repo).parts):
             continue
         if md.suffix == ".adoc":
-            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(md, anchors)]
+            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(repo, md, anchors)]
             continue
         for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
+            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_repo_links(repo, target)]
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             rel = unquote(target.split("#")[0])
@@ -1930,7 +1942,7 @@ _OPENCODE_NOTE_PAGE = f"{_PAGES_DIR}/environment/opencode-retired.adoc"
 _OPENCODE_MESSAGE = f"opencode is retired ({_OPENCODE_NOTE_PAGE})"
 _OPENCODE_ALLOWED = (
     "openspec/", "CHANGELOG.md", _OPENCODE_NOTE_PAGE, "docs/rules/",
-    "docs/development/roadmap.html",  # generated: its archive log links the archived folders by name
+    roadmap_derive.HTML_PAGE,  # generated: its archive log links the archived folders by name
     "tools/repo_lint/lint.py", "tests/test_repo_lint_negative.py",
     "architecture/modules/architecture/pages/decisions/",  # decision records quote history word for word (DEC-16)
     # captured history: the replay of the repository at commit f6274ee9, text kept as it was
@@ -2012,6 +2024,14 @@ def _cells(line: str) -> list[str]:
     return re.split(r"(?<!\\)\|", line)[1:]
 
 
+def _column_count(cols: str) -> int:
+    """The columns a `cols` attribute declares: a bare number, else one per item, times its `<n>*`."""
+    if cols.strip().isdigit():
+        return int(cols)
+    items = re.split("," if "," in cols else ";", cols)
+    return sum(int(m[1]) if (m := re.match(r"\s*(\d+)\*", item)) else 1 for item in items)
+
+
 def _adoc_entries(text: str):
     """(line number, text) of each heading and each table row's first cell. A cell's row follows from
     the column count: the `cols` attribute, else the cells of the table's first line."""
@@ -2019,9 +2039,7 @@ def _adoc_entries(text: str):
     for number, line in enumerate(_adoc_prose(text).splitlines(), 1):
         cols = re.match(r"\[.*\bcols=\"([^\"]*)\"", line)
         if cols:
-            spec = cols[1].strip()
-            repeat = re.fullmatch(r"(\d+)\*?.*", spec) if "," not in spec else None
-            declared = int(repeat[1]) if repeat else len(spec.split(","))
+            declared = _column_count(cols[1])
         elif line.startswith("|==="):
             in_table, index, columns = not in_table, 0, declared if not in_table else 0
             declared = 0
@@ -2194,10 +2212,8 @@ def main(argv: list[str] | None = None) -> int:
     if fix:
         for f in normalize_spec_links(repo):
             print(f"fixed spec link: {f}")
-    from tools.repo_lint import contract  # inside main only: `checks/` modules may import `lint` (D-1)
-
     try:
-        report = contract.run(repo)
+        report = contract.run(repo, legacy=ALL_CHECKS, advisory=ADVISORY_CHECKS)
     except contract.RegistryError as exc:
         print(exc)
         return 1

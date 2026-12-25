@@ -18,7 +18,7 @@ the structural references it routes to are listed in <<8-where-things-live,§8>>
 This folder is the method's one home; it is not a skill, is in no bundle and is never installed:
 xref:development/creating-skills.adoc[`creating-skills.md`] (the authoring guide), xref:development/skill-template.adoc[`skill-template.md`],
 xref:development/agent-template.adoc[`agent-template.md`], xref:development/agent-skills-spec.adoc[`agent-skills-spec.md`],
-xref:development/governance.adoc[`governance.md`], xref:development/catalogue-architecture.adoc[`catalogue-architecture.md`], and how
+xref:development/governance.adoc[`governance.md`], xref:architecture:index.adoc[the architecture page], and how
 this repo runs its own spine, hooks and releases.
 
 '''

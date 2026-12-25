@@ -4,7 +4,7 @@
 // DO NOT hand-edit. Source: architecture/use-cases/*/, bundles.yaml, facets.yaml and the agent files.
 // tests/test_skill_inventory.py fails the build if this drifts.
 
-What you can ask for: when to use it, what you get and what to start. Install the bundle that is named first; xref:bundles/index.adoc[the bundle chooser] lists them.
+What you can ask for: when to use it, what you get and what to start. Install the bundle that is named first; xref:bundles/index.adoc[the bundle chooser] lists them. _Start_ names the first agent that serves the use case, or else its first skill; the xref:development/use-case-gap-map.adoc[use case gap map] lists all of them.
 
 == Technical
 
