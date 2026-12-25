@@ -12,80 +12,109 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-25
+
+A business user can now go further from telling the story of an application to seeing it run: discovery
+is one session, screens can be plain pages opened from disk, and there is a first way to build on
+low-code platforms. `product-discovery` and `platform-realisation` are experimental; read
+*Known limits* before you rely on them.
+
+**Action needed**
+
+- **`executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`.** Its full name is
+  now `meaningfy-core:executive-communication`. Update `meaningfy-core` together with your other
+  bundles, and change the old name wherever your own files or settings spell it out.
+- **`meaningfy-devops` no longer requires `meaningfy-consulting`.** If you installed only
+  `meaningfy-devops` and use `semantic-consulting-coach` or `decision-package`, install
+  `meaningfy-consulting` yourself. `meaningfy-sales` still requires it.
+- **Projects that run `make check-port-contracts`:** once you take the new check script, two
+  implementations of one port that share a class name are a finding, so rename one. An untested
+  implementation that used to pass may now be reported too.
+- **Low-code work needs [`gitleaks`](https://github.com/gitleaks/gitleaks)** on your computer; without it
+  nothing is saved. [Build a low-code application](docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc)
+  lists what else to prepare.
+- **Some addresses on the documentation site have changed again**: among others, the glossary moved,
+  the engineering standards are now one page, and the philosophy and future features pages are gone.
+  Update your bookmarks.
+
 ### Added
 
-- `session-retrospective` writes `time.tsv`: model, tool, question and idle hours per EPIC, phase with role, and stage.
+- `platform-realisation` (experimental, in `meaningfy-building`) sets up, builds and operates Appsmith,
+  NocoDB and n8n with their state kept in git. Its tool captures a platform, shows what changed, and
+  loads the saved state back, also onto empty instances. It changes a live platform only on your yes.
+- In a `low-code` repository, `development-style` shows a status block whenever it waits for you: where
+  you are, what is done, what is next and the options.
 - `product-discovery` can show screens as static pages opened from disk, with a browser test per
-  prototype, as well as in React; it asks which before the first screen.
-- `product-discovery` drafts use cases, needs and a model from the story and shows them, with a
-  diagram to correct, before the go.
-- `platform-realisation` (experimental, in `meaningfy-building`): sets up, builds and operates
-  Appsmith, NocoDB and n8n with their state kept in git, and owns the `low-code` platform phases and
-  the n8n workflow prototype. Its tool captures, checks drift, loads and recreates, refuses the
-  secrets its name rules and `gitleaks` find (not data typed into a widget),
-  and changes a live target only on the person's yes. In a `low-code` repository `development-style`
-  now prints a status block: where you are, what is done, what is next and the options.
-
-### Fixed
-
-- `project-setup`: `make check-port-contracts` no longer passes an untested implementation whose class
-  name repeats another one or starts with `Test`; two implementations of one port that share a name
-  are now a finding, so rename one ([#801](https://github.com/meaningfy-ws/skillery/issues/801)).
-- `platform-realisation`: a literal beside `{{ }}` or in a nested object under a secret-like name
-  is refused; an unknown
-  `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
-  back or reactivate a workflow says what was applied and what to do; a NocoDB table prefix holding
-  `_` no longer reaches the schema file; an interrupted write keeps
-  `platform/`; one reader and writer for `connections.md`
-  ([#973](https://github.com/meaningfy-ws/skillery/issues/973)).
-- `epic-delivery`: when nothing can start and an EPIC waits on an open question or on uncommitted work
-  nobody claims, the roadmap lead's precheck starts a session that tells you, once a day per EPIC,
-  instead of a skipped run ([#708](https://github.com/meaningfy-ws/skillery/issues/708)).
-- `epic-delivery`: the roadmap lead finishes a started EPIC, the one whose stage merged last first,
-  before stage 1 of another ([#747](https://github.com/meaningfy-ws/skillery/issues/747)).
+  prototype, as well as in React. It asks which before the first screen.
+- `product-discovery` drafts the use cases, needs and model from your story and shows them, with a
+  diagram to correct, before you say go.
+- `session-retrospective` writes `time.tsv`: model, tool, question and idle hours per EPIC, phase with
+  role, and stage.
 
 ### Changed
 
-- Langfuse docs: each fact has one home (the setup page, the deployment spec); `setup.adoc`, the Orca
-  bot page and the two skill references link or point to it.
-- **Breaking:** `executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`, so its
-  full name is now `meaningfy-core:executive-communication` (was
-  `meaningfy-consulting:executive-communication`), and `meaningfy-devops` no longer requires
-  `meaningfy-consulting`. `meaningfy-sales` still does.
-- `product-discovery` now runs discovery as one session: one question round for story, use cases and model, one read-back and go, then screens one at a time, with the same records and checks.
+- **Breaking:** `executive-communication` is in `meaningfy-core`, and `meaningfy-devops` no longer
+  requires `meaningfy-consulting` (see *Action needed*).
+- `product-discovery` runs as one session: one question round for story, use cases and model, one
+  read-back and go, then screens one at a time, with the same records and checks.
+- The path from discovery to plan has new rules against asking twice and for keeping the architecture
+  records current (`product-discovery`, `epic-planning`, `architecture`, and the architecture page
+  `project-setup` scaffolds). They do not always hold yet: see *Known limits*.
+  - The questions should not ask what you or a record have already answered, nor offer again what you
+    put out of scope.
+  - Each message of shaping that waits for you should say where the work stands, what comes next and
+    the options.
+  - The architecture page should cite the recorded purpose and out of scope list, not repeat them.
+  - A change that adds a module or an HTTP server should plan its row in the architecture records. If
+    the layer check then refuses a hand-written `.importlinter`, derive it again.
+- The documentation site groups the bundles by technical and business reader, and each fact about
+  Langfuse has one home.
 
 ### Fixed
 
-- `product-discovery`: the draft trace check exits 2, not 1 or a traceback, on a schema it cannot
-  read. A promotion keeps `prototype/model/`, a wanted field goes into the repository's own model,
-  and the draft step now says what to do with the scaffold's placeholder class, the diagram file,
-  the words file, the needs heard and constraints nobody asked for.
-- `product-discovery`: what you have already told is not asked again in the question round but read
-  back for you to confirm, and before the fate question you are asked only about what you have not
-  confirmed.
-- `architecture`: the architecture page lists the delivered use cases by id instead of repeating the
-  purpose, and points to where the out of scope list is recorded, adding only what no record holds.
-- `project-setup`: a newly scaffolded architecture page prompts for the same, so you are not asked to
-  write a recorded purpose or out of scope list again.
-- `epic-planning`: shaping does not ask what a record or you have already answered, and cites a
-  recorded no-go instead of rewriting it.
-- `epic-planning`: each message of shaping that waits for you says where the work stands, what comes
-  next and the options.
-- `rulebook`: finds, reads and writes the rules, playbooks and candidates of a vault whose folders carry
+- `product-discovery`: a promotion keeps `prototype/model/`, and a field you asked for goes into the
+  repository's own model.
+- `rulebook` finds, reads and writes the rules, playbooks and candidates of a vault whose folders carry
   no numbers (`How to/`, `Inbox/`), as well as `08 How to/` and `00 Inbox/`
   ([#768](https://github.com/meaningfy-ws/skillery/issues/768)).
-- `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
-  records, also for an empty package, the start command and a server with no specification. When the
-  layer check then refuses a hand-written `.importlinter`, the page says to derive it again.
-- `epic-planning`: shaping states the checks and invariants already known, with their source, and asks
-  only about a new one.
-- `product-discovery`: after a promotion the seed is no longer read back whole; you are told what it
-  holds and asked only about what the agent derived and any new point.
-- `product-discovery`: the question round strikes each part of a question that your messages answer.
-- `architecture`: the requirements questions do not offer or ask again what you put out of scope.
-- `estimation`, `skill-orchestration`: an estimate is the effort, never the price; as in
-  `proposal-writing`, a price comes only from the package document or, for a bespoke offer, from the owner
+- `estimation`, `skill-orchestration`: an estimate is the effort, never the price. A price comes only
+  from the package document or, for a bespoke offer, from the owner
   ([#862](https://github.com/meaningfy-ws/skillery/issues/862)).
+- `project-setup`: `make check-port-contracts` no longer passes an untested implementation whose class
+  name repeats another one or starts with `Test`
+  ([#801](https://github.com/meaningfy-ws/skillery/issues/801)).
+- `epic-delivery`: when nothing can start and an EPIC waits on an open question or on uncommitted work
+  nobody claims, the roadmap lead tells you, once a day per EPIC, instead of skipping the run
+  ([#708](https://github.com/meaningfy-ws/skillery/issues/708)).
+- `epic-delivery`: the roadmap lead finishes a started EPIC, the one whose stage merged last first,
+  before stage 1 of another ([#747](https://github.com/meaningfy-ws/skillery/issues/747)).
+
+### Known limits
+
+- **From story to running application.** The new rules against repeated questions and missing records
+  did not meet their own target. In the last trial, on one small invented example with an agent playing
+  the user, the work ended in a working application, but three questions came again (all border cases)
+  and seven architecture records did not match the product. No business user has tried it yet. The
+  change was accepted with these limits:
+  - discovery or shaping may ask again what can go wrong, a point you have just confirmed, or a choice
+    you accepted with a screen. If nothing in the question is new, say it is settled and repeat your
+    answer;
+  - a module, the start command or an HTTP server may get no row in the architecture records, and
+    `make check-records` does not report a missing row.
+    [Check the records](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#3-check-the-records)
+    says which rows to look for before you accept a change;
+  - whether the records follow a later change or removal has not been tried.
+- **Low-code** has not been tried from start to end, and whether it is faster than an engineered build
+  is not measured. Git holds neither the records in your tables nor passwords, keys and users: back up
+  the records with the platform itself. The tool does not detect a secret or private data typed into a
+  widget: read each capture's difference before you commit it.
+- **One-session discovery** has had no trial yet, so whether it is faster than 5.2.0 is not known.
+- **Static pages:** the trial met five of its six checks, and the manual scenarios have not been run.
+  The browser test can miss a value typed outside a data row, and misses any screen given no test. A
+  static page has no backend and can be mistaken for a working product. The
+  [`meaningfy-building` page](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) lists more.
+- **`time.tsv`** counts overlapping calls each, and sees only this machine's sessions. A wait on a
+  permission prompt counts as tool time, and the figures are lower bounds.
 
 ## [5.2.0] - 2026-12-24
 
