@@ -180,7 +180,7 @@ VERY LARGE and HUGE it SHALL run.
 
 ### Requirement: No agent marks a validation step done
 Agents SHALL NOT mark a validation step as done on the
-developer's behalf. The demo is provisional until its first run is recorded; the validation review
+developer's behalf. The acceptance demo is provisional until its first run is recorded; the validation review
 stays provisional until an iteration ends (lean-delivery DEC-8; review-restructure DD-5).
 
 #### Scenario: An agent leaves a validation step open
@@ -198,7 +198,7 @@ Meaningfy GitHub, or a local workaround isolated in one adapter with a removal i
 - **THEN** the task is marked blocked by the upstream issue and no workaround is written
 
 ### Requirement: Who chooses the remedy of a dependency gap
-A choice of remedy for a dependency gap that is known at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
+When an external library falls short, a choice of remedy known at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
 lead's recommendation as a `D-n` with its undo, except that a new dependency, a fork or a
 contribution to the foreign project is a scope change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).
 
@@ -254,8 +254,8 @@ unless the project's `AGENTS.md` names another gate.
 
 ### Requirement: Builders in a shared worktree run narrow checks only
 A builder that runs in parallel with other builders in one worktree SHALL run its narrow checks and the non-test checks only. It SHALL report, and not fix, a
-red check on a file outside its scope. The builder's task-gate report SHALL be its verification;
-it SHALL NOT run the gate a second time to prove the claim.
+red check on a file outside its scope. Any builder's task-gate report SHALL be its verification;
+the builder SHALL NOT run the task gate a second time to prove the claim.
 
 #### Scenario: Builders in a shared worktree
 - **WHEN** four builders share one worktree and one of them edits the root `conftest.py`
@@ -384,7 +384,7 @@ a hand-over note SHALL write it before its first brief (proposal DEC-2, DEC-3).
 - **THEN** the lead writes the mark line for the current stage before its first brief
 
 ### Requirement: The mark line stands whole
-The lead's mark line SHALL stand as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL
+The mark line SHALL stand as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL
 repeat it in its last message (design D-22).
 
 #### Scenario: The turn that briefs a worker ends
@@ -403,7 +403,7 @@ request body SHALL give their number.
 - **THEN** the lead rejects it as "under the floor", lists it in the EPIC's follow-up issue, which `evidence/decisions-log.md` links under `## Delivery decisions`, and the PR body gives the number of such findings
 
 ### Requirement: The lead keeps the follow-up issue of rejected findings
-The lead SHALL open or extend the EPIC's follow-up issue of rejected findings under the same approval as the pull request; where no issue can be opened, the list SHALL stay under
+The lead SHALL open or extend the EPIC's follow-up issue of rejected findings under the same approval as the pull request; where no issue can be opened, the list of rejected findings SHALL stay under
 `## Delivery decisions` in `evidence/decisions-log.md`.
 
 #### Scenario: The second stage has Warnings too
@@ -425,7 +425,7 @@ the lead rejects SHALL be listed with its reason.
 
 ### Requirement: Re-labels and tester tests under the floor
 A lead MAY re-label a finding Critical with a recorded reason; the label, not the lens, decides, and the verifier SHALL judge each re-label, a
-disputed re-label being settled as an unmet item is (below). A tester's test that failed on its first run for a finding
+disputed re-label being settled as *Late and unmet items are fixed once* says. A tester's test that failed on its first run for a finding
 under the floor SHALL be deleted with the reason "under the floor".
 
 #### Scenario: A Warning re-labelled
@@ -677,7 +677,7 @@ the merge SHALL stay visible in that command.
 - **THEN** the merge is still visible in the command
 
 ### Requirement: The confirmations stand between the waits and the merge
-The confirmations of the Merge step's background command SHALL stand between its waits and the merge, because `gh pr checks
+The merge command SHALL confirm between its waits and the merge, because `gh pr checks
 --watch` exits 0 when a newer push cancels the run before the new run reports (#283), a pipe
 after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337), and the
 pull request's checks can miss a queued workflow run (#407). Under `merge-on: local-gates`, the
@@ -986,7 +986,7 @@ Every gate or test an agent runs SHALL go through `skills/epic-delivery/scripts/
 - **THEN** it goes through `quiet-gate.sh` or an equivalent project wrapper
 
 ### Requirement: The wrapper prints a verdict and logs the output
-The gate wrapper (`quiet-gate.sh` or the project's equivalent) SHALL write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr
+The gate wrapper SHALL write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr
 together, namely `PASS|FAIL <cmd> @<sha7> log:<path>` plus, on FAIL, at most 20 failure lines (the
 lines that match a failure pattern, and the last 20 lines of the log when none matches), and SHALL
 exit with the command's exit code. The verdict SHALL name the commit it ran on, and on a dirty
@@ -1270,8 +1270,8 @@ EPIC SHALL get the run only by a recorded `D-n`.
 ### Requirement: The mutation report and its rows
 The adversarial tester's report SHALL hold the count line of the mutation run, or `mutation: no` with
 the reason when the run did not take place or failed, and SHALL say why when
-mutants stayed undecided, changed files were untested, or no mutant was killed or survived. It SHALL hold one row per survivor the
-target prints, each ending as killed (the name of the new test the tester wrote), equivalent (a
+mutants stayed undecided, changed files were untested, or no mutant was killed or survived. It SHALL hold one row per survivor
+`make mutate-changed` prints, each ending as killed (the name of the new test the tester wrote), equivalent (a
 non-empty reason) or open.
 
 #### Scenario: A survivor the tester kills

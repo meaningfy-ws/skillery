@@ -56,8 +56,8 @@ the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).
 - **THEN** nothing is merged and the lead asks the developer for the review
 
 ### Requirement: A bad gate verdict is a named refusal
-The gate sha SHALL be 7 to 40 hexadecimal characters with no `+dirty`,
-and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
+Under `merge-on: local-gates` the gate sha given to the merge command SHALL be 7 to 40 hexadecimal
+characters with no `+dirty`, and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
 commit absent from the local history (a rebase) and an id outside that pattern SHALL each be a named
 refusal, never a usage error.
 
@@ -78,8 +78,8 @@ refusal, never a usage error.
 - **THEN** the command refuses with a named refusal
 
 ### Requirement: CI state never blocks a local-gates merge
-No CI state SHALL block the merge: a failed, missing or pending check SHALL
-be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
+Under `merge-on: local-gates` no CI state SHALL block the merge: a failed, missing or pending check
+SHALL be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
 and a red run SHALL become a follow-up. A check that must protect the merge SHALL live in the local
 gates.
 
@@ -137,9 +137,8 @@ said so or when it runs with no person to answer (a scheduled or non-interactive
 - **THEN** nothing is merged, `handover.md` holds the question with options and a recommendation under *Open*, and the session ends
 
 ### Requirement: When an unattended lead may proceed
-When a question that is the developer's arises and the session is unattended, the lead MAY proceed
-only when the PLAN or the grant marks the item in question `reversible` and names the undo; the lead
-SHALL then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
+In an unattended session, on a question that is the developer's, the lead MAY proceed only when the
+PLAN or the grant marks the item the question is about `reversible` and names the undo; the lead SHALL then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
 anything that leaves the company. A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).
 
 #### Scenario: A reversible item

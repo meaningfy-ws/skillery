@@ -93,7 +93,7 @@ the finished draft by the brief of `guardrails` before it is handed over.
 
 ### Requirement: The proposal writer states its criteria and starts the reader
 The `proposal-writer` agent SHALL state the criteria it used when the caller passed none, SHALL
-draft, SHALL start the reader itself and SHALL return the draft with the criteria and the reader's
+draft, SHALL start the sceptical-buyer reader itself and SHALL return the draft with the criteria and the reader's
 report; criteria the caller passed SHALL be used as given (generic-task-test-profiles DEC-1, DEC-5,
 DEC-9; economy-rules DEC-10).
 
@@ -125,8 +125,8 @@ the owner, 2026-11-16), and SHALL point each draft it makes to the message profi
 - **THEN** the skill's after-meeting step leads it to `executive-communication`'s review profile, and before hand-over it starts the busy-recipient reader or says first that the draft is unread
 
 ### Requirement: A sales draft is read before it is ready to send
-In an attended session and in a scheduled run alike, the agent SHALL state the criteria without
-waiting for a confirmation and the reader SHALL run by the brief of `guardrails` before a draft is
+In an attended session and in a scheduled run alike, the sales agent SHALL state the criteria of a
+sales message without waiting for a confirmation and the busy-recipient reader SHALL run by the brief of `guardrails` before a draft is
 presented as ready to send.
 
 #### Scenario: A draft in an attended session
@@ -134,7 +134,7 @@ presented as ready to send.
 - **THEN** it states the criteria without waiting for a confirmation, and the reader runs before the draft is presented as ready to send
 
 ### Requirement: Scheduled sales drafts and sending
-A scheduled run SHALL keep the reader's report with the draft in its run note, or mark the draft *unread* when
+A scheduled run SHALL keep the busy-recipient reader's report with the draft in its run note, or mark the draft *unread* when
 no reader starts; it SHALL start no other reviewer, since the sales agent's `Agent` is scoped to
 the reader (design D-62), and its *Verification* SHALL say so. A draft picked up from a scheduled
 run SHALL NOT be read again unless it is revised or a criterion is corrected. Sending SHALL stay

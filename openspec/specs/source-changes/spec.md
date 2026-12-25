@@ -33,7 +33,7 @@ as `source changed`; a cell starting with `https://` SHALL name no file.
 - **THEN** the guard reports nothing for that file and nothing for CT-2's address
 
 ### Requirement: Only the branch's own decision line lifts a source change
-Only a decision line of the branch's own naming the changed file SHALL lift the `source changed`
+Only a decision line of the branch's own naming the reported file SHALL lift the `source changed`
 finding on that file: one in a commit message since the merge base, one added since then to an open change's `design.md` or decisions log, or one in
 either file of a change archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
 
@@ -224,8 +224,8 @@ other than `archive`; without the argument it SHALL skip this rule (DEC-8).
 
 ### Requirement: A development change keeps to its kind
 `check_fit.py [BASE [CHANGE]]`, run by `make check-fit`, SHALL take the change from `CHANGE` or from
-the branch `feature/<id>`. In an open change whose kind is development, any path outside both of the
-file lists that a development change fails SHALL pass.
+the branch `feature/<id>`. In an open change whose kind is development, any path that the next
+two requirements do not fail SHALL pass.
 
 #### Scenario Outline: The fit of a change
 - **WHEN** change `<id>` of kind `<kind>` and appetite `<appetite>` changes `<file>` with `<declaration>`
