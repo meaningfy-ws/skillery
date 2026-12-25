@@ -12,7 +12,7 @@ D-7, D-8 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Close: every build box is ticked. Write `evidence/acceptance-report.md` and open the close PR `docs: orca-optional-lead acceptance report`; do not merge it before the owner's accept (the standing accept-all applies only when every criterion passes). The `@manual` cron scenario (tests/features/roadmap-lead.feature) will likely stop at the stage 1 merge on the page's starting list; say so in the report's demo section.
+Await the owner's answer on the close PR (`accept orca-optional-lead` or `reject orca-optional-lead: <text>`). The acceptance report is `evidence/acceptance-report.md`; its demo is pending (the two `@manual` scenarios), so the standing accept-all does not apply. On accept: add `evidence/acceptance.md`, merge the close PR after the local gates, then the docs stage when owed, the archive and the close-out.
 
 ## Prompt
 On feature/orca-optional-lead: Start on sonnet. Act as the roadmap lead. Run the close of openspec/changes/orca-optional-lead from handover.md.
