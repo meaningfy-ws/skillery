@@ -33,3 +33,5 @@
 2026-12-25 · `openspec/roadmap.yaml` · the row of `own-code-repository-tools` says the type check starts there · DEC-2
 2026-12-25 · gate · run 3, a fresh run after the re-shape: 9.3/10, pass · changed `DEC-`s are a large revision
 2026-12-25 · re-shape · confirmed as made: both cuts are taken (Ruff and the formatter only), the appetite stays MEDIUM, and strict type checking moves to `own-code-repository-tools`, whose PLAN is held and derived again at its turn · the owner, through the coordinator; the planner's two readings are no longer open
+2026-12-25 · success measure · the Ruff list is "at most 229" files, as in task 2.2, no longer 232 · 229 is the figure measured at planning after merging `develop`, fixtures included, so it is an upper bound; 232 was the baseline before that merge. A blind review found the two figures; no part of the PLAN changed, so no gate run
+2026-12-25 · `openspec/roadmap.yaml` · the row of `own-code-gate` names Ruff and the formatter only; the initiative note says the other three EPICs are shaped on their own branches · the same review; their rows still say "Not shaped." and are left to their own pull requests

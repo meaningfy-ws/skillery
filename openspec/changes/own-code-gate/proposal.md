@@ -46,7 +46,7 @@ Fixtures that are faulty on purpose are left out.
 |---|---|---|
 | Files the formatter would change | 276 of 313 | 0 |
 | Files outside the list with a Ruff finding | not gated | 0, and `make validate` fails on one |
-| Files on the Ruff list | no list; 232 files have findings | at most 232 |
+| Files on the Ruff list | no list; 229 files have findings (`evidence/plan-measurements.md`) | at most 229 |
 | Tests passed in the full suite, before and after the reformatting | same count | same count |
 | An unformatted file in a scaffolded project | `make lint` passes | `make lint` fails and names `make format` |
 | Time the new checks add to the gate | 0; under 5 s in a trial with cold caches | measured and reported |
