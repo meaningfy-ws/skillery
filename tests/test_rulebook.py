@@ -1218,6 +1218,112 @@ def test_a_cross_store_link_in_a_write_is_refused(repo, vault):
     assert r.returncode == 4 and "dangling" in r.stderr
 
 
+# ---------------------------------------------------------------- renumber a duplicate id (issue 388)
+
+def _twin(repo, title="never skip the review", rid="P-0001", added="2026-10-20", **extra):
+    """A second note with the id `rid`, as a merge of two branches leaves it."""
+    meta = {"kind": "rule", "id": rid, "type": "constraint", "strength": "hard", "status": "active",
+            "scope": ["activity:coding"], "when": f"about to {title}", "do": title, "because": "a reason",
+            "source": "2026-10-20 owner: 'no'", "added": added, "approved": added, "last_confirmed": added,
+            "private": "false", **extra}
+    path = repo / f"docs/rules/{rid} {title}.md"
+    path.write_text(_module().dump_note(meta, "The body stays.\n"), encoding="utf-8")
+    return path
+
+
+def _duplicates(repo, vault):
+    return _lines(run("lint", "--store", "repo", vault=vault, cwd=repo).stdout, "ERROR duplicate-id")
+
+
+@pytest.mark.parametrize("spelling", ["path", "name"])
+def test_renumber_gives_the_named_file_the_next_free_id(repo, vault, spelling):
+    old = _twin(repo)
+    before, tree = _meta(old), _tree(repo)
+    assert _duplicates(repo, vault)
+    r = run("renumber", f"docs/rules/{old.name}" if spelling == "path" else old.name, vault=vault, cwd=repo)
+    assert r.returncode == 0, r.stderr
+    new = repo / "docs/rules/P-0005 never skip the review.md"
+    assert not old.exists() and f"wrote docs/rules/{new.name}" in r.stdout
+    assert _meta(new) == {**before, "id": "P-0005", "renumbered_from": "P-0001"}
+    assert new.read_text(encoding="utf-8").endswith("---\nThe body stays.\n")
+    assert not _duplicates(repo, vault)
+    changed = {"AGENTS.md", f"docs/rules/{old.name}", f"docs/rules/{new.name}"}  # AGENTS.md gets the pointer
+    others = lambda files: {k: v for k, v in files.items() if k not in changed}
+    assert others(_tree(repo)) == others(tree)
+
+
+def test_renumber_by_id_takes_the_note_added_last(repo, vault):
+    first = _note(repo, "P-0001", "docs/rules")
+    old = _twin(repo, added="2030-01-01")
+    r = run("renumber", "P-0001", vault=vault, cwd=repo)
+    assert r.returncode == 0, r.stderr
+    assert first.exists() and not old.exists()
+
+
+def test_renumber_by_id_asks_for_the_file_when_both_were_added_on_one_day(repo, vault):
+    first = _note(repo, "P-0001", "docs/rules")
+    old = _twin(repo, added=_meta(first)["added"])
+    before = _tree(repo)
+    r = run("renumber", "P-0001", vault=vault, cwd=repo)
+    assert r.returncode == 4 and first.name in r.stderr and old.name in r.stderr
+    assert _tree(repo) == before
+
+
+def test_renumber_takes_the_given_id(repo, vault):
+    old = _twin(repo)
+    r = run("renumber", old.name, "--to", "P-0042", vault=vault, cwd=repo)
+    assert r.returncode == 0, r.stderr
+    assert _meta(_note(repo, "P-0042", "docs/rules"))["renumbered_from"] == "P-0001"
+
+
+@pytest.mark.parametrize("args, code, needle", [
+    (["P-0002"], 4, "P-0002 is held by one rule"),
+    (["P-0099"], 4, "no rule P-0099"),
+    (["no such file.md"], 4, "no rule no such file.md"),
+    (["R-0001"], 4, "repository"),
+    (["P-0001 never skip the review.md", "--to", "P-0002"], 4, "P-0002 is taken"),
+    (["P-0001 never skip the review.md", "--to", "R-0042"], 4, "R-0042"),
+])
+def test_renumber_refuses_and_writes_nothing(repo, vault, args, code, needle):
+    _twin(repo)
+    before = _tree(repo)
+    r = run("renumber", *args, vault=vault, cwd=repo)
+    assert r.returncode == code and needle in r.stderr, r.stderr
+    assert _tree(repo) == before
+
+
+def test_renumber_dry_run_writes_nothing(repo, vault):
+    old = _twin(repo)
+    before = _tree(repo)
+    r = run("renumber", old.name, "--dry-run", vault=vault, cwd=repo)
+    assert r.returncode == 0 and "dry run: nothing written" in r.stdout
+    assert _tree(repo) == before
+
+
+def test_renumber_names_the_rules_that_link_to_the_old_id(repo, vault):
+    old = _twin(repo)
+    _twin(repo, "skip the review of a typo", "P-0006", exception_of="P-0001")
+    r = run("renumber", old.name, vault=vault, cwd=repo)
+    assert r.returncode == 0, r.stderr
+    assert "NOTE P-0006 has exception_of P-0001" in r.stdout and "P-0007" in r.stdout
+
+
+def test_renumber_settles_three_rules_with_one_id_one_at_a_time(repo, vault):
+    names = [_twin(repo, title).name for title in ("never skip the review", "never skip the tests")]
+    for name in names:
+        assert _duplicates(repo, vault)
+        r = run("renumber", name, vault=vault, cwd=repo)
+        assert r.returncode == 0, r.stderr
+    assert not _duplicates(repo, vault)
+    assert _meta(_note(repo, "P-0006", "docs/rules"))["do"] == "never skip the tests"
+
+
+def test_renumber_is_documented():
+    assert "| `renumber " in _text("skills/rulebook/references/commands.md")
+    assert "| `renumbered_from` |" in _text("skills/rulebook/references/rule-model.md")
+    assert "rules.py renumber" in _text("docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc")
+
+
 # ---------------------------------------------------------------- repository store: skills and docs (7.x)
 
 def test_rule_model_describes_the_repository_store():

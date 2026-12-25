@@ -1,7 +1,6 @@
 # rules.py commands
 
-How the script is run and finds the vault is in the skill body. Commands that use dates take
-`--today YYYY-MM-DD` to fix the clock.
+Commands that use dates take `--today YYYY-MM-DD` to fix the clock.
 
 ## Stores
 
@@ -47,8 +46,7 @@ What `load`, `check FILE` and `search` read, by store:
 | `cite R-NNNN ...` | the rules that shaped an output |
 | `override R-NNNN --reason "..."` | a correction by the owner against a rule in force |
 
-Both only print a line, so the call shows up in the session trace, where `stats` counts it. A
-repeated call is a second real event.
+Both only print a line; `stats` counts it in the session trace, a repeated call as a second event.
 
 ## Writing
 
@@ -60,43 +58,43 @@ A refused write (exit 4) changes nothing.
 | `add --store repo ...` | the same in `docs/rules/P-NNNN <title>.md` with `private: false`; creates the folder on the first write and adds the pointer to `AGENTS.md` (exit 3 outside a repository) |
 | `add --candidate ...` | the same, written to `00 Inbox/proposed/` with `status: idea` and no approval dates |
 | `update R-NNNN --field value ...` | changes the given fields and keeps the id; `--scope` replaces the whole list. A new `do` renames the file to match |
-| `confirm R-NNNN` | sets `last_confirmed` to today; nothing else changes |
+| `confirm R-NNNN` | sets `last_confirmed` to today |
 | `retire R-NNNN --reason "..."` | sets `status: dropped`, `retired` and `retired_reason`; never deletes. A second call changes nothing |
 | `approve R-NNNN` | moves a candidate from `00 Inbox/proposed/` into `08 How to/Rules/`, `status: active`. On a candidate already approved it prints `already approved` and exits 0 |
+| `renumber FILE-or-P-NNNN [--to P-NNNN]` | when repository rules share an id (`duplicate-id`): gives the file named, or the rule added last, a free id. `renumbered_from` keeps the old id, no other field changes. Prints a `NOTE` per rule that links to the old id; correct other citations yourself |
 
-`add` and `update` take `--dry-run`: nothing is written, and the warnings the write would add (or
-the errors that would refuse it) are printed. The rule approval card uses it.
+`add`, `update` and `renumber` take `--dry-run`: nothing is written, and the warnings the write would add (or
+the errors that would refuse it) are printed.
 
 ## Monitoring
 
 `stats [--since 30d] [--from-file FILE]` reads the session traces of the window from Langfuse and prints, per rule, the times it
 was loaded, cited, overridden and violated, then the usage flags. Under the `window` line it prints
-`rules written: <n>` (calls of `add`, `confirm`, `update` or `approve`, not the ones carrying
+`rules written: <n>` (calls of `add`, `confirm`, `update` or `approve` without
 `--dry-run` or `--candidate`) and `memory writes denied: <n>` (observations carrying the
-rules-first mod's deny marker). Both are trends, not an audit: a turn the plugin sends twice counts twice, and any text with `rules.py add` in it counts (an `echo rules.py add` too). `--from-file` reads a saved
+rules-first mod's deny marker). Both are trends, not an audit: a turn sent twice counts twice, and any text with `rules.py add` in it counts. `--from-file` reads a saved
 response of the observations API instead; an unreadable file exits 3. With no `rules.py` event in
 the window it warns and raises no usage flag; the stale flag still applies. A missing setting or an unreachable server exits 3 and
 names the problem. The Langfuse settings and how the counts are derived are `rule-steward`'s.
 
-`reported` writes today's date to `.steward-last` in the vault's `08 How to/Rules/` (temporary file,
-then rename); the steward runs it once its report is complete. An unwritable folder prints one
+`reported` writes today's date to `.steward-last` in the vault's `08 How to/Rules/`; the steward runs it once its report is complete. An unwritable folder prints one
 warning and exits 0.
 
 `load` without `--brief` prints one line before `-- end --` when a vault is found, the three
 `LANGFUSE_*` settings are set, and the stamp is missing, unreadable, in the future or over 7 days
-old (7 days: none, 8: nudge): `NUDGE rule-steward: last report <n> days ago; ask the owner to type
+old: `NUDGE rule-steward: last report <n> days ago; ask the owner to type
 /meaningfy-core:rule-steward`, with `no report yet` for an unusable stamp. No nudge with `--brief`,
 a missing setting or no vault; the exit code never changes.
 
 ## Permissions (per machine)
 
-The script's path holds the owner's home folder, so its allow rule never goes into the vault, which
-is shared across machines. Add it to the user settings of each machine. Approve the script when asked;
+The script's path holds the owner's home folder, so its allow rule goes into the user
+settings of each machine, never into the shared vault. Approve the script when asked;
 never refuse it, because it reads and writes only rule notes.
 
 ### Claude Code
 
-In `~/.claude/settings.json`, under `permissions.allow`; it covers the vault and every code repository:
+In `~/.claude/settings.json`, under `permissions.allow`, for every folder:
 
 ```json
 "Bash(python3 <home>/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/skills/rulebook/scripts/rules.py *)"
@@ -105,7 +103,7 @@ In `~/.claude/settings.json`, under `permissions.allow`; it covers the vault and
 - `<home>` is the home folder written out (`/home/<user>`, `/Users/<user>`); the middle `*` is the
   installed version.
 - On Windows, use `python` and the Windows path.
-- It is the narrowest pattern the syntax accepts: a `*` matches any text, so `Bash(python3:*)` or
-  `Bash(python3 *rules.py *)` would allow any other Python program.
+- Use nothing wider: a `*` matches any text, so `Bash(python3:*)` or `Bash(python3 *rules.py *)`
+  would allow any Python program.
 - **Not yet tested live.** On the owner's first `load`, confirm it runs without a prompt. If Claude
   Code warns about the wildcard, drop the rule and approve the script.
