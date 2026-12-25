@@ -270,9 +270,9 @@ Rework: 4.3 to 4.5 (D-32), 4.6 and 4.7 (D-39). Each adds to `FEATURE` and `TEXT`
   Files: `skills/epic-planning/SKILL.md`. Keep: the interviews.
 - [x] 4.5 The rows rule starts from the folder's list · D-7 · B-9 · small 4
   Files: `skills/architecture/references/architecture-index-page.md`. Keep: D-23 and D-27.
-- [ ] 4.6 A told half of a topic gets no question · D-39 · B-1 · small 4
+- [x] 4.6 A told half of a topic gets no question · D-39 · B-1 · small 4
   Files: `skills/product-discovery/SKILL.md`. Keep: the other topics.
-- [ ] 4.7 What is out of scope is never offered again · D-39 · B-5 · small 4
+- [x] 4.7 What is out of scope is never offered again · D-39 · B-5 · small 4
   Files: `skills/architecture/references/business-requirements-to-architecture.md`. Keep: its table.
 - [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
   Files: `EV/acceptance-report.md`, `CHANGELOG.md`
@@ -300,8 +300,8 @@ Rework: 4.3 to 4.5 (D-32), 4.6 and 4.7 (D-39). Each adds to `FEATURE` and `TEXT`
 - [x] 4.3
 - [x] 4.4
 - [x] 4.5
-- [ ] 4.6
-- [ ] 4.7
+- [x] 4.6
+- [x] 4.7
 - [ ] 4.2
 
 ## Verification

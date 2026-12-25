@@ -70,6 +70,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   only about a new one.
 - `product-discovery`: after a promotion the seed is no longer read back whole; you are told what it
   holds and asked only about what the agent derived and any new point.
+- `product-discovery`: the question round strikes each part of a question that your messages answer.
+- `architecture`: the requirements questions do not offer or ask again what you put out of scope.
 
 ## [5.2.0] - 2026-12-24
 
