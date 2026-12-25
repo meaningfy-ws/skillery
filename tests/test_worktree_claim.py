@@ -223,21 +223,27 @@ def test_two_processes_take_at_once_exactly_one_wins(wt, live_pids):
 proc_only = pytest.mark.skipif(not Path("/proc/self/environ").exists(), reason="reads /proc")
 
 
-def session_run(wt: Path, *args: str, pid: int, session: str, var: str = "ORCA_AGENT_SESSION_ID"):
-    """The CLI as an agent session calls it: its pid of this turn and the session id that stays."""
-    env = {k: v for k, v in os.environ.items()
-           if k not in ("WORKTREE_CLAIM_PID", "ORCA_AGENT_SESSION_ID", "CLAUDE_CODE_SESSION_ID")}
-    env.update({"ORCA_HOOK_AGENT_PID": str(pid), var: session})
+def session_run(wt: Path, *args: str, pid: int, session: str):
+    """The CLI as an agent session calls it: its pid of this turn and the session id that stays. The Orca
+    id is the same for all: a `claude` started from a session's shell inherits it."""
+    env = {k: v for k, v in os.environ.items() if k != "WORKTREE_CLAIM_PID"}
+    env.update({"ORCA_HOOK_AGENT_PID": str(pid), "CLAUDE_CODE_SESSION_ID": session, "ORCA_AGENT_SESSION_ID": "orca"})
     return subprocess.run([sys.executable, str(SCRIPT), "--worktree", str(wt), *args],
                           capture_output=True, text=True, env=env, timeout=60)
 
 
-@pytest.mark.parametrize("var", ["ORCA_AGENT_SESSION_ID", "CLAUDE_CODE_SESSION_ID"])
-def test_a_session_releases_its_claim_in_a_later_turn(wt, dead_pid, live_pids, var):
-    assert session_run(wt, "take", "stage", pid=dead_pid, session="s1", var=var).returncode == 0
-    r = session_run(wt, "release", pid=live_pids[0], session="s1", var=var)
+def test_a_session_releases_its_claim_in_a_later_turn(wt, dead_pid, live_pids):
+    assert session_run(wt, "take", "stage", pid=dead_pid, session="s1").returncode == 0
+    r = session_run(wt, "release", pid=live_pids[0], session="s1")
     assert (r.returncode, r.stdout) == (0, "released\n"), r.stderr
     assert wc.read_claim(wt) is None
+
+
+def test_a_nested_session_neither_takes_nor_releases_a_live_claim(wt, live_pids):
+    assert session_run(wt, "take", "stage", pid=live_pids[0], session="lead").returncode == 0
+    assert session_run(wt, "take", "build", pid=live_pids[1], session="nested").returncode == 1
+    assert session_run(wt, "release", pid=live_pids[1], session="nested").returncode == 1
+    assert wc.read_claim(wt).kind == "stage"
 
 
 @pytest.mark.parametrize("earlier", ["dead", "live"])
@@ -259,20 +265,20 @@ def test_the_session_is_shown_only_when_recorded(wt, live_pids):
     assert session_run(wt, "take", "stage", pid=live_pids[0], session="s1").returncode == 0
     assert json.loads(run(wt, "show", "--json").stdout)["session"] == "s1"
     run(wt, "release", "--force")
-    run(wt, "take", "stage", pid=live_pids[0], env_extra={"ORCA_AGENT_SESSION_ID": "s1"})
+    run(wt, "take", "stage", pid=live_pids[0], env_extra={"CLAUDE_CODE_SESSION_ID": "s1"})
     assert "session" not in json.loads(run(wt, "show", "--json").stdout)  # WORKTREE_CLAIM_PID is the whole identity
 
 
 @pytest.fixture
 def agent(tmp_path_factory):
-    """Starts a process that looks like a `claude` agent, in a folder and of a session."""
+    """Starts a process that looks like a `claude` agent, in a folder, resumed from a session."""
     link = tmp_path_factory.mktemp("bin") / "claude"
     link.symlink_to(Path(sys.executable).resolve())
     started = []
 
     def start(cwd: Path, session: str = "worker"):
-        p = subprocess.Popen([str(link), "-c", "print(flush=True); import time; time.sleep(120)"], cwd=cwd,
-                             env={**os.environ, "ORCA_AGENT_SESSION_ID": session}, stdout=subprocess.PIPE)
+        p = subprocess.Popen([str(link), "-c", "print(flush=True); import time; time.sleep(120)",
+                              f"--resume={session}"], cwd=cwd, stdout=subprocess.PIPE)
         p.stdout.readline()
         started.append(p)
         return p

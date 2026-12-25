@@ -212,14 +212,20 @@ def caller_pid() -> Optional[int]:
 
 # --- sessions -------------------------------------------------------------------------------------
 
-SESSION_VARS = ("ORCA_AGENT_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
+SESSION_VAR = "CLAUDE_CODE_SESSION_ID"  # a nested `claude` sets its own; it would inherit Orca's id
 
 
 def caller_session() -> Optional[str]:
     """The caller's session id; none under `WORKTREE_CLAIM_PID`, which replaces the whole identity."""
-    if os.environ.get("WORKTREE_CLAIM_PID"):
-        return None
-    return next((os.environ[v] for v in SESSION_VARS if os.environ.get(v)), None)
+    return None if os.environ.get("WORKTREE_CLAIM_PID") else os.environ.get(SESSION_VAR) or None
+
+
+def _of_session(proc: Path, session: str) -> bool:
+    """Whether a `claude` process resumed `session` (`--resume=<id>`), or was started from within it."""
+    args = (proc / "cmdline").read_bytes().split(b"\0")
+    env = (proc / "environ").read_bytes().split(b"\0")
+    sid = session.encode()
+    return any(a == sid or a.endswith(b"=" + sid) for a in args) or f"{SESSION_VAR}={session}".encode() in env
 
 
 def _checkout(path: Path) -> Optional[Path]:
@@ -244,13 +250,12 @@ def agent_at_work(claim: Claim, worktree) -> bool:
     or in one of its task worktrees (`<worktree>--t<n>-<m>`). False without `/proc`."""
     root = _checkout(Path(worktree).resolve())
     own = _own_processes()
-    of_session = {f"{v}={claim.session}".encode() for v in SESSION_VARS} if claim.session else set()
     for entry in Path("/proc").glob("[0-9]*"):
         pid = int(entry.name)
         if pid in own or not _is_claude(pid):
             continue
         try:
-            if of_session & set((entry / "environ").read_bytes().split(b"\0")):
+            if claim.session and _of_session(entry, claim.session):
                 return True
             at = _checkout(Path(os.readlink(entry / "cwd")))
         except OSError:  # it ended, or it is another user's
@@ -334,7 +339,7 @@ def _parse(path: Path) -> Optional[Claim]:
         pid, started = d.get("pid"), d.get("started")
         return Claim(str(d["kind"]), str(d["holder"]), int(pid) if pid is not None else None,
                      str(d["host"]), float(d["time"]), d.get("task"), int(started) if started is not None else None,
-                     d.get("session"))
+                     str(d["session"]) if d.get("session") else None)
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):  # Python 3.11 raises RecursionError on "[" * 5000
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
 

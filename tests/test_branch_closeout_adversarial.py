@@ -310,9 +310,9 @@ def test_the_callers_own_claim_of_an_earlier_turn_does_not_block(repo, monkeypat
     monkeypatch.chdir(repo)
     monkeypatch.delenv("WORKTREE_CLAIM_PID", raising=False)
     monkeypatch.setenv("ORCA_HOOK_AGENT_PID", str(os.getpid() + 7))
-    monkeypatch.setenv("ORCA_AGENT_SESSION_ID", "s2")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s2")
     assert co.main(["x", "--dry-run"]) == 1
-    monkeypatch.setenv("ORCA_AGENT_SESSION_ID", "s1")
+    monkeypatch.setenv("CLAUDE_CODE_SESSION_ID", "s1")
     assert co.main(["x", "--dry-run"]) == 0
 
 

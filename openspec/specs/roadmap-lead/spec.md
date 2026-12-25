@@ -210,7 +210,7 @@ next start takes over and resumes; over a dirty tree no stage starts and the cen
 - **THEN** the next tick prints `demo 2 2.1 next` and the new session takes over the claim
 
 #### Scenario: A lead that handed off
-- **WHEN** the holder's pid is dead and its worker's process runs in the worktree of `demo`
+- **WHEN** on Linux the holder's pid is dead and its worker's process runs in the worktree of `demo`
 - **THEN** no stage item is printed for `demo`, which is live as `claim`
 
 #### Scenario: A dirty stall
