@@ -51,3 +51,9 @@
 2026-12-25 · spec delta · `quality-checks` written inline by the planner, as `lint-contract` was · the run allows two subagents only, the attacker and the gate runner
 2026-12-25 · `Starts after:` · unchanged, `own-code-architecture` archived; the review says the files need only `own-code-gate` and one row of the architecture records · a change to it is the owner's (`own-code-gate` DEC-6 sets the order); put as an open question in `inputs/closing-round.md`
 2026-12-25 · plan budget · proposal, design and tasks hold more than the 32,768 bytes recommended at LARGE · 45 tasks under the three-file limit over 50 product files, and D-7 names the home of each of 110 functions
+2026-12-25 · closing round · answered · round 2: the owner took the recommended option of Q7 to Q12; the EPIC stays one LARGE
+2026-12-25 · `Starts after:` · from "`own-code-architecture` archived" to "`own-code-gate` archived", in the proposal and the roadmap row · the owner's answer to Q9: the files need only the gate
+2026-12-25 · D-10, A-5 · the component row of the new module is written by the one of the two EPICs delivered second; task 1.5 adds it only where the architecture test exists · this EPIC may now run beside `own-code-architecture`
+2026-12-25 · Impact · `own-code-tests` does not use the new module of `tools/` · it has its own `tests/config_resolver.py`
+2026-12-25 · citations · `own-code-gate` and `own-code-architecture` read again on `develop` after their merge: no difference from the commits cited (bf504c2c, 09cbe5ec) · the owner's task of that day
+2026-12-25 · gate · change check after the answer to Q9: 5 of 5 parts sound · no key decision of the proposal changed, so no new run 1

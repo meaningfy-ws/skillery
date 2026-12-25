@@ -70,7 +70,12 @@ Capabilities" now names `lint-contract` (one added requirement), where it said "
 - **A (recommended)** Accept as logged in `evidence/decisions-log.md`.
 - **B** Ask for a shorter PLAN: the tasks of a stage are then merged and name fewer files.
 
-# Round 2, after the re-shape of 2026-12-25: OPEN, not answered
+# Round 2, after the re-shape of 2026-12-25
+
+**Answered 2026-12-25, by the owner through the coordinator: all six as recommended. Q7 A, Q8 A,
+Q9 A, Q10 A, Q11 A, Q12 A; the EPIC stays one LARGE.** For Q9 the line now reads "`own-code-gate`
+archived", in the proposal and the roadmap row, and D-10 says which of the two EPICs writes the
+component row.
 
 The owner decided on 2026-12-25 that the type check is built here for `tools/` only, that the test
 files and the scenario count are two other EPICs, and that an independent reader gates the PLAN.

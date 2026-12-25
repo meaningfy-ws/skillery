@@ -1,6 +1,6 @@
 > Derives from: the EPIC `own-code-repository-tools` in `proposal.md`
 
-One pull request per stage, stages in order; delivery starts only after `own-code-architecture` is
+One pull request per stage, stages in order; delivery starts only after `own-code-gate` is
 archived. `EV` is `openspec/changes/own-code-repository-tools/evidence`. `LISTS` is the root
 `ruff.toml` of `own-code-gate` and the root `mypy.ini` that task 1.2 creates.
 `QA` (D-5): the task first deletes from `LISTS` the entries of its files (a task for named rules:
@@ -24,7 +24,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 - [ ] 1.1 Measure the baseline and confirm the assumptions against the delivered gate · D-1 · DEC-5
   Files: `EV/baseline.md`, and `EV/decisions-log.md` only when the task stops
-  Steps: 1. Count the keys of `ruff.toml` that name a file of `tools/`, per area of design.md's Context table, and write the table with them. 2. Write for A-1 to A-7 "holds" or "fails" with the evidence; for A-2, on a scratch branch remove one key of `ruff.toml` and run the guard as the gate runs it, once with the decision line in the commit message (it passes) and once without (it fails); a pass without the line means a file of an open change lifts it (RISK-12): A-2 fails, and the verdict names the file and the line. 3. Run `npx gitnexus analyze --skip-agents-md`, then `impact` upstream on `_bundle_list`, `_frontmatter`, `_skill_paths`, `lint.main` and each name `lead-precheck.py` uses from `tools.roadmap.derive`; write at most ten lines per task. 4. On a failed assumption or a HIGH or CRITICAL result: stop, log it, and return the PLAN to the planner.
+  Steps: 1. Count the keys of `ruff.toml` that name a file of `tools/`, per area of design.md's Context table, and write the table with them. 2. Write for A-1 to A-7 "holds" or "fails" with the evidence (A-5 reads "not delivered" when `tests/test_code_records.py` does not exist, and that stops nothing); for A-2, on a scratch branch remove one key of `ruff.toml` and run the guard as the gate runs it, once with the decision line in the commit message (it passes) and once without (it fails); a pass without the line means a file of an open change lifts it (RISK-12): A-2 fails, and the verdict names the file and the line. 3. Run `npx gitnexus analyze --skip-agents-md`, then `impact` upstream on `_bundle_list`, `_frontmatter`, `_skill_paths`, `lint.main` and each name `lead-precheck.py` uses from `tools.roadmap.derive`; write at most ten lines per task. 4. On a failed assumption or a HIGH or CRITICAL result: stop, log it, and return the PLAN to the planner.
   Reuses: the gate's pinned Ruff and its guard; no script.
   Keep: no file outside `EV/` changes. Done when: every row has a number and every assumption a verdict with its evidence.
 - [ ] 1.2 Create `mypy.ini` with the type list · D-11 · INV-5 · DEC-8
@@ -43,8 +43,8 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Reuses: the sentences of `own-code-gate` task 3.2.
   Keep: no skill prose changes; no sentence about `tests/` or `skills/` being type-checked. Done when: `quality.adoc` and `CONTRIBUTING.md` each name `mypy.ini`, `CHANGELOG.md` names `mypy`, and `make build-docs` passes.
 - [ ] 1.5 Add `tools/config_resolver.py` · D-6 · D-10 · DEC-1 · small 15
-  Files: `tools/config_resolver.py`, `tests/test_tools_config_resolver.py`, `architecture/modules/architecture/examples/components.csv`
-  Steps: 1. Write tests for `environment`, `require` (same `KeyError` as `os.environ[name]`) and `optional`. 2. Write the three functions. 3. Add one `draft` row to `components.csv` as D-10 states it.
+  Files: `tools/config_resolver.py`, `tests/test_tools_config_resolver.py`, and `architecture/modules/architecture/examples/components.csv` or `EV/baseline.md`
+  Steps: 1. Write tests for `environment`, `require` (same `KeyError` as `os.environ[name]`) and `optional`. 2. Write the three functions. 3. When `tests/test_code_records.py` exists, add one `draft` row to `components.csv` as D-10 states it; when it does not, add no row and write in `EV/baseline.md` that `own-code-architecture` writes it.
   Reuses: new, because the settings exempt this file name from `TID251` (A-3) and no module reads the environment for others; the cells of row C-26 (`own-code-architecture` D-2, D-4).
   Keep: no class, no caching, no default but `None`; row C-26 itself unchanged, no `read_by` written; the file enters no list. Done when: `ruff check` and `mypy` on the file report nothing, and the tests and `make check-records` pass.
 - [ ] 1.6 Clean `pr_trace.py` and `spine_ids.py` · D-4 · D-5 · D-6 · DEC-1 · DEC-4 · small 10
@@ -263,7 +263,7 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Keep: as 1.7. Done when: as 1.7.
 - [ ] 6.6 Write the close · D-9 · D-10 · DEC-1 · small 0
   Files: `EV/close.md`
-  Steps: 1. Measure the success table of `proposal.md` again: the keys of `ruff.toml` and the sections of `mypy.ini` that name a file of `tools/`, and `grep -c '^def ' tools/repo_lint/lint.py`. 2. List each file still listed, with code and reason, and each stage not reached. 3. Name the `draft` row of D-10 for the owner's reading.
+  Steps: 1. Measure the success table of `proposal.md` again: the keys of `ruff.toml` and the sections of `mypy.ini` that name a file of `tools/`, and `grep -c '^def ' tools/repo_lint/lint.py`. 2. List each file still listed, with code and reason, and each stage not reached. 3. Name the `draft` row of D-10 for the owner's reading, or, when task 1.5 wrote none, say that `own-code-architecture` writes it.
   Reuses: `EV/baseline.md`, the comparison reports.
   Keep: no agent writes `read_by` or runs `make page-read`. Done when: every row of the success table holds a figure and its command; the acceptance demo follows `epic-delivery`.
 

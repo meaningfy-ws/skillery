@@ -90,9 +90,14 @@ Feature: The repository's tools meet the house standard and behave as before
     Then every row reads equal and no existing test but the three patches changed
 
   Scenario: A new file directly under tools gets a draft component row
-    Given the present component rows of "own-code-architecture"
+    Given "own-code-architecture" is delivered and its component rows are present
     When a task creates "tools/config_resolver.py"
     Then one new draft row names the file alone and row C-26 is unchanged
+
+  Scenario: Before the architecture records are delivered the task writes no row
+    Given "tests/test_code_records.py" does not exist
+    When a task creates "tools/config_resolver.py"
+    Then no component row is added and the baseline says that "own-code-architecture" writes it
 
   @manual
   Scenario: The owner reads the new component row

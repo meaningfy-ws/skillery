@@ -1,7 +1,7 @@
 # EPIC: Bring `tools/` to the house standard
 
 **Parents:** seed `inputs/seeds/owner-seed.md`; issue 691 (first half); `own-code-gate` DEC-2, DEC-3, DEC-4, DEC-6; the audit of 2026-12-25 (sections 5 and 6); rule P-0013; answers `inputs/qa.md`
-**Starts after:** `own-code-architecture` archived
+**Starts after:** `own-code-gate` archived
 **Extends:** `tools/repo_lint/checks/` and its `CheckResult`; the target `make check-own-code` and the Ruff list of `own-code-gate`; the lint fixtures under `tests/lint_fixtures/`
 
 ## Why
@@ -161,4 +161,4 @@ None.
 - An outside caller of `tools.repo_lint` at a pinned commit is unaffected; at a new commit the 13 names still import.
 - `tools/roadmap` is read by the unattended lead's precheck (RISK-3).
 - A contributor who edits `tools/` needs mypy installed for `make validate` (`make install` installs it).
-- `own-code-tests` uses `tools/config_resolver.py`, which is created here.
+- `own-code-tests` does not use `tools/config_resolver.py`: it has its own `tests/config_resolver.py`.

@@ -87,3 +87,20 @@ Not checked by the gap check: no command of the PLAN was run but mypy with D-11'
 trial list (32 sections, no error on the 50 files); the guard was read, not run; the shared helpers
 of gap 2 were confirmed by a search for their definitions, not for every user; the gap check is
 the planner's own reading, not a second independent run.
+
+run 7, 2026-12-25, change check of 8.0/10: 5 of 5 parts sound, pass
+
+After the owner's answer to Q9 (`Starts after:` is now `own-code-gate` archived). No key decision
+of `proposal.md` changed, so the revision is not large and gets no new run 1. The parts read
+against the checklist, inline:
+
+1. A-5: it names the sign of delivery (`tests/test_code_records.py` on the task's branch), and the
+   verdict "not delivered", which stops nothing.
+2. D-10: it says which EPIC writes the row in each order of delivery.
+3. The error-matrix row for the architecture test: it covers the test arriving during delivery.
+4. Tasks 1.1, 1.5 and 6.6 and the head of `tasks.md`: each names the condition, the file written
+   and the start condition as D-10 and the proposal do.
+5. Open Questions: none; both rounds are answered.
+
+Not checked: that the builder of `own-code-architecture` writes the row when that EPIC is
+delivered second; its PLAN says its test fails on a file no row names, and it was not edited.

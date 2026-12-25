@@ -58,7 +58,7 @@ no other file in that task.
 | A-2 | The guard run by the gate (`check_test_integrity.py --settings origin/develop`) compares the Ruff settings and the type settings, and fails on a changed, removed or added entry unless a line holds a decision id and the file's name, in a commit message since the merge base or in a file of an open change; this is the gate's fourth key decision and its third design decision | the guard ignores the type settings file; or it fails on a removed entry whose commit message holds the line; or it passes on a removed entry with no such line anywhere |
 | A-3 | The root `ruff.toml` keeps the template's line that exempts `**/config_resolver.py` from `TID251` | the line is absent |
 | A-4 | `make check-own-code` exists, is a prerequisite of `validate`, and runs `ruff check`, `ruff format --check` and the guard; CI runs it in one step with `continue-on-error: true` after installing the Ruff pin; `tests/test_own_code_gate.py` exists; no type check runs (`own-code-gate` D-4, DEC-2) | the target, the step or the test file is absent, or the target already runs mypy |
-| A-5 | The test of `own-code-architecture` D-1 (`tests/test_code_records.py`) fails on a Python file that no component row names and on one that two rows name; a new file inside a folder a row names (`tools/repo_lint`, `tools/scenarios`, `tools/roadmap`) is named by that row; a new file directly under `tools/` is named by none and gets a row by D-10; a `draft` row passes that test and `make check-records` | the test fails on `tools/repo_lint/reading.py`, or on the draft row of D-10 |
+| A-5 | Where `own-code-architecture` is delivered, which is when `tests/test_code_records.py` exists on the task's branch: its test (D-1) fails on a Python file that no component row names and on one that two rows name; a new file inside a folder a row names (`tools/repo_lint`, `tools/scenarios`, `tools/roadmap`) is named by that row; a new file directly under `tools/` is named by none and gets a row by D-10; a `draft` row passes that test and `make check-records`. Where it is not delivered, the verdict is "not delivered" and nothing stops (D-10) | the test exists and fails on `tools/repo_lint/reading.py`, or on the draft row of D-10 |
 | A-6 | `tools/roadmap` is in this EPIC, as the last area | the records or `own-code-shipped-scripts` claim it |
 | A-7 | The root Ruff settings set `target-version = "py310"` (`own-code-gate` D-1), so Ruff checks `tools/roadmap` for the Python it is installed on | the key holds another version |
 
@@ -212,13 +212,17 @@ close sums them against the success measure.
 
 ### D-10 A new file directly under `tools/` gets a component row of its own
 `own-code-architecture` D-2 names single files under `tools/`, and its test fails on a file no row
-names (A-5), so `tools/config_resolver.py`, the one such file this EPIC creates, needs a row. The
+names (A-5), so `tools/config_resolver.py`, the one such file this EPIC creates, needs a row. This
+EPIC starts after `own-code-gate` and may run beside `own-code-architecture`, so the row is written
+by the one of the two delivered second. Where `tests/test_code_records.py` does not exist when the
+file is created, the task adds no row: the builder of `own-code-architecture` then finds the file
+on disk, and that EPIC's own test makes them write its row. Where the test exists, the
 task that creates the file adds one row to `components.csv`: the next free id, the name
 "Configuration reader", `package` `tools/config_resolver.py`, `runs_on` and the other cells as row
 C-26 has them, `status` `draft`. Because: a row of its own names no file twice and edits no present
 row, and the builder may write a draft and may not name a reader (`own-code-architecture` D-4). So:
-the close names the row, and the owner reads it as they read the rows of `own-code-architecture`;
-it becomes present at that reading. Trap: no agent writes `read_by` or runs `make page-read`; the
+the close names the row, or says that `own-code-architecture` writes it, and the owner reads it as
+they read the rows of `own-code-architecture`; it becomes present at that reading. Trap: no agent writes `read_by` or runs `make page-read`; the
 path is not added to C-26. A new file inside `tools/scenarios`, `tools/repo_lint` or
 `tools/roadmap` needs no row (A-5).
 
@@ -315,7 +319,7 @@ restated here.
 | A stage adds an import of another package to `tools/` | the lead's search of INV-6 | remove the import; the stage does not open its pull request with it |
 | A finding has no behaviour-keeping fix | the builder, in the task | the file stays listed (D-9); never a `noqa` or a `type: ignore` |
 | Another pull request edits `lint.py` during the split | `gh pr list` before the merge | wait for it to merge, rebase, run the comparison again |
-| `own-code-architecture`'s test fails on a new file | `make validate` | directly under `tools/`: the draft row of D-10 is missing, add it; inside a folder, or with the draft row present: A-5 failed, stop. Never edit a present row |
+| `own-code-architecture`'s test fails on a new file (it can arrive on `develop` during delivery) | `make validate` | directly under `tools/`: the draft row of D-10 is missing, add it in the task at hand; inside a folder, or with the draft row present: A-5 failed, stop. Never edit a present row |
 | The owner has not read the draft row back at the close | the row is still `draft` in `components.csv` | the close names it as open; a draft row keeps the records checks green, so the archive does not wait |
 | `make validate` is red for a cause outside the stage | the gate log | fixed outside the EPIC; the stage waits |
 
@@ -351,8 +355,5 @@ restated here.
 
 ## Open Questions
 
-None for the builder. Six questions are open for the owner in `inputs/closing-round.md`, round 2:
-the form of the type list, the stub package, `Starts after:`, the size, the new risks and one new
-departure from the task limit. The PLAN is written on the recommended answer of each, but for
-`Starts after:`, where it keeps the present value. The reading of D-10's row is the owner's act at
-the close.
+None. Both rounds of `inputs/closing-round.md` are answered, and the PLAN is written on the
+answers. The reading of D-10's row is the owner's act at the close.
