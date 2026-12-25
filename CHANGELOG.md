@@ -27,7 +27,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   separate readiness check and no score; the roadmap reads its line as gated.
 - `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
   why it matters), then the choice alone, then its reasons.
-- `epic-planning` and `project-setup` are within the 24 KB budget again, by wording only.
+- `epic-planning` and `project-setup` are over the 24 KB budget (8 and 850 bytes) and listed as
+  pending until they are trimmed.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a
