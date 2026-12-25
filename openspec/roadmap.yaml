@@ -148,9 +148,8 @@ initiatives:
         summary: "Architecture as docs for skillery's code: one component row per area with who runs it, the context and container views, and a test that every product Python file has a row."
         starts_after: []
       - id: own-code-repository-tools
-        summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the type check on our own code starts here (`own-code-gate` DEC-2); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
-        starts_after: [own-code-architecture]
-        appetite: LARGE
+        summary: "`tools/` leaves the gate's Ruff list and a new type list, area by area, behaviour unchanged (issue 691, first half); the type check of `tools/` is built here (`own-code-gate` DEC-2); `lint.py` split into its checks."
+        starts_after: [own-code-gate]
       - id: own-code-shipped-scripts
         summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
         starts_after: [own-code-repository-tools]
@@ -158,6 +157,9 @@ initiatives:
       - id: own-code-tests
         summary: "The existing test files leave the Ruff list of `own-code-gate`, by rule family, with no test deleted, skipped or weakened; split off `own-code-repository-tools` on 2026-12-25."
         starts_after: [own-code-gate]
+      - id: own-code-scenario-count
+        summary: "The feature scenarios under `tests/` listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal
