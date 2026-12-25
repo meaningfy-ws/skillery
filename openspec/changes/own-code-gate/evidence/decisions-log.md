@@ -32,3 +32,4 @@
 2026-12-25 · closing round · Q6 (mypy pin) and items 3 and 4 of Q7 no longer apply; RISK-4 and the guard half of RISK-5 no longer arise; item 6 of Q7: the three files now hold 25,389 bytes against the recommended 22,528, of which the proposal is 11,551 with the initiative table of DEC-6; the owner accepted the larger size and asked to cut nothing for it · the re-shape
 2026-12-25 · `openspec/roadmap.yaml` · the row of `own-code-repository-tools` says the type check starts there · DEC-2
 2026-12-25 · gate · run 3, a fresh run after the re-shape: 9.3/10, pass · changed `DEC-`s are a large revision
+2026-12-25 · re-shape · confirmed as made: both cuts are taken (Ruff and the formatter only), the appetite stays MEDIUM, and strict type checking moves to `own-code-repository-tools`, whose PLAN is held and derived again at its turn · the owner, through the coordinator; the planner's two readings are no longer open
