@@ -75,6 +75,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `product-discovery`: when you promote a prototype, the agent pushes the tag `prototype/<change id>` on
+  its commit and names it in the seed, so a squash merge no longer loses the approved prototype (#880).
 - `explanatory-writing`: an explainer for the blog now gets success and failure criteria before it is
   drafted and an adversarial read before you receive it, as a LinkedIn post already does (#463).
 - `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
