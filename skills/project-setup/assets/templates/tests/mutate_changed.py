@@ -4,7 +4,7 @@ Run from the repository root: ``python -m tests.mutate_changed <base> <head>``.
 
 Each changed layer ``<<PACKAGE>>/<layer>/`` is mutated by ``fermut``, only on the lines changed since
 the merge base of ``head`` and ``base``, against ``tests/unit/<layer>/``. A changed ``.py`` file
-directly under the package, or in a layer without that test folder, is *untested*.
+directly under the package, or in a layer without a test file in that folder, is *untested*.
 
 Stdout: one line ``<file>:<line>: survivor: <original> -> <replacement>`` per surviving mutant.
 Stderr: the counts of changed files, killed, surviving and undecided (timed out or errored) mutants,
@@ -21,7 +21,10 @@ import tempfile
 from pathlib import Path
 from typing import Any
 
-from tests.changed import PACKAGE, _git
+from tests.changed import PACKAGE, git, unit_folder
+
+COUNTS = ("killed", "survived", "timed_out", "errored")
+Survivor = tuple[str, int, str]
 
 
 class NotRunError(Exception):
@@ -30,15 +33,17 @@ class NotRunError(Exception):
 
 def _moved(head: str) -> list[str]:
     """The files under the package, tracked or not, that differ from ``head``."""
-    tracked = _git("diff", "--name-only", "--no-renames", head, "--", f"{PACKAGE}/")
-    untracked = _git("ls-files", "--others", "--exclude-standard", "--", f"{PACKAGE}/")
+    # --end-of-options: a ref that starts with `-` is an unknown ref, never an option such as --output.
+    options = ("--name-only", "--no-renames", "--end-of-options")
+    tracked = git("diff", *options, head, "--", f"{PACKAGE}/")
+    untracked = git("ls-files", "--others", "--exclude-standard", "--", f"{PACKAGE}/")
     return sorted({*tracked, *untracked})
 
 
 def _changed_files(merge_base: str, head: str) -> list[str]:
     """The ``.py`` files under the package that the range adds or changes."""
-    options = ("--name-only", "--no-renames", "--diff-filter=d")
-    paths = _git("diff", *options, merge_base, head, "--", f"{PACKAGE}/")
+    options = ("--name-only", "--no-renames", "--diff-filter=d", "--end-of-options")
+    paths = git("diff", *options, merge_base, head, "--", f"{PACKAGE}/")
     return [path for path in paths if path.endswith(".py")]
 
 
@@ -46,16 +51,22 @@ def _split(files: list[str]) -> tuple[list[str], list[str]]:
     """The layers to mutate and the untested files."""
     layers, untested = set(), []
     for path in files:
-        parts = path.split("/")
-        if len(parts) > 2 and Path("tests/unit", parts[1]).is_dir():
-            layers.add(parts[1])
+        folder = unit_folder(path)
+        if folder and any(folder.rglob("test_*.py")):
+            layers.add(folder.name)
         else:
             untested.append(path)
     return sorted(layers), untested
 
 
-def _mutate(layer: str, merge_base: str, report: Path) -> tuple[dict[str, int], list[Any]]:
-    """Run fermut on one layer and return its report's summary and outcomes."""
+def _survivor(mutant: dict[str, Any]) -> Survivor:
+    file = Path(mutant["file"]).resolve().relative_to(Path.cwd().resolve()).as_posix()
+    change = " ".join(f"{mutant['original']} -> {mutant['replacement']}".split())
+    return file, mutant["line"], change
+
+
+def _mutate(layer: str, merge_base: str, report: Path) -> tuple[dict[str, int], list[Survivor]]:
+    """Run fermut on one layer and return its report's counts and survivors."""
     cmd = [
         "fermut", "run", "--no-cache", "--no-history", "--no-coverage", "--no-fail",
         "--python", sys.executable, f"{PACKAGE}/{layer}", "--tests", f"tests/unit/{layer}",
@@ -74,31 +85,26 @@ def _mutate(layer: str, merge_base: str, report: Path) -> tuple[dict[str, int], 
         raise NotRunError(f"{layer}: {errors[0] if errors else f'fermut exit {run.returncode}'}")
     try:
         found = json.loads(report.read_text())
-        return found["summary"], found["outcomes"]
-    except (OSError, ValueError, KeyError) as exc:
+        survivors = [_survivor(o["mutant"]) for o in found["outcomes"] if o["status"] == "survived"]
+        return {name: found["summary"][name] for name in COUNTS}, survivors
+    except (OSError, ValueError, KeyError, TypeError) as exc:
         raise NotRunError(f"{layer}: no readable fermut report") from exc
-
-
-def _survivor(mutant: dict[str, Any]) -> tuple[str, int, str]:
-    file = Path(mutant["file"]).resolve().relative_to(Path.cwd().resolve()).as_posix()
-    change = " ".join(f"{mutant['original']} -> {mutant['replacement']}".split())
-    return file, mutant["line"], change
 
 
 def _run(base: str, head: str) -> None:
     """Mutate every changed layer, then print the survivors and the counts."""
     if moved := _moved(head):
         raise NotRunError(f"source differs from {head}: {', '.join(moved)}")
-    merge_base = _git("merge-base", head, base)[0]
+    merge_base = git("merge-base", "--end-of-options", head, base)[0]
     files = _changed_files(merge_base, head)
     layers, untested = _split(files)
-    survivors: list[tuple[str, int, str]] = []
-    counts = dict.fromkeys(("killed", "survived", "timed_out", "errored"), 0)
+    survivors: list[Survivor] = []
+    counts = dict.fromkeys(COUNTS, 0)
     with tempfile.TemporaryDirectory() as tmp:
         for layer in layers:
-            summary, outcomes = _mutate(layer, merge_base, Path(tmp, f"{layer}.json"))
+            summary, found = _mutate(layer, merge_base, Path(tmp, f"{layer}.json"))
             counts = {name: total + summary[name] for name, total in counts.items()}
-            survivors += [_survivor(o["mutant"]) for o in outcomes if o["status"] == "survived"]
+            survivors += found
     for file, line, change in sorted(survivors):
         print(f"{file}:{line}: survivor: {change}")
     undecided = counts["timed_out"] + counts["errored"]

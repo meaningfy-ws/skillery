@@ -213,16 +213,27 @@ def report(copy: Path, folder: Folder, state: str) -> None:
     print(f"{copy}: {state}: {ADVICE[state].format(name=folder.name)}")
 
 
+def copy_path(openspec: Path, folder: Folder) -> Path:
+    return openspec / "specs" / folder.name / "spec.md"
+
+
+def settle(copy: Path, folder: Folder, state: str) -> bool:
+    """Write or remove a copy that holds no text of its own; False for any other state."""
+    if state in ("missing", "stale"):
+        write_copy(copy, folder.name, folder.source)
+    elif state == "orphan":
+        remove_copy(copy)
+    else:
+        return False
+    return True
+
+
 def project(architecture: Path, openspec: Path) -> int:
     status = 0
     for folder in load(architecture, openspec):
-        copy = openspec / "specs" / folder.name / "spec.md"
+        copy = copy_path(openspec, folder)
         state = state_of(folder)
-        if state in ("missing", "stale"):
-            write_copy(copy, folder.name, folder.source)
-        elif state == "orphan":
-            remove_copy(copy)
-        elif state != "fresh":
+        if state != "fresh" and not settle(copy, folder, state):
             report(copy, folder, state)
             status = max(status, int(state in REFUSED))
     return status
@@ -237,7 +248,7 @@ def check(architecture: Path, openspec: Path) -> int:
     for folder in load(architecture, openspec):
         state = state_of(folder)
         if state != "fresh":
-            report(openspec / "specs" / folder.name / "spec.md", folder, state)
+            report(copy_path(openspec, folder), folder, state)
             status = max(status, int(state != "foreign"))
     for file, problem in form_problems(architecture):
         print(f"{file}: form: {problem}")
@@ -279,18 +290,14 @@ def absorb(architecture: Path, openspec: Path, change: str) -> int:
         return 1
     status = 0
     for folder in load(architecture, openspec):
-        copy = openspec / "specs" / folder.name / "spec.md"
+        copy = copy_path(openspec, folder)
         state = state_of(folder)
         ours = folder.name in changed
         if state == "fresh":
             continue
         if ours and state in ("merged", "new"):
             take(architecture, copy, folder)
-        elif ours and state in ("missing", "stale"):
-            write_copy(copy, folder.name, folder.source)
-        elif ours and state == "orphan":
-            remove_copy(copy)
-        else:
+        elif not (ours and settle(copy, folder, state)):
             report(copy, folder, state)
             unnamed_use_case = ours and state == "foreign" and UC_HEADER.search(folder.copy)
             status = max(status, int(state in REFUSED or bool(unnamed_use_case)))

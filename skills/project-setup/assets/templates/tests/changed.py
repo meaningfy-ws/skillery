@@ -44,10 +44,20 @@ class FallbackError(Exception):
     """The change reaches more than a known set of tests: run ``make test-fast``."""
 
 
-def _git(*args: str) -> list[str]:
+def git(*args: str) -> list[str]:
+    """The lines git prints, without the empty ones; raises CalledProcessError when it fails."""
     cmd = ["git", "-c", "core.quotePath=false", *args]
     run = subprocess.run(cmd, capture_output=True, text=True, check=True)
     return [line for line in run.stdout.splitlines() if line]
+
+
+def unit_folder(path: str) -> Path | None:
+    """``tests/unit/<layer>`` of a file in a layer of the package; None without that folder."""
+    parts = path.split("/")
+    if parts[0] != PACKAGE or len(parts) < 3:
+        return None
+    folder = Path("tests/unit", parts[1])
+    return folder if folder.is_dir() else None
 
 
 def _under_tests(parts: list[str], path: str) -> str | None:
@@ -72,8 +82,7 @@ def tests_for(path: str) -> str | None:
     if parts[0] == "tests":
         return _under_tests(parts, path)
     if parts[0] == PACKAGE:
-        folder = Path("tests/unit", parts[1])
-        if len(parts) > 2 and folder.is_dir():
+        if folder := unit_folder(path):
             return f"{folder}/"
         raise FallbackError(f"{path}: no unit test folder for it")
     return None
@@ -84,9 +93,9 @@ def main(argv: list[str]) -> int:
         print("usage: python -m tests.changed <base>", file=sys.stderr)
         return ERROR
     try:
-        merge_base = _git("merge-base", "HEAD", argv[1])[0]
-        changed = _git("diff", "--name-only", "--no-renames", merge_base)
-        changed += _git("ls-files", "--others", "--exclude-standard")
+        merge_base = git("merge-base", "HEAD", argv[1])[0]
+        changed = git("diff", "--name-only", "--no-renames", merge_base)
+        changed += git("ls-files", "--others", "--exclude-standard")
     except (subprocess.CalledProcessError, OSError, IndexError) as exc:
         print(f"git failed: {exc}", file=sys.stderr)
         return ERROR
