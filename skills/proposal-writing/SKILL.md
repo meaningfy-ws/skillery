@@ -36,6 +36,15 @@ package is a fixed frame, and whose section 9 names the clean handover.
 **Output:** a proposal + SoW for the offer of the package in hand, with an explicit in/out scope
 boundary and the package document's price.
 
+**Step 0, the reading gate.** Before you write any part of the proposal or the SoW, load
+`semantic-consulting-coach`, then open its `references/commercial-offerings.md`, the package
+document, and both templates: [`assets/proposal-template.md`](assets/proposal-template.md) and
+[`assets/sow-template.md`](assets/sow-template.md). Then write this line, outside the two documents:
+"document read: `<path, pasted, or none for a bespoke offer>`; source line: `<as *Citing* words it,
+filled in>`; templates read: `<both paths>`". Name only what you opened in this session; open what is
+missing first. Then go on in the same turn, unless a step below stops the draft, and put that source
+line in the draft as it stands.
+
 1. **Confirm the paid boundary.** Confirm the prospect has crossed the free→paid boundary — they
    are asking *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this
    is still presale; do **not** write a paid proposal yet (load `semantic-consulting-coach` for
@@ -59,9 +68,7 @@ boundary and the package document's price.
    replaces the document's price. A bespoke offer takes effort from `estimation` and the price
    from the owner, and the output is marked "no package". The SoW scope boundary and the
    estimate's exclusions are the **same list** — keep them in lock-step (the first rule below).
-5. **Write the proposal + SoW.** Copy the templates
-   [`assets/proposal-template.md`](assets/proposal-template.md) and
-   [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
+5. **Write the proposal + SoW.** Copy the two templates of step 0. Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
    In both, commercial facts name their source as *Citing* in `commercial-offerings` says. A draft with

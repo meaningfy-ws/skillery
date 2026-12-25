@@ -49,5 +49,15 @@ def test_the_price_of_a_bespoke_offer_names_the_owner():
     assert "bespoke" in citing and "owner" in citing
 
 
+def test_a_proposal_states_what_it_read_before_the_draft():
+    """A skipped reading step left a draft that cited a bare key (issue #920)."""
+    workflow = flat(PROPOSALS).split("## Workflow")[1]
+    gate = workflow.split("1. **Confirm the paid boundary.**")[0]
+    for part in ("document read:", "source line:", "templates read:"):
+        assert part in gate, part
+    for opened in ("semantic-consulting-coach", "commercial-offerings", "proposal-template.md", "sow-template.md"):
+        assert opened in gate, opened
+
+
 def test_the_pipeline_text_names_no_stage_of_the_offer_ladder():
     assert "workshop → Proof of Value" not in flat("skills/sales-pipeline-custody/assets/pipelines.yaml")
