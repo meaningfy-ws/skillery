@@ -127,7 +127,7 @@ The model has no machine-readable source. The files below are the truth; the pic
 | knowledge | *Skill* | `skills/<name>/SKILL.md`, its `type` and five facets from link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.yaml`]; `kind` stays conceptual | `+frontmatter_*+`, `facets_declared`, `boundary_section_present`
 | knowledge | *Resource* | every other file in a skill folder (`references/`, `assets/`, `scripts/`); shared ones sit in a foundation skill such as `meaningfy-voice` | `cross_skill_paths`
 | knowledge | *ToolPolicy* | an agent's `tools` / `disallowedTools`; a skill's optional `allowed-tools` (none declared today) | `agent_conformance`, `frontmatter_keys`
-| action | *Agent* | `agents/<name>.md`, written to xref:ROOT:development/agent-template.adoc[`docs/development/agent-template.md`] | `agent_conformance`, `agent_bundle_membership`
+| action | *Agent* | `agents/<name>.md`, written to xref:ROOT:development/agent-template.adoc[the agent template] | `agent_conformance`, `agent_bundle_membership`
 | action | *DispatchContract* | the dispatch section of each agent body | `agent_conformance`
 | action | *Runtime* | planned (change `extend-agent-template`) | —
 | external | *ExternalDependency* | prose tables in xref:ROOT:development/external-dependencies.adoc[`external-dependencies.md`] and xref:ROOT:environment/mcp-setup.adoc[`mcp-setup.md`]; a structured register is planned (change `add-external-dependency-register`) | —

@@ -5,6 +5,19 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/r
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/assets/use-case-template-white.md[`use-case-template-white.md`] with
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/assets/use-case-template-blue.md[`use-case-template-blue.md`] appended.
 
+This repository adds these blocks to the white template, and `make lint` asks for each of them:
+
+* *Trigger*: when a person needs the use case; the use case view shows it.
+* *Artefacts*: what the use case produces, which skill owns each and who reads it.
+* *Evidence*: the tests, probes or records that show it works.
+* *Feedback Loop*: where a miss goes and what it changes.
+* *Slices*: the parts, each released or planned.
+* *Open Points*: a *Confidence* line (high, medium or low), then the questions only the owner can answer.
+
+Three parts are also fixed. The requirement sentence starts "The catalogue SHALL ensure that", its
+`+**Level:**+` line follows directly and names the scope after the primary actor, and each extension
+has an `AND` line with the minimal guarantee.
+
 In this repository each use case is a folder under link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`architecture/use-cases/`]:
 `spec.md` holds the text, and `catalogue.yaml` beside it holds `area`, `+served_by+`, `status` and, while
 `partial` or `missing`, `change`. `make skill-inventory` renders them into the
