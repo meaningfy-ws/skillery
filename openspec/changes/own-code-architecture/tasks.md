@@ -14,8 +14,8 @@ change's folder. Each stage ends with `make validate`.
 - [ ] 1.2 Write the test of the rows · D-1 · D-4 · DEC-4 · small 0
   Files: `tests/test_code_records.py`
   Steps: 1. write `test_each_fault_is_named`, one case per fault of D-1 on a temporary tree, with the case ids `no-row`, `two-rows`, `path-gone`, `whole-root`, `no-node`, `unnamed-node`, `shipped-at-home`, `unshipped-abroad`, each asserting the one line; 2. write `problems(root)`.
-  Reuses: the `ROOT` and `EXAMPLES` constants as `tests/test_architecture_targets.py` writes them; `csv` and `tomllib` of the standard library; new function, because no script may change and `check_records.py` knows no path.
-  Keep: no path, id or excepted file is written in the test; the file joins no list of the gate. Done when: the eight cases pass.
+  Reuses: the `ROOT` and `EXAMPLES` constants as `tests/test_architecture_targets.py` writes them; `csv` and `tomllib` of the standard library, `tomllib` taken with `pytest.importorskip` (D-4); new function, because no script may change and `check_records.py` knows no path.
+  Keep: no path, id or excepted file is written in the test; no `import tomllib` statement; the file joins no list of the gate. Done when: the eight cases pass, and the gate's Ruff and mypy pass the file with no entry for it.
 - [ ] 1.3 Write the nodes and the rows of `tools/` · D-2 · D-3 · DEC-1 · DEC-2 · small 11
   Files: `EX/nodes.csv`, `EX/components.csv`
   Steps: 1. add DN-1 to DN-4; 2. read each area of C-11, C-16, C-19, C-20, C-22 and C-26 against its code; 3. add its row.

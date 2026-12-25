@@ -17,4 +17,7 @@
 2026-12-25 · budget · proposal, design and tasks pass SMALL's 14,336 bytes · the proposal alone is 8,960; the rows, assumptions and fault tables are what a builder needs; put to the owner in `inputs/closing-round.md`, Q5
 2026-12-25 · closing round · written, not answered · `inputs/closing-round.md`; the coordinator carries it to the owner
 2026-12-25 · closing round · answered · the owner, relayed by the coordinator: "Accept all as recommended"; Q1 to Q3 take option A (D-6, D-5, D-4), RISK-2, RISK-3, RISK-4, RISK-5 and RISK-7 are accepted, and the size over SMALL's budget is accepted with nothing cut; no line of `design.md` or `tasks.md` changes
+2026-12-25 · D-4 · the test takes `tomllib` with `pytest.importorskip` and has no `import` statement for it · the lead's cross-check (check 4, row 1): `own-code-gate` D-2 checks types at Python 3.10 and lists a file that imports `tomllib`; chosen over a listed entry, which would need a decision line and put a new file on the list of files still to clean; not tried with mypy, so task 1.2's "Done when" checks it
+cross-check 2026-12-25: 9 clashes; fixed in own-code-architecture (1 of 9: check 4, row 1, in D-4 and task 1.2)
+2026-12-25 · gate · change check of the revised D-4 and task 1.2: sound, no `DEC-` changed · `evidence/clarity-gate.md`
 2026-12-25 · DEC-4 · "one test" is read as one test module with one function and two tests, and the shipped fact of `inputs/qa.md` is found inside it · D-1, D-4

@@ -98,7 +98,12 @@ test. A path is shipped when it lies under `skills/` or `mods/`, or is a value o
 lint already holds every skill and mod to a bundle; the package table is what puts a tool in a
 wheel; both are read, neither is copied. So: faults 7 and 8 of D-1, with "this repository" meaning a
 node whose `environment` is `skillery`; a component is shipped when one of its paths is; the test
-reads `pyproject.toml` with `tomllib`, and a tree without that file has no shipped tool. Not:
+reads `pyproject.toml` with `tomllib`, and a tree without that file has no shipped tool. The gate
+checks types at Python 3.10 and lists a file that imports `tomllib` for `import-not-found`
+(`own-code-gate` D-2); the test stays off that list by taking the module with
+`pytest.importorskip("tomllib")` and no `import` statement, so mypy has no import to resolve and the
+module is skipped below Python 3.11, while the gate and CI run 3.11. Trap: no `try: import tomllib`,
+which is what the guard does and what puts it on the list. Not:
 `quality/setup-manifest.json`, which lists destination paths in a scaffolded project.
 
 ### D-5 Rows are drafts until the owner reads them

@@ -2,6 +2,7 @@
 
 run 1, 2026-12-25, 8.9/10, fail
 run 1, 2026-12-25, gap check of 8.9/10: 4 of 4 gaps closed, pass
+run 1, 2026-12-25, change check of 8.9/10: 2 of 2 parts sound, pass
 
 Both inline, by the planner, as SMALL asks. The PLAN was attacked inline before run 1.
 
@@ -29,6 +30,12 @@ Items 1 to 9, 11 and 13 hold. Gaps:
 2. Closed: D-7 names how XC-1 and XC-2 are measured.
 3. Closed: both *Home* cells say that the table is held by the test and that the change has no model or service.
 4. Closed: row A-7 is removed; the duty stays in task 1.2's *Keep*.
+
+## Change check
+
+After the lead's cross-check (check 4, row 1): D-4 and task 1.2 now say how the test passes mypy at
+Python 3.10. Both parts read against the checklist: the choice, its reason and its trap are in D-4,
+and task 1.2's *Keep* and *Done when* name the check.
 
 ## The attack, before run 1
 
