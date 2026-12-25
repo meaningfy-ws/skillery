@@ -86,6 +86,7 @@ yet; this section replaces them.
 | RISK-2 | `git blame` shows the reformatting commit | certain | low | list the commit in `.git-blame-ignore-revs` |
 | RISK-3 | Reformatted template files change what new projects receive | possible | low | name it in the changelog |
 | RISK-4 | A type fix changes the behaviour of an unattended script | unlikely | high | those scripts stay on the list until `own-code-shipped-scripts` |
+| RISK-5 | A scaffolded project that upgrades fails `make lint` on unformatted code, or fails the guard on an entry added under a line naming only the settings file (added with the answer of round 3; the planner's estimate, not asked) | likely for the format, unlikely for the guard | medium: a red gate until one command or one edited line, nothing lost | mitigate: the failure message names `make format`; the changelog marks both as breaking with the remedy; a test scaffolds a project, leaves a file unformatted and expects that message. The rest is accepted by the owner |
 
 ## Review of the decisions (the owner's comment on Q1)
 
@@ -112,7 +113,10 @@ shipped import contracts check. It belongs to `own-code-shipped-scripts`.
 Not measured: strict types on the tests. mypy stopped on fixture packages with the same name, so the PLAN
 must leave the fixtures out.
 
-## Open: may this EPIC also change two parts of the checks we ship?
+## Round 3 (answered, 2026-12-25): may this EPIC also change two parts of the checks we ship?
+
+The last round the appetite allows (MEDIUM: three). Gaps left after it are assumptions in the EPIC.
+
 - Asked because: the review found the formatter missing from the shipped gate and the guard slow and weak on
   lists; both corrections reach every scaffolded project, which the EPIC had excluded
 - Options:
@@ -121,4 +125,9 @@ must leave the fixtures out.
     unformatted code fails until it runs `make format`
   - B no: skillery alone runs the format check, each cleaning change needs a decision line, and the
     guard's gap stays
-- Answer:
+- Answer: A. The owner, relayed by the coordinator, verbatim: "Yes to both (Recommended)"
+- → DEC-8, and the last part of DEC-2 and of DEC-4; RISK-5
+- Assumed after the round, not asked: the failure message names `make format`; the upgrade reformats no
+  project code; "asks for the file's name" means the decision line must name the added file, where today
+  it need only name the settings file (`test-integrity-guard`, "A decision line lifts a finding on its
+  path only"); the corrected guard rule covers the per-file lists of the Ruff and mypy settings only
