@@ -146,11 +146,13 @@ export function gatesAfterCommand(gates: Gates, w: Workflow, command: string, ok
   return out
 }
 
-/** `change` is the followed change's id: the `{change}` of a file gate's glob. */
+/** `change` is the followed change's id: the `{change}` of a file gate's glob. A hand-over note is outside the tree
+ *  key (tree-key.ts), so it leaves a passed command or check gate as it is. */
 export function gatesAfterFile(gates: Gates, w: Workflow, path: string, at: number, change: string | null = null): Gates {
   const out = { ...gates }
+  const inTreeKey = !globMatches('openspec/changes/*/handover.md', path, null)
   for (const [id, g] of Object.entries(w.gates ?? {})) {
-    if ((g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
+    if (inTreeKey && (g.kind === 'command' || g.kind === 'check') && out[id]?.state === 'ok') out[id] = { ...out[id]!, state: 'stale' }
     if (g.kind === 'file' && globMatches(g.glob, path, change)) out[id] = { state: 'ok', at, detail: path }
   }
   return out

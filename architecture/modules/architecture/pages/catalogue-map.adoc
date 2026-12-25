@@ -60,6 +60,7 @@ flowchart LR
   m_no_shell_edits["no-shell-edits (mod)"]
   m_quiet_tools["quiet-tools (mod)"]
   m_rules_first["rules-first (mod)"]
+  m_trace_tag["trace-tag (mod)"]
   a_technical_writer -.-> s_technical_writing
   a_technical_writer -.-> s_explanatory_writing
   a_technical_writer -.-> s_writing_antipatterns
@@ -597,6 +598,17 @@ Cross-cutting basics everyone installs: clear technical writing, explanatory-wri
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/rules-first[`rules-first`] _(mod)_
+| Claude Code mod
+| —
+| —
+| —
+| —
+| —
+| —
+| —
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/trace-tag[`trace-tag`] _(mod)_
 | Claude Code mod
 | —
 | —

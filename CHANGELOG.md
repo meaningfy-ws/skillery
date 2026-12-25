@@ -109,6 +109,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   because the column's data could be lost. Change it on screen on each target, then capture. The
   secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
   normally holds objects (#973).
+- `meaningfy-core`: the `skillery:<version>` tag on Langfuse traces follows the installed version. If
+  `CC_LANGFUSE_TRACE_TAGS` in your `~/.claude/settings.json` has that tag, a new mod, `trace-tag`, corrects
+  it at each session start; nothing else in the file changes. A stale tag in a project's settings or
+  the shell is only named (#361).
+- `make check-semgrep`: the message for a suppression without a reason shows the form mypy accepts,
+  `# type: ignore[<code>]  # -- <reason>` (#721).
+- `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express
+  it, as the spec says; the text said lowest. Two claims about aggregates with no source are gone (#719).
 - `product-discovery`: the model step reports a validator that fails without a message, a value JSON
   cannot hold and a domain name that would break the TypeScript, each with a one-line reason. It
   writes only to a folder named `generated` and no longer empties any other (#880).
@@ -132,6 +140,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - For contributors: `make lint` asks for the minimal guarantees in every extension of a use case, and
   refuses the folder suffix `-use-case` where no capability has the name. The use case page no longer
   fails on an agent or skill that no bundle ships, and the menu lists every page under `use-cases/` (#961).
+- navigator: writing a hand-over note no longer makes a passed check read as out of date (#457).
+- navigator: the small-stage line count reads renamed, quoted and `../` paths correctly, and
+  `small_stage.exclude` refuses `./`, `../`, a leading dash or space, and control characters (#512).
+- The navigator guide says that entering `apply` gives no `clarity-gate` warning, as the plan arrives
+  gated, and that check and command gates are judged when you leave a phase (#457).
+- `session-retrospective`: the epic report names a run whose accepted count or cost it does not know
+  (`NO COUNT`, `NO COST`) instead of showing a silent 0 (#512).
 
 ## [5.3.0] - 2026-12-25
 

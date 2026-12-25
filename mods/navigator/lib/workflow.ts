@@ -291,7 +291,8 @@ function lensGroups(v: unknown): string[][] | null {
 }
 
 const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses', 'exclude']
-const TOP_FOLDER = /^[^/]+\/$/
+/** One folder name and its slash: no `./` or `../`, no leading dash or space, no control character. */
+const TOP_FOLDER = /^(?!\.{1,2}\/)[^-\s/\x00-\x1f\x7f][^/\x00-\x1f\x7f]*\/$/
 
 const aliasError = (r: Obj, at: string) =>
   Object.keys(r).length !== 1 || !isStr(r.same_as) ? `${at}: an alias is {"same_as": "<key>"} alone` : null

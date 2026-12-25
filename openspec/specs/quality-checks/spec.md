@@ -265,7 +265,7 @@ DEC-5).
 - **THEN** `make check-quality` fails, naming the line
 
 #### Scenario: An ignore with a code and a reason
-- **WHEN** a module line carries `# type: ignore[arg-type] -- legacy call, issue #9`
+- **WHEN** a module line carries `# type: ignore[arg-type]  # -- legacy call, issue #9`
 - **THEN** neither `make lint` nor `make check-semgrep` reports it
 
 #### Scenario: Any in a signature

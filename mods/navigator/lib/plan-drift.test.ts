@@ -132,14 +132,15 @@ test('ATTACK exclude escape: near-miss names do not hide lines (no slash, longer
   assert.equal(smallAddedOf(numstat(['tests', 3], ['testsuite/x.py', 5], ['Tests/x.py', 7], ['a/tests/x.py', 11], ['xtests/y.py', 13]), EX), 39)
 })
 
-test('ATTACK exclude escape: a dot-segment path is resolved before the prefix test (docs/../lib/x counts)', { todo: 'F3 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude escape: a dot-segment path is resolved before the prefix test (docs/../lib/x counts)', () => {
   assert.equal(smallAddedOf(numstat(['docs/../lib/x.py', 9]), ['docs/']), 9)
   assert.equal(smallAddedOf(numstat(['./tests/x.py', 9]), EX), 0) // a leading ./ is the same folder
 })
 
-test('ATTACK exclude escape: a quoted unusual path under an excluded folder is excluded (git quotes non-ASCII)', { todo: 'F4 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude escape: a quoted unusual path under an excluded folder is excluded (git quotes non-ASCII)', () => {
   assert.equal(smallAddedOf(numstat(['"tests/\\303\\251.py"', 6]), EX), 0)
   assert.equal(smallAddedOf(numstat(['"lib/\\303\\251.py"', 6]), EX), 6)
+  assert.equal(smallAddedOf(numstat(['"lib/\\303\\251.py" => "tests/\\303\\251.py"', 6]), EX), 0) // a quoted rename: the new path decides
 })
 
 test('ATTACK exclude escape: binary rows count 0 whatever the folder; a CRLF feed and blank rows do not break the count', () => {
@@ -147,8 +148,9 @@ test('ATTACK exclude escape: binary rows count 0 whatever the folder; a CRLF fee
   assert.equal(smallAddedOf('5\t0\tsrc/a.py\r\n3\t0\ttests/b.py\r\n\n\n', EX), 5)
 })
 
-test('ATTACK exclude escape: an empty or slash-only exclude entry, were it to reach the count, must not hide everything', { todo: 'F5 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude escape: an empty or slash-only exclude entry, were it to reach the count, must not hide everything', () => {
   assert.equal(smallAddedOf(numstat(['src/a.py', 5]), ['']), 5)
+  assert.equal(smallAddedOf(numstat(['src/a.py', 5]), ['/']), 5)
 })
 
 test('ATTACK numstat garbage: a row whose added column is not a number is not silently a small stage', () => {

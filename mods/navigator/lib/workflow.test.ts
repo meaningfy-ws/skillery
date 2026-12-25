@@ -248,11 +248,11 @@ test('ATTACK exclude: entries with a separator inside (a path, option with a pat
   }
 })
 
-test('ATTACK exclude: a leading-dash entry is rejected (option lookalike, defence in depth)', { todo: 'F6 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude: a leading-dash entry is rejected (option lookalike, defence in depth)', () => {
   for (const x of ['-x/', '--output=x/', '-/']) assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
 })
 
-test('ATTACK exclude: dot folders and control characters are not top-level folders', { todo: 'F7 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude: dot folders and control characters are not top-level folders', () => {
   for (const x of ['./', '../', '.\n/', 'a\nb/', 'a\tb/', 'a\rb/', ' /', 'a\u0000b/']) {
     assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
   }

@@ -236,13 +236,16 @@ def evidence_rounds(files):
 
 def cost_rows(rounds, usage, evidence=()):
     """One row per (round, new lens id). A run's units and cost are shared by the rows of its agent; the counts of
-    a split old group sit on its first id. An evidence row with a transcript twin is dropped; warnings are counted."""
+    a split old group sit on its first id. An evidence row with a transcript twin is dropped; warnings are counted.
+    `gaps` names the runs whose 0 is not a measured 0: no lead count, or tokens but no recorded cost."""
     num = lambda v: int(v) if v.isdigit() else 0
     ident = lambda r: (r["epic"], r["stage"], r["role"], r["lens"], r["source"])
     who = lambda r: (r["session"], r["agent"])
+    lenses = lambda r: list(dict.fromkeys(OLD_LENS.get(t, t) for t in r["lens"].split("+")))
+    where = lambda r: f"{r['epic']} stage={r['stage']} role={r['role']} lens={'+'.join(lenses(r))}"
 
     def expand(rs):
-        parts = [(r, i, lens) for r in rs for i, lens in enumerate(dict.fromkeys(OLD_LENS.get(t, t) for t in r["lens"].split("+")))]
+        parts = [(r, i, lens) for r in rs for i, lens in enumerate(lenses(r))]
         n = Counter(who(r) for r, _, _ in parts if who(r) in usage)
         return [{**{c: r[c] for c in ("epic", "stage", "role", "source", "risk")}, "lens": lens,
                  "units": usage[who(r)][0] / n[who(r)] if who(r) in usage else None,
@@ -253,7 +256,9 @@ def cost_rows(rounds, usage, evidence=()):
     rows += [r for r in expand(evidence) if ident(r) not in twins]
     warn = sum(r["capped"] for r in [*rounds, *evidence])
     warn += sum(r["role"] != "late" and who(r) not in usage for r in rounds)
-    return rows, warn
+    gaps = ["NO COUNT: " + where(r) for r in rounds if r["accepted"] == "-"]
+    gaps += ["NO COST: " + where(r) for r in rounds if usage.get(who(r), (0, 0))[0] and not usage[who(r)][1]]
+    return rows, warn + len(gaps), gaps
 
 
 REVIEW_COLS = ("epic", "stage", "role", "lens", "risk", "runs", "units", "cost", "findings", "accepted", "critical")
@@ -281,8 +286,8 @@ def write_review(D, table):
             f.write("\t".join(map(str, row)) + "\n")
 
 
-def review_lines(rows, warn):
-    """The REVIEW COST block of signals.txt: totals, recall per epic and lens, the miss lines, the warning count."""
+def review_lines(rows, warn, gaps):
+    """The REVIEW COST block of signals.txt: totals, recall per epic and lens, the miss and gap lines, the warning count."""
     out = ["\nREVIEW COST: per epic runs, units, cost, findings, accepted, critical"]
     for epic in sorted({r["epic"] for r in rows}):
         rs = [r for r in rows if r["epic"] == epic]
@@ -303,7 +308,7 @@ def review_lines(rows, warn):
             out.append("SKIP MISS: " + where)
         elif r["lens"] in ("correctness", "design") and r["lens"] in seen:
             out.append("RECALL MISS: " + where)
-    return [*out, f"warnings: {warn}"]
+    return [*out, *gaps, f"warnings: {warn}"]
 
 
 def write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds=(), bad_marks=0, review=()):
@@ -377,11 +382,11 @@ def main(digest_dir, evidence=()):
             sys.exit(2)
     sessions, agents, events = load_inputs(D)
     rows, cost, cmd_repeat, read_paths, rounds, bad_marks = aggregate(sessions, agents, events)
-    spent, warn = cost_rows(rounds, agent_usage(sessions, agents, events), evidence_rounds(evidence))
+    spent, warn, gaps = cost_rows(rounds, agent_usage(sessions, agents, events), evidence_rounds(evidence))
     write_tables(D, rows, rounds)
     write_time(D, rows)
     write_review(D, review_table(spent))
-    write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds, bad_marks, review_lines(spent, warn))
+    write_signals(D, sessions, agents, events, rows, cost, cmd_repeat, read_paths, rounds, bad_marks, review_lines(spent, warn, gaps))
     print(f"{len(rows)} epic rows -> {D}/epics.tsv, phases.tsv, time.tsv, rounds.tsv, review-cost.tsv, signals.txt")
 
 
