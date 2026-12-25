@@ -12,6 +12,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
+  and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
+  change that has a file the branch changed, or by a change the branch archived; a line in another open
+  change does not lift it. Without the option the guard behaves as before. An existing project copies the
+  script from `skills/project-setup/assets/templates/quality/`.
+
 ### Changed
 
 - All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout

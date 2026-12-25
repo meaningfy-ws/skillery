@@ -1,6 +1,7 @@
 """Tests of the integrity guard template (integrity-guard tasks 1.1 and 1.2): fixture git
 repositories in tmp_path, the script run as `python3 S`, as TC-07."""
 
+import ast
 import importlib.util
 import os
 import shutil
@@ -1708,3 +1709,51 @@ def test_an_expression_too_deep_to_parse_exits_2(tmp_path, path):
     make_repo(tmp_path, {path: ONE})
     commit(tmp_path, "deep", {path: f"@require({deep})\ndef test_a():\n    assert {deep}\n"})
     assert run(tmp_path, "develop") == (2, [], f"{path}: cannot parse\n")
+
+
+# --- own-code-gate 2.1: the settings part alone --------------------------------------------------
+
+RUFF_FINDING = "ruff.toml:1: gate config changed: "
+
+
+def test_settings_reads_only_the_settings_files(tmp_path):
+    make_repo(tmp_path, {T_A: TWO, "ruff.toml": "a = 1\n"})
+    commit(tmp_path, "edit", {T_A: ONE + "x = 1  # noqa\n", "ruff.toml": "a = 2\n"})
+    code, out, _ = run(tmp_path, "develop")
+    assert (code, out[-1]) == (1, "suppressions added: 1")
+    assert any("test removed: test_b" in line for line in out)
+    unlifted = [RUFF_FINDING + "no decision line names this path"]
+    assert run(tmp_path, "--settings", "develop") == (1, unlifted, "")
+    assert run(tmp_path, "develop", "--settings") == (1, unlifted, "")
+
+
+def test_the_guard_imports_the_standard_library_only():
+    tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
+    imported = {
+        (alias.name if isinstance(node, ast.Import) else node.module or "").split(".")[0]
+        for node in ast.walk(tree)
+        if isinstance(node, (ast.Import, ast.ImportFrom))
+        for alias in node.names
+    }
+    assert imported
+    assert imported <= sys.stdlib_module_names
+
+
+@pytest.mark.parametrize(
+    ("touched", "expected"),
+    [
+        ({}, (1, [RUFF_FINDING + "no decision line names this path"], "")),
+        (
+            {"openspec/changes/other/tasks.md": "- [x] 1.1\n"},
+            (0, [RUFF_FINDING + "lifted by D-2"], ""),
+        ),
+    ],
+)
+def test_settings_an_unrelated_open_change_does_not_lift(tmp_path, touched, expected):
+    design = "openspec/changes/other/design.md"
+    make_repo(tmp_path, {"ruff.toml": "a = 1\n", design: "D-2 edits ruff.toml\n"})
+    commit(tmp_path, "edit", {"ruff.toml": "a = 2\n"})
+    for name, text in touched.items():  # untracked: a file of the change the branch works on
+        Path(tmp_path, name).write_text(text, encoding="utf-8")
+    assert run(tmp_path, "--settings", "develop") == expected
+    assert run(tmp_path, "develop") == (0, [RUFF_FINDING + "lifted by D-2"], "")

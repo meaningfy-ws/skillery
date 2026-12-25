@@ -38,8 +38,16 @@ D-2 creates `ruff.toml` with its first list.
 ### D-3 `--settings` runs the guard on the settings files only
 DEC-4 wants the settings part alone here. `check_test_integrity.py --settings [BASE]` compares only
 paths named `ruff.toml` or `mypy.ini`, prints no suppression count and keeps the exit codes. Because:
-those are the files that hold such lists in any project. So: no rule of the guard changes, and no
-project target and no stage checker passes the option.
+those are the files that hold such lists in any project. So: without the option no rule of the guard
+changes, and no project target and no stage checker passes the option.
+
+Under `--settings` only, the lift is narrower (delivery decisions D-3 and D-4 of the log): a finding
+is lifted by a commit message since the merge base, or by `design.md` or `evidence/decisions-log.md`
+of the change the pull request belongs to, or of a change the branch archived. The change the pull
+request belongs to is an open change with a file the branch changed: a path under
+`openspec/changes/<id>/` in the diff against the merge base, untracked files included. Because: a
+line in an unrelated open change would lift the finding for every pull request. What a lifting line
+must hold, a decision id and the path, is unchanged.
 
 Trap: do not make a removed entry pass or an added one name its file; DEC-4 keeps today's rule.
 
@@ -92,8 +100,9 @@ The tests of INV-1 are in `tests/test_own_code_gate.py`, that of INV-2 in `tests
 | The test count differs after the reformatting | the two counts of 1.1 | a test pins the bytes of a formatted file: update the pin in the same pull request and name it there |
 | An open pull request changes a file the formatter changes, at stage 1 (RISK-1) | `gh pr diff <n> --name-only` of each open pull request, against the formatter's file list | the lead reports it and the stage waits until it is merged or closed (DEC-5); any other open pull request is ignored |
 | The reformatting commit is not in `develop` (a squash merge) | `git cat-file -e` on the listed id, first step of 2.2 | correct the id in `.git-blame-ignore-revs` |
-| A later change edits the list with no decision line | the guard prints `gate config changed` | a line in the commit message or an open change, holding a decision id and `ruff.toml`; task 3.2 documents it |
-| The guard cannot parse the settings file | `gate config changed` | as today: a decision line naming the file |
+| A later change edits the list with no decision line | the guard prints `gate config changed` | a line in the commit message or in the change the pull request belongs to (D-3), holding a decision id and `ruff.toml`; task 3.2 documents it |
+| The decision line stands in an open change the branch did not touch | the guard with `--settings` prints `gate config changed` and exits 1 | move the line to the commit message or to the change the pull request belongs to |
+| The guard cannot parse the settings file | `gate config changed` | a decision line naming the file, in the same places |
 | No merge base in CI | the guard exits 2, naming the base | the full checkout of D-4; the step is advisory |
 | A rendered template is unformatted in a new project | the scaffold test of 3.1 names the file | reformat the template |
 | A listed file gains a finding of a rule it is listed for | not detected | accepted in DEC-3 |
