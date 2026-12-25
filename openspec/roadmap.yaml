@@ -149,9 +149,8 @@ initiatives:
         starts_after: [own-code-gate]
         appetite: SMALL
       - id: own-code-repository-tools
-        summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
+        summary: "`tools/` and the test files leave the gate's lists, area by area, behaviour unchanged (issue 691, first half); `lint.py` split into its checks; the feature scenarios counted by kind for the BDD decision."
         starts_after: [own-code-architecture]
-        appetite: LARGE
       - id: own-code-shipped-scripts
         summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
         starts_after: [own-code-repository-tools]
