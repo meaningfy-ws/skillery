@@ -30,3 +30,9 @@ cross-check 2026-12-25: 9 clashes; fixed in own-code-architecture (1 of 9: check
 2026-12-25 · PLAN · gated again inline, a fresh run because a `DEC-` was dropped: run 2 · `evidence/clarity-gate.md`
 2026-12-25 · closing round · Q1 and Q5 stay answered; Q2, Q3 and one risk of Q4 are withdrawn by the re-shape; no new question · `inputs/closing-round.md`
 2026-12-25 · DEC-4 · "one test" is read as one test module with one function and two tests, and the shipped fact of `inputs/qa.md` is found inside it · D-1, D-4
+
+## Delivery decisions
+
+2026-12-25 · D-7 · stage 1 review, 0 Critical, 6 Minor, all rejected under the floor · one follow-up line each: (1) a case for a path outside `tools/`, `skills/` and `mods/` in the `whole-root` fault; (2) `evidence/baseline.md` says 121 files while `proposal.md` and `design.md` still say 120, fix at the close; (3) the DN-1 sentence is narrower than what runs in C-19, widen it at the reading; (4) the C-21 sentence omits `agent_audit.py`; (5) C-15 names DN-3 and DN-4 though `Makefile` runs `census.py` here, a judgement for the reading; (6) the row sentences are checked only by the reading of task 2.3
+2026-12-25 · D-8 · stage 1 baseline: 121 Python files, `tools/scenarios/refusal.py` added under C-19 · no row changes; no stop
+2026-12-25 · D-9 · no tester, no checker, one review pass · SMALL appetite, no invariant row with a tester cell, no security surface
