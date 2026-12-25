@@ -1,6 +1,16 @@
-# Closing decision round: own-code-architecture (not answered yet)
+# Closing decision round: own-code-architecture (answered 2026-12-25)
 
-Secondary input: the round as it goes to the owner through the coordinator. The gate passed (run 1,
+The owner, relayed by the coordinator, verbatim: "Accept all as recommended".
+
+| Question | Answer | Where it stands |
+|---|---|---|
+| Q1 Mermaid flowcharts | A | D-6 of `design.md`, unchanged |
+| Q2 A planned row beside each bundle row | A | D-5, unchanged |
+| Q3 "Shipped" tested in the one test | A | D-4 and INV-2, unchanged |
+| Q4 The risks | RISK-2, RISK-3, RISK-4, RISK-5 and RISK-7 accepted | Risks of `design.md`, unchanged |
+| Q5 The size of the PLAN | A: accepted, nothing cut | `evidence/decisions-log.md` |
+
+Secondary input: the round as it went to the owner through the coordinator. The gate passed (run 1,
 8.9, then 4 of 4 gaps closed), so no gap is open. The repository names its merge policy (rule
 P-0009), and the PLAN uses no external library beyond the standard library, so neither is asked.
 
