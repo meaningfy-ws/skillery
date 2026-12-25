@@ -19,7 +19,7 @@ artefact treated as true before its owner has read it.
 ## Quick Start
 
 "Customers may give a nickname", a SMALL shape. Consulted: DR-1 to DR-3, ADR-0001 to ADR-0004, the
-L2 view, the `customer` schema. Questions 1 and 2 are no, question 3 is yes.
+L2 view, the `customer` schema. Questions 1 and 2: no; question 3: yes.
 
 1. In `inputs/qa.md`: `fit: 3 · development, ride-along · consulted: DR-1..3, ADR-0001..0004, L2, customer`.
 2. Under What Changes in `proposal.md`: `` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``.
@@ -40,7 +40,7 @@ restate.
 |---|---|---|
 | Required behaviour as use cases, each named by a `use-cases.csv` row; OpenSpec reads them through `openspec/specs/` | `architecture/use-cases/` | `architecture` |
 | Required behaviour as SHALL statements and scenarios that no row names as a use case | `openspec/specs/` | `spec-stewardship` |
-| Stakeholders, drivers, ADRs, contracts, components, nodes, screens, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture` |
+| Stakeholders, drivers, ADRs, contracts, components, nodes, screens, standing risks, debts and threats, cross-cutting rules: the record tables, `make check-records`; C4 views | the architecture records | `architecture`; screen rows `product-discovery` |
 | Terms, the model's invariants | the model | `conceptual-modelling` |
 | Work in flight | `openspec/changes/` | `epic-planning` |
 | A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |
@@ -62,15 +62,15 @@ Which artefact is a source, who reads it back and what checks it: the registry `
 
 A statement is one of draft, planned or present. Draft: derived, not read back. Planned: read back,
 and names the change that realises it. Present: true now. Marking planned versus present is
-`clarity-gate`'s lightweight check. At the archive a planned row replaces the present row of its id,
-or becomes present; `spec-stewardship` runs the step.
+`clarity-gate`'s lightweight check.
 
 ### Changing the source
 
 A change never edits a present row: it adds a planned row of the same id. It names each source file
 it edits, a file a present row names included, and each its archive touches, in a decision line of
-its `design.md`. A planned row replaces or becomes the present row when the change it names is
-archived. A new ADR replaces a present one by `supersedes`.
+its `design.md`. `<path>: <id> wording only` there allows a wording fix in place. A planned row
+replaces or becomes the present row when the change it names is archived. Merge a replacing planned
+row before its flipping branch starts. A new ADR replaces a present one by `supersedes`.
 
 ### Read-back
 

@@ -57,7 +57,7 @@ the main thread.
   MEDIUM change with a recorded risk keeps its set, the risk named as a focus, and the review says
   that the deep review applies from LARGE up.
 - One run of all three lenses is refused. The five single lenses of the earlier version are gone:
-  a request for them is refused and answered with the map in `agents/code-reviewer.md`.
+  a request for them is refused and answered with the map to the new ids.
 - Where a workflow entry has `ux`, an optional UX lens runs when screens changed: usability and
   accessibility of the changed screens. It is review only; designing screens is the UX designer's job.
 

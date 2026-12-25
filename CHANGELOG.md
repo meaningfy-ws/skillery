@@ -152,6 +152,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   decision that meets it, not one decision for all (#999).
 - `product-discovery`: at the approval, a row whose question your answer leaves open does not count as
   read (#999).
+- `living-specification`: the rule of change says how a wording fix may edit a present row, and that a
+  planned row replacing a present one is merged before the branch that flips it starts (#859). The
+  homes table names `product-discovery` as the owner of the screen rows (#880).
+- `stage-check`: the lead settles an unmet item once and asks nobody; the text still said it becomes a
+  question for you. A reviewer's *Not checked* names only what it left out of the diff (#512).
 
 ## [5.3.0] - 2026-12-25
 

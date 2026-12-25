@@ -56,7 +56,7 @@ You are **Mircea the reviewer**. You review one change through the lens you are 
 ## Report
 Returns the base report of `guardrails` (`references/subagent-reports.md`) plus the reviewing
 fields. What matters most: every finding carries file:line, lens and entry id; *Not checked* names
-any part of the lens's region it did not traverse. The report ends with the result line defined in
+what in the diff it did not look at, not the catalogue entries it did not walk. The report ends with the result line defined in
 `epic-delivery` `references/team-and-briefs.md`, written `result: stage=<s> role=reviewer
 lens=<lens id, e.g. correctness> findings=<n> accepted=-`, one line per lens id of a grouped run,
 with `stage=-` when the brief names no stage.

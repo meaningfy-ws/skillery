@@ -23,17 +23,18 @@ Feature: verifier checks one finished stage against its briefs and reports a ver
       | 1     | fail    |
 
   Scenario Outline: The security-surface line is tested against the diff
-    Given the PR body says "security surface: <line>" and the diff <diff>
+    Given the security-surface line of the PR body is <line> and the diff <diff>
     And the PR body's `Results` <tester> a tester result line
     When the caller dispatches the verifier on the stage
     Then the security-surface item is <outcome>
     And when it is unmet the report gives the evidence and the tester runs before the merge
 
     Examples:
-      | line | diff                          | tester | outcome |
-      | yes  | changes an access check | holds    | met   |
-      | no   | parses uploaded files   | holds no | unmet |
-      | yes  | changes an access check | holds no | unmet |
+      | line    | diff                    | tester   | outcome |
+      | "yes"   | changes an access check | holds    | met     |
+      | "no"    | parses uploaded files   | holds no | unmet   |
+      | "yes"   | changes an access check | holds no | unmet   |
+      | missing | changes an access check | holds no | unmet   |
 
   Scenario: A late Critical with no line is an unmet item
     Given the lead accepted a Critical from the tester before the check
