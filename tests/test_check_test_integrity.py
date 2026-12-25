@@ -565,10 +565,15 @@ def test_a_change_outside_the_tool_tables_is_clean(tmp_path, path, before, after
 
 
 @pytest.mark.parametrize("path", ["pyproject.toml", "setup.cfg", "tox.ini"])
-def test_a_tool_config_that_cannot_be_parsed_exits_2(tmp_path, path):
-    make_repo(tmp_path, {path: "[a]\nb = 1\n"})
-    commit(tmp_path, "edit", {path: "[a\nb\n"})
-    assert run(tmp_path, "develop") == (2, [], f"{path}: cannot parse\n")
+@pytest.mark.parametrize("texts", [("[a]\nb = 1\n", "[a\nb\n"), ("[a\nb\n", "[a]\nb = 1\n")])
+@pytest.mark.parametrize("lifted", [False, True])
+def test_a_tool_config_that_cannot_be_parsed_is_found(tmp_path, path, texts, lifted):
+    """Broken or repaired: what changed cannot be told, so a decision line has to say it."""
+    make_repo(tmp_path, {path: texts[0]})
+    commit(tmp_path, f"edit D-4 {path}" if lifted else "edit", {path: texts[1]})
+    code, out, _ = run(tmp_path, "develop")
+    tail = "lifted by D-4" if lifted else "no decision line names this path"
+    assert (code, out) == (0 if lifted else 1, [f"{path}:1: gate config changed: cannot parse: {tail}"])
 
 
 # --- 1.3 tests removed and fewer assertions (K1, K2) ---------------------------------------------

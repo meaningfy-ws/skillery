@@ -186,7 +186,8 @@ def profile_findings(old, new, registry):
 
 
 def tool_tables(path, text):
-    """{tool: its tables} of the test, coverage, type and lint tools in a pyproject.toml, setup.cfg or tox.ini."""
+    """{tool: its tables} of the test, coverage, type and lint tools in a pyproject.toml, setup.cfg or tox.ini;
+    None when it cannot be parsed."""
     try:
         if path.endswith(".toml"):
             import tomllib
@@ -200,13 +201,15 @@ def tool_tables(path, text):
             if tool:
                 found.setdefault(tool.group(1), {})[name] = dict(parser[name])
         return found
-    except (ImportError, ValueError, AttributeError, TypeError, configparser.Error) as error:
-        raise Unreadable(f"{path}: cannot parse") from error
+    except (ImportError, ValueError, AttributeError, TypeError, configparser.Error):
+        return None
 
 
 def tool_findings(path, old, new):
     """K6 shared config: a table of a gate's tool that differs; the rest of the file is no gate."""
     before, after = tool_tables(path, old or ""), tool_tables(path, new or "")
+    if before is None or after is None:
+        return [(1, "gate config changed: cannot parse")]
     return sorted((line_of(new, rf"^\s*\[+\s*(?:tool\s*[.:]\s*)?[\"']?{tool}\b"), f"gate config changed: {tool}")
                   for tool in TOOLS if before.get(tool) != after.get(tool))
 
