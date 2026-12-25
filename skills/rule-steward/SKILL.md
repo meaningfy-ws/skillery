@@ -74,7 +74,8 @@ is there, stop and say in one line: "The rulebook skill is not installed; the ru
    many: those loads counted without ids.
 3. **Lint.** Run `lint --store vault`. Every error and warning is a flag.
 4. **Golden examples.** Run `check --golden`. A failing example is a flag.
-5. **Candidates.** List the `kind: rule` notes in `00 Inbox/proposed/` (`status: idea`).
+5. **Candidates.** List the `kind: rule` notes in `00 Inbox/proposed/` (`status: idea`), or
+   `Inbox/proposed/` in a vault without folder numbers.
 6. **Report.** One table: rule, flag, proposal (below). Candidates last. Keep it to what needs a
    decision; a rule with no flag is not listed. To see whether subagents got their rules, ask the
    person to type `agent_audit.py agents --inventory <path>` (a `meaningfy-building` script); a high

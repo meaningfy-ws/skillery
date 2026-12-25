@@ -8,6 +8,7 @@ or declares `metaclass=ABCMeta`. Each port needs a class `<Thing>Contract` under
 Each concrete implementation of a port, in PACKAGE or TESTS (the fake included), needs a class
 `Test<Implementation>` under TESTS inheriting that contract, unless the line above its class (or its
 first decorator) is a comment naming a decision (DEC-n, D-n or ADR-n).
+Classes are matched by name, so two implementations of one port may not share a name.
 Each exception a port's abstract method names under a Google-style `Raises:` section (one `Name:`
 per indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
 it inherits.
@@ -130,6 +131,7 @@ def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
     bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
     return {"name": node.name, "file": path, "line": node.lineno,
+            "place": (path.resolve(), node.lineno),  # one, also when TESTS lies inside PACKAGE
             "bases": [base for base in bases if base],
             "abstract": is_abstract(node), "exempt": is_exempt(node, lines),
             "documented": port_raises(node), "proven": proven_raises(node)}
@@ -156,22 +158,37 @@ def parse_dir(root):
 
 
 def index_of(entries):
-    """Class name to its entry; the first by sorted path wins (RISK-2)."""
+    """Class name to every entry of that name, in the order given."""
     index = {}
     for entry in entries:
-        index.setdefault(entry["name"], entry)
+        index.setdefault(entry["name"], []).append(entry)
     return index
 
 
-def chain(name, index):
-    """Every base name reached from `name`, transitively, by name."""
-    seen, pending = set(), list(index[name]["bases"]) if name in index else []
+def chain(entry, index):
+    """Every base name `entry` may reach; a repeated name reaches what any of its classes does."""
+    seen, pending = set(), list(entry["bases"])
     while pending:
         base = pending.pop()
         if base not in seen:
             seen.add(base)
-            pending += index[base]["bases"] if base in index else []
+            pending += [name for same in index.get(base, []) for name in same["bases"]]
     return seen
+
+
+def heirs(target, index):
+    """Places of the classes that surely inherit `target`: of a repeated base name, every class must."""
+    found, grown = set(), True
+    while grown:
+        grown = False
+        for entry in (entry for same in index.values() for entry in same if entry["place"] not in found):
+            for base in entry["bases"]:
+                named = {other["place"] for other in index.get(base, [])} - {entry["place"]}
+                if base == target or (named and named <= found):
+                    found.add(entry["place"])
+                    grown = True
+                    break
+    return found
 
 
 def ports(package, package_entries, index):
@@ -179,7 +196,7 @@ def ports(package, package_entries, index):
     return [entry for entry in package_entries
             if entry["name"].endswith(PORT_SUFFIX) and len(entry["name"]) > len(PORT_SUFFIX)
             and ADAPTERS in entry["file"].relative_to(root).parts[:-1]
-            and ABC_BASES & chain(entry["name"], index)]
+            and ABC_BASES & chain(entry, index)]
 
 
 def contract_of(port):
@@ -187,15 +204,39 @@ def contract_of(port):
 
 
 def is_implementation(entry):
-    name = entry["name"]
-    return not (entry["abstract"] or entry["exempt"]
-                or name.startswith("Test") or name.endswith(CONTRACT_SUFFIX))
+    return not (entry["abstract"] or entry["name"].endswith(CONTRACT_SUFFIX))
+
+
+def implementation_problems(entries, port_list, index, tests_index):
+    tested_by = {contract_of(port): heirs(contract_of(port), tests_index) for port in port_list}
+    implementations = {}
+    for entry in filter(is_implementation, entries):
+        reached = chain(entry, index)
+        for contract in {contract_of(port) for port in port_list if port["name"] in reached}:
+            # a test class is one by the suite it inherits, not by its `Test` prefix alone
+            if not (entry["name"].startswith("Test") and entry["place"] in tested_by[contract]):
+                implementations.setdefault((contract, entry["name"]), {})[entry["place"]] = entry
+    found = []
+    for (contract, name), places in implementations.items():
+        test_class = f"Test{name}"
+        tested = any(test["place"] in tested_by[contract] for test in tests_index.get(test_class, []))
+        for entry in places.values():
+            others = [f"{other['file']}:{other['line']}"
+                      for other in places.values() if other is not entry]
+            if entry["exempt"] or (tested and not others):
+                continue
+            reason = (f"name repeated at {', '.join(others)}, "
+                      f"so {test_class} cannot prove both; rename one"
+                      if tested else f"no {test_class} class inheriting {contract}")
+            found.append((str(entry["file"]), entry["line"], f"{name}: {reason}"))
+    return found
 
 
 def problems(package, tests):
     package_entries, tests_entries = parse_dir(package), parse_dir(tests)
     index = index_of(package_entries + tests_entries)
     tests_index = index_of(tests_entries)
+    first_index = {name: same[:1] for name, same in tests_index.items()}  # RISK-2: first by path wins
     found = []
     port_list = ports(package, package_entries, index)
     for port in port_list:
@@ -204,22 +245,12 @@ def problems(package, tests):
             found.append((str(port["file"]), port["line"],
                           f"{port['name']}: no {contract} class under {tests}"))
             continue
-        proven = set().union(*(tests_index[name]["proven"]
-                               for name in {contract} | chain(contract, tests_index)
-                               if name in tests_index))
+        suite = first_index[contract][0]
+        proven = suite["proven"].union(*(first_index[name][0]["proven"]
+                                         for name in chain(suite, first_index) if name in first_index))
         found += [(str(port["file"]), line, f"{name}: no pytest.raises({name}) in {contract}")
                   for line, name in port["documented"] if name not in proven]
-    for entry in package_entries + tests_entries:
-        if not is_implementation(entry):
-            continue
-        reached = chain(entry["name"], index)
-        for port in port_list:
-            if port["name"] not in reached:
-                continue
-            contract, test_class = contract_of(port), f"Test{entry['name']}"
-            if contract not in chain(test_class, tests_index):
-                found.append((str(entry["file"]), entry["line"],
-                              f"{entry['name']}: no {test_class} class inheriting {contract}"))
+    found += implementation_problems(package_entries + tests_entries, port_list, index, tests_index)
     return [f"{file}:{line}: {text}" for file, line, text in sorted(found)]
 
 

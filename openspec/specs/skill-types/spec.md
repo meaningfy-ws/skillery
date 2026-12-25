@@ -66,7 +66,7 @@ exactly when it carries `disable-model-invocation: true` (DEC-2, DEC-3).
 
 ### Requirement: The catalogue map lists the type work list
 
-`docs/modules/ROOT/pages/skill-inventory.adoc` SHALL hold a generated `## Type work list` with two tables: the mixed skills
+`architecture/modules/architecture/pages/catalogue-map.adoc` SHALL hold a generated `## Type work list` with two tables: the mixed skills
 (a skill not typed `template` that holds a `templates/` or `assets/templates/` folder) with their
 type, and the methodologies with no workflow file. The work list SHALL NOT fail any check; the
 existing drift test SHALL keep it current (DEC-6, DEC-7).

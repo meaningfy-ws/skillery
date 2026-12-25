@@ -2,23 +2,20 @@
 
 Rule usage is read from Langfuse, which records every tool call of a Claude Code session through
 the Langfuse Claude Code plugin. The catalogue ships no hook of its own: the plugin is the only
-capture. The Langfuse deployment itself is specified for the company's infrastructure stacks
-repository, not here.
+capture. The Langfuse deployment itself is specified in
+`docs/modules/ROOT/pages/development/langfuse-deployment-spec.adoc`, not here.
 
 ## Settings
 
-Set on the owner's machine, never in git (a shell profile or the CLI's environment settings):
-
-| Variable | Holds |
-|---|---|
-| `LANGFUSE_BASE_URL` | the Langfuse server, for example `https://langfuse.example.org` |
-| `LANGFUSE_PUBLIC_KEY` | the project's public key |
-| `LANGFUSE_SECRET_KEY` | the project's secret key |
+Set on the owner's machine, never in git (a shell profile or the CLI's environment settings).
+`stats` reads `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY`. How to set them,
+what a trace carries, the tag variable and the known limits are in the skillery repository's
+`docs/modules/ROOT/pages/environment/langfuse-setup.adoc`.
 
 `stats` calls `GET /api/public/v2/observations` with these keys (HTTP basic authentication), asking
-for the `io` field group and following `meta.cursor` page by page across the window. It is the read
-endpoint that also works on Langfuse v4 servers in `events_only` mode, where `/api/public/observations`
-answers 404. A missing variable, an HTTP error or no answer exits 3 and
+for the `io` field group and following `meta.cursor` page by page across the window. Why this
+endpoint: the setup page's *Known limits* (`events_only` servers); on an `events_only` server,
+`/api/public/observations` answers 404. A missing variable, an HTTP error or no answer exits 3 and
 names the problem.
 
 ## How events are found

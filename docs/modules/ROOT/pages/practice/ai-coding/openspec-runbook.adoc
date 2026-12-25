@@ -57,7 +57,7 @@ Authoring is owned by link:https://github.com/meaningfy-ws/skillery/blob/develop
 
 . *Seed intake* (`/openspec-explore`): read every human seed (briefs, notes, ADRs, sample data,
 brownfield codebase analysis) and enumerate what was read.
-. *Elicit*: a myriad of clarifying questions, one concern per question, asked together in rounds; no silent assumptions.
+. *Elicit*: clarifying questions, only on what the seeds, the records and the person do not already answer, one concern per question, asked together in rounds; no silent assumptions.
 . *Archive the seeds* to `+changes/<id>/inputs/+`: preserved, never groomed (traceability).
 . *Shape the EPIC* (`/openspec-propose` → `proposal.md`): appetite, why, solution, key decisions
 (`DEC-` ids), rabbit-holes, no-gos; cite the golden-thread parent.

@@ -7,5 +7,5 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/a
 
 In this repository each use case is a folder under link:https://github.com/meaningfy-ws/skillery/tree/develop/architecture/use-cases[`architecture/use-cases/`]:
 `spec.md` holds the text, and `catalogue.yaml` beside it holds `area`, `+served_by+`, `status` and, while
-`partial` or `missing`, `change`. `make skill-inventory` renders both into the
-xref:use-cases.adoc[use-case map].
+`partial` or `missing`, `change`. `make skill-inventory` renders them into the
+xref:use-cases/index.adoc[use-case view] and the xref:development/use-case-gap-map.adoc[gap map].

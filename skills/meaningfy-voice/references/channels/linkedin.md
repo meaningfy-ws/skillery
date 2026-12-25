@@ -1,7 +1,7 @@
 # LinkedIn channel profile
 
 The tone is the default profile in `../company-voice.md` until `add-content-creation` writes the
-channel's own; see `docs/modules/ROOT/pages/future-features.adoc`.
+channel's own.
 
 ## Review profile
 

@@ -71,5 +71,5 @@
   },
   "replaces": { "writing-plans": "epic-planning", "executing-plans": "epic-delivery" },
   "planDrift": { "ignore": ["openspec/changes/**", "bundles/**", ".claude-plugin/**",
-                            "package.json", "docs/modules/ROOT/pages/skill-inventory.adoc", "CHANGELOG.md"] }
+                            "package.json", "architecture/modules/architecture/pages/catalogue-map.adoc", "CHANGELOG.md"] }
 }

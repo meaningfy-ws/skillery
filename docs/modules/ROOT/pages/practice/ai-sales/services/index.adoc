@@ -73,6 +73,7 @@ own package document, shaped by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/assets/offering-template.md[`offering-template.md`]
 and read by the steps in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/commercial-offerings.md[`commercial-offerings.md`].
-Everything downstream of Discovery & Onboarding is scoped per engagement, priced through the
+Everything downstream of Discovery & Onboarding is scoped per engagement through the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[Decision Package] and the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[estimation] discipline, not guessed at here.
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[estimation] discipline, which gives the effort;
+the price comes from the package document or, for a bespoke offer, from the owner.

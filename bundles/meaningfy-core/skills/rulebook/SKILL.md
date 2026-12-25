@@ -80,8 +80,8 @@ the repository store and the note format.
 - The script is `scripts/rules.py` in this skill's folder. Run it with `python3` (`python` on
   Windows); it needs Python 3.11 or later and nothing else.
 - It finds the vault through `MEANINGFY_VAULT` (the vault root), or the current directory when that
-  holds `08 How to/`. A session in a code repository, or on any other surface than the vault, needs
-  `MEANINGFY_VAULT`. Without either it exits 3 and names the setting.
+  holds `08 How to/` (`How to/`, with `Inbox/`, in a vault without folder numbers). Outside the vault,
+  set `MEANINGFY_VAULT`. Without either it exits 3, naming the setting.
 - Run it from the session's working directory. If you have run `cd` elsewhere in this session, run
   `cd <session directory>` as its own command first, never as `cd` chained to the script call with
   `&&`: a compound command may stop matching the permission rule.

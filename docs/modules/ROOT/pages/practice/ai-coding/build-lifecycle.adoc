@@ -33,6 +33,12 @@ here is *engineered realisation*. A repository takes one of three development st
 `engineered`, `prototype-first` or `low-code`. Their phases and the passage between them are
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]'s.
 
+In discovery the business user tells the story in their own words and is asked to define no term.
+Before the go they see a draft: the terms in plain words, example records, the needs heard and a
+diagram of the model. They say what is wrong or missing, and the model changes and the diagram is
+generated again. The draft is unreviewed until the technical owner reviews it at a promotion. The
+steps are link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]'s.
+
 '''
 
 == 1. Two nested altitudes
@@ -326,7 +332,7 @@ tripwire) and the command→skill map in xref:development/workflows.adoc#command
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-git-workflow/SKILL.md[`meaningfy-git-workflow`]
 
 | *Testing taxonomy / data / CI lanes*
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] (narrated in xref:practice/engineering-standards/testing-standard.adoc[engineering-standards/testing-standard.md])
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`] + link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`] (narrated in xref:practice/engineering-standards/index.adoc[engineering standards])
 
 | *CD / deploy*
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`]

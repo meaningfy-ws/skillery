@@ -2,9 +2,9 @@
 
 // GENERATED:bundle:summary
 
-The advisory role: semantic-technologies coaching, the Decision Package, and executive communication.
+The advisory role: semantic-technologies coaching and the Decision Package.
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
 
@@ -107,10 +107,6 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`]
 | Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief.
-| —
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]
-| Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email.
 | —
 |===
 

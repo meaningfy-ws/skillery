@@ -1,0 +1,33 @@
+# Two disposable instances of each platform for the round trip: A holds the fixture, B starts empty.
+# Throwaway secrets come from the environment; ports are on loopback only; no volume outlives `down -v`.
+# Containers reach each other by service name (http://nocodb-a:8080), the host by the published port.
+name: platform-roundtrip
+
+x-appsmith: &appsmith
+  image: appsmith/appsmith-ce:v2.8.3@sha256:cd282845f4dab5c9f29fdb430125e8c7dfd3404d0d0d2a9178512ec226aebf39
+  environment:
+    APPSMITH_ENCRYPTION_PASSWORD: ${PLATFORM_SECRET:?set PLATFORM_SECRET to any throwaway value}
+    APPSMITH_ENCRYPTION_SALT: ${PLATFORM_SECRET}
+    APPSMITH_DISABLE_TELEMETRY: "true"
+
+x-nocodb: &nocodb
+  image: nocodb/nocodb:2026.12.0@sha256:21ad9b7518dce838a8c858a642405b2341f1f795b0ac5f5f98e4c89fbdde9d11
+  environment:
+    NC_AUTH_JWT_SECRET: ${PLATFORM_SECRET}
+    NC_DISABLE_TELE: "true"
+    NC_ALLOW_LOCAL_HOOKS: "true"
+
+x-n8n: &n8n
+  image: docker.n8n.io/n8nio/n8n:3.6.8@sha256:e58f2e66fe8f22ddc13445a3eb7bdbb9417e68fb24565fd680b1db87767ede04
+  environment:
+    N8N_ENCRYPTION_KEY: ${PLATFORM_SECRET}
+    N8N_DIAGNOSTICS_ENABLED: "false"
+    N8N_SECURE_COOKIE: "false"
+
+services:
+  appsmith-a: {<<: *appsmith, ports: ["127.0.0.1:18080:80"]}
+  appsmith-b: {<<: *appsmith, ports: ["127.0.0.1:28080:80"]}
+  nocodb-a: {<<: *nocodb, ports: ["127.0.0.1:18081:8080"]}
+  nocodb-b: {<<: *nocodb, ports: ["127.0.0.1:28081:8080"]}
+  n8n-a: {<<: *n8n, ports: ["127.0.0.1:15678:5678"]}
+  n8n-b: {<<: *n8n, ports: ["127.0.0.1:25678:5678"]}

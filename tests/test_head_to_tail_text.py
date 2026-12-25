@@ -1,0 +1,162 @@
+"""Text of the fixes of the change head-to-tail-flow, compared with whitespace collapsed."""
+
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+
+DISCOVERY = "skills/product-discovery/SKILL.md"
+INDEX_PAGE = "skills/architecture/references/architecture-index-page.md"
+PAGE_TEMPLATE = (
+    "skills/project-setup/assets/templates/architecture/modules/architecture/pages/index.adoc"
+)
+SHAPING = "skills/epic-planning/SKILL.md"
+ARCHITECTURE = "skills/architecture/SKILL.md"
+
+
+def _collapsed(path):
+    return " ".join((ROOT / path).read_text(encoding="utf-8").split())
+
+
+def test_what_is_out_of_scope_is_not_offered_again():
+    text = _collapsed("skills/architecture/references/business-requirements-to-architecture.md")
+
+    assert (
+        "## Questions to ask Ask only what no story file, planned or present record row, or message "
+        "answers. What the person put out of scope holds as they said it: never add a limit they did "
+        "not state (\"for the trial\"), ask it again or offer it as an option; what they postponed "
+        "stays closed until then. Where it leaves a gap, state the gap and ask how to fill it within "
+        "the scope. | Area |"
+    ) in text
+
+
+def test_a_told_topic_is_not_asked_in_the_round():
+    text = _collapsed(DISCOVERY)
+
+    assert (
+        "send one message, asked and worded as `live-conversation` says, with only what neither they "
+        "nor the person's messages so far answer. Before you write the round, list for yourself the "
+        "claims those messages give and strike every question, or part of one, that a claim answers; "
+        "the claim goes into the read-back. With \"what hurts\" told, ask how it is done today but "
+        "not where it goes wrong; the other open topics stay:"
+    ) in text
+    assert "how it is done today; what hurts;" in text
+    assert "today and what hurts" not in text
+    assert "with only what they do not answer" not in text
+
+
+def test_a_confirmed_claim_is_not_asked_again_before_the_fate_question():
+    text = _collapsed(DISCOVERY)
+
+    assert (
+        "1. Show what each row records (screen row, use case text, ADR text) as "
+        "`living-specification`'s *Read-back* says. A row whose content the read-back or an accepted "
+        "screen, with the choices made on it, confirmed is agreed: do not ask about it again. Ask only "
+        "about what a text says that neither confirmed, in the same message as step 2's question. "
+        "Their answer to the message that shows the rows counts as the reading."
+    ) in text
+    assert "note which rows they read and agree with" not in text
+
+
+def test_the_architecture_page_does_not_write_a_recorded_fact_again():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the "
+        "earlier plan, each change linked to its ADR. 2. **Scope.** In scope as a table: service, what "
+        "the user can do, use cases. Out of scope: one line naming the change whose story file or "
+        "No-gos lists it, then only what no record holds yet."
+    ) in text
+    assert "Out of scope as a short list" not in text
+
+
+def test_a_scaffolded_architecture_page_asks_for_no_recorded_fact_again():
+    text = _collapsed(PAGE_TEMPLATE)
+
+    assert (
+        "// The use cases delivered, by id, not the purpose again; what changed from the earlier "
+        "plan, each // change linked to its decision record."
+    ) in text
+    assert (
+        "*Out of scope*: one line naming the change whose story file or No-gos lists it, then only "
+        "what no record holds yet."
+    ) in text
+    assert "what this iteration delivers" not in text
+    assert "capabilities deliberately left out" not in text
+
+
+def test_shaping_does_not_ask_what_is_already_answered():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Never ask what a seed, story file, record row or the person already answers: take it."
+    ) in text
+
+
+def test_a_recorded_no_go_is_cited():
+    text = _collapsed(SHAPING)
+
+    assert "one already recorded is cited by its file, not rewritten" in text
+
+
+def test_a_waiting_message_of_shaping_says_what_comes_next():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Each message that waits for the person says where the work stands, what comes next and the "
+        "options."
+    ) in text
+
+
+def test_every_module_and_http_server_has_a_row():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "**Rows.** A change plans each missing row. `components.csv`: list the product package's "
+        "folder, then one row per module or package in it, an empty one too. The start command "
+        "`__main__.py` is one of them: it gets its own row, with no `package`. `contracts.csv`: one "
+        "per HTTP server (no specification: `file` empty, `guarded_by` still due)."
+    ) in text
+
+
+def test_the_records_rule_points_to_the_rows_a_change_plans():
+    lines = (ROOT / ARCHITECTURE).read_text(encoding="utf-8").splitlines()
+    records = next(line for line in lines if line.startswith("**Records.**"))
+
+    assert (
+        "Read `references/architecture-index-page.md` when adding a module or server: it adds the "
+        "*Rows* rule."
+    ) in records
+
+
+def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "Once a planned or present row has a `package`, the layer check refuses a hand-written "
+        "`.importlinter`: carry any rule of its own into the table, then run "
+        "`make architecture-derive OVERWRITE=1` in the same change."
+    ) in text
+
+
+def test_the_seed_of_a_promotion_asks_nothing_already_confirmed():
+    text = _collapsed(DISCOVERY)
+
+    assert (
+        "[the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never "
+        "`prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what "
+        "you derived and nobody has read, the domain interfaces. Ask the business user only about the "
+        "derived part and a new point; only their explicit yes fills the seed's `## Approval`."
+    ) in text
+    assert "read it back, then delete" not in text
+    assert "all of it is confirmed" not in text
+
+
+def test_shaping_states_a_known_check_and_does_not_ask_about_it():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Never ask what a seed, story file, record row or the person already answers: take it. This "
+        "holds for the interviews below too: state a known check or invariant as taken, with its "
+        "source and no question on it, never \"what is wrong or missing?\" over a list of known ones, "
+        "and ask only about a new one, by itself. Rounds"
+    ) in text

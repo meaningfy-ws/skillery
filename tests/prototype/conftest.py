@@ -15,8 +15,10 @@ import pytest
 REPO = Path(__file__).resolve().parents[2]
 TEMPLATE = REPO / "skills/product-discovery/assets/template"
 FIXTURE = REPO / "tests/fixtures/prototype"
+STATIC = REPO / "skills/product-discovery/assets/static"
 UNTRACKED = shutil.ignore_patterns(
     "node_modules", "dist", "generated", "test-results", "playwright-report", "__pycache__",
+    "data.js",
 )
 
 
@@ -88,3 +90,21 @@ def template(installed: Path, tmp_path: Path) -> Prototype:
 @pytest.fixture
 def prototype(installed: Path, tmp_path: Path) -> Prototype:
     return clone(installed, tmp_path / "prototype", FIXTURE)
+
+
+@pytest.fixture(scope="session")
+def static_installed(tmp_path_factory) -> Path:
+    """The static template's one ``npm ci`` of the session."""
+    root = tmp_path_factory.mktemp("installed") / "static"
+    shutil.copytree(STATIC, root, ignore=UNTRACKED)
+    Prototype(root).passes("npm", "ci", "--no-audit", "--no-fund")
+    return root
+
+
+@pytest.fixture
+def static_template(static_installed: Path, tmp_path: Path) -> Prototype:
+    """A static mock as the skill starts it: the static template and the one model step."""
+    mock = clone(static_installed, tmp_path / "static")
+    mock.write("scripts/prepare_model.py",
+               (TEMPLATE / "scripts/prepare_model.py").read_text(encoding="utf-8"))
+    return mock

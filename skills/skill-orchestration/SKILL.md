@@ -42,8 +42,8 @@ Goal: "which skill for preparing a negotiation?"
    column 3 as written there, and apply the preference of column 4.
 4. A row with no external help means the Meaningfy skill alone.
 
-- Read `references/meaningfy-core.md` when the goal is writing, documentation, voice, git, guardrails, rules, testing or debugging: it adds the rows for that bundle.
-- Read `references/meaningfy-consulting.md` when the goal is advising, strategy, a decision, an executive message or managing a team: it adds the rows for that bundle.
+- Read `references/meaningfy-core.md` when the goal is writing, documentation, voice, an executive message, git, guardrails, rules, testing or debugging: it adds the rows for that bundle.
+- Read `references/meaningfy-consulting.md` when the goal is advising, strategy, a decision or managing a team: it adds the rows for that bundle.
 - Read `references/meaningfy-sales.md` when the goal is selling, positioning or marketing: it adds the rows for that bundle.
 - Read `references/meaningfy-architecture.md` when the goal is system design, domain or schema modelling: it adds the rows for that bundle.
 - Read `references/meaningfy-building.md` when the goal is planning, writing, reviewing or releasing code: it adds the rows for that bundle.
@@ -56,11 +56,12 @@ Goal: "which skill for preparing a negotiation?"
 With an external skill loaded, these Meaningfy preferences win. Where its advice conflicts, set the
 advice aside and say which preference applies.
 
-- **Selling.** No discount: a concession is scope, timing or a reference role, never money. The
-  price frame is the effort-based one of `estimation`. Qualification uses our scheme
+- **Selling.** No discount: a concession is scope, timing or a reference role, never money.
+  Qualification uses our scheme
   (`sales-qualification`), outreach our rules (`sales-conversations`). A guarantee comes only after
   the owner's yes.
-- **Price.** An offering document sets the price. An external skill may inform how an offering is
+- **Price.** An offering document sets the price, or the owner for a bespoke offer; `estimation`
+  gives effort only. An external skill may inform how an offering is
   designed or a conversation is prepared, and never sets or changes a price. No row here names a
   price, a package or a term.
 - **Pressure and persuasion.** The selling method of `sales-conversations` wins: no pressure, no

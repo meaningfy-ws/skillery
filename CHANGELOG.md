@@ -12,6 +12,110 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.3.0] - 2026-12-25
+
+A business user can now go further from telling the story of an application to seeing it run: discovery
+is one session, screens can be plain pages opened from disk, and there is a first way to build on
+low-code platforms. `product-discovery` and `platform-realisation` are experimental; read
+*Known limits* before you rely on them.
+
+**Action needed**
+
+- **`executive-communication` moved from `meaningfy-consulting` to `meaningfy-core`.** Its full name is
+  now `meaningfy-core:executive-communication`. Update `meaningfy-core` together with your other
+  bundles, and change the old name wherever your own files or settings spell it out.
+- **`meaningfy-devops` no longer requires `meaningfy-consulting`.** If you installed only
+  `meaningfy-devops` and use `semantic-consulting-coach` or `decision-package`, install
+  `meaningfy-consulting` yourself. `meaningfy-sales` still requires it.
+- **Projects that run `make check-port-contracts`:** once you take the new check script, two
+  implementations of one port that share a class name are a finding, so rename one. An untested
+  implementation that used to pass may now be reported too.
+- **Low-code work needs [`gitleaks`](https://github.com/gitleaks/gitleaks)** on your computer; without it
+  nothing is saved. [Build a low-code application](docs/modules/ROOT/pages/bundles/meaningfy-building/low-code.adoc)
+  lists what else to prepare.
+- **Some addresses on the documentation site have changed again**: among others, the glossary moved,
+  the engineering standards are now one page, and the philosophy and future features pages are gone.
+  Update your bookmarks.
+
+### Added
+
+- `platform-realisation` (experimental, in `meaningfy-building`) sets up, builds and operates Appsmith,
+  NocoDB and n8n with their state kept in git. Its tool captures a platform, shows what changed, and
+  loads the saved state back, also onto empty instances. It changes a live platform only on your yes.
+- In a `low-code` repository, `development-style` shows a status block whenever it waits for you: where
+  you are, what is done, what is next and the options.
+- `product-discovery` can show screens as static pages opened from disk, with a browser test per
+  prototype, as well as in React. It asks which before the first screen.
+- `product-discovery` drafts the use cases, needs and model from your story and shows them, with a
+  diagram to correct, before you say go.
+- `session-retrospective` writes `time.tsv`: model, tool, question and idle hours per EPIC, phase with
+  role, and stage.
+
+### Changed
+
+- **Breaking:** `executive-communication` is in `meaningfy-core`, and `meaningfy-devops` no longer
+  requires `meaningfy-consulting` (see *Action needed*).
+- `product-discovery` runs as one session: one question round for story, use cases and model, one
+  read-back and go, then screens one at a time, with the same records and checks.
+- The path from discovery to plan has new rules against asking twice and for keeping the architecture
+  records current (`product-discovery`, `epic-planning`, `architecture`, and the architecture page
+  `project-setup` scaffolds). They do not always hold yet: see *Known limits*.
+  - The questions should not ask what you or a record have already answered, nor offer again what you
+    put out of scope.
+  - Each message of shaping that waits for you should say where the work stands, what comes next and
+    the options.
+  - The architecture page should cite the recorded purpose and out of scope list, not repeat them.
+  - A change that adds a module or an HTTP server should plan its row in the architecture records. If
+    the layer check then refuses a hand-written `.importlinter`, derive it again.
+- The documentation site groups the bundles by technical and business reader, and each fact about
+  Langfuse has one home.
+
+### Fixed
+
+- `product-discovery`: a promotion keeps `prototype/model/`, and a field you asked for goes into the
+  repository's own model.
+- `rulebook` finds, reads and writes the rules, playbooks and candidates of a vault whose folders carry
+  no numbers (`How to/`, `Inbox/`), as well as `08 How to/` and `00 Inbox/`
+  ([#768](https://github.com/meaningfy-ws/skillery/issues/768)).
+- `estimation`, `skill-orchestration`: an estimate is the effort, never the price. A price comes only
+  from the package document or, for a bespoke offer, from the owner
+  ([#862](https://github.com/meaningfy-ws/skillery/issues/862)).
+- `project-setup`: `make check-port-contracts` no longer passes an untested implementation whose class
+  name repeats another one or starts with `Test`
+  ([#801](https://github.com/meaningfy-ws/skillery/issues/801)).
+- `epic-delivery`: when nothing can start and an EPIC waits on an open question or on uncommitted work
+  nobody claims, the roadmap lead tells you, once a day per EPIC, instead of skipping the run
+  ([#708](https://github.com/meaningfy-ws/skillery/issues/708)).
+- `epic-delivery`: the roadmap lead finishes a started EPIC, the one whose stage merged last first,
+  before stage 1 of another ([#747](https://github.com/meaningfy-ws/skillery/issues/747)).
+
+### Known limits
+
+- **From story to running application.** The new rules against repeated questions and missing records
+  did not meet their own target. In the last trial, on one small invented example with an agent playing
+  the user, the work ended in a working application, but three questions came again (all border cases)
+  and seven architecture records did not match the product. No business user has tried it yet. The
+  change was accepted with these limits:
+  - discovery or shaping may ask again what can go wrong, a point you have just confirmed, or a choice
+    you accepted with a screen. If nothing in the question is new, say it is settled and repeat your
+    answer;
+  - a module, the start command or an HTTP server may get no row in the architecture records, and
+    `make check-records` does not report a missing row.
+    [Check the records](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#3-check-the-records)
+    says which rows to look for before you accept a change;
+  - whether the records follow a later change or removal has not been tried.
+- **Low-code** has not been tried from start to end, and whether it is faster than an engineered build
+  is not measured. Git holds neither the records in your tables nor passwords, keys and users: back up
+  the records with the platform itself. The tool does not detect a secret or private data typed into a
+  widget: read each capture's difference before you commit it.
+- **One-session discovery** has had no trial yet, so whether it is faster than 5.2.0 is not known.
+- **Static pages:** the trial met five of its six checks, and the manual scenarios have not been run.
+  The browser test can miss a value typed outside a data row, and misses any screen given no test. A
+  static page has no backend and can be mistaken for a working product. The
+  [`meaningfy-building` page](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) lists more.
+- **`time.tsv`** counts overlapping calls each, and sees only this machine's sessions. A wait on a
+  permission prompt counts as tool time, and the figures are lower bounds.
+
 ## [5.2.0] - 2026-12-24
 
 A repository can now take a development style, so that a prototype does not become the product
@@ -74,7 +178,7 @@ run `make install` once, because `make validate` now builds the site.
 
 - From a third cold read: the sales page has numbered steps from lead to contract; no page calls a sales run read-only; each bundle page verifies after the last install command, and building has one path for a new repository and one for an existing one; `meaningfy-building` shows as optional for architecture; optional dependencies of core are marked; CONTRIBUTING says how to clone, try and check a change; the glossary defines the basic terms; the build pages agree the PLAN is gated while shaping.
 - The MCP setup page says that real values are not in it, who sets them and what an Odoo profile is, and its Odoo block now starts with `odoo-mcp run`; the first-proposal section covers both a formal proposal and a proposal email.
-- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/modules/ROOT/pages/glossary.adoc); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
+- From a second cold read: each bundle page's install block is complete and ends with the verify step; new [glossary](docs/modules/ROOT/pages/bundles/glossary.adoc); the README table is grouped by role; build order, sales order, commit authority and the `develop` statement now agree across pages.
 - Each bundle page has worked examples; the sales page says how to write a first proposal and carries the sales configuration keys and examples; dependencies are grouped by who installs them; the OpenSpec install command names the pinned version.
 - `docs/environment/setup-claude.md` is merged into `docs/environment/setup.md`, which now covers
   install, verify, each bundle's prerequisites, update, uninstall and conflicts. Node is listed for
@@ -1552,7 +1656,7 @@ five-lens review set, the full checklist).
   thinking partners that design a system or build a domain model with you, saying what they think
   and plan before each step; `proposal-writer` (in `meaningfy-sales`) turns a client's requirements
   into a proposal or offer email. All three are `experimental`.
-- **[`docs/future-features.md`](docs/modules/ROOT/pages/future-features.adoc):** every feature still to build, which use
+- **`docs/future-features.md`:** every feature still to build, which use
   cases it serves, the material it needs, and the change that will build it. It replaces the roadmap
   in `docs/catalogue-architecture.md`.
 - **Voice channel placeholders** in `meaningfy-voice` (`references/channels/`: LinkedIn, blog,
@@ -1561,7 +1665,7 @@ five-lens review set, the full checklist).
   (UC-W23) and content creation for LinkedIn and blogs (UC-W24); every skill now serves at least one
   use case.
 - **The use-case catalogue** (`use-cases/`, 21 White use cases) and its gap map
-  [`docs/use-cases.md`](docs/modules/ROOT/pages/use-cases.adoc): what the catalogue serves today, by area and status.
+  [`docs/use-cases.md`](docs/modules/ROOT/pages/development/use-case-gap-map.adoc): what the catalogue serves today, by area and status.
 - **Four `area` facet values:** `operations`, `business`, `legal`, `design`.
 - **[`docs/catalogue-architecture.md`](docs/modules/ROOT/pages/development/catalogue-architecture.adoc):** the catalogue's model, where
   each part lives, and the proposed target bundles, agent roster and roadmap.

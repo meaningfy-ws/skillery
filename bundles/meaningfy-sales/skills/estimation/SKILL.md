@@ -47,7 +47,8 @@ to `proposal-writing` as the SoW's out-of-scope list. Open
 4. **Contingency.** A buffer sized from the rolled-up variance and the assumption risk — not a flat
    guess.
 5. **Link to the SoW scope boundary.** The breakdown's leaves are the in-scope items; the exclusions
-   are the out-of-scope items; the PERT total + contingency is the fixed-frame price.
+   are the out-of-scope items; the PERT total + contingency is the fixed-frame effort. It is never
+   the price, which comes only from the package document or, for a bespoke offer, from the owner.
 
 ## Rules
 
@@ -91,6 +92,6 @@ consume.
 See also `epic-planning` for the build breakdown an estimate decomposes against; the link is
 one-way, since shaping an EPIC needs no estimate.
 
-**Related:** `proposal-writing`, `decision-package`, `sales-qualification`, `sales-conversations` (cite this skill for any price in a draft).
+**Related:** `proposal-writing`, `decision-package`, `sales-qualification`, `sales-conversations`.
 
 Answers `VER, RSK` in `test-strategy`'s matrix (`references/generic-writing.md`).

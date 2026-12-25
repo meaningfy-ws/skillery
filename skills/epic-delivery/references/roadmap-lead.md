@@ -10,9 +10,10 @@ worktree*); the ids below are `roadmap-lead`'s.
 One session runs on each trigger (a merge, or the hourly tick). It does one item and ends.
 
 1. **Precheck.** Run `scripts/lead-precheck.py ... --peek`. It prints one item line or nothing. With
-   nothing, read its stderr: each `<id> live: <reason>` is an EPIC held back, and a reason `open` is
-   handled as *A stale or open blocker* below; a `<id> held: live cap <n> full: ...` line names the
-   roadmap EPICs holding the slots. With no `live:` line, end in one line quoting any `held:` line.
+   nothing, end in one line quoting its stderr: each `<id> live: <reason>` is an EPIC held back, and a
+   `<id> held: live cap <n> full: ...` line names the roadmap EPICs holding the slots.
+   A started EPIC goes before stage 1 of another, the one whose hand-over merged last first; another EPIC
+   moves only while that one is in flight or waits on the owner.
    It reads and never claims; the session claims. (D-4)
 2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
    and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task
@@ -27,6 +28,8 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
      by the lead), the accept, the docs stage, or the archive, whose session merges the archive PR
      after the local gates and then runs the close-out. Commit the note with Next naming the
      following step, release, end. A Next that names no such step is a stop for the owner.
+   - `blocked`: nothing can start and this EPIC is not free. Follow *A blocked EPIC* below; only
+     its stale `open` case takes step 2.
 4. **End.** The next merge or tick starts the next session. A session never starts another.
 
 ## A plan PR (D-5)
@@ -48,19 +51,24 @@ under `## Open` of the hand-over note and pushes. It marks the stage PR as a dra
 claim and ends. The EPIC reads live until the owner answers, so the precheck starts nothing on it.
 `merge-ready.sh` refuses a stage merge while `## Open` is not `none` (INV-3).
 
-## A stale or open blocker
+## A blocked EPIC
 
-The precheck names an EPIC with reason `open` while its note's `## Open` is not `none`. The lead never
-ends in one silent line on it.
+The precheck prints `<id> blocked <reasons> blocked` when no item can start and the EPIC has reason
+`open` (its note's `## Open` is not `none`) or `dirty` (uncommitted work in its worktree) with no live
+claim. Each EPIC is printed once a day, outside the daily cap. The lead never ends in one silent line
+on it.
 
-- **Stale: the lead clears it.** An Open line that only waits on a PR, and `gh pr view <n> --json
+- **`dirty`: the owner looks.** The lead raises it through the runtime's decision channel (in Orca, a
+  Needs-you item), naming the worktree, its uncommitted files and any Open lines, and ends. It never
+  commits, stashes or discards them, and takes none of the cases below while the tree is dirty.
+- **Stale `open`: the lead clears it.** An Open line that only waits on a PR, and `gh pr view <n> --json
   state` shows that PR `MERGED`, is provably stale. The lead sets `## Open` to `none` in a hand-over
   fix PR (`fix: <id> hand-over open line is stale`) off the base, in the EPIC's worktree under its
   claim (step 2), records a delivery D-n in `evidence/decisions-log.md` naming the line and the merged
   PR, merges that fix PR by the stage loop's merge command, releases the claim and ends. The next
   trigger starts the next stage. (INV-3 of `merge-ready.sh` is unchanged: it still refuses a note whose
   Open is not `none`.)
-- **Every other line needs the owner.** The lead raises it once per EPIC through the runtime's
+- **Every other Open line needs the owner.** The lead raises it once per EPIC through the runtime's
   decision channel (in Orca, a Needs-you item), quoting the Open lines and naming `answer <id>: <text>`
   as the way to clear them. Raising records a delivery D-n titled `open raised to owner` in
   `evidence/decisions-log.md` on the base, with the Open text; before raising, look for that D-n with

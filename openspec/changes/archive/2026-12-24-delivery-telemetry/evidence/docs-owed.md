@@ -1,0 +1,1 @@
+no docs owed: no documentation page describes the report's tables; the skill's Quick Start and the changelog name `time.tsv` since stage 1 (task 1.2). No use case, architecture or installation changed.

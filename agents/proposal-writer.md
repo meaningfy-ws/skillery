@@ -3,7 +3,7 @@ name: proposal-writer
 description: >
   Mariana the proposal writer writes a sendable proposal or offer email from client requirements,
   with estimate and executive framing. Use when a client asks for an offer. Not for pricing strategy
-  alone (estimation).
+  alone (semantic-consulting-coach).
 type: delegated
 model: sonnet
 color: orange
