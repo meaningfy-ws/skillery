@@ -54,3 +54,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a change that adds a module or a server
     When the rule for the architecture records is read
     Then it points to the rows the change plans
+
+  # Proved by: tests/test_head_to_tail_text.py::test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change
+  Scenario: a refused hand-written importlinter is replaced in the same change
+    Given a scaffold with a hand-written .importlinter
+    When a components row gets a package and the layer check refuses the file
+    Then its own rules go into the table and the file is derived again in the same change

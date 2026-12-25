@@ -110,3 +110,13 @@ def test_the_records_rule_points_to_the_rows_a_change_plans():
         "Read `references/architecture-index-page.md` when adding a module or server: it adds the "
         "*Rows* rule."
     ) in records
+
+
+def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "Once a planned or present row has a `package`, the layer check refuses a hand-written "
+        "`.importlinter`: carry any rule of its own into the table, then run "
+        "`make architecture-derive OVERWRITE=1` in the same change."
+    ) in text
