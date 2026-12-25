@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -688,9 +691,9 @@
 <div class="paragraph">
 <p>How to record, in a project scaffolded by <code>project-setup</code>, its drivers, decisions and other
 architecture records as tables, check them, and query them. The rules live in the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/SKILL.md"><code>architecture</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
-allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/SKILL.md"><code>architecture</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
+allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>You need: a scaffolded code repository with an <code>architecture/</code> folder (every tier writes it, except
@@ -922,8 +925,10 @@ rows also passes; the check never asks for a full set. So it does not report a m
 agent may leave one out. Before you accept a change, look for two kinds of row and ask the agent to
 add what is missing: in <code>components.csv</code>, one for each module or package directly in the product
 package, also an empty one and the start command <code>__main__.py</code>; in <code>contracts.csv</code>, one for each
-HTTP server, also one with no specification. The full rule is <strong>Rows</strong> in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
+HTTP server, also one with no specification. Once <code>.importlinter</code> is generated from the table,
+<code>make check-architecture</code> names each layer folder, such as <code>domain</code>, that has no row, and still
+passes. The full rule is <strong>Rows</strong> in
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
 </li>
 <li>
 <p><strong>Findings:</strong> one line each, <code>table: record: field: message</code>, for example:</p>
@@ -1226,12 +1231,12 @@ into your page, then <a href="#switch-on-the-checks">switch on the checks</a>.</
 <p>Re-run the scaffold as above: it adds the files you still lack and prints your <code>CHECKS</code> and
 <code>ADVISORY</code> lists. It keeps old copies, so copy every <code>.py</code> file of
 <code>skills/project-setup/assets/templates/quality/</code> over <code>scripts/quality/</code>. Copy the whole of
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
 <code>scripts/quality/assurance-tiers.tsv</code>, and <code>limits.tsv</code> beside it over <code>assurance-limits.tsv</code>.</p>
 </li>
 <li>
 <p>Set <code>CHECKS</code> and <code>ADVISORY</code> in the <code>Makefile</code> to the printed lists. From the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
 them that you lack, and these:</p>
 <div class="ulist">
 <ul>
@@ -1256,7 +1261,7 @@ Write your project&#8217;s slug (its kebab-case repository name) for <code>&lt;&
 </li>
 <li>
 <p>Product and library projects: copy the job <code>artefacts</code> of
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
 <code>.github/workflows/ci.yaml</code>, with your Python version for <code>&lt;&lt;PYTHON_VERSION&gt;&gt;</code>.</p>
 </li>
 <li>

@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -684,7 +687,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>Hook <strong>intent</strong> is single-sourced in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>inventory.yaml</code></a> — the machine-readable SSOT.
+<p>Hook <strong>intent</strong> is single-sourced in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>inventory.yaml</code></a> — the machine-readable SSOT.
 This README is the human-readable index; it summarises and points, it does not restate every entry.</p>
 </div>
 </div>
@@ -727,7 +730,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 </div>
 </div>
 <div class="sect1">
-<h2 id="catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"><a class="anchor" href="#catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"></a>Catalogue (63 intents, 73 bindings — full detail in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>inventory.yaml</code></a>)</h2>
+<h2 id="catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"><a class="anchor" href="#catalogue-63-intents-73-bindings-full-detail-in-inventory-yaml"></a>Catalogue (63 intents, 73 bindings — full detail in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>inventory.yaml</code></a>)</h2>
 <div class="sectionbody">
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -820,7 +823,7 @@ artifact — the shared pre-commit/CI config and the Claude Code agent bindings 
 <div class="sectionbody">
 <div class="paragraph">
 <p>These <code>mod</code> bindings act on subagents as well as on the session; the code is in <code>mods/</code>, the intent
-in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a>:</p>
+in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a>:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -831,7 +834,7 @@ past (nesting up to four levels). Quoted text of <code>echo</code> or <code>grep
 </li>
 <li>
 <p><strong><code>rules-first</code></strong> gives a subagent whose role has an activity in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a> the rule lines of that
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a> the rule lines of that
 activity at <code>SubagentStart</code>, under <code>Rules (rules-first):</code>. Any other subagent gets nothing; the lead
 pastes its rules into the brief (<code>epic-delivery</code>, <code>team-and-briefs.md</code> item 5). How subagents ran,
 rules included, is counted by <code>agent_audit.py agents</code> in <code>session-retrospective</code>.</p>

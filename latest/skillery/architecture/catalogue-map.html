@@ -378,6 +378,9 @@
     <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -684,7 +687,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>67 skills and 18 agents across 9 bundles (role bundles plus the <code>vault-assistant</code> workflow bundle). Install <code>meaningfy-core</code> plus the bundle(s) matching your role, and the bundles they require — see <a href="#bundle-requirements">Bundle requirements</a> and the root <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/README.md"><code>README.md</code></a>.</p>
+<p>67 skills and 18 agents across 9 bundles (role bundles plus the <code>vault-assistant</code> workflow bundle). Install <code>meaningfy-core</code> plus the bundle(s) matching your role, and the bundles they require — see <a href="#bundle-requirements">Bundle requirements</a> and the root <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/README.md"><code>README.md</code></a>.</p>
 </div>
 </div>
 </div>
@@ -692,7 +695,7 @@
 <h2 id="bundle-requirements"><a class="anchor" href="#bundle-requirements"></a>Bundle requirements</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>An arrow is <em>requires</em> (bundle → bundle it needs installed too), from <code>requires:</code> in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a>. Every bundle implicitly requires <code>meaningfy-core</code>, which is never drawn.</p>
+<p>An arrow is <em>requires</em> (bundle → bundle it needs installed too), from <code>requires:</code> in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a>. Every bundle implicitly requires <code>meaningfy-core</code>, which is never drawn.</p>
 </div>
 <div class="imageblock"><div class="mermaid content" style=" ">flowchart LR
   b_meaningfy_core["meaningfy-core"]
@@ -741,6 +744,7 @@
   m_no_shell_edits["no-shell-edits (mod)"]
   m_quiet_tools["quiet-tools (mod)"]
   m_rules_first["rules-first (mod)"]
+  m_trace_tag["trace-tag (mod)"]
   a_technical_writer -.-> s_technical_writing
   a_technical_writer -.-> s_explanatory_writing
   a_technical_writer -.-> s_writing_antipatterns
@@ -1029,7 +1033,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/technical-writing/SKILL.md"><code>technical-writing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/technical-writing/SKILL.md"><code>technical-writing</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Write clear documentation, explanations, summaries and docstrings, in AsciiDoc/Antora or Markdown.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1041,7 +1045,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>clarity-gate</code>, <code>epic-planning</code>, <code>epic-delivery</code>, <code>architecture</code>, <code>explanatory-writing</code>, <code>writing-antipatterns</code>, <code>executive-communication</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/explanatory-writing/SKILL.md"><code>explanatory-writing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/explanatory-writing/SKILL.md"><code>explanatory-writing</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Apply explanatory craft so explainer prose reads clearly, with a controlling metaphor.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1053,7 +1057,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-voice</code>, <code>technical-writing</code>, <code>executive-communication</code>, <code>writing-antipatterns</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/writing-antipatterns/SKILL.md"><code>writing-antipatterns</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/writing-antipatterns/SKILL.md"><code>writing-antipatterns</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The genre-conditional catalogue of how writing fails, with a genre map and an inversion matrix.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1065,7 +1069,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-voice</code>, <code>technical-writing</code>, <code>explanatory-writing</code>, <code>executive-communication</code>, <code>proposal-writing</code>, <code>decision-package</code>, <code>architecture</code>, <code>semantic-consulting-coach</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-voice/SKILL.md"><code>meaningfy-voice</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-voice/SKILL.md"><code>meaningfy-voice</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The Meaningfy voice profile, British English and no em dash, with its profiles for LinkedIn posts and blog articles.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1077,7 +1081,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>executive-communication</code>, <code>explanatory-writing</code>, <code>writing-antipatterns</code>, <code>vault-daily</code>, <code>sales-conversations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/live-conversation/SKILL.md"><code>live-conversation</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/live-conversation/SKILL.md"><code>live-conversation</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a lead agent talks with a person in a session: reporting a result, asking a question round, proposing a picture to correct, or confirming what it understood.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1089,7 +1093,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>executive-communication</code>, <code>architecture</code>, <code>conceptual-modelling</code>, <code>epic-planning</code>, <code>semantic-consulting-coach</code>, <code>epic-delivery</code>, <code>project-setup</code>, <code>guardrails</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Meaningfy git and GitHub conventions (Conventional Commits, branch naming, pull-request workflow, dev-environment hygiene).</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1101,7 +1105,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>meaningfy-release</code>, <code>commit-commands</code>, <code>code-review</code>, <code>meaningfy-code-review</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Guardrails for agent behaviour: decision bounds, injection defence, subagent dispatch, session hygiene.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1113,7 +1117,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>clarity-gate</code>, <code>cosmic-python</code>, <code>meaningfy-code-review</code>, <code>epic-delivery</code>, <code>sales-pipeline-custody</code>, <code>sales-operations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/skillery-feedback/SKILL.md"><code>skillery-feedback</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/skillery-feedback/SKILL.md"><code>skillery-feedback</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a Meaningfy skill or agent misbehaved, gave wrong guidance, fired when it should not or is missing ("report this to skillery", "we need a skill for X"); says where to report, which form, what context to collect and what never goes in.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1125,7 +1129,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-git-workflow</code>, <code>guardrails</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use in any session when an activity starts and whenever a rule is read, checked or written: load the rules for the activity, cite those applied, check the output.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1137,7 +1141,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>rule-learner</code>, <code>rule-steward</code>, <code>vault-conventions</code>, <code>vault-setup</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use in any session when the owner states how work should be done or corrects the agent ("always", "never"): draft rules from their own words for one approval card.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1149,7 +1153,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>rulebook</code>, <code>rule-steward</code>, <code>vault-capture</code>, <code>vault-conventions</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use this skill when the weekly review of a Meaningfy vault reaches its rules step, or when the owner asks how their rules are doing: read the window&#8217;s rule usage from Langfuse, run the lint and the golden examples, review the staged rule candidates, flag rules never loaded, never cited, overridden, violated or stale, propose retire, revise, merge, split, confirm or promote for each, and apply only what the owner approves.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -1161,7 +1165,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>rulebook</code>, <code>rule-learner</code>, <code>vault-planning</code>, <code>vault-conventions</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a worker must read, add to or change an external repository of house material: "add this to the repository", "update our house material", "draft from the library".</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>house-material</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1173,7 +1177,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>rulebook</code>, <code>project-setup</code>, <code>technical-writing</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/test-strategy/SKILL.md"><code>test-strategy</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-strategy/SKILL.md"><code>test-strategy</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use to decide which check answers which question: "how do we know this succeeded or failed", "verification versus validation".</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>quality</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1185,7 +1189,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-delivery</code>, <code>guardrails</code>, <code>clarity-gate</code>, <code>bdd-gherkin</code>, <code>technical-writing</code>, <code>writing-antipatterns</code>, <code>rulebook</code>, <code>cosmic-python</code>, <code>meaningfy-code-review</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/test-driven-development/SKILL.md"><code>test-driven-development</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-driven-development/SKILL.md"><code>test-driven-development</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when you implement a feature, fix a bug, change behaviour or refactor, before you write the production code: it runs the red-green-refactor loop and says when it may be skipped.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1197,7 +1201,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>test-strategy</code>, <code>systematic-debugging</code>, <code>verification-before-completion</code>, <code>epic-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/systematic-debugging/SKILL.md"><code>systematic-debugging</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/systematic-debugging/SKILL.md"><code>systematic-debugging</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a test fails, a build breaks or behaviour is unexpected, before you change any code: it finds the root cause first through reproduction, evidence and one tested hypothesis at a time.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1209,7 +1213,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-driven-development</code>, <code>verification-before-completion</code>, <code>test-strategy</code>, <code>cosmic-python</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/verification-before-completion/SKILL.md"><code>verification-before-completion</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/verification-before-completion/SKILL.md"><code>verification-before-completion</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use before you say that work is done, fixed or passing, and before you commit, open a PR or accept a subagent&#8217;s report: run the command that proves the claim, read its output, then claim.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1221,7 +1225,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-strategy</code>, <code>test-driven-development</code>, <code>systematic-debugging</code>, <code>guardrails</code>, <code>epic-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/skill-orchestration/SKILL.md"><code>skill-orchestration</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/skill-orchestration/SKILL.md"><code>skill-orchestration</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Load before answering which skill to use, and whenever a non-Meaningfy skill is used: only it names the owner and the Meaningfy rule that wins.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1233,7 +1237,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-conversations</code>, <code>technical-writing</code>, <code>semantic-consulting-coach</code>, <code>epic-planning</code>, <code>guardrails</code>, <code>meaningfy-voice</code>, <code>cosmic-python</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/executive-communication/SKILL.md"><code>executive-communication</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/executive-communication/SKILL.md"><code>executive-communication</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when turning rough input into a persuasive executive message: a board paper, proposal, client recommendation or email.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1245,7 +1249,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-voice</code>, <code>proposal-writing</code>, <code>sales-operations</code>, <code>sales-pipeline-custody</code>, <code>sales-accounts</code>, <code>sales-conversations</code>, <code>decision-package</code>, <code>semantic-consulting-coach</code>, <code>technical-writing</code>, <code>explanatory-writing</code>, <code>writing-antipatterns</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/technical-writer.md"><code>technical-writer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/technical-writer.md"><code>technical-writer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Viorica the technical writer writes and improves documentation with the person, with a cold reader test.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1257,7 +1261,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/adversarial-reader.md"><code>adversarial-reader</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/adversarial-reader.md"><code>adversarial-reader</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Toma the adversarial reader reads one draft in a named role and reports where it breaks, with quotations; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>content</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1269,7 +1273,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/no-poll-loops"><code>no-poll-loops</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/no-poll-loops"><code>no-poll-loops</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -1281,7 +1285,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/no-shell-edits"><code>no-shell-edits</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/no-shell-edits"><code>no-shell-edits</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -1293,7 +1297,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/quiet-tools"><code>quiet-tools</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/quiet-tools"><code>quiet-tools</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -1305,7 +1309,19 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/rules-first"><code>rules-first</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/rules-first"><code>rules-first</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/trace-tag"><code>trace-tag</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -1355,7 +1371,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/semantic-consulting-coach/SKILL.md"><code>semantic-consulting-coach</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone running a semantic-technologies or data consulting business wants to think through a service-design, pricing, partnering, tender or negotiation decision before committing.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>advising</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>consulting</code></p></td>
@@ -1367,7 +1383,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>decision-package</code>, <code>proposal-writing</code>, <code>sales-qualification</code>, <code>sales-conversations</code>, <code>sales-pipeline-custody</code>, <code>executive-communication</code>, <code>writing-antipatterns</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/decision-package/SKILL.md"><code>decision-package</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/decision-package/SKILL.md"><code>decision-package</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Produce the Decision Package, the deliverable of a paid consulting stage: recommendation, scope, roadmap, execution brief.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>advising</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>consulting</code></p></td>
@@ -1417,7 +1433,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/proposal-writing/SKILL.md"><code>proposal-writing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/proposal-writing/SKILL.md"><code>proposal-writing</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Produce the proposal and Statement of Work (SoW) with an explicit in/out scope boundary.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposals</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1429,7 +1445,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>estimation</code>, <code>decision-package</code>, <code>sales-qualification</code>, <code>sales-conversations</code>, <code>executive-communication</code>, <code>semantic-consulting-coach</code>, <code>writing-antipatterns</code>, <code>contract-practice</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/estimation/SKILL.md"><code>estimation</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/estimation/SKILL.md"><code>estimation</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A fixed-cost scoping and estimation checklist: work breakdown, PERT-weighted effort, uncertainty ranges and contingency.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>offers</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1441,7 +1457,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposal-writing</code>, <code>decision-package</code>, <code>sales-qualification</code>, <code>sales-conversations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/sales-pipeline-custody/SKILL.md"><code>sales-pipeline-custody</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when an Odoo deal or lead is placed, moved, starred or checked for rot, or before a sales agent writes to Odoo: the five pipelines, write policy.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crm</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1453,7 +1469,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-operations</code>, <code>sales-accounts</code>, <code>sales-qualification</code>, <code>sales-conversations</code>, <code>guardrails</code>, <code>executive-communication</code>, <code>semantic-consulting-coach</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/sales-accounts/SKILL.md"><code>sales-accounts</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/sales-accounts/SKILL.md"><code>sales-accounts</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a company or person must be found, added, profiled or deduplicated in Odoo before any contact is created, or a won client&#8217;s health reviewed.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crm</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1465,7 +1481,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-pipeline-custody</code>, <code>sales-qualification</code>, <code>sales-conversations</code>, <code>sales-operations</code>, <code>executive-communication</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/sales-qualification/SKILL.md"><code>sales-qualification</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/sales-qualification/SKILL.md"><code>sales-qualification</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a Meaningfy deal or lead needs homework, a dossier or qualification ("research this lead", "score this deal on the five Ps"); keeps the Odoo dossier and MEDDPICC.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crm</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1477,7 +1493,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-accounts</code>, <code>sales-pipeline-custody</code>, <code>sales-conversations</code>, <code>sales-operations</code>, <code>semantic-consulting-coach</code>, <code>proposal-writing</code>, <code>estimation</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/sales-conversations/SKILL.md"><code>sales-conversations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/sales-conversations/SKILL.md"><code>sales-conversations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a Meaningfy sales or partner meeting needs a plan, call notes need a follow-up draft, a quiet deal needs a revival email or an objection needs an answer ("prepare my meeting with X").</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>offers</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1489,7 +1505,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-qualification</code>, <code>sales-accounts</code>, <code>sales-pipeline-custody</code>, <code>sales-operations</code>, <code>meaningfy-voice</code>, <code>executive-communication</code>, <code>proposal-writing</code>, <code>estimation</code>, <code>semantic-consulting-coach</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/sales-operations/SKILL.md"><code>sales-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/sales-operations/SKILL.md"><code>sales-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use to run Meaningfy&#8217;s sales day on its Odoo pipeline: open day, close day, weekly review, working or intake session ("open the sales day", "weekly pipeline review"); writes one run note.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crm</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1501,7 +1517,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales-pipeline-custody</code>, <code>sales-accounts</code>, <code>sales-qualification</code>, <code>sales-conversations</code>, <code>executive-communication</code>, <code>vault-conventions</code>, <code>guardrails</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/proposal-writer.md"><code>proposal-writer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/proposal-writer.md"><code>proposal-writer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Mariana the proposal writer writes a sendable proposal or offer email from client requirements, with estimate and executive framing.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>proposals</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1513,7 +1529,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/sales-agent.md"><code>sales-agent</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/sales-agent.md"><code>sales-agent</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Costel the sales agent keeps Meaningfy&#8217;s Odoo sales pipelines true and moving, with logged, reversible writes and decision cards.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>crm</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>sales</code></p></td>
@@ -1563,7 +1579,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/SKILL.md"><code>architecture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">System-level solution architecture: C4, ArchiMate and UML notations, ADRs and API contracts.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1575,7 +1591,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stream-coding</code>, <code>epic-planning</code>, <code>writing-antipatterns</code>, <code>bdd-gherkin</code>, <code>epic-delivery</code>, <code>technical-writing</code>, <code>test-strategy</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Build a living conceptual model of a product project&#8217;s domain and choose its source.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1587,7 +1603,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>epic-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Shared modelling craft: naming, anti-patterns, reusable properties, stable URIs.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1599,7 +1615,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>conceptual-modelling</code>, <code>linkml-engineering</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">LinkML craft, downstream of an existing model or spec.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1611,7 +1627,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling-conventions</code>, <code>conceptual-modelling</code>, <code>architecture</code>, <code>cosmic-python</code>, <code>project-setup</code>, <code>formal-reasoning</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/formal-reasoning/SKILL.md"><code>formal-reasoning</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1623,7 +1639,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>conceptual-modelling</code>, <code>linkml-engineering</code>, <code>bdd-gherkin</code>, <code>clarity-gate</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/living-specification/SKILL.md"><code>living-specification</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/living-specification/SKILL.md"><code>living-specification</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when deciding where a fact of a project lives and how it becomes true: one source the owner reads, one home per kind of fact, draft, planned and present, reading back what an agent derived, and the fit test of a new requirement.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1635,7 +1651,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-strategy</code>, <code>clarity-gate</code>, <code>live-conversation</code>, <code>epic-planning</code>, <code>spec-stewardship</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/system-architect.md"><code>system-architect</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/system-architect.md"><code>system-architect</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ana the architect designs a new system with the user before code: use cases, decisions and diagrams.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1647,7 +1663,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/conceptual-modeller.md"><code>conceptual-modeller</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Doina the modeller builds and evolves a domain&#8217;s conceptual model with the user, model-driven and data-centric.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>modelling</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1697,7 +1713,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/product-discovery/SKILL.md"><code>product-discovery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1709,7 +1725,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/development-style/SKILL.md"><code>development-style</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/development-style/SKILL.md"><code>development-style</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use to choose a repository&#8217;s development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1721,7 +1737,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-strategy</code>, <code>architecture</code>, <code>epic-planning</code>, <code>epic-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/platform-realisation/SKILL.md"><code>platform-realisation</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/platform-realisation/SKILL.md"><code>platform-realisation</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1733,7 +1749,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>test-strategy</code>, <code>infrastructure-operations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1745,7 +1761,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>clarity-gate</code>, <code>epic-delivery</code>, <code>spec-stewardship</code>, <code>bdd-gherkin</code>, <code>architecture</code>, <code>technical-writing</code>, <code>stream-coding</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1757,7 +1773,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>clarity-gate</code>, <code>meaningfy-git-workflow</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-portfolio-review/SKILL.md"><code>epic-portfolio-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-portfolio-review/SKILL.md"><code>epic-portfolio-review</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1769,7 +1785,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>spec-stewardship</code>, <code>epic-delivery</code>, <code>clarity-gate</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/session-retrospective/SKILL.md"><code>session-retrospective</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/session-retrospective/SKILL.md"><code>session-retrospective</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI&#8217;s local transcripts, then read the signals and the rounds table instead of guessing.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1781,7 +1797,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-delivery</code>, <code>epic-planning</code>, <code>spec-stewardship</code>, <code>test-strategy</code>, <code>rule-steward</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1790,10 +1806,10 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stable</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>practice</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>clarity-gate</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>epic-delivery</code>, <code>clarity-gate</code>, <code>bdd-gherkin</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>epic-delivery</code>, <code>clarity-gate</code>, <code>bdd-gherkin</code>, <code>living-specification</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Quality gate for specifications before they drive implementation.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cross-cutting</code></p></td>
@@ -1805,7 +1821,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planning</code>, <code>bdd-gherkin</code>, <code>spec-stewardship</code>, <code>guardrails</code>, <code>stream-coding</code>, <code>technical-writing</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Write BDD Gherkin feature files and fabricate test data from a specification.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1817,7 +1833,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>architecture</code>, <code>epic-planning</code>, <code>epic-delivery</code>, <code>clarity-gate</code>, <code>spec-stewardship</code>, <code>cosmic-python</code>, <code>ui-testing</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1829,7 +1845,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>design-by-contract</code>, <code>guardrails</code>, <code>meaningfy-git-workflow</code>, <code>epic-delivery</code>, <code>code-review</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/stage-check/SKILL.md"><code>stage-check</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stage-check/SKILL.md"><code>stage-check</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when checking a finished delivery stage or briefing its checker: 'check this stage against its briefs', 'four-eyes pass', 'stage verdict'.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>quality</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1841,7 +1857,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-delivery</code>, <code>meaningfy-code-review</code>, <code>bdd-gherkin</code>, <code>guardrails</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1853,7 +1869,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>design-by-contract</code>, <code>meaningfy-code-review</code>, <code>ci-cd-delivery</code>, <code>epic-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/design-by-contract/SKILL.md"><code>design-by-contract</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/design-by-contract/SKILL.md"><code>design-by-contract</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a task names an INV- row or a port, or its fake, and a Python contract must be placed or kept: 'add a postcondition for INV-3', 'where does this invariant live', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1865,7 +1881,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>epic-planning</code>, <code>meaningfy-code-review</code>, <code>test-strategy</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when a test suite has grown slow or large and must shrink without losing a specified feature: 'our tests take too long', 'which tests can we drop'.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>quality</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1877,7 +1893,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>cosmic-python</code>, <code>test-strategy</code>, <code>project-setup</code>, <code>epic-delivery</code>, <code>bdd-gherkin</code>, <code>ui-testing</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/ui-testing/SKILL.md"><code>ui-testing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ui-testing/SKILL.md"><code>ui-testing</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', flaky waits, accessibility checks.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>quality</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1889,7 +1905,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>bdd-gherkin</code>, <code>cosmic-python</code>, <code>test-suite-care</code>, <code>test-strategy</code>, <code>meaningfy-code-review</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/SKILL.md"><code>project-setup</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers, TDD and BDD tests, AGENTS.md, openspec, CI and docs.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1901,7 +1917,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>ponytail</code>, <code>stream-coding</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use to choose or change a project&#8217;s assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1913,7 +1929,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>project-setup</code>, <code>epic-delivery</code>, <code>test-strategy</code>, <code>stage-check</code>, <code>clarity-gate</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Continuous Delivery for Meaningfy application repos: the deploy request and release standard.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1925,7 +1941,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stack-operations</code>, <code>infrastructure-security</code>, <code>meaningfy-release</code>, <code>project-setup</code>, <code>cosmic-python</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1937,7 +1953,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-git-workflow</code>, <code>ci-cd-delivery</code>, <code>project-setup</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/epic-planner.md"><code>epic-planner</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/epic-planner.md"><code>epic-planner</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Vasile the planner runs two kinds of session: a shaping session turns the person&#8217;s seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person&#8217;s merge and deferral decisions.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1949,7 +1965,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/team-lead.md"><code>team-lead</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/team-lead.md"><code>team-lead</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the workers, checks each stage.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1961,7 +1977,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/implementer.md"><code>implementer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/implementer.md"><code>implementer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as tested production code, test-first.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1973,7 +1989,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/code-reviewer.md"><code>code-reviewer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/code-reviewer.md"><code>code-reviewer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Mircea the reviewer reviews a change through one review lens (correctness, design or security) and reports prioritised findings; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1985,7 +2001,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/verifier.md"><code>verifier</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/verifier.md"><code>verifier</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Paula the verifier checks one finished stage of an OpenSpec change against its briefs, decisions and spec scenarios; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -1997,7 +2013,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/plan-attacker.md"><code>plan-attacker</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/plan-attacker.md"><code>plan-attacker</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lazar the plan attacker attacks one PLAN as the planner&#8217;s opponent and reports counterexamples; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -2009,7 +2025,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/gate-runner.md"><code>gate-runner</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/gate-runner.md"><code>gate-runner</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Dorin the gate runner reads one PLAN as the independent reader, scores it against the clarity gate and reports the gaps; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>software-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -2021,7 +2037,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/release-manager.md"><code>release-manager</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/release-manager.md"><code>release-manager</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Nelu the release manager cuts a release: chooses the version, prepares the changelog, runs the release or hotfix branch and publish steps.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>coding</code></p></td>
@@ -2071,7 +2087,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, retire a service, read a terraform plan or write an ansible role; gives the safe-change protocol with its consent card and the standard templates.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2083,7 +2099,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>stack-operations</code>, <code>service-reliability</code>, <code>infrastructure-security</code>, <code>ci-cd-delivery</code>, <code>meaningfy-git-workflow</code>, <code>executive-communication</code>, <code>epic-planning</code>, <code>spec-stewardship</code>, <code>clarity-gate</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/stack-operations/SKILL.md"><code>stack-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stack-operations/SKILL.md"><code>stack-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when deploying or changing a Docker Compose stack in the stacks repository ("deploy a stack", "roll back", "upgrade postgres"); holds the per-stack minimum and the health-gated deploy.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2095,7 +2111,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>infrastructure-operations</code>, <code>service-reliability</code>, <code>infrastructure-security</code>, <code>ci-cd-delivery</code>, <code>bdd-gherkin</code>, <code>meaningfy-git-workflow</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/service-reliability/SKILL.md"><code>service-reliability</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/service-reliability/SKILL.md"><code>service-reliability</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone asks "is everything ok" about Meaningfy&#8217;s servers, runs the daily check-up, says an alert fired or the site is down, opens an incident, writes a postmortem or checks a backup; holds the monitoring, incident and backup standards.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2107,7 +2123,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>infrastructure-operations</code>, <code>stack-operations</code>, <code>infrastructure-security</code>, <code>executive-communication</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone joins or leaves, a secret is rotated or used, or a port may be exposed on Meaningfy infrastructure: access, secrets, exposure rules.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2119,7 +2135,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>infrastructure-operations</code>, <code>stack-operations</code>, <code>service-reliability</code>, <code>meaningfy-release</code>, <code>guardrails</code>, <code>ci-cd-delivery</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/devops-engineer.md"><code>devops-engineer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/devops-engineer.md"><code>devops-engineer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sandu the devops engineer changes the infrastructure with a non-devops person, asking consent by card.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2131,7 +2147,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/ops-watch.md"><code>ops-watch</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/ops-watch.md"><code>ops-watch</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Petrica the infra operator watches the infrastructure unattended: runs the daily check-up and answers alerts with allow-listed operations.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2143,7 +2159,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/infra-reviewer.md"><code>infra-reviewer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/infra-reviewer.md"><code>infra-reviewer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lilia the infrastructure reviewer reviews one infrastructure plan or PR and reports findings and blast radius; read-only.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>operations</code></p></td>
@@ -2193,7 +2209,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/contract-practice/SKILL.md"><code>contract-practice</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when drafting, revising or aligning a contract in a contract repository: "draft the freelance contract for this mission", "the client sent back their version", "propose a new clause version".</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>contracts</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>legal</code></p></td>
@@ -2205,7 +2221,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>corpus-repository</code>, <code>proposal-writing</code>, <code>sales-conversations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/lawyer.md"><code>lawyer</code></a> <em>(agent)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/lawyer.md"><code>lawyer</code></a> <em>(agent)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Tolic the lawyer drafts, revises and aligns contracts and proposes clause changes, each on a branch with a PR the owner approves.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>contracts</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>legal</code></p></td>
@@ -2217,7 +2233,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/lawyer-refusals"><code>lawyer-refusals</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/lawyer-refusals"><code>lawyer-refusals</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -2267,7 +2283,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-setup/SKILL.md"><code>vault-setup</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-setup/SKILL.md"><code>vault-setup</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Bootstrap or complete a Meaningfy personal Obsidian vault and its tooling, the way project-setup does for a repository: create the vault layout and its <code>vault-files/</code> sibling, the templates for every kind, the vault&#8217;s agent instructions (<code>AGENTS.md</code> with the owner profile and write rules) and the per-CLI permission settings; then guide, per operating system (Windows or Linux), installing Obsidian with its CLI, the external obsidian-skills plugin, sync through Google Drive (Insync) or OneDrive, the company memory&#8217;s MCP server, mail and calendar connectors, the optional ingestion opt-in and a scheduled daily run; end with a check of every prerequisite.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2279,7 +2295,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-daily</code>, <code>rulebook</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-conventions/SKILL.md"><code>vault-conventions</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-conventions/SKILL.md"><code>vault-conventions</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Meaningfy&#8217;s note conventions for a personal Obsidian vault: folders, note kinds, links.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2291,7 +2307,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-setup</code>, <code>vault-project</code>, <code>vault-resume</code>, <code>vault-capture</code>, <code>vault-promote</code>, <code>vault-tidy</code>, <code>vault-planning</code>, <code>vault-daily</code>, <code>rulebook</code>, <code>rule-learner</code>, <code>rule-steward</code>, <code>sales-operations</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-project/SKILL.md"><code>vault-project</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-project/SKILL.md"><code>vault-project</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Start or close a project in a Meaningfy Obsidian vault: <code>new NAME</code> runs the charter gate; <code>close PROJECT</code> archives it after the owner&#8217;s yes.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2303,7 +2319,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-resume</code>, <code>vault-capture</code>, <code>vault-tidy</code>, <code>vault-planning</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-resume/SKILL.md"><code>vault-resume</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-resume/SKILL.md"><code>vault-resume</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Start a work session on one project in a Meaningfy Obsidian vault: read its charter, sessions and tasks and summarise where things stand.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2315,7 +2331,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-capture</code>, <code>vault-project</code>, <code>vault-daily</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-capture/SKILL.md"><code>vault-capture</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-capture/SKILL.md"><code>vault-capture</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">File what matters into one project&#8217;s files in a Meaningfy Obsidian vault, at session end, as a dated <code>sessions.md</code> entry.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2327,7 +2343,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-resume</code>, <code>vault-project</code>, <code>vault-daily</code>, <code>vault-promote</code>, <code>rule-learner</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-promote/SKILL.md"><code>vault-promote</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-promote/SKILL.md"><code>vault-promote</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Promote a staged note out of <code>00 Inbox/proposed/</code> in a Meaningfy Obsidian vault into a project&#8217;s <code>artefacts/</code> or <code>03 Resources/</code>: after checking it carries <code>kind</code> and every property and section its kind requires, and moving it so every wikilink follows.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2339,7 +2355,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-tidy</code>, <code>vault-capture</code>, <code>vault-planning</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-tidy/SKILL.md"><code>vault-tidy</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-tidy/SKILL.md"><code>vault-tidy</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Tidy a Meaningfy Obsidian vault on the owner&#8217;s request: survey it, present a written plan of every move, merge, rename and delete (and every wikilink each affects), and apply the plan only after an explicit yes, moving so links follow.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2351,7 +2367,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-conventions</code>, <code>vault-promote</code>, <code>vault-project</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-planning/SKILL.md"><code>vault-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-planning/SKILL.md"><code>vault-planning</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Plan and review the owner&#8217;s objectives in a Meaningfy Obsidian vault across year, quarter (OKRs), month and week.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2363,7 +2379,7 @@
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>vault-daily</code>, <code>vault-project</code>, <code>vault-conventions</code>, <code>vault-promote</code>, <code>rule-steward</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-daily/SKILL.md"><code>vault-daily</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-daily/SKILL.md"><code>vault-daily</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Write today&#8217;s morning note in a Meaningfy Obsidian vault (<code>04 Daily/YYYY-MM-DD.md</code>, private) from live sources: the calendar, the inbox and sent mail since the previous note, the master to-do list <code>05 To Do/To-Do.md</code>, this week&#8217;s plans: keep the master list current (ticks flow back, waiting-on-replies tracked), and create reply drafts, never sending anything.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>knowledge</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>personal</code></p></td>
@@ -2413,7 +2429,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/navigator"><code>navigator</code></a> <em>(mod)</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator"><code>navigator</code></a> <em>(mod)</em></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Claude Code mod</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
@@ -2590,7 +2606,7 @@
 <h2 id="by-facet"><a class="anchor" href="#by-facet"></a>By facet</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>One table per facet in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/facets.yaml"><code>facets.yaml</code></a>: each value, its one-line explanation, and the skills and agents (<em>agent</em> marked) that declare it. Skill-only facets (<code>skill_facets</code>) list skills alone.</p>
+<p>One table per facet in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a>: each value, its one-line explanation, and the skills and agents (<em>agent</em> marked) that declare it. Skill-only facets (<code>skill_facets</code>) list skills alone.</p>
 </div>
 <div class="sect2">
 <h3 id="purpose"><a class="anchor" href="#purpose"></a>purpose</h3>

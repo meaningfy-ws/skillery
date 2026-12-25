@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -726,7 +729,7 @@ approved and some of its tasks are ticked. You open Claude Code to continue.</p>
 <div class="paragraph">
 <p><strong>It finds its place.</strong> The branch name leads the engine to the change folder, and the task list tells
 it the phase. The phases come from a <em>workflow file</em>, a piece of JSON kept in the skill that owns the
-method. The one for <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json">delivery</a>
+method. The one for <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json">delivery</a>
 has four phases: <code>ready</code>, <code>apply</code>, <code>accept</code>, <code>archive</code>. This change is in <code>apply</code>.</p>
 </div>
 <div class="paragraph">
@@ -850,7 +853,7 @@ verb is not caught.</p>
 <li>
 <p><strong>In Orca it cannot tell who is asking.</strong> Some of us run Claude Code through Orca, a desktop client that
 manages several agent sessions. The engine loads and refuses there; that was
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-12-13-workflow-engine/evidence/spikes.md">tested</a>. But a prompt that an agent sends
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-13-workflow-engine/evidence/spikes.md">tested</a>. But a prompt that an agent sends
 through Orca looks the same as one a person typed.</p>
 </li>
 </ul>
@@ -869,7 +872,7 @@ review remain the boundary.</strong></p>
 <h2 id="how-it-was-built"><a class="anchor" href="#how-it-was-built"></a>How it was built</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-12-13-workflow-engine/proposal.md">workflow engine EPIC</a> hardened the engine in
+<p>The <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-13-workflow-engine/proposal.md">workflow engine EPIC</a> hardened the engine in
 four stages.</p>
 </div>
 <div class="ulist">
@@ -896,7 +899,7 @@ default.</p>
 <div class="paragraph">
 <p>Two limits stay by design: a commit after failed checks still passes while building, because the
 checks guard shipping and merging instead, and nobody reads what the acceptance record says. The
-EPIC is archived; its <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-12-13-workflow-engine/evidence/acceptance.md">acceptance record</a>
+EPIC is archived; its <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-13-workflow-engine/evidence/acceptance.md">acceptance record</a>
 names what was not shown live in Orca. The leaks above are not planned fixes.</p>
 </div>
 </div>
@@ -1030,7 +1033,7 @@ and review decide.</p>
 <h3 id="other-claude-code-workflow-tools"><a class="anchor" href="#other-claude-code-workflow-tools"></a>Other Claude Code workflow tools</h3>
 <div class="paragraph">
 <p>We are not the only ones filling this gap. The EPIC&#8217;s
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-12-13-workflow-engine/inputs/research-engines.md">comparison</a> read the code of seven
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-13-workflow-engine/inputs/research-engines.md">comparison</a> read the code of seven
 tools, without running them. To replace ours, a tool must refuse actions inside Claude Code, check
 results rather than the model&#8217;s word, and take our workflows as data. None does all three:</p>
 </div>

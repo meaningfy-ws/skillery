@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -684,7 +687,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
 <strong>binding reference</strong>: how an intent&#8217;s <code>mechanism</code> becomes a concrete artifact, and which
 mechanisms are only declared. It points at templates; it does not duplicate the inventory.</p>
 </div>
@@ -707,7 +710,7 @@ agent CLI is in use, so there is <strong>no per-CLI copy</strong>.</p>
 <ul>
 <li>
 <p><strong>Manager:</strong> <code>pre-commit</code> (already the Meaningfy default). The shared config is
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
 rendered to <code>.pre-commit-config.yaml</code> and installed with <code>pre-commit install</code>.</p>
 </li>
 <li>
@@ -764,7 +767,7 @@ and a <code>ci</code> binding (server-side branch protection); the <code>ci</cod
 <p><code>ci</code>-mechanism intents (<code>reference-discipline</code>, <code>import-linter-contracts</code>'s PR half,
 the phase-gate reviews) are GitHub Actions jobs that call <code>make</code> targets. CI does not know or care which
 agent authored the branch. Templates live in
-<a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
+<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
 (<code>ci.yaml.tmpl</code> calls <code>make validate</code>).</p>
 </div>
 </div>

@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -683,12 +686,42 @@
 <h1 class="page">How a use case is written here</h1>
 <div class="paragraph">
 <p>A use case follows the form the <code>architecture</code> skill ships: the convention in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/references/use-cases-cockburn.md"><code>use-cases-cockburn.md</code></a>, filled from
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/assets/use-case-template-white.md"><code>use-case-template-white.md</code></a> with
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/assets/use-case-template-blue.md"><code>use-case-template-blue.md</code></a> appended.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/references/use-cases-cockburn.md"><code>use-cases-cockburn.md</code></a>, filled from
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/assets/use-case-template-white.md"><code>use-case-template-white.md</code></a> with
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/assets/use-case-template-blue.md"><code>use-case-template-blue.md</code></a> appended.</p>
 </div>
 <div class="paragraph">
-<p>In this repository each use case is a folder under <a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases"><code>architecture/use-cases/</code></a>:
+<p>This repository adds these blocks to the white template, and <code>make lint</code> asks for each of them:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Trigger</strong>: when a person needs the use case; the use case view shows it.</p>
+</li>
+<li>
+<p><strong>Artefacts</strong>: what the use case produces, which skill owns each and who reads it.</p>
+</li>
+<li>
+<p><strong>Evidence</strong>: the tests, probes or records that show it works.</p>
+</li>
+<li>
+<p><strong>Feedback Loop</strong>: where a miss goes and what it changes.</p>
+</li>
+<li>
+<p><strong>Slices</strong>: the parts, each released or planned.</p>
+</li>
+<li>
+<p><strong>Open Points</strong>: a <strong>Confidence</strong> line (high, medium or low), then the questions only the owner can answer.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Three parts are also fixed. The requirement sentence starts "The catalogue SHALL ensure that", its
+<code>**Level:**</code> line follows directly and names the scope after the primary actor, and each extension
+has an <code>AND</code> line with the minimal guarantee.</p>
+</div>
+<div class="paragraph">
+<p>In this repository each use case is a folder under <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases"><code>architecture/use-cases/</code></a>:
 <code>spec.md</code> holds the text, and <code>catalogue.yaml</code> beside it holds <code>area</code>, <code>served_by</code>, <code>status</code> and, while
 <code>partial</code> or <code>missing</code>, <code>change</code>. <code>make skill-inventory</code> renders them into the
 <a href="../use-cases/index.html" class="xref page">use-case view</a> and the <a href="use-case-gap-map.html" class="xref page">gap map</a>.</p>

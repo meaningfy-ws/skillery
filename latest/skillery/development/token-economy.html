@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -687,8 +690,8 @@
 <p>How Skillery keeps its method cheap, and where each rule lives. This page narrates and points: it
 cites requirement ids and never restates a rule. The ids, with their one-line statements, levels
 and enforcement, are in the catalogue
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; the text of the meta
-principle, R1 and R2 is in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a> and nowhere else.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; the text of the meta
+principle, R1 and R2 is in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> and nowhere else.</p>
 </div>
 </div>
 </div>
@@ -719,14 +722,16 @@ kind is a decision for the owner under R1.</p>
 <h2 id="2-target-shape"><a class="anchor" href="#2-target-shape"></a>2. Target shape</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p><strong>Iterations.</strong> Work runs as short iterations, one goal each. An iteration has a goal, its inputs, a
-done condition, a stop condition, an output and a next trigger; the method&#8217;s principle 13 in
-<a href="index.html#2-principles" class="xref page"><code>README.md</code></a> names these six fields. State lives in files, so a session
+<p>SK-5 to SK-8 and BU-1 to BU-5, cited below, are proposed, not decided (section 3).</p>
+</div>
+<div class="paragraph">
+<p><strong>Iterations.</strong> Work runs as short iterations, one goal each. An iteration states the six fields of
+principle 13 of the <a href="index.html#2-principles" class="xref page">method</a>. State lives in files, so a session
 that ends loses nothing (MP-1).</p>
 </div>
 <div class="paragraph">
-<p><strong>Leads and workers.</strong> A lead spans one iteration and holds reports and verdicts; a worker carries
-only the tools it uses and loads one card, not a whole skill (BU-5, SK-8, MP-2). Each agent has one
+<p><strong>Leads and workers.</strong> A lead spans one iteration (BU-5) and holds reports and verdicts (MP-2); a worker
+carries only the tools it uses (BU-5) and loads one card, not a whole skill (SK-8). Each agent has one
 goal per session (C3).</p>
 </div>
 <div class="paragraph">
@@ -769,17 +774,17 @@ LI-2, LI-3). A new requirement lands with its check (LI-5).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">MP-1, MP-2, MP-3, MP-4</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The meta principle: state in files, routing, one read, machine versus judgement</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a> §6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> §6</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">R1</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Decisions, and every model spend</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a> §1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> §1</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">R2</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The opponent of every activity</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a> §5, run by <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/references/adversarial-reader.md"><code>adversarial-reader</code></a> for drafts</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> §5, run by <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/references/adversarial-reader.md"><code>adversarial-reader</code></a> for drafts</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">SK-1 to SK-12</p></td>
@@ -789,12 +794,12 @@ LI-2, LI-3). A new requirement lands with its check (LI-5).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">BU-1 to BU-5</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A bundle&#8217;s manifest, dependencies, opponents and agents</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a> and <a href="governance.html" class="xref page"><code>governance.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a> and <a href="governance.html" class="xref page"><code>governance.md</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">CO-1 to CO-6, SY-1 to SY-6</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Core and the system as a whole</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="governance.html" class="xref page"><code>governance.md</code></a> and the catalogue</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The catalogue</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">C1 to C6</p></td>
@@ -815,11 +820,13 @@ LI-2, LI-3). A new requirement lands with its check (LI-5).</p>
 <ul>
 <li>
 <p>The catalogue test, <code>tests/test_requirements_catalogue.py</code>, checks the catalogue&#8217;s structure and
-that every id this page cites exists; an id with no entry fails it.</p>
+that every id this page cites exists; an id with no entry fails it. It also fails when this page
+holds one of the <code>guardrails</code> rule phrases listed in <code>tests/ownership.yaml</code>, which is why this page
+cites the rules and does not copy them.</p>
 </li>
 <li>
-<p>The ownership tripwire, <code>tests/ownership.yaml</code>, flags a skill or this page when it grows a copy of
-a rule&#8217;s text, which is why this page holds none.</p>
+<p>The ownership tripwire of the lint reads the same file and flags a skill whose <code>SKILL.md</code> copies a
+rule another skill owns. It only advises; it never fails the lint.</p>
 </li>
 <li>
 <p>The method&#8217;s <a href="index.html#9-definition-of-done" class="xref page">Definition of Done</a> carries the iteration contract
@@ -850,7 +857,7 @@ honest.</p>
 </div>
 <div class="paragraph">
 <p><strong>Why this page cites and does not quote.</strong> A rule restated in a doc drifts from its owner. The page
-carries the story and the links; the ownership tripwire and the catalogue test keep it that way.</p>
+carries the story and the links; the catalogue test keeps it that way.</p>
 </div>
 <div class="paragraph">
 <p><strong>Why no budgets in the rules.</strong> A token or money limit measured once and written as a rule goes
@@ -858,14 +865,14 @@ stale, and a limit invites cutting reading and checking rather than waste. The r
 structure (one goal per session, one read, one card) and leave the figures to measurement.</p>
 </div>
 <div class="paragraph">
-<p><strong>Why the owner decides every spend.</strong> A model spend cannot be undone, so it falls under R1: the lead
-proposes and the owner accepts or rejects. A reader subagent inside a working session is not a spend
+<p><strong>Why the owner decides every spend.</strong> Money spent on a model does not come back, so R1 covers it. A
+reader subagent inside a working session is not a spend
 (owner, 2026-12-15).</p>
 </div>
 <div class="paragraph">
 <p><strong>Where the decisions are.</strong> The initiative&#8217;s slicing record and the audit of 2026-12-14 sit in
-<a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-12-15-economy-rules/inputs"><code>openspec/changes/archive/2026-12-15-economy-rules/inputs/</code></a>; the order
-of the later EPICs is in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/docs/development/roadmap.html"><code>roadmap.html</code></a>, opened from a checkout. Decisions taken by recommendation while the
+<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-15-economy-rules/inputs"><code>openspec/changes/archive/2026-12-15-economy-rules/inputs/</code></a>; the order
+of the later EPICs is in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/docs/development/roadmap.html"><code>roadmap.html</code></a>, opened from a checkout. Decisions taken by recommendation while the
 owner was away wait for the owner&#8217;s validation.</p>
 </div>
 </div>

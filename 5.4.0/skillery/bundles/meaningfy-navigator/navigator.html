@@ -1,0 +1,1511 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Navigator — see where the work stands :: Skillery</title>
+    <link rel="prev" href="index.html">
+    <link rel="next" href="../meaningfy-consulting/index.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Technical</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-building/low-code.html">Build a low-code application with the agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item is-current-page" data-depth="4">
+    <a class="nav-link" href="navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Business and operations</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/engineering-standards/index.html">Engineering standards</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-gap-map.html">Use case gap map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/catalogue-map.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../use-cases/index.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Skillery</a></li>
+    <li><a href="../index.html">Bundles</a></li>
+    <li>Technical</li>
+    <li><a href="index.html">meaningfy-navigator</a></li>
+    <li><a href="navigator.html">Navigator — see where the work stands</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Navigator — see where the work stands</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator is a small add-on for Claude Code. It shows, while you work, which change you are on,
+how far its tasks have got, which step of the Meaningfy workflow you are in, and which skills and
+subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
+repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
+works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
+<a href="../../development/workflow-engine.html" class="xref page"><code>workflow-engine.md</code></a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="install"><a class="anchor" href="#install"></a>Install</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In Claude Code, CLI or desktop:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-navigator@meaningfy-skillery</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Tested with Claude Code 2.1.319. Restart the session. Navigator needs <code>meaningfy-core</code> and no other bundle, and it says more in a repository
+that has an <code>openspec/changes/</code> folder.</p>
+</div>
+<div class="paragraph">
+<p><strong>Node 23.6 or later is required</strong> to run the hook; check with <code>node --version</code>. Navigator does not
+check the version and does not warn at session start. On an older Node, loading <code>hook.ts</code> fails, and
+the launcher then denies a guarded action (a ship, merge, publish or archive) in a repository with
+<code>openspec/</code> or <code>docs/navigator/</code>, naming the raw error, which does not mention Node 23.6. Everything
+else goes through. With no Node at all the hooks cannot run and guard nothing.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-you-see"><a class="anchor" href="#what-you-see"></a>What you see</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator draws nothing of its own. The status line, the band and its buttons (Validate, Compact now,
+Fresh session and the rest) are gone, and so are their settings. What it knows reaches you in three
+ways: the progress report below, a refusal or warning when a hook acts, and the <code>/navigator</code>
+command (see <em>Commands</em>), which prints the session&#8217;s last denial with its accept line.</p>
+</div>
+<div class="paragraph">
+<p>It tracks the open change (the one your branch names, see <em>Which change it follows</em>), the
+workflow and its phase, the gates' states, the running subagents and the warnings.</p>
+</div>
+<div class="sect2">
+<h3 id="the-progress-report"><a class="anchor" href="#the-progress-report"></a>The progress report</h3>
+<div class="paragraph">
+<p>When the phase, a gate&#8217;s outcome or the stage changes, the next tool call brings the model one line
+of JSON and asks it to show you the line as a card (in Orca, with <code>orca-chat-visuals</code>) or as one
+line of text. It is advisory: it never blocks a call.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>{"change":"workflow-engine","phase":"apply","stage":"3 of 4","tasks":"31/40","gates":{"passed":1,"failed":0,"open":2},"warning":null,"more":0,"next":"review"}</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The stage is the first <code>## &lt;n&gt;.</code> group of <code>tasks.md</code> with an open task, out of the numbered groups.
+The warning is the most severe open one (not an accepted one, not an unused-skill note) and <code>more</code>
+counts the rest. A repeated call reports nothing; a lost session cache reports once more. No active
+workflow, no report; a subagent&#8217;s calls report nothing.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="which-change-it-follows"><a class="anchor" href="#which-change-it-follows"></a>Which change it follows</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator follows the change your branch names: a change folder <code>openspec/changes/&lt;id&gt;/</code> whose id
+appears in the branch name as a whole part, between <code>/</code> or <code>-</code> and the ends. <code>feature/tenant-dump-restore</code>
+follows <code>tenant-dump-restore</code>, <code>feature/atomic-commit-stage-1</code> follows <code>atomic-commit</code>, and when
+two ids fit, the longer one wins (<code>docs/shape-navigator-follows-the-work</code> follows
+<code>navigator-follows-the-work</code>, not <code>navigator</code>). A branch that names no open change follows none; it
+never guesses the most recently edited one. An archived change is followed only if this session was
+already following it and the branch still names it, so it stays on a change you just archived.</p>
+</div>
+<div class="paragraph">
+<p>A deferred change is not followed. Write the deferral note above the first section of its
+<code>proposal.md</code>, in the form <code>epic-portfolio-review</code> uses: <code>DEFERRED &lt;date&gt; by owner decision: ...</code>, with
+the date as <code>2026-12-16</code>. Navigator then follows no change on that branch, so the change brings no gates,
+warnings or next step. A workflow that is not about a change, or that a skill or command starts afterwards, has its own gates.
+Remove the note to resume the change.</p>
+</div>
+<div class="paragraph">
+<p>When the change followed switches (a new branch, another worktree), the gates and the warnings of
+the old change are dropped and the new change is placed in its phase from its files, without
+warnings for phases it did not pass in this session.</p>
+</div>
+<div class="sect2">
+<h3 id="worktrees"><a class="anchor" href="#worktrees"></a>Worktrees</h3>
+<div class="paragraph">
+<p>Navigator reads the working tree you are working in, not the one the session started in. When
+Claude edits a file in another worktree of the same repository, inside the checkout
+(<code>.claude/worktrees/…</code>) or beside it (<code>../repo-topic</code>), navigator moves there before it counts the
+edit, and follows that worktree&#8217;s branch, change and <code>docs/navigator/</code> workflow files. An edit
+outside any repository, or in another repository, moves nothing. A subagent&#8217;s edits count against
+its own working tree and never move yours. <code>/clear</code>, <code>/resume</code> and <code>/branch</code> keep the worktree
+followed. If the worktree is removed, navigator goes back to the one the session started in.
+A session started outside a git repository
+has no repository and stays so.</p>
+</div>
+<div class="paragraph">
+<p>Moving with a shell <code>cd</code>, or only reading files in another worktree, is not seen: navigator moves
+on an edit.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="a-worked-example"><a class="anchor" href="#a-worked-example"></a>A worked example</h3>
+<div class="paragraph">
+<p>A session starts in <code>~/r</code> on branch <code>docs/shape-backlog</code>; two changes are open,
+<code>aggregate-events</code> and <code>tenant-dump-restore</code>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>No change matches the branch <code>docs/shape-backlog</code>, so navigator follows none.</p>
+</li>
+<li>
+<p>Claude edits <code>~/r/.claude/worktrees/tdr/mod/x.py</code>, a worktree on
+<code>feature/tenant-dump-restore</code>. Navigator moves there and follows <code>tenant-dump-restore</code> in
+stage 3. A worktree beside the checkout (<code>~/r-tdr</code>) gives the same result.</p>
+</li>
+<li>
+<p>You <code>/clear</code>. Navigator stays on <code>tenant-dump-restore</code>.</p>
+</li>
+<li>
+<p>The stage&#8217;s pull request merges with tasks still open: the phase stays <code>apply</code>. Later, with
+every task ticked, the last merge moves it to <code>archive</code>; once the folder is archived it
+still follows it.</p>
+</li>
+<li>
+<p><code>git switch -c release/0.2.0</code>: navigator is in the release workflow, phase <code>bump</code>, with a warning
+that <code>meaningfy-release</code> has not been loaded.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="workflows-and-phases"><a class="anchor" href="#workflows-and-phases"></a>Workflows and phases</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator follows nine workflows, each kept as a file in the skill that owns it: EPIC shaping
+(<code>epic-planning</code>), EPIC delivery (<code>epic-delivery</code>), architecting (<code>architecture</code>), conceptual modelling
+(<code>conceptual-modelling</code>), release (<code>meaningfy-release</code>), DevOps (<code>infrastructure-operations</code>),
+sales (<code>sales-operations</code>, provisional), documentation (<code>technical-writing</code>: inventory, write,
+verify, cold-read, publish) and contract (<code>contract-practice</code>, provisional, with no gates until the
+contract repository adds its own). Loading <code>technical-writing</code> in the middle of a build shows
+<em>documentation</em>; loading <code>epic-delivery</code> or <code>openspec-apply-change</code> shows the build again. EPIC
+shaping has the phases explore, variants, decide, propose, design and revise; EPIC delivery has
+ready, apply, accept and archive; its variant <code>brownfield</code> (tasks and no design) has apply, accept and
+archive. Each file lists its own phases, and each workflow has one lead agent
+(<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a> names it).
+It picks the workflow from the skills you load and the subagents you start; with an open change and nothing else loaded, it
+is EPIC delivery, starting at <code>ready</code>. The phase follows the skills you load and the state of the change&#8217;s files: ticking
+the last task of <code>tasks.md</code> moves <code>apply</code> to <code>accept</code>, and <code>accept</code> passes its gate when
+<code>evidence/acceptance.md</code> is written. The docs stage between <code>accept</code> and <code>archive</code> is the documentation
+workflow: load <code>technical-writing</code> and navigator is in it; loading <code>openspec-archive-change</code> moves
+it to <code>archive</code>. Merging the change&#8217;s pull request also moves it to <code>archive</code>, but only once every task is
+ticked: a staged EPIC merges one stage at a time, and a stage&#8217;s merge with tasks still open moves
+nothing. Archiving the change (its folder moves under <code>archive/</code>) moves it there too. In DevOps,
+the commands move it: <code>terraform plan</code> reaches the consent card, your answer to the card reaches
+<code>apply</code>.</p>
+</div>
+<div class="paragraph">
+<p>A release starts from its commands as well as from <code>meaningfy-release</code>: creating a <code>release/</code> or
+<code>hotfix/</code> branch (<code>git switch -c release/0.2.0</code>), <code>gh release create v1.2</code>, or pushing a version
+tag (<code>git push origin v1.2.0</code>) switches the session to the release workflow, in the phase that
+command completes (after <code>git switch -c release/0.2.0</code> it is in <code>bump</code>). A tag you only
+create locally (<code>git tag v1.2.0</code>) and <code>git push --follow-tags</code> do not. If <code>meaningfy-release</code> has
+not been loaded, a warning names it.</p>
+</div>
+<div class="paragraph">
+<p>A file you write can move the phase too. A phase may name a file gate, a glob for the artifact
+that starts the next phase. When a written file matches it, the session moves to the next phase:
+writing the first use case ends <code>drivers</code> and enters <code>use-cases</code> in architecting; writing under
+<code>architecture/model/</code> ends <code>decide</code> and enters <code>domain</code>. It only moves forward, it never blocks, and it does not
+pick a workflow. The globs are in the <code>gates</code> of each workflow file.</p>
+</div>
+<div class="paragraph">
+<p>A phase may also limit the model&#8217;s tools. In EPIC shaping all six phases refuse <code>Edit</code>, <code>Write</code> and
+<code>NotebookEdit</code> on any file of the repository outside <code>openspec/</code> and <code>docs/</code>, so shaping cannot
+change code. The refusal names the phase and the file and says to ask you; typing <code>navigator: loose</code>
+lifts it, as it lifts every strict check (a repository is loose unless it opts in to strict). A file outside the repository is not limited. A phase
+states this with <code>deny</code> rules (tools, paths, and <code>except</code> paths) in its workflow file. Once a change
+has a ticked task, loading <code>clarity-gate</code> or <code>openspec-update-change</code> no longer switches to EPIC
+shaping, so a re-gate in the middle of a build leaves the delivery where it is.</p>
+</div>
+<div class="paragraph">
+<p>A repository can change a workflow with its own file in <code>docs/navigator/</code>; see
+<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a>. A file navigator cannot read shows as a
+warning naming the file, and the default is used.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="when-a-step-is-skipped"><a class="anchor" href="#when-a-step-is-skipped"></a>When a step is skipped</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator warns when the cases below happen. Whether it also refuses depends on the mode and the
+workflow&#8217;s stage (see <em>Loose and strict</em>); a building workflow warns and goes on.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>you commit during a phase without a skill the phase expects at each commit (for example a commit
+in <code>apply</code> without <code>test-driven-development</code>);</p>
+</li>
+<li>
+<p>you leave a phase without a skill it expects, or with a gate not passed (the <code>full-gates</code> command,
+<code>make check-all</code> unless the repository sets another, with no pass recorded at the current tree);</p>
+</li>
+<li>
+<p>you enter a phase whose precondition did not run (<code>revise</code>, in EPIC shaping, without <code>clarity-gate</code>
+on the current PLAN; <code>apply</code> does not ask for it again, because the PLAN arrives gated);</p>
+</li>
+<li>
+<p>a DevOps apply command runs with no consent card answered;</p>
+</li>
+<li>
+<p>a skill of another phase runs, or an external skill does a job a Meaningfy skill owns
+(<code>writing-plans</code> where <code>epic-planning</code> owns the PLAN).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Each warning names, in brackets, the skill that owns the rule. A warning about a missing skill
+clears when that skill runs; a warning about a gate clears when the gate passes (the model runs the
+runner, see <em>Passing a check gate</em>). A warning about a skill of another phase is
+information only and stays for the session.</p>
+</div>
+<div class="paragraph">
+<p>When you open a session in the middle of a phase, navigator places you there without checking what
+earlier sessions did: it warns only about what happens in this session.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="when-the-work-drifts-from-the-plan"><a class="anchor" href="#when-the-work-drifts-from-the-plan"></a>When the work drifts from the plan</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>While a change is open, navigator compares the branch&#8217;s changes with the change&#8217;s EPIC and PLAN at
+the end of each turn. It warns when:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a changed file is named nowhere in <code>tasks.md</code>, <code>design.md</code> or <code>proposal.md</code> (not the file, its
+folder, or its name);</p>
+</li>
+<li>
+<p>a ticked task names files and none of them changed;</p>
+</li>
+<li>
+<p>a new <code>shortcut:</code> comment, or a new <code>DD-</code> or <code>DEC-</code> decision id, is not in <code>design.md</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>A worked example. Your branch changes <code>mods/navigator/lib/view.ts</code>, which <code>tasks.md</code> names through
+<code>mods/navigator/lib/</code>, and <code>tools/repo_lint/lint.py</code>, which no task names. The warning reads
+<code>⚠ tools/repo_lint/lint.py changed; no task, design or proposal names it (epic-planning)</code>. You have two ways out:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Reconcile</strong> with <code>/openspec-update-change &lt;id&gt;</code> to put the file into the PLAN, then
+<code>/clarity-gate &lt;id&gt;</code>. The next read finds the file covered and the warning goes.</p>
+</li>
+<li>
+<p><strong>Accept</strong> the deviation, with a reason: <code>/navigator accept plan:outside:tools/repo_lint/lint.py "lint check added for DD-10"</code>. Navigator adds one
+line to the change&#8217;s <code>deviations.md</code>; the warning then counts as accepted.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Before you archive, the Archive check (<code>/navigator check</code>) lists what is still open, what was
+accepted, the gate states and the <code>openspec validate --strict</code> result. <code>spec-stewardship</code> archives
+a change only when nothing is open.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="keeping-the-session-lean"><a class="anchor" href="#keeping-the-session-lean"></a>Keeping the session lean</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator reads the thresholds in <code>guardrails</code> and, at the end of each turn:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>advises compacting at a safe point (a commit, after a phase or a task group is done) once the
+context is large enough;</p>
+</li>
+<li>
+<p>advises a fresh session at a task boundary (a commit with every task ticked, an archived change, or
+a merged PR when no EPIC is open);</p>
+</li>
+<li>
+<p>mid-step, with a large context, warns <code>context N% mid-step</code>: finish the step, commit, then
+compact (<code>guardrails</code>).</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>These are advice in a warning; there is no button, and you compact or start the session yourself.</p>
+</div>
+<div class="paragraph">
+<p>A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
+task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
+note. Where the Orca bot is installed, the next stage starts by itself on the merge
+(<a href="../../development/orca-bot.html" class="xref page"><code>orca-bot.md</code></a>); otherwise start it yourself from the note&#8217;s Prompt.
+The stage ends with a hand-over note committed as its pull request&#8217;s last commit (<code>epic-delivery</code>).
+A merged PR after the archive still offers a fresh session.</p>
+</div>
+<div class="paragraph">
+<p>It also flags a subagent that only did a lookup, a subagent report longer than the limit, more
+reviewers in one turn than the appetite&#8217;s review set, a missing second check before a push, PR or
+archive, a worker (implementer or code-reviewer) dispatched in a session that follows an open change
+(the branch names it) and has shown no mark line (<code>epic-delivery</code>; once per session, at the end of
+the turn, never blocking; on <code>develop</code> no change is followed, so it stays silent), and a skill
+loaded and left unused
+(if it should not have fired, run <code>skillery-feedback</code>).
+The unused check judges each agent apart: a skill preloaded into a subagent counts as that
+subagent&#8217;s, and is used when that subagent acts after loading it. It shows these; it never decides
+for you.</p>
+</div>
+<div class="paragraph">
+<p>Warnings are ranked: skipped steps and gates first, then plan drift, then subagent and review
+warnings, then session hygiene, and unused skills last.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="loose-and-strict"><a class="anchor" href="#loose-and-strict"></a>Loose and strict</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Loose is the default: navigator only warns (the spawn rule below still refuses). A repository opts in
+to strict, where navigator acts on the actions below and warns about the rest, with a workflow file of its own,
+<code>docs/navigator/epic-delivery.workflow.json</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{ "name": "epic-delivery", "extends": "epic-delivery", "mode": "strict" }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>No file, or files that name no mode or only loose, give loose. A file that cannot be read, or two files
+that disagree on the mode, keep the repository strict: the safe side stays.</p>
+</div>
+<div class="paragraph">
+<p>A repository whose files live elsewhere changes a glob with <code>extends</code>. The merge is shallow: a field
+you give replaces the whole field of the default. To move the use-case glob, give the full <code>gates</code>
+object, not only the one glob (copy <code>gates</code> from the
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{ "name": "architecting", "extends": "architecting",
+  "gates": { "usecases": { "kind": "file", "glob": "docs/uc/**" }, "c4": { "kind": "file", "glob": "**/*[Cc]4*" },
+             "adr": { "kind": "file", "glob": "**/[Aa][Dd][Rr]-[0-9]*" }, "model": { "kind": "file", "glob": "architecture/model/**" } } }</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>What strict does depends on the workflow&#8217;s <code>stage</code>. A workflow file can set it to <code>shaping</code>,
+<code>building</code> or <code>operating</code>. Without the field, the stage is <code>building</code>. EPIC shaping, architecting
+and modelling are <code>shaping</code>, DevOps is <code>operating</code>, and EPIC delivery and the rest are <code>building</code>.
+A file that extends another can set its own <code>stage</code>. A project file with <code>"extends": "devops"</code>
+and <code>"stage": "building"</code> turns DevOps refusals and consent cards into warnings, so set it only
+if that is what you want.</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Building never blocks.</strong> A commit while the phase&#8217;s expected skill or a skill gate is missing (a skill
+a subagent loaded counts; a check or command gate is judged when you leave the phase, so a commit
+warns about it only if you left with it open and came back), a push, or an archive while plan or
+process drift is open goes through.
+Navigator then warns you and the model and writes each warning to the change&#8217;s <code>deviations.md</code>
+as <code>warned:&lt;key&gt;</code>. That line does not accept the warning, so the next push warns again. If the
+write fails, the warning says so. The warning tells the model to list it in the PR body and the
+acceptance demo. A merge or a release whose gate fails is still refused.</p>
+</li>
+<li>
+<p><strong>Shaping and operating refuse.</strong> The same commit, push or archive is refused. A refusal tells the
+model its reason and what to run, never how to get round it. You get the way out as a notice: the
+exact <code>navigator: accept …</code> line, or <code>/navigator mode loose</code>. A command that needs a consent card,
+such as <code>terraform apply</code>, is refused until you answer the card. A building workflow asks for no
+consent card.</p>
+</li>
+<li>
+<p><strong>The model is reminded</strong> of the current phase at each prompt.</p>
+</li>
+<li>
+<p><strong>Your verbs.</strong> Only a prompt you type counts, and only at its start (the lines are under <em>The
+person&#8217;s verbs</em>). An accept is one line in the change&#8217;s <code>deviations.md</code>, once per key, or kept for
+this session when no change is followed. A prompt answers a consent card unless it starts with no,
+stop, wait or cancel.</p>
+</li>
+<li>
+<p><strong>Protected paths.</strong> In strict mode, with a workflow or without one, the model may not write
+<code>docs/navigator/</code>, a change&#8217;s <code>deviations.md</code>, navigator&#8217;s store (the <code>meaningfy-navigator</code> folder
+in the repository&#8217;s git directory), the plugin folder, <code>~/.claude/plugins/</code>, the session
+transcripts in <code>~/.claude/projects/</code>, or <code>settings*.json</code> under <code>.claude/</code> in the repository or
+your home folder. This covers <code>Edit</code>, <code>Write</code>, <code>NotebookEdit</code> and a <code>Bash</code> command that
+redirects, <code>tee</code>s, <code>sed -i</code>s, copies, moves, removes, truncates or <code>dd</code>s onto them, or runs an
+interpreter&#8217;s <code>-c</code> or <code>-e</code> code that names them. It also covers a symlink to them. A command that
+navigator cannot read in full and that may name one of them is refused. Running <code>hook.mjs</code> is
+refused; <code>gate.mjs</code> runs. A <code>Bash</code> command that sends a prompt starting with <code>navigator:</code> or
+<code>/navigator</code> to a session (<code>orca agent send</code>, <code>orca orchestration send</code>, <code>claude -p</code>) is refused.
+The refusal says "ask the person" and gives you <code>navigator: loose</code>. Loose lifts all of it, and a
+building workflow does not turn it into a warning. What it misses is under <em>Known leaks</em>.</p>
+</li>
+<li>
+<p><strong>A failed check holds the turn.</strong> In strict mode, when the model ends its turn and a <code>check</code>
+gate of the current phase has failed since your last prompt (its latest result, by time), navigator
+holds the turn once with the gate and its exit, so the model fixes it or tells you. A pass after
+the failure, a failure from before your last prompt, loose mode and no workflow let the turn end. A
+subagent is never held, and a turn held once ends the second time.</p>
+</li>
+<li>
+<p><strong>A reminder of the phase, every prompt.</strong> In strict mode, at the start of a session (start,
+resume, clear and compact) and with each of your prompts, navigator tells the model the phase it
+is in, what is expected, the gates, and for each <code>check</code> gate it does not run itself the command
+that runs it (<code>node &lt;plugin&gt;/mods/navigator/gate.mjs &lt;workflow&gt;/&lt;gate&gt;</code>). You are not shown it.
+Loose mode and no workflow add nothing. When the model&#8217;s turn ends, navigator also notes the end of the
+turn, which restarts the count of reviewers allowed per turn; the reminders about a missing mark,
+unused skills and a context reset reach the model with your next prompt.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="check-gates-and-the-actions-they-guard"><a class="anchor" href="#check-gates-and-the-actions-they-guard"></a>Check gates and the actions they guard</h3>
+<div class="paragraph">
+<p>A <strong>check gate</strong> is a command the workflow file names, with the actions it guards. Navigator never
+guesses from the text of a command that it passed: the runner (below) runs the command and records
+the result. An action is allowed when every gate that guards it passed at the content the action
+would carry, or was accepted. The default files guard these:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Action</th>
+<th class="tableblock halign-left valign-top">What navigator recognises</th>
+<th class="tableblock halign-left valign-top">Gates that guard it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ship</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a non-draft <code>gh pr create</code>, <code>gh pr ready</code>, a push to <code>main</code>, <code>master</code>, <code>develop</code> or the default branch</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>full-gates</code> (EPIC delivery, <code>make check-all</code>); <code>docs-gate</code> (documentation); <code>generate</code> (modelling); <code>validated</code> (release)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">merge</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gh pr merge</code>, a merge through <code>gh api</code> or an MCP tool</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>full-gates</code>; <code>validated</code> and <code>approved</code> (release)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">publish</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gh release create</code>, a <code>v…</code> tag push, <code>--tags</code>, <code>--follow-tags</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>validated</code> (release)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">archive</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>openspec archive</code>, a move into <code>openspec/changes/archive/</code>, the archive skill</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>acceptance</code> (the file <code>evidence/acceptance.md</code>), <code>openspec</code> (<code>openspec validate &lt;id&gt; --strict</code>); no open drift</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spawn</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>Agent</code> tool</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the reviewer count and the model rule, in every mode</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A draft pull request, a push of any other branch and a local <code>git tag</code> are not guarded. The
+repository&#8217;s own <code>docs/navigator/</code> files may name another command for a gate, as this repository
+does with <code>make validate</code>.</p>
+</div>
+<div class="paragraph">
+<p>What happens when a guarded action meets a gate that has not passed depends on the mode and the
+stage, as described above: a building workflow warns for a ship or an archive and refuses a merge or
+a publish; shaping and operating refuse; loose lets through all but the spawn rule.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="passing-a-check-gate"><a class="anchor" href="#passing-a-check-gate"></a>Passing a check gate</h3>
+<div class="paragraph">
+<p>A gate that has not passed is not a dead end. Three ways get past it, in this order of preference.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Run it.</strong> The refusal, and the reminder at each prompt, give the model the exact command:</p>
+<div class="listingblock">
+<div class="content">
+<pre>node &lt;plugin&gt;/mods/navigator/gate.mjs &lt;workflow&gt;/&lt;gate&gt;</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>For example <code>gate.mjs epic-delivery/full-gates</code>. The runner accepts nothing else. It runs the
+gate&#8217;s command at the repository root, passes its output and exit status through, and records the
+result against the <em>tree key</em>: the git tree of the tracked content, without a change&#8217;s
+<code>handover.md</code>. A pass counts for that content only. Any later edit to a tracked file makes it
+stale, and committing exactly the content that was checked keeps it. That includes the change&#8217;s
+<code>tasks.md</code> and <code>evidence/</code>, which the gate reads: tick the task before you run the gate. If the tree changes while
+the command runs, the result is recorded as a failure. A command that takes longer than its
+limit (900 seconds unless the gate says otherwise) is killed. A few gates (<code>openspec validate</code>, the release <code>approved</code> check) are <em>inline</em>: navigator
+runs them live at each guarded action, for 10 seconds at most, so there is nothing to run first.</p>
+</div>
+</li>
+<li>
+<p><strong>Accept it.</strong> You type the line, the model cannot (see <em>Your verbs</em>):</p>
+<div class="listingblock">
+<div class="content">
+<pre>navigator: accept &lt;key&gt; "&lt;reason&gt;"</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The refusal shows you the exact line, with the key filled in. A gate&#8217;s key ends in <code>@&lt;tree key&gt;</code>,
+so accepting it covers that content only; an edit asks again. The reason goes to the change&#8217;s
+<code>deviations.md</code>.</p>
+</div>
+</li>
+<li>
+<p><strong>Go loose.</strong> <code>navigator: loose</code> (or <code>/navigator mode loose</code>) lifts every strict check for the
+session of a strict repository, and <code>navigator: strict</code> puts them back (or turns them on in a loose one). Reach for it last: it lifts the protected
+paths as well.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="the-persons-verbs"><a class="anchor" href="#the-persons-verbs"></a>The person&#8217;s verbs</h3>
+<div class="paragraph">
+<p>These are the only lines that change navigator&#8217;s mode or accept a warning. Each starts your prompt:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">You type</th>
+<th class="tableblock halign-left valign-top">Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>navigator: loose</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">this session is loose</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>navigator: strict</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">this session is strict</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>navigator: accept &lt;key&gt; "&lt;reason&gt;"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">accepts one warning or gate, with a reason</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator mode loose</code>, <code>/navigator mode strict</code>, <code>/navigator accept &lt;key&gt; "&lt;reason&gt;"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the same, as commands</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A verb counts only at the start of a prompt you typed. Navigator logs each prompt as it arrives and
+reads your acts from that log alone, never from a transcript, so text in a brief, a subagent&#8217;s
+prompt or a file does nothing. A prompt that starts with <code>&lt;</code> (a task notice, another session) is not
+logged. <code>navigator: accept</code> without a key and a quoted reason answers with its usage line.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="known-leaks"><a class="anchor" href="#known-leaks"></a>Known leaks</h3>
+<div class="paragraph">
+<p>Strict mode is a guard rail, not a security boundary (see
+<a href="../../development/workflow-engine.html#what-it-does-not-guarantee-today" class="xref page"><code>workflow-engine.md</code></a>). What it does not catch:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Writes by a path it cannot see.</strong> A script written elsewhere and then run, a path or command
+built at run time, and a symlink under a path a phase allows (the shaping limit does not resolve
+it). A command it cannot read in full that may name a protected path is refused, but a determined
+one gets round it.</p>
+</li>
+<li>
+<p><strong>A verb sent by a script.</strong> A direct <code>orca agent send</code> or <code>claude -p</code> with a verb is refused; a
+script that sends one is not caught. A plain prompt sent to answer a consent card is not either.
+In Orca, a prompt an agent sends looks like a typed one.</p>
+</li>
+<li>
+<p><strong>A cd that leads astray.</strong> In <code>cd x; git push</code> navigator takes the <code>cd</code> to have run; if it fails
+and the push meant another repository, the check ran against the wrong one.</p>
+</li>
+<li>
+<p><strong>Races.</strong> Two spawns that claim at the same instant may both be refused (a retry passes). Two
+writers of one <code>deviations.md</code> at once may lose a line. A failed check in another worktree of the
+repository can hold a turn.</p>
+</li>
+<li>
+<p><strong>A file gate reads presence, not content.</strong> <code>acceptance</code> passes once <code>evidence/acceptance.md</code>
+exists and is not empty; nobody reads what it says.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>CI and review remain the boundary.</p>
+</div>
+<div class="paragraph">
+<p>Navigator does not read the repository&#8217;s merge policy, the <code>merge-on:</code> and <code>ci-lanes:</code> line in
+<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
+It sees a <code>gh pr merge</code> and moves the phase; it neither waits for CI nor checks the pasted gate
+result. Those checks belong to the merge command of the stage loop and its script,
+<code>merge-ready.sh</code>. One gap remains: the <code>apply</code> phase&#8217;s criterion still names green CI before the
+merge, which does not fit <code>merge-on: local-gates</code>. The <code>review-restructure</code> change rewords that
+criterion for the merge policy.</p>
+</div>
+<div class="paragraph">
+<p>One rule holds in every mode, loose included: a subagent spawn over the appetite&#8217;s review set, or
+one asking a model above yours, is refused. The refusal names the number or the model that is
+allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused
+spawn does not count towards the review set. If Navigator cannot rank the model asked for, it
+refuses the spawn and Claude retries without a model, on the caller&#8217;s. This happens with a model
+missing from the thresholds file&#8217;s <code>model_rank</code>, or when the file is missing.</p>
+</div>
+<div class="paragraph">
+<p><code>/navigator mode loose|strict</code> switches this session either way: drop a strict repo
+to loose, or try strict in a loose one (the default). The next session follows the repository again.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-role-rules"><a class="anchor" href="#the-role-rules"></a>The role rules</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Four rules hold a session&#8217;s agents to their role. What a role is, and which agent plays it, is the
+inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
+only applies it. The rules run in this order on every tool call:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Inventory notes</strong> warns when the inventory, or a repository file over it, could not be used.</p>
+</li>
+<li>
+<p><strong>Denied commands</strong> refuses a subagent&#8217;s <code>Bash</code> command that matches a denied entry. One entry
+holds for every subagent: killing by pattern (<code>pkill -f</code>, <code>killall</code>). A role&#8217;s row may add more.</p>
+</li>
+<li>
+<p><strong>Spawn model</strong> warns when an <code>Agent</code> spawn passes no model for an agent that needs one, or a
+fork gives no reason.</p>
+</li>
+<li>
+<p><strong>Sandbox bypass</strong> warns when a command run with the sandbox off is outside the command families
+of the caller&#8217;s role.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Only the second refuses; the others warn, as long as the inventory&#8217;s <code>modes</code> say <code>warn</code>. Each text ends in <code>[role-rule: &lt;id&gt;]</code>, so you can tell which
+rule spoke.</p>
+</div>
+<div class="sect2">
+<h3 id="a-refused-kill"><a class="anchor" href="#a-refused-kill"></a>A refused kill</h3>
+<div class="paragraph">
+<p>A builder runs <code>pkill -f vite</code> to stop the dev server it started. Navigator refuses the call and
+tells it that this kills every process that matches, also another session&#8217;s, and to kill the process
+id it started. The builder starts the server with <code>npm run dev &amp;</code>, keeps <code>$!</code>, and later runs
+<code>kill &lt;pid&gt;</code>. A cd, a <code>uv run</code> or a quoted word in front does not hide the kill.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="a-repositorys-own-list"><a class="anchor" href="#a-repositorys-own-list"></a>A repository&#8217;s own list</h3>
+<div class="paragraph">
+<p>A repository may keep <code>docs/navigator/role-inventory.json</code> and replace the <code>deny_commands</code> list of a
+role the shipped inventory knows, for instance to let its builders run a lane the shipped list holds
+back. Nothing else is taken from it: another key, an unknown role or a file that does not parse is
+ignored, and the first rule warns on each call and names what it ignored. The kill entry cannot be
+removed this way.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="what-does-not-work"><a class="anchor" href="#what-does-not-work"></a>What does not work</h3>
+<div class="ulist">
+<ul>
+<li>
+<p><strong>Without the bundle.</strong> The shipped inventory is a copy at <code>data/role-inventory.json</code> that the
+bundle build adds; in this repository the hook reads the original. When neither is readable, only
+the kill rule holds, and every caller is unknown to the other rules. The first rule warns with the
+file and the reason.</p>
+</li>
+<li>
+<p><strong>Outside git.</strong> With no repository there is no session for Navigator, so none of the four rules
+runs. That is accepted.</p>
+</li>
+<li>
+<p><strong>A kill in a form it cannot recognise</strong>, such as <code>pgrep vite | xargs kill</code>, passes. A command too
+deeply nested to read in full is still matched on its raw text, only to deny; past 200,000
+characters a subagent&#8217;s such command is refused unread. Quotes do not hide a kill: <code>pkill "-f" x</code>
+is refused like <code>pkill -f x</code>.</p>
+</li>
+<li>
+<p><strong>Loose mode and <code>NAVIGATOR_DISABLE=1</code>.</strong> In loose mode the refusal is a warning; disabled, nothing
+is checked (see <a href="#loose-and-strict">Loose and strict</a>).</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="commands"><a class="anchor" href="#commands"></a>Commands</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Navigator draws nothing: no status line and no band. Its hooks decide; you talk to it with these
+commands, which change the current session only.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Command</th>
+<th class="tableblock halign-left valign-top">Does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">prints this session&#8217;s last denial, with its accept line</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator validate</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">runs the gate commands of the current phase</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator check</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Archive check</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator accept &lt;key&gt; "&lt;reason&gt;"</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">records a deviation</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/navigator mode loose</code>, <code>mode strict</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">switches the mode for this session</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>accept</code> and <code>mode</code> write the same line to the session&#8217;s acts log as the typed <code>navigator: …</code> verbs
+do, so both routes act alike.</p>
+</div>
+<div class="paragraph">
+<p>A typed archive command, <code>/openspec-archive-change &lt;id&gt;</code> (or the OpenSpec 1.x form, <code>opsx:archive &lt;id&gt;</code>
+after the slash), in a building workflow whose archive gate would warn brings the warning to the model
+and to you before the command runs; the model&#8217;s own call of the archive skill is warned the same way.</p>
+</div>
+<div class="paragraph">
+<p>There are no settings.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="turn-it-off"><a class="anchor" href="#turn-it-off"></a>Turn it off</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>/plugin disable meaningfy-navigator</code> turns it off; <code>/plugin uninstall meaningfy-navigator</code>
+removes it. The only file navigator writes in your repository is a change&#8217;s <code>deviations.md</code>, when you
+accept a deviation.</p>
+</div>
+<div class="paragraph">
+<p>To run one session without navigator, start it with <code>NAVIGATOR_DISABLE=1</code> in the environment: every hook
+allows everything. You also need it when navigator itself breaks (a failed load, an error or no answer in
+25 seconds): then a ship, merge, publish or archive in a repository with <code>openspec/</code> or <code>docs/navigator/</code>
+is denied with the error named, and every other call goes through. A repository known to be loose (a cached
+loose mode for the session, or, by default, no workflow file naming <code>"mode": "strict"</code>, none unreadable) is not denied.</p>
+</div>
+<div class="paragraph">
+<p>Developers changing navigator: see <a href="../../development/mods.html" class="xref page"><code>docs/development/mods.md</code></a>.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="index.html">meaningfy-navigator</a></span>
+  <span class="next"><a href="../meaningfy-consulting/index.html">meaningfy-consulting</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="250" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

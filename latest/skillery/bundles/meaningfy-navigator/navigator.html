@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -768,6 +771,13 @@ never guesses the most recently edited one. An archived change is followed only 
 already following it and the branch still names it, so it stays on a change you just archived.</p>
 </div>
 <div class="paragraph">
+<p>A deferred change is not followed. Write the deferral note above the first section of its
+<code>proposal.md</code>, in the form <code>epic-portfolio-review</code> uses: <code>DEFERRED &lt;date&gt; by owner decision: ...</code>, with
+the date as <code>2026-12-16</code>. Navigator then follows no change on that branch, so the change brings no gates,
+warnings or next step. A workflow that is not about a change, or that a skill or command starts afterwards, has its own gates.
+Remove the note to resume the change.</p>
+</div>
+<div class="paragraph">
 <p>When the change followed switches (a new branch, another worktree), the gates and the warnings of
 the old change are dropped and the new change is placed in its phase from its files, without
 warnings for phases it did not pass in this session.</p>
@@ -898,8 +908,8 @@ in <code>apply</code> without <code>test-driven-development</code>);</p>
 <code>make check-all</code> unless the repository sets another, with no pass recorded at the current tree);</p>
 </li>
 <li>
-<p>you enter a phase whose precondition did not run (<code>apply</code> without <code>clarity-gate</code> on the current
-PLAN);</p>
+<p>you enter a phase whose precondition did not run (<code>revise</code>, in EPIC shaping, without <code>clarity-gate</code>
+on the current PLAN; <code>apply</code> does not ask for it again, because the PLAN arrives gated);</p>
 </li>
 <li>
 <p>a DevOps apply command runs with no consent card answered;</p>
@@ -1039,7 +1049,7 @@ that disagree on the mode, keep the repository strict: the safe side stays.</p>
 <p>A repository whose files live elsewhere changes a glob with <code>extends</code>. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full <code>gates</code>
 object, not only the one glob (copy <code>gates</code> from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1059,8 +1069,10 @@ if that is what you want.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><strong>Building never blocks.</strong> A commit while the phase&#8217;s expected skill or a gate is missing (a skill
-a subagent loaded counts), a push, or an archive while plan or process drift is open goes through.
+<p><strong>Building never blocks.</strong> A commit while the phase&#8217;s expected skill or a skill gate is missing (a skill
+a subagent loaded counts; a check or command gate is judged when you leave the phase, so a commit
+warns about it only if you left with it open and came back), a push, or an archive while plan or
+process drift is open goes through.
 Navigator then warns you and the model and writes each warning to the change&#8217;s <code>deviations.md</code>
 as <code>warned:&lt;key&gt;</code>. That line does not accept the warning, so the next push warns again. If the
 write fails, the warning says so. The warning tells the model to list it in the PR body and the
@@ -1193,7 +1205,8 @@ a publish; shaping and operating refuse; loose lets through all but the spawn ru
 gate&#8217;s command at the repository root, passes its output and exit status through, and records the
 result against the <em>tree key</em>: the git tree of the tracked content, without a change&#8217;s
 <code>handover.md</code>. A pass counts for that content only. Any later edit to a tracked file makes it
-stale, and committing exactly the content that was checked keeps it. If the tree changes while
+stale, and committing exactly the content that was checked keeps it. That includes the change&#8217;s
+<code>tasks.md</code> and <code>evidence/</code>, which the gate reads: tick the task before you run the gate. If the tree changes while
 the command runs, the result is recorded as a failure. A command that takes longer than its
 limit (900 seconds unless the gate says otherwise) is killed. A few gates (<code>openspec validate</code>, the release <code>approved</code> check) are <em>inline</em>: navigator
 runs them live at each guarded action, for 10 seconds at most, so there is nothing to run first.</p>
@@ -1301,7 +1314,7 @@ exists and is not empty; nobody reads what it says.</p>
 </div>
 <div class="paragraph">
 <p>Navigator does not read the repository&#8217;s merge policy, the <code>merge-on:</code> and <code>ci-lanes:</code> line in
-<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
+<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
 It sees a <code>gh pr merge</code> and moves the phase; it neither waits for CI nor checks the pasted gate
 result. Those checks belong to the merge command of the stage loop and its script,
 <code>merge-ready.sh</code>. One gap remains: the <code>apply</code> phase&#8217;s criterion still names green CI before the
@@ -1328,7 +1341,7 @@ to loose, or try strict in a loose one (the default). The next session follows t
 <div class="sectionbody">
 <div class="paragraph">
 <p>Four rules hold a session&#8217;s agents to their role. What a role is, and which agent plays it, is the
-inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
+inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
 only applies it. The rules run in this order on every tool call:</p>
 </div>
 <div class="olist arabic">

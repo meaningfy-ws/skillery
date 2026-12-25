@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -770,7 +773,7 @@
 <h2 id="prerequisites"><a class="anchor" href="#prerequisites"></a>Prerequisites</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>It needs the two infrastructure repositories checked out side by side and a <code>bw</code> session (<a href="devops-agents.html" class="xref page">the devops agents</a>). Infrastructure changes are specified in the <code>openspec/</code> spine of <code>infrastructure-stacks</code> (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/references/change-shapes.md"><code>change-shapes.md</code></a>): install OpenSpec, which needs Node 22.20 or later (npm <code>engines</code>), in a terminal: <code>npm i -g @fission-ai/openspec@2.4.2</code></p>
+<p>It needs the two infrastructure repositories checked out side by side and a <code>bw</code> session (<a href="devops-agents.html" class="xref page">the devops agents</a>). Infrastructure changes are specified in the <code>openspec/</code> spine of <code>infrastructure-stacks</code> (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/references/change-shapes.md"><code>change-shapes.md</code></a>): install OpenSpec, which needs Node 22.20 or later (npm <code>engines</code>), in a terminal: <code>npm i -g @fission-ai/openspec@2.4.2</code></p>
 </div>
 </div>
 </div>
@@ -818,17 +821,17 @@
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Change a stack</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">to Sandu: <code>&lt;stack&gt; ran out of memory last night and took the server down. Make it not happen again.</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a> reads the state, proposes a plan, dry-runs it and waits for your yes on the consent card.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a> reads the state, proposes a plan, dry-runs it and waits for your yes on the consent card.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Run the daily check-up by hand</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-devops:ops-watch "daily check-up"</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/ops-watch.md"><code>ops-watch</code></a> checks the fleet and reports; it needs what <a href="devops-agents.html#the-unattended-watch-ops-watch" class="xref page">its runtime contract</a> lists.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/ops-watch.md"><code>ops-watch</code></a> checks the fleet and reports; it needs what <a href="devops-agents.html#the-unattended-watch-ops-watch" class="xref page">its runtime contract</a> lists.</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Get a second reading</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">nothing: for a non-trivial change the engineer asks for it</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/infra-reviewer.md"><code>infra-reviewer</code></a> reads the plan, and again the branch, and its report is posted on the pull request before you decide to merge.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/infra-reviewer.md"><code>infra-reviewer</code></a> reads the plan, and again the branch, and its report is posted on the pull request before you decide to merge.</p></td>
 </tr>
 </tbody>
 </table>
@@ -855,22 +858,22 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when you change a server or the infrastructure under the stacks: add a VM, resize, rebuild, retire a service, read a terraform plan or write an ansible role; gives the safe-change protocol with its consent card and the standard templates.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/stack-operations/SKILL.md"><code>stack-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stack-operations/SKILL.md"><code>stack-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when deploying or changing a Docker Compose stack in the stacks repository ("deploy a stack", "roll back", "upgrade postgres"); holds the per-stack minimum and the health-gated deploy.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/service-reliability/SKILL.md"><code>service-reliability</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/service-reliability/SKILL.md"><code>service-reliability</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone asks "is everything ok" about Meaningfy&#8217;s servers, runs the daily check-up, says an alert fired or the site is down, opens an incident, writes a postmortem or checks a backup; holds the monitoring, incident and backup standards.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Use when someone joins or leaves, a secret is rotated or used, or a port may be exposed on Meaningfy infrastructure: access, secrets, exposure rules.</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
@@ -896,17 +899,17 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/devops-engineer.md"><code>devops-engineer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/devops-engineer.md"><code>devops-engineer</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Sandu the devops engineer changes the infrastructure with a non-devops person, asking consent by card.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/ops-watch.md"><code>ops-watch</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/ops-watch.md"><code>ops-watch</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>scheduled</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Petrica the infra operator watches the infrastructure unattended: runs the daily check-up and answers alerts with allow-listed operations.</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/infra-reviewer.md"><code>infra-reviewer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/infra-reviewer.md"><code>infra-reviewer</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Lilia the infrastructure reviewer reviews one infrastructure plan or PR and reports findings and blast radius; read-only.</p></td>
 </tr>
@@ -935,7 +938,7 @@
 <tbody>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">DevOps</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>devops-engineer</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">read → triage → check → plan → dry-run → card → apply → verify → record</p></td>
 </tr>
@@ -949,13 +952,13 @@
 <div class="ulist">
 <ul>
 <li>
-<p><strong>A change you ask for</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/devops-engineer.md"><code>devops-engineer</code></a> follows <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a> from reading the state to recording what was done, using <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/stack-operations/SKILL.md"><code>stack-operations</code></a> for stacks and <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a> for access and secrets.</p>
+<p><strong>A change you ask for</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/devops-engineer.md"><code>devops-engineer</code></a> follows <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-operations/SKILL.md"><code>infrastructure-operations</code></a> from reading the state to recording what was done, using <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stack-operations/SKILL.md"><code>stack-operations</code></a> for stacks and <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/infrastructure-security/SKILL.md"><code>infrastructure-security</code></a> for access and secrets.</p>
 </li>
 <li>
-<p><strong>A second reading</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/infra-reviewer.md"><code>infra-reviewer</code></a> reviews the change before it runs or merges.</p>
+<p><strong>A second reading</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/infra-reviewer.md"><code>infra-reviewer</code></a> reviews the change before it runs or merges.</p>
 </li>
 <li>
-<p><strong>While nobody is there</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/agents/ops-watch.md"><code>ops-watch</code></a> runs the daily check-up and answers alerts with <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/service-reliability/SKILL.md"><code>service-reliability</code></a>; <a href="devops-agents.html#the-unattended-watch-ops-watch" class="xref page">setting up the watch</a>.</p>
+<p><strong>While nobody is there</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/ops-watch.md"><code>ops-watch</code></a> runs the daily check-up and answers alerts with <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/service-reliability/SKILL.md"><code>service-reliability</code></a>; <a href="devops-agents.html#the-unattended-watch-ops-watch" class="xref page">setting up the watch</a>.</p>
 </li>
 </ul>
 </div>

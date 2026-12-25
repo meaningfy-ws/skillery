@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item is-current-page" data-depth="2">
@@ -695,12 +698,12 @@ well. A <strong>plain command-hooks mod</strong> has only a <code>hooks.json</co
 it runs.</p>
 </div>
 <div class="paragraph">
-<p>skillery has six mods. <code>navigator</code> is the modules mod, and it also carries command hooks; people
+<p>skillery has seven mods. <code>navigator</code> is the modules mod, and it also carries command hooks; people
 install it through the <code>meaningfy-navigator</code> bundle, and the user guide is
-<a href="../bundles/meaningfy-navigator/navigator.html" class="xref page"><code>docs/bundles/meaningfy-navigator/navigator.md</code></a>. The other five are plain:
-<a href="#no-poll-loops"><code>no-poll-loops</code></a>, <a href="#no-shell-edits"><code>no-shell-edits</code></a> and
-<a href="#quiet-tools"><code>quiet-tools</code></a> and <code>rules-first</code> (all in <code>meaningfy-core</code>; <a href="hooks.html" class="xref page"><code>hooks.md</code></a>
-describes <code>rules-first</code>), and <a href="#lawyer-refusals"><code>lawyer-refusals</code></a> (<code>meaningfy-legal</code>). This page is for whoever changes
+<a href="../bundles/meaningfy-navigator/navigator.html" class="xref page"><code>docs/bundles/meaningfy-navigator/navigator.md</code></a>. The other six are plain:
+<a href="#no-poll-loops"><code>no-poll-loops</code></a>, <a href="#no-shell-edits"><code>no-shell-edits</code></a>,
+<a href="#quiet-tools"><code>quiet-tools</code></a>, <code>rules-first</code> and <code>trace-tag</code> (all in <code>meaningfy-core</code>; <a href="hooks.html" class="xref page"><code>hooks.md</code></a>
+describes <code>rules-first</code>, and <a href="../environment/langfuse-setup.html#add-your-own-tags" class="xref page"><em>Add your own tags</em></a> <code>trace-tag</code>), and <a href="#lawyer-refusals"><code>lawyer-refusals</code></a> (<code>meaningfy-legal</code>). This page is for whoever changes
 them; the sections up to <em>Events and signals</em> describe navigator. The design it follows is the PLAN
 of the <code>workflow-engine</code> change (<code>openspec/changes/archive/2026-12-13-workflow-engine/design.md</code>), which builds on the
 <code>navigator</code> change (<code>openspec/changes/navigator/design.md</code>); this page points to them and does not
@@ -886,7 +889,7 @@ carried. <code>root</code> changes only through <code>RootFollowed</code> (a lea
 <h2 id="bundling"><a class="anchor" href="#bundling"></a>Bundling</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
+<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
 several plain (hooks-only) mods and at most one modules mod per bundle. <code>make bundles</code> then
 renders, for that bundle:</p>
 </div>
@@ -928,15 +931,15 @@ another bundle, which may not be installed. Nothing checks this yet; a reviewer 
 <p>A workflow file is JSON: the phases of one activity, the skill that owns each phase, the skills
 expected to run (<code>by: "commit"</code> or <code>by: "exit"</code>), the gates, and, for epic-delivery, the review set
 per appetite. The schema is the <code>Workflow</code> type in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
 <code>resolveWorkflows</code>), which the TC-16 test runs on every
 <code>skills/*/assets/workflows/*.workflow.json</code>, so a misspelt skill name fails <code>make validate</code>. A name
 may be a <code>skills/</code> folder, an <code>agents/</code> file, or an external skill listed in the <code>skills: [a, b]</code>
-list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
+list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
-<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
+<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
 <code>validate_workflow</code> and the navigator validator are pinned to it by tests, so a key added to one
 must be added to the other. The keys beyond the phase list:</p>
 </div>
@@ -1041,7 +1044,7 @@ the engine recognises and may refuse (DEC-6). To guard a new one:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
+<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
 <code>quality</code>) and the owning skill as provenance.</p>
 </li>
 <li>
@@ -1069,7 +1072,7 @@ fails if an engine core file (<code>guard.ts</code> among them) does. The invent
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
+<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
 <code>lib/strict.ts</code>, as for a strict rule above.</p>
 </li>
 <li>
@@ -1188,9 +1191,13 @@ every <code>Bash</code> call, and <code>meaningfy-core</code> carries it. <code>
 reverted through the shell: <code>sed -i</code>/<code>--in-place</code>, <code>perl -i</code>, an inline <code>python</code>/<code>node</code> script
 (<code>-c</code>, <code>-e</code> or a heredoc) that opens a file for writing, a <code>cat &gt;</code>/<code>tee</code> heredoc whose target is
 not under <code>/tmp</code>, <code>/dev</code> or <code>$TMPDIR</code>, and <code>git checkout</code>/<code>git restore</code> of a path (<code>--</code> or a name
-with a file extension; <code>git restore --staged</code> and branch checkouts run). Quoted text and heredoc
+with a file extension; <code>git restore --staged</code>, branch checkouts and <code>--ours</code>/<code>--theirs</code>, which take
+one side of a conflict, run when the flag comes before unquoted names of files with an extension; for a name without one,
+such as <code>Makefile</code>, use <code>git checkout</code> without <code>--</code>). The hook does not check that the file has a conflict: on one without,
+<code>--ours</code> discards its uncommitted edits. Quoted text and heredoc
 bodies fed to other commands (a commit message, a PR body) are not read. It exits 2 with the
-message; errors fail open. The failure case is a builder that edited a worktree with
+message, which also names the route for the CLI&#8217;s own settings (<code>~/.claude.json</code>,
+<code>~/.claude/settings.json</code>): a backup, then <code>jq</code> into a copy that replaces the file. Errors fail open. The failure case is a builder that edited a worktree with
 <code>python3 - &lt;&lt;E … open(p,'w')</code> under the sandbox bypass; the commands are in its test.</p>
 </div>
 </div>

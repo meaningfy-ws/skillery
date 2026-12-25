@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -690,7 +693,7 @@
 <div class="paragraph">
 <p><strong>Purpose:</strong> what a working day looks like when agents deliver an EPIC: the sessions, the team, the
 loop of a stage, and what you decide and when. This page narrates. Every rule it mentions lives in
-the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a> skill; read the skill for the rule,
+the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a> skill; read the skill for the rule,
 read this page for the picture.</p>
 </div>
 <hr>
@@ -712,15 +715,15 @@ commits. Agents check that the work is built right. You check that it is the rig
 <div class="sectionbody">
 <div class="paragraph">
 <p>Work runs in sessions, not sprints
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#sessions"><code>epic-delivery</code> → Sessions</a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#sessions"><code>epic-delivery</code> → Sessions</a>).</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
 <p>A <strong>shaping session</strong> turns a need into EPICs. You talk with the architect and the planner;
 the session ends with one change per EPIC, its PLAN gated. The method for this half is
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/architecture/SKILL.md"><code>architecture</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/SKILL.md"><code>architecture</code></a>.</p>
 </li>
 <li>
 <p>An <strong>epic session</strong> starts from the gated PLAN of one EPIC (one not gated returns to shaping) and
@@ -739,8 +742,8 @@ hold?</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Two people and a handful of agents
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#the-team"><code>epic-delivery</code> → The team</a>;
-the briefs are in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/references/team-and-briefs.md"><code>team-and-briefs.md</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#the-team"><code>epic-delivery</code> → The team</a>;
+the briefs are in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/team-and-briefs.md"><code>team-and-briefs.md</code></a>).</p>
 </div>
 <div class="ulist">
 <ul>
@@ -771,13 +774,13 @@ screens change.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Each stage runs the same six steps: prepare, build, challenge, decide and fix, check, merge
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#the-loop-of-a-stage"><code>epic-delivery</code> → The loop</a>; the
-detail is in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/references/stage-loop.md"><code>stage-loop.md</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#the-loop-of-a-stage"><code>epic-delivery</code> → The loop</a>; the
+detail is in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/stage-loop.md"><code>stage-loop.md</code></a>).</p>
 </div>
 <div class="paragraph">
 <p>The loop scales with the EPIC&#8217;s appetite: a small EPIC gets one review pass, a larger one more
 review, a checker and a tester. The review set of each appetite is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>. You do not pay for a
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>. You do not pay for a
 large loop on a small change.</p>
 </div>
 </div>
@@ -828,7 +831,7 @@ overrule it later.</p>
 <div class="paragraph">
 <p>The acceptance demo&#8217;s first real run is recorded; the validation review is still <strong>provisional</strong>,
 until its first real run confirms or reshapes it
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/references/verification-validation.md"><code>verification-validation.md</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/verification-validation.md"><code>verification-validation.md</code></a>).</p>
 </div>
 </div>
 </div>
@@ -838,7 +841,7 @@ until its first real run confirms or reshapes it
 <div class="paragraph">
 <p>When a library we build ourselves falls short, the task stops and the gap is reported upstream.
 Nobody works around it. When an external library falls short, the lead gives you the options and you
-decide (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/references/dependencies.md"><code>dependencies.md</code></a>).</p>
+decide (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/dependencies.md"><code>dependencies.md</code></a>).</p>
 </div>
 </div>
 </div>
@@ -849,7 +852,7 @@ decide (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad1
 <p>By default the lead commits, pushes, opens the pull request and merges for the EPIC it delivers,
 without asking. You can withdraw that for one named EPIC, for example "ask before each commit and
 merge for <code>&lt;id&gt;</code>"; the limits of the grant are in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>.</p>
 </div>
 <div class="paragraph">
 <p>How a merge is earned is the repository&#8217;s <strong>merge policy</strong>, one line in <code>AGENTS.md</code> or a rule:</p>
@@ -870,7 +873,7 @@ every stage and writes it in the PR body.</p>
 <div class="paragraph">
 <p>Unattended, when nobody can answer, a question that is yours stops the stage before the merge and
 waits for you in the hand-over note. The detail of both is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>.</p>
 </div>
 </div>
 </div>
@@ -878,7 +881,7 @@ waits for you in the hand-over note. The detail of both is in
 <h2 id="in-a-project"><a class="anchor" href="#in-a-project"></a>In a project</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A project scaffolded by <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/SKILL.md"><code>project-setup</code></a> carries its own
+<p>A project scaffolded by <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a> carries its own
 short version of this page under <code>docs/.../develop/</code>: who the people are, the project&#8217;s standing
 rules, its libraries and gates. Your role in the wider process is in
 <a href="playbooks/developer.html" class="xref page">the developer playbook</a>.</p>

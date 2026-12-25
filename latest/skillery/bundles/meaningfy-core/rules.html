@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -707,15 +710,15 @@ session, not only in the vault.</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">keeps your rules in your vault and brings the right ones into each activity</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">turns what you say ("from now on&#8230;&#8203;", "no, do it this way") into rules you approve</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">once a week, shows which rules are used, ignored or overridden, and proposes what to change</p></td>
 </tr>
 </tbody>
@@ -858,7 +861,7 @@ force: for each question a rule decides (spelling, pricing model, greeting), the
 one. At equal strength, an exception beats the rule it modifies, and a narrower scope beats a broader
 one. When two rules still disagree, <code>load</code> prints a <code>CONFLICT</code> line and the agent asks you; it never
 picks one. The formal definition is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Rules with a check pattern</strong> ("no em dash for clients") are checked mechanically: <code>check</code> runs them
@@ -980,7 +983,9 @@ rules, a <code>NOTE</code> that personal rules are not loaded, and exits 0.</p>
 <div class="paragraph">
 <p>Repository rules are the team&#8217;s: the weekly review (<code>rule-steward</code>) never grooms them, and the
 repository has no candidates, so a row for it cannot be deferred. Two branches can each add the same
-<code>P-</code> id; the lint reports the duplicate and the fix is to retire one copy and add it again.</p>
+<code>P-</code> id; the lint reports the duplicate, and <code>rules.py renumber "&lt;file&gt;"</code> gives one of the two the next free id.
+Its text and dates stay, and <code>renumbered_from</code> in the note records the old id. References to that id elsewhere in the
+repository are yours to correct.</p>
 </div>
 </div>
 </div>
@@ -1008,7 +1013,7 @@ Rules: when an activity starts, load your rules with `rulebook`.
 </div>
 <div class="paragraph">
 <p>The first four lines come from <code>rules.py where</code>, which reports the stores and the routing policy at
-any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
+any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
 not copy it. If a store is missing, the block says so, and the agent tells you once.</p>
 </div>
 <div class="paragraph">
@@ -1045,20 +1050,20 @@ you.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
 scope, precedence, lifecycle and the note format.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
 exit codes.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
 candidates, and what the card looks like.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
 counted.</p>
 </li>
 </ul>
@@ -1094,7 +1099,7 @@ set (or it runs in the vault); a repository&#8217;s rules need no setting.</p>
 <p>The rule skills change through a pull request here, like any skill. Your rules change through the
 rule skills, never by editing a skill: agents never edit skills, and a rule that should become
 company practice goes through a <code>skill-change</code> note
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/vault-conventions/SKILL.md#staging"><code>vault-conventions</code> → Staging</a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/vault-conventions/SKILL.md#staging"><code>vault-conventions</code> → Staging</a>).</p>
 </div>
 </div>
 </div>

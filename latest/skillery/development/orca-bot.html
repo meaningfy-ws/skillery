@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -684,9 +687,12 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
+<p>Orca is optional: the lead also runs from cron, see <a href="lead-without-orca.html" class="xref page">Run the roadmap lead without Orca</a>.</p>
+</div>
+<div class="paragraph">
 <p><strong>Audience:</strong> the owner of the Orca installation that runs skillery&#8217;s EPIC stages. This page is the
 record of the bot&#8217;s binding: what to set up, so that it can be re-created. It restates no method:
-the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
+the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
 its <code>scripts/check-handover.py</code>.</p>
 </div>
 </div>
@@ -699,7 +705,7 @@ its <code>scripts/check-handover.py</code>.</p>
 pull request, a stage or a close) and ends. Orca starts each session by an automation; a precheck
 decides whether anything may start, and two hooks of the catalogue&#8217;s <code>meaningfy-building</code> plugin feed
 and gate it, reading GitHub with <code>gh</code> only. No hook starts, resumes or stops a session. The lead&#8217;s
-loop is <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
+loop is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
 none of it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -733,7 +739,7 @@ none of it.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
+<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
 </div>
 </div>
 </div>
@@ -761,6 +767,7 @@ I am the roadmap lead for meaningfy-ws/skillery: one item of the roadmap per ses
 One goal per session, one phase. On the owner's request, or when an automation wakes me:
 - **Shape** an EPIC from seeds: follow `epic-planning` (the `epic-planner` agent), end when `proposal.md` and its `inputs/` are committed. Questions go to the owner as one round, each with my recommendation.
 - **Plan** it: derive and gate `design.md` and `tasks.md`, end at the gated PLAN and the closing decision round; the shaping session opens its pull request as a draft, and the owner marks it ready.
+- Shaping and planning run on Fable (rule P-0021): I do neither on my own model, I start a worker for it with the model `claude-fable-5-2`.
 - **Lead** the item the precheck printed (a plan pull request, a stage or a close), per `roadmap-lead.md`. I do each in its own session and never two in one; the next session starts from the committed files.
 - Work in a worktree of the repository, never in a checkout another session may be using.
 
@@ -842,7 +849,7 @@ on this page or in the settings file.</p>
 <div class="paragraph">
 <p>The bot&#8217;s <code>.claude/settings.json</code> (<code>~/.orca/bots/skillery-lead/.claude/settings.json</code>) holds the
 tracing environment and the two hooks. The commands resolve the newest installed <code>meaningfy-building</code>
-version at each run, so a plugin update needs no edit here:</p>
+version at each run, so a plugin update needs no edit of the commands, only of the <code>skillery:</code> tag:</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -888,7 +895,8 @@ what <code>CC_LANGFUSE_TRACE_TAGS</code> does is under
 </div>
 <div class="paragraph">
 <p>When no <code>meaningfy-building</code> version is installed, <code>d</code> is empty and the command exits 0 (the hook
-adds nothing and blocks nothing). Replace <code>&lt;version&gt;</code> with the catalogue version in use. The bot needs the <code>meaningfy-skillery</code>
+adds nothing and blocks nothing). Replace <code>&lt;version&gt;</code> with the catalogue version in use, again after each update: <code>trace-tag</code> edits
+only the user&#8217;s own settings file, and names a stale tag here. The bot needs the <code>meaningfy-skillery</code>
 marketplace and its <code>meaningfy-building</code> plugin installed for the user that runs Orca.</p>
 </div>
 </div>
@@ -963,8 +971,9 @@ EOF
 </div>
 <div class="paragraph">
 <p>A shaping session ends with a draft pull request, opened by its owner
-(<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
-closing round is answered, and the lead merges it when its checks hold (<code>roadmap-lead.md</code>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
+closing round is answered, and the lead merges it when its checks hold (<code>roadmap-lead.md</code>). A proposal
+whose plan waits for another EPIC&#8217;s archive is merged by its owner, as the lead takes only a gated plan.</p>
 </div>
 </div>
 </div>

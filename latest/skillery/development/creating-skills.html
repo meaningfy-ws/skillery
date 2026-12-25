@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -747,7 +750,7 @@ not restate it.</p>
 the declared external skills already owns the job: check
 <a href="governance.html" class="xref page"><code>governance.md</code></a>,
 <a href="../architecture/catalogue-map.html" class="xref page">the catalogue map</a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
 </li>
 <li>
 <p><strong>Record the failure case</strong>: the prompt, what came out, what should have. It goes in the EPIC&#8217;s
@@ -869,22 +872,22 @@ This section is the single statement of a skill&#8217;s shape; the method and th
 </table>
 <div class="paragraph">
 <p>A KB is 1,024 bytes: the budget is 24,576 bytes, the body target 6,144. The frontmatter is not
-counted. Less is the default. <code>make validate</code> fails a skill over budget (<code>prose_budget</code>).</p>
+counted. Less is the default. The budget is a must, with minor exceptions: <code>make validate</code> fails a
+skill over budget (<code>prose_budget</code>) unless the list below names it.</p>
 </div>
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skill-budget.yaml"><code>skill-budget.yaml</code></a>, at the root, lists two kinds of entry:</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skill-budget.yaml"><code>skill-budget.yaml</code></a>, at the root, lists two kinds of entry:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><code>pending</code>: a skill that existed when this standard came in and waits for its lean rewrite, with
-the checks it is exempt from (<code>budget</code>, <code>pointers</code>). Every skill was rewritten by EPIC
-<code>lean-skills</code> (2026-11-16) and the key is gone; a new or changed skill is never listed: it meets
-the standard on arrival.</p>
+<p><code>pending</code>: a skill that waits for its lean rewrite or its trim, with the checks it is exempt from
+(<code>budget</code>, <code>pointers</code>). It is temporary: a new or changed skill meets the standard on arrival and is
+not listed. Today it is empty.</p>
 </li>
 <li>
-<p><code>over_budget</code>: a skill over 24 KB for a reason recorded after its assessment. Exempt from the
-budget only.</p>
+<p><code>over_budget</code>: the exceptions, each a skill over 24 KB for a reason recorded after its
+assessment. Exempt from the budget only.</p>
 </li>
 </ul>
 </div>
@@ -1072,7 +1075,7 @@ succeeds and how it fails; <code>make validate</code> requires them in a default
 </li>
 <li>
 <p>Its file name in TC-16&#8217;s list of default files in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
 </li>
 <li>
 <p>A row in the table of <a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code> § <em>Workflow files</em></a>, naming
@@ -1089,7 +1092,7 @@ its lead.</p>
 <div class="paragraph">
 <p>Keep scripts small, deterministic and with their dependencies stated. Content taken from outside
 Meaningfy is declared as a dependency and linked, not copied; a vendored skill carries a provenance
-note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
+note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
 (<a href="index.html#2-principles" class="xref page">principle 4 of the method</a>). A skill under another licence carries its
 own <code>LICENSE.txt</code>.</p>
 </div>
@@ -1107,7 +1110,7 @@ baseline and the evals, follow <code>writing-skills</code> and <em>Evaluating sk
 </div>
 <div class="paragraph">
 <p>Every description change ships with two probes in
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
 near miss that should fire its closest neighbour instead:</p>
 </div>
 <div class="listingblock">
@@ -1130,7 +1133,7 @@ near miss that should fire its closest neighbour instead:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
+<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
 definition. Bundles follow roles (<code>meaningfy-core</code> plus one per role); use the bundle whose role
 the skill serves rather than adding a bundle. Then run <code>make bundles</code>, which renders
 <code>.claude-plugin/marketplace.json</code> and <code>bundles/</code>. Never edit
@@ -1170,7 +1173,7 @@ bundle that declares it; <code>orchestration_coverage</code> checks it.</p>
 <ul>
 <li>
 <p><strong>Facets.</strong> Every skill and agent declares one value for each facet of
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
 <code>metadata</code>; a skill also declares its <code>type</code> (<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>,
 from <code>skill_facets.type</code>), which sets its description cap (320 characters for a methodology or
 practice, 200 for a policy or template). A value that is not in the file is a one-line PR to
@@ -1204,8 +1207,8 @@ name the skill on the Related line instead.</p>
 </li>
 <li>
 <p>Commit with a conventional commit and open a PR into <code>develop</code>
-(<a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
-release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
+release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
 </li>
 </ul>
 </div>

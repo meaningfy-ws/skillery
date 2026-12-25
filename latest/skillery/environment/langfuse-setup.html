@@ -378,6 +378,9 @@
     <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -873,8 +876,17 @@ calls, where the trace metadata is not. Up to 20 tags are kept.</p>
 <div class="paragraph">
 <p>The value is read from the environment Claude Code itself runs in. Set it in the <code>env</code> block of a
 settings file, for example a repository&#8217;s <code>.claude/settings.local.json</code>, or in the shell that starts
-<code>claude</code>. A session hook cannot set it: what a <code>SessionStart</code> hook exports reaches the Bash tool, not
-other hooks. So the tags are fixed when the session starts and do not follow a branch change.</p>
+<code>claude</code>. What a <code>SessionStart</code> hook exports reaches the Bash tool, not other hooks, so a hook cannot
+export the tags, and they do not follow a branch change.</p>
+</div>
+<div class="paragraph">
+<p>To tell the traces of one skillery version from another, add <code>skillery:&lt;version&gt;</code> to the list once, in the
+<code>env</code> block of <code>~/.claude/settings.json</code>. The <code>trace-tag</code> mod of <code>meaningfy-core</code> then sets that tag to
+the installed version at each session start, and the running session picks it up. It keeps your other
+tags, and adds nothing when there is no <code>skillery:</code> tag. The tag follows the <code>meaningfy-core</code> installed for
+your user, not one installed for a single project. A <code>skillery:</code> tag in a project&#8217;s settings or in the
+shell is not edited; when it is out of date, the session says so. The settings file is shared: a session
+still running on the old version after an update is tagged with the new one once another session starts.</p>
 </div>
 </div>
 </div>

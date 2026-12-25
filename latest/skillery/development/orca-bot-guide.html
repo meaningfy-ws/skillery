@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -684,6 +687,9 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
+<p>Orca is optional: the lead also runs from cron, see <a href="lead-without-orca.html" class="xref page">Run the roadmap lead without Orca</a>.</p>
+</div>
+<div class="paragraph">
 <p><strong>Audience:</strong> a skillery developer who wants an EPIC delivered by the Orca bot <code>skillery-lead</code>.
 Installing the bot: <a href="orca-bot.html" class="xref page"><code>orca-bot.md</code></a>. A bot for another project:
 <a href="orca-bot-new-project.html" class="xref page"><code>orca-bot-new-project.md</code></a>.</p>
@@ -719,7 +725,7 @@ marked ready.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p><code>&lt;id&gt;</code> is the EPIC&#8217;s short name in kebab case, for example <code>roadmap-dates</code>. The method of steps 1
-and 2 is the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> skill&#8217;s.</p>
+and 2 is the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> skill&#8217;s.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -757,6 +763,11 @@ and 2 is the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519
 </tr>
 </tbody>
 </table>
+<div class="paragraph">
+<p>When the EPIC starts after one that is not archived yet, stop after step 1 and merge that PR yourself:
+the bot does not take a proposal without a plan. Do step 2 once the other EPIC is archived, on a new
+<code>feature/&lt;id&gt;</code> branch with its own PR.</p>
+</div>
 <div class="paragraph">
 <p>Step 1 starts in the main checkout and ends with the draft PR:</p>
 </div>
@@ -799,7 +810,8 @@ tells you, once a day per EPIC; this does not count as a start.</p>
 </div>
 <div class="paragraph">
 <p>It skips an EPIC that is busy: an open PR names it, its worktree has uncommitted changes or another
-session working in it, or its hand-over note on <code>develop</code> holds an open question. It starts nothing
+session working in it, or its hand-over note on <code>develop</code> holds an open question or, under
+<code>## Held until</code>, waits for another change to be archived. It starts nothing
 while the last CI run on <code>develop</code> failed, or after three starts that day (UTC).</p>
 </div>
 </div>
@@ -842,6 +854,13 @@ while the last CI run on <code>develop</code> failed, or after three starts that
 </table>
 <div class="paragraph">
 <p>Everything else it does without asking. Read the merged PRs afterwards.</p>
+</div>
+<div id="standing-acceptance" class="paragraph">
+<p>To accept one EPIC in advance, say so in any session and name it, for example "close <code>&lt;id&gt;</code> yourself
+when every criterion passes". The session logs your words in that EPIC&#8217;s decisions log. The bot then
+accepts only when every criterion of the acceptance report passes, and asks you otherwise, naming the
+criterion that did not pass. If the acceptance report is already waiting for you, that session does
+this at once. Say "off" for that EPIC to withdraw it.</p>
 </div>
 </div>
 </div>

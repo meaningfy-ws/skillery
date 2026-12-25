@@ -378,6 +378,9 @@
     <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -690,7 +693,7 @@
 <p>This is the one install page. Meaningfy skills are deliberately small and <strong>reference</strong> external
 skills rather than copying them, so it also says what else to install and how to wire a project.
 (If you&#8217;re <em>extending</em> the catalogue rather than installing it, start at
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.)</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/CONTRIBUTING.md"><code>CONTRIBUTING.md</code></a>.)</p>
 </div>
 </div>
 </div>
@@ -772,8 +775,8 @@ running session).</p>
 </div>
 <div class="paragraph">
 <p>Every user needs Node on <code>PATH</code>: the hooks of <code>meaningfy-core</code> run on it, and without it they do not
-run and step 6 does not notice. <a href="#needed-by-every-user">Versions</a> differ by what you install; 23.6
-or later covers all of them.</p>
+run and step 6 does not notice. Passed when it prints <code>v23.6</code> or later, which covers every bundle. An
+older version may be enough: <a href="#needed-by-every-user">the minimum</a> differs by what you install.</p>
 </div>
 </div>
 <div class="sect2">
@@ -864,7 +867,8 @@ same root <code>VERSION</code>.</p>
 <div class="listingblock">
 <div class="content">
 <pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">/plugin install meaningfy-core@meaningfy-skillery
-/plugin install meaningfy-building@meaningfy-skillery   # repeat with the other bundles you need</code></pre>
+/plugin install meaningfy-architecture@meaningfy-skillery   # meaningfy-building requires it
+/plugin install meaningfy-building@meaningfy-skillery       # repeat with the other bundles you need</code></pre>
 </div>
 </div>
 </div>
@@ -879,24 +883,27 @@ each bundle you installed and the bundles it requires. Those commands are typed 
 <h3 id="step-5-meet-the-prerequisites-of-your-bundles"><a class="anchor" href="#step-5-meet-the-prerequisites-of-your-bundles"></a>Step 5 — Meet the prerequisites of your bundles</h3>
 <div class="paragraph">
 <p>Do what <a href="#3-prerequisites-per-bundle">section 3</a> points to for each bundle you installed, and for
-the bundles they require.</p>
+the bundles they require. For <code>meaningfy-building</code>, this is where you install <code>ponytail</code>, OpenSpec
+and <code>stream-coding</code>.</p>
 </div>
 </div>
 <div class="sect2">
 <h3 id="step-6-verify"><a class="anchor" href="#step-6-verify"></a>Step 6 — Verify</h3>
 <div class="paragraph">
-<p>In Claude Code:</p>
+<p>In Claude Code, load what you installed, then open the list of plugins:</p>
 </div>
 <div class="listingblock">
 <div class="content">
-<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">/plugin</code></pre>
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">/reload-plugins
+/plugin</code></pre>
 </div>
 </div>
 <div class="paragraph">
 <p>Confirm <code>meaningfy-core</code> (and any other bundle you installed) shows as <strong>enabled</strong>, and that each
-bundle loads exactly its own skills and agents (skills / agents): <code>meaningfy-core</code> 18 / 2,
+bundle loads exactly its own skills and agents. The first number counts skills, the second agents:
+<code>meaningfy-core</code> 18 / 2,
 <code>meaningfy-consulting</code> 2 / 0, <code>meaningfy-sales</code> 7 / 2, <code>meaningfy-architecture</code> 6 / 2,
-<code>meaningfy-building</code> 19 / 8, <code>meaningfy-devops</code> 4 / 3, <code>meaningfy-legal</code> 1 / 1,
+<code>meaningfy-building</code> 20 / 8, <code>meaningfy-devops</code> 4 / 3, <code>meaningfy-legal</code> 1 / 1,
 <code>vault-assistant</code> 9 / 0, <code>meaningfy-navigator</code> 0 / 0 (<code>claude plugin details &lt;bundle&gt;</code> lists them).
 With <code>meaningfy-building</code>, the <code>/openspec-…</code> skills work only after a repository is prepared: check them
 then, as <a href="../bundles/meaningfy-building/index.html#prerequisites" class="xref page">its prerequisites</a> describe.</p>
@@ -992,7 +999,7 @@ reference — <strong>what</strong> each one is, <strong>why</strong> it&#8217;s
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>@fission-ai/openspec</code> (<code>meaningfy-building</code>, <code>meaningfy-devops</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>The spec-spine engine.</strong> OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the <code>/openspec-…</code> skills (<code>/openspec-propose</code>, <code>/openspec-explore</code>, <code>/openspec-apply-change</code>, <code>/openspec-sync-specs</code>, <code>/openspec-archive-change</code> on the core profile) and the change → durable-spec store</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/Fission-AI/OpenSpec"><code>Fission-AI/OpenSpec</code></a>, npm <code>@fission-ai/openspec</code>. Pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/openspec-version.txt"><code>openspec-version.txt</code></a> (currently <code>2.4.2</code>). See <a href="../development/spine.html" class="xref page"><code>spine.md</code></a> and <a href="../development/workflows.html" class="xref page"><code>workflows.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/Fission-AI/OpenSpec"><code>Fission-AI/OpenSpec</code></a>, npm <code>@fission-ai/openspec</code>. Pinned version: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/openspec-version.txt"><code>openspec-version.txt</code></a> (currently <code>2.4.2</code>). See <a href="../development/spine.html" class="xref page"><code>spine.md</code></a> and <a href="../development/workflows.html" class="xref page"><code>workflows.md</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1234,8 +1241,12 @@ select <code>meaningfy-skillery</code> and choose <strong>Update marketplace</st
 2026-12-23.</p>
 </div>
 <div class="paragraph">
-<p>Before a major upgrade, read the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/CHANGELOG.md">CHANGELOG</a>'s "Action required" notes; a project
+<p>Before a major upgrade, read the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/CHANGELOG.md">CHANGELOG</a>'s "Action required" notes; a project
 on the spine also has <a href="../development/upgrading-to-5.html" class="xref page"><code>upgrading-to-5.md</code></a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Upgrading from 2.11 or earlier?</strong> Since 3.0.0 an agent comes only with its own bundle: to keep
+<code>epic-planner</code>, <code>implementer</code> and <code>code-reviewer</code>, also install <code>meaningfy-building</code>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Added the marketplace from <code>meaningfy-ws/skillery</code>, <code>#develop</code> or <code>#dist</code>?</strong> It does not follow
@@ -1304,11 +1315,6 @@ plugins.</p>
 </tr>
 </thead>
 <tbody>
-<tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Upgrading from ≤ 2.11</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">3.0.0 changed the install layout (agents only in <code>meaningfy-building</code>; per-bundle plugin roots)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Follow the action list</strong> in the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/CHANGELOG.md#300---2026-10-26">CHANGELOG migration note</a>.</p></td>
-</tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>feature-dev@claude-plugins-official</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">official agents (code-architect/explorer/reviewer) overlapping <code>epic-planner</code>/<code>implementer</code>/<code>code-reviewer</code></p></td>
@@ -1390,7 +1396,7 @@ prompt; the repo file carries only what is specific and local, so the two compos
 <code>CLAUDE.md</code> is a thin pointer that tells Claude Code to read <code>AGENTS.md</code> and adds only
 Claude-specific addenda — there is no symlink between them (the <code>distribution</code> spec).
 The repo template is
-<code>project-setup</code>'s <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"><code>AGENTS.md.tmpl</code></a>;
+<code>project-setup</code>'s <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"><code>AGENTS.md.tmpl</code></a>;
 the personal one is <a href="global-prompt.html" class="xref page"><code>global-prompt.md</code></a>.</p>
 </div>
 </blockquote>
@@ -1461,7 +1467,7 @@ is the break-glass path.</p>
 </div>
 <div class="paragraph">
 <p>The CD building blocks and the DevOps decisions to ratify are in the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> skill.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> skill.</p>
 </div>
 </div>
 </div>

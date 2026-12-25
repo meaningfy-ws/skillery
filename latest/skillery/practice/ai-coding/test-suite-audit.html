@@ -378,6 +378,9 @@
     <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -687,7 +690,7 @@
 <div class="paragraph">
 <p>A how-to for a developer who wants an agent to make a project&#8217;s test suite smaller or quicker
 without losing a feature. The method belongs to the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a> skill; this page covers what you set
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a> skill; this page covers what you set
 up around it, what you decide, and what to watch for. The agent runs every command; you set up,
 check a sample and decide.</p>
 </div>
@@ -742,7 +745,7 @@ project is edited and the raw output goes to a folder outside the repository;</p
 <li>
 <p>builds the scenario map, <code>tests/audit/scenario-map.csv</code>: each test function with the scenario,
 requirement or capability it serves and a confidence. On a large suite it splits the tests into
-chunks of a few hundred, one subagent each, the most expensive part of the audit (expect a long
+chunks of 100 to 150, one subagent each, the most expensive part of the audit (expect a long
 session on thousands of tests);</p>
 </li>
 <li>
@@ -807,7 +810,7 @@ computes them yet.</p>
 </div>
 <div class="paragraph">
 <p>Something wrong or missing? Report it with the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/skillery-feedback/SKILL.md"><code>skillery-feedback</code></a> skill.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/skillery-feedback/SKILL.md"><code>skillery-feedback</code></a> skill.</p>
 </div>
 </div>
 </div>

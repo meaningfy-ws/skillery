@@ -378,6 +378,9 @@
     <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -699,7 +702,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <div class="sectionbody">
 <div class="paragraph">
 <p>A closed allowlist. Any other field fails the validator. The machine-readable contract is
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -733,7 +736,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>model</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">a family alias (<code>opus</code>, <code>sonnet</code>, <code>haiku</code>); never a pinned model name</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a family alias (<code>fable</code>, <code>opus</code>, <code>sonnet</code>, <code>haiku</code>); never a pinned model name</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills</code></p></td>
@@ -763,7 +766,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>metadata</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">in practice yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">anything else (<code>bundle</code>, <code>primary</code>, <code>permissionMode</code>, <code>memory</code>, <code>maxTurns</code>, &#8230;&#8203;)</p></td>
@@ -835,7 +838,7 @@ with the same <code>&lt;Persona&gt; the &lt;role&gt;</code> phrase, for example 
 capitalised ASCII word, without diacritics. The persona lives only in the text: the file and
 dispatch name stay the role (<code>agents/lawyer.md</code>, <code>name: lawyer</code>), and skill names never carry a
 persona. The agents are listed in the roster of
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/modules/architecture/pages/index.adoc#agent-roster"><code>catalogue-architecture.md</code></a>.</p>
+<a href="../architecture/index.html#agent-roster" class="xref page">the architecture page</a>.</p>
 </li>
 <li>
 <p><strong>A lead&#8217;s primary skill is an activity skill</strong>
@@ -864,7 +867,7 @@ else, so the session&#8217;s workflow is shown."</p>
 <li>
 <p><strong>Material lives outside.</strong> Material a worker works from (contracts, infrastructure definitions)
 stays in its own repository, with its own rules in that repository&#8217;s <code>AGENTS.md</code> and docs; how a
-worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
+worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
 skill. Neither the agent file nor its skills copy the repository&#8217;s rules. No configuration file
 names the repository: the agent&#8217;s <strong>Input</strong> does.</p>
 </li>

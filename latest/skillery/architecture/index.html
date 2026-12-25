@@ -378,6 +378,9 @@
     <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -1949,7 +1952,7 @@ by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
 <div class="paragraph">
 <p>What the catalogue is made of, where each part lives, and where it is going. The model is the
 owner&#8217;s revision 2 (2026-10-27) from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md"><code>restructure-and-evaluate-catalogue</code></a>
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md"><code>restructure-and-evaluate-catalogue</code></a>
 EPIC. The live gap map is <a href="../development/use-case-gap-map.html" class="xref page">the use case gap map</a>, and what each bundle holds is in the <a href="catalogue-map.html" class="xref page">catalogue map</a>; this page explains the parts behind them.</p>
 </div>
 </div>
@@ -1958,7 +1961,7 @@ EPIC. The live gap map is <a href="../development/use-case-gap-map.html" class="
 <h2 id="the-model"><a class="anchor" href="#the-model"></a>The model</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The class view&#8217;s source is <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/docs/modules/ROOT/images/development/catalogue-architecture.class.puml"><code>catalogue-architecture.class.puml</code></a>
+<p>The class view&#8217;s source is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/docs/modules/ROOT/images/development/catalogue-architecture.class.puml"><code>catalogue-architecture.class.puml</code></a>
 (PlantUML; GitHub does not render it, so a rendered SVG is committed to
 <code>docs/modules/ROOT/images/development/</code> by hand whenever the source changes). It has six lanes: <strong>distribution</strong> (what gets installed), <strong>knowledge</strong> (what agents
 know), <strong>action</strong> (what agents do and where), <strong>external</strong> (what it relies on), <strong>intent</strong> (why it
@@ -1993,31 +1996,31 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Catalogue</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/VERSION"><code>VERSION</code></a>, rendered into <code>.claude-plugin/marketplace.json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/VERSION"><code>VERSION</code></a>, rendered into <code>.claude-plugin/marketplace.json</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code> (version sync)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Bundle</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a>, rendered by <code>make bundles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a>, rendered by <code>make bundles</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code>, <code>bundle_requirements</code>, <code>expected_bundle_membership</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Binding</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/AGENTS.md"><code>AGENTS.md</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/CLAUDE.md"><code>CLAUDE.md</code></a>, <code>project-setup&#8217;s agentic templates (<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">`AGENTS.md.tmpl</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/AGENTS.md"><code>AGENTS.md</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/CLAUDE.md"><code>CLAUDE.md</code></a>, <code>project-setup&#8217;s agentic templates (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">`AGENTS.md.tmpl</code></a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents_canonical_invariant</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ConfigItem</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">hooks only: <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/hooks.yaml"><code>hooks.yaml</code></a>; commands, rules and settings are planned (change <code>add-config-items</code>, later)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hooks only: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a>; commands, rules and settings are planned (change <code>add-config-items</code>, later)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>hooks_inventory_shape</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">knowledge</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Skill</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills/&lt;name&gt;/SKILL.md</code>, its <code>type</code> and five facets from <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/facets.yaml"><code>facets.yaml</code></a>; <code>kind</code> stays conceptual</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills/&lt;name&gt;/SKILL.md</code>, its <code>type</code> and five facets from <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a>; <code>kind</code> stays conceptual</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>frontmatter_*</code>, <code>facets_declared</code>, <code>boundary_section_present</code></p></td>
 </tr>
 <tr>
@@ -2035,7 +2038,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">action</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Agent</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents/&lt;name&gt;.md</code>, written to <a href="../development/agent-template.html" class="xref page"><code>docs/development/agent-template.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents/&lt;name&gt;.md</code>, written to <a href="../development/agent-template.html" class="xref page">the agent template</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>agent_conformance</code>, <code>agent_bundle_membership</code></p></td>
 </tr>
 <tr>
@@ -2065,13 +2068,13 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">intent</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>UseCase</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases"><code>use-cases/</code></a>, one White use case per file; the views <a href="../use-cases/index.html" class="xref page">use cases</a> and <a href="../development/use-case-gap-map.html" class="xref page">gap map</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases"><code>use-cases/</code></a>, one White use case per file; the views <a href="../use-cases/index.html" class="xref page">use cases</a> and <a href="../development/use-case-gap-map.html" class="xref page">gap map</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>use_case_catalogue</code>, the drift test of <code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Test</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">probes <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>, trigger sets and eval cases in <a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/tests/evals/README.md"><code>tests/evals/</code></a>, agent Gherkin in <code>tests/features/agents/</code>, lint checks in <code>tools/repo_lint/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">probes <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>, trigger sets and eval cases in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/evals/README.md"><code>tests/evals/</code></a>, agent Gherkin in <code>tests/features/agents/</code>, lint checks in <code>tools/repo_lint/</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate</code></p></td>
 </tr>
 <tr>
@@ -2083,7 +2086,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Change</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">an EPIC in <a href="https://github.com/meaningfy-ws/skillery/tree/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes"><code>openspec/changes/</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">an EPIC in <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes"><code>openspec/changes/</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
 </tr>
 </tbody>
@@ -2096,7 +2099,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <code>area</code> facet says which part of Meaningfy&#8217;s work a skill, agent or use case serves.
-<a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md"><code>define-ai-domains</code></a> organises the human docs into
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md"><code>define-ai-domains</code></a> organises the human docs into
 three domains. The two lists meet like this:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -2374,10 +2377,10 @@ template&#8217;s (a thinking partner is a <code>lead</code> agent). The agents s
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/README.md"><code>README.md</code></a></p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/README.md"><code>README.md</code></a></p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/bundles.yaml"><code>bundles.yaml</code></a></p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a></p>
 </li>
 <li>
 <p><a href="../use-cases/index.html" class="xref page">Use cases</a></p>

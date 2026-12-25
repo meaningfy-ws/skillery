@@ -1,0 +1,1536 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>meaningfy-building :: Skillery</title>
+    <link rel="prev" href="../meaningfy-architecture/index.html">
+    <link rel="next" href="architecture-records.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../../_/css/site.css">
+    <link rel="stylesheet" href="../../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Technical</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="low-code.html">Build a low-code application with the agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Business and operations</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../practice/engineering-standards/index.html">Engineering standards</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../development/index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-gap-map.html">Use case gap map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../development/workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/catalogue-map.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../../use-cases/index.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../../index.html">Skillery</a></li>
+    <li><a href="../index.html">Bundles</a></li>
+    <li>Technical</li>
+    <li><a href="index.html">meaningfy-building</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">meaningfy-building</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).</p>
+</div>
+<div class="paragraph">
+<p>All bundles: <a href="../index.html" class="xref page">which one to install</a>. Terms: <a href="../glossary.html" class="xref page">glossary</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-it-is-for"><a class="anchor" href="#what-it-is-for"></a>What it is for</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Building clean, layered, well-tested Python through an AI build loop.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-you-can-do"><a class="anchor" href="#what-you-can-do"></a>What you can do</h2>
+<div class="sectionbody">
+<div class="ulist">
+<ul>
+<li>
+<p>Stand up a new repository and choose how much practice it enforces.</p>
+</li>
+<li>
+<p>Say what a product or feature must do and see it as screens.</p>
+</li>
+<li>
+<p>Shape an EPIC and its plan, then have a lean agent team deliver it.</p>
+</li>
+<li>
+<p>Review a change before its pull request.</p>
+</li>
+<li>
+<p>Write UI tests, or make a slow test suite quicker.</p>
+</li>
+<li>
+<p>Ship a service and cut a release.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="install"><a class="anchor" href="#install"></a>Install</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Also needs <a href="../meaningfy-core/index.html" class="xref page"><code>meaningfy-core</code></a>, <a href="../meaningfy-architecture/index.html" class="xref page"><code>meaningfy-architecture</code></a>.</p>
+</div>
+<div class="paragraph">
+<p>First check that Node is on <code>PATH</code> (<code>node --version</code>): the hooks of <code>meaningfy-core</code> run on it, and without it they do not run. 23.6 or later covers every bundle.</p>
+</div>
+<div class="paragraph">
+<p>In Claude Code:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>/plugin marketplace add meaningfy-ws/skillery#releases
+/plugin install meaningfy-core@meaningfy-skillery
+/plugin install meaningfy-architecture@meaningfy-skillery
+/plugin install meaningfy-building@meaningfy-skillery</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The <code>npx</code> commands below are typed in a terminal and need Node 22.20 or later (npm <code>engines</code>); <code>DO_NOT_TRACK=1</code> is POSIX-shell syntax, so in PowerShell set the variable first.</p>
+</div>
+<div class="sect2">
+<h3 id="external-dependencies"><a class="anchor" href="#external-dependencies"></a>External dependencies</h3>
+<div class="sect3">
+<h4 id="required"><a class="anchor" href="#required"></a>Required</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ponytail</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">laziness/YAGNI discipline</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">plugin marketplace</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>stream-coding</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">doc-first method</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">plugin / repo skill</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>OpenSpec</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>@fission-ai/openspec</code>, the spine engine + <code>/openspec-*</code> skills</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>npm i -g @fission-ai/openspec@2.4.2</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>agent-rules-books/meaningfy-building</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">book rule sets from Meaningfy&#8217;s fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill refactoring working-effectively-with-legacy-code a-philosophy-of-software-design clean-architecture --agent claude-code --global --yes</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="optional"><a class="anchor" href="#optional"></a>Optional</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>code-review</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">read-only PR-review <em>runner</em></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/plugin install code-review@claude-plugins-official</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>beartype</strong> (optional)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional run-time check of a package&#8217;s type hints, <code>make beartype-tests</code>; MIT, <a href="https://github.com/beartype/beartype">beartype/beartype</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none to install; <code>make beartype-tests</code> fetches it with <code>uv run --with</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect3">
+<h4 id="installed-by-a-projects-own-commands"><a class="anchor" href="#installed-by-a-projects-own-commands"></a>Installed by a project&#8217;s own commands</h4>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Semgrep</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the static-rule engine that runs the Meaningfy rules of <code>quality/semgrep/</code>; LGPL-2.1, <a href="https://github.com/semgrep/semgrep">semgrep/semgrep</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pip, from <code>requirements-quality.txt</code> (skillery) or <code>make quality-tools</code> (a project)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ls-lint</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the file-name linter behind <code>quality/ls-lint/</code>; MIT, <a href="https://github.com/loeffel-io/ls-lint">loeffel-io/ls-lint</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the release binary on PATH (skillery, by hand) or <code>make quality-tools</code> (a project, checked against <code>scripts/quality/tools.sha256</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>checkmake</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Makefile linter behind <code>quality/checkmake/</code>; MIT, <a href="https://github.com/checkmake/checkmake">checkmake/checkmake</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the release binary on PATH (skillery, by hand) or <code>make quality-tools</code> (a project, checked against <code>scripts/quality/tools.sha256</code>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Hypothesis</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the property-based testing library of the tester and, from stage 3 of <code>harden-checks-and-tests</code>, of <code>tests/test_quality_properties.py</code>; MPL-2.0, <a href="https://github.com/HypothesisWorks/hypothesis">HypothesisWorks/hypothesis</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pip, from <code>requirements-quality.txt</code> (skillery) or the project&#8217;s <code>test</code> group</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>fermut</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the mutation testing tool of <code>make mutate-changed</code>, run by the tester in Critical projects; MIT OR Apache-2.0, <a href="https://github.com/KovantAI/fermut">KovantAI/fermut</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pip, from <code>requirements-quality.txt</code> (skillery); a project&#8217;s <code>make mutate-changed</code> fetches it with <code>uv run --with</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Schemathesis</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">contract-driven API tests from an OpenAPI schema, used by the tester; MIT, <a href="https://github.com/schemathesis/schemathesis">schemathesis/schemathesis</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pip, in the project&#8217;s <code>test</code> group</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect2">
+<h3 id="external-skills-of-the-bundles-it-needs"><a class="anchor" href="#external-skills-of-the-bundles-it-needs"></a>External skills of the bundles it needs</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Dependency</th>
+<th class="tableblock halign-left valign-top">What it is</th>
+<th class="tableblock halign-left valign-top">Install</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>agent-rules-books/meaningfy-architecture</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">book rule sets from Meaningfy&#8217;s fork of ciembor/agent-rules-books, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/agent-rules-books#893a88a6fce3a80c565bf39ac65021b43a8b2990 --skill domain-driven-design designing-data-intensive-applications patterns-of-enterprise-application-architecture release-it --agent claude-code --global --yes</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>wondel-ai-skills/meaningfy-core</strong></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">technical-documentation from Meaningfy&#8217;s fork of wondelai/skills, routed by skill-orchestration with Meaningfy&#8217;s overrides</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="prerequisites"><a class="anchor" href="#prerequisites"></a>Prerequisites</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Requires <code>meaningfy-architecture</code>. OpenSpec needs Node 22.20 or later (npm <code>engines</code>). Install these once on your machine, after the plugins above, then run the <code>npx</code> commands of the tables above.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>ponytail</strong>, in Claude Code:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">/plugin marketplace add DietrichGebert/ponytail
+/plugin install ponytail@ponytail</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>OpenSpec</strong>, the spine engine (<code>/openspec-*</code> skills), in a terminal:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">npm i -g @fission-ai/openspec@2.4.2</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>stream-coding</strong>, in a terminal:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">git clone https://github.com/frmoretto/stream-coding /tmp/stream-coding
+mkdir -p ~/.claude/skills/stream-coding
+cp /tmp/stream-coding/SKILL.md ~/.claude/skills/stream-coding/SKILL.md   # adjust the source path if the repo's layout differs</code></pre>
+</div>
+</div>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Then take the path that fits your repository.</p>
+</div>
+<div class="sect2">
+<h3 id="a-new-repository"><a class="anchor" href="#a-new-repository"></a>A new repository</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Open Claude Code in an empty folder and say what you are building. <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a> interviews you, shows the plan, waits for your yes and scaffolds the repository, with <code>AGENTS.md</code>, <code>CLAUDE.md</code>, <code>openspec/</code> and the <code>meaningfy</code> schema (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/spine-projection.md">what gets projected</a>). A Script-tier skeleton gets no <code>openspec/</code>, so steps 3 and 4 do not apply to it.</p>
+</li>
+<li>
+<p>In a terminal, in the new folder, run <code>make install</code>, then <code>make check-all</code>. The repository uses <a href="https://docs.astral.sh/uv/getting-started/installation/">uv</a>; if it was not installed when scaffolding, install it and run <code>make lock</code> first.</p>
+</li>
+<li>
+<p>Register the spine commands:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Check: run <code>/openspec-propose</code> in Claude Code. It should prompt you for a change description rather than say the command is unknown.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="an-existing-repository"><a class="anchor" href="#an-existing-repository"></a>An existing repository</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Open Claude Code in the repository and ask for <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a>, for example <em>"project the spine / set up openspec here"</em>. It <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/modernizing-existing-projects.md">modernises the repository</a> as a shaped change that you approve before any of it lands, assessing first with a dry run that writes nothing. While the change is applied, run <code>make check-all</code> after each commit and do not go on while it is red.</p>
+</li>
+<li>
+<p>Once <code>openspec/</code> is there, register the spine commands:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p>Check: run <code>/openspec-propose</code> in Claude Code, as above.</p>
+</li>
+</ol>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="verify"><a class="anchor" href="#verify"></a>Verify</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>After every command above, verify the install: <a href="../../environment/setup.html#step-6-verify" class="xref page"><code>setup.md</code>, Step 6</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="first-use"><a class="anchor" href="#first-use"></a>First use</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>For a new repository, open a session in an empty folder and say what you are building; <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a> interviews you and scaffolds it. For work in an existing repository that has the spine, start the planner and give it your seeds; it asks its questions directly:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>claude --agent meaningfy-building:epic-planner</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>To hand the gated plan over, start the team lead in the repository and name the change whose plan passed the clarity gate (its <code>evidence/clarity-gate.md</code> records a pass), for example <code>run this epic: &lt;change-id&gt;</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>claude --agent meaningfy-building:team-lead</pre>
+</div>
+</div>
+<div class="paragraph">
+<p>By default the lead commits, pushes, opens the pull request and merges without asking; you can withdraw that for one named EPIC (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority">authority</a>). One session runs one stage: the stage&#8217;s merge ends the session, the lead writes the line to start a fresh one with, and after the last stage a fresh session runs the close.</p>
+</div>
+<div class="paragraph">
+<p>To release, start the release manager and say what to release or hotfix, for example <code>cut a release</code>:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre>claude --agent meaningfy-building:release-manager</pre>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="worked-examples"><a class="anchor" href="#worked-examples"></a>Worked examples</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>In a Claude Code session, type the sentence with your own facts.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">To</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">What happens</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stand up a repository</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>A REST API for order processing, on PostgreSQL, that we deploy.</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a> interviews you, you confirm, and it scaffolds the layout, tests, agent files, <code>openspec/</code>, docs and CI.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Say what a product must do</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Our clerks lose track of requests; show me.</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a> asks one round of questions, reads it back, waits for your go, then shows screens on example data one at a time, as <a href="#prototype-medium">static pages or React</a>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shape an EPIC</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">to the planner: <code>the lint should flag a skill over 24 KB</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> asks its questions in rounds, capped by appetite, writes the proposal, then derives, attacks and gates the plan, and closes with one decision round.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deliver it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">to the team lead: <code>run this epic: &lt;change-id&gt;</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a> prepares one stage, briefs builders, checks their reports and merges its pull request; the merge ends the session, and you start a fresh one for the next stage.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review before a pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>pre-PR review</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a> reviews the change through its lenses.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Write a UI test</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>write a UI test: a user logs in, then filters the list of orders by status</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ui-testing/SKILL.md"><code>ui-testing</code></a> writes the scenario and its test, with stable selectors, no fixed waits and an accessibility check.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Speed up a slow test suite</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>our tests take too long</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a> measures, maps tests to scenarios and proposes; you decide what lands.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ship a service</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>how do we deploy this repo</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> sets the release job that pushes an image and the deploy request in <code>infrastructure-stacks</code>.</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>To build an application on Appsmith, NocoDB and n8n, follow <a href="low-code.html" class="xref page">build a low-code application</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="prototype-medium"><a class="anchor" href="#prototype-medium"></a>Prototype screens: static pages or React</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a> can show the screens in two media. When the project has no <code>prototype/</code> folder yet, it asks which one in its round of questions, before the first screen, and recommends static pages.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top"></th>
+<th class="tableblock halign-left valign-top">Static pages</th>
+<th class="tableblock halign-left valign-top">React</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Choose it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">to see and change screens quickly</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">when the screens must run against a real backend, or the code is to be kept</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">To see the first screen</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">open <code>prototype/index.html</code> in a browser; no package, build step or server</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">packages are installed and a development server is started first</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>In both, the rows on a screen come from the model&#8217;s example instances, never from typed text. For a static page, a script writes them to <code>prototype/data.js</code>, using LinkML from the project&#8217;s <code>uv</code> environment. After a change, reload the page.</p>
+</div>
+<div class="paragraph">
+<p><strong>The browser test of a static prototype.</strong> After you have seen the first screen, the agent says what it will install, then installs it once: the test&#8217;s packages and Chromium. The test needs Node 22.13 or later. It runs after the first screen and after every change, and a screen is ready only when it passes. If Node or the install is missing, you can still view the page, but the agent reports the screen as untested and nothing is promoted.</p>
+</div>
+<div class="paragraph">
+<p><code>prototype/</code> holds one medium. To change it, the agent asks you first, commits the old prototype and rebuilds the approved screens. A seed names the medium used.</p>
+</div>
+<div class="paragraph">
+<p>When you promote a prototype, the agent pushes the tag <code>prototype/&lt;change id&gt;</code> on its commit, so you can still find the approved prototype after a squash merge. The seed names the commit and the tag.</p>
+</div>
+<div class="paragraph">
+<p>Static pages are new, and <code>product-discovery</code> is experimental. Known limits:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The test can miss a value typed into the page outside a data row, and it misses any screen that was given no test.</p>
+</li>
+<li>
+<p>The check for typed rows empties lists of data only, and Windows line endings in <code>data.js</code> may break it.</p>
+</li>
+<li>
+<p>A static page can be mistaken for a working product. It has no backend.</p>
+</li>
+<li>
+<p>The skill does not say to delete the old <code>prototype/</code> before a change of medium copies in the new one. Ask the agent to delete it once it is committed.</p>
+</li>
+<li>
+<p>In the last trial, on one small example with an agent playing the user, the work ran from the first message to a built application, but the trial did not pass: questions came again, and <a href="architecture-records.html" class="xref page">architecture records</a> were missing. No business user has tried it yet.</p>
+</li>
+<li>
+<p>The agent may repeat a question: about something you already told it, a point you confirmed, or a choice you accepted with a screen. If nothing in it is new, say that it is settled and repeat your answer, because the agent may have no record of it.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="skills"><a class="anchor" href="#skills"></a>Skills</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A <strong>typed only</strong> skill runs when you type its name; the agent never starts it on its own.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Skill</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+<th class="tableblock halign-left valign-top">Typed only</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/development-style/SKILL.md"><code>development-style</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use to choose a repository&#8217;s development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/platform-realisation/SKILL.md"><code>platform-realisation</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shape an EPIC from human seeds, then derive its clarity-gated PLAN (design and tasks), Shape-Up style.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a gated PLAN is ready to be delivered by a lean agent team, or when asked how that delivery runs: 'run this epic', 'who does what in the stage loop', 'acceptance demo'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-portfolio-review/SKILL.md"><code>epic-portfolio-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review all open EPICs of a spine repo together against a facts report, group them into clusters, and apply the owner decision on merges and deferrals.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/session-retrospective/SKILL.md"><code>session-retrospective</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use this skill after an EPIC is archived, or before a decision about delivery cost or process (for example how much testing a stage deserves), to review where agent-session time and money actually went: run the digest and report scripts over the CLI&#8217;s local transcripts, then read the signals and the rounds table instead of guessing.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Steward the living specs after an EPIC is authored: archive completed changes, merge spec deltas into specs/, groom the durable store.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quality gate for specifications before they drive implementation.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Write BDD Gherkin feature files and fabricate test data from a specification.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Meaningfy pre-PR review: its modes, lenses and dispatch contract, and a catalogue-complete procedure over the cosmic-python region each lens owns.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stage-check/SKILL.md"><code>stage-check</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when checking a finished delivery stage or briefing its checker: 'check this stage against its briefs', 'four-eyes pass', 'stage verdict'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Clean Architecture and Cosmic Python guidance for layered, well-tested Python systems.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/design-by-contract/SKILL.md"><code>design-by-contract</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a task names an INV- row or a port, or its fake, and a Python contract must be placed or kept: 'add a postcondition for INV-3', 'where does this invariant live', 'a fake returns the wrong object, which contract catches it', 'an adapter adds a precondition'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-suite-care/SKILL.md"><code>test-suite-care</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when a test suite has grown slow or large and must shrink without losing a specified feature: 'our tests take too long', 'which tests can we drop'.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ui-testing/SKILL.md"><code>ui-testing</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use when you write, fix or review UI, end-to-end, Cypress or Playwright tests: 'write a Playwright test for the login page', flaky waits, accessibility checks.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Scaffold or modernise a Meaningfy-standard repo and project the spine into it: uv, cosmic-python layers, TDD and BDD tests, AGENTS.md, openspec, CI and docs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use to choose or change a project&#8217;s assurance tier (Script, Standard, Critical) and its quality-profile.toml: which checks block, report or are off.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Continuous Delivery for Meaningfy application repos: the deploy request and release standard.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The Meaningfy release lifecycle: semantic versioning, GitFlow release and hotfix branches, changelog and release notes, PyPI Trusted Publishing.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="agents"><a class="anchor" href="#agents"></a>Agents</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Agent</th>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">What it does</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/epic-planner.md"><code>epic-planner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Vasile the planner runs two kinds of session: a shaping session turns the person&#8217;s seeds into an EPIC, then its clarity-gated PLAN (≥9/10), as an OpenSpec change; a portfolio review, a session of its own, reads all open EPICs against the facts and applies the person&#8217;s merge and deferral decisions.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/team-lead.md"><code>team-lead</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Radu the team lead delivers a gated PLAN with a lean agent team: runs the epic session, briefs the workers, checks each stage.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/implementer.md"><code>implementer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Ionut the implementer implements one task of an OpenSpec change, or a bundle of small tasks, as tested production code, test-first.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/code-reviewer.md"><code>code-reviewer</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mircea the reviewer reviews a change through one review lens (correctness, design or security) and reports prioritised findings; read-only.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/verifier.md"><code>verifier</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Paula the verifier checks one finished stage of an OpenSpec change against its briefs, decisions and spec scenarios; read-only.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/plan-attacker.md"><code>plan-attacker</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lazar the plan attacker attacks one PLAN as the planner&#8217;s opponent and reports counterexamples; read-only.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/gate-runner.md"><code>gate-runner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Dorin the gate runner reads one PLAN as the independent reader, scores it against the clarity gate and reports the gaps; read-only.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/release-manager.md"><code>release-manager</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Nelu the release manager cuts a release: chooses the version, prepares the changelog, runs the release or hotfix branch and publish steps.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="workflows"><a class="anchor" href="#workflows"></a>Workflows</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Workflow</th>
+<th class="tableblock halign-left valign-top">Skill</th>
+<th class="tableblock halign-left valign-top">Lead</th>
+<th class="tableblock halign-left valign-top">Phases</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EPIC shaping</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-planner</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">explore → variants → decide → propose → design → revise</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">EPIC delivery</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>team-lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">ready → apply → accept → archive</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>release-manager</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">branch → bump → validate → merge → publish → back-merge</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="way-of-working"><a class="anchor" href="#way-of-working"></a>Way of working</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>One EPIC at a time, on the <a href="../../practice/ai-coding/build-lifecycle.html" class="xref page">build lifecycle</a>:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Say what it must do</strong> (optional). <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a> turns a product talk into a clickable prototype and a seed. It is experimental.</p>
+</li>
+<li>
+<p><strong>Shape</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/epic-planner.md"><code>epic-planner</code></a>: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a> writes the EPIC and its plan, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> the scenarios, and <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a> scores the plan.</p>
+</li>
+<li>
+<p><strong>Deliver</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/team-lead.md"><code>team-lead</code></a>, following <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>: builders write tested code on <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a>, then each stage is reviewed (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a>) and checked (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/stage-check/SKILL.md"><code>stage-check</code></a>) as the appetite sets (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json">review sets</a>).</p>
+</li>
+<li>
+<p><strong>Close</strong>: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a> archives the change into the living specs.</p>
+</li>
+<li>
+<p><strong>Release</strong> with <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/agents/release-manager.md"><code>release-manager</code></a> and <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The build loop, step by step, with its OpenSpec verbs (full map in <a href="../../development/workflows.html" class="xref page">workflows</a>):</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+<col style="width: 25%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">#</th>
+<th class="tableblock halign-left valign-top">Step</th>
+<th class="tableblock halign-left valign-top">OpenSpec verb</th>
+<th class="tableblock halign-left valign-top">Driven by</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gather seeds + elicit (incl. test-scenario interview)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>explore</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>epic-planner</strong> lead (asks you in the session) ◦ <code>epic-planning</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shape the EPIC (= <code>proposal.md</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>propose</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>epic-planner</strong> lead ◦ <code>epic-planning</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Derive the PLAN (<code>design.md</code> + <code>tasks.md</code>) <strong>+ author <code>.feature</code> scenarios</strong> (design-phase artifact)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>epic-planner</strong> lead ◦ <code>epic-planning</code> <strong>+ <code>bdd-gherkin</code></strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gate the PLAN (≥9/10, <strong>incl. scenario coverage</strong>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>clarity-gate</code> skill</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Deliver stage by stage: <strong>step definitions + code</strong> (TDD, layered), review and check scaled to the appetite, the lead commits</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>apply</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-delivery</code> (the lead) → <strong>implementer</strong> agent ◦ <code>cosmic-python</code> + <code>test-driven-development</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Review lenses, dispatched within each stage of step 5 (not a separate later step)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>verify</code> (opt-in, enabled with <code>openspec config</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>code-reviewer</strong> agent ◦ <code>meaningfy-code-review</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Acceptance demo (per EPIC, when it delivers or changes a use case), then merge deltas into the living specs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>sync</code> / <code>archive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>epic-delivery</code> + <code>spec-stewardship</code> skill</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>BDD scenario authoring is a <strong>design-phase</strong> activity (the <code>.feature</code> files are a PLAN artifact the clarity gate scores for coverage); at implement time the builder writes the <strong>step definitions</strong> and adds the scenarios the PLAN lists for its task, changing no existing one.</p>
+</div>
+<div class="paragraph">
+<p><strong>Runbooks and playbooks:</strong> <a href="../../practice/ai-coding/openspec-runbook.html" class="xref page">the OpenSpec runbook</a>, <a href="../../practice/ai-coding/working-with-agents.html" class="xref page">working with agents</a>, <a href="../../practice/ai-coding/dod-quality-gates.html" class="xref page">the quality gates</a>, <a href="../../practice/ai-coding/test-suite-audit.html" class="xref page">auditing a slow test suite</a>, and by role: <a href="../../practice/ai-coding/playbooks/developer.html" class="xref page">Developer</a>, <a href="../../practice/ai-coding/playbooks/work-shaper.html" class="xref page">Work Shaper</a>, <a href="../../practice/ai-coding/playbooks/solution-builder.html" class="xref page">Solution Builder</a>, <a href="../../practice/ai-coding/playbooks/solution-shipper.html" class="xref page">Solution Shipper</a>. To move an existing project to the 5.x setup, follow <a href="../../development/upgrading-to-5.html" class="xref page">upgrading to 5</a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Project checks:</strong> <a href="conformance-and-drift.html" class="xref page">conformance and drift</a> · <a href="architecture-records.html" class="xref page">architecture records</a>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-spine-a-capability-not-a-bundle"><a class="anchor" href="#the-spine-a-capability-not-a-bundle"></a>The spine: a capability, not a bundle</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <strong>spine</strong> (<em>the durable, traceable spec backbone</em>) is <strong>not</strong> a marketplace bundle you install. It is two things working together:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>A capability</strong>: the lifecycle-driving skills, all shipped in this bundle: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a> and <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a>.</p>
+</li>
+<li>
+<p><strong>Projected assets</strong>: the live OpenSpec instance, the forked <code>meaningfy</code> schema (under <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec"><code>openspec/</code></a>) and the <a href="../../development/spine.html" class="xref page">spine conventions</a>. The <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/SKILL.md"><code>project-setup</code></a> skill projects them into a target repository; they are not installed as a skill.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>So: install <code>meaningfy-building</code> to get the skills; run <code>project-setup</code> to lay the spine assets into your repository. There is no <code>meaningfy-spine</code> plugin.</p>
+</div>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="../meaningfy-architecture/index.html">meaningfy-architecture</a></span>
+  <span class="next"><a href="architecture-records.html">Keep and check a project&#8217;s architecture records</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../../_/js/site.js" data-ui-root-path="../../../_"></script>
+<script async src="../../../_/js/vendor/highlight.js"></script>
+<script src="../../../_/js/vendor/lunr.js"></script>
+<script src="../../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../../.." data-snippet-length="250" data-stylesheet="../../../_/css/search.css"></script>
+<script async src="../../../search-index.js"></script>
+  </body>
+</html>

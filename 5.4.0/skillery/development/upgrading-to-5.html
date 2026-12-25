@@ -1,0 +1,1700 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Upgrade a project to the 5.x setup :: Skillery</title>
+    <link rel="prev" href="token-economy.html">
+    <link rel="next" href="use-case-gap-map.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Technical</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/low-code.html">Build a low-code application with the agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Business and operations</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-sales/sales-agent.html">sales-agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/vault-assistant/vault-assistant.html">vault-assistant</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/engineering-standards/index.html">Engineering standards</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="epic-change-memory-mapping.html">EPIC ↔ change, seeds, and the memory/orientation decision</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-case-gap-map.html">Use case gap map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/catalogue-map.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../use-cases/index.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Skillery</a></li>
+    <li><a href="index.html">Skills and Agents Development Method</a></li>
+    <li><a href="upgrading-to-5.html">Upgrade a project to the 5.x setup</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">Upgrade a project to the 5.x setup</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>How to bring a project that <code>project-setup</code> scaffolded or maintained under 2.x, 3.x or 4.x to the
+5.x setup. It has two tiers:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p><strong><a href="#tier-1-minimal-and-necessary">Tier 1, minimal and necessary</a>:</strong> what makes the setup work and
+keeps the gates, <code>make check-setup</code> and CI from failing.</p>
+</li>
+<li>
+<p><strong>Tier 2, the <a href="#optional">optional elements</a>:</strong> what brings the project to the full 5.x
+scaffold.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p><a href="#the-5-x-end-state-element-by-element">The end state</a> says what each element brings. Tiers and the
+end state are for product and library repositories; a doc-only repository follows
+<a href="#doc-only-repositories">its own steps</a>.</p>
+</div>
+<div class="paragraph">
+<p>The skillery repository itself adopts the architecture and its checks, not the Standard tier, because
+the other checks were written for product code. It therefore has no <code>quality-profile.toml</code>, no
+<code>QUALITY_VERSION</code> pin and no layering or Semgrep check, and it has not moved to <code>uv_build</code>.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="before-you-start"><a class="anchor" href="#before-you-start"></a>Before you start</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>You need:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>a skillery checkout at <code>v5.0.0</code> or later (<code>&lt;skillery&gt;</code> below);</p>
+</li>
+<li>
+<p><code>make</code>, <code>uv</code>, <code>curl</code>, Python 3.11 or later and network access;</p>
+</li>
+<li>
+<p>the current plugins:
+<code>claude plugin marketplace update meaningfy-skillery</code>, then
+<code>claude plugin update &lt;bundle&gt;@meaningfy-skillery</code> for each bundle you have;</p>
+</li>
+<li>
+<p>a feature branch in the project.</p>
+</li>
+</ul>
+</div>
+<div class="sect2">
+<h3 id="find-your-starting-line"><a class="anchor" href="#find-your-starting-line"></a>Find your starting line</h3>
+<div class="paragraph">
+<p><code>QUALITY_VERSION</code> in the <code>Makefile</code> names the release whose shared checks the project runs. Without
+it, nothing in the project records which release scaffolded it, and <code>make check-setup</code> does not work
+it out. These traces narrow it down:</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">You find</th>
+<th class="tableblock halign-left valign-top">The project was scaffolded</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>CLAUDE.md</code> is a symlink to <code>AGENTS.md</code>, and there is no <code>openspec/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 2.3.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AGENTS.md</code> is a symlink to <code>CLAUDE.md</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">from 2.3.0, before 3.1.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">dependencies are managed by Poetry</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 3.15.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no <code>QUALITY_VERSION</code> pin</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 3.15.0, or it never adopted the shared checks</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AGENTS.md</code> marked <code>meaningfy-template-version: 3.0.0</code> / <code>3.1.0</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 3.22.0 / from 3.22.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no <code>OPENSPEC_VERSION</code> pin</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 3.23.0</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no <code>quality-profile.toml</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 4.5.0</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>A trace that someone changed by hand since then misleads. If in doubt, start at <a href="#from-2-x">2.x</a>.</p>
+</div>
+<div class="paragraph">
+<p><strong>Before 2.5.0</strong> (from the git history; there are no release tags for 2.0 to 2.2 or 2.4):
+<code>project-setup</code> first shipped in 2.0.0. It kept the agent instructions in <code>AGENTS.md</code>, with
+<code>CLAUDE.md</code> a link to it, and tracked work in <code>.claude/memory/epics/</code>, with no <code>openspec/</code>. By 2.3.0
+the link pointed the other way, and a new project got <code>openspec/</code>, a security policy, a release
+workflow and a deploy placeholder. A project scaffolded at 2.3.0 and one at 2.5.1 got the same files.
+The 2.x steps below cover all of them.</p>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="tier-1-minimal-and-necessary"><a class="anchor" href="#tier-1-minimal-and-necessary"></a>Tier 1: minimal and necessary</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Start at your line and go on downwards: <a href="#from-2-x">2.x</a>, then <a href="#from-3-x">3.x</a>, then
+<a href="#from-4-x">4.x</a>, which every project finishes with. Skip a step whose "if" does not apply.</p>
+</div>
+<div class="sect2">
+<h3 id="the-three-breaking-changes-of-5-0-0"><a class="anchor" href="#the-three-breaking-changes-of-5-0-0"></a>The three breaking changes of 5.0.0</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Change</th>
+<th class="tableblock halign-left valign-top">What breaks</th>
+<th class="tableblock halign-left valign-top">Where you fix it</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Architecture records; the page and ADRs (architecture decision records) move to <code>architecture/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-records</code> fails when a record says something exists and its file is missing, or when nobody listed has read the architecture page since the records changed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#from-4-x">4.x step 3</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use case form</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-specs</code> now fails a badly formed use case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#from-4-x">4.x step 6</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">One roadmap page, <code>docs/development/roadmap.html</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>--format</code> option is gone, the Markdown roadmap is no longer written, and an older branch gets a merge conflict on it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="#from-4-x">4.x step 7</a></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="from-2-x"><a class="anchor" href="#from-2-x"></a>From 2.x</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>If <code>AGENTS.md</code> or <code>CLAUDE.md</code> is a symlink,</strong> make both regular files: move the content into
+<code>AGENTS.md</code> and reduce <code>CLAUDE.md</code> to a pointer with the line <code>@AGENTS.md</code>.
+Passed when this exits 0:</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">test ! -L AGENTS.md &amp;&amp; test ! -L CLAUDE.md &amp;&amp; grep -qx '@AGENTS.md' CLAUDE.md</code></pre>
+</div>
+</div>
+</li>
+<li>
+<p><strong>If <code>.claude/memory/epics/</code> exists,</strong> move work in flight to <code>openspec/changes/</code> and kept
+requirements to <code>openspec/specs/</code>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/modernizing-existing-projects.md#2-plan-least-risk-first">order of a modernisation</a>).
+Passed when the folder is gone.</p>
+</li>
+<li>
+<p><strong>Install from the <code>releases</code> branch.</strong> Re-add a marketplace that points anywhere else:
+<code>/plugin marketplace remove meaningfy-skillery</code>,
+<code>/plugin marketplace add meaningfy-ws/skillery#releases</code>, then install <code>meaningfy-core</code>,
+<code>meaningfy-building</code> and <code>meaningfy-architecture</code>. The <a href="../environment/opencode-retired.html" class="xref page">retired second CLI</a> has not been supported since 3.25.0.
+Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
+</li>
+<li>
+<p>Continue with <a href="#from-3-x">3.x</a>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="from-3-x"><a class="anchor" href="#from-3-x"></a>From 3.x</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>If the project uses Poetry,</strong> move it to uv
+(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/config-files.md#migrating-an-existing-repos-pyprojecttoml">full instructions</a>):</p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>move the dependency tables into <code>[project]</code> and <code>[dependency-groups]</code>;</p>
+</li>
+<li>
+<p>set <code>[build-system]</code> to <code>uv_build</code>, and add <code>[tool.uv.build-backend]</code> with <code>module-name</code> and
+<code>module-root = ""</code>;</p>
+</li>
+<li>
+<p>delete <code>[tool.poetry]</code> and <code>poetry.lock</code>, then run <code>uv lock</code>;</p>
+</li>
+<li>
+<p>switch your <code>Makefile</code>, CI and <code>Dockerfile</code> to uv, using the
+<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates">templates</a>; running the scaffold again does not
+change files you already have.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The same instructions move tool settings out of <code>pyproject.toml</code> and code out of <code>src/</code>.
+Passed when <code>make install</code> succeeds.</p>
+</div>
+</li>
+<li>
+<p><strong>If the layer rules in <code>.importlinter</code> name a module that no longer exists,</strong> fix them; the check
+now refuses such a rule. Every import you allow as an exception needs a decision id (<code>DEC-n</code>,
+<code>D-n</code> or <code>ADR-n</code>) in a comment on the line above. Passed when <code>make check-architecture</code> succeeds.</p>
+</li>
+<li>
+<p><strong>If <code>AGENTS.md</code> is over 12,000 characters,</strong> cut it. Passed when <code>make check-bindings</code> succeeds.</p>
+</li>
+<li>
+<p><strong>If the project has its own workflows in <code>docs/navigator/</code>,</strong> update them: <code>build-tier</code> is now
+<code>epic-delivery</code>; the phase <code>verify</code> is <code>accept</code> and the gate <code>validate</code> is <code>full-gates</code>; delivery no
+longer has the phases <code>shape</code>, <code>plan</code> and <code>exploratory</code>; a command gate only triggers, so make it a
+<code>check</code> gate if it must block. The navigator needs Node 23.6 or later, and since 4.1.0 it only
+guides unless you set <code>"mode": "strict"</code>. Passed when <code>/navigator validate</code> reports no error.</p>
+</li>
+<li>
+<p>Continue with <a href="#from-4-x">4.x</a>.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="from-4-x"><a class="anchor" href="#from-4-x"></a>From 4.x</h3>
+<div class="paragraph">
+<p>Every release up to 4.6.0 came before architecture records, so all of these projects move.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>See what is missing.</strong> From the project root, with the archetype and tier flags you used before
+(the tier defaults to <code>standard</code>):</p>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-bash hljs" data-lang="bash">bash &lt;skillery&gt;/skills/project-setup/scripts/scaffold.sh -p &lt;package&gt; -n "&lt;project name&gt;" --dry-run</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Passed when it lists what it would create and keep, and prints your <code>CHECKS</code> and <code>ADVISORY</code> lists.
+Keep those two lines.</p>
+</div>
+</li>
+<li>
+<p><strong>Add what is missing.</strong> Run the same command with <code>--skip-existing</code> in place of <code>--dry-run</code>. It
+writes the files you lack and changes none you have, so complete the <code>Makefile</code>, <code>pyproject.toml</code> and
+<code>.gitignore</code> by hand from the
+<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/root">templates</a>:</p>
+<div class="ulist">
+<ul>
+<li>
+<p>both parts of the <code>Makefile</code> headed "Shared checks", the settings and the targets, and whatever a
+copied target calls. If you have an older copy, replace both parts and keep your own values of
+<code>EXTRA_PACKAGES</code> and <code>SPARQL_BUILDER_PATHS</code>;</p>
+</li>
+<li>
+<p>the <code>install-lint</code> and <code>check-setup</code> targets;</p>
+</li>
+<li>
+<p>the <code>lint</code> dependency group, and <code>linkml==1.12.1</code> in <code>dev</code>, then <code>make lock</code>;</p>
+</li>
+<li>
+<p><code>.quality/</code> and <code>build/</code> in <code>.gitignore</code>.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Also copy <code>tools.sha256</code> from <code>templates/quality/</code> over the one in <code>scripts/quality/</code>: it holds the
+checksums of the tool versions the block names. Passed when <code>make install</code> succeeds.</p>
+</div>
+</li>
+<li>
+<p><strong>Move the records.</strong> Follow
+<a href="../bundles/meaningfy-building/architecture-records.html#move-an-existing-project" class="xref page">Move an existing project</a>, which ends in
+<a href="../bundles/meaningfy-building/architecture-records.html#switch-on-the-checks" class="xref page">Switch on the checks</a>. Steps 4 and 5 below add
+what those lists do not spell out; do them before their <code>make check-profile</code>.
+Passed when <code>make check-records</code> succeeds.</p>
+</li>
+<li>
+<p><strong>Meet the minimum settings</strong> your tier requires: strict type checking (<code>strict = True</code> in
+<code>mypy.ini</code>); at least 80 % test coverage (<code>fail_under = 80</code> in <code>.coveragerc</code> and
+<code>--cov-fail-under=80</code> in the <code>Makefile</code>); from Standard, a <code>layers</code> contract in <code>.importlinter</code>.
+Passed when <code>make check-profile</code> succeeds.</p>
+</li>
+<li>
+<p><strong>Give a reason for each silenced type error,</strong> written after it as <code>  # -- &lt;reason&gt;</code>.
+Passed when <code>make check-semgrep</code> succeeds (at Script it only reports).</p>
+</li>
+<li>
+<p><strong>Fix the use cases and name each change&#8217;s kind.</strong></p>
+<div class="ulist">
+<ul>
+<li>
+<p>Write use cases in <code>architecture/use-cases/&lt;name&gt;/spec.md</code>, list each in <code>use-cases.csv</code>, then
+run <code>make specs-project</code>. The form rules are under
+<a href="../bundles/meaningfy-building/architecture-records.html#check-the-use-case-files" class="xref page">Check the use case files</a>. A spec the table
+does not list stays in <code>openspec/specs/</code>.</p>
+</li>
+<li>
+<p>Add <code>## Kind</code> to each open <code>openspec/changes/&lt;id&gt;/proposal.md</code>: <code>architecture</code>, <code>modelling</code>,
+<code>development</code> or <code>general</code>. <code>make check-fit</code> uses it to say whether a development change edits
+the architecture (it warns at Standard and blocks at Critical). <code>make lint</code> does not check it,
+although the 4.5.0 changelog entry can be read that way: that check belongs to skillery itself.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>Passed when <code>make check-specs</code> succeeds.</p>
+</div>
+</li>
+<li>
+<p><strong>If the project has <code>openspec/roadmap.yaml</code>:</strong></p>
+<div class="olist loweralpha">
+<ol class="loweralpha" type="a">
+<li>
+<p>Update the skills and the <code>skillery-roadmap</code> generator together (see its
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tools/roadmap/README.md">README</a>).</p>
+</li>
+<li>
+<p>Delete <code>docs/development/roadmap.md</code>, and stop passing <code>--format</code>.</p>
+</li>
+<li>
+<p>Remove any <code>branch</code> typed in an EPIC entry, and an <code>appetite</code> there that the EPIC&#8217;s proposal
+also states.</p>
+</li>
+<li>
+<p>On a branch cut before this that merges <code>develop</code> and conflicts on the old page:
+<code>git rm docs/development/roadmap.md</code>, then <code>git commit</code>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Passed when <code>skillery-roadmap --repo .</code> exits 0 and writes <code>roadmap.html</code>.</p>
+</div>
+</li>
+<li>
+<p><strong>If your domain model is in <code>model/</code>,</strong> move it to <code>architecture/model/</code>, or set
+<code>MODEL_DIR=model</code> in the <code>Makefile</code>. Passed when <code>make check-models</code> succeeds.</p>
+</li>
+<li>
+<p><strong>Bring the pins up:</strong> <code>QUALITY_VERSION = v5.0.0</code> or later and <code>OPENSPEC_VERSION = 2.4.2</code> in the
+<code>Makefile</code>, then <a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>. Compare <code>AGENTS.md</code> with the
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">template</a>, then give it the
+line <code>&lt;!-- meaningfy-template-version: 3.1.0 --&gt;</code>
+(<a href="#what-changed-in-the-agents-md-template">what changed</a>). Passed when <code>make check-setup</code> is silent.</p>
+</li>
+<li>
+<p><strong>Give the documentation site its styling back.</strong> Up to 5.3.0 the scaffold wrote
+<code>docs/supplemental-ui/css/site.css</code>, which replaces the whole default stylesheet. With a scaffold
+later than 5.3.0, run <code>scaffold.sh</code> again with your usual <code>-p</code>, <code>-n</code> and archetype flags and
+<code>--skip-existing</code>: it adds <code>css/site-overrides.css</code> and <code>partials/head-meta.hbs</code>. If you already had
+a <code>head-meta.hbs</code>, add the template&#8217;s <code>&lt;link&gt;</code> line to it. Move your own rules from <code>site.css</code> to
+<code>site-overrides.css</code> and delete <code>site.css</code>. In <code>docs/antora.yml</code> and <code>architecture/antora.yml</code>, write
+<code>version: ~</code> without quotes: with them, every page address has a <code>~</code> folder in it. Links from
+outside to the old addresses then need changing. Passed when <code>make build-docs</code> succeeds and the site has
+its menu and page layout.</p>
+</li>
+<li>
+<p><strong>Set up Node 22 in your CI workflow,</strong> which running the scaffold again leaves as it was. Copy the
+step that does so, before <code>make validate-spine</code>, from the
+<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">template</a>.
+Passed when the spec check runs on your pull request.</p>
+</li>
+<li>
+<p><strong>Run the gates.</strong> Changing a check or a test on purpose needs a decision on record: name the
+files you changed in a commit message, on a line with a decision id such as <code>D-1</code>. Passed when
+<code>make check-all</code> succeeds and, on the pull request, the CI job <code>artefacts</code> is green.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="move-to-openspec-2-4-2"><a class="anchor" href="#move-to-openspec-2-4-2"></a>Move to OpenSpec 2.4.2</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>Raise the pin:</strong> set <code>OPENSPEC_VERSION = 2.4.2</code> in the <code>Makefile</code>. OpenSpec 2.4.2 needs Node
+22.20 or later.</p>
+</li>
+<li>
+<p><strong>Update the tool files:</strong> run <code>npx @fission-ai/openspec@2.4.2 update</code>, then read <code>git status</code>.
+With no tool folder it changes nothing. With the OpenSpec skills in <code>.claude/skills/</code>, it moves
+them to <code>.agents/skills/</code> and leaves links behind. Add <code>.agents/</code> to <code>.gitignore</code> if you keep
+these generated files out of git. An <code>openspec archive</code> that aborts now exits 1, not 0.</p>
+</li>
+<li>
+<p><strong>Use the new command names.</strong> OpenSpec 2.0.0 removed the <code>/opsx:</code> commands. Replace them
+wherever your own instructions and documents name them:</p>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Removed</th>
+<th class="tableblock halign-left valign-top">Now</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:explore</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-explore</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:propose</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-propose</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:apply</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-apply-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:archive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-archive-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:sync</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-sync-specs</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:new</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-new-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:continue</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-continue-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:ff</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-ff-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:verify</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-verify-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:bulk-archive</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-bulk-archive-change</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/opsx:onboard</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>/openspec-onboard</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The rows from <code>/opsx:new</code> on are outside the core profile: a project has them only if it chose more
+workflows than that profile.</p>
+</div>
+</li>
+<li>
+<p><strong>Shorten long requirements.</strong> Strict validation fails a requirement whose text, up to its
+first scenario, is over 500 characters. Check the specifications and the deltas of open changes.
+Split a long requirement without changing its rule, and keep <code>SHALL</code> or <code>MUST</code> on the first line
+of each part. If an open change modifies a requirement to which you add a scenario, add that
+scenario to its delta too. A specification written from a use case is changed in the use case,
+then with <code>make specs-project</code>.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>Passed when <code>make validate-spine</code> succeeds.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="what-changed-in-the-agents-md-template"><a class="anchor" href="#what-changed-in-the-agents-md-template"></a>What changed in the <code>AGENTS.md</code> template</h3>
+<div class="paragraph">
+<p><code>make check-setup</code> compares only the version number in the file, so compare the text too.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">From → to</th>
+<th class="tableblock halign-left valign-top">What changed</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">before 3.1.0 → 3.1.0 release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AGENTS.md</code> became the main instruction file and <code>CLAUDE.md</code> a pointer to it (version line still 3.0.0)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">version 3.0.0 → 3.1.0 (release 3.22.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">much shorter: it points to the owning skills instead of repeating their rules, and adds who runs which check and when, and how to use the code index</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">3.22.0 → 5.0.0 (version line stays 3.1.0)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the use cases are now the source of truth for requirements; second-CLI mentions dropped; lines for the assurance tier and UI tests; the model lives in <code>architecture/model/</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="doc-only-repositories"><a class="anchor" href="#doc-only-repositories"></a>Doc-only repositories</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A doc-only repository has no tier and no <code>quality-profile.toml</code>. On a pull request it checks the
+specifications and the instruction files, and runs no <code>artefacts</code> job.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>From the project root, run <code>scaffold.sh -p &lt;package&gt; -n "&lt;project name&gt;" -a doc-only --dry-run</code>,
+read the list, then run it again with <code>--skip-existing</code> instead of <code>--dry-run</code>. <code>-p</code> is required
+here too.</p>
+</li>
+<li>
+<p>If your architecture page or ADRs are under <code>docs/modules/ROOT/pages/</code>, move your text into
+<code>architecture/</code> and delete the old pages.</p>
+</li>
+<li>
+<p>If you have <code>openspec/roadmap.yaml</code>, do <a href="#from-4-x">4.x step 7</a>.</p>
+</li>
+<li>
+<p>If you have <code>docs/supplemental-ui/css/site.css</code>, do <a href="#from-4-x">4.x step 10</a> with <code>-a doc-only</code>.</p>
+</li>
+<li>
+<p>In your CI workflow, set up Node 22 before <code>make validate-spine</code>, as in <a href="#from-4-x">4.x step 11</a>.</p>
+</li>
+<li>
+<p>Set <code>QUALITY_VERSION = v5.0.0</code> and <code>OPENSPEC_VERSION = 2.4.2</code> in the <code>Makefile</code>,
+<a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>, and bring <code>AGENTS.md</code> up to the template.</p>
+</li>
+<li>
+<p>Passed when <code>make check-bindings</code>, <code>make validate-spine</code>, <code>make check-specs</code> and
+<code>make build-docs</code> each succeed.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p><strong>Up to 5.3.0, do not use <code>make check-all</code> or <code>make check-setup</code> as the done check here.</strong> A doc-only
+project&#8217;s <code>make check-all</code> asks for code checks that the project does not have, and
+<code>make check-setup</code> fails or reports code files as missing. Both are faults in the scaffold, not in
+your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again with <code>--skip-existing</code>, and set in your
+<code>Makefile</code> what its warnings name.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-5-x-end-state-element-by-element"><a class="anchor" href="#the-5-x-end-state-element-by-element"></a>The 5.x end state, element by element</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>As a project scaffolded by 5.0.0 has it. <strong>Value</strong> is what the element does for the project;
+<strong>Answers</strong> is the question it lets the team answer.</p>
+</div>
+<div class="sect2">
+<h3 id="necessary"><a class="anchor" href="#necessary"></a>Necessary</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Element</th>
+<th class="tableblock halign-left valign-top">Need</th>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Answers</th>
+<th class="tableblock halign-left valign-top">In place when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Code in top-level packages, no <code>src/</code> folder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">every standard command finds the code where it expects it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the code where the checks look for it?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>test ! -d src</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>AGENTS.md</code>, a <code>CLAUDE.md</code> pointer</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">agents read one set of instructions, kept short</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Are the instructions in one place and within their size limit?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-bindings</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Quality profile (<code>quality-profile.toml</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the chosen tier says which checks block, which only report and which are off</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the project really enforcing what its tier promises?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-profile</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Full local gate</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one command runs every required check before a pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is this work ready to hand over?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-all</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Lint</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">common mistakes and style breaks fail early</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the code clean?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make lint</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Type check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a value used as the wrong type fails before the code runs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Do the types hold together?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make typecheck</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tests with coverage</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a failing test, or less than 80 % coverage, blocks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does it work, and is enough of it tested?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make test</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Feature scenarios check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a behaviour scenario that nothing actually tests fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is every described behaviour tested?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-features</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Layering check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">code that reaches into a layer it should not fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the design still respected?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-architecture</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Shared code rules</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">known risky patterns, and silenced warnings without a reason, fail</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Has a known bad habit crept in?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-semgrep</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">File layout check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">catch-all files such as <code>utils.py</code> or <code>helpers.py</code>, and missing basic files, fail</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the project still easy to find your way in?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-layout</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Makefile</code> check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a missing standard command, or an overgrown one, fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does this project offer the same commands as the others?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-makefile</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Specifications (<code>openspec/</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">work is shaped and remembered in one place; a malformed specification fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is the written plan usable?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Architecture page, decisions and records</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a wrong record, or one that claims something that is not there, fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does the architecture description match what exists?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-records</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reading of the architecture page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">records who read the page; it cannot prove they did</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Has someone listed read it since it last changed?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make page-read</code>, then <code>make check-records</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use cases</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">requirements are written once; a badly formed use case, or a specification that drifted from it, fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Do the specifications still say what the use cases say?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-specs</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Domain model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary if you have a model</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">files generated from the model that are out of date fail</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does the code&#8217;s model match the agreed one?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-models</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Integrity check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">weakening a test or a check needs a recorded decision</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Did anyone quietly lower the bar?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-integrity</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CI job <code>artefacts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the architecture and record checks run on every pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Can this pull request be merged?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">green on the pull request</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Version pins</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the project runs a known release of the shared checks until you raise it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which release are we on, and are we behind?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-setup</code> reports no old pin</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Drift report</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary for the done check</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">lists what has fallen behind the current scaffold; never blocks</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What still differs from a new project?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-setup</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Roadmap page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary if you have a roadmap</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one page with every EPIC, its wave and its stages</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What is done, in progress, ready or waiting?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skillery-roadmap --repo .</code></p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p><code>CHECKS</code> in the <code>Makefile</code> must pass; <code>ADVISORY</code> only reports. No CI is set up at Script.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Tier</th>
+<th class="tableblock halign-left valign-top"><code>CHECKS</code></th>
+<th class="tableblock halign-left valign-top"><code>ADVISORY</code></th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Script</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lint typecheck check-bindings check-profile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>check-semgrep test</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Standard</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lint typecheck check-architecture check-bindings check-semgrep check-layout check-makefile validate-spine check-records check-specs check-models test check-features check-integrity check-profile</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>check-port-contracts check-fit</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Critical</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the Standard list plus <code>check-port-contracts check-fit</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">none</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>The <code>Makefile</code> also has <code>generate-models</code>, <code>records-rdf</code>, <code>specs-project</code>, <code>specs-absorb</code>,
+<code>records-flip</code>, <code>install-checks</code> and <code>check-artefacts</code>, which the elements above use.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="optional"><a class="anchor" href="#optional"></a>Optional</h3>
+<div class="paragraph">
+<p>None of these is needed to pass Tier 1.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+<col style="width: 20%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Element (how to add it)</th>
+<th class="tableblock halign-left valign-top">Need</th>
+<th class="tableblock halign-left valign-top">Value</th>
+<th class="tableblock halign-left valign-top">Answers</th>
+<th class="tableblock halign-left valign-top">In place when</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port contract check (copy the <code>check-port-contracts</code> target)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional; necessary at Critical</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a connection to the outside world whose stand-in and real version are not held to the same tests fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Can we trust the stand-ins our tests use?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-port-contracts</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Kind-of-change check (copy the <code>check-fit</code> target)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional; necessary at Critical</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a development change that also edits the architecture is flagged</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Did a routine change alter the design?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-fit</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Critical tier (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the two checks above block, and surviving mutants must be dealt with</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is this held to the standard a critical system needs?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-profile</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mutation testing (copy the <code>mutate-changed</code> target and its test helpers)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">shows changed lines that can be broken without any test noticing; blocks nothing</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Would the tests catch a mistake here?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make mutate-changed BASE=&lt;ref&gt; HEAD=&lt;ref&gt;</code> runs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Run-time type checks (copy the <code>beartype-tests</code> target)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a test that passes a value of the wrong type fails</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Are the declared types true when the code runs?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make beartype-tests</code> runs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">More <a href="../bundles/meaningfy-building/architecture-records.html#1-find-the-records" class="xref page">records</a>: stakeholders, nodes, contracts, risks, rules, use cases, screens</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the architecture page shows them, and wrong entries fail</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Who cares, where does it run, what is at risk?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-records</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="../bundles/meaningfy-building/architecture-records.html#4-query-the-records" class="xref page">Record queries</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">finds gaps across the records</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Which decision answers no need, which contract has no rule guarding it, which threat has no defence?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make records-rdf</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Layer rules generated from the component list (list each component&#8217;s package and dependencies, then <code>make architecture-derive OVERWRITE=1</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional; once a component is listed with a package, the layering check requires it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the layering rules follow the design and are never maintained twice</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Do the enforced rules still match the design?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-architecture</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="architecture-artefacts.html" class="xref page">Artefact registry</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one list of the architecture documents and what checks each</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Who confirms each one, and what checks it?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-artefacts</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use case pages on the docs site (copy the docs and docs-workflow <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates">templates</a>; copy all of them, or the site build fails)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one readable page per use case</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">What can the system do, for readers outside the code?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make build-docs</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/openspec-schema/meaningfy">proposal templates</a> (copy over <code>openspec/schemas/meaningfy/</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">new proposals ask for the kind of change, the success measure and the demo</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Why this change, and how will we know it worked?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Light CI job <code>lint</code> (from the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">CI template</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">about a minute of checks on every pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Is anything obviously broken?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">green on the pull request</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Gap rubric or coupling figures</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a sixteen-point <a href="../bundles/meaningfy-building/conformance-and-drift.html#2-report-drift-from-the-current-scaffold" class="xref page">rating of the setup</a>, or how much the packages depend on each other</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Where are the gaps, and where is the code tangled?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-setup RUBRIC=1</code> or <code>FAN=1</code> prints them</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Test queue (<code>scaffold.sh --test-queue</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">several test runs on one machine wait their turn instead of colliding, and unreliable tests are kept out of parallel runs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Can parallel work be tested without false failures?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make test</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">UI testing tool (<code>scaffold.sh --ui-tool</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the project is set up for tests that drive the user interface</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Does the interface still work for a user?</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make test-e2e</code></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="what-make-check-setup-does-not-detect"><a class="anchor" href="#what-make-check-setup-does-not-detect"></a>What <code>make check-setup</code> does not detect</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>It reports missing scaffold files, old pins, locally changed shared checks and a tier that is not
+being enforced. It never blocks. It does <strong>not</strong> compare:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>the commands in your <code>Makefile</code>;</p>
+</li>
+<li>
+<p>which checks you have listed as blocking or advisory, beyond an enforced check you left out;</p>
+</li>
+<li>
+<p>your CI workflows;</p>
+</li>
+<li>
+<p>the content of other files you already have, such as <code>pyproject.toml</code>, the docs site settings or
+the proposal templates.</p>
+</li>
+</ul>
+</div>
+<div class="paragraph">
+<p>So follow the lists above rather than waiting for a finding.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="am-i-done"><a class="anchor" href="#am-i-done"></a>Am I done?</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Check</th>
+<th class="tableblock halign-left valign-top">Passed when</th>
+<th class="tableblock halign-left valign-top">Need</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-all</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">it succeeds; put its result line in the pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-setup</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">no output</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">CI job <code>artefacts</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">green on the pull request</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary from Standard</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make build-docs</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">it succeeds, if the project has a docs site</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">necessary</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-setup RUBRIC=1</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">you have rated each point</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="token-economy.html">The token economy</a></span>
+  <span class="next"><a href="use-case-gap-map.html">Use case gap map</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="250" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>

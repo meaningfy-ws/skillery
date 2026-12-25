@@ -378,6 +378,9 @@
     <a class="nav-link" href="../development/langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
   </li>
   <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../development/lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
     <a class="nav-link" href="../development/lessons-loop.html">The lessons-learned → skill-evolution loop</a>
   </li>
   <li class="nav-item" data-depth="2">
@@ -683,7 +686,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>What you can ask for: when to use it, what you get and what to start. Install the bundle that is named first; <a href="../bundles/index.html" class="xref page">the bundle chooser</a> lists them.</p>
+<p>What you can ask for: when to use it, what you get and what to start. Install the bundle that is named first; <a href="../bundles/index.html" class="xref page">the bundle chooser</a> lists them. <em>Start</em> names the first agent that serves the use case, or else its first skill; the <a href="../development/use-case-gap-map.html" class="xref page">use case gap map</a> lists all of them. <code>partial</code> marks a use case that is only partly served today.</p>
 </div>
 </div>
 </div>
@@ -709,19 +712,19 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/programming-partner-and-team-lead/spec.md">Programming partner and team lead</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/programming-partner-and-team-lead/spec.md">Programming partner and team lead</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A piece of software work is to be shaped, built or reviewed</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The work is done through the Meaningfy SDLC steps and roles, following every Meaningfy convention</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-building:epic-planner</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/system-architect/spec.md">System architect</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/system-architect/spec.md">System architect</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A new system is to be designed</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The system has its use cases, architectural decisions and system diagrams before code is written</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-architecture:system-architect</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/conceptual-modeller-and-ontology-engineer/spec.md">Conceptual modeller and ontology engineer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/conceptual-modeller-and-ontology-engineer/spec.md">Conceptual modeller and ontology engineer</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A domain is to be modelled or a model to be evolved</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The domain has a model-driven, data-centric conceptual model, built with LLM assistance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-architecture:conceptual-modeller</code></p></td>
@@ -748,10 +751,10 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/devops-engineer/spec.md">DevOps engineer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/devops-engineer/spec.md">DevOps engineer</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Infrastructure needs building, a daily review is due, or an intervention is needed</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The infrastructure, CI/CD and monitoring follow the Meaningfy way, and every intervention is reviewed and recorded</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-devops:devops-engineer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-devops:devops-engineer</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -775,16 +778,16 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/negotiation-thinking-partner/spec.md">Negotiation thinking partner</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/negotiation-thinking-partner/spec.md">Negotiation thinking partner</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A difficult commercial or business situation arises</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The owner has a negotiation approach for the situation, grounded in named frameworks and stated in our own words</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the <code>skill-orchestration</code> skill of <code>meaningfy-core</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md">Content creation for LinkedIn and blogs</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md">Content creation for LinkedIn and blogs</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A LinkedIn post, blog article or other public text about Meaningfy&#8217;s work is due</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The text is published in the Meaningfy voice, fitted to its channel and audience</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>technical-writing</code> skill of <code>meaningfy-core</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>technical-writing</code> skill of <code>meaningfy-core</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -808,7 +811,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/graphic-designer/spec.md">Graphic designer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/graphic-designer/spec.md">Graphic designer</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A post, document, slide deck, brochure or offer needs a visual</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The visual exists in Meaningfy style, fitted to its purpose, in the requested tool</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
@@ -840,10 +843,10 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/advisory-engagement/spec.md">Advisory engagement</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/advisory-engagement/spec.md">Advisory engagement</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A client needs advice on a decision about their data, semantics or architecture</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The client has a decision package they can act on, framed for their executives</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>semantic-consulting-coach</code> skill of <code>meaningfy-consulting</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>semantic-consulting-coach</code> skill of <code>meaningfy-consulting</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -867,28 +870,28 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/sales-assistant/spec.md">Sales assistant</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/sales-assistant/spec.md">Sales assistant</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">An account needs attention, or the CRM needs grooming</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The CRM is groomed, each account&#8217;s history is current, and every outgoing email is customised in the predefined style</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-sales:sales-agent</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/proposals-and-formal-offers/spec.md">Proposals and formal offers</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/proposals-and-formal-offers/spec.md">Proposals and formal offers</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A client states requirements and asks for an offer</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A sendable proposal exists, a PDF in company style or a simpler proposal email, built from the answers to the right questions</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>proposal-writer</code> agent of <code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>proposal-writer</code> agent of <code>meaningfy-sales</code> (<code>partial</code>)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/qualify-leads-and-partnerships/spec.md">Qualify leads and partnerships</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/qualify-leads-and-partnerships/spec.md">Qualify leads and partnerships</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A new lead or a possible partnership appears</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The lead or partnership is ranked as worth pursuing or not, with the reasons recorded</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>sales-qualification</code> skill of <code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>sales-qualification</code> skill of <code>meaningfy-sales</code> (<code>partial</code>)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md">Qualify a prospect in a sales conversation</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md">Qualify a prospect in a sales conversation</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A sales conversation with a prospect is under way or just ended</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The prospect is assessed against the commercial structure, the domain and readiness to buy, and the next step is named</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>sales-qualification</code> skill of <code>meaningfy-sales</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>sales-qualification</code> skill of <code>meaningfy-sales</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -912,22 +915,22 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/vault-work/spec.md">Vault work</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/vault-work/spec.md">Vault work</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The colleague opens a work session in the vault</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The vault follows the shared spine (works and tasks, not projects), the colleague&#8217;s local variations are kept, and the session&#8217;s changes are saved in place</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the <code>vault-setup</code> skill of <code>vault-assistant</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/planning-across-horizons/spec.md">Planning across horizons</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/planning-across-horizons/spec.md">Planning across horizons</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A planning moment comes due: the day, week, month, quarter or a life review</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A plan for that horizon exists that follows the longer horizon&#8217;s direction and reports back up to it</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>vault-planning</code> skill of <code>vault-assistant</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>vault-planning</code> skill of <code>vault-assistant</code> (<code>partial</code>)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/quick-companion-on-the-go/spec.md">Quick companion on the go</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/quick-companion-on-the-go/spec.md">Quick companion on the go</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The owner needs help with a task on the move, for example at a conference</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The task is done by the chosen kind of companion and its result is saved to one or more memories or as a quick vault note</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>vault-capture</code> skill of <code>vault-assistant</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>vault-capture</code> skill of <code>vault-assistant</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -951,22 +954,22 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/negotiation-thinking-partner/spec.md">Negotiation thinking partner</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/negotiation-thinking-partner/spec.md">Negotiation thinking partner</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A difficult commercial or business situation arises</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The owner has a negotiation approach for the situation, grounded in named frameworks and stated in our own words</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the <code>skill-orchestration</code> skill of <code>meaningfy-core</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/business-coach-and-strategic-partner/spec.md">Business coach and strategic partner</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/business-coach-and-strategic-partner/spec.md">Business coach and strategic partner</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A strategic or tactical business question comes up, or a pitch or plan is due</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The owner has a decision or artefact for the question (canvas, business plan, pitch) that follows "less is more"</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>semantic-consulting-coach</code> skill of <code>meaningfy-consulting</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>semantic-consulting-coach</code> skill of <code>meaningfy-consulting</code> (<code>partial</code>)</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md">Content creation for LinkedIn and blogs</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/content-creation-for-linkedin-and-blogs/spec.md">Content creation for LinkedIn and blogs</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A LinkedIn post, blog article or other public text about Meaningfy&#8217;s work is due</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The text is published in the Meaningfy voice, fitted to its channel and audience</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>technical-writing</code> skill of <code>meaningfy-core</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <code>technical-writing</code> skill of <code>meaningfy-core</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -990,10 +993,10 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/contracts-and-ndas/spec.md">Contracts and NDAs</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/contracts-and-ndas/spec.md">Contracts and NDAs</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A contract or NDA is needed for a client or partner, or a counterparty sends its own draft</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The contract or NDA is drafted, revised or aligned in the contract repository on a branch with a PR, ready for the owner to review and sign</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-legal:lawyer</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>claude --agent meaningfy-legal:lawyer</code> (<code>partial</code>)</p></td>
 </tr>
 </tbody>
 </table>
@@ -1017,7 +1020,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/graphic-designer/spec.md">Graphic designer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/graphic-designer/spec.md">Graphic designer</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A post, document, slide deck, brochure or offer needs a visual</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The visual exists in Meaningfy style, fitted to its purpose, in the requested tool</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
@@ -1049,7 +1052,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/client-delivery-and-project-management/spec.md">Client delivery and project management</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/client-delivery-and-project-management/spec.md">Client delivery and project management</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A client project is running and a delivery, status report or plan change is due</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The client receives the delivery and an accurate status, and the project plan reflects it</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
@@ -1076,19 +1079,19 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/market-research/spec.md">Market research</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/market-research/spec.md">Market research</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A new market is considered, or a commercial structure needs a target</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A target market and its buyers are described well enough for a commercial structure to target them</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/commercial-structure-and-offer/spec.md">Commercial structure and offer</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/commercial-structure-and-offer/spec.md">Commercial structure and offer</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">An offer for a target market is to be designed or revised</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A complete, clear commercial structure exists, with a proposition built on it that the other sales use cases can read</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/demo-builder/spec.md">Demo builder</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/demo-builder/spec.md">Demo builder</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A prospect needs a demo</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A working demo exists on a demo domain with synthetic data, showing the interaction through the chosen tools</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
@@ -1115,13 +1118,13 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/life-coach-and-personal-growth/spec.md">Life coach and personal growth</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/life-coach-and-personal-growth/spec.md">Life coach and personal growth</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The owner brings ideas or objectives to organise</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Each idea or objective is organised into a plan the owner agrees with, with the next concrete step named</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/secretary/spec.md">Secretary</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/secretary/spec.md">Secretary</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A meeting, task or request arrives, or the day starts</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The calendar and the task list are up to date for both personal and business life, and nothing agreed is left unscheduled</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
@@ -1148,7 +1151,7 @@
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d2f09b920519e6ad12b1ddab8bf16996d5cc6fa6/architecture/use-cases/internal-communication/spec.md">Internal communication</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases/internal-communication/spec.md">Internal communication</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A briefing or team message is due: monthly, weekly or daily</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The message is sent, grounded in the employee handbook, current projects and achievements</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">not yet available</p></td>
