@@ -497,7 +497,7 @@ None of these is needed to pass Tier 1.
 |===
 | Element (how to add it) | Need | Value | Answers | In place when
 
-| Port contract check (copy the `check-port-contracts` target)
+| Port contract check (copy the `check-port-contracts` target, and `check_port_contracts.py` from `templates/quality/` into `scripts/quality/`)
 | optional; necessary at Critical
 | a connection to the outside world whose stand-in and real version are not held to the same tests fails
 | Can we trust the stand-ins our tests use?

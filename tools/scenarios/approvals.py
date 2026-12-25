@@ -11,12 +11,10 @@ from dataclasses import dataclass
 from pathlib import Path
 from typing import Mapping, Optional, Sequence
 
+from tools.scenarios.refusal import Refused
+
 COLUMNS = ("Date", "Id", "Scope", "Models", "Runs", "Cap USD", "Ceiling USD")
 _CHANGE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
-
-
-class Refused(Exception):
-    """The runner may not start; the message says why."""
 
 
 @dataclass(frozen=True)
