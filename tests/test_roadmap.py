@@ -395,6 +395,15 @@ def test_position_delivering_stage_with_zero_based_headings(tmp_path):
     assert _pos(tmp_path, "a").label == "delivering stage 2 of 3"
 
 
+def test_position_planning_ticks_of_a_gated_epic_are_not_delivery(tmp_path):
+    """#748: without a hand-over note no stage has merged."""
+    gate, tasks = "run 1, 2026-12-01: 9.2/10 pass\n", "## 1. S\n- [x] 1.1 spike\n- [ ] 1.2 y\n"
+    _change(tmp_path, "a", design=True, tasks=tasks, gate=gate)
+    assert _pos(tmp_path, "a").label == "gated 9.2"
+    (tmp_path / "openspec/changes/a/handover.md").write_text("## Next\ntask 1.2\n")
+    assert _pos(tmp_path, "a").label == "delivering stage 1 of 1"
+
+
 def test_position_ignores_inline_checkbox_and_checked_open_todos(tmp_path):
     tasks = (
         "## 1. Stage\n- [ ] 1.1 x\n- [ ] 1.2 y\n"

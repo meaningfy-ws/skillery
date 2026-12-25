@@ -21,6 +21,32 @@ base branch tree, or an eligible plan PR, and never an EPIC that is unlisted, de
 - **WHEN** `b` has `starts_after: [demo]` and `demo` is delivered but not archived
 - **THEN** no start is printed for `b`
 
+### Requirement: Progress is read from the pushed feature branch
+The precheck SHALL count a task ticked on `origin`'s `feature/<id>` as done, unless the base has had that
+tick since the fork, and SHALL read `handover.md` from the side that changed it last. An EPIC with a
+task ticked only on its branch SHALL be `delivering`, its item `next` (#725).
+
+#### Scenario: Work pushed and not merged
+- **WHEN** the base shows `demo` gated with no task ticked, and task 1.1 is ticked on `feature/demo`
+- **THEN** the precheck prints `demo 1 1.2 next`
+
+#### Scenario: A question on the branch
+- **WHEN** the note on `feature/demo` has an open question and nothing else can start
+- **THEN** the precheck prints `demo blocked delivering,open blocked`
+
+### Requirement: A build finished only on the branch is not closed
+When the files read from the branch give an EPIC its close, or have no open task, the precheck SHALL
+use the base's files for it: its last stage has not merged. When the note names no open task and
+`tasks.md` has one, the item SHALL be the first open task (#725).
+
+#### Scenario: In the middle of a stage
+- **WHEN** 2.1 is ticked on `feature/demo`, 2.2 is open and the note still names 2.1
+- **THEN** the precheck prints `demo 2 2.2 next`
+
+#### Scenario: The last stage is pushed, not merged
+- **WHEN** every box is ticked on `feature/demo` and the base's note names open task 2.1
+- **THEN** the precheck prints `demo 2 2.1 next`
+
 ### Requirement: The precheck reads, logs attempts and exits by outcome
 `lead-precheck.py` SHALL write nothing to the repository. It SHALL print the first eligible plan PR
 as `<id> plan <pr> plan`, else the first item left as `<id> <stage> <task> <kind>`, append
@@ -95,7 +121,7 @@ counts, whatever happens to the session afterwards (DEC-12, D-4, RISK-5).
 
 ### Requirement: A live EPIC is not started
 An EPIC SHALL be live when an open PR body names `openspec/changes/<id>`, its `feature/<id>` worktree
-is dirty, a live claim is held there, `## Open` of its note on the base is not `none`, or its position
+is dirty, a live claim is held there, `## Open` of its note, as read above, is not `none`, or its position
 is `delivering`. The precheck SHALL skip an item of a live EPIC, except a `next` or `close` item whose
 only live reason is `delivering` (DEC-12, D-4, INV-2).
 
