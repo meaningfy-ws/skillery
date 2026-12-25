@@ -3,6 +3,7 @@
     "library/critical": [
       ".claude/agents/.gitkeep",
       ".claude/memory/MEMORY.md",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",
@@ -81,6 +82,7 @@
     ],
     "library/script": [
       ".claude/agents/.gitkeep",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",
@@ -134,6 +136,7 @@
     "library/standard": [
       ".claude/agents/.gitkeep",
       ".claude/memory/MEMORY.md",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",
@@ -213,6 +216,7 @@
     "product/critical": [
       ".claude/agents/.gitkeep",
       ".claude/memory/MEMORY.md",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",
@@ -293,6 +297,7 @@
     ],
     "product/script": [
       ".claude/agents/.gitkeep",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",
@@ -346,6 +351,7 @@
     "product/standard": [
       ".claude/agents/.gitkeep",
       ".claude/memory/MEMORY.md",
+      ".claude/settings.json",
       ".claude/skills/.gitkeep",
       ".coveragerc",
       ".gitignore",

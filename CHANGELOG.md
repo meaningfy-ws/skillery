@@ -29,6 +29,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `meaningfy-git-workflow`: commits and pull requests are `type: summary` with no brackets in the
+  title, and carry no AI attribution. Where drafts are not available, unfinished work is marked in the
+  description or a label, and `[skip ci]` goes in the commit body (#408).
+- `project-setup`: a new scaffold writes a `.claude/settings.json` that switches AI attribution off.
+  An existing settings file is kept, and the dry run reports it when it leaves attribution on (#409).
 - `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
   also when its process was restarted in between. On Linux the claim stays live while a worker runs in
   the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).
