@@ -40,7 +40,8 @@ never in a file (form: `epic-delivery`).
    Never ask what a seed, story file, record row or the person already answers: take it. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
-   Confirm what you understood inside the next round, in the form of `live-conversation`. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
+   Confirm what you understood inside the next round, in the form of `live-conversation`.
+   Each message that waits for the person says where the work stands, what comes next and the options. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
    can author `.feature` coverage; step definitions stay in implement.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with

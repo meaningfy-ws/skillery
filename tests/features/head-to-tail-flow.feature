@@ -36,3 +36,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given something left out of the work that is already recorded
     When the work is shaped
     Then the shape cites the record and does not write it again
+
+  # Proved by: tests/test_head_to_tail_text.py::test_a_waiting_message_of_shaping_says_what_comes_next
+  Scenario: a waiting message of shaping says what comes next
+    Given work that is being shaped
+    When shaping waits for the person
+    Then the message says where the work stands, what comes next and the options

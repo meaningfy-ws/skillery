@@ -79,3 +79,12 @@ def test_a_recorded_no_go_is_cited():
     text = _collapsed(SHAPING)
 
     assert "one already recorded is cited by its file, not rewritten" in text
+
+
+def test_a_waiting_message_of_shaping_says_what_comes_next():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Each message that waits for the person says where the work stands, what comes next and the "
+        "options."
+    ) in text
