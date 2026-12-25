@@ -184,6 +184,12 @@ def test_estimation_never_sets_a_price():
     assert not errors, "\n".join(errors)
 
 
+def test_no_skill_bases_a_price_on_effort():
+    errors = [f"{p.relative_to(REPO)}: {m.group(0)}" for p in _skill_files()
+              for m in re.finditer(r"effort-based|estimate and price", p.read_text(encoding="utf-8"), re.IGNORECASE)]
+    assert not errors, "\n".join(errors)
+
+
 def test_proposal_writer_sends_pricing_strategy_to_the_coach():
     description = (REPO / "agents/proposal-writer.md").read_text(encoding="utf-8").split("\ntype:")[0]
     assert "Not for pricing strategy alone (semantic-consulting-coach)" in " ".join(description.split())

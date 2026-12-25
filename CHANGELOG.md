@@ -65,8 +65,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   next and the options.
 - `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
   records, also for an empty package, the start command and a server with no specification.
-- `estimation`: its total is the effort, never the price; as in `proposal-writing`, a price comes
-  only from the package document or, for a bespoke offer, from the owner
+- `estimation`, `skill-orchestration`: an estimate is the effort, never the price; as in
+  `proposal-writing`, a price comes only from the package document or, for a bespoke offer, from the owner
   ([#862](https://github.com/meaningfy-ws/skillery/issues/862)).
 
 ## [5.2.0] - 2026-12-24

@@ -56,11 +56,12 @@ Goal: "which skill for preparing a negotiation?"
 With an external skill loaded, these Meaningfy preferences win. Where its advice conflicts, set the
 advice aside and say which preference applies.
 
-- **Selling.** No discount: a concession is scope, timing or a reference role, never money. The
-  price frame is the effort-based one of `estimation`. Qualification uses our scheme
+- **Selling.** No discount: a concession is scope, timing or a reference role, never money.
+  Qualification uses our scheme
   (`sales-qualification`), outreach our rules (`sales-conversations`). A guarantee comes only after
   the owner's yes.
-- **Price.** An offering document sets the price. An external skill may inform how an offering is
+- **Price.** An offering document sets the price, or the owner for a bespoke offer; `estimation`
+  gives effort only. An external skill may inform how an offering is
   designed or a conversation is prepared, and never sets or changes a price. No row here names a
   price, a package or a term.
 - **Pressure and persuasion.** The selling method of `sales-conversations` wins: no pressure, no
