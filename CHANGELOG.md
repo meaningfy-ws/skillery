@@ -35,6 +35,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `_` no longer reaches the schema file; an interrupted write keeps
   `platform/`; one reader and writer for `connections.md`
   ([#973](https://github.com/meaningfy-ws/skillery/issues/973)).
+- `epic-delivery`: when nothing can start and an EPIC waits on an open question or on uncommitted work
+  nobody claims, the roadmap lead's precheck starts a session that tells you, once a day per EPIC,
+  instead of a skipped run ([#708](https://github.com/meaningfy-ws/skillery/issues/708)).
+- `epic-delivery`: the roadmap lead finishes a started EPIC, the one whose stage merged last first,
+  before stage 1 of another ([#747](https://github.com/meaningfy-ws/skillery/issues/747)).
 
 ### Changed
 

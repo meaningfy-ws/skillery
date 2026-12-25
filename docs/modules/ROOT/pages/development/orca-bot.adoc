@@ -164,7 +164,7 @@ with `+--bot+`.
 
 One automation with two triggers: a merged pull request, and an hourly tick. Both run the same
 precheck and the same prompt. The precheck (`skills/epic-delivery/scripts/lead-precheck.py`) reads
-the roadmap and GitHub, and exits 0 only when an item may start; with exit 1 Orca records a skipped
+the roadmap and GitHub, and exits 0 only when an item may start or an EPIC needs you; with exit 1 Orca records a skipped
 run and no model runs (spike L-3). The caps, three attempts a day and two live EPICs, are flags of
 the precheck, set when you render the commands. The prompt names the skill page and states no rule:
 

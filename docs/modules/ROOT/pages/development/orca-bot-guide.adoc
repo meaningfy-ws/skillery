@@ -70,9 +70,11 @@ At each trigger a precheck reads `develop` and the open pull requests and picks 
 . *A plan PR marked ready*, from `+feature/<id>+`, its body naming `+openspec/changes/<id>+`, with
 step 2 done and the EPIC listed in `openspec/roadmap.yaml` outside _Deferred EPICs_. The bot
 merges it.
-. *Else the first EPIC in roadmap order*, _Critical_ before _Normal_, with something to start:
-its next stage, its close, or its stage 1 once every EPIC in its `+starts_after+` is archived. No
-new stage 1 starts while two EPICs are in progress.
+. *Else a started EPIC*: its next stage or its close, the EPIC whose stage merged last first.
+. *Else the first new EPIC in roadmap order*, _Critical_ before _Normal_: its stage 1, once every
+EPIC in its `+starts_after+` is archived. No new stage 1 starts while two EPICs are in progress.
+. *Else an EPIC only you can free*: an open question, or uncommitted work nobody claims. The bot
+tells you, once a day per EPIC; this does not count as a start.
 
 It skips an EPIC that is busy: an open PR names it, its worktree has uncommitted changes or another
 session working in it, or its hand-over note on `develop` holds an open question. It starts nothing
@@ -90,6 +92,9 @@ The bot posts each session's result in its chat in Orca (bot `skillery-lead`). R
 
 | The PR `+docs: <id> acceptance report+`
 | `+accept <id>+`, or `+reject <id>: <what is wrong>+`
+
+| A worktree with uncommitted work that nobody claims
+| nothing: commit or discard the work there
 
 | Your plan PR back in draft, with a comment
 | nothing: fix what the comment names, then `+gh pr ready <n>+`
