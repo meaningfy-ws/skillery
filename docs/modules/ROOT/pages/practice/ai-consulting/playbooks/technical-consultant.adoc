@@ -22,7 +22,7 @@ xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`] produces the recommendation,
 in/out scope, roadmap, buy/build/defer, and the execution brief.
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[`estimation`]: the PERT-weighted work breakdown and
-pricing/scoping discipline `decision-package` and `proposal-writing` draw on.
+scoping discipline `decision-package` and `proposal-writing` draw on.
 
 Full list: xref:practice/roles-and-raci.adoc#technical-consultant[`roles-and-raci.md`].
 

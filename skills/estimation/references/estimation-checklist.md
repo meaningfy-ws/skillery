@@ -40,6 +40,7 @@ trace to a leaf, an assumption, and a technique.
 
 - [ ] Work breakdown exported clean enough for **Smartsheet / MS Project** to schedule (this skill
       does not draw the Gantt).
-- [ ] PERT total + contingency handed to `proposal-writing` as the **fixed-frame price**.
+- [ ] PERT total + contingency handed to `proposal-writing` as the **fixed-frame effort**, never
+      as the price, which comes only from the package document or, for a bespoke offer, from the owner.
 - [ ] Sequencing intent (pilot → scale) sourced from
       `decision-package`, not invented here.
