@@ -125,13 +125,14 @@ roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged
 
 ### Requirement: The role inventory puts each role on a model size
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for those roles:
-planner, reviewer-merged, attack and gate-run-1 on the large model; lead,
+planner on the top model (`fable`; on a harness without it, the strongest model that harness offers; rule P-0021);
+reviewer-merged, attack and gate-run-1 on the large model; lead,
 builder, fixer, reviewer-single, checker, cold-reader, gap-check, spec-delta,
 watch, proposal and sales on the mid model; explorer on the small model.
 
 #### Scenario: The team lead's model
 - **WHEN** `agents/team-lead.md` declares `metadata.role: lead`
-- **THEN** its `model:` is the mid model the inventory names for `lead`, and `agents/epic-planner.md` (role `planner`) keeps the large model
+- **THEN** its `model:` is the mid model the inventory names for `lead`, and `agents/epic-planner.md` (role `planner`) declares the top model
 
 ### Requirement: Stage 3 spawns the opponent and verifier roles by name
 (stage 3) In stage 3 of `stage-sessions` (tasks 3.1 to 3.5) the roles `attacker` (agent `plan-attacker`: Read, Grep, Glob), `gate-reader` (agent `gate-runner`: Read, Grep, Glob, Skill) and `verifier` (agent `verifier`: Read, Grep, Glob, Bash) SHALL be spawned by name:
@@ -477,8 +478,12 @@ send (DEC-3, DEC-4; economy-rules DEC-10, DEC-11, DEC-12).
 
 ### Requirement: The lead's model follows the appetite
 `guardrails` §5 SHALL own the lead's model: the main session's model is chosen when it starts and
-never switched mid-way; the mid model leads TINY, SMALL and MEDIUM work, shaping and delivery alike;
-the large model leads LARGE-and-up planning and any session started for a hard call.
+never switched mid-way; the top model leads shaping and planning, at every appetite, a worker started
+for either included; the mid model leads delivery; the large model leads any session started for a hard call.
+
+#### Scenario: A shaping session's model
+- **WHEN** a session, or a worker a lead starts, shapes an EPIC or derives its PLAN
+- **THEN** it runs on `fable`, or on a harness without it on the strongest model that harness offers
 
 #### Scenario: A SMALL EPIC's hand-over
 - **WHEN** the lead writes the hand-over note of a SMALL EPIC's stage

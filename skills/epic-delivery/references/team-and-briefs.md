@@ -12,7 +12,7 @@ The developer and the domain expert are people (`SKILL.md`, *The team*).
 |---|---|---|---|
 | Lead | main session or `team-lead` agent | Declared (sonnet); per appetite, `guardrails` §5 | Every epic session. Never a subagent: it is the only one that talks to the developer |
 | Architect | `system-architect` agent | Declared (sonnet) | Shaping session |
-| Planner | `epic-planner` agent | Declared (opus) | Shaping only (an `epic-planner` session) |
+| Planner | `epic-planner` agent | Declared (fable) | Shaping only (an `epic-planner` session) |
 | Builder | `implementer` agent | Declared (sonnet) | Every task (or a bundle of small-marked tasks), every accepted fix, every spike |
 | Reviewer | `code-reviewer` agent, one per run of the appetite's review set (a lens or a lens group) | A single-lens run is `reviewer-single`, the agent's declared model; a run with `design` or a group is `reviewer-merged`, so the lead passes that role's model when it spawns it; `correctness` or `security` alone is `reviewer-single` (`guardrails/assets/role-inventory.json`) | Every stage, scaled by appetite |
 | Checker | `verifier` agent | Declared (from the inventory) | Once per stage, where the appetite's set has one ([`epic-delivery.workflow.json`](../assets/workflows/epic-delivery.workflow.json)) |

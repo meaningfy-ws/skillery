@@ -14,6 +14,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- `guardrails`: shaping and planning sessions run on Fable. The `epic-planner` agent and the `planner`
+  role declare the new alias `fable`, and a worker a lead starts to shape or plan takes it too; on a
+  harness without Fable it is the strongest model that harness offers (rule P-0021). Delivery stays
+  on sonnet; the plan attacker and the gate runner are unchanged.
 - `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
   script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
   Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
