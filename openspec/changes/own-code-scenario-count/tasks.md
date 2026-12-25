@@ -21,7 +21,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: 1. Read each feature file of the folder. 2. Replace each `?` of its lines by `agent` or `code`, by D-2. 3. Run CHECK-1.
   Reuses: `EV/scenarios.tsv` of 1.2.
   Keep: no file under `tests/` edited; columns 1, 2 and 4 and each `manual` as LIST wrote them. Done when: no line of the folder holds `?` and CHECK-1 prints nothing.
-- [ ] 1.4 Sort the scenarios of the other feature files · D-2 · DEC-1 · small 0
+- [x] 1.4 Sort the scenarios of the other feature files · D-2 · DEC-1 · small 0
   Files: `EV/scenarios.tsv`
   Steps: as 1.3, for every other file; then run CHECK-2.
   Reuses: `EV/scenarios.tsv` of 1.3.
