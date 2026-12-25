@@ -109,6 +109,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   address holds `404` is no longer read as a missing file, and fewer GitHub reads are made (#599).
 - The navigator: a workflow file with only a name that matches no default says "no default workflow
   named ... to override"; `same_as` with a name such as `constructor` is an error (#574).
+- The navigator no longer follows a change whose `proposal.md` opens with the note
+  `DEFERRED <date> by owner decision`: the change brings no gates, warnings or next step until you
+  remove the note. A workflow that a skill or command starts afterwards still has its gates (#513). Its
+  guide says to tick a task before you run the gate, as `tasks.md` counts for the result (#457).
 - For contributors: `make lint` reports a workflow schema that is not valid or has no `$defs/override`,
   and a repository where no default workflow file is found (#574). A scenario upload that Langfuse
   refuses ends with `REFUSED` and exit 2 (#571).
