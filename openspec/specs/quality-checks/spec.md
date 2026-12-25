@@ -151,6 +151,19 @@ target, whether it is a `nosemgrep` or a `noqa` comment, file-wide or not, in an
 - **WHEN** a module carries `# ruff: noqa` with no reason after it
 - **THEN** `make check-quality` fails, naming the line
 
+### Requirement: The Semgrep rules cover every package
+The Semgrep rules SHALL scan every top-level folder with an `__init__.py` and each package that the
+project lists in `EXTRA_PACKAGES`. In the folders that the project names in `SPARQL_BUILDER_PATHS`,
+the rule against SPARQL built from strings SHALL only report.
+
+#### Scenario: A finding in the second package
+- **WHEN** a project has two top-level packages and only the second breaks a gating rule
+- **THEN** `make check-quality` fails, naming the file
+
+#### Scenario: A folder whose job is to build SPARQL
+- **WHEN** `SPARQL_BUILDER_PATHS` names the folder that builds a SPARQL query with an f-string
+- **THEN** `make check-quality` prints the finding and exits 0
+
 ### Requirement: The test rules and the layout check cover the project
 The test rules SHALL reach the project's `tests/` folder, so the project SHALL carry its own
 `.semgrepignore`. The layout check SHALL fail on a banned module file name and on a missing
