@@ -9,6 +9,7 @@ import json
 import os
 import subprocess
 import sys
+import uuid
 from pathlib import Path
 
 import pytest
@@ -290,9 +291,15 @@ def agent(tmp_path_factory):
         p.stdout.close()
 
 
+@pytest.fixture
+def lead():
+    """A session id no other process has: the claim's check reads every process of the machine."""
+    return f"lead-{uuid.uuid4()}"
+
+
 @proc_only
-def test_a_claim_lives_while_a_worker_runs_in_its_worktree(wt, dead_pid, live_pids, agent):
-    assert session_run(wt, "take", "stage", pid=dead_pid, session="lead").returncode == 0
+def test_a_claim_lives_while_a_worker_runs_in_its_worktree(wt, dead_pid, live_pids, agent, lead):
+    assert session_run(wt, "take", "stage", pid=dead_pid, session=lead).returncode == 0
     (wt / "sub").mkdir()
     worker = agent(wt / "sub")
     assert wc.claim_live(wc.read_claim(wt), wt)
@@ -305,12 +312,12 @@ def test_a_claim_lives_while_a_worker_runs_in_its_worktree(wt, dead_pid, live_pi
 
 
 @proc_only
-def test_a_claim_lives_while_its_session_runs_under_a_new_pid(wt, dead_pid, agent, tmp_path_factory):
-    assert session_run(wt, "take", "stage", pid=dead_pid, session="lead").returncode == 0
+def test_a_claim_lives_while_its_session_runs_under_a_new_pid(wt, dead_pid, agent, lead, tmp_path_factory):
+    assert session_run(wt, "take", "stage", pid=dead_pid, session=lead).returncode == 0
     elsewhere = tmp_path_factory.mktemp("bot")
     agent(elsewhere, "another")
     assert not wc.claim_live(wc.read_claim(wt), wt)
-    agent(elsewhere, "lead")
+    agent(elsewhere, lead)
     assert wc.claim_live(wc.read_claim(wt), wt)
 
 
