@@ -12,7 +12,7 @@ import subprocess
 import pytest
 import tomllib
 
-from tests.test_quality import ROOT, RUFF_TMPL, render_placeholders
+from tests.test_quality import ROOT, RUFF_TMPL, needs_ruff, render_placeholders
 
 SETTINGS = ROOT / "ruff.toml"
 LIST_TABLE = "per-file-ignores"
@@ -59,6 +59,46 @@ def test_settings_are_the_template():
         del actual["lint"][LIST_TABLE][key]
 
     assert differences(expected, actual) == []
+
+
+def ruff_check(path):
+    """Ruff with the root settings on one file: (exit code, one line per finding)."""
+    done = subprocess.run(
+        [
+            "ruff",
+            "check",
+            "--config",
+            str(SETTINGS),
+            "--no-cache",
+            "--output-format",
+            "concise",
+            str(path),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    return done.returncode, done.stdout
+
+
+@needs_ruff
+def test_an_unlisted_finding_fails(tmp_path):
+    clean = (
+        '"""A module."""\n\n\n'
+        "def is_adult(age: int) -> bool:\n"
+        '    """Say whether the age is adult."""\n'
+        "    return age > 0\n"
+    )
+    target = tmp_path / "clean_module.py"
+    target.write_text(clean, encoding="utf-8")
+    assert ruff_check(target) == (0, "All checks passed!\n")
+
+    target.write_text(clean.replace("age > 0", "age > 18"), encoding="utf-8")
+    code, output = ruff_check(target)
+
+    assert code == 1
+    assert f"{target.name}:6:" in output
+    assert "PLR2004" in output
 
 
 @needs_git
