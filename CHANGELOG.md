@@ -12,6 +12,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout
+  only, no behaviour changes. Of the files a scaffold copies into a project, these change: the 15 Python
+  scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
+  `scripts/gen_neo4j_constraints.py` and `scripts/gen_neomodel.py`. An existing project sees the new layout
+  at its next upgrade. `git blame --ignore-revs-file .git-blame-ignore-revs` skips the commit.
+
 ### Fixed
 
 - `proposal-writing`: before it drafts, the agent opens the citing rule, the package document and both
