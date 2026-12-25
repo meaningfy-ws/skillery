@@ -401,7 +401,9 @@ scaffold_agentic() {
   done
   [[ "$SCRIPT" -eq 1 ]] || render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
   local settings=".claude/settings.json"
-  render "$TPL/agentic/settings.json" "$TARGET/$settings"
+  # Never overwritten, not even with --force: it may hold the team's permissions and hooks.
+  if [[ -e "$TARGET/$settings" || -L "$TARGET/$settings" ]]; then echo "  = keep   $settings"
+  else render "$TPL/agentic/settings.json" "$TARGET/$settings"; fi
   if [[ -e "$TARGET/$settings" ]] && ! attribution_off "$TARGET/$settings"; then
     echo "  ! $settings does not switch AI attribution off — add the \"attribution\" block by hand (references/agentic-setup.md)"
   fi

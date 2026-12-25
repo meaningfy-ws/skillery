@@ -2531,7 +2531,7 @@ def _settings_run(repo: Path, content: str, mode: str) -> str:
 
 
 @needs_bash
-@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing"])
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
 @pytest.mark.parametrize("content", [
     "{}", "[]", "not json", '{"attribution": true}', '{"attribution": {"commit": "", "pr": ""}}',
     '{"attribution": {"commit": "By Claude", "pr": "", "sessionUrl": false}}',
@@ -2542,7 +2542,7 @@ def test_existing_settings_that_leave_attribution_on_are_reported(tmp_path, mode
 
 
 @needs_bash
-@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing"])
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
 @pytest.mark.parametrize("attribution", [ATTRIBUTION_OFF, False], ids=["object", "false"])
 def test_existing_settings_with_attribution_off_are_not_reported(tmp_path, mode, attribution):
     content = json.dumps({"model": "opus", "attribution": attribution})
