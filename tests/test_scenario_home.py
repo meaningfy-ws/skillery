@@ -328,6 +328,15 @@ def test_keep_deletes_the_copy_when_the_token_is_found(tmp_path, plant):
     assert not dest.exists()
 
 
+def test_keep_leaves_no_unscanned_copy_whatever_fails(tmp_path, monkeypatch):
+    home = _kept_home(tmp_path, "work-file")
+    monkeypatch.setattr(H, "_git_log", lambda work, env: b"\xff".decode())
+    dest = tmp_path / "out" / "run1"
+    with pytest.raises(H.HomeError, match="UnicodeDecodeError"):
+        H.keep(home, dest, SECRET)
+    assert not dest.exists()
+
+
 def test_keep_leaves_out_a_token_in_dot_git_config(tmp_path):
     home = _kept_home(tmp_path, "git-config")
     dest = tmp_path / "out" / "run1"

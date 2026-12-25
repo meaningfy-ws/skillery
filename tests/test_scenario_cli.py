@@ -225,6 +225,13 @@ def test_an_error_after_the_paid_session_is_recorded_invalid_with_its_cost(world
     assert any("JSONDecodeError" in o for o in world.out) and list(world.tmp.iterdir()) == []
 
 
+def test_an_unreadable_score_output_is_invalid_but_still_measured_and_kept(world, tmp_path):
+    (world.scn / "score").write_text("#!/bin/sh\nprintf 'score: 1\\n\\377\\n'\n")
+    assert scenario_run.main(world.argv + ["--keep", str(tmp_path / "kept")], world.deps) == 1
+    final = lines(world)[-1]
+    assert final["status"] == "invalid" and final["scanned"] and final["models"] and final["kept"]
+
+
 def test_fewer_than_one_run_and_a_missing_approvals_file_are_refused(world):
     assert scenario_run.main(world.argv + ["--runs", "0"], world.deps) == 2
     world.approvals.unlink()

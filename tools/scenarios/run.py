@@ -65,7 +65,7 @@ def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None,
         proc = subprocess.run([str((scenario.path / "score").resolve())], cwd=work_home / "work",
                               env=scratch_env(str(work_home)), stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=120)
-    except (subprocess.SubprocessError, OSError):
+    except (subprocess.SubprocessError, OSError, UnicodeDecodeError):
         return None, None
     found = _SCORE.search(proc.stdout)
     if proc.returncode != 0 or not found:

@@ -102,8 +102,9 @@ def decide(text: str, *, approval_id: str, scenario: str, models: Sequence[str],
     unpriced = (f"estimate {runs * baseline_cost:.2f} USD" if baseline_cost is not None
                 else "estimate unknown without a Cap")
     if len(matches) > 1:
+        highest = max(_estimate(r, runs, baseline_cost) for r in matches)
         raise Refused(f"REFUSED {len(matches)} rows share the id {approval_id}; ids must be unique: remove or "
-                      f"rename one in approvals.md; need {need}, {unpriced}")
+                      f"rename one in approvals.md; need {need}, estimate {highest:.2f} USD")
     row = matches[0] if matches else None
     if row is None:
         raise Refused(f"REFUSED no row {approval_id}; need {need}, {unpriced}")

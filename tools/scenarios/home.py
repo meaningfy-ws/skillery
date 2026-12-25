@@ -235,7 +235,7 @@ def keep(home: Path, dest: Path, tokens: str | Sequence[str]) -> Path | None:
         if _holds_token(dest, needles):
             _destroy(dest)
             return None
-    except OSError as exc:
+    except Exception as exc:  # an unscanned copy never stays, whatever failed
         _destroy(dest)
         raise HomeError(f"the keep step failed ({type(exc).__name__})") from None
     return dest
