@@ -1,8 +1,10 @@
 """The `upload` subcommand (tools/scenarios/upload.py, scenario-runner D-11, DEC-2, DEC-4).
 
 No network: `post` is a recording stub; the keys are fake environment values."""
+import io
 import json
 import stat
+import urllib.error
 
 import pytest
 
@@ -145,6 +147,18 @@ def test_refused_when_a_record_is_invalid_and_nothing_posts(world):
 def test_refused_with_no_final_record(world):
     world["write"]()
     assert go(world) == 2 and world["calls"] == []
+
+
+def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
+    """#571: exit 2 and one REFUSED line, as every other refusal of the subcommand."""
+    def refuse(req, timeout):
+        raise urllib.error.HTTPError(req.full_url, 401, "no", {}, io.BytesIO(b"denied"))
+    monkeypatch.setattr("urllib.request.urlopen", refuse)
+    for name, value in KEYS.items():
+        monkeypatch.setenv(name, value)
+    world["write"](final("r1"))
+    assert U.upload_command("chg", world["scn"], world["deps"]) == 2
+    assert world["out"][-1].startswith("REFUSED") and "401" in world["out"][-1]
 
 
 def test_the_command_line_routes_to_upload(world, monkeypatch):

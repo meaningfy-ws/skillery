@@ -10,6 +10,10 @@ import urllib.error
 import urllib.request
 
 
+class PostRefused(SystemExit):
+    """Langfuse answered an error: a script exits with the text, a caller with its own exit code catches it."""
+
+
 def _config():
     try:
         url = os.environ["LANGFUSE_BASE_URL"].rstrip("/")
@@ -27,7 +31,7 @@ def post(path, body):
         with urllib.request.urlopen(req, timeout=30) as r:
             return r.status, r.read().decode()
     except urllib.error.HTTPError as e:
-        raise SystemExit(f"{path} -> {e.code} {e.read().decode()[:500]}")
+        raise PostRefused(f"{path} -> {e.code} {e.read().decode()[:500]}")
 
 
 def attr(k, v):

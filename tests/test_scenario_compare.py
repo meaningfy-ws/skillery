@@ -180,7 +180,7 @@ def test_the_verdict_carries_the_records_it_scored_for_accept():
 
 def test_parse_accept_needs_change_and_dec():
     assert C.parse_accept("skill-types:DEC-4") == ("skill-types", "DEC-4")
-    for bad in ("DEC-4", "skill-types:4", "../x:DEC-4", "a:b:DEC-4", ""):
+    for bad in ("DEC-4", "skill-types:4", "../x:DEC-4", "a:b:DEC-4", "", "chg:DEC-٤"):
         with pytest.raises(Refused):
             C.parse_accept(bad)
 

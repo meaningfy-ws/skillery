@@ -99,6 +99,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   passes are counted by a reader who did not build the fix (#921, #922, #923).
 - `epic-delivery`: when you `reject` while a stage pull request is still open, it stays a draft and the
   fix is built on it (#924).
+- `epic-delivery`: the check that holds a session once when a merged stage's hand-over is not valid now
+  also acts on the documented merge command, `sha=$(... merge-ready.sh ci <n>) && ...`, which it missed.
+  An `echo`, `grep`, `git` or `gh` command that only mentions the script no longer sets it off (#599).
+- `epic-delivery`: the hand-over told after a merge takes its pull request from the event itself, not
+  from an earlier link in the prompt, and says when it is cut, at 60 lines or 8,000 characters. A GitHub error whose
+  address holds `404` is no longer read as a missing file, and fewer GitHub reads are made (#599).
+- The navigator: a workflow file with only a name that matches no default says "no default workflow
+  named ... to override"; `same_as` with a name such as `constructor` is an error (#574).
+- For contributors: `make lint` reports a workflow schema that is not valid or has no `$defs/override`,
+  and a repository where no default workflow file is found (#574). A scenario upload that Langfuse
+  refuses ends with `REFUSED` and exit 2 (#571).
 - `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
   also when its process was restarted in between. On Linux the claim stays live while a worker runs in
   the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).

@@ -81,5 +81,6 @@ def test_an_empty_token_cannot_pass_the_probe():
 
 
 def test_junk_lines_are_ignored():
-    lines = ["", "not json", json.dumps([1, 2]), *stream({t: READ_DENIED for t in probe.PROBE_TOOLS})]
+    text_message = json.dumps({"type": "system", "message": "a plain text"})  # crashed the approved run of #571
+    lines = ["", "not json", json.dumps([1, 2]), text_message, *stream({t: READ_DENIED for t in probe.PROBE_TOOLS})]
     assert probe.check(lines, TOKEN).ok is True
