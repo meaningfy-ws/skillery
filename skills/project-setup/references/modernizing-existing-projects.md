@@ -1,6 +1,6 @@
 # Modernizing an existing project
 
-The upgrade is a shaped change in the repo's own spine: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`)
+The upgrade is a shaped change in the repo's own spine: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`, in slices)
 and the PLAN (the order below), gated by `clarity-gate`; the human approves before any slice lands;
 apply in slices; archive into `openspec/specs/`.
 
@@ -20,7 +20,7 @@ finding reads as a constraint.
    at close each becomes a scenario test or is deleted with a decision id.
 2. Additive files (configs, a permissive `.importlinter`, `LICENSE`,
    `CHANGELOG.md`, `.claude/`, CI): one `--skip-existing` run.
-3. The spine; the modernization itself is then a change.
+3. The spine; the modernization is then a change.
 4. Agent files: a symlink becomes a regular file, repo content merges into `AGENTS.md`, `CLAUDE.md`
    becomes the pointer, the standard stays global. `.claude/memory/epics/` moves to
    `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.

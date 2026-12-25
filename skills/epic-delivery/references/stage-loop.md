@@ -293,7 +293,7 @@ a row.
 
 | Check | Moment | Owner | Re-run only when |
 |---|---|---|---|
-| Clarity gate (scored once, then a gap check, any appetite) | In shaping, before the epic session | Planner; the developer decides gaps | The PLAN is revised (`epic-planning`, step 8) |
+| Clarity gate (scored once, then a gap check; one unscored pass at `TINY`) | In shaping, before the epic session | Planner; the developer decides gaps | The PLAN is revised (`epic-planning`, step 8) |
 | Impact (GitNexus) | At planning: each task's impact lines (≤ 10) pasted into `tasks.md`; the lead copies them into the brief; no run at stage start or before the stage commit | Planner | A task's scope moves |
 | Narrow checks (the edited test file, lint) | While a task is in progress | Builder | Each edit |
 | Task gate | Once per task, before the report; builders in parallel in one worktree run its non-test part only | Builder | T1, T2 (lead), tests only when the outcome is in doubt |

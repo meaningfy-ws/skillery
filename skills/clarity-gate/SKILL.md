@@ -50,7 +50,7 @@ decision (`epic-planning` says when that is offered; not checklist item 10's inv
 
 ### Scored once, then checked
 
-A PLAN is scored once, by gate run 1. Everything after it is a check you run inline, with no new score:
+A PLAN above `TINY` is scored once, by gate run 1. Everything after it is a check you run inline, with no new score:
 
 - **Gap check**, once, after the revision that answers the run: read only the listed gaps and say of
   each whether it is closed. All closed is a pass; one still open is a fail and goes to the developer.
@@ -72,8 +72,10 @@ When the developer accepts the open gaps, the last line stays `fail` and `Accept
 goes below it; the roadmap then reads the PLAN as gated.
 
 **A `TINY` PLAN is not scored.** It gets one unscored pass over the checklist, inline, which also judges
-what the EPIC readiness check judges (`epic-planning`). An item that does not hold is fixed and read
-again; all 14 holding is a pass. Its line: `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`.
+what the EPIC readiness check judges (`epic-planning`): the kind, the success measure and the demo. An
+item that does not hold is fixed and read again; all 14 and those three holding is a pass, and it
+stands wherever a text asks for 9/10. Its line: `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`;
+a later change check writes `change check of unscored` in place of the score.
 
 ### Scoring honestly
 

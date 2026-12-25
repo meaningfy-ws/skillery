@@ -43,20 +43,20 @@ EPIC template (DEC-13). The templates SHALL be edited in `project-setup`'s copy 
 The files and headings of the `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL stay as they are (DEC-12),
 except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5)
 and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`,
-`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).
+`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3); four sections leave them (below).
 
 #### Scenario: The proposal template's three new headings
 - **WHEN** the proposal template is compared with the one before shape-kinds
-- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`, and
-  `## Success measure` and `## Demo` after `## Solution outline`
+- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`,
+  `## Success measure` and `## Demo` after `## Solution outline`, and no `## Rabbit-holes`
 
 #### Scenario: The design template's new headings
 - **WHEN** the design template is compared with the one before activity-test-profiles
 - **THEN** its `##` headings are identical except for `## Invariants`, placed before `## Error matrix`,
-  and `## Records touched`, placed first
+  `## Records touched`, placed first, and no `## Goals / Non-Goals`
 
 ### Requirement: Planning effort follows the appetite
-A PLAN's depth SHALL follow its appetite. At every appetite the clarity gate SHALL score a PLAN once;
+A PLAN's depth SHALL follow its appetite. At every appetite above `TINY` the clarity gate SHALL score a PLAN once;
 below 9/10 the PLAN SHALL be revised and one gap check SHALL say of each listed gap whether it is
 closed, without a new score. All closed is a pass. Gaps still open SHALL go to the developer as one
 question round, and a gap the developer accepts SHALL be recorded as a `DEC-` in `design.md`
@@ -648,6 +648,7 @@ A `TINY` PLAN SHALL get one unscored pass over the clarity-gate checklist in pla
 readiness check, the scored run and the gap check; the pass SHALL judge what the readiness check
 judges. Its line in `evidence/clarity-gate.md` SHALL be
 `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, which the roadmap reads as gated on `pass`.
+Where a text asks for a PLAN at 9/10 or more, a `TINY` PLAN whose pass passed SHALL meet it.
 
 #### Scenario: A TINY PLAN whose items all hold
 - **WHEN** the planner finds all 14 items holding on a `TINY` PLAN and logs the line with `pass`
@@ -729,7 +730,7 @@ and `skip_specs: true` in its `.openspec.yaml`, and the owner, not the roadmap l
 
 #### Scenario: The predecessor is still open
 - **WHEN** a planner has shaped EPIC `b` with `Starts after: a archived` and `a` is not archived
-- **THEN** it stops after the readiness check, and `b` holds no `design.md`, `tasks.md` or spec delta
+- **THEN** it stops after shaping, and `b` holds no `design.md`, `tasks.md` or spec delta
 
 #### Scenario: The predecessor is archived
 - **WHEN** `a` is archived and a planner opens `b`
