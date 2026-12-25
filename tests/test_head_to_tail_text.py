@@ -88,3 +88,14 @@ def test_a_waiting_message_of_shaping_says_what_comes_next():
         "Each message that waits for the person says where the work stands, what comes next and the "
         "options."
     ) in text
+
+
+def test_every_module_and_http_server_has_a_row():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "**Rows.** A change plans each missing row: `components.csv`, one per module or package "
+        "directly in the product package (empty ones and `__main__.py` too, the latter with no "
+        "`package`); `contracts.csv`, one per HTTP server (no specification: `file` empty, "
+        "`guarded_by` still due)."
+    ) in text

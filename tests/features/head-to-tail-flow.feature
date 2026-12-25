@@ -42,3 +42,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given work that is being shaped
     When shaping waits for the person
     Then the message says where the work stands, what comes next and the options
+
+  # Proved by: tests/test_head_to_tail_text.py::test_every_module_and_http_server_has_a_row
+  Scenario: every module and HTTP server has a row, an empty package and the start command included
+    Given a product with an empty package, a start command and an HTTP server without a specification
+    When a change plans the architecture records
+    Then it plans a row for every module and for every HTTP server that has none

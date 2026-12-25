@@ -28,6 +28,10 @@ Then, in this order:
 10. **Open questions.** A list, or "none".
 11. **References.** Use case catalogue, conceptual model, libraries' pages, research.
 
+**Rows.** A change plans each missing row: `components.csv`, one per module or package directly in
+the product package (empty ones and `__main__.py` too, the latter with no `package`);
+`contracts.csv`, one per HTTP server (no specification: `file` empty, `guarded_by` still due).
+
 ## Consumer needs (a library)
 
 A library built for others adds a **Consumer needs** section after the drivers: one row per need
