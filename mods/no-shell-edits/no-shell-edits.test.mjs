@@ -26,10 +26,15 @@ const DENIED = [
   "git restore a.py",
   "git checkout -- --ours a.py",
   "git checkout --ours -- a.py && git checkout -- b.py",
+  "git restore a.py # --ours",
+  "git checkout a.py > --theirs",
+  "git restore --ours .",
+  "git restore --theirs :/",
+  "git restore --ours *.py",
   "python3 -c \"import json; json.dump({}, open('/home/u/.claude.json','w'))\"",
 ];
 // The route the message names for the CLI's own settings (#450).
-const SETTINGS_ROUTE = "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && mv F.new F";
+const SETTINGS_ROUTE = "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && cp F.new F && rm F.new";
 const ALLOWED = [
   // One side of a conflict (#444): a builder's rebase stopped on the first of these.
   "git checkout --ours -- pkg/rp-manifest.json",
