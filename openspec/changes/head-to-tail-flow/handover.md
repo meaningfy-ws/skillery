@@ -8,9 +8,9 @@ Merged PRs of this EPIC: #983, #992, #998, #1001.
 D-10 to D-42 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-Question for the owner: the fourth and last walk (D-39) also fails the pass rule. It ended `complete`, lost nothing and used fewer operations and less time than the baseline. But it asked three questions again (all border cases) and left seven rows out of the architecture records; the baseline had three and three (evidence/breaks.md, *After the fourth walk*). `complete` probably rests on words the operator added about the order of the list, and part of the saving on one screen built instead of two. The seven rows are missing because the rule for them stands in the `architecture` skill, which the agent never loaded. Does the change close, reported as failed?
+Question for the owner: the fourth and last walk (D-39) also fails the pass rule. It ended `complete`, lost nothing and used fewer operations and less time than the baseline. But it asked three questions again (all border cases; a fourth, near miss is not counted) and left seven rows out of the architecture records; the baseline had three and three (evidence/breaks.md, *After the fourth walk*). `complete` probably rests on words the operator added about the order of the list, and part of the saving on one screen built instead of two. The seven rows are missing because the rule for them stands in the `architecture` skill, which the agent never loaded. Does the change close, reported as failed?
 Option A, recommended: merge PR #1002 and close with a report that says the pass rule is not met; the breaks still open become known limits. The fixes are text, held by tests, and revert with the merge commit.
-Option B: as A, and shape a new change that puts the rule for the rows where planning reads it.
+Option B: as A, and shape a new change that puts the rule for the rows where planning reads it. That may not be enough: the second walk read an earlier form of the rule and still missed one row, and no walk has tested the present form.
 Option C: do not merge stage 4; the rules stay as stage 3 left them.
 
 ## Next
