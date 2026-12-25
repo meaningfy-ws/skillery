@@ -1,12 +1,21 @@
 """Builds the report: one row per open change, then the flags and skips of the checks (D-2, D-8)."""
+
 import re
 
 from portfolio.models import Change, Flag, Report, Skip, Unavailable
 from portfolio.services import references, status, tickets
 
 # each check: (spine, history, roadmap) -> list of Flag and Skip; Unavailable skips the whole check
-CHECKS = (("PF-1", status.pf1), ("PF-2", status.pf2), ("PF-3", references.pf3), ("PF-4", references.pf4),
-          ("PF-5", tickets.pf5), ("PF-6", status.pf6), ("PF-7", references.pf7), ("PF-8", status.pf8))
+CHECKS = (
+    ("PF-1", status.pf1),
+    ("PF-2", status.pf2),
+    ("PF-3", references.pf3),
+    ("PF-4", references.pf4),
+    ("PF-5", tickets.pf5),
+    ("PF-6", status.pf6),
+    ("PF-7", references.pf7),
+    ("PF-8", status.pf8),
+)
 
 
 def _collapse(lines):
@@ -52,5 +61,9 @@ def build_report(spine, history, roadmap):
         except Unavailable as gone:
             skips.add(Skip(check, gone.reason))
     skips |= {i for i in found if isinstance(i, Skip)}
-    return Report(changes=changes, flags=tuple(i for i in found if isinstance(i, Flag)), skips=tuple(sorted(skips)),
-                  trace_lines=_or((0, 0), history.trace_count))
+    return Report(
+        changes=changes,
+        flags=tuple(i for i in found if isinstance(i, Flag)),
+        skips=tuple(sorted(skips)),
+        trace_lines=_or((0, 0), history.trace_count),
+    )

@@ -43,7 +43,11 @@ def test_assets_exist_and_examples_are_the_spikes():
     assert all(layer in forms for layer in ("models/", "adapters/", "services/", "entrypoints/"))
     spike = {ln.strip() for ln in SPIKE.read_text(encoding="utf-8").splitlines()}
     examples = (SKILL / "assets" / "examples.md").read_text(encoding="utf-8")
-    code = [ln.strip() for block in re.findall(r"```python\n(.*?)```", examples, re.S)
-            for ln in block.splitlines() if ln.strip()]
+    code = [
+        ln.strip()
+        for block in re.findall(r"```python\n(.*?)```", examples, re.S)
+        for ln in block.splitlines()
+        if ln.strip()
+    ]
     assert code
     assert [ln for ln in code if ln not in spike] == []

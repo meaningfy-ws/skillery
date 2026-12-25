@@ -54,7 +54,9 @@ def stage(**kw) -> dict:
 
 def bash_line(command: str) -> str:
     item = {"type": "tool_use", "name": "Bash", "input": {"command": command}}
-    return json.dumps({"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}, item]}})
+    return json.dumps(
+        {"type": "assistant", "message": {"content": [{"type": "text", "text": "ok"}, item]}}
+    )
 
 
 def write_transcript(path: Path, commands: list[str], junk: list[str] = ()) -> Path:
@@ -65,7 +67,9 @@ def write_transcript(path: Path, commands: list[str], junk: list[str] = ()) -> P
 class Gate:
     """One session's gate runs against one fake `gh` and one isolated TMPDIR."""
 
-    def __init__(self, root: Path, scenario: dict, commands=(f"{MERGE} ci 540",), session="sess-1", junk=()):
+    def __init__(
+        self, root: Path, scenario: dict, commands=(f"{MERGE} ci 540",), session="sess-1", junk=()
+    ):
         self.root = root
         self.tmp = root / "tmp"
         self.tmp.mkdir()
@@ -78,19 +82,35 @@ class Gate:
         return self.marker_dir / (session or self.session)
 
     def stop(self, active=False, stdin=None, args=("--repo", SLUG)):
-        payload = stdin if stdin is not None else json.dumps(
-            {"session_id": self.session, "transcript_path": str(self.transcript), "stop_hook_active": active}
+        payload = (
+            stdin
+            if stdin is not None
+            else json.dumps(
+                {
+                    "session_id": self.session,
+                    "transcript_path": str(self.transcript),
+                    "stop_hook_active": active,
+                }
+            )
         )
         env = {**self.fake.env(), "TMPDIR": str(self.tmp)}
         done = subprocess.run(
-            [sys.executable, "-I", str(SCRIPT), *args], input=payload, capture_output=True, text=True, env=env, timeout=120
+            [sys.executable, "-I", str(SCRIPT), *args],
+            input=payload,
+            capture_output=True,
+            text=True,
+            env=env,
+            timeout=120,
         )
         assert done.returncode == 0, done.stderr  # INV-5: exit 0 always
         return json.loads(done.stdout) if done.stdout.strip() else {}
 
     def reads_only(self) -> bool:
         calls = self.fake.calls()
-        return all(c[0] in ("pr", "api") and not FORBIDDEN & set(c) and (c[0] != "pr" or c[1] == "view") for c in calls)
+        return all(
+            c[0] in ("pr", "api") and not FORBIDDEN & set(c) and (c[0] != "pr" or c[1] == "view")
+            for c in calls
+        )
 
 
 def load_gate():
@@ -162,7 +182,9 @@ def test_no_merge_check_ends_freely(root):
 def test_plan_pr_ends_freely(root):
     """Scenario: A plan merged through the merge check ends freely."""
     scenario = stage()
-    scenario["files"] = [{"filename": f"{BASE}/{n}", "status": "added"} for n in ("tasks.md", "design.md")]
+    scenario["files"] = [
+        {"filename": f"{BASE}/{n}", "status": "added"} for n in ("tasks.md", "design.md")
+    ]
     gate = Gate(root, scenario)
     assert gate.stop() == {} and not gate.marker().exists()
 
@@ -193,51 +215,80 @@ def test_active_flag_on_first_stop_does_not_block_or_mark(root):
 def test_no_transcript_decides_nothing(root):
     """Scenario: the conversation record cannot be read: silent, no gh call (INV-5)."""
     gate = Gate(root, stage(last_commit_files=["a.py"]))
-    payload = json.dumps({"session_id": "s", "transcript_path": str(root / "absent.jsonl"), "stop_hook_active": False})
+    payload = json.dumps(
+        {
+            "session_id": "s",
+            "transcript_path": str(root / "absent.jsonl"),
+            "stop_hook_active": False,
+        }
+    )
     assert gate.stop(stdin=payload) == {}
     assert gate.fake.calls() == []
     payload = json.dumps({"session_id": "s", "stop_hook_active": False})
     assert gate.stop(stdin=payload) == {}
 
 
-@pytest.mark.parametrize("command", [f"{MERGE} ci", f"{MERGE} ci abc", f"{MERGE} ci 5x", f"{MERGE} local-gates -1 x y"])
+@pytest.mark.parametrize(
+    "command", [f"{MERGE} ci", f"{MERGE} ci abc", f"{MERGE} ci 5x", f"{MERGE} local-gates -1 x y"]
+)
 def test_bad_pr_number_decides_nothing(root, command):
     """Scenario: the merge check names no pull request number: silent, no gh call (INV-5)."""
     gate = Gate(root, stage(last_commit_files=["a.py"]), [command])
     assert gate.stop() == {} and gate.fake.calls() == []
 
 
-@pytest.mark.parametrize("command", [
-    f"echo '{MERGE} ci 540'",
-    f"echo {MERGE} ci 540",
-    f'grep -rn "{MERGE} ci 540" docs',
-    'git commit -m "docs: say when merge-ready.sh ci 540 is run"',
-    "git commit -m 'fix: hold (merge-ready.sh ci 540)'",
-    "cd x && gh pr comment 9 -b 'ran `merge-ready.sh ci 540`'",
-])
+@pytest.mark.parametrize(
+    "command",
+    [
+        f"echo '{MERGE} ci 540'",
+        f"echo {MERGE} ci 540",
+        f'grep -rn "{MERGE} ci 540" docs',
+        'git commit -m "docs: say when merge-ready.sh ci 540 is run"',
+        "git commit -m 'fix: hold (merge-ready.sh ci 540)'",
+        "cd x && gh pr comment 9 -b 'ran `merge-ready.sh ci 540`'",
+    ],
+)
 def test_a_command_that_only_mentions_the_merge_check_does_not_arm(root, command):
     """#599: the script must be the command that runs, not a word of another one."""
     gate = Gate(root, stage(last_commit_files=["a.py"]), [command])
     assert gate.stop() == {} and gate.fake.calls() == []
 
 
-@pytest.mark.parametrize("command", [
-    f'sha=$({MERGE} ci 540) && gh pr merge 540 --match-head-commit "$sha" --merge',
-    f'sha="$({MERGE} ci 540)"',
-    f"bash {MERGE} ci 540",
-    f"RUN_WAIT=1 {MERGE} ci 540",
-    f"git fetch\n  {MERGE} ci 540",
-    f"if ! {MERGE} ci 540; then echo no; fi",
-    f'"/a folder/{MERGE}" ci 540',
-    f'"$ROOT"/{MERGE} ci 540',
-    f"$(git rev-parse --show-toplevel)/{MERGE} ci 540",
-    f"timeout --signal KILL 600 env A=1 {MERGE} ci 540",
-    f'bash -lc "{MERGE} local-gates 540 a b"',
-    f"RUN=$(date +%s) rtk bypass /bin/bash {MERGE} ci 540",
-    f"echo $({MERGE} ci 540)",
-    f"git fetch; {MERGE} ci 540",
-], ids=["captured", "captured in quotes", "bash", "variable", "new line", "if not", "quoted path",
-        "quoted root", "computed root", "wrappers", "bash -c", "computed variable", "echo of a run", "after git"])
+@pytest.mark.parametrize(
+    "command",
+    [
+        f'sha=$({MERGE} ci 540) && gh pr merge 540 --match-head-commit "$sha" --merge',
+        f'sha="$({MERGE} ci 540)"',
+        f"bash {MERGE} ci 540",
+        f"RUN_WAIT=1 {MERGE} ci 540",
+        f"git fetch\n  {MERGE} ci 540",
+        f"if ! {MERGE} ci 540; then echo no; fi",
+        f'"/a folder/{MERGE}" ci 540',
+        f'"$ROOT"/{MERGE} ci 540',
+        f"$(git rev-parse --show-toplevel)/{MERGE} ci 540",
+        f"timeout --signal KILL 600 env A=1 {MERGE} ci 540",
+        f'bash -lc "{MERGE} local-gates 540 a b"',
+        f"RUN=$(date +%s) rtk bypass /bin/bash {MERGE} ci 540",
+        f"echo $({MERGE} ci 540)",
+        f"git fetch; {MERGE} ci 540",
+    ],
+    ids=[
+        "captured",
+        "captured in quotes",
+        "bash",
+        "variable",
+        "new line",
+        "if not",
+        "quoted path",
+        "quoted root",
+        "computed root",
+        "wrappers",
+        "bash -c",
+        "computed variable",
+        "echo of a run",
+        "after git",
+    ],
+)
 def test_every_form_that_runs_the_merge_check_arms(root, command):
     gate = Gate(root, stage(last_commit_files=["a.py"]), [command])
     assert gate.stop()["decision"] == "block"
@@ -245,13 +296,17 @@ def test_every_form_that_runs_the_merge_check_arms(root, command):
 
 def test_malformed_transcript_lines_are_skipped(root):
     """INV-5: malformed JSON lines are skipped, the merge call after them still arms the gate."""
-    gate = Gate(root, stage(last_commit_files=["a.py"]), junk=["{not json", "[1,2", '{"message": 3}', ""])
+    gate = Gate(
+        root, stage(last_commit_files=["a.py"]), junk=["{not json", "[1,2", '{"message": 3}', ""]
+    )
     assert gate.stop()["decision"] == "block"
 
 
 def test_huge_transcript_line_is_bounded(root):
     """Security: a multi-megabyte line is skipped, the gate still reads the later merge call."""
-    gate = Gate(root, stage(last_commit_files=["a.py"]), junk=["x" * 6_000_000 + " merge-ready.sh ci 1"])
+    gate = Gate(
+        root, stage(last_commit_files=["a.py"]), junk=["x" * 6_000_000 + " merge-ready.sh ci 1"]
+    )
     assert gate.stop()["decision"] == "block"
     assert any("/pulls/540/" in " ".join(c) for c in gate.fake.calls())
 
@@ -267,7 +322,9 @@ def test_gh_failure_is_told_never_blocked(root):
 def test_two_change_folders_do_not_block(root):
     """INV-5: a pull request touching two changes cannot be read: told, never blocked."""
     scenario = stage()
-    scenario["files"] = [{"filename": f"openspec/changes/{c}/tasks.md", "status": "modified"} for c in ("one", "two")]
+    scenario["files"] = [
+        {"filename": f"openspec/changes/{c}/tasks.md", "status": "modified"} for c in ("one", "two")
+    ]
     out = Gate(root, scenario).stop()
     assert "decision" not in out and "GitHub" in out["systemMessage"]
 
@@ -293,7 +350,9 @@ def test_bad_arguments_are_told_never_blocked(root, args):
 def test_unsafe_session_id_writes_nothing_and_never_blocks(root, session):
     """Security: a session id that is not a safe filename is refused: no block, no write outside the marker dir."""
     gate = Gate(root, stage(last_commit_files=["a.py"]), session="safe")
-    payload = json.dumps({"session_id": session, "transcript_path": str(gate.transcript), "stop_hook_active": False})
+    payload = json.dumps(
+        {"session_id": session, "transcript_path": str(gate.transcript), "stop_hook_active": False}
+    )
     out = gate.stop(stdin=payload)
     assert "decision" not in out and "could not decide" in out["systemMessage"]
     assert sorted(p.name for p in gate.tmp.iterdir()) in ([], [gate.marker_dir.name])
@@ -349,9 +408,13 @@ def test_inv1_blocks_iff_stage_with_problems(kind, has_note, valid, last_is_note
     if not has_note:
         del scenario["contents"][f"{BASE}/handover.md"]
     if kind == "plan":
-        scenario["files"] = [{"filename": f"{BASE}/{n}", "status": "added"} for n in ("tasks.md", "design.md")]
+        scenario["files"] = [
+            {"filename": f"{BASE}/{n}", "status": "added"} for n in ("tasks.md", "design.md")
+        ]
     if kind == "archive-move":
-        scenario["files"] = [{"filename": f"{BASE}/{n}", "status": "removed"} for n in ("tasks.md", "design.md")]
+        scenario["files"] = [
+            {"filename": f"{BASE}/{n}", "status": "removed"} for n in ("tasks.md", "design.md")
+        ]
         del scenario["contents"][f"{BASE}/tasks.md"]
     with tempfile.TemporaryDirectory() as td:
         gate = Gate(Path(td), scenario)
@@ -368,7 +431,11 @@ def test_inv1_blocks_iff_stage_with_problems(kind, has_note, valid, last_is_note
 
 # INV-4: one property over event sequences of one session.
 @PROP
-@given(events=st.lists(st.sampled_from(["stop", "stop-active", "delete-marker"]), min_size=1, max_size=5))
+@given(
+    events=st.lists(
+        st.sampled_from(["stop", "stop-active", "delete-marker"]), min_size=1, max_size=5
+    )
+)
 def test_inv4_blocks_at_most_one_plus_marker_deletions(events):
     """INV-4: blocks per session <= 1 + marker deletions, for any Stop sequence, flag either way."""
     with tempfile.TemporaryDirectory() as td:

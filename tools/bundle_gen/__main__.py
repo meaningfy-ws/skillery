@@ -4,6 +4,7 @@
 `check` runs the read-only gate (`make lint` runs the same gate via repo_lint).
 `unreleased` prints the work-in-progress paths (listed in no bundle), one per line.
 """
+
 import sys
 from pathlib import Path
 

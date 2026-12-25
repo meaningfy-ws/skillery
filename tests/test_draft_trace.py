@@ -16,8 +16,9 @@ pytest.importorskip("hypothesis")
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-SCRIPT = (Path(__file__).resolve().parents[1]
-          / "skills/product-discovery/scripts/check_draft_trace.py")
+SCRIPT = (
+    Path(__file__).resolve().parents[1] / "skills/product-discovery/scripts/check_draft_trace.py"
+)
 _spec = importlib.util.spec_from_file_location("check_draft_trace", SCRIPT)
 trace = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(trace)
@@ -113,15 +114,22 @@ def test_inv1_passes_exactly_when_every_added_element_quotes_the_words(drawn):
 
 # --- exit codes --------------------------------------------------------------------------------
 
+
 def test_clean_draft_exits_0_with_no_output(tmp_path, capsys):
     assert check(tmp_path, {"classes": {"Request": src()}}) == 0
     assert findings(capsys, tmp_path) == []
 
 
 def test_findings_exit_1_one_line_each(tmp_path, capsys):
-    schema = {"classes": {"Request": {**src(), "attributes": {
-        "priority": {}, "due": src("has a due date"), "date": src("date")}}},
-        "enums": {"Status": {**src(), "permissible_values": {"open": None}}}}
+    schema = {
+        "classes": {
+            "Request": {
+                **src(),
+                "attributes": {"priority": {}, "due": src("has a due date"), "date": src("date")},
+            }
+        },
+        "enums": {"Status": {**src(), "permissible_values": {"open": None}}},
+    }
     assert check(tmp_path, schema) == 1
     assert sorted(findings(capsys, tmp_path)) == [
         "schema.yaml: attribute Request.date: quote too short",
@@ -159,14 +167,17 @@ def test_unreadable_input_exits_2(tmp_path, capsys, broken):
     assert capsys.readouterr().err.strip()
 
 
-@pytest.mark.parametrize("text", [
-    "imports: 5",
-    "imports: linkml:types",
-    "imports: [5]",
-    "classes: {Request: {slots: owner}}",
-    "classes: {Request: {slots: [{a: 1}]}}",
-    "created_on: 2020-13-40",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "imports: 5",
+        "imports: linkml:types",
+        "imports: [5]",
+        "classes: {Request: {slots: owner}}",
+        "classes: {Request: {slots: [{a: 1}]}}",
+        "created_on: 2020-13-40",
+    ],
+)
 def test_unreadable_schema_shape_exits_2(tmp_path, capsys, text):
     schema = write(tmp_path, "schema.yaml", text)
     words = write(tmp_path, "words.md", WORDS)
@@ -179,25 +190,40 @@ def test_unreadable_schema_shape_exits_2(tmp_path, capsys, text):
 def test_command_line_exit_code(tmp_path):
     schema = write(tmp_path, "schema.yaml", {"classes": {"Request": None}})
     words = write(tmp_path, "words.md", WORDS)
-    run = subprocess.run([sys.executable, str(SCRIPT), str(schema), str(words)],
-                         capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        [sys.executable, str(SCRIPT), str(schema), str(words)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert run.returncode == 1
     assert run.stdout == f"{schema}: class Request: no source\n"
 
 
 # --- exemptions --------------------------------------------------------------------------------
 
+
 def test_id_identifier_is_exempt_as_attribute_slot_and_slot_use(tmp_path):
-    schema = {"slots": {"id": {"identifier": True}},
-              "classes": {"Request": {**src(), "slots": ["id"]},
-                          "Clerk": {**src(), "attributes": {"id": {"identifier": True}}}}}
+    schema = {
+        "slots": {"id": {"identifier": True}},
+        "classes": {
+            "Request": {**src(), "slots": ["id"]},
+            "Clerk": {**src(), "attributes": {"id": {"identifier": True}}},
+        },
+    }
     assert check(tmp_path, schema) == 0
 
 
 def test_only_an_identifier_named_id_is_exempt(tmp_path, capsys):
-    schema = {"classes": {"Request": {**src(), "attributes": {
-        "id": {"identifier": True}, "number": {"identifier": True}}},
-        "Clerk": {**src(), "attributes": {"id": {}}}}}
+    schema = {
+        "classes": {
+            "Request": {
+                **src(),
+                "attributes": {"id": {"identifier": True}, "number": {"identifier": True}},
+            },
+            "Clerk": {**src(), "attributes": {"id": {}}},
+        }
+    }
     assert check(tmp_path, schema) == 1
     assert sorted(findings(capsys, tmp_path)) == [
         "schema.yaml: attribute Clerk.id: no source",
@@ -206,8 +232,11 @@ def test_only_an_identifier_named_id_is_exempt(tmp_path, capsys):
 
 
 def test_base_elements_are_exempt_and_additions_are_not(tmp_path, capsys):
-    old = {"classes": {"Request": {"attributes": {"date": {}}, "slots": ["owner"]}},
-           "slots": {"owner": {}}, "enums": {"Status": {"permissible_values": {"open": {}}}}}
+    old = {
+        "classes": {"Request": {"attributes": {"date": {}}, "slots": ["owner"]}},
+        "slots": {"owner": {}},
+        "enums": {"Status": {"permissible_values": {"open": {}}}},
+    }
     base = write(tmp_path, "base/schema.yaml", old)
     assert check(tmp_path, old, "--base", str(base)) == 0
 
@@ -238,6 +267,8 @@ def test_use_of_a_new_sourced_slot_is_sourced(tmp_path):
 
 
 def test_external_import_is_skipped(tmp_path):
-    schema = {"imports": ["linkml:types", "https://example.org/other"],
-              "classes": {"Request": src()}}
+    schema = {
+        "imports": ["linkml:types", "https://example.org/other"],
+        "classes": {"Request": src()},
+    }
     assert check(tmp_path, schema) == 0

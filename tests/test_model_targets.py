@@ -41,9 +41,25 @@ pytestmark = pytest.mark.skipif(
 def scaffold(tmp_path_factory) -> Path:
     target = tmp_path_factory.mktemp("models") / "repo"
     subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "product", "--no-lock",
-         "--no-docs", "--no-infra", "--target", str(target)],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     return target
 
@@ -69,8 +85,9 @@ def generated(project) -> Path:
 
 def _make(repo: Path, target: str) -> subprocess.CompletedProcess:
     env = {**os.environ, "PATH": f"{repo.parent / 'bin'}{os.pathsep}{os.environ['PATH']}"}
-    return subprocess.run(["make", "--no-print-directory", target], cwd=repo, env=env,
-                          capture_output=True, text=True)
+    return subprocess.run(
+        ["make", "--no-print-directory", target], cwd=repo, env=env, capture_output=True, text=True
+    )
 
 
 def _append(path: Path, text: str) -> None:
@@ -79,8 +96,11 @@ def _append(path: Path, text: str) -> None:
 
 def _snapshot(repo: Path) -> dict[str, str]:
     folder = repo / GENERATED
-    return {p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8")
-            for p in folder.rglob("*") if p.is_file()}
+    return {
+        p.relative_to(folder).as_posix(): p.read_text(encoding="utf-8")
+        for p in folder.rglob("*")
+        if p.is_file()
+    }
 
 
 def _assert_stale(repo: Path, name: str) -> None:
@@ -121,8 +141,12 @@ def test_failed_run_keeps_files(generated):
 
 @pytest.mark.parametrize(
     ("schema", "folder", "generate_passes", "check_passes"),
-    [(False, False, False, True), (False, True, False, False), (True, False, True, True),
-     (True, True, True, True)],
+    [
+        (False, False, False, True),
+        (False, True, False, False),
+        (True, False, True, True),
+        (True, True, True, True),
+    ],
     ids=["nothing", "folder only", "schema only", "both"],
 )
 def test_states_without_files(project, schema, folder, generate_passes, check_passes):

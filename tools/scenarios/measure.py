@@ -4,6 +4,7 @@ The digest is the folder `session_digest.py` writes (`sessions.jsonl`, `agents.j
 `events.jsonl`). `measure` reads it and, when given the transcripts root and the copied login token,
 scans every transcript for that token: a hit makes the run `invalid`.
 """
+
 import json
 from collections import Counter
 from pathlib import Path

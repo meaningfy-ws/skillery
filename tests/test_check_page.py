@@ -2,6 +2,7 @@
 
 Design D-6, INV-5. The record is written here from the script's own `states`.
 """
+
 import csv
 import re
 import subprocess
@@ -61,8 +62,11 @@ def read_page(arch: Path, reader: str = "Ana") -> None:
 
 
 def run(arch: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-B", str(SCRIPT), str(arch), str(record(arch))],
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, "-B", str(SCRIPT), str(arch), str(record(arch))],
+        capture_output=True,
+        text=True,
+    )
 
 
 def passes(arch: Path) -> None:
@@ -88,7 +92,9 @@ def read(tmp_path: Path) -> Path:
 
 
 def test_new_planned_row(read):
-    write_drivers(read, row(), row("DR-2", "Small"), row(title="Faster", status="planned", realised_by="c"))
+    write_drivers(
+        read, row(), row("DR-2", "Small"), row(title="Faster", status="planned", realised_by="c")
+    )
     assert "drivers.csv" in fails(read)
 
 
@@ -97,12 +103,15 @@ def test_changed_cell(read):
     assert "drivers.csv" in fails(read)
 
 
-@pytest.mark.parametrize("text", [
-    "",
-    "Ana read it\n",
-    "read-back: Ana · today\n",
-    "read-back: Ana · 2026-12-22\ndrivers.csv sha256:abc\n",
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",
+        "Ana read it\n",
+        "read-back: Ana · today\n",
+        "read-back: Ana · 2026-12-22\ndrivers.csv sha256:abc\n",
+    ],
+)
 def test_malformed_record(read, text):
     record(read).write_text(text, encoding="utf-8")
     assert "drivers.csv" in fails(read)
@@ -134,8 +143,18 @@ def test_flip_keeps_the_reading(tmp_path):
     passes(arch)
     changes = tmp_path / "openspec/changes"
     (changes / "archive/2026-12-22-quick").mkdir(parents=True)
-    subprocess.run([sys.executable, "-B", str(QUALITY / "flip_records.py"), "quick",
-                    str((arch / TABLE).parent), str(changes)], check=True, capture_output=True)
+    subprocess.run(
+        [
+            sys.executable,
+            "-B",
+            str(QUALITY / "flip_records.py"),
+            "quick",
+            str((arch / TABLE).parent),
+            str(changes),
+        ],
+        check=True,
+        capture_output=True,
+    )
     assert "planned" not in (arch / TABLE).read_text(encoding="utf-8")
     passes(arch)
 
@@ -151,8 +170,13 @@ def test_silent_cases(tmp_path, rows):
 
 
 def test_what_does_not_void(read):
-    write_drivers(read, row("DR-2", "Small", read_by="Ana", read_on="2026-12-22"), row(),
-                  row("DR-3", "Cheap", status="draft"), header=[*HEADER, "source"])
+    write_drivers(
+        read,
+        row("DR-2", "Small", read_by="Ana", read_on="2026-12-22"),
+        row(),
+        row("DR-3", "Cheap", status="draft"),
+        header=[*HEADER, "source"],
+    )
     (read / PAGE).write_text("= Architecture\n\nNew prose.\n", encoding="utf-8")
     passes(read)
 
@@ -168,8 +192,11 @@ def test_message(read):
 
 
 def record_reading(arch: Path, reader: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, "-B", str(SCRIPT), str(arch), str(record(arch)), "--record", reader],
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, "-B", str(SCRIPT), str(arch), str(record(arch)), "--record", reader],
+        capture_output=True,
+        text=True,
+    )
 
 
 def files(folder: Path) -> dict[Path, bytes]:

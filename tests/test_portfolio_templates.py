@@ -3,6 +3,7 @@
 No merge, deferral or re-shape without a recorded owner decision: each template that records or
 briefs one asks for its date and the owner's own words.
 """
+
 import re
 from pathlib import Path
 
@@ -26,8 +27,19 @@ def test_deferral_note_requires_the_decision():
     assert "tasks.md" in text and "R-0012" in text
 
 
-BRIEF_FIELDS = ("Model", "Type", "Goal", "Decision", "Folders owned", "Forbidden", "Rules", "Opponents",
-                "Deferral notes and todos", "Checks", "Report")
+BRIEF_FIELDS = (
+    "Model",
+    "Type",
+    "Goal",
+    "Decision",
+    "Folders owned",
+    "Forbidden",
+    "Rules",
+    "Opponents",
+    "Deferral notes and todos",
+    "Checks",
+    "Report",
+)
 
 
 def _field(text, name):
@@ -45,7 +57,14 @@ def test_cluster_brief_quotes_the_decision():
 
 def test_cluster_brief_forbids_shared_files():
     forbidden = _field(_text("cluster-brief.md"), "Forbidden")
-    for item in ("`openspec/roadmap.yaml`", "`CHANGELOG.md`", "`skills/`", "`agents/`", "`tests/`", "commits"):
+    for item in (
+        "`openspec/roadmap.yaml`",
+        "`CHANGELOG.md`",
+        "`skills/`",
+        "`agents/`",
+        "`tests/`",
+        "commits",
+    ):
         assert item in forbidden, item
 
 

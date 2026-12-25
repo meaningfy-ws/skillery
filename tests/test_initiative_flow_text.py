@@ -22,7 +22,10 @@ REQUIRED: dict[str, tuple[str, ...]] = {
         "never holds the only copy",
         "reported and never cleaned up",
     ),
-    "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:", "only what blocks the next stage"),
+    "skills/epic-delivery/assets/templates/handover.md": (
+        "on <branch>:",
+        "only what blocks the next stage",
+    ),
     "skills/meaningfy-git-workflow/SKILL.md": ("names openspec/changes/<id>",),
     "skills/epic-planning/references/initiative.md": (
         "spine files only",
@@ -55,7 +58,11 @@ def test_branch_patterns_single_owner():
 def test_no_branch_deleting_merge():
     files = list((ROOT / "skills" / "epic-delivery").rglob("*.md"))
     files.append(ROOT / "docs/modules/ROOT/pages/development/workflows.adoc")
-    hits = [p.relative_to(ROOT).as_posix() for p in files if "--delete-branch" in p.read_text(encoding="utf-8").lower()]
+    hits = [
+        p.relative_to(ROOT).as_posix()
+        for p in files
+        if "--delete-branch" in p.read_text(encoding="utf-8").lower()
+    ]
     assert not hits, hits
 
 

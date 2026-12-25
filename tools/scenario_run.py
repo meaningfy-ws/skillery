@@ -14,6 +14,7 @@ for `PASS` and `NO-BASELINE`, 1 otherwise), `accept` (same arguments; writes the
 the scenarios whose covered content differs from the baseline; exit 0) and `upload --change <id>
 --scenario <folder>` (final records to Langfuse as one experiment; exit 2 when refused).
 """
+
 import argparse
 import sys
 from pathlib import Path
@@ -28,25 +29,49 @@ def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(prog="scenario_run", description=__doc__.split("\n")[0])
     sub = parser.add_subparsers(dest="command", required=True)
     run = sub.add_parser("run", help="run a scenario under an approval")
-    run.add_argument("--change", required=True, help="the change id; fixes the approvals and evidence paths")
+    run.add_argument(
+        "--change", required=True, help="the change id; fixes the approvals and evidence paths"
+    )
     run.add_argument("--approval", required=True, help="the approval row id, e.g. A-1")
     run.add_argument("--scenario", required=True, type=Path, help="the scenario folder")
     run.add_argument("--runs", type=int, default=1, help="how many runs (default 1)")
     run.add_argument("--login", type=Path, default=DEFAULT_LOGIN, help="the login file to copy")
-    run.add_argument("--keep", type=Path, help="keep each run's work and transcript in <dir>/<run_id>, "
-                     "scanned for the login; a folder outside the repository")
-    for name, text in (("compare", "give the verdict of a scenario's latest runs against its baseline"),
-                       ("accept", "write a scenario's baseline from an allowed verdict")):
+    run.add_argument(
+        "--keep",
+        type=Path,
+        help="keep each run's work and transcript in <dir>/<run_id>, "
+        "scanned for the login; a folder outside the repository",
+    )
+    for name, text in (
+        ("compare", "give the verdict of a scenario's latest runs against its baseline"),
+        ("accept", "write a scenario's baseline from an allowed verdict"),
+    ):
         step = sub.add_parser(name, help=text)
         step.add_argument("--change", required=True, help="the change id; fixes the evidence path")
-        step.add_argument("--scenario", required=True, type=Path, action="append" if name == "accept" else "store",
-                          help="the scenario folder" + ("; exactly one per call" if name == "accept" else ""))
-        step.add_argument("--accept", metavar="CHANGE:DEC-N",
-                          help="a decision, in that change, naming the scenario, that accepts a cost rise")
-    affected_cmd = sub.add_parser("affected", help="list the scenarios whose covered content differs from the baseline")
-    affected_cmd.add_argument("--root", type=Path, help="the scenarios folder (default tests/scenarios)")
-    upload_cmd = sub.add_parser("upload", help="send a scenario's final records to Langfuse as an experiment")
-    upload_cmd.add_argument("--change", required=True, help="the change id; fixes the evidence path")
+        step.add_argument(
+            "--scenario",
+            required=True,
+            type=Path,
+            action="append" if name == "accept" else "store",
+            help="the scenario folder" + ("; exactly one per call" if name == "accept" else ""),
+        )
+        step.add_argument(
+            "--accept",
+            metavar="CHANGE:DEC-N",
+            help="a decision, in that change, naming the scenario, that accepts a cost rise",
+        )
+    affected_cmd = sub.add_parser(
+        "affected", help="list the scenarios whose covered content differs from the baseline"
+    )
+    affected_cmd.add_argument(
+        "--root", type=Path, help="the scenarios folder (default tests/scenarios)"
+    )
+    upload_cmd = sub.add_parser(
+        "upload", help="send a scenario's final records to Langfuse as an experiment"
+    )
+    upload_cmd.add_argument(
+        "--change", required=True, help="the change id; fixes the evidence path"
+    )
     upload_cmd.add_argument("--scenario", required=True, type=Path, help="the scenario folder")
     return parser
 

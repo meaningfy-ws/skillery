@@ -118,7 +118,9 @@ def test_a_removal_is_refused_until_named_and_a_rename_is_one(world):
 
 
 def test_a_missing_connection_is_refused_and_listed_with_its_type(world):
-    (world.root / "platform/connections.md").write_bytes(connections_table(("nocodb", r"a\|b", "smtp")))
+    (world.root / "platform/connections.md").write_bytes(
+        connections_table(("nocodb", r"a\|b", "smtp"))
+    )
     commit(world.root)
 
     assert world.refused("create").endswith("first: a|b (smtp, nocodb)")
@@ -127,7 +129,9 @@ def test_a_missing_connection_is_refused_and_listed_with_its_type(world):
 def test_an_n8n_connection_is_left_to_its_adapter(world):
     # The export lists only the credentials a workflow uses, so an empty target never shows one.
     world.change(name="record-loan", credentials={"id": "${connection:nocodb}"})
-    (world.root / "platform/connections.md").write_bytes(connections_table(("n8n", "nocodb", "nocoDbApiToken")))
+    (world.root / "platform/connections.md").write_bytes(
+        connections_table(("n8n", "nocodb", "nocoDbApiToken"))
+    )
     commit(world.root)
 
     world.load(world.make_target("test", "test"), yes_live=None)
@@ -164,7 +168,9 @@ def test_a_committed_folder_without_a_platform_in_the_target_is_a_setup_error(wo
     assert world.applied() == []
 
 
-@pytest.mark.parametrize("error", [models.PlatformError("n8n is down"), models.Refused("nothing resolves x")])
+@pytest.mark.parametrize(
+    "error", [models.PlatformError("n8n is down"), models.Refused("nothing resolves x")]
+)
 def test_a_load_that_fails_part_way_says_what_was_applied_and_runs_again(world, error):
     world.change()
     world.change("nocodb/schema.json", tables=["loans", "items"])
@@ -271,19 +277,25 @@ def test_an_unreadable_target_after_a_load_names_what_was_applied(world):
 
     world.tools["appsmith"].apply = apply_then_stop_answering
 
-    with pytest.raises(models.PlatformError, match="workflow/record-loan.*capture before") as failure:
+    with pytest.raises(
+        models.PlatformError, match="workflow/record-loan.*capture before"
+    ) as failure:
         world.load()
     assert "workflow/record-loan" in failure.value.applied
 
 
-@pytest.mark.parametrize("error", [models.PlatformError("appsmith is down"), models.Refused("appsmith says no")])
+@pytest.mark.parametrize(
+    "error", [models.PlatformError("appsmith is down"), models.Refused("appsmith says no")]
+)
 def test_a_note_of_an_earlier_platform_is_kept_when_a_later_one_fails(world, error):
     world.change()
     apply = world.tools["n8n"].apply
 
     def apply_with_a_note(*args):
         report = apply(*args)
-        return models.Report(report.applied, ("could not reactivate; add --activate record-loan to the next load",))
+        return models.Report(
+            report.applied, ("could not reactivate; add --activate record-loan to the next load",)
+        )
 
     world.tools["n8n"].apply = apply_with_a_note
     world.tools["appsmith"].apply_error = error

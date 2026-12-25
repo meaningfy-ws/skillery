@@ -12,6 +12,7 @@ names another style, when a prototype-first repository has a PLAN, and when code
 imports from it.
 Prints `file: what: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
+
 import os
 import re
 import sys
@@ -30,7 +31,8 @@ APPROVALS = ("content_approved_by", "promotion_approved_by")
 AGENTS_LINE = re.compile(r"^\s*-\s*\*\*Development style:\*\*\s*`?([\w-]+)", re.MULTILINE)
 PY_IMPORT = re.compile(
     r"^[ \t]*(?:from[ \t]+([\w.]+)[ \t]+import[ \t]*(\([^)]*\)|[^\n#]*)|import[ \t]+([^\n#;]+))",
-    re.MULTILINE)
+    re.MULTILINE,
+)
 JS_IMPORT = re.compile(r"""(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*['"]([^'"\n]+)['"]""")
 JS_COMMENT = re.compile(r"^\s*(?://|/\*|\*).*$", re.MULTILINE)
 JS_SUFFIXES = (".js", ".ts", ".tsx")
@@ -70,7 +72,9 @@ def gate_table(path):
         if line.strip() and not line.startswith("#"):
             fields = tuple(line.split("\t"))
             if len(fields) != 3:
-                raise Unreadable(f"{path}: cannot read: line {number} has {len(fields)} fields, not 3")
+                raise Unreadable(
+                    f"{path}: cannot read: line {number} has {len(fields)} fields, not 3"
+                )
             rows.append(fields)
     return rows
 
@@ -128,8 +132,10 @@ def agents_findings(text, style):
 def plan_findings(root):
     """Finding (g); archived changes sit one folder deeper and are not matched."""
     for plan in root.glob("openspec/changes/*/tasks.md"):
-        yield (f"{plan.relative_to(root).as_posix()}: PLAN: a prototype-first repository plans no build "
-               "before the fate decision")
+        yield (
+            f"{plan.relative_to(root).as_posix()}: PLAN: a prototype-first repository plans no build "
+            "before the fate decision"
+        )
 
 
 def python_targets(text, folder, root):
@@ -169,12 +175,20 @@ def import_findings(root):
         return
     for folder, folders, files in os.walk(root, onerror=walk_error):
         folder = Path(folder)
-        folders[:] = [name for name in folders if not name.startswith(".")
-                      and name != "node_modules" and folder / name != prototype]
+        folders[:] = [
+            name
+            for name in folders
+            if not name.startswith(".") and name != "node_modules" and folder / name != prototype
+        ]
         for name in files:
             path = folder / name
-            targets_of = (python_targets if path.suffix == ".py"
-                          else js_targets if path.suffix in JS_SUFFIXES else None)
+            targets_of = (
+                python_targets
+                if path.suffix == ".py"
+                else js_targets
+                if path.suffix in JS_SUFFIXES
+                else None
+            )
             if targets_of is None or not path.is_file():
                 continue
             targets = targets_of(read_text(path, errors="replace"), folder, root)
@@ -189,8 +203,9 @@ def problems(root):
     if record is not None:
         style = record.get("style")
         profile = read_toml(root / "quality-profile.toml") or {}
-        found += record_findings(record, entries_of(record, root / RECORD), gate_table(root / GATE),
-                                 profile.get("tier"))
+        found += record_findings(
+            record, entries_of(record, root / RECORD), gate_table(root / GATE), profile.get("tier")
+        )
     found += agents_findings(read_optional(root / "AGENTS.md") or "", style)
     if style == "prototype-first":
         found += plan_findings(root)

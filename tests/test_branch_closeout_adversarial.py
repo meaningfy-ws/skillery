@@ -23,15 +23,23 @@ from branch_state import RepoState, Worktree  # noqa: E402
 from worktree_claim import Claim  # noqa: E402
 
 ENV = {
-    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-    "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()),
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@t",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@t",
+    **stubs.bare_env(PATH=stubs.system_path()),
 }
 HOST = socket.gethostname()
 
 
 def git(cwd: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True,
-                          env={**ENV, "HOME": str(cwd)}).stdout
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**ENV, "HOME": str(cwd)},
+    ).stdout
 
 
 def commit(cwd: Path, name: str) -> str:
@@ -64,10 +72,20 @@ def repo(tmp_path) -> Path:
 
 
 def closeout(repo: Path, *args: str, cwd: Path | None = None, pid: int | None = None):
-    env = {**os.environ, **ENV, "HOME": str(repo), "WORKTREE_CLAIM_PID": str(pid) if pid else "none"}
+    env = {
+        **os.environ,
+        **ENV,
+        "HOME": str(repo),
+        "WORKTREE_CLAIM_PID": str(pid) if pid else "none",
+    }
     env.pop("ORCA_HOOK_AGENT_PID", None)
-    return subprocess.run([sys.executable, str(SCRIPTS / "closeout.py"), "--repo", str(repo), *args],
-                          capture_output=True, text=True, cwd=str(cwd or repo), env=env)
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "closeout.py"), "--repo", str(repo), *args],
+        capture_output=True,
+        text=True,
+        cwd=str(cwd or repo),
+        env=env,
+    )
 
 
 def refs(repo: Path) -> str:
@@ -81,20 +99,49 @@ def archive(repo: Path, cid: str) -> None:
 
 
 def untouched(repo: Path) -> bool:
-    return (repo / ".worktrees/x").is_dir() and "refs/heads/feature/x\n" in refs(repo) + "\n" \
+    return (
+        (repo / ".worktrees/x").is_dir()
+        and "refs/heads/feature/x\n" in refs(repo) + "\n"
         and "feature/x" in git(repo, "ls-remote", "origin")
+    )
 
 
 def write_claim(repo: Path, wt: str, **fields) -> None:
     gdir = Path(git(repo / ".worktrees" / wt, "rev-parse", "--absolute-git-dir").strip())
-    base = {"kind": "stage", "holder": "other-bot", "pid": None, "host": HOST, "time": 0.0, "task": None}
+    base = {
+        "kind": "stage",
+        "holder": "other-bot",
+        "pid": None,
+        "host": HOST,
+        "time": 0.0,
+        "task": None,
+    }
     (gdir / "claim").write_text(json.dumps({**base, **fields}))
 
 
 # --- id injection ---------------------------------------------------------------------------------
 
-@pytest.mark.parametrize("bad", ["-x", "--help", "x*", "x?", "x.*", "../x", "x/../x", "feature/x", "X",
-                                 "x y", "x;touch pwned", "$(touch pwned)", "x\\", "", "x:y"])
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "-x",
+        "--help",
+        "x*",
+        "x?",
+        "x.*",
+        "../x",
+        "x/../x",
+        "feature/x",
+        "X",
+        "x y",
+        "x;touch pwned",
+        "$(touch pwned)",
+        "x\\",
+        "",
+        "x:y",
+    ],
+)
 def test_hostile_ids_are_refused_and_delete_nothing(repo, bad):
     r = closeout(repo, "--", bad)
     assert r.returncode == 2, (r.returncode, r.stderr)
@@ -111,10 +158,20 @@ def test_an_id_with_a_trailing_newline_deletes_nothing(repo):
 
 # --- look-alike refs and worktrees of other EPICs -------------------------------------------------
 
+
 def test_lookalike_branches_and_worktrees_of_other_epics_survive(repo):
     for other in ("x-bar", "xx"):
         archive(repo, other)
-        git(repo, "worktree", "add", "-q", "-b", f"feature/{other}", str(repo / ".worktrees" / other), "develop")
+        git(
+            repo,
+            "worktree",
+            "add",
+            "-q",
+            "-b",
+            f"feature/{other}",
+            str(repo / ".worktrees" / other),
+            "develop",
+        )
         git(repo / ".worktrees" / other, "push", "-q", "origin", f"feature/{other}")
     for b in ("feature/x-tools", "feature/x-t1", "feature/x-t1-2-3", "feature/xx-t1-1"):
         git(repo, "branch", b, "develop")
@@ -129,18 +186,38 @@ def test_lookalike_branches_and_worktrees_of_other_epics_survive(repo):
 
 def test_a_task_branch_that_is_its_own_live_epic_survives(repo):
     (repo / "openspec/changes/x-t1-2").mkdir(parents=True)
-    git(repo, "worktree", "add", "-q", "-b", "feature/x-t1-2", str(repo / ".worktrees/x-t1-2"), "develop")
+    git(
+        repo,
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/x-t1-2",
+        str(repo / ".worktrees/x-t1-2"),
+        "develop",
+    )
     git(repo / ".worktrees/x-t1-2", "push", "-q", "origin", "feature/x-t1-2")
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
     assert (repo / ".worktrees/x-t1-2").is_dir()
-    assert "refs/heads/feature/x-t1-2" in refs(repo) and "feature/x-t1-2" in git(repo, "ls-remote", "origin")
+    assert "refs/heads/feature/x-t1-2" in refs(repo) and "feature/x-t1-2" in git(
+        repo, "ls-remote", "origin"
+    )
 
 
 def test_a_worktree_named_like_a_task_on_a_live_epics_branch_is_kept(repo):
     """F-5, fixed: a worktree named `x--t1-1` holding another EPIC's live branch is not a target."""
     (repo / "openspec/changes/y").mkdir(parents=True)
-    git(repo, "worktree", "add", "-q", "-b", "feature/y", str(repo / ".worktrees/x--t1-1"), "develop")
+    git(
+        repo,
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/y",
+        str(repo / ".worktrees/x--t1-1"),
+        "develop",
+    )
     r = closeout(repo, "x")
     assert "refs/heads/feature/y" in refs(repo)  # the branch always survives
     assert r.returncode == 0
@@ -148,7 +225,16 @@ def test_a_worktree_named_like_a_task_on_a_live_epics_branch_is_kept(repo):
 
 
 def test_a_dirty_worktree_named_like_a_target_on_an_unrelated_branch_is_left_alone(repo):
-    git(repo, "worktree", "add", "-q", "-b", "feature/y", str(repo / ".worktrees/x--t1-1"), "develop")
+    git(
+        repo,
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/y",
+        str(repo / ".worktrees/x--t1-1"),
+        "develop",
+    )
     (repo / ".worktrees/x--t1-1/wip").write_text("wip")
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
@@ -219,6 +305,7 @@ def test_a_locked_worktree_stops_the_run_with_nothing_else_deleted(repo):
 
 # --- cwd ------------------------------------------------------------------------------------------
 
+
 def test_a_symlinked_cwd_into_a_target_is_refused(repo, tmp_path):
     link = tmp_path / "link"
     stubs.link_folder(link, repo / ".worktrees/x")
@@ -232,7 +319,16 @@ def test_a_worktree_registered_through_a_symlink_is_still_guarded_by_cwd(repo, t
     real = tmp_path / "real"
     real.mkdir()
     stubs.link_folder(tmp_path / "alias", real)
-    git(repo, "worktree", "add", "-q", "-b", "feature/x-t1-1", str(tmp_path / "alias" / "x--t1-1"), "develop")
+    git(
+        repo,
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/x-t1-1",
+        str(tmp_path / "alias" / "x--t1-1"),
+        "develop",
+    )
     r = closeout(repo, "x", cwd=real / "x--t1-1")
     assert r.returncode == 1 and "CWD" in r.stderr
     assert (real / "x--t1-1").is_dir()
@@ -253,6 +349,7 @@ def test_a_sibling_folder_sharing_the_prefix_is_not_inside_the_target():
 
 # --- claims ---------------------------------------------------------------------------------------
 
+
 def test_a_claim_with_no_pid_blocks(repo):
     write_claim(repo, "x", pid=None)
     r = closeout(repo, "x", pid=os.getpid())
@@ -267,7 +364,9 @@ def test_a_claim_from_another_host_blocks(repo):
     assert untouched(repo)
 
 
-@pytest.mark.parametrize("junk", ["", "{", "[]", "null", '{"kind": "stage"}', "[" * 5000, '{"pid": "abc"}'])
+@pytest.mark.parametrize(
+    "junk", ["", "{", "[]", "null", '{"kind": "stage"}', "[" * 5000, '{"pid": "abc"}']
+)
 def test_an_unreadable_claim_file_blocks(repo, junk):
     gdir = Path(git(repo / ".worktrees/x", "rev-parse", "--absolute-git-dir").strip())
     (gdir / "claim").write_text(junk)
@@ -317,38 +416,78 @@ def test_the_callers_own_claim_of_an_earlier_turn_does_not_block(repo, monkeypat
 
 
 def _state(claim_host: str):
-    state = RepoState(worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
-                      local_branches={"feature/x"}, archived_ids={"x"})
+    state = RepoState(
+        worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
+        local_branches={"feature/x"},
+        archived_ids={"x"},
+    )
     claims = {"/r/.worktrees/x": Claim("stage", "bot", 100, claim_host, 0.0)}
     return state, claims
 
 
 def test_a_claim_of_another_host_with_the_callers_pid_number_blocks():
     state, claims = _state("elsewhere")
-    p = co.plan("x", state, claims=claims, remote_unmerged=set(), cwd="/q", caller_pid=100, host=HOST,
-                alive=lambda pid: True, fetched=True)
+    p = co.plan(
+        "x",
+        state,
+        claims=claims,
+        remote_unmerged=set(),
+        cwd="/q",
+        caller_pid=100,
+        host=HOST,
+        alive=lambda pid: True,
+        fetched=True,
+    )
     assert p.refusals and not p.actions
 
 
 def test_a_claim_of_this_host_with_the_callers_pid_is_own():
     state, claims = _state(HOST)
-    p = co.plan("x", state, claims=claims, remote_unmerged=set(), cwd="/q", caller_pid=100, host=HOST,
-                alive=lambda pid: True, fetched=True)
+    p = co.plan(
+        "x",
+        state,
+        claims=claims,
+        remote_unmerged=set(),
+        cwd="/q",
+        caller_pid=100,
+        host=HOST,
+        alive=lambda pid: True,
+        fetched=True,
+    )
     assert not p.refusals and p.actions
 
 
 def test_without_a_caller_pid_no_claim_is_own():
     state, claims = _state(HOST)
-    p = co.plan("x", state, claims=claims, remote_unmerged=set(), cwd="/q", caller_pid=None, host=HOST,
-                alive=lambda pid: True, fetched=True)
+    p = co.plan(
+        "x",
+        state,
+        claims=claims,
+        remote_unmerged=set(),
+        cwd="/q",
+        caller_pid=None,
+        host=HOST,
+        alive=lambda pid: True,
+        fetched=True,
+    )
     assert p.refusals and not p.actions
 
 
 # --- remote and unique work -----------------------------------------------------------------------
 
+
 def _drop_remote_develop(repo: Path) -> None:
-    subprocess.run(["git", "--git-dir", str(repo.parent / "remote.git"), "update-ref", "-d", "refs/heads/develop"],
-                   check=True)
+    subprocess.run(
+        [
+            "git",
+            "--git-dir",
+            str(repo.parent / "remote.git"),
+            "update-ref",
+            "-d",
+            "refs/heads/develop",
+        ],
+        check=True,
+    )
 
 
 def test_without_origin_develop_a_pushed_branch_is_refused(repo):
@@ -395,7 +534,15 @@ def test_a_branch_only_local_with_commits_and_no_worktree_is_refused(repo):
 def test_a_remote_task_branch_with_work_is_refused_and_the_epic_branch_kept(repo):
     git(repo, "push", "-q", "origin", "develop:feature/x-t1-1")
     other = repo.parent / "other"
-    git(repo.parent, "clone", "-q", "-b", "feature/x-t1-1", str(repo.parent / "remote.git"), str(other))
+    git(
+        repo.parent,
+        "clone",
+        "-q",
+        "-b",
+        "feature/x-t1-1",
+        str(repo.parent / "remote.git"),
+        str(other),
+    )
     commit(other, "remote-only")
     git(other, "push", "-q", "origin", "feature/x-t1-1")
     r = closeout(repo, "x")
@@ -429,11 +576,22 @@ def test_a_remote_that_rejects_the_delete_stops_cleanly_and_a_rerun_finishes(rep
 
 
 def test_a_failed_worktree_removal_after_a_first_delete_leaves_the_branches(repo):
-    git(repo, "worktree", "add", "-q", "-b", "feature/x-t1-1", str(repo / ".worktrees/x--t1-1"), "develop")
+    git(
+        repo,
+        "worktree",
+        "add",
+        "-q",
+        "-b",
+        "feature/x-t1-1",
+        str(repo / ".worktrees/x--t1-1"),
+        "develop",
+    )
     git(repo, "worktree", "lock", str(repo / ".worktrees/x--t1-1"))
     r = closeout(repo, "x")
     assert r.returncode == 2
-    assert "refs/heads/feature/x-t1-1" in refs(repo) and "refs/heads/feature/x\n" in refs(repo) + "\n"
+    assert (
+        "refs/heads/feature/x-t1-1" in refs(repo) and "refs/heads/feature/x\n" in refs(repo) + "\n"
+    )
     assert "feature/x" in git(repo, "ls-remote", "origin")
 
 
@@ -445,7 +603,9 @@ def _race(repo, monkeypatch, capsys, between):
 
 
 def test_race_a_dirty_edit_after_the_plan_stops_the_run(repo, monkeypatch, capsys):
-    code = _race(repo, monkeypatch, capsys, lambda _p: (repo / ".worktrees/x/stage1").write_text("late edit"))
+    code = _race(
+        repo, monkeypatch, capsys, lambda _p: (repo / ".worktrees/x/stage1").write_text("late edit")
+    )
     assert code == 1 and "DIRTY" in capsys.readouterr().err
     assert untouched(repo)
 
@@ -459,9 +619,18 @@ def test_race_a_claim_taken_after_the_plan_stops_the_run(repo, monkeypatch, caps
 def test_race_the_remote_branch_is_re_read_before_its_delete(repo, monkeypatch, capsys):
     def push_elsewhere(_p):
         other = repo.parent / "other"
-        git(repo.parent, "clone", "-q", "-b", "feature/x", str(repo.parent / "remote.git"), str(other))
+        git(
+            repo.parent,
+            "clone",
+            "-q",
+            "-b",
+            "feature/x",
+            str(repo.parent / "remote.git"),
+            str(other),
+        )
         commit(other, "pushed-late")
         git(other, "push", "-q", "origin", "feature/x")
+
     _race(repo, monkeypatch, capsys, push_elsewhere)
     late = git(repo.parent / "other", "rev-parse", "HEAD").strip()
     remote_refs = git(repo.parent / "remote.git", "for-each-ref", "--format=%(objectname)")

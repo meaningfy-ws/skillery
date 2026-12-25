@@ -70,7 +70,9 @@ def test_fail_without_keyword_prints_last_20_lines(repo):
 
 
 def test_fail_keeps_first_20_matches(repo):
-    r = _run(repo, repo / "g.log", "bash", "-c", "for i in $(seq 1 50); do echo \"FAIL $i\"; done; exit 1")
+    r = _run(
+        repo, repo / "g.log", "bash", "-c", 'for i in $(seq 1 50); do echo "FAIL $i"; done; exit 1'
+    )
     assert r.stdout.decode().splitlines()[1:] == [f"FAIL {n}" for n in range(1, 21)]
 
 
@@ -122,7 +124,7 @@ def test_usage_error(repo):
 # INV-4: whatever the command prints, the caller sees at most 25 lines.
 INV4_CASES = {
     "forty-thousand-lines": "seq 1 40000",
-    "forty-thousand-failures": "for i in $(seq 1 40000); do echo \"FAILED $i\"; done",
+    "forty-thousand-failures": 'for i in $(seq 1 40000); do echo "FAILED $i"; done',
     "binary-bytes": "head -c 200000 /dev/urandom",
     "binary-with-keyword": "head -c 100000 /dev/urandom; echo FAILED; head -c 100000 /dev/urandom",
     "no-keyword-match": "yes 'all quiet here' | head -n 5000",

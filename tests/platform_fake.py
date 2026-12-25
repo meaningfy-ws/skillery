@@ -35,7 +35,9 @@ def FakeGate(error=None):
 def connections_table(*rows):
     """`connections.md` as D-12 writes it; `rows` holds (platform, name, type)."""
     head = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
-    return (head + "".join(f"| {platform} | {name} | {kind} |\n" for platform, name, kind in rows)).encode()
+    return (
+        head + "".join(f"| {platform} | {name} | {kind} |\n" for platform, name, kind in rows)
+    ).encode()
 
 
 @dataclass
@@ -67,7 +69,10 @@ class FakeTool(port.PlatformTool):
         if self.export_error:
             raise self.export_error
         state = self.on(target.name)
-        files = {f"{self.platform}/{path}": models.normalise(data) for path, data in state.objects.items()}
+        files = {
+            f"{self.platform}/{path}": models.normalise(data)
+            for path, data in state.objects.items()
+        }
         if state.connections:
             files["connections.md"] = connections_table(
                 *((self.platform, name, kind) for name, kind in sorted(state.connections.items()))
@@ -126,4 +131,8 @@ def commit(root):
 def files_of(root):
     """Every file under `platform/`, by its path relative to that folder."""
     folder = root / "platform"
-    return {p.relative_to(folder).as_posix(): p.read_bytes() for p in sorted(folder.rglob("*")) if p.is_file()}
+    return {
+        p.relative_to(folder).as_posix(): p.read_bytes()
+        for p in sorted(folder.rglob("*"))
+        if p.is_file()
+    }

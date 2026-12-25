@@ -1,4 +1,5 @@
 """The house commit style (#408): `type: summary`, no brackets in a title, no AI attribution."""
+
 import re
 from pathlib import Path
 

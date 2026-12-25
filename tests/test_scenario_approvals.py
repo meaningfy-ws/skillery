@@ -4,6 +4,7 @@ INV-1: no model run starts without a dated row listing its scenario and models w
 estimate, nor with `CI` set. The property at the end checks `decide` against an independent oracle
 over generated tables; it skips where Hypothesis is missing.
 """
+
 import datetime as dt
 import re
 from pathlib import Path
@@ -14,10 +15,21 @@ from tools.scenarios import approvals as ap
 
 REPO = Path(__file__).resolve().parent.parent
 TODAY = dt.date(2026, 12, 15)
-HEADER = "| Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |\n|---|---|---|---|---|---|---|\n"
+HEADER = (
+    "| Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |\n|---|---|---|---|---|---|---|\n"
+)
 ROW = "| 2026-12-15 | A-1 | s/one, s/two | claude-opus-5-5 | 3 | 2.00 | 10.00 |\n"
-KW = dict(approval_id="A-1", scenario="s/one", models=("claude-opus-5-5",), runs=3, baseline_cost=None,
-          spent=0.0, runs_used=0, today=TODAY, env={})
+KW = dict(
+    approval_id="A-1",
+    scenario="s/one",
+    models=("claude-opus-5-5",),
+    runs=3,
+    baseline_cost=None,
+    spent=0.0,
+    runs_used=0,
+    today=TODAY,
+    env={},
+)
 
 
 def decide(text=HEADER + ROW, **over):
@@ -25,8 +37,14 @@ def decide(text=HEADER + ROW, **over):
 
 
 def test_paths_are_fixed_from_the_change_id():
-    assert ap.approvals_path("scenario-runner", REPO) == REPO / "openspec/changes/scenario-runner/inputs/approvals.md"
-    assert ap.evidence_path("scenario-runner", REPO) == REPO / "openspec/changes/scenario-runner/evidence/scenario-runs.jsonl"
+    assert (
+        ap.approvals_path("scenario-runner", REPO)
+        == REPO / "openspec/changes/scenario-runner/inputs/approvals.md"
+    )
+    assert (
+        ap.evidence_path("scenario-runner", REPO)
+        == REPO / "openspec/changes/scenario-runner/evidence/scenario-runs.jsonl"
+    )
 
 
 @pytest.mark.parametrize("bad", ["", "..", "a/b", "../x", "a b", "/etc", ".hidden"])
@@ -41,8 +59,11 @@ def test_a_covering_row_allows_and_caps_each_run():
 
 
 def test_per_run_cap_is_the_smaller_of_cap_and_what_is_left():
-    d =decide(text=HEADER + "| 2026-12-15 | A-1 | s/one | claude-opus-5-5 | 3 | 2.00 | 10.00 |\n",
-               baseline_cost=0.5, spent=8.5)
+    d = decide(
+        text=HEADER + "| 2026-12-15 | A-1 | s/one | claude-opus-5-5 | 3 | 2.00 | 10.00 |\n",
+        baseline_cost=0.5,
+        spent=8.5,
+    )
     assert d.estimate == 1.5 and d.per_run_cap == 1.5
 
 
@@ -51,20 +72,23 @@ def test_estimate_uses_the_baseline_median_cost_else_the_cap():
     assert decide(baseline_cost=None).estimate == 6.0
 
 
-@pytest.mark.parametrize("text, why", [
-    (HEADER, "no row"),
-    (HEADER + ROW.replace("A-1", "A-2"), "no row"),
-    (HEADER + ROW.replace("2026-12-15", "2026-12-16"), "future"),
-    (HEADER + ROW.replace("s/one, s/two", "*"), "scope"),
-    (HEADER + ROW.replace("s/one, s/two", "s/two"), "scope"),
-    (HEADER + ROW.replace("claude-opus-5-5", "*"), "model"),
-    (HEADER + ROW.replace("claude-opus-5-5", "claude-haiku-5-5"), "model"),
-    (HEADER + "| 2026-12-15 | A-1 | s/one | claude-opus-5-5 | 3 | 2.00 |\n", "malformed"),
-    (HEADER + ROW.replace("2026-12-15", "soon"), "malformed"),
-    (HEADER + ROW.replace("3 | 2.00", "0 | 2.00"), "malformed"),
-    (HEADER + ROW.replace("| 2.00 |", "| 0 |"), "malformed"),
-    ("", "no row"),
-])
+@pytest.mark.parametrize(
+    "text, why",
+    [
+        (HEADER, "no row"),
+        (HEADER + ROW.replace("A-1", "A-2"), "no row"),
+        (HEADER + ROW.replace("2026-12-15", "2026-12-16"), "future"),
+        (HEADER + ROW.replace("s/one, s/two", "*"), "scope"),
+        (HEADER + ROW.replace("s/one, s/two", "s/two"), "scope"),
+        (HEADER + ROW.replace("claude-opus-5-5", "*"), "model"),
+        (HEADER + ROW.replace("claude-opus-5-5", "claude-haiku-5-5"), "model"),
+        (HEADER + "| 2026-12-15 | A-1 | s/one | claude-opus-5-5 | 3 | 2.00 |\n", "malformed"),
+        (HEADER + ROW.replace("2026-12-15", "soon"), "malformed"),
+        (HEADER + ROW.replace("3 | 2.00", "0 | 2.00"), "malformed"),
+        (HEADER + ROW.replace("| 2.00 |", "| 0 |"), "malformed"),
+        ("", "no row"),
+    ],
+)
 def test_a_row_that_does_not_cover_the_request_refuses(text, why):
     with pytest.raises(ap.Refused) as e:
         decide(text=text)
@@ -106,24 +130,33 @@ def test_a_duplicate_id_refusal_says_what_to_do_and_names_the_estimate():
     with pytest.raises(ap.Refused, match="remove or rename") as e:
         decide(text=HEADER + ROW + ROW, baseline_cost=2.0)
     assert "A-1" in str(e.value) and "estimate 6.00 USD" in str(e.value)
-    with pytest.raises(ap.Refused, match=r"estimate 6\.00 USD"):  # no baseline: the highest Cap of the rows
+    with pytest.raises(
+        ap.Refused, match=r"estimate 6\.00 USD"
+    ):  # no baseline: the highest Cap of the rows
         decide(text=HEADER + ROW + ROW)
 
 
 def test_the_approvals_file_holds_the_owners_a1_a2_and_a3_rows_and_no_other():
     """D-26: rows A-1, A-2 and A-3, each written once on the owner's instruction; no other."""
-    text = (REPO / "openspec/changes/archive/2026-12-17-scenario-runner/inputs/approvals.md").read_text()
+    text = (
+        REPO / "openspec/changes/archive/2026-12-17-scenario-runner/inputs/approvals.md"
+    ).read_text()
     rows = ap.parse_rows(text)
     assert [(r.id, r.scope, r.models, r.runs, r.cap, r.ceiling) for r in rows] == [
         ("A-1", ("shape-lint-size",), ("claude-sonnet-5-5",), 3, 8.0, 24.0),
         ("A-2", ("shape-lint-size", "small-plan-one-task"), ("claude-sonnet-5-5",), 12, 5.0, 30.0),
-        ("A-3", ("c-1", "c-2", "c-3", "c-4", "c-5"), ("claude-haiku-5-5",), 36, 0.05, 0.5)]
+        ("A-3", ("c-1", "c-2", "c-3", "c-4", "c-5"), ("claude-haiku-5-5",), 36, 0.05, 0.5),
+    ]
     with pytest.raises(ap.Refused):
         decide(text=text, approval_id="A-4")
 
 
 def test_no_workflow_names_scenario_run():
-    hits = [str(p) for p in (REPO / ".github").rglob("*") if p.is_file() and "scenario_run" in p.read_text(errors="ignore")]
+    hits = [
+        str(p)
+        for p in (REPO / ".github").rglob("*")
+        if p.is_file() and "scenario_run" in p.read_text(errors="ignore")
+    ]
     assert hits == []
 
 
@@ -137,19 +170,29 @@ if st is not None:
     IDS = st.sampled_from(["A-1", "A-2"])
     SCEN = st.sampled_from(["s/one", "s/two", "s/three"])
     MODELS = st.sampled_from(["claude-opus-5-5", "claude-haiku-5-5", "claude-sonnet-5-5"])
-    ROWS = st.lists(st.fixed_dictionaries({
-        "date": st.integers(-3, 3), "id": IDS,
-        "scope": st.lists(SCEN | st.just("*"), min_size=1, max_size=3),
-        "models": st.lists(MODELS | st.just("*"), min_size=1, max_size=3),
-        "runs": st.integers(1, 5), "cap": st.integers(1, 40), "ceiling": st.integers(1, 200),
-    }), max_size=4)
+    ROWS = st.lists(
+        st.fixed_dictionaries(
+            {
+                "date": st.integers(-3, 3),
+                "id": IDS,
+                "scope": st.lists(SCEN | st.just("*"), min_size=1, max_size=3),
+                "models": st.lists(MODELS | st.just("*"), min_size=1, max_size=3),
+                "runs": st.integers(1, 5),
+                "cap": st.integers(1, 40),
+                "ceiling": st.integers(1, 200),
+            }
+        ),
+        max_size=4,
+    )
 
     def render(rows):
         out = HEADER
         for r in rows:
             d = TODAY + dt.timedelta(days=r["date"])
-            out += (f"| {d} | {r['id']} | {', '.join(r['scope'])} | {', '.join(r['models'])} | {r['runs']} "
-                    f"| {r['cap'] / 4:.2f} | {r['ceiling'] / 4:.2f} |\n")
+            out += (
+                f"| {d} | {r['id']} | {', '.join(r['scope'])} | {', '.join(r['models'])} | {r['runs']} "
+                f"| {r['cap'] / 4:.2f} | {r['ceiling'] / 4:.2f} |\n"
+            )
         return out
 
     def oracle(rows, req):
@@ -158,23 +201,51 @@ if st is not None:
         for r in rows:
             cap, ceil = r["cap"] / 4, r["ceiling"] / 4
             est = req["runs"] * (req["baseline"] if req["baseline"] is not None else cap)
-            if (r["id"] == req["id"] and r["date"] <= 0 and "*" not in r["scope"] and "*" not in r["models"]
-                    and req["scenario"] in r["scope"] and set(req["models"]) <= set(r["models"])
-                    and req["used"] + req["runs"] <= r["runs"] and req["spent"] + est <= ceil + 1e-9):
+            if (
+                r["id"] == req["id"]
+                and r["date"] <= 0
+                and "*" not in r["scope"]
+                and "*" not in r["models"]
+                and req["scenario"] in r["scope"]
+                and set(req["models"]) <= set(r["models"])
+                and req["used"] + req["runs"] <= r["runs"]
+                and req["spent"] + est <= ceil + 1e-9
+            ):
                 return True
         return False
 
-    REQ = st.fixed_dictionaries({
-        "id": IDS, "scenario": SCEN, "models": st.lists(MODELS, min_size=1, max_size=2, unique=True),
-        "runs": st.integers(1, 5), "used": st.integers(0, 5), "spent": st.integers(0, 200).map(lambda n: n / 4),
-        "baseline": st.none() | st.integers(1, 40).map(lambda n: n / 4),
-        "env": st.sampled_from([{}, {}, {}, {"CI": "true"}]),
-    })
+    REQ = st.fixed_dictionaries(
+        {
+            "id": IDS,
+            "scenario": SCEN,
+            "models": st.lists(MODELS, min_size=1, max_size=2, unique=True),
+            "runs": st.integers(1, 5),
+            "used": st.integers(0, 5),
+            "spent": st.integers(0, 200).map(lambda n: n / 4),
+            "baseline": st.none() | st.integers(1, 40).map(lambda n: n / 4),
+            "env": st.sampled_from([{}, {}, {}, {"CI": "true"}]),
+        }
+    )
 
-    _ROW = {"date": 0, "id": "A-1", "scope": ["s/one"], "models": ["claude-opus-5-5"],
-            "runs": 1, "cap": 4, "ceiling": 40}
-    _REQ = {"id": "A-1", "scenario": "s/two", "models": ["claude-opus-5-5"], "runs": 1, "used": 0,
-            "spent": 0.0, "baseline": None, "env": {}}
+    _ROW = {
+        "date": 0,
+        "id": "A-1",
+        "scope": ["s/one"],
+        "models": ["claude-opus-5-5"],
+        "runs": 1,
+        "cap": 4,
+        "ceiling": 40,
+    }
+    _REQ = {
+        "id": "A-1",
+        "scenario": "s/two",
+        "models": ["claude-opus-5-5"],
+        "runs": 1,
+        "used": 0,
+        "spent": 0.0,
+        "baseline": None,
+        "env": {},
+    }
 
     @settings(max_examples=400, deadline=None)
     @example([_ROW, {**_ROW, "scope": ["s/one", "s/two"]}], _REQ)  # D-25: two rows, one id: refused
@@ -182,9 +253,18 @@ if st is not None:
     @given(ROWS, REQ)
     def test_inv1_a_run_starts_only_with_a_dated_covering_row_and_no_ci(rows, req):
         try:
-            d = ap.decide(render(rows), approval_id=req["id"], scenario=req["scenario"],
-                          models=tuple(req["models"]), runs=req["runs"], baseline_cost=req["baseline"],
-                          spent=req["spent"], runs_used=req["used"], today=TODAY, env=req["env"])
+            d = ap.decide(
+                render(rows),
+                approval_id=req["id"],
+                scenario=req["scenario"],
+                models=tuple(req["models"]),
+                runs=req["runs"],
+                baseline_cost=req["baseline"],
+                spent=req["spent"],
+                runs_used=req["used"],
+                today=TODAY,
+                env=req["env"],
+            )
             allowed = True
         except ap.Refused:
             allowed = False
@@ -194,6 +274,7 @@ if st is not None:
             assert req["spent"] + d.estimate <= d.row.ceiling + 1e-9
             assert d.per_run_cap <= d.row.ceiling - req["spent"] + 1e-9
 else:
+
     def test_inv1_property_needs_hypothesis():
         pytest.skip("Hypothesis not installed")
 

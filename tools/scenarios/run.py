@@ -5,6 +5,7 @@ read the approval, then per run: login check, `started` line, scratch home, sess
 measure, final record, cleanup. Every external effect goes through `Deps`, so a test stubs each one.
 Exit codes: 0 all runs `ok`, 1 a run not `ok`, 2 a refusal (nothing ran, or the login is unusable).
 """
+
 import datetime as dt
 import json
 import os
@@ -29,7 +30,16 @@ _DECISIONS = re.compile(r"^decisions:\s*(\d+)\s*$", re.M)
 
 def run_digest(root: Path, out: Path) -> bool:
     """Run `session_digest.py` as a command over this run's transcripts; True when it exited 0."""
-    cmd = [sys.executable, str(DIGEST_SCRIPT), "--days", "1", "--root", str(root), "--out", str(out)]
+    cmd = [
+        sys.executable,
+        str(DIGEST_SCRIPT),
+        "--days",
+        "1",
+        "--root",
+        str(root),
+        "--out",
+        str(out),
+    ]
     try:
         return subprocess.run(cmd, capture_output=True, timeout=600).returncode == 0
     except (subprocess.SubprocessError, OSError):
@@ -47,6 +57,7 @@ def cli_version() -> str:
 @dataclass
 class Deps:
     """The edges of a call; tests replace them, the CLI uses the defaults."""
+
     repo: Path = REPO
     login: Path = DEFAULT_LOGIN
     tmp_root: Path | None = None
@@ -63,9 +74,15 @@ class Deps:
 def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None, int | None]:
     """Run the scenario's `score` in the work folder; None when it fails or prints no `score:` line."""
     try:
-        proc = subprocess.run([str((scenario.path / "score").resolve())], cwd=work_home / "work",
-                              env=scratch_env(str(work_home)), stdin=subprocess.DEVNULL,
-                              capture_output=True, text=True, timeout=120)
+        proc = subprocess.run(
+            [str((scenario.path / "score").resolve())],
+            cwd=work_home / "work",
+            env=scratch_env(str(work_home)),
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=120,
+        )
     except (subprocess.SubprocessError, OSError, UnicodeDecodeError):
         return None, None
     found = _SCORE.search(proc.stdout)
@@ -78,12 +95,16 @@ def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None,
 def _login_tokens(home_dir: Path) -> list:
     """The copied login's secrets, held in memory only to scan the transcripts for them."""
     try:
-        oauth = json.loads((home_dir / ".claude" / home.CREDENTIALS).read_text()).get("claudeAiOauth", {})
+        oauth = json.loads((home_dir / ".claude" / home.CREDENTIALS).read_text()).get(
+            "claudeAiOauth", {}
+        )
     except (OSError, ValueError, AttributeError):
         return []
     if not isinstance(oauth, dict):
         return []
-    return [t for t in (oauth.get("accessToken"), oauth.get("refreshToken")) if isinstance(t, str) and t]
+    return [
+        t for t in (oauth.get("accessToken"), oauth.get("refreshToken")) if isinstance(t, str) and t
+    ]
 
 
 def measure_run(home_dir: Path, deps: Deps) -> dict | None:
@@ -94,8 +115,9 @@ def measure_run(home_dir: Path, deps: Deps) -> dict | None:
     tokens = _login_tokens(home_dir)
     result = measure.measure(out, root, tokens[0] if tokens else "")
     # fail closed: with no token read there was nothing to scan for, so the run cannot be trusted
-    result["invalid"] = (result["invalid"] or not tokens
-                         or any(measure.scan_for_token(root, t) for t in tokens[1:]))
+    result["invalid"] = (
+        result["invalid"] or not tokens or any(measure.scan_for_token(root, t) for t in tokens[1:])
+    )
     result["scanned"], result["scanned_tokens"] = bool(tokens), len(tokens)
     return result
 
@@ -123,10 +145,14 @@ def _keep_run(work_home: Path, dest: Path, deps: Deps) -> Path | None:
         return None
 
 
-def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path, deps) -> tuple[str, bool]:
+def _scenario_run(
+    scenario, decision, approval, covers, version, handle, ev_path, deps
+) -> tuple[str, bool]:
     """One run; returns its status and whether the batch must stop."""
     try:
-        home.check_login(deps.login, deps.repo)  # before the `started` line, so a refusal uses up no run
+        home.check_login(
+            deps.login, deps.repo
+        )  # before the `started` line, so a refusal uses up no run
     except home.HomeError as exc:
         raise Refused(f"REFUSED {exc}") from None
     run_id = uuid.uuid4().hex[:12]
@@ -134,13 +160,26 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
     cap = session.run_cap(decision.row.ceiling, spent, decision.row.cap)
     started = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     record.append_started(handle, run_id=run_id, scenario=scenario.id, approval=approval, cap=cap)
-    base = {"run_id": run_id, "scenario": scenario.id, "covers_hash": covers, "bundle_version": version,
-            "cli": deps.cli_version(), "approval": approval, "started": started}
+    base = {
+        "run_id": run_id,
+        "scenario": scenario.id,
+        "covers_hash": covers,
+        "bundle_version": version,
+        "cli": deps.cli_version(),
+        "approval": approval,
+        "started": started,
+    }
     result, score, decisions, measured = session.SessionResult("infra"), None, None, None
     stop, kept = False, None
     try:
-        with home.scratch_home(deps.repo, deps.login, scenario.path / "input", scenario.bundles,
-                               deps.home_run, deps.tmp_root) as work_home:
+        with home.scratch_home(
+            deps.repo,
+            deps.login,
+            scenario.path / "input",
+            scenario.bundles,
+            deps.home_run,
+            deps.tmp_root,
+        ) as work_home:
             result = deps.session(scenario, work_home, cap)
             try:
                 if result.status == "ok":
@@ -148,7 +187,9 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
                 measured = measure_run(work_home, deps) if result.status != "infra" else None
                 if deps.keep is not None:
                     kept = _keep_run(work_home, deps.keep / run_id, deps)
-            except Exception as exc:  # the session is paid: whatever fails here, its final line is written
+            except (
+                Exception
+            ) as exc:  # the session is paid: whatever fails here, its final line is written
                 deps.out(f"INVALID the run could not be measured or kept ({type(exc).__name__})")
                 measured = {**(measured or {}), "invalid": True}
         # a session with no reported cost (killed, timed out) is charged its cap, as a killed run is
@@ -156,17 +197,33 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
     except home.HomeError as exc:
         deps.out(f"INFRA {exc}")
         cost, stop = 0.0, True
-    status = final_status(result, score, measured) if not (stop and result.status == "infra") else "infra"
+    status = (
+        final_status(result, score, measured)
+        if not (stop and result.status == "infra")
+        else "infra"
+    )
     stop = stop or result.auth_failed or result.status == "stopped"
     m = measured or {}
-    record.append_final(handle, {**base, "status": status, "score": score, "decisions": decisions,
-                                 "models": m.get("models", {}), "sessions": m.get("sessions"),
-                                 "workers": m.get("workers"), "review_runs": m.get("review_runs"),
-                                 "tokens": m.get("tokens", {}), "marks": m.get("marks"),
-                                 "start_tokens": m.get("start_tokens"), "cost_usd": cost,
-                                 "kept": str(kept) if kept else None,
-                                 "scanned": m.get("scanned", False),
-                                 "scanned_tokens": m.get("scanned_tokens", 0)})
+    record.append_final(
+        handle,
+        {
+            **base,
+            "status": status,
+            "score": score,
+            "decisions": decisions,
+            "models": m.get("models", {}),
+            "sessions": m.get("sessions"),
+            "workers": m.get("workers"),
+            "review_runs": m.get("review_runs"),
+            "tokens": m.get("tokens", {}),
+            "marks": m.get("marks"),
+            "start_tokens": m.get("start_tokens"),
+            "cost_usd": cost,
+            "kept": str(kept) if kept else None,
+            "scanned": m.get("scanned", False),
+            "scanned_tokens": m.get("scanned_tokens", 0),
+        },
+    )
     deps.out(f"run {run_id} {scenario.id} {status} score={score} cost={cost}")
     return status, stop
 
@@ -193,14 +250,22 @@ def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps)
         with record.open_evidence(ev_path) as handle:
             home.sweep(deps.tmp_root)
             decision = approvals.decide(
-                ap_path.read_text(), approval_id=approval, scenario=scenario.id,
-                models=sorted(set(scenario.limits["roles"].values())), runs=runs, baseline_cost=None,
-                spent=record.spent(ev_path, approval), runs_used=record.runs_used(ev_path, approval),
-                today=deps.today(), env=deps.env)
+                ap_path.read_text(),
+                approval_id=approval,
+                scenario=scenario.id,
+                models=sorted(set(scenario.limits["roles"].values())),
+                runs=runs,
+                baseline_cost=None,
+                spent=record.spent(ev_path, approval),
+                runs_used=record.runs_used(ev_path, approval),
+                today=deps.today(),
+                env=deps.env,
+            )
             statuses = []
             for _ in range(runs):
-                status, stop = _scenario_run(scenario, decision, approval, covers, version, handle,
-                                             ev_path, deps)
+                status, stop = _scenario_run(
+                    scenario, decision, approval, covers, version, handle, ev_path, deps
+                )
                 statuses.append(status)
                 if stop:
                     break

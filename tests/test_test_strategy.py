@@ -22,7 +22,13 @@ REFERENCES = SKILLS / "test-strategy" / "references"
 SKILL_FILE = "test-strategy/SKILL.md"
 INVENTORY = "inventory.md"
 FAMILIES = [
-    "software", "documentation", "devops", "ui", "shaping", "modelling", "architecture",
+    "software",
+    "documentation",
+    "devops",
+    "ui",
+    "shaping",
+    "modelling",
+    "architecture",
     "generic-writing",
 ]
 CROSS_CUTTING = "cross-cutting"
@@ -33,6 +39,7 @@ SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 
 # --- inventory coverage -------------------------------------------------------------------------
 
+
 def rows(text: str) -> list[list[str]]:
     """The cells of each table row; header rows (the row that opens a table) and separator rows are left out."""
     lines = text.splitlines()
@@ -41,11 +48,14 @@ def rows(text: str) -> list[list[str]]:
         [cell.strip() for cell in line.strip().strip("|").split("|")] if row else []
         for line, row in zip(lines, is_row)
     ]
-    is_separator = [row and all(SEPARATOR_CELL.match(c) for c in cells)
-                    for row, cells in zip(is_row, cells_of)]
+    is_separator = [
+        row and all(SEPARATOR_CELL.match(c) for c in cells) for row, cells in zip(is_row, cells_of)
+    ]
     return [
-        cells_of[i] for i in range(len(lines))
-        if is_row[i] and not is_separator[i]
+        cells_of[i]
+        for i in range(len(lines))
+        if is_row[i]
+        and not is_separator[i]
         and not (i + 1 < len(lines) and is_separator[i + 1] and (i == 0 or not is_row[i - 1]))
     ]
 
@@ -70,10 +80,18 @@ def coverage_errors(inventory: str | None, matrix: dict[str, str | None]) -> lis
             continue
         ids = set(CHK.findall(text))
         cited |= ids
-        errors += [f"{name} cites {i}, which {INVENTORY} does not define" for i in sorted(ids - defined)]
+        errors += [
+            f"{name} cites {i}, which {INVENTORY} does not define" for i in sorted(ids - defined)
+        ]
         if name != f"{CROSS_CUTTING}.md":
-            errors += [f"{name} has no row for question {q}" for q in QUESTIONS if q not in question_rows(text)]
-    errors += [f"{INVENTORY} defines {i}, which no matrix file cites" for i in sorted(defined - cited)]
+            errors += [
+                f"{name} has no row for question {q}"
+                for q in QUESTIONS
+                if q not in question_rows(text)
+            ]
+    errors += [
+        f"{INVENTORY} defines {i}, which no matrix file cites" for i in sorted(defined - cited)
+    ]
     return errors
 
 
@@ -83,7 +101,9 @@ VV = re.compile(r"\b(verification|validation) asks")
 POLYFACTORY = re.compile(r"polyfactory")
 TDD = re.compile(r"\bred\W{0,5}green")
 
-TDD_HOME = "test-driven-development/"  # the wrapper owns the loop (CHK-1): its own folder may state it
+TDD_HOME = (
+    "test-driven-development/"  # the wrapper owns the loop (CHK-1): its own folder may state it
+)
 CHECKLIST = "cosmic-python/references/testing-checklist.md"
 DEPENDENCY_FILES = {
     "project-setup/assets/templates/root/pyproject.toml.tmpl",
@@ -102,7 +122,11 @@ def one_home_errors(rel: str, lines: list[str]) -> list[str]:
             errors.append(f"{where}: vv-definition outside {SKILL_FILE}")
         if POLYFACTORY.search(line) and not _test_data_allowed(rel, line):
             errors.append(f"{where}: test-data rule (polyfactory) outside its home")
-        if TDD.search(line) and "test-driven-development" not in line and not rel.startswith(TDD_HOME):
+        if (
+            TDD.search(line)
+            and "test-driven-development" not in line
+            and not rel.startswith(TDD_HOME)
+        ):
             errors.append(f"{where}: tdd-loop on a line not naming test-driven-development")
     return errors
 
@@ -139,7 +163,9 @@ OWNER_NAME = re.compile(r"^`([^`]+)`")
 OWNER_COLUMN, STATUS_COLUMN, EXISTS = 2, 6, "exists"
 
 
-def expected_pointers(matrix: dict[str, str], skills: set[str]) -> dict[str, tuple[set[str], set[str]]]:
+def expected_pointers(
+    matrix: dict[str, str], skills: set[str]
+) -> dict[str, tuple[set[str], set[str]]]:
     """Per skill folder owning an `exists` row: the question ids and the matrix files that cite it."""
     found: dict[str, tuple[set[str], set[str]]] = {}
     for name, text in matrix.items():
@@ -173,13 +199,19 @@ def pointer_errors(matrix: dict[str, str], skill_texts: dict[str, str]) -> list[
         pointers = LINE_POINTER.findall(text) + FOLDED_POINTER.findall(text)
         if skill not in expected:
             if pointers:
-                errors.append(f"{skill}: points to the matrix but no `exists` row names it as owner")
+                errors.append(
+                    f"{skill}: points to the matrix but no `exists` row names it as owner"
+                )
             continue
         if len(pointers) != 1:
-            errors.append(f"{skill}: {len(pointers)} pointer lines to the matrix, expected exactly 1")
+            errors.append(
+                f"{skill}: {len(pointers)} pointer lines to the matrix, expected exactly 1"
+            )
             continue
         (ids_cell, files_cell), (ids, files) = pointers[0], expected[skill]
-        problems = _differences("question ids", ids, {i.strip() for i in ids_cell.split(",")}, QUESTIONS)
+        problems = _differences(
+            "question ids", ids, {i.strip() for i in ids_cell.split(",")}, QUESTIONS
+        )
         problems += _differences("files", files, set(FILE_CITE.findall(files_cell)), files_order)
         errors += [f"{skill}: pointer {p}" for p in problems]
     return errors
@@ -208,6 +240,7 @@ def closed_family_errors(name: str, text: str | None) -> list[str]:
 
 # --- real-repo tests ----------------------------------------------------------------------------
 
+
 def _read(path: Path) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None
 
@@ -234,7 +267,9 @@ TOKEN_HOMES = {
     "COMPOSE_PROJECT_NAME": "project-setup/references/testing-setup.md",
 }
 # A template recipe that applies the fix uses the token without stating the trap.
-TOKEN_USES = {"--testmon-forceselect": {"project-setup/assets/templates/test-queue/test-control.mk"}}
+TOKEN_USES = {
+    "--testmon-forceselect": {"project-setup/assets/templates/test-queue/test-control.mk"}
+}
 
 
 def files_containing(root: Path, token: str) -> set[str]:
@@ -260,12 +295,15 @@ def test_real_repo_states_each_testmon_trap_in_one_home(token):
 
 def test_real_repo_pointer_lines_agree_with_the_matrix():
     matrix = {n: _read(REFERENCES / n) or "" for n in MATRIX_FILES}
-    skill_texts = {p.parent.name: p.read_text(encoding="utf-8") for p in sorted(SKILLS.glob("*/SKILL.md"))}
+    skill_texts = {
+        p.parent.name: p.read_text(encoding="utf-8") for p in sorted(SKILLS.glob("*/SKILL.md"))
+    }
     errors = pointer_errors(matrix, skill_texts)
     assert not errors, "\n".join(errors)
 
 
 # --- fixture cases: pure functions, no real tree --------------------------------------------------
+
 
 def _question_table(*questions: str, cite: str = "") -> str:
     return "\n".join(f"| {q} | {cite} | skill |" for q in questions)
@@ -310,7 +348,9 @@ def test_coverage_names_a_file_and_an_undefined_id():
 
 def test_coverage_names_a_family_without_a_robustness_row():
     devops = _question_table("VAL", "VER", "ADQ", "CLR", "RSK", cite="CHK-1")
-    assert coverage_errors("CHK-1", _matrix({"devops.md": devops})) == ["devops.md has no row for question ROB"]
+    assert coverage_errors("CHK-1", _matrix({"devops.md": devops})) == [
+        "devops.md has no row for question ROB"
+    ]
 
 
 def test_coverage_exempts_cross_cutting_from_the_question_rule():
@@ -325,25 +365,29 @@ def test_question_rows_accept_bold_and_backticks():
     assert question_rows("| **VAL** | x |\n| `VER` | y |\n| text VAL | z |") == {"VAL", "VER"}
 
 
-CONFIG_FILES_WRAPPED = (
-    "    pytest, pytest-bdd, pytest-cov, pytest-asyncio, testcontainers, polyfactory, httpx. `dev` ="
-)
+CONFIG_FILES_WRAPPED = "    pytest, pytest-bdd, pytest-cov, pytest-asyncio, testcontainers, polyfactory, httpx. `dev` ="
 PIN_TEMPLATE = "project-setup/assets/templates/root/pyproject.toml.tmpl"
 CONFIG_FILES = "project-setup/references/config-files.md"
 DECISIONS = "project-setup/references/decisions.md"
 
 
-@pytest.mark.parametrize("rel, line", [
-    (SKILL_FILE, "Validation asks: did we build the right thing?"),
-    ("a/SKILL.md", "invalidation asks nothing of the reader"),  # \b: not the definition
-    ("x/SKILL.md", "unit tests come from RED → GREEN → REFACTOR (`test-driven-development`)"),
-    ("x/SKILL.md", "the RED-GREEN loop is owned by test-driven-development"),
-    ("a/SKILL.md", "a required green check before merge"),  # \b: not the loop
-    (PIN_TEMPLATE, '    "polyfactory==3.3.0",'),
-    (CONFIG_FILES, CONFIG_FILES_WRAPPED),
-    (CHECKLIST, "Use Polyfactory factories."),
-    ("project-setup/references/testing-setup.md", "Test data: see testing-checklist.md (polyfactory)."),
-])
+@pytest.mark.parametrize(
+    "rel, line",
+    [
+        (SKILL_FILE, "Validation asks: did we build the right thing?"),
+        ("a/SKILL.md", "invalidation asks nothing of the reader"),  # \b: not the definition
+        ("x/SKILL.md", "unit tests come from RED → GREEN → REFACTOR (`test-driven-development`)"),
+        ("x/SKILL.md", "the RED-GREEN loop is owned by test-driven-development"),
+        ("a/SKILL.md", "a required green check before merge"),  # \b: not the loop
+        (PIN_TEMPLATE, '    "polyfactory==3.3.0",'),
+        (CONFIG_FILES, CONFIG_FILES_WRAPPED),
+        (CHECKLIST, "Use Polyfactory factories."),
+        (
+            "project-setup/references/testing-setup.md",
+            "Test data: see testing-checklist.md (polyfactory).",
+        ),
+    ],
+)
 def test_one_home_passes_the_allowed_forms(rel, line):
     assert one_home_errors(rel, [line]) == []
 
@@ -353,22 +397,45 @@ TDD_ERROR = "tdd-loop on a line not naming test-driven-development"
 DATA_ERROR = "test-data rule (polyfactory) outside its home"
 
 
-@pytest.mark.parametrize("rel, lines, expected", [
-    ("a/SKILL.md", ["ok", "Use polyfactory to build objects."], [f"a/SKILL.md:2: {DATA_ERROR}"]),
-    ("a/SKILL.md", ["Verification asks if we built it right."], [f"a/SKILL.md:1: {VV_ERROR}"]),
-    ("a/SKILL.md", ["Validation asks the owner."], [f"a/SKILL.md:1: {VV_ERROR}"]),
-    ("a/SKILL.md", ["unit tests come from the RED-GREEN loop."], [f"a/SKILL.md:1: {TDD_ERROR}"]),
-    ("a/SKILL.md", ["unit tests come from RED → GREEN → REFACTOR"], [f"a/SKILL.md:1: {TDD_ERROR}"]),
-    ("a/SKILL.md", ["the red/green cycle drives the unit tests"], [f"a/SKILL.md:1: {TDD_ERROR}"]),
-    (DECISIONS, ["we like polyfactory"], [f"{DECISIONS}:1: {DATA_ERROR}"]),
-    ("project-setup/references/testing-setup.md", ["polyfactory for models"],
-     [f"project-setup/references/testing-setup.md:1: {DATA_ERROR}"]),
-])
+@pytest.mark.parametrize(
+    "rel, lines, expected",
+    [
+        (
+            "a/SKILL.md",
+            ["ok", "Use polyfactory to build objects."],
+            [f"a/SKILL.md:2: {DATA_ERROR}"],
+        ),
+        ("a/SKILL.md", ["Verification asks if we built it right."], [f"a/SKILL.md:1: {VV_ERROR}"]),
+        ("a/SKILL.md", ["Validation asks the owner."], [f"a/SKILL.md:1: {VV_ERROR}"]),
+        (
+            "a/SKILL.md",
+            ["unit tests come from the RED-GREEN loop."],
+            [f"a/SKILL.md:1: {TDD_ERROR}"],
+        ),
+        (
+            "a/SKILL.md",
+            ["unit tests come from RED → GREEN → REFACTOR"],
+            [f"a/SKILL.md:1: {TDD_ERROR}"],
+        ),
+        (
+            "a/SKILL.md",
+            ["the red/green cycle drives the unit tests"],
+            [f"a/SKILL.md:1: {TDD_ERROR}"],
+        ),
+        (DECISIONS, ["we like polyfactory"], [f"{DECISIONS}:1: {DATA_ERROR}"]),
+        (
+            "project-setup/references/testing-setup.md",
+            ["polyfactory for models"],
+            [f"project-setup/references/testing-setup.md:1: {DATA_ERROR}"],
+        ),
+    ],
+)
 def test_one_home_fails_prose_and_names_file_line_and_fact(rel, lines, expected):
     assert one_home_errors(rel, lines) == expected
 
 
 # --- pointer lines: fixture cases -------------------------------------------------------------------
+
 
 def _owner_row(question: str, owner: str, status: str = "exists") -> str:
     return f"| {question} | CHK-1 x | {owner} | tool | moment | decider | {status} |"
@@ -381,7 +448,9 @@ POINTER_MATRIX = {
 }
 LINE_ALPHA = "Answers `VER, ADQ` in `test-strategy`'s matrix (`references/devops.md`, `references/software.md`)."
 LINE_BETA = "Answers `RSK` in `test-strategy`'s matrix (`references/devops.md`)."
-FOLDED_BETA = "**Related:** `x`, `test-strategy` (answers `RSK` in its matrix, `references/devops.md`), `y`"
+FOLDED_BETA = (
+    "**Related:** `x`, `test-strategy` (answers `RSK` in its matrix, `references/devops.md`), `y`"
+)
 SKILL_NAMES = {"alpha": "", "beta": "", "gamma": ""}
 
 
@@ -394,11 +463,18 @@ def test_pointers_agree_with_the_matrix():
 
 
 def test_pointers_ignore_owners_that_are_not_skill_folders_and_non_exists_rows():
-    matrix = {"software.md": HEADER + "\n".join([
-        _owner_row("VER", "repository lint"), _owner_row("VER", "`superpowers:tdd` (external)"),
-        _owner_row("VER", "`test-strategy`"), _owner_row("VER", "`docs/x.md`"),
-        _owner_row("VER", "`gamma`", "gap → C"),
-    ])}
+    matrix = {
+        "software.md": HEADER
+        + "\n".join(
+            [
+                _owner_row("VER", "repository lint"),
+                _owner_row("VER", "`superpowers:tdd` (external)"),
+                _owner_row("VER", "`test-strategy`"),
+                _owner_row("VER", "`docs/x.md`"),
+                _owner_row("VER", "`gamma`", "gap → C"),
+            ]
+        )
+    }
     assert pointer_errors(matrix, SKILL_NAMES) == []
 
 
@@ -446,6 +522,7 @@ def test_pointers_name_a_skill_the_matrix_does_not_list_as_owner():
 
 # --- closed families (design D-11): fixture cases ---------------------------------------------------
 
+
 def _closed_row(status: str, check: str = "CHK-1 x") -> str:
     return f"| VAL | {check} | `alpha` | tool | moment | the developer | {status} |"
 
@@ -454,23 +531,62 @@ def _closed(*body: str) -> str:
     return HEADER + "\n".join(body)
 
 
-@pytest.mark.parametrize("name, text, expected", [
-    ("a.md", _closed(_closed_row("gap → C", "none yet")), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
-    ("a.md", _closed(_closed_row("**exists**")), ["a.md: row VAL: status '**exists**' is not exists or accepted"]),
-    ("a.md", _closed(_closed_row("`accepted`")), ["a.md: row VAL: status '`accepted`' is not exists or accepted"]),
-    ("a.md", _closed(_closed_row("exist")), ["a.md: row VAL: status 'exist' is not exists or accepted"]),
-    ("a.md", _closed(_closed_row("accepted", "left | no failure")), ["a.md: row VAL: a pipe splits the row into 8 cells"]),
-    ("a.md", _closed(_closed_row("accepted", "")), ["a.md: row VAL: accepted without a reason"]),
-    ("a.md", None, ["a.md is missing"]),
-    ("a.md", _closed(_closed_row("exists"), _closed_row("accepted", "left the EPIC; no failure")), []),
-    # F-1 regression: a breaking row directly before a separator line must still be reported
-    ("a.md", _closed(_closed_row("gap → C", "none yet"), "|---|---|---|---|---|---|---|"), ["a.md: row VAL: status 'gap → C' is not exists or accepted"]),
-])
+@pytest.mark.parametrize(
+    "name, text, expected",
+    [
+        (
+            "a.md",
+            _closed(_closed_row("gap → C", "none yet")),
+            ["a.md: row VAL: status 'gap → C' is not exists or accepted"],
+        ),
+        (
+            "a.md",
+            _closed(_closed_row("**exists**")),
+            ["a.md: row VAL: status '**exists**' is not exists or accepted"],
+        ),
+        (
+            "a.md",
+            _closed(_closed_row("`accepted`")),
+            ["a.md: row VAL: status '`accepted`' is not exists or accepted"],
+        ),
+        (
+            "a.md",
+            _closed(_closed_row("exist")),
+            ["a.md: row VAL: status 'exist' is not exists or accepted"],
+        ),
+        (
+            "a.md",
+            _closed(_closed_row("accepted", "left | no failure")),
+            ["a.md: row VAL: a pipe splits the row into 8 cells"],
+        ),
+        (
+            "a.md",
+            _closed(_closed_row("accepted", "")),
+            ["a.md: row VAL: accepted without a reason"],
+        ),
+        ("a.md", None, ["a.md is missing"]),
+        (
+            "a.md",
+            _closed(_closed_row("exists"), _closed_row("accepted", "left the EPIC; no failure")),
+            [],
+        ),
+        # F-1 regression: a breaking row directly before a separator line must still be reported
+        (
+            "a.md",
+            _closed(_closed_row("gap → C", "none yet"), "|---|---|---|---|---|---|---|"),
+            ["a.md: row VAL: status 'gap → C' is not exists or accepted"],
+        ),
+    ],
+)
 def test_closed_family_errors_name_the_file_and_the_row(name, text, expected):
     assert closed_family_errors(name, text) == expected
 
 
-CLOSED_FAMILIES: list[str] = ["shaping.md", "documentation.md", "generic-writing.md"]  # family file names; a stage lists its family at close (design D-11)
+CLOSED_FAMILIES: list[str] = [
+    "shaping.md",
+    "documentation.md",
+    "generic-writing.md",
+]  # family file names; a stage lists its family at close (design D-11)
 
 
 @pytest.mark.parametrize("name", CLOSED_FAMILIES)

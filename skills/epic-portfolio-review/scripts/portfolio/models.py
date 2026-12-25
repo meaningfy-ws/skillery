@@ -1,4 +1,5 @@
 """The values of the portfolio facts report. No I/O; imports nothing of the package."""
+
 from dataclasses import dataclass
 
 
@@ -13,6 +14,7 @@ class Unavailable(Exception):
 @dataclass(frozen=True, order=True)
 class Line:
     """One line of a spine file, kept for evidence as `path:number`."""
+
     path: str
     number: int
     text: str
@@ -31,6 +33,7 @@ class Commit:
 @dataclass(frozen=True, order=True)
 class Deletion:
     """A line a commit deleted from a path."""
+
     hash: str
     line: str
 
@@ -44,6 +47,7 @@ class Issue:
 @dataclass(frozen=True, order=True)
 class Change:
     """One open change; sorts by id."""
+
     id: str
     shaped: str = ""
     last_touch: str = ""
@@ -58,6 +62,7 @@ class Change:
 @dataclass(frozen=True, order=True)
 class Flag:
     """A check's finding; sorts by check, change, evidence, detail."""
+
     check: str
     change: str
     evidence: str

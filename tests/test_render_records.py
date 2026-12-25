@@ -2,6 +2,7 @@
 
 Design D-13, DEC-16, INV-7. No skip marker: LinkML and rdflib are dependencies of the tests.
 """
+
 import subprocess
 import sys
 from pathlib import Path
@@ -29,8 +30,12 @@ ARCH = rdflib.Namespace("https://github.com/meaningfy-ws/skillery/quality/archit
 
 
 def render(arch: Path, out: Path, python_args: tuple = ()) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *python_args, str(SCRIPT), str(arch), str(SCHEMA), BASE, str(out)],
-                          check=False, capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, *python_args, str(SCRIPT), str(arch), str(SCHEMA), BASE, str(out)],
+        check=False,
+        capture_output=True,
+        text=True,
+    )
 
 
 def graph_of(out: Path) -> rdflib.Graph:
@@ -44,8 +49,13 @@ def test_rdf_answers_driver_without_decision(tmp_path):
     result = render(FIXTURE, out)
     assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
     graph = graph_of(out)
-    found = {str(row[0]) for row in graph.query(
-        "SELECT ?d WHERE { ?d a <%sDriver> . FILTER NOT EXISTS { ?d <%sshapes> ?s } }" % (ARCH, ARCH))}
+    found = {
+        str(row[0])
+        for row in graph.query(
+            "SELECT ?d WHERE { ?d a <%sDriver> . FILTER NOT EXISTS { ?d <%sshapes> ?s } }"
+            % (ARCH, ARCH)
+        )
+    }
     _, rows = read_table(FIXTURE, "drivers.csv")
     assert found == {BASE + r["id"] for r in rows if not r["shapes"]}
     assert (rdflib.URIRef(BASE + "DR-2"), ARCH.shapes, rdflib.URIRef(BASE + "ADR-0001")) in graph
@@ -58,16 +68,30 @@ def test_rdf_holds_the_new_relations(tmp_path):
     change(arch, "components.csv", "C-1", runs_on="DN-1")
     change(arch, "contracts.csv", "CT-1", guarded_by="XC-1")
     change(arch, "drivers.csv", "DR-5", owned_by="SH-1", priority="1")
-    change(arch, "risks.csv", "RK-1", kind="risk", priority="1", measure="Restore from the daily backup",
-           concerns="C-1", mitigated_by="XC-1")
+    change(
+        arch,
+        "risks.csv",
+        "RK-1",
+        kind="risk",
+        priority="1",
+        measure="Restore from the daily backup",
+        concerns="C-1",
+        mitigated_by="XC-1",
+    )
     out = tmp_path / "records.ttl"
     result = render(arch, out)
     assert (result.stderr, result.returncode) == ("", 0)
     graph = graph_of(out)
-    for subject, slot, target in (("C-1", "runs_on", "DN-1"), ("DR-5", "owned_by", "SH-1"),
-                                  ("CT-1", "guarded_by", "XC-1"), ("RK-1", "concerns", "C-1"),
-                                  ("RK-1", "mitigated_by", "XC-1")):
-        assert (rdflib.URIRef(BASE + subject), ARCH[slot], rdflib.URIRef(BASE + target)) in graph, slot
+    for subject, slot, target in (
+        ("C-1", "runs_on", "DN-1"),
+        ("DR-5", "owned_by", "SH-1"),
+        ("CT-1", "guarded_by", "XC-1"),
+        ("RK-1", "concerns", "C-1"),
+        ("RK-1", "mitigated_by", "XC-1"),
+    ):
+        assert (rdflib.URIRef(BASE + subject), ARCH[slot], rdflib.URIRef(BASE + target)) in graph, (
+            slot
+        )
 
 
 def test_rdf_screen_serves_use_case(tmp_path):
@@ -95,7 +119,12 @@ def test_rdf_one_node_per_id(tmp_path):
 def test_rdf_planned_row_alone(tmp_path):
     arch = copy_set(tmp_path)
     header, rows = read_table(arch, "drivers.csv")
-    write_table(arch, "drivers.csv", header, [r for r in rows if not (r["id"] == "DR-7" and r["status"] == "present")])
+    write_table(
+        arch,
+        "drivers.csv",
+        header,
+        [r for r in rows if not (r["id"] == "DR-7" and r["status"] == "present")],
+    )
     out = tmp_path / "records.ttl"
     assert render(arch, out).returncode == 0
     graph = graph_of(out)

@@ -3,6 +3,7 @@
 A scenario is affected when the D-7 hash of what it covers differs from its `baseline.json`, or it has
 no baseline. A scenario that cannot be loaded or hashed is listed too (fail closed). Writes nothing.
 """
+
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -23,7 +24,9 @@ def find_scenarios(root) -> list:
     if not root.is_dir():
         return []
     found = []
-    for marker in sorted(root.rglob("scenario.yaml"), key=lambda p: (len(p.parts), p)):  # outer folders first
+    for marker in sorted(
+        root.rglob("scenario.yaml"), key=lambda p: (len(p.parts), p)
+    ):  # outer folders first
         folder = marker.parent
         if not any(parent in folder.parents for parent in found):
             found.append(folder)

@@ -27,7 +27,9 @@ from worktree_claim import Claim  # noqa: E402
 
 
 def wt(name: str, branch: str | None, main: bool = False) -> Worktree:
-    return Worktree(path=f"/r/{name}" if main else f"/r/.worktrees/{name}", branch=branch, is_main=main)
+    return Worktree(
+        path=f"/r/{name}" if main else f"/r/.worktrees/{name}", branch=branch, is_main=main
+    )
 
 
 def state(branches=(), live=(), archived=(), prs=(), worktrees=(), merged=()) -> RepoState:
@@ -66,7 +68,9 @@ def test_duplicate_second_worktree_on_the_epic_branch():
 
 
 def test_duplicate_worktree_folder_beside_the_canonical_one():
-    s = state(["feature/x", "other"], live=["x"], worktrees=[wt("x", "feature/x"), wt("x", "other")])
+    s = state(
+        ["feature/x", "other"], live=["x"], worktrees=[wt("x", "feature/x"), wt("x", "other")]
+    )
     assert any(line.startswith("DUPLICATE x worktree") for line in lines(s))
 
 
@@ -76,13 +80,18 @@ def test_prefix_forbidden_branch():
 
 
 def test_bases_and_allowed_prefixes_are_not_prefix_findings():
-    out = lines(state(["main", "master", "releases", "release/1", "hotfix/2"], prs=["release/1", "hotfix/2"]))
+    out = lines(
+        state(
+            ["main", "master", "releases", "release/1", "hotfix/2"], prs=["release/1", "hotfix/2"]
+        )
+    )
     assert not any(line.startswith("PREFIX") for line in out)
 
 
 def test_archived_epic_branch_task_branch_and_worktree():
     s = state(
-        ["feature/x", "feature/x-t1-2"], archived=["x"],
+        ["feature/x", "feature/x-t1-2"],
+        archived=["x"],
         worktrees=[wt("x", "feature/x"), wt("x--t1-2", "feature/x-t1-2")],
     )
     out = lines(s)
@@ -177,9 +186,16 @@ def test_a_task_branch_of_an_archived_epic_is_explained_once():
 
 # ---- the script on real repositories ---------------------------------------------------------------
 
+
 def _env(tmp_path) -> dict[str, str]:
-    return {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-            "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()), "HOME": str(tmp_path)}
+    return {
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+        **stubs.bare_env(PATH=stubs.system_path()),
+        "HOME": str(tmp_path),
+    }
 
 
 def _make_repo(tmp_path) -> tuple[Path, Path, dict[str, str]]:
@@ -188,15 +204,23 @@ def _make_repo(tmp_path) -> tuple[Path, Path, dict[str, str]]:
     work = tmp_path / "work"
     subprocess.run(["git", "init", "-q", "-b", "develop", str(work)], check=True)
     env = _env(tmp_path)
-    for args in (["remote", "add", "origin", str(remote)], ["commit", "-q", "--allow-empty", "-m", "b"],
-                 ["push", "-q", "origin", "develop"]):
+    for args in (
+        ["remote", "add", "origin", str(remote)],
+        ["commit", "-q", "--allow-empty", "-m", "b"],
+        ["push", "-q", "origin", "develop"],
+    ):
         subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
     return remote, work, env
 
 
 def _census(work: Path, env: dict[str, str], *flags: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work), *flags],
-                          capture_output=True, text=True, env=env, check=False)
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work), *flags],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
+    )
 
 
 def test_summary_prints_clean(tmp_path):
@@ -237,13 +261,27 @@ def test_the_census_fetches_first_and_changes_no_local_branch(tmp_path):
     remote, work, env = _make_repo(tmp_path)
     other = tmp_path / "other"
     subprocess.run(["git", "clone", "-q", str(remote), str(other)], check=True, env=env)
-    subprocess.run(["git", "-C", str(other), "push", "-q", "origin", "develop:feature/new"], check=True, env=env)
-    before = subprocess.run(["git", "-C", str(work), "for-each-ref", "refs/heads"], capture_output=True,
-                            text=True, env=env, check=True).stdout
+    subprocess.run(
+        ["git", "-C", str(other), "push", "-q", "origin", "develop:feature/new"],
+        check=True,
+        env=env,
+    )
+    before = subprocess.run(
+        ["git", "-C", str(work), "for-each-ref", "refs/heads"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=True,
+    ).stdout
     run = _census(work, env)
     assert "ORPHAN feature/new no live EPIC, no open PR" in run.stdout  # seen only after the fetch
-    after = subprocess.run(["git", "-C", str(work), "for-each-ref", "refs/heads"], capture_output=True,
-                           text=True, env=env, check=True).stdout
+    after = subprocess.run(
+        ["git", "-C", str(work), "for-each-ref", "refs/heads"],
+        capture_output=True,
+        text=True,
+        env=env,
+        check=True,
+    ).stdout
     assert before == after
 
 
@@ -253,26 +291,43 @@ def test_script_on_a_real_repository(tmp_path):
     work = tmp_path / "work"
     subprocess.run(["git", "init", "-q", "-b", "develop", str(work)], check=True)
     env = _env(tmp_path)
-    for args in (["remote", "add", "origin", str(remote)], ["commit", "-q", "--allow-empty", "-m", "b"],
-                 ["push", "-q", "origin", "develop"], ["branch", "feat/stray"]):
+    for args in (
+        ["remote", "add", "origin", str(remote)],
+        ["commit", "-q", "--allow-empty", "-m", "b"],
+        ["push", "-q", "origin", "develop"],
+        ["branch", "feat/stray"],
+    ):
         subprocess.run(["git", "-C", str(work), *args], check=True, env=env)
     (work / "openspec/changes/live-one").mkdir(parents=True)
     run = subprocess.run(
         [sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work)],
-        capture_output=True, text=True, env=env, check=False,
+        capture_output=True,
+        text=True,
+        env=env,
+        check=False,
     )
     assert run.returncode == 0
-    findings = [line for line in run.stdout.splitlines() if line != census.STALE]  # `gh` may not read a temp repo
+    findings = [
+        line for line in run.stdout.splitlines() if line != census.STALE
+    ]  # `gh` may not read a temp repo
     assert findings == ["PREFIX feat/stray forbidden prefix"]
 
 
 def test_make_branches_runs_the_census_and_exits_zero(tmp_path):
     root = Path(__file__).resolve().parent.parent
     env = dict(os.environ)
-    if stubs.WINDOWS:  # there `python3` is absent, or the Microsoft Store's stand-in that runs nothing
-        stubs.install(tmp_path, "python3", "import subprocess\nsys.exit(subprocess.call([sys.executable, *sys.argv[1:]]))")
+    if (
+        stubs.WINDOWS
+    ):  # there `python3` is absent, or the Microsoft Store's stand-in that runs nothing
+        stubs.install(
+            tmp_path,
+            "python3",
+            "import subprocess\nsys.exit(subprocess.call([sys.executable, *sys.argv[1:]]))",
+        )
         env = stubs.env(tmp_path)
-    run = subprocess.run(["make", "-s", "branches"], cwd=root, env=env, capture_output=True, text=True, check=False)
+    run = subprocess.run(
+        ["make", "-s", "branches"], cwd=root, env=env, capture_output=True, text=True, check=False
+    )
     assert run.returncode == 0, run.stderr
     assert run.stdout.strip()  # findings, or `branches: clean`
 
@@ -323,13 +378,35 @@ def test_inv1_duplicate_is_reported_for_exactly_the_live_ids_with_a_second_branc
 def remote_states(draw):
     """INV-2: any set of remote branches (a push, a force-push, a mirror push, a fetch)."""
     live = draw(st.lists(st.sampled_from(IDS), unique=True, max_size=3))
-    archived = [i for i in draw(st.lists(st.sampled_from(IDS), unique=True, max_size=3)) if i not in live]
+    archived = [
+        i for i in draw(st.lists(st.sampled_from(IDS), unique=True, max_size=3)) if i not in live
+    ]
     names = set()
     for id_ in IDS:
-        names.add(draw(st.sampled_from([f"feature/{id_}", f"feat/{id_}", id_, f"feature/{id_}-t1-1", "x"])))
-    names |= set(draw(st.lists(st.sampled_from(
-        ["release/1", "hotfix/2", "feature/pr-head", "feature/lost", "develop", "main", "releases", "dependabot/npm"]
-    ), unique=True)))
+        names.add(
+            draw(
+                st.sampled_from([f"feature/{id_}", f"feat/{id_}", id_, f"feature/{id_}-t1-1", "x"])
+            )
+        )
+    names |= set(
+        draw(
+            st.lists(
+                st.sampled_from(
+                    [
+                        "release/1",
+                        "hotfix/2",
+                        "feature/pr-head",
+                        "feature/lost",
+                        "develop",
+                        "main",
+                        "releases",
+                        "dependabot/npm",
+                    ]
+                ),
+                unique=True,
+            )
+        )
+    )
     prs = draw(st.lists(st.sampled_from(sorted(names)), unique=True)) if names else []
     merged = [n for n in names if n.startswith(("release/", "hotfix/")) and draw(st.booleans())]
     s = state([], live=live, archived=archived, prs=prs, merged=merged)
@@ -410,14 +487,21 @@ def test_claimed_line_shows_worktree_kind_and_age():
 
 
 def _no_stale(run: subprocess.CompletedProcess) -> list[str]:
-    return [ln for ln in run.stdout.splitlines() if ln != census.STALE]  # `gh` may not read a temp repo
+    return [
+        ln for ln in run.stdout.splitlines() if ln != census.STALE
+    ]  # `gh` may not read a temp repo
 
 
 def _write_dead_claim(work: Path) -> None:
     dead = subprocess.Popen([sys.executable, "-c", "pass"])
     dead.wait()
-    claim = {"kind": "build", "holder": "me@h:build", "pid": dead.pid, "host": socket.gethostname(),
-             "time": time.time() - 30}
+    claim = {
+        "kind": "build",
+        "holder": "me@h:build",
+        "pid": dead.pid,
+        "host": socket.gethostname(),
+        "time": time.time() - 30,
+    }
     (work / ".git" / "claim").write_text(json.dumps(claim))
 
 
@@ -448,8 +532,18 @@ def test_a_dirty_worktree_under_a_non_ascii_path_is_found_and_printed_in_utf8(tm
     """git prints paths in UTF-8; read in a Windows code page the folder is not found and never dirty."""
     _, work, env = _make_repo(tmp_path)
     other = tmp_path / "équipe→"
-    subprocess.run(["git", "-C", str(work), "worktree", "add", "-q", "-b", "feature/e", str(other)], check=True, env=env)
+    subprocess.run(
+        ["git", "-C", str(work), "worktree", "add", "-q", "-b", "feature/e", str(other)],
+        check=True,
+        env=env,
+    )
     (other / "f.txt").write_text("x")
-    run = subprocess.run([sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work)], capture_output=True, env=env)
+    run = subprocess.run(
+        [sys.executable, str(SCRIPTS / "census.py"), "--repo", str(work)],
+        capture_output=True,
+        env=env,
+    )
     assert run.returncode == 0, run.stderr
-    assert f"DIRTY {other.as_posix()} uncommitted changes" in run.stdout.decode("utf-8").splitlines()
+    assert (
+        f"DIRTY {other.as_posix()} uncommitted changes" in run.stdout.decode("utf-8").splitlines()
+    )

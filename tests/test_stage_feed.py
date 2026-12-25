@@ -33,7 +33,9 @@ NOTE = (
 
 
 def event(pr="540", repo=SLUG) -> str:
-    return f"[Orca event: GitHub · pr merged]\nTitle: x\nLink: https://github.com/{repo}/pull/{pr}\n"
+    return (
+        f"[Orca event: GitHub · pr merged]\nTitle: x\nLink: https://github.com/{repo}/pull/{pr}\n"
+    )
 
 
 def scenario(state="MERGED", note=NOTE, plan=False, **kw) -> dict:
@@ -59,7 +61,11 @@ def stub_census(tmp_path, body=f"print({CENSUS!r})") -> Path:
 
 def run(tmp_path, scn, prompt=None, stdin=None, args=None, census=None, extra_env=None):
     fake = gh_fake.install(tmp_path, scn)
-    data = stdin if stdin is not None else json.dumps({"prompt": event() if prompt is None else prompt})
+    data = (
+        stdin
+        if stdin is not None
+        else json.dumps({"prompt": event() if prompt is None else prompt})
+    )
     stub = census if census is not None else stub_census(tmp_path)
     done = subprocess.run(
         [sys.executable, "-I", str(SCRIPT), *(args or ["--repo", SLUG])],
@@ -81,7 +87,11 @@ def test_valid_handover_is_told(tmp_path):
     done, _ = run(tmp_path, scenario())
     lines = done.stdout.splitlines()
     assert lines[0] == f"Stage hand-over of {BASE} from PR #540:"
-    assert "OPEN-TEXT" in done.stdout and "task 2.1" in done.stdout and f"Deliver stage 2 of {BASE}" in done.stdout
+    assert (
+        "OPEN-TEXT" in done.stdout
+        and "task 2.1" in done.stdout
+        and f"Deliver stage 2 of {BASE}" in done.stdout
+    )
     assert "Held until" not in done.stdout
     assert "STAGE-ONE-DONE-TEXT" not in done.stdout and "no stage may start" not in done.stdout
     assert done.stderr == "" and len(lines) <= 61 and lines[-1] == CENSUS
@@ -91,7 +101,9 @@ def test_a_hold_on_the_next_stage_is_told(tmp_path):
     """#971: the session learns that the next stage waits."""
     held = NOTE.replace("## Next\n", "## Held until\n- other archived\n\n## Next\n")
     done, _ = run(tmp_path, scenario(note=held))
-    assert "## Held until\n- other archived" in done.stdout and "No stage may start" not in done.stdout
+    assert (
+        "## Held until\n- other archived" in done.stdout and "No stage may start" not in done.stdout
+    )
 
 
 def test_invalid_handover_says_no_stage_may_start(tmp_path):
@@ -147,7 +159,9 @@ def test_census_error_is_one_stderr_line_and_stdout_as_before(tmp_path):
 def test_census_timeout_is_one_stderr_line(tmp_path):
     """A census past its timeout is cut: one stderr line, stdout as before, exit 0."""
     stub = stub_census(tmp_path, "import time; time.sleep(30)")
-    done, _ = run(tmp_path, scenario(plan=True), census=stub, extra_env={"STAGE_FEED_CENSUS_TIMEOUT": "1"})
+    done, _ = run(
+        tmp_path, scenario(plan=True), census=stub, extra_env={"STAGE_FEED_CENSUS_TIMEOUT": "1"}
+    )
     assert done.stdout == ""
     assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
 
@@ -225,7 +239,11 @@ def test_a_pull_request_with_two_changes_is_one_stderr_line(tmp_path):
     scn = scenario()
     scn["files"].append({"filename": "openspec/changes/other/tasks.md", "status": "modified"})
     done, _ = run(tmp_path, scn)
-    assert done.stdout == "" and "2 change folders" in done.stderr and len(done.stderr.splitlines()) == 1
+    assert (
+        done.stdout == ""
+        and "2 change folders" in done.stderr
+        and len(done.stderr.splitlines()) == 1
+    )
 
 
 def test_a_file_list_of_several_pages_is_read_whole(tmp_path):
@@ -270,7 +288,15 @@ def test_a_very_long_problem_line_is_cut(tmp_path):
 def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
     """The marker's `·` arrives as UTF-8 bytes; read in a Windows code page it is missed and the hook is silent."""
     data = json.dumps({"prompt": event()}, ensure_ascii=False).encode("utf-8")
-    env = {"PATH": str(tmp_path), "SYSTEMROOT": os.environ.get("SYSTEMROOT", "")}  # no gh: the event shows as its failure
-    done = subprocess.run([sys.executable, "-I", str(SCRIPT), "--repo", SLUG], input=data, capture_output=True,
-                          env=env, timeout=60)
+    env = {
+        "PATH": str(tmp_path),
+        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+    }  # no gh: the event shows as its failure
+    done = subprocess.run(
+        [sys.executable, "-I", str(SCRIPT), "--repo", SLUG],
+        input=data,
+        capture_output=True,
+        env=env,
+        timeout=60,
+    )
     assert done.returncode == 0 and done.stderr.decode().startswith("stage-feed: "), done.stderr
