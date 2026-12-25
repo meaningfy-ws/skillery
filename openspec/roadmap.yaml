@@ -153,9 +153,8 @@ initiatives:
         starts_after: [own-code-architecture]
         appetite: LARGE
       - id: own-code-shipped-scripts
-        summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
+        summary: "The Python scripts under `skills/` leave the gate's lists with behaviour pinned first and unchanged, load-bearing ones last; a contract suite on each port of the two packages (issue 691, second half)."
         starts_after: [own-code-repository-tools]
-        appetite: LARGE
   - id: development-lifecycles
     title: A development style per project
     group: normal
