@@ -153,7 +153,9 @@ every cited id, every reader, the files named above, that each `planned` row's `
 open change in `openspec/changes/`, and the <<record-a-reading-of-the-page,reading of the architecture page>>.
 
 * *Only the two progress lines, exit 0:* all records pass. A missing folder or a table with no
-rows also passes; the check never asks for a full set.
+rows also passes; the check never asks for a full set. So it does not report a module or an HTTP
+server without a row, and an agent may deliver one that way. Before you accept a change, compare
+`components.csv` and `contracts.csv` with the code.
 * *Findings:* one line each, `table: record: field: message`, for example:
 +
 [,text]

@@ -280,7 +280,8 @@ Static pages are new, and `product-discovery` is experimental. Known limits:
 * The check for typed rows empties lists of data only, and Windows line endings in `data.js` may break it.
 * A static page can be mistaken for a working product. It has no backend.
 * The skill does not say to delete the old `prototype/` before a change of medium copies in the new one. Ask the agent to delete it once it is committed.
-* One scripted trial met five of its six success questions: it ended before a seed was written. The conversation as now shipped, with one round of questions, has not been tried from start to end.
+* In the last trial, on one small example with an agent playing the user, the work ran from the first message to a built application. No business user has tried it yet.
+* The agent may ask again for something you have already told it, such as what can go wrong; ask you to confirm a point twice; or question, while the build is planned, a choice you accepted with a screen. Answer that it is already settled.
 
 // GENERATED:bundle:reference
 
