@@ -1,0 +1,26 @@
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Agent",
+      "Bash(git *)",
+      "Bash(gh pr *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue comment *)",
+      "Bash(make *)",
+      "Bash(uv *)",
+      "Bash(python3 *)",
+      "Bash(npm ci *)",
+      "Bash(npx *)",
+      "Bash(SCRIPTS_DIR/*)"
+    ]
+  }
+}
