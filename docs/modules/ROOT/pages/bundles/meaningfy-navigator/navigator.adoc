@@ -64,7 +64,7 @@ already following it and the branch still names it, so it stays on a change you 
 A deferred change is not followed. Write the deferral note above the first section of its
 `proposal.md`, in the form `epic-portfolio-review` uses: `+DEFERRED <date> by owner decision: ...+`, with
 the date as `2026-12-16`. Navigator then follows no change on that branch, so the change brings no gates,
-warnings or next step. A workflow that a skill or command started in the session keeps its own gates.
+warnings or next step. A workflow that is not about a change, or that a skill or command starts afterwards, has its own gates.
 Remove the note to resume the change.
 
 When the change followed switches (a new branch, another worktree), the gates and the warnings of

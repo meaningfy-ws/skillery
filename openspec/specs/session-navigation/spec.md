@@ -58,13 +58,7 @@ A subagent's events SHALL use the subagent's own directory, and
 a subagent's write SHALL NOT change what the lead follows. The followed change SHALL be the open
 change the followed branch names, matched on whole name segments (the longest wins), else the
 archived change it names; with neither, the mod SHALL follow no change and say so. It SHALL NOT
-pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185). An open change
-whose `proposal.md` opens with the deferral note of `epic-portfolio-review` SHALL NOT be followed,
-nor another in its place, until the note is removed (#513).
-
-#### Scenario: A deferred change
-- **WHEN** the followed branch is `feature/tenant-dump-restore` and that change's `proposal.md` holds "DEFERRED 2026-12-16 by owner decision: ..." above its first section
-- **THEN** the navigator follows no change, and a workflow that only the open change starts guards no commit, push or merge and raises no deviation; one that a skill or command started keeps its gates
+pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185).
 
 #### Scenario: A branch that names no change
 - **WHEN** the followed branch is `docs/shape-backlog` and the open changes are `aggregate-events` and `release-pipeline`
@@ -73,6 +67,14 @@ nor another in its place, until the note is removed (#513).
 #### Scenario: A subagent in its own worktree
 - **WHEN** a subagent spawned with its own worktree writes files there
 - **THEN** its writes are matched against file gates relative to its worktree, and the lead's followed change does not change
+
+### Requirement: A deferred change is not followed
+An open change whose `proposal.md` opens with the deferral note of `epic-portfolio-review` SHALL NOT
+be followed, nor another in its place, until the note is removed (#513).
+
+#### Scenario: A deferred change
+- **WHEN** the followed branch is `feature/tenant-dump-restore` and that change's `proposal.md` holds "DEFERRED 2026-12-16 by owner decision: ..." above its first section
+- **THEN** the navigator follows no change, and a workflow that only the open change starts guards no commit, push or merge and raises no deviation; a workflow that is not about a change, or that a skill or command starts afterwards, has its own gates
 
 ### Requirement: The navigator warns of a worker without a mark
 On Claude Code, the navigator SHALL warn, once per session and at the end of the turn, when the lead
