@@ -26,8 +26,7 @@ from pathlib import Path
 RULES_DIR = "08 How to/Rules"
 PLAYBOOKS_DIR = "08 How to/Playbooks"
 PROPOSED_DIR = "00 Inbox/proposed"
-VAULT_MARKS = ("How to", "08 How to")  # a folder that marks a vault root; _folder() maps the three paths above
-MARKS_TEXT = "'How to/' or '08 How to/'"
+MARKS_TEXT = "'08 How to/', or 'How to/' and 'Inbox/',"  # what _is_vault() looks for
 PLAYBOOK_FULL_MAX = 600  # words: a longer playbook loads as its outline, the owner's text is read on demand
 TYPES = ("trigger", "preference", "default-with-exception", "constraint", "procedure", "checklist",
          "selection-heuristic", "parameter", "convention", "escalation", "quality-criterion", "principle")
@@ -168,7 +167,8 @@ class Note:
 
 
 def _is_vault(root: Path) -> bool:
-    return any((root / name).is_dir() for name in VAULT_MARKS)
+    """`How to/` alone is an ordinary folder of a repository, so without its number it counts only beside `Inbox/`."""
+    return (root / "08 How to").is_dir() or ((root / "How to").is_dir() and (root / "Inbox").is_dir())
 
 
 def _folder(root: Path, sub: str) -> str:
@@ -185,7 +185,7 @@ def find_vault() -> Path:
     if _is_vault(root):
         return root
     where = f"MEANINGFY_VAULT={env}" if env else "the current directory"
-    raise EnvError(f"vault not found: {where} has no {MARKS_TEXT} folder. "
+    raise EnvError(f"vault not found: {where} has no {MARKS_TEXT} in it. "
                    "Set MEANINGFY_VAULT to the vault root, or run from the vault root.")
 
 
@@ -902,7 +902,7 @@ def cmd_where(args) -> int:
     env = os.environ.get("MEANINGFY_VAULT")
     repo, why = _find_repo(vault)
     print(f"vault: {vault}" if vault else f"vault: none (MEANINGFY_VAULT not set and no {MARKS_TEXT} here)"
-          if not env else f"vault: none (MEANINGFY_VAULT={env} has no {MARKS_TEXT} folder)")
+          if not env else f"vault: none (MEANINGFY_VAULT={env} has no {MARKS_TEXT} in it)")
     state = "present" if repo and (repo / REPO_DIR).is_dir() else "not yet created"
     print(f"repository: {repo} (docs/rules/ {state})" if repo else f"repository: none ({why})")
     print(f"default store: {'repository' if repo else 'vault'}\n{_routing_policy()}\n{END}")

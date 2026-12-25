@@ -947,7 +947,7 @@ def test_t20_where_describes_each_case(tmp_path, vault):
     assert "(docs/rules/ not yet created)" in run("where", vault=vault, cwd=bare).stdout
     r = run("where", vault=None, cwd=tmp_path, env=_home(tmp_path))
     assert r.returncode == 0
-    assert r.stdout == ("vault: none (MEANINGFY_VAULT not set and no 'How to/' or '08 How to/' here)\n"
+    assert r.stdout == ("vault: none (MEANINGFY_VAULT not set and no '08 How to/', or 'How to/' and 'Inbox/', here)\n"
                         f"repository: none (no .git found)\ndefault store: vault\n{MISSING_POLICY}\n-- end --\n")
 
 
@@ -972,6 +972,16 @@ def test_a_vault_without_folder_numbers_is_found_from_its_root(plain_vault, tmp_
     (plain_vault / ".git").mkdir()
     out = run("where", vault=None, cwd=plain_vault, env=_home(tmp_path)).stdout
     assert out.startswith(f"vault: {plain_vault}\nrepository: none (this is the vault)\n")
+
+
+def test_a_repository_with_a_how_to_folder_is_not_a_vault(repo, vault):
+    (repo / "How to").mkdir()
+    home = _home(repo.parent)
+    assert f"repository: {repo} (docs/rules/ present)" in run("where", vault=vault, cwd=repo, env=home).stdout
+    assert run("where", vault=None, cwd=repo, env=home).stdout.startswith("vault: none")
+    r = run("add", "--type", "preference", "--strength", "default", "--scope", "activity:testing", "--when", "w",
+            "--do", "keep it private", "--because", "b", "--source", "test", vault=None, cwd=repo, env=home)
+    assert r.returncode == 3 and not list((repo / "How to").iterdir())
 
 
 def test_a_vault_without_folder_numbers_is_written_in_its_own_folders(plain_vault):
