@@ -280,8 +280,8 @@ Static pages are new, and `product-discovery` is experimental. Known limits:
 * The check for typed rows empties lists of data only, and Windows line endings in `data.js` may break it.
 * A static page can be mistaken for a working product. It has no backend.
 * The skill does not say to delete the old `prototype/` before a change of medium copies in the new one. Ask the agent to delete it once it is committed.
-* In the last trial, on one small example with an agent playing the user, the work ran from the first message to a built application. No business user has tried it yet.
-* The agent may ask again for something you have already told it, such as what can go wrong; ask you to confirm a point twice; or question, while the build is planned, a choice you accepted with a screen. Answer that it is already settled.
+* In the last trial, on one small example with an agent playing the user, the work ran from the first message to a built application, but the trial did not pass: questions came again, and xref:bundles/meaningfy-building/architecture-records.adoc[architecture records] were missing. No business user has tried it yet.
+* The agent may repeat a question: about something you already told it, a point you confirmed, or a choice you accepted with a screen. If nothing in it is new, say that it is settled and repeat your answer, because the agent may have no record of it.
 
 // GENERATED:bundle:reference
 
