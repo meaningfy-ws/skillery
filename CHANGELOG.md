@@ -65,6 +65,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - no-shell-edits: `git checkout` and `git restore` with `--ours` or `--theirs` run, so an agent can take
   one side of a conflict. The denial message now names that route, and the `jq` route for the CLI's
   own settings.
+- For contributors: `uv run` in a worktree of this repository no longer leaves an egg-info folder that
+  fails `make lint`, and the worktree claim tests no longer fail when they run side by side.
 - `project-setup`: `make check-semgrep` scans every top-level folder with an `__init__.py`, not only the
   first package, so a project with several may see new findings; list any other package in
   `EXTRA_PACKAGES`. A project whose job is to build SPARQL names those folders in
