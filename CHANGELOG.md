@@ -28,6 +28,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- Repository gate: `make validate` no longer runs the two tests of `tests/test_mutate_changed.py`
+  that install a full environment in a scaffolded project (the `mutate-changed` and `beartype-tests`
+  Make targets, end to end); run them on demand with `pytest -m mutation tests/test_mutate_changed.py`.
+  The other 38 cases of the file stay in the gate.
+  `tools/migration_facts.py` and its test are removed: the migration it checked is over, and the
+  `epic-shape` spec drops the requirement that named it.
+- Repository tests: the tests of `tests/test_project_setup_templates.py` that scaffold an empty
+  target with the same flags share one run of `scaffold.sh`, and each test gets its own copy. A
+  target that already holds files or whose path needs quoting, `--dry-run`, another script or tiers
+  file and a failing run still run the script itself.
 - `epic-planning`, `clarity-gate`: a plan is scored once. After its revision only the listed gaps are
   checked, with no second score; a gated plan revised later has only its changed parts checked, unless
   a key decision of the proposal changed.

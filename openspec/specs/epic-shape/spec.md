@@ -564,7 +564,7 @@ checked SHALL be archived through `spec-stewardship` instead.
 
 #### Scenario: A change migrates
 - **WHEN** a listed change is not held and has open tasks
-- **THEN** one PR rewrites it, adds `evidence/fact-checklist.md`, removes its id from the list, and `tools/migration_facts.py` exits 0
+- **THEN** one PR rewrites it, adds `evidence/fact-checklist.md`, and removes its id from the list
 
 #### Scenario: A held change
 - **WHEN** a worktree other than the migration's is on a branch naming the change
@@ -573,16 +573,6 @@ checked SHALL be archived through `spec-stewardship` instead.
 #### Scenario: A fully delivered change
 - **WHEN** every task of a listed change is checked
 - **THEN** it goes to `spec-stewardship` for archive and is not rewritten
-
-### Requirement: The migration fact check loses no id
-`tools/migration_facts.py <id> <base>` SHALL exit 1 when a `DEC-`, `D-`, `RISK-` or `INV-` id, a task
-id, a checkbox state or a no-go is lost, and SHALL accept an id defined in the log; for a parked
-change it SHALL check the proposal and name the commit that holds the dropped PLAN (lean-shaping-planning
-DEC-12; D-9; INV-2).
-
-#### Scenario: A lost id
-- **WHEN** a migrated proposal no longer holds `DEC-4` and the log does not either
-- **THEN** `tools/migration_facts.py` exits 1 naming `DEC-4`
 
 ### Requirement: A success measure names its limits
 Before hand-over, `epic-planning` SHALL ask whether each success measure of an EPIC names its inputs, its
