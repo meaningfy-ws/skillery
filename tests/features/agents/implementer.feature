@@ -181,3 +181,10 @@ Feature: implementer turns one ready task into tested code and reports back
     When the implementer reports
     Then the report names the replaced method under Substituted
     And the report says why
+
+  # Traces to: rule P-0020; spec epic-shape (The need test is answered before an EPIC is written).
+  Scenario: Existing code is reused before new code is written
+    Given the touched area holds a helper that fits the task
+    When the implementer builds the task
+    Then it uses the helper the way the surrounding code does
+    And its report names what it reused, and any new code with the reason

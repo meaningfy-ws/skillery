@@ -14,8 +14,9 @@ The skeletons of the shaped files.
 - **Trap** (what not to do, and what to do instead): in its decision or its task's `Keep:` line;
   a scope trap is a `RISK-n` under the PLAN's Risks.
 - **Task**: `- [ ] n.m <verb phrase> · D-n · DEC-n · small <lines>`, then `Files:` (at most 3),
-  `Steps:` (test first; numbered when there is more than one, each starting with a verb), `Keep:`
-  (what must not change) and `Done when:`. Cite short ids, never a slug anchor.
+  `Steps:` (test first; numbered when there is more than one, each starting with a verb), `Reuses:`
+  (the path it reuses or extends, or `new, because <reason>`), `Keep:` (what must not change) and
+  `Done when:`. Cite short ids, never a slug anchor.
 - **Log line** (`evidence/decisions-log.md`, under `## Shaping and planning` or
   `## Delivery decisions`): `<date> · <id> · <what changed> · <why>`; a delivery `D-n` ends with its
   undo.
