@@ -233,8 +233,9 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | Find or add an executable check (Semgrep rule, ls-lint, checkmake, Vale) | [`quality/README.md`](quality/README.md) lists every check and its owning skill; [`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc) says how to add one |
 | Understand what the voice and writing skills cover, or add a register, channel or genre | [`docs/bundles/meaningfy-core/communication.md`](docs/modules/ROOT/pages/bundles/meaningfy-core/communication.adoc) |
 | Understand how the workflow engine works, and why we do not use LangGraph | [`docs/development/workflow-engine.md`](docs/modules/ROOT/pages/development/workflow-engine.adoc) |
-| Have the Orca bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/modules/ROOT/pages/development/orca-bot-guide.adoc) |
-| Install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/modules/ROOT/pages/development/orca-bot.adoc) · [`docs/development/orca-bot-new-project.md`](docs/modules/ROOT/pages/development/orca-bot-new-project.adoc) |
+| Have your EPICs delivered unattended from cron, without Orca | [`docs/development/lead-without-orca.md`](docs/modules/ROOT/pages/development/lead-without-orca.adoc) |
+| With Orca (optional), have the bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`docs/development/orca-bot-guide.md`](docs/modules/ROOT/pages/development/orca-bot-guide.adoc) |
+| With Orca (optional), install the bot: its soul, hooks and automations; or set one up for another project | [`docs/development/orca-bot.md`](docs/modules/ROOT/pages/development/orca-bot.adoc) · [`docs/development/orca-bot-new-project.md`](docs/modules/ROOT/pages/development/orca-bot-new-project.adoc) |
 
 > The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
 > ([how](docs/modules/ROOT/pages/development/releasing.adoc#the-documentation-site)).

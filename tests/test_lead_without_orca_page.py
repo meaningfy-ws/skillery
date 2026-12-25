@@ -39,6 +39,13 @@ def test_each_orca_page_says_under_its_title_that_it_is_optional():
         assert "optional" in lead and "xref:development/lead-without-orca.adoc[" in lead, name
 
 
+def test_the_readme_marks_the_bot_rows_optional_and_lists_the_page():
+    rows = [r for r in (ROOT / "README.md").read_text(encoding="utf-8").splitlines() if r.startswith("| ")]
+    assert any("development/lead-without-orca.adoc" in r for r in rows)
+    bot = [r for r in rows if "development/orca-bot" in r]
+    assert bot and all("optional" in r for r in bot)
+
+
 def test_the_page_is_in_the_navigation_and_the_index():
     assert "xref:development/lead-without-orca.adoc[]" in (DOCS / "nav.adoc").read_text(encoding="utf-8")
     index = (DOCS / "pages/development/index.adoc").read_text(encoding="utf-8")

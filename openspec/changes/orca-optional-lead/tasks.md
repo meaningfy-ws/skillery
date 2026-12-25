@@ -43,7 +43,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
   Files: `docs/modules/ROOT/pages/development/orca-bot.adoc`, `docs/modules/ROOT/pages/development/orca-bot-guide.adoc`, `docs/modules/ROOT/pages/development/orca-bot-new-project.adoc`
   Steps: under each title add one sentence that links the new page.
   Done when: `make build-docs` passes.
-- [ ] 3.3 Update the README and the changelog · DEC-6 · small 6
+- [x] 3.3 Update the README and the changelog · DEC-6 · small 6
   Files: `README.md`, `CHANGELOG.md`
   Steps: 1. Mark the two bot rows optional; add the new page. 2. Add a changelog line.
   Done when: `make validate` passes.
@@ -57,7 +57,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [x] 2.4
 - [x] 3.1
 - [x] 3.2
-- [ ] 3.3
+- [x] 3.3
 
 ## Verification
 
