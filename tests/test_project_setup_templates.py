@@ -1642,7 +1642,7 @@ def test_standard_scaffold_renders_the_architecture_component(tmp_path):
     desc = yaml.safe_load(_text(tmp_path / "architecture/antora.yml"))
     docs = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
     assert desc == {"name": docs["name"], "version": docs["version"]}
-    assert desc["version"] == "~"
+    assert desc["version"] is None  # a quoted "~" becomes a folder in every page address
     for script in ("check_records.py", "render_records.py"):
         assert (tmp_path / "scripts/quality" / script).is_file()
 

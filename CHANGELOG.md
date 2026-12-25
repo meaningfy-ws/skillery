@@ -17,6 +17,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
   script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
   Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+- `rulebook`: `rules.py renumber` gives one of two repository rules that share an id, as parallel
+  branches can leave them, the next free id. Its text and dates stay and `renumbered_from` keeps the
+  old id (#388).
 
 ### Changed
 
@@ -56,6 +59,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
+  To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
+  (#961).
+- The upgrade guide: from 4.x you now run the scaffold for real before you move the records, and it says
+  what to do with an older "Shared checks" block. The setup page says what to do when you upgrade from
+  2.11 or earlier, under "Update" (#961).
+- The use case view says what *Start* names and links the map that lists every agent and skill; the use
+  case form page lists the blocks this repository adds to the template (#961).
+- `make lint` finds a link to a file or folder of this repository on GitHub that does not exist, and a
+  use case the generator cannot read (#961).
 - `meaningfy-git-workflow`: commits and pull requests are `type: summary` with no brackets in the
   title, and carry no AI attribution. Where drafts are not available, unfinished work is marked in the
   description or a label, and `[skip ci]` goes in the commit body (#408).

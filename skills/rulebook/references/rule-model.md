@@ -21,6 +21,7 @@
 | `check_absent` | no | a regular expression no line of the output may match |
 | `check_present` | no | a regular expression the output must match somewhere |
 | `approved`, `last_confirmed` | no | the day the owner approved it, and the last day the owner restated it |
+| `renumbered_from` | no | the id the rule had before `renumber` |
 | `retired`, `retired_reason` | no | set when the rule is dropped |
 
 Every rule note also carries `kind: rule` and `private: true`.
@@ -119,7 +120,7 @@ A write is refused only when it adds a *new* error; findings that were already t
 | in force | `active` | `08 How to/Rules/` |
 | retired | `dropped`, with `retired` and `retired_reason` | stays in `08 How to/Rules/` |
 
-The stages reuse the vault's status vocabulary, so `paused` and `done` are not used for rules. A
+The vault's `paused` and `done` are not used for rules. A
 retired rule is never deleted: its history and the owner's reason stay readable. A superseded rule is
 retired with the reason `superseded by R-NNNN`.
 

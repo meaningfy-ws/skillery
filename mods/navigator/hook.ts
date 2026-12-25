@@ -326,7 +326,7 @@ const ARCHIVE_PROMPT = /^\s*\/(?:openspec-archive-change|opsx:archive)(?:\s|$)/
 async function archivePrompt(input: HookInput, ctx: Ctx, nonce: string): Promise<HookOutput> {
   const session = await sessionOf(input, ctx, `prompt:${nonce}`, true) // DD-3: a first prompt may come before the transcript
   if (!session) return NONE
-  const call: Call = { tool: 'Skill', input: { skill: 'opsx:archive' } }
+  const call: Call = { tool: 'Skill', input: { skill: 'openspec-archive-change' } }
   const actions = await guardedActions(call, input.cwd || process.cwd())
   if (!actions.length) return NONE
   const facts = await gatherFacts(ctx, session.store, session.state, session, actions, input)

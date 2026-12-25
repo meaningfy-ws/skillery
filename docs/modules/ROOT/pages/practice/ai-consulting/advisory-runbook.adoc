@@ -4,7 +4,7 @@
 engagement.
 
 *Purpose:* the day-to-day operational script for a Proof of Value engagement, from intake to hand-off.
-The techniques a step might call on live in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/practice/ai-consulting/methods[`methods/`]; the commercial facts (tiers,
+The techniques a step might call on live in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`]; the commercial facts (tiers,
 durations, safeguards) live in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`skills/semantic-consulting-coach/references/engagement-lifecycle.md`]; the deliverable
 itself is owned by the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`] skill. This
@@ -30,13 +30,13 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-packa
 
 == 3. Method selection
 
-Decide which technique in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/practice/ai-consulting/methods[`methods/`] the engagement actually needs. *Gap analysis is
+Decide which technique in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`] the engagement actually needs. *Gap analysis is
 always in scope*, because it is how step 4 below is done, and it has a real owner (see
 xref:practice/ai-consulting/methods/gap-analysis.adoc[`methods/gap-analysis.md`]). Wardley mapping, enterprise/process
 modelling, data-maturity assessment, and semantic-maturity assessment are named techniques with no
 owning skill today; if intake surfaces a need for one of them, say so plainly to the client rather
 than delivering an ad-hoc version of it under the Decision Package's name. See each stub in
-link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/practice/ai-consulting/methods[`methods/`] for what specifically is missing.
+link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`] for what specifically is missing.
 
 == 4. Gap analysis, option framing, sequencing, and buy/build/defer
 
@@ -68,5 +68,5 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-packa
 Steps 1, 2, 5, and 6 are thin pointers on purpose: the source material behind them is already
 settled elsewhere, and restating it here would create a second copy to keep in sync. Step 4 is
 written in full because the sequencing of a Proof of Value engagement is fully known today; only the
-individual techniques in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/practice/ai-consulting/methods[`methods/`] are the open gap, not the script that calls on
+individual techniques in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`] are the open gap, not the script that calls on
 them.

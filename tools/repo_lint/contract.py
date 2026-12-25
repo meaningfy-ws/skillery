@@ -1,7 +1,7 @@
 """The lint contract runner (design D-1): legacy checks, legacy advisory reports, registry rows.
 
-Standard library and PyYAML only. `lint.py` imports this module inside `main` only, so this module
-may import `lint` without a cycle.
+Standard library and PyYAML only. `lint.py` imports this module and hands `run` its legacy checks;
+this module never imports `lint`.
 """
 from __future__ import annotations
 
@@ -217,14 +217,10 @@ def write_json(report: Report, path: Path) -> None:
 def run(
     repo: Path,
     registry: Path = REGISTRY,
-    legacy: tuple | None = None,
-    advisory: tuple | None = None,
+    legacy: tuple = (),
+    advisory: tuple = (),
 ) -> Report:
-    """Legacy `ALL_CHECKS`, the legacy advisory `(label, function)` tuple, then registry rows in file order."""
-    from tools.repo_lint import lint
-
-    legacy = lint.ALL_CHECKS if legacy is None else legacy
-    advisory = lint.ADVISORY_CHECKS if advisory is None else advisory
+    """The legacy checks, the legacy advisory `(label, function)` pairs, then registry rows in file order."""
     rows = load_registry(registry, reserved={fn.__name__ for fn in legacy} | {label for label, _ in advisory})
     report = Report()
     for fn in legacy:
