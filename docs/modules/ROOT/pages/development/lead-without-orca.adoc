@@ -203,7 +203,8 @@ answer <id>: <your answer>
 ----
 
 For the pull request `+docs: <id> acceptance report+`, the last line is `+accept <id>+` or
-`+reject <id>: <what is wrong>+` instead.
+`+reject <id>: <what is wrong>+` instead. You can also
+xref:development/orca-bot-guide.adoc#standing-acceptance[accept one EPIC in advance].
 
 [#merge-stage]
 === Merge a stage that waits

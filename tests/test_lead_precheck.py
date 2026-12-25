@@ -258,6 +258,29 @@ def test_an_open_question_on_the_base_note_makes_the_change_live(world):
     assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
 
 
+def held_note(hold: str = "- other archived (DEC-4)") -> str:
+    return note().replace("## Next\n", f"## Held until\n{hold}\n\n## Next\n")
+
+
+def test_a_hold_keeps_the_next_stage_back_until_the_change_is_archived(world):
+    """#971: the hold needs nobody and lifts by itself."""
+    world.base(["a"], epic_files("a", STARTED, note_text=held_note()))
+    assert world.run() == (1, "", "a live: delivering, held")
+    world.base(["a"], {"openspec/changes/archive/2026-01-02-other/proposal.md": "# P\n"})
+    assert world.run("--peek")[:2] == (0, "a 2 2.1 next")
+
+
+def test_a_hold_nobody_can_read_still_holds(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=held_note("- Waits for other to be archived")))
+    assert world.run() == (1, "", "a live: delivering, held")
+
+
+def test_a_held_epic_does_not_fill_the_live_cap(world):
+    """The change it waits for must be able to start, also at --max-live 1."""
+    world.base(["a", "other"], {**epic_files("a", STARTED, note_text=held_note()), **epic_files("other")})
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "other 1 1.1 ready")
+
+
 def test_a_delivering_epic_with_nothing_else_live_is_next(world):
     world.base(["a"], epic_files("a", STARTED, note_text=note()))
     assert world.run("--peek")[:2] == (0, "a 2 2.1 next")

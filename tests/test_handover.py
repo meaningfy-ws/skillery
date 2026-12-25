@@ -212,3 +212,27 @@ def test_open_refuses_lines_that_are_not_blockers(change, line):
 def test_open_accepts_none_and_a_real_owner_question(change, open_text):
     write(change, with_open(open_text))
     assert check_handover(change) == []
+
+
+# --- Held until: the next stage waits for another change, this stage merges (#971) ----
+
+def with_hold(hold: str) -> str:
+    return good_note().replace("## Next\n", f"## Held until\n{hold}\n\n## Next\n")
+
+
+@pytest.mark.parametrize("hold", ["- other-change archived (DEC-4)", "`other-change` archived", "none"])
+def test_a_note_may_hold_the_next_stage(change, hold):
+    write(change, with_hold(hold))
+    assert check_handover(change) == []
+
+
+@pytest.mark.parametrize("hold", ["- Waits for other-change to be archived.", "- the owner's answer"])
+def test_a_hold_that_names_no_change_to_archive_is_refused(change, hold):
+    write(change, with_hold(hold))
+    problems = check_handover(change)
+    assert len(problems) == 1 and problems[0].startswith("Held until holds a line that is not")
+
+
+def test_the_hold_stands_right_after_open(change):
+    write(change, good_note() + "\n## Held until\n- other-change archived\n")
+    assert any("headings" in p for p in check_handover(change))

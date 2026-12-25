@@ -83,7 +83,8 @@ EPIC in its `+starts_after+` is archived. No new stage 1 starts while two EPICs 
 tells you, once a day per EPIC; this does not count as a start.
 
 It skips an EPIC that is busy: an open PR names it, its worktree has uncommitted changes or another
-session working in it, or its hand-over note on `develop` holds an open question. It starts nothing
+session working in it, or its hand-over note on `develop` holds an open question or, under
+`+## Held until+`, waits for another change to be archived. It starts nothing
 while the last CI run on `develop` failed, or after three starts that day (UTC).
 
 == When the bot needs you
@@ -107,6 +108,12 @@ The bot posts each session's result in its chat in Orca (bot `skillery-lead`). R
 |===
 
 Everything else it does without asking. Read the merged PRs afterwards.
+
+[#standing-acceptance]
+To accept one EPIC in advance, say so in any session and name it, for example "close `<id>` yourself
+when every criterion passes". The session logs your words in that EPIC's decisions log. The bot then
+accepts only when every criterion of the acceptance report passes, and asks you otherwise. Say "off"
+for that EPIC to withdraw it.
 
 == Working efficiently
 

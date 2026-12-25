@@ -19,6 +19,9 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
+# Optional, right after Open: what the next stage waits for. It never blocks the merge of this one (#971).
+HOLD = "Held until"
+_HOLD_LINE = re.compile(r"\s*(?:[-*]\s+)?`?([a-z0-9][a-z0-9-]*)`? archived\b")
 LOG = "evidence/decisions-log.md"
 # The page `make roadmap` regenerates from the note goes in the note's commit (stage loop, merge-ready.sh).
 ROADMAP_PAGE = "docs/development/roadmap.html"
@@ -35,6 +38,14 @@ def headings(text: str) -> list[str]:
 def section(text: str, name: str) -> str:
     m = re.search(rf"^## {re.escape(name)}\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
     return m.group(1) if m else ""
+
+
+def holds(text: str) -> list[tuple[str, str | None]]:
+    """Each line of `## Held until` with the change it waits for, None when it names none."""
+    lines = [line.strip() for line in section(text, HOLD).splitlines() if line.strip()]
+    if [line.rstrip(".").lower() for line in lines] == ["none"]:
+        return []
+    return [(line, m.group(1) if (m := _HOLD_LINE.match(line)) else None) for line in lines]
 
 
 def _starts_with_accept(next_section: str) -> bool:
@@ -58,8 +69,12 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
     evidence/decisions-log.md); `log` is empty when the change has no decisions log.
     """
     problems = []
-    if headings(text) != HEADINGS:
+    after_open = HEADINGS.index("Open") + 1
+    if headings(text) not in (HEADINGS, [*HEADINGS[:after_open], HOLD, *HEADINGS[after_open:]]):
         problems.append(f"headings {headings(text)} are not {HEADINGS}")
+    for line, waits_for in holds(text):
+        if waits_for is None:
+            problems.append(f"{HOLD} holds a line that is not `<change-id> archived`: {line}")
     task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", tasks, re.M))
     next_section = section(text, "Next")
     named = re.findall(r"\btask (\d+\.\d+)\b", next_section)

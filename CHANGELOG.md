@@ -17,6 +17,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
   script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
   Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+- `epic-delivery`: you can accept one EPIC in advance. The lead then closes it without your reply, only
+  when every criterion of the acceptance report passes; otherwise it waits for you. It is off unless you
+  switch it on for that EPIC (#707).
+- `epic-delivery`: a hand-over note can hold a later stage until another change is archived, in an
+  optional `## Held until` section. The current stage still merges, and the hold ends by itself (#971).
 
 ### Changed
 
@@ -51,6 +56,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
+  repository, and asks whether to hand the stage over or lead it there (#723).
+- `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the
+  scenarios the plan lists and never changes an existing one (#700).
 - `meaningfy-git-workflow`: commits and pull requests are `type: summary` with no brackets in the
   title, and carry no AI attribution. Where drafts are not available, unfinished work is marked in the
   description or a label, and `[skip ci]` goes in the commit body (#408).

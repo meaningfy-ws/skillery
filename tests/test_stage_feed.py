@@ -82,8 +82,16 @@ def test_valid_handover_is_told(tmp_path):
     lines = done.stdout.splitlines()
     assert lines[0] == f"Stage hand-over of {BASE} from PR #540:"
     assert "OPEN-TEXT" in done.stdout and "task 2.1" in done.stdout and f"Deliver stage 2 of {BASE}" in done.stdout
+    assert "Held until" not in done.stdout
     assert "STAGE-ONE-DONE-TEXT" not in done.stdout and "no stage may start" not in done.stdout
     assert done.stderr == "" and len(lines) <= 61 and lines[-1] == CENSUS
+
+
+def test_a_hold_on_the_next_stage_is_told(tmp_path):
+    """#971: the session learns that the next stage waits."""
+    held = NOTE.replace("## Next\n", "## Held until\n- other archived\n\n## Next\n")
+    done, _ = run(tmp_path, scenario(note=held))
+    assert "## Held until\n- other archived" in done.stdout and "No stage may start" not in done.stdout
 
 
 def test_invalid_handover_says_no_stage_may_start(tmp_path):

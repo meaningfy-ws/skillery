@@ -25,8 +25,8 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
    - `ready` or `next`: run the stage loop, unchanged. Commit and push the hand-over note, then
      **release the claim before `gh pr merge`**, so the merge event finds the EPIC free. (D-6)
    - `close`: the build is done, though a box that also names a close step may be open. Take the one step after the build that the note's Next
-     names, in the stage loop's close order: the acceptance report and the close PR (never merged
-     by the lead), the accept, the docs stage, or the archive, whose session merges the archive PR
+     names, in the stage loop's close order: the acceptance report and the close PR (merged
+     by the lead only under a standing acceptance), the accept, the docs stage, or the archive, whose session merges the archive PR
      after the local gates and then runs the close-out. Commit the note with Next naming the
      following step, release, end. A Next that names no such step is a stop for the owner.
    - `blocked`: nothing can start and this EPIC is not free. Follow *A blocked EPIC* below; only
@@ -51,6 +51,10 @@ An open question, a scope change or a breaking interface is a stop. The session 
 under `## Open` of the hand-over note and pushes. It marks the stage PR as a draft, releases the
 claim and ends. The EPIC reads live until the owner answers, so the precheck starts nothing on it.
 `merge-ready.sh` refuses a stage merge while `## Open` is not `none` (INV-3).
+
+A next stage that only waits for another change is no stop: the note holds it under `## Held until`,
+one line `- <other-change-id> archived (DEC-n)` each. The stage in hand merges, the EPIC reads live as
+`held` without filling the live cap, and the precheck offers it again once each change is archived.
 
 ## A blocked EPIC
 
@@ -87,7 +91,8 @@ precheck.
 
 - `answer <id>: <text>`: clear `## Open`, mark the PR ready (after a `reject` it stays a draft until
   the merge), resume the stage.
-- `accept <id>`: the acceptance of the close PR, which only the owner gives.
+- `accept <id>`: the acceptance of the close PR, which only the owner gives, or gave in advance for
+  this EPIC as a standing acceptance (the stage loop's *The close*).
 - `reject <id>: <text>`: log the rejection in `evidence/decisions-log.md` and plan a fix stage. When a
   stage PR is still open, it stays a draft and this session builds the fix on it, as the stage loop's
   *The close* says. The precheck starts nothing on an EPIC with an open PR, so when this session ends
