@@ -44,7 +44,8 @@ with a confidence rating). Validation SHALL fail otherwise.
 
 The catalogue map generator SHALL generate two views from the use-case files and the `catalogue.yaml`
 beside each. The user view SHALL show
-each use case's trigger, success guarantee and start command, grouped by audience and area. The gap
+each use case's trigger, success guarantee and start command, grouped by audience and area, and SHALL
+mark a use case whose `status` is `partial` beside its start command. The gap
 map, under the development pages, SHALL show each use case by area with its status and, where set, the
 follow-on change that closes it. Drift between the files and a view SHALL fail validation.
 
@@ -58,6 +59,11 @@ follow-on change that closes it. Drift between the files and a view SHALL fail v
 - **WHEN** a business user opens the user view
 - **THEN** each use case shows when to use it, what the user gets and how to start it, under its
   audience
+
+#### Scenario: A use case that is only partly served
+
+- **WHEN** the user view lists a use case whose `status` is `partial` and that an agent or skill serves
+- **THEN** its start command carries the mark `partial`, and the introduction says what the mark means
 
 ### Requirement: Shared resources live in foundation skills, cited by name
 
