@@ -50,9 +50,13 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 - **Records at archive.** With `architecture/`, run `make records-flip CHANGE=<id>` after
   `openspec archive`; with use cases, at step 5 below. A change of `components.csv`, the flip
   included, may rewrite `.importlinter`: the decision line names both.
-- **After archive, run `make fix-spec-links`.** The archive copies a delta's relative links into
-  `specs/` verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links.
-  The auto-fixer recomputes the depth; the validator's `broken_links` check is the safety net.
+- **After archive, repair the links.** The archive copies a delta's relative links into `specs/`
+  verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links. Where the
+  `Makefile` has `fix-spec-links`, run it; without it, list them with
+  `git grep --untracked -nF '](../' -- openspec/specs` and correct each depth by hand. The move also
+  breaks links into the change from other open changes and pages, which no target repairs: list them
+  with `git grep -nE '(changes|\.\.)/<id>/' -- . ':!openspec/changes/archive'` and point each at
+  `archive/<date>-<id>/`.
 - **Seed inputs survive.** `changes/<id>/inputs/` (and `evidence/`, when present) is preserved
   with the archived change — never deleted or groomed.
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
@@ -74,7 +78,8 @@ row. To archive:
    White one's capability; found elsewhere, its block moves there.
 5. `make records-flip CHANGE=<id>` makes the planned rows present; in `use-cases.csv` a removed use case
    loses its row, deleted by hand.
-6. `make specs-project`, then `make fix-spec-links`.
+6. `make specs-project`, then repair the links as above (`make fix-spec-links` or by hand). A link of a
+   use case is corrected in its file under `architecture/use-cases/`, then projected again.
 
 To retire a whole use case file, delete its folder and rows and run `make specs-project`: OpenSpec
 refuses to remove a last requirement.
@@ -82,11 +87,14 @@ refuses to remove a last requirement.
 ## Grooming the durable `specs/`
 
 - The durable truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec
-  no `use-cases.csv` row names.
+  no `use-cases.csv` row names. With `architecture/`, its records and model are truth too.
 - Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder, keep
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
-- A planned row naming no open change is removed or claimed.
+- A planned row naming no open change: look for its change under `openspec/changes/archive/` first. If
+  it was archived, the row is valid and only its flip was forgotten: run
+  `make records-flip CHANGE=<id>`. Only a row whose change was never archived is removed, or claimed
+  by an open change.
 - Brownfield changes are **delta-only**: `propose` the delta → `apply` → `archive`. Do not rewrite
   the whole spec; express the change as ADDED/MODIFIED/REMOVED/RENAMED.
 
@@ -95,7 +103,8 @@ refuses to remove a last requirement.
 Per the spine decision (one EPIC is one OpenSpec change):
 
 - **Truth = the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no
-  `use-cases.csv` row names.** There is no bespoke `MEMORY.md`-as-truth.
+  `use-cases.csv` row names.** With `architecture/`, its records and model are truth too. There is no
+  bespoke `MEMORY.md`-as-truth.
 - **Orientation = `openspec/config.yaml`'s `context:` field** (OpenSpec's native sink, injected into
   every artifact's instructions). Keep it short and current.
 - If a generated digest is ever wanted, **regenerate it deterministically** from `specs/` + open
@@ -135,6 +144,7 @@ merge, grooming the durable store, brownfield delta conventions, and the orienta
 conventions → OpenSpec and the `meaningfy` schema; implementation → external `implementer`/TDD;
 scoring the PLAN → `clarity-gate`.
 **Not stewardship:** reviewing all open EPICs together for overlaps and stale status → `epic-portfolio-review`.
-**Related:** `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin`.
+**Related:** `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin`,
+`living-specification` (the rule of change).
 
 Answers `VER` in `test-strategy`'s matrix (`references/shaping.md`, `references/cross-cutting.md`).

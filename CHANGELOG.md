@@ -73,6 +73,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   from the `Makefile` template (#432, #433).
 - `project-setup`: `make check-makefile` accepts target-specific variables such as
   `test: export SLOTS = 4`. It no longer reports a target defined twice (#431).
+- `spec-stewardship`: the archive steps repair broken links also in a repository without
+  `make fix-spec-links`, and links into the archived change from other open changes (#414).
+- `spec-stewardship`: a planned record whose change is already archived is made present with
+  `make records-flip`, no longer offered for removal; the records and the model count as truth (#859).
+- `project-setup`: `make records-flip` refuses a table with a repeated column name, and names the table
+  it cannot write instead of ending in a traceback; an existing project copies `flip_records.py`.
+  Not said in earlier notes: `make check-records` fails a planned row that names no open change (#859).
+- `test-suite-care`: each mapping subagent gets 100 to 150 tests, not 300 to 500, and writes its rows in
+  parts of at most 40, so it no longer runs into the output limit (#411).
 
 ## [5.3.0] - 2026-12-25
 

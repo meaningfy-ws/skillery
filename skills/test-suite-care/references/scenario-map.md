@@ -24,9 +24,11 @@ tests/unit/adapters/test_mapper.py::test_generated_context,none,,,,none,
 - A repository with no specs maps to its `.feature` scenarios; with neither, every row is `none`
   and the proposals are limited to class 1, class 2 and W-6.
 - **Many test folders.** The lead writes one brief file every mapping subagent reads, and prepares
-  each chunk's inputs (its rows of `files.json` and `overlap.json`); a chunk is 300 to 500 test
-  functions. Subagents are read-only and write only their rows and their findings; the lead
-  merges the rows and checks the count.
+  each chunk's inputs (its rows of `files.json` and `overlap.json`); a chunk is 100 to 150 test functions,
+  what one subagent's context holds with the code and specs it reads. Subagents are read-only and
+  write only their rows and their findings: the rows go to a file in parts, at most 40 rows per call,
+  because one call for the whole chunk exceeds the output limit. The lead merges the rows and checks
+  the count.
 - **The owner's sample.** Before any proposal is discussed, the owner checks ten rows of each
   confidence, drawn at random. One wrong `high` row sends that test file back to be mapped again,
   and a new sample of `high` rows is drawn, before any class 3 proposal.

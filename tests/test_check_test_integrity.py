@@ -175,6 +175,23 @@ def test_source_lifts_from_own_lines(tmp_path, base_design, message, design, lif
     assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [f"{DRIVERS}:10: source changed: {tail}"])
 
 
+@pytest.mark.parametrize("name", ["design.md", "evidence/decisions-log.md"])
+def test_source_and_record_lift_from_a_change_archived_on_the_branch(tmp_path, name):
+    sample_repo(tmp_path, {DRIVERS: TWO_ROWS})
+    line = f"D-1 {DRIVERS}: DR-3 and DR-4 wording only\n"
+    commit(tmp_path, "archive", {DRIVERS: TWO_REWRITTEN, f"openspec/changes/archive/2026-12-22-x/{name}": line})
+    code, out, _ = run(tmp_path, "develop")
+    assert (code, len(out)) == (0, 3)
+    assert all(found.endswith(": lifted by D-1") for found in out)
+
+
+def test_a_replaced_decision_reports_only_source_changed(tmp_path):
+    sample_repo(tmp_path)
+    row = "ADR-0002,Record them in a table,planned,add-cache,Maria Ionescu,2026-12-22,reviewed,Why,,,ADR-0001\n"
+    commit(tmp_path, f"D-4 {DECISIONS_CSV}", {DECISIONS_CSV: fixture_text(DECISIONS_CSV) + row})
+    assert run(tmp_path, "develop")[:2] == (0, [f"{DECISIONS_CSV}:3: source changed: lifted by D-4"])
+
+
 def test_realised_by_lifts_nothing(tmp_path):
     sample_repo(tmp_path, {ADD_CACHE: f"D-2 {DRIVERS}\n"})
     row = DRAFT_ROW.replace("draft,,", "planned,add-cache,")

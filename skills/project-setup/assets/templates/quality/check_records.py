@@ -6,7 +6,8 @@
 Reads each known table under ARCHITECTURE_DIR/modules/architecture/examples/ and validates each row
 against the class of its table with LinkML. The schema decides every field rule; this script holds
 none. The file that a present row or a planned decision names must exist inside the project.
-With CHANGES_DIR, a planned row must name an open change there. Prints one line per failure, `table: record: field: message`, and nothing when all pass.
+With CHANGES_DIR, a planned row must name an open change there. Prints one line per failure,
+`table: record: field: message`, and nothing when all pass.
 Exit codes: 0 clean, 1 a failure, 2 a setup error (one line on stderr).
 
 Only the standard library is imported before LinkML, so a missing LinkML is a setup error, not a
