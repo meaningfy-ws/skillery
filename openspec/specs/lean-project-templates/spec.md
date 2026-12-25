@@ -153,14 +153,13 @@ testcontainers.
 - **THEN** the reference says to put them in one `xdist_group` and run the lane with `--dist loadgroup`
 
 ### Requirement: The testing reference fits the prose budget of project-setup
-`project-setup` SHALL stay
-within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4, DEC-5).
-Since 2026-12-25 it is 624 bytes over and listed under `pending: [budget]` in `skill-budget.yaml`
-until it is trimmed.
+`project-setup` SHALL stay within the 24,576-byte prose budget or be a named exception to it
+(test-gate-ladder DEC-4, DEC-5). Since the owner's decision of 2026-12-25 it is a named exception,
+listed under `over_budget` in `skill-budget.yaml`: it cannot be trimmed without dropping a rule.
 
 #### Scenario: The budget
 - **WHEN** `make lint` runs on the change
-- **THEN** `project-setup` is within its prose budget, or listed under `pending` until its trim, and has no `over_budget` entry
+- **THEN** `project-setup` passes the prose budget check through its `over_budget` entry and has no `pending` entry
 
 ### Requirement: The test queue is an opt-in profile
 `project-setup` SHALL accept `--test-queue` for an archetype with a Python package. With it the
