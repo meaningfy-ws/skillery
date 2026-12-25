@@ -12,3 +12,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a person who has confirmed a claim or accepted a screen
     When discovery shows the rows before the fate question
     Then they are not asked about it again
+
+  # Proved by: tests/test_head_to_tail_text.py::test_the_architecture_page_does_not_write_a_recorded_fact_again
+  Scenario: the architecture page does not write a recorded fact again
+    Given a purpose or an out of scope list that is already recorded
+    When the architecture page is written
+    Then the page points to the record and does not write the fact again

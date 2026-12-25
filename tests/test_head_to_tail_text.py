@@ -5,6 +5,7 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 
 DISCOVERY = "skills/product-discovery/SKILL.md"
+INDEX_PAGE = "skills/architecture/references/architecture-index-page.md"
 
 
 def _collapsed(path):
@@ -33,3 +34,15 @@ def test_a_confirmed_claim_is_not_asked_again_before_the_fate_question():
         "Their answer to the message that shows the rows counts as the reading."
     ) in text
     assert "note which rows they read and agree with" not in text
+
+
+def test_the_architecture_page_does_not_write_a_recorded_fact_again():
+    text = _collapsed(INDEX_PAGE)
+
+    assert (
+        "1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the "
+        "earlier plan, each change linked to its ADR. 2. **Scope.** In scope as a table: service, what "
+        "the user can do, use cases. Out of scope: one line naming the change whose story file or "
+        "No-gos lists it, then only what no record holds yet."
+    ) in text
+    assert "Out of scope as a short list" not in text

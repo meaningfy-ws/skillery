@@ -8,10 +8,10 @@ It summarises and points; the ADRs, use cases, model and diagrams live on their 
 The page opens with the scope and the change that made it.
 Then, in this order:
 
-1. **Summary.** What this version delivers and what changed from the earlier plan, each change
-   linked to its ADR.
-2. **Scope.** In scope as a table: service, what the user can do, use cases. Out of scope as a
-   short list, with where it goes later.
+1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the
+   earlier plan, each change linked to its ADR.
+2. **Scope.** In scope as a table: service, what the user can do, use cases. Out of scope: one line
+   naming the change whose story file or No-gos lists it, then only what no record holds yet.
 3. **Stakeholders**, then **Architecture drivers.** Included;
    a driver with an empty `shapes` cell is a gap. Mark assumptions.
 4. **Context (C4 L1)**, **Containers (L2)**, **Components (L3)**: one diagram each, with a short
@@ -37,7 +37,6 @@ for, is a finding for the library.
 
 ## Walkthrough and spike
 
-Both check the architecture before code depends on it.
 When they run in a delivery is `epic-delivery`'s.
 
 - **Walkthrough** (the architect, with the developer, while shaping). Trace each in-scope use case,
