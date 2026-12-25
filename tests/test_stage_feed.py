@@ -196,6 +196,77 @@ def test_bad_stdin_adds_nothing_and_exits_zero(tmp_path):
     assert done.stdout == "" and done.stderr.startswith("stage-feed: ") and fake.calls() == []
 
 
+def test_only_a_link_after_the_marker_names_the_pull_request(tmp_path):
+    """#599: a `Link:` quoted before the event is no part of it."""
+    quoted = f"See Link: https://github.com/{SLUG}/pull/11\n"
+    done, fake = run(tmp_path, scenario(), prompt=quoted + event())
+    assert "from PR #540:" in done.stdout and not [c for c in fake.calls() if "11" in c]
+
+
+def test_a_link_only_before_the_marker_adds_nothing(tmp_path):
+    prompt = f"Link: https://github.com/{SLUG}/pull/540\n[Orca event: GitHub · pr merged]\n"
+    done, fake = run(tmp_path, scenario(), prompt=prompt)
+    assert (done.stdout, done.stderr, fake.calls()) == ("", "", [])
+
+
+def test_a_pull_request_that_is_not_merged_costs_one_read(tmp_path):
+    """#599: the state is read first."""
+    _, fake = run(tmp_path, scenario(state="OPEN"))
+    assert [c[:2] for c in fake.calls()] == [["pr", "view"]]
+
+
+def test_a_told_hand_over_reads_each_file_once(tmp_path):
+    _, fake = run(tmp_path, scenario())
+    calls = [tuple(c) for c in fake.calls()]
+    assert len(calls) == len(set(calls)) == 7
+
+
+def test_a_pull_request_with_two_changes_is_one_stderr_line(tmp_path):
+    scn = scenario()
+    scn["files"].append({"filename": "openspec/changes/other/tasks.md", "status": "modified"})
+    done, _ = run(tmp_path, scn)
+    assert done.stdout == "" and "2 change folders" in done.stderr and len(done.stderr.splitlines()) == 1
+
+
+def test_a_file_list_of_several_pages_is_read_whole(tmp_path):
+    """The change folder on a later page still counts."""
+    scn = {**scenario(), "pages": True}
+    scn["files"].insert(0, {"filename": "skills/x/SKILL.md", "status": "modified"})
+    done, _ = run(tmp_path, scn)
+    assert "OPEN-TEXT" in done.stdout and done.stderr == ""
+
+
+def test_a_very_long_line_is_cut_and_the_problems_stay(tmp_path):
+    """#599: 60 lines alone do not bound the text."""
+    note = NOTE.replace("OPEN-TEXT", "x" * 50_000)
+    done, _ = run(tmp_path, scenario(note=note, last_commit_files=["a.py"]))
+    assert len(done.stdout) < 9_000
+    assert "head commit changes" in done.stdout and "No stage may start" in done.stdout
+
+
+def test_a_cut_is_said_and_a_whole_note_has_no_such_line(tmp_path):
+    """A blocker past the cut must not vanish in silence."""
+    (tmp_path / "long").mkdir()
+    long_note = NOTE.replace("Start on sonnet.", "x" * 9_000)
+    cut, _ = run(tmp_path / "long", scenario(note=long_note))
+    whole, _ = run(tmp_path, scenario())
+    assert "(cut: read the note for the rest)" in cut.stdout and "(cut" not in whole.stdout
+
+
+def test_many_long_problems_stay_within_the_bound(tmp_path):
+    blockers = "\n".join(f"stage {i} is not merged " + "x" * 900 for i in range(40))
+    done, _ = run(tmp_path, scenario(note=NOTE.replace("OPEN-TEXT", blockers)))
+    assert len(done.stdout) < 9_000 and done.stdout.count("Problem: ") == 40
+
+
+def test_a_very_long_problem_line_is_cut(tmp_path):
+    """A problem that quotes the note's own long line is bounded too."""
+    note = NOTE.replace("OPEN-TEXT", "stage 1 is not merged " + "x" * 50_000)
+    done, _ = run(tmp_path, scenario(note=note))
+    assert len(done.stdout) < 9_000
+    assert "Problem: Open holds a line" in done.stdout and "No stage may start" in done.stdout
+
+
 def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
     """The marker's `·` arrives as UTF-8 bytes; read in a Windows code page it is missed and the hook is silent."""
     data = json.dumps({"prompt": event()}, ensure_ascii=False).encode("utf-8")

@@ -694,6 +694,18 @@ def test_one_side_of_a_link_alone_is_refused():
     assert not fake.writes
 
 
+def test_a_link_column_that_says_no_link_is_refused():
+    fake = fixture()
+
+    def change(tables):
+        del column_of(tables, "Items", "Loans")["link"]
+        del column_of(tables, "Loans", "Items")["link"]
+
+    with pytest.raises(models.PlatformError, match="the link column 'Loans' of 'Items' has no 'link'"):
+        apply(fake, edited(tool(fake).export(target()), change))
+    assert not fake.writes
+
+
 def test_a_failure_part_way_names_what_was_applied():
     captured = tool(fixture("a")).export(target())
     empty = FakeNocoDB("b")

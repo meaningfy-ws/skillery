@@ -26,7 +26,8 @@ def _json_path(path) -> str:
 def workflow_schema(repo: Path) -> CheckResult:
     result = CheckResult()
     try:
-        from jsonschema import Draft202012Validator
+        from jsonschema import Draft202012Validator, SchemaError
+        from referencing.exceptions import Unresolvable  # a dependency of jsonschema
     except ImportError:
         result.findings.append(Finding(SCHEMA_REL, None, "jsonschema is not installed",
                                        "pip install -r requirements-dev.txt"))
@@ -39,13 +40,25 @@ def workflow_schema(repo: Path) -> CheckResult:
         result.findings.append(Finding(SCHEMA_REL, None, f"{SCHEMA_REL} missing or unparseable: {exc}",
                                        f"create {SCHEMA_REL}, the one workflow schema"))
         return result
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        result.findings.append(Finding(SCHEMA_REL, None, f"not a valid JSON Schema: {_json_path(exc.path)}: {exc.message}",
+                                       "correct the schema; no workflow file is checked until it is valid"))
+        return result
     defs = schema.get("$defs", {})
+    if "override" not in defs:
+        result.findings.append(Finding(SCHEMA_REL, None, "has no $defs/override, the form of a repository's own file",
+                                       "add $defs/override; no workflow file is checked without it"))
+        return result
     validators = {
         "default": Draft202012Validator(schema),
-        # A repository override is checked against $defs/override when the schema has one.
-        "repo": Draft202012Validator({"$ref": "#/$defs/override", "$defs": defs} if "override" in defs else schema),
+        "repo": Draft202012Validator({"$ref": "#/$defs/override", "$defs": defs}),
     }
     files = [(p, "default") for p in sorted(repo.glob(DEFAULTS_GLOB))]
+    if not files:
+        result.findings.append(Finding(DEFAULTS_GLOB, None, "no default workflow file matches this path",
+                                       "restore the files, or correct DEFAULTS_GLOB when they moved"))
     files += [(p, "repo") for p in sorted(repo.glob(OVERRIDES_GLOB))]
     for path, origin in files:
         rel = path.relative_to(repo).as_posix()
@@ -54,7 +67,11 @@ def workflow_schema(repo: Path) -> CheckResult:
         except (OSError, ValueError) as exc:
             result.findings.append(Finding(rel, None, f"not valid JSON: {exc}", "make the file one valid JSON object"))
             continue
-        error = next(iter(sorted(validators[origin].iter_errors(data), key=lambda e: [str(p) for p in e.path])), None)
+        try:
+            error = next(iter(sorted(validators[origin].iter_errors(data), key=lambda e: [str(p) for p in e.path])), None)
+        except Unresolvable as exc:
+            result.findings.append(Finding(SCHEMA_REL, None, f"a $ref does not resolve: {exc}", "correct the $ref"))
+            return result
         if error is not None:
             result.findings.append(Finding(rel, None, f"{_json_path(error.absolute_path)}: {error.message}",
                                            f"fix the file to match {SCHEMA_REL}"))

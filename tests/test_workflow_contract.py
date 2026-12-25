@@ -61,6 +61,30 @@ def test_a_missing_schema_is_one_finding(tmp_path: Path) -> None:
     assert result.findings[0].fix
 
 
+_SOUND = "type: object\n$defs:\n  override: {type: object}\n"
+
+
+@pytest.mark.parametrize("schema, default, file, message", [
+    (_SOUND, True, None, None),
+    ("type: 3\n$defs:\n  override: {type: object}\n", True, workflow_contract.SCHEMA_REL, "not a valid JSON Schema"),
+    ("type: object\n", True, workflow_contract.SCHEMA_REL, "$defs/override"),
+    ("type: object\n$defs: 3\n", True, workflow_contract.SCHEMA_REL, "not a valid JSON Schema"),
+    (_SOUND + "$ref: '#/$defs/nope'\n", True, workflow_contract.SCHEMA_REL, "nope"),
+    (_SOUND, False, workflow_contract.DEFAULTS_GLOB, "no default workflow file"),
+], ids=["sound", "malformed schema", "no override definition", "malformed definitions", "dangling reference",
+        "no default file"])
+def test_a_schema_check_that_could_check_nothing_is_one_finding(tmp_path: Path, schema, default, file, message) -> None:
+    """#574: a schema that cannot judge, or a glob that matches nothing, must not pass in silence."""
+    (tmp_path / workflow_contract.SCHEMA_REL).parent.mkdir(parents=True)
+    (tmp_path / workflow_contract.SCHEMA_REL).write_text(schema, encoding="utf-8")
+    if default:
+        (tmp_path / "skills/s/assets/workflows").mkdir(parents=True)
+        (tmp_path / "skills/s/assets/workflows/w.workflow.json").write_text(_WORKFLOW, encoding="utf-8")
+    findings = workflow_contract.workflow_schema(tmp_path).findings
+    assert [f.file for f in findings] == ([file] if file else [])
+    assert all(message in f.message and f.fix for f in findings)
+
+
 def test_a_missing_jsonschema_package_is_one_finding(tmp_path: Path, monkeypatch) -> None:
     real_import = builtins.__import__
 

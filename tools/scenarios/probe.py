@@ -38,7 +38,8 @@ def _blocks(line: str):
         data = json.loads(line)
     except ValueError:
         return
-    content = data.get("message", {}).get("content") if isinstance(data, dict) else None
+    message = data.get("message") if isinstance(data, dict) else None  # some events carry a plain text
+    content = message.get("content") if isinstance(message, dict) else None
     if isinstance(content, list):
         yield from (b for b in content if isinstance(b, dict))
 

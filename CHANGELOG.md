@@ -99,6 +99,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   passes are counted by a reader who did not build the fix (#921, #922, #923).
 - `epic-delivery`: when you `reject` while a stage pull request is still open, it stays a draft and the
   fix is built on it (#924).
+- `epic-delivery`: the check that holds a session once when a merged stage's hand-over is not valid now
+  also acts on the documented merge command, `sha=$(... merge-ready.sh ci <n>) && ...`, which it missed.
+  An `echo`, `grep`, `git` or `gh` command that only mentions the script no longer sets it off (#599).
+- `epic-delivery`: the hand-over told after a merge takes its pull request from the event itself, not
+  from an earlier link in the prompt, and says when it is cut, at 60 lines or 8,000 characters. A GitHub error whose
+  address holds `404` is no longer read as a missing file, and fewer GitHub reads are made (#599).
+- The navigator: a workflow file with only a name that matches no default says "no default workflow
+  named ... to override"; `same_as` with a name such as `constructor` is an error (#574).
+- For contributors: `make lint` reports a workflow schema that is not valid or has no `$defs/override`,
+  and a repository where no default workflow file is found (#574). A scenario upload that Langfuse
+  refuses ends with `REFUSED` and exit 2 (#571).
 - `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
   also when its process was restarted in between. On Linux the claim stays live while a worker runs in
   the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).
@@ -136,8 +147,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   parts of at most 40, so it no longer runs into the output limit (#411).
 - `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
   because the column's data could be lost. Change it on screen on each target, then capture. The
-  secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
-  normally holds objects (#973).
+  secret gate now also refuses a plain string or a list under a secret-like name in an Appsmith widget
+  map that normally holds objects, and a link column with no `link` is refused with a message (#973).
+- `proposal-writing`, `decision-package`, `proposal-writer`: each block of an offer (a paragraph, a list,
+  a table, a clause or a header line) names its source, not each sentence, and one place says so. The
+  proposal template has a source line under *Next steps*, and `proposal-writer` returns a question and
+  no draft when the price is missing (#862).
+- `project-setup`: `make check-port-contracts` reads several exceptions on one `Raises:` line
+  (`NotFound, Locked:`) and no longer skips an adapter whose name ends in `Contract`.
+  `make check-integrity` sees a check that moved behind a `#` on the `CHECKS` line, and the common
+  ways to make a command ignore its failure beside a new command. `check_fit.py` refuses a `BASE` that starts with `-`. An
+  existing project copies the three files from `project-setup` (#801, #757).
+- For contributors: two eval cases, not run yet, repeat the prompts that failed for `decision-package`
+  and `proposal-writing` (#920).
 - `meaningfy-core`: the `skillery:<version>` tag on Langfuse traces follows the installed version. If
   `CC_LANGFUSE_TRACE_TAGS` in your `~/.claude/settings.json` has that tag, a new mod, `trace-tag`, corrects
   it at each session start; nothing else in the file changes. A stale tag in a project's settings or

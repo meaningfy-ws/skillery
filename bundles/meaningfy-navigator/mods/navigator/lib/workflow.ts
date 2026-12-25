@@ -26,7 +26,8 @@ const LOADS = /^[a-z0-9-]+(\/[^\s]+)?$/
 const OPPONENTS = ['role', 'human', 'none_yet']
 const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
 
-/** The first error of a workflow object, or null. `partial` skips the required fields (an `extends` file). */
+/** The first error of a workflow object, or null. `partial` skips the required fields: an `extends` file, or a
+ *  repository file with only a name, which overrides the default of that name. */
 export function workflowError(w: unknown, origin: Origin, partial = false): string | null {
   if (!isObj(w)) return 'not a JSON object'
   const unknown = Object.keys(w).find(k => !TOP_KEYS.includes(k))
@@ -308,7 +309,7 @@ export function expandReviews<W>(w: W): { workflow: W } | { error: string } {
     if (!isObj(r) || !('same_as' in r)) { out[k] = r; continue }
     const bad = aliasError(r, `reviews.${k}`)
     if (bad) return { error: bad }
-    const t = reviews[r.same_as as string]
+    const t = Object.hasOwn(reviews, r.same_as as string) ? reviews[r.same_as as string] : undefined
     if (!isObj(t) || 'same_as' in t) return { error: `reviews.${k}: same_as '${String(r.same_as)}' must name a full entry` }
     out[k] = structuredClone(t)
   }
@@ -425,7 +426,8 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     if (base) {
       const from = byName.get(base)
       if (!from) {
-        errors.push(`workflow file ${src.path}: extends unknown workflow '${base}'`)
+        const nameOnly = base === own.name && Object.keys(own).length === 1
+        errors.push(`workflow file ${src.path}: ${nameOnly ? `no default workflow named '${base}' to override` : `extends unknown workflow '${base}'`}`)
         continue
       }
       const { source: _, ...fields } = from

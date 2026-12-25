@@ -65,7 +65,7 @@ def gate_levels(text):
         held = []
         for found in re.finditer(
                 rf"^ *(?:(?:override|export) +)*{var}[ \t]*([?:+]*)=((?:.*\\\n)*.*)", text, re.M):
-            targets = set(found.group(2).replace("\\\n", " ").split())
+            targets = set(found.group(2).replace("\\\n", " ").partition("#")[0].split())
             itself = targets & {f"$({var})", f"${{{var}}}"}
             targets -= itself
             if held and (itself or found.group(1) == "+"):
@@ -97,33 +97,38 @@ def recipes(text):
 
 
 def failing(rules):
-    """(rules that cannot fail, command lines that can fail, command lines whose failure is ignored)
+    """(rules that cannot fail, the commands that can fail, the commands whose failure is ignored)
     of one target; a target with no command in any rule counts as one that cannot fail."""
-    idle, total, ignored, bodies = 0, 0, 0, [rule for rule in rules if rule]
+    idle, live, ignored, bodies = 0, [], [], [rule for rule in rules if rule]
     for rule in bodies:
-        live = 0
+        before = len(live)
         for line in rule:
             prefix, command = re.match(r"([\s@+-]*)(.*)", re.sub(r"'[^']*'|\"[^\"]*\"", "_", line)).groups()
             if not command or re.fullmatch(r"#.*|(?:echo|printf|true|exit 0|:)(?:\s[^;&|]*)?", command):
                 continue
-            if "-" in prefix or re.search(r"(?:\|\||;)\s*(?:true|exit 0|:)\s*(?:#.*)?$", command):
-                ignored += 1
-            else:
-                live += 1
-        idle += not live
-        total += live
-    return (idle if bodies else 1), total, ignored
+            bare = re.sub(r"\s*(?:\|\||;)\s*(?:true|exit 0|:)\s*(?:#.*)?$", "", command)
+            (ignored if "-" in prefix or bare != command else live).append(bare)
+        idle += len(live) == before
+    return (idle if bodies else 1), live, ignored
+
+
+def programs(commands):
+    """How many of the commands run each program, `uv run` and its options skipped."""
+    return Counter(re.match(r"(?:uv\s+run\s+(?:-\S+\s+)*)?(\S*)", command).group(1) for command in commands)
 
 
 def neutered(target, old, new):
-    """True when a rule of the target can no longer fail, or a command that could fail is now ignored.
+    """True when a rule of the target can no longer fail, or a command that could fail is now ignored:
+    the same command, or one more ignored and one fewer live, in all or of one program.
     A recipe split into new prerequisites, one of which can fail, is not neutered."""
     (rules, needs), (new_rules, new_needs) = old, new
     if not any(new_rules[target]) and any(
             failing(new_rules.get(name, []))[1] for name in new_needs[target] - needs[target]):
         return False
     (idle, live, ignored), (new_idle, new_live, new_ignored) = failing(rules[target]), failing(new_rules[target])
-    return new_idle > idle or new_ignored > ignored and new_live < live
+    return (new_idle > idle or len(new_ignored) > len(ignored) and len(new_live) < len(live)
+            or bool((set(live) - set(new_live)) & set(new_ignored))
+            or bool((programs(live) - programs(new_live)) & (programs(new_ignored) - programs(ignored))))
 
 
 def line_of(text, pattern):

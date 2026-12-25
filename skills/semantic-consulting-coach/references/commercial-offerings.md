@@ -23,17 +23,15 @@ read against are [`engagement-lifecycle.md`](engagement-lifecycle.md). Read-only
 6. **Apply.** General rules first, then the package's facts. A package fact that contradicts a
    general rule (a free deliverable, a discount): stop and ask the owner. Neither
    wins silently.
-7. **Cite.** Every commercial fact in the output names its source: the package document (its name
-   and review date) or "general rule". Check this last, on the final text: each sentence, line or
-   cell that states a stage, price, duration, term, perk or count has its own source, written out,
-   never as a key, or is removed.
+7. **Cite.** Every commercial fact in the output names its source, as *Citing* below says. Check
+   this last, on the final text.
 
 ## When it goes wrong
 
 | What you meet | Do | Never |
 |---|---|---|
 | A field is missing | name it and ask | fill it, or estimate a price |
-| The price is missing | ask for it and stop | draft, even with a gap, or call `estimation` for a price |
+| The price is missing, for a proposal | ask for it and stop | draft, even with a gap, or call `estimation` for a price |
 | The catalogue names no place for the package | try the place the user or the session names, else ask | guess a place |
 | Two documents match | list both and ask | pick by sector or recency |
 | The package is retired or draft | say so and ask | use it as if active |
@@ -46,8 +44,11 @@ replaces the document's price.
 
 ## Citing
 
-One short source per fact, at the fact: "price (source: <package document>, reviewed <date>)".
-A fact with no source is removed or turned into a question.
+The unit is the block: a paragraph, a list, a table, a clause, or a line that stands alone, such as
+a header line. Each block that states a stage, price, duration, term, perk or count ends with its
+source, written out, never as a key: "(source: <package document>, reviewed <date>)" or "(source:
+general rule)". A block that mixes the two sources names each at its fact. The price of a bespoke
+offer names the owner as its source. A fact with no source is removed or turned into a question.
 
 ## Worked example (placeholders only)
 
