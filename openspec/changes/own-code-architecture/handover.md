@@ -11,7 +11,7 @@ D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-5, the six Minor lines of D-7. Task 2.3 stops for the owner to read the page.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md, the six Minor lines of D-7. Task 2.3 stops for the owner to read the page.
 
 ## Prompt
 On feature/own-code-architecture: Start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/own-code-architecture from handover.md.
