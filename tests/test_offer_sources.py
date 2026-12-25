@@ -52,8 +52,8 @@ def test_the_price_of_a_bespoke_offer_names_the_owner():
 def test_a_proposal_states_what_it_read_before_the_draft():
     """A skipped reading step left a draft that cited a bare key (issue #920)."""
     workflow = flat(PROPOSALS).split("## Workflow")[1]
-    gate = workflow.split("1. **Confirm the paid boundary.**")[0]
-    for part in ("document read:", "source line:", "templates read:"):
+    gate, _ = workflow.split("1. **Confirm the paid boundary.**")
+    for part in ("Before you write any part", "document read:", "source line:", "templates read:", "Name only what you"):
         assert part in gate, part
     for opened in ("semantic-consulting-coach", "commercial-offerings", "proposal-template.md", "sow-template.md"):
         assert opened in gate, opened

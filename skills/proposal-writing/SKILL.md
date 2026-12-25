@@ -37,13 +37,14 @@ package is a fixed frame, and whose section 9 names the clean handover.
 boundary and the package document's price.
 
 **Step 0, the reading gate.** Before you write any part of the proposal or the SoW, load
-`semantic-consulting-coach`, then open its `references/commercial-offerings.md`, the package
-document, and both templates: [`assets/proposal-template.md`](assets/proposal-template.md) and
+`semantic-consulting-coach`, open its `references/commercial-offerings.md` and find the package
+document by the reading protocol there. No document, and the offer is not bespoke: ask as step 2 says
+and stop. Open both templates, [`assets/proposal-template.md`](assets/proposal-template.md) and
 [`assets/sow-template.md`](assets/sow-template.md). Then write this line, outside the two documents:
-"document read: `<path, pasted, or none for a bespoke offer>`; source line: `<as *Citing* words it,
-filled in>`; templates read: `<both paths>`". Name only what you opened in this session; open what is
-missing first. Then go on in the same turn, unless a step below stops the draft, and put that source
-line in the draft as it stands.
+"document read: `<path, pasted, or none: bespoke offer>`; source line: `<as *Citing* words it, filled
+in>`; templates read: `<both paths>`". Name only what you opened in this session. Go on in the same
+turn, unless a step below stops the draft. The draft repeats that source line, in full, wherever
+*Citing* asks for the document as the source; other sources follow *Citing* too.
 
 1. **Confirm the paid boundary.** Confirm the prospect has crossed the free→paid boundary — they
    are asking *"what do we do first, and why?"*, not *"is this relevant?"*. If they have not, this
