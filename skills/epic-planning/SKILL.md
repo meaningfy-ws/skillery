@@ -65,8 +65,8 @@ never in a file (form: `epic-delivery`).
    shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and five writing rules. Keep
    it at shaping altitude. The owner commits and pushes `proposal.md` and `inputs/` and
    opens a draft pull request titled with `EPIC` (the planner commits nothing). The PLAN joins it; the
-   Orca bot merges it once gated and marked ready by the owner. The owner merges a proposal whose PLAN
-   waits (step 5).
+   roadmap lead or the owner merges it once gated and marked ready by the owner. The owner merges a
+   proposal whose PLAN waits (step 5).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,

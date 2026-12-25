@@ -25,7 +25,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
   Steps: 1. Move the scenarios of `features/orca-optional-lead.feature` there. 2. State D-6 once in
   *A blocked EPIC*.
   Keep: Orca's Needs-you item. Done when: `make lint` passes.
-- [ ] 2.4 Name Orca as one way, not the rule · DEC-6 · small 6
+- [x] 2.4 Name Orca as one way, not the rule · DEC-6 · small 6
   Files: `skills/epic-planning/SKILL.md`, `skills/guardrails/assets/requirements.yaml`, `tests/test_plan_method_text.py`
   Steps: 1. Pin "the roadmap lead or the owner merges it once gated and marked ready". 2. Reword step 4
   to match. 3. End C5 with "and a binding for its triggers". 4. Run `make bundles`.
@@ -54,7 +54,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [x] 2.1
 - [x] 2.2
 - [x] 2.3
-- [ ] 2.4
+- [x] 2.4
 - [ ] 3.1
 - [ ] 3.2
 - [ ] 3.3
