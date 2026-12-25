@@ -26,7 +26,11 @@ class Scanner:
 
     def scan(self, folder):
         self.folder = folder
-        self.seen = {p.relative_to(folder).as_posix(): p.read_bytes() for p in folder.rglob("*") if p.is_file()}
+        self.seen = {
+            p.relative_to(folder).as_posix(): p.read_bytes()
+            for p in folder.rglob("*")
+            if p.is_file()
+        }
         if self.error:
             raise self.error
 
@@ -46,12 +50,24 @@ def refusal(data, path=WORKFLOW, exceptions=None):
 
 @pytest.mark.parametrize(
     "name",
-    ["password", "passwd", "clientSecret", "token", "apiKey", "api-key", "api_key", "Authorization", "Cookie"],
+    [
+        "password",
+        "passwd",
+        "clientSecret",
+        "token",
+        "apiKey",
+        "api-key",
+        "api_key",
+        "Authorization",
+        "Cookie",
+    ],
 )
 def test_a_literal_string_under_a_secret_name_is_refused(name):
     message = refusal({"name": "record-loan", "options": {name: SECRET}})
 
-    assert all(part in message for part in (WORKFLOW, "record-loan", "options." + name, "secret-like name"))
+    assert all(
+        part in message for part in (WORKFLOW, "record-loan", "options." + name, "secret-like name")
+    )
 
 
 @pytest.mark.parametrize(
@@ -84,7 +100,12 @@ def test_a_number_an_expression_or_a_placeholder_is_allowed(value):
 
 
 def test_other_names_and_nested_objects_are_allowed():
-    check({"credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}}, "key": "viewId"})
+    check(
+        {
+            "credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}},
+            "key": "viewId",
+        }
+    )
 
 
 def test_a_leading_equals_sign_is_an_expression_only_in_n8n():
@@ -105,7 +126,8 @@ def test_a_listed_exception_is_allowed():
 
 
 @pytest.mark.parametrize(
-    "exceptions", [exceptions_for("other"), exceptions_for("token", file="n8n/workflows/other.json")]
+    "exceptions",
+    [exceptions_for("other"), exceptions_for("token", file="n8n/workflows/other.json")],
 )
 def test_an_exception_holds_for_its_own_file_and_key_only(exceptions):
     refusal({"token": SECRET}, exceptions=exceptions)
@@ -131,7 +153,9 @@ def test_a_url_with_a_password_is_refused_and_no_exception_lifts_it(data, path):
     assert "URL" in refusal(data, path, exceptions_for("url", path))
 
 
-@pytest.mark.parametrize("url", ["http://nocodb:8080/api", "mailto:a@example.org", "https://host:443/a@b"])
+@pytest.mark.parametrize(
+    "url", ["http://nocodb:8080/api", "mailto:a@example.org", "https://host:443/a@b"]
+)
 def test_a_url_without_a_password_is_allowed(url):
     check({"url": url})
 
@@ -143,7 +167,12 @@ def test_every_finding_is_named_at_once():
 
 
 def test_data_carried_inside_a_workflow_is_dropped():
-    workflow = {"name": "record-loan", "pinData": {"a": [SECRET]}, "staticData": {"last": SECRET}, "nodes": []}
+    workflow = {
+        "name": "record-loan",
+        "pinData": {"a": [SECRET]},
+        "staticData": {"last": SECRET},
+        "nodes": [],
+    }
 
     files = secrets.drop_data({WORKFLOW: models.normalise(workflow), "nocodb/schema.json": b"{}"})
 
@@ -164,7 +193,11 @@ def test_the_scanner_reads_a_copy_outside_the_repository():
 
 def test_a_finding_of_the_scanner_refuses_whatever_the_exceptions():
     with pytest.raises(models.Refused):
-        check({"token": "x"}, exceptions=exceptions_for("token"), scanner=Scanner(models.Refused("gitleaks: a.json")))
+        check(
+            {"token": "x"},
+            exceptions=exceptions_for("token"),
+            scanner=Scanner(models.Refused("gitleaks: a.json")),
+        )
 
 
 def test_gitleaks_absent_is_a_setup_error(monkeypatch, tmp_path):
@@ -174,7 +207,9 @@ def test_gitleaks_absent_is_a_setup_error(monkeypatch, tmp_path):
         secrets.Gitleaks().require()
 
 
-needs_gitleaks = pytest.mark.skipif(shutil.which("gitleaks") is None, reason="gitleaks is not installed")
+needs_gitleaks = pytest.mark.skipif(
+    shutil.which("gitleaks") is None, reason="gitleaks is not installed"
+)
 
 # Shaped like a GitHub token, under a name the name rule does not know; assembled so git holds none.
 TOKEN = "ghp_" + hashlib.sha256(b"fixture").hexdigest()[:36]
@@ -192,7 +227,9 @@ def test_gitleaks_passes_a_clean_folder():
 @needs_gitleaks
 @pytest.mark.parametrize("note", ["", " # gitleaks:allow"])
 def test_gitleaks_refuses_and_names_file_object_and_rule_but_not_the_value(note):
-    files = {WORKFLOW: models.normalise({"name": "record-loan", "jsCode": f"const a = '{TOKEN}'{note}"})}
+    files = {
+        WORKFLOW: models.normalise({"name": "record-loan", "jsCode": f"const a = '{TOKEN}'{note}"})
+    }
 
     with pytest.raises(models.Refused) as refused:
         real_gate().check(files, exceptions_for("jsCode"))
@@ -246,7 +283,10 @@ def test_capture_and_load_run_through_gitleaks(tmp_path):
     services.load(world.repo, world.tools, world.target, real_gate(), yes_live="main")
     commit(world.root)
     before = files_of(world.root)
-    world.n8n.on("main").objects["workflows/record-loan.json"] = {"name": "record-loan", "jsCode": TOKEN}
+    world.n8n.on("main").objects["workflows/record-loan.json"] = {
+        "name": "record-loan",
+        "jsCode": TOKEN,
+    }
 
     with pytest.raises(models.Refused, match="github-pat"):
         world.capture(gate=real_gate())
@@ -274,7 +314,10 @@ def test_capture_takes_the_exceptions_of_the_repository_and_drops_data(tmp_path)
     (world.root / "platform").mkdir()
     (world.root / "platform/secret-exceptions.toml").write_bytes(exceptions_for("token"))
     commit(world.root)
-    world.n8n.on("main").objects["workflows/record-loan.json"] = {"token": "column", "pinData": {"a": 1}}
+    world.n8n.on("main").objects["workflows/record-loan.json"] = {
+        "token": "column",
+        "pinData": {"a": 1},
+    }
 
     world.capture()
 
@@ -296,12 +339,16 @@ def test_an_empty_repository_has_nothing_to_scan(tmp_path):
     secrets.Gate(Scanner()).check({}, None)
 
 
-@pytest.mark.parametrize("value", [f"{SECRET}{{{{ x }}}}", f"{{{{ x }}}}-{SECRET}", f"={SECRET} {{{{ x }}}}"])
+@pytest.mark.parametrize(
+    "value", [f"{SECRET}{{{{ x }}}}", f"{{{{ x }}}}-{SECRET}", f"={SECRET} {{{{ x }}}}"]
+)
 def test_a_literal_beside_an_expression_is_refused(value):
     refusal({"token": value})
 
 
-@pytest.mark.parametrize("value", ["Bearer {{ appsmith.store.token }}", "=Basic {{ $env.AUTH }}", "{{a}}:{{b}}"])
+@pytest.mark.parametrize(
+    "value", ["Bearer {{ appsmith.store.token }}", "=Basic {{ $env.AUTH }}", "{{a}}:{{b}}"]
+)
 def test_an_authorisation_scheme_beside_an_expression_is_allowed(value):
     check({"token": value})
 
@@ -311,20 +358,50 @@ def test_a_literal_in_an_object_under_a_secret_name_is_refused():
 
 
 def test_a_credential_reference_of_a_node_is_allowed():
-    check({"nodes": [{"credentials": {"nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}}}]})
+    check(
+        {
+            "nodes": [
+                {
+                    "credentials": {
+                        "nocoDbApiToken": {"id": "${connection:nocodb}", "name": "nocodb"}
+                    }
+                }
+            ]
+        }
+    )
 
 
 @pytest.mark.parametrize(
     ("path", "data"),
     [
-        (WORKFLOW, {"connections": {"Get token": {"main": [[{"node": "Save", "type": "main", "index": 0}]]}}}),
+        (
+            WORKFLOW,
+            {
+                "connections": {
+                    "Get token": {"main": [[{"node": "Save", "type": "main", "index": 0}]]}
+                }
+            },
+        ),
         (
             "nocodb/schema.json",
-            {"bases": {"Secret Santa": {"tables": {"Tokens": {
-                "table_name": "Tokens",
-                "columns": [{"title": "Owner", "uidt": "SingleLineText"}],
-                "views": {"Password resets": {"type": "grid", "columns": [{"column": "Owner"}]}},
-            }}}}},
+            {
+                "bases": {
+                    "Secret Santa": {
+                        "tables": {
+                            "Tokens": {
+                                "table_name": "Tokens",
+                                "columns": [{"title": "Owner", "uidt": "SingleLineText"}],
+                                "views": {
+                                    "Password resets": {
+                                        "type": "grid",
+                                        "columns": [{"column": "Owner"}],
+                                    }
+                                },
+                            }
+                        }
+                    }
+                }
+            },
         ),
         (
             "appsmith/equipment.json",
@@ -373,15 +450,45 @@ def test_a_secret_name_inside_a_column_of_a_widget_is_still_refused():
 @pytest.mark.parametrize(
     ("path", "data"),
     [
-        (WORKFLOW, {"nodes": [{"name": "Get token", "parameters": {"url": "https://example.org"}}]}),
+        (
+            WORKFLOW,
+            {"nodes": [{"name": "Get token", "parameters": {"url": "https://example.org"}}]},
+        ),
         ("n8n/active.json", ["Get token"]),
-        ("nocodb/schema.json", {"bases": {"b": {"tables": {"t": {"columns": [
-            {"title": "token", "uidt": "SingleSelect", "options": [{"title": "password"}]},
-        ]}}}}}),
-        ("appsmith/equipment.json", {
-            "datasourceList": [{"name": "token service", "pluginId": "restapi-plugin"}],
-            "actionList": [{"unpublishedAction": {"name": "getToken", "actionConfiguration": {"body": "{}"}}}],
-        }),
+        (
+            "nocodb/schema.json",
+            {
+                "bases": {
+                    "b": {
+                        "tables": {
+                            "t": {
+                                "columns": [
+                                    {
+                                        "title": "token",
+                                        "uidt": "SingleSelect",
+                                        "options": [{"title": "password"}],
+                                    },
+                                ]
+                            }
+                        }
+                    }
+                }
+            },
+        ),
+        (
+            "appsmith/equipment.json",
+            {
+                "datasourceList": [{"name": "token service", "pluginId": "restapi-plugin"}],
+                "actionList": [
+                    {
+                        "unpublishedAction": {
+                            "name": "getToken",
+                            "actionConfiguration": {"body": "{}"},
+                        }
+                    }
+                ],
+            },
+        ),
     ],
 )
 def test_a_typed_name_held_as_a_value_or_a_list_entry_is_not_a_secret_name(path, data):

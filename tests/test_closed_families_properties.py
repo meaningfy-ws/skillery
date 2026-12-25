@@ -20,14 +20,34 @@ PADDING = st.text(alphabet=" \t", max_size=3)
 # Letters, digits, punctuation and symbols (non-ASCII included); no pipe, no separator, no line break.
 WORDS = st.text(
     alphabet=st.characters(categories=("L", "N", "P", "S"), exclude_characters="|"),
-    min_size=1, max_size=12,
+    min_size=1,
+    max_size=12,
 )
 VALID_STATUS = st.sampled_from(["exists", "accepted"])
 INVALID_STATUS = st.one_of(
-    st.sampled_from([
-        "Exists", "EXISTS", "Accepted", "ACCEPTED", "exist", "acceptd", "existss", "gap", "gap → C",
-        "gap → X", "**exists**", "`accepted`", "exists.", "exists ✓", "éxists", "ехists", "", "-", "n/a",
-    ]),
+    st.sampled_from(
+        [
+            "Exists",
+            "EXISTS",
+            "Accepted",
+            "ACCEPTED",
+            "exist",
+            "acceptd",
+            "existss",
+            "gap",
+            "gap → C",
+            "gap → X",
+            "**exists**",
+            "`accepted`",
+            "exists.",
+            "exists ✓",
+            "éxists",
+            "ехists",
+            "",
+            "-",
+            "n/a",
+        ]
+    ),
     WORDS,
 )
 REASON = st.one_of(WORDS, st.just(""), st.text(alphabet=" \t", max_size=4))
@@ -38,11 +58,21 @@ def data_rows(draw):
     """One data row: its text and whether INV-1 holds for it (judged on the trimmed cells)."""
     status = draw(st.one_of(VALID_STATUS, INVALID_STATUS))
     reason = draw(REASON)
-    delta = draw(st.sampled_from([0, 0, 0, 0, -3, -1, 1, 2]))  # cells beyond or short of the 7 columns
-    cells = [draw(st.sampled_from(QUESTIONS)), "CHK-1 x", "`alpha`", "tool", "moment", "the developer", status]
+    delta = draw(
+        st.sampled_from([0, 0, 0, 0, -3, -1, 1, 2])
+    )  # cells beyond or short of the 7 columns
+    cells = [
+        draw(st.sampled_from(QUESTIONS)),
+        "CHK-1 x",
+        "`alpha`",
+        "tool",
+        "moment",
+        "the developer",
+        status,
+    ]
     cells[1] = reason if status.strip() == "accepted" else cells[1]
     if delta < 0:
-        del cells[2:2 - delta]
+        del cells[2 : 2 - delta]
     elif delta > 0:
         cells[2:2] = ["extra"] * delta
     line = "|" + "|".join(draw(PADDING) + cell + draw(PADDING) for cell in cells) + "|"
@@ -77,7 +107,10 @@ def test_inv_1_an_error_for_each_row_that_breaks_it_and_none_for_a_file_that_kee
 
 
 @settings(max_examples=50, deadline=None)
-@given(INVALID_STATUS.filter(lambda s: s.strip() not in ("exists", "accepted")), st.sampled_from(["---", ":--", "--:"]))
+@given(
+    INVALID_STATUS.filter(lambda s: s.strip() not in ("exists", "accepted")),
+    st.sampled_from(["---", ":--", "--:"]),
+)
 def test_inv_1_a_separator_line_after_a_breaking_row_does_not_hide_it(status, dashes):
     """Found defect: `rows` drops any row followed by a separator line, so it hides a breaking row from INV-1."""
     row = f"| VAL | CHK-1 x | `alpha` | tool | moment | the developer | {status} |"

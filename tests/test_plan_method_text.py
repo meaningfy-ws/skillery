@@ -13,12 +13,22 @@ PLANNER = "agents/epic-planner.md"
 WORKFLOW = "skills/epic-planning/assets/workflows/epic-shaping.workflow.json"
 # Files that state the gate's rule, or hand it to an agent.
 GATE_FILES = (
-    SKILL, INITIATIVE, CHECKLIST, PLANNER, WORKFLOW, "skills/clarity-gate/SKILL.md", "agents/gate-runner.md",
+    SKILL,
+    INITIATIVE,
+    CHECKLIST,
+    PLANNER,
+    WORKFLOW,
+    "skills/clarity-gate/SKILL.md",
+    "agents/gate-runner.md",
     "skills/epic-portfolio-review/assets/templates/cluster-brief.md",
-    "skills/epic-delivery/references/stage-loop.md", "skills/test-strategy/references/inventory.md",
-    "openspec/specs/epic-shape/spec.md", "openspec/specs/role-inventory/spec.md",
-    "openspec/specs/subagent-dispatch/spec.md", "tests/features/epic-delivery.feature",
-    "tests/features/agents/epic-planner.feature", "tests/features/agents/gate-runner.feature",
+    "skills/epic-delivery/references/stage-loop.md",
+    "skills/test-strategy/references/inventory.md",
+    "openspec/specs/epic-shape/spec.md",
+    "openspec/specs/role-inventory/spec.md",
+    "openspec/specs/subagent-dispatch/spec.md",
+    "tests/features/epic-delivery.feature",
+    "tests/features/agents/epic-planner.feature",
+    "tests/features/agents/gate-runner.feature",
 )
 SECOND_SCORE = re.compile(
     r"gate[- ]run[- ]2|\brun 2\b|second clarity-gate run|second run reading|both gate runs"
@@ -43,9 +53,14 @@ def test_no_file_asks_for_a_second_scored_run():
 def test_the_gate_states_the_gap_check_and_its_log_line():
     assert "*Scored once*" in _flat(SKILL)
     text = _flat("skills/clarity-gate/SKILL.md")
-    for phrase in ("scored once", "no new score", "gap check of <score>/10", "change check of <score>/10",
-                   "`Accepted gaps: <gap> (DEC-<n>)`",
-                   "**large** when it adds, drops or changes a `DEC-` of `proposal.md`"):
+    for phrase in (
+        "scored once",
+        "no new score",
+        "gap check of <score>/10",
+        "change check of <score>/10",
+        "`Accepted gaps: <gap> (DEC-<n>)`",
+        "**large** when it adds, drops or changes a `DEC-` of `proposal.md`",
+    ):
         assert phrase in text, phrase
 
 
@@ -55,17 +70,21 @@ def test_no_plan_before_the_predecessor_is_archived():
     assert "skip_specs: true" in text and text.index(rule) < text.index("**Derive the PLAN**")
     assert "once every PLAN is gated, except those that wait for an archive" in _flat(INITIATIVE)
     assert "waits until the EPIC it starts after is archived" in _flat(PLANNER)
-    phases = {p["id"]: p for p in json.loads((ROOT / WORKFLOW).read_text(encoding="utf-8"))["phases"]}
+    phases = {
+        p["id"]: p for p in json.loads((ROOT / WORKFLOW).read_text(encoding="utf-8"))["phases"]
+    }
     assert "not archived" in phases["design"]["criteria"]["fails"]
 
 
 def test_the_skill_does_not_contradict_itself():
     skill, checklist, planner = _flat(SKILL), _flat(CHECKLIST), _flat(PLANNER)
-    assert "the roadmap lead or the owner merges it once gated and marked ready" in skill, "never a proposal alone"
+    assert "the roadmap lead or the owner merges it once gated and marked ready" in skill, (
+        "never a proposal alone"
+    )
     assert "Shaping end: commit" not in skill, "the owner commits, not the planner"
     assert "#anchor" not in checklist and "deep links only" not in checklist
     assert "usual count" not in checklist
-    effects = planner[planner.index("**Side effects:**"):planner.index("**Refuses:**")]
+    effects = planner[planner.index("**Side effects:**") : planner.index("**Refuses:**")]
     assert "at LARGE and above, or when asked, dispatches the plan attack" in effects
 
 
@@ -74,7 +93,10 @@ def test_the_writing_rules_ask_for_readable_plans():
     assert "## Five writing rules" in shapes and "five writing rules" in skill
     order = "first the problem (what we solve and why it matters), then the choice, stated alone, then its reasons"
     assert order in shapes, "one order: the problem comes first (the owner, 2026-12-25)"
-    assert "State the choice alone in the first sentence." not in shapes and "problem, decision, consequence" not in shapes
+    assert (
+        "State the choice alone in the first sentence." not in shapes
+        and "problem, decision, consequence" not in shapes
+    )
     proposal = _flat("skills/project-setup/assets/openspec-schema/meaningfy/templates/proposal.md")
     assert "why it matters (how relevant or significant it is)" in proposal
     assert "5. Name the thing." in shapes and "say what it proves" in shapes
@@ -86,7 +108,10 @@ def test_the_writing_rules_ask_for_readable_plans():
 
 def test_four_sections_left_the_plan():
     templates = ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates"
-    plan = "".join((templates / name).read_text(encoding="utf-8") for name in ("proposal.md", "design.md", "tasks.md"))
+    plan = "".join(
+        (templates / name).read_text(encoding="utf-8")
+        for name in ("proposal.md", "design.md", "tasks.md")
+    )
     for heading in ("## Roadmap", "## Goals / Non-Goals", "### Anti-patterns", "## Rabbit-holes"):
         assert heading not in plan, heading
     assert "## No-gos" in plan and "## Risks / Trade-offs" in plan
@@ -96,14 +121,24 @@ def test_four_sections_left_the_plan():
 
 def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
     templates = "skills/project-setup/assets/openspec-schema/meaningfy/templates/"
-    assert "Read `references/need-test.md` before an EPIC is written" in _flat("skills/living-specification/SKILL.md")
+    assert "Read `references/need-test.md` before an EPIC is written" in _flat(
+        "skills/living-specification/SKILL.md"
+    )
     living = _flat("skills/living-specification/references/need-test.md")
-    for question in ("already implemented", "really needed", "to extend or align with", "smallest change"):
+    for question in (
+        "already implemented",
+        "really needed",
+        "to extend or align with",
+        "smallest change",
+    ):
         assert question in living, question
     assert "`need: " in living and "from the repository itself" in living
     assert "`need:` and `fit:` lines" in _flat("skills/epic-planning/references/seed-intake.md")
     assert "**Extends:**" in _flat(templates + "proposal.md")
-    for text in (_flat("skills/epic-planning/references/plan-shapes.md"), _flat(templates + "tasks.md")):
+    for text in (
+        _flat("skills/epic-planning/references/plan-shapes.md"),
+        _flat(templates + "tasks.md"),
+    ):
         assert "Reuses:" in text and "new, because" in text
     assert "an existing implementation or abstraction it missed" in _flat(SKILL)
     assert "a missing `need:` (`inputs/qa.md`) or `Reuses:` line" in _flat(CHECKLIST)
@@ -112,15 +147,23 @@ def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
     brief = _flat("skills/epic-delivery/assets/templates/builder-brief.md")
     assert "**Reuse:**" in brief and "new code only where none fits" in brief
     assert "new code only where none fits" in _flat("agents/implementer.md")
-    assert "an existing implementation or abstraction the PLAN missed" in _flat("agents/plan-attacker.md")
+    assert "an existing implementation or abstraction the PLAN missed" in _flat(
+        "agents/plan-attacker.md"
+    )
     review = _flat("skills/meaningfy-code-review/SKILL.md")
-    assert "a new abstraction or a duplicate where an existing one would have served is a finding" in review
+    assert (
+        "a new abstraction or a duplicate where an existing one would have served is a finding"
+        in review
+    )
 
 
 def test_a_tiny_plan_gets_one_unscored_pass():
     skill, gate = _flat(SKILL), _flat("skills/clarity-gate/SKILL.md")
     assert "At `TINY`, skip this check" in skill
-    assert "one unscored pass over the checklist" in skill and "one unscored pass over the checklist" in gate
+    assert (
+        "one unscored pass over the checklist" in skill
+        and "one unscored pass over the checklist" in gate
+    )
     assert "`run 1, <date>, unscored: <held> of 14 items hold, pass|fail`" in gate
 
 

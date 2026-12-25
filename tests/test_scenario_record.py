@@ -3,6 +3,7 @@
 The fixture `fixtures/scenarios/spike-record.jsonl` is the spike's real record. Its score of 0.0 is
 meaningless until D-29 is fixed (the score script read the wrong layout); only its shape and costs count.
 """
+
 import json
 from pathlib import Path
 
@@ -55,7 +56,9 @@ def test_hash_keeps_apart_trees_whose_bytes_join_alike(tmp_path):
     (two / "scn" / "x").write_bytes(b"1")
     (two / "scn" / "y").write_bytes(b"2")
     (one / "scn" / "x").write_bytes(b"1\0y\0" + b"2")
-    assert record.covers_hash(two, ["alpha"], two / "scn") != record.covers_hash(one, ["alpha"], one / "scn")
+    assert record.covers_hash(two, ["alpha"], two / "scn") != record.covers_hash(
+        one, ["alpha"], one / "scn"
+    )
 
 
 def test_hash_skips_the_baseline_of_the_scenario_but_not_of_a_skill(tmp_path):
@@ -75,7 +78,9 @@ def test_create_writes_started_then_final_line(tmp_path):
     path = tmp_path / "evidence" / "scenario-runs.jsonl"
     with record.open_evidence(path) as f:
         record.append_started(f, run_id="r1", scenario="s", approval="A-1", cap=2.0)
-        record.append_final(f, {"run_id": "r1", "scenario": "s", "approval": "A-1", "cost_usd": 0.5})
+        record.append_final(
+            f, {"run_id": "r1", "scenario": "s", "approval": "A-1", "cost_usd": 0.5}
+        )
     lines = _lines(path)
     assert [l.get("kind", "final") for l in lines] == ["started", "final"]
     assert lines[0]["cap"] == 2.0 and lines[0]["run_id"] == "r1"
@@ -106,7 +111,9 @@ def test_spent_charges_final_cost_and_killed_run_at_its_cap(tmp_path):
         record.append_started(f, run_id="r1", scenario="s", approval="A-1", cap=2.0)
         record.append_final(f, {"run_id": "r1", "approval": "A-1", "cost_usd": 0.5})
         record.append_started(f, run_id="r2", scenario="s", approval="A-1", cap=3.0)  # killed
-        record.append_started(f, run_id="r3", scenario="s", approval="A-2", cap=9.0)  # other approval
+        record.append_started(
+            f, run_id="r3", scenario="s", approval="A-2", cap=9.0
+        )  # other approval
     assert record.spent(path, "A-1") == pytest.approx(3.5)
     assert record.runs_used(path, "A-1") == 2
 
@@ -145,7 +152,9 @@ def test_spike_record_parses_and_is_charged_as_spent():
     """The spike's real record (task 2.2): three started and three final lines, all `ok`."""
     finals = record.finals(SPIKE_RECORD, "shape-lint-size")
     assert len(finals) == 3 and {l["status"] for l in finals} == {"ok"}
-    assert all(l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals)
+    assert all(
+        l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals
+    )
     assert record.runs_used(SPIKE_RECORD, "A-1") == 3
     assert record.spent(SPIKE_RECORD, "A-1") == pytest.approx(sum(l["cost_usd"] for l in finals))
     assert record.spent(SPIKE_RECORD, "A-1") < 8.0  # every run held its cap

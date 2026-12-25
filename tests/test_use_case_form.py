@@ -2,11 +2,14 @@
 
 Design D-1, D-2, D-8; invariants INV-1 (scenario ids) and INV-2 (rows).
 """
+
 import re
 import sys
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parent.parent / "skills/project-setup/assets/templates/quality"))
+sys.path.insert(
+    0, str(Path(__file__).resolve().parent.parent / "skills/project-setup/assets/templates/quality")
+)
 
 from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems  # noqa: E402
 
@@ -26,8 +29,11 @@ def form_violations(text: str) -> list[str]:
     if len(whites) != 1:
         violations.append(f"White: {len(whites)} requirements, not one")
     else:
-        violations += [f"{uc}: not a Blue of UC-W{whites[0]}" for uc in ids
-                       if uc.startswith("UC-B") and uc.removeprefix("UC-B").split(".")[0] != whites[0]]
+        violations += [
+            f"{uc}: not a Blue of UC-W{whites[0]}"
+            for uc in ids
+            if uc.startswith("UC-B") and uc.removeprefix("UC-B").split(".")[0] != whites[0]
+        ]
     for uc, (_, body, _) in zip(ids, blocks):
         prose = "\n".join(body).strip()
         if "SHALL" not in prose.split("\n")[0]:
@@ -36,8 +42,11 @@ def form_violations(text: str) -> list[str]:
             violations.append(f"{uc}: no metadata line")
         if len(prose) > 500:
             violations.append(f"{uc}: {len(prose)} characters, over 500")
-    violations += [f"{line}: a #### heading that is no scenario" for line in text.splitlines()
-                   if line.startswith("####") and not line.startswith(SCENARIO)]
+    violations += [
+        f"{line}: a #### heading that is no scenario"
+        for line in text.splitlines()
+        if line.startswith("####") and not line.startswith(SCENARIO)
+    ]
     return violations
 
 
@@ -61,9 +70,17 @@ def skill_text(path: str) -> str:
 def test_reference_states_the_form():
     reference = skill_text("architecture/references/use-cases-cockburn.md")
     for part in (
-        "`MS`", "`A<n>`", "`E<step><letter>`", "next unused number", "500", "@UC-W1.E2a",
-        "architecture/use-cases/", "use-cases.csv", "refines",
-        "use-case-template-white.md", "use-case-template-blue.md",
+        "`MS`",
+        "`A<n>`",
+        "`E<step><letter>`",
+        "next unused number",
+        "500",
+        "@UC-W1.E2a",
+        "architecture/use-cases/",
+        "use-cases.csv",
+        "refines",
+        "use-case-template-white.md",
+        "use-case-template-blue.md",
     ):
         assert part in reference, part
     skill = skill_text("architecture/SKILL.md")
@@ -79,13 +96,17 @@ def test_no_asciidoc_use_case_template():
 
 def test_bdd_tags_scenario_ids():
     skill = skill_text("bdd-gherkin/SKILL.md")
-    check = " ".join(skill[skill.index("## Quality checks"):skill.index("## Scenario sign-off")].split())
+    check = " ".join(
+        skill[skill.index("## Quality checks") : skill.index("## Scenario sign-off")].split()
+    )
     assert "scenario id" in check and "tag" in check and "@UC-W1.E2a" in check
     assert "start of the scenario's name" in check  # D-6's fallback
 
 
-TRUTH = ("the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no "
-         "`use-cases.csv` row names")
+TRUTH = (
+    "the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec no "
+    "`use-cases.csv` row names"
+)
 
 
 def test_stewardship_names_use_cases():
@@ -94,11 +115,18 @@ def test_stewardship_names_use_cases():
         "A spec that a `use-cases.csv` row names is a use case",
         "`openspec/specs/` holds its projection",
         "a change that adds a use case adds its planned row",
-        "`make check-specs` passes", "`openspec archive <change>`",
-        "`make specs-absorb CHANGE=<change>`", "not archived", "`removed` line",
-        "`# UC-W<n> <name>`", "Purpose", "A Blue use case belongs in its White one's capability",
-        "`make records-flip", "a removed use case loses its row",
-        "delete its folder and rows", "`make specs-project`",
+        "`make check-specs` passes",
+        "`openspec archive <change>`",
+        "`make specs-absorb CHANGE=<change>`",
+        "not archived",
+        "`removed` line",
+        "`# UC-W<n> <name>`",
+        "Purpose",
+        "A Blue use case belongs in its White one's capability",
+        "`make records-flip",
+        "a removed use case loses its row",
+        "delete its folder and rows",
+        "`make specs-project`",
     ):
         assert part in skill, part
     assert skill.count(TRUTH) == 2  # grooming and the orientation index
@@ -108,9 +136,12 @@ def test_stewardship_names_use_cases():
 
 def test_homes_name_the_use_cases():
     skill = skill_text("living-specification/SKILL.md")
-    table = skill[skill.index("### Homes today"):skill.index("### The four lifetimes")]
-    rows = [[cell.strip() for cell in line.strip("|").split("|")]
-            for line in table.splitlines() if line.startswith("|")]
+    table = skill[skill.index("### Homes today") : skill.index("### The four lifetimes")]
+    rows = [
+        [cell.strip() for cell in line.strip("|").split("|")]
+        for line in table.splitlines()
+        if line.startswith("|")
+    ]
     (use_cases,) = [row for row in rows if "`architecture/use-cases/`" in row[1]]
     assert use_cases[2] == "`architecture`"
     for part in ("use cases", "`use-cases.csv`", "`openspec/specs/`"):
@@ -119,7 +150,13 @@ def test_homes_name_the_use_cases():
     assert statements[2] == "`spec-stewardship`"
     assert "SHALL" in statements[0] and "no row names as a use case" in statements[0]
     assert [row for row in rows if "use cases" in row[0]] == [use_cases]
-    for word in ("openspec/architecture", "specs-project", "make index", "docs-generate", "pages-owed"):
+    for word in (
+        "openspec/architecture",
+        "specs-project",
+        "make index",
+        "docs-generate",
+        "pages-owed",
+    ):
         assert word not in skill, word
     assert len(skill.split("\n---\n", 1)[1].encode()) <= 6144
 
@@ -188,9 +225,13 @@ The system SHALL validate the request.
 
 def test_form_checker_finds_breaks():
     assert form_violations(FORM_VALID) == []
-    white = FORM_VALID[FORM_VALID.index("### Requirement: UC-W1"):FORM_VALID.index("### Requirement: UC-B1.1")]
+    white = FORM_VALID[
+        FORM_VALID.index("### Requirement: UC-W1") : FORM_VALID.index("### Requirement: UC-B1.1")
+    ]
     breaks = {
-        "title": FORM_VALID.replace("# UC-W1 A client sends a request\n", "# process-request Specification\n"),
+        "title": FORM_VALID.replace(
+            "# UC-W1 A client sends a request\n", "# process-request Specification\n"
+        ),
         "no White": FORM_VALID.replace(white, ""),
         "two White": FORM_VALID + "\n" + white,
         "UC-B2.1": FORM_VALID.replace("Requirement: UC-B1.1", "Requirement: UC-B2.1"),
@@ -198,7 +239,9 @@ def test_form_checker_finds_breaks():
         "SHALL": FORM_VALID.replace("SHALL return", "will return"),
         "metadata": FORM_VALID.replace("**Level:** White", "**Scope:** White"),
         "500": FORM_VALID.replace("return an answer.", "return an answer." + " x" * 250),
-        "####": FORM_VALID.replace("#### Scenario: UC-W1.MS", "#### Notes\n#### Scenario: UC-W1.MS"),
+        "####": FORM_VALID.replace(
+            "#### Scenario: UC-W1.MS", "#### Notes\n#### Scenario: UC-W1.MS"
+        ),
     }
     for name, text in breaks.items():
         found = form_violations(text)
@@ -230,10 +273,21 @@ def white_with_blue() -> str:
 def test_templates_hold_the_form():
     text = WHITE.read_text(encoding="utf-8")
     for part in (
-        "**Level:**", "**Primary actor:**", "**Scope:**",
-        "**Stakeholders and Interests:**", "**Brief Description:**", "**Out of Scope:**",
-        "**Notes and Business Rules:**", "**Technology and Data Variations:**", "**Frequency:**",
-        "UC-W1.MS", "UC-W1.A1", "UC-W1.E1a", "**GIVEN**", "**WHEN** 1.", "**THEN**",
+        "**Level:**",
+        "**Primary actor:**",
+        "**Scope:**",
+        "**Stakeholders and Interests:**",
+        "**Brief Description:**",
+        "**Out of Scope:**",
+        "**Notes and Business Rules:**",
+        "**Technology and Data Variations:**",
+        "**Frequency:**",
+        "UC-W1.MS",
+        "UC-W1.A1",
+        "UC-W1.E1a",
+        "**GIVEN**",
+        "**WHEN** 1.",
+        "**THEN**",
     ):
         assert part in text, part
     assert scenario_problems(text) == []

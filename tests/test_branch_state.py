@@ -18,8 +18,12 @@ import branch_state as bs  # noqa: E402
 
 def git(cwd: Path, *args: str) -> str:
     env = {
-        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-        "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(cwd),
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+        "PATH": "/usr/bin:/bin:/usr/local/bin",
+        "HOME": str(cwd),
     }
     return subprocess.run(
         ["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True, env=env
@@ -192,4 +196,7 @@ def test_not_a_repository_raises(tmp_path):
 def test_parse_worktrees_handles_detached_heads():
     text = "worktree /a\nHEAD abc\nbranch refs/heads/develop\n\nworktree /b\nHEAD def\ndetached\n"
     wts = bs.parse_worktrees(text)
-    assert [(w.path, w.branch, w.is_main) for w in wts] == [("/a", "develop", True), ("/b", None, False)]
+    assert [(w.path, w.branch, w.is_main) for w in wts] == [
+        ("/a", "develop", True),
+        ("/b", None, False),
+    ]

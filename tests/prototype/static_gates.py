@@ -38,10 +38,13 @@ def test_missing_live_adapter_fails(prototype: Prototype) -> None:
     prototype.fails("typecheck", "src/generated/domains.ts", "../domains/requests/live")
 
 
-@pytest.mark.parametrize("operation", [
-    "get: (id: number) => getJson<Request>(`/requests/${String(id)}`)",
-    "get: (id: string) => getJson<string>(`/requests/${id}`)",
-])
+@pytest.mark.parametrize(
+    "operation",
+    [
+        "get: (id: number) => getJson<Request>(`/requests/${String(id)}`)",
+        "get: (id: string) => getJson<string>(`/requests/${id}`)",
+    ],
+)
 def test_live_signature_fails(prototype: Prototype, operation: str) -> None:
     prototype.replace(LIVE, GET, operation)
 
@@ -67,22 +70,38 @@ def test_mock_missing_field_fails(prototype: Prototype) -> None:
     prototype.fails("typecheck", f"{MOCK}(", "cost")
 
 
-@pytest.mark.parametrize(("text", "rule"), [
-    ("export { mock as live } from './mock'\n", ADAPTER_BAN),
-    ("import { mock } from './mock'\nexport const live = mock\n", ADAPTER_BAN),
-])
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        ("export { mock as live } from './mock'\n", ADAPTER_BAN),
+        ("import { mock } from './mock'\nexport const live = mock\n", ADAPTER_BAN),
+    ],
+)
 def test_live_is_mock_fails(prototype: Prototype, text: str, rule: str) -> None:
     prototype.write(LIVE, text)
 
     prototype.fails("lint", LIVE, rule)
 
 
-@pytest.mark.parametrize(("text", "rule"), [
-    ("import { mock } from './domains/requests/mock'\nexport const direct = mock\n", ADAPTER_BAN),
-    ("import { mock } from './domains/requests/mock.js'\nexport const direct = mock\n", ADAPTER_BAN),
-    ("export const direct = () => import('./domains/requests/mock')\n", "No dynamic import"),
-    ("import { mock } from './domains/requests/mock/index'\nexport const direct = mock\n", ADAPTER_BAN),
-], ids=["static", "with-extension", "dynamic", "folder-index"])
+@pytest.mark.parametrize(
+    ("text", "rule"),
+    [
+        (
+            "import { mock } from './domains/requests/mock'\nexport const direct = mock\n",
+            ADAPTER_BAN,
+        ),
+        (
+            "import { mock } from './domains/requests/mock.js'\nexport const direct = mock\n",
+            ADAPTER_BAN,
+        ),
+        ("export const direct = () => import('./domains/requests/mock')\n", "No dynamic import"),
+        (
+            "import { mock } from './domains/requests/mock/index'\nexport const direct = mock\n",
+            ADAPTER_BAN,
+        ),
+    ],
+    ids=["static", "with-extension", "dynamic", "folder-index"],
+)
 def test_adapter_import_fails(prototype: Prototype, text: str, rule: str) -> None:
     prototype.append(APP, text)
 
@@ -110,10 +129,14 @@ export const live = adapter<Port>()({{
 """
 
 
-@pytest.mark.parametrize(("name", "up", "port"), [
-    ("live.tsx", "../..", "./port"),
-    ("live/index.ts", "../../..", "../port"),
-], ids=["tsx", "folder"])
+@pytest.mark.parametrize(
+    ("name", "up", "port"),
+    [
+        ("live.tsx", "../..", "./port"),
+        ("live/index.ts", "../../..", "../port"),
+    ],
+    ids=["tsx", "folder"],
+)
 def test_unlinted_adapter_shape_fails(prototype: Prototype, name: str, up: str, port: str) -> None:
     (prototype.root / LIVE).unlink()
     text = UNBUILT.format(up=up, port=port, declare="export const live: Port", export="")
@@ -126,38 +149,56 @@ def test_folder_adapter_needs_template_adapter(prototype: Prototype) -> None:
     # One folder deeper, `../../adapter` is a hand-written `src/domains/adapter.ts`, not the template's.
     (prototype.root / LIVE).unlink()
     prototype.write("src/domains/adapter.ts", "export const adapter = <P,>() => (o: P): P => o\n")
-    text = FAKE.format(head="import { adapter } from '../../adapter'").replace("'./port'", "'../port'")
+    text = FAKE.format(head="import { adapter } from '../../adapter'").replace(
+        "'./port'", "'../port'"
+    )
     prototype.write(f"{DOMAIN}/live/index.ts", text)
 
     prototype.fails("lint", f"{DOMAIN}/live/index.ts", NOT_BUILT)
 
-    prototype.write(f"{DOMAIN}/live/index.ts", text.replace("'../../adapter'", "'../../../adapter'"))
+    prototype.write(
+        f"{DOMAIN}/live/index.ts", text.replace("'../../adapter'", "'../../../adapter'")
+    )
     prototype.passes("npm", "run", "lint")
 
 
-@pytest.mark.parametrize("text", [
-    PLAIN.replace("EXPORT", "export { impl as live }"),
-    PLAIN.replace("EXPORT", "export default impl\nexport { impl as live }"),
-    "export * from './other'\n",
-    FAKE.format(head="const adapter = <P,>() => (o: P): P => o"),
-    FAKE.format(head="import { adapter } from './other'"),
-], ids=["specifier", "default", "star", "local-adapter", "foreign-adapter"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        PLAIN.replace("EXPORT", "export { impl as live }"),
+        PLAIN.replace("EXPORT", "export default impl\nexport { impl as live }"),
+        "export * from './other'\n",
+        FAKE.format(head="const adapter = <P,>() => (o: P): P => o"),
+        FAKE.format(head="import { adapter } from './other'"),
+    ],
+    ids=["specifier", "default", "star", "local-adapter", "foreign-adapter"],
+)
 def test_adapter_bypass_fails(prototype: Prototype, text: str) -> None:
-    prototype.write(f"{DOMAIN}/other.ts",
-                    "export const adapter = <P,>() => (o: P): P => o\nexport const live = 1\n")
+    prototype.write(
+        f"{DOMAIN}/other.ts",
+        "export const adapter = <P,>() => (o: P): P => o\nexport const live = 1\n",
+    )
     prototype.write(LIVE, text)
 
     prototype.fails("lint", LIVE, NOT_BUILT)
 
 
 def alias(prototype: Prototype, target: str) -> None:
-    prototype.replace("package.json", '"type": "module",', f'"type": "module",\n  "imports": {{"#m": "{target}"}},')
+    prototype.replace(
+        "package.json",
+        '"type": "module",',
+        f'"type": "module",\n  "imports": {{"#m": "{target}"}},',
+    )
 
 
-@pytest.mark.parametrize(("file", "text"), [
-    (APP, "import { mock } from '#m'\nexport const direct = mock\n"),
-    (LIVE, "export { mock as live } from '#m'\n"),
-], ids=["screen", "live"])
+@pytest.mark.parametrize(
+    ("file", "text"),
+    [
+        (APP, "import { mock } from '#m'\nexport const direct = mock\n"),
+        (LIVE, "export { mock as live } from '#m'\n"),
+    ],
+    ids=["screen", "live"],
+)
 def test_aliased_mock_fails(prototype: Prototype, file: str, text: str) -> None:
     alias(prototype, f"./{MOCK}")
     prototype.write(file, prototype.read(file) + text if file == APP else text)
@@ -184,31 +225,66 @@ def test_hand_declaration_fails(prototype: Prototype) -> None:
 def test_extensionless_json_fails(prototype: Prototype) -> None:
     prototype.write("src/hand.json", "[]\n")
     # No JSON name in the import, typed by an ambient module in a `.ts` file: the bundler still loads it.
-    prototype.write("src/ambient.ts", "declare module '*/hand' {\n  const rows: string[]\n  export default rows\n}\n")
+    prototype.write(
+        "src/ambient.ts",
+        "declare module '*/hand' {\n  const rows: string[]\n  export default rows\n}\n",
+    )
     prototype.append(APP, "import hand from './hand'\nexport const rows = hand\n")
 
     prototype.fails("lint", "src/ambient.ts", "No ambient module declaration")
 
 
 def test_unlinted_root_file_fails(prototype: Prototype) -> None:
-    prototype.write("x.config.js", "import { mock } from './src/domains/requests/mock'\nexport const direct = mock\n")
+    prototype.write(
+        "x.config.js",
+        "import { mock } from './src/domains/requests/mock'\nexport const direct = mock\n",
+    )
     prototype.write("x.config.d.ts", "export declare const direct: unknown\n")
     prototype.append(APP, "import { direct } from '../x.config'\nexport const rows = direct\n")
 
     prototype.fails("lint", "x.config.js")
 
 
-@pytest.mark.parametrize(("file", "hand", "text", "rule"), [
-    (APP, "src/hand.json", "import hand from './hand.json'\nexport const rows = hand\n", ONLY_MOCK),
-    (APP, "src/hand.json", "import hand from './hand.json?raw'\nexport const rows = hand\n",
-     "No ?raw or ?url import"),
-    (APP, "src/hand.json", "export const rows = () => import('./hand.json')\n", "No dynamic import"),
-    (APP, "src/hand.json", "export { default as rows } from './hand.json'\n", HAND_DATA),
-    (APP, "src/hand.json", "export const rows = import.meta.glob('./*.json')\n", "No import.meta.glob"),
-    (MOCK, f"{DOMAIN}/generated/hand.json",
-     ("import hand from './generated/hand.json'\nexport const extra = adapter<Port>()({ ...mock, "
-      "list: () => Promise.resolve(hand) })\n"), HAND_DATA),
-], ids=["static", "raw", "dynamic", "re-export", "glob", "own-generated-folder"])
+@pytest.mark.parametrize(
+    ("file", "hand", "text", "rule"),
+    [
+        (
+            APP,
+            "src/hand.json",
+            "import hand from './hand.json'\nexport const rows = hand\n",
+            ONLY_MOCK,
+        ),
+        (
+            APP,
+            "src/hand.json",
+            "import hand from './hand.json?raw'\nexport const rows = hand\n",
+            "No ?raw or ?url import",
+        ),
+        (
+            APP,
+            "src/hand.json",
+            "export const rows = () => import('./hand.json')\n",
+            "No dynamic import",
+        ),
+        (APP, "src/hand.json", "export { default as rows } from './hand.json'\n", HAND_DATA),
+        (
+            APP,
+            "src/hand.json",
+            "export const rows = import.meta.glob('./*.json')\n",
+            "No import.meta.glob",
+        ),
+        (
+            MOCK,
+            f"{DOMAIN}/generated/hand.json",
+            (
+                "import hand from './generated/hand.json'\nexport const extra = adapter<Port>()({ ...mock, "
+                "list: () => Promise.resolve(hand) })\n"
+            ),
+            HAND_DATA,
+        ),
+    ],
+    ids=["static", "raw", "dynamic", "re-export", "glob", "own-generated-folder"],
+)
 def test_hand_json_fails(prototype: Prototype, file: str, hand: str, text: str, rule: str) -> None:
     prototype.write(hand, "[]\n")
     prototype.append(file, text)
@@ -235,11 +311,14 @@ def test_lint_violation_fails(prototype: Prototype) -> None:
     prototype.fails("lint", APP, "no-explicit-any")
 
 
-@pytest.mark.parametrize(("comment", "rule"), [
-    ("// eslint-disable-next-line", "no-explicit-any"),
-    ("// @ts-ignore", "ban-ts-comment"),
-    ("// @ts-expect-error", "ban-ts-comment"),
-])
+@pytest.mark.parametrize(
+    ("comment", "rule"),
+    [
+        ("// eslint-disable-next-line", "no-explicit-any"),
+        ("// @ts-ignore", "ban-ts-comment"),
+        ("// @ts-expect-error", "ban-ts-comment"),
+    ],
+)
 def test_suppression_fails(prototype: Prototype, comment: str, rule: str) -> None:
     prototype.append(APP, f"{comment}\n{LOOSE}")
 
@@ -261,7 +340,10 @@ def test_computed_skip_fails(prototype: Prototype, call: str) -> None:
 
 
 def test_skip_read_off_another_name_fails(prototype: Prototype) -> None:
-    prototype.append(SPEC, "\nconst again = test\nconst out = again.skip.bind(again)\nout('left out', () => {})\n")
+    prototype.append(
+        SPEC,
+        "\nconst again = test\nconst out = again.skip.bind(again)\nout('left out', () => {})\n",
+    )
 
     prototype.fails("lint", SPEC, SKIP_BAN)
 
@@ -274,27 +356,37 @@ def test_filtered_run_fails(prototype: Prototype, option: str) -> None:
 
 
 def test_wrapped_glob_fails(prototype: Prototype) -> None:
-    prototype.append(APP, "export const rows = (import.meta satisfies ImportMeta).glob('./*.json')\n")
+    prototype.append(
+        APP, "export const rows = (import.meta satisfies ImportMeta).glob('./*.json')\n"
+    )
 
     prototype.fails("lint", APP, "No import.meta.glob")
 
 
-@pytest.mark.parametrize(("file", "text"), [
-    (f"{DOMAIN}/shapes/extra.ts", "export interface Port {\n  id: string\n}\n"),
-    (PORT, "export class Extra {\n  id = ''\n}\n"),
-    (PORT, "export enum Extra {\n  One = 'one',\n}\n"),
-], ids=["port-elsewhere","class", "enum"])
+@pytest.mark.parametrize(
+    ("file", "text"),
+    [
+        (f"{DOMAIN}/shapes/extra.ts", "export interface Port {\n  id: string\n}\n"),
+        (PORT, "export class Extra {\n  id = ''\n}\n"),
+        (PORT, "export enum Extra {\n  One = 'one',\n}\n"),
+    ],
+    ids=["port-elsewhere", "class", "enum"],
+)
 def test_other_hand_type_fails(prototype: Prototype, file: str, text: str) -> None:
     prototype.write(file, (prototype.read(file) if file == PORT else "") + text)
 
     prototype.fails("lint", file, "Domain types come from generated/types")
 
 
-@pytest.mark.parametrize("text", [
-    "export const get = () => window['fetch']('/x')\n",
-    "export const get = () => new window.XMLHttpRequest()\n",
-    "const { fetch: get } = window\nexport const send = () => get('/x')\n",
-], ids=["computed", "xhr", "destructured"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "export const get = () => window['fetch']('/x')\n",
+        "export const get = () => new window.XMLHttpRequest()\n",
+        "const { fetch: get } = window\nexport const send = () => get('/x')\n",
+    ],
+    ids=["computed", "xhr", "destructured"],
+)
 def test_http_outside_its_file_fails(prototype: Prototype, text: str) -> None:
     prototype.append(APP, text)
 
@@ -318,31 +410,43 @@ def test_error_class_in_a_live_adapter_passes(prototype: Prototype) -> None:
 
 @pytest.mark.parametrize(("entry", "name"), [("./m", "prototype/m"), (".", "prototype")])
 def test_self_reference_fails(prototype: Prototype, entry: str, name: str) -> None:
-    prototype.replace("package.json", '"type": "module",',
-                      f'"type": "module",\n  "exports": {{"{entry}": "./{MOCK}"}},')
+    prototype.replace(
+        "package.json",
+        '"type": "module",',
+        f'"type": "module",\n  "exports": {{"{entry}": "./{MOCK}"}},',
+    )
     prototype.append(APP, f"import {{ mock }} from '{name}'\nexport const direct = mock\n")
 
     prototype.fails("lint", APP, NO_ALIAS)
 
 
 def test_folder_mock_reads_only_the_generated_json(prototype: Prototype) -> None:
-    text = (prototype.read(MOCK).replace("'./port'", "'../port'")
-            .replace("'../../adapter'", "'../../../adapter'"))
+    text = (
+        prototype.read(MOCK)
+        .replace("'./port'", "'../port'")
+        .replace("'../../adapter'", "'../../../adapter'")
+    )
     (prototype.root / MOCK).unlink()
     prototype.write(f"{DOMAIN}/mock/index.ts", text)  # `../../generated` is `src/domains/generated`
 
     prototype.fails("lint", f"{DOMAIN}/mock/index.ts", HAND_DATA)
 
-    prototype.write(f"{DOMAIN}/mock/index.ts",
-                    text.replace("'../../generated/", "'../../../generated/"))
+    prototype.write(
+        f"{DOMAIN}/mock/index.ts", text.replace("'../../generated/", "'../../../generated/")
+    )
     prototype.passes("npm", "run", "lint")
 
 
 def test_empty_instance_file_passes(prototype: Prototype) -> None:
     prototype.write(INSTANCES, "[]\n")
-    prototype.replace(MOCK, "export const mock", "const requests: Request[] = rows\n\nexport const mock")
-    prototype.replace(MOCK, "import type { Port }",
-                      "import type { Request } from '../../generated/types'\nimport type { Port }")
+    prototype.replace(
+        MOCK, "export const mock", "const requests: Request[] = rows\n\nexport const mock"
+    )
+    prototype.replace(
+        MOCK,
+        "import type { Port }",
+        "import type { Request } from '../../generated/types'\nimport type { Port }",
+    )
     prototype.replace(MOCK, "Promise.resolve(rows)", "Promise.resolve(requests)")
     prototype.replace(MOCK, "rows.find", "requests.find")
 
@@ -350,10 +454,15 @@ def test_empty_instance_file_passes(prototype: Prototype) -> None:
 
 
 def test_playwright_route_and_slot_names_pass(prototype: Prototype) -> None:
-    prototype.append(APP, "export const marks = (row: { only: string; skip: string }) => [row.only, row.skip]\n")
-    prototype.append(SPEC, "\ntest('a routed page', async ({ page }) => {\n"
-                           "  await page.route('**/*', async (route) => {\n"
-                           "    await route.fulfill({ response: await route.fetch() })\n  })\n"
-                           "  await page.goto('/')\n})\n")
+    prototype.append(
+        APP, "export const marks = (row: { only: string; skip: string }) => [row.only, row.skip]\n"
+    )
+    prototype.append(
+        SPEC,
+        "\ntest('a routed page', async ({ page }) => {\n"
+        "  await page.route('**/*', async (route) => {\n"
+        "    await route.fulfill({ response: await route.fetch() })\n  })\n"
+        "  await page.goto('/')\n})\n",
+    )
 
     prototype.passes("npm", "run", "lint")

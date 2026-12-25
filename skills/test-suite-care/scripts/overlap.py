@@ -20,6 +20,7 @@ else those of `line_bits`. Exit 2 when the file holds no per-test context.
 
 A missing or unreadable input exits 2 and names it. Standard library only; read-only.
 """
+
 import argparse
 import json
 import re
@@ -43,8 +44,11 @@ def read_tests(path):
     try:
         meta = dict(db.execute("select key, value from meta"))
         files = dict(db.execute("select id, path from file"))
-        contexts = {cid: name[: -len("|run")] for cid, name in db.execute("select id, context from context")
-                    if name.endswith("|run")}
+        contexts = {
+            cid: name[: -len("|run")]
+            for cid, name in db.execute("select id, context from context")
+            if name.endswith("|run")
+        }
         lines = defaultdict(set)
         if meta.get("has_arcs") == "1":
             rows = db.execute("select file_id, context_id, fromno, tono from arc")
@@ -85,8 +89,11 @@ def identical_cases(tests):
         m = re.fullmatch(r"(.*)\[(.*)\]", test)
         if m:
             groups[m[1]][tests[test]].append(m[2])
-    return [{"test": func, "groups": same} for func, by_lines in groups.items()
-            if (same := [ids for ids in by_lines.values() if len(ids) > 1])]
+    return [
+        {"test": func, "groups": same}
+        for func, by_lines in groups.items()
+        if (same := [ids for ids in by_lines.values() if len(ids) > 1])
+    ]
 
 
 def no_lines(tests, phases_path):
@@ -111,9 +118,15 @@ def covered_files(tests):
 
 
 def compare(after, before):
-    return [{"test": t, "only_after": sorted(after.get(t, set()) - before.get(t, set())),
-             "only_before": sorted(before.get(t, set()) - after.get(t, set()))}
-            for t in sorted(set(after) | set(before)) if after.get(t) != before.get(t)]
+    return [
+        {
+            "test": t,
+            "only_after": sorted(after.get(t, set()) - before.get(t, set())),
+            "only_before": sorted(before.get(t, set()) - after.get(t, set())),
+        }
+        for t in sorted(set(after) | set(before))
+        if after.get(t) != before.get(t)
+    ]
 
 
 def main(argv=None):
@@ -131,8 +144,11 @@ def main(argv=None):
         elif args.files:
             result = {"files": covered_files(tests)}
         else:
-            result = {"contained": contained(tests), "identical_cases": identical_cases(tests),
-                      "no_lines": no_lines(tests, args.phases) if args.phases else []}
+            result = {
+                "contained": contained(tests),
+                "identical_cases": identical_cases(tests),
+                "no_lines": no_lines(tests, args.phases) if args.phases else [],
+            }
     except NoContexts as exc:
         print(exc, file=sys.stderr)
         return 2

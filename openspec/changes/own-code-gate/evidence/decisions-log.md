@@ -35,3 +35,8 @@
 2026-12-25 · re-shape · confirmed as made: both cuts are taken (Ruff and the formatter only), the appetite stays MEDIUM, and strict type checking moves to `own-code-repository-tools`, whose PLAN is held and derived again at its turn · the owner, through the coordinator; the planner's two readings are no longer open
 2026-12-25 · success measure · the Ruff list is "at most 229" files, as in task 2.2, no longer 232 · 229 is the figure measured at planning after merging `develop`, fixtures included, so it is an upper bound; 232 was the baseline before that merge. A blind review found the two figures; no part of the PLAN changed, so no gate run
 2026-12-25 · `openspec/roadmap.yaml` · the row of `own-code-gate` names Ruff and the formatter only; the initiative note says the other three EPICs are shaped on their own branches · the same review; their rows still say "Not shaped." and are left to their own pull requests
+
+## Delivery decisions
+
+D-1 · stage 1 · review found 0 Critical, 2 Important (the contract-example comparison reads as a substring; the changelog list omits `prepare_model.py`) and 1 Minor (272 planned, 267 changed) · all rejected under the floor, listed in issue #1076 · undo: fix them from the issue
+D-2 · stage 1 · the formatter changed 267 Python files, not the 272 planned, and `tests/test_design_by_contract.py` was edited by hand (error matrix, row 2) · accepted as built; 272 was the count at planning

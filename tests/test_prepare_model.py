@@ -12,8 +12,10 @@ from pathlib import Path
 
 import pytest
 
-SCRIPT = (Path(__file__).resolve().parents[1]
-          / "skills/product-discovery/assets/template/scripts/prepare_model.py")
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills/product-discovery/assets/template/scripts/prepare_model.py"
+)
 
 SCHEMA = """\
 id: https://example.org/proto
@@ -77,7 +79,11 @@ def prepare(
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", **env}
     return subprocess.run(
         [sys.executable, str(SCRIPT), "prototype.json", target],
-        cwd=root, env=env, capture_output=True, text=True, check=False,
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -196,7 +202,11 @@ def test_missing_linkml_fails(project: Path, tmp_path: Path, missing: str) -> No
     env = {"PYTHONPATH": str(empty)} if missing == "library" else {"PATH": str(empty)}
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "prototype.json", "src/generated"],
-        cwd=project, env={**os.environ, **env}, capture_output=True, text=True, check=False,
+        cwd=project,
+        env={**os.environ, **env},
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
     assert result.returncode == 2, result.stderr
@@ -250,24 +260,38 @@ def test_silent_validator_failure_fails(project: Path) -> None:
 
     assert result.returncode == 2, result.stdout + result.stderr
     assert result.stderr == (
-        f"prepare-model: {REQUESTS}: linkml-validate failed with exit 3 and no output\n")
+        f"prepare-model: {REQUESTS}: linkml-validate failed with exit 3 and no output\n"
+    )
     assert not (project / "src/generated").exists()
 
 
-@pytest.mark.parametrize("value", [
-    ".nan", ".inf", "!!binary aGk=", "&loop [*loop]", '"\\ud800"', "[" * 3000 + "]" * 3000,
-], ids=["nan", "inf", "binary", "loop", "surrogate", "deep"])
+@pytest.mark.parametrize(
+    "value",
+    [
+        ".nan",
+        ".inf",
+        "!!binary aGk=",
+        "&loop [*loop]",
+        '"\\ud800"',
+        "[" * 3000 + "]" * 3000,
+    ],
+    ids=["nan", "inf", "binary", "loop", "surrogate", "deep"],
+)
 def test_value_json_cannot_hold_fails(project: Path, value: str) -> None:
     write(project, REQUESTS, f"- id: R-1\n  cost: {value}\n")
 
     assert_stopped(project, 2, f"prepare-model: cannot read {REQUESTS}")
 
 
-@pytest.mark.parametrize("text", [
-    '{"schema": 5, "instances": []}',
-    '{"schema": "model/schema.yaml", "instances": [{"class": ["Request"], "file": "x.yaml"}]}',
-    '{"schema": "model/schema.yaml", "instances": [{"class": "Request", "file": 5}]}',
-], ids=["schema", "class", "file"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        '{"schema": 5, "instances": []}',
+        '{"schema": "model/schema.yaml", "instances": [{"class": ["Request"], "file": "x.yaml"}]}',
+        '{"schema": "model/schema.yaml", "instances": [{"class": "Request", "file": 5}]}',
+    ],
+    ids=["schema", "class", "file"],
+)
 def test_setting_that_is_no_text_fails(project: Path, text: str) -> None:
     write(project, "prototype.json", text)
 
@@ -285,7 +309,9 @@ def test_other_output_folder_is_refused(project: Path, target: str) -> None:
     result = prepare(project, target)
 
     assert result.returncode == 2, result.stdout + result.stderr
-    assert result.stderr == f"prepare-model: {target}: the target must be a folder named generated\n"
+    assert (
+        result.stderr == f"prepare-model: {target}: the target must be a folder named generated\n"
+    )
     assert tree(project) == before
 
 
@@ -313,7 +339,11 @@ def prepare_static(root: Path, target: str = "data.js") -> subprocess.CompletedP
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--static", "prototype.json", target],
-        cwd=root, env=env, capture_output=True, text=True, check=False,
+        cwd=root,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
     )
 
 
@@ -339,7 +369,8 @@ def tree(root: Path) -> dict[str, bytes | None]:
     """Every path under ``root`` but the root's ``data.js``, a file with its bytes."""
     return {
         str(path.relative_to(root)): path.read_bytes() if path.is_file() else None
-        for path in root.rglob("*") if path != root / "data.js"
+        for path in root.rglob("*")
+        if path != root / "data.js"
     }
 
 

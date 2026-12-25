@@ -1,5 +1,6 @@
 """Adversarial tests of orchestrate-external-skills stage 1a: the `bundle:` register key (D-8) and the
 two external-skills tables (D-7), against bad input and the real register."""
+
 import re
 from pathlib import Path
 
@@ -40,22 +41,36 @@ def test_bundle_of_wrong_type_is_flagged_not_crashed(tmp_path, value):
     assert any("'bundle' must be a bundle name" in m for m in out)
 
 
-@pytest.mark.parametrize("value", [None, "", "MEANINGFY-CORE"])  # None is written as the string 'None'
+@pytest.mark.parametrize(
+    "value", [None, "", "MEANINGFY-CORE"]
+)  # None is written as the string 'None'
 def test_bundle_of_wrong_value_is_flagged_not_crashed(tmp_path, value):
     out = _repo(tmp_path, GOOD_BUNDLES, _entry(bundle=value, skills=["a"]))
     assert any("is not a bundle of bundles.yaml" in m for m in out)
 
 
 # --- bundles.yaml in bad shapes: lint must report, never crash
-@pytest.mark.parametrize("text", [
-    "",                      # empty file
-    "bundles:\n",            # key with null value
-    "bundles: []\n",         # no bundles
-    "- meaningfy-core\n",    # a list at top level
-    "bundles:\n- meaningfy-core\n",  # bundle entries that are strings
-    "bundles: meaningfy-core\n",     # a string where a list is expected
-    "bundles: [unclosed\n",  # malformed yaml
-], ids=["empty", "null-list", "empty-list", "top-list", "string-items", "string-list", "malformed"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "",  # empty file
+        "bundles:\n",  # key with null value
+        "bundles: []\n",  # no bundles
+        "- meaningfy-core\n",  # a list at top level
+        "bundles:\n- meaningfy-core\n",  # bundle entries that are strings
+        "bundles: meaningfy-core\n",  # a string where a list is expected
+        "bundles: [unclosed\n",  # malformed yaml
+    ],
+    ids=[
+        "empty",
+        "null-list",
+        "empty-list",
+        "top-list",
+        "string-items",
+        "string-list",
+        "malformed",
+    ],
+)
 def test_bundles_yaml_bad_shape_skips_membership_and_bundle_gates_reports_it(tmp_path, text):
     out = _repo(tmp_path, text, _entry(bundle="meaningfy-core", skills=["a"]))
     assert not any("is not a bundle of bundles.yaml" in m for m in out)
@@ -82,7 +97,8 @@ def test_bundle_skills_a_string_is_flagged_once_each(tmp_path):
 
 def test_bundle_skill_repeated_by_two_entries_is_flagged(tmp_path):
     text = _entry(name="one", bundle="meaningfy-core", skills=["a"]) + _entry(
-        name="two", bundle="meaningfy-core", skills=["a"])
+        name="two", bundle="meaningfy-core", skills=["a"]
+    )
     out = _repo(tmp_path, GOOD_BUNDLES, text)
     assert any("skill 'a' is already listed by 'one'" in m for m in out)
 
@@ -104,8 +120,13 @@ def test_bundle_on_wrong_kind_with_unknown_bundle_reports_both(tmp_path):
 
 
 # --- rendering
-_E = {"name": "x", "kind": "skill", "bundle": "meaningfy-core", "skills": ["a"],
-      "claude_install": "`c`"}
+_E = {
+    "name": "x",
+    "kind": "skill",
+    "bundle": "meaningfy-core",
+    "skills": ["a"],
+    "claude_install": "`c`",
+}
 TABLES = ("external-skills-claude",)
 
 
@@ -152,8 +173,7 @@ def test_existing_tables_ignore_bundle_entries_and_keep_the_bold_name():
 
 def test_existing_tables_render_a_list_cell_unchanged_for_scalars():
     e = {"name": "x", "kind": "mcp-server", "transport": "t", "notes": "n"}
-    assert skill_inventory.render_dependencies([e], "mcp").splitlines()[2] == (
-        "| **x** | t | n |")
+    assert skill_inventory.render_dependencies([e], "mcp").splitlines()[2] == ("| **x** | t | n |")
 
 
 # --- the real register

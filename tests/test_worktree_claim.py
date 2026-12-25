@@ -32,7 +32,10 @@ def run(wt: Path, *args: str, pid: int | None = None, env_extra: dict | None = N
     env.update(env_extra or {})
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--worktree", str(wt), *args],
-        capture_output=True, text=True, env=env, timeout=60,
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
     )
 
 
@@ -56,7 +59,9 @@ def dead_pid():
 
 @pytest.fixture
 def live_pids():
-    procs = [subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"]) for _ in range(2)]
+    procs = [
+        subprocess.Popen([sys.executable, "-c", "import time; time.sleep(120)"]) for _ in range(2)
+    ]
     yield [p.pid for p in procs]
     for p in procs:
         p.terminate()
@@ -153,8 +158,17 @@ def test_claim_without_pid_is_live_until_released(wt, live_pids):
 
 def test_claim_from_another_host_is_live(wt, dead_pid, live_pids):
     assert run(wt, "take", "build", "--holder", "far", pid=dead_pid).returncode == 0
-    path = Path(subprocess.run(["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
-                               capture_output=True, text=True, check=True).stdout.strip()) / "claim"
+    path = (
+        Path(
+            subprocess.run(
+                ["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        )
+        / "claim"
+    )
     data = json.loads(path.read_text())
     data["host"] = "elsewhere.invalid"
     path.write_text(json.dumps(data))
@@ -163,8 +177,17 @@ def test_claim_from_another_host_is_live(wt, dead_pid, live_pids):
 
 def test_unreadable_claim_reads_as_live_unknown(wt, live_pids):
     assert run(wt, "take", "build", "--holder", "a", pid=live_pids[0]).returncode == 0
-    path = Path(subprocess.run(["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
-                               capture_output=True, text=True, check=True).stdout.strip()) / "claim"
+    path = (
+        Path(
+            subprocess.run(
+                ["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
+                capture_output=True,
+                text=True,
+                check=True,
+            ).stdout.strip()
+        )
+        / "claim"
+    )
     path.write_text("{not json")
     r = run(wt, "take", "build", "--holder", "b", pid=live_pids[1])
     assert r.returncode == 1 and "unknown" in r.stderr
@@ -199,7 +222,9 @@ def test_not_a_git_repository_exits_2(tmp_path):
 
 def test_linked_worktree_has_its_own_claim(wt, live_pids, tmp_path_factory):
     other = tmp_path_factory.mktemp("linked") / "wt2"
-    subprocess.run(["git", "-C", str(wt), "worktree", "add", "-q", "-b", "x", str(other)], check=True)
+    subprocess.run(
+        ["git", "-C", str(wt), "worktree", "add", "-q", "-b", "x", str(other)], check=True
+    )
     assert run(wt, "take", "build", "--holder", "a", pid=live_pids[0]).returncode == 0
     assert run(other, "take", "build", "--holder", "b", pid=live_pids[1]).returncode == 0
     assert wc.read_claim(other).holder == "b" and wc.read_claim(wt).holder == "a"
@@ -208,9 +233,20 @@ def test_linked_worktree_has_its_own_claim(wt, live_pids, tmp_path_factory):
 def test_two_processes_take_at_once_exactly_one_wins(wt, live_pids):
     procs = [
         subprocess.Popen(
-            [sys.executable, str(SCRIPT), "--worktree", str(wt), "take", "build", "--holder", f"h{i}"],
+            [
+                sys.executable,
+                str(SCRIPT),
+                "--worktree",
+                str(wt),
+                "take",
+                "build",
+                "--holder",
+                f"h{i}",
+            ],
             env={**os.environ, "WORKTREE_CLAIM_PID": str(pid)},
-            stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True,
+            stdout=subprocess.PIPE,
+            stderr=subprocess.PIPE,
+            text=True,
         )
         for i, pid in enumerate(live_pids)
     ]
@@ -228,9 +264,20 @@ def session_run(wt: Path, *args: str, pid: int, session: str):
     """The CLI as an agent session calls it: its pid of this turn and the session id that stays. The Orca
     id is the same for all: a `claude` started from a session's shell inherits it."""
     env = {k: v for k, v in os.environ.items() if k != "WORKTREE_CLAIM_PID"}
-    env.update({"ORCA_HOOK_AGENT_PID": str(pid), "CLAUDE_CODE_SESSION_ID": session, "ORCA_AGENT_SESSION_ID": "orca"})
-    return subprocess.run([sys.executable, str(SCRIPT), "--worktree", str(wt), *args],
-                          capture_output=True, text=True, env=env, timeout=60)
+    env.update(
+        {
+            "ORCA_HOOK_AGENT_PID": str(pid),
+            "CLAUDE_CODE_SESSION_ID": session,
+            "ORCA_AGENT_SESSION_ID": "orca",
+        }
+    )
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "--worktree", str(wt), *args],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=60,
+    )
 
 
 def test_a_session_releases_its_claim_in_a_later_turn(wt, dead_pid, live_pids):
@@ -248,7 +295,9 @@ def test_a_nested_session_neither_takes_nor_releases_a_live_claim(wt, live_pids)
 
 
 @pytest.mark.parametrize("earlier", ["dead", "live"])
-def test_another_session_with_the_same_holder_string_does_not_release(wt, dead_pid, live_pids, earlier):
+def test_another_session_with_the_same_holder_string_does_not_release(
+    wt, dead_pid, live_pids, earlier
+):
     pid = dead_pid if earlier == "dead" else live_pids[0]
     assert session_run(wt, "take", "stage", pid=pid, session="s1").returncode == 0
     assert session_run(wt, "release", pid=live_pids[1], session="s2").returncode == 1
@@ -267,7 +316,9 @@ def test_the_session_is_shown_only_when_recorded(wt, live_pids):
     assert json.loads(run(wt, "show", "--json").stdout)["session"] == "s1"
     run(wt, "release", "--force")
     run(wt, "take", "stage", pid=live_pids[0], env_extra={"CLAUDE_CODE_SESSION_ID": "s1"})
-    assert "session" not in json.loads(run(wt, "show", "--json").stdout)  # WORKTREE_CLAIM_PID is the whole identity
+    assert "session" not in json.loads(
+        run(wt, "show", "--json").stdout
+    )  # WORKTREE_CLAIM_PID is the whole identity
 
 
 @pytest.fixture
@@ -278,8 +329,16 @@ def agent(tmp_path_factory):
     started = []
 
     def start(cwd: Path, session: str = "worker"):
-        p = subprocess.Popen([str(link), "-c", "print(flush=True); import time; time.sleep(120)",
-                              f"--resume={session}"], cwd=cwd, stdout=subprocess.PIPE)
+        p = subprocess.Popen(
+            [
+                str(link),
+                "-c",
+                "print(flush=True); import time; time.sleep(120)",
+                f"--resume={session}",
+            ],
+            cwd=cwd,
+            stdout=subprocess.PIPE,
+        )
         p.stdout.readline()
         started.append(p)
         return p
@@ -312,7 +371,9 @@ def test_a_claim_lives_while_a_worker_runs_in_its_worktree(wt, dead_pid, live_pi
 
 
 @proc_only
-def test_a_claim_lives_while_its_session_runs_under_a_new_pid(wt, dead_pid, agent, lead, tmp_path_factory):
+def test_a_claim_lives_while_its_session_runs_under_a_new_pid(
+    wt, dead_pid, agent, lead, tmp_path_factory
+):
     assert session_run(wt, "take", "stage", pid=dead_pid, session=lead).returncode == 0
     elsewhere = tmp_path_factory.mktemp("bot")
     agent(elsewhere, "another")
@@ -326,7 +387,9 @@ def test_a_worker_counts_for_its_epic_worktree_only(wt, dead_pid, agent):
     """A task worktree `<id>--t<n>-<m>` belongs to the EPIC's; the main checkout around both does not."""
     trees = {n: wt / ".worktrees" / n for n in ("x", "x--t1-2", "xy")}
     for name, path in trees.items():
-        subprocess.run(["git", "-C", str(wt), "worktree", "add", "-q", "-b", name, str(path)], check=True)
+        subprocess.run(
+            ["git", "-C", str(wt), "worktree", "add", "-q", "-b", name, str(path)], check=True
+        )
     for path in (wt, trees["x"], trees["xy"]):
         assert run(path, "take", "stage", pid=dead_pid).returncode == 0
     agent(trees["x--t1-2"])
@@ -364,8 +427,15 @@ def claims(draw):
 @settings(max_examples=300, deadline=None)
 def test_inv4_decision_rule(existing, kind, holder, is_dirty, alive_pids):
     alive = lambda pid: pid == CALLER_PID or pid in alive_pids  # noqa: E731
-    ok, _ = wc.decide(existing, caller_pid=CALLER_PID, holder=holder, kind=kind, host="h",
-                      dirty=is_dirty, alive=alive)
+    ok, _ = wc.decide(
+        existing,
+        caller_pid=CALLER_PID,
+        holder=holder,
+        kind=kind,
+        host="h",
+        dirty=is_dirty,
+        alive=alive,
+    )
     if existing is None:
         assert ok
         return
@@ -376,7 +446,12 @@ def test_inv4_decision_rule(existing, kind, holder, is_dirty, alive_pids):
     dead = not live
     if dead and is_dirty and (kind in ("plan", "stage") or existing.kind in ("plan", "stage")):
         assert not ok  # whatever the holder string
-    if dead and is_dirty and kind not in ("plan", "stage") and existing.kind not in ("plan", "stage"):
+    if (
+        dead
+        and is_dirty
+        and kind not in ("plan", "stage")
+        and existing.kind not in ("plan", "stage")
+    ):
         assert ok == (existing.holder == holder)
     if dead and not is_dirty:
         assert ok
@@ -417,14 +492,28 @@ def test_windows_pid_check_tells_a_live_a_dead_and_a_reused_pid(dead_pid, live_p
 
 @windows
 def test_a_reused_pid_is_neither_the_holder_nor_live(wt, live_pids):
-    gdir = Path(subprocess.run(["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
-                               capture_output=True, text=True).stdout.strip())
-    earlier = {"kind": "plan", "holder": "old", "pid": live_pids[0], "host": wc.socket.gethostname(),
-               "time": 0.0, "task": None, "started": 1}
+    gdir = Path(
+        subprocess.run(
+            ["git", "-C", str(wt), "rev-parse", "--absolute-git-dir"],
+            capture_output=True,
+            text=True,
+        ).stdout.strip()
+    )
+    earlier = {
+        "kind": "plan",
+        "holder": "old",
+        "pid": live_pids[0],
+        "host": wc.socket.gethostname(),
+        "time": 0.0,
+        "task": None,
+        "started": 1,
+    }
     (gdir / "claim").write_text(json.dumps(earlier))
     (wt / "dirty.txt").write_text("x")
     r = run(wt, "take", "plan", pid=live_pids[0])
-    assert r.returncode == 1 and "stale claim of old" in r.stderr  # not "own": the pid is another process's now
+    assert (
+        r.returncode == 1 and "stale claim of old" in r.stderr
+    )  # not "own": the pid is another process's now
     (wt / "dirty.txt").unlink()
     r = run(wt, "take", "plan", pid=live_pids[0])
     assert r.returncode == 0, r.stderr

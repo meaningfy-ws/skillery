@@ -15,7 +15,7 @@ from typing import Callable, Optional
 
 ARCHIVE_DIR = "archive"
 _TASK_BRANCH = re.compile(r"^feature/(?P<id>.+)-t\d+-\d+$")
-_DATE_PREFIX =re.compile(r"^\d{4}-\d{2}-\d{2}-(?P<id>.+)$")
+_DATE_PREFIX = re.compile(r"^\d{4}-\d{2}-\d{2}-(?P<id>.+)$")
 
 
 class GitError(RuntimeError):
@@ -45,7 +45,9 @@ class RepoState:
     unique: dict[str, int] = field(default_factory=dict)  # local branch -> commits on no origin ref
     dirty: dict[str, bool] = field(default_factory=dict)  # worktree path -> uncommitted changes
     merged_into_main: set[str] = field(default_factory=set)  # release/ and hotfix/ names merged
-    merged_tasks: set[str] = field(default_factory=set)  # task branches contained in their EPIC or develop
+    merged_tasks: set[str] = field(
+        default_factory=set
+    )  # task branches contained in their EPIC or develop
 
     @property
     def branches(self) -> set[str]:
@@ -61,7 +63,11 @@ PrReader = Callable[[Path], list[str]]
 def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProcess:
     try:
         proc = subprocess.run(
-            ["git", "-C", str(repo), *args], capture_output=True, text=True, encoding="utf-8", check=False
+            ["git", "-C", str(repo), *args],
+            capture_output=True,
+            text=True,
+            encoding="utf-8",
+            check=False,
         )
     except OSError as exc:
         raise GitError(f"git not runnable: {exc}") from exc
@@ -71,7 +77,10 @@ def _git(repo: Path, *args: str, check: bool = True) -> subprocess.CompletedProc
 
 
 def _ref_exists(repo: Path, ref: str) -> bool:
-    return _git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False).returncode == 0
+    return (
+        _git(repo, "rev-parse", "--verify", "--quiet", f"{ref}^{{commit}}", check=False).returncode
+        == 0
+    )
 
 
 def parse_worktrees(porcelain: str) -> list[Worktree]:
@@ -81,10 +90,10 @@ def parse_worktrees(porcelain: str) -> list[Worktree]:
     branch: Optional[str] = None
     for line in porcelain.splitlines() + [""]:
         if line.startswith("worktree "):
-            path, branch = line[len("worktree "):], None
+            path, branch = line[len("worktree ") :], None
         elif line.startswith("branch "):
-            ref = line[len("branch "):]
-            branch = ref[len("refs/heads/"):] if ref.startswith("refs/heads/") else ref
+            ref = line[len("branch ") :]
+            branch = ref[len("refs/heads/") :] if ref.startswith("refs/heads/") else ref
         elif line == "" and path is not None:
             found.append(Worktree(path=path, branch=branch, is_main=not found))
             path, branch = None, None
@@ -119,10 +128,15 @@ def merged_task_branches(repo: Path, branches: set[str]) -> set[str]:
             continue
         local = f"refs/heads/{name}"
         tip = local if _ref_exists(repo, local) else f"refs/remotes/origin/{name}"
-        parents = (f"refs/heads/feature/{m.group('id')}", f"refs/remotes/origin/feature/{m.group('id')}",
-                   "refs/heads/develop", "refs/remotes/origin/develop")
+        parents = (
+            f"refs/heads/feature/{m.group('id')}",
+            f"refs/remotes/origin/feature/{m.group('id')}",
+            "refs/heads/develop",
+            "refs/remotes/origin/develop",
+        )
         if any(
-            _ref_exists(repo, p) and _git(repo, "merge-base", "--is-ancestor", tip, p, check=False).returncode == 0
+            _ref_exists(repo, p)
+            and _git(repo, "merge-base", "--is-ancestor", tip, p, check=False).returncode == 0
             for p in parents
         ):
             merged.add(name)
@@ -154,7 +168,12 @@ def gh_open_pr_heads(repo: Path) -> list[str]:
     """Heads of open PRs from `gh`; raises on any failure (`read` turns that into `prs_read=False`)."""
     proc = subprocess.run(
         ["gh", "pr", "list", "--state", "open", "--limit", "200", "--json", "headRefName"],
-        cwd=str(repo), capture_output=True, text=True, encoding="utf-8", check=False, timeout=30,
+        cwd=str(repo),
+        capture_output=True,
+        text=True,
+        encoding="utf-8",
+        check=False,
+        timeout=30,
     )
     if proc.returncode != 0:
         raise RuntimeError(proc.stderr.strip() or "gh pr list failed")
@@ -163,7 +182,7 @@ def gh_open_pr_heads(repo: Path) -> list[str]:
 
 def _branch_names(repo: Path, prefix: str) -> set[str]:
     out = _git(repo, "for-each-ref", "--format=%(refname)", prefix).stdout.split()
-    names = {r[len(prefix):].lstrip("/") for r in out}
+    names = {r[len(prefix) :].lstrip("/") for r in out}
     names.discard("HEAD")
     return {n for n in names if n}
 
@@ -191,6 +210,9 @@ def read(repo: Path, pr_reader: Optional[PrReader] = None) -> RepoState:
         for name in state.branches:
             if name.startswith(("release/", "hotfix/")):
                 tip = f"origin/{name}" if name in state.remote_branches else name
-                if _git(repo, "merge-base", "--is-ancestor", tip, main_ref, check=False).returncode == 0:
+                if (
+                    _git(repo, "merge-base", "--is-ancestor", tip, main_ref, check=False).returncode
+                    == 0
+                ):
                     state.merged_into_main.add(name)
     return state

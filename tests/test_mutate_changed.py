@@ -82,7 +82,16 @@ LINE = re.compile(r"(?P<file>[^:]+):(?P<line>\d+): survivor: .+ -> .+")
 
 
 def git(repo: Path, *args: str) -> str:
-    cmd = ["git", "-c", "user.name=t", "-c", "user.email=t@t", "-c", "core.hooksPath=/dev/null", *args]
+    cmd = [
+        "git",
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t",
+        "-c",
+        "core.hooksPath=/dev/null",
+        *args,
+    ]
     return subprocess.run(cmd, cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
 
 
@@ -103,9 +112,25 @@ def commit(repo: Path, files: dict[str, str], message: str) -> None:
 def skeleton(tmp_path_factory):
     target = tmp_path_factory.mktemp("skeleton")
     subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "sample", "-n", "Sample", "--assurance", "critical",
-         "--no-lock", "--no-docs", "--no-infra", "--skip-existing", "--target", str(target)],
-        capture_output=True, text=True, check=True,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "sample",
+            "-n",
+            "Sample",
+            "--assurance",
+            "critical",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--skip-existing",
+            "--target",
+            str(target),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
     )
     return target
 
@@ -116,26 +141,38 @@ def project(skeleton, tmp_path):
     repo = tmp_path / "project"
     shutil.copytree(skeleton, repo)
     git(repo, "init", "-q", "-b", "develop")
-    commit(repo, {
-        "sample/domain/__init__.py": "",
-        "sample/domain/pricing.py": BASE_PRICING,
-        "tests/unit/domain/__init__.py": "",
-        "tests/unit/domain/test_pricing.py": BASE_TEST,
-    }, "base")
+    commit(
+        repo,
+        {
+            "sample/domain/__init__.py": "",
+            "sample/domain/pricing.py": BASE_PRICING,
+            "tests/unit/domain/__init__.py": "",
+            "tests/unit/domain/test_pricing.py": BASE_TEST,
+        },
+        "base",
+    )
     git(repo, "switch", "-qc", "feature")
     return repo
 
 
 def head(repo: Path) -> None:
-    commit(repo, {"sample/domain/pricing.py": HEAD_PRICING, "tests/unit/domain/test_pricing.py": HEAD_TEST}, "head")
+    commit(
+        repo,
+        {"sample/domain/pricing.py": HEAD_PRICING, "tests/unit/domain/test_pricing.py": HEAD_TEST},
+        "head",
+    )
 
 
 def run(repo: Path, base: str = "develop", to: str = "HEAD", first_on_path: Path | None = None):
     folders = [str(first_on_path)] if first_on_path else []
     folders += [str(Path(sys.executable).parent), os.environ["PATH"]]
     return subprocess.run(
-        [sys.executable, "-m", "tests.mutate_changed", base, to], cwd=repo,
-        env={**os.environ, "PATH": os.pathsep.join(folders)}, capture_output=True, text=True, timeout=300,
+        [sys.executable, "-m", "tests.mutate_changed", base, to],
+        cwd=repo,
+        env={**os.environ, "PATH": os.pathsep.join(folders)},
+        capture_output=True,
+        text=True,
+        timeout=300,
     )
 
 
@@ -177,16 +214,23 @@ def test_prints_exactly_the_survivors_on_the_changed_lines(project):  # M-1
     assert len(found) == 13 and found == sorted(found)
     assert set(found) == {("sample/domain/pricing.py", 6), ("sample/domain/pricing.py", 7)}
     assert "sample/domain/pricing.py:6: survivor: > -> >=" in result.stdout.splitlines()
-    assert result.stderr == "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none\n"
+    assert (
+        result.stderr
+        == "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none\n"
+    )
 
 
 def test_every_survivor_is_one_line_on_an_added_line_in_each_layer(project):  # M-2
     head(project)
-    commit(project, {
-        "sample/adapters/rules.py": RULES,
-        "tests/unit/adapters/__init__.py": "",
-        "tests/unit/adapters/test_rules.py": RULES_TEST,
-    }, "second layer")
+    commit(
+        project,
+        {
+            "sample/adapters/rules.py": RULES,
+            "tests/unit/adapters/__init__.py": "",
+            "tests/unit/adapters/test_rules.py": RULES_TEST,
+        },
+        "second layer",
+    )
     result = run(project)
     assert result.returncode == 0, result.stderr
     found = where(result.stdout)
@@ -198,38 +242,56 @@ def test_every_survivor_is_one_line_on_an_added_line_in_each_layer(project):  # 
 
 def assert_failed(result, reason: str) -> None:
     assert (result.returncode, result.stdout) == (2, ""), result.stderr
-    assert result.stderr.startswith("mutation not run: ") and result.stderr.count("\n") == 1, result.stderr
+    assert result.stderr.startswith("mutation not run: ") and result.stderr.count("\n") == 1, (
+        result.stderr
+    )
     assert reason in result.stderr
 
 
 def test_nothing_changed(project):  # M-3
     result = run(project)
     assert (result.returncode, result.stdout) == (0, ""), result.stderr
-    assert result.stderr == "mutation: 0 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+    assert (
+        result.stderr
+        == "mutation: 0 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+    )
 
 
 def test_a_comment_only_change_has_nothing_to_mutate(project):  # M-13
     commit(project, {"sample/domain/pricing.py": BASE_PRICING + "# a note\n"}, "note")
     result = run(project)
     assert (result.returncode, result.stdout) == (0, ""), result.stderr
-    assert result.stderr == "mutation: 1 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+    assert (
+        result.stderr
+        == "mutation: 1 changed files, 0 killed, 0 survived, 0 undecided; untested: none\n"
+    )
 
 
 def test_names_the_files_no_unit_folder_covers(project):  # M-7
-    commit(project, {"sample/settings.py": "LIMIT = 1\n", "sample/services/orders.py": "COUNT = 1\n"}, "gaps")
+    commit(
+        project,
+        {"sample/settings.py": "LIMIT = 1\n", "sample/services/orders.py": "COUNT = 1\n"},
+        "gaps",
+    )
     result = run(project)
     assert (result.returncode, result.stdout) == (0, ""), result.stderr
-    assert result.stderr.endswith("untested: sample/services/orders.py, sample/settings.py\n"), result.stderr
+    assert result.stderr.endswith("untested: sample/services/orders.py, sample/settings.py\n"), (
+        result.stderr
+    )
 
 
 def test_a_red_layer_is_a_failure_even_after_another_layer_has_survivors(project):  # M-4
     head(project)
-    commit(project, {
-        "sample/adapters/rules.py": RULES,
-        "tests/unit/adapters/__init__.py": "",
-        "tests/unit/adapters/test_rules.py": RULES_TEST,
-        "tests/unit/domain/test_red.py": "def test_red() -> None:\n    assert False\n",
-    }, "red domain")
+    commit(
+        project,
+        {
+            "sample/adapters/rules.py": RULES,
+            "tests/unit/adapters/__init__.py": "",
+            "tests/unit/adapters/test_rules.py": RULES_TEST,
+            "tests/unit/domain/test_red.py": "def test_red() -> None:\n    assert False\n",
+        },
+        "red domain",
+    )
     assert_failed(run(project), "domain: Error: baseline test suite is not green")
 
 
@@ -239,13 +301,19 @@ def test_without_fermut_is_a_failure(project, tmp_path):  # M-8
     folder.mkdir()
     (folder / "git").symlink_to(shutil.which("git"))
     result = subprocess.run(
-        [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"], cwd=project,
-        env={**os.environ, "PATH": str(folder)}, capture_output=True, text=True, timeout=300,
+        [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"],
+        cwd=project,
+        env={**os.environ, "PATH": str(folder)},
+        capture_output=True,
+        text=True,
+        timeout=300,
     )
     assert_failed(result, "domain: ")
 
 
-@pytest.mark.parametrize("body", ["sys.exit(101)\n", "sys.exit(0)\n"], ids=["exit-101", "no-report"])
+@pytest.mark.parametrize(
+    "body", ["sys.exit(101)\n", "sys.exit(0)\n"], ids=["exit-101", "no-report"]
+)
 def test_a_broken_fermut_is_a_failure(project, tmp_path, body):  # M-8
     head(project)
     assert_failed(run(project, first_on_path=stub_fermut(tmp_path / "bin", body)), "domain: ")
@@ -255,26 +323,49 @@ SUMMARY = {"killed": 0, "survived": 1, "timed_out": 0, "errored": 0}
 MUTANT = {"file": "sample/domain/pricing.py", "line": 6, "original": ">", "replacement": ">="}
 
 
-@pytest.mark.parametrize("report", [
-    {"summary": {"killed": 0}, "outcomes": []},
-    {"summary": {**SUMMARY, "killed": None}, "outcomes": []},
-    {"summary": SUMMARY, "outcomes": [{"status": "survived"}]},
-    {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {"file": "sample/domain/pricing.py"}}]},
-    {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {**MUTANT, "file": "/elsewhere/x.py"}}]},
-    {"summary": SUMMARY, "outcomes": 3},
-    [],
-], ids=["summary-key", "no-count", "no-mutant", "mutant-key", "outside-the-repo", "outcomes-no-list", "no-object"])
+@pytest.mark.parametrize(
+    "report",
+    [
+        {"summary": {"killed": 0}, "outcomes": []},
+        {"summary": {**SUMMARY, "killed": None}, "outcomes": []},
+        {"summary": SUMMARY, "outcomes": [{"status": "survived"}]},
+        {
+            "summary": SUMMARY,
+            "outcomes": [{"status": "survived", "mutant": {"file": "sample/domain/pricing.py"}}],
+        },
+        {
+            "summary": SUMMARY,
+            "outcomes": [{"status": "survived", "mutant": {**MUTANT, "file": "/elsewhere/x.py"}}],
+        },
+        {"summary": SUMMARY, "outcomes": 3},
+        [],
+    ],
+    ids=[
+        "summary-key",
+        "no-count",
+        "no-mutant",
+        "mutant-key",
+        "outside-the-repo",
+        "outcomes-no-list",
+        "no-object",
+    ],
+)
 def test_a_report_of_another_shape_is_a_failure(project, tmp_path, report):  # 844
     head(project)
-    stub = stub_fermut(tmp_path / "bin", (
-        f"Path(sys.argv[sys.argv.index('--json') + 1]).write_text({json.dumps(report)!r})\n"
-    ))
+    stub = stub_fermut(
+        tmp_path / "bin",
+        (f"Path(sys.argv[sys.argv.index('--json') + 1]).write_text({json.dumps(report)!r})\n"),
+    )
     assert_failed(run(project, first_on_path=stub), "domain: no readable fermut report")
 
 
 def test_a_layer_folder_without_a_test_file_is_untested(project):  # 844
     head(project)
-    commit(project, {"sample/adapters/rules.py": RULES, "tests/unit/adapters/__init__.py": ""}, "no test yet")
+    commit(
+        project,
+        {"sample/adapters/rules.py": RULES, "tests/unit/adapters/__init__.py": ""},
+        "no test yet",
+    )
     result = run(project)
     assert result.returncode == 0, result.stderr
     assert len(where(result.stdout)) == 13
@@ -297,18 +388,23 @@ def test_mutants_that_all_time_out_are_undecided(project, tmp_path):  # M-8
     commit(project, {"tests/unit/domain/test_a_slow.py": slow}, "slow")
     real = shutil.which("fermut", path=str(Path(sys.executable).parent)) or shutil.which("fermut")
     stub = stub_fermut(
-        tmp_path / "bin", f"import os\nos.execv({real!r}, [{real!r}, *sys.argv[1:], '--timeout', '1'])\n"
+        tmp_path / "bin",
+        f"import os\nos.execv({real!r}, [{real!r}, *sys.argv[1:], '--timeout', '1'])\n",
     )
     result = run(project, first_on_path=stub)
     assert (result.returncode, result.stdout) == (0, ""), result.stderr
     assert "0 killed, 0 survived, 18 undecided" in result.stderr
 
 
-@pytest.mark.parametrize(("name", "committed"), [
-    ("sample/domain/pricing.py", False),
-    ("sample/domain/new.py", False),
-    ("sample/domain/pricing.py", True),
-], ids=["edited", "added", "committed-after-head"])
+@pytest.mark.parametrize(
+    ("name", "committed"),
+    [
+        ("sample/domain/pricing.py", False),
+        ("sample/domain/new.py", False),
+        ("sample/domain/pricing.py", True),
+    ],
+    ids=["edited", "added", "committed-after-head"],
+)
 def test_source_that_differs_from_the_head_is_a_failure(project, name, committed):  # M-12
     head(project)
     end = git(project, "rev-parse", "HEAD")
@@ -329,7 +425,9 @@ def snapshot(repo: Path) -> tuple[str, dict[str, bytes]]:
     return git(repo, "status", "--porcelain"), {name: (repo / name).read_bytes() for name in files}
 
 
-@pytest.mark.parametrize("sig", [None, signal.SIGINT, signal.SIGKILL], ids=["run", "sigint", "sigkill"])
+@pytest.mark.parametrize(
+    "sig", [None, signal.SIGINT, signal.SIGKILL], ids=["run", "sigint", "sigkill"]
+)
 def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
     head(project)
     log = tmp_path / "runs.log"
@@ -338,12 +436,16 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
         f"    with open({str(log)!r}, 'a') as runs:\n        runs.write('run\\n')\n"
         "    time.sleep(1)\n"
     )
-    commit(project, {
-        "sample/adapters/rules.py": RULES,
-        "tests/unit/adapters/__init__.py": "",
-        "tests/unit/adapters/test_a_slow.py": slow,
-        "tests/unit/adapters/test_rules.py": RULES_TEST,
-    }, "two layers")
+    commit(
+        project,
+        {
+            "sample/adapters/rules.py": RULES,
+            "tests/unit/adapters/__init__.py": "",
+            "tests/unit/adapters/test_a_slow.py": slow,
+            "tests/unit/adapters/test_rules.py": RULES_TEST,
+        },
+        "two layers",
+    )
     before = snapshot(project)
     if sig is None:
         result = run(project)
@@ -351,9 +453,12 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
     else:
         folders = os.pathsep.join([str(Path(sys.executable).parent), os.environ["PATH"]])
         process = subprocess.Popen(
-            [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"], cwd=project,
-            env={**os.environ, "PATH": folders}, start_new_session=True,
-            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL,
+            [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"],
+            cwd=project,
+            env={**os.environ, "PATH": folders},
+            start_new_session=True,
+            stdout=subprocess.DEVNULL,
+            stderr=subprocess.DEVNULL,
         )
         # The first line is the run without a mutant; the second is the first mutant.
         deadline = time.monotonic() + 60
@@ -381,7 +486,11 @@ def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-6
     subprocess.run(
-        ["uv", "sync", "--all-groups", "--quiet"], cwd=project, env=clean_env(), check=True, timeout=600
+        ["uv", "sync", "--all-groups", "--quiet"],
+        cwd=project,
+        env=clean_env(),
+        check=True,
+        timeout=600,
     )
     head(project)
     lock = (project / "uv.lock").read_bytes()
@@ -391,7 +500,10 @@ def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-
     assert result.returncode == 0, result.stderr
     found = where(result.stdout)
     assert len(found) == 13 and {line for _, line in found} == {6, 7}
-    assert "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none" in result.stderr
+    assert (
+        "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none"
+        in result.stderr
+    )
     assert (project / "uv.lock").read_bytes() == lock
 
 
@@ -409,12 +521,16 @@ def test_a_quote_in_a_ref_does_not_reach_the_shell(skeleton, ref):  # 844
 
 def test_the_fermut_pin_is_the_same_in_its_three_homes():  # M-9
     pins = {
-        "Makefile.tmpl": (ROOT / "skills/project-setup/assets/templates/root/Makefile.tmpl",
-                          r"^FERMUT_VERSION\s*=\s*(\S+)$"),
+        "Makefile.tmpl": (
+            ROOT / "skills/project-setup/assets/templates/root/Makefile.tmpl",
+            r"^FERMUT_VERSION\s*=\s*(\S+)$",
+        ),
         "requirements": (ROOT / "requirements-quality.txt", r"^fermut==(\S+)$"),
         "workflow": (ROOT / ".github/workflows/validate.yml", r"pip install .*\bfermut==(\S+)"),
     }
-    found = {name: re.findall(pattern, path.read_text(), re.M) for name, (path, pattern) in pins.items()}
+    found = {
+        name: re.findall(pattern, path.read_text(), re.M) for name, (path, pattern) in pins.items()
+    }
     assert all(len(version) == 1 for version in found.values()), found
     assert len({version[0] for version in found.values()}) == 1, found
 
@@ -427,7 +543,9 @@ def gated(repo: Path) -> list[str]:
     """The optional targets that a gate list, a gate target or a CI file of ``repo`` names."""
     makefile = (repo / "Makefile").read_text()
     blocks = re.findall(
-        r"^(?:CHECKS =|ADVISORY =|check-all:|check-quality:|ci-[\w-]+:).*(?:\n\t.*)*", makefile, re.M
+        r"^(?:CHECKS =|ADVISORY =|check-all:|check-quality:|ci-[\w-]+:).*(?:\n\t.*)*",
+        makefile,
+        re.M,
     )
     assert len(blocks) >= 5, blocks
     blocks += [path.read_text() for path in (repo / ".github").rglob("*") if path.is_file()]
@@ -438,9 +556,26 @@ def critical_tier(repo: Path, tier: str, tiers: Path | None = None) -> Path:
     env = {**os.environ, "ASSURANCE_TIERS": str(tiers)} if tiers else None
     for again in ("--skip-existing", "--force"):
         subprocess.run(
-            ["bash", str(SCAFFOLD), "-p", "sample", "-n", "Sample", "--assurance", tier,
-             "--no-lock", "--no-docs", "--no-infra", "--target", str(repo), again],
-            env=env, capture_output=True, text=True, check=True,
+            [
+                "bash",
+                str(SCAFFOLD),
+                "-p",
+                "sample",
+                "-n",
+                "Sample",
+                "--assurance",
+                tier,
+                "--no-lock",
+                "--no-docs",
+                "--no-infra",
+                "--target",
+                str(repo),
+                again,
+            ],
+            env=env,
+            capture_output=True,
+            text=True,
+            check=True,
         )
     return repo
 
@@ -465,18 +600,27 @@ def test_the_gate_check_fails_when_the_registry_makes_mutation_a_gate(tmp_path):
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_beartype_target_fails_on_a_wrong_return_type(project):  # M-10
     subprocess.run(
-        ["uv", "sync", "--all-groups", "--quiet"], cwd=project, env=clean_env(), check=True, timeout=600
+        ["uv", "sync", "--all-groups", "--quiet"],
+        cwd=project,
+        env=clean_env(),
+        check=True,
+        timeout=600,
     )
     result = make(project, "beartype-tests")
     assert result.returncode == 0, result.stdout + result.stderr
-    write(project, {
-        "sample/domain/labels.py": "def count() -> int:\n    return '6'\n",
-        "tests/unit/domain/test_labels.py": (
-            "from sample.domain.labels import count\n\n\ndef test_count() -> None:\n    assert count()\n"
-        ),
-    })
+    write(
+        project,
+        {
+            "sample/domain/labels.py": "def count() -> int:\n    return '6'\n",
+            "tests/unit/domain/test_labels.py": (
+                "from sample.domain.labels import count\n\n\ndef test_count() -> None:\n    assert count()\n"
+            ),
+        },
+    )
     result = make(project, "beartype-tests")
-    assert result.returncode != 0 and "BeartypeCallHintReturnViolation" in result.stdout, result.stdout
+    assert result.returncode != 0 and "BeartypeCallHintReturnViolation" in result.stdout, (
+        result.stdout
+    )
 
 
 def test_the_tester_brief_offers_the_beartype_step():  # M-10
@@ -491,12 +635,15 @@ def test_the_tester_brief_offers_the_beartype_step():  # M-10
 def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     head(project)
     log = tmp_path / "args.json"
-    stub = stub_fermut(tmp_path / "bin", (
-        f"Path({str(log)!r}).write_text(json.dumps(sys.argv[1:]))\n"
-        "report = Path(sys.argv[sys.argv.index('--json') + 1])\n"
-        "summary = {'killed': 1, 'survived': 0, 'timed_out': 0, 'errored': 0}\n"
-        "report.write_text(json.dumps({'summary': summary, 'outcomes': []}))\n"
-    ))
+    stub = stub_fermut(
+        tmp_path / "bin",
+        (
+            f"Path({str(log)!r}).write_text(json.dumps(sys.argv[1:]))\n"
+            "report = Path(sys.argv[sys.argv.index('--json') + 1])\n"
+            "summary = {'killed': 1, 'survived': 0, 'timed_out': 0, 'errored': 0}\n"
+            "report.write_text(json.dumps({'summary': summary, 'outcomes': []}))\n"
+        ),
+    )
     result = run(project, first_on_path=stub)
     assert result.returncode == 0, result.stderr
     args = log.read_text()

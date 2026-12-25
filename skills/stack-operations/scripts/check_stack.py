@@ -7,6 +7,7 @@ Prints one row per stack, service and rule (status: met, missing, excepted, unre
 when any rule is missing or any file is unreadable. Reads YAML only: no Docker, no network.
 An exception is a comment inside the service's block: `# conformance-exception: S<n> <reason>`.
 """
+
 import ipaddress
 import re
 import sys
@@ -16,8 +17,12 @@ from pathlib import Path
 import yaml
 
 EXCEPTION = re.compile(r"#\s*conformance-exception:\s*(S[1-9])\s+\S")
-SECRET_NAME = re.compile(r"(^|_)(PASSWORD|PASSWD|PASS|SECRET|TOKEN|KEY|CREDENTIALS?)$", re.IGNORECASE)  # the name ends in a secret word
-PLAIN_REF = re.compile(r"^\$\{[A-Za-z_][A-Za-z0-9_]*(:?\?[^}]*)?\}$")  # ${VAR} or ${VAR:?msg}, no default
+SECRET_NAME = re.compile(
+    r"(^|_)(PASSWORD|PASSWD|PASS|SECRET|TOKEN|KEY|CREDENTIALS?)$", re.IGNORECASE
+)  # the name ends in a secret word
+PLAIN_REF = re.compile(
+    r"^\$\{[A-Za-z_][A-Za-z0-9_]*(:?\?[^}]*)?\}$"
+)  # ${VAR} or ${VAR:?msg}, no default
 BARE_MAJOR = re.compile(r"^v?\d+([-_][^.]*)?$")  # 16, 16-alpine; not 17-0.107.0
 PROXY_PORTS = {"80", "443"}
 
@@ -120,11 +125,25 @@ def _s9(svc):
     env = svc.get("environment") or {}
     if isinstance(env, list):
         env = dict(item.split("=", 1) if "=" in item else (item, None) for item in map(str, env))
-    bad = [k for k, v in env.items() if SECRET_NAME.search(k) and v is not None and not PLAIN_REF.match(str(v))]
+    bad = [
+        k
+        for k, v in env.items()
+        if SECRET_NAME.search(k) and v is not None and not PLAIN_REF.match(str(v))
+    ]
     return f"literal or defaulted secret: {', '.join(bad)}" if bad else None
 
 
-CHECKS = {"S1": _s1, "S2": _s2, "S3": _s3, "S4": _s4, "S5": _s5, "S6": _s6, "S7": _s7, "S8": _s8, "S9": _s9}
+CHECKS = {
+    "S1": _s1,
+    "S2": _s2,
+    "S3": _s3,
+    "S4": _s4,
+    "S5": _s5,
+    "S6": _s6,
+    "S7": _s7,
+    "S8": _s8,
+    "S9": _s9,
+}
 
 
 def _exceptions(text):
@@ -134,7 +153,7 @@ def _exceptions(text):
     lines = text.splitlines()
     out = {}
     for key, node in services.value:
-        block = lines[key.start_mark.line:node.end_mark.line + 1]
+        block = lines[key.start_mark.line : node.end_mark.line + 1]
         out[key.value] = {m.group(1) for line in block if (m := EXCEPTION.search(line))}
     return out
 

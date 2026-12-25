@@ -1,6 +1,7 @@
 """The `upload` subcommand (tools/scenarios/upload.py, scenario-runner D-11, DEC-2, DEC-4).
 
 No network: `post` is a recording stub; the keys are fake environment values."""
+
 import io
 import json
 import stat
@@ -13,15 +14,37 @@ from tools.scenarios import upload as U
 from tools.scenarios.run import Deps
 
 SECRET = "sk-ant-FAKE-ACCESS"
-KEYS = {"LANGFUSE_BASE_URL": "http://lf.invalid", "LANGFUSE_PUBLIC_KEY": "pk", "LANGFUSE_SECRET_KEY": "sk"}
+KEYS = {
+    "LANGFUSE_BASE_URL": "http://lf.invalid",
+    "LANGFUSE_PUBLIC_KEY": "pk",
+    "LANGFUSE_SECRET_KEY": "sk",
+}
 EVIDENCE = "openspec/changes/chg/evidence/scenario-runs.jsonl"
 
 
 def final(run_id, started="2026-12-15T10:00:00+00:00", status="ok", score=1.0, cost=0.5, **extra):
-    return {"kind": "final", "run_id": run_id, "scenario": "demo", "covers_hash": "h", "bundle_version": "9.9.9",
-            "cli": "2.0", "approval": "A-1", "started": started, "status": status, "score": score,
-            "decisions": 2, "models": {"lead": "claude-opus-5-5"}, "sessions": 1, "workers": 0, "review_runs": 0,
-            "tokens": {"shaping/1": 100, "-/-": 5}, "marks": 1, "start_tokens": 7, "cost_usd": cost, **extra}
+    return {
+        "kind": "final",
+        "run_id": run_id,
+        "scenario": "demo",
+        "covers_hash": "h",
+        "bundle_version": "9.9.9",
+        "cli": "2.0",
+        "approval": "A-1",
+        "started": started,
+        "status": status,
+        "score": score,
+        "decisions": 2,
+        "models": {"lead": "claude-opus-5-5"},
+        "sessions": 1,
+        "workers": 0,
+        "review_runs": 0,
+        "tokens": {"shaping/1": 100, "-/-": 5},
+        "marks": 1,
+        "start_tokens": 7,
+        "cost_usd": cost,
+        **extra,
+    }
 
 
 @pytest.fixture(autouse=True)
@@ -33,6 +56,7 @@ def no_network(monkeypatch):
 
     def refuse(*args, **kwargs):
         raise AssertionError("a test reached the network")
+
     monkeypatch.setattr("urllib.request.urlopen", refuse)
 
 
@@ -43,9 +67,13 @@ def world(tmp_path):
     scn = tmp_path / "scn"
     (scn / "input").mkdir(parents=True)
     (scn / "expected.md").write_text("e")
-    (scn / "limits.yaml").write_text("roles:\n  lead: claude-opus-5-5\nmax_sessions: 1\nmax_workers: 0\nmax_review_runs: 0\n")
-    (scn / "scenario.yaml").write_text("id: demo\nentry: x\ncovers: [skill-a, skill-b]\nbundles: [bundle-x]\n"
-                                       "prompt: go\nallowed_tools: [Read]\nmax_turns: 3\n")
+    (scn / "limits.yaml").write_text(
+        "roles:\n  lead: claude-opus-5-5\nmax_sessions: 1\nmax_workers: 0\nmax_review_runs: 0\n"
+    )
+    (scn / "scenario.yaml").write_text(
+        "id: demo\nentry: x\ncovers: [skill-a, skill-b]\nbundles: [bundle-x]\n"
+        "prompt: go\nallowed_tools: [Read]\nmax_turns: 3\n"
+    )
     score = scn / "score"
     score.write_text("#!/bin/sh\necho 'score: 1'\n")
     score.chmod(score.stat().st_mode | stat.S_IEXEC)
@@ -67,8 +95,14 @@ def go(w, change="chg"):
 
 
 def spans(w):
-    return [s for p, b in w["calls"] if p.endswith("/otel/v1/traces")
-            for r in b["resourceSpans"] for sc in r["scopeSpans"] for s in sc["spans"]]
+    return [
+        s
+        for p, b in w["calls"]
+        if p.endswith("/otel/v1/traces")
+        for r in b["resourceSpans"]
+        for sc in r["scopeSpans"]
+        for s in sc["spans"]
+    ]
 
 
 def attrs(span):
@@ -91,8 +125,14 @@ def test_tags_name_skills_bundle_scenario_and_each_phase(world):
     world["write"](final("r1"))
     go(world)
     tags = text(attrs(spans(world)[0])["langfuse.trace.tags"])
-    assert set(tags) == {"skill:skill-a", "skill:skill-b", "bundle:bundle-x", "scenario:demo",
-                         "phase:shaping/1", "phase:-/-"}
+    assert set(tags) == {
+        "skill:skill-a",
+        "skill:skill-b",
+        "bundle:bundle-x",
+        "scenario:demo",
+        "phase:shaping/1",
+        "phase:-/-",
+    }
 
 
 def test_scores_are_score_and_cost_usd(world):
@@ -151,8 +191,10 @@ def test_refused_with_no_final_record(world):
 
 def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
     """#571: exit 2 and one REFUSED line, as every other refusal of the subcommand."""
+
     def refuse(req, timeout):
         raise urllib.error.HTTPError(req.full_url, 401, "no", {}, io.BytesIO(b"denied"))
+
     monkeypatch.setattr("urllib.request.urlopen", refuse)
     for name, value in KEYS.items():
         monkeypatch.setenv(name, value)
@@ -164,5 +206,7 @@ def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
 def test_the_command_line_routes_to_upload(world, monkeypatch):
     world["write"](final("r1"))
     monkeypatch.setattr(U, "post", world["post"])
-    code = scenario_run.main(["upload", "--change", "chg", "--scenario", str(world["scn"])], world["deps"])
+    code = scenario_run.main(
+        ["upload", "--change", "chg", "--scenario", str(world["scn"])], world["deps"]
+    )
     assert code == 0 and len(spans(world)) == 1

@@ -5,6 +5,7 @@ The approvals file is `openspec/changes/<id>/inputs/approvals.md`, the evidence 
 `decide` is pure: it takes the file text, the request and the facts (spent, runs used, today, the
 environment) and returns the decision or raises `Refused`. Any row it cannot read refuses (fail closed).
 """
+
 import datetime as dt
 import re
 from dataclasses import dataclass
@@ -82,42 +83,76 @@ def parse_rows(text: str) -> list:
             runs = int(cells[4])
             if runs < 1:
                 raise ValueError("runs")
-            rows.append(Row(dt.date.fromisoformat(cells[0]), cells[1], _list(cells[2]), _list(cells[3]),
-                            runs, _money(cells[5]), _money(cells[6])))
+            rows.append(
+                Row(
+                    dt.date.fromisoformat(cells[0]),
+                    cells[1],
+                    _list(cells[2]),
+                    _list(cells[3]),
+                    runs,
+                    _money(cells[5]),
+                    _money(cells[6]),
+                )
+            )
         except ValueError as exc:
             raise Refused(f"REFUSED malformed approval row ({exc}): {line.strip()}") from exc
     return rows
 
 
-def decide(text: str, *, approval_id: str, scenario: str, models: Sequence[str], runs: int,
-           baseline_cost: Optional[float], spent: float, runs_used: int, today: dt.date,
-           env: Mapping[str, str]) -> Decision:
+def decide(
+    text: str,
+    *,
+    approval_id: str,
+    scenario: str,
+    models: Sequence[str],
+    runs: int,
+    baseline_cost: Optional[float],
+    spent: float,
+    runs_used: int,
+    today: dt.date,
+    env: Mapping[str, str],
+) -> Decision:
     """Allow the request or raise `Refused`. Estimate = runs x (baseline median cost, else Cap)."""
     need = f"approval {approval_id} for {scenario} with {', '.join(models)}"
     if "CI" in env:
         raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
     matches = [r for r in parse_rows(text) if r.id == approval_id]
-    unpriced = (f"estimate {runs * baseline_cost:.2f} USD" if baseline_cost is not None
-                else "estimate unknown without a Cap")
+    unpriced = (
+        f"estimate {runs * baseline_cost:.2f} USD"
+        if baseline_cost is not None
+        else "estimate unknown without a Cap"
+    )
     if len(matches) > 1:
         highest = max(_estimate(r, runs, baseline_cost) for r in matches)
-        raise Refused(f"REFUSED {len(matches)} rows share the id {approval_id}; ids must be unique: remove or "
-                      f"rename one in approvals.md; need {need}, estimate {highest:.2f} USD")
+        raise Refused(
+            f"REFUSED {len(matches)} rows share the id {approval_id}; ids must be unique: remove or "
+            f"rename one in approvals.md; need {need}, estimate {highest:.2f} USD"
+        )
     row = matches[0] if matches else None
     if row is None:
         raise Refused(f"REFUSED no row {approval_id}; need {need}, {unpriced}")
     est = _estimate(row, runs, baseline_cost)
     if row.date > today:
-        raise Refused(f"REFUSED {approval_id} is dated {row.date}, in the future; estimate {est:.2f} USD")
+        raise Refused(
+            f"REFUSED {approval_id} is dated {row.date}, in the future; estimate {est:.2f} USD"
+        )
     if "*" in row.scope or scenario not in row.scope:
-        raise Refused(f"REFUSED {approval_id} scope does not list {scenario}; estimate {est:.2f} USD")
+        raise Refused(
+            f"REFUSED {approval_id} scope does not list {scenario}; estimate {est:.2f} USD"
+        )
     if "*" in row.models or not set(models) <= set(row.models):
-        raise Refused(f"REFUSED {approval_id} models do not list {', '.join(models)}; estimate {est:.2f} USD")
+        raise Refused(
+            f"REFUSED {approval_id} models do not list {', '.join(models)}; estimate {est:.2f} USD"
+        )
     if runs_used + runs > row.runs:
-        raise Refused(f"REFUSED {approval_id} allows {row.runs} runs, {runs_used} used, {runs} asked (runs)")
+        raise Refused(
+            f"REFUSED {approval_id} allows {row.runs} runs, {runs_used} used, {runs} asked (runs)"
+        )
     if spent + est > row.ceiling:
-        raise Refused(f"REFUSED {approval_id} ceiling {row.ceiling:.2f} USD, spent {spent:.2f}, "
-                      f"estimate {est:.2f} USD")
+        raise Refused(
+            f"REFUSED {approval_id} ceiling {row.ceiling:.2f} USD, spent {spent:.2f}, "
+            f"estimate {est:.2f} USD"
+        )
     return Decision(row, est, min(row.ceiling - spent, row.cap))
 
 

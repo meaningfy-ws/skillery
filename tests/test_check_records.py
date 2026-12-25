@@ -3,6 +3,7 @@
 Design D-1 to D-5, D-9; tests assert table, record, field and exit code, never message text.
 No skip marker: LinkML is a dependency of the repository's tests (D-10).
 """
+
 import csv
 import shutil
 import subprocess
@@ -20,8 +21,11 @@ EXAMPLES = "modules/architecture/examples"
 
 
 def run(arch: Path, schema: Path = SCHEMA, python_args: tuple = ()) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, *python_args, str(SCRIPT), str(arch), str(schema)],
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, *python_args, str(SCRIPT), str(arch), str(schema)],
+        capture_output=True,
+        text=True,
+    )
 
 
 def lines(result: subprocess.CompletedProcess) -> list[tuple[str, str, str]]:
@@ -78,8 +82,12 @@ def append(arch: Path, name: str, **cells) -> None:
 
 
 def new_driver(**cells) -> dict:
-    base = {"title": "A new driver", "status": "draft", "confirmation_strength": "checked",
-            "confirmation": "make test-new"}
+    base = {
+        "title": "A new driver",
+        "status": "draft",
+        "confirmation_strength": "checked",
+        "confirmation": "make test-new",
+    }
     return {**base, **cells}
 
 
@@ -186,7 +194,9 @@ def test_unknown_column_fails(tmp_path):
 def test_empty_header_cell_fails(tmp_path):
     arch = copy_set(tmp_path)
     path = table(arch, "risks.csv")
-    path.write_text(path.read_text(encoding="utf-8").replace("id,title", "id,,title", 1), encoding="utf-8")
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("id,title", "id,,title", 1), encoding="utf-8"
+    )
     result = run(arch)
     assert result.returncode == 1
     assert [(t, r) for t, r, _ in lines(result)] == [("risks.csv", "header")]
@@ -195,7 +205,9 @@ def test_empty_header_cell_fails(tmp_path):
 def test_repeated_header_cell_fails(tmp_path):
     arch = copy_set(tmp_path)
     path = table(arch, "risks.csv")
-    path.write_text(path.read_text(encoding="utf-8").replace("id,title", "id,title,title", 1), encoding="utf-8")
+    path.write_text(
+        path.read_text(encoding="utf-8").replace("id,title", "id,title,title", 1), encoding="utf-8"
+    )
     result = run(arch)
     assert result.returncode == 1
     assert lines(result) == [("risks.csv", "header", "title")]
@@ -211,16 +223,25 @@ def test_present_without_reader_fails(tmp_path):
 
 def test_appended_planned_without_change_fails(tmp_path):
     arch = copy_set(tmp_path)
-    append(arch, "drivers.csv", id="DR-8", **new_driver(status="planned", read_by="Maria Ionescu",
-                                                         read_on="2026-12-21"))
+    append(
+        arch,
+        "drivers.csv",
+        id="DR-8",
+        **new_driver(status="planned", read_by="Maria Ionescu", read_on="2026-12-21"),
+    )
     result = run(arch)
     assert result.returncode == 1
     assert lines(result) == [("drivers.csv", "DR-8", "realised_by")]
 
 
 def new_use_case(**cells) -> dict:
-    base = {"title": "A new use case", "status": "draft", "confirmation_strength": "checked",
-            "confirmation": "make test-new", "file": "architecture/use-cases/process-request/spec.md"}
+    base = {
+        "title": "A new use case",
+        "status": "draft",
+        "confirmation_strength": "checked",
+        "confirmation": "make test-new",
+        "file": "architecture/use-cases/process-request/spec.md",
+    }
     return {**base, **cells}
 
 
@@ -250,8 +271,12 @@ def test_refines_blue_target_fails(tmp_path):
 
 def test_second_present_row_fails(tmp_path):
     arch = copy_set(tmp_path)
-    append(arch, "drivers.csv", id="DR-7", **new_driver(status="present", read_by="Maria Ionescu",
-                                                         read_on="2026-12-21"))
+    append(
+        arch,
+        "drivers.csv",
+        id="DR-7",
+        **new_driver(status="present", read_by="Maria Ionescu", read_on="2026-12-21"),
+    )
     result = run(arch)
     assert result.returncode == 1
     assert lines(result) == [("drivers.csv", "DR-7", "id")]
@@ -302,8 +327,9 @@ def test_wrong_target_kind_fails(tmp_path):
 
 
 def test_one_schema_file():
-    listed = subprocess.run(["git", "ls-files", "*records.yaml"], cwd=ROOT, capture_output=True,
-                            text=True, check=True).stdout.split()
+    listed = subprocess.run(
+        ["git", "ls-files", "*records.yaml"], cwd=ROOT, capture_output=True, text=True, check=True
+    ).stdout.split()
     assert listed == ["quality/architecture-records/records.yaml"]
 
 
@@ -317,8 +343,12 @@ def test_reader_not_on_list_fails(tmp_path):
 
 def test_appended_row_unknown_reader_fails(tmp_path):
     arch = copy_set(tmp_path)
-    append(arch, "drivers.csv", id="DR-8", **new_driver(status="present", read_by="Nobody Listed",
-                                                         read_on="2026-12-21"))
+    append(
+        arch,
+        "drivers.csv",
+        id="DR-8",
+        **new_driver(status="present", read_by="Nobody Listed", read_on="2026-12-21"),
+    )
     result = run(arch)
     assert result.returncode == 1
     assert lines(result) == [("drivers.csv", "DR-8", "read_by")]
@@ -342,8 +372,11 @@ def test_no_readers_list_fails(tmp_path):
     found = lines(result)
     assert found and {field for _, _, field in found} == {"read_by"}
     rows_with_reader = sum(
-        1 for path in (arch / EXAMPLES).glob("*.csv")
-        for row in read_table(arch, path.name)[1] if row.get("read_by"))
+        1
+        for path in (arch / EXAMPLES).glob("*.csv")
+        for row in read_table(arch, path.name)[1]
+        if row.get("read_by")
+    )
     assert len(found) == rows_with_reader
 
 
@@ -386,9 +419,16 @@ def test_missing_linkml_exits_2():
 
 
 TEMPLATE = ROOT / "skills/project-setup/assets/templates/architecture"
-SHIPPED = ("drivers.csv", "decisions.csv", "nodes.csv", "components.csv",
-           "stakeholders.csv", "contracts.csv",
-           "risks.csv", "rules.csv")
+SHIPPED = (
+    "drivers.csv",
+    "decisions.csv",
+    "nodes.csv",
+    "components.csv",
+    "stakeholders.csv",
+    "contracts.csv",
+    "risks.csv",
+    "rules.csv",
+)
 
 
 def test_template_headers_match_schema():
@@ -403,10 +443,28 @@ def test_template_headers_match_schema():
 
 
 def test_standard_scaffold_architecture_passes_the_check(tmp_path):
-    subprocess.run(["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "orders",
-                    "-n", "Orders", "-a", "product", "--no-lock", "--no-infra", "--no-docs",
-                    "--target", str(tmp_path), "--skip-existing"],
-                   cwd=ROOT, check=True, capture_output=True, text=True)
+    subprocess.run(
+        [
+            "bash",
+            str(ROOT / "skills/project-setup/scripts/scaffold.sh"),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-infra",
+            "--no-docs",
+            "--target",
+            str(tmp_path),
+            "--skip-existing",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     result = run(tmp_path / "architecture")
     assert (result.returncode, result.stdout, result.stderr) == (0, "", "")
 
@@ -424,8 +482,12 @@ def open_project(tmp_path: Path) -> tuple[Path, Path]:
 
 
 def run_claimed(arch: Path, changes: Path) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), str(arch), str(SCHEMA), str(changes)],
-                          capture_output=True, text=True, check=False)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), str(arch), str(SCHEMA), str(changes)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def unclaimed(*records: tuple[str, str]) -> list[str]:
@@ -433,8 +495,12 @@ def unclaimed(*records: tuple[str, str]) -> list[str]:
 
 
 def all_of_add_rate_limit() -> list[str]:
-    return unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"), ("use-cases.csv", "UC-B1.2"),
-                     ("screens.csv", "SC-2"))
+    return unclaimed(
+        ("drivers.csv", "DR-2"),
+        ("drivers.csv", "DR-7"),
+        ("use-cases.csv", "UC-B1.2"),
+        ("screens.csv", "SC-2"),
+    )
 
 
 def archive(changes: Path, name: str) -> None:
@@ -444,7 +510,11 @@ def archive(changes: Path, name: str) -> None:
 
 def assert_claimed_failures(arch: Path, changes: Path, expected: list[str]) -> None:
     result = run_claimed(arch, changes)
-    assert (result.stdout.splitlines(), result.stderr, result.returncode) == (expected, "", 1 if expected else 0)
+    assert (result.stdout.splitlines(), result.stderr, result.returncode) == (
+        expected,
+        "",
+        1 if expected else 0,
+    )
 
 
 def test_planned_row_without_open_change_fails(tmp_path):
@@ -454,7 +524,9 @@ def test_planned_row_without_open_change_fails(tmp_path):
     append(arch, "drivers.csv", id="DR-8", realised_by="old-idea", **planned)
     append(arch, "drivers.csv", id="DR-9", realised_by="archive", **planned)
     (changes / "archive").mkdir()
-    assert_claimed_failures(arch, changes, unclaimed(("drivers.csv", "DR-8"), ("drivers.csv", "DR-9")))
+    assert_claimed_failures(
+        arch, changes, unclaimed(("drivers.csv", "DR-8"), ("drivers.csv", "DR-9"))
+    )
 
 
 def test_reclaimed_row_fails(tmp_path):
@@ -466,9 +538,13 @@ def test_reclaimed_row_fails(tmp_path):
 def test_replaced_table_fails(tmp_path):
     arch, changes = open_project(tmp_path)
     header, rows = read_table(arch, "drivers.csv")
-    pasted = [{**row, "realised_by": "old-idea"} if row["status"] == "planned" else row for row in rows]
+    pasted = [
+        {**row, "realised_by": "old-idea"} if row["status"] == "planned" else row for row in rows
+    ]
     write_table(arch, "drivers.csv", header, pasted)
-    assert_claimed_failures(arch, changes, unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7")))
+    assert_claimed_failures(
+        arch, changes, unclaimed(("drivers.csv", "DR-2"), ("drivers.csv", "DR-7"))
+    )
 
 
 def test_cut_change_fails(tmp_path):
@@ -486,8 +562,12 @@ def test_archived_without_flip_fails(tmp_path):
 def test_flip_then_check_passes(tmp_path):
     arch, changes = open_project(tmp_path)
     archive(changes, "add-rate-limit")
-    subprocess.run([sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
-                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        [sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     assert_claimed_failures(arch, changes, [])
 
 
@@ -502,9 +582,18 @@ def test_claimed_rule_needs_the_folder(tmp_path):
 
 
 def screen(record: str = "SC-1", **cells) -> dict:
-    return {"id": record, "title": "The request list", "status": "draft", "realised_by": "", "read_by": "",
-            "read_on": "", "confirmation_strength": "reviewed", "confirmation": "The user read the screen.",
-            "serves": "UC-W1", **cells}
+    return {
+        "id": record,
+        "title": "The request list",
+        "status": "draft",
+        "realised_by": "",
+        "read_by": "",
+        "read_on": "",
+        "confirmation_strength": "reviewed",
+        "confirmation": "The user read the screen.",
+        "serves": "UC-W1",
+        **cells,
+    }
 
 
 def with_screens(tmp_path: Path, *rows: dict) -> Path:
@@ -529,11 +618,15 @@ def test_screen_unknown_use_case_fails(tmp_path):
 
 @pytest.mark.parametrize("cell", ["", "   "], ids=["empty", "spaces"])
 def test_screen_without_use_case_fails(tmp_path, cell):
-    assert_fails(with_screens(tmp_path, screen("SC-3", serves=cell)), ("screens.csv", "SC-3", "serves"))
+    assert_fails(
+        with_screens(tmp_path, screen("SC-3", serves=cell)), ("screens.csv", "SC-3", "serves")
+    )
 
 
 def test_screen_scenario_id_fails(tmp_path):
-    assert_fails(with_screens(tmp_path, screen(serves="UC-W1.S2")), ("screens.csv", "SC-1", "serves"))
+    assert_fails(
+        with_screens(tmp_path, screen(serves="UC-W1.S2")), ("screens.csv", "SC-1", "serves")
+    )
 
 
 def test_screen_missing_use_case_table_fails(tmp_path):
@@ -553,8 +646,13 @@ def test_screen_deleted_use_case_fails(tmp_path):
 
 
 def new_row(record: str, **cells) -> dict:
-    base = {"id": record, "title": "A new row", "status": "draft", "confirmation_strength": "checked",
-            "confirmation": "make test-new"}
+    base = {
+        "id": record,
+        "title": "A new row",
+        "status": "draft",
+        "confirmation_strength": "checked",
+        "confirmation": "make test-new",
+    }
     return {**base, **cells}
 
 
@@ -590,8 +688,11 @@ NEW_RELATIONS = [
 ]
 
 
-@pytest.mark.parametrize(("name", "record", "slot", "carried", "missing"), NEW_RELATIONS,
-                         ids=[case[2] for case in NEW_RELATIONS])
+@pytest.mark.parametrize(
+    ("name", "record", "slot", "carried", "missing"),
+    NEW_RELATIONS,
+    ids=[case[2] for case in NEW_RELATIONS],
+)
 def test_new_relation_dangling_fails(tmp_path, name, record, slot, carried, missing):
     arch = with_targets(tmp_path)
     change(arch, name, record, **{slot: carried})
@@ -620,7 +721,9 @@ BLANK_CELLS = [
 ]
 
 
-@pytest.mark.parametrize(("name", "row", "field"), BLANK_CELLS, ids=[case[2] for case in BLANK_CELLS])
+@pytest.mark.parametrize(
+    ("name", "row", "field"), BLANK_CELLS, ids=[case[2] for case in BLANK_CELLS]
+)
 def test_blank_cell_fails(tmp_path, name, row, field):
     arch = copy_set(tmp_path)
     write_rows(arch, name, {**row, field: "filled"})
@@ -640,8 +743,14 @@ def test_risk_kind_fails(tmp_path):
 
 
 # cells that put a row at each status the risk rule binds
-BOUND_STATUS = {"present": {"status": "present", "read_by": "Maria Ionescu", "read_on": "2026-12-21"}}
-BOUND_STATUS["planned"] = {**BOUND_STATUS["present"], "status": "planned", "realised_by": "add-rate-limit"}
+BOUND_STATUS = {
+    "present": {"status": "present", "read_by": "Maria Ionescu", "read_on": "2026-12-21"}
+}
+BOUND_STATUS["planned"] = {
+    **BOUND_STATUS["present"],
+    "status": "planned",
+    "realised_by": "add-rate-limit",
+}
 
 
 @pytest.mark.parametrize("status", BOUND_STATUS)
@@ -662,18 +771,32 @@ def test_draft_risk_needs_neither(tmp_path):
 
 def test_appended_risk_without_priority_fails(tmp_path):
     arch = copy_set(tmp_path)
-    append(arch, "risks.csv", **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]))
+    append(
+        arch,
+        "risks.csv",
+        **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]),
+    )
     assert_fails(arch, ("risks.csv", "RK-2", "priority"))
 
 
 def test_appended_risks_without_priority_fail(tmp_path):
     arch = copy_set(tmp_path)
-    append(arch, "risks.csv", **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]))
-    append(arch, "risks.csv", **new_row("RK-3", kind="threat", measure="Accepted", **BOUND_STATUS["planned"]))
+    append(
+        arch,
+        "risks.csv",
+        **new_row("RK-2", kind="debt", measure="Accepted", **BOUND_STATUS["present"]),
+    )
+    append(
+        arch,
+        "risks.csv",
+        **new_row("RK-3", kind="threat", measure="Accepted", **BOUND_STATUS["planned"]),
+    )
     assert_fails(arch, ("risks.csv", "RK-2", "priority"), ("risks.csv", "RK-3", "priority"))
 
 
-@pytest.mark.parametrize(("status", "fields"), [("present", ["kind", "measure", "priority"]), ("draft", ["kind"])])
+@pytest.mark.parametrize(
+    ("status", "fields"), [("present", ["kind", "measure", "priority"]), ("draft", ["kind"])]
+)
 def test_old_risk_table_fails(tmp_path, status, fields):
     arch = copy_set(tmp_path)
     write_rows(arch, "risks.csv", new_row("RK-1", **{**BOUND_STATUS["present"], "status": status}))
@@ -699,7 +822,10 @@ def test_stakeholder_needs_no_expectation(tmp_path):
     assert_fails(arch, ("stakeholders.csv", "SH-1", "title"))
 
 
-BAD_IDS = [("nodes.csv", new_row("N-1", environment="production")), ("stakeholders.csv", new_row("S-1"))]
+BAD_IDS = [
+    ("nodes.csv", new_row("N-1", environment="production")),
+    ("stakeholders.csv", new_row("S-1")),
+]
 
 
 @pytest.mark.parametrize(("name", "row"), BAD_IDS, ids=[case[1]["id"] for case in BAD_IDS])
@@ -725,7 +851,9 @@ RISK_LINKS = [
 ]
 
 
-@pytest.mark.parametrize(("slot", "allowed", "refused"), RISK_LINKS, ids=[case[0] for case in RISK_LINKS])
+@pytest.mark.parametrize(
+    ("slot", "allowed", "refused"), RISK_LINKS, ids=[case[0] for case in RISK_LINKS]
+)
 def test_risk_link_to_wrong_kind_fails(tmp_path, slot, allowed, refused):
     arch = copy_set(tmp_path)
     change(arch, "risks.csv", "RK-1", **{slot: allowed})
@@ -809,8 +937,12 @@ def test_flip_without_file(tmp_path):
     append_row(arch, "contracts.csv", "CT-2", "contracts/new-api.yaml", **planned())
     assert_claimed_failures(arch, changes, [])
     archive(changes, "add-rate-limit")
-    subprocess.run([sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
-                   check=True, capture_output=True, text=True)
+    subprocess.run(
+        [sys.executable, str(FLIP), "add-rate-limit", str(arch / EXAMPLES), str(changes)],
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     result = run_claimed(arch, changes)
     assert (lines(result), result.returncode) == ([("contracts.csv", "CT-2", "file")], 1)
 

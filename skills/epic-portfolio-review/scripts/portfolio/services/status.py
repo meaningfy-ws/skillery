@@ -1,4 +1,5 @@
 """Checks of a change's status text against its own files: PF-1 (header behind the facts)."""
+
 import re
 
 from portfolio.models import Flag, Skip, Unavailable
@@ -41,18 +42,28 @@ def pf1(spine, history, roadmap):
         found = _phrase_line(spine.header(change)) if run and _passed(run.text) else None
         if found:
             phrase, line = found
-            flags.append(Flag("PF-1", change, f"{line.where}; {run.where}",
-                              f"header says “{' '.join(phrase.split())}”; gate log: {run.text}"))
+            flags.append(
+                Flag(
+                    "PF-1",
+                    change,
+                    f"{line.where}; {run.where}",
+                    f"header says “{' '.join(phrase.split())}”; gate log: {run.text}",
+                )
+            )
     return flags
 
 
-_TASK_TOKEN = re.compile(r"(?<![\d.])(\d+\.\d+[a-z]?)(?!\w|\.\d)")  # 3.0a is its own task, 4.2.1 is no task
+_TASK_TOKEN = re.compile(
+    r"(?<![\d.])(\d+\.\d+[a-z]?)(?!\w|\.\d)"
+)  # 3.0a is its own task, 4.2.1 is no task
 
 
 def pf6(spine, history, roadmap):
     """A folder under `changes/` without a `proposal.md` (D-7)."""
-    return [Flag("PF-6", name, f"openspec/changes/{name}/", "folder has no proposal.md")
-            for name in spine.folders_without_proposal()]
+    return [
+        Flag("PF-6", name, f"openspec/changes/{name}/", "folder has no proposal.md")
+        for name in spine.folders_without_proposal()
+    ]
 
 
 def pf8(spine, history, roadmap):
@@ -63,13 +74,19 @@ def pf8(spine, history, roadmap):
         for line in spine.handover_next(change):
             for task in dict.fromkeys(_TASK_TOKEN.findall(line.text)):
                 if ticks.get(task):
-                    flags.append(Flag("PF-8", change, line.where, f"hand-over Next names ticked task {task}"))
+                    flags.append(
+                        Flag("PF-8", change, line.where, f"hand-over Next names ticked task {task}")
+                    )
     return flags
 
 
 def _last_task_line(spine, change, task):
     pattern = re.compile(rf"^\s*-\s+\[[xX]\]\s*{re.escape(task)}\b")
-    found = [line for line in spine.scope_text(change) if line.path.endswith("/tasks.md") and pattern.match(line.text)]
+    found = [
+        line
+        for line in spine.scope_text(change)
+        if line.path.endswith("/tasks.md") and pattern.match(line.text)
+    ]
     return found[-1].where if found else f"openspec/changes/{change}/tasks.md"
 
 
@@ -79,13 +96,25 @@ def pf2(spine, history, roadmap):
     for change in spine.changes():
         ticks = spine.ticks(change)
         if ticks and all(ticks.values()):
-            flags.append(Flag("PF-2", change, _last_task_line(spine, change, list(ticks)[-1]),
-                              f"all {len(ticks)} tasks ticked; the change is still open"))
+            flags.append(
+                Flag(
+                    "PF-2",
+                    change,
+                    _last_task_line(spine, change, list(ticks)[-1]),
+                    f"all {len(ticks)} tasks ticked; the change is still open",
+                )
+            )
         elif commit_half and not any(ticks.values()):
             try:
-                flags += [Flag("PF-2", change, f"{c.hash} {c.path}",
-                               f"no task ticked; commit {c.hash} (Refs) touched {c.path}")
-                          for c in history.trace_commits(change)]
+                flags += [
+                    Flag(
+                        "PF-2",
+                        change,
+                        f"{c.hash} {c.path}",
+                        f"no task ticked; commit {c.hash} (Refs) touched {c.path}",
+                    )
+                    for c in history.trace_commits(change)
+                ]
             except Unavailable as gone:  # the tasks half still ran
                 commit_half = False
                 flags.append(Skip("PF-2", f"commit half: {gone.reason}"))

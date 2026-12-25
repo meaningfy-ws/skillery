@@ -1,4 +1,5 @@
 """The role inventory check (D-6, D-7, INV-1) and the appetite reader (D-9) of tools/repo_lint."""
+
 import copy
 import json
 import random
@@ -16,8 +17,15 @@ INVENTORY_FILE = "skills/guardrails/assets/role-inventory.json"
 
 
 def _row(model, agents, tools=None, **extra) -> dict:
-    row = {"model": model, "agents": agents, "played_by": [], "spawn": "named",
-           "bypass": [], "deny_commands": [], **extra}
+    row = {
+        "model": model,
+        "agents": agents,
+        "played_by": [],
+        "spawn": "named",
+        "bypass": [],
+        "deny_commands": [],
+        **extra,
+    }
     if tools is not None:
         row["tools"] = {"allow": tools}
     return row
@@ -27,25 +35,43 @@ INVENTORY = {
     "bundles": ["meaningfy-core"],
     "modes": {"spawn-model": "warn", "sandbox-bypass": "warn"},
     "command_families": {"git-write": ["git add"], "test-run": ["pytest"]},
-    "every_subagent": {"deny_commands": [{"id": "kill-by-pattern", "match": ["pkill -f"], "message": "kill the pid"}]},
+    "every_subagent": {
+        "deny_commands": [
+            {"id": "kill-by-pattern", "match": ["pkill -f"], "message": "kill the pid"}
+        ]
+    },
     "roles": {
-        "builder": _row("sonnet", ["implementer", "implementer-two"], ["Read", "Edit", "mcp__serena__*"],
-                        effort="medium", bypass=["git-write", "test-run"]),
+        "builder": _row(
+            "sonnet",
+            ["implementer", "implementer-two"],
+            ["Read", "Edit", "mcp__serena__*"],
+            effort="medium",
+            bypass=["git-write", "test-run"],
+        ),
         "lead": _row("opus", ["team-lead"], ["Read", "Agent"]),
         "explorer": _row("haiku", ["scout"], ["Read"]),
     },
-    "activities": [{"activity": "Read a file", "agents": ["lead"], "use": "`Read`", "fallback": "none"}],
+    "activities": [
+        {"activity": "Read a file", "agents": ["lead"], "use": "`Read`", "fallback": "none"}
+    ],
 }
 
 
 def _inventory(root: Path, inv: dict | None = None, raw: str | None = None) -> None:
     (root / "skills" / "guardrails" / "assets").mkdir(parents=True, exist_ok=True)
     (root / INVENTORY_FILE).write_text(
-        raw if raw is not None else json.dumps(INVENTORY if inv is None else inv), encoding="utf-8")
+        raw if raw is not None else json.dumps(INVENTORY if inv is None else inv), encoding="utf-8"
+    )
 
 
-def _agent(root: Path, name: str, model: str | None, role: object = None, effort: str | None = None,
-           tools: list | None = None) -> None:
+def _agent(
+    root: Path,
+    name: str,
+    model: str | None,
+    role: object = None,
+    effort: str | None = None,
+    tools: list | None = None,
+) -> None:
     fm: dict = {"name": name, "description": "x"}
     if model:
         fm["model"] = model
@@ -57,14 +83,28 @@ def _agent(root: Path, name: str, model: str | None, role: object = None, effort
         fm["metadata"] = {"role": role}
     (root / "agents").mkdir(exist_ok=True)
     (root / "agents" / f"{name}.md").write_text(
-        f"---\n{yaml.safe_dump(fm, sort_keys=False)}---\nbody\n", encoding="utf-8")
+        f"---\n{yaml.safe_dump(fm, sort_keys=False)}---\nbody\n", encoding="utf-8"
+    )
 
 
 def _fleet(root: Path) -> None:
     """One conforming agent per inventory row."""
     _inventory(root)
-    _agent(root, "implementer", "sonnet", "builder", "medium", ["Read", "Edit", "mcp__serena__find_symbol"])
-    _agent(root, "team-lead", "opus", "lead", tools=["Read", "Agent(checker, meaningfy-building:checker)"])
+    _agent(
+        root,
+        "implementer",
+        "sonnet",
+        "builder",
+        "medium",
+        ["Read", "Edit", "mcp__serena__find_symbol"],
+    )
+    _agent(
+        root,
+        "team-lead",
+        "opus",
+        "lead",
+        tools=["Read", "Agent(checker, meaningfy-building:checker)"],
+    )
     _agent(root, "scout", "haiku", "explorer", tools=["Read"])
 
 
@@ -103,7 +143,9 @@ def test_missing_role_is_an_error(tmp_path):
 
 def test_the_inventory_check_is_registered_and_the_matrix_check_is_gone():
     assert lint.role_inventory in lint.ALL_CHECKS
-    assert not hasattr(lint, "agent_model_matrix") and not hasattr(lint, "agent_model_matrix_report")
+    assert not hasattr(lint, "agent_model_matrix") and not hasattr(
+        lint, "agent_model_matrix_report"
+    )
 
 
 def test_role_as_a_list_is_an_error_not_a_crash(tmp_path):
@@ -182,8 +224,16 @@ def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
 def test_shipped_inventory_gives_the_eight_reasons_of_d7():
     rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
     reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
-    assert set(reasons) == {"fixer", "reviewer-merged", "gap-check", "spec-delta",
-                            "explorer", "general", "utility", "fork"}
+    assert set(reasons) == {
+        "fixer",
+        "reviewer-merged",
+        "gap-check",
+        "spec-delta",
+        "explorer",
+        "general",
+        "utility",
+        "fork",
+    }
     assert reasons["fixer"] == "played by implementer: same card and tools"
     assert reasons["gap-check"] == "run inline by the planner"
     assert all(isinstance(v, str) and v for v in reasons.values())
@@ -197,23 +247,38 @@ def test_agent_in_no_row_is_an_error(tmp_path):
 
 
 # ---------------------------------------------------- schema of the file (T-1 keys)
-@pytest.mark.parametrize("edit, needle", [
-    (lambda i: i.update(surprise=1), "surprise"),
-    (lambda i: i["roles"]["lead"].update(surprise=1), "surprise"),
-    (lambda i: i["roles"]["lead"].pop("spawn"), "spawn"),
-    (lambda i: i["roles"]["lead"].pop("bypass"), "bypass"),
-    (lambda i: i["roles"]["lead"].update(effort="turbo"), "turbo"),
-    (lambda i: i["roles"]["lead"].update(spawn="whim"), "whim"),
-    (lambda i: i["roles"]["lead"].update(bypass=["nuke"]), "nuke"),
-    (lambda i: i["roles"]["lead"].update(model="gpt-5"), "gpt-5"),
-    (lambda i: i["modes"].update({"spawn-model": "maybe"}), "maybe"),
-    (lambda i: i["roles"]["lead"].update(deny_commands=[{"id": "kill-by-pattern", "match": ["x"], "message": "m"}]),
-     "kill-by-pattern"),
-    (lambda i: i["roles"]["lead"].update(deny_commands=[{"id": "a", "match": "x", "message": "m"}]), "match"),
-    (lambda i: i["roles"]["lead"].update(deny_commands=[{"id": "a", "match": ["x"]}]), "message"),
-    (lambda i: i["activities"][0].pop("fallback"), "fallback"),
-    (lambda i: i["bundles"].append("meaningfy-extra"), "meaningfy-extra"),
-])
+@pytest.mark.parametrize(
+    "edit, needle",
+    [
+        (lambda i: i.update(surprise=1), "surprise"),
+        (lambda i: i["roles"]["lead"].update(surprise=1), "surprise"),
+        (lambda i: i["roles"]["lead"].pop("spawn"), "spawn"),
+        (lambda i: i["roles"]["lead"].pop("bypass"), "bypass"),
+        (lambda i: i["roles"]["lead"].update(effort="turbo"), "turbo"),
+        (lambda i: i["roles"]["lead"].update(spawn="whim"), "whim"),
+        (lambda i: i["roles"]["lead"].update(bypass=["nuke"]), "nuke"),
+        (lambda i: i["roles"]["lead"].update(model="gpt-5"), "gpt-5"),
+        (lambda i: i["modes"].update({"spawn-model": "maybe"}), "maybe"),
+        (
+            lambda i: i["roles"]["lead"].update(
+                deny_commands=[{"id": "kill-by-pattern", "match": ["x"], "message": "m"}]
+            ),
+            "kill-by-pattern",
+        ),
+        (
+            lambda i: i["roles"]["lead"].update(
+                deny_commands=[{"id": "a", "match": "x", "message": "m"}]
+            ),
+            "match",
+        ),
+        (
+            lambda i: i["roles"]["lead"].update(deny_commands=[{"id": "a", "match": ["x"]}]),
+            "message",
+        ),
+        (lambda i: i["activities"][0].pop("fallback"), "fallback"),
+        (lambda i: i["bundles"].append("meaningfy-extra"), "meaningfy-extra"),
+    ],
+)
 def test_schema_error_names_the_offending_key_or_value(tmp_path, monkeypatch, edit, needle):
     monkeypatch.setattr(lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
     _fleet(tmp_path)
@@ -225,7 +290,9 @@ def test_schema_error_names_the_offending_key_or_value(tmp_path, monkeypatch, ed
 
 
 def test_bundles_missing_from_the_file_are_an_error(tmp_path, monkeypatch):
-    monkeypatch.setattr(lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}, {"name": "meaningfy-more"}])
+    monkeypatch.setattr(
+        lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}, {"name": "meaningfy-more"}]
+    )
     _fleet(tmp_path)
     assert any("meaningfy-more" in e for e in lint.role_inventory(tmp_path))
 
@@ -235,8 +302,12 @@ def test_another_change_adding_a_deny_entry_passes(tmp_path, monkeypatch):
     monkeypatch.setattr(lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
     _fleet(tmp_path)
     inv = _changed()
-    inv["every_subagent"]["deny_commands"].append({"id": "no-rm-rf", "match": ["rm -rf"], "message": "do not"})
-    inv["roles"]["builder"]["deny_commands"] = [{"id": "no-force-push", "match": ["git push --force"], "message": "no"}]
+    inv["every_subagent"]["deny_commands"].append(
+        {"id": "no-rm-rf", "match": ["rm -rf"], "message": "do not"}
+    )
+    inv["roles"]["builder"]["deny_commands"] = [
+        {"id": "no-force-push", "match": ["git push --force"], "message": "no"}
+    ]
     _inventory(tmp_path, inv)
     assert lint.role_inventory(tmp_path) == []
 
@@ -247,7 +318,12 @@ def test_name_in_two_agents_lists_is_an_error_naming_both_rows(tmp_path):
     inv = _changed(lead={"agents": ["team-lead", "implementer"]})
     _inventory(tmp_path, inv)
     errors = [e for e in lint.role_inventory(tmp_path) if "INV-1" in e]
-    assert len(errors) == 1 and "implementer" in errors[0] and "builder" in errors[0] and "lead" in errors[0]
+    assert (
+        len(errors) == 1
+        and "implementer" in errors[0]
+        and "builder" in errors[0]
+        and "lead" in errors[0]
+    )
 
 
 def test_played_by_does_not_count_for_inv_1(tmp_path):
@@ -273,8 +349,10 @@ def test_inv_1_holds_as_a_property_over_generated_inventories(tmp_path):
     (tmp_path / "agents").mkdir()
     for case in range(200):
         inv = copy.deepcopy(INVENTORY)
-        inv["roles"] = {f"role-{r}": _row("sonnet", rng.sample(names, rng.randint(0, 3)), played_by=[])
-                        for r in range(rng.randint(1, 4))}
+        inv["roles"] = {
+            f"role-{r}": _row("sonnet", rng.sample(names, rng.randint(0, 3)), played_by=[])
+            for r in range(rng.randint(1, 4))
+        }
         _inventory(tmp_path, inv)
         flagged = any("INV-1" in e for e in lint.role_inventory(tmp_path))
         assert flagged == _duplicates(inv), (case, inv["roles"])
@@ -284,13 +362,20 @@ def test_agent_whose_role_is_not_its_row_names_both(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer", "sonnet", "lead", "medium", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "implementer" in errors[0] and "lead" in errors[0] and "builder" in errors[0]
+    assert (
+        len(errors) == 1
+        and "implementer" in errors[0]
+        and "lead" in errors[0]
+        and "builder" in errors[0]
+    )
 
 
 def test_tool_outside_the_row_names_agent_role_and_tool(tmp_path):
     _fleet(tmp_path)
     inv = _changed()
-    inv["roles"]["checker"] = _row("sonnet", ["checker"], ["Read", "Grep", "Glob", "Bash"], effort="low")
+    inv["roles"]["checker"] = _row(
+        "sonnet", ["checker"], ["Read", "Grep", "Glob", "Bash"], effort="low"
+    )
     _inventory(tmp_path, inv)
     _agent(tmp_path, "checker", "sonnet", "checker", "low", ["Read", "Write"])
     errors = lint.role_inventory(tmp_path)
@@ -302,12 +387,18 @@ def test_agent_without_a_tools_list_breaks_the_row_ceiling(tmp_path):
     """D-7: no `tools:` key inherits every session tool, so `tools.allow` would no longer be a ceiling."""
     _fleet(tmp_path)
     inv = _changed()
-    inv["roles"]["checker"] = _row("sonnet", ["checker"], ["Read", "Grep", "Glob", "Bash"], effort="low")
+    inv["roles"]["checker"] = _row(
+        "sonnet", ["checker"], ["Read", "Grep", "Glob", "Bash"], effort="low"
+    )
     _inventory(tmp_path, inv)
     _agent(tmp_path, "checker", "sonnet", "checker", "low")
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1
-    assert "agents/checker.md" in errors[0] and "'checker'" in errors[0] and "role 'checker'" in errors[0]
+    assert (
+        "agents/checker.md" in errors[0]
+        and "'checker'" in errors[0]
+        and "role 'checker'" in errors[0]
+    )
     assert "no `tools` list" in errors[0]
 
 
@@ -320,7 +411,12 @@ def test_effort_that_differs_names_agent_and_expected_effort(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer", "sonnet", "builder", "low", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "implementer" in errors[0] and "medium" in errors[0] and "low" in errors[0]
+    assert (
+        len(errors) == 1
+        and "implementer" in errors[0]
+        and "medium" in errors[0]
+        and "low" in errors[0]
+    )
 
 
 def test_effort_on_the_agent_only_is_a_difference(tmp_path):
@@ -339,7 +435,9 @@ def test_effort_absent_on_both_sides_agrees(tmp_path):
 def test_agents_outside_the_catalogue_are_not_checked(tmp_path):
     _fleet(tmp_path)
     (tmp_path / "skills" / "x" / "agents").mkdir(parents=True)
-    (tmp_path / "skills" / "x" / "agents" / "other.md").write_text("---\nname: other\n---\n", encoding="utf-8")
+    (tmp_path / "skills" / "x" / "agents" / "other.md").write_text(
+        "---\nname: other\n---\n", encoding="utf-8"
+    )
     assert lint.role_inventory(tmp_path) == []
 
 
@@ -355,16 +453,19 @@ def _appetite(text: str):
     return lint._appetite_of(text, NAMES)
 
 
-@pytest.mark.parametrize("line,expected", [
-    ("LARGE.", "LARGE"),
-    ("`LARGE`", "LARGE"),
-    ("**LARGE**", "LARGE"),
-    ("VERY LARGE", "VERY LARGE"),
-    ("LARGE, in two stages", "LARGE"),
-    ("HUGE", "HUGE"),
-    ("Large", None),
-    ("SMALLER", None),
-])
+@pytest.mark.parametrize(
+    "line,expected",
+    [
+        ("LARGE.", "LARGE"),
+        ("`LARGE`", "LARGE"),
+        ("**LARGE**", "LARGE"),
+        ("VERY LARGE", "VERY LARGE"),
+        ("LARGE, in two stages", "LARGE"),
+        ("HUGE", "HUGE"),
+        ("Large", None),
+        ("SMALLER", None),
+    ],
+)
 def test_appetite_line_forms(line, expected):
     """probe of D-9: the appetite line forms the navigator reads."""
     assert _appetite(f"# E\n\n## Appetite\n\n{line}\n\n## Why\n\nx\n") == expected

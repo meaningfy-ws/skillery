@@ -2,6 +2,7 @@
 
 Each test asserts what D-7 or a scenario requires. A failing test is a finding, not a mistake.
 """
+
 import pytest
 
 from tests.test_test_strategy import (
@@ -25,6 +26,7 @@ def _matrix(**overrides):
 
 
 # --- inventory coverage ---------------------------------------------------------------------------
+
 
 def test_question_rows_ignore_header_and_separator():
     assert question_rows("| Question | Check |\n|---|---|\n|:--:|:--:|") == set()
@@ -59,7 +61,10 @@ def test_family_with_empty_text_misses_all_six_questions():
 def test_one_missing_question_does_not_hide_another_family():
     rows = "\n".join(f"| {q} | CHK-1 | s |" for q in QUESTIONS if q != "CLR")
     errors = coverage_errors("CHK-1", _matrix(ui=rows, devops=rows))
-    assert sorted(errors) == ["devops.md has no row for question CLR", "ui.md has no row for question CLR"]
+    assert sorted(errors) == [
+        "devops.md has no row for question CLR",
+        "ui.md has no row for question CLR",
+    ]
 
 
 def test_missing_inventory_reports_only_itself():
@@ -67,7 +72,9 @@ def test_missing_inventory_reports_only_itself():
 
 
 def test_missing_cross_cutting_file_is_reported():
-    assert coverage_errors("CHK-1", _matrix(cross_cutting=None)) == ["references/cross-cutting.md is missing"]
+    assert coverage_errors("CHK-1", _matrix(cross_cutting=None)) == [
+        "references/cross-cutting.md is missing"
+    ]
 
 
 def test_cross_cutting_citing_an_undefined_id_fails():
@@ -83,7 +90,9 @@ def test_cross_cutting_alone_may_cite_an_id():
 
 
 def test_undefined_id_cited_by_two_files_names_both():
-    errors = coverage_errors("CHK-1", _matrix(ui=ROWS + "\n| VAL | CHK-9 |", devops=ROWS + "\n| VAL | CHK-9 |"))
+    errors = coverage_errors(
+        "CHK-1", _matrix(ui=ROWS + "\n| VAL | CHK-9 |", devops=ROWS + "\n| VAL | CHK-9 |")
+    )
     assert sorted(errors) == [
         "devops.md cites CHK-9, which inventory.md does not define",
         "ui.md cites CHK-9, which inventory.md does not define",
@@ -120,9 +129,12 @@ def test_empty_inventory_flags_every_cited_id():
 
 # --- one home per fact: vv-definition ---------------------------------------------------------------
 
+
 @pytest.mark.parametrize("line", ["VERIFICATION ASKS x", "Validation Asks x", "validation asks x"])
 def test_vv_is_case_insensitive(line):
-    assert one_home_errors("a/SKILL.md", [line]) == ["a/SKILL.md:1: vv-definition outside test-strategy/SKILL.md"]
+    assert one_home_errors("a/SKILL.md", [line]) == [
+        "a/SKILL.md:1: vv-definition outside test-strategy/SKILL.md"
+    ]
 
 
 def test_vv_allowed_only_in_the_exact_skill_file():
@@ -151,6 +163,7 @@ def test_empty_file_has_no_errors():
 
 # --- one home per fact: test-data -------------------------------------------------------------------
 
+
 def test_polyfactory_case_insensitive_in_prose():
     assert one_home_errors("a.md", ["Use PolyFactory"]) != []
     assert one_home_errors(CHECKLIST, ["Use PolyFactory"]) == []
@@ -158,11 +171,21 @@ def test_polyfactory_case_insensitive_in_prose():
 
 def test_polyfactory_in_a_dependency_file_on_a_prose_line_fails():
     # D-7: allowed there only on a dependency line (a version pin or the name pytest)
-    assert one_home_errors("project-setup/references/decisions.md", ["polyfactory builds test objects nicely."]) != []
+    assert (
+        one_home_errors(
+            "project-setup/references/decisions.md", ["polyfactory builds test objects nicely."]
+        )
+        != []
+    )
 
 
 def test_polyfactory_in_the_template_on_a_pin_line_passes():
-    assert one_home_errors("project-setup/assets/templates/root/pyproject.toml.tmpl", ['"polyfactory==3.3.0",']) == []
+    assert (
+        one_home_errors(
+            "project-setup/assets/templates/root/pyproject.toml.tmpl", ['"polyfactory==3.3.0",']
+        )
+        == []
+    )
 
 
 def test_polyfactory_pointer_line_must_name_the_checklist():
@@ -181,12 +204,23 @@ def test_checklist_path_is_exact():
 
 # --- one home per fact: tdd-loop ---------------------------------------------------------------------
 
-@pytest.mark.parametrize("line", [
-    "RED → GREEN → REFACTOR", "red-green", "Red/Green", "red, green, refactor", "red -> green",
-    "RED  GREEN", "red:green",
-])
+
+@pytest.mark.parametrize(
+    "line",
+    [
+        "RED → GREEN → REFACTOR",
+        "red-green",
+        "Red/Green",
+        "red, green, refactor",
+        "red -> green",
+        "RED  GREEN",
+        "red:green",
+    ],
+)
 def test_tdd_forms_are_caught(line):
-    assert one_home_errors("a.md", [line]) == ["a.md:1: tdd-loop on a line not naming test-driven-development"]
+    assert one_home_errors("a.md", [line]) == [
+        "a.md:1: tdd-loop on a line not naming test-driven-development"
+    ]
 
 
 def test_green_then_red_is_not_the_loop():
@@ -214,6 +248,7 @@ def test_tdd_allowed_in_the_checklist_does_not_excuse_the_loop():
 
 # --- scan_skills -------------------------------------------------------------------------------------
 
+
 def _tree(tmp_path, files):
     for rel, content in files.items():
         p = tmp_path / rel
@@ -222,10 +257,13 @@ def _tree(tmp_path, files):
 
 
 def test_scan_reads_tmpl_and_json_files_and_posix_paths(tmp_path):
-    _tree(tmp_path, {
-        "a/b/x.tmpl": "ok\nverification asks\n",
-        "a/y.json": '{"k": "use polyfactory"}',
-    })
+    _tree(
+        tmp_path,
+        {
+            "a/b/x.tmpl": "ok\nverification asks\n",
+            "a/y.json": '{"k": "use polyfactory"}',
+        },
+    )
     assert scan_skills(tmp_path) == [
         "a/b/x.tmpl:2: vv-definition outside test-strategy/SKILL.md",
         "a/y.json:1: test-data rule (polyfactory) outside its home",
@@ -234,7 +272,9 @@ def test_scan_reads_tmpl_and_json_files_and_posix_paths(tmp_path):
 
 def test_scan_handles_crlf(tmp_path):
     _tree(tmp_path, {"a.md": "ok\r\nred-green\r\n"})
-    assert scan_skills(tmp_path) == ["a.md:2: tdd-loop on a line not naming test-driven-development"]
+    assert scan_skills(tmp_path) == [
+        "a.md:2: tdd-loop on a line not naming test-driven-development"
+    ]
 
 
 def test_scan_handles_a_utf8_bom(tmp_path):
