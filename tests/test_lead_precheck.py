@@ -369,6 +369,14 @@ def test_an_eligible_plan_pr_is_printed_before_a_ready_item(world):
     assert world.run("--peek")[:2] == (0, "p plan 5 plan")
 
 
+def test_a_plan_pr_gated_by_its_gap_check_is_eligible(world):
+    gate = "- run 1, 2026-01-01, 8.7/10, fail\n- run 1, 2026-01-01, gap check of 8.7/10: 4 of 4 gaps closed, pass\n"
+    world.base(["a"], {})
+    world.pull(5, "p", plan_files(gate=gate), ids=["a", "p"])
+    world.set_gh(prs=[pr(5, "p")])
+    assert world.run("--peek")[:2] == (0, "p plan 5 plan")
+
+
 def test_a_plan_pr_is_not_counted_by_max_live(world):
     world.base(["a"], epic_files("a"))
     world.pull(5, "p", plan_files(), ids=["a", "p"])
@@ -386,6 +394,8 @@ def test_a_plan_pr_is_not_counted_by_max_live(world):
     ("no design", {}, {"drop": "design.md"}),
     ("no tasks", {}, {"drop": "tasks.md"}),
     ("gate fails", {}, {"gate": "- run 1, 2026-01-01: 6.0/10 fail\n"}),
+    ("gap check fails", {}, {"gate": "- run 1, 2026-01-01, 8.7/10, fail\n"
+                                     "- run 1, 2026-01-01, gap check of 8.7/10: 3 of 4 gaps closed, fail\n"}),
     ("no gate log", {}, {"drop": "evidence/clarity-gate.md"}),
     ("no decisions log", {}, {"drop": "evidence/decisions-log.md"}),
     ("closing round not answered", {}, {"decisions": "2026-01-01 · D-1 · x\n"}),

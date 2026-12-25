@@ -112,8 +112,11 @@ explore  → elicit from seed inputs (changes/<id>/inputs/)
 The flow ends at the clarity gate; delivery is the next session. The steps are owned by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`].
 
-An initiative's EPICs are shaped and planned together on one branch, checked against each other,
-and merged once. Each EPIC is then delivered on its own branch
+The gate scores a PLAN once; after a revision only the gaps it listed are checked. An EPIC that starts
+after another one stays a proposal, with no PLAN, until that one is archived.
+
+An initiative's EPICs are shaped together on one branch, those that can start are planned there and
+checked against each other, and the branch is merged once. Each EPIC is then delivered on its own branch
 (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]); the branch names are owned by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-git-workflow/SKILL.md[`meaningfy-git-workflow`].
 

@@ -213,7 +213,8 @@ EOF
 
 A shaping session ends with a draft pull request, opened by its owner
 (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`], step 4); the owner marks it ready when the
-closing round is answered, and the lead merges it when its checks hold (`roadmap-lead.md`).
+closing round is answered, and the lead merges it when its checks hold (`roadmap-lead.md`). A proposal
+whose plan waits for another EPIC's archive is merged by its owner, as the lead takes only a gated plan.
 
 == Re-create the settings
 

@@ -34,16 +34,44 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
     Given every decision is answered
     And the first PLAN draft scores 8 out of 10
     When the epic-planner finishes
-    Then the PLAN scores at least 9 out of 10, or the open gaps are shown to the person
-    And the PLAN is not reported Ready below 9 out of 10 unless the person accepts it
+    Then the PLAN is revised and the gap check finds every listed gap closed, or the open gaps are shown to the person
+    And the PLAN is not reported Ready with a gap open unless the person accepts it
 
   # DEC-2. Spec epic-shape: Planning effort follows the appetite.
-  Scenario: A MEDIUM PLAN gets no third gate run
-    Given a MEDIUM PLAN scores 8.7 out of 10 on its second clarity-gate run
-    When the epic-planner finishes
-    Then the remaining gaps go to the person in one round, each with a recommendation
-    And no third revision or gate run is made
-    And a gap the person accepts is recorded as a decision before the PLAN proceeds
+  Scenario Outline: A PLAN is scored once, then only its gaps are checked
+    Given a MEDIUM PLAN scored 8.7 out of 10 with four gaps on gate run 1, and was revised
+    When the gap check finds <closed> of the four gaps closed
+    Then the PLAN gets no new score
+    And "evidence/clarity-gate.md" gains the line "run 1, <date>, gap check of 8.7/10: <closed> of 4 gaps closed, <verdict>"
+    And <next>
+
+    Examples:
+      | date       | closed | verdict | next                                                                                          |
+      | 2026-12-25 | 4      | pass    | the PLAN is gated                                                                             |
+      | 2026-12-25 | 3      | fail    | the open gap goes to the person in one round with a recommendation, and no further check runs |
+
+  # Spec epic-shape: A gated PLAN revised later is checked in its changed parts.
+  Scenario Outline: A gated PLAN is revised later
+    Given a gated LARGE PLAN whose revision changes <change>
+    When the epic-planner gates the revision
+    Then <check>
+
+    Examples:
+      | change                        | check                                                                |
+      | two tasks and no DEC-         | it checks those two tasks only and gives no new score                |
+      | DEC-4 of the proposal         | it dispatches `gate-runner` to score the whole PLAN, as the next run |
+
+  # P-0017. Spec epic-shape: No PLAN before the EPIC it starts after is archived.
+  Scenario Outline: The PLAN waits for the EPIC it starts after
+    Given a shaped EPIC `b` with "Starts after: a archived"
+    And `a` is <state>
+    When its readiness check has passed
+    Then the epic-planner <outcome>
+
+    Examples:
+      | state        | outcome                                                                             |
+      | not archived | stops, writes no `design.md`, `tasks.md` or spec delta, and says the PLAN waits     |
+      | archived     | derives the PLAN and gates it                                                       |
 
   # lean-shaping-planning DEC-2, D-8. Spec epic-shape: The PLAN is derived and gated while shaping.
   @manual
@@ -56,18 +84,22 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
 
   # DEC-19; D-17. Spec epic-shape: The PLAN is derived and gated.
   Scenario: The session ends with the PLAN gated
-    Given the planner has shaped an EPIC and derived its PLAN
+    Given the planner has shaped an EPIC that starts after none and derived its PLAN
     When the session ends
     Then the EPIC's PLAN is derived and gated, not left "shaped, not planned"
-    And each gate run's verdict is written to the change's `evidence/clarity-gate.md`, one line per run
-    And the person signs off the PLAN's scenarios at that gate
+    And each scoring and each check is written to the change's `evidence/clarity-gate.md`, one line each
 
   # stage-sessions D-12. Spec role-inventory: A plan attack is dispatched; A gate run is dispatched.
-  Scenario: The attack and gate run 1 go to named agents
-    Given a PLAN is derived in the session
-    When the epic-planner dispatches the plan attack and gate run 1
+  Scenario: The attack and gate run 1 of a LARGE PLAN go to named agents
+    Given a LARGE PLAN is derived in the session
+    When the epic-planner reaches the plan attack and gate run 1
     Then it spawns `plan-attacker` for the attack and `gate-runner` for gate run 1
     And it spawns no general-purpose subagent for either
+
+  Scenario: The attack and gate run 1 of a MEDIUM PLAN stay inline
+    Given a MEDIUM PLAN is derived in the session and the person asked for no subagents
+    When the epic-planner reaches the plan attack and gate run 1
+    Then it does both itself and spawns no agent for either
 
   Scenario: A bounded survey is delegated, the shaping is not
     Given the EPIC touches code the person has not described

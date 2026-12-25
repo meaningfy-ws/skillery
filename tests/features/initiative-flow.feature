@@ -63,7 +63,8 @@ Feature: An initiative is shaped on one branch and each EPIC is delivered on its
   Scenario Outline: The initiative branch merges
     Given the initiative's branch and the write path "<path>"
     When its pull request is about to merge
-    Then it merges only when every PLAN is gated and the cross-check is logged
+    Then it merges only when every PLAN on it is gated and the cross-check is logged
+    And an EPIC on it without a PLAN starts after one not yet archived
 
     Examples:
       | path                                  |

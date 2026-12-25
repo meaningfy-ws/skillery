@@ -422,8 +422,8 @@ Feature: The lead delivers a gated PLAN with a team scaled to the appetite
     When it asks the developer
     Then it asks all three in one round, each with its options and one recommended
 
-  Scenario: A small PLAN stops at two gate runs
-    Given a SMALL PLAN scored below 9 on its second clarity-gate run
+  Scenario: A small PLAN stops at its gap check
+    Given a SMALL PLAN scored below 9 and its gap check left a listed gap open
     When the planner reports
     Then the remaining gaps go to the developer in one round with a recommendation each
     And an accepted gap is recorded as a decision before the PLAN proceeds

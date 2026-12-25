@@ -38,7 +38,7 @@
       "deny": [{ "tools": ["Edit", "Write", "NotebookEdit"], "paths": ["**"], "except": ["openspec/**", "docs/**"] }],
       "allow": ["bdd-gherkin"],
       "criteria": { "succeeds": "design.md and tasks.md exist, each task names its acceptance, and the PLAN cites its parent EPIC",
-                    "fails": "a task has no acceptance, or the PLAN cites no parent EPIC" },
+                    "fails": "a task has no acceptance, the PLAN cites no parent EPIC, or the EPIC it starts after is not archived" },
       "enter": { "change": ["plan", "tasks-no-design"] },
       "loads": ["epic-planning"], "proponent": "planner", "opponent": { "role": "attacker" }, "model": "opus",
       "next": [{ "trigger": "continue", "phase": "revise" }] },

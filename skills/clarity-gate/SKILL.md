@@ -24,18 +24,19 @@ A PLAN's `design.md` says "retry the upload a few times, then fail gracefully"; 
 "handle errors as usual".
 
 1. Read the spec to be gated.
-2. Apply the checklist. Item 1 (Actionable) and item 12 (Deep Links) fail: "a few", "gracefully"
+2. Apply the checklist. Item 1 (Actionable) and item 12 (References) fail: "a few", "gracefully"
    and "as usual" decide nothing. Read `references/clarity-gate-checklist.md` whenever you run the
    full gate: it adds the items (item 14 asks whether each part is necessary), the rows by
    appetite, the weighted 6-criterion rubric, the score reading and the failure-recovery table.
 3. Score against the 6 criteria: actionability, specificity, consistency, structure,
    disambiguation, reference clarity. Result: 7/10.
 4. Return the specific gaps: "a few → 3 retries, 2 s back-off"; "gracefully → which error, to whom";
-   "as usual → link the error matrix row". The PLAN is revised and re-scored: 9/10, pass.
+   "as usual → name the error matrix row". The PLAN is revised and each gap is checked: 3 of 3
+   closed, pass.
 
-The spec must score **≥ 9/10** to proceed. Below 9: list the specific gaps, revise, re-score. The
-one exception: a gap the developer explicitly accepts, recorded as a decision (`epic-planning` says
-when that is offered; not checklist item 10's invariants clause).
+The spec must score **≥ 9/10** to proceed. Below 9: list the specific gaps, revise, then check the
+gaps (*Scored once*). The one exception: a gap the developer explicitly accepts, recorded as a
+decision (`epic-planning` says when that is offered; not checklist item 10's invariants clause).
 
 ## Rules
 
@@ -46,6 +47,26 @@ when that is offered; not checklist item 10's invariants clause).
 - **Lightweight check (routine docs):** actionable? current (not aspirational)? specific
   references (no vague "see elsewhere")? planned-vs-present clearly marked? single source
   (link, don't copy)? Use for docstrings, READMEs, summaries — no numeric score required.
+
+### Scored once, then checked
+
+A PLAN is scored once, by gate run 1. Everything after it is a check, with no new score:
+
+- **Gap check**, once, after the revision that answers the run: read only the listed gaps and say of
+  each whether it is closed. All closed is a pass; one still open is a fail.
+- **Change check**, after a later revision of a gated PLAN: read only the changed parts against the
+  checklist. A part with a gap is a fail, and that gap is handled as one still open after a gap check.
+- **A large revision** gets a fresh gate run 1 of the whole PLAN instead. A revision is **large** when
+  it adds, drops or changes a `DEC-` of `proposal.md`; the later runs of archived PLANs found new
+  gaps after exactly such changes.
+
+Each adds one line to `evidence/clarity-gate.md`. A fresh run takes the next `<n>`; a check repeats the
+`<n>` and the score of the run it follows, because the roadmap reads the last line. The ids of
+accepted `DEC-` go below it:
+
+- run: `run <n>, <date>, <score>/10, pass|fail`
+- gap check: `run <n>, <date>, gap check of <score>/10: <closed> of <listed> gaps closed, pass|fail`
+- change check: `run <n>, <date>, change check of <score>/10: <sound> of <changed> parts sound, pass|fail`
 
 ### Scoring honestly
 
