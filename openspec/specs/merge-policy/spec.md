@@ -22,8 +22,8 @@ and `partial`; `ci-lanes` SHALL matter only under `merge-on: ci`.
 - **THEN** `ci-lanes` has no effect and the lead reports that
 
 ### Requirement: Bad or conflicting merge policy values
-A value outside the list, or two places that disagree, SHALL
-be treated as the default and reported to the developer, except that
+A value of `merge-on` other than `ci` or `local-gates`, a value of `ci-lanes` other than `all` or
+`partial`, or two places that disagree, SHALL be treated as the default and reported to the developer, except that
 two places that disagree SHALL be resolved to `ci` and both reported. A grant MAY set `merge-on`
 for one EPIC; it is recorded as a `D-n` and named in the pull request body (DEC-9, D-1; stage-sessions
 DEC-4, D-2).
@@ -137,8 +137,9 @@ said so or when it runs with no person to answer (a scheduled or non-interactive
 - **THEN** nothing is merged, `handover.md` holds the question with options and a recommendation under *Open*, and the session ends
 
 ### Requirement: When an unattended lead may proceed
-The lead MAY proceed only when the PLAN or the grant marks that item `reversible` and names the undo; it SHALL
-then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
+When a question that is the developer's arises and the session is unattended, the lead MAY proceed
+only when the PLAN or the grant marks the item in question `reversible` and names the undo; the lead
+SHALL then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
 anything that leaves the company. A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).
 
 #### Scenario: A reversible item
@@ -161,8 +162,7 @@ SHALL be advisory: it SHALL NOT block any merge (DEC-12, D-5).
 - **THEN** the issue job does not run
 
 ### Requirement: The nightly issue job keeps one open issue
-On a red run it SHALL find the
-open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
+On a red run the issue job of the nightly workflow SHALL find the open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
 it with that label when none is open, and SHALL NOT open a second issue while one is open.
 
 #### Scenario: The first red night

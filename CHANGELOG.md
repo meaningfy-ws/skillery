@@ -75,6 +75,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   uses up an approved run. A run whose measuring fails is recorded `invalid` with its real cost, and an
   evidence file whose last line was cut short by a killed run can be read again (#560).
 - `guardrails`: the opponent rule R2 says again that the proponent revises after the opponent's read (#542).
+- For contributors: the living specs `epic-delivery`, `merge-policy`, `sales-method-ownership` and
+  `source-changes` name the thing meant where a shortened sentence said "it", "that file" or "the
+  list". No requirement changed (#961).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
   (#961).

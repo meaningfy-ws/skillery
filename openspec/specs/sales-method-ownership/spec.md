@@ -117,8 +117,8 @@ acceptance criteria.
 
 ### Requirement: Sales conversations point to the message profile
 `sales-conversations` SHALL hold no review profile of its own (design D-38,
-the owner, 2026-11-16), and SHALL point each draft it makes to that profile in its after-meeting
-step, naming no role of its own (DEC-18, design D-71).
+the owner, 2026-11-16), and SHALL point each draft it makes to the message profile of
+`executive-communication` in its after-meeting step, naming no role of its own (DEC-18, design D-71).
 
 #### Scenario: A follow-up written through sales-conversations
 - **WHEN** a session asked for the follow-up to a first call loads `sales-conversations` and not `executive-communication`
