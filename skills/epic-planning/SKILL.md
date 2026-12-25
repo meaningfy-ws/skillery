@@ -37,9 +37,10 @@ never in a file (form: `epic-delivery`).
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
-   Never ask what a seed, story file, record row or the person already answers: take it. In
-   the interviews below too: state a known check or invariant as taken, with its source, never
-   "what is wrong or missing?" over a list of known ones, and ask only about a new one, by itself. Rounds
+   Never ask what a seed, story file, record row or the person already answers: take it. This holds
+   for the interviews below too: state a known check or invariant as taken, with its source and no
+   question on it, never "what is wrong or missing?" over a list of known ones, and ask only about a
+   new one, by itself. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
    Confirm what you understood inside the next round, in the form of `live-conversation`.
