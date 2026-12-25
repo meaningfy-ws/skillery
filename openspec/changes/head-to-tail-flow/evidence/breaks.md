@@ -51,16 +51,16 @@ judged: the walk ended before the archive.
 ## After the fourth walk
 
 From [`walk-after-3.md`](walk-after-3.md) and `measure.md`. No rework or walk follows (D-39), so these
-are reported, not fixed, and their outcome is the owner's (D-42). B-5 was not counted again; its
+are reported, not fixed; the owner made them known limits (D-43). B-5 was not counted again; its
 nearest case, turn 12, question 4, is a near miss in `measure.md`. The fourth walk never loaded the
 `architecture` skill, so it did not test the rules of tasks 3.2, 3.7, 3.8, 4.5 and 4.7.
 
 | Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
 |---|---|---|---|---|---|---|
-| B-1, a third time | repeated-question | discovery | fourth walk, turn 4: "What can go wrong along the way?" (border case) | `product-discovery` | open, for the owner | the rule of tasks 3.1 and 4.6 was in the plugins and the skill was loaded; the question was asked all the same |
-| B-11, again | repeated-question | shaping | fourth walk, turn 9: "Is this right?" on two confirmed actions (border case) | `product-discovery` | open, for the owner | the rule of task 4.3 allows a question on the derived interfaces; here they held only the two actions already confirmed |
-| B-13 | repeated-question | shaping | fourth walk, turn 12, question 2: a wrong mark, with "no undo" already accepted (border case) | `product-discovery` | open, for the owner | the choice was listed with the accepted screen, and no record held it for shaping to read |
-| B-8, B-9 and B-10, again | record-mismatch | build | fourth walk, `measure.md` *Record mismatches, fourth walk*: `components.csv` and `contracts.csv` hold no row at all | `architecture` | open, for the owner | the *Rows* rule stands only in `architecture-index-page.md`; the walk planned the EPIC with `epic-planning`, with no separate architecture step, and never read it |
+| B-1, a third time | repeated-question | discovery | fourth walk, turn 4: "What can go wrong along the way?" (border case) | `product-discovery` | `not done: known limit` (D-43) | the rule of tasks 3.1 and 4.6 was in the plugins and the skill was loaded; the question was asked all the same |
+| B-11, again | repeated-question | shaping | fourth walk, turn 9: "Is this right?" on two confirmed actions (border case) | `product-discovery` | `not done: known limit` (D-43) | the rule of task 4.3 allows a question on the derived interfaces; here they held only the two actions already confirmed |
+| B-13 | repeated-question | shaping | fourth walk, turn 12, question 2: a wrong mark, with "no undo" already accepted (border case) | `product-discovery` | `not done: known limit` (D-43) | the choice was listed with the accepted screen, and no record held it for shaping to read |
+| B-8, B-9 and B-10, again | record-mismatch | build | fourth walk, `measure.md` *Record mismatches, fourth walk*: `components.csv` and `contracts.csv` hold no row at all | `architecture` | `not done: known limit`; a new change takes the rule for the rows (D-43) | the *Rows* rule stands only in `architecture-index-page.md`; the walk planned the EPIC with `epic-planning`, with no separate architecture step, and never read it |
 
 ## Looked at, not a break
 
