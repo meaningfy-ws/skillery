@@ -17,6 +17,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `proposal-writing`: before it drafts, the agent opens the citing rule, the package document and both
   templates, and says in one line what it read and which source line the draft will carry. A run had
   skipped these steps and cited its sources only as a key (#920).
+- Scenario runner (#571): the hash of a scenario's content no longer lets one file pass for two, and it
+  sees a skill's own `baseline.json`. The `shape-lint-size` score gives zero when a run leaves more than
+  one proposal, instead of judging the first by name. `tests/scenarios/README.md` lists the five
+  commands and says how the cost estimate is made.
 
 ## [5.4.0] - 2026-12-25
 

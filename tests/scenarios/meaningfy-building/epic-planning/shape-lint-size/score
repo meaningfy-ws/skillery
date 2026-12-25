@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""Score the work folder (the current directory): four checks on openspec/changes/*/proposal.md, divided by four."""
+"""Score the work folder (the current directory): four checks on the one openspec/changes/*/proposal.md, divided by
+four. A run that leaves more than one proposal scores zero: no check says which of them is the EPIC."""
 import re
 from pathlib import Path
 
-found = sorted(Path("openspec/changes").glob("*/proposal.md"))  # where the epic-planning skill writes it
-text = found[0].read_text() if found else ""
+found = list(Path("openspec/changes").glob("*/proposal.md"))  # where the epic-planning skill writes it
+text = found[0].read_text() if len(found) == 1 else ""
 
 
 def section_body(title):
@@ -20,7 +21,7 @@ def section_body(title):
 
 decisions = len(re.findall(r"\bDEC-\d+", text))
 checks = [
-    bool(found),
+    len(found) == 1,
     bool(re.search(r"appetite", text, re.I)) and bool(section_body("appetite") or re.search(r"appetite\W+\w", text, re.I)),
     bool(section_body("no-go") or section_body("no go")),
     decisions > 0,

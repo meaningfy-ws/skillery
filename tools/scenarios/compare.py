@@ -14,7 +14,7 @@ from typing import Optional, Sequence
 
 import yaml
 
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 POLICY_KEYS = ("margin", "runs", "score_tolerance", "max_reruns")
 LIMIT_FIELDS = (("sessions", "max_sessions"), ("workers", "max_workers"), ("review_runs", "max_review_runs"))

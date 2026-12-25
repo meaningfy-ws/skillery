@@ -9,7 +9,7 @@ from pathlib import Path
 import pytest
 
 from tools.scenarios import record
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 
 def _tree(root):
@@ -45,6 +45,26 @@ def test_hash_ignores_bundles_and_unknown_cover_fails(tmp_path):
     assert record.covers_hash(tmp_path, ["alpha"], folder) == before
     with pytest.raises(ValueError, match="ghost"):
         record.covers_hash(tmp_path, ["ghost"], folder)
+
+
+def test_hash_keeps_apart_trees_whose_bytes_join_alike(tmp_path):
+    """One file that holds the separator is not two files (issue 571)."""
+    two, one = tmp_path / "two", tmp_path / "one"
+    for root in (two, one):
+        _tree(root)
+    (two / "scn" / "x").write_bytes(b"1")
+    (two / "scn" / "y").write_bytes(b"2")
+    (one / "scn" / "x").write_bytes(b"1\0y\0" + b"2")
+    assert record.covers_hash(two, ["alpha"], two / "scn") != record.covers_hash(one, ["alpha"], one / "scn")
+
+
+def test_hash_skips_the_baseline_of_the_scenario_but_not_of_a_skill(tmp_path):
+    folder = _tree(tmp_path)
+    before = record.covers_hash(tmp_path, ["alpha"], folder)
+    (folder / record.BASELINE).write_text("{}")
+    assert record.covers_hash(tmp_path, ["alpha"], folder) == before
+    (tmp_path / "skills" / "alpha" / record.BASELINE).write_text("{}")
+    assert record.covers_hash(tmp_path, ["alpha"], folder) != before
 
 
 def _lines(path):
