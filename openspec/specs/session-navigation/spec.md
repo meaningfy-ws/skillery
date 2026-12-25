@@ -64,7 +64,7 @@ nor another in its place, until the note is removed (#513).
 
 #### Scenario: A deferred change
 - **WHEN** the followed branch is `feature/tenant-dump-restore` and that change's `proposal.md` holds "DEFERRED 2026-12-16 by owner decision: ..." above its first section
-- **THEN** the navigator follows no change, and a commit, push or merge that records the deferral meets no gate and raises no deviation
+- **THEN** the navigator follows no change, and a workflow that only the open change starts guards no commit, push or merge and raises no deviation; one that a skill or command started keeps its gates
 
 #### Scenario: A branch that names no change
 - **WHEN** the followed branch is `docs/shape-backlog` and the open changes are `aggregate-events` and `release-pipeline`

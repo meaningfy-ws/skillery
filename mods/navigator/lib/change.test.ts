@@ -130,7 +130,7 @@ test('a deferred change does not hand its branch to a shorter id or an archived 
 test('a text that only mentions a deferral leaves the change followed; so does removing the note', () => {
   const quoted = { ...deferred('nav', 'text'), proposal: `# nav\n\ntext\n\n## Method\n\n${NOTE}\n` }
   for (const c of [quoted, deferred('nav', `<!-- ${NOTE} -->`), deferred('nav', `<!--\n${NOTE}\n-->`), deferred('nav', 'DEFERRED <date> by owner decision: merged into <main>'),
-    deferred('nav', `We expect it to be ${NOTE}`), deferred('nav', 'text')]) {
+    deferred('nav', `We expect it to be ${NOTE}`), deferred('nav', `It takes over what was\n${NOTE}`), deferred('nav', 'text')]) {
     assert.equal(readChange([c], [], null, 'feature/nav', APPETITES).change?.id, 'nav', c.proposal)
   }
 })

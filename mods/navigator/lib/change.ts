@@ -90,10 +90,11 @@ const toChange = (c: ChangeFiles, id: string, appetites: string[], archived: boo
   ({ id, appetite: appetiteOf(c.proposal, appetites), ...progress(c.tasks), planHash: c.planHash,
     designMtime: c.designMtime, hasDesign: c.design, hasTasks: c.tasks !== null, archived })
 
-/** The deferral note of `epic-portfolio-review` above the proposal's first `## ` heading, plain or quoted and bold (#513). */
+/** The deferral note of `epic-portfolio-review` starts a paragraph above the proposal's first `## ` heading, plain or
+ *  quoted and bold (#513). */
 const isDeferred = (proposal: string) =>
-  /^[>*\s]*DEFERRED\s+\d{4}-\d{2}-\d{2}\s+by\s+owner\s+decision\b/m.test(
-    lines(proposal).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m)[0]!)
+  lines(proposal).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m)[0]!.split(/\n[>\s]*\n|^# .*\n/m)
+    .some(paragraph => /^[>*\s]*DEFERRED\s+\d{4}-\d{2}-\d{2}\s+by\s+owner\s+decision\b/.test(paragraph))
 
 /** The branch's change: an open one it names, else the archived one it just followed; else none (D-3).
  *  A deferred one it names is followed by nothing else in its place. */

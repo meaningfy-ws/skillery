@@ -87,7 +87,7 @@ Feature: The navigator follows the work, not the launch directory
 
     # Traces to: session-navigation, "A deferred change" (#513)
     Scenario: A commit that only records a deferral raises no deviation
-      Given the lead follows the change "tenant-dump-restore" in "apply"
+      Given the lead follows the change "tenant-dump-restore" in "apply", with no skill of the workflow loaded
       When the lead writes "DEFERRED 2026-12-16 by owner decision: ..." above the first section of its "proposal.md" and commits it
       Then the progress line says there is no change for branch "feature/tenant-dump-restore"
       And no gate warning is given and no "deviations.md" is written

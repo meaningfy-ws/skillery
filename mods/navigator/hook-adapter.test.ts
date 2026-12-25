@@ -100,6 +100,7 @@ test('a change marked DEFERRED in its proposal is no longer guarded, in the same
   put(proposal, '# c\n\nDEFERRED 2026-12-16 by owner decision: resumes after d.\n\nAppetite: SMALL\n')
   sh(r.root, 'commit', '-q', '-am', 'defer')
   assert.deepEqual(await pre(r, push(r)), {})
+  assert.ok(!existsSync(join(r.root, 'openspec/changes/c/deviations.md')))
   put(proposal, '# c\n\nAppetite: SMALL\n')
   assert.equal(decision(await pre(r, push(r))), 'deny')
 })
