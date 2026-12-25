@@ -282,6 +282,10 @@ under `Raises:` in a port method's docstring appears in no `pytest.raises` of th
 - **WHEN** `FakeOrderRepository` subclasses the port and no `TestFakeOrderRepository` inherits `OrderRepositoryContract`
 - **THEN** the check exits 1, naming the fake
 
+#### Scenario: Two implementations with one name
+- **WHEN** two files each define `FakeOrderRepository` as a subclass of the port and one `TestFakeOrderRepository` inherits `OrderRepositoryContract`
+- **THEN** the check exits 1, naming both, because the test class cannot show which one it proves
+
 #### Scenario: An exempt real adapter
 - **WHEN** the line above `class MongoOrderRepository(OrderRepositoryABC):` is `# no test backend: DEC-4`
 - **THEN** the check reports nothing for it

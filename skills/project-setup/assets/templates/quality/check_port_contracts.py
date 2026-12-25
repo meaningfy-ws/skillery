@@ -131,6 +131,7 @@ def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
     bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
     return {"name": node.name, "file": path, "line": node.lineno,
+            "place": (path.resolve(), node.lineno),  # one, also when TESTS lies inside PACKAGE
             "bases": [base for base in bases if base],
             "abstract": is_abstract(node), "exempt": is_exempt(node, lines),
             "documented": port_raises(node), "proven": proven_raises(node)}
@@ -175,12 +176,19 @@ def chain(entry, index):
     return seen
 
 
-def inherits(entry, target, index, seen=frozenset()):
-    """Whether `entry` surely reaches `target`: of a repeated base name, every class must."""
-    return any(base == target or (
-        base in index and base not in seen
-        and all(inherits(same, target, index, seen | {base}) for same in index[base]))
-        for base in entry["bases"])
+def heirs(target, index):
+    """Places of the classes that surely inherit `target`: of a repeated base name, every class must."""
+    found, grown = set(), True
+    while grown:
+        grown = False
+        for entry in (entry for same in index.values() for entry in same if entry["place"] not in found):
+            for base in entry["bases"]:
+                named = {other["place"] for other in index.get(base, [])} - {entry["place"]}
+                if base == target or (named and named <= found):
+                    found.add(entry["place"])
+                    grown = True
+                    break
+    return found
 
 
 def ports(package, package_entries, index):
@@ -196,38 +204,30 @@ def contract_of(port):
 
 
 def is_implementation(entry):
-    return not (entry["abstract"] or entry["exempt"] or entry["name"].endswith(CONTRACT_SUFFIX))
-
-
-def is_test_class(entry, contract, tests_index):
-    """A class is a test class by the suite it inherits, not by its `Test` prefix alone."""
-    return entry["name"].startswith("Test") and inherits(entry, contract, tests_index)
+    return not (entry["abstract"] or entry["name"].endswith(CONTRACT_SUFFIX))
 
 
 def implementation_problems(entries, port_list, index, tests_index):
+    tested_by = {contract_of(port): heirs(contract_of(port), tests_index) for port in port_list}
     implementations = {}
     for entry in filter(is_implementation, entries):
         reached = chain(entry, index)
         for contract in {contract_of(port) for port in port_list if port["name"] in reached}:
-            if not is_test_class(entry, contract, tests_index):
-                # keyed by place: a tests folder inside the package is read twice
-                place = (entry["file"].resolve(), entry["line"])
-                implementations.setdefault((contract, entry["name"]), {})[place] = entry
+            # a test class is one by the suite it inherits, not by its `Test` prefix alone
+            if not (entry["name"].startswith("Test") and entry["place"] in tested_by[contract]):
+                implementations.setdefault((contract, entry["name"]), {})[entry["place"]] = entry
     found = []
     for (contract, name), places in implementations.items():
         test_class = f"Test{name}"
-        tested = any(inherits(test, contract, tests_index)
-                     for test in tests_index.get(test_class, []))
+        tested = any(test["place"] in tested_by[contract] for test in tests_index.get(test_class, []))
         for entry in places.values():
             others = [f"{other['file']}:{other['line']}"
                       for other in places.values() if other is not entry]
-            if not tested:
-                reason = f"no {test_class} class inheriting {contract}"
-            elif others:
-                reason = (f"name repeated at {', '.join(others)}, "
-                          f"so {test_class} cannot prove both; rename one")
-            else:
+            if entry["exempt"] or (tested and not others):
                 continue
+            reason = (f"name repeated at {', '.join(others)}, "
+                      f"so {test_class} cannot prove both; rename one"
+                      if tested else f"no {test_class} class inheriting {contract}")
             found.append((str(entry["file"]), entry["line"], f"{name}: {reason}"))
     return found
 
