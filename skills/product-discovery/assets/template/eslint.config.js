@@ -8,34 +8,53 @@ const ext = '{ts,tsx,mts,cts,js,jsx,mjs,cjs}'
 const from = (pattern) => ['ImportDeclaration', 'ExportNamedDeclaration', 'ExportAllDeclaration']
   .map((node) => `${node}[source.value=/${pattern}/]`).join(', ')
 const adapter = ban(from('(^|\\/)(mock|live)(\\.[cm]?[jt]sx?)?(\\/index(\\.[cm]?[jt]sx?)?)?\\/?$'), 'Screens import a domain from generated/domains.')
-const alias = ban(from('^#'), 'No # import alias: the bans read paths.')
+const alias = ban(from('^(#|prototype(\\/|$))'), 'No # import alias and no import of the package by its own name: the bans read paths.')
 const dynamic = ban('ImportExpression', 'No dynamic import: the bans read static imports.')
-const glob = ban("MemberExpression[property.name=/^glob/][object.type='MetaProperty']", 'No import.meta.glob.')
+const glob = ban('MemberExpression[property.name=/^glob(Eager|EagerDefault)?$/]:has(MetaProperty)', 'No import.meta.glob.')
 const query = ban('ImportDeclaration[source.value=/\\?/]', 'No ?raw or ?url import.')
 const json = ban('ImportDeclaration[source.value=/\\.json/]', 'Only mock.ts loads JSON, from generated/.')
-const jsonAnchored = ban('ImportDeclaration[source.value=/\\.json/]:not([source.value=/^\\.\\.\\/\\.\\.\\/generated\\/[\\w-]+\\.json$/])', 'Mock data is written by the model step.')
+// `up` is the number of folders between the mock file and `src/`.
+const jsonAnchored = (up) => ban(`ImportDeclaration[source.value=/\\.json/]:not([source.value=/^(\\.\\.\\/){${up}}generated\\/[\\w-]+\\.json$/])`, 'Mock data is written by the model step.')
 const reexport = ban('ExportNamedDeclaration[source.value=/\\.json/], ExportAllDeclaration[source.value=/\\.json/]', 'Mock data is written by the model step.')
-const skip = ban('MemberExpression[property.name=/^(skip|fixme|only|fail)$/], MemberExpression[property.value=/^(skip|fixme|only|fail)$/]', 'A gate is never passed by skipping a test.')
-const type = ban("TSInterfaceDeclaration[id.name!='Port'], TSTypeAliasDeclaration", 'Domain types come from generated/types.')
-// An adapter file exports only `const x = adapter<Port>()(…)`, with the template's `adapter`,
+const marks = ['name', 'value'].map((key) => `[property.${key}=/^(skip|fixme|only|fail)$/]`)
+const offTest = ":matches([object.name='test'], [object.object.name='test'])"
+const skipOf = (...selectors) => ban([...selectors, `MemberExpression[computed=true]${offTest}`].join(', '), 'A gate is never passed by skipping a test.')
+const skip = skipOf(...marks.map((mark) => `MemberExpression${mark}`))
+// Under `src/` a model slot may be named `only` or `skip`: only a call, or a read off `test`, is a mark.
+const skipInSrc = skipOf(...marks.flatMap((mark) => [`CallExpression > MemberExpression.callee${mark}`, `MemberExpression${mark}${offTest}`]))
+const filters = '/^(grep|grepInvert|testIgnore|testMatch)$/'
+const filter = ban(`Property[key.name=${filters}], Property[key.value=${filters}]`, 'A gate is never passed by skipping a test.')
+const types = (...selectors) => ban([...selectors, 'TSTypeAliasDeclaration', 'TSEnumDeclaration'].join(', '), 'Domain types come from generated/types.')
+// An adapter file exports only `const x = adapter<Port>()({ … })`, with the template's `adapter`,
 // which is `up` folders above it: any other depth names a hand-written module.
 const built = (up) => [
-  "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:not([init.callee.callee.name='adapter'][init.callee.typeArguments.params.0.typeName.name='Port'])",
+  "ExportNamedDeclaration > VariableDeclaration > VariableDeclarator:not([init.callee.callee.name='adapter'][init.callee.typeArguments.params.0.typeName.name='Port'][init.arguments.0.type='ObjectExpression'])",
+  // An operation taken from elsewhere may have lost a parameter: each is a function written here.
+  "CallExpression[callee.callee.name='adapter'] > ObjectExpression > :not(Property[value.type=/^(Arrow)?FunctionExpression$/])",
   ":matches(ExportNamedDeclaration:not([declaration.type='VariableDeclaration']), ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)",
   `Program:not(:has(ImportDeclaration[source.value=/^(\\.\\.\\/){${up}}adapter$/] > ImportSpecifier[imported.name='adapter'][local.name='adapter'])) > ExportNamedDeclaration`,
 ].map((selector) => ban(selector, 'Write `adapter<Port>()({ ... })`.'))
 const tooDeep = ban(':matches(ExportNamedDeclaration, ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)', 'An adapter file sits at most one folder below its domain.')
-const raw = ban("MemberExpression[property.name='fetch']", 'HTTP goes through src/http.ts.')
+const http = '/^(fetch|XMLHttpRequest)$/'
+const page = '/^(window|globalThis|self)$/'
+const rawOf = (object) => ban([
+  `MemberExpression${object}[property.name=${http}]`,
+  `MemberExpression${object}[property.value=${http}]`,
+  `VariableDeclarator[init.name=${page}] > ObjectPattern > Property[key.name=${http}]`,
+].join(', '), 'HTTP goes through src/http.ts.')
+const raw = rawOf('')
 // It would type an import that names no file type, and the bundler would still load the JSON.
 const ambient = ban("TSModuleDeclaration[id.type='Literal']", 'No ambient module declaration: generated types are .ts.')
-const everywhere = [adapter, alias, ambient, dynamic, glob, query, reexport, skip, raw]
+const paths = [adapter, alias, ambient, dynamic, glob, query, reexport]
+const everywhere = [...paths, skip, raw]
+const inSrc = [...paths, skipInSrc, raw]
 
 // The `live` or `mock` adapter of each domain, as a file or a folder.
 const adapterFiles = (side, data) => [
-  [`${side}.${ext}`, built(2)],
-  [`${side}/*.${ext}`, built(3)],
-  [`${side}/*/**/*.${ext}`, [tooDeep]],
-].map(([path, rules]) => ({ files: [`src/domains/*/${path}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, data, type, ...rules] } }))
+  [`${side}.${ext}`, [data(2), ...built(2)]],
+  [`${side}/*.${ext}`, [data(3), ...built(3)]],
+  [`${side}/*/**/*.${ext}`, [json, tooDeep]],
+].map(([path, rules]) => ({ files: [`src/domains/*/${path}`], rules: { 'no-restricted-syntax': ['error', ...inSrc, types('TSInterfaceDeclaration'), ...rules] } }))
 
 export default tseslint.config(
   // Every project file is linted but the three real config files; `eslint.config.js` alone is not typed.
@@ -52,9 +71,14 @@ export default tseslint.config(
       '@typescript-eslint/ban-ts-comment': ['error', { 'ts-expect-error': true, 'ts-ignore': true, 'ts-nocheck': true }],
     },
   },
-  { files: [`src/domains/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, json, type] } },
-  ...adapterFiles('live', json),
+  { files: [`src/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...inSrc, json] } },
+  { files: [`src/domains/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...inSrc, json, types('TSInterfaceDeclaration', 'ClassDeclaration')] } },
+  { files: [`src/domains/*/port.${ext}`], rules: { 'no-restricted-syntax': ['error', ...inSrc, json, types("TSInterfaceDeclaration[id.name!='Port']", 'ClassDeclaration')] } },
+  ...adapterFiles('live', () => json),
   ...adapterFiles('mock', jsonAnchored),
+  // A Playwright test may call `route.fetch()`.
+  { files: [`tests/**/*.${ext}`], rules: { 'no-restricted-syntax': ['error', ...paths, skip, json, rawOf(`[object.name=${page}]`)] } },
+  { files: [`playwright.config.${ext}`], rules: { 'no-restricted-syntax': ['error', ...everywhere, json, filter] } },
   { files: ['src/http.ts'], rules: { 'no-restricted-globals': 'off' } },
   { files: ['**/*.d.{ts,mts,cts}'], rules: { 'no-restricted-syntax': ['error', ban('Program', 'No hand-written declaration file: generated types are .ts.')] } },
 )
