@@ -831,19 +831,22 @@ The archive procedure of `spec-stewardship` SHALL end with one line that asks th
 
 ### Requirement: One session runs one stage
 The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull
-request, after the check and before the merge command, with five headings: Done,
-Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. After Open it MAY hold
-`Held until`, the changes the next stage waits for, which SHALL NOT block the merge of the stage in
-hand (#971), and nothing else. It SHALL point to `design.md` and SHALL NOT copy decisions from it.
-The template SHALL live once, as `skills/epic-delivery/assets/templates/handover.md`.
-
-#### Scenario: The next stage waits for another change
-- **WHEN** the note's Open is `none` and `Held until` reads `- other archived (DEC-4)`
-- **THEN** `merge-ready.sh` lets the stage in hand merge, and no session starts the next stage before `other` is archived
+request, after the check and before the merge command, with five headings and, but for a hold, nothing
+else: Done, Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point
+to `design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
+`skills/epic-delivery/assets/templates/handover.md`.
 
 #### Scenario: A note that copies the design
 - **WHEN** a note restates decisions of `design.md`
 - **THEN** the template is cut back to `D-n` ids and pointers
+
+### Requirement: A note may hold the next stage
+After Open the note MAY have the heading `Held until`, one line for each change the next stage waits
+for. It SHALL NOT block the merge of the stage in hand (#971).
+
+#### Scenario: The next stage waits for another change
+- **WHEN** the note's Open is `none` and `Held until` reads `- other archived (DEC-4)`
+- **THEN** `merge-ready.sh` lets the stage in hand merge, and no session starts the next stage before `other` is archived
 
 ### Requirement: An interactive session looks for a roadmap lead first
 Before it claims a stage, an interactive session SHALL check whether an unattended roadmap lead runs
@@ -863,9 +866,8 @@ change an existing one; one that no longer fits SHALL be a spec divergence in it
 - **THEN** the builder adds it with its step definitions and leaves the scenarios already there unchanged
 
 ### Requirement: The lead ends its turn after the merge
-After the merge command the lead SHALL write
-one line, "stage n merged; start a fresh session: <Prompt>", or, where a roadmap lead runs this
-repository's stages, "stage n merged; the roadmap lead takes the next stage", and end its turn; it SHALL offer no
+After the merge command the lead SHALL write one line, "stage n merged; start a fresh session:
+<Prompt>" (a roadmap lead's repository has its own line, below), and end its turn; it SHALL offer no
 `/compact` and SHALL start no next stage's Prepare (DEC-1, D-4). The next stage SHALL run in a fresh
 session that starts from `handover.md` and the PLAN. The session of the last build stage SHALL run
 accept, docs and archive.
@@ -873,6 +875,10 @@ accept, docs and archive.
 #### Scenario: A stage merges and the next one starts
 - **WHEN** stage 1's pull request is merged by the merge command
 - **THEN** the lead writes the one line "stage 1 merged; start a fresh session: <Prompt>", offers no `/compact`, starts no Prepare for stage 2 and ends its turn
+
+#### Scenario: A stage merges where a roadmap lead runs the stages
+- **WHEN** stage 1 merges in a repository whose stages a roadmap lead runs
+- **THEN** the one line is "stage 1 merged; the roadmap lead takes the next stage"
 
 #### Scenario: The last stage merges
 - **WHEN** the last build stage merges
