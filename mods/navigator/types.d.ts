@@ -42,7 +42,7 @@ export type Phase = {
   loads?: string[] // skill names or `<skill>/<path>` files
   proponent?: string // a role id
   opponent?: { role: string } | { human: string } | { none_yet: string }
-  model?: 'opus' | 'sonnet' | 'haiku'
+  model?: 'fable' | 'opus' | 'sonnet' | 'haiku'
   next?: { trigger: 'continue' | 'developer' | 'merge' | 'ci' | 'schedule' | 'webhook' | 'none'; phase?: string; when?: string }[]
   enter: { skills?: string[]; agents?: string[]; change?: ChangePredicate | ChangePredicate[] }
 }

@@ -27,7 +27,7 @@ def test_schema_enum_equals_the_python_constant(prop, constant):
 
 
 def test_an_added_constant_value_breaks_the_pin():
-    assert _enum("model") != set(gen.MODEL_ALIASES) | {"fable"}
+    assert _enum("model") != set(gen.MODEL_ALIASES) | {"gpt"}
 
 
 def test_a_removed_constant_value_breaks_the_pin():

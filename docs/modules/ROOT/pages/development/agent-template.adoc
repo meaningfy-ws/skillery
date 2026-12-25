@@ -30,7 +30,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/guardrails/ass
 
 | `model`
 | yes
-| a family alias (`opus`, `sonnet`, `haiku`); never a pinned model name
+| a family alias (`fable`, `opus`, `sonnet`, `haiku`); never a pinned model name
 
 | `skills`
 | yes

@@ -211,7 +211,7 @@ a skill. If you find yourself writing method in an agent, stop and move it.
 variables in the step text, under `tests/features/`. An agent is "in" when its scenarios reference
 the installed skills by name.
 
-Model names are family aliases (`opus`, `sonnet`, `haiku`).
+Model names are family aliases (`fable`, `opus`, `sonnet`, `haiku`).
 
 == 5. Documentation standard — what every skill and agent must carry
 

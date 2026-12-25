@@ -303,7 +303,7 @@ depend on hand-authored content in a rendered artefact.
   fails
 
 ### Requirement: Agent vocabulary is checked
-The bundle generator SHALL hold the agent model aliases (`opus`, `sonnet`, `haiku`) and the agent
+The bundle generator SHALL hold the agent model aliases (`fable`, `opus`, `sonnet`, `haiku`) and the agent
 `type:` values (`delegated`, `lead`, `scheduled`) as its own constants. An agent whose `model:` is
 not one of the aliases SHALL fail `make bundles` and `make validate`, and an agent whose `type:` is
 missing or not one of the values SHALL fail `make validate`.
