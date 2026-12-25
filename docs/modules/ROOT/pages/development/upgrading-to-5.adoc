@@ -207,14 +207,15 @@ line `+<!-- meaningfy-template-version: 3.1.0 -->+`
 (<<what-changed-in-the-agents-md-template,what changed>>). Passed when `make check-setup` is silent.
 . *Give the documentation site its styling back.* Up to 5.3.0 the scaffold wrote
 `docs/supplemental-ui/css/site.css`, which replaces the whole default stylesheet. With a scaffold
-later than 5.3.0, run `scaffold.sh` again with `+--skip-existing+`: it adds
-`css/site-overrides.css` and `partials/head-meta.hbs`. Move your own rules from `site.css` to
+later than 5.3.0, run `scaffold.sh` again with your usual `-p`, `-n` and archetype flags and
+`+--skip-existing+`: it adds `css/site-overrides.css` and `partials/head-meta.hbs`. If you already had
+a `head-meta.hbs`, add the template's `<link>` line to it. Move your own rules from `site.css` to
 `site-overrides.css` and delete `site.css`. Passed when `make build-docs` succeeds and the site has
 its menu and page layout.
-. *Complete your CI workflow,* which running the scaffold again leaves as it was. From the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/ci/ci.yaml.tmpl[template],
-copy into `.github/workflows/ci.yaml` the job `artefacts` and, before `make validate-spine`, the step that sets up
-Node 22. Passed when both jobs run on your pull request.
+. *Set up Node 22 in your CI workflow,* which running the scaffold again leaves as it was. Copy the
+step that does so, before `make validate-spine`, from the
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/ci/ci.yaml.tmpl[template].
+Passed when the spec check runs on your pull request.
 . *Run the gates.* Changing a check or a test on purpose needs a decision on record: name the
 files you changed in a commit message, on a line with a decision id such as `D-1`. Passed when
 `make check-all` succeeds and, on the pull request, the CI job `artefacts` is green.
@@ -307,8 +308,8 @@ here too.
 . If your architecture page or ADRs are under `docs/modules/ROOT/pages/`, move your text into
 `architecture/` and delete the old pages.
 . If you have `openspec/roadmap.yaml`, do <<from-4-x,4.x step 7>>.
-. If you have `docs/supplemental-ui/css/site.css`, do <<from-4-x,4.x step 10>>. In your CI workflow,
-set up Node 22 before `make validate-spine`, as in step 11.
+. If you have `docs/supplemental-ui/css/site.css`, do <<from-4-x,4.x step 10>> with `-a doc-only`.
+. In your CI workflow, set up Node 22 before `make validate-spine`, as in <<from-4-x,4.x step 11>>.
 . Set `+QUALITY_VERSION = v5.0.0+` and `+OPENSPEC_VERSION = 2.4.2+` in the `Makefile`,
 <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>, and bring `AGENTS.md` up to the template.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and

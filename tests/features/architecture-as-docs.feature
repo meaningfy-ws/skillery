@@ -1,6 +1,7 @@
 # Traces to: openspec/changes/archive/2026-12-24-architecture-as-docs/specs/ (architecture-records, catalogue-architecture,
 # documentation-site, user-documentation), DEC-1, DEC-2, DEC-10, DEC-14.
-# Each scenario's header names the automated test that proves it, or says why none does any more.
+# A scenario's header names what proved it: an automated test, a recorded comparison or a guard since removed.
+# A `@manual` scenario without a header is checked by a person.
 Feature: Skillery follows its own 5.x setup
   The catalogue keeps checked architecture records, publishes with Antora and pins a current OpenSpec.
 

@@ -81,14 +81,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   normally holds objects (#973).
 - `project-setup`: a new documentation site keeps the default styling. The scaffold's `css/site.css`
   replaced the site's main stylesheet; it is now `css/site-overrides.css`, loaded after it. In an
-  existing project, run `scaffold.sh` again with `--skip-existing`, move your rules to the new file and
-  delete `docs/supplemental-ui/css/site.css` (#961).
+  existing project, run `scaffold.sh` again with your flags and `--skip-existing`, move your rules to
+  the new file and delete `docs/supplemental-ui/css/site.css` (#961).
 - `project-setup`: the CI templates set up Node 22 before the spec check, as OpenSpec 2.4.2 needs
   22.20 or later. In an existing project, copy that step into your workflow (#961).
 - `test-strategy` names the `openspec-verify-change` skill instead of the removed command (#961).
 - The setup page says how to tell that Node is recent enough, installs `meaningfy-architecture` with
   `meaningfy-building` and reloads the plugins before the check. The upgrade guide adds the site
-  styling, the CI job `artefacts` and the new names of six more OpenSpec commands. The README's bundle
+  styling, Node 22 in CI and the new names of six more OpenSpec commands. The README's bundle
   table names `meaningfy-core` where a bundle needs it (#961).
 - For contributors: `make lint` asks for the minimal guarantees in every extension of a use case, and
   refuses the folder suffix `-use-case` where no capability has the name. The use case page no longer
