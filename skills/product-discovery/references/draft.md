@@ -26,6 +26,7 @@ unreviewed: never call the model validated.
    options.
 
 Instance values come from the user's own examples; with none, the round asks for two real cases.
+Never write a real person's data or a credential into an instance: ask for a changed value.
 A driver is written only for a need the story states. Ask what it leaves open with the questions for
 users and scale, integration and security in `architecture`'s
 `references/business-requirements-to-architecture.md`: who may see the data, for one. A story too

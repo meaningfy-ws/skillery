@@ -106,6 +106,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `# type: ignore[<code>]  # -- <reason>` (#721).
 - `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express
   it, as the spec says; the text said lowest. Two claims about aggregates with no source are gone (#719).
+- `product-discovery`: the model step reports a validator that fails without a message, a value JSON
+  cannot hold and a domain name that would break the TypeScript, each with a one-line reason. It
+  writes only to a folder named `generated` and no longer empties any other (#880).
+- `product-discovery`: the lint of a React prototype closes further ways to skip a test, load typed
+  data, call the backend or write a type by hand. It now accepts `route.fetch()` in a test and a model
+  field named `only` or `skip`. An existing prototype copies `eslint.config.js` and
+  `scripts/prepare_model.py` from the template (#880).
+- `product-discovery`: the skill says that no real personal data or credential goes into a prototype,
+  that shadcn components need your yes, and which files a promotion merges (#880).
 - `project-setup`: a new documentation site keeps the default styling. The scaffold's `css/site.css`
   replaced the site's main stylesheet; it is now `css/site-overrides.css`, loaded after it. In an
   existing project, run `scaffold.sh` again with your flags and `--skip-existing`, move your rules to
