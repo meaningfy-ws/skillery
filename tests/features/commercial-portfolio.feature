@@ -19,7 +19,7 @@ Feature: Skills work from a package document and name the source of every commer
     When `proposal-writing` writes the proposal and the SoW from that document
     Then each stage, price, term and perk in them carries its source: the package document's name and review date, or "general rule"
     And no commercial fact appears without a source
-    And any sentence that cannot cite one is removed or turned into a question
+    And any such fact without one is removed or turned into a question
 
   Scenario: Terms are missing from the package document
     Given a package document that has no terms

@@ -66,6 +66,8 @@ def changed_paths(top: Path, base: str) -> list[str]:
 
 
 def run(base: str, change: str | None) -> int:
+    if base.startswith("-"):
+        raise Unreadable(f"cannot read: the base {base} is an option, not a branch or commit")
     top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
     if not change:
         current = git("branch", "--show-current").stdout.decode().strip()

@@ -42,6 +42,13 @@ Feature: proposal-writer turns client requirements into a sendable proposal or o
     Then the draft quotes the document's price with its source
     And the report names the gap for the owner
 
+  # Traces to: issue 862; spec commercial-portfolio (A package without a price).
+  Scenario: The package document has no price
+    Given the package document states no price
+    When the caller dispatches the proposal-writer with the requirements
+    Then it returns the question for the price, with no recommended price
+    And it returns no draft
+
   # Traces to: D-5, D-11; spec sales-method-ownership (The offer profile has one owner).
   Scenario: The draft comes back with the profile's criteria, none asked first
     Given the caller asks for a proposal email

@@ -36,17 +36,18 @@ email.
 
 ## Dispatch contract
 - **Goal:** one proposal for the requirements it received (done when the draft or the questions are returned).
-- **Input:** the client's requirements, the package document (pasted or a path) when the offer is a
-  package, the form wanted (formal proposal or proposal email),
-  answers to any earlier questions, and optionally the criteria the caller passed, which it drafts
-  on as given; with none passed it states them from the profile.
+- **Input:** the client's requirements, the package document when the offer is a package (pasted, or
+  the full path the caller resolved; it has no shell to find the vault), the form wanted (proposal
+  or proposal email), answers to earlier questions, and optionally the criteria the caller passed,
+  which it drafts on as given; with none passed it states them from the profile.
 - **Output:** either the questions it needs answered, each with a recommended answer (and no
-  draft); or the proposal draft or email with scope, price and its source, executive summary, and
+  draft; a missing price returns the question and no draft, and never a recommended price); or
+  the proposal draft or email with scope, price and its source, executive summary, and
   the estimate where one was run, the success and failure criteria it took from the profile, and the
   adversarial reader's report.
-- **Citing:** every price line in the draft itself (summary, price section, SoW) ends with its
-  source, "(source: <package document>, reviewed <date>)", or for a bespoke offer the owner
-  (`commercial-offerings`, *Citing*); a source named only in the report or a note does not count.
+- **Citing:** the draft itself names the source wherever it states a price (summary, price section,
+  SoW), as *Citing* in `commercial-offerings` says: "(source: <package document>, reviewed <date>)",
+  or for a bespoke offer the owner; a source named only in the report or a note does not count.
 - **Side effects:** writes only the draft file the caller names; may spawn the reader per
   `guardrails`.
 - **Refuses:** sending anything to the client, or committing to a price other than the package

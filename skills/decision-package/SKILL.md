@@ -127,8 +127,8 @@ product-blueprint items recast for decision-readiness.
 **This skill DELEGATES:**
 - Coaching the engagement design and **holding the free → paid boundary** →
   `semantic-consulting-coach`. The coach decides *whether/how* to run the paid stage and which
-  package is in hand; this skill builds its deliverable. Load the coach when the package in hand
-  is unknown or its deliverables are in doubt.
+  package is in hand; this skill builds its deliverable. The package gate (step 0) loads
+  the coach in every run.
 - Executive framing and voice (Governing Thought, SCQA, Minto) → `executive-communication`.
 
 The proposal or Statement of Work for the engagement is a sales hand-off, not a peer: see also

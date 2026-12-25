@@ -1065,7 +1065,10 @@ def test_a_contract_moved_under_a_condition_is_found(tmp_path, head, tail):
     (MAKE + "CHECKS += more\n", []),
     (MAKE + "CHECKS := $(CHECKS) more\n", []),
     (MAKE + "CHECKS := $(filter-out lint,$(CHECKS))\n", ["lint", "test", "check-layers"]),
-], ids=["continuation", "reassigned", "override", "branch", "default", "appended", "self", "filtered"])
+    (MAKE + "CHECKS = lint test # check-layers\n", ["check-layers"]),
+    (MAKE + "CHECKS = lint test # not now: \\\n    check-layers\n", ["check-layers"]),
+], ids=["continuation", "reassigned", "override", "branch", "default", "appended", "self", "filtered",
+        "commented-out", "continued-comment"])
 @pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
 def test_makefile_lists_are_read_as_make_reads_them(tmp_path, new, lowered, newline):
     found = edit(tmp_path, "Makefile", MAKE.replace("\n", newline), new.replace("\n", newline))
@@ -1099,9 +1102,20 @@ RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; t
     RECIPE.replace("@ ruff", "-@ ruff"),
     RECIPE + "\ntest:\n\t:\n",
     "CHECKS = test\ntest: unit\nunit:\n\t:\n",
-], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "dash", "second-rule", "idle-split"])
+    RECIPE.replace("-q", "-q || true") + "\tpython -m compileall src\n",
+    RECIPE.replace("@ ruff", "-@ ruff") + "\tpython -m compileall src\n",
+    RECIPE.replace("-q", "-q -x || true") + "\tpython -m compileall src\n",
+    RECIPE.replace("\t@ pytest \\\n\t  -q", "\t-uv run --frozen pytest -q") + "\tpython -m compileall src\n",
+], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "dash", "second-rule", "idle-split",
+        "or-true-beside-a-new-command", "dash-beside-a-new-command", "edited-and-or-true", "edited-and-dash"])
 def test_a_neutered_recipe_is_found(tmp_path, new):
     assert edit(tmp_path, "Makefile", RECIPE, new) == ["gate neutered: test"]
+
+
+def test_one_ignored_copy_of_a_repeated_command_is_found(tmp_path):
+    old = "CHECKS = test\ntest:\n\tpytest -q\n\tpytest -q\n"
+    new = "CHECKS = test\ntest:\n\tpytest -q\n\t-pytest -q\n\truff check\n"
+    assert edit(tmp_path, "Makefile", old, new) == ["gate neutered: test"]
 
 
 @pytest.mark.parametrize("new", [
