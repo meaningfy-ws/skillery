@@ -63,11 +63,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   recorded no-go instead of rewriting it.
 - `epic-planning`: each message of shaping that waits for you says where the work stands, what comes
   next and the options.
-- `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
-  records, also for an empty package, the start command and a server with no specification.
 - `rulebook`: finds, reads and writes the rules, playbooks and candidates of a vault whose folders carry
   no numbers (`How to/`, `Inbox/`), as well as `08 How to/` and `00 Inbox/`
   ([#768](https://github.com/meaningfy-ws/skillery/issues/768)).
+- `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
+  records, also for an empty package, the start command and a server with no specification. When the
+  layer check then refuses a hand-written `.importlinter`, the page says to derive it again.
+- `epic-planning`: shaping states the checks and invariants already known, with their source, and asks
+  only about a new one.
+- `product-discovery`: after a promotion the seed is no longer read back whole; you are told what it
+  holds and asked only about what the agent derived and any new point.
+- `product-discovery`: the question round strikes each part of a question that your messages answer.
+- `architecture`: the requirements questions do not offer or ask again what you put out of scope.
 
 ## [5.2.0] - 2026-12-24
 

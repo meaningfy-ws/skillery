@@ -22,6 +22,46 @@ Commit ids in the evidence column are those of the walk's repository. Causes cit
 
 No low-code row: see the last table.
 
+## After the second walk
+
+From [`walk-after.md`](walk-after.md) and `measure.md`. B-1 to B-4, B-6 to B-8 and B-10 did not come
+back; B-4 only in part, since the architecture page of turn 12 still writes the out of scope list.
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-5, again | repeated-question | shaping | second walk, turn 14, question 3 | `epic-planning` | fix, reworked (task 4.4) | `epic-planning/SKILL.md`, step 2: "Never ask what [...] already answers" is followed by the test-scenario interview, which asks what the EPIC must prove whether it is known or not |
+| B-9, again | record-mismatch | build | second walk, `measure.md` *Record mismatches, second walk*: no row for `__main__.py` | `architecture` | fix, reworked (task 4.5) | the agent read the *Rows* rule in turn 12 and wrote five rows in turn 16, one for the empty `commons`; the start command stands only inside a bracket of that rule |
+| B-11 | repeated-question | fate | second walk, turn 11: "Is the note right?" on seven confirmed points (border case) | `product-discovery` | fix (task 4.3) | `product-discovery/SKILL.md`, step 4, item 3: the seed is read back although it holds only what was confirmed |
+
+The longer `build` segment has no row: `measure.md` shows an adversarial tester the baseline did not
+have (449 s) and a machine under more load. No fix of this change asks for either.
+
+## After the third walk
+
+From [`walk-after-2.md`](walk-after-2.md) and `measure.md`. The owner allowed one more rework and one
+more walk (D-39). B-11 did not come back; its fix was corrected after this walk (D-35). B-9 cannot be
+judged: the walk ended before the archive.
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-1, again | repeated-question | discovery | third walk, turn 4: "where does that go wrong?" | `product-discovery` | fix, reworked (task 4.6) | the rule of task 3.1 was in the plugins; the agent listed the fact and asked for it in the same message |
+| B-5, a third time | repeated-question | shaping | third walk, turn 13: "how do parcels get into the tool?" (border case) | `architecture` (D-40) | fix, reworked (task 4.7) | the rule of tasks 3.4 and 4.4 was in the plugins; the agent took the no-go for a limit of the trial |
+| B-12 | stop | build | third walk, turn 17; `measure.md` *End state* | none: the command-line tool | `not done: outside skillery`; the limit was lifted for the fourth walk (D-39) | the headless `claude -p` ends ten minutes after the session's last message and stops the subagents still running; the session was waiting for its tester, which it had started in the background |
+
+## After the fourth walk
+
+From [`walk-after-3.md`](walk-after-3.md) and `measure.md`. No rework or walk follows (D-39), so these
+are reported, not fixed; the owner made them known limits (D-43). B-5 was not counted again; its
+nearest case, turn 12, question 4, is a near miss in `measure.md`. The fourth walk never loaded the
+`architecture` skill, so it did not test the rules of tasks 3.2, 3.7, 3.8, 4.5 and 4.7.
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-1, a third time | repeated-question | discovery | fourth walk, turn 4: "What can go wrong along the way?" (border case) | `product-discovery` | `not done: known limit` (D-43) | the rule of tasks 3.1 and 4.6 was in the plugins and the skill was loaded; the question was asked all the same |
+| B-11, again | repeated-question | shaping | fourth walk, turn 9: "Is this right?" on two confirmed actions (border case) | `product-discovery` | `not done: known limit` (D-43) | the rule of task 4.3 allows a question on the derived interfaces; here they held only the two actions already confirmed |
+| B-13 | repeated-question | shaping | fourth walk, turn 12, question 2: a wrong mark, with "no undo" already accepted (border case) | `product-discovery` | `not done: known limit` (D-43) | the choice was listed with the accepted screen, and no record held it for shaping to read |
+| B-8, B-9 and B-10, again | record-mismatch | build | fourth walk, `measure.md` *Record mismatches, fourth walk*: `components.csv` and `contracts.csv` hold no row at all | `architecture` | `not done: known limit`; a new change takes the rule for the rows (D-43) | the *Rows* rule stands only in `architecture-index-page.md`; the walk planned the EPIC with `epic-planning`, with no separate architecture step, and never read it |
+
 ## Looked at, not a break
 
 | Seen | Reason |
