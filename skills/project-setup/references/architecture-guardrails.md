@@ -1,14 +1,15 @@
 # Architecture guardrails
 
 Every Meaningfy repo gets `.importlinter` (D7): layering by convention erodes. The layers are
-`cosmic-python`'s; the scaffold names the innermost one `domain/`, not `models/`;
+`cosmic-python`'s; the scaffold names the innermost `domain/`, not `models/`;
 do not rename it.
 
-With a `package` in `components.csv`, `make architecture-derive` writes `.importlinter`; what
-follows is for a project without one. An exception is a `depends_on` entry; a
-shared top-level module (`config.py`) is a row. A hand-written file is refused: in one change
-move its rules to the table, run with `OVERWRITE=1` and name `.importlinter` in a decision line. Ask
-before a rule the table cannot hold is lost.
+With a `package` in `components.csv`, `make architecture-derive` writes `.importlinter`. An
+exception is a `depends_on` entry; a shared top-level module (`config.py`) is a row. A hand-written
+file is refused: in one change move its rules to the table, run with `OVERWRITE=1` and name
+`.importlinter` in a decision line. Ask before a rule the table cannot hold is lost.
+
+Without a `package`, the rest applies.
 
 ## When to add tiers
 
@@ -36,8 +37,8 @@ the `.importlinter` comments point to it and `code-anatomy.md`.
 ## Keeping the contracts living (grooming)
 
 - On a refactor, new component or rename, update `code-anatomy.md` and the contracts in the
-  same change. `make check-architecture` fails on an unlisted
+  same change; a stale one is a bug. `make check-architecture` fails on an unlisted
   package or an ignored import without a decision comment.
-- At a review, ask the developer whether the contracts still match the intended
+- At a milestone, ask the developer whether the contracts still match the intended
   architecture; remove dead exclusions.
-- Never weaken a contract to pass a build: change it deliberately and say why.
+- Never silently weaken a contract to pass a build: say why.

@@ -46,8 +46,6 @@ restate.
 | A change's risks (`RISK-n`) and invariants | the PLAN | `epic-planning` |
 | Orientation | `openspec/config.yaml` `context:`; a memory file is a pointer index | `spec-stewardship`, `project-setup` |
 
-Say only what is true today; a later EPIC may move a home.
-
 Which artefact is a source, who reads it back and what checks it: the registry `artefacts.csv` that
 `project-setup` scaffolds.
 
@@ -68,9 +66,9 @@ and names the change that realises it. Present: true now. Marking planned versus
 
 A change never edits a present row: it adds a planned row of the same id. It names each source file
 it edits, a file a present row names included, and each its archive touches, in a decision line of
-its `design.md`. `<path>: <id> wording only` there allows a wording fix in place. A planned row
-replaces or becomes the present row when the change it names is archived. Merge a replacing planned
-row before its flipping branch starts. A new ADR replaces a present one by `supersedes`.
+its `design.md`. `D-<n> <path>: <id> wording only` there allows a wording fix in place; a row
+already read also needs a later `read_on`. A planned row replaces or becomes the present row when the
+change it names is archived. Merge a replacing planned row before starting the branch that flips it. A new ADR replaces a present one by `supersedes`.
 
 ### Read-back
 

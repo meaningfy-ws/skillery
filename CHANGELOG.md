@@ -169,7 +169,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   planned row replacing a present one is merged before the branch that flips it starts (#859). The
   homes table names `product-discovery` as the owner of the screen rows (#880).
 - `stage-check`: the lead settles an unmet item once and asks nobody; the text still said it becomes a
-  question for you. A reviewer's *Not checked* names only what it left out of the diff (#512).
+  question for you. A reviewer's *Not checked* names what it did not look at, not every catalogue entry (#512).
 - `live-conversation` now holds two rules that `epic-planning` and `product-discovery` cite: a message
   that waits says where the work stands, what comes next and your options, and nothing already answered
   is asked again. A draft record row is not an answer (#999).
