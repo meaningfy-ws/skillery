@@ -97,7 +97,7 @@ This section is the single statement of a skill's shape; the method and the temp
 | Reference
 | every file under `references/`, any kind, at any depth
 | when a pointer says so
-| body plus references at most 24 KB (failing)
+| budget 24 KB of body plus references (advisory note)
 
 | Material
 | `assets/`, `templates/`, `scripts/`, any other folder
@@ -106,7 +106,8 @@ This section is the single statement of a skill's shape; the method and the temp
 |===
 
 A KB is 1,024 bytes: the budget is 24,576 bytes, the body target 6,144. The frontmatter is not
-counted. Less is the default. `make validate` fails a skill over budget (`+prose_budget+`).
+counted. Less is the default. The budget is an orientation: `make lint` prints a note for a skill over
+it and does not fail.
 
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`skill-budget.yaml`], at the root, lists two kinds of entry:
 
@@ -114,11 +115,11 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`sk
 the checks it is exempt from (`budget`, `pointers`). Every skill was rewritten by EPIC
 `lean-skills` (2026-11-16) and the key is gone; a new or changed skill is never listed: it meets
 the standard on arrival.
-* `+over_budget+`: a skill over 24 KB for a reason recorded after its assessment. Exempt from the
-budget only.
+* `+over_budget+`: a skill over 24 KB for a reason recorded after its assessment. It gets no budget
+note.
 
 The list cannot rot: `+prose_budget+` fails an entry for a skill that no longer needs it, a name that
-is not a skill, and a malformed file. Moving prose into material to pass the budget gains nothing;
+is not a skill, and a malformed file. Moving prose into material to meet the budget gains nothing;
 review and the assessment record catch it.
 
 ==== The shape of a body

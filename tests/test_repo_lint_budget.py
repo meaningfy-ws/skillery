@@ -182,10 +182,10 @@ def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
 def test_shipped_inventory_gives_the_eight_reasons_of_d7():
     rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
     reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
-    assert set(reasons) == {"fixer", "reviewer-merged", "gate-run-2", "spec-delta",
+    assert set(reasons) == {"fixer", "reviewer-merged", "gap-check", "spec-delta",
                             "explorer", "general", "utility", "fork"}
     assert reasons["fixer"] == "played by implementer: same card and tools"
-    assert reasons["gate-run-2"] == "run inline by the planner"
+    assert reasons["gap-check"] == "run inline by the planner"
     assert all(isinstance(v, str) and v for v in reasons.values())
 
 

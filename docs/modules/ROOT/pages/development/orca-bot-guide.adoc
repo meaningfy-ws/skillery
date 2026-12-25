@@ -52,6 +52,10 @@ and 2 is the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/e
 | `+gh pr ready <n>+`
 |===
 
+When the EPIC starts after one that is not archived yet, stop after step 1 and merge that PR yourself:
+the bot does not take a proposal without a plan. Do step 2 once the other EPIC is archived, on a new
+`+feature/<id>+` branch with its own PR.
+
 Step 1 starts in the main checkout and ends with the draft PR:
 
 [,sh]

@@ -12,6 +12,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- `epic-planning`, `clarity-gate`: a plan is scored once. After its revision only the listed gaps are
+  checked, with no second score; a gated plan revised later has only its changed parts checked, unless
+  a key decision of the proposal changed.
+- `epic-planning`: an EPIC that starts after another one gets no plan until that one is archived. You
+  merge its proposal yourself; the Orca bot merges only a gated plan.
+- `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
+  needed, and the plan checklist asks for no anchors in links and no number of table rows.
+- The 24 KB prose budget of a skill is an orientation: `make lint` and `make validate` print a note
+  for a skill over it and no longer fail.
+
 ## [5.3.0] - 2026-12-25
 
 A business user can now go further from telling the story of an application to seeing it run: discovery

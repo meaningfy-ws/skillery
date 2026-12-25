@@ -86,7 +86,7 @@
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Skill"]},
       "bypass": ["test-run"], "deny_commands": []},
-    "gate-run-2": {
+    "gap-check": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
       "spawn": "model", "no_agent_reason": "run inline by the planner",
       "bypass": ["test-run"], "deny_commands": []},

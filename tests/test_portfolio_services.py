@@ -186,6 +186,13 @@ def test_pf1_flags_a_header_behind_a_passed_gate():
     assert "gate run 1 wait" in flags[0].detail and "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
 
 
+def test_pf1_reads_the_verdict_of_a_gap_check():
+    for verdict, flagged in (("4 of 4 gaps closed, pass", True), ("3 of 4 gaps closed, fail", False)):
+        run = Line("gate.md", 4, f"run 1, 2026-12-25, gap check of 8.7/10: {verdict}")
+        spine = FakeSpine(**{"a": {"header": lines("a/proposal.md", "# EPIC: not gated"), "last_run": run}})
+        assert bool(flags_of(status.pf1, spine)) is flagged
+
+
 def test_pf2_flags_work_landed_in_an_open_folder():
     done = {"1.1": True, "1.2": True}
     spine = FakeSpine(**{

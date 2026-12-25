@@ -343,8 +343,14 @@ def test_position_planned_and_unread_gate_log(tmp_path):
         ("- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n", "9.3"),
         # evidence-scope: unprefixed lines
         ("run 1, 2026-12-05, 8.5/10, fail\nrun 2, 2026-12-12, 9.1/10, pass (inline)\n", "9.1"),
+        # a gap check repeats the run and the score it follows: no new score
+        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n", "8.7"),
+        # a gap check with an open gap the owner accepted
+        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n", "8.7"),
+        # a gated PLAN revised later
+        ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
     ],
-    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed"],
+    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check"],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
@@ -353,6 +359,12 @@ def test_position_gated_real_forms(tmp_path, gate, score):
 
 def test_position_last_run_fail_is_not_gated(tmp_path):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="run 1, 2026-12-15, 8.0/10, fail\n")
+    assert _pos(tmp_path, "a").label == "planned"
+
+
+def test_position_failed_gap_check_is_not_gated(tmp_path):
+    gate = "run 1, 2026-12-25, 8.7/10, fail\nrun 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
     assert _pos(tmp_path, "a").label == "planned"
 
 
