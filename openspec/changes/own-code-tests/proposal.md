@@ -73,8 +73,8 @@ They add `assert a and b` to a cleaned test file and see `make validate` name th
   kind of edit, so a reviewer checks it by counts; the old reason for the halves, cleaning the tests
   of `tools/` beside `tools/`, left with the split; and it is 9 tasks where two halves need 13. So:
   a file with several rules is touched by more than one pull request and leaves the list in the
-  last. Not: the two halves of `own-code-repository-tools` DEC-2; the owner confirms this in the
-  closing round.
+  last. Not: the two halves of `own-code-repository-tools` DEC-2; the owner chose the three
+  pull requests (`inputs/closing-round.md`, Q2).
 - **DEC-3** Ruff forbids `os.environ` outside a file named `config_resolver.py`, and 30 test files
   read it, mostly to build the environment of a child process. The module the owner accepted for
   this, `tools/config_resolver.py`, now belongs to `own-code-repository-tools`, which runs beside
@@ -82,7 +82,7 @@ They add `assert a and b` to a cleaned test file and see `make validate` name th
   Because: it needs nothing from another EPIC; the gate's settings already exempt the file name; and
   tests of shipped scripts then do not import `tools`. So: every read becomes a call of
   `environment()`. Not: waiting for `own-code-repository-tools` to be archived, which puts this EPIC
-  behind 38 tasks it shares no file with; the owner confirms this in the closing round.
+  behind 38 tasks it shares no file with; the owner chose the tests' own module (Q1).
 - **DEC-4** A split that drops a clause, or a rename that hides a test, weakens the suite and still
   passes. Each task compares, per file, the number of test functions (equal) and of asserted clauses
   (not lower) before and after, and each stage the suite's counts. Because: the counts are exact;

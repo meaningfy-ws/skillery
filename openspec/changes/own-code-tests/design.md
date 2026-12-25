@@ -2,7 +2,7 @@
 
 ## Records touched
 
-No living spec. Read: `own-code-gate` DEC-3, DEC-4 and its D-1 to D-4 (at 331559c8); rules P-0009
+No living spec. Read: `own-code-gate` DEC-3, DEC-4 and its D-1 to D-4 (`openspec/changes/own-code-gate/`); rules P-0009
 (merge policy), P-0020. The measurements and the trial are in `inputs/qa.md`.
 
 ## Context
@@ -146,11 +146,11 @@ That a file which left the list stays clean is `own-code-gate` INV-1, not restat
 - **RISK-4** A stage of 106 files conflicts with open work. Likely, low. Mitigated: the error
   matrix, row "Another open pull request"; the fix can be run again.
 - **RISK-5** `tests/config_resolver.py` repeats a function `own-code-repository-tools` may build in
-  `tools/config_resolver.py`. Possible, low. For the owner: `inputs/closing-round.md`, Q1.
+  `tools/config_resolver.py`. Possible, low. Accepted by the owner (`inputs/closing-round.md`, Q1).
 - **RISK-6**, scope trap: a builder improves a test while there. The `Keep:` lines forbid it.
 - **RISK-7** No impact analysis was run: the code index is stale, and only test code changes.
   Possible, low. Mitigated: the importers of a renamed fixture are found by text search in 3.2.
 
 ## Open Questions
 
-None for the builder. The owner's are in `inputs/closing-round.md`.
+None. The owner answered the closing round as recommended (`inputs/closing-round.md`).

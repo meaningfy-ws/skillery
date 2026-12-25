@@ -2,6 +2,7 @@
 
 run 1, 2026-12-25, 8.7/10, fail
 run 1, 2026-12-25, gap check of 8.7/10: 5 of 5 gaps closed, pass
+run 1, 2026-12-25, change check of 8.7/10: 4 of 4 parts sound, pass
 
 Both were inline, by the planner (MEDIUM), after the inline attack (`decisions-log.md`). Run 1
 scored actionability 9, specificity 8.5, consistency 9, structure 9, disambiguation 8.5, reference
@@ -19,8 +20,12 @@ kinds each, kind, home and a test per path). Its gaps:
 5. Tasks 3.1 to 3.3 were done with no run of the gate, so a finding brought by a fix could reach
    3.4 (item 1); they now end on `make check-own-code`.
 
-Not closed by the gate and put to the owner: DEC-2 and DEC-3 rest on the planner's recommendation
-(`inputs/closing-round.md`, Q1 and Q2). An answer other than A to either changes a `DEC-` and asks
-a fresh run.
+DEC-2 and DEC-3 rested on the planner's recommendation; the owner answered A to both
+(`inputs/closing-round.md`, Q1 and Q2), so no `DEC-` changed and no fresh run is owed.
+
+The change check read the four parts changed after the answers and the merge of `develop`: the
+last sentences of DEC-2 and DEC-3 (they name the owner's answer), RISK-5 (accepted), Open Questions
+(none), and the citation of `own-code-gate` in Records touched (its folder, now on `develop`; its
+DEC and D ids are as cited).
 
 Accepted gaps: none.

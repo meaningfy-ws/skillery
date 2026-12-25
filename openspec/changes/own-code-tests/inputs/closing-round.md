@@ -1,4 +1,4 @@
-# Closing decision round: own-code-tests (not answered)
+# Closing decision round: own-code-tests
 
 > Secondary input, not groomed. For the owner. The PLAN (`design.md`, `tasks.md`: 3 stages, 9 tasks)
 > passed the gate (`evidence/clarity-gate.md`); no gap is open. The repository names its merge
@@ -7,6 +7,9 @@
 > delivery asks only on a scope change or a breaking public interface.
 
 Answer with the option letter per question; "all as recommended" accepts every recommendation.
+
+**Answered 2026-12-25, by the owner through the coordinator: every question takes its recommended
+option. Q1 A, Q2 A, Q3 A, Q4 A, Q5 A.**
 
 ## Q1 Which module do the tests read the environment through? (DEC-3, D-7, RISK-5)
 

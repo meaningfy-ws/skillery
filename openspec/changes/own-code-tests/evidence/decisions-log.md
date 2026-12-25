@@ -20,3 +20,6 @@
 2026-12-25 · plan budget · proposal, design and tasks hold about 26 KB against the 22,528 bytes recommended at MEDIUM · the table of assumptions and the edit per rule (11 rows) are what a builder acts on; cutting them would move the choices to delivery
 2026-12-25 · roadmap · the block of the initiative is added with this EPIC's row and a copy of the row of `own-code-gate`, as it reads on `origin/feature/own-code-gate` at this date · `develop` has no block yet, and `make roadmap` refuses `starts_after` on an id with no row; the copy drops out at the rebase once pull request 1062 is merged
 2026-12-25 · closing round · written to `inputs/closing-round.md` with five questions; not answered · the owner decides; the planner does not
+2026-12-25 · closing round · answered: the owner takes the recommended option of every question (Q1 A to Q5 A) · relayed by the coordinator; DEC-2 and DEC-3 stand as written, RISK-3 and RISK-5 are accepted
+2026-12-25 · roadmap · `develop` merged in after pull requests 1062 and 1067; the copied row of `own-code-gate` is dropped and develop's block kept, with this EPIC's row added last · the block of the initiative is on `develop` now
+2026-12-25 · gate · change check of the four parts reworded after the answers and the merge: sound, inline · `evidence/clarity-gate.md`
