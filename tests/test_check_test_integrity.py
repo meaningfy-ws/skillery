@@ -518,6 +518,64 @@ def test_unchanged_k6_file_is_clean(tmp_path):
     assert run(tmp_path, "develop") == (0, [], "")
 
 
+PYPROJECT = '[project]\nname = "p"\ndependencies = ["a>=1"]\n\n'
+TOOL_TABLES = [
+    ("pyproject.toml", PYPROJECT + "[tool.pytest.ini_options]\nxfail_strict = true\n", "true", "false", 5, "pytest"),
+    ("pyproject.toml", PYPROJECT + "[tool.coverage.report]\nfail_under = 80\n", "80", "10", 5, "coverage"),
+    ("pyproject.toml", PYPROJECT + "[[tool.mypy.overrides]]\nmodule = 'p.*'\nstrict = true\n", "true", "false", 5, "mypy"),
+    ("pyproject.toml", PYPROJECT + "[tool]\nruff.lint.select = [\n  'E',\n  'F',\n]\n", "  'F',\n", "", 1, "ruff"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[tool:pytest]\naddopts = --strict-markers\n", "--strict-markers", "", 4, "pytest"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[mypy-p.*]\nignore_errors = False\n", "False", "True", 4, "mypy"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[pytest]\naddopts = -q %d\n", "-q", "-q -k no", 4, "pytest"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[coverage:report]\nfail_under = 80\n", "80", "10", 4, "coverage"),
+]
+
+
+@pytest.mark.parametrize("path, text, old, new, line, tool", TOOL_TABLES)
+@pytest.mark.parametrize("lifted", [False, True])
+def test_a_changed_tool_table_is_found(tmp_path, path, text, old, new, line, tool, lifted):
+    make_repo(tmp_path, {path: text})
+    commit(tmp_path, f"edit D-4 {path}" if lifted else "edit", {path: text.replace(old, new)})
+    code, out, _ = run(tmp_path, "develop")
+    tail = "lifted by D-4" if lifted else "no decision line names this path"
+    assert (code, out) == (0 if lifted else 1, [f"{path}:{line}: gate config changed: {tool}: {tail}"])
+
+
+@pytest.mark.parametrize("path, text, old, new, line, tool", TOOL_TABLES)
+def test_a_deleted_file_or_an_added_tool_table_is_found(tmp_path, path, text, old, new, line, tool):
+    make_repo(tmp_path, {path: text})
+    commit(tmp_path, "delete", remove=[path])
+    assert run(tmp_path, "develop")[1] == [f"{path}:1: gate config changed: {tool}: no decision line names this path"]
+    git(tmp_path, "checkout", "-q", "-b", "add")
+    commit(tmp_path, "add", {path: text})
+    assert run(tmp_path, "HEAD~1")[1] == [f"{path}:{line}: gate config changed: {tool}: no decision line names this path"]
+
+
+@pytest.mark.parametrize("path, before, after", [
+    ("pyproject.toml", PYPROJECT + "[tool.ruff]\nline-length = 9\n",
+     PYPROJECT.replace("a>=1", "a>=2") + "[tool.uv]\npackage = true\n\n# why\n[tool.ruff]\nline-length = 9\n"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[mypy]\nstrict = True\n", "[metadata]\nname = q\n\n[mypy]\nstrict = True\n"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[testenv]\ncommands = a\n", "[tox]\nenvlist = q\n\n[testenv]\ncommands = b\n"),
+])
+def test_a_change_outside_the_tool_tables_is_clean(tmp_path, path, before, after):
+    """The owner's decision on #757: a dependency or a version is no gate."""
+    make_repo(tmp_path, {path: before})
+    commit(tmp_path, "edit", {path: after})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+@pytest.mark.parametrize("path", ["pyproject.toml", "setup.cfg", "tox.ini"])
+@pytest.mark.parametrize("texts", [("[a]\nb = 1\n", "[a\nb\n"), ("[a\nb\n", "[a]\nb = 1\n")])
+@pytest.mark.parametrize("lifted", [False, True])
+def test_a_tool_config_that_cannot_be_parsed_is_found(tmp_path, path, texts, lifted):
+    """Broken or repaired: what changed cannot be told, so a decision line has to say it."""
+    make_repo(tmp_path, {path: texts[0]})
+    commit(tmp_path, f"edit D-4 {path}" if lifted else "edit", {path: texts[1]})
+    code, out, _ = run(tmp_path, "develop")
+    tail = "lifted by D-4" if lifted else "no decision line names this path"
+    assert (code, out) == (0 if lifted else 1, [f"{path}:1: gate config changed: cannot parse: {tail}"])
+
+
 # --- 1.3 tests removed and fewer assertions (K1, K2) ---------------------------------------------
 
 NO = "no decision line names this path"

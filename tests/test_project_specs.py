@@ -320,6 +320,46 @@ def test_absorb_refuses_a_use_case_spec_that_no_row_names(tmp_path):
     assert snapshot(tmp_path) == before
 
 
+def test_absorb_refuses_a_conflict_inside_the_change(tmp_path):
+    name_rows(tmp_path, "a")
+    lay(tmp_path, *UNSETTLED["conflict"])
+    archived(tmp_path, "c", "a")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 1
+    assert states(result) == [(copy("a"), "conflict")]
+    assert snapshot(tmp_path) == before
+
+
+def test_absorb_notes_a_use_case_spec_outside_the_change_and_passes(tmp_path):
+    lay(tmp_path, None, NEW)
+    archived(tmp_path, "c", "other")
+    before = snapshot(tmp_path)
+    result = run(tmp_path, "--absorb", "c")
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert states(result) == [(copy("a"), "foreign")]
+    assert snapshot(tmp_path) == before
+
+
+# state -> what its line must tell the reader to do
+TO_DO = {
+    "missing": ["make specs-project"],
+    "stale": ["make specs-project"],
+    "orphan": ["make specs-project"],
+    "merged": ["make specs-absorb CHANGE=<id>", "make specs-project"],
+    "new": ["make specs-absorb CHANGE=<id>", "architecture/use-cases/a/"],
+    "conflict": ["delete the copy", "make specs-project"],
+}
+
+
+@pytest.mark.parametrize("state", UNSETTLED)
+def test_each_state_line_says_what_to_do(tmp_path, state):
+    name_rows(tmp_path, "a")
+    lay(tmp_path, *UNSETTLED[state])
+    advice = run(tmp_path, "--check").stdout.split(": ", 2)[2]
+    assert [part for part in TO_DO[state] if part not in advice] == [], advice
+
+
 @pytest.mark.parametrize("state", ["stale", "missing", "orphan"])
 def test_absorb_leaves_every_use_case_as_it_was(tmp_path, state):
     name_rows(tmp_path, "a")

@@ -1,7 +1,9 @@
 """The changed-code mutation run (mutation-on-changed-code D-2), on a scaffolded Critical skeleton."""
 
+import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import stat
@@ -249,6 +251,45 @@ def test_a_broken_fermut_is_a_failure(project, tmp_path, body):  # M-8
     assert_failed(run(project, first_on_path=stub_fermut(tmp_path / "bin", body)), "domain: ")
 
 
+SUMMARY = {"killed": 0, "survived": 1, "timed_out": 0, "errored": 0}
+MUTANT = {"file": "sample/domain/pricing.py", "line": 6, "original": ">", "replacement": ">="}
+
+
+@pytest.mark.parametrize("report", [
+    {"summary": {"killed": 0}, "outcomes": []},
+    {"summary": {**SUMMARY, "killed": None}, "outcomes": []},
+    {"summary": SUMMARY, "outcomes": [{"status": "survived"}]},
+    {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {"file": "sample/domain/pricing.py"}}]},
+    {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {**MUTANT, "file": "/elsewhere/x.py"}}]},
+    {"summary": SUMMARY, "outcomes": 3},
+    [],
+], ids=["summary-key", "no-count", "no-mutant", "mutant-key", "outside-the-repo", "outcomes-no-list", "no-object"])
+def test_a_report_of_another_shape_is_a_failure(project, tmp_path, report):  # 844
+    head(project)
+    stub = stub_fermut(tmp_path / "bin", (
+        f"Path(sys.argv[sys.argv.index('--json') + 1]).write_text({json.dumps(report)!r})\n"
+    ))
+    assert_failed(run(project, first_on_path=stub), "domain: no readable fermut report")
+
+
+def test_a_layer_folder_without_a_test_file_is_untested(project):  # 844
+    head(project)
+    commit(project, {"sample/adapters/rules.py": RULES, "tests/unit/adapters/__init__.py": ""}, "no test yet")
+    result = run(project)
+    assert result.returncode == 0, result.stderr
+    assert len(where(result.stdout)) == 13
+    assert result.stderr.endswith("untested: sample/adapters/rules.py\n"), result.stderr
+
+
+@pytest.mark.parametrize("place", ["base", "to"])
+def test_a_ref_that_looks_like_an_option_writes_no_file(project, tmp_path, place):  # 844
+    head(project)
+    kept = tmp_path / "kept.txt"
+    kept.write_text("kept\n")
+    assert_failed(run(project, **{place: f"--output={kept}"}), "")
+    assert kept.read_text() == "kept\n"
+
+
 def test_mutants_that_all_time_out_are_undecided(project, tmp_path):  # M-8
     head(project)
     slow = "import time\n\n\ndef test_slow() -> None:\n    time.sleep(2)\n"
@@ -354,8 +395,15 @@ def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-
 
 
 def test_the_make_target_passes_both_refs(skeleton):  # M-9
-    result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=two")
-    assert "python -m tests.mutate_changed one two" in result.stdout, result.stderr
+    result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=a;b")
+    assert "python -m tests.mutate_changed 'one' 'a;b'" in result.stdout, result.stderr
+
+
+@pytest.mark.parametrize("ref", ["BASE", "HEAD"])
+def test_a_quote_in_a_ref_does_not_reach_the_shell(skeleton, ref):  # 844
+    result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=two", f"{ref}=x';id;'")
+    line = next(row for row in result.stdout.splitlines() if "tests.mutate_changed" in row)
+    assert "x';id;'" in shlex.split(line)
 
 
 def test_the_fermut_pin_is_the_same_in_its_three_homes():  # M-9

@@ -22,8 +22,8 @@ hand.
 
 **`.claude/` (D9)** holds optional thin `agents/`, project-specific `skills/` only (never a copied
 skillery), and `memory/MEMORY.md`: ≤ 200 lines of stable patterns, key paths and spine pointers, no
-session notes or epic detail. If it disagrees with `openspec/specs/`, the specs win; the
-orientation index of record is `openspec/config.yaml`'s `context:`. Never reintroduce
+session notes or epic detail. The use cases in `architecture/use-cases/` win over it, as
+does `openspec/specs/` for a spec no `use-cases.csv` row names; the orientation index of record is `openspec/config.yaml`'s `context:`. Never reintroduce
 `.claude/memory/epics/`: EPIC, PLAN and tasks live in `openspec/changes/`.
 
 `.claude/settings.json` is committed and switches AI attribution off for everyone who works in the
