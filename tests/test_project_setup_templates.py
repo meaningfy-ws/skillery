@@ -1613,10 +1613,11 @@ def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path)
     assert _assure(tmp_path).returncode == 0
     target = _make_target(_text(tmp_path / "Makefile"), "check-setup")
     assert "--connect-timeout" in target and "--max-time" in target
-    url = "file:///absent$$(touch made)"  # make turns $$ into $
-    subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL={url}"], cwd=tmp_path,
-                   capture_output=True, text=True, timeout=60)
-    assert not (tmp_path / "made").exists()
+    for url in ("file:///absent$$(touch made)", "file:///absent';touch made;'"):  # make turns $$ into $
+        done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL={url}"], cwd=tmp_path,
+                              capture_output=True, text=True, timeout=60)
+        assert not (tmp_path / "made").exists(), url
+        assert f"cannot download {url.replace('$$', '$')}" in done.stdout
 
 
 @needs_bash

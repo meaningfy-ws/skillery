@@ -3,6 +3,7 @@
 import json
 import os
 import re
+import shlex
 import shutil
 import signal
 import stat
@@ -256,12 +257,13 @@ MUTANT = {"file": "sample/domain/pricing.py", "line": 6, "original": ">", "repla
 
 @pytest.mark.parametrize("report", [
     {"summary": {"killed": 0}, "outcomes": []},
+    {"summary": {**SUMMARY, "killed": None}, "outcomes": []},
     {"summary": SUMMARY, "outcomes": [{"status": "survived"}]},
     {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {"file": "sample/domain/pricing.py"}}]},
     {"summary": SUMMARY, "outcomes": [{"status": "survived", "mutant": {**MUTANT, "file": "/elsewhere/x.py"}}]},
     {"summary": SUMMARY, "outcomes": 3},
     [],
-], ids=["summary-key", "no-mutant", "mutant-key", "outside-the-repo", "outcomes-no-list", "no-object"])
+], ids=["summary-key", "no-count", "no-mutant", "mutant-key", "outside-the-repo", "outcomes-no-list", "no-object"])
 def test_a_report_of_another_shape_is_a_failure(project, tmp_path, report):  # 844
     head(project)
     stub = stub_fermut(tmp_path / "bin", (
@@ -395,6 +397,13 @@ def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-
 def test_the_make_target_passes_both_refs(skeleton):  # M-9
     result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=a;b")
     assert "python -m tests.mutate_changed 'one' 'a;b'" in result.stdout, result.stderr
+
+
+@pytest.mark.parametrize("ref", ["BASE", "HEAD"])
+def test_a_quote_in_a_ref_does_not_reach_the_shell(skeleton, ref):  # 844
+    result = make(skeleton, "-n", "mutate-changed", "BASE=one", "HEAD=two", f"{ref}=x';id;'")
+    line = next(row for row in result.stdout.splitlines() if "tests.mutate_changed" in row)
+    assert "x';id;'" in shlex.split(line)
 
 
 def test_the_fermut_pin_is_the_same_in_its_three_homes():  # M-9

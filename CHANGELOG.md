@@ -219,7 +219,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `implementer`: it adds the scenarios its brief names to the `.feature` files, and refuses only to
   change an existing one. It refused every `.feature` edit before, against the brief rule (#700).
 - `project-setup`: `make check-setup` reads a pin of `1.4` as `1.4.0`, refuses an unknown flag, says when
-  the profile check crashed instead of showing its traceback as a finding, and leaves no `__pycache__`.
+  the profile check crashed instead of counting the crash as a finding, and leaves no `__pycache__`.
   The download stops after a minute and nothing in its address is run by the shell. An existing project
   copies `check_setup.py` and the `check-setup` recipe of the `Makefile` template (#814).
 - `project-setup`: `make mutate-changed` ends with one line and exit 2 on a `fermut` report it cannot

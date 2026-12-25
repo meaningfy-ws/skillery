@@ -86,7 +86,7 @@ def _mutate(layer: str, merge_base: str, report: Path) -> tuple[dict[str, int], 
     try:
         found = json.loads(report.read_text())
         survivors = [_survivor(o["mutant"]) for o in found["outcomes"] if o["status"] == "survived"]
-        return {name: found["summary"][name] for name in COUNTS}, survivors
+        return {name: int(found["summary"][name]) for name in COUNTS}, survivors
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise NotRunError(f"{layer}: no readable fermut report") from exc
 
