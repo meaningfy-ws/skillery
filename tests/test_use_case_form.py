@@ -212,7 +212,7 @@ FIXTURE = Path(__file__).resolve().parent / "fixtures/sample-project"
 
 def test_fixture_is_valid():
     assert row_problems(FIXTURE / "architecture") == []
-    text = (FIXTURE / "architecture/use-cases/process-request/spec.md").read_text(encoding="utf-8")
+    text = (FIXTURE / ROW_FILE).read_text(encoding="utf-8")
     assert scenario_problems(text) == []
     assert form_violations(text) == []
 
