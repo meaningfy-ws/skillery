@@ -12,8 +12,8 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 - **D-n** (`design.md`): `### D-n <title>`, then the decision, because, so. An invariant's write
   path that cannot break it is `none`.
 - **Task**: `- [ ] n.m <verb phrase> · D-n · DEC-n · small <lines>`, then `Files:` (at most 3),
-  `Steps:` (test first), `Keep:` (what must not change) and `Done when:`. Cite short ids, never a
-  slug anchor.
+  `Steps:` (test first; numbered when there is more than one, each starting with a verb), `Keep:`
+  (what must not change) and `Done when:`. Cite short ids, never a slug anchor.
 - **Log line** (`evidence/decisions-log.md`, under `## Shaping and planning` or
   `## Delivery decisions`): `<date> · <id> · <what changed> · <why>`; a delivery `D-n` ends with its
   undo.
@@ -33,11 +33,14 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 
 One kind per shape: work that needs a decision, a model change and code is three shapes linked by `Starts after:`.
 
-## Four writing rules
+## Five writing rules
 
 1. Define a coined term at its first use.
 2. State a rule positively and name the exception.
-3. Put three or more parallel items in a list or a table.
+3. Put three or more parallel items in a list or a table. State the choice alone in the first sentence.
+   Put three or more reasons, criteria or cases in a list under it.
 4. Order every entry problem, decision, consequence.
+5. Name the thing. Shorten a folder path if you must, never a single file. Beside a test or probe id,
+   say what it proves.
 
 Other writing rules: `technical-writing`, `writing-antipatterns`.
