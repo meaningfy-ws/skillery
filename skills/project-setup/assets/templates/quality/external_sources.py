@@ -7,6 +7,7 @@
 Reads .quality/semgrep/external.json relative to the working directory; sources live in
 .quality/external/<id>/. Exit codes: 0 done, 1 a source could not be fetched, 2 no manifest or an invalid one.
 """
+
 import argparse
 import http.client
 import json
@@ -40,17 +41,33 @@ def entry_problems(entry):
     checks = (
         ("repo", isinstance(value("repo"), str) and value("repo").startswith("https://")),
         ("id", isinstance(value("id"), str) and re.fullmatch(r"[a-z0-9-]+", value("id"))),
-        ("commit", isinstance(value("commit"), str) and re.fullmatch(r"[0-9a-f]{40}", value("commit"))),
+        (
+            "commit",
+            isinstance(value("commit"), str) and re.fullmatch(r"[0-9a-f]{40}", value("commit")),
+        ),
         ("mode", value("mode") in MODES),
-        ("paths", isinstance(value("paths"), list) and value("paths")
-         and all(isinstance(p, str) and re.fullmatch(r"[A-Za-z0-9_./-]+", p) and not p.startswith("/")
-                 and ".." not in p.split("/") for p in value("paths"))))
+        (
+            "paths",
+            isinstance(value("paths"), list)
+            and value("paths")
+            and all(
+                isinstance(p, str)
+                and re.fullmatch(r"[A-Za-z0-9_./-]+", p)
+                and not p.startswith("/")
+                and ".." not in p.split("/")
+                for p in value("paths")
+            ),
+        ),
+    )
     return problems + [f"{field}: invalid" for field, ok in checks if field in entry and not ok]
 
 
 def manifest_problems(entries):
-    return [f"{MANIFEST}: entry {i} ({e.get('id') if isinstance(e, dict) else e!r}) {p}"
-            for i, e in enumerate(entries) for p in entry_problems(e)]
+    return [
+        f"{MANIFEST}: entry {i} ({e.get('id') if isinstance(e, dict) else e!r}) {p}"
+        for i, e in enumerate(entries)
+        for p in entry_problems(e)
+    ]
 
 
 def fetch_source(entry, download, cache):
@@ -85,7 +102,13 @@ def fetch(entries, download):
             continue
         try:
             fetch_source(entry, download, cache)
-        except (OSError, tarfile.TarError, ValueError, EOFError, http.client.HTTPException) as error:
+        except (
+            OSError,
+            tarfile.TarError,
+            ValueError,
+            EOFError,
+            http.client.HTTPException,
+        ) as error:
             print(f"cannot fetch {entry['id']}: {error}", file=sys.stderr)
             return 1
         print(f"fetched {entry['id']}")
@@ -93,8 +116,12 @@ def fetch(entries, download):
 
 
 def config_arguments(entries, mode):
-    return " ".join(f"--config {EXTERNAL}/{e['id']}/{path}"
-                    for e in entries if e["mode"] == mode for path in e["paths"])
+    return " ".join(
+        f"--config {EXTERNAL}/{e['id']}/{path}"
+        for e in entries
+        if e["mode"] == mode
+        for path in e["paths"]
+    )
 
 
 def main(argv=None, download=download_archive):

@@ -2,6 +2,7 @@
 
 Design D-10. Each test seeds rows in a copy; the fixture is never edited.
 """
+
 import re
 import shlex
 import shutil
@@ -20,15 +21,21 @@ from tests.test_derive_importlinter import shop  # noqa: F401  (fixture: a produ
 from tests.test_render_records import BASE, ROOT, graph_of, render
 
 QUERIES = ROOT / "skills/project-setup/assets/templates/quality"
-READ = {"read_by": "Maria Ionescu", "read_on": "2026-12-21",
-        "confirmation_strength": "checked", "confirmation": "make test-new"}
+READ = {
+    "read_by": "Maria Ionescu",
+    "read_on": "2026-12-21",
+    "confirmation_strength": "checked",
+    "confirmation": "make test-new",
+}
 ADR_FILE = "decisions/adr-0001-record-architecture-decisions.adoc"
 UC_FILE = "architecture/use-cases/process-request/spec.md"
 
 
 def seed(arch: Path, name: str, record: str, status: str = "present", **cells) -> None:
     realised = {"realised_by": "add-rate-limit"} if status == "planned" else {}
-    append(arch, name, id=record, title=f"Seeded {record}", status=status, **realised, **READ, **cells)
+    append(
+        arch, name, id=record, title=f"Seeded {record}", status=status, **realised, **READ, **cells
+    )
 
 
 def answer(arch: Path, name: str) -> list[tuple[str, ...]]:
@@ -82,8 +89,14 @@ def test_dependent_components_stop_at_a_component_that_is_not_present(tmp_path):
     assert answer(arch, name) == pairs
     seed(arch, "components.csv", "C-7", depends_on="C-2")
     seed(arch, "components.csv", "C-8", depends_on="C-7")
-    assert answer(arch, name) == [*pairs, ("C-1", "C-7"), ("C-1", "C-8"), ("C-2", "C-7"), ("C-2", "C-8"),
-                                  ("C-7", "C-8")]
+    assert answer(arch, name) == [
+        *pairs,
+        ("C-1", "C-7"),
+        ("C-1", "C-8"),
+        ("C-2", "C-7"),
+        ("C-2", "C-8"),
+        ("C-7", "C-8"),
+    ]
 
 
 def test_superseded_decisions(tmp_path):
@@ -146,19 +159,27 @@ def test_installed_query_runs(shop, tmp_path):  # noqa: F811
         shutil.copytree(FIXTURE.parent / folder, repo / folder, dirs_exist_ok=True)
     seed(repo / "architecture", "decisions.csv", "ADR-0002", file=ADR_FILE)
     shutil.copytree(ROOT / "quality", repo / ".quality")
-    version = re.search(r"^QUALITY_VERSION\s*=\s*(\S+)", (repo / "Makefile").read_text(encoding="utf-8"), re.MULTILINE)
+    version = re.search(
+        r"^QUALITY_VERSION\s*=\s*(\S+)",
+        (repo / "Makefile").read_text(encoding="utf-8"),
+        re.MULTILINE,
+    )
     (repo / ".quality/.version").write_text(f"{version.group(1)}\n", encoding="utf-8")
 
     def run(command: list[str]) -> str:
-        result = subprocess.run(command, cwd=repo, env=env, capture_output=True, text=True, check=False)
+        result = subprocess.run(
+            command, cwd=repo, env=env, capture_output=True, text=True, check=False
+        )
         assert result.returncode == 0, result.stdout + result.stderr
         return result.stdout
 
     run(["make", "page-read", "READER=Maria Ionescu"])
     run(["make", "records-rdf"])
     queries = sorted((repo / "scripts/quality").glob("records-*.rq"))
-    answers = {q.name: run(shlex.split(q.read_text(encoding="utf-8").splitlines()[1].split("then ", 1)[1]))
-               for q in queries}
+    answers = {
+        q.name: run(shlex.split(q.read_text(encoding="utf-8").splitlines()[1].split("then ", 1)[1]))
+        for q in queries
+    }
     assert len(answers) == 7
     assert "architecture/ADR-0002" in answers["records-unshaped-decisions.rq"]
     assert "ADR-0001" not in answers["records-unshaped-decisions.rq"]

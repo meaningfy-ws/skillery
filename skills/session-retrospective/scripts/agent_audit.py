@@ -21,6 +21,7 @@ agents   one row per agent type and a total, for the last 7 days (default) or th
 Exit 0 with data, 1 when no transcript (or no listing) is found. Stdlib only, read-only.
 Unparseable lines and unknown record types are counted on stderr.
 """
+
 import argparse
 import json
 import re
@@ -62,7 +63,11 @@ def read_session(path):
                 found["bad"] += 1
                 continue
             att, msg = r.get("attachment"), r.get("message")
-            if found["listing"] is None and isinstance(att, dict) and att.get("type") == "skill_listing":
+            if (
+                found["listing"] is None
+                and isinstance(att, dict)
+                and att.get("type") == "skill_listing"
+            ):
                 found["listing"] = att.get("content") or ""
                 found["date"] = (r.get("timestamp") or "")[:10]
             if not found["model"] and r.get("type") == "assistant" and isinstance(msg, dict):
@@ -109,19 +114,53 @@ BASH_WRITE_RES = [
     re.compile(r"(?<![>=<-])>{1,2}(?!&)\s*(?!/dev/null\b)[^\s&|;>]"),
 ]
 EDIT_TOOLS = {"Edit", "Write", "MultiEdit", "NotebookEdit"}
-SERENA_WRITES = {"replace_symbol_body", "insert_after_symbol", "insert_before_symbol", "replace_content",
-                 "rename_symbol", "safe_delete_symbol", "create_text_file"}
+SERENA_WRITES = {
+    "replace_symbol_body",
+    "insert_after_symbol",
+    "insert_before_symbol",
+    "replace_content",
+    "rename_symbol",
+    "safe_delete_symbol",
+    "create_text_file",
+}
 MARKER_RE = re.compile(r"\[role-rule: ([\w-]+)\]")
 COUNTED_RULES = ("spawn-model", "sandbox-bypass")  # the rules the switch to deny is measured on
 RULES_BLOCK = "Rules (rules-first):"
 RULES_HEADING_RE = re.compile(r"^#+\s*Rules\b", re.M | re.I)
 ROLE_LINE_RE = re.compile(r"role: ([\w-]+)")
-KNOWN_TYPES = {"user", "assistant", "attachment", "system", "ai-title", "pr-link", "cost-state", "api-request",
-               "last-prompt", "mode", "permission-mode", "session-owner", "atis-latch", "file-history-snapshot",
-               "file-history-delta", "api-request-shape", "api-request-blob", "api-request-route", "tools-used",
-               "queue-operation", "relocated", "worktree-state", "frame-link", "artifact-comment-monitor",
-               "artifact-autoreact-ledger", "fork-context-ref", "summary", "custom-title", "derived-from",
-               "data-flow-records", "data-flow-incomplete"}
+KNOWN_TYPES = {
+    "user",
+    "assistant",
+    "attachment",
+    "system",
+    "ai-title",
+    "pr-link",
+    "cost-state",
+    "api-request",
+    "last-prompt",
+    "mode",
+    "permission-mode",
+    "session-owner",
+    "atis-latch",
+    "file-history-snapshot",
+    "file-history-delta",
+    "api-request-shape",
+    "api-request-blob",
+    "api-request-route",
+    "tools-used",
+    "queue-operation",
+    "relocated",
+    "worktree-state",
+    "frame-link",
+    "artifact-comment-monitor",
+    "artifact-autoreact-ledger",
+    "fork-context-ref",
+    "summary",
+    "custom-title",
+    "derived-from",
+    "data-flow-records",
+    "data-flow-incomplete",
+}
 
 
 def is_bash_write(command):
@@ -133,14 +172,24 @@ def text_of(content):
     if isinstance(content, str):
         return content
     if isinstance(content, list):
-        return "\n".join(b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text")
+        return "\n".join(
+            b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"
+        )
     return ""
 
 
 def read_run(path):
     """-> dict(model, brief, writes, bypasses, rules_start, warnings, unknown, bad): counts from one transcript."""
-    run = {"model": "", "brief": None, "writes": {"bash": 0, "edit_write": 0, "serena": 0}, "bypasses": 0,
-           "rules_start": False, "warnings": Counter(), "unknown": Counter(), "bad": 0}
+    run = {
+        "model": "",
+        "brief": None,
+        "writes": {"bash": 0, "edit_write": 0, "serena": 0},
+        "bypasses": 0,
+        "rules_start": False,
+        "warnings": Counter(),
+        "unknown": Counter(),
+        "bad": 0,
+    }
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
             try:
@@ -155,7 +204,9 @@ def read_run(path):
                 run["unknown"][str(typ)] += 1
             if isinstance(att, dict):
                 run["warnings"].update(MARKER_RE.findall(json.dumps(att.get("content"))))
-                if att.get("hookEvent") == "SubagentStart" and RULES_BLOCK in json.dumps(att.get("content")):
+                if att.get("hookEvent") == "SubagentStart" and RULES_BLOCK in json.dumps(
+                    att.get("content")
+                ):
                     run["rules_start"] = True
             if typ == "user" and run["brief"] is None and isinstance(msg, dict):
                 run["brief"] = text_of(msg.get("content"))
@@ -173,7 +224,7 @@ def count_call(run, name, inp):
         run["bypasses"] += inp.get("dangerouslyDisableSandbox") is True
     elif name in EDIT_TOOLS:
         run["writes"]["edit_write"] += 1
-    elif name.startswith("mcp__serena__") and name[len("mcp__serena__"):] in SERENA_WRITES:
+    elif name.startswith("mcp__serena__") and name[len("mcp__serena__") :] in SERENA_WRITES:
         run["writes"]["serena"] += 1
 
 
@@ -200,8 +251,15 @@ def opus_outside(run, agent, brief, roles):
 
 
 def blank_row():
-    return {"runs": 0, "models": Counter(), "writes": {"bash": 0, "edit_write": 0, "serena": 0}, "bypasses": 0,
-            "rules": {"start": 0, "brief": 0, "none": 0}, "warnings": Counter(), "opus_outside": 0}
+    return {
+        "runs": 0,
+        "models": Counter(),
+        "writes": {"bash": 0, "edit_write": 0, "serena": 0},
+        "bypasses": 0,
+        "rules": {"start": 0, "brief": 0, "none": 0},
+        "warnings": Counter(),
+        "opus_outside": 0,
+    }
 
 
 def add_run(row, run):
@@ -239,7 +297,9 @@ def select_files(root, days, sessions, now=None):
     cutoff = (now or time.time()) - days * 86400
     keep = lambda p, sid: (sid in sessions) if sessions else p.stat().st_mtime >= cutoff
     mains = [p for p in Path(root).glob("*/*.jsonl") if keep(p, p.stem)]
-    subs = [p for p in Path(root).glob("*/*/subagents/agent-*.jsonl") if keep(p, p.parent.parent.name)]
+    subs = [
+        p for p in Path(root).glob("*/*/subagents/agent-*.jsonl") if keep(p, p.parent.parent.name)
+    ]
     return sorted(mains), sorted(subs)
 
 
@@ -290,20 +350,55 @@ def audit_agents(mains, subs, inv):
     spawns = sum(r["runs"] for name, r in rows.items() if name != "lead")
     warnings = sum(total["warnings"][rule] for rule in COUNTED_RULES)
     line = f"warnings {warnings} of {spawns} spawns ({(100 * warnings / spawns if spawns else 0):.1f} %)"
-    return {"rows": rows, "total": total, "opus_outside": outside, "spawns": spawns, "warnings": warnings,
-            "line": line, "unknown": unknown, "bad": bad}
+    return {
+        "rows": rows,
+        "total": total,
+        "opus_outside": outside,
+        "spawns": spawns,
+        "warnings": warnings,
+        "line": line,
+        "unknown": unknown,
+        "bad": bad,
+    }
 
 
 def render_agents(rep, note):
     def cells(name, r):
         opus = "n/a" if note else str(r["opus_outside"])
-        return [name, str(r["runs"]), ",".join(f"{m}={n}" for m, n in sorted(r["models"].items())) or "-",
-                str(r["writes"]["bash"]), str(r["writes"]["edit_write"]), str(r["writes"]["serena"]),
-                str(r["bypasses"]), str(r["rules"]["start"]), str(r["rules"]["brief"]), str(r["rules"]["none"]),
-                ",".join(f"{k}={v}" for k, v in sorted(r["warnings"].items())) or "-", opus]
-    head = ["agent", "runs", "models", "bash", "edit/write", "serena", "bypasses", "rules:start", "rules:brief",
-            "rules:none", "warnings", "opus outside role"]
-    table = [head] + [cells(n, r) for n, r in sorted(rep["rows"].items())] + [cells("total", rep["total"])]
+        return [
+            name,
+            str(r["runs"]),
+            ",".join(f"{m}={n}" for m, n in sorted(r["models"].items())) or "-",
+            str(r["writes"]["bash"]),
+            str(r["writes"]["edit_write"]),
+            str(r["writes"]["serena"]),
+            str(r["bypasses"]),
+            str(r["rules"]["start"]),
+            str(r["rules"]["brief"]),
+            str(r["rules"]["none"]),
+            ",".join(f"{k}={v}" for k, v in sorted(r["warnings"].items())) or "-",
+            opus,
+        ]
+
+    head = [
+        "agent",
+        "runs",
+        "models",
+        "bash",
+        "edit/write",
+        "serena",
+        "bypasses",
+        "rules:start",
+        "rules:brief",
+        "rules:none",
+        "warnings",
+        "opus outside role",
+    ]
+    table = (
+        [head]
+        + [cells(n, r) for n, r in sorted(rep["rows"].items())]
+        + [cells("total", rep["total"])]
+    )
     widths = [max(len(row[i]) for row in table) for i in range(len(head))]
     lines = ["  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip() for row in table]
     if note:
@@ -322,13 +417,26 @@ def agents(args):
     if rep["bad"]:
         print(f"warning: {rep['bad']} unparseable lines", file=sys.stderr)
     if rep["unknown"]:
-        print("warning: unknown record types: " + ", ".join(f"{t}={n}" for t, n in sorted(rep["unknown"].items())),
-              file=sys.stderr)
+        print(
+            "warning: unknown record types: "
+            + ", ".join(f"{t}={n}" for t, n in sorted(rep["unknown"].items())),
+            file=sys.stderr,
+        )
     if args.json:
-        rows = {n: dict(r, opus_outside="n/a" if note else r["opus_outside"]) for n, r in rep["rows"].items()}
+        rows = {
+            n: dict(r, opus_outside="n/a" if note else r["opus_outside"])
+            for n, r in rep["rows"].items()
+        }
         total = dict(rep["total"], opus_outside="n/a" if note else rep["total"]["opus_outside"])
-        out = {"rows": rows, "total": total, "opus_outside": rep["opus_outside"], "opus_note": note,
-               "spawns": rep["spawns"], "warnings": rep["warnings"], "line": rep["line"]}
+        out = {
+            "rows": rows,
+            "total": total,
+            "opus_outside": rep["opus_outside"],
+            "opus_note": note,
+            "spawns": rep["spawns"],
+            "warnings": rep["warnings"],
+            "line": rep["line"],
+        }
         print(json.dumps(out, indent=1))
     else:
         print("\n".join(render_agents(rep, note)))

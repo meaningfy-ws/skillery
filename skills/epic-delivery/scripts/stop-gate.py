@@ -28,10 +28,14 @@ from pathlib import Path
 MAX_LINE = 1_000_000  # transcript lines longer than this are skipped, never held in memory
 # Any call counts, whatever wraps it, unless the command it stands in is one that only names the script: a missed
 # merge ends unchecked in silence, a false one holds the session once.
-MERGE_CALL = re.compile(r"merge-ready\.sh[\"']?\s+(?:ci|local-gates)(?:\s+[\"']?([^\s;&|()`\"']+))?")
+MERGE_CALL = re.compile(
+    r"merge-ready\.sh[\"']?\s+(?:ci|local-gates)(?:\s+[\"']?([^\s;&|()`\"']+))?"
+)
 MENTION = re.compile(r"[\s({]*(?:echo|printf|grep|rg|git|gh)\s")
 COMMAND_START = re.compile(r"[\n;&|]|\$\(")
-SUBSTITUTION = re.compile(r"\$\([^()\n]*\)")  # a closed one before the call is part of its path or a value
+SUBSTITUTION = re.compile(
+    r"\$\([^()\n]*\)"
+)  # a closed one before the call is part of its path or a value
 LOOK_BACK = 2000  # characters read before a call to find the command it stands in
 SAFE_SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 
@@ -65,7 +69,7 @@ def merged_pr(path: str) -> int | None:
     last = None
     for command in bash_commands(bounded_lines(path)):
         for call in MERGE_CALL.finditer(command):
-            before = SUBSTITUTION.sub("", command[max(call.start() - LOOK_BACK, 0):call.start()])
+            before = SUBSTITUTION.sub("", command[max(call.start() - LOOK_BACK, 0) : call.start()])
             if not MENTION.match(COMMAND_START.split(before)[-1]):
                 last = call.group(1)
     return int(last) if last is not None and last.isascii() and last.isdigit() else None
@@ -78,12 +82,23 @@ def _windows_sids() -> tuple[str, str]:
 
     advapi, kernel = ctypes.WinDLL("advapi32", use_last_error=True), ctypes.WinDLL("kernel32")
     kernel.GetCurrentProcess.restype = wintypes.HANDLE
-    advapi.OpenProcessToken.argtypes = (wintypes.HANDLE, wintypes.DWORD, ctypes.POINTER(wintypes.HANDLE))
-    advapi.GetTokenInformation.argtypes = (wintypes.HANDLE, ctypes.c_int, ctypes.c_void_p, wintypes.DWORD,
-                                           ctypes.POINTER(wintypes.DWORD))
+    advapi.OpenProcessToken.argtypes = (
+        wintypes.HANDLE,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.HANDLE),
+    )
+    advapi.GetTokenInformation.argtypes = (
+        wintypes.HANDLE,
+        ctypes.c_int,
+        ctypes.c_void_p,
+        wintypes.DWORD,
+        ctypes.POINTER(wintypes.DWORD),
+    )
     kernel.CloseHandle.argtypes = (wintypes.HANDLE,)
     token = wintypes.HANDLE()
-    if not advapi.OpenProcessToken(kernel.GetCurrentProcess(), 0x8, ctypes.byref(token)):  # TOKEN_QUERY
+    if not advapi.OpenProcessToken(
+        kernel.GetCurrentProcess(), 0x8, ctypes.byref(token)
+    ):  # TOKEN_QUERY
         raise OSError("cannot read the process token")
     try:
         sids = []
@@ -126,13 +141,19 @@ def owned_by_user(path: Path, info=None) -> bool:
     from ctypes import wintypes
 
     advapi, kernel = ctypes.WinDLL("advapi32"), ctypes.WinDLL("kernel32")
-    advapi.GetNamedSecurityInfoW.argtypes = (wintypes.LPCWSTR, ctypes.c_int, wintypes.DWORD,
-                                             *[ctypes.POINTER(ctypes.c_void_p)] * 4,
-                                             ctypes.POINTER(ctypes.c_void_p))
+    advapi.GetNamedSecurityInfoW.argtypes = (
+        wintypes.LPCWSTR,
+        ctypes.c_int,
+        wintypes.DWORD,
+        *[ctypes.POINTER(ctypes.c_void_p)] * 4,
+        ctypes.POINTER(ctypes.c_void_p),
+    )
     kernel.LocalFree.argtypes = (ctypes.c_void_p,)
     owner, descriptor = ctypes.c_void_p(), ctypes.c_void_p()
     # SE_FILE_OBJECT, OWNER_SECURITY_INFORMATION
-    if advapi.GetNamedSecurityInfoW(str(path), 1, 1, ctypes.byref(owner), None, None, None, ctypes.byref(descriptor)):
+    if advapi.GetNamedSecurityInfoW(
+        str(path), 1, 1, ctypes.byref(owner), None, None, None, ctypes.byref(descriptor)
+    ):
         return False
     try:
         return _sid_text(owner) in _windows_sids()
@@ -148,12 +169,18 @@ def marker_path(session: str, create: bool) -> Path | None:
         folder = Path(tempfile.gettempdir()) / f"stage-gate-{user_id()}"
         if create:
             try:
-                folder.mkdir(mode=0o700)  # on Windows, Python 3.13+ makes it private to the user too
+                folder.mkdir(
+                    mode=0o700
+                )  # on Windows, Python 3.13+ makes it private to the user too
             except FileExistsError:
                 pass
         info = folder.lstat()
         # a junction or other reparse point is never trusted, as a symlink is not
-        if not stat.S_ISDIR(info.st_mode) or getattr(info, "st_reparse_tag", 0) or not owned_by_user(folder, info):
+        if (
+            not stat.S_ISDIR(info.st_mode)
+            or getattr(info, "st_reparse_tag", 0)
+            or not owned_by_user(folder, info)
+        ):
             return None
     except OSError:
         return None
@@ -171,7 +198,11 @@ def write_marker(session: str) -> bool:
     if path is None:
         return False
     try:
-        os.close(os.open(path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600))
+        os.close(
+            os.open(
+                path, os.O_WRONLY | os.O_CREAT | os.O_EXCL | getattr(os, "O_NOFOLLOW", 0), 0o600
+            )
+        )
     except OSError:
         return False
     return True
@@ -200,17 +231,25 @@ def decide(event: dict, repo: str, handover) -> dict:
     try:
         found, problems = handover.check_pr(pr, repo)
     except OSError as err:
-        return {"systemMessage": f"stage gate: could not read GitHub for PR #{pr}, no decision ({err})"}
+        return {
+            "systemMessage": f"stage gate: could not read GitHub for PR #{pr}, no decision ({err})"
+        }
     if not found.is_stage or not problems:
         return {}
     listed = "\n".join(f"- {p}" for p in problems)
     session = event.get("session_id")
     if not isinstance(session, str):
-        return {"systemMessage": f"stage gate: could not decide, no session id; hand-over of PR #{pr}:\n{listed}"}
+        return {
+            "systemMessage": f"stage gate: could not decide, no session id; hand-over of PR #{pr}:\n{listed}"
+        }
     if event.get("stop_hook_active") or has_marker(session):
-        return {"systemMessage": f"stage gate: the hand-over of PR #{pr} still has problems:\n{listed}"}
+        return {
+            "systemMessage": f"stage gate: the hand-over of PR #{pr} still has problems:\n{listed}"
+        }
     if not write_marker(session):
-        return {"systemMessage": f"stage gate: could not decide, no safe marker; hand-over of PR #{pr}:\n{listed}"}
+        return {
+            "systemMessage": f"stage gate: could not decide, no safe marker; hand-over of PR #{pr}:\n{listed}"
+        }
     return {
         "decision": "block",
         "reason": (

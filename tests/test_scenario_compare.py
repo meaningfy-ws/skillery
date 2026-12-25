@@ -1,25 +1,59 @@
 """The compare step (tools/scenarios/compare.py, scenario-runner D-8, DEC-5, DEC-20), on stub records.
 
 No model runs and no file but the policy: records and baselines are dicts built here."""
+
 import pytest
 
 from tools.scenarios import compare as C
 from tools.scenarios.refusal import Refused
 
 POLICY = C.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
-LIMITS = {"roles": {"lead": "claude-opus-5-5"}, "max_sessions": 1, "max_workers": 2, "max_review_runs": 1}
+LIMITS = {
+    "roles": {"lead": "claude-opus-5-5"},
+    "max_sessions": 1,
+    "max_workers": 2,
+    "max_review_runs": 1,
+}
 MODELS = {"lead": "claude-opus-5-5"}
 CLI = "2.1.347 (Claude Code)"
-BASELINE = {"covers_hash": "H0", "models": MODELS, "cli": CLI, "runs": 3, "accepted": None,
-            "medians": {"score": 1.0, "cost_usd": 0.80}}
+BASELINE = {
+    "covers_hash": "H0",
+    "models": MODELS,
+    "cli": CLI,
+    "runs": 3,
+    "accepted": None,
+    "medians": {"score": 1.0, "cost_usd": 0.80},
+}
 
 
-def rec(score=1.0, cost=0.80, *, h="H1", status="ok", models=MODELS, cli=CLI, sessions=1, workers=0,
-        review_runs=0, n=[0]):
+def rec(
+    score=1.0,
+    cost=0.80,
+    *,
+    h="H1",
+    status="ok",
+    models=MODELS,
+    cli=CLI,
+    sessions=1,
+    workers=0,
+    review_runs=0,
+    n=[0],
+):
     n[0] += 1
-    return {"kind": "final", "run_id": f"r{n[0]}", "scenario": "shape-lint-size", "covers_hash": h,
-            "status": status, "score": score, "cost_usd": cost, "models": models, "cli": cli,
-            "sessions": sessions, "workers": workers, "review_runs": review_runs}
+    return {
+        "kind": "final",
+        "run_id": f"r{n[0]}",
+        "scenario": "shape-lint-size",
+        "covers_hash": h,
+        "status": status,
+        "score": score,
+        "cost_usd": cost,
+        "models": models,
+        "cli": cli,
+        "sessions": sessions,
+        "workers": workers,
+        "review_runs": review_runs,
+    }
 
 
 def three(**kw):
@@ -27,14 +61,18 @@ def three(**kw):
 
 
 def verdict(records, baseline=BASELINE, *, accept=None, texts=(), limits=LIMITS, h="H1"):
-    return C.compare("shape-lint-size", records, baseline, POLICY, h, limits, accept=accept, texts=texts)
+    return C.compare(
+        "shape-lint-size", records, baseline, POLICY, h, limits, accept=accept, texts=texts
+    )
 
 
 def test_example_2_cost_rise_beyond_the_margin_fails_with_both_figures_and_the_covers_line():
     v = verdict(three(cost=0.98))
     assert v.code == "FAIL cost" and v.exit_code == 1
-    assert v.line == ("FAIL shape-lint-size score 1.00→1.00 cost $0.80→$0.98 (+22 %) limits ok non-ok 0 "
-                      "covers: lead=claude-opus-5-5, CLI 2.1.347; not other inputs")
+    assert v.line == (
+        "FAIL shape-lint-size score 1.00→1.00 cost $0.80→$0.98 (+22 %) limits ok non-ok 0 "
+        "covers: lead=claude-opus-5-5, CLI 2.1.347; not other inputs"
+    )
 
 
 def test_example_2_with_a_decision_naming_the_scenario_passes():
@@ -56,8 +94,10 @@ def test_a_decision_number_is_matched_whole_not_as_a_prefix():
 
 
 def test_a_decision_paragraph_may_name_the_scenario_on_a_later_line_and_in_design_style():
-    texts = ['- <a id="dec-4"></a>**DEC-4 (by recommendation).** Cost rises for\n  shape-lint-size by a fifth.\n\n'
-             "- **DEC-5** other.\n"]
+    texts = [
+        '- <a id="dec-4"></a>**DEC-4 (by recommendation).** Cost rises for\n  shape-lint-size by a fifth.\n\n'
+        "- **DEC-5** other.\n"
+    ]
     assert verdict(three(cost=0.98), accept="c:DEC-4", texts=texts).code == "PASS"
     # a name in the next item does not count
     texts = ["- **DEC-4** Cost rises.\n- **DEC-5** shape-lint-size is meant here.\n"]
@@ -99,7 +139,11 @@ def test_insufficient_comes_before_no_baseline():
 
 
 def test_non_ok_records_are_counted_and_never_scored():
-    records = [rec(status="infra", score=None, cost=2.0), rec(status="invalid", score=None), *three()]
+    records = [
+        rec(status="infra", score=None, cost=2.0),
+        rec(status="invalid", score=None),
+        *three(),
+    ]
     v = verdict(records)
     assert v.code == "PASS" and "non-ok 2" in v.line
     assert verdict([rec(status="error"), rec(), rec()]).code == "INSUFFICIENT"
@@ -134,7 +178,10 @@ def test_score_uses_the_median_and_the_policy_tolerance():
     tolerant = C.Policy(margin=0.15, runs=3, score_tolerance=0.1, max_reruns=2)
     ok = C.compare("shape-lint-size", three(score=0.95), BASELINE, tolerant, "H1", LIMITS)
     assert ok.code == "PASS"
-    assert C.compare("shape-lint-size", three(score=0.85), BASELINE, tolerant, "H1", LIMITS).code == "FAIL score"
+    assert (
+        C.compare("shape-lint-size", three(score=0.85), BASELINE, tolerant, "H1", LIMITS).code
+        == "FAIL score"
+    )
 
 
 def test_a_better_score_never_fails():
@@ -142,8 +189,14 @@ def test_a_better_score_never_fails():
     assert verdict(three(score=1.0), baseline=base).code == "PASS"
 
 
-@pytest.mark.parametrize("field, value, name", [
-    ("sessions", 2, "max_sessions"), ("workers", 3, "max_workers"), ("review_runs", 2, "max_review_runs")])
+@pytest.mark.parametrize(
+    "field, value, name",
+    [
+        ("sessions", 2, "max_sessions"),
+        ("workers", 3, "max_workers"),
+        ("review_runs", 2, "max_review_runs"),
+    ],
+)
 def test_a_broken_structural_limit_fails_and_names_it(field, value, name):
     v = verdict([rec(**{field: value}), rec(), rec()])  # one run is enough: the limit is structural
     assert v.code == f"FAIL limit {name}" and v.exit_code == 1
@@ -169,7 +222,12 @@ def test_a_zero_cost_baseline_does_not_divide_by_zero():
 
 
 def test_every_verdict_line_names_models_and_cli():
-    for v in (verdict([rec()]), verdict(three()), verdict(three(), baseline=None), verdict([rec(h="OLD")])):
+    for v in (
+        verdict([rec()]),
+        verdict(three()),
+        verdict(three(), baseline=None),
+        verdict([rec(h="OLD")]),
+    ):
         assert "covers: " in v.line and "CLI 2.1.347; not other inputs" in v.line
 
 

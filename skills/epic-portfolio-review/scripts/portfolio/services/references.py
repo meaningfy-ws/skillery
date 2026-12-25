@@ -1,5 +1,6 @@
 """Checks of what a change says about other changes: PF-3 (an archived change named as open) and PF-4
 (archived since shaping and never named). D-4."""
+
 import re
 
 from portfolio.models import Flag, Skip
@@ -14,7 +15,9 @@ def _naming(name):
 def _siblings(spine, shaped):
     """(id, date) archived strictly after `shaped`, newest first, minus skill, agent and mod names."""
     catalogue = set(spine.skill_names()) | set(spine.agent_names()) | set(spine.mod_names())
-    found = [(name, date) for name, date in spine.archived() if date > shaped and name not in catalogue]
+    found = [
+        (name, date) for name, date in spine.archived() if date > shaped and name not in catalogue
+    ]
     return sorted(found, key=lambda item: (-int(item[1].replace("-", "")), item[0]))
 
 
@@ -26,8 +29,13 @@ def _scan(check, spine, history):
             yield Skip(check, f"{change}: no shaped date")
             continue
         text = spine.scope_text(change)
-        yield change, [(name, date, [l for l in text if _naming(name).search(l.text)])
-                       for name, date in _siblings(spine, shaped)]
+        yield (
+            change,
+            [
+                (name, date, [l for l in text if _naming(name).search(l.text)])
+                for name, date in _siblings(spine, shaped)
+            ],
+        )
 
 
 def pf3(spine, history, roadmap):
@@ -38,13 +46,20 @@ def pf3(spine, history, roadmap):
             out.append(item)
             continue
         change, siblings = item
-        out += [Flag("PF-3", change, line.where, f"names {name} (archived {date}) as if open")
-                for name, date, named in siblings for line in named if not _ARCHIVED_LINE.search(line.text)]
+        out += [
+            Flag("PF-3", change, line.where, f"names {name} (archived {date}) as if open")
+            for name, date, named in siblings
+            for line in named
+            if not _ARCHIVED_LINE.search(line.text)
+        ]
     return out
 
 
-_CITED = (re.compile(r"agents/([\w-]+)\.md"), re.compile(r"tests/features/agents/([\w-]+)\.feature"),
-          re.compile(r"skills/([\w-]+)/"))
+_CITED = (
+    re.compile(r"agents/([\w-]+)\.md"),
+    re.compile(r"tests/features/agents/([\w-]+)\.feature"),
+    re.compile(r"skills/([\w-]+)/"),
+)
 _NEW = re.compile(r"\b(new|creates?|created|adds?)\b", re.IGNORECASE)
 
 
@@ -55,14 +70,31 @@ def pf7(spine, history, roadmap):
     for change in spine.changes():
         seen = set()
         scope = spine.scope_text(change)
-        announced = {name for line in scope if _NEW.search(line.text)
-                     for pattern in _CITED for name in pattern.findall(line.text)}
+        announced = {
+            name
+            for line in scope
+            if _NEW.search(line.text)
+            for pattern in _CITED
+            for name in pattern.findall(line.text)
+        }
         for line in scope:
             for pattern in _CITED:
                 for name in pattern.findall(line.text):
-                    if name not in known and name not in announced and name != change and (name, line.where) not in seen:
+                    if (
+                        name not in known
+                        and name not in announced
+                        and name != change
+                        and (name, line.where) not in seen
+                    ):
                         seen.add((name, line.where))
-                        flags.append(Flag("PF-7", change, line.where, f"{name} is cited but no such agent or skill exists"))
+                        flags.append(
+                            Flag(
+                                "PF-7",
+                                change,
+                                line.where,
+                                f"{name} is cited but no such agent or skill exists",
+                            )
+                        )
     return flags
 
 
@@ -74,6 +106,14 @@ def pf4(spine, history, roadmap):
             out.append(item)
             continue
         change, siblings = item
-        out += [Flag("PF-4", change, f"openspec/changes/archive/{date}-{name}", f"{name} archived {date}, never named")
-                for name, date, named in siblings if not named]
+        out += [
+            Flag(
+                "PF-4",
+                change,
+                f"openspec/changes/archive/{date}-{name}",
+                f"{name} archived {date}, never named",
+            )
+            for name, date, named in siblings
+            if not named
+        ]
     return out

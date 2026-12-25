@@ -92,7 +92,10 @@ def test_the_rows_are_inserted_and_a_second_run_adds_none(repo, capsys):
     second = run(capsys, store)
 
     assert (first[0], first[1].splitlines()) == (0, ["Items: 2 rows added", "Loans: 1 rows added"])
-    assert (second[0], second[1].splitlines()) == (0, ["Items: 0 rows added", "Loans: 0 rows added"])
+    assert (second[0], second[1].splitlines()) == (
+        0,
+        ["Items: 0 rows added", "Loans: 0 rows added"],
+    )
     assert sorted(store.tables["Items"]) == ["C-01", "L-01"]
 
 
@@ -115,7 +118,9 @@ def test_another_version_is_a_warning_and_the_rows_are_inserted(repo, capsys):
     assert code == 0 and "runs 3" in out and "Items: 2 rows added" in out
 
 
-@pytest.mark.parametrize("document", ["not json", [], {"rows": []}, {"key": "Name"}, {"key": "Name", "rows": [1]}])
+@pytest.mark.parametrize(
+    "document", ["not json", [], {"rows": []}, {"key": "Name"}, {"key": "Name", "rows": [1]}]
+)
 def test_a_file_that_is_not_demo_rows_is_a_setup_error_before_any_insert(repo, capsys, document):
     write(repo, "Zones", document)
     store = FakeRows()

@@ -9,6 +9,7 @@ cell is run. All tables are read before any is written. Prints one line per row;
 nothing. Exit codes: 0 done, 2 one line on stderr: refused or unreadable, nothing written; or a table
 that cannot be written, the tables printed before it done.
 """
+
 import csv
 import io
 import os
@@ -30,8 +31,11 @@ def archived(change: str, changes: Path) -> bool:
     """A change is archived when no open folder carries its id and a dated archive folder does."""
     name = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(change)}")
     archive = changes / "archive"
-    return (not (changes / change).exists() and archive.is_dir()
-            and any(folder.is_dir() and name.fullmatch(folder.name) for folder in archive.iterdir()))
+    return (
+        not (changes / change).exists()
+        and archive.is_dir()
+        and any(folder.is_dir() and name.fullmatch(folder.name) for folder in archive.iterdir())
+    )
 
 
 def read_records(path: Path) -> tuple[str, list[tuple[list[str], str]]]:
@@ -39,12 +43,12 @@ def read_records(path: Path) -> tuple[str, list[tuple[list[str], str]]]:
     try:
         text = path.read_bytes().decode("utf-8")
         mark = BOM if text.startswith(BOM) else ""
-        lines = io.StringIO(text[len(mark):], newline="").readlines()
+        lines = io.StringIO(text[len(mark) :], newline="").readlines()
         reader = csv.reader(lines)
         records = []
         start = 0
         for cells in reader:
-            records.append((cells, "".join(lines[start:reader.line_num])))
+            records.append((cells, "".join(lines[start : reader.line_num])))
             start = reader.line_num
     except (OSError, UnicodeDecodeError, csv.Error) as error:
         raise Refused(f"{path}: cannot parse") from error
@@ -56,10 +60,12 @@ def render(cells: list[str], replaced: str) -> str:
     buffer = io.StringIO()
     # "\r\n" makes the writer quote a cell holding either character; it is then cut off
     csv.writer(buffer, lineterminator="\r\n").writerow(cells)
-    return buffer.getvalue()[:-2] + replaced[len(replaced.rstrip("\r\n")):]
+    return buffer.getvalue()[:-2] + replaced[len(replaced.rstrip("\r\n")) :]
 
 
-def flip(name: str, records: list[tuple[list[str], str]], change: str) -> tuple[list[str], list[str]]:
+def flip(
+    name: str, records: list[tuple[list[str], str]], change: str
+) -> tuple[list[str], list[str]]:
     """One table: (the text of each record to keep, the lines to print)."""
     texts = [text for _, text in records]
     header = records[0][0] if records else []
@@ -121,7 +127,9 @@ def run(change: str, tables: Path, changes: Path) -> None:
         try:
             write(path, text)
         except OSError as error:
-            raise Refused(f"{path}: cannot write: {error.strerror}; running it again is safe") from error
+            raise Refused(
+                f"{path}: cannot write: {error.strerror}; running it again is safe"
+            ) from error
         print("\n".join(report))
 
 

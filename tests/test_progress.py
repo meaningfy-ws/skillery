@@ -1,4 +1,5 @@
 """The status block of development-style's progress.py (D-10, INV-1)."""
+
 import importlib.util
 import itertools
 import re
@@ -89,9 +90,7 @@ def test_no_progress_file_is_the_first_phase(tmp_path, capsys) -> None:
     assert "go back" not in parts["Options"]
 
 
-def test_no_style_file_reads_as_engineered_and_the_last_phase_has_no_gate(
-    tmp_path, capsys
-) -> None:
+def test_no_style_file_reads_as_engineered_and_the_last_phase_has_no_gate(tmp_path, capsys) -> None:
     root = _repo(tmp_path, None, 'phase = "engineered/4"\n')
     parts = _parts(_show(capsys, root)[1])
     assert "engineered" in parts["Where you are"]
@@ -149,10 +148,16 @@ def test_set_writes_the_file_and_keeps_earlier_skips(tmp_path, capsys) -> None:
     ("style", "progress", "named"),
     [
         ("low-code", 'phase = "platform/9"\n', "development-progress.toml line 1"),
-        ("low-code", 'phase = "setup/1"\nnot_applicable = ["x/1"]\n',
-         "development-progress.toml line 2"),
-        ("low-code", 'phase = "setup/1"\nnot_applicable = "x"\n',
-         "development-progress.toml line 2"),
+        (
+            "low-code",
+            'phase = "setup/1"\nnot_applicable = ["x/1"]\n',
+            "development-progress.toml line 2",
+        ),
+        (
+            "low-code",
+            'phase = "setup/1"\nnot_applicable = "x"\n',
+            "development-progress.toml line 2",
+        ),
         ("low-code", "not_applicable = []\n", "development-progress.toml"),
         ("low-code", 'phase = "setup/1"\nbroken\n', "line 2"),
         ("waterfall", None, "development-style.toml line 1"),

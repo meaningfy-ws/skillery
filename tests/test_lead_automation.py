@@ -20,8 +20,10 @@ SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-automation.py"
 
 ROOT_DIR = "C:/work" if stubs.WINDOWS else "/work"  # an absolute path of the platform
 CHECKOUT = f"{ROOT_DIR}/skillery"
-PROMPT = (f"Act as the roadmap lead for meaningfy-ws/skillery (checkout {CHECKOUT}): "
-          "follow skills/epic-delivery/references/roadmap-lead.md; unattended run.")
+PROMPT = (
+    f"Act as the roadmap lead for meaningfy-ws/skillery (checkout {CHECKOUT}): "
+    "follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
+)
 BASE = ["--repo-path", CHECKOUT]
 
 
@@ -31,7 +33,9 @@ def render(*args):
 
 def commands(out: str) -> list[list[str]]:
     """One argv per line that starts a command; a trailing backslash joins the next line."""
-    return [shlex.split(block, posix=True) for block in out.replace("\\\n", " ").strip().split("\n\n")]
+    return [
+        shlex.split(block, posix=True) for block in out.replace("\\\n", " ").strip().split("\n\n")
+    ]
 
 
 def option(argv: list[str], flag: str) -> str:
@@ -48,11 +52,27 @@ def test_the_two_argvs_are_pinned_whole():
     assert res.returncode == 0, res.stderr
     merged, tick = commands(res.stdout)
     shared_tail = ["--prompt", PROMPT]
-    head = ["orca", "automations", "create", "--bot", "skillery-lead", "--agent", "claude",
-            "--model", "claude-sonnet-5-5", "--runs-in", "new", "--results-to", "chat"]
+    head = [
+        "orca",
+        "automations",
+        "create",
+        "--bot",
+        "skillery-lead",
+        "--agent",
+        "claude",
+        "--model",
+        "claude-sonnet-5-5",
+        "--runs-in",
+        "new",
+        "--results-to",
+        "chat",
+    ]
     assert merged[: len(head) + 2] == head + ["--name", "Roadmap lead skillery: merge"]
     assert tick[: len(head) + 2] == head + ["--name", "Roadmap lead skillery: tick"]
-    assert merged[len(head) + 2 : len(head) + 4] == ["--on", "github.pr_merged in=meaningfy-ws/skillery"]
+    assert merged[len(head) + 2 : len(head) + 4] == [
+        "--on",
+        "github.pr_merged in=meaningfy-ws/skillery",
+    ]
     assert tick[len(head) + 2 : len(head) + 4] == ["--trigger", "hourly"]
     pre = precheck(merged)
     assert merged[len(head) + 4 :] == ["--precheck", pre, *shared_tail]
@@ -124,8 +144,10 @@ def test_no_workspace_is_printed_with_a_bot():
 
 
 def _plugins(home: Path, body: str) -> None:
-    for plugin, rel in (("meaningfy-building", "skills/epic-delivery/scripts/lead-precheck.py"),
-                        ("meaningfy-core", "skills/meaningfy-git-workflow/scripts/worktree_claim.py")):
+    for plugin, rel in (
+        ("meaningfy-building", "skills/epic-delivery/scripts/lead-precheck.py"),
+        ("meaningfy-core", "skills/meaningfy-git-workflow/scripts/worktree_claim.py"),
+    ):
         path = home / ".claude/plugins/cache/meaningfy-skillery" / plugin / "4.2.1" / rel
         path.parent.mkdir(parents=True)
         path.write_text(body)
@@ -136,17 +158,19 @@ def _run_precheck(tmp_path: Path, with_venv: bool) -> str:
     _plugins(home, "import sys; print('ran')\n")
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
-    (bin_dir / "python3").write_text('#!/bin/sh\necho system\n')
+    (bin_dir / "python3").write_text("#!/bin/sh\necho system\n")
     (bin_dir / "python3").chmod(0o755)
     if with_venv:
         venv = repo / ".venv" / "bin"
         venv.mkdir(parents=True)
-        (venv / "python").write_text('#!/bin/sh\necho venv\n')
+        (venv / "python").write_text("#!/bin/sh\necho venv\n")
         (venv / "python").chmod(0o755)
     merged, _ = commands(render("--repo-path", str(repo)).stdout)
     inner = shlex.split(precheck(merged))[2]
     env = stubs.bare_env(HOME=str(home), PATH=stubs.path_with(bin_dir, inherit=False))
-    return subprocess.run([stubs.SH, "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        [stubs.SH, "-c", inner], env=env, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def test_the_precheck_runs_with_the_repos_own_python(tmp_path):
@@ -158,7 +182,10 @@ def test_without_a_venv_the_precheck_falls_back_to_python3(tmp_path):
     assert _run_precheck(tmp_path, with_venv=False) == "system"
 
 
-@pytest.mark.skipif(not stubs.WINDOWS, reason="Windows only: a venv with Scripts/python.exe and the python3 Store stub")
+@pytest.mark.skipif(
+    not stubs.WINDOWS,
+    reason="Windows only: a venv with Scripts/python.exe and the python3 Store stub",
+)
 def test_on_windows_the_precheck_finds_the_scripts_venv_and_passes_over_the_store_stub(tmp_path):
     home, repo, bin_dir = tmp_path / "home", tmp_path / "repo", tmp_path / "bin"
     _plugins(home, "")
@@ -169,7 +196,9 @@ def test_on_windows_the_precheck_finds_the_scripts_venv_and_passes_over_the_stor
 
     def run():
         env = stubs.bare_env(HOME=str(home), PATH=stubs.path_with(bin_dir, inherit=False))
-        return subprocess.run([stubs.SH, "-c", inner], env=env, capture_output=True, text=True).stdout.strip()
+        return subprocess.run(
+            [stubs.SH, "-c", inner], env=env, capture_output=True, text=True
+        ).stdout.strip()
 
     assert run() == "path python"
     venv = repo / ".venv" / "Scripts"
@@ -193,8 +222,13 @@ def test_the_bot_model_and_github_repository_can_be_set():
 
 
 def test_a_usage_error_exits_2_with_one_line_and_prints_no_command():
-    for args in ([], [*BASE, "--max-live", "0"], [*BASE, "--max-per-day", "x"],
-                 ["--repo-path", "relative/path"], [*BASE, "--workspace", "w"]):
+    for args in (
+        [],
+        [*BASE, "--max-live", "0"],
+        [*BASE, "--max-per-day", "x"],
+        ["--repo-path", "relative/path"],
+        [*BASE, "--workspace", "w"],
+    ):
         res = render(*args)
         assert res.returncode == 2, args
         assert res.stdout == ""
@@ -209,12 +243,22 @@ def test_it_prints_and_never_runs():
 
 # --- The cron form (orca-optional-lead D-2, D-3, D-4) ---
 
-CRON = ["--form", "cron", "--harness-cmd", "my-harness --run", "--scripts-dir", f"{ROOT_DIR}/plugins",
-        "--save-as", f"{ROOT_DIR}/lead.sh"]
+CRON = [
+    "--form",
+    "cron",
+    "--harness-cmd",
+    "my-harness --run",
+    "--scripts-dir",
+    f"{ROOT_DIR}/plugins",
+    "--save-as",
+    f"{ROOT_DIR}/lead.sh",
+]
 CRON_LINE = "# 0 * * * * "
 
 
-@pytest.mark.skipif(stubs.WINDOWS, reason="the cron form is for Linux and macOS (orca-optional-lead DEC-3)")
+@pytest.mark.skipif(
+    stubs.WINDOWS, reason="the cron form is for Linux and macOS (orca-optional-lead DEC-3)"
+)
 @pytest.mark.parametrize("code", [0, 1, 2])
 def test_cron_script_starts_the_harness_once(tmp_path, code):
     """INV-1: the installed cron line starts one session when the precheck exits 0, and never calls Orca."""
@@ -222,21 +266,43 @@ def test_cron_script_starts_the_harness_once(tmp_path, code):
     repo, scripts, bin_dir, saved = base / "repo", base / "plugins", base / "bin", base / "lead.sh"
     for folder in (repo, bin_dir):
         folder.mkdir(parents=True)
-    for rel, body in (("meaningfy-building/4.2.1/skills/epic-delivery/scripts/lead-precheck.py",
-                       f"import sys\nprint('prechecked')\nsys.exit({code})\n"),
-                      ("meaningfy-core/4.2.1/skills/meaningfy-git-workflow/scripts/worktree_claim.py", "")):
+    for rel, body in (
+        (
+            "meaningfy-building/4.2.1/skills/epic-delivery/scripts/lead-precheck.py",
+            f"import sys\nprint('prechecked')\nsys.exit({code})\n",
+        ),
+        ("meaningfy-core/4.2.1/skills/meaningfy-git-workflow/scripts/worktree_claim.py", ""),
+    ):
         (scripts / rel).parent.mkdir(parents=True)
         (scripts / rel).write_text(body)
     ran = base / "ran"
-    stubs.install(bin_dir, "my-harness",
-                  "import json, os, sys\n"
-                  f"with open({str(ran)!r}, 'a') as f:\n"
-                  "    print(json.dumps([os.getcwd(), os.environ['MODE'], *sys.argv[1:]]), file=f)\n")
+    stubs.install(
+        bin_dir,
+        "my-harness",
+        "import json, os, sys\n"
+        f"with open({str(ran)!r}, 'a') as f:\n"
+        "    print(json.dumps([os.getcwd(), os.environ['MODE'], *sys.argv[1:]]), file=f)\n",
+    )
     stubs.install(bin_dir, "orca", f"open({str(base / 'orca-ran')!r}, 'w')\n")
     printed = subprocess.run(
-        [sys.executable, str(SCRIPT), "--repo-path", str(repo), "--form", "cron",
-         "--harness-cmd", "MODE=quiet my-harness --run", "--scripts-dir", str(scripts), "--save-as", str(saved)],
-        capture_output=True, text=True, env=stubs.bare_env(PATH=stubs.path_with(bin_dir, inherit=False)))
+        [
+            sys.executable,
+            str(SCRIPT),
+            "--repo-path",
+            str(repo),
+            "--form",
+            "cron",
+            "--harness-cmd",
+            "MODE=quiet my-harness --run",
+            "--scripts-dir",
+            str(scripts),
+            "--save-as",
+            str(saved),
+        ],
+        capture_output=True,
+        text=True,
+        env=stubs.bare_env(PATH=stubs.path_with(bin_dir, inherit=False)),
+    )
     assert printed.returncode == 0, printed.stderr
     own_text = printed.stdout.replace(str(tmp_path), "").lower()
     assert "claude" not in own_text and "orca" not in own_text
@@ -246,8 +312,10 @@ def test_cron_script_starts_the_harness_once(tmp_path, code):
     assert "%" not in command.replace(r"\%", "")  # cron turns a bare `%` into a newline
 
     # As cron runs it: `\%` read as `%`, and a PATH without the harness (D-4).
-    done = subprocess.run([stubs.SH, "-c", command.replace(r"\%", "%")],
-                          env=stubs.bare_env(HOME="/nonexistent", PATH=stubs.path_with(inherit=False)))
+    done = subprocess.run(
+        [stubs.SH, "-c", command.replace(r"\%", "%")],
+        env=stubs.bare_env(HOME="/nonexistent", PATH=stubs.path_with(inherit=False)),
+    )
 
     assert done.returncode == code
     assert "prechecked" in Path(f"{saved}.log").read_text()
@@ -259,14 +327,26 @@ def test_cron_script_starts_the_harness_once(tmp_path, code):
 
 def test_both_forms_share_precheck_and_prompt():
     """INV-2: the same arguments give both forms one precheck and one prompt, the scripts folder aside."""
-    shared = [*BASE, "--github", "acme/repo", "--max-per-day", "2", "--max-live", "1", "--roadmap-cmd", "uvx road"]
+    shared = [
+        *BASE,
+        "--github",
+        "acme/repo",
+        "--max-per-day",
+        "2",
+        "--max-live",
+        "1",
+        "--roadmap-cmd",
+        "uvx road",
+    ]
     orca = commands(render(*shared).stdout)[0]
     res = render(*shared, *CRON)
     assert res.returncode == 0, res.stderr
     *_, check, start = res.stdout.splitlines()
     inner = shlex.split(option(orca, "--precheck"))[2]
     assert "--max-per-day 2" in inner
-    expected = inner.replace('"$HOME"/.claude/plugins/cache/meaningfy-skillery', f"{ROOT_DIR}/plugins")
+    expected = inner.replace(
+        '"$HOME"/.claude/plugins/cache/meaningfy-skillery', f"{ROOT_DIR}/plugins"
+    )
     assert shlex.split(check) == ["sh", "-c", expected, "||", "exit", "$?"]
     assert shlex.split(start) == ["my-harness", "--run", option(orca, "--prompt")]
 
@@ -275,10 +355,18 @@ def test_the_orca_form_is_the_default():
     assert render(*BASE, "--form", "orca").stdout == render(*BASE).stdout
 
 
-@pytest.mark.parametrize("flag, value", [
-    ("--harness-cmd", None), ("--harness-cmd", ""), ("--scripts-dir", None), ("--save-as", None),
-    ("--scripts-dir", "plugins"), ("--save-as", "lead.sh"), ("--repo-path", "relative/path"),
-])
+@pytest.mark.parametrize(
+    "flag, value",
+    [
+        ("--harness-cmd", None),
+        ("--harness-cmd", ""),
+        ("--scripts-dir", None),
+        ("--save-as", None),
+        ("--scripts-dir", "plugins"),
+        ("--save-as", "lead.sh"),
+        ("--repo-path", "relative/path"),
+    ],
+)
 def test_the_cron_form_refuses_a_missing_setting_and_a_relative_path(flag, value):
     """Scenario: A setting is missing (no default is assumed, DEC-9)."""
     args = [*BASE, *CRON]

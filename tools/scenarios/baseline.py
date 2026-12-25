@@ -4,6 +4,7 @@
 (a cost rise past the margin arrives as `PASS` when a decision names the scenario) and `NO-BASELINE`
 are allowed; everything else refuses and leaves the file as it was. `run` and `compare` never write it.
 """
+
 import json
 import os
 import statistics
@@ -14,7 +15,15 @@ from tools.scenarios.refusal import Refused
 from tools.scenarios.compare import NO_BASELINE_ACCEPTS, Verdict
 from tools.scenarios.record import BASELINE
 
-MEDIAN_FIELDS = ("score", "cost_usd", "decisions", "sessions", "workers", "review_runs", "start_tokens")
+MEDIAN_FIELDS = (
+    "score",
+    "cost_usd",
+    "decisions",
+    "sessions",
+    "workers",
+    "review_runs",
+    "start_tokens",
+)
 
 
 def baseline_path(scenario_dir) -> Path:
@@ -43,19 +52,30 @@ def _medians(records) -> dict:
     return out
 
 
-def accept(scenario_dir, scenario: str, verdict: Verdict, covers_hash: str, runs: Optional[int] = None) -> Path:
+def accept(
+    scenario_dir, scenario: str, verdict: Verdict, covers_hash: str, runs: Optional[int] = None
+) -> Path:
     """Write the baseline from `verdict`'s records; refuse any verdict not allowed. Returns the path."""
     if verdict.code not in NO_BASELINE_ACCEPTS:
         raise Refused(f"REFUSED {scenario}: the verdict is {verdict.code}, not PASS or NO-BASELINE")
     path = baseline_path(scenario_dir)
     if verdict.code == "NO-BASELINE" and path.exists():
-        raise Refused(f"REFUSED {scenario}: the verdict says no baseline, but one exists; compare again")
+        raise Refused(
+            f"REFUSED {scenario}: the verdict says no baseline, but one exists; compare again"
+        )
     records = verdict.records
     if not records or (runs is not None and len(records) != runs):
         raise Refused(f"REFUSED {scenario}: {len(records)} scored records, the policy asks {runs}")
     latest = records[-1]
-    data = {"scenario": scenario, "covers_hash": covers_hash, "models": latest["models"], "cli": latest["cli"],
-            "runs": len(records), "accepted": verdict.accepted, "medians": _medians(records)}
+    data = {
+        "scenario": scenario,
+        "covers_hash": covers_hash,
+        "models": latest["models"],
+        "cli": latest["cli"],
+        "runs": len(records),
+        "accepted": verdict.accepted,
+        "medians": _medians(records),
+    }
     tmp = path.with_name(f".{BASELINE}.tmp")
     tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")
     os.replace(tmp, path)

@@ -3,6 +3,7 @@
 CASES is kept parallel to CASES in mods/navigator/lib/workflow-criteria-adversarial.test.ts: same labels,
 same order. The last test runs the navigator itself on every case and compares verdicts.
 """
+
 import json
 import subprocess
 from pathlib import Path
@@ -148,7 +149,12 @@ def test_duplicate_phase_ids_are_each_checked(tmp_path):
 
 
 def test_a_bad_phase_next_to_good_ones_is_reported_alone(tmp_path):
-    _phases(tmp_path, {"id": "a", "criteria": GOOD}, {"id": "b", "criteria": {}}, {"id": "c", "criteria": GOOD})
+    _phases(
+        tmp_path,
+        {"id": "a", "criteria": GOOD},
+        {"id": "b", "criteria": {}},
+        {"id": "c", "criteria": GOOD},
+    )
     assert lint.workflow_criteria(tmp_path) == [f"{WF}: phase 'b' {NEEDS}"]
 
 
@@ -169,8 +175,11 @@ def test_workflow_without_phases_key_is_skipped(tmp_path):
 
 
 # ------------------------------------------------------------------ the file itself
-@pytest.mark.parametrize("text", ["[]", '"x"', "3", "null", "true", "", "  \n", "{nope"],
-                         ids=["list", "string", "number", "null", "true", "empty", "blank", "broken"])
+@pytest.mark.parametrize(
+    "text",
+    ["[]", '"x"', "3", "null", "true", "", "  \n", "{nope"],
+    ids=["list", "string", "number", "null", "true", "empty", "blank", "broken"],
+)
 def test_file_that_is_not_a_workflow_object_is_skipped(tmp_path, text):
     _wf(tmp_path, text)
     assert lint.workflow_criteria(tmp_path) == []
@@ -203,16 +212,19 @@ def test_criteria_nested_100000_levels_deep_is_skipped_not_a_crash(tmp_path):
 BAD_WF = json.dumps({"owner": "x", "phases": [{"id": "p", "criteria": {}}]})
 
 
-@pytest.mark.parametrize("rel", [
-    "docs/navigator/own.workflow.json",
-    ".claude/workflows/own.workflow.json",
-    "skills/act/workflows/own.workflow.json",
-    "skills/act/assets/own.workflow.json",
-    "skills/act/assets/workflows/sub/own.workflow.json",
-    "skills/act/assets/workflows/own.json",
-    "skills/act/assets/workflows/own.workflow.json.bak",
-    "assets/workflows/own.workflow.json",
-])
+@pytest.mark.parametrize(
+    "rel",
+    [
+        "docs/navigator/own.workflow.json",
+        ".claude/workflows/own.workflow.json",
+        "skills/act/workflows/own.workflow.json",
+        "skills/act/assets/own.workflow.json",
+        "skills/act/assets/workflows/sub/own.workflow.json",
+        "skills/act/assets/workflows/own.json",
+        "skills/act/assets/workflows/own.workflow.json.bak",
+        "assets/workflows/own.workflow.json",
+    ],
+)
 def test_bad_criteria_outside_the_default_location_are_not_reported(tmp_path, rel):
     _wf(tmp_path, BAD_WF, rel)
     assert lint.workflow_criteria(tmp_path) == []
@@ -228,7 +240,8 @@ def test_message_names_the_file_and_the_phase_of_each_default_file(tmp_path):
     _wf(tmp_path, BAD_WF.replace('"p"', '"two"'), "skills/b/assets/workflows/b.workflow.json")
     assert lint.workflow_criteria(tmp_path) == [
         f"skills/a/assets/workflows/a.workflow.json: phase 'one' {NEEDS}",
-        f"skills/b/assets/workflows/b.workflow.json: phase 'two' {NEEDS}"]
+        f"skills/b/assets/workflows/b.workflow.json: phase 'two' {NEEDS}",
+    ]
 
 
 def test_an_override_next_to_a_bad_default_does_not_hide_or_add_findings(tmp_path):
@@ -253,10 +266,16 @@ def test_navigator_and_lint_give_the_same_verdict_on_every_case(tmp_path):
     ts = str(REPO / "mods" / "navigator" / "lib" / "workflow.ts")
     run = subprocess.run(
         ["node", "--experimental-strip-types", "--input-type=module", "-e", _NODE % ts],
-        input=json.dumps([c for _, c in cases]), capture_output=True, text=True, cwd=REPO)
+        input=json.dumps([c for _, c in cases]),
+        capture_output=True,
+        text=True,
+        cwd=REPO,
+    )
     assert run.returncode == 0, run.stderr
     navigator = json.loads(run.stdout)
-    disagree = [(label, f"navigator={nav}", f"lint={_verdict(tmp_path, crit)}")
-                for (label, crit), nav in zip(cases, navigator)
-                if (label, crit) not in D18_REJECTED and nav != _verdict(tmp_path, crit)]
+    disagree = [
+        (label, f"navigator={nav}", f"lint={_verdict(tmp_path, crit)}")
+        for (label, crit), nav in zip(cases, navigator)
+        if (label, crit) not in D18_REJECTED and nav != _verdict(tmp_path, crit)
+    ]
     assert disagree == []

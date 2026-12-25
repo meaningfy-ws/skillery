@@ -1,4 +1,5 @@
 """shape_kind (shape-kinds D-5, INV-1, INV-2): every active proposal names a kind from the plan-shapes table."""
+
 from __future__ import annotations
 
 import re
@@ -18,8 +19,10 @@ def _repo(tmp_path: Path, kinds=ROWS) -> Path:
     table = tmp_path / plan_shape.KINDS_FILE
     table.parent.mkdir(parents=True)
     rows = "".join(f"| `{k}` | a | b | c |\n" for k in kinds)
-    table.write_text(f"# Shapes\n\n## Kinds\n\n{TABLE}{rows}\n## Next\n\n| x | y |\n|---|---|\n| `other` | z |\n",
-                     encoding="utf-8")
+    table.write_text(
+        f"# Shapes\n\n## Kinds\n\n{TABLE}{rows}\n## Next\n\n| x | y |\n|---|---|\n| `other` | z |\n",
+        encoding="utf-8",
+    )
     (tmp_path / "openspec" / "changes").mkdir(parents=True)
     return tmp_path
 
@@ -37,9 +40,18 @@ def _msgs(repo: Path) -> list[str]:
     return [f.message for f in plan_shape.shape_kind(repo).findings]
 
 
-@pytest.mark.parametrize("section", [
-    "\nmodelling", "\n`modelling`: a model change", "\n**Architecture.** text", "\ngeneral.", "\nDevelopment, then more",
-    "\n<!-- one kind,\nspanning lines -->\n\n`general`", "  \n\ngeneral"])
+@pytest.mark.parametrize(
+    "section",
+    [
+        "\nmodelling",
+        "\n`modelling`: a model change",
+        "\n**Architecture.** text",
+        "\ngeneral.",
+        "\nDevelopment, then more",
+        "\n<!-- one kind,\nspanning lines -->\n\n`general`",
+        "  \n\ngeneral",
+    ],
+)
 def test_each_known_kind_passes(tmp_path, section):
     repo = _repo(tmp_path)
     _change(repo, "c1", section)
@@ -65,7 +77,9 @@ def test_empty_kind_fails(tmp_path):
 def test_unknown_kind_fails(tmp_path):
     repo = _repo(tmp_path)
     _change(repo, "c1", "\nresearch.")
-    assert _msgs(repo) == ["c1: unknown kind 'research'; known: architecture, modelling, development, general"]
+    assert _msgs(repo) == [
+        "c1: unknown kind 'research'; known: architecture, modelling, development, general"
+    ]
 
 
 def test_each_change_reported(tmp_path):
@@ -128,12 +142,19 @@ def test_templates_list_no_kind():
 
 def test_kind_rows_cite_their_skill():
     """The architecture and modelling rows cite the paragraph of the skill that states the proof."""
-    rows = {r.split("|")[1].strip(" `"): r for r in (REPO / plan_shape.KINDS_FILE).read_text(encoding="utf-8").splitlines()
-            if r.startswith("| `")}
-    for kind, skill, heading in (("architecture", "architecture", "The architecture shape"),
-                                 ("modelling", "conceptual-modelling", "The modelling shape")):
+    rows = {
+        r.split("|")[1].strip(" `"): r
+        for r in (REPO / plan_shape.KINDS_FILE).read_text(encoding="utf-8").splitlines()
+        if r.startswith("| `")
+    }
+    for kind, skill, heading in (
+        ("architecture", "architecture", "The architecture shape"),
+        ("modelling", "conceptual-modelling", "The modelling shape"),
+    ):
         assert f"`{skill}`, *{heading}*" in rows[kind]
-        assert f"**{heading}.**" in (REPO / "skills" / skill / "SKILL.md").read_text(encoding="utf-8")
+        assert f"**{heading}.**" in (REPO / "skills" / skill / "SKILL.md").read_text(
+            encoding="utf-8"
+        )
 
 
 def test_real_changes_all_name_a_kind():

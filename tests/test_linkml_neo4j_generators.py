@@ -18,7 +18,9 @@ import pytest
 pytest.importorskip("linkml")
 pytest.importorskip("neomodel")
 
-GENERATORS_DIR = Path(__file__).resolve().parents[1] / "skills/linkml-engineering/scripts/linkml_neo4j"
+GENERATORS_DIR = (
+    Path(__file__).resolve().parents[1] / "skills/linkml-engineering/scripts/linkml_neo4j"
+)
 SYNTHETIC_SCHEMA = Path(__file__).resolve().parent / "fixtures/linkml/synthetic/library.yaml"
 HULUBUL_SCHEMA = Path(__file__).resolve().parent / "fixtures/linkml/hulubul/hulubul.yaml"
 
@@ -103,7 +105,9 @@ class TestNeo4jConstraintsSynthetic:
         assert "borrowedItem" not in out
         assert "partOf" not in out
 
-    def test_value_object_without_identifier_still_gets_property_constraints(self, neo4j_gen_module):
+    def test_value_object_without_identifier_still_gets_property_constraints(
+        self, neo4j_gen_module
+    ):
         # Dimensions has no `id` slot but neomodel already promotes it to a real
         # node — the Cypher side should agree it's a label and constrain its
         # required scalar properties, just with no uniqueness constraint (there

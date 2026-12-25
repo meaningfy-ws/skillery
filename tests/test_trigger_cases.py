@@ -1,5 +1,6 @@
 """The trigger-set converter (tools/trigger_cases.py): one case per query, right bounds, only the skill
 under test in the plugin (evaluate-catalogue D-3, INV-4)."""
+
 import json
 import re
 from pathlib import Path

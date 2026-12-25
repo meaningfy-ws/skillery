@@ -61,7 +61,9 @@ def _opener(url: str):
 class _Client:
     """The API of one instance."""
 
-    def __init__(self, target: Target, environ: Mapping[str, str], opener_factory: Callable) -> None:
+    def __init__(
+        self, target: Target, environ: Mapping[str, str], opener_factory: Callable
+    ) -> None:
         platform = target.platforms.get("nocodb")
         if platform is None:
             raise PlatformError(f"target {target.name!r} has no [target.nocodb] in platform.toml")
@@ -72,7 +74,9 @@ class _Client:
         self._key = environ[platform.key_env]
         if not (self._key.isascii() and self._key.isprintable()):
             # The request's own error would quote the token.
-            raise PlatformError(f"{platform.key_env} holds a line end or another character no token has; set it again")
+            raise PlatformError(
+                f"{platform.key_env} holds a line end or another character no token has; set it again"
+            )
         self._opener = opener_factory(self.url)
 
     def call(self, method: str, path: str, body: object = None):
@@ -150,21 +154,36 @@ def _partner(column: Mapping, related: Sequence[Mapping]) -> Mapping:
         if other["id"] == column["id"] or not _carried(other) or other["uidt"] not in _LINKS:
             continue
         if mine["type"] == "mm":
-            if (theirs.get("fk_mm_model_id") == mine["fk_mm_model_id"]
-                    and theirs.get("fk_mm_child_column_id") == mine["fk_mm_parent_column_id"]):
+            if (
+                theirs.get("fk_mm_model_id") == mine["fk_mm_model_id"]
+                and theirs.get("fk_mm_child_column_id") == mine["fk_mm_parent_column_id"]
+            ):
                 return other
-        elif all(theirs.get(key) == mine[key] for key in ("fk_child_column_id", "fk_parent_column_id")):
+        elif all(
+            theirs.get(key) == mine[key] for key in ("fk_child_column_id", "fk_parent_column_id")
+        ):
             return other
     raise PlatformError(f"the other side of the link {column['title']!r} is not in the same base")
 
 
-def _column(column: Mapping, columns_of: Mapping[str, Sequence[Mapping]], names: Mapping[str, str]) -> dict:
+def _column(
+    column: Mapping, columns_of: Mapping[str, Sequence[Mapping]], names: Mapping[str, str]
+) -> dict:
     if column["uidt"] in _LINKS:
         options = column.get("colOptions") or {}
-        if options.get("type") not in ("hm", "bt", "mm") or options.get("fk_related_model_id") not in names:
-            raise PlatformError(f"the link {column['title']!r} is of a kind the tool does not carry")
+        if (
+            options.get("type") not in ("hm", "bt", "mm")
+            or options.get("fk_related_model_id") not in names
+        ):
+            raise PlatformError(
+                f"the link {column['title']!r} is of a kind the tool does not carry"
+            )
         other = _partner(column, columns_of[options["fk_related_model_id"]])
-        link = {"type": options["type"], "to": names[options["fk_related_model_id"]], "other": other["title"]}
+        link = {
+            "type": options["type"],
+            "to": names[options["fk_related_model_id"]],
+            "other": other["title"],
+        }
         return {"title": column["title"], "uidt": column["uidt"], "link": link}
     found = {"title": column["title"]}
     for key in _PLAIN:
@@ -185,15 +204,23 @@ def _view(client: _Client, view: Mapping, titles: Mapping[str, str]) -> dict:
     ident = view["id"]
     filters = client.listed(f"views/{ident}/filters")
     if any(item.get("is_group") or item.get("fk_parent_id") for item in filters):
-        raise PlatformError(f"the view {view['title']!r} has a filter group, which the tool does not carry")
+        raise PlatformError(
+            f"the view {view['title']!r} has a filter group, which the tool does not carry"
+        )
     doc: dict = {"type": _VIEW_TYPES[view["type"]], "filters": [], "sorts": [], "columns": []}
     for item in sorted(filters, key=lambda item: item.get("order") or 0):
         entry = {"column": titles.get(item.get("fk_column_id"))}
         entry.update({key: item[key] for key in _FILTER if item.get(key) not in (None, "")})
         doc["filters"].append(entry)
-    for item in sorted(client.listed(f"views/{ident}/sorts"), key=lambda item: item.get("order") or 0):
-        doc["sorts"].append({"column": titles.get(item["fk_column_id"]), "direction": item["direction"]})
-    for item in sorted(client.listed(f"views/{ident}/columns"), key=lambda item: item.get("order") or 0):
+    for item in sorted(
+        client.listed(f"views/{ident}/sorts"), key=lambda item: item.get("order") or 0
+    ):
+        doc["sorts"].append(
+            {"column": titles.get(item["fk_column_id"]), "direction": item["direction"]}
+        )
+    for item in sorted(
+        client.listed(f"views/{ident}/columns"), key=lambda item: item.get("order") or 0
+    ):
         if item["fk_column_id"] in titles:
             entry = {"column": titles[item["fk_column_id"]], "show": bool(item.get("show"))}
             if item.get("width"):
@@ -205,7 +232,9 @@ def _view(client: _Client, view: Mapping, titles: Mapping[str, str]) -> dict:
 def _read(client: _Client) -> dict:
     state = {}
     for base, (base_id, tables) in _bases(client).items():
-        details = {table["id"]: client.meta("GET", f"tables/{table['id']}") for table in tables.values()}
+        details = {
+            table["id"]: client.meta("GET", f"tables/{table['id']}") for table in tables.values()
+        }
         columns_of = {ident: detail["columns"] for ident, detail in details.items()}
         names = {table["id"]: name for name, table in tables.items()}
         found = {}
@@ -219,10 +248,12 @@ def _read(client: _Client) -> dict:
                 "id": table["id"],
                 "table_name": _PREFIX.sub("", details[table["id"]]["table_name"]),
                 "columns": [_column(c, columns_of, names) for c in carried],
-                "ids": {c["title"]: c["id"] for c in carried} | {title: ident for ident, title in titles.items()},
+                "ids": {c["title"]: c["id"] for c in carried}
+                | {title: ident for ident, title in titles.items()},
                 "views": {
                     title: {"id": view["id"], "doc": _view(client, view, titles)}
-                    for title, view in views.items() if view["type"] in _VIEW_TYPES
+                    for title, view in views.items()
+                    if view["type"] in _VIEW_TYPES
                 },
             }
         state[base] = {"id": base_id, "tables": found}
@@ -232,11 +263,16 @@ def _read(client: _Client) -> dict:
 def _document(state: Mapping) -> dict:
     return {
         "bases": {
-            base: {"tables": {
-                name: {"table_name": table["table_name"], "columns": table["columns"],
-                       "views": {title: view["doc"] for title, view in table["views"].items()}}
-                for name, table in found["tables"].items()
-            }}
+            base: {
+                "tables": {
+                    name: {
+                        "table_name": table["table_name"],
+                        "columns": table["columns"],
+                        "views": {title: view["doc"] for title, view in table["views"].items()},
+                    }
+                    for name, table in found["tables"].items()
+                }
+            }
             for base, found in state.items()
         }
     }
@@ -257,8 +293,12 @@ def _wanted(snapshot: Snapshot) -> dict[str, dict]:
                     "table_name": table["table_name"],
                     "columns": [dict(column) for column in table["columns"]],
                     "views": {
-                        title: {"type": view["type"], "filters": list(view.get("filters", [])),
-                                "sorts": list(view.get("sorts", [])), "columns": list(view.get("columns", []))}
+                        title: {
+                            "type": view["type"],
+                            "filters": list(view.get("filters", [])),
+                            "sorts": list(view.get("sorts", [])),
+                            "columns": list(view.get("columns", [])),
+                        }
                         for title, view in table.get("views", {}).items()
                     },
                 }
@@ -282,13 +322,21 @@ def _check(tables: Mapping[str, dict]) -> None:
             link = column.get("link")
             if link is None:
                 if column["uidt"] in _LINKS:  # a column with no type is not one: KeyError
-                    raise PlatformError(f"{_FILE}: the link column {column['title']!r} of {name!r} has no 'link'")
+                    raise PlatformError(
+                        f"{_FILE}: the link column {column['title']!r} of {name!r} has no 'link'"
+                    )
                 continue
             partner = _by_title(tables.get(link["to"], {}).get("columns", []), link["other"])
             back = (partner or {}).get("link") or {}
             types = {"hm": "bt", "bt": "hm", "mm": "mm"}
-            if (back.get("to"), back.get("other"), back.get("type")) != (name, column["title"], types[link["type"]]):
-                raise PlatformError(f"{_FILE}: the link {column['title']!r} of {name!r} has no matching other side")
+            if (back.get("to"), back.get("other"), back.get("type")) != (
+                name,
+                column["title"],
+                types[link["type"]],
+            ):
+                raise PlatformError(
+                    f"{_FILE}: the link {column['title']!r} of {name!r} has no matching other side"
+                )
         for view in table["views"].values():
             if view["type"] not in _VIEW_TYPES.values():
                 raise PlatformError(f"{_FILE}: a view is of an unknown type {view['type']!r}")
@@ -302,8 +350,10 @@ def _by_title(columns: Sequence[dict], title: str) -> dict | None:
 
 
 def _retyped(old: Mapping, new: Mapping) -> bool:
-    return old["uidt"] != new["uidt"] or ("link" in old and (old["link"]["type"], old["link"]["to"]) != (
-        new["link"]["type"], new["link"]["to"]))
+    return old["uidt"] != new["uidt"] or (
+        "link" in old
+        and (old["link"]["type"], old["link"]["to"]) != (new["link"]["type"], new["link"]["to"])
+    )
 
 
 def _removals(state: Mapping, wanted: Mapping) -> set[str]:
@@ -314,8 +364,11 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
     """
     found = [("base", base) for base in state.keys() - wanted.keys()]
     retyped = []
-    unproven = [f"the table {base}/{name}" for base, held in state.items()
-                for name in held["tables"].keys() - wanted.get(base, {}).keys()]
+    unproven = [
+        f"the table {base}/{name}"
+        for base, held in state.items()
+        for name in held["tables"].keys() - wanted.get(base, {}).keys()
+    ]
     for base in state.keys() & wanted.keys():
         tables, files = state[base]["tables"], wanted[base]
         for name in tables.keys() & files.keys():
@@ -342,7 +395,9 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
             "remove it on screen, then capture"
         )
     # The text is split on "/" again to remove: with one in a name it would reach another object.
-    if unclear := sorted(f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])):
+    if unclear := sorted(
+        f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])
+    ):
         raise Refused(
             f"the tool cannot remove or replace {', '.join(unclear)}, a name on its path holds '/': "
             "change it on screen, then capture"
@@ -376,9 +431,14 @@ def _refuse_unproven(state: Mapping, wanted: Mapping) -> None:
 
 
 def _column_body(column: Mapping) -> dict:
-    body = {"title": column["title"], "column_name": column.get("column_name", column["title"]),
-            "uidt": column["uidt"]}
-    body.update({key: column[key] for key in ("pv", "rqd", "unique", "cdf", "description") if key in column})
+    body = {
+        "title": column["title"],
+        "column_name": column.get("column_name", column["title"]),
+        "uidt": column["uidt"],
+    }
+    body.update(
+        {key: column[key] for key in ("pv", "rqd", "unique", "cdf", "description") if key in column}
+    )
     if "options" in column:
         body["colOptions"] = {"options": [dict(option) for option in column["options"]]}
     return body
@@ -417,11 +477,15 @@ class _Load:
                     ident = old_table["ids"][column["title"]]
                     # The options there keep their ids, so the rows that use them keep their value.
                     detail = self.client.meta("GET", f"tables/{old_table['id']}")
-                    present = next(c for c in detail["columns"] if c["id"] == ident)["colOptions"]["options"]
+                    present = next(c for c in detail["columns"] if c["id"] == ident)["colOptions"][
+                        "options"
+                    ]
                     known = {option["title"] for option in present}
                     body = _column_body(column)
-                    body["colOptions"] = {"options": present + [
-                        o for o in column["options"] if o["title"] not in known]}
+                    body["colOptions"] = {
+                        "options": present
+                        + [o for o in column["options"] if o["title"] not in known]
+                    }
                     self.client.meta("PATCH", f"columns/{ident}", body)
                     self.applied.append(f"field/{base}/{name}/{column['title']}")
 
@@ -443,9 +507,14 @@ class _Load:
                 ids[name] = old["id"]
                 queues[name] = [c for c in columns if _by_title(old["columns"], c["title"]) is None]
                 continue
-            first_link = next((i for i, column in enumerate(columns) if "link" in column), len(columns))
-            body = {"title": name, "table_name": table["table_name"],
-                    "columns": [_column_body(column) for column in columns[:first_link]]}
+            first_link = next(
+                (i for i, column in enumerate(columns) if "link" in column), len(columns)
+            )
+            body = {
+                "title": name,
+                "table_name": table["table_name"],
+                "columns": [_column_body(column) for column in columns[:first_link]],
+            }
             ids[name] = self.client.meta("POST", f"bases/{found['id']}/tables", body)["id"]
             queues[name] = columns[first_link:]
             self.applied.append(f"table/{base}/{name}")
@@ -456,7 +525,9 @@ class _Load:
                 while queue:
                     column = queue[0]
                     if "link" not in column:
-                        self.client.meta("POST", f"tables/{ids[name]}/columns", _column_body(column))
+                        self.client.meta(
+                            "POST", f"tables/{ids[name]}/columns", _column_body(column)
+                        )
                         self.applied.append(f"field/{base}/{name}/{column['title']}")
                         queue.pop(0)
                     elif self._is_next(queues, name, column):
@@ -483,14 +554,32 @@ class _Load:
             table, title, to, other = to, other, table, title
         kind = "mm" if link["type"] == "mm" else "hm"
         present = {c["id"] for c in self._columns(ids[to])}
-        self.client.meta("POST", f"tables/{ids[table]}/columns",
-                         {"title": title, "uidt": "Links", "parentId": ids[table], "childId": ids[to], "type": kind})
+        self.client.meta(
+            "POST",
+            f"tables/{ids[table]}/columns",
+            {
+                "title": title,
+                "uidt": "Links",
+                "parentId": ids[table],
+                "childId": ids[to],
+                "type": kind,
+            },
+        )
         self.applied += [f"field/{base}/{table}/{title}", f"field/{base}/{to}/{other}"]
-        back = next(c for c in self._columns(ids[to]) if c["id"] not in present and _carried(c)
-                    and c["uidt"] in _LINKS and (table != to or c["title"] != title))
+        back = next(
+            c
+            for c in self._columns(ids[to])
+            if c["id"] not in present
+            and _carried(c)
+            and c["uidt"] in _LINKS
+            and (table != to or c["title"] != title)
+        )
         if back["title"] != other:
-            self.client.meta("PATCH", f"columns/{back['id']}",
-                             {"title": other, "column_name": other, "uidt": back["uidt"]})
+            self.client.meta(
+                "PATCH",
+                f"columns/{back['id']}",
+                {"title": other, "column_name": other, "uidt": back["uidt"]},
+            )
         for queue_name, made in ((name, column["title"]), (link["to"], link["other"])):
             queues[queue_name][:] = [c for c in queues[queue_name] if c["title"] != made]
 
@@ -505,12 +594,19 @@ class _Load:
                 for title, view in table["views"].items():
                     old = found["views"].get(title)
                     if old is None:
-                        created = self.client.meta("POST", f"tables/{found['id']}/{view['type']}", {"title": title})
+                        created = self.client.meta(
+                            "POST", f"tables/{found['id']}/{view['type']}", {"title": title}
+                        )
                         self.applied.append(f"view/{base}/{name}/{title}")
                         titles = {ident: column for column, ident in found["ids"].items()}
-                        old = {"id": created["id"],
-                               "doc": _view(self.client, {**created, "title": title}, titles)}
-                    if self._view(found["ids"], old, view) and f"view/{base}/{name}/{title}" not in self.applied:
+                        old = {
+                            "id": created["id"],
+                            "doc": _view(self.client, {**created, "title": title}, titles),
+                        }
+                    if (
+                        self._view(found["ids"], old, view)
+                        and f"view/{base}/{name}/{title}" not in self.applied
+                    ):
                         self.applied.append(f"view/{base}/{name}/{title}")
 
     def _view(self, ids: Mapping[str, str], old: Mapping, wanted: Mapping) -> bool:
@@ -518,32 +614,46 @@ class _Load:
 
         def column_id(name: str) -> str:
             if name not in ids:
-                raise PlatformError(f"{_FILE}: a view names the column {name!r}, which the table does not have")
+                raise PlatformError(
+                    f"{_FILE}: a view names the column {name!r}, which the table does not have"
+                )
             return ids[name]
 
         for part, path in (("filters", "filters"), ("sorts", "sorts")):
             if doc[part] == wanted[part]:
                 continue
-            bodies = [{**{k: v for k, v in item.items() if k != "column"},
-                       "fk_column_id": column_id(item["column"])} for item in wanted[part]]
+            bodies = [
+                {
+                    **{k: v for k, v in item.items() if k != "column"},
+                    "fk_column_id": column_id(item["column"]),
+                }
+                for item in wanted[part]
+            ]
             for item in self.client.listed(f"views/{ident}/{part}"):
                 self.client.meta("DELETE", f"{path}/{item['id']}")
             for body in bodies:
                 self.client.meta("POST", f"views/{ident}/{part}", body)
             changed = True
         if wanted["columns"] and doc["columns"] != wanted["columns"]:
-            placed = {item["fk_column_id"]: item["id"] for item in self.client.listed(f"views/{ident}/columns")}
+            placed = {
+                item["fk_column_id"]: item["id"]
+                for item in self.client.listed(f"views/{ident}/columns")
+            }
             for order, item in enumerate(wanted["columns"], 1):
                 body = {"show": item["show"], "order": order}
                 if "width" in item:
                     body["width"] = item["width"]
-                self.client.meta("PATCH", f"views/{ident}/columns/{placed[column_id(item['column'])]}", body)
+                self.client.meta(
+                    "PATCH", f"views/{ident}/columns/{placed[column_id(item['column'])]}", body
+                )
             changed = True
         return changed
 
 
 class NocodbTool(PlatformTool, ReferenceSource, RowStore):
-    def __init__(self, environ: Mapping[str, str] = os.environ, opener_factory: Callable = _opener) -> None:
+    def __init__(
+        self, environ: Mapping[str, str] = os.environ, opener_factory: Callable = _opener
+    ) -> None:
         self._environ = environ
         self._opener_factory = opener_factory
 
@@ -576,7 +686,9 @@ class NocodbTool(PlatformTool, ReferenceSource, RowStore):
             add("nocodb.base", [base], base_id)
             for name, table in tables.items():
                 add("nocodb.table", [base, name], table["id"])
-                for title, view in _named("view", client.listed(f"tables/{table['id']}/views")).items():
+                for title, view in _named(
+                    "view", client.listed(f"tables/{table['id']}/views")
+                ).items():
                     add("nocodb.view", [base, name, title], view["id"])
         return found
 
@@ -585,7 +697,11 @@ class NocodbTool(PlatformTool, ReferenceSource, RowStore):
         return _removals(_read(self._client(target)), wanted)
 
     def apply(
-        self, target: Target, snapshot: Snapshot, destroy: AbstractSet[str], activate: AbstractSet[str]
+        self,
+        target: Target,
+        snapshot: Snapshot,
+        destroy: AbstractSet[str],
+        activate: AbstractSet[str],
     ) -> Report:
         """Make the schema equal to the file; `activate` is for workflows and is ignored.
 
@@ -596,7 +712,9 @@ class NocodbTool(PlatformTool, ReferenceSource, RowStore):
         state = _read(client)
         removals = _removals(state, wanted)
         if unnamed := removals - destroy:
-            raise Refused(f"this removes what was not named: add --destroy {' --destroy '.join(sorted(unnamed))}")
+            raise Refused(
+                f"this removes what was not named: add --destroy {' --destroy '.join(sorted(unnamed))}"
+            )
         _refuse_unproven(state, wanted)
 
         load = _Load(client, state, wanted)
@@ -611,13 +729,23 @@ class NocodbTool(PlatformTool, ReferenceSource, RowStore):
             raise PlatformError(str(error), tuple(load.applied)) from None
         return Report(tuple(load.applied))
 
-    def insert_missing(self, target: Target, table: str, key: str, rows: Sequence[Mapping[str, object]]) -> int:
+    def insert_missing(
+        self, target: Target, table: str, key: str, rows: Sequence[Mapping[str, object]]
+    ) -> int:
         client = self._client(target)
-        found = [(base, tables[table]["id"]) for base, (_, tables) in _bases(client).items() if table in tables]
+        found = [
+            (base, tables[table]["id"])
+            for base, (_, tables) in _bases(client).items()
+            if table in tables
+        ]
         if len(found) != 1:
-            raise PlatformError(f"{len(found)} bases hold a table {table!r}: demo rows need exactly one")
+            raise PlatformError(
+                f"{len(found)} bases hold a table {table!r}: demo rows need exactly one"
+            )
         ident = found[0][1]
-        if key not in {column["title"] for column in client.meta("GET", f"tables/{ident}")["columns"]}:
+        if key not in {
+            column["title"] for column in client.meta("GET", f"tables/{ident}")["columns"]
+        }:
             raise PlatformError(f"the table {table!r} has no column {key!r}")
         if any(row.get(key) in (None, "") for row in rows):
             raise PlatformError(f"a demo row of {table!r} has no value for its key {key!r}")

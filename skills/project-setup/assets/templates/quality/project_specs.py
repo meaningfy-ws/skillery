@@ -16,6 +16,7 @@ not archived or, under --check, a folder is not fresh or a form line is printed,
 
 Standard library only.
 """
+
 import csv
 import hashlib
 import re
@@ -29,20 +30,23 @@ TABLE = Path("modules/architecture/examples/use-cases.csv")
 HOME = "architecture/use-cases/{}/spec.md"
 MARKER = "<!-- generated from {} sha256:{}; edit the use case -->\n"
 MARKER_LINE = re.compile(
-    r"<!-- generated from architecture/use-cases/[^\n]+/spec\.md sha256:([0-9a-f]{64}); edit the use case -->\n")
+    r"<!-- generated from architecture/use-cases/[^\n]+/spec\.md sha256:([0-9a-f]{64}); edit the use case -->\n"
+)
 
 ADVICE = {
     "missing": "run make specs-project",
     "stale": "run make specs-project",
     "orphan": "run make specs-project",
     "merged": "after an archive run make specs-absorb CHANGE=<id>; else move what you keep into the "
-              "use case, delete the copy, run make specs-project",
+    "use case, delete the copy, run make specs-project",
     "new": "run make specs-absorb CHANGE=<id>, or move the file to architecture/use-cases/{name}/",
     "conflict": "both changed: move what you keep into the use case, delete the copy, run make specs-project",
     "foreign": "no use-cases.csv row names it; left as it is",
 }
 REFUSED = {"merged", "new", "conflict"}
-SCENARIO_ID = re.compile(r"^#### Scenario: (UC-(?:W\d+|B\d+\.\d+)\.(?:MS|A\d+|E\d+[a-z]))(?!\S)", re.MULTILINE)
+SCENARIO_ID = re.compile(
+    r"^#### Scenario: (UC-(?:W\d+|B\d+\.\d+)\.(?:MS|A\d+|E\d+[a-z]))(?!\S)", re.MULTILINE
+)
 UC_HEADER = re.compile(r"^#+ (?:(?:Requirement|Scenario): )?UC-", re.MULTILINE)
 # the first word of a scenario name; group 1 is the use case id
 FORM_ID = re.compile(r"^(UC-(?:W\d+|B\d+\.\d+))\.(?:MS|A\d+|E\d+[a-z])$")
@@ -160,8 +164,11 @@ def row_problems(architecture: Path) -> list[tuple[str, str]]:
         if file not in files:
             problems.append((file, "no use-cases.csv row names it"))
             continue
-        problems += [(file, f"{uc}: no row names this file") for uc in use_case_ids(read(path))
-                     if (uc, file) not in named]
+        problems += [
+            (file, f"{uc}: no row names this file")
+            for uc in use_case_ids(read(path))
+            if (uc, file) not in named
+        ]
     for row in rows:
         if row.get("status") != "present" or not row.get("file"):
             continue
@@ -193,14 +200,18 @@ def load(architecture: Path, openspec: Path) -> list[Folder]:
         copy = read(specs / name / "spec.md")
         marker = MARKER_LINE.match(copy) if copy is not None else None
         if marker:
-            copy = copy[marker.end():]
-        folders.append(Folder(name, source, copy, marker[1] if marker else None, HOME.format(name) in named))
+            copy = copy[marker.end() :]
+        folders.append(
+            Folder(name, source, copy, marker[1] if marker else None, HOME.format(name) in named)
+        )
     return folders
 
 
 def write_copy(path: Path, name: str, text: str) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(MARKER.format(HOME.format(name), sha256(text)) + text, encoding="utf-8", newline="\n")
+    path.write_text(
+        MARKER.format(HOME.format(name), sha256(text)) + text, encoding="utf-8", newline="\n"
+    )
 
 
 def remove_copy(path: Path) -> None:
@@ -261,7 +272,9 @@ def changed_specs(openspec: Path, change: str) -> set[str] | None:
     if (openspec / "changes" / change).exists():
         return None
     dated = re.compile(r"\d{4}-\d{2}-\d{2}-" + re.escape(change))
-    archives = [path for path in (openspec / "changes" / "archive").glob("*") if dated.fullmatch(path.name)]
+    archives = [
+        path for path in (openspec / "changes" / "archive").glob("*") if dated.fullmatch(path.name)
+    ]
     if not archives:
         return None
     return {path.parent.name for archive in archives for path in archive.glob("specs/*/spec.md")}
@@ -306,9 +319,13 @@ def absorb(architecture: Path, openspec: Path, change: str) -> int:
 
 def main(argv: list[str]) -> int:
     mode = argv[3:]
-    if len(argv) < 3 or not (mode in ([], ["--check"]) or (len(mode) == 2 and mode[0] == "--absorb")):
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR [--check | --absorb CHANGE]",
-              file=sys.stderr)
+    if len(argv) < 3 or not (
+        mode in ([], ["--check"]) or (len(mode) == 2 and mode[0] == "--absorb")
+    ):
+        print(
+            f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR OPENSPEC_DIR [--check | --absorb CHANGE]",
+            file=sys.stderr,
+        )
         return 2
     architecture, openspec = Path(argv[1]), Path(argv[2])
     try:

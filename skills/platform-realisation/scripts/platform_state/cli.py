@@ -62,12 +62,16 @@ def read_target(repo: Repository, name: str) -> Target:
     try:
         targets = [_target(table) for table in tomllib.loads(content.decode())["target"]]
     except (ValueError, KeyError, TypeError, AttributeError) as error:
-        raise PlatformError(f"platform/{_CONFIG} is not readable: {type(error).__name__}: {error}") from None
+        raise PlatformError(
+            f"platform/{_CONFIG} is not readable: {type(error).__name__}: {error}"
+        ) from None
     names = [target.name for target in targets]
     if len(set(names)) != len(names):
         raise PlatformError(f"platform/{_CONFIG} names a target twice")
     if name not in names:
-        raise PlatformError(f"platform/{_CONFIG} has no target {name!r}; it has: {', '.join(names) or 'none'}")
+        raise PlatformError(
+            f"platform/{_CONFIG} has no target {name!r}; it has: {', '.join(names) or 'none'}"
+        )
     return targets[names.index(name)]
 
 
@@ -79,7 +83,9 @@ def _target(table: dict) -> Target:
         raise ValueError(f"a target needs a `name`, and `kind` is test or live, not {kind!r}")
     if unknown := sorted(set(fields) - set(_PLATFORMS)):
         raise ValueError(f"target {name!r}: unknown {', '.join(unknown)}")
-    return Target(name, kind, {platform: _platform(settings) for platform, settings in fields.items()})
+    return Target(
+        name, kind, {platform: _platform(settings) for platform, settings in fields.items()}
+    )
 
 
 def _platform(settings: dict) -> Platform:
@@ -106,15 +112,25 @@ def _arguments(argv: Sequence[str] | None) -> argparse.Namespace:
     return parser.parse_args(argv)
 
 
-def _capture(args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate) -> int:
+def _capture(
+    args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate
+) -> int:
     report = services.capture(repo, tools, target, gate, allow_removal=set(args.allow_removal))
     _say(report.notes)
     _say(f"changed: {path}" for path in report.applied)
-    _say([f"captured {target.name}" if report.applied else f"captured {target.name}: nothing changed"])
+    _say(
+        [
+            f"captured {target.name}"
+            if report.applied
+            else f"captured {target.name}: nothing changed"
+        ]
+    )
     return 0
 
 
-def _drift(args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate) -> int:
+def _drift(
+    args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate
+) -> int:
     found = services.drift(repo, tools, target)
     _say(found.notes)
     _say(f"differs: {path}" for path in found.paths)
@@ -127,7 +143,9 @@ def _drift(args: argparse.Namespace, repo: Repository, tools: services.Tools, ta
     return found.code
 
 
-def _load(args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate) -> int:
+def _load(
+    args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate
+) -> int:
     loaded = services.load(
         repo,
         tools,
@@ -144,7 +162,9 @@ def _load(args: argparse.Namespace, repo: Repository, tools: services.Tools, tar
     return 1 if loaded.not_kept or loaded.deactivated else 0
 
 
-def _demo(args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate) -> int:
+def _demo(
+    args: argparse.Namespace, repo: Repository, tools: services.Tools, target: Target, gate: Gate
+) -> int:
     report = demo(repo, tools, target)
     _say(report.notes)
     _say(report.applied or [f"no demo rows in platform/demo/ for {target.name}"])

@@ -25,7 +25,13 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from branch_state import GitError, RepoState, _git, _ref_exists, fetch_prune, read  # noqa: E402
 from census import read_claims  # noqa: E402
 from worktree_claim import (  # noqa: E402
-    Claim, agent_at_work, caller_pid, caller_session, is_live, pid_alive, pid_started,
+    Claim,
+    agent_at_work,
+    caller_pid,
+    caller_session,
+    is_live,
+    pid_alive,
+    pid_started,
 )
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
@@ -64,7 +70,10 @@ def is_target_worktree(cid: str, name: str) -> bool:
 
 
 def _inside(cwd: str, path: str) -> bool:
-    cwd, path = os.path.normcase(cwd), os.path.normcase(path)  # git prints `/` on Windows, Python `\`
+    cwd, path = (
+        os.path.normcase(cwd),
+        os.path.normcase(path),
+    )  # git prints `/` on Windows, Python `\`
     return cwd == path or cwd.startswith(path.rstrip(os.sep) + os.sep)
 
 
@@ -88,8 +97,12 @@ def plan(
     detached worktree (a rebase or bisect too) holds work no branch check sees (F-1). A worktree is a
     target on a target branch, or by name when detached; by name on another branch it is not (F-5)."""
     branches = {b for b in state.branches if is_target_branch(cid, b, state.live_ids)}
-    trees = [w for w in state.worktrees if not w.is_main
-             and (w.branch in branches or (w.branch is None and is_target_worktree(cid, w.name)))]
+    trees = [
+        w
+        for w in state.worktrees
+        if not w.is_main
+        and (w.branch in branches or (w.branch is None and is_target_worktree(cid, w.name)))
+    ]
     head_unmerged = head_unmerged or {}
     refusals: list[str] = []
     if not fetched:
@@ -103,21 +116,33 @@ def plan(
         if state.dirty.get(w.path):
             refusals.append(f"DIRTY {w.path} has uncommitted changes")
         claim = claims.get(w.path)
-        own = (caller_pid is not None and claim is not None and claim.pid == caller_pid
-               and claim.host == host  # a pid number is identity on this host only (F-3)
-               and claim.started in (None, pid_started(caller_pid)))  # and for one process only (Windows)
+        own = (
+            caller_pid is not None
+            and claim is not None
+            and claim.pid == caller_pid
+            and claim.host == host  # a pid number is identity on this host only (F-3)
+            and claim.started in (None, pid_started(caller_pid))
+        )  # and for one process only (Windows)
         own = own or (session is not None and claim is not None and claim.session == session)
-        if claim and not own and is_live(claim, host, lambda p: alive(p) or agent_at_work(claim, w.path)):
+        if (
+            claim
+            and not own
+            and is_live(claim, host, lambda p: alive(p) or agent_at_work(claim, w.path))
+        ):
             refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
         n = head_unmerged.get(w.path, 0)
         if w.branch is None and n:
-            refusals.append(f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop")
+            refusals.append(
+                f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop"
+            )
         if _inside(cwd, w.path):
             refusals.append(f"CWD {w.path} contains the current directory")
     for b in sorted(branches & state.local_branches):
         n = state.unique.get(b, 0)
         if n:
-            refusals.append(f"UNIQUE-WORK {b} {n} commit{'s' if n > 1 else ''} on neither origin/{b} nor origin/develop")
+            refusals.append(
+                f"UNIQUE-WORK {b} {n} commit{'s' if n > 1 else ''} on neither origin/{b} nor origin/develop"
+            )
     for b in sorted(branches & state.remote_branches & remote_unmerged):
         refusals.append(f"UNMERGED origin/{b} is not contained in origin/develop")
     if refusals:
@@ -130,14 +155,23 @@ def plan(
 
 # --- reading and running --------------------------------------------------------------------------
 
+
 def remote_unmerged(repo: Path, names: set[str]) -> set[str]:
     """Remote branches whose tip is not contained in `origin/develop` (all of them without it)."""
     if not _ref_exists(repo, "refs/remotes/origin/develop"):
         return set(names)
     return {
-        n for n in names
-        if _git(repo, "merge-base", "--is-ancestor", f"refs/remotes/origin/{n}",
-                "refs/remotes/origin/develop", check=False).returncode != 0
+        n
+        for n in names
+        if _git(
+            repo,
+            "merge-base",
+            "--is-ancestor",
+            f"refs/remotes/origin/{n}",
+            "refs/remotes/origin/develop",
+            check=False,
+        ).returncode
+        != 0
     }
 
 
@@ -151,15 +185,17 @@ def worktree_heads(repo: Path) -> dict[str, str]:
     path = None
     for line in _git(repo, "worktree", "list", "--porcelain").stdout.splitlines():
         if line.startswith("worktree "):
-            path = line[len("worktree "):]
+            path = line[len("worktree ") :]
         elif line.startswith("HEAD ") and path is not None:
-            heads[path] = line[len("HEAD "):]
+            heads[path] = line[len("HEAD ") :]
     return heads
 
 
 def head_unmerged(repo: Path, heads: dict[str, str]) -> dict[str, int]:
     """Commits of each HEAD not contained in `origin/develop` (all of them without it)."""
-    base = ["^refs/remotes/origin/develop"] if _ref_exists(repo, "refs/remotes/origin/develop") else []
+    base = (
+        ["^refs/remotes/origin/develop"] if _ref_exists(repo, "refs/remotes/origin/develop") else []
+    )
     out: dict[str, int] = {}
     for path, sha in heads.items():
         r = _git(repo, "rev-list", "--count", sha, *base, check=False)
@@ -170,23 +206,43 @@ def head_unmerged(repo: Path, heads: dict[str, str]) -> dict[str, int]:
 def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional[int]) -> Plan:
     state = read(repo, _no_prs)
     remote = {b for b in state.remote_branches if is_target_branch(cid, b, state.live_ids)}
-    heads = {p: s for p, s in worktree_heads(repo).items()
-             if any(w.path == p and not w.is_main for w in state.worktrees)}
-    return plan(cid, state, claims=read_claims(state), remote_unmerged=remote_unmerged(repo, remote),
-                cwd=cwd, caller_pid=pid, host=socket.gethostname(), fetched=fetched,
-                head_unmerged=head_unmerged(repo, heads), session=caller_session())
+    heads = {
+        p: s
+        for p, s in worktree_heads(repo).items()
+        if any(w.path == p and not w.is_main for w in state.worktrees)
+    }
+    return plan(
+        cid,
+        state,
+        claims=read_claims(state),
+        remote_unmerged=remote_unmerged(repo, remote),
+        cwd=cwd,
+        caller_pid=pid,
+        host=socket.gethostname(),
+        fetched=fetched,
+        head_unmerged=head_unmerged(repo, heads),
+        session=caller_session(),
+    )
 
 
 def execute(repo: Path, action: Action) -> None:
     if action.kind == "worktree":
         _git(repo, "worktree", "remove", action.ref)
     elif action.kind == "local":
-        _git(repo, "branch", "-D", action.ref)  # -D after plan's own check: a lagging develop makes -d refuse
+        _git(
+            repo, "branch", "-D", action.ref
+        )  # -D after plan's own check: a lagging develop makes -d refuse
     else:
         # Leased on the tip this plan read: a commit pushed since the fetch makes the push fail (F-4).
         sha = _git(repo, "rev-parse", f"refs/remotes/origin/{action.ref}").stdout.strip()
-        _git(repo, "push", "--quiet", f"--force-with-lease=refs/heads/{action.ref}:{sha}",
-             "origin", f":refs/heads/{action.ref}")
+        _git(
+            repo,
+            "push",
+            "--quiet",
+            f"--force-with-lease=refs/heads/{action.ref}:{sha}",
+            "origin",
+            f":refs/heads/{action.ref}",
+        )
 
 
 def _between(_first: Plan) -> None:
@@ -194,7 +250,9 @@ def _between(_first: Plan) -> None:
 
 
 def main(argv: Optional[list[str]] = None) -> int:
-    parser = argparse.ArgumentParser(description="Remove an archived EPIC's worktrees and branches.")
+    parser = argparse.ArgumentParser(
+        description="Remove an archived EPIC's worktrees and branches."
+    )
     parser.add_argument("id", help="the archived change id")
     parser.add_argument("--repo", default=".", help="the main checkout (default: cwd)")
     parser.add_argument("--dry-run", action="store_true", help="print the plan and delete nothing")
@@ -237,7 +295,10 @@ def main(argv: Optional[list[str]] = None) -> int:
         print("prune worktrees")
         return 0
     except (GitError, OSError) as exc:
-        print(f"close-out: git failed: {str(exc).splitlines()[0] if str(exc) else exc}", file=sys.stderr)
+        print(
+            f"close-out: git failed: {str(exc).splitlines()[0] if str(exc) else exc}",
+            file=sys.stderr,
+        )
         return 2
 
 

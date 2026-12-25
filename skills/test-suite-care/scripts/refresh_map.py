@@ -17,6 +17,7 @@ Exit 0: nothing to map. 1: ids with no row are listed. The map is left untouched
 
 Standard library only.
 """
+
 import argparse
 import csv
 import io
@@ -85,17 +86,26 @@ def _replace_whole(path, text):
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.split("\n", 1)[0])
     parser.add_argument("--map", type=Path, required=True)
-    parser.add_argument("--collect", required=True, help="pytest --collect-only -q output, or - for stdin")
+    parser.add_argument(
+        "--collect", required=True, help="pytest --collect-only -q output, or - for stdin"
+    )
     args = parser.parse_args(argv)
     try:
-        output = sys.stdin.read() if args.collect == "-" else Path(args.collect).read_text(encoding="utf-8")
+        output = (
+            sys.stdin.read()
+            if args.collect == "-"
+            else Path(args.collect).read_text(encoding="utf-8")
+        )
         map_text = args.map.read_bytes().decode("utf-8")
     except (OSError, UnicodeDecodeError) as exc:
         print(f"Cannot read an input ({exc}): map kept", file=sys.stderr)
         return 2
     collected, failed = read_collection(output)
     if failed or not collected:
-        print(f"The collection failed or was filtered ({len(collected)} ids): map kept", file=sys.stderr)
+        print(
+            f"The collection failed or was filtered ({len(collected)} ids): map kept",
+            file=sys.stderr,
+        )
         return 2
     try:
         text, removed, new, total = refresh(map_text, collected)

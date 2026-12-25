@@ -20,7 +20,9 @@ from .models import PlatformError, Refused, normalise
 
 EXCEPTIONS = "secret-exceptions.toml"
 
-_SECRET_NAME = re.compile(r"password|passwd|secret|token|api[-_]?key|authorization|cookie", re.IGNORECASE)
+_SECRET_NAME = re.compile(
+    r"password|passwd|secret|token|api[-_]?key|authorization|cookie", re.IGNORECASE
+)
 _URL_WITH_PASSWORD = re.compile(r"""[a-z][a-z0-9+.-]*://[^/\s:@'"]*:[^/\s@'"]+@""", re.IGNORECASE)
 _PLACEHOLDER = re.compile(r"\$\{[^}]+\}")
 _EXPRESSION = re.compile(r"\{\{.*?\}\}|\$\{[^}]+\}", re.DOTALL)
@@ -44,7 +46,9 @@ class Gitleaks:
 
     def require(self) -> None:
         if shutil.which("gitleaks") is None:
-            raise PlatformError("gitleaks is not installed; install it (https://github.com/gitleaks/gitleaks) first")
+            raise PlatformError(
+                "gitleaks is not installed; install it (https://github.com/gitleaks/gitleaks) first"
+            )
 
     def scan(self, folder: Path) -> None:
         self.require()
@@ -54,7 +58,9 @@ class Gitleaks:
         # path here holds the name a person gave an object: scan copies under names it cannot skip.
         with tempfile.TemporaryDirectory(prefix="platform-scan-") as scratch:
             originals = {}
-            for number, file in enumerate(sorted(path for path in folder.rglob("*") if path.is_file())):
+            for number, file in enumerate(
+                sorted(path for path in folder.rglob("*") if path.is_file())
+            ):
                 originals[f"{number}.txt"] = file
                 shutil.copyfile(file, Path(scratch) / f"{number}.txt")
             self._run(Path(scratch), folder, originals)
@@ -78,7 +84,10 @@ class Gitleaks:
         done = subprocess.run(command, capture_output=True, text=True, env=env, check=False)
         if done.returncode == _LEAKS:
             findings = "; ".join(
-                sorted(_reported(folder, originals[Path(item["File"]).name], item) for item in json.loads(done.stdout))
+                sorted(
+                    _reported(folder, originals[Path(item["File"]).name], item)
+                    for item in json.loads(done.stdout)
+                )
             )
             raise Refused(f"gitleaks found a secret, nothing was written: {findings}")
         if done.returncode:
@@ -108,7 +117,11 @@ class Gate:
     def check(self, files: Mapping[str, bytes], exceptions: bytes | None) -> None:
         """Refuse `files` on a secret-like name, a URL with a password or a scanner finding."""
         allowed = _allowed(exceptions)
-        findings = [finding for path, content in sorted(files.items()) for finding in _findings(path, content, allowed)]
+        findings = [
+            finding
+            for path, content in sorted(files.items())
+            for finding in _findings(path, content, allowed)
+        ]
         if findings:
             raise Refused(f"a secret would enter git, nothing was written: {'; '.join(findings)}")
         if not files:
@@ -128,7 +141,9 @@ def drop_data(files: Mapping[str, bytes]) -> dict[str, bytes]:
         if path.startswith(_WORKFLOWS):
             workflow = _parsed(content)
             if isinstance(workflow, dict) and any(key in workflow for key in _CARRIED_DATA):
-                kept[path] = normalise({k: v for k, v in workflow.items() if k not in _CARRIED_DATA})
+                kept[path] = normalise(
+                    {k: v for k, v in workflow.items() if k not in _CARRIED_DATA}
+                )
     return kept
 
 
@@ -177,22 +192,40 @@ def _keyed_by_name(keys: tuple[str, ...], path: str) -> bool:
     # In a widget: a form's fields; a table's columns (`column…Map` in the older one); a list's widgets.
     if "__root_schema__" in keys and keys[-1] == "children":
         return True
-    return "dsl" in keys and keys[-1] in ("primaryColumns", "columnNameMap", "columnTypeMap", "template")
+    return "dsl" in keys and keys[-1] in (
+        "primaryColumns",
+        "columnNameMap",
+        "columnTypeMap",
+        "template",
+    )
 
 
-def _named_literals(data: object, keys: tuple[str, ...], secret: bool, path: str) -> Iterator[tuple[str, ...]]:
+def _named_literals(
+    data: object, keys: tuple[str, ...], secret: bool, path: str
+) -> Iterator[tuple[str, ...]]:
     """The key paths of literal strings under a secret-like key, header or parameter."""
     n8n = path.startswith("n8n/")
     if isinstance(data, dict):
         # A header or parameter is a pair: its name under `name` or `key`, its content under `value`.
-        pair = any(isinstance(data.get(k), str) and _SECRET_NAME.search(data[k]) for k in ("name", "key"))
+        pair = any(
+            isinstance(data.get(k), str) and _SECRET_NAME.search(data[k]) for k in ("name", "key")
+        )
         named = _keyed_by_name(keys, path)
         for key, item in data.items():
             # Only `columnNameMap` holds text by name; the other maps hold objects, so nothing else is a name's.
             by_name = named and (isinstance(item, dict) or keys[-1] == "columnNameMap")
-            under = secret or (not by_name and bool(_SECRET_NAME.search(key))) or (pair and key == "value")
+            under = (
+                secret
+                or (not by_name and bool(_SECRET_NAME.search(key)))
+                or (pair and key == "value")
+            )
             # A node's `credentials` are keyed by type (`…Token`) and hold a reference, not the secret.
-            if n8n and keys[-1:] == ("credentials",) and isinstance(item, dict) and item.keys() <= {"id", "name"}:
+            if (
+                n8n
+                and keys[-1:] == ("credentials",)
+                and isinstance(item, dict)
+                and item.keys() <= {"id", "name"}
+            ):
                 under = False
             yield from _named_literals(item, (*keys, key), under, path)
     elif isinstance(data, list):

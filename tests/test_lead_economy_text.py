@@ -17,7 +17,9 @@ GUARDRAILS = ROOT / "skills" / "guardrails"
 THRESHOLDS = GUARDRAILS / "assets" / "session-thresholds.json"
 INVENTORY = GUARDRAILS / "assets" / "role-inventory.json"
 TEXT_SUFFIXES = {".md", ".json", ".yaml", ".yml", ".py", ".ts", ".mjs"}
-NUMBER_PATTERN = re.compile(r"100000|100 000|\b100k\b")  # lowercase k: "100K clients" is not a token count
+NUMBER_PATTERN = re.compile(
+    r"100000|100 000|\b100k\b"
+)  # lowercase k: "100K clients" is not a token count
 
 
 def _frontmatter(path: Path) -> dict:
@@ -48,7 +50,9 @@ def test_threshold_number_lives_in_data():
 def test_lead_role_on_sonnet_planner_on_fable():
     roles = json.loads(INVENTORY.read_text(encoding="utf-8"))["roles"]
     assert roles["lead"]["model"] == "sonnet", f"lead role model is {roles['lead'].get('model')!r}"
-    assert roles["planner"]["model"] == "fable", f"planner role model is {roles['planner'].get('model')!r}"
+    assert roles["planner"]["model"] == "fable", (
+        f"planner role model is {roles['planner'].get('model')!r}"
+    )
     wrong = []
     for name in roles["lead"]["agents"]:
         path = ROOT / "agents" / f"{name}.md"
@@ -64,7 +68,12 @@ def test_lead_rule_owned_by_guardrails():
     text = (GUARDRAILS / "SKILL.md").read_text(encoding="utf-8")
     assert heading in text, "guardrails SKILL.md lacks the lead-model bullet"
     bullet = re.split(r"\n\s*- \*\*", text.split(heading, 1)[1], maxsplit=1)[0]
-    for words in ("hard call", "model: opus", "**fable** for shaping and planning", "strongest model"):
+    for words in (
+        "hard call",
+        "model: opus",
+        "**fable** for shaping and planning",
+        "strongest model",
+    ):
         assert words in bullet, f"the lead-model bullet lacks {words!r}"
     delivery = ROOT / "skills" / "epic-delivery"
     assert "model per appetite is guardrails §5's" in (delivery / "SKILL.md").read_text(
@@ -73,7 +82,9 @@ def test_lead_rule_owned_by_guardrails():
     restating = [
         str(p.relative_to(ROOT))
         for p in sorted(delivery.rglob("*"))
-        if p.is_file() and p.suffix in TEXT_SUFFIXES and "sonnet leads" in p.read_text(encoding="utf-8")
+        if p.is_file()
+        and p.suffix in TEXT_SUFFIXES
+        and "sonnet leads" in p.read_text(encoding="utf-8")
     ]
     assert not restating, f"epic-delivery restates the lead rule: {restating}"
 
@@ -92,4 +103,6 @@ def test_handover_prompt_names_model():
     text = path.read_text(encoding="utf-8")
     assert "## Prompt" in text, f"{path} has no '## Prompt' heading"
     prompt = text.split("## Prompt", 1)[1]
-    assert "Start on <sonnet|opus> (guardrails §5)." in prompt, "the handover Prompt does not name the model"
+    assert "Start on <sonnet|opus> (guardrails §5)." in prompt, (
+        "the handover Prompt does not name the model"
+    )

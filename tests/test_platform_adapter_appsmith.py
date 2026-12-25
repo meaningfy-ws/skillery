@@ -20,13 +20,22 @@ sys.path.insert(0, str(ROOT / "skills/platform-realisation/scripts"))
 from platform_state import models, port  # noqa: E402
 from platform_state.adapters.appsmith import AppsmithTool  # noqa: E402
 
-SAVED = ROOT / "openspec/changes/archive/2026-12-24-low-code-realisation/evidence/saved/appsmith/export-equipment.json"
+SAVED = (
+    ROOT
+    / "openspec/changes/archive/2026-12-24-low-code-realisation/evidence/saved/appsmith/export-equipment.json"
+)
 ENV = {"APPSMITH_EMAIL": "person@example.org", "APPSMITH_PASSWORD": "not-a-real-password"}
 TABLE, VIEW = "m9lssh4p86ipmfa", "vwfa6fv7gr6dkwlu"
-A_IDS = {"nocodb.url": "http://nocodb-a:8080", "nocodb.table:equipment/Loans": TABLE,
-         "nocodb.view:equipment/Loans/Open loans": VIEW}
-B_IDS = {"nocodb.url": "http://nocodb-b:8080", "nocodb.table:equipment/Loans": "tblOnB000000001",
-         "nocodb.view:equipment/Loans/Open loans": "vwOnB0000000001"}
+A_IDS = {
+    "nocodb.url": "http://nocodb-a:8080",
+    "nocodb.table:equipment/Loans": TABLE,
+    "nocodb.view:equipment/Loans/Open loans": VIEW,
+}
+B_IDS = {
+    "nocodb.url": "http://nocodb-b:8080",
+    "nocodb.table:equipment/Loans": "tblOnB000000001",
+    "nocodb.view:equipment/Loans/Open loans": "vwOnB0000000001",
+}
 FILE = "appsmith/equipment.json"
 
 
@@ -62,9 +71,15 @@ class FakeAppsmith:
 
     def open(self, request, timeout=None):
         parsed = urllib.parse.urlsplit(request.full_url)
-        method, path, query = request.get_method(), parsed.path, dict(urllib.parse.parse_qsl(parsed.query))
+        method, path, query = (
+            request.get_method(),
+            parsed.path,
+            dict(urllib.parse.parse_qsl(parsed.query)),
+        )
         if self.fail_on and self.fail_on in path:
-            raise urllib.error.HTTPError(request.full_url, 500, "boom", email.message.Message(), io.BytesIO(b"{}"))
+            raise urllib.error.HTTPError(
+                request.full_url, 500, "boom", email.message.Message(), io.BytesIO(b"{}")
+            )
         if path == "/api/v1/login":
             form = dict(urllib.parse.parse_qsl(request.data.decode()))
             good = form == {"username": ENV["APPSMITH_EMAIL"], "password": ENV["APPSMITH_PASSWORD"]}
@@ -78,10 +93,17 @@ class FakeAppsmith:
         if path == "/info":
             return Answer(json.dumps({"version": "v2.8.3"}).encode())
         if path == "/api/v1/workspaces/home":
-            return self.data([{"id": ident, "name": name} for ident, name in self.workspaces.items()])
+            return self.data(
+                [{"id": ident, "name": name} for ident, name in self.workspaces.items()]
+            )
         if path == "/api/v1/applications/home":
-            return self.data([{"id": ident, "name": doc["exportedApplication"]["name"], "workspaceId": ws}
-                              for ident, (ws, doc) in self.apps.items() if ws == query["workspaceId"]])
+            return self.data(
+                [
+                    {"id": ident, "name": doc["exportedApplication"]["name"], "workspaceId": ws}
+                    for ident, (ws, doc) in self.apps.items()
+                    if ws == query["workspaceId"]
+                ]
+            )
         if path.startswith("/api/v1/applications/export/"):
             return Answer(json.dumps(self.apps[path.rsplit("/", 1)[1]][1]).encode())
         if path == "/api/v1/datasources":
@@ -97,7 +119,9 @@ class FakeAppsmith:
                 self.apps[ident] = (workspace, document)
             else:
                 ident = self.add(document, workspace)
-            name = document["exportedApplication"]["name"] + (" (1)" if self.rename_on_import else "")
+            name = document["exportedApplication"]["name"] + (
+                " (1)" if self.rename_on_import else ""
+            )
             return self.data({"application": {"id": ident, "name": name}})
         if path.startswith("/api/v1/applications/publish/"):
             return self.data(True)
@@ -108,7 +132,9 @@ class FakeAppsmith:
 
     @staticmethod
     def data(value):
-        return Answer(json.dumps({"responseMeta": {"status": 200, "success": True}, "data": value}).encode())
+        return Answer(
+            json.dumps({"responseMeta": {"status": 200, "success": True}, "data": value}).encode()
+        )
 
 
 class Ids(port.ReferenceSource):
@@ -120,14 +146,24 @@ class Ids(port.ReferenceSource):
 
 
 def target(**appsmith):
-    settings = {"url": "http://127.0.0.1:8080", "key_env": "APPSMITH_PASSWORD", "user_env": "APPSMITH_EMAIL",
-                "workspace": "My workspace", **appsmith}
-    return models.Target("test", "test", {
-        "appsmith": models.Platform(**settings),
-        "nocodb": models.Platform(url="http://127.0.0.1:8081", key_env="NOCODB_TOKEN"),
-        "n8n": models.Platform(url="http://127.0.0.1:5678", key_env="N8N_API_KEY",
-                               internal_url="http://n8n-a:5678"),
-    })
+    settings = {
+        "url": "http://127.0.0.1:8080",
+        "key_env": "APPSMITH_PASSWORD",
+        "user_env": "APPSMITH_EMAIL",
+        "workspace": "My workspace",
+        **appsmith,
+    }
+    return models.Target(
+        "test",
+        "test",
+        {
+            "appsmith": models.Platform(**settings),
+            "nocodb": models.Platform(url="http://127.0.0.1:8081", key_env="NOCODB_TOKEN"),
+            "n8n": models.Platform(
+                url="http://127.0.0.1:5678", key_env="N8N_API_KEY", internal_url="http://n8n-a:5678"
+            ),
+        },
+    )
 
 
 def tool(fake, ids=A_IDS, environ=ENV):
@@ -203,7 +239,11 @@ def test_a_failed_call_is_a_platform_error_naming_the_call():
 def test_export_writes_one_file_per_application_and_the_connections():
     snapshot = exported(FakeAppsmith(saved(), named("stock")))
 
-    assert sorted(snapshot.files) == ["appsmith/equipment.json", "appsmith/stock.json", "connections.md"]
+    assert sorted(snapshot.files) == [
+        "appsmith/equipment.json",
+        "appsmith/stock.json",
+        "connections.md",
+    ]
     assert snapshot.files["connections.md"].decode() == (
         "# Connections\n\n"
         "| platform | name | type |\n"
@@ -228,8 +268,16 @@ def test_export_of_an_instance_without_applications_is_empty():
 def test_export_keeps_no_data_source_setting_and_no_published_copy():
     content = exported(FakeAppsmith(saved())).files[FILE].decode()
 
-    for key in ("datasourceConfiguration", "publishedPage", "publishedAction", "publishedPages", "publishedTheme",
-                "createdAt", "userPermissions", "policyMap"):
+    for key in (
+        "datasourceConfiguration",
+        "publishedPage",
+        "publishedAction",
+        "publishedPages",
+        "publishedTheme",
+        "createdAt",
+        "userPermissions",
+        "policyMap",
+    ):
         assert f'"{key}' not in content, key
     for value in ("xc-token", "<redacted>", "nocodb-a:8080"):
         assert value not in content, value
@@ -237,8 +285,13 @@ def test_export_keeps_no_data_source_setting_and_no_published_copy():
 
 def test_export_drops_a_field_it_does_not_know():
     document = saved()
-    for part in (document, document["exportedApplication"], document["datasourceList"][0],
-                 document["pageList"][0]["unpublishedPage"], document["actionList"][0]["unpublishedAction"]):
+    for part in (
+        document,
+        document["exportedApplication"],
+        document["datasourceList"][0],
+        document["pageList"][0]["unpublishedPage"],
+        document["actionList"][0]["unpublishedAction"],
+    ):
         part["somethingNew"] = "a value nobody allowed"
 
     assert "somethingNew" not in exported(FakeAppsmith(document)).files[FILE].decode()
@@ -249,7 +302,9 @@ def test_export_keeps_what_recreates_the_screen():
 
     widgets = document["pageList"][0]["unpublishedPage"]["layouts"][0]["dsl"]["children"]
     assert [widget["widgetName"] for widget in widgets] == ["Record", "Loans"]
-    assert [action["unpublishedAction"]["datasource"]["name"] for action in document["actionList"]] == ["nocodb", "n8n"]
+    assert [
+        action["unpublishedAction"]["datasource"]["name"] for action in document["actionList"]
+    ] == ["nocodb", "n8n"]
 
 
 def test_export_writes_ids_as_placeholders():
@@ -262,14 +317,18 @@ def test_export_writes_ids_as_placeholders():
 
 def test_export_writes_the_n8n_address_the_platforms_use_as_a_placeholder():
     document = saved()
-    document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = "http://n8n-a:5678/webhook/x"
+    document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = (
+        "http://n8n-a:5678/webhook/x"
+    )
 
     assert "${n8n.url}/webhook/x" in exported(FakeAppsmith(document)).files[FILE].decode()
 
 
 def test_the_n8n_address_is_a_placeholder_when_it_ends_in_a_slash():
     document = saved()
-    document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = "http://n8n-a:5678/webhook/x"
+    document["actionList"][1]["unpublishedAction"]["actionConfiguration"]["path"] = (
+        "http://n8n-a:5678/webhook/x"
+    )
     slashed = target()
     slashed.platforms["n8n"] = models.Platform(url="http://n8n-a:5678/", key_env="N8N_API_KEY")
 
@@ -328,8 +387,10 @@ def test_an_application_name_that_cannot_be_a_file_name_is_refused():
 def test_a_query_with_an_address_of_its_own_is_refused_and_named():
     document = saved()
     document["actionList"][0]["unpublishedAction"]["datasource"] = {
-        "name": "DEFAULT_REST_DATASOURCE", "pluginId": "restapi-plugin",
-        "datasourceConfiguration": {"url": "https://example.org"}}
+        "name": "DEFAULT_REST_DATASOURCE",
+        "pluginId": "restapi-plugin",
+        "datasourceConfiguration": {"url": "https://example.org"},
+    }
 
     with pytest.raises(models.Refused, match="getLoans"):
         exported(FakeAppsmith(document))
@@ -351,9 +412,16 @@ def test_apply_imports_into_the_named_workspace_with_the_targets_ids_and_publish
 
     report = apply(fake, snapshot_of_a())
 
-    assert fake.writes == [("POST", "/api/v1/applications/import/ws1"), ("POST", "/api/v1/applications/publish/app1")]
+    assert fake.writes == [
+        ("POST", "/api/v1/applications/import/ws1"),
+        ("POST", "/api/v1/applications/publish/app1"),
+    ]
     sent = json.dumps(fake.apps["app1"][1])
-    assert "/api/v2/tables/tblOnB000000001/records" in sent and "vwOnB0000000001" in sent and "${" not in sent
+    assert (
+        "/api/v2/tables/tblOnB000000001/records" in sent
+        and "vwOnB0000000001" in sent
+        and "${" not in sent
+    )
     assert report.applied == ("application/equipment",)
 
 
@@ -379,7 +447,12 @@ def test_apply_says_which_data_sources_the_person_must_set():
     fake = FakeAppsmith()
     fake.datasources = [
         {"name": "nocodb", "datasourceStorages": {"env": {"isConfigured": False}}},
-        {"name": "n8n", "datasourceStorages": {"env": {"datasourceConfiguration": {"url": "http://n8n-b:5678"}}}},
+        {
+            "name": "n8n",
+            "datasourceStorages": {
+                "env": {"datasourceConfiguration": {"url": "http://n8n-b:5678"}}
+            },
+        },
     ]
 
     notes = apply(fake, snapshot_of_a()).notes

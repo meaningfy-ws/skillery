@@ -26,7 +26,10 @@ def test_normalise_gives_the_same_bytes_for_reordered_keys():
 
 
 def test_normalise_writes_sorted_two_space_utf8_json_with_a_final_newline():
-    assert models.normalise({"b": "Ană", "a": [1]}) == '{\n  "a": [\n    1\n  ],\n  "b": "Ană"\n}\n'.encode()
+    assert (
+        models.normalise({"b": "Ană", "a": [1]})
+        == '{\n  "a": [\n    1\n  ],\n  "b": "Ană"\n}\n'.encode()
+    )
 
 
 def test_digest_ignores_the_order_files_were_added_in():
@@ -54,7 +57,9 @@ def test_digest_keeps_paths_and_contents_apart():
     assert models.Snapshot({"ab": b"c"}).digest != models.Snapshot({"a": b"bc"}).digest
 
 
-@pytest.mark.parametrize("path", ["/etc/passwd", "n8n/../../x.json", "", "n8n\\x.json", "n8n//x.json", "./x.json"])
+@pytest.mark.parametrize(
+    "path", ["/etc/passwd", "n8n/../../x.json", "", "n8n\\x.json", "n8n//x.json", "./x.json"]
+)
 def test_snapshot_refuses_a_path_that_is_not_plain_and_relative(path):
     with pytest.raises(models.PlatformError, match="path"):
         models.Snapshot({path: b"{}"})
@@ -62,7 +67,9 @@ def test_snapshot_refuses_a_path_that_is_not_plain_and_relative(path):
 
 def test_two_objects_of_one_kind_with_one_name_are_refused_and_both_named():
     with pytest.raises(models.PlatformError) as refused:
-        models.require_unique_names("workflow", [("record-loan", "id1"), ("other", "id2"), ("record-loan", "id3")])
+        models.require_unique_names(
+            "workflow", [("record-loan", "id1"), ("other", "id2"), ("record-loan", "id3")]
+        )
 
     message = str(refused.value)
     assert all(part in message for part in ("workflow", "record-loan", "id1", "id3"))
@@ -87,7 +94,9 @@ def test_placeholders_are_written_for_whole_and_embedded_ids_and_addresses():
     assert models.to_placeholders(captured, VALUES) == {
         "projectId": {"value": "${nocodb.base:equipment}"},
         "path": "/api/v2/tables/${nocodb.table:equipment/Loans}/records",
-        "queryParameters": [{"key": "viewId", "value": "${nocodb.view:equipment/Loans/Open loans}"}],
+        "queryParameters": [
+            {"key": "viewId", "value": "${nocodb.view:equipment/Loans/Open loans}"}
+        ],
         "url": "${nocodb.url}/api",
         "credentials": {"id": "${connection:nocodb}"},
         "position": [240, 0],
@@ -97,14 +106,20 @@ def test_placeholders_are_written_for_whole_and_embedded_ids_and_addresses():
 
 
 def test_placeholders_are_filled_with_the_ids_of_another_target():
-    files = {"path": "${nocodb.url}/t/${nocodb.table:equipment/Loans}", "ids": ["${connection:nocodb}"]}
+    files = {
+        "path": "${nocodb.url}/t/${nocodb.table:equipment/Loans}",
+        "ids": ["${connection:nocodb}"],
+    }
     other = {
         "nocodb.url": "http://nocodb-b:8080",
         "nocodb.table:equipment/Loans": "mB",
         "connection:nocodb": "cB",
     }
 
-    assert models.fill_placeholders(files, other) == {"path": "http://nocodb-b:8080/t/mB", "ids": ["cB"]}
+    assert models.fill_placeholders(files, other) == {
+        "path": "http://nocodb-b:8080/t/mB",
+        "ids": ["cB"],
+    }
 
 
 def test_other_dollar_braces_in_code_are_left_alone():
@@ -131,7 +146,9 @@ def test_one_id_under_two_names_cannot_be_written_as_a_placeholder():
         models.to_placeholders({"id": "same"}, values)
 
 
-@pytest.mark.parametrize("values", [{"connection:a}b": "x1"}, {"connection:a": ""}, {"nocodb.bases:a": "x1"}])
+@pytest.mark.parametrize(
+    "values", [{"connection:a}b": "x1"}, {"connection:a": ""}, {"nocodb.bases:a": "x1"}]
+)
 def test_a_reference_that_could_not_be_filled_back_is_refused(values):
     with pytest.raises(models.PlatformError):
         models.to_placeholders({"id": "x1"}, values)
@@ -187,7 +204,9 @@ def test_connections_are_written_and_read_back_with_a_bar_in_a_name():
 
     written = models.write_connections(rows)
 
-    assert written.startswith(b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n| appsmith |")
+    assert written.startswith(
+        b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n| appsmith |"
+    )
     assert models.read_connections(written) == rows
 
 
