@@ -947,8 +947,57 @@ def test_t20_where_describes_each_case(tmp_path, vault):
     assert "(docs/rules/ not yet created)" in run("where", vault=vault, cwd=bare).stdout
     r = run("where", vault=None, cwd=tmp_path, env=_home(tmp_path))
     assert r.returncode == 0
-    assert r.stdout == ("vault: none (MEANINGFY_VAULT not set and no '08 How to/' here)\n"
+    assert r.stdout == ("vault: none (MEANINGFY_VAULT not set and no '08 How to/', or 'How to/' and 'Inbox/', here)\n"
                         f"repository: none (no .git found)\ndefault store: vault\n{MISSING_POLICY}\n-- end --\n")
+
+
+# ---------------------------------------------------------------- a vault without folder numbers (#768)
+
+@pytest.fixture
+def plain_vault(vault):
+    (vault / "08 How to").rename(vault / "How to")
+    (vault / "00 Inbox").rename(vault / "Inbox")
+    return vault
+
+
+@pytest.mark.parametrize("args", [("load", "--activity", "writing", "--context", "audience=client"),
+                                  ("lint",), ("check", "--golden"), ("search", "the")], ids=lambda a: a[0])
+def test_a_vault_without_folder_numbers_reads_like_a_numbered_one(plain_vault, args):
+    numbered, plain = run(*args), run(*args, vault=plain_vault)
+    assert numbered.returncode != 3 and "R-0" in run("search", "the").stdout
+    assert (plain.returncode, plain.stdout) == (numbered.returncode, numbered.stdout)
+
+
+def test_a_vault_without_folder_numbers_is_found_from_its_root(plain_vault, tmp_path):
+    (plain_vault / ".git").mkdir()
+    out = run("where", vault=None, cwd=plain_vault, env=_home(tmp_path)).stdout
+    assert out.startswith(f"vault: {plain_vault}\nrepository: none (this is the vault)\n")
+
+
+def test_a_repository_with_a_how_to_folder_is_not_a_vault(repo, vault):
+    (repo / "How to").mkdir()
+    home = _home(repo.parent)
+    assert f"repository: {repo} (docs/rules/ present)" in run("where", vault=vault, cwd=repo, env=home).stdout
+    assert run("where", vault=None, cwd=repo, env=home).stdout.startswith("vault: none")
+    r = run("add", "--type", "preference", "--strength", "default", "--scope", "activity:testing", "--when", "w",
+            "--do", "keep it private", "--because", "b", "--source", "test", vault=None, cwd=repo, env=home)
+    assert r.returncode == 3 and not list((repo / "How to").iterdir())
+
+
+def test_a_vault_without_folder_numbers_is_written_in_its_own_folders(plain_vault):
+    add = ("add", "--type", "preference", "--strength", "default", "--scope", "activity:testing",
+           "--when", "writing a plain note", "--because", "it is read", "--source", "test", "--today", TODAY)
+    r = run(*add, "--do", "keep the plain note short", vault=plain_vault)
+    assert "wrote How to/Rules/R-" in r.stdout, r.stderr
+    taken = {p.name[:6] for p in plain_vault.rglob("R-*.md")}
+    r = run(*add, "--candidate", "--do", "number the plain note", vault=plain_vault)
+    staged = re.search(r"wrote Inbox/proposed/(R-\d{4}) ", r.stdout)
+    assert staged and staged.group(1) not in taken, r.stdout + r.stderr
+    r = run("approve", staged.group(1), "--today", TODAY, vault=plain_vault)
+    assert f"wrote How to/Rules/{staged.group(1)} " in r.stdout, r.stderr
+    assert run("reported", vault=plain_vault).returncode == 0
+    assert (plain_vault / "How to/Rules/.steward-last").is_file()
+    assert not (plain_vault / "08 How to").exists() and not (plain_vault / "00 Inbox").exists()
 
 
 MISSING_POLICY = ("routing policy: missing (add or replace the rules line of "
