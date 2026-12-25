@@ -405,6 +405,16 @@ def test_real_repo_sales_after_section_points_to_the_profile():
     assert not errors, "\n".join(errors)
 
 
+def test_real_repo_explanatory_writing_points_blog_explainers_to_the_post_profile():
+    """Issue #463: an explainer for the blog gets the blog criteria and the reader."""
+    path = "skills/explanatory-writing/SKILL.md"
+    paragraphs = (_read(REPO / path) or "").split("\n\n")
+    blog = next((p for p in paragraphs if p.startswith("**An explainer for the blog.**")), "")
+    names = ("`meaningfy-voice`", "`references/channels/blog.md`", *READ_STEP_NAMES)
+    missing = [name for name in names if name not in blog]
+    assert not missing, f"{path}: the blog paragraph does not name {missing}"
+
+
 def test_real_repo_read_steps_name_the_reference():
     errors = [
         f"{path}: Workflow step {number} does not name {name}"

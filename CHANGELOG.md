@@ -64,6 +64,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `explanatory-writing`: an explainer for the blog now gets success and failure criteria before it is
+  drafted and an adversarial read before you receive it, as a LinkedIn post already does (#463).
 - `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
   repository, and asks whether to hand the stage over or lead it there (#723).
 - `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the
