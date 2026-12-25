@@ -145,7 +145,7 @@ graph TD
     REVIEW -- "issues found" --> TDD
     REVIEW -- "last stage merged,\nuse case delivered" --> ACCEPT
     REVIEW -- "last stage merged,\nno use case" --> ARCHIVE
-    ACCEPT -- "rejected: a decision in design.md" --> TDD
+    ACCEPT -- "rejected: logged in evidence/decisions-log.md" --> TDD
     ACCEPT -- "accepted" --> ARCHIVE --> DELIVERY
 ....
 

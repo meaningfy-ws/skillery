@@ -1096,7 +1096,8 @@ SHALL NOT merge (DEC-10, D-8).
 ### Requirement: Accept and reject close the EPIC
 On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage,
 then the archive, then the close-out. On `reject <id>: ...` it SHALL log the rejection in
-`evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8).
+`evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8). A stage PR that is still open at the
+`reject` SHALL stay a draft, and the fix SHALL be built on it (#924).
 
 #### Scenario: The owner accepts
 - **WHEN** the owner replies `accept x`
@@ -1105,6 +1106,10 @@ then the archive, then the close-out. On `reject <id>: ...` it SHALL log the rej
 #### Scenario: The owner rejects
 - **WHEN** the owner replies `reject x: demo fails`
 - **THEN** the lead logs the rejection and plans a fix stage, and archives nothing
+
+#### Scenario: The owner rejects while the stage PR is open
+- **WHEN** the owner replies `reject x: two runs fail` and the last stage's PR of `x` has not merged
+- **THEN** the lead keeps that PR as a draft, builds the fix on it and opens no second PR
 
 ### Requirement: The close-out follows the archive
 After the archive PR of an EPIC merges, the lead SHALL run the close-out of `meaningfy-git-workflow`,
