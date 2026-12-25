@@ -17,6 +17,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
   script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
   Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+- `rulebook`: `rules.py renumber` gives one of two repository rules that share an id, as parallel
+  branches can leave them, the next free id. Its text and dates stay and `renumbered_from` keeps the
+  old id (#388).
 
 ### Changed
 
