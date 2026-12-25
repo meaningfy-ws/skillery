@@ -20,13 +20,13 @@ class PlatformTool(ABC):
     ) -> Report:
         """Make the target equal to the snapshot, matching objects by logical name.
 
-        `destroy` holds the `<kind>/<logical name>` removals and type changes the person named,
+        `destroy` holds the `<kind>/<logical name>` removals the person named,
         `activate` the new workflows to start.
         """
 
     @abstractmethod
     def destructive(self, target: Target, snapshot: Snapshot) -> AbstractSet[str]:
-        """What `apply` of this snapshot would remove or change the type of; writes nothing.
+        """What `apply` of this snapshot would remove or replace; writes nothing.
 
         Each item is a `<kind>/<logical name>`, as `apply` takes it in `destroy` (D-7 rule 4).
         """

@@ -188,7 +188,9 @@ def _named_literals(data: object, keys: tuple[str, ...], secret: bool, path: str
         pair = any(isinstance(data.get(k), str) and _SECRET_NAME.search(data[k]) for k in ("name", "key"))
         named = _keyed_by_name(keys, path)
         for key, item in data.items():
-            under = secret or (not named and bool(_SECRET_NAME.search(key))) or (pair and key == "value")
+            # Only `columnNameMap` holds text by name; the other maps hold objects, so a string is no name's.
+            by_name = named and (not isinstance(item, str) or keys[-1] == "columnNameMap")
+            under = secret or (not by_name and bool(_SECRET_NAME.search(key))) or (pair and key == "value")
             # A node's `credentials` are keyed by type (`…Token`) and hold a reference, not the secret.
             if n8n and keys[-1:] == ("credentials",) and isinstance(item, dict) and item.keys() <= {"id", "name"}:
                 under = False

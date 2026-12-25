@@ -546,15 +546,54 @@ def test_a_removal_is_reported_as_destructive_and_refused_until_named():
     assert tool(fake).export(target()) == wanted
 
 
-def test_a_type_change_is_destructive_and_made_when_named():
+def link_as_text(tables):
+    for table, title in (("Items", "Loans"), ("Loans", "Items")):
+        column = column_of(tables, table, title)
+        del column["link"]
+        column.update(text(title))
+
+
+def text_as_link(tables):
+    column = column_of(tables, "Items", "Category")
+    del column["options"]
+    column.update(uidt="Links", link={"type": "hm", "to": "Loans", "other": "Lent"})
+    tables["Loans"]["columns"].append(
+        {"title": "Lent", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Category"}})
+
+
+def link_of_another_kind(tables):
+    column_of(tables, "Items", "Loans")["link"]["type"] = "mm"
+    column_of(tables, "Loans", "Items")["link"]["type"] = "mm"
+
+
+def link_to_another_table(tables):
+    column_of(tables, "Items", "Loans")["link"].update(to="Items", other="Lent by")
+    tables["Items"]["columns"].append(
+        {"title": "Lent by", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Loans"}})
+    tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if c["title"] != "Items"]
+
+
+@pytest.mark.parametrize(
+    ("change", "fields"),
+    [
+        (lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"), ["equipment/Loans/Due"]),
+        (link_as_text, ["equipment/Items/Loans", "equipment/Loans/Items"]),
+        (text_as_link, ["equipment/Items/Category"]),
+        (link_of_another_kind, ["equipment/Items/Loans", "equipment/Loans/Items"]),
+        (link_to_another_table, ["equipment/Items/Loans"]),
+    ],
+    ids=["plain", "link-as-text", "text-as-link", "link-kind", "link-table"],
+)
+def test_a_column_type_change_is_refused_before_any_write_also_when_named(change, fields):
     fake = fixture()
-    wanted = edited(tool(fake).export(target()), lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"))
-    assert tool(fake).destructive(target(), wanted) == {"field/equipment/Loans/Due"}
-    with pytest.raises(models.Refused):
-        apply(fake, wanted)
+    wanted = edited(tool(fake).export(target()), change)
+
+    with pytest.raises(models.Refused, match="on screen") as refused:
+        tool(fake).destructive(target(), wanted)
+    assert all(field in str(refused.value) for field in fields)
+    with pytest.raises(models.Refused, match="on screen"):
+        apply(fake, wanted, {f"field/{field}" for field in fields})
     assert not fake.writes
-    apply(fake, wanted, {"field/equipment/Loans/Due"})
-    assert fake.column("Loans", "Due")["uidt"] == "LongText"
 
 
 def test_the_internal_address_is_referenced_without_a_trailing_slash():

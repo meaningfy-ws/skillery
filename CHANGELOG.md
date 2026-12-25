@@ -68,6 +68,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   from the `Makefile` template (#432, #433).
 - `project-setup`: `make check-makefile` accepts target-specific variables such as
   `test: export SLOTS = 4`. It no longer reports a target defined twice (#431).
+- `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
+  because the column's data could be lost. Change it on screen on each target, then capture. The
+  secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
+  normally holds objects (#973).
 
 ## [5.3.0] - 2026-12-25
 
