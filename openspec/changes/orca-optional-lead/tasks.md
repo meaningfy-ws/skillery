@@ -11,21 +11,21 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## 2. Cron form and wording
 
-- [ ] 2.1 Print the start script for `--form cron` · D-2 · D-3 · D-4 · INV-1 · INV-2 · small 90
+- [x] 2.1 Print the start script for `--form cron` · D-2 · D-3 · D-4 · INV-1 · INV-2 · small 90
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Write the tests of INV-1 and INV-2; the first runs the script with stub plugins and a stub
   harness, for precheck exits 0, 1 and 2. 2. Add `render_cron` and the settings.
   Keep: the existing tests unedited (DEC-6). Done when: the test file passes.
-- [ ] 2.2 Refuse the cron form without its settings · D-3 · DEC-9 · small 20
+- [x] 2.2 Refuse the cron form without its settings · D-3 · DEC-9 · small 20
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Test each missing setting and relative path. 2. Add the checks.
   Done when: each case exits 2 with one stderr line.
-- [ ] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 30
+- [x] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 30
   Files: `skills/epic-delivery/references/roadmap-lead.md`, `tests/features/roadmap-lead.feature`
   Steps: 1. Move the scenarios of `features/orca-optional-lead.feature` there. 2. State D-6 once in
   *A blocked EPIC*.
   Keep: Orca's Needs-you item. Done when: `make lint` passes.
-- [ ] 2.4 Name Orca as one way, not the rule · DEC-6 · small 6
+- [x] 2.4 Name Orca as one way, not the rule · DEC-6 · small 6
   Files: `skills/epic-planning/SKILL.md`, `skills/guardrails/assets/requirements.yaml`, `tests/test_plan_method_text.py`
   Steps: 1. Pin "the roadmap lead or the owner merges it once gated and marked ready". 2. Reword step 4
   to match. 3. End C5 with "and a binding for its triggers". 4. Run `make bundles`.
@@ -51,10 +51,10 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 ## Roadmap
 
 - [x] 1.1
-- [ ] 2.1
-- [ ] 2.2
-- [ ] 2.3
-- [ ] 2.4
+- [x] 2.1
+- [x] 2.2
+- [x] 2.3
+- [x] 2.4
 - [ ] 3.1
 - [ ] 3.2
 - [ ] 3.3

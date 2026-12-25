@@ -82,6 +82,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Not said in earlier notes: `make check-records` fails a planned row that names no open change (#859).
 - `test-suite-care`: each mapping subagent gets 100 to 150 tests, not 300 to 500, and writes its rows in
   parts of at most 40, so it no longer runs into the output limit (#411).
+- `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
+  because the column's data could be lost. Change it on screen on each target, then capture. The
+  secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
+  normally holds objects (#973).
 
 ## [5.3.0] - 2026-12-25
 
