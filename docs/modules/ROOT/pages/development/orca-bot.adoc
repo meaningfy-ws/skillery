@@ -1,5 +1,7 @@
 = The Orca bot `skillery-lead`
 
+Orca is optional: the lead also runs from cron, see xref:development/lead-without-orca.adoc[Run the roadmap lead without Orca].
+
 *Audience:* the owner of the Orca installation that runs skillery's EPIC stages. This page is the
 record of the bot's binding: what to set up, so that it can be re-created. It restates no method:
 the stage loop is link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`], the hand-over rules live in

@@ -12,13 +12,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
+  script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
+  Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+
 ### Changed
 
 - `epic-planning`, `clarity-gate`: a plan is scored once. After its revision only the listed gaps are
   checked, with no second score; a gated plan revised later has only its changed parts checked, unless
   a key decision of the proposal changed.
 - `epic-planning`: an EPIC that starts after another one gets no plan until that one is archived. You
-  merge its proposal yourself; the Orca bot merges only a gated plan.
+  merge its proposal yourself; the roadmap lead merges only a gated plan.
 - `epic-planning`, the `meaningfy` templates: a new plan has no Roadmap list in `tasks.md`, no Goals
   and Non-Goals, no anti-patterns table and no Rabbit-holes section. A trap goes in its decision or in
   the task's *Keep* line; a scope trap is a risk of the plan; the no-gos stay. Existing plans keep
