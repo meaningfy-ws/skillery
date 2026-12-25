@@ -4,15 +4,15 @@ One trace per final record of the scenario, experiment `<scenario> <bundle_versi
 `bundle:`, `scenario:` and one `phase:` per token key; scores `score` and `cost_usd`. Trace ids come
 from the record (scenario, `started`, index, `run_id`), so a re-upload overwrites and a new run or a
 re-baseline never collides. A span is built from a fixed list of record fields, never from the whole
-record, so nothing else (a token, a stray field) reaches Langfuse. Refuses without keys and on an
-`invalid` record. Exit 0 uploaded, 2 refused.
+record, so nothing else (a token, a stray field) reaches Langfuse. Refuses without keys, on an
+`invalid` record and when Langfuse answers an error. Exit 0 uploaded, 2 refused.
 """
 import hashlib
 import json
 import time
 from typing import Callable, Optional
 
-from tools.langfuse_route import attr, post
+from tools.langfuse_route import PostRefused, attr, post
 from tools.scenarios import approvals, layout, record
 from tools.scenarios.run import Deps
 
@@ -98,7 +98,10 @@ def upload_command(change: str, scenario_dir, deps: Deps, post_fn: Optional[Call
         problem = refusal(deps.env, records)
         if problem:
             raise approvals.Refused(problem)
-        count = upload(scenario, records, post_fn)
+        try:
+            count = upload(scenario, records, post_fn)
+        except PostRefused as exc:
+            raise approvals.Refused(f"REFUSED {exc}") from exc
     except approvals.Refused as exc:
         deps.out(str(exc))
         return 2

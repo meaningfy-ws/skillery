@@ -73,7 +73,7 @@ outside `archive/`, whose `tasks.md` exists at the head and which adds neither `
 The bot's `UserPromptSubmit` hook (`stage-feed.py`) SHALL act only on a prompt holding Orca's
 `[Orca event: GitHub · pr merged` marker followed by a `Link:` to a pull request of the configured
 repository. For a merged stage pull request it SHALL add the note's Prompt, Next, Open and any Held until sections, at
-most 60 lines, and, when the check finds problems, a line naming them and saying that no stage may
+most 60 lines and 8000 characters with a line that says when it is cut, and, when the check finds problems, a line naming them and saying that no stage may
 start (DEC-2 amended by D-2).
 
 #### Scenario: A merged stage pull request

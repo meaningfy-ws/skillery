@@ -155,7 +155,7 @@ def test_only_a_stage_pr_is_checked(tmp_path, label, files, tasks_at_head, code,
 
 
 def test_plan_pr_is_not_a_stage_in_the_api(tmp_path, monkeypatch):
-    """Scenario: A plan pull request is not a stage: fetch_pr_change says so, with the head and note state."""
+    """Scenario: A plan pull request is not a stage: fetch_pr_change says so, with the head."""
     scenario = stage()
     scenario["files"] = [
         {"filename": f"{BASE}/tasks.md", "status": "added"},
@@ -165,7 +165,33 @@ def test_plan_pr_is_not_a_stage_in_the_api(tmp_path, monkeypatch):
     for key, value in fake.env().items():
         monkeypatch.setenv(key, value)
     pr = script.fetch_pr_change(540, SLUG)
-    assert (pr.change, pr.state, pr.is_stage, pr.has_note, pr.head) == (CHANGE, "OPEN", False, True, SHA)
+    assert (pr.change, pr.is_stage, pr.head) == (CHANGE, False, SHA)
+
+
+def test_each_file_of_a_stage_is_read_once(tmp_path):
+    """#599: the view, the file list, four texts and the head commit, one call each."""
+    _, fake = run(tmp_path, stage())
+    calls = [tuple(c) for c in fake.calls()]
+    assert len(calls) == len(set(calls)) == 7
+
+
+def test_a_file_that_is_not_utf8_cannot_be_read(monkeypatch):
+    """A read error, as any other: OSError, so `--pr` ends with exit 2 and not a traceback."""
+    def undecodable(*args, **kwargs):
+        raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+    monkeypatch.setattr(script.subprocess, "run", undecodable)
+    with pytest.raises(OSError):
+        script._raw(SLUG, "tasks.md", SHA)
+
+
+def test_a_failed_read_whose_address_holds_404_is_not_a_missing_file(tmp_path, monkeypatch):
+    """#599: only `HTTP 404` means not found; pull request 404 or a commit id holding 404 does not."""
+    fake = gh_fake.install(tmp_path, {"fail": "gh: Bad gateway (HTTP 502) https://api.github.com/repos/x/pulls/404/files"})
+    for key, value in fake.env().items():
+        monkeypatch.setenv(key, value)
+    with pytest.raises(OSError) as error:
+        script._gh("api", "repos/x/pulls/404/files")
+    assert not isinstance(error.value, script.NotFound)
 
 
 @pytest.mark.parametrize(
