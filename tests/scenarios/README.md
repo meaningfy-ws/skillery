@@ -143,5 +143,25 @@ A skill the session loads but `covers` does not list is not hashed, so list ever
 scenario is meant to test. A record is also one session on one model set: it does not speak for
 other models, other prompts or a later edit of a covered file.
 
-Whether a record counts as a baseline, and how two sets of records compare, is stage 3
-(`compare`, `accept`).
+## The baseline
+
+A scenario's `baseline.json` holds the medians of its latest `ok` runs (`runs` in `policy.yaml`
+says how many), with the models, the CLI version and the `covers_hash` they ran on. `compare`
+measures newer runs against it. Only `accept` writes the file, and only from a `PASS` or
+`NO-BASELINE` verdict.
+
+`compare` answers `INCOMPARABLE` when the models or the CLI version of the runs differ from the
+baseline's. `accept` then refuses, and no option forces it. To set a new baseline:
+
+1. Under an approval row, make sure the latest `runs` runs with status `ok` are all on the same new
+   models and CLI version. Once the baseline is gone, no check notices a mix.
+2. Delete the scenario's `baseline.json`. The old figures stay in git.
+3. Run `compare`. It answers `NO-BASELINE` with the median score and cost. Compare these with the old
+   figures yourself, and the runs with `limits.yaml`: without a baseline, no check catches a lower
+   score, a higher cost or a broken limit.
+4. Run `accept`, and commit the new `baseline.json`.
+
+```
+python tools/scenario_run.py compare --change <change-id> --scenario <folder>
+python tools/scenario_run.py accept --change <change-id> --scenario <folder>
+```
