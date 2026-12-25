@@ -502,7 +502,7 @@
     "scripts/quality/check_setup.py": "fede9a2ec4e51b9ea713e28e19e83d9d3ced9911e0af95e5d49855b147f5250f",
     "scripts/quality/check_style.py": "35ee0eae7e4387faa8a6ced5c9d5381bd3bbf17adcd5e67aa82b0a4dbd92a3df",
     "scripts/quality/check_test_integrity.py": "1650f325f139f3c4c0dfd906eb2c811dab53be97dfe799a604ef9016f745baba",
-    "scripts/quality/derive_importlinter.py": "6db760f59c323f843d85122d27f83093633fe784d5b53b3472777527ad15f89c",
+    "scripts/quality/derive_importlinter.py": "558eaa77775458362374834d7a03d1ddc91cfbe85e8dd8e8a193d3db8e3991ae",
     "scripts/quality/external_sources.py": "67db507ea35368fcc9691c76298755c908cf9c21e1fda809543068c44eac9b42",
     "scripts/quality/flip_records.py": "4ae7774649c2c9788f57a926e55dbcdf56d95a64997e99404fa51516ef3b6ff2",
     "scripts/quality/project_specs.py": "c53e7a7babd5fd17c79d5f567b9ef13e784b1b16c8acf8d4d107c5b0ff998bde",
