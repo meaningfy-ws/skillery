@@ -1,11 +1,6 @@
 # The 24 KB prose budget of a skill is a must (rule P-0003); `make lint` fails a skill over it.
 # The lean standard: docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard
 #
-# pending: a skill over the budget that awaits its trim; lint fails the entry once the skill is within it.
-# project-setup grew by two changes merged while it was pending (the attribution settings and the
-# Semgrep scan variables); its trim is the owner's to decide.
-pending:
-  project-setup: [budget]
 # over_budget: the exceptions, each for a recorded reason (DEC-2). Exempt from the budget only.
 over_budget:
   guardrails: "the rules R1, R2 and MP-1..MP-4 added by the economy-rules EPIC (design.md D-5), with R1's model-spend clause; offsets in touched text are spent; a fix for core-lean remains open"
@@ -13,4 +8,5 @@ over_budget:
   infrastructure-operations: "the seven-step change procedure, the reviewer's severity grading, the lifecycle traps and the records the three devops agents and the operations-practice spec rely on; assessment-infrastructure-operations.md"
   sales-pipeline-custody: "the five pipelines and their placement, the lead lifecycle, three star rubrics, the next-action and closing-date rules and the write tiers every sales skill cites; assessment-sales-pipeline-custody.md"
   semantic-consulting-coach: "the commercial engagement model cited by about 20 docs, 6 sales skills and 4 specs, plus the coaching frame, posture rules, domain map and question bank; assessment-semantic-consulting-coach.md"
+  project-setup: "the owner's decision of 2026-12-25: it cannot be trimmed without dropping a rule (625 bytes over after the attribution settings and the Semgrep scan variables were added)"
   test-strategy: "the matrix (nine family files, cited by 41 skills and fixed by tests/test_test_strategy.py) and the 161-row check inventory other EPICs edit; assessment-test-strategy.md"

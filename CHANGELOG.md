@@ -33,8 +33,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   separate readiness check and no score; the roadmap reads its line as gated.
 - `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
   why it matters), then the choice alone, then its reasons.
-- `epic-planning` is within the 24 KB budget again, by wording only. `project-setup` is listed as
-  pending: it is 624 bytes over after two later changes.
+- `epic-planning` is within the 24 KB budget again, by wording only. `project-setup` is a named
+  exception to it: it is 625 bytes over and cannot be trimmed without dropping a rule.
 - Planning and building ask a senior developer's questions. Before an EPIC is written the planner
   checks in the repository whether it is already implemented, who needs it, what it can extend and
   what the smallest change is, and records the answers; each task names what it reuses. A builder
