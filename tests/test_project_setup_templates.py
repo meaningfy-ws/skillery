@@ -2555,3 +2555,49 @@ def test_adv_style_crlf_record_is_read(tmp_path):
     done = _assure(tmp_path, "--dry-run")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "assurance: script" in done.stdout
+
+
+# --- AI attribution off from the first commit (#409) ---
+
+ATTRIBUTION_OFF = {"commit": "", "pr": "", "sessionUrl": False}
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    "extra", [(), ("-a", "library"), ("-a", "doc-only"), ("--assurance", "script"), ("--minimal",)],
+    ids=["product", "library", "doc-only", "script", "minimal"])
+def test_scaffold_switches_ai_attribution_off(tmp_path, extra):
+    _scaffold(tmp_path, *extra)
+    settings = json.loads(_text(tmp_path / ".claude/settings.json"))
+    assert settings["attribution"] == ATTRIBUTION_OFF
+
+
+def _settings_run(repo: Path, content: str, mode: str) -> str:
+    """The scaffolder's output over an existing settings file, which must stay as it was."""
+    path = repo / ".claude/settings.json"
+    path.parent.mkdir()
+    path.write_text(content, encoding="utf-8")
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal",
+         "--target", str(repo), mode], cwd=ROOT, check=True, capture_output=True, text=True)
+    assert _text(path) == content
+    return done.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
+@pytest.mark.parametrize("content", [
+    "{}", "[]", "not json", '{"attribution": true}', '{"attribution": {"commit": "", "pr": ""}}',
+    '{"attribution": {"commit": "By Claude", "pr": "", "sessionUrl": false}}',
+], ids=["absent", "not an object", "unreadable", "on", "session link left on", "commit text"])
+def test_existing_settings_that_leave_attribution_on_are_reported(tmp_path, mode, content):
+    lines = [ln for ln in _settings_run(tmp_path, content, mode).splitlines() if "AI attribution" in ln]
+    assert len(lines) == 1 and ".claude/settings.json" in lines[0]
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
+@pytest.mark.parametrize("attribution", [ATTRIBUTION_OFF, False], ids=["object", "false"])
+def test_existing_settings_with_attribution_off_are_not_reported(tmp_path, mode, attribution):
+    content = json.dumps({"model": "opus", "attribution": attribution})
+    assert "AI attribution" not in _settings_run(tmp_path, content, mode)

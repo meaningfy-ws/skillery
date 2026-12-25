@@ -25,3 +25,8 @@ skillery), and `memory/MEMORY.md`: ≤ 200 lines of stable patterns, key paths a
 session notes or epic detail. If it disagrees with `openspec/specs/`, the specs win; the
 orientation index of record is `openspec/config.yaml`'s `context:`. Never reintroduce
 `.claude/memory/epics/`: EPIC, PLAN and tasks live in `openspec/changes/`.
+
+`.claude/settings.json` is committed and switches AI attribution off for everyone who works in the
+repo (the rule is `meaningfy-git-workflow`'s):
+`"attribution": { "commit": "", "pr": "", "sessionUrl": false }`. The scaffolder keeps an existing
+file and reports one that leaves attribution on: add the block by hand, beside what is there.

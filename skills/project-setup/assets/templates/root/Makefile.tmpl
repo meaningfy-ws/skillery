@@ -65,6 +65,16 @@ SEMGREP_VERSION   = 1.185.0
 LS_LINT_VERSION   = 2.3.2
 CHECKMAKE_VERSION = 0.3.2
 
+# What check-semgrep scans beside tests/: every top-level folder with an __init__.py, and the packages
+# listed in EXTRA_PACKAGES (one that lies deeper, or has no __init__.py).
+EXTRA_PACKAGES ?=
+SCAN_PACKAGES = $(sort $(PACKAGE_NAME) $(EXTRA_PACKAGES) $(filter-out tests,$(patsubst %/__init__.py,%,$(wildcard */__init__.py))))
+# Folders whose job is to build SPARQL (a query builder, a persistence layer), as paths from the root
+# of the git repository (pkg/store, no ./): there the rule against SPARQL built from strings reports
+# and does not gate. Give the reason in a comment above the value.
+SPARQL_BUILDER_PATHS ?=
+SPARQL_RULE = mfy-sparql-built-from-strings
+
 QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
 QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
 SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
@@ -279,10 +289,14 @@ quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .qua
 check-semgrep: quality-tools ## Run the shared Semgrep rules (gating, suppression reasons, report-only)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Running Semgrep rules$(END_BUILD_PRINT)"
 	@ gate=$$(python3 scripts/quality/external_sources.py paths gate) || exit 1; \
-	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules" $$gate --error $(PACKAGE_NAME) "$(TEST_PATH)"
-	@ $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/suppressions" --disable-nosem --error $(PACKAGE_NAME) "$(TEST_PATH)"
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules" $$gate --error \
+	      $(if $(SPARQL_BUILDER_PATHS),--exclude-rule quality.semgrep.rules.$(SPARQL_RULE)) $(SCAN_PACKAGES) "$(TEST_PATH)"
+	@ $(if $(SPARQL_BUILDER_PATHS),$(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules/$(SPARQL_RULE).yaml" --error \
+	    $(patsubst %,--exclude "/%",$(SPARQL_BUILDER_PATHS)) $(SCAN_PACKAGES) "$(TEST_PATH)")
+	@ $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/suppressions" --disable-nosem --error $(SCAN_PACKAGES) "$(TEST_PATH)"
 	@ report=$$(python3 scripts/quality/external_sources.py paths report-only) || exit 1; \
-	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/report-only" $$report $(PACKAGE_NAME) "$(TEST_PATH)"
+	    $(SEMGREP) --config "$(QUALITY_DIR)/semgrep/report-only" $$report $(SCAN_PACKAGES) "$(TEST_PATH)"
+	@ $(if $(SPARQL_BUILDER_PATHS),$(SEMGREP) --config "$(QUALITY_DIR)/semgrep/rules/$(SPARQL_RULE).yaml" $(SPARQL_BUILDER_PATHS))
 	@ echo -e "$(BUILD_PRINT)$(ICON_DONE) Semgrep rules passed$(END_BUILD_PRINT)"
 
 check-layout: quality-tools ## Check banned file names (ls-lint) and required files

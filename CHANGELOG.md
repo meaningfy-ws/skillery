@@ -35,6 +35,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `meaningfy-git-workflow`: commits and pull requests are `type: summary` with no brackets in the
+  title, and carry no AI attribution. Where drafts are not available, unfinished work is marked in the
+  description or a label, and `[skip ci]` goes in the commit body (#408).
+- `project-setup`: a new scaffold writes a `.claude/settings.json` that switches AI attribution off.
+  An existing settings file is kept, and the dry run reports it when it leaves attribution on (#409).
 - `project-setup`: in a new documentation-only project, `make check-all` runs only checks the project
   has, `make check-setup` compares it with the documentation-only file set, and there is no `infra/`
   folder unless you pass `--infra`. For an existing one, run `scaffold.sh` again with
@@ -62,6 +67,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   own settings.
 - For contributors: `uv run` in a worktree of this repository no longer leaves an egg-info folder that
   fails `make lint`, and the worktree claim tests no longer fail when they run side by side.
+- `project-setup`: `make check-semgrep` scans every top-level folder with an `__init__.py`, not only the
+  first package, so a project with several may see new findings; list any other package in
+  `EXTRA_PACKAGES`. A project whose job is to build SPARQL names those folders in
+  `SPARQL_BUILDER_PATHS`, where the rule against SPARQL built from strings only reports. An existing
+  project copies the variables from `EXTRA_PACKAGES` to `SPARQL_RULE` and the `check-semgrep` recipe
+  from the `Makefile` template (#432, #433).
+- `project-setup`: `make check-makefile` accepts target-specific variables such as
+  `test: export SLOTS = 4`. It no longer reports a target defined twice (#431).
+- `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
+  because the column's data could be lost. Change it on screen on each target, then capture. The
+  secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
+  normally holds objects (#973).
 
 ## [5.3.0] - 2026-12-25
 
