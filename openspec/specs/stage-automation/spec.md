@@ -16,7 +16,8 @@ stop a session or write to Orca (DEC-1, D-4, INV-3).
 
 ### Requirement: One definition of a valid hand-over
 `skills/epic-delivery/scripts/check-handover.py` SHALL hold the only definition of a valid hand-over:
-the five headings of the template in order; `Next` names a task id of `tasks.md`, or its first non-blank
+the five headings of the template in order, with an optional `Held until` after Open whose lines each read
+`<change-id> archived` (#971); `Next` names a task id of `tasks.md`, or its first non-blank
 line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
 `design.md`.
 
@@ -65,7 +66,7 @@ outside `archive/`, whose `tasks.md` exists at the head and which adds neither `
 ### Requirement: The coordinator is told its stage's hand-over at its first prompt
 The bot's `UserPromptSubmit` hook (`stage-feed.py`) SHALL act only on a prompt holding Orca's
 `[Orca event: GitHub · pr merged` marker followed by a `Link:` to a pull request of the configured
-repository. For a merged stage pull request it SHALL add the note's Prompt, Next and Open sections, at
+repository. For a merged stage pull request it SHALL add the note's Prompt, Next, Open and any Held until sections, at
 most 60 lines, and, when the check finds problems, a line naming them and saying that no stage may
 start (DEC-2 amended by D-2).
 

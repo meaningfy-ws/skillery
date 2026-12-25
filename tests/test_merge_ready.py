@@ -215,6 +215,19 @@ def test_a_trailing_space_or_crlf_on_the_open_heading_does_not_hide_the_question
         assert (code, merged) == (1, False) and "Which?" in err
 
 
+def test_a_hold_on_the_next_stage_does_not_refuse_the_merge_of_this_one(world):
+    """#971: `## Held until` is about the stage after this one; `## Open` still refuses."""
+    repo = world["repo"]
+    note = "## Open\n{}\n\n## Held until\n- other archived (DEC-4)\n\n## Next\ntask 1.1\n"
+    for text, expected in (("none", (0, True)), ("Which?", (1, False))):
+        (repo / "openspec/changes/x/handover.md").write_text(note.format(text))
+        _git(repo, "add", "-A")
+        _git(repo, "commit", "-qm", "n")
+        head = _git(repo, "rev-parse", "HEAD")
+        code, merged, _ = _run({**world, "held": head}, "local-gates", dict(head="held", gate=world["moved"]))
+        assert (code, merged) == expected
+
+
 def test_a_note_whose_open_section_is_none_merges(world):
     code, merged, _ = _run(world, "local-gates", dict(head="closed_note", gate=world["moved"]))
     assert (code, merged) == (0, True)

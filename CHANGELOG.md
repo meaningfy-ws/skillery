@@ -17,6 +17,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
   script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
   Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+- `epic-delivery`: you can accept one EPIC in advance. The lead then closes it without your reply, only
+  when every criterion of the acceptance report passes; otherwise it waits for you. It is off unless you
+  switch it on for that EPIC (#707).
+- `epic-delivery`: a hand-over note can hold a later stage until another change is archived, in an
+  optional `## Held until` section. The current stage still merges, and the hold ends by itself (#971).
 - `rulebook`: `rules.py renumber` gives one of two repository rules that share an id, as parallel
   branches can leave them, the next free id. Its text and dates stay and `renumbered_from` keeps the
   old id (#388).
@@ -59,6 +64,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
+  repository, and asks whether to hand the stage over or lead it there (#723).
+- `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the
+  scenarios the plan lists and never changes an existing one (#700).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
   (#961).

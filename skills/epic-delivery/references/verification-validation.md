@@ -10,8 +10,9 @@ validation review.
 Offered once per EPIC that delivers or changes a use case, in the acceptance report of its close,
 before the docs stage and the archive; a purely technical EPIC has nothing to accept. The lead runs
 the use case in the running system (or through the API) against the EPIC's success measure; the
-developer accepts or names what is wrong by answering the close PR. The procedure is in
-[`stage-loop.md`](stage-loop.md), *The close*.
+developer accepts or names what is wrong by answering the close PR, or has accepted in advance for
+that one EPIC. The procedure, *Standing acceptance* included, is in [`stage-loop.md`](stage-loop.md),
+*The close*.
 
 | Appetite | The demo |
 |---|---|

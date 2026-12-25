@@ -38,7 +38,7 @@ _LOCK_AT = 1 << 30  # Windows locks a byte range: one far past the log's text ne
 # code page must not end the reading of its error line.
 _TEXT = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace" if WINDOWS else "strict"}
 
-LIVE_REASONS = ("pr", "dirty", "claim", "open", "delivering")
+LIVE_REASONS = ("pr", "dirty", "claim", "open", "held", "delivering")
 _CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
 _OPEN = re.compile(r"^## Open\s*$(.*?)(?=^## |\Z)", re.M | re.S)
 _TICKED = re.compile(r"^\s*-\s+\[[xX]\]", re.M)
@@ -161,6 +161,21 @@ def open_questions(tree: Path) -> set[str]:
         if body and body.lower() != "none":
             found.add(note.parent.name)
     return found
+
+
+def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[str], set[str]]:
+    """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971), and
+    those whose hold could never end, because a line names no change, an unknown one or the note's own."""
+    sys.dont_write_bytecode = True  # as in load_derive
+    spec = importlib.util.spec_from_file_location("check_handover_script", Path(__file__).with_name("check-handover.py"))
+    handover = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(handover)
+    held, endless = set(), set()
+    for note in (tree / "openspec" / "changes").glob("*/handover.md"):
+        waits_for = {id_ for _, id_ in handover.holds(note.read_text(encoding="utf-8"))} - archived
+        if waits_for:
+            (held if waits_for <= known - {note.parent.name} else endless).add(note.parent.name)
+    return held, endless
 
 
 def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
@@ -407,10 +422,10 @@ def roadmap_ids(tree: Path, derive) -> set[str]:
         raise Failure(f"base roadmap unreadable: {' '.join(str(exc).split())}") from exc
 
 
-def _waits_on_owner(why: set[str]) -> bool:
-    """Live only for an `## Open` question (and its started tasks): no PR, claim or dirty worktree.
-    Such an EPIC lets another move, so it does not count toward `--max-live`."""
-    return "open" in why and why <= {"open", "delivering"}
+def _waits(why: set[str]) -> bool:
+    """Live only for an `## Open` question or a `## Held until` (and its started tasks): no PR, claim or
+    dirty worktree. Such an EPIC lets another move, so it does not count toward `--max-live`."""
+    return bool(why & {"open", "held"}) and why <= {"open", "held", "delivering"}
 
 
 def _needs_a_person(why: set[str]) -> bool:
@@ -447,9 +462,14 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, s
         listed = roadmap_ids(tree, derive)
         started = overlay_branches(repo, base, tree, listed)
         asked = open_questions(tree)  # before a finished build gets the base's note back
+        found = derive.changes(tree)
+        held, endless = held_stages(tree, set(found.archived), listed | set(found.open))
+        asked |= endless  # only a person can correct the line
         result = next_with_branches(repo, tree, roadmap_cmd, started)
         live = live_set(repo, claim_script, prs, asked, result.get("delivering", []))
-        holding = {i: w for i, w in live.items() if i in listed and not _waits_on_owner(w)}
+        for id_ in held:
+            live.setdefault(id_, set()).add("held")
+        holding = {i: w for i, w in live.items() if i in listed and not _waits(w)}
         for pr in prs:  # plan PRs first; their own PR is no live reason, others are
             id_ = eligible_plan(repo, pr, derive)
             if id_ is None:

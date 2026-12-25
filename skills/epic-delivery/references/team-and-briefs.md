@@ -112,6 +112,10 @@ the sum of `n` stays within `small_stage.max_added_lines` of the workflow file; 
 any unmarked task keep their own brief. The builder works the tasks in order, test-first, and its
 report has one section per task (the base report fields each); the lead commits one commit per task.
 
+**Scenarios.** The brief names the scenarios the PLAN lists for the task. The builder adds them to the
+`.feature` file, with their step definitions, and never changes an existing scenario: one that no
+longer fits is a spec divergence in its report, for the lead to settle.
+
 **Worktrees.** The lead makes each parallel builder's task branch and child worktree (outside the
 sandbox) where and as `meaningfy-git-workflow` says (`references/branch-lifecycle.md`, *Location
 and names*, *Task branches and their PR*), in a folder its session can edit, or a folder the
