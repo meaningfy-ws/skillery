@@ -48,7 +48,7 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
   with its PR; What Changes, Capabilities and Impact as delivered; the spec deltas true of the code;
   and what the shape promised but did not get, with the reason.
 - **Records at archive.** With `architecture/`, run `make records-flip CHANGE=<id>` after
-  `openspec archive`; with use cases, at step 5 below. A change of `components.csv`, the flip
+  `openspec archive` of a delivered change; with use cases, at step 5 below. A change of `components.csv`, the flip
   included, may rewrite `.importlinter`: the decision line names both.
 - **After archive, repair the links.** The archive copies a delta's relative links into `specs/`
   verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links. Where the
