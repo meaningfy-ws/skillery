@@ -63,3 +63,32 @@ and a developer runs the full set locally.
 are single binaries from their GitHub releases; put them on `PATH` at the versions
 `dependencies.yaml` pins, outside the repository. Vale (3.29.0) is the same: its release binary
 from `errata-ai/vale`. Its test syncs the styles into a temporary folder, never into `quality/`.
+
+== The gate on skillery's own Python
+
+`make check-own-code`, a prerequisite of `make validate`, holds the Python under `tools/`, `skills/`
+and `tests/` to the Ruff settings a scaffolded project gets. The root `ruff.toml` is the rendered
+template plus the test data folders left out and the list below. The target runs, in order:
+
+. `ruff check tools skills tests`.
+. `ruff format --check tools skills tests`; on failure it prints `unformatted files: run make format`.
+`make format` reformats the same paths.
+. `check_test_integrity.py --settings origin/develop`, which compares only `ruff.toml` and
+`mypy.ini` with the merge base.
+
+`make install` installs Ruff into `.venv`, at the version `requirements-quality.txt` pins. CI runs
+the target as an advisory step.
+
+=== How a file leaves the list
+
+The list is the added keys of `[lint.per-file-ignores]` in `ruff.toml`: one key per file, with the
+rule codes that file fails. A listed file is held to every other rule. No key names a folder or
+holds `*`.
+
+. Fix the findings of a listed file, for one code or for all.
+. In the same change, remove the fixed codes from the file's key; remove the key when no code is
+left. A test fails on a key whose file is gone.
+. Give the decision line. Any change to the list makes the guard print `gate config changed`. It is
+lifted by one line that holds a decision id (`DEC-n`, `D-n` or `ADR-n`) and `ruff.toml`. The line
+stands in a commit message of the branch, or in `design.md` or `evidence/decisions-log.md` of an
+open change the branch also edits. A line in another open change does not lift it.
