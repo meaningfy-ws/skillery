@@ -64,3 +64,24 @@ def test_records_at_archive_in_order():
     flat = " ".join(text.split())
     assert "**Records at archive.**" in flat
     assert "rule of change: `living-specification`" in flat
+
+
+def test_grooming_flips_an_archived_change_before_it_removes_a_row():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    bullet = text.split("- A planned row naming no open change")[1].split("\n- ")[0]
+    assert bullet.index("archived") < bullet.index("`make records-flip CHANGE=<id>`") < bullet.index("removed")
+
+
+@pytest.mark.parametrize("start", ["- The durable truth is ", "- **Truth = "])
+def test_the_truth_includes_records_and_model(start):
+    statement = _text("skills/spec-stewardship/SKILL.md").split(start)[1].split("\n- ")[0]
+    assert "records and model" in " ".join(statement.split())
+
+
+def test_link_repair_works_without_the_make_target():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    bullet = " ".join(text.split("- **After archive, repair the links.**")[1].split("\n- **")[0].split())
+    assert "Where the `Makefile` has `fix-spec-links`" in bullet
+    assert "without it" in bullet
+    assert "git grep" in bullet
+    assert "other open changes" in bullet

@@ -147,7 +147,7 @@ _TASK = re.compile(r"^\s*-\s+\[([ xX])\]")
 _TRAILING_PARENS = re.compile(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$")  # one level of nesting: `([DEC-1](a.md#b))`
 _DECISION_REF = re.compile(r"\bD(?:EC)?-\d")
 _RUN = re.compile(rf"run\s+(\d+),\s*({_DATE})")
-_SCORE = re.compile(r"(\d+(?:\.\d+)?)/10")
+_SCORE = re.compile(r"(\d+(?:\.\d+)?)/10|\b(unscored)\b")  # `unscored`: the one pass of a TINY PLAN
 _VERDICT = re.compile(r"\b(pass|fail)\b")
 
 
@@ -282,7 +282,7 @@ def _gate_score(log: list[str]) -> str | None:
     if not verdict:
         return None
     if verdict.group(1) == "pass" or _accepted_dec_gap(log[runs[-1] :]):
-        return score.group(1)
+        return score.group(1) or score.group(2)
     return ""  # read, but not gated
 
 

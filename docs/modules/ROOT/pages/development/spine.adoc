@@ -59,7 +59,7 @@ convention, and the memory/orientation decision.
 
 | *EPIC* (work shape)
 | `+changes/<id>/proposal.md+`
-| Shape-Up bet: appetite, why, solution, decisions, rabbit-holes, no-gos
+| Shape-Up bet: appetite, why, solution, decisions, no-gos
 
 | *PLAN*
 | `+changes/<id>/design.md+` + `tasks.md`

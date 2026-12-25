@@ -30,3 +30,8 @@ skillery_roadmap = ["page.css", "page.js"]
 
 [tool.setuptools.dynamic]
 version = { file = ["VERSION"] }
+
+# `make install` (pip) sets this repository up. Managed, a `uv run` in a worktree would install the package
+# from there: an egg-info folder that fails lint, and the shared .venv pointing at that worktree.
+[tool.uv]
+managed = false

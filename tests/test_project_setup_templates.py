@@ -1838,11 +1838,11 @@ SIX_BRANCHES = "def branchy(x):\n" + "".join(f"    if x['{n}']:\n        return 
 
 
 def _uv_stub(tmp_path: Path) -> Path:
-    """A `uv` that runs the tool of this repository's environment, so no project sync is needed."""
+    """A `uv` that runs the tool of the environment the tests run in: a real `uv run` here would sync the project."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"
-    uv.write_text(f'#!/bin/sh\nshift\nexec {shutil.which("uv")} run --project {ROOT} "$@"\n', encoding="utf-8")
+    uv.write_text(f'#!/bin/sh\nshift\nPATH="{Path(sys.executable).parent}:$PATH" exec "$@"\n', encoding="utf-8")
     uv.chmod(0o755)
     return bin_dir
 

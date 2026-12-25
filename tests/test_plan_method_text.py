@@ -72,12 +72,33 @@ def test_the_skill_does_not_contradict_itself():
 def test_the_writing_rules_ask_for_readable_plans():
     shapes, skill = _flat("skills/epic-planning/references/plan-shapes.md"), _flat(SKILL)
     assert "## Five writing rules" in shapes and "five writing rules" in skill
-    assert "State the choice alone in the first sentence." in shapes
+    order = "first the problem (what we solve and why it matters), then the choice, stated alone, then its reasons"
+    assert order in shapes, "one order: the problem comes first (the owner, 2026-12-25)"
+    assert "State the choice alone in the first sentence." not in shapes and "problem, decision, consequence" not in shapes
+    proposal = _flat("skills/project-setup/assets/openspec-schema/meaningfy/templates/proposal.md")
+    assert "why it matters (how relevant or significant it is)" in proposal
     assert "5. Name the thing." in shapes and "say what it proves" in shapes
     template = "skills/project-setup/assets/openspec-schema/meaningfy/templates/tasks.md"
     for text in (shapes, _flat(template)):
         assert "numbered when there is more than one, each starting with a verb" in text
     assert "**No fluff, and readable**" in _flat(CHECKLIST)
+
+
+def test_four_sections_left_the_plan():
+    templates = ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates"
+    plan = "".join((templates / name).read_text(encoding="utf-8") for name in ("proposal.md", "design.md", "tasks.md"))
+    for heading in ("## Roadmap", "## Goals / Non-Goals", "### Anti-patterns", "## Rabbit-holes"):
+        assert heading not in plan, heading
+    assert "## No-gos" in plan and "## Risks / Trade-offs" in plan
+    assert "**Traps placed**" in _flat(CHECKLIST) and "anti-pattern" not in _flat(CHECKLIST).lower()
+    assert "Rabbit-holes" not in _flat(SKILL) and "roadmap)" not in _flat(SKILL)
+
+
+def test_a_tiny_plan_gets_one_unscored_pass():
+    skill, gate = _flat(SKILL), _flat("skills/clarity-gate/SKILL.md")
+    assert "At `TINY`, skip this check" in skill
+    assert "one unscored pass over the checklist" in skill and "one unscored pass over the checklist" in gate
+    assert "`run 1, <date>, unscored: <held> of 14 items hold, pass|fail`" in gate
 
 
 def test_the_initiative_section_is_read_on_demand():

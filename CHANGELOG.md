@@ -25,6 +25,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   a key decision of the proposal changed.
 - `epic-planning`: an EPIC that starts after another one gets no plan until that one is archived. You
   merge its proposal yourself; the roadmap lead merges only a gated plan.
+- `epic-planning`, the `meaningfy` templates: a new plan has no Roadmap list in `tasks.md`, no Goals
+  and Non-Goals, no anti-patterns table and no Rabbit-holes section. A trap goes in its decision or in
+  the task's *Keep* line; a scope trap is a risk of the plan; the no-gos stay. Existing plans keep
+  their sections.
+- `epic-planning`, `clarity-gate`: a TINY plan gets one unscored pass over the checklist, with no
+  separate readiness check and no score; the roadmap reads its line as gated.
+- `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
+  why it matters), then the choice alone, then its reasons.
+- `epic-planning` and `project-setup` are within the 24 KB budget again, by wording only.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a
@@ -71,6 +80,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - no-shell-edits: `git checkout` and `git restore` with `--ours` or `--theirs` run, so an agent can take
   one side of a conflict. The denial message now names that route, and the `jq` route for the CLI's
   own settings.
+- For contributors: `uv run` in a worktree of this repository no longer leaves an egg-info folder that
+  fails `make lint`, and the worktree claim tests no longer fail when they run side by side.
 - `project-setup`: `make check-semgrep` scans every top-level folder with an `__init__.py`, not only the
   first package, so a project with several may see new findings; list any other package in
   `EXTRA_PACKAGES`. A project whose job is to build SPARQL names those folders in
@@ -79,6 +90,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   from the `Makefile` template (#432, #433).
 - `project-setup`: `make check-makefile` accepts target-specific variables such as
   `test: export SLOTS = 4`. It no longer reports a target defined twice (#431).
+- `spec-stewardship`: the archive steps repair broken links also in a repository without
+  `make fix-spec-links`, and links into the archived change from other open changes (#414).
+- `spec-stewardship`: a planned record whose change is already archived is made present with
+  `make records-flip`, no longer offered for removal; the records and the model count as truth (#859).
+- `project-setup`: `make records-flip` refuses a table with a repeated column name, and names the table
+  it cannot write instead of ending in a traceback; an existing project copies `flip_records.py`.
+  Not said in earlier notes: `make check-records` fails a planned row that names no open change (#859).
+- `test-suite-care`: each mapping subagent gets 100 to 150 tests, not 300 to 500, and writes its rows in
+  parts of at most 40, so it no longer runs into the output limit (#411).
 - `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
   because the column's data could be lost. Change it on screen on each target, then capture. The
   secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
