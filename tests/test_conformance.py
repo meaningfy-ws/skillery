@@ -337,6 +337,49 @@ def test_no_profile_uses_common_files(tmp_path) -> None:
     assert done.stdout.splitlines() == ["AGENTS.md:1: files: missing", "quality-profile.toml:1: files: missing"]
 
 
+def _doc_only(tmp_path: Path) -> Path:
+    import shutil
+    import subprocess
+    if shutil.which("bash") is None:
+        pytest.skip("bash required to run scaffold.sh")
+    root = tmp_path / "docs"
+    subprocess.run(
+        ["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "orders", "-n", "Order Processing",
+         "-a", "doc-only", "--no-lock", "--target", str(root)],
+        cwd=ROOT, check=True, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120)
+    return root
+
+
+def test_fresh_doc_only_scaffold_is_silent(tmp_path) -> None:  # 935: the script the scaffold ships
+    import subprocess
+    import sys
+    root = _doc_only(tmp_path)
+    done = subprocess.run(
+        [sys.executable, "scripts/quality/check_setup.py", str(ROOT / "quality/setup-manifest.json")],
+        cwd=root, capture_output=True, text=True)
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
+
+
+def test_doc_only_drift_is_reported(tmp_path) -> None:  # 935
+    root = _doc_only(tmp_path)
+    (root / "scripts/quality/project_specs.py").unlink()
+    (root / "scripts/quality/check_style.py").write_text("# edited\n", encoding="utf-8")
+    done = run_setup(ROOT / "quality/setup-manifest.json", root)
+    assert done.returncode == 1
+    lines = done.stdout.splitlines()
+    assert len(lines) == 2, lines
+    assert lines[0].startswith("scripts/quality/check_style.py:1: versions: differs from ")
+    assert lines[1] == "scripts/quality/project_specs.py:1: files: missing"
+
+
+def test_doc_only_key_does_not_narrow_the_common_files(tmp_path) -> None:  # 935: code, profile lost
+    root, manifest = make_setup(tmp_path, profile=False)
+    _edit_manifest(manifest, lambda d: d["files"].update({"doc-only": ["Makefile"]}))
+    (root / "AGENTS.md").unlink()
+    done = run_setup(manifest, root)
+    assert done.stdout.splitlines() == ["AGENTS.md:1: files: missing", "quality-profile.toml:1: files: missing"]
+
+
 def test_pin_ahead_is_quiet(tmp_path) -> None:
     root, manifest = make_setup(tmp_path, quality="v4.10.0", template="3.2.0")
     done = run_setup(manifest, root)
