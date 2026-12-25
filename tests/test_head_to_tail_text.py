@@ -50,9 +50,9 @@ def test_a_confirmed_claim_is_not_asked_again_before_the_fate_question():
     assert (
         "1. Show what each row records (screen row, use case text, ADR text) as "
         "`living-specification`'s *Read-back* says. A row whose content the read-back or an accepted "
-        "screen, with the choices made on it, confirmed is agreed: do not ask about it again. Ask only "
-        "about what a text says that neither confirmed, in step 2's message. "
-        "Their answer to that message counts as the reading, except of a row it leaves open."
+        "screen, with the choices made on it, confirmed is agreed: do not ask again. Ask only "
+        "about what a text says that neither confirmed. Rows and questions go in step 2's message; "
+        "its answer counts as the reading, except of a row whose question stays open."
     ) in text
     assert "note which rows they read and agree with" not in text
 
@@ -64,7 +64,7 @@ def test_the_architecture_page_does_not_write_a_recorded_fact_again():
         "1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the "
         "earlier plan, each change linked to its ADR. 2. **Scope.** In scope as a table: service, what "
         "the user can do, use cases. Out of scope: one line naming the change whose story file or "
-        "No-gos lists it, then only what no record holds yet; say where a postponed one goes."
+        "No-gos lists it, then only what no record holds yet; a postponed item says where it goes."
     ) in text
     assert "Out of scope as a short list" not in text
 
@@ -112,8 +112,8 @@ def test_every_module_and_http_server_has_a_row():
 
     assert (
         "**Rows.** A change plans each missing row. `components.csv`: list the product package's "
-        "folder, then one row per module or package directly in it, an empty one too. The start command "
-        "`__main__.py` is one too, with no `package`. `contracts.csv`: one "
+        "folder, then one row per module or package directly in it (not `__init__.py`), an empty one too. "
+        "The start command `__main__.py` gets a row with no `package`. `contracts.csv`: one "
         "per HTTP server (no specification: `file` empty, `guarded_by` still due)."
     ) in text
 

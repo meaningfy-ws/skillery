@@ -127,9 +127,9 @@ lead.
 
 1. Show what each row records (screen row, use case text, ADR text) as `living-specification`'s
    *Read-back* says. A row whose content the read-back or an accepted screen, with the choices made
-   on it, confirmed is agreed: do not ask about it again. Ask only about what a text says that
-   neither confirmed, in step 2's message.
-   Their answer to that message counts as the reading, except of a row it leaves open.
+   on it, confirmed is agreed: do not ask again. Ask only about what a text says that
+   neither confirmed. Rows and questions go in step 2's message;
+   its answer counts as the reading, except of a row whose question stays open.
 2. Then ask one question: `discard` (delete `prototype/`, keep the story), `promote` what was
    approved, or `drop` the idea (delete `prototype/`, record why, no shaping). In
    `openspec/changes/<id>/evidence/decisions-log.md` write the answer as `DEC-<n>`, and one line
