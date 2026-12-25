@@ -8,5 +8,5 @@ over_budget:
   infrastructure-operations: "the seven-step change procedure, the reviewer's severity grading, the lifecycle traps and the records the three devops agents and the operations-practice spec rely on; assessment-infrastructure-operations.md"
   sales-pipeline-custody: "the five pipelines and their placement, the lead lifecycle, three star rubrics, the next-action and closing-date rules and the write tiers every sales skill cites; assessment-sales-pipeline-custody.md"
   semantic-consulting-coach: "the commercial engagement model cited by about 20 docs, 6 sales skills and 4 specs, plus the coaching frame, posture rules, domain map and question bank; assessment-semantic-consulting-coach.md"
-  project-setup: "the owner's decision of 2026-12-25: it cannot be trimmed without dropping a rule (624 bytes over after the attribution settings and the Semgrep scan variables were added)"
+  project-setup: "the owner's decision of 2026-12-25: it cannot be trimmed without dropping a rule (625 bytes over after the attribution settings and the Semgrep scan variables were added)"
   test-strategy: "the matrix (nine family files, cited by 41 skills and fixed by tests/test_test_strategy.py) and the 161-row check inventory other EPICs edit; assessment-test-strategy.md"
