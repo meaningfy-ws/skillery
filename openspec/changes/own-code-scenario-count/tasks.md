@@ -11,7 +11,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: 1. Check A-1, A-2 and A-3 as D-1 says. 2. Stop and report to the planner if one fails. 3. Write the base commit, the number of feature files and COUNT's number of lines at the top of the file.
   Reuses: `own-code-gate` DEC-7, read where D-1 says.
   Keep: nothing sorted before the three hold. Done when: the three results and the base are written.
-- [ ] 1.2 List every scenario · D-3 · DEC-3 · small 0
+- [x] 1.2 List every scenario · D-3 · DEC-3 · small 0
   Files: `EV/scenarios.tsv`
   Steps: 1. Write the header `path`, `line`, `class`, `proved` and LIST's output. 2. Run CHECK-1.
   Reuses: the `@manual` tags and `Proved by` comments of the feature files, through LIST.
