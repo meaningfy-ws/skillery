@@ -17,6 +17,7 @@ needs the word "readers" on its line, beside the path.
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository or a records table cannot be read.
 """
 import ast
+import configparser
 import csv
 import fnmatch
 import io
@@ -35,6 +36,9 @@ DECISION = re.compile(r"\b(?:DEC|D|ADR)-\d+\b")
 K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = ("mypy.ini", "ruff.toml", ".coveragerc", ".importlinter", "pytest.ini", ".semgrepignore", "conftest.py")
 K6_PREFIX = "scripts/quality/"
+K6_SHARED = ("pyproject.toml", "setup.cfg", "tox.ini")
+TOOLS = ("pytest", "coverage", "mypy", "ruff")
+INI_TOOL = re.compile(r"(?:tool:)?(pytest$|ruff$|coverage(?=:|$)|mypy(?=-|$))")
 SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
 LINK = re.compile(r"/issues/\d+|#\d+")
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
@@ -181,6 +185,35 @@ def profile_findings(old, new, registry):
         raise Unreadable(f"{PROFILE}: cannot parse") from error
 
 
+def tool_tables(path, text):
+    """{tool: its tables} of the test, coverage, type and lint tools in a pyproject.toml, setup.cfg or tox.ini;
+    None when it cannot be parsed."""
+    try:
+        if path.endswith(".toml"):
+            import tomllib
+            held = tomllib.loads(text).get("tool", {})
+            return {tool: held[tool] for tool in TOOLS if tool in held}
+        parser = configparser.ConfigParser(strict=False, interpolation=None)
+        parser.read_string(text)
+        found = {}
+        for name in parser.sections():
+            tool = INI_TOOL.match(name)
+            if tool:
+                found.setdefault(tool.group(1), {})[name] = dict(parser[name])
+        return found
+    except (ImportError, ValueError, AttributeError, TypeError, configparser.Error):
+        return None
+
+
+def tool_findings(path, old, new):
+    """K6 shared config: a table of a gate's tool that differs; the rest of the file is no gate."""
+    before, after = tool_tables(path, old or ""), tool_tables(path, new or "")
+    if before is None or after is None:
+        return [(1, "gate config changed: cannot parse")]
+    return sorted((line_of(new, rf"^\s*\[+\s*(?:tool\s*[.:]\s*)?[\"']?{tool}\b"), f"gate config changed: {tool}")
+                  for tool in TOOLS if before.get(tool) != after.get(tool))
+
+
 def open_change_spec(path):
     """True for openspec/changes/<id>/specs/<more>, <id> not archive: archived copies are history."""
     parts = PurePosixPath(path).parts
@@ -318,6 +351,8 @@ def findings(path, old, new, registry=None, named=()):
         return makefile_findings(old, new)
     if path == PROFILE:
         return profile_findings(old, new, registry)
+    if PurePosixPath(path).name in K6_SHARED:
+        return tool_findings(path, old, new)
     if any(fnmatch.fnmatchcase(path, glob) for glob in K4_GLOBS) or open_change_spec(path):
         what = "scenario or spec changed"
     elif PurePosixPath(path).name in K6_NAMES or path.startswith(K6_PREFIX):

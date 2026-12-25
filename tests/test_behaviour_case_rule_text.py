@@ -18,5 +18,12 @@ def test_a_fixed_behaviour_failure_leaves_a_committed_case():
         assert phrase in rule, phrase
 
 
+def test_a_skipped_step_gets_a_step_with_a_visible_output():
+    rule = _part("* *A fixed behaviour failure leaves a repeatable case.*", "* *Triage weekly")
+    assert "Where the failure was a skipped step, the fix also adds a step with a visible output" in rule
+
+
 def test_the_definition_of_done_asks_for_the_case():
-    assert "A fixed behaviour failure has its committed case" in _part("== 9. Definition of Done", "* [ ] EPIC:")
+    done = _part("== 9. Definition of Done", "* [ ] EPIC:")
+    assert "A fixed behaviour failure has its committed case" in done
+    assert "where a step was skipped, a step with a visible output" in done

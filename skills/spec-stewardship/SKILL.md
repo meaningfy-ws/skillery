@@ -76,8 +76,9 @@ row. To archive:
 2. `make specs-absorb CHANGE=<change>`. If it says the change is not archived, restore
    `openspec/specs/` from git (new folders go), correct the delta and archive again.
 3. Read each `removed` line: an id the delta did not mean to remove is put back by a new change.
-4. In a new file, write the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its
-   White one's capability; found elsewhere, its block moves there.
+4. Edit only under `architecture/use-cases/`, never the copy; step 6 renews it. In a new file, write
+   the title `# UC-W<n> <name>` and the Purpose. A Blue use case belongs in its White one's
+   capability; found elsewhere, its block moves there, with the `file` of its row.
 5. `make records-flip CHANGE=<id>` makes the planned rows present; in `use-cases.csv` a removed use case
    loses its row, deleted by hand.
 6. `make specs-project`, then repair the links as above (`make fix-spec-links` or by hand). A link of a
@@ -90,7 +91,8 @@ refuses to remove a last requirement.
 
 - The durable truth is the use cases in `architecture/use-cases/`, and `openspec/specs/` for a spec
   no `use-cases.csv` row names. With `architecture/`, its records and model are truth too.
-- Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder, keep
+- Grooming happens **at archive review**: fix a freshly-created spec's `Purpose` placeholder (a use
+  case's in `architecture/use-cases/`, then `make specs-project`), keep
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
 - A planned row naming no open change: look for its change under `openspec/changes/archive/` first. If

@@ -22,8 +22,8 @@ and `partial`; `ci-lanes` SHALL matter only under `merge-on: ci`.
 - **THEN** `ci-lanes` has no effect and the lead reports that
 
 ### Requirement: Bad or conflicting merge policy values
-A value outside the list, or two places that disagree, SHALL
-be treated as the default and reported to the developer, except that
+A value of `merge-on` other than `ci` or `local-gates`, a value of `ci-lanes` other than `all` or
+`partial`, or two places that disagree, SHALL be treated as the default and reported to the developer, except that
 two places that disagree SHALL be resolved to `ci` and both reported. A grant MAY set `merge-on`
 for one EPIC; it is recorded as a `D-n` and named in the pull request body (DEC-9, D-1; stage-sessions
 DEC-4, D-2).
@@ -56,8 +56,8 @@ the pull request or the head commit (DEC-4, D-2; DEC-9, D-2).
 - **THEN** nothing is merged and the lead asks the developer for the review
 
 ### Requirement: A bad gate verdict is a named refusal
-The gate sha SHALL be 7 to 40 hexadecimal characters with no `+dirty`,
-and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
+Under `merge-on: local-gates` the gate sha given to the merge command SHALL be 7 to 40 hexadecimal
+characters with no `+dirty`, and the change id SHALL match `^[a-z0-9-]+$`; a missing, malformed or `+dirty` gate sha, a gate
 commit absent from the local history (a rebase) and an id outside that pattern SHALL each be a named
 refusal, never a usage error.
 
@@ -78,8 +78,8 @@ refusal, never a usage error.
 - **THEN** the command refuses with a named refusal
 
 ### Requirement: CI state never blocks a local-gates merge
-No CI state SHALL block the merge: a failed, missing or pending check SHALL
-be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
+Under `merge-on: local-gates` no CI state SHALL block the merge: a failed, missing or pending check
+SHALL be printed as one line `ci: green|red|pending|none (advisory)` and reported in the pull request body,
 and a red run SHALL become a follow-up. A check that must protect the merge SHALL live in the local
 gates.
 
@@ -137,8 +137,8 @@ said so or when it runs with no person to answer (a scheduled or non-interactive
 - **THEN** nothing is merged, `handover.md` holds the question with options and a recommendation under *Open*, and the session ends
 
 ### Requirement: When an unattended lead may proceed
-The lead MAY proceed only when the PLAN or the grant marks that item `reversible` and names the undo; it SHALL
-then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
+In an unattended session, on a question that is the developer's, the lead MAY proceed only when the
+PLAN or the grant marks the item the question is about `reversible` and names the undo; the lead SHALL then take the recommendation and record it as a `D-n` with the undo. It SHALL NOT proceed, whatever the mark, on
 anything that leaves the company. A merge grant alone SHALL NOT be such a mark (DEC-10, D-4).
 
 #### Scenario: A reversible item
@@ -161,8 +161,7 @@ SHALL be advisory: it SHALL NOT block any merge (DEC-12, D-5).
 - **THEN** the issue job does not run
 
 ### Requirement: The nightly issue job keeps one open issue
-On a red run it SHALL find the
-open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
+On a red run the issue job of the nightly workflow SHALL find the open issue by the title `nightly validate red` and the label `nightly` and comment on it, or create
 it with that label when none is open, and SHALL NOT open a second issue while one is open.
 
 #### Scenario: The first red night

@@ -1603,7 +1603,21 @@ def test_check_setup_offline_exits_2(tmp_path):
     done = subprocess.run(["make", "check-setup", "SETUP_MANIFEST_URL=file:///absent"], cwd=tmp_path,
                           capture_output=True, text=True, timeout=60)
     assert done.returncode == 2
-    assert "file:///absent" in done.stdout + done.stderr
+    # make turns every failure into 2: this line is what tells a failed download from a finding
+    assert "cannot download file:///absent" in done.stdout + done.stderr
+
+
+@needs_bash
+@needs_make
+def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path):  # 814
+    assert _assure(tmp_path).returncode == 0
+    target = _make_target(_text(tmp_path / "Makefile"), "check-setup")
+    assert "--connect-timeout" in target and "--max-time" in target
+    for url in ("file:///absent$$(touch made)", "file:///absent';touch made;'"):  # make turns $$ into $
+        done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL={url}"], cwd=tmp_path,
+                              capture_output=True, text=True, timeout=60)
+        assert not (tmp_path / "made").exists(), url
+        assert f"cannot download {url.replace('$$', '$')}" in done.stdout
 
 
 @needs_bash
@@ -1775,6 +1789,7 @@ SPECS_README = TPL / "openspec/specs-README.md.tmpl"
 @needs_make
 @pytest.mark.parametrize("archetype", ["product", "doc-only"])
 def test_scaffold_projects_a_use_case(tmp_path, archetype):
+    """use-case-requirements: "The scaffold can project a use case", "A hand-written spec stays"."""
     hand = tmp_path / "openspec/specs/legacy-billing/spec.md"
     hand.parent.mkdir(parents=True)
     hand.write_text("# Billing\n", encoding="utf-8")
@@ -1801,12 +1816,14 @@ def test_script_scaffold_projects_nothing(tmp_path):
 
 
 def test_specs_readme_names_the_use_cases_as_the_truth():
+    """use-case-requirements: "An agent reads which text wins"."""
     text = _text(SPECS_README)
     assert "architecture/use-cases/" in text and "use-cases.csv" in text and "make specs-project" in text
     assert "THE TRUTH" not in text and "specs win" not in text
 
 
 def test_conftest_accepts_scenario_ids():
+    """use-case-requirements: "The tag needs no registered marker"."""
     # A child process: the template registers Hypothesis profiles on import.
     probe = (
         "import runpy, sys; hook = runpy.run_path(sys.argv[1])['pytest_bdd_apply_tag'];"
@@ -1821,6 +1838,7 @@ def test_conftest_accepts_scenario_ids():
 
 
 def test_requirements_page_points_to_use_cases():
+    """use-case-requirements: "The scaffolded page has one pointer", "The architecture index page cites a use case id"."""
     page = _text(DOCS_ROOT / "pages/requirements/index.adoc")
     assert not re.search(r"\bFR-", page) and ".Main flow" not in page and "Actor::" not in page
     assert "== Non-functional requirements" in page and "== Related" in page
@@ -1838,9 +1856,18 @@ COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth
      "openspec/changes-README.md.tmpl"],
 )
 def test_no_template_makes_the_copy_the_truth(rel):
+    """use-case-requirements: "An agent reads which text wins"."""
     text = " ".join(_text(TPL / rel).split())
     assert not COPY_IS_TRUTH.search(text)
     assert "use cases in `architecture/use-cases/`" in text and "use-cases.csv" in text
+
+
+@pytest.mark.parametrize("rel", ["references/agentic-setup.md", "references/modernizing-existing-projects.md"])
+def test_no_reference_makes_the_copy_the_truth(rel):
+    """use-case-requirements: "An agent reads which text wins" (#836)."""
+    text = " ".join(_text(ROOT / "skills/project-setup" / rel).split())
+    assert not re.search(r"the specs win|`openspec/specs/` \(kept truth\)", text)
+    assert "`architecture/use-cases/`" in text
 
 
 @needs_bash

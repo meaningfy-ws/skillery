@@ -166,6 +166,7 @@ def test_registry_error_stops_before_any_check(tmp_path):
 # Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
 # Re-taken in stage 1 (delivery D-1): the synthetic trees have no facets.yaml, so the advisory SK-1 note is added.
 # Re-taken for #574: `workflow_schema` reports a tree with no default workflow file; the clean tree has one.
+# Re-taken for #641: that file loads nothing, so `workflow_refs_resolve` has no exempt row.
 SK1_NOTE = "(assist) description_caps: 1 exempt: bundles.yaml (absent: sum not computed)\n"
 FAILING_SNAPSHOT = (
     "FAIL — 6 problem(s):\n"
@@ -185,8 +186,6 @@ CLEAN_SNAPSHOT = (
     "OK — repository self-consistent.\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
-    "(assist) workflow_refs_resolve: 1 exempt: skills/guardrails/assets/workflows/w.workflow.json "
-    "(invalid: bundle_gates reports it)\n"
     + SK1_NOTE
 )
 

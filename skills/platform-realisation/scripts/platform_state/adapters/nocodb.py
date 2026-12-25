@@ -309,17 +309,21 @@ def _retyped(old: Mapping, new: Mapping) -> bool:
 def _removals(state: Mapping, wanted: Mapping) -> set[str]:
     """Every object a load removes, as `<kind>/<logical name>` (D-7 rule 4); a view of another type is replaced.
 
-    A column of another type is refused, also when named: what becomes of its data is not proven.
+    A column of another type, a removed table (also with its base) and a removed link are refused, also
+    when named: what becomes of the data is not proven.
     """
     found = [("base", base) for base in state.keys() - wanted.keys()]
     retyped = []
+    unproven = [f"the table {base}/{name}" for base, held in state.items()
+                for name in held["tables"].keys() - wanted.get(base, {}).keys()]
     for base in state.keys() & wanted.keys():
         tables, files = state[base]["tables"], wanted[base]
-        found += [("table", base, name) for name in tables.keys() - files.keys()]
         for name in tables.keys() & files.keys():
             for column in tables[name]["columns"]:
                 new = _by_title(files[name]["columns"], column["title"])
-                if new is None:
+                if new is None and "link" in column:
+                    unproven.append(f"the link {base}/{name}/{column['title']}")
+                elif new is None:
                     found.append(("field", base, name, column["title"]))
                 elif _retyped(column, new):
                     retyped.append(f"{base}/{name}/{column['title']}")
@@ -331,6 +335,11 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
         raise Refused(
             f"the tool cannot change the type of the column {', '.join(sorted(retyped))}, it could lose the "
             "column's data: change it on screen, then capture"
+        )
+    if unproven:
+        raise Refused(
+            f"the tool cannot remove {', '.join(sorted(unproven))}, it could lose data: "
+            "remove it on screen, then capture"
         )
     # The text is split on "/" again to remove: with one in a name it would reach another object.
     if unclear := sorted(f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])):
@@ -385,30 +394,16 @@ class _Load:
         self.applied: list[str] = []
 
     def remove(self, removals: AbstractSet[str]) -> None:
-        def depth(item: str) -> tuple[int, str]:
-            # Links go before their tables: a table deleted first leaves the other side behind as text.
-            return ("view", "field", "table", "base").index(item.split("/")[0]), item
-
-        gone: set[str] = set()
-        for item in sorted(removals, key=depth):
+        for item in sorted(removals, reverse=True):  # a view goes before the columns it shows
             kind, base, *rest = item.split("/")
             if kind == "base":
                 self.client.meta("DELETE", f"bases/{self.state[base]['id']}")
             else:
                 table = self.state[base]["tables"][rest[0]]
-                if kind == "table":
-                    self.client.meta("DELETE", f"tables/{table['id']}")
-                elif kind == "view":
+                if kind == "view":
                     self.client.meta("DELETE", f"views/{table['views'][rest[1]]['id']}")
                 else:
-                    column = _by_title(table["columns"], rest[1])
-                    ident = table["ids"][rest[1]]
-                    if ident not in gone:
-                        self.client.meta("DELETE", f"columns/{ident}")
-                        gone.add(ident)
-                        if "link" in column:  # deleting one side of a link deletes both
-                            link = column["link"]
-                            gone.add(self.state[base]["tables"][link["to"]]["ids"][link["other"]])
+                    self.client.meta("DELETE", f"columns/{table['ids'][rest[1]]}")
             self.applied.append(f"removed {item}")
 
     def add_options(self) -> None:

@@ -251,7 +251,7 @@ profile-tests: ## The 15 slowest unit and feature tests, by phase
 
 # Never in a gate: the adversarial tester runs it, and its survivors are read, not counted.
 mutate-changed: ## Surviving mutants on the lines changed between BASE (default develop) and HEAD
-	@ uv run --with fermut==$(FERMUT_VERSION) python -m tests.mutate_changed $(BASE) $(HEAD)
+	@ uv run --with fermut==$(FERMUT_VERSION) python -m tests.mutate_changed '$(subst ','\'',$(BASE))' '$(subst ','\'',$(HEAD))'
 
 # Never in a gate either: an optional step of the adversarial tester.
 beartype-tests: ## Unit and feature tests with the package's type hints checked at run time (beartype)
@@ -424,8 +424,9 @@ check-profile: ## Check that the enforced checks are in CHECKS and the config fl
 SETUP_MANIFEST_URL ?= https://raw.githubusercontent.com/meaningfy-ws/skillery/releases/quality/setup-manifest.json
 
 check-setup: ## Report drift from the current scaffold (FAN=1 fan figures, RUBRIC=1 gap rubric); not a gate
-	@ tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
-	curl -fsSL "$(SETUP_MANIFEST_URL)" -o "$$tmp" || { echo "$(ICON_ERROR) cannot download $(SETUP_MANIFEST_URL)"; exit 2; }; \
+	@ url='$(subst ','\'',$(SETUP_MANIFEST_URL))'; tmp=$$(mktemp) && trap 'rm -f "$$tmp"' EXIT; \
+	curl -fsSL --connect-timeout 10 --max-time 60 "$$url" -o "$$tmp" \
+	  || { echo "$(ICON_ERROR) cannot download $$url"; exit 2; }; \
 	python3 scripts/quality/check_setup.py "$$tmp" . $(if $(FAN),--fan) $(if $(RUBRIC),--rubric)
 
 # --skip-agents-md leaves AGENTS.md and CLAUDE.md untouched.

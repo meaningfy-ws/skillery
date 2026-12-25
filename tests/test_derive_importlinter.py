@@ -469,6 +469,14 @@ def test_check_names_the_layer_folders_without_a_row(tmp_path, extra, folders, l
     assert run(tmp_path, table_of(rows), rendered) == (0, "", rendered)
 
 
+def test_check_names_no_folder_that_holds_only_bytecode(tmp_path):
+    """git removes the sources of a moved layer and leaves its ignored __pycache__."""
+    rows = [row("C-1", "present", "shop.orders")]
+    rendered = derive.render(rows, "shop").encode()
+    (tmp_path / "shop/services/__pycache__").mkdir(parents=True)
+    assert run(tmp_path, table_of(rows), rendered, "--check") == (0, "", rendered)
+
+
 def test_check_names_no_folder_beside_a_hand_written_file(tmp_path):
     (tmp_path / "shop/domain").mkdir(parents=True)
     assert run(tmp_path, NO_KEPT, HAND_TEXT, "--check") == (0, "", HAND_TEXT)

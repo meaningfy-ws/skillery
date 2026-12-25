@@ -190,9 +190,11 @@ def write(path: Path, data: bytes) -> None:
 
 
 def unlisted_folders(rows: list[dict], package: Path) -> list[str]:
-    """The layer folders that exist in the root package and are no row's package."""
+    """The layer folders that exist in the root package, more than leftover bytecode, and are no row's package."""
     listed = {row["package"] for row in rows}
-    names = [f"{package.name}.{folder}" for folder in ROOT_FOLDERS if (package / folder).is_dir()]
+    folders = [package / name for name in ROOT_FOLDERS if (package / name).is_dir()]
+    names = [f"{package.name}.{folder.name}" for folder in folders
+             if [entry.name for entry in folder.iterdir()] != ["__pycache__"]]
     return [name for name in names if name not in listed]
 
 

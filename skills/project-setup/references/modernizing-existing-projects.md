@@ -23,7 +23,8 @@ finding reads as a constraint.
 3. The spine; the modernization is then a change.
 4. Agent files: a symlink becomes a regular file, repo content merges into `AGENTS.md`, `CLAUDE.md`
    becomes the pointer, the standard stays global. `.claude/memory/epics/` moves to
-   `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.
+   `openspec/changes/` (in flight), `architecture/use-cases/` (use cases), `openspec/specs/` (other
+   specs), `config.yaml`'s `context:`.
 5. pyproject normalization, Poetry → uv.
 6. Ruff replaces the old linters (lint debt in its own commits); add strict mypy by ratchet (`assets/templates/root/mypy-ratchet.ini`).
 7. Tests into tiers with the marker hook and the coverage gate.
