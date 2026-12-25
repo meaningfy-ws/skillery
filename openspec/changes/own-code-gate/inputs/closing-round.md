@@ -6,6 +6,10 @@ answers, delivery asks only a scope change or a breaking change to a public inte
 **Answered on 2026-12-25.** The owner: "Accept all as recommended". Q1 A, Q2 A, Q3 A, Q4 A, Q5 A,
 Q6 A, Q7 A. Q5 rewrote DEC-5 in `proposal.md`; the PLAN was gated again (run 2, 9.2/10, pass).
 
+**Re-shaped on 2026-12-25, after the answers.** The owner asked for a smaller EPIC: mypy and the
+guard's entry-by-entry rule left it. The text below is kept as asked and answered. No longer
+applying: Q6, items 3 and 4 of Q7, and the figures 4 stages, 13 tasks and 32,196 bytes.
+
 State: the PLAN has 4 stages and 13 tasks. Gate run 1 scored 8.7/10 with four gaps; the gap check
 found 4 of 4 closed (`evidence/clarity-gate.md`). No gate gap is open, so the round has no question
 on gaps. The merge policy is named by rule P-0009 (merge on local gates, admin merge), so the round

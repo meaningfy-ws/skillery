@@ -32,3 +32,13 @@ listed. Noted, not a gap: a pull request opened after the check of task 1.1 and 
 can still conflict; that is RISK-1 as accepted, and its author rebases.
 
 run 2, 2026-12-25, 9.2/10, pass
+
+Run 3, a fresh run of the whole PLAN by the same reader, after the re-shape that the owner asked for
+("reshape and replan please"): DEC-2 without mypy, DEC-4 and DEC-8 without the guard's new rule. The
+PLAN now has 3 stages and 9 tasks, 6 decisions, 9 error-matrix rows, 6 scenarios and 2 manual ones.
+Before the run the PLAN was attacked inline; one fix: D-2 speaks of the added keys, because the
+template's own keys hold wildcards. Criteria: actionability 9.5, specificity 9, consistency 9.5,
+structure 9.5, disambiguation 9, reference clarity 9.5. All 14 items hold; item 10's invariants
+clause holds: both rows name kind, home, the six write paths and a test per path. No gap listed.
+
+run 3, 2026-12-25, 9.3/10, pass

@@ -3,8 +3,8 @@
 ### Requirement: The quality folder's tool tests run locally and skip in CI
 Tests of `quality/` that need Semgrep, ls-lint or checkmake SHALL run in the local `make validate`
 when the tool is installed and SHALL skip with a message naming the missing tool otherwise;
-skillery's CI SHALL install none of them. Skillery SHALL NOT run Semgrep, the import contracts or a
-coverage gate on its own code (`own-code-gate` DEC-2).
+skillery's CI SHALL install none of them. Skillery SHALL NOT run mypy, Semgrep, the import contracts
+or a coverage gate on its own code (`own-code-gate` DEC-2).
 
 #### Scenario: CI without Semgrep
 - **WHEN** the CI job runs the test suite without Semgrep installed
@@ -12,13 +12,13 @@ coverage gate on its own code (`own-code-gate` DEC-2).
 
 ## ADDED Requirements
 
-### Requirement: Skillery holds its own Python to the shipped checks
-`make validate` SHALL run `make check-own-code`, which runs `ruff check`, `ruff format --check` and
-strict `mypy` on `tools/`, `skills/` and `tests/`, then the integrity guard with `--settings`.
-Skillery's CI SHALL run the same target without failing the job (ADR-0021).
+### Requirement: Skillery holds its own Python to the shipped lint and format checks
+`make validate` SHALL run `make check-own-code`, which runs `ruff check` and `ruff format --check`
+on `tools/`, `skills/` and `tests/`, then the integrity guard with `--settings`. Skillery's CI SHALL
+run the same target without failing the job (ADR-0021).
 
 #### Scenario: A new finding in a clean file
-- **WHEN** a file outside the lists gains a comparison with a magic value
+- **WHEN** a file outside the list gains a comparison with a magic value
 - **THEN** `make validate` fails, naming the file, the line and `PLR2004`
 
 #### Scenario: An unformatted file
@@ -29,14 +29,14 @@ Skillery's CI SHALL run the same target without failing the job (ADR-0021).
 - **WHEN** `make check-own-code` fails in the CI job
 - **THEN** the step is red and the job is green
 
-### Requirement: Skillery's settings are the scaffold's templates
-The root `ruff.toml` and `mypy.ini` SHALL be the scaffold's rendered templates, differing only in
-the keys that `own-code-gate` D-1 lists, and a test SHALL fail on any other difference. A file that
-fails a rule SHALL be listed for that rule under its own path or module, never under a wildcard or
-a folder, and every list key SHALL name a tracked file.
+### Requirement: Skillery's Ruff settings are the scaffold's template
+The root `ruff.toml` SHALL be the scaffold's rendered template, differing only in the keys that
+`own-code-gate` D-1 lists, and a test SHALL fail on any other difference. A file that fails a rule
+SHALL be listed for that rule under its own path, never under a wildcard or a folder, and every
+list key SHALL name a tracked file.
 
-#### Scenario: A setting looser than the template
-- **WHEN** the root `mypy.ini` sets `strict = False`
+#### Scenario: A setting other than the template's
+- **WHEN** the root `ruff.toml` sets `line-length = 120`
 - **THEN** the settings test fails, naming the key
 
 #### Scenario: A key for a file that is gone
