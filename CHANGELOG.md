@@ -218,6 +218,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   postponed item goes (#999).
 - `implementer`: it adds the scenarios its brief names to the `.feature` files, and refuses only to
   change an existing one. It refused every `.feature` edit before, against the brief rule (#700).
+- `project-setup`: `make check-setup` reads a pin of `1.4` as `1.4.0`, refuses an unknown flag, says when
+  the profile check crashed instead of showing its traceback as a finding, and leaves no `__pycache__`.
+  The download stops after a minute and nothing in its address is run by the shell. An existing project
+  copies `check_setup.py` and the `check-setup` recipe of the `Makefile` template (#814).
+- `project-setup`: `make mutate-changed` ends with one line and exit 2 on a `fermut` report it cannot
+  read, names the files of a layer whose test folder holds no test as untested, and never reads `BASE` or
+  `HEAD` as an option or runs it in the shell. An existing project copies `tests/changed.py` and
+  `tests/mutate_changed.py` together, and the `mutate-changed` recipe (#844).
+- `project-setup`, `spec-stewardship`: the texts on what wins over the agent memory, and on where a new
+  use case and its Purpose are written, name `architecture/use-cases/`, not the copy under
+  `openspec/specs/`. `project_specs.py` works as before in fewer lines; `make check-setup` names it until
+  you copy it (#836).
+- For contributors: the workflow check of `make lint` refuses a `loads` entry such as `/x` or `x//y`, and
+  no longer accepts `None` for a phase without an id. One malformed initiative in the roadmap no longer
+  stops the check of the others (#641).
 
 ## [5.3.0] - 2026-12-25
 
