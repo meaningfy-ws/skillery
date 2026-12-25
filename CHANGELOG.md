@@ -26,6 +26,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-planning`, `clarity-gate`: plans should read more easily. A decision states its choice first and
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
+- For contributors: when you fix a skill or agent that behaved wrongly in a run, you now commit the
+  prompt that failed as a test case. A person starts it; it never runs on every change (#920).
 - `project-setup`: a library no longer gets the `infra/` folder unless you pass the new `--infra` flag.
 
 ### Fixed
