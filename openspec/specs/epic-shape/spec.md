@@ -367,29 +367,30 @@ rely on a globally installed `openspec` (initiative-flow DEC-12).
 - **THEN** the pinned CLI rejects it and the planner moves SHALL into the first sentence before the gate
 
 ### Requirement: A change has a size budget by appetite
-`proposal.md`, `design.md` and `tasks.md` of an active change SHALL together stay within a budget read
+`proposal.md`, `design.md` and `tasks.md` of an active change SHOULD together stay within a budget read
 from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 KB, `LARGE` 32 KB,
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
-budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`.
+budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`. The budget is a strong
+recommendation (rule P-0018): a change over it SHALL say why in its `evidence/decisions-log.md`.
 
 #### Scenario: Files that do not count
 - **WHEN** a change holds large files under `inputs/`, `evidence/` and `specs/`
 - **THEN** they do not count against its budget
 
-### Requirement: The budget check reads the appetite and fails lint
+### Requirement: The budget check reads the appetite and notes an overrun
 The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
-first paragraph under `## Appetite`. A change MAY exceed its budget by up to 20% (rule P-0018).
-`make lint` SHALL fail on an active change more than 20% over budget or with an
+first paragraph under `## Appetite`. `make lint` SHALL print a note for an active change over its
+budget, at every appetite, and SHALL NOT fail on it. It SHALL fail on an
 unparseable appetite, and no exempt list SHALL exist.
 
 #### Scenario: A MEDIUM change over budget
 - **WHEN** an active `MEDIUM` change has 27 KB in `proposal.md`, `design.md` and `tasks.md` together
-- **THEN** `make lint` fails and names the change, its appetite and the 22 KB budget
+- **THEN** `make lint` passes, with a note that names the change, its appetite and the 22 KB budget
 
-#### Scenario: A MEDIUM change within the 20% tolerance
-- **WHEN** an active `MEDIUM` change has 26 KB in `proposal.md`, `design.md` and `tasks.md` together
-- **THEN** `make lint` passes the budget check
+#### Scenario: A MEDIUM change within its budget
+- **WHEN** an active `MEDIUM` change has 21 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **THEN** `make lint` prints no note about its size
 
 #### Scenario: An archived change over budget
 - **WHEN** an archived change has a `design.md` of 20 KB
@@ -454,7 +455,7 @@ in the change.
 
 #### Scenario: An over-budget change
 - **WHEN** an active `LARGE` change holds 39 KB in `proposal.md`, `design.md` and `tasks.md`
-- **THEN** `make lint` fails naming the change and the 32 KB budget
+- **THEN** `make lint` passes, with a note naming the change and the 32 KB budget
 
 #### Scenario: A banner in a comment
 - **WHEN** `proposal.md` opens with `<!-- STATUS 2026-12-16: DEFERRED -->`

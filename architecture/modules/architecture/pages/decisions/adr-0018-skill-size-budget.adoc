@@ -17,4 +17,4 @@ ____
 
 Templates, assets and scripts are outside the budget. A skill that needs more records a justified exception. A body-only budget was rejected.
 
-Since 2026-12-25 the budget is an orientation, by the owner's decision: the lint notes a skill over it and does not fail.
+The budget is a must, with minor exceptions each recorded with its reason: the lint fails a skill over it. The owner confirmed this on 2026-12-25.

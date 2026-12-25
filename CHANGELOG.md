@@ -21,8 +21,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   merge its proposal yourself; the Orca bot merges only a gated plan.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
-- The 24 KB prose budget of a skill is an orientation: `make lint` and `make validate` print a note
-  for a skill over it and no longer fail.
+- The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a
+  strong recommendation: stay within it, and say why in the decisions log when you do not. `make lint`
+  prints a note for a change over its budget and no longer fails; the 20% allowance is gone.
+- The 24 KB prose budget of a skill stays a must: `make lint` fails a skill over it unless
+  `skill-budget.yaml` lists it.
 - `epic-planning`, `clarity-gate`: plans should read more easily. A decision states its choice first and
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
