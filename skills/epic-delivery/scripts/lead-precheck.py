@@ -173,13 +173,14 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
             if run(["git", "-C", path, "status", "--porcelain"]).strip():
                 reasons.setdefault(id_, set()).add("dirty")
             claim = run_json([sys.executable, claim_script, "--worktree", path, "show", "--json"])
-            if claim and claim_is_live(claim, claim_script):
+            if claim and claim_is_live(claim, claim_script, path):
                 reasons.setdefault(id_, set()).add("claim")
     return reasons
 
 
-def claim_is_live(claim: dict, claim_script: str | None = None) -> bool:
-    """Unreleased, and on this host its pid runs; no pid or another host reads live.
+def claim_is_live(claim: dict, claim_script: str | None = None, worktree: str | None = None) -> bool:
+    """Unreleased, and on this host its pid runs or, by the claim script, an agent is at work on it
+    (a lead ends its turn while its workers run, #741); no pid or another host reads live.
 
     On Windows `os.kill(pid, 0)` would send Ctrl+C, so the claim script's own check decides."""
     if WINDOWS:
@@ -189,19 +190,27 @@ def claim_is_live(claim: dict, claim_script: str | None = None) -> bool:
     try:
         os.kill(claim["pid"], 0)
     except ProcessLookupError:
-        return False
+        wc = _load_claim_script(claim_script)
+        # an older claim script has no such check: the pid alone decides
+        return hasattr(wc, "agent_at_work") and wc.agent_at_work(wc.Claim(**claim), worktree)
     except OSError:
         return True
     return True
+
+
+def _load_claim_script(claim_script: str | None):
+    sys.dont_write_bytecode = True  # as in load_derive
+    spec = importlib.util.spec_from_file_location("worktree_claim_script", claim_script)
+    wc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wc)
+    return wc
 
 
 def _windows_claim_is_live(claim: dict, claim_script: str | None) -> bool:
     if claim.get("host") != socket.gethostname() or not isinstance(claim.get("pid"), int):
         return True
     try:
-        spec = importlib.util.spec_from_file_location("worktree_claim_script", claim_script)
-        wc = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(wc)
+        wc = _load_claim_script(claim_script)
         return wc.claim_live(wc.Claim(**claim))
     except Exception as exc:  # an older claim script without the Windows check, or none
         raise Failure(f"the claim script cannot judge a claim on Windows: {exc}") from exc

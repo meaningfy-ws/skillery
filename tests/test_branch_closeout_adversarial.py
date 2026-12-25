@@ -304,6 +304,18 @@ def test_a_dead_holder_over_a_clean_tree_does_not_block(repo):
     assert r.returncode == 0, r.stderr
 
 
+def test_the_callers_own_claim_of_an_earlier_turn_does_not_block(repo, monkeypatch):
+    """The same session under a new pid; the recorded pid still runs, so only the session tells them apart."""
+    write_claim(repo, "x", pid=os.getpid(), session="s1")
+    monkeypatch.chdir(repo)
+    monkeypatch.delenv("WORKTREE_CLAIM_PID", raising=False)
+    monkeypatch.setenv("ORCA_HOOK_AGENT_PID", str(os.getpid() + 7))
+    monkeypatch.setenv("ORCA_AGENT_SESSION_ID", "s2")
+    assert co.main(["x", "--dry-run"]) == 1
+    monkeypatch.setenv("ORCA_AGENT_SESSION_ID", "s1")
+    assert co.main(["x", "--dry-run"]) == 0
+
+
 def _state(claim_host: str):
     state = RepoState(worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
                       local_branches={"feature/x"}, archived_ids={"x"})

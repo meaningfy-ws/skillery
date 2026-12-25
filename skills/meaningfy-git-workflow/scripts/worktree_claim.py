@@ -6,6 +6,10 @@
 without the lock and has no side effect. Exit codes: 0 done, 1 refused (one line naming the holder),
 2 environment failure (not a repository, lock not granted in 10 s). Standard library only.
 
+A claim records its session's id where the runtime gives one: the process of a session may end between
+turns and be resumed under another pid. A claim whose pid is dead still lives while a `claude` process
+of its session, or one working in its worktree, runs on this host (read from `/proc`, so Linux only).
+
 On Windows the lock is `msvcrt.locking`, the process facts come from the Win32 API, and a claim also
 records its process's start time (`started`): a pid reused by a later process is then neither the
 holder nor alive. A process that cannot be read counts as alive.
@@ -15,6 +19,7 @@ import argparse
 import getpass
 import json
 import os
+import re
 import socket
 import subprocess
 import sys
@@ -51,6 +56,7 @@ class Claim:
     time: float
     task: Optional[str] = None
     started: Optional[int] = None  # Windows only: the process creation time, in 100 ns ticks
+    session: Optional[str] = None  # the runtime's session id, which outlives the pid
 
 
 # --- pids ----------------------------------------------------------------------------------------
@@ -204,6 +210,56 @@ def caller_pid() -> Optional[int]:
     return None
 
 
+# --- sessions -------------------------------------------------------------------------------------
+
+SESSION_VARS = ("ORCA_AGENT_SESSION_ID", "CLAUDE_CODE_SESSION_ID")
+
+
+def caller_session() -> Optional[str]:
+    """The caller's session id; none under `WORKTREE_CLAIM_PID`, which replaces the whole identity."""
+    if os.environ.get("WORKTREE_CLAIM_PID"):
+        return None
+    return next((os.environ[v] for v in SESSION_VARS if os.environ.get(v)), None)
+
+
+def _checkout(path: Path) -> Optional[Path]:
+    """The root of the git checkout around `path`; None when the folder is gone or in no checkout."""
+    if not path.is_dir():
+        return None
+    return next((p for p in (path, *path.parents) if (p / ".git").exists()), None)
+
+
+def _own_processes() -> set[int]:
+    """This process and its ancestors: the asking session is not a worker of the claim it asks about."""
+    pids, pid = set(), os.getpid()
+    while pid > 1 and pid not in pids:
+        pids.add(pid)
+        parent = _proc_field(pid, "PPid")
+        pid = int(parent) if parent and parent.isdigit() else 0
+    return pids
+
+
+def agent_at_work(claim: Claim, worktree) -> bool:
+    """Whether another `claude` process on this host is of the claim's session, or works in `worktree`
+    or in one of its task worktrees (`<worktree>--t<n>-<m>`). False without `/proc`."""
+    root = _checkout(Path(worktree).resolve())
+    own = _own_processes()
+    of_session = {f"{v}={claim.session}".encode() for v in SESSION_VARS} if claim.session else set()
+    for entry in Path("/proc").glob("[0-9]*"):
+        pid = int(entry.name)
+        if pid in own or not _is_claude(pid):
+            continue
+        try:
+            if of_session & set((entry / "environ").read_bytes().split(b"\0")):
+                return True
+            at = _checkout(Path(os.readlink(entry / "cwd")))
+        except OSError:  # it ended, or it is another user's
+            continue
+        if root and at and (at == root or re.fullmatch(re.escape(str(root)) + r"--t\d+-\d+", str(at))):
+            return True
+    return False
+
+
 # --- the decision ---------------------------------------------------------------------------------
 
 def is_live(claim: Claim, host: str, alive: Callable[[int], bool]) -> bool:
@@ -227,6 +283,7 @@ def decide(
     dirty: bool,
     alive: Callable[[int], bool] = pid_alive,
     caller_started: Optional[int] = None,
+    caller_session: Optional[str] = None,
 ) -> tuple[bool, str]:
     """Whether `take` succeeds, and why not. Pure: the facts are arguments.
 
@@ -235,6 +292,8 @@ def decide(
         return True, "free"
     if caller_pid is not None and existing.pid == caller_pid and existing.started in (None, caller_started):
         return True, "own"
+    if caller_session is not None and existing.session == caller_session:
+        return True, "own, in a later turn"
     if is_live(existing, host, alive):
         return False, f"held by {existing.holder} ({existing.kind})"
     strict = kind in STRICT_KINDS or existing.kind in STRICT_KINDS
@@ -274,7 +333,8 @@ def _parse(path: Path) -> Optional[Claim]:
         d = json.loads(text)
         pid, started = d.get("pid"), d.get("started")
         return Claim(str(d["kind"]), str(d["holder"]), int(pid) if pid is not None else None,
-                     str(d["host"]), float(d["time"]), d.get("task"), int(started) if started is not None else None)
+                     str(d["host"]), float(d["time"]), d.get("task"), int(started) if started is not None else None,
+                     d.get("session"))
     except (ValueError, KeyError, TypeError, AttributeError, RecursionError):  # Python 3.11 raises RecursionError on "[" * 5000
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
 
@@ -285,11 +345,8 @@ def read_claim(worktree) -> Optional[Claim]:
 
 
 def _as_dict(claim: Claim) -> dict:
-    """The claim's fields; `started` only when recorded, so a claim written off Windows is unchanged."""
-    d = asdict(claim)
-    if d["started"] is None:
-        del d["started"]
-    return d
+    """The claim's fields; `started` and `session` only when recorded, so other claims are unchanged."""
+    return {k: v for k, v in asdict(claim).items() if v is not None or k not in ("started", "session")}
 
 
 def _write(path: Path, claim: Claim) -> None:
@@ -343,7 +400,7 @@ def take(worktree: Path, kind: str, holder: Optional[str], task: Optional[str]) 
     gdir = git_dir(worktree)
     holder = holder or default_holder(kind)
     host = socket.gethostname()
-    pid = caller_pid()
+    pid, session = caller_pid(), caller_session()
     started = None
     if WINDOWS and pid is not None:
         alive, started = _win_process(pid)
@@ -353,16 +410,17 @@ def take(worktree: Path, kind: str, holder: Optional[str], task: Optional[str]) 
         existing = _parse(gdir / "claim")
         ok, why = decide(existing, caller_pid=pid, holder=holder, kind=kind, host=host,
                          dirty=is_dirty(worktree) if existing is not None else False,
-                         alive=lambda p: pid_alive(p, existing.started), caller_started=started)
+                         alive=lambda p: pid_alive(p, existing.started) or agent_at_work(existing, worktree),
+                         caller_started=started, caller_session=session)
         if not ok:
             return 1, f"worktree claim refused: {why}"
-        _write(gdir / "claim", Claim(kind, holder, pid, host, time.time(), task, started))
+        _write(gdir / "claim", Claim(kind, holder, pid, host, time.time(), task, started, session))
     return 0, f"claimed {kind} as {holder}"
 
 
 def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, str]:
     gdir = git_dir(worktree)
-    pid = caller_pid()
+    pid, session = caller_pid(), caller_session()
     with locked(gdir):
         existing = _parse(gdir / "claim")
         if existing is None:
@@ -372,16 +430,19 @@ def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, st
         by_pid = pid is not None and existing.pid == pid and existing.started in (None, pid_started(pid))
         by_holder = (holder is not None and existing.holder == holder
                      and (existing.pid is None or not pid_alive(existing.pid, existing.started)))
-        mine = by_pid or by_holder
+        by_session = session is not None and existing.session == session
+        mine = by_pid or by_session or by_holder
         if not (force or mine):
             return 1, f"worktree claim held by {existing.holder} ({existing.kind}); release --force is a person's"
         (gdir / "claim").unlink()
     return 0, "released"
 
 
-def claim_live(claim: Claim) -> bool:
-    """`is_live` on this host with the claim's own process check (the precheck's, on Windows)."""
-    return is_live(claim, socket.gethostname(), lambda p: pid_alive(p, claim.started))
+def claim_live(claim: Claim, worktree=None) -> bool:
+    """`is_live` on this host with the claim's own process check and, given its worktree, the agents
+    at work there (the precheck's check)."""
+    return is_live(claim, socket.gethostname(), lambda p: pid_alive(p, claim.started)
+                   or (worktree is not None and agent_at_work(claim, worktree)))
 
 
 def show(worktree: Path, as_json: bool) -> str:

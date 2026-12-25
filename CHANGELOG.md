@@ -27,6 +27,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
 
+### Fixed
+
+- `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
+  also when its process was restarted in between. On Linux the claim stays live while a worker runs in
+  the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).
+
 ## [5.3.0] - 2026-12-25
 
 A business user can now go further from telling the story of an application to seeing it run: discovery
