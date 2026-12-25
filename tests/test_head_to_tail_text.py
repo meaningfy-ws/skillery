@@ -21,9 +21,10 @@ def test_what_is_out_of_scope_is_not_offered_again():
     text = _collapsed("skills/architecture/references/business-requirements-to-architecture.md")
 
     assert (
-        "## Questions to ask Ask only what no story file, record or message answers. What the person "
-        "put out of scope is settled for the product, not only for a trial: never ask it again or "
-        "offer it as an option. Where it leaves a gap, state the gap and ask how to fill it within "
+        "## Questions to ask Ask only what no story file, planned or present record row, or message "
+        "answers. What the person put out of scope holds as they said it: never add a limit they did "
+        "not state (\"for the trial\"), ask it again or offer it as an option; what they postponed "
+        "stays closed until then. Where it leaves a gap, state the gap and ask how to fill it within "
         "the scope. | Area |"
     ) in text
 
@@ -33,9 +34,10 @@ def test_a_told_topic_is_not_asked_in_the_round():
 
     assert (
         "send one message, asked and worded as `live-conversation` says, with only what neither they "
-        "nor the person's messages so far answer. First list the claims those messages give: a topic "
-        "one of them answers goes into the read-back and gets no question, nor half of one. With "
-        "\"what hurts\" told, ask only how it is done today:"
+        "nor the person's messages so far answer. Before you write the round, list for yourself the "
+        "claims those messages give and strike every question, or part of one, that a claim answers; "
+        "the claim goes into the read-back. With \"what hurts\" told, ask how it is done today but "
+        "not where it goes wrong; the other open topics stay:"
     ) in text
     assert "how it is done today; what hurts;" in text
     assert "today and what hurts" not in text
@@ -142,8 +144,8 @@ def test_the_seed_of_a_promotion_asks_nothing_already_confirmed():
     assert (
         "[the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never "
         "`prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what "
-        "you derived and nobody has read, the domain interfaces. Ask only about the derived part and "
-        "a new point; their answer fills the seed's `## Approval`."
+        "you derived and nobody has read, the domain interfaces. Ask the business user only about the "
+        "derived part and a new point; only their explicit yes fills the seed's `## Approval`."
     ) in text
     assert "read it back, then delete" not in text
     assert "all of it is confirmed" not in text

@@ -38,9 +38,10 @@ and a resume.
 
 Story, use cases, model and screens are one session. Read the project's model and use cases, then
 send one message, asked and worded as `live-conversation` says, with only what neither they nor the
-person's messages so far answer. First list the claims those messages give: a topic one of them
-answers goes into the read-back and gets no question, nor half of one. With "what hurts" told, ask
-only how it is done today:
+person's messages so far answer. Before you write the round, list for yourself the claims those
+messages give and strike every question, or part of one, that a claim answers; the claim goes into
+the read-back. With "what hurts" told, ask how it is done today but not where it goes wrong; the
+other open topics stay:
 
 | Group | Topics |
 |---|---|
@@ -136,8 +137,8 @@ rebuild the approved screens.
    prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
    [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
    `prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what you
-   derived and nobody has read, the domain interfaces. Ask only about the derived part and a new
-   point; their answer fills the seed's `## Approval`.
+   derived and nobody has read, the domain interfaces. Ask the business user only about the derived
+   part and a new point; only their explicit yes fills the seed's `## Approval`.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also

@@ -5,13 +5,13 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   Scenario: what is out of scope is not offered again
     Given a person who put something out of scope
     When requirements are elicited
-    Then it is not asked again or offered as an option, and a gap it leaves is stated
+    Then no limit is added to it, it is not asked again or offered as an option, and a gap it leaves is stated
 
   # Proved by: tests/test_head_to_tail_text.py::test_a_told_topic_is_not_asked_in_the_round
   Scenario: a told topic is not asked in the round
     Given a person who has already told one of the topics of the question round
     When discovery sends the round
-    Then that topic, or the told half of it, gets no question and is read back as a claim to confirm
+    Then that topic, or the told part of it, gets no question, is read back as a claim to confirm, and the other open topics are still asked
 
   # Proved by: tests/test_head_to_tail_text.py::test_a_confirmed_claim_is_not_asked_again_before_the_fate_question
   Scenario: a confirmed claim is not asked again before the fate question
@@ -73,7 +73,7 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   Scenario: the seed of a promotion asks nothing already confirmed
     Given a promotion whose content the person has confirmed
     When discovery has written the seed
-    Then it names the derived part as derived and asks about it and about a new point only
+    Then it names the derived part as derived, asks the business user about it and a new point only, and records approval only on an explicit yes
 
   # Proved by: tests/test_head_to_tail_text.py::test_shaping_states_a_known_check_and_does_not_ask_about_it
   Scenario: shaping states a known check and does not ask about it

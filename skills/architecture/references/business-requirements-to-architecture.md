@@ -5,9 +5,10 @@ A driver is a requirement that shapes the structure of the system. The drivers g
 
 ## Questions to ask
 
-Ask only what no story file, record or message answers. What the person put out of scope is settled
-for the product, not only for a trial: never ask it again or offer it as an option. Where it leaves
-a gap, state the gap and ask how to fill it within the scope.
+Ask only what no story file, planned or present record row, or message answers. What the person put
+out of scope holds as they said it: never add a limit they did not state ("for the trial"), ask it
+again or offer it as an option; what they postponed stays closed until then. Where it leaves a gap,
+state the gap and ask how to fill it within the scope.
 
 | Area | Ask | Driver it yields |
 |---|---|---|
@@ -31,7 +32,7 @@ a gap, state the gap and ask how to fill it within the scope.
 ## Traceability
 
 ```
-Business requirement → Driver → Architecture decision (ADR) → Specification
+Business requirement → Driver → ADR → Specification
 "Handle 10K concurrent users" → Scalability → async message queue → AsyncAPI: order-events
 ```
 
