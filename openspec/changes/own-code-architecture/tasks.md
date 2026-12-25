@@ -6,22 +6,22 @@ change's folder. Each stage ends with `make validate`.
 
 ## 1. Stage 1: the rows and their test
 
-- [ ] 1.1 Re-measure the baselines and confirm the assumptions · D-1 · D-4 · DEC-4 · small 0
+- [x] 1.1 Re-measure the baselines and confirm the assumptions · D-1 · D-4 · DEC-4 · small 0
   Files: `evidence/baseline.md`
   Steps: 1. note whether `own-code-gate` is open, merged or archived, and whether the root `ruff.toml` exists; 2. run the check of each row A-1 to A-5 of `design.md`'s Context table; 3. write each measured value and each verdict to `evidence/baseline.md`.
   Reuses: the commands in the table's "Checked by" cells.
   Keep: no row, test or page is edited. Done when: every assumption holds and the file says so; if one fails, do its "Then" cell, and on a stop the lead reports to the owner before any other task.
-- [ ] 1.2 Write the test of the rows · D-1 · DEC-4 · small 0
+- [x] 1.2 Write the test of the rows · D-1 · DEC-4 · small 0
   Files: `tests/test_code_records.py`
   Steps: 1. write `test_each_fault_is_named`, one case per fault of D-1 on a temporary tree, with the case ids `no-row`, `two-rows`, `path-gone`, `whole-root`, `no-node`, `unnamed-node`, each asserting the one line; 2. write `problems(root)`.
   Reuses: the `ROOT` and `EXAMPLES` constants as `tests/test_architecture_targets.py` writes them; `csv` of the standard library; new function, because no script may change and `check_records.py` knows no path.
   Keep: no path, id or excepted file is written in the test; the file gets no entry on `own-code-gate`'s list. Done when: the six cases pass.
-- [ ] 1.3 Write the nodes and the rows of `tools/` · D-2 · D-3 · DEC-1 · DEC-2 · small 10
+- [x] 1.3 Write the nodes and the rows of `tools/` · D-2 · D-3 · DEC-1 · DEC-2 · small 10
   Files: `EX/nodes.csv`, `EX/components.csv`
   Steps: 1. add DN-1 to DN-4; 2. read each area of C-11, C-16, C-19, C-20, C-22 and C-26 against its code; 3. add its row.
   Reuses: the audit's section 1 (`own-code-gate`, `inputs/seeds/python-audit-report.md`).
   Keep: the nine present rows byte for byte; no count in a cell. Done when: `problems(ROOT)` holds no line that names a file under `tools/`, and `make check-records` passes.
-- [ ] 1.4 Write the rows of `skills/` and the mods · D-2 · DEC-1 · small 11
+- [x] 1.4 Write the rows of `skills/` and the mods · D-2 · DEC-1 · small 11
   Files: `EX/components.csv`, `tests/test_code_records.py`
   Steps: 1. write `test_records_cover_the_code`, which asserts `problems(ROOT) == []`, and see it fail; 2. read each area of C-10, C-12 to C-15, C-17, C-18, C-21 and C-23 to C-25 against its code; 3. add its row.
   Reuses: as 1.3; `problems` of 1.2.
