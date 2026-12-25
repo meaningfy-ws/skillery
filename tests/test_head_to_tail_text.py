@@ -6,6 +6,9 @@ ROOT = Path(__file__).resolve().parent.parent
 
 DISCOVERY = "skills/product-discovery/SKILL.md"
 INDEX_PAGE = "skills/architecture/references/architecture-index-page.md"
+PAGE_TEMPLATE = (
+    "skills/project-setup/assets/templates/architecture/modules/architecture/pages/index.adoc"
+)
 
 
 def _collapsed(path):
@@ -46,3 +49,18 @@ def test_the_architecture_page_does_not_write_a_recorded_fact_again():
         "No-gos lists it, then only what no record holds yet."
     ) in text
     assert "Out of scope as a short list" not in text
+
+
+def test_a_scaffolded_architecture_page_asks_for_no_recorded_fact_again():
+    text = _collapsed(PAGE_TEMPLATE)
+
+    assert (
+        "// The use cases delivered, by id, not the purpose again; what changed from the earlier "
+        "plan, each // change linked to its decision record."
+    ) in text
+    assert (
+        "*Out of scope*: one line naming the change whose story file or No-gos lists it, then only "
+        "what no record holds yet."
+    ) in text
+    assert "what this iteration delivers" not in text
+    assert "capabilities deliberately left out" not in text

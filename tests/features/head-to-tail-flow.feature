@@ -18,3 +18,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a purpose or an out of scope list that is already recorded
     When the architecture page is written
     Then the page points to the record and does not write the fact again
+
+  # Proved by: tests/test_head_to_tail_text.py::test_a_scaffolded_architecture_page_asks_for_no_recorded_fact_again
+  Scenario: a scaffolded architecture page asks for no recorded fact again
+    Given a new project with a scaffolded architecture page
+    When the page is filled in
+    Then its prompts ask for no purpose or out of scope fact that is already recorded
