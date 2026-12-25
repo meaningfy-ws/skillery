@@ -37,3 +37,13 @@ test of `own-code-architecture` accepts a draft row beside a present one (A-5 ho
 
 Not checked by the gap check: the two commands of D-7 and D-8 were run once on this branch and
 print; no fix of a finding was tried.
+
+run 4, 2026-12-25, change check after the re-shape of DEC-1: 4 of 4 parts sound, pass
+
+Run 4, inline, read the parts the owner's re-shape changed (`inputs/qa.md`, Q9). (1) DEC-1 names one
+structural change and says what is not done and why. (2) No task creates an `exceptions` module or
+moves a class: 3.2, 3.3, 3.8, 4.5 and 6.2 are plain cleaning tasks within three files, and `N818`
+is a rename in place with an alias (D-5). (3) D-10, task 9.2 and the manual scenario name one draft
+row, for `tools/config_resolver.py`. (4) No file of the PLAN still names `exceptions.py` as a file to
+create. Nothing was added, so no new input, state or order of events arises. Not checked: whether a
+class whose `N818` rename is blocked by a printed name exists; D-5 already keeps such a file listed.

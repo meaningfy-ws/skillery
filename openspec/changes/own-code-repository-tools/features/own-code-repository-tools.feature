@@ -95,10 +95,10 @@ Feature: The repository's tools meet the house standard and behave as before
     Then its Ruff entry is deleted and its mypy section is unchanged
 
   @manual
-  Scenario: The owner reads the two component rows back
-    Given the two draft rows named in the close
-    When the owner reads them back
-    Then they are planned, and the flip runs once the change is archived
+  Scenario: The owner reads the component row back
+    Given the draft row named in the close
+    When the owner reads it back
+    Then it is planned, and the flip runs once the change is archived
 
   @manual
   Scenario: The owner decides on executable scenarios

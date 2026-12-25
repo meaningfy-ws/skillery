@@ -32,9 +32,7 @@ development
 ## Solution outline
 
 1. Every file of `tools/` leaves the gate's lists for Ruff and strict types (DEC-1).
-2. Three structural changes: `lint.py` is split into the existing `checks/` package, the exception
-   classes move to one module per package, and a file read into a dictionary is read into the
-   dataclass that already exists for it (DEC-1).
+2. One structural change: `lint.py` is split into the existing `checks/` package (DEC-1).
 3. Every test file leaves the Ruff list; assertions are split, no test is deleted (DEC-2).
 4. Each area is proven unchanged by comparing its outputs before and after, and a line with no test
    gets one before it is changed (DEC-4).
@@ -54,7 +52,6 @@ re-measured when the PLAN is derived (`inputs/qa.md`, assumptions that wait).
 | Files of `tools/` on the type list | 33 of 51 have errors | 0 |
 | Test files on the Ruff list | 134 have findings | 0 |
 | Check functions in `repo_lint/lint.py` | the file has 110 functions in 2,234 lines | none; it holds the entry point and the re-exported names |
-| Exception classes of `tools/` outside an `exceptions` module | 9 | 0 |
 | Output of `make lint` on the repository and on each lint fixture, before and after each area | recorded per pull request | same exit code, same messages |
 | Bytes written by each generator (`bundles/`, catalogue map, artefact overview, roadmap page, setup manifest) | recorded per pull request | identical |
 | Tests collected, and tests skipped | recorded per pull request | collected not lower, skipped not higher |
@@ -75,13 +72,14 @@ after. They read the sorting table and say whether the code scenarios become exe
 
 - **DEC-1** The standard has parts a check sees (Ruff, strict types) and parts it does not (models,
   logging, layers), and without a finish line the work has no end. `tools/` is finished when every
-  file has left the gate's lists and three structural changes are made: `lint.py` split into
-  `checks/`, exceptions in one module per package, existing dataclasses in place of dictionaries.
+  file has left the gate's lists and one structural change is made: `lint.py` split into `checks/`.
   Because: it removes the measured gap; it extends what exists; and CI runs these tools with only
-  `pyyaml` and `pytest`. So: a magic value becomes a named constant beside its use; a dataclass is
-  used only where one exists for that record. Not: Pydantic models, logging in place of the 24
-  `print` calls (they are the tools' output) or four layers per package; the owner chose the lighter
-  line.
+  `pyyaml` and `pytest`. So: a magic value becomes a named constant beside its use; the lists for
+  `tools/` go to zero, and so does the Ruff list for the tests (DEC-2), so that the code visibly
+  meets the rules the scaffold sets for other projects. Not: an `exceptions` module per package or
+  dataclasses in place of dictionaries; no check asks for either, the first adds five files and the
+  second found no case at planning. Not: Pydantic models, logging in place of the 24 `print` calls
+  (they are the tools' output) or four layers per package; the owner chose the lighter line.
 - **DEC-2** Three quarters of the test findings are one rule, the composite assertion, and the tests
   of the shipped scripts are what the next EPIC refactors against. All test files leave the Ruff
   list, the tests of `tools/` first. Because: one method is applied once; the change is mechanical;

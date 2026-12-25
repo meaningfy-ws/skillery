@@ -117,3 +117,28 @@ RISK-4 is a scope trap and is in the EPIC's DEC-5; the others go to the PLAN's R
 - A file that needs a new test before it can be changed safely, and whose test would not fit the
   area's pull request, stays on the list and is named in the close; it does not stop the area.
 - No second round was sent: nothing the owner must decide was left open by round 1.
+
+## Round 2 (answered, 2026-12-25): is the size justified, and what is cut?
+
+The owner asked the planner directly, verbatim: "is the size and complexity of this epic justified?
+could we make it significantly smaller with similar effect?" The planner answered that about half of
+the work buys conformity to rules that find no faults here, and offered a version of about a third
+of the size, at three costs: the lists are not emptied, the tests are not hand-cleaned, the code
+looks less uniform than the scaffold asks of other projects.
+
+The owner, verbatim: "yes, re-shape it to the smaller version but also include tehse", followed by
+the three costs quoted back, and then "leave not hing out ..".
+
+## Q9: Which re-shape does the owner want?
+- Asked because: "include these" and "leave nothing out" could mean "write the three costs down" or
+  "keep the three outcomes in scope"
+- Options: A the small EPIC, the three costs written down as accepted (the planner's
+  recommendation) · B keep the three outcomes in scope: the lists for `tools/` and the Ruff list for
+  the tests still go to zero, and only the exception modules and the dataclass change are dropped ·
+  C no re-shape
+- Answer: B
+- → DEC-1 (rewritten)
+
+What B changes: no `exceptions` module is created (five files), no class moves, and the row "a file
+parsed into a dictionary" leaves the PLAN. Everything else stands, the answers of the closing round
+included. The PLAN goes from 57 tasks to 56.

@@ -76,14 +76,14 @@ task.
   Steps: as 2.1; a line that needs a paid model or the network gets no test and is named in `EV/compare-3.md`.
   Reuses: the fakes of the existing scenario, trigger and Langfuse tests.
   Keep: no product file; no model or network call. Done when: as 2.1.
-- [ ] 3.2 Move the exceptions of `scenarios/` and clean `home.py` and `layout.py` · D-5 · DEC-1
-  Files: `tools/scenarios/exceptions.py`, `tools/scenarios/home.py`, `tools/scenarios/layout.py`
-  Steps: 1. Create the module with `HomeError`, `LoginMissing`, `LoginExpired`, `LayoutError`. 2. Import them back into their old modules by name. 3. Apply D-5.
-  Reuses: new module, because DEC-1 asks one exceptions module per package.
-  Keep: each class importable from its old module; base classes and messages. Done when: `QA` is clean and the tests pass.
+- [ ] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
+  Files: `tools/scenarios/home.py`, `tools/scenarios/layout.py`
+  Steps: apply D-5; an exception class with an `N818` finding is renamed where it is, with its old name as an alias.
+  Reuses: no new helper.
+  Keep: each exception class in its module, with its base class and messages. Done when: `QA` is clean and the tests pass.
 - [ ] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
-  Files: `tools/scenarios/approvals.py`, `tools/scenarios/compare.py`, `tools/scenarios/exceptions.py`
-  Steps: 1. Move `Refused` to the exceptions module. 2. Apply D-5.
+  Files: `tools/scenarios/approvals.py`, `tools/scenarios/compare.py`
+  Steps: apply D-5.
   Reuses: `Policy` for `compare`'s grouped arguments.
   Keep: no caller outside the module changes its call. Done when: as 3.2.
 - [ ] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
@@ -106,17 +106,12 @@ task.
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
   Keep: the `KeyError` on a missing variable; the request bodies. Done when: as 3.2.
-- [ ] 3.8 Add `tools/exceptions.py` with `PostRefused` · D-5 · D-10 · DEC-1
-  Files: `tools/exceptions.py`, `tools/langfuse_route.py`, `architecture/modules/architecture/examples/components.csv`
-  Steps: 1. Create the module with `PostRefused`; import it back into `langfuse_route.py` by name. 2. Add one `draft` row to `components.csv`: a copy of C-19 with `tools/exceptions.py` added to `package` (D-10).
-  Reuses: new module, because DEC-1 asks one per package and the single-file tools form one; the row form of `own-code-architecture` D-5.
-  Keep: `langfuse_route.PostRefused` is the same class object and still extends `SystemExit`; row C-19 itself unchanged, no `read_by` written. Done when: as 3.2, and `make check-records` passes.
-- [ ] 3.9 Clean `outcome_upload.py` and move `Refused` · D-5 · D-6 · DEC-1 · DEC-4
-  Files: `tools/outcome_upload.py`, `tools/exceptions.py`
-  Steps: 1. Move `Refused` to `tools/exceptions.py` with D-5's alias rule; import it back by name. 2. Apply D-5; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
-  Reuses: `tools/exceptions.py`; `tools/config_resolver.py`.
-  Keep: `outcome_upload.Refused` importable. Done when: as 3.2, and `grep -rnE '^class \w+\(.*(Exception|Error|SystemExit)' tools/scenarios tools/*.py` names only `exceptions.py` files.
-- [ ] 3.10 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
+- [ ] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
+  Files: `tools/outcome_upload.py`
+  Steps: apply D-5, with its `N818` row for `Refused`; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
+  Reuses: `tools/config_resolver.py`.
+  Keep: `outcome_upload.Refused` importable and defined in this file; `langfuse_route.PostRefused` still extends `SystemExit` (3.7). Done when: as 3.2.
+- [ ] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
   Files: `LISTS`, `CHANGELOG.md`
   Steps: as 1.5, into this stage's `EV/compare-<stage>.md`.
   Reuses: the lists of `own-code-gate`.
@@ -144,10 +139,10 @@ task.
   Steps: apply D-5's annotation row.
   Reuses: `CheckResult`, `Finding`.
   Keep: no runtime change. Done when: `QA` of the file is clean.
-- [ ] 4.5 Move the exceptions of `repo_lint` and clean `contract.py` · D-5 · D-6 · DEC-1
-  Files: `tools/repo_lint/exceptions.py`, `tools/repo_lint/contract.py`, `tools/repo_lint/checks/contract_checks.py`
-  Steps: 1. Create the module with `RegistryError` and `CatalogueError`; import them back. 2. Apply D-5; the date read becomes `optional("REPO_LINT_DATE")`.
-  Reuses: new module (DEC-1); `tools/config_resolver.py`.
+- [ ] 4.5 Clean `contract.py` and `contract_checks.py` · D-5 · D-6 · DEC-1
+  Files: `tools/repo_lint/contract.py`, `tools/repo_lint/checks/contract_checks.py`
+  Steps: apply D-5; the date read becomes `optional("REPO_LINT_DATE")`.
+  Reuses: `tools/config_resolver.py`.
   Keep: `contract.py` imports no lint code (`tests/test_lint_contract.py`); the JSON bytes. Done when: as 3.2.
 - [ ] 4.6 Clean `agents.py`, `plan_shape.py` and `skill_types.py` · D-5 · DEC-4
   Files: `tools/repo_lint/checks/agents.py`, `tools/repo_lint/checks/plan_shape.py`, `tools/repo_lint/checks/skill_types.py`
@@ -227,10 +222,10 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Steps: as 2.1.
   Reuses: the fixtures of `tests/test_roadmap.py`.
   Keep: no product file. Done when: as 2.1.
-- [ ] 6.2 Move `RoadmapError` and clean `derive.py` · D-5 · DEC-1 · DEC-4
-  Files: `tools/roadmap/exceptions.py`, `tools/roadmap/derive.py`
-  Steps: 1. Create the module; import the class back with a relative import. 2. Apply D-5 with its `tools/roadmap` row.
-  Reuses: new module (DEC-1); `Changes`, `Position`, `Stage`.
+- [ ] 6.2 Clean `derive.py` · D-5 · DEC-1 · DEC-4
+  Files: `tools/roadmap/derive.py`
+  Steps: apply D-5 with its `tools/roadmap` row.
+  Reuses: `Changes`, `Position`, `Stage`.
   Keep: every name `lead-precheck.py` and `portfolio/adapters/roadmap.py` use; `derive.RoadmapError`. Done when: `QA` at Python 3.10 is clean; `tests/test_lead_precheck.py` and the roadmap tests pass unchanged.
 - [ ] 6.3 Clean `cli.py`, `diagrams.py` and `page.py` · D-5 · DEC-4
   Files: `tools/roadmap/cli.py`, `tools/roadmap/diagrams.py`, `tools/roadmap/page.py`
@@ -328,9 +323,9 @@ of D-9 (`tests/fixtures/`, `tests/lint_fixtures/`, inputs of `tests/scenarios/`)
   Keep: no feature file edited. Done when: the sums are equal.
 - [ ] 9.2 Write the close and the BDD question · DEC-7 · D-9 · small 0
   Files: `EV/close.md`
-  Steps: 1. Measure the success table of `proposal.md` again. 2. List each file still listed, with rule and reason, and each stage not reached. 3. Put the count of `code` scenarios and a recommendation on executable scenarios to the owner. 4. Name the two `draft` rows of D-10 for the owner's read-back, and D-10's flip command for the archiver.
+  Steps: 1. Measure the success table of `proposal.md` again. 2. List each file still listed, with rule and reason, and each stage not reached. 3. Put the count of `code` scenarios and a recommendation on executable scenarios to the owner. 4. Name the `draft` row of D-10 for the owner's read-back, and D-10's flip command for the archiver.
   Reuses: `EV/baseline.md`, the comparison reports.
-  Keep: no step definition, no runner; no agent makes a row `planned` or runs the flip before the archive. Done when: the owner has the table, the question and the two rows to read; the acceptance demo follows `epic-delivery`.
+  Keep: no step definition, no runner; no agent makes a row `planned` or runs the flip before the archive. Done when: the owner has the table, the question and the row to read; the acceptance demo follows `epic-delivery`.
 
 ## Verification
 

@@ -4,8 +4,8 @@
 
 Spec `lint-contract` (one requirement added, `specs/lint-contract/spec.md`); specs
 `code-principles-governance` and `roadmap` are read, not changed. `own-code-gate` DEC-1, DEC-3, DEC-8
-(the settings and the lists); `own-code-architecture` DEC-1, DEC-4 (the component rows; two
-planned rows beside C-19 and C-26 of `components.csv`, D-10); rules
+(the settings and the lists); `own-code-architecture` DEC-1, DEC-4 (the component rows; one
+planned row beside C-26 of `components.csv`, D-10); rules
 P-0009, P-0013, P-0020; issues 469, 690, 691.
 
 ## Context
@@ -111,9 +111,8 @@ a test file `QA` is Ruff only (A-4); a file a task creates enters no list and pa
 | `zip` without `strict` (`B905`) | `strict=False` | `strict=True` raises where today it truncates |
 | Too complex or too long (`C901`, `PLR0912`, `PLR0915`) | extract private functions; statements keep their order | no early return that skips a message |
 | Too many arguments (`PLR0913`) | keyword-only arguments grouped in the dataclass that exists (`Deps`, `Policy`), else a private dataclass in the module | no caller outside the module changes its call |
-| Exception name `N818` | rename to `…Error`, keep the old name as an alias | not when the class name is printed: then the file stays listed for `N818` |
+| Exception name `N818` | rename to `…Error` in the module where the class is, keep the old name as an alias | not when the class name is printed: then the file stays listed for `N818`; no class moves to another module (DEC-1) |
 | Missing generic or annotation | the real type; `dict[str, object]` for parsed YAML or JSON | no `Any`, `cast` to silence, or `type: ignore` |
-| A file parsed into a dictionary whose record has a dataclass | build the dataclass at the read | none was found at planning; `contract_checks.py` reads the registry raw on purpose, to report rows the loader refuses |
 | `tools/roadmap` | syntax valid on Python 3.10, imports relative | no import of another `tools` package |
 
 ### D-6 Environment reads go through one module
@@ -196,13 +195,13 @@ last task writes each such file, rule and reason in `evidence/compare-<n>.md`, a
 them against the success measure.
 
 ### D-10 A new file directly under `tools/` gets a planned component row
-`own-code-architecture` D-2 names single files under `tools/`, so `tools/config_resolver.py` and
-`tools/exceptions.py` have no row, and its D-5 lets a present cell change only by a planned row
-that the owner reads back. The task that creates the file adds one `draft` row to
-`components.csv`: a copy of the present row (C-26 for `config_resolver.py`, C-19 for
-`exceptions.py`) with the new path added to `package`. Because: the builder may write a draft
-and may not name a reader or edit a present row. So: at the close the owner reads the two rows
-back and they become `planned` with `realised_by` `own-code-repository-tools`; once this change
+`own-code-architecture` D-2 names single files under `tools/`, so `tools/config_resolver.py`, the
+one such file this EPIC creates, has no row, and its D-5 lets a present cell change only by a
+planned row that the owner reads back. The task that creates the file adds one `draft` row to
+`components.csv`: a copy of the present row C-26 with the new path added to `package`. Because:
+the builder may write a draft
+and may not name a reader or edit a present row. So: at the close the owner reads the row
+back and it becomes `planned` with `realised_by` `own-code-repository-tools`; once this change
 folder is archived, the archiver runs
 `python skills/project-setup/assets/templates/quality/flip_records.py own-code-repository-tools architecture/modules/architecture/examples openspec/changes`.
 Trap: no agent writes `read_by` or runs `make page-read`. A new file inside `tools/scenarios`,
@@ -213,7 +212,7 @@ Trap: no agent writes `read_by` or runs `make page-read`. A new file inside `too
 Nine stages, one pull request each, in DEC-5's order: (1) baseline and area 1, (2) area 2, (3) area
 3, (4) `repo_lint` cleaned in place, (5) the split, (6) area 5, (7) tests that name `tools/`, (8)
 other tests, (9) the sorting table and the close. A code stage runs: base values (D-2), missing
-tests (D-4), cleaning with its entries deleted (D-5), exceptions module, the lists confirmed, head values. Every step is safe to
+tests (D-4), cleaning with its entries deleted (D-5), the lists confirmed, head values. Every step is safe to
 repeat: a cleaning task run twice changes nothing the second time.
 
 Worked example, area 1: `pr_trace.py` reads `os.environ["GITHUB_EVENT_PATH"]`. Task 1.3 adds
