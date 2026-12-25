@@ -1,4 +1,4 @@
 schema: meaningfy
 created: 2026-12-25
-# no spec delta: no requirement of a living spec changes (proposal.md, Capabilities)
+# no PLAN yet: the planning session removes this line and writes the spec deltas
 skip_specs: true

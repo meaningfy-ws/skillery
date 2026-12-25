@@ -1,6 +1,8 @@
-# Closing decision round: own-code-shipped-scripts (not answered yet)
+# Closing decision round: own-code-shipped-scripts (never answered; the PLAN is held)
 
-Secondary input: the round as it goes to the owner through the coordinator. The gate passed (run 1,
+Secondary input for the next derivation. The owner held the PLAN on 2026-12-25 and did not answer
+this round. Its ids `D-n`, `A-n`, `RISK-6` to `RISK-9` and its task numbers are those of the held
+PLAN, which commit 3155e8be keeps (`design.md`, `tasks.md`). The round as it was written: The gate passed (run 1,
 8.5, then 10 of 10 gaps closed), so no gap is open. The repository names its merge policy (rule
 P-0009). The PLAN adds no library: `fermut` is already pinned in `requirements-quality.txt`, and
 `uv` already runs the tools. The PLAN was derived before the three earlier EPICs are delivered, so

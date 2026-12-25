@@ -1,5 +1,7 @@
 # EPIC: Bring the scripts we ship to the house standard
 
+**Parked:** 2026-12-25. Resumes when `own-code-repository-tools` is archived.
+
 **Parents:** seed `inputs/seeds/owner-seed.md`; issue 691 (second half); `own-code-gate` DEC-6, DEC-7; answers `inputs/qa.md`
 **Starts after:** `own-code-repository-tools` archived
 **Extends:** the gate's lists of `own-code-gate` (DEC-3); the contract suite shape of `skills/project-setup/assets/templates/quality/check_port_contracts.py`; the scaffold's `tests/mutate_changed.py`
