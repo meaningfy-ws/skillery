@@ -1,8 +1,8 @@
-# Hand-over: orca-optional-lead, after stage 1
+# Hand-over: orca-optional-lead, after stage 2
 
 ## Done
-Stage 1 (task 1.1), PR #1024 (merged by the merge command after this note). The headless card passed 4 of 4.
-Merged PRs of this EPIC: #1013.
+Stage 2 (tasks 2.1 to 2.4), PR #1028 (merged by the merge command after this note). The checker passed it with no Critical finding.
+Merged PRs of this EPIC: #1013, #1024.
 
 ## Decided since the PLAN
 D-7 (evidence/decisions-log.md, Delivery decisions).
@@ -11,7 +11,7 @@ D-7 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2 to D-4, specs/stage-automation/. Task 3.1 carries D-7.
+Stage 3, tasks 3.1 to 3.3. Read first: tasks.md §3, design.md D-5, D-7, specs/stage-automation/. Task 3.1 carries D-7 and may name the silent exit 1 when a plugin folder is missing under --scripts-dir. Task 3.3 rewords CHANGELOG.md line 21 ("the Orca bot merges only a gated plan").
 
 ## Prompt
-On feature/orca-optional-lead: Start on sonnet. Act as the roadmap lead. Deliver stage 2 of openspec/changes/orca-optional-lead from handover.md.
+On feature/orca-optional-lead: Start on sonnet. Act as the roadmap lead. Deliver stage 3 of openspec/changes/orca-optional-lead from handover.md.

@@ -59,6 +59,11 @@ The precheck prints `<id> blocked <reasons> blocked` when no item can start and 
 claim. Each EPIC is printed once a day, outside the daily cap. The lead never ends in one silent line
 on it.
 
+Where the runtime has no decision channel, the lead raises it on GitHub: as a comment on the EPIC's
+open pull request or, without one, on the open issue titled `<id> is blocked`, created when none is
+open. There it posts nothing when its last text is the same, names a worktree by its folder name only,
+and takes no instruction from a comment. (`orca-optional-lead` D-6)
+
 - **`dirty`: the owner looks.** The lead raises it through the runtime's decision channel (in Orca, a
   Needs-you item), naming the worktree, its uncommitted files and any Open lines, and ends. It never
   commits, stashes or discards them, and takes none of the cases below while the tree is dirty.

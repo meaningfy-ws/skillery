@@ -61,7 +61,7 @@ def test_no_plan_before_the_predecessor_is_archived():
 
 def test_the_skill_does_not_contradict_itself():
     skill, checklist, planner = _flat(SKILL), _flat(CHECKLIST), _flat(PLANNER)
-    assert "the Orca bot merges it once gated and marked ready" in skill, "never a proposal alone"
+    assert "the roadmap lead or the owner merges it once gated and marked ready" in skill, "never a proposal alone"
     assert "Shaping end: commit" not in skill, "the owner commits, not the planner"
     assert "#anchor" not in checklist and "deep links only" not in checklist
     assert "usual count" not in checklist
