@@ -33,7 +33,7 @@ const built = (up) => [
   "CallExpression[callee.callee.name='adapter'] > ObjectExpression > :not(Property[value.type=/^(Arrow)?FunctionExpression$/])",
   ":matches(ExportNamedDeclaration:not([declaration.type='VariableDeclaration']), ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)",
   `Program:not(:has(ImportDeclaration[source.value=/^(\\.\\.\\/){${up}}adapter$/] > ImportSpecifier[imported.name='adapter'][local.name='adapter'])) > ExportNamedDeclaration`,
-].map((selector) => ban(selector, 'Write `adapter<Port>()({ ... })`.'))
+].map((selector) => ban(selector, 'Write `adapter<Port>()({ ... })`, each operation a function written inside it.'))
 const tooDeep = ban(':matches(ExportNamedDeclaration, ExportDefaultDeclaration, ExportAllDeclaration, TSExportAssignment)', 'An adapter file sits at most one folder below its domain.')
 const http = '/^(fetch|XMLHttpRequest)$/'
 const page = '/^(window|globalThis|self)$/'
