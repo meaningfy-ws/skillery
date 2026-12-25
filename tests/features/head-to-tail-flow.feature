@@ -60,3 +60,15 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a scaffold with a hand-written .importlinter
     When a components row gets a package and the layer check refuses the file
     Then its own rules go into the table and the file is derived again in the same change
+
+  # Proved by: tests/test_head_to_tail_text.py::test_the_seed_of_a_promotion_asks_nothing_already_confirmed
+  Scenario: the seed of a promotion asks nothing already confirmed
+    Given a promotion whose content the person has confirmed
+    When discovery has written the seed
+    Then it says what the seed holds and asks only about a point that is new
+
+  # Proved by: tests/test_head_to_tail_text.py::test_shaping_states_a_known_check_and_does_not_ask_about_it
+  Scenario: shaping states a known check and does not ask about it
+    Given a check or an invariant that is already known
+    When shaping interviews the person
+    Then it states it with its source and asks only about a new one

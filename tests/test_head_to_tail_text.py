@@ -120,3 +120,25 @@ def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
         "`.importlinter`: carry any rule of its own into the table, then run "
         "`make architecture-derive OVERWRITE=1` in the same change."
     ) in text
+
+
+def test_the_seed_of_a_promotion_asks_nothing_already_confirmed():
+    text = _collapsed(DISCOVERY)
+
+    assert (
+        "[the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never "
+        "`prototype/model/`. Say in the next message what the seed holds and that all of it is "
+        "confirmed; ask only about a point that is new."
+    ) in text
+    assert "read it back, then delete" not in text
+
+
+def test_shaping_states_a_known_check_and_does_not_ask_about_it():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Never ask what a seed, story file, record row or the person already answers: take it. This "
+        "holds for the interviews below too: state a known check or invariant as taken, with its "
+        "source and no question on it, never \"what is wrong or missing?\" over a list of known ones, "
+        "and ask only about a new one, by itself. Rounds"
+    ) in text

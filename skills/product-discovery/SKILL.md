@@ -132,7 +132,9 @@ rebuild the approved screens.
    `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
    prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`, never `prototype/model/`.
+   [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
+   `prototype/model/`. Say in the next message what the seed holds and that all of it is confirmed;
+   ask only about a point that is new.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
