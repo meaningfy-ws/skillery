@@ -10,7 +10,7 @@ reused across its systems, rated against a defined scale rather than judged by i
 A scored baseline would sharpen the option-framing step of discovery: an engagement could point to
 a specific score for how fragmented or reconciled a client's shared vocabulary already is, and use
 that score to decide how much of the recommendation should be modelling / ontology work (see
-xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[`docs/practice/ai-sales/services/semantic-ontology-modelling.md`])
+xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[`semantic-ontology-modelling.adoc`])
 versus other building blocks.
 
 == Current status
@@ -27,7 +27,7 @@ scoring step of its own to fall back on either.
 
 If this technique existed, it would slot into ``discovery-flow.md``'s option-framing step (see
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#4-option-framing[§4]) and
-xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.md`]'s step 4, giving the recommendation a specific score
+xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.adoc`]'s step 4, giving the recommendation a specific score
 for how fragmented a client's shared vocabulary is instead of a qualitative read.
-xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.md`] would still need it written before a scored engagement's
+xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.adoc`] would still need it written before a scored engagement's
 done-ness check could exist.

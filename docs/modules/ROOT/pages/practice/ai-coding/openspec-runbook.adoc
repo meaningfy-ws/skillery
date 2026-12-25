@@ -3,9 +3,9 @@
 *Audience:* Meaningfy developers running the EPIC-tier build loop with Claude Code.
 
 *Purpose:* the day-to-day OpenSpec workflow: how a single Epic moves from seed to archived spec.
-For the _why_ see xref:practice/ai-coding/build-lifecycle.adoc[build-lifecycle.md]; for the repo layout see
-xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.md]; for the gates see
-xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.md].
+For the _why_ see xref:practice/ai-coding/build-lifecycle.adoc[build-lifecycle.adoc]; for the repo layout see
+xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.adoc]; for the gates see
+xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.adoc].
 
 This runbook points; the authority for each step is the skill it names.
 
@@ -20,14 +20,14 @@ role's view of it.
 OpenSpec exposes the build loop as `/openspec-…` skills. skillery ships the *core profile*
 (`propose`, `explore`, `apply`, `update`, `sync`, `archive`); an expanded set (`new`, `continue`, `ff`,
 `verify`, `bulk-archive`, `onboard`) is opt-in per repo. The full table and the command→driving-skill
-map are the single source in xref:development/workflows.adoc#verb-roster[`docs/development/workflows.md`]; do not
+map are the single source in xref:development/workflows.adoc#verb-roster[`workflows.adoc`]; do not
 re-list verbs elsewhere.
 
 '''
 
 == 2. The build-tier command sequence
 
-The main per-Epic loop (see xref:development/workflows.adoc#named-meaningfy-workflow-patterns[`docs/development/workflows.md`]
+The main per-Epic loop (see xref:development/workflows.adoc#named-meaningfy-workflow-patterns[`workflows.adoc`]
 for the canonical pattern):
 
 ----
@@ -41,13 +41,13 @@ for the canonical pattern):
 ----
 
 Each verb has exactly one driving discipline; see the command→skill map in
-xref:development/workflows.adoc#command-driving-meaningfy-discipline[`docs/development/workflows.md`].
+xref:development/workflows.adoc#command-driving-meaningfy-discipline[`workflows.adoc`].
 
 *Where the delivery loop sits.* `/openspec-apply-change` is where the team works. Between the gated PLAN and
 `/openspec-archive-change`, the lead runs the PLAN stage by stage: prepare, build, challenge, decide and fix,
 check, merge, each stage one PR. After the last stage come the acceptance demo (only when the EPIC delivers or changes a use case), the docs the EPIC owes, and the archive. The
 loop is owned by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]; the people's view is
-xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.md].
+xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.adoc].
 
 '''
 
@@ -82,7 +82,7 @@ archived change.
 
 The full lifecycle (grooming the durable store, brownfield delta conventions, the orientation-index
 policy) lives in link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`]; the
-mapping of nouns to files in xref:development/epic-change-memory-mapping.adoc[`docs/development/epic-change-memory-mapping.md`].
+mapping of nouns to files in xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`].
 
 '''
 

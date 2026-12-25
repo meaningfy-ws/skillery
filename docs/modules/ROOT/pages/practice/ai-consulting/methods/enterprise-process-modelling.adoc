@@ -29,6 +29,6 @@ If this technique existed, it would sharpen ``discovery-flow.md``'s landscape-re
 steps (see link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#2-landscape--data-reading[§2]
 and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#3-gap-analysis[§3]): a process map
 gives the recommendation a specific handoff or bottleneck to point at instead of a described legacy
-constraint. xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.md`]'s step 3 would gain a named option, and
-xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.md`] would still need the technique written before a mapped
+constraint. xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.adoc`]'s step 3 would gain a named option, and
+xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.adoc`] would still need the technique written before a mapped
 engagement's done-ness check could exist.

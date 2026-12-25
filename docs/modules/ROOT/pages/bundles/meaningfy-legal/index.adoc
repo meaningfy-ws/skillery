@@ -67,7 +67,7 @@ It needs a checkout of your contract repository, and Node for its `lawyer-refusa
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 
