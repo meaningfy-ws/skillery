@@ -6,6 +6,7 @@
 
 **Parents:** <requirement, architecture or EPIC ids, on one line>
 **Starts after:** <EPIC id> archived | none
+**Extends:** <path of the existing abstraction, helper or check it extends> | new, because <reason>
 
 ## Why
 

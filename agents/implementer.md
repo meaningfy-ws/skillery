@@ -46,7 +46,7 @@ folder: `epic-delivery`, `references/team-and-briefs.md` (*Builder*).
   from the change. The rules arrive at its start under `Rules (rules-first)`, or in the brief for
   another activity; it does not load the rulebook itself.
 - **Output:** a report, one section per task for a task list: files changed, tests added and their
-  result, impact summary "none; impact is the lead's, per task", any spec divergence with a proposed
+  result, what it reused or extended (new code only where none fits, with the reason), impact summary "none; impact is the lead's, per task", any spec divergence with a proposed
   spec fix for the lead to apply, and conventions noticed for the caller to promote.
 - **Side effects:** edits source, test and step-definition files for its task or tasks; ticks each
   task's `tasks.md` checkbox once that task's tests are green. It uses the project's code-intelligence
