@@ -22,6 +22,7 @@ from pathlib import Path
 
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
+DOC_ONLY = "doc-only"
 
 
 class Unreadable(Exception):
@@ -92,21 +93,27 @@ def behind(label, path, line, have, want):
     return [f"{path}:{line}: versions: {label} {have} is behind {want}"] if have_v < want_v else []
 
 
-def expected_files(manifest, profile_key):
+def expected_files(manifest, key):
     files = manifest["files"]
-    if profile_key is not None:
-        if profile_key not in files:
-            raise Unreadable(f"quality-profile.toml:1: manifest: has no key {profile_key}")
-        if not files[profile_key]:
-            raise Unreadable(f"quality-profile.toml:1: manifest: key {profile_key} lists no files")
-        return set(files[profile_key])
-    return set.intersection(*(set(paths) for paths in files.values())) if files else set()
+    if key is not None:
+        source = "Makefile" if key == DOC_ONLY else "quality-profile.toml"
+        if key not in files:
+            raise Unreadable(f"{source}:1: manifest: has no key {key}")
+        if not files[key]:
+            raise Unreadable(f"{source}:1: manifest: key {key} lists no files")
+        return set(files[key])
+    code = [set(paths) for name, paths in files.items() if name != DOC_ONLY]
+    return set.intersection(*code) if code else set()
 
 
 def profile_key(root):
+    """The manifest key: `<archetype>/<tier>` of the profile. A doc-only repository has no profile:
+    its Makefile says `ARCHETYPE = doc-only`. None when neither says."""
     text = read_text(root / "quality-profile.toml")
     if text is None:
-        return None
+        makefile = read_text(root / "Makefile") or ""
+        _, archetype = pin_line(makefile.splitlines(), r"ARCHETYPE\s*[:?]?=\s*(\S+)")
+        return DOC_ONLY if archetype == DOC_ONLY else None
     archetype = re.search(r'^archetype\s*=\s*"([^"]*)"', text, re.MULTILINE)
     tier = re.search(r'^tier\s*=\s*"([^"]*)"', text, re.MULTILINE)
     return f"{archetype.group(1)}/{tier.group(1)}" if archetype and tier else None

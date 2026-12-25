@@ -26,9 +26,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-planning`, `clarity-gate`: plans should read more easily. A decision states its choice first and
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
+- `project-setup`: a library no longer gets the `infra/` folder unless you pass the new `--infra` flag.
 
 ### Fixed
 
+- `project-setup`: in a new documentation-only project, `make check-all` runs only checks the project
+  has, `make check-setup` compares it with the documentation-only file set, and there is no `infra/`
+  folder unless you pass `--infra`. For an existing one, run `scaffold.sh` again with
+  `--skip-existing`: it names the lines to change in your `Makefile` (#934, #935, #418).
 - `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
   also when its process was restarted in between. On Linux the claim stays live while a worker runs in
   the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).
