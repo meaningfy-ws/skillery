@@ -57,3 +57,4 @@
 2026-12-25 · Impact · `own-code-tests` does not use the new module of `tools/` · it has its own `tests/config_resolver.py`
 2026-12-25 · citations · `own-code-gate` and `own-code-architecture` read again on `develop` after their merge: no difference from the commits cited (bf504c2c, 09cbe5ec) · the owner's task of that day
 2026-12-25 · gate · change check after the answer to Q9: 5 of 5 parts sound · no key decision of the proposal changed, so no new run 1
+2026-12-26 · merge gate · for the merge of this plan's pull request the full local gate may be one merge of `develop` old; it was green on three heads with the same content (d009e4f, 5dcb88a, 84ee945), and the last merge is checked by `openspec validate --strict`, `make lint` and a diff that holds only this folder, its roadmap row and the page · the coordinator's decision under the owner's word of 2026-12-25: the full gate runs longer than the time between two merges into `develop`
