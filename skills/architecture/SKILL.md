@@ -112,4 +112,4 @@ that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 in a repo (`project-setup`), the living conceptual model and its source (`conceptual-modelling`), or
 the LinkML craft and generated artefacts (`linkml-engineering`).
 
-**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
+**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin`, `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).

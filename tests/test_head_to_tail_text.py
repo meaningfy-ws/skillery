@@ -95,10 +95,10 @@ def test_every_module_and_http_server_has_a_row():
     text = _collapsed(INDEX_PAGE)
 
     assert (
-        "**Rows.** A change plans each missing row: `components.csv`, one per module or package "
-        "directly in the product package (empty ones and `__main__.py` too, the latter with no "
-        "`package`); `contracts.csv`, one per HTTP server (no specification: `file` empty, "
-        "`guarded_by` still due)."
+        "**Rows.** A change plans each missing row. `components.csv`: list the product package's "
+        "folder, then one row per module or package in it, an empty one too. The start command "
+        "`__main__.py` is one of them: it gets its own row, with no `package`. `contracts.csv`: one "
+        "per HTTP server (no specification: `file` empty, `guarded_by` still due)."
     ) in text
 
 

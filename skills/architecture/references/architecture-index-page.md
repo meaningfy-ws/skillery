@@ -27,9 +27,9 @@ It opens with the scope and the change that made it, then, in order:
 10. **Open questions.** A list, or "none".
 11. **References.** Use case catalogue, conceptual model, libraries' pages, research.
 
-**Rows.** A change plans each missing row: `components.csv`, one per module or package directly in
-the product package (empty ones and `__main__.py` too, the latter with no `package`);
-`contracts.csv`, one per HTTP server (no specification: `file` empty, `guarded_by` still due). Once a planned or present row has a `package`, the layer check refuses a
+**Rows.** A change plans each missing row. `components.csv`: list the product package's folder, then
+one row per module or package in it, an empty one too. The start command `__main__.py` is one of
+them: it gets its own row, with no `package`. `contracts.csv`: one per HTTP server (no specification: `file` empty, `guarded_by` still due). Once a planned or present row has a `package`, the layer check refuses a
 hand-written `.importlinter`: carry any rule of its own into the table, then run
 `make architecture-derive OVERWRITE=1` in the same change.
 
