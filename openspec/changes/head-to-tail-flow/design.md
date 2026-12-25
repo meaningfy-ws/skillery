@@ -120,7 +120,8 @@ or `cap`, the two numbers are compared over the segments both walks completed.
 A failed walk gets at most one rework and one more walk, whatever the cause: a fix in the segment
 whose number rose is reworked or dropped (DEC-8), and a new break that fails the rule gets one D-9
 task. With no fix to rework and no new break, or after the second attempt, the walk is reported as
-failed with its numbers.
+failed with its numbers. The owner allowed one more of each (D-39), with
+`CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0` in D-1's environment.
 
 ### D-8 A break and what happens to it
 `evidence/breaks.md` holds one row per break: `B-<n>`, kind, segment, evidence (walk, turn, file),

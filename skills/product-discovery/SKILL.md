@@ -38,11 +38,14 @@ and a resume.
 
 Story, use cases, model and screens are one session. Read the project's model and use cases, then
 send one message, asked and worded as `live-conversation` says, with only what neither they nor the
-person's messages so far answer (a told topic, or half of one, goes into the read-back as a claim):
+person's messages so far answer. Before you write the round, list for yourself the claims those
+messages give and strike every question, or part of one, that a claim answers; the claim goes into
+the read-back. With "what hurts" told, ask how it is done today but not where it goes wrong; the
+other open topics stay:
 
 | Group | Topics |
 |---|---|
-| Story | who uses it and for what; today and what hurts; start to end; what can go wrong; what is out; how they know it works |
+| Story | who uses it and for what; how it is done today; what hurts; start to end; what can go wrong; what is out; how they know it works |
 | Use cases | who does what to reach which result; what each screen shows and lets them do |
 | Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
 | Medium, if no `prototype/` | **static** (recommended): opens in a browser; its test, installed once a screen is seen, needs Node 22.13+, packages and Chromium. **React** needs those first; for a real backend or code to keep |
@@ -132,7 +135,10 @@ rebuild the approved screens.
    `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
    prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`, never `prototype/model/`.
+   [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
+   `prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what you
+   derived and nobody has read, the domain interfaces. Ask the business user only about the derived
+   part and a new point; only their explicit yes fills the seed's `## Approval`.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also

@@ -14,7 +14,7 @@ metadata:
 # Solution architecture
 
 Architecture here is contract-first and driver-first: no diagram before the drivers and the
-contracts, no decision without a driver, one C4 question per diagram. State end states formally,
+contracts, no decision without a driver. State end states formally,
 not drawing steps, and call out wrong notation semantics.
 
 ## Quick Start
@@ -112,4 +112,4 @@ that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 in a repo (`project-setup`), the living conceptual model and its source (`conceptual-modelling`), or
 the LinkML craft and generated artefacts (`linkml-engineering`).
 
-**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
+**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns`, `bdd-gherkin`, `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
