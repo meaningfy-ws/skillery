@@ -4,6 +4,7 @@
 and the rows of `components.csv` and `nodes.csv`. Each fault is named on a temporary tree, which
 takes the tables' headers from the repository, so the test holds no second copy of the schema.
 """
+
 import csv
 from pathlib import Path
 
@@ -84,28 +85,46 @@ def test_records_cover_the_code():
     ("files", "components", "nodes", "line"),
     [
         pytest.param(
-            [SCRIPT, "tools/newthing/run.py"], [BUNDLE, HOLDER], [NODE],
-            "tools/newthing/run.py: no component row names it", id="no-row",
+            [SCRIPT, "tools/newthing/run.py"],
+            [BUNDLE, HOLDER],
+            [NODE],
+            "tools/newthing/run.py: no component row names it",
+            id="no-row",
         ),
         pytest.param(
-            [SCRIPT], [BUNDLE, HOLDER, ("C-93", "tools/thing", NODE)], [NODE],
-            "tools/thing/run.py: named by C-92 and C-93", id="two-rows",
+            [SCRIPT],
+            [BUNDLE, HOLDER, ("C-93", "tools/thing", NODE)],
+            [NODE],
+            "tools/thing/run.py: named by C-92 and C-93",
+            id="two-rows",
         ),
         pytest.param(
-            [SCRIPT], [BUNDLE, HOLDER, ("C-93", "tools/gone", NODE)], [NODE],
-            "C-93: package: tools/gone does not exist", id="path-gone",
+            [SCRIPT],
+            [BUNDLE, HOLDER, ("C-93", "tools/gone", NODE)],
+            [NODE],
+            "C-93: package: tools/gone does not exist",
+            id="path-gone",
         ),
         pytest.param(
-            [SCRIPT], [BUNDLE, HOLDER, ("C-93", "tools", NODE)], [NODE],
-            "C-93: package: tools is not inside tools/, skills/ or mods/", id="whole-root",
+            [SCRIPT],
+            [BUNDLE, HOLDER, ("C-93", "tools", NODE)],
+            [NODE],
+            "C-93: package: tools is not inside tools/, skills/ or mods/",
+            id="whole-root",
         ),
         pytest.param(
-            [SCRIPT], [BUNDLE, (HOLDER[0], HOLDER[1], "")], [],
-            "C-92: runs_on: names no node", id="no-node",
+            [SCRIPT],
+            [BUNDLE, (HOLDER[0], HOLDER[1], "")],
+            [],
+            "C-92: runs_on: names no node",
+            id="no-node",
         ),
         pytest.param(
-            [SCRIPT], [BUNDLE, HOLDER], [NODE, "DN-92"],
-            "DN-92: no component runs on it", id="unnamed-node",
+            [SCRIPT],
+            [BUNDLE, HOLDER],
+            [NODE, "DN-92"],
+            "DN-92: no component runs on it",
+            id="unnamed-node",
         ),
     ],
 )
@@ -115,8 +134,12 @@ def test_each_fault_is_named(tmp_path, files, components, nodes, line):
         (tmp_path / file).write_text("", encoding="utf-8")
     (tmp_path / "skills").mkdir()
     write_table(
-        tmp_path, "components.csv",
-        [{"id": row_id, "package": package, "runs_on": runs_on} for row_id, package, runs_on in components],
+        tmp_path,
+        "components.csv",
+        [
+            {"id": row_id, "package": package, "runs_on": runs_on}
+            for row_id, package, runs_on in components
+        ],
     )
     write_table(tmp_path, "nodes.csv", [{"id": node} for node in nodes])
 
