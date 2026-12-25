@@ -274,7 +274,7 @@ Rework: 4.3 to 4.5 (D-32), 4.6 and 4.7 (D-39). Each adds to `FEATURE` and `TEXT`
   Files: `skills/product-discovery/SKILL.md`. Keep: the other topics.
 - [x] 4.7 What is out of scope is never offered again · D-39 · B-5 · small 4
   Files: `skills/architecture/references/business-requirements-to-architecture.md`. Keep: its table.
-- [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
+- [x] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
   Files: `EV/acceptance-report.md`, `CHANGELOG.md`
   Steps: both rows side by side; each break with what fixed it or why not; the DEC-3 candidates not
   done; the low-code fixes named as proven by scenario only; the INV-3 update and delete paths as
@@ -302,7 +302,7 @@ Rework: 4.3 to 4.5 (D-32), 4.6 and 4.7 (D-39). Each adds to `FEATURE` and `TEXT`
 - [x] 4.5
 - [x] 4.6
 - [x] 4.7
-- [ ] 4.2
+- [x] 4.2
 
 ## Verification
 
