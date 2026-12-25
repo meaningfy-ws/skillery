@@ -13,7 +13,7 @@ Checks that apply to every family: how agents report and check each other, the h
 | VER | CHK-111 Output validation guardrail | `guardrails` | schema, `openspec validate --strict`, tests | before output feeds the next step | the verifier | exists |
 | VER | CHK-112 Rulebook check | `rulebook` | `rules.py check` | before handing over an output | the verifier | exists |
 | VER | CHK-113 Rulebook lint and golden check | `rulebook` | `rules.py lint`, `check --golden` | weekly review | the verifier | exists |
-| VER | CHK-114 `openspec validate --strict` and the opsx verify command | `spec-stewardship` | `openspec validate --strict` | archive | the verifier | exists |
+| VER | CHK-114 `openspec validate --strict` and the `openspec-verify-change` skill | `spec-stewardship` | `openspec validate --strict` | archive | the verifier | exists |
 | VER | CHK-117 Rulebook write-time lint refusal | `rulebook` | `rules.py add`, exit 4 | every rule write | the verifier | exists |
 | VER | CHK-122 Agent Gherkin scenarios | `bdd-gherkin` | pytest-bdd features | behavioural agent change | the verifier | exists |
 | VER | CHK-124 Lint group, frontmatter and naming | repository lint | `tools/repo_lint` | `make validate`; CI | the verifier | exists |

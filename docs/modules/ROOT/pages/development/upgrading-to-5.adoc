@@ -205,6 +205,16 @@ Passed when `+skillery-roadmap --repo .+` exits 0 and writes `roadmap.html`.
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[template], then give it the
 line `+<!-- meaningfy-template-version: 3.1.0 -->+`
 (<<what-changed-in-the-agents-md-template,what changed>>). Passed when `make check-setup` is silent.
+. *Give the documentation site its styling back.* Up to 5.3.0 the scaffold wrote
+`docs/supplemental-ui/css/site.css`, which replaces the whole default stylesheet. With a scaffold
+later than 5.3.0, run `scaffold.sh` again with `+--skip-existing+`: it adds
+`css/site-overrides.css` and `partials/head-meta.hbs`. Move your own rules from `site.css` to
+`site-overrides.css` and delete `site.css`. Passed when `make build-docs` succeeds and the site has
+its menu and page layout.
+. *Complete your CI workflow,* which running the scaffold again leaves as it was. From the
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/ci/ci.yaml.tmpl[template],
+copy into `.github/workflows/ci.yaml` the job `artefacts` and, before `make validate-spine`, the step that sets up
+Node 22. Passed when both jobs run on your pull request.
 . *Run the gates.* Changing a check or a test on purpose needs a decision on record: name the
 files you changed in a commit message, on a line with a decision id such as `D-1`. Passed when
 `make check-all` succeeds and, on the pull request, the CI job `artefacts` is green.
@@ -237,7 +247,28 @@ wherever your own instructions and documents name them:
 
 | `/opsx:sync`
 | `/openspec-sync-specs`
+
+| `/opsx:new`
+| `/openspec-new-change`
+
+| `/opsx:continue`
+| `/openspec-continue-change`
+
+| `/opsx:ff`
+| `/openspec-ff-change`
+
+| `/opsx:verify`
+| `/openspec-verify-change`
+
+| `/opsx:bulk-archive`
+| `/openspec-bulk-archive-change`
+
+| `/opsx:onboard`
+| `/openspec-onboard`
 |===
++
+The rows from `/opsx:new` on are outside the core profile: a project has them only if it chose more
+workflows than that profile.
 
 . *Shorten long requirements.* Strict validation fails a requirement whose text, up to its
 first scenario, is over 500 characters. Check the specifications and the deltas of open changes.
@@ -276,6 +307,8 @@ here too.
 . If your architecture page or ADRs are under `docs/modules/ROOT/pages/`, move your text into
 `architecture/` and delete the old pages.
 . If you have `openspec/roadmap.yaml`, do <<from-4-x,4.x step 7>>.
+. If you have `docs/supplemental-ui/css/site.css`, do <<from-4-x,4.x step 10>>. In your CI workflow,
+set up Node 22 before `make validate-spine`, as in step 11.
 . Set `+QUALITY_VERSION = v5.0.0+` and `+OPENSPEC_VERSION = 2.4.2+` in the `Makefile`,
 <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>, and bring `AGENTS.md` up to the template.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
