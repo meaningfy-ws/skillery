@@ -16,7 +16,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: 1. Write the header `path`, `line`, `class`, `proved` and LIST's output. 2. Run CHECK-1.
   Reuses: the `@manual` tags and `Proved by` comments of the feature files, through LIST.
   Keep: no line edited by hand. Done when: CHECK-1 prints nothing.
-- [ ] 1.3 Sort the scenarios of `tests/features/agents/` · D-2 · DEC-1 · small 0
+- [x] 1.3 Sort the scenarios of `tests/features/agents/` · D-2 · DEC-1 · small 0
   Files: `EV/scenarios.tsv`
   Steps: 1. Read each feature file of the folder. 2. Replace each `?` of its lines by `agent` or `code`, by D-2. 3. Run CHECK-1.
   Reuses: `EV/scenarios.tsv` of 1.2.
