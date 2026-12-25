@@ -36,7 +36,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: 1. Print the sample. 2. Brief one read-only subagent with D-2's text and the sample's paths and lines. 3. Save its answer and count the agreeing lines. 4. Below nine in ten, do D-4's one repeat, then CHECK-1 to CHECK-3 again. 5. Write the result or results under the table.
   Reuses: `EV/scenarios.tsv`.
   Keep: the reader never sees a class; the sample is never picked by hand; `scenarios.tsv` changes only in D-4's repeat. Done when: the agreement is nine in ten or more and written, or delivery has stopped as D-4 says.
-- [ ] 1.7 Write the question to the owner · D-5 · DEC-2 · small 0
+- [x] 1.7 Write the question to the owner · D-5 · DEC-2 · small 0
   Files: `EV/bdd-question.md`
   Steps: 1. Write the totals with what each means. 2. Write options A and B of D-5. 3. Write the recommendation with the figures it rests on. 4. Run the command of INV-2.
   Reuses: `EV/feature-sorting.md`.
