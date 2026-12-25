@@ -4,6 +4,10 @@
 Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
                           [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
                           [--max-per-day 3] [--max-live 2] [--roadmap-cmd <cmd>]
+                          [--form cron --harness-cmd <cmd> --scripts-dir <abs folder> --save-as <abs path>]
+
+`--form cron` needs no Orca: it prints one shell script that carries its own cron line (orca-optional-lead
+D-2). The rest of this text is about the default form, `orca`.
 
 Prints one `orca automations create` per trigger (a merged pull request, then an hourly tick), the same
 prompt and the same precheck in both, separated by a blank line. The names and the prompt carry the repo
@@ -52,10 +56,11 @@ def positive(text: str) -> int:
     return value
 
 
-def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None) -> str:
+def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None, folder: str = _CACHE) -> str:
+    """`folder` holds the installed plugins, as shell text."""
     quoted = shlex.quote(repo)
     fallback = "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == "nt" else "p=python3"
-    inner = _PRECHECK.format(cache=_CACHE, repo=quoted, per_day=per_day, live=live, fallback=fallback)
+    inner = _PRECHECK.format(cache=folder, repo=quoted, per_day=per_day, live=live, fallback=fallback)
     if roadmap_cmd:
         inner += f" --roadmap-cmd {shlex.quote(roadmap_cmd)}"
     return f"sh -c {shlex.quote(inner)}"
@@ -81,6 +86,23 @@ def render(args) -> str:
     return "\n\n".join(blocks) + "\n"
 
 
+def render_cron(args) -> str:
+    """The start script; its cron line is a comment, because cron cuts a command at 998 characters (D-2)."""
+    pre = precheck(args.repo_path, args.max_per_day, args.max_live, args.roadmap_cmd, shlex.quote(args.scripts_dir))
+    line = f"/bin/sh {shlex.quote(args.save_as)} >>{shlex.quote(args.save_as + '.log')} 2>&1"
+    cron_line = line.replace("%", r"\%")  # cron turns a bare `%` into a newline
+    prompt = PROMPT.format(github=args.github, repo=args.repo_path)
+    return "\n".join([
+        "#!/bin/sh",
+        f"# Save as {args.save_as}, then add this line with crontab -e:",
+        f"# 0 * * * * {cron_line}",
+        f"PATH={shlex.quote(os.environ.get('PATH', ''))}; export PATH",
+        f"cd {shlex.quote(args.repo_path)} || exit 2",
+        f"{pre} || exit $?",
+        f"{args.harness_cmd} {shlex.quote(prompt)}",  # no `exec`: it refuses a leading `NAME=value`
+    ]) + "\n"
+
+
 def main(argv=None) -> int:
     p = Usage(description=__doc__.splitlines()[0])
     p.add_argument("--repo-path", required=True, help="absolute path of the skillery checkout the precheck reads")
@@ -90,10 +112,18 @@ def main(argv=None) -> int:
     p.add_argument("--max-per-day", type=positive, default=3)
     p.add_argument("--max-live", type=positive, default=2)
     p.add_argument("--roadmap-cmd", help="passed to the precheck as its --roadmap-cmd (default: the installed skillery_roadmap)")
+    p.add_argument("--form", choices=("orca", "cron"), default="orca",
+                   help="orca: the automations (default); cron: a start script with its cron line, for Linux and "
+                        "macOS, which ignores --bot and --model")
+    p.add_argument("--harness-cmd", help="cron form: the harness's headless command, shell text used as given; "
+                                         "the prompt follows as its last argument")
+    p.add_argument("--scripts-dir", help="cron form: absolute path of the folder that holds "
+                                         "meaningfy-building/<version>/ and meaningfy-core/<version>/")
+    p.add_argument("--save-as", help="cron form: absolute path to save the script to; the log is that path plus .log")
     args = p.parse_args(argv)
     if not Path(args.repo_path).is_absolute():
         p.error("--repo-path must be an absolute path")
-    sys.stdout.write(render(args))
+    sys.stdout.write(render_cron(args) if args.form == "cron" else render(args))
     return 0
 
 

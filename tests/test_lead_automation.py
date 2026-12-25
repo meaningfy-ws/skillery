@@ -5,6 +5,7 @@ is pinned whole, in the form spike L-2 (an hourly `--trigger`) and L-3 (a `--pre
 refuted a base filter on `pr_merged`, so the rule carries none.
 """
 
+import json
 import shlex
 import subprocess
 import sys
@@ -204,3 +205,71 @@ def test_it_prints_and_never_runs():
     """The script has no subprocess call: running it changes nothing outside stdout."""
     text = SCRIPT.read_text()
     assert "subprocess" not in text and "os.system" not in text
+
+
+# --- The cron form (orca-optional-lead D-2, D-3, D-4) ---
+
+CRON = ["--form", "cron", "--harness-cmd", "my-harness --run", "--scripts-dir", f"{ROOT_DIR}/plugins",
+        "--save-as", f"{ROOT_DIR}/lead.sh"]
+CRON_LINE = "# 0 * * * * "
+
+
+@pytest.mark.skipif(stubs.WINDOWS, reason="the cron form is for Linux and macOS (orca-optional-lead DEC-3)")
+@pytest.mark.parametrize("code", [0, 1, 2])
+def test_cron_script_starts_the_harness_once(tmp_path, code):
+    """INV-1: the installed cron line starts one session when the precheck exits 0, and never calls Orca."""
+    base = tmp_path / "my 50% folder"  # a space and a `%` must survive the shell and cron
+    repo, scripts, bin_dir, saved = base / "repo", base / "plugins", base / "bin", base / "lead.sh"
+    for folder in (repo, bin_dir):
+        folder.mkdir(parents=True)
+    for rel, body in (("meaningfy-building/4.2.1/skills/epic-delivery/scripts/lead-precheck.py",
+                       f"import sys\nprint('prechecked')\nsys.exit({code})\n"),
+                      ("meaningfy-core/4.2.1/skills/meaningfy-git-workflow/scripts/worktree_claim.py", "")):
+        (scripts / rel).parent.mkdir(parents=True)
+        (scripts / rel).write_text(body)
+    ran = base / "ran"
+    stubs.install(bin_dir, "my-harness",
+                  "import json, os, sys\n"
+                  f"with open({str(ran)!r}, 'a') as f:\n"
+                  "    print(json.dumps([os.getcwd(), os.environ['MODE'], *sys.argv[1:]]), file=f)\n")
+    stubs.install(bin_dir, "orca", f"open({str(base / 'orca-ran')!r}, 'w')\n")
+    printed = subprocess.run(
+        [sys.executable, str(SCRIPT), "--repo-path", str(repo), "--form", "cron",
+         "--harness-cmd", "MODE=quiet my-harness --run", "--scripts-dir", str(scripts), "--save-as", str(saved)],
+        capture_output=True, text=True, env=stubs.bare_env(PATH=stubs.path_with(bin_dir, inherit=False)))
+    assert printed.returncode == 0, printed.stderr
+    own_text = printed.stdout.replace(str(tmp_path), "").lower()
+    assert "claude" not in own_text and "orca" not in own_text
+    saved.write_text(printed.stdout)
+    line = next(ln for ln in printed.stdout.splitlines() if ln.startswith(CRON_LINE))
+    command = line.removeprefix(CRON_LINE)
+    assert "%" not in command.replace(r"\%", "")  # cron turns a bare `%` into a newline
+
+    # As cron runs it: `\%` read as `%`, and a PATH without the harness (D-4).
+    done = subprocess.run([stubs.SH, "-c", command.replace(r"\%", "%")],
+                          env=stubs.bare_env(HOME="/nonexistent", PATH=stubs.path_with(inherit=False)))
+
+    assert done.returncode == code
+    assert "prechecked" in Path(f"{saved}.log").read_text()
+    assert not (base / "orca-ran").exists()
+    runs = [json.loads(ln) for ln in ran.read_text().splitlines()] if ran.exists() else []
+    prompt = PROMPT.replace(CHECKOUT, str(repo))
+    assert runs == ([[str(repo), "quiet", "--run", prompt]] if code == 0 else [])
+
+
+def test_both_forms_share_precheck_and_prompt():
+    """INV-2: the same arguments give both forms one precheck and one prompt, the scripts folder aside."""
+    shared = [*BASE, "--github", "acme/repo", "--max-per-day", "2", "--max-live", "1", "--roadmap-cmd", "uvx road"]
+    orca = commands(render(*shared).stdout)[0]
+    res = render(*shared, *CRON)
+    assert res.returncode == 0, res.stderr
+    *_, check, start = res.stdout.splitlines()
+    inner = shlex.split(option(orca, "--precheck"))[2]
+    assert "--max-per-day 2" in inner
+    expected = inner.replace('"$HOME"/.claude/plugins/cache/meaningfy-skillery', f"{ROOT_DIR}/plugins")
+    assert shlex.split(check) == ["sh", "-c", expected, "||", "exit", "$?"]
+    assert shlex.split(start) == ["my-harness", "--run", option(orca, "--prompt")]
+
+
+def test_the_orca_form_is_the_default():
+    assert render(*BASE, "--form", "orca").stdout == render(*BASE).stdout

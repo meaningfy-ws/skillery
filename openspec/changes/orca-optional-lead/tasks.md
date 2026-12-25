@@ -11,7 +11,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## 2. Cron form and wording
 
-- [ ] 2.1 Print the start script for `--form cron` · D-2 · D-3 · D-4 · INV-1 · INV-2 · small 90
+- [x] 2.1 Print the start script for `--form cron` · D-2 · D-3 · D-4 · INV-1 · INV-2 · small 90
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Write the tests of INV-1 and INV-2; the first runs the script with stub plugins and a stub
   harness, for precheck exits 0, 1 and 2. 2. Add `render_cron` and the settings.
@@ -51,7 +51,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 ## Roadmap
 
 - [x] 1.1
-- [ ] 2.1
+- [x] 2.1
 - [ ] 2.2
 - [ ] 2.3
 - [ ] 2.4
