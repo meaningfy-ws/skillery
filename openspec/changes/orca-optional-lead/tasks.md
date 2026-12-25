@@ -4,7 +4,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## 1. Headless run
 
-- [ ] 1.1 Run the headless card once and record the verdict · D-1 · D-5 · small 20
+- [x] 1.1 Run the headless card once and record the verdict · D-1 · D-5 · small 20
   Files: `openspec/changes/orca-optional-lead/evidence/headless-spike.md`
   Steps: 1. Run the card as written. 2. Fill in its results. 3. On a fail, stop as D-1 says.
   Done when: the card holds a verdict.
@@ -50,7 +50,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## Roadmap
 
-- [ ] 1.1
+- [x] 1.1
 - [ ] 2.1
 - [ ] 2.2
 - [ ] 2.3
