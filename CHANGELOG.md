@@ -27,7 +27,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   separate readiness check and no score; the roadmap reads its line as gated.
 - `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
   why it matters), then the choice alone, then its reasons.
-- `epic-planning` and `project-setup` are within the 24 KB budget again, by wording only.
+- `epic-planning` and `project-setup` are over the 24 KB budget (8 and 850 bytes) and listed as
+  pending until they are trimmed.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a
@@ -105,6 +106,20 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `# type: ignore[<code>]  # -- <reason>` (#721).
 - `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express
   it, as the spec says; the text said lowest. Two claims about aggregates with no source are gone (#719).
+- `project-setup`: a new documentation site keeps the default styling. The scaffold's `css/site.css`
+  replaced the site's main stylesheet; it is now `css/site-overrides.css`, loaded after it. In an
+  existing project, run `scaffold.sh` again with your flags and `--skip-existing`, move your rules to
+  the new file and delete `docs/supplemental-ui/css/site.css` (#961).
+- `project-setup`: the CI templates set up Node 22 before the spec check, as OpenSpec 2.4.2 needs
+  22.20 or later. In an existing project, copy that step into your workflow (#961).
+- `test-strategy` names the `openspec-verify-change` skill instead of the removed command (#961).
+- The setup page says how to tell that Node is recent enough, installs `meaningfy-architecture` with
+  `meaningfy-building` and reloads the plugins before the check. The upgrade guide adds the site
+  styling, Node 22 in CI and the new names of six more OpenSpec commands. The README's bundle
+  table names `meaningfy-core` where a bundle needs it (#961).
+- For contributors: `make lint` asks for the minimal guarantees in every extension of a use case, and
+  refuses the folder suffix `-use-case` where no capability has the name. The use case page no longer
+  fails on an agent or skill that no bundle ships, and the menu lists every page under `use-cases/` (#961).
 
 ## [5.3.0] - 2026-12-25
 

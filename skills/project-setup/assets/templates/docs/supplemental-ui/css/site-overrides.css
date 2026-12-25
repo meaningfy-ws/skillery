@@ -1,5 +1,6 @@
 /*
- * Supplemental brand tweaks layered on top of the Antora default UI bundle.
+ * Brand tweaks loaded after the default UI's css/site.css (partials/head-meta.hbs).
+ * Do not name this file site.css: that would replace the default stylesheet.
  * Keep this small: only override what you need; the bundle ships the rest.
  */
 

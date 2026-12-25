@@ -1020,6 +1020,14 @@ def test_unregistered_doc_is_flagged(tmp_path, name):
     assert lint.doc_register_complete(tmp_path) == [f"docs/{name}: not in the documentation register ({_REGISTER} §8)"]
 
 
+def test_a_docs_page_under_bundles_is_not_skipped(tmp_path):
+    """The generated `bundles/` tree is skipped; the bundle pages of the docs are not (#961)."""
+    _register(tmp_path, [_REGISTER])
+    page = "docs/modules/ROOT/pages/bundles/x/index.adoc"
+    _page(tmp_path, page, "x")
+    assert lint.doc_register_complete(tmp_path) == [f"{page}: not in the documentation register ({_REGISTER} §8)"]
+
+
 def test_folder_prefix_covers_nested_docs(tmp_path):
     _register(tmp_path, [_REGISTER, "docs/ai-sales/**"])
     _page(tmp_path, "docs/ai-sales/x/y.adoc", "x")
@@ -1096,7 +1104,16 @@ def test_use_case_without_its_title_line_is_flagged(tmp_path):
 @pytest.mark.parametrize("folder", ["vault-work", "vault-work-use-case"])
 def test_use_case_folder_named_after_the_title_passes(tmp_path, folder):
     _uc_repo(tmp_path, _UC, folder=folder)
+    if folder != "vault-work":  # the suffix is for a name that is already a capability (D-7)
+        (tmp_path / "openspec/specs/vault-work").mkdir(parents=True)
     assert lint.use_case_catalogue(tmp_path) == []
+
+
+def test_use_case_suffix_without_a_clash_is_flagged(tmp_path):
+    _uc_repo(tmp_path, _UC, folder="vault-work-use-case")
+    assert lint.use_case_catalogue(tmp_path) == [
+        "architecture/use-cases/vault-work-use-case/spec.md: suffix '-use-case' without a capability "
+        "'openspec/specs/vault-work'"]
 
 
 def test_use_case_folder_must_match_title(tmp_path):
@@ -1142,10 +1159,17 @@ def test_use_case_bad_status_is_flagged(tmp_path):
     ("- **GIVEN** p", "no Preconditions (GIVEN)"),
     (".MS Main success", "no Main Success Scenario (.MS)"),
     (".E1a e", "no Extensions (.E)"),
-    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN)")])
+    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN) in UC-W1.E1a")])
 def test_use_case_missing_a_template_section_is_flagged(tmp_path, cut, message):
     _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace(cut, ""))
     assert f"{_UC_SPEC}: {message}" in lint.use_case_catalogue(tmp_path)
+
+
+def test_every_extension_repeats_the_minimal_guarantees(tmp_path):
+    second = "#### Scenario: UC-W1.E2a f\n- **WHEN** f\n- **THEN** h\n"
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC) + "\n" + second)
+    assert lint.use_case_catalogue(tmp_path) == [
+        f"{_UC_SPEC}: no Minimal Guarantees (AND under an extension's THEN) in UC-W1.E2a"]
 
 
 def test_use_case_catalogue_must_not_repeat_a_spec_fact(tmp_path):

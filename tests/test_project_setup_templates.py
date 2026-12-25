@@ -455,6 +455,18 @@ def test_ci_template_is_the_light_set_only(path):
     assert "make validate-spine" in text and "make check-bindings" in text
 
 
+@pytest.mark.parametrize("path", [CI_CODE, CI_DOC_ONLY])
+def test_ci_sets_up_node_before_the_spec_check(path):
+    """OpenSpec 2.4.2 needs Node 22.20 or later; the runner's own Node may be older (#961)."""
+    doc = yaml.safe_load(_text(path).replace("<<", "").replace(">>", ""))
+    before = []
+    for step in doc["jobs"]["spec" if path == CI_DOC_ONLY else "lint"]["steps"]:
+        if step.get("run") == "make validate-spine":
+            break
+        before.append(step)
+    assert [x["with"]["node-version"] for x in before if "setup-node" in x.get("uses", "")] == ["22"]
+
+
 def test_code_ci_lints_and_installs_only_the_lint_group():
     runs = "\n".join(_ci_runs(CI_CODE))
     assert "make lint" in runs and "make install-lint" in runs

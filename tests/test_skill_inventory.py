@@ -19,7 +19,7 @@ def test_real_repo_generation_is_noop():
 def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
     docs = ("index", "use-cases/index", "later", "bundles/glossary", "new-area/page", "development/index",
             "environment/setup", "practice/index", "practice/ai-sales/services/x", "bundles/index", "bundles/b/index",
-            "bundles/b/guide")
+            "bundles/b/guide", "use-cases/more")
     architecture = ("index", "artefacts", "catalogue-map", "decisions/adr-0002-b", "decisions/adr-0001-a")
     for root, pages in ((skill_inventory.PAGES_DIR, docs), (skill_inventory.ARCHITECTURE_PAGES_DIR, architecture)):
         for page in pages:
@@ -50,6 +50,7 @@ def test_nav_lists_every_page_once_with_sections_in_a_fixed_order(tmp_path):
         "*** xref:architecture:decisions/adr-0001-a.adoc[]",
         "*** xref:architecture:decisions/adr-0002-b.adoc[]",
         "* xref:use-cases/index.adoc[]",
+        "** xref:use-cases/more.adoc[]",
     ]
 
 
@@ -601,6 +602,14 @@ def test_use_case_view_groups_by_audience():
     assert "| not yet available\n" in unserved
 
 
+def test_a_server_that_no_bundle_ships_starts_nothing():
+    ucs = [_uc("next", agents=["wip"], skills=["y"]), _uc("alone", skills=["wip"])]
+    text = skill_inventory.render_use_case_view(ucs, _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
+    served, unserved = text.split("\n== Not yet served\n")
+    assert "| The next result\n| the `y` skill of `biz`\n" in served
+    assert "| The alone result\n| not yet available\n" in unserved
+
+
 def test_catalogue_map_draws_one_small_diagram_per_bundle():
     bundles = skill_inventory._bundles(REPO)
     text = skill_inventory.generate(REPO)
@@ -657,7 +666,7 @@ def test_an_optional_need_shows_in_both_bundle_tables(tmp_path, monkeypatch):
     repo = _bundle_repo(tmp_path, _ALL)
     (repo / "README.md").write_text("<!-- GENERATED:bundle:table -->\n<!-- /GENERATED -->\n", encoding="utf-8")
     outs = dict(skill_inventory._outputs(repo))
-    assert "| Only a mod. | optional: `top`, for records |" in outs["README.md"]
+    assert "| Only a mod. | `meaningfy-core`; optional: `top`, for records |" in outs["README.md"]
     assert "| Only a mod.\n| `meaningfy-core`; optional: `top`, for records\n" in outs[_CHOOSER]
 
 
@@ -696,8 +705,8 @@ def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, m
     pages = skill_inventory.BUNDLES_DIR
     assert (f"| [**meaningfy-core**]({pages}/meaningfy-core/index.adoc) | `write` *(workflow)* · `typed` "
             "| The basics. | — |") in text
-    assert f"| [**top**]({pages}/top/index.adoc) | — | Top. | `mid` |" in text
-    assert f"| [**modded**]({pages}/modded/index.adoc) | the `nav` mod | Only a mod. | — |" in text
+    assert f"| [**top**]({pages}/top/index.adoc) | — | Top. | `meaningfy-core`, `mid` |" in text
+    assert f"| [**modded**]({pages}/modded/index.adoc) | the `nav` mod | Only a mod. | `meaningfy-core` |" in text
 
 
 def test_practice_page_lists_every_workflow_and_agent(tmp_path, monkeypatch):
