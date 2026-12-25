@@ -38,5 +38,6 @@
 
 ## Delivery decisions
 
-D-1 · stage 1 · review found 0 Critical, 2 Important (the contract-example comparison reads as a substring; the changelog list omits `prepare_model.py`) and 1 Minor (272 planned, 267 changed) · all rejected under the floor, listed in issue #1076 · undo: fix them from the issue
-D-2 · stage 1 · the formatter changed 267 Python files, not the 272 planned, and `tests/test_design_by_contract.py` was edited by hand (error matrix, row 2) · accepted as built; 272 was the count at planning
+2026-12-25 · D-1 · stage 1 · review found 0 Critical, 2 Important (the contract-example comparison reads as a substring; the changelog list omits `prepare_model.py`) and 1 Minor (272 planned, 267 changed) · all rejected under the floor, listed in issue #1076 · undo: fix them from the issue
+2026-12-25 · D-3 · stage 2 · the guard's lift reads a decision line naming the settings file in any open change, so an unrelated open change's line (design.md of this change and of `own-code-architecture` hold such lines) would lift it for every pull request · from now on the guard is lifted only by a line of the change the pull request belongs to (RISK-12 of `own-code-repository-tools`; owner 2026-12-25: decide by recommendation); task 2.1 gets the test that an unrelated change's line does not lift it, and D-3 and the error matrix of design.md follow in stage 2 · undo: lift by any open change, as designed
+2026-12-25 · D-2 · stage 1 · the formatter changed 267 Python files, not the 272 planned, and `tests/test_design_by_contract.py` was edited by hand (error matrix, row 2) · accepted as built; 272 was the count at planning
