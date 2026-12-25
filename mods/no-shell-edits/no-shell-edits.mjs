@@ -9,7 +9,7 @@ export const MESSAGE =
   "an inline python/node script or a cat/tee heredoc, and never discard a file with git checkout " +
   "or git restore. Bash runs commands; temporary files go under $TMPDIR. If Edit is refused because " +
   "the path is outside the session, stop and report it. Two routes are allowed. To take one side of " +
-  "a conflicted file: git checkout --ours or --theirs. To make a change the developer asked for in " +
+  "a conflicted file: git checkout --ours <file> or git checkout --theirs <file>. To make a change the developer asked for in " +
   "the CLI's own settings (F = ~/.claude.json or ~/.claude/settings.json) when Edit is not practical: " +
   "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && cp F.new F && rm F.new";
 
@@ -71,8 +71,10 @@ function deniedCommand(words) {
   // shortcut: the conflict itself is not checked; on a file without one this discards its edits.
   const end = rest.findIndex((w) => w === "--" || !w.startsWith("-"));
   const takesSide = rest.slice(0, end).some((w) => w === "--ours" || w === "--theirs");
-  const manyFiles = rest.some((w) => /^\.{1,2}\/?$|^:|[*?]/.test(w));
-  if (takesSide && !manyFiles && (sub === "checkout" || sub === "restore")) return false;
+  // Named files only: a folder, a glob, a variable or a quoted (so unread) path may be many files.
+  const paths = rest.filter((w) => !w.startsWith("-") && !/^\d*[<>]/.test(w));
+  const namedFiles = paths.length > 0 && paths.every((w) => looksLikeFile(w) && !/^:|[*?$'{[]/.test(w));
+  if (takesSide && namedFiles &&(sub === "checkout" || sub === "restore")) return false;
   if (sub === "restore") return !rest.includes("--staged") || rest.includes("--worktree");
   if (sub !== "checkout") return false;
   if (rest.includes("-b") || rest.includes("-B") || rest.includes("--orphan")) return false;

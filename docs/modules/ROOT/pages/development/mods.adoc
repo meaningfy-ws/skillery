@@ -329,7 +329,8 @@ reverted through the shell: `sed -i`/`+--in-place+`, `perl -i`, an inline `pytho
 (`-c`, `-e` or a heredoc) that opens a file for writing, a `cat >`/`tee` heredoc whose target is
 not under `/tmp`, `/dev` or `$TMPDIR`, and `git checkout`/`git restore` of a path (`+--+` or a name
 with a file extension; `+git restore --staged+`, branch checkouts and `+--ours+`/`+--theirs+`, which take
-one side of a conflict, run when the flag comes before the named paths). The hook does not check that the file has a conflict: on one without,
+one side of a conflict, run when the flag comes before unquoted names of files with an extension; for a name without one,
+such as `Makefile`, use `git checkout` without `+--+`). The hook does not check that the file has a conflict: on one without,
 `+--ours+` discards its uncommitted edits. Quoted text and heredoc
 bodies fed to other commands (a commit message, a PR body) are not read. It exits 2 with the
 message, which also names the route for the CLI's own settings (`~/.claude.json`,

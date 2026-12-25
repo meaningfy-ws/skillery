@@ -31,6 +31,11 @@ const DENIED = [
   "git restore --ours .",
   "git restore --theirs :/",
   "git restore --ours *.py",
+  "git restore --ours '*.py'",
+  "git restore --ours src/",
+  "git restore --ours {a,b}.py",
+  "git restore --ours $DIR/a.py",
+  "git restore --ours --pathspec-from-file=list.txt",
   "python3 -c \"import json; json.dump({}, open('/home/u/.claude.json','w'))\"",
 ];
 // The route the message names for the CLI's own settings (#450).
@@ -39,6 +44,8 @@ const ALLOWED = [
   // One side of a conflict (#444): a builder's rebase stopped on the first of these.
   "git checkout --ours -- pkg/rp-manifest.json",
   "git checkout --theirs a.py",
+  "git checkout --ours Makefile",
+  "git checkout --ours a.py b.py 2>/dev/null",
   "git restore --ours a.py",
   SETTINGS_ROUTE.replaceAll("F", "~/.claude.json"),
   "ls",
@@ -66,7 +73,7 @@ for (const command of ALLOWED) {
 }
 
 test("the message names the allowed routes", () => {
-  assert.ok(MESSAGE.includes("git checkout --ours or --theirs"));
+  assert.ok(MESSAGE.includes("git checkout --ours <file> or git checkout --theirs <file>"));
   assert.ok(MESSAGE.includes(SETTINGS_ROUTE));
 });
 
