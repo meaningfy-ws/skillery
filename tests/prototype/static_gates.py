@@ -15,6 +15,8 @@ ONLY_MOCK = "Only mock.ts loads JSON"
 GET = "get: (id: string) => getJson<Request>(`/requests/${encodeURIComponent(id)}`)"
 LIST = "list: () => Promise.resolve(rows)"
 LOOSE = "export const loose: any = 1\n"
+SKIP_BAN = "A gate is never passed by skipping a test"
+NO_ALIAS = "No # import alias"
 
 
 def clean(prototype: Prototype) -> None:
@@ -248,4 +250,110 @@ def test_suppression_fails(prototype: Prototype, comment: str, rule: str) -> Non
 def test_skipped_test_fails(prototype: Prototype, mark: str) -> None:
     prototype.append(SPEC, f"\ntest.{mark}('left out', () => {{}})\n")
 
-    prototype.fails("lint", SPEC, "A gate is never passed by skipping a test")
+    prototype.fails("lint", SPEC, SKIP_BAN)
+
+
+@pytest.mark.parametrize("call", ["test[`skip`]", "test[mark]", "test.describe[mark]"])
+def test_computed_skip_fails(prototype: Prototype, call: str) -> None:
+    prototype.append(SPEC, f"\nconst mark = 'skip' as const\n{call}('left out', () => {{}})\n")
+
+    prototype.fails("lint", SPEC, SKIP_BAN)
+
+
+def test_skip_read_off_another_name_fails(prototype: Prototype) -> None:
+    prototype.append(SPEC, "\nconst again = test\nconst out = again.skip.bind(again)\nout('left out', () => {})\n")
+
+    prototype.fails("lint", SPEC, SKIP_BAN)
+
+
+@pytest.mark.parametrize("option", ["grep", "'grepInvert'", "testIgnore", "testMatch"])
+def test_filtered_run_fails(prototype: Prototype, option: str) -> None:
+    prototype.replace("playwright.config.ts", "retries: 0,", f"retries: 0,\n  {option}: /opened/,")
+
+    prototype.fails("lint", "playwright.config.ts", SKIP_BAN)
+
+
+def test_wrapped_glob_fails(prototype: Prototype) -> None:
+    prototype.append(APP, "export const rows = (import.meta satisfies ImportMeta).glob('./*.json')\n")
+
+    prototype.fails("lint", APP, "No import.meta.glob")
+
+
+@pytest.mark.parametrize(("file", "text"), [
+    (f"{DOMAIN}/shapes/extra.ts", "export interface Port {\n  id: string\n}\n"),
+    (PORT, "export class Extra {\n  id = ''\n}\n"),
+    (PORT, "export enum Extra {\n  One = 'one',\n}\n"),
+], ids=["port-elsewhere","class", "enum"])
+def test_other_hand_type_fails(prototype: Prototype, file: str, text: str) -> None:
+    prototype.write(file, (prototype.read(file) if file == PORT else "") + text)
+
+    prototype.fails("lint", file, "Domain types come from generated/types")
+
+
+@pytest.mark.parametrize("text", [
+    "export const get = () => window['fetch']('/x')\n",
+    "export const get = () => new window.XMLHttpRequest()\n",
+    "const { fetch: get } = window\nexport const send = () => get('/x')\n",
+], ids=["computed", "xhr", "destructured"])
+def test_http_outside_its_file_fails(prototype: Prototype, text: str) -> None:
+    prototype.append(APP, text)
+
+    prototype.fails("lint", APP, "HTTP goes through src/http.ts")
+
+
+@pytest.mark.parametrize("given", ["impl", "{ ...impl }", "{ list: impl.list, get: impl.get }"])
+def test_implementation_typed_as_the_port_fails(prototype: Prototype, given: str) -> None:
+    # Typed as `Port`, the implementation has already lost its missing parameter for the type check.
+    text = PLAIN.replace("EXPORT", f"export const live = adapter<Port>()({given})")
+    prototype.write(LIVE, "import { adapter } from '../../adapter'\n" + text)
+
+    prototype.fails("lint", LIVE, NOT_BUILT)
+
+
+def test_error_class_in_a_live_adapter_passes(prototype: Prototype) -> None:
+    prototype.append(LIVE, "\nclass NotServed extends Error {}\nvoid NotServed\n")
+
+    prototype.passes("npm", "run", "lint")
+
+
+@pytest.mark.parametrize(("entry", "name"), [("./m", "prototype/m"), (".", "prototype")])
+def test_self_reference_fails(prototype: Prototype, entry: str, name: str) -> None:
+    prototype.replace("package.json", '"type": "module",',
+                      f'"type": "module",\n  "exports": {{"{entry}": "./{MOCK}"}},')
+    prototype.append(APP, f"import {{ mock }} from '{name}'\nexport const direct = mock\n")
+
+    prototype.fails("lint", APP, NO_ALIAS)
+
+
+def test_folder_mock_reads_only_the_generated_json(prototype: Prototype) -> None:
+    text = (prototype.read(MOCK).replace("'./port'", "'../port'")
+            .replace("'../../adapter'", "'../../../adapter'"))
+    (prototype.root / MOCK).unlink()
+    prototype.write(f"{DOMAIN}/mock/index.ts", text)  # `../../generated` is `src/domains/generated`
+
+    prototype.fails("lint", f"{DOMAIN}/mock/index.ts", HAND_DATA)
+
+    prototype.write(f"{DOMAIN}/mock/index.ts",
+                    text.replace("'../../generated/", "'../../../generated/"))
+    prototype.passes("npm", "run", "lint")
+
+
+def test_empty_instance_file_passes(prototype: Prototype) -> None:
+    prototype.write(INSTANCES, "[]\n")
+    prototype.replace(MOCK, "export const mock", "const requests: Request[] = rows\n\nexport const mock")
+    prototype.replace(MOCK, "import type { Port }",
+                      "import type { Request } from '../../generated/types'\nimport type { Port }")
+    prototype.replace(MOCK, "Promise.resolve(rows)", "Promise.resolve(requests)")
+    prototype.replace(MOCK, "rows.find", "requests.find")
+
+    clean(prototype)
+
+
+def test_playwright_route_and_slot_names_pass(prototype: Prototype) -> None:
+    prototype.append(APP, "export const marks = (row: { only: string; skip: string }) => [row.only, row.skip]\n")
+    prototype.append(SPEC, "\ntest('a routed page', async ({ page }) => {\n"
+                           "  await page.route('**/*', async (route) => {\n"
+                           "    await route.fulfill({ response: await route.fetch() })\n  })\n"
+                           "  await page.goto('/')\n})\n")
+
+    prototype.passes("npm", "run", "lint")

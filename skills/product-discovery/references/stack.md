@@ -33,7 +33,7 @@ Screens start in `src/App.tsx` and switch with `useState`; there is no router. T
 ## Adding a domain
 
 A domain is a folder `src/domains/<domain>/`, its name a lower-case letter followed by letters or
-digits, with three files:
+digits, neither `mode` nor a word TypeScript reserves (`case`), with three files:
 
 `port.ts`, the only interface, each operation written as a property:
 
@@ -56,6 +56,8 @@ export const mock = adapter<Port>()({
   list: () => Promise.resolve(rows),
 })
 ```
+
+For an empty instance file (`[]`), read row fields from `const requests: Request[] = rows`.
 
 `live.ts`, on the backend:
 
@@ -94,11 +96,15 @@ elsewhere, add to `defineConfig` in `vite.config.ts`, with its address:
 server: { proxy: { '/api': 'http://localhost:8000' } },
 ```
 
+No credential goes into the prototype: Vite puts each `VITE_` variable into the page.
+
 `e2e` always tests the mock build.
 
 ## Option: shadcn components
 
-Not part of the template; add it only if the user wants these components. `shadcn init` fails until
+Not part of the template; add it, or the MCP server below, only on the user's yes. Take
+components by name from the official registry, never by URL, and read the diff of `package.json` and
+its lock file before a commit. `shadcn init` fails until
 Tailwind and the `@/` alias are in place, so do these first:
 
 1. `npm install --save-exact --save-dev tailwindcss@4.3.5 @tailwindcss/vite@4.3.5`
@@ -110,8 +116,7 @@ Tailwind and the `@/` alias are in place, so do these first:
 
 Then run the three gates.
 
-The shadcn MCP server is a further option, to search and add components from the session. From the
-project root, then start a new session:
+The shadcn MCP server finds and adds them in a session. From the project root, before a new session:
 
 ```bash
 claude mcp add --scope project shadcn -- npx shadcn@4.24.1 mcp -c prototype

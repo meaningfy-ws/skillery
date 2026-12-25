@@ -48,6 +48,8 @@ jobs:
   # the template's browser gate; its test installs the Chromium that matches the pinned Playwright
   prototype-e2e:
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5

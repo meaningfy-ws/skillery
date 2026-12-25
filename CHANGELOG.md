@@ -12,13 +12,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- `epic-delivery`: the roadmap lead runs without Orca. `lead-automation.py --form cron` prints a start
+  script and its cron line for the headless command you give, and a blocked EPIC reaches you on GitHub.
+  Set-up and limits: `docs/development/lead-without-orca.md`. Orca stays supported and is optional.
+
 ### Changed
 
 - `epic-planning`, `clarity-gate`: a plan is scored once. After its revision only the listed gaps are
   checked, with no second score; a gated plan revised later has only its changed parts checked, unless
   a key decision of the proposal changed.
 - `epic-planning`: an EPIC that starts after another one gets no plan until that one is archived. You
-  merge its proposal yourself; the Orca bot merges only a gated plan.
+  merge its proposal yourself; the roadmap lead merges only a gated plan.
 - `epic-planning`, the `meaningfy` templates: a new plan has no Roadmap list in `tasks.md`, no Goals
   and Non-Goals, no anti-patterns table and no Rabbit-holes section. A trap goes in its decision or in
   the task's *Keep* line; a scope trap is a risk of the plan; the no-gos stay. Existing plans keep
@@ -103,6 +109,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   because the column's data could be lost. Change it on screen on each target, then capture. The
   secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
   normally holds objects (#973).
+- `product-discovery`: the model step reports a validator that fails without a message, a value JSON
+  cannot hold and a domain name that would break the TypeScript, each with a one-line reason. It
+  writes only to a folder named `generated` and no longer empties any other (#880).
+- `product-discovery`: the lint of a React prototype closes further ways to skip a test, load typed
+  data, call the backend or write a type by hand. It now accepts `route.fetch()` in a test and a model
+  field named `only` or `skip`. An existing prototype copies `eslint.config.js` and
+  `scripts/prepare_model.py` from the template (#880).
+- `product-discovery`: the skill says that no real personal data or credential goes into a prototype,
+  that shadcn components need your yes, and which files a promotion merges (#880).
 - `project-setup`: a new documentation site keeps the default styling. The scaffold's `css/site.css`
   replaced the site's main stylesheet; it is now `css/site-overrides.css`, loaded after it. In an
   existing project, run `scaffold.sh` again with your flags and `--skip-existing`, move your rules to
