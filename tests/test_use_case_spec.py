@@ -12,6 +12,8 @@ from pathlib import Path
 import pytest
 
 from tests.test_use_case_form import (
+    FIXTURE,
+    ROW_FILE as USE_CASE,
     TABLE,
     form_violations,
     row_problems,
@@ -20,10 +22,8 @@ from tests.test_use_case_form import (
 )
 
 ROOT = Path(__file__).resolve().parent.parent
-FIXTURE = ROOT / "tests/fixtures/sample-project"
 SCRIPT = ROOT / "skills/project-setup/assets/templates/quality/project_specs.py"
 OPENSPEC = f"@fission-ai/openspec@{(ROOT / 'openspec/openspec-version.txt').read_text().strip()}"
-USE_CASE = "architecture/use-cases/process-request/spec.md"
 COPY = "openspec/specs/process-request/spec.md"
 
 pytestmark = pytest.mark.skipif(shutil.which("npx") is None, reason="npx is absent")

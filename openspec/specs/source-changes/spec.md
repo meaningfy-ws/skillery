@@ -33,8 +33,8 @@ as `source changed`; a cell starting with `https://` SHALL name no file.
 - **THEN** the guard reports nothing for that file and nothing for CT-2's address
 
 ### Requirement: Only the branch's own decision line lifts a source change
-Only a decision line of the branch's own naming the file SHALL lift it: one in a commit message since
-the merge base, one added since then to an open change's `design.md` or decisions log, or one in
+Only a decision line of the branch's own naming the reported file SHALL lift the `source changed`
+finding on that file: one in a commit message since the merge base, one added since then to an open change's `design.md` or decisions log, or one in
 either file of a change archived since then. A row's `realised_by` SHALL lift nothing (DEC-2).
 
 #### Scenario: The same edit inside a change
@@ -126,7 +126,8 @@ id as a whole token and `wording only`, whose decision id is not the record's ow
 - **THEN** the guard reports only `source changed` on `decisions.csv`, which a decision line lifts
 
 ### Requirement: An unlifted rewritten record prints its reason
-Without one it SHALL print the reason `plan a row beside it, or name this path, <id> and "wording
+Without a decision line that lifts the `present record rewritten` finding, the guard SHALL print the
+reason `plan a row beside it, or name this path, <id> and "wording
 only" in one decision line`. A present row that equals the base's planned row of its id, realised
 by an archived change, SHALL give no such finding (DEC-3).
 
@@ -183,7 +184,7 @@ no list of tables.
 - **THEN** the step prints `<path>: cannot parse`, writes no table and exits 2
 
 ### Requirement: The archive step flips each planned row of the change
-For each row planned with `realised_by` equal to the change id it SHALL replace the present row of
+For each row planned with `realised_by` equal to the change id the archive step SHALL replace the present row of
 the same id by that row with status present, or, with no present row of that id, set its status to
 present; it SHALL leave every other row's bytes unchanged, keep `realised_by`, run no command read
 from a cell, print one line per row, and refuse a change that is not archived or a table with a
@@ -223,8 +224,8 @@ other than `archive`; without the argument it SHALL skip this rule (DEC-8).
 
 ### Requirement: A development change keeps to its kind
 `check_fit.py [BASE [CHANGE]]`, run by `make check-fit`, SHALL take the change from `CHANGE` or from
-the branch `feature/<id>`. In an open change whose kind is development, any path outside both of the
-file lists that a development change fails SHALL pass.
+the branch `feature/<id>`. In an open change whose kind is development, any path that the next
+two requirements do not fail SHALL pass.
 
 #### Scenario Outline: The fit of a change
 - **WHEN** change `<id>` of kind `<kind>` and appetite `<appetite>` changes `<file>` with `<declaration>`
@@ -257,8 +258,8 @@ file lists that a development change fails SHALL pass.
 In an open change whose kind is development `check_fit.py` SHALL fail each file changed under
 `architecture/` other than `use-cases.csv`, the use case files and the model, naming an architecture
 shape, unless the appetite is TINY or SMALL and a line under What Changes starts with
-`` `<file>`: ride-along ``, `<file>` being the full path or the path below `architecture/model/`, which
-never exempts a record table or a page.
+`` `<file>`: ride-along ``, `<file>` being the full path or the path below `architecture/model/`; a
+ride-along line never exempts a record table or a page.
 
 #### Scenario: A record table in a development change
 - **WHEN** a development change changes `examples/components.csv` and declares no ride-along
@@ -268,16 +269,17 @@ never exempts a record table or a page.
 In an open change whose kind is development `check_fit.py` SHALL also fail each file changed under
 `architecture/model/` other than its `generated/` folder, naming a modelling shape, unless the
 appetite is TINY or SMALL and a line under What Changes starts with `` `<file>`: ride-along ``,
-`<file>` being the full path or the path below `architecture/model/`, which never exempts a record
-table or a page.
+`<file>` being the full path or the path below `architecture/model/`; a ride-along line never
+exempts a record table or a page.
 
 #### Scenario: A model file in a development change
 - **WHEN** a development change changes `architecture/model/customer.yaml` and declares no ride-along
 - **THEN** the check fails it, naming a modelling shape
 
 ### Requirement: The fit check refuses a kind it cannot read
-A kind that is missing or none of architecture, modelling, development and general SHALL exit 2, a
-comment never being read as one; for a readable kind with no failed file, it SHALL print nothing and exit 0 (DEC-6).
+A kind that is missing or none of architecture, modelling, development and general SHALL make
+`check_fit.py` exit 2, a comment never being read as a kind; for a readable kind with no failed file,
+`check_fit.py` SHALL print nothing and exit 0 (DEC-6).
 
 #### Scenario: A kind that cannot be read
 - **WHEN** `## Kind` holds a comment over two lines and then `development`, and in a second case `developmnt`

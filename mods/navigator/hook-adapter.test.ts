@@ -93,6 +93,17 @@ test('guarded ship: denied with no result at the tree, allowed once the gate pas
   assert.equal(decision(await pre(r, push(r))), 'deny') // the result is for the other tree
 })
 
+test('a change marked DEFERRED in its proposal is no longer guarded, in the same session, until the note is removed (#513)', async () => {
+  const r = repo()
+  const proposal = join(r.root, 'openspec/changes/c/proposal.md')
+  assert.equal(decision(await pre(r, push(r))), 'deny')
+  put(proposal, '# c\n\nDEFERRED 2026-12-16 by owner decision: resumes after d.\n\nAppetite: SMALL\n')
+  sh(r.root, 'commit', '-q', '-am', 'defer')
+  assert.deepEqual(await pre(r, push(r)), {})
+  put(proposal, '# c\n\nAppetite: SMALL\n')
+  assert.equal(decision(await pre(r, push(r))), 'deny')
+})
+
 test('the session\'s last denial is kept in the store, with the person text, for /navigator', async () => {
   const r = repo()
   const raw = push(r)

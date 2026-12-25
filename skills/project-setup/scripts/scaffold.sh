@@ -395,8 +395,8 @@ sys.exit(0 if found is False or all(found[key] == value for key, value in off.it
 # scaffold_agentic : the agentic layer. AGENTS.md is the canonical, CLI-agnostic instruction file;
 # CLAUDE.md is a thin pointer that imports it (@AGENTS.md). Both are REGULAR files — never a
 # symlink. An existing symlink in either name is reported for reconciliation, never replaced.
-# The .claude/ memory is a regenerable INDEX — the truth is openspec/specs/ (so we DO NOT render
-# the retired EPIC/PLAN/task forms here).
+# The .claude/ memory is a regenerable INDEX — the truth is architecture/use-cases/, and openspec/specs/
+# for a spec no use-cases.csv row names (so we DO NOT render the retired EPIC/PLAN/task forms here).
 # .claude/settings.json switches AI attribution off; an existing file that leaves it on is reported.
 scaffold_agentic() {
   local f

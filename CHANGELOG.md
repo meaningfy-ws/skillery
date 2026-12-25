@@ -59,13 +59,16 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
 - For contributors: when you fix a skill or agent that behaved wrongly in a run, you now commit the
-  prompt that failed as a test case. A person starts it; it never runs on every change (#920).
+  prompt that failed as a test case. A person starts it; it never runs on every change. Where the
+  skill or agent skipped a step, the fix also adds a step with a visible output (#920).
 - `project-setup`: a library no longer gets the `infra/` folder unless you pass the new `--infra` flag.
 
 ### Fixed
 
 - `product-discovery`: when you promote a prototype, the agent pushes the tag `prototype/<change id>` on
   its commit and names it in the seed, so a squash merge no longer loses the approved prototype (#880).
+- `explanatory-writing`: an explainer for the blog now gets success and failure criteria before it is
+  drafted and an adversarial read before you receive it, as a LinkedIn post already does (#463).
 - `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
   repository, and asks whether to hand the stage over or lead it there (#723).
 - `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the
@@ -76,7 +79,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - For contributors: a scenario run with a missing, unreadable or expired login is refused before it
   uses up an approved run. A run whose measuring fails is recorded `invalid` with its real cost, and an
   evidence file whose last line was cut short by a killed run can be read again (#560).
+- For contributors: the test suite no longer fails when the Langfuse helper tests run before the scenario
+  upload tests in the same worker.
 - `guardrails`: the opponent rule R2 says again that the proponent revises after the opponent's read (#542).
+- For contributors: the living specs `epic-delivery`, `merge-policy`, `sales-method-ownership` and
+  `source-changes` name the thing meant where a shortened sentence said "it", "that file" or "the
+  list". No requirement changed (#961).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
   (#961).
@@ -109,6 +117,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   address holds `404` is no longer read as a missing file, and fewer GitHub reads are made (#599).
 - The navigator: a workflow file with only a name that matches no default says "no default workflow
   named ... to override"; `same_as` with a name such as `constructor` is an error (#574).
+- The navigator no longer follows a change whose `proposal.md` opens with the note
+  `DEFERRED <date> by owner decision`: the change brings no gates, warnings or next step until you
+  remove the note. A workflow that a skill or command starts afterwards still has its gates (#513). Its
+  guide says to tick a task before you run the gate, as `tasks.md` counts for the result (#457).
 - For contributors: `make lint` reports a workflow schema that is not valid or has no `$defs/override`,
   and a repository where no default workflow file is found (#574). A scenario upload that Langfuse
   refuses ends with `REFUSED` and exit 2 (#571).
@@ -148,8 +160,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `test-suite-care`: each mapping subagent gets 100 to 150 tests, not 300 to 500, and writes its rows in
   parts of at most 40, so it no longer runs into the output limit (#411).
 - `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
-  because the column's data could be lost. Change it on screen on each target, then capture. The
-  secret gate now also refuses a plain string or a list under a secret-like name in an Appsmith widget
+  because the column's data could be lost. It refuses in the same way to remove a table, a base that
+  holds one, or a link. Change it on screen on each target, then capture. The secret gate now also refuses a plain string or a list under a secret-like name in an Appsmith widget
   map that normally holds objects, and a link column with no `link` is refused with a message (#973).
 - `proposal-writing`, `decision-package`, `proposal-writer`: each block of an offer (a paragraph, a list,
   a table, a clause or a header line) names its source, not each sentence, and one place says so. The
@@ -158,7 +170,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: `make check-port-contracts` reads several exceptions on one `Raises:` line
   (`NotFound, Locked:`) and no longer skips an adapter whose name ends in `Contract`.
   `make check-integrity` sees a check that moved behind a `#` on the `CHECKS` line, and the common
-  ways to make a command ignore its failure beside a new command. `check_fit.py` refuses a `BASE` that starts with `-`. An
+  ways to make a command ignore its failure beside a new command. It also reports a change to the pytest,
+  coverage, mypy or ruff tables of `pyproject.toml`, `setup.cfg` or `tox.ini`, and leaves the rest of
+  those files alone. `check_fit.py` refuses a `BASE` that starts with `-`. An
   existing project copies the three files from `project-setup` (#801, #757).
 - For contributors: two eval cases, not run yet, repeat the prompts that failed for `decision-package`
   and `proposal-writing` (#920).
@@ -220,6 +234,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   postponed item goes (#999).
 - `implementer`: it adds the scenarios its brief names to the `.feature` files, and refuses only to
   change an existing one. It refused every `.feature` edit before, against the brief rule (#700).
+- `project-setup`: `make check-setup` reads a pin of `1.4` as `1.4.0`, refuses an unknown flag, says when
+  the profile check crashed instead of counting the crash as a finding, and leaves no `__pycache__`.
+  The download stops after a minute and nothing in its address is run by the shell. An existing project
+  copies `check_setup.py` and the `check-setup` recipe of the `Makefile` template (#814).
+- `project-setup`: `make mutate-changed` ends with one line and exit 2 on a `fermut` report it cannot
+  read, names the files of a layer whose test folder holds no test as untested, and never reads `BASE` or
+  `HEAD` as an option or runs it in the shell. An existing project copies `tests/changed.py` and
+  `tests/mutate_changed.py` together, and the `mutate-changed` recipe (#844).
+- `project-setup`, `spec-stewardship`: the texts on what wins over the agent memory, and on where a new
+  use case and its Purpose are written, name `architecture/use-cases/`, not the copy under
+  `openspec/specs/`. `project_specs.py` works as before in fewer lines; `make check-setup` names it until
+  you copy it (#836).
+- For contributors: the workflow check of `make lint` refuses a `loads` entry such as `/x` or `x//y`, and
+  no longer accepts `None` for a phase without an id. One malformed initiative in the roadmap no longer
+  stops the check of the others (#641).
 
 ## [5.3.0] - 2026-12-25
 

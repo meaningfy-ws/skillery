@@ -386,6 +386,38 @@ def test_pin_ahead_is_quiet(tmp_path) -> None:
     assert (done.returncode, done.stdout) == (0, "")
 
 
+@pytest.mark.parametrize("have, want, late", [
+    ("2.4", "2.4.0", False), ("2.4.0", "2.4", False), ("2", "2.0.0", False), ("2.4", "2.4.1", True),
+])
+def test_a_short_version_equals_its_long_form(tmp_path, have, want, late) -> None:  # 814
+    root, manifest = make_setup(tmp_path, openspec=have)
+    _edit_manifest(manifest, lambda d: d.update(openspec_version=want))
+    done = run_setup(manifest, root)
+    assert (done.returncode, "OPENSPEC_VERSION" in done.stdout) == (int(late), late), done.stdout
+
+
+def test_an_unknown_flag_exits_2_with_the_usage(tmp_path) -> None:  # 814
+    root, manifest = make_setup(tmp_path)
+    done = run_setup(manifest, root, "--fam")
+    assert (done.returncode, done.stdout) == (2, "")
+    assert "--fam" in done.stderr and "[--fan] [--rubric]" in done.stderr
+
+
+def test_a_crash_of_the_profile_check_is_not_a_finding(tmp_path) -> None:  # 814
+    root, manifest = make_setup(tmp_path, script_bytes=b"raise RuntimeError('broken')\n")
+    _edit_manifest(manifest, lambda d: d.update(scripts={}))
+    done = run_setup(manifest, root)
+    assert (done.returncode, done.stdout) == (2, "")
+    assert done.stderr.splitlines()[-1] == "scripts/quality/check_profile.py:1: profile: did not run to its end"
+
+
+def test_the_rubric_leaves_no_bytecode_in_the_repository(tmp_path) -> None:  # 814
+    root, manifest = make_setup(tmp_path)
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    assert run_setup(manifest, root, "--rubric").returncode == 0
+    assert not list(root.rglob("__pycache__"))
+
+
 def test_bad_pin_is_a_finding(tmp_path) -> None:
     root, manifest = make_setup(tmp_path, quality="latest")
     done = run_setup(manifest, root)

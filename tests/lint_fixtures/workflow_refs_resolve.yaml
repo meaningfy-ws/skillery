@@ -98,7 +98,11 @@ fail:
         {"id": "eleven", "loads": ["other-s/references/r.md"]},
         {"id": "twelve", "loads": ["deep-s"]},
         {"id": "thirteen", "loads": ["ext-out"]},
-        {"id": "fourteen", "loads": ["orphan"]}]}
+        {"id": "fourteen", "loads": ["orphan"]},
+        {"id": "fifteen", "loads": ["s//etc"]},
+        {"id": "sixteen", "loads": ["/s"]},
+        {"id": "seventeen", "loads": [""]},
+        {"next": [{"trigger": "developer", "phase": "None"}]}]}
   expect:
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'one' loads 'ghost'"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'two' loads 's/references/missing.md'"}
@@ -114,3 +118,7 @@ fail:
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'twelve' loads 'deep-s' (b-deep), not required by b-own"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'thirteen' loads 'ext-out' (b-other), not required by b-own"}
     - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'fourteen' loads 'orphan' (no bundle), not required by b-own"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'fifteen' loads 's//etc', which is no skills/ folder"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'sixteen' loads '/s', which is no skills/ folder"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase 'seventeen' loads '', which is no skills/ folder"}
+    - {file: skills/s/assets/workflows/a.workflow.json, message: "phase '17' next.phase 'None'"}
