@@ -158,6 +158,9 @@ initiatives:
       - id: own-code-tests
         summary: "The existing test files leave the Ruff list of `own-code-gate`, by rule family, with no test deleted, skipped or weakened; split off `own-code-repository-tools` on 2026-12-25."
         starts_after: [own-code-gate]
+      - id: own-code-scenario-count
+        summary: "The feature scenarios under `tests/` listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal
