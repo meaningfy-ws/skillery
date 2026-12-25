@@ -22,6 +22,20 @@ Commit ids in the evidence column are those of the walk's repository. Causes cit
 
 No low-code row: see the last table.
 
+## After the second walk
+
+From [`walk-after.md`](walk-after.md) and `measure.md`. B-1 to B-4, B-6 to B-8 and B-10 did not come
+back; B-4 only in part, since the architecture page of turn 12 still writes the out of scope list.
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-5, again | repeated-question | shaping | second walk, turn 14, question 3 | `epic-planning` | fix, reworked (task 4.4) | `epic-planning/SKILL.md`, step 2: "Never ask what [...] already answers" is followed by the test-scenario interview, which asks what the EPIC must prove whether it is known or not |
+| B-9, again | record-mismatch | build | second walk, `measure.md` *Record mismatches, second walk*: no row for `__main__.py` | `architecture` | fix, reworked (task 4.5) | the agent read the *Rows* rule in turn 12 and wrote five rows in turn 16, one for the empty `commons`; the start command stands only inside a bracket of that rule |
+| B-11 | repeated-question | fate | second walk, turn 11: "Is the note right?" on seven confirmed points (border case) | `product-discovery` | fix (task 4.3) | `product-discovery/SKILL.md`, step 4, item 3: the seed is read back although it holds only what was confirmed |
+
+The longer `build` segment has no row: `measure.md` shows an adversarial tester the baseline did not
+have (449 s) and a machine under more load. No fix of this change asks for either.
+
 ## Looked at, not a break
 
 | Seen | Reason |
