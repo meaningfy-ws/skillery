@@ -2381,6 +2381,60 @@ def test_doc_only_scaffold_runs_the_ci_style_step(tmp_path):  # development-styl
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+DOC_ONLY_CHECKS = ["check-bindings", "validate-spine", "check-specs"]
+
+
+@needs_make
+def test_doc_only_check_all_runs_to_the_end(tmp_path):  # 934
+    repo, stubs = tmp_path / "repo", tmp_path / "bin"
+    assert _assure(repo, archetype="doc-only").returncode == 0
+    rendered = _text(repo / "Makefile")
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (DOC_ONLY_CHECKS, [])
+    stubs.mkdir()
+    for name, code in (("npx", 0), ("uv", 1)):  # npx needs the network; no check here may need uv
+        (stubs / name).write_text(f'#!/bin/sh\necho "{name} $*"\nexit {code}\n', encoding="utf-8")
+        (stubs / name).chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    done = _make_in(repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}, "check-all")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "validate --all --strict" in done.stdout and "Full verification suite passed" in done.stdout
+
+
+@needs_bash
+def test_kept_doc_only_makefile_names_what_to_set(tmp_path):  # 934, 935: a Makefile from before the fix
+    assert _assure(tmp_path, archetype="doc-only").returncode == 0
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert again.returncode == 0 and "WARNING" not in again.stdout, again.stdout + again.stderr
+    makefile = tmp_path / "Makefile"
+    trimmed = _text(makefile).replace("ADVISORY = \n", "ADVISORY =\n")  # as an editor saves it
+    makefile.write_text(trimmed, encoding="utf-8")
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert "WARNING" not in again.stdout, again.stdout
+    old = trimmed.replace("ARCHETYPE = doc-only\n", "")
+    old = old.replace("CHECKS = " + " ".join(DOC_ONLY_CHECKS), "CHECKS = lint test")
+    makefile.write_text(old, encoding="utf-8")
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "set CHECKS = " + " ".join(DOC_ONLY_CHECKS) in again.stdout
+    assert "add the line 'ARCHETYPE = doc-only'" in again.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize(("archetype", "flags", "expected"), [
+    ("product", (), True), ("product", ("--no-infra",), False),
+    ("library", (), False), ("doc-only", (), False),
+    ("library", ("--infra",), True), ("doc-only", ("--infra",), True),
+])
+def test_infra_default_follows_the_archetype(tmp_path, archetype, flags, expected):  # 418
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock", "--no-docs",
+         "--target", str(tmp_path), *flags],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "infra/compose.yaml").exists() == expected
+
+
 @needs_bash
 def test_minimal_writes_the_record_only_with_style(tmp_path):
     assert _assure(tmp_path / "plain", "--minimal").returncode == 0

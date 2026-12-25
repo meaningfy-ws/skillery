@@ -281,10 +281,11 @@ here too.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
 `make build-docs` each succeed.
 
-*Do not use `make check-all` or `make check-setup` as the done check here.* In 5.0.0 a doc-only
+*Up to 5.3.0, do not use `make check-all` or `make check-setup` as the done check here.* A doc-only
 project's `make check-all` asks for code checks that the project does not have, and
-`make check-setup` reports code files as missing. Both are faults in the scaffold, not in your
-project.
+`make check-setup` fails or reports code files as missing. Both are faults in the scaffold, not in
+your project. They are fixed after 5.3.0: run `scaffold.sh` again with `+--skip-existing+`, and set in your
+`Makefile` what its warnings name.
 
 == The 5.x end state, element by element
 

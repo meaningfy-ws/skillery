@@ -11,6 +11,7 @@ ICON_PROGRESS = [-]
 # No-src layout: the top-level package lives at the repo root.
 REPO_ROOT    = $(shell pwd)
 PACKAGE_NAME = <<PACKAGE>>
+<<ARCHETYPE_LINE>>
 # The Ruff C901 ceiling on entrypoints/ and adapters/ (the root pass keeps its own). An existing
 # repository sets it to its highest edge complexity and lowers it per refactor.
 EDGE_MAX_COMPLEXITY ?= 5

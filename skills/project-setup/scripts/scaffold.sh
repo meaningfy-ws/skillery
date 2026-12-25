@@ -15,7 +15,7 @@ TPL="$SCRIPT_DIR/../assets/templates"
 PACKAGE="" ; PROJECT_NAME="" ; SLUG="" ; PYVER="3.12"
 ORG="meaningfy-ws" ; BRANCH="develop" ; DESC="" ; YEAR="$(date +%Y)"
 ARCHETYPE="product" ; TARGET="$(pwd)"
-WITH_DOCS=1 ; WITH_INFRA=1 ; WITH_CI=1 ; DEPLOYABLE=0
+WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
 ASSURANCE="standard" ; ASSURANCE_SET=0
@@ -66,6 +66,7 @@ Options:
       --minimal          MINIMAL mode: write ONLY the agentic files (AGENTS.md + CLAUDE.md pointer),
                          the .claude/ layout, and print the install commands. Nothing else.
       --no-docs          skip the Antora docs pillar
+      --infra            add the Docker/infra pillar (default: only for a product)
       --no-infra         skip the Docker/infra pillar
       --no-ci            skip the GitHub Actions pillar
       --no-lock          do not run `uv lock` after scaffolding
@@ -108,6 +109,7 @@ while [[ $# -gt 0 ]]; do
     --linkml-generators) LINKML_NEO4J_DIR="$2"; shift 2;;
     --minimal)    MINIMAL=1; shift;;
     --no-docs)    WITH_DOCS=0; shift;;
+    --infra)      WITH_INFRA=1; shift;;
     --no-infra)   WITH_INFRA=0; shift;;
     --no-ci)      WITH_CI=0; shift;;
     --no-lock)    NO_LOCK=1; shift;;
@@ -132,6 +134,9 @@ esac
 PRODUCT=0 ; CODE=1
 [[ "$ARCHETYPE" == "product" ]] && PRODUCT=1
 [[ "$ARCHETYPE" == "doc-only" ]] && CODE=0
+WITH_INFRA="${WITH_INFRA:-$PRODUCT}"
+# A doc-only repository has no quality profile: this Makefile line tells `make check-setup` what it is.
+ARCHETYPE_LINE="" ; [[ "$CODE" -eq 0 ]] && ARCHETYPE_LINE="ARCHETYPE = doc-only"
 [[ -z "$SLUG" ]] && SLUG="$(echo "$PACKAGE" | tr '_' '-')"
 PYVER_NODOT="${PYVER//./}"
 # Serena language servers: python always; typescript when asked for or a frontend/ folder exists.
@@ -268,6 +273,8 @@ if [[ "$MINIMAL" -eq 0 ]]; then
       if ($2 == "make" && $col == "advisory") { ac = ac sep2 $3; sep2 = " " } }
     END { if (failed) exit 1; print ec; print ac }' "$TIERS_FILE")" || exit 1
   CHECKS_LIST="$(sed -n 1p <<<"$lists")" ; ADVISORY_LIST="$(sed -n 2p <<<"$lists")"
+  # A doc-only repository has no tier and no code: only the checks whose files it gets.
+  [[ "$CODE" -eq 0 ]] && { CHECKS_LIST="check-bindings validate-spine check-specs" ; ADVISORY_LIST="" ; }
 fi
 
 [[ "$DRY_RUN" -eq 1 ]] && echo "DRY RUN — gap analysis only, no files written." || true
@@ -312,6 +319,8 @@ render() {
   # The tier line shows only when a profile is written; Script drops the spine and layering ranges.
   if [[ -n "$ASSURANCE_LINE" ]]; then ui_sed+=(-e "s|^<<ASSURANCE_LINE>>\$|$(esc "$ASSURANCE_LINE")|")
   else ui_sed+=(-e "/^<<ASSURANCE_LINE>>\$/d"); fi
+  if [[ -n "$ARCHETYPE_LINE" ]]; then ui_sed+=(-e "s|^<<ARCHETYPE_LINE>>\$|$ARCHETYPE_LINE|")
+  else ui_sed+=(-e "/^<<ARCHETYPE_LINE>>\$/d"); fi
   if [[ -n "$STYLE_LINE" ]]; then ui_sed+=(-e "s|^<<STYLE_LINE>>\$|$(esc "$STYLE_LINE")|")
   else ui_sed+=(-e "/^<<STYLE_LINE>>\$/d"); fi
   if [[ -n "$DECISION_ID" ]]; then ui_sed+=(-e "s|^<<DECISION_LINE>>\$|decision = \"$(esc "$DECISION_ID")\"|")
@@ -509,13 +518,13 @@ render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
 write_record
 render "$TPL/quality/check_style.py"              "$TARGET/scripts/quality/check_style.py"
 render "$STYLE_GATE_FILE"                         "$TARGET/scripts/quality/style-gate.tsv"
+render "$TPL/quality/check_setup.py"              "$TARGET/scripts/quality/check_setup.py"
 # The profile and a copy of the registry (design D-5): product and library only.
 if [[ "$CODE" -eq 1 ]]; then
   render "$TPL/root/quality-profile.toml.tmpl"    "$TARGET/quality-profile.toml"
   render "$TIERS_FILE"                            "$TARGET/scripts/quality/assurance-tiers.tsv"
   render "$LIMITS_FILE"                           "$TARGET/scripts/quality/assurance-limits.tsv"
   render "$TPL/quality/check_profile.py"          "$TARGET/scripts/quality/check_profile.py"
-  render "$TPL/quality/check_setup.py"            "$TARGET/scripts/quality/check_setup.py"
   render "$RUBRIC_FILE"                           "$TARGET/scripts/quality/setup-rubric.tsv"
 fi
 [[ "$TEST_QUEUE" -eq 1 ]] && render "$TPL/test-queue/test-control.mk" "$TARGET/test-control.mk"
@@ -696,10 +705,14 @@ if [[ "$UI_TOOL" != "none" && "$DRY_RUN" -eq 0 ]]; then
     "the dev dependencies $(sed 's/^ *//; s/,$//' "$UI_PY_DEPS_FILE" | paste -sd' ' -)"
   ui_missing AGENTS.md "$UI_LINE" "the line '- $UI_LINE'"
 fi
-# A kept Makefile whose lists disagree with the tier names what to set (design D-6).
-if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
-  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF "ADVISORY = $ADVISORY_LIST" "$TARGET/Makefile"; } \
+# A kept Makefile whose lists disagree with the tier (or with doc-only) names what to set (design D-6).
+if [[ "$DRY_RUN" -eq 0 ]]; then
+  { grep -qxF "CHECKS = $CHECKS_LIST" "$TARGET/Makefile" && grep -qxF -e "ADVISORY = $ADVISORY_LIST" -e "ADVISORY =${ADVISORY_LIST:+ $ADVISORY_LIST}" "$TARGET/Makefile"; } \
     || echo "  WARNING: Makefile was kept with other gate lists: set CHECKS = $CHECKS_LIST and ADVISORY = $ADVISORY_LIST"
+  [[ -z "$ARCHETYPE_LINE" ]] || grep -qxF "$ARCHETYPE_LINE" "$TARGET/Makefile" \
+    || echo "  WARNING: Makefile was kept without its archetype: add the line '$ARCHETYPE_LINE' (make check-setup reads it)"
+fi
+if [[ "$CODE" -eq 1 && "$DRY_RUN" -eq 0 ]]; then
   [[ "$MINIMAL" -eq 1 ]] || grep -qxF -- "$ASSURANCE_LINE" "$TARGET/AGENTS.md" 2>/dev/null \
     || echo "  WARNING: AGENTS.md was kept without the tier line: add '$ASSURANCE_LINE'"
 fi
@@ -793,7 +806,7 @@ cat <<EOF
 Done. Next steps:
   1. cd "$TARGET" && make lock      # if uv.lock was not generated above
   2. make install                   # installs all dependency groups
-  3. make check-all                 # lint + types + architecture + tests should be green
+  3. make check-all                 # the full local gate should be green
   4. Install the OpenSpec /openspec-* commands (core profile) so the spine is drivable:
        npx -y @fission-ai/openspec@$OPENSPEC_PIN init --tools claude --profile core
      (the meaningfy schema under openspec/schemas/meaningfy/ is already PINNED @ $OPENSPEC_PIN)
