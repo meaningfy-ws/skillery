@@ -5,6 +5,8 @@ The probe at the end runs the real scaffold.sh into a temporary repository.
 """
 from __future__ import annotations
 
+import fcntl
+import hashlib
 import json
 import os
 import re
@@ -218,8 +220,58 @@ def test_scaffold_writes_the_serena_project():
     assert ".serena/project.yml" in _text(SCAFFOLD)
 
 
+_SHARED: Path | None = None  # the folder of the scaffolds this run has made, one per flag set
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _shared_scaffolds(tmp_path_factory):
+    """One folder for the whole run: the workers of a parallel run share the parent of their own."""
+    global _SHARED
+    base = tmp_path_factory.getbasetemp()
+    _SHARED = (base.parent if os.environ.get("PYTEST_XDIST_WORKER") else base) / "shared-scaffolds"
+    _SHARED.mkdir(exist_ok=True)
+
+
+def _names_the_target(tree: Path, target: str) -> bool:
+    return any(target in os.readlink(p) if p.is_symlink() else p.is_file() and target.encode() in p.read_bytes()
+               for p in tree.rglob("*"))
+
+
+def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """`subprocess.run` of scaffold.sh: the same flags on an empty target run once, each caller gets a copy.
+
+    The script itself runs on a target that already holds files, with `--dry-run`, with another script
+    or tiers file, and whenever it fails; a caller may edit its target, the shared scaffold is never handed out.
+    """
+    target = Path(argv[argv.index("--target") + 1])
+    env = kwargs.get("env") or os.environ
+    if (_SHARED is None or argv[1] != str(SCAFFOLD) or "--dry-run" in argv or "ASSURANCE_TIERS" in env
+            or (target.exists() and any(target.iterdir()))):
+        return subprocess.run(argv, **kwargs)
+    flags = json.dumps([
+        ["<target>" if arg == str(target) else arg for arg in argv],
+        sorted(item for item in env.items() if not item[0].startswith("PYTEST_")),
+        sorted((name, repr(value)) for name, value in kwargs.items() if name != "env"),
+    ])
+    slot = _SHARED / hashlib.sha256(flags.encode()).hexdigest()[:24]
+    with open(f"{slot}.lock", "w") as lock:
+        fcntl.flock(lock, fcntl.LOCK_EX)  # the first caller scaffolds; the others wait for its copy
+        if not slot.exists():
+            done = subprocess.run(argv, **kwargs)
+            if done.returncode == 0 and target.is_dir() and not _names_the_target(target, str(target)):
+                part = slot.with_suffix(".part")
+                shutil.rmtree(part, ignore_errors=True)
+                shutil.copytree(target, part / "tree", symlinks=True)
+                (part / "said.json").write_text(json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8")
+                part.rename(slot)
+            return done
+    made_in, out, err = json.loads((slot / "said.json").read_text(encoding="utf-8"))
+    shutil.copytree(slot / "tree", target, symlinks=True, dirs_exist_ok=True)
+    return subprocess.CompletedProcess(argv, 0, out.replace(made_in, str(target)), err.replace(made_in, str(target)))
+
+
 def _scaffold(target: Path, *extra: str) -> None:
-    subprocess.run(
+    _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
          "--no-lock", "--no-docs", "--no-infra", "--target", str(target), "--skip-existing", *extra],
         cwd=ROOT, check=True, capture_output=True, text=True,
@@ -330,7 +382,7 @@ def test_reindex_prints_a_progress_line():
 
 
 def _run_scaffold(target: Path, *extra: str, script: Path = SCAFFOLD, name: str = "Order Processing"):
-    return subprocess.run(
+    return _run_shared(
         ["bash", str(script), "-p", "orders", "-n", name, "-a", "product",
          "--no-lock", "--no-docs", "--no-infra", "--target", str(target), *extra],
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
@@ -339,6 +391,22 @@ def _run_scaffold(target: Path, *extra: str, script: Path = SCAFFOLD, name: str 
 
 def _snapshot(root: Path) -> dict[str, bytes]:
     return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+@needs_bash
+def test_same_flags_scaffold_once_and_each_target_gets_its_own_copy(tmp_path):
+    first, second = tmp_path / "first", tmp_path / "second"
+    one = _run_scaffold(first, name="Shared Probe")
+    pristine = _snapshot(first)
+    (first / "AGENTS.md").write_text("# my own edit\n", encoding="utf-8")
+    two = _run_scaffold(second, name="Shared Probe")
+    assert (one.returncode, two.returncode) == (0, 0), one.stderr + two.stderr
+    assert _snapshot(second) == pristine, "the copy is the scaffold, without the first caller's edit"
+    made = (first / "README.md").stat().st_mtime_ns
+    assert (second / "README.md").stat().st_mtime_ns == made, "the second target is a copy, not a second run"
+    assert two.stdout == one.stdout.replace(str(first), str(second)) and str(second) in two.stdout
+    again = _run_scaffold(second, "--skip-existing", name="Shared Probe")
+    assert "skip (exists): README.md" in again.stdout, "a filled target runs the script itself"
 
 
 @needs_bash
@@ -1208,7 +1276,7 @@ def test_source_scripts_installed(tmp_path):
 
 
 def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | None = None):
-    return subprocess.run(
+    return _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock",
          "--no-docs", "--no-infra", "--target", str(target), *extra],
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
@@ -1643,7 +1711,7 @@ def test_invariants_columns():
 # ---- architecture records: the source folder and the scripts (architecture-records 3.1) ----
 
 def _scaffold_with(target: Path, *extra: str) -> None:
-    subprocess.run(
+    _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
          "--no-lock", "--no-infra", "--target", str(target), "--skip-existing", *extra],
         cwd=ROOT, check=True, capture_output=True, text=True,
