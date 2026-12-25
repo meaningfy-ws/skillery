@@ -267,7 +267,7 @@ hooks:
     provenance: { skill: contract-practice }
     bindings: [{ mechanism: mod, phase: quality, trigger: "PreToolUse(Bash, mcp__odoo__*)" }]
   - id: no-shell-edits
-    intent: Deny a Bash command that writes or reverts a file in place (sed -i, perl -i, an inline python/node write, a cat/tee heredoc outside $TMPDIR, git checkout/restore of a path); edit with Edit or Serena
+    intent: Deny a Bash command that writes or reverts a file in place (sed -i, perl -i, an inline python/node write, a cat/tee heredoc outside $TMPDIR, git checkout/restore of a path unless --ours or --theirs takes one side of a conflict); edit with Edit or Serena
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: quiet-tools

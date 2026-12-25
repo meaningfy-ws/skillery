@@ -24,8 +24,31 @@ const DENIED = [
   "git checkout -- a.py",
   "git checkout HEAD~1 -- a.py b.py",
   "git restore a.py",
+  "git checkout -- --ours a.py",
+  "git checkout --ours -- a.py && git checkout -- b.py",
+  "git restore a.py # --ours",
+  "git checkout a.py > --theirs",
+  "git restore --ours .",
+  "git restore --theirs :/",
+  "git restore --ours *.py",
+  "git restore --ours '*.py'",
+  "git restore --ours src/",
+  "git restore --ours {a,b}.py",
+  "git restore --ours $DIR/a.py",
+  "git restore --ours --pathspec-from-file=list.txt",
+  "git restore --ours --pathspec-from-file list.txt",
+  "python3 -c \"import json; json.dump({}, open('/home/u/.claude.json','w'))\"",
 ];
+// The route the message names for the CLI's own settings (#450).
+const SETTINGS_ROUTE = "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && cp F.new F && rm F.new";
 const ALLOWED = [
+  // One side of a conflict (#444): a builder's rebase stopped on the first of these.
+  "git checkout --ours -- pkg/rp-manifest.json",
+  "git checkout --theirs a.py",
+  "git checkout --ours Makefile",
+  "git checkout --ours a.py b.py 2>/dev/null",
+  "git restore --ours a.py",
+  SETTINGS_ROUTE.replaceAll("F", "~/.claude.json"),
   "ls",
   "sed -n 419,430p a.yaml",
   "grep -n 'sed -i' AGENTS.md",
@@ -49,6 +72,11 @@ for (const command of DENIED) {
 for (const command of ALLOWED) {
   test(`allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
 }
+
+test("the message names the allowed routes", () => {
+  assert.ok(MESSAGE.includes("git checkout --ours <file> or git checkout --theirs <file>"));
+  assert.ok(MESSAGE.includes(SETTINGS_ROUTE));
+});
 
 const run = (input) => spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8" });
 const hookJson = (command) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
