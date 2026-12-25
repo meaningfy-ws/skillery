@@ -70,14 +70,14 @@ test('ATTACK argv: a hostile exclude entry (shell text, option lookalike) never 
   for (const call of calls) for (const b of bad) assert.ok(!call.argv.some(a => a.includes(b)), `${b} in ${call.argv}`)
 })
 
-test('ATTACK argv: a merge-base answer that looks like an option cannot become an argv element starting with a dash', { todo: 'F1 under the floor, review-restructure DD-12' }, async () => {
+test('ATTACK argv: a merge-base answer that looks like an option cannot become an argv element starting with a dash', async () => {
   const { calls } = await run({ mergeBase: { exitCode: 0, stdout: '--output=/tmp/pwn\n' } })
   for (const c of calls) for (const a of c.argv.slice(2)) {
     if (a.startsWith('-')) assert.ok(['--numstat', '--name-only', '-U0', '--porcelain'].includes(a), `option injected through the base: ${a}`)
   }
 })
 
-test('ATTACK argv: a multi-line merge-base answer is not spliced into one revision argument', { todo: 'F1 under the floor, review-restructure DD-12' }, async () => {
+test('ATTACK argv: a multi-line merge-base answer is not spliced into one revision argument', async () => {
   const { calls } = await run({ mergeBase: { exitCode: 0, stdout: `${SHA}\nrm -rf x\n` } })
   for (const c of calls) assert.ok(!c.argv.some(a => a.includes('\n')), `newline in argv: ${JSON.stringify(c.argv)}`)
 })

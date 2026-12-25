@@ -79,6 +79,11 @@ one line in the deriving change's `inputs/qa.md`: `read-back: <artefact or ids> 
 A PLAN cites no draft under Records touched. For the model, `conceptual-modelling`'s domain-expert
 review counts as the reading. Show the draft as `live-conversation`'s confirmation.
 
+### Need test
+
+Read `references/need-test.md` before an EPIC is written: it adds the four questions and the
+`need:` line.
+
 ### Fit test and ride-along
 
 At intake and on each new requirement, ask in order, stopping at the first yes:
@@ -116,11 +121,12 @@ makes no slot required. Declare it under What Changes in `proposal.md` as a line
 | Does each fact have one home? | Copies drift | Keep the owner's, point to it |
 | Is each derived artefact read back? | It is draft | Ask the reader; record the line |
 | Is there a `fit:` line for each requirement? | Intake is incomplete | Run the four questions |
+| Is there a `need:` line for the EPIC? | It may exist already | Run the need test |
 
 ## Boundary & Related Skills
 
-**Owns:** one source, the homes today, the four lifetimes, the statuses, the read-back, the fit
-test and the ride-along.
+**Owns:** one source, the homes today, the four lifetimes, the statuses, the read-back, the need
+test, the fit test and the ride-along.
 
 **Delegates:** `architecture` (drivers, ADRs, views), `conceptual-modelling` (the model, its review).
 

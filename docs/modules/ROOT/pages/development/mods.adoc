@@ -9,12 +9,12 @@ names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`; it may car
 well. A *plain command-hooks mod* has only a `hooks.json` with command hooks, and whatever scripts
 it runs.
 
-skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
+skillery has seven mods. `navigator` is the modules mod, and it also carries command hooks; people
 install it through the `meaningfy-navigator` bundle, and the user guide is
-xref:bundles/meaningfy-navigator/navigator.adoc[`docs/bundles/meaningfy-navigator/navigator.md`]. The other five are plain:
-<<no-poll-loops,`no-poll-loops`>>, <<no-shell-edits,`no-shell-edits`>> and
-<<quiet-tools,`quiet-tools`>> and `rules-first` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.md`]
-describes `rules-first`), and <<lawyer-refusals,`lawyer-refusals`>> (`meaningfy-legal`). This page is for whoever changes
+xref:bundles/meaningfy-navigator/navigator.adoc[`docs/bundles/meaningfy-navigator/navigator.md`]. The other six are plain:
+<<no-poll-loops,`no-poll-loops`>>, <<no-shell-edits,`no-shell-edits`>>,
+<<quiet-tools,`quiet-tools`>>, `rules-first` and `trace-tag` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.md`]
+describes `rules-first`, and xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_] `trace-tag`), and <<lawyer-refusals,`lawyer-refusals`>> (`meaningfy-legal`). This page is for whoever changes
 them; the sections up to _Events and signals_ describe navigator. The design it follows is the PLAN
 of the `workflow-engine` change (`openspec/changes/archive/2026-12-13-workflow-engine/design.md`), which builds on the
 `navigator` change (`openspec/changes/navigator/design.md`); this page points to them and does not

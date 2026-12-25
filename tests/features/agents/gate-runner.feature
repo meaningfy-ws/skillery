@@ -39,3 +39,9 @@ Feature: gate-runner scores a PLAN as the independent reader and reports the sco
     When the planner dispatches the gate-runner on the PLAN
     Then it has Read, Grep, Glob and Skill only
     And it has no `Bash`, `Write` or `Edit` tool and no tool of any MCP server
+
+  # Traces to: rule P-0020; spec epic-shape (The need test is answered before an EPIC is written).
+  Scenario: A missing reuse answer is a gap
+    Given a PLAN whose `inputs/qa.md` holds no `need:` line and one task has no `Reuses:` line
+    When the planner dispatches the gate-runner on the PLAN
+    Then each missing line is reported as a gap under checklist item 14

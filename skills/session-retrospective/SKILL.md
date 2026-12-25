@@ -97,6 +97,9 @@ python3 <this skill's folder>/scripts/epic_report.py <digest> \
   units, cost, findings, accepted and critical. `signals.txt` gains a `REVIEW COST` block: recall
   per lens, then a `RECALL MISS` line for a late Critical in `correctness` or `design` in a stage
   that had a run naming that lens, and a `SKIP MISS` line for one in a stage that had no run.
+  A `NO COUNT` line names a run the report matched to no lead count (none in the transcript, or one
+  equal to an earlier round's), and a `NO COST` line one with tokens and no recorded cost: read
+  their 0 as unknown.
 - **Old ids.** Lines that name L1 to L5 are reported under the new lens ids.
 - **Evidence lines.** A `result:` line in an evidence file counts only when no transcript round has
   the same epic, stage, role, lens and source.

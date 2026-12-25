@@ -9,8 +9,8 @@ read-back and the fit test.
 ### Requirement: One home for the rules of a living specification
 `living-specification` in `meaningfy-architecture` SHALL own: one source the owner reads, one home
 per kind of fact, cite never restate, the four lifetimes (story, shape, change, source), the three
-statuses of a statement (draft, planned, present), the read-back, the fit test and the ride-along
-rule. It SHALL cite `test-strategy`, `clarity-gate` and `conceptual-modelling` for the rules they own
+statuses of a statement (draft, planned, present), the read-back, the need test, the fit test and the
+ride-along rule. It SHALL cite `test-strategy`, `clarity-gate` and `conceptual-modelling` for the rules they own
 and SHALL NOT restate them; no other skill SHALL restate a rule it owns (DEC-1, DEC-2).
 
 #### Scenario: A neighbour needs the fit test

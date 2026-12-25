@@ -281,6 +281,10 @@ hooks:
       - { mechanism: mod, phase: quality, trigger: SessionStart }
       - { mechanism: mod, phase: quality, trigger: SubagentStart }
       - { mechanism: mod, phase: quality, trigger: PreToolUse(Write|Edit|MultiEdit) }
+  - id: trace-tag
+    intent: At session start, set an existing skillery version tag of CC_LANGFUSE_TRACE_TAGS in the user's settings file to the installed version; name a stale tag set elsewhere, without editing it
+    provenance: { skill: session-retrospective }
+    bindings: [{ mechanism: mod, phase: quality, trigger: SessionStart }]
   - id: feature-branch-before-commit
     intent: Ensure on a feature branch before git commit
     provenance: { skill: meaningfy-git-workflow }

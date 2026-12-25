@@ -28,7 +28,7 @@ bundles:
       - skill-orchestration
       - executive-communication
     agents: [technical-writer, adversarial-reader]
-    mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first]
+    mods: [no-poll-loops, no-shell-edits, quiet-tools, rules-first, trace-tag]
   - name: meaningfy-consulting
     description: "The advisory role: semantic-technologies coaching and the Decision Package"
     audience: business
