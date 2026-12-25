@@ -80,6 +80,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - For contributors: the test suite no longer fails when the Langfuse helper tests run before the scenario
   upload tests in the same worker.
 - `guardrails`: the opponent rule R2 says again that the proponent revises after the opponent's read (#542).
+- For contributors: the living specs `epic-delivery`, `merge-policy`, `sales-method-ownership` and
+  `source-changes` name the thing meant where a shortened sentence said "it", "that file" or "the
+  list". No requirement changed (#961).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
   (#961).
