@@ -79,7 +79,7 @@ Start at your line and go on downwards: <<from-2-x,2.x>>, then <<from-3-x,3.x>>,
 
 | Architecture records; the page and ADRs (architecture decision records) move to `architecture/`
 | `make check-records` fails when a record says something exists and its file is missing, or when nobody listed has read the architecture page since the records changed
-| <<from-4-x,4.x step 2>>
+| <<from-4-x,4.x step 3>>
 
 | Use case form
 | `make check-specs` now fails a badly formed use case
@@ -153,22 +153,25 @@ bash <skillery>/skills/project-setup/scripts/scaffold.sh -p <package> -n "<proje
 Passed when it lists what it would create and keep, and prints your `CHECKS` and `ADVISORY` lists.
 Keep those two lines.
 
-. *Move the records.* Follow
-xref:bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project[Move an existing project], which ends in
-xref:bundles/meaningfy-building/architecture-records.adoc#switch-on-the-checks[Switch on the checks]. Steps 3 to 5 below add
-what those lists do not spell out; do them before their `make check-profile`.
-Passed when `make check-records` succeeds.
-. *Complete the `Makefile`, `pyproject.toml` and `.gitignore`,* which running the scaffold again
-leaves as they were. From the link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/project-setup/assets/templates/root[templates]:
- ** the whole "Shared checks" block, if you lack it, and whatever a copied target calls;
+. *Add what is missing.* Run the same command with `+--skip-existing+` in place of `+--dry-run+`. It
+writes the files you lack and changes none you have, so complete the `Makefile`, `pyproject.toml` and
+`.gitignore` by hand from the
+link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/project-setup/assets/templates/root[templates]:
+ ** both parts of the `Makefile` headed "Shared checks", the settings and the targets, and whatever a
+copied target calls. If you have an older copy, replace both parts and keep your own values of
+`+EXTRA_PACKAGES+` and `+SPARQL_BUILDER_PATHS+`;
  ** the `install-lint` and `check-setup` targets;
  ** the `lint` dependency group, and `linkml==1.12.1` in `dev`, then `make lock`;
  ** `.quality/` and `build/` in `.gitignore`.
 
 +
-Also copy into `scripts/quality/` the record queries (`+records-*.rq+`) and `tools.sha256` from
-`templates/quality/`, and `setup-rubric.tsv` from `skills/assurance-profile/assets/`.
-Passed when `make install` succeeds.
+Also copy `tools.sha256` from `templates/quality/` over the one in `scripts/quality/`: it holds the
+checksums of the tool versions the block names. Passed when `make install` succeeds.
+. *Move the records.* Follow
+xref:bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project[Move an existing project], which ends in
+xref:bundles/meaningfy-building/architecture-records.adoc#switch-on-the-checks[Switch on the checks]. Steps 4 and 5 below add
+what those lists do not spell out; do them before their `make check-profile`.
+Passed when `make check-records` succeeds.
 . *Meet the minimum settings* your tier requires: strict type checking (`strict = True` in
 `mypy.ini`); at least 80 % test coverage (`+fail_under = 80+` in `.coveragerc` and
 `+--cov-fail-under=80+` in the `Makefile`); from Standard, a `layers` contract in `.importlinter`.
@@ -200,7 +203,7 @@ also states.
 Passed when `+skillery-roadmap --repo .+` exits 0 and writes `roadmap.html`.
 . *If your domain model is in `model/`,* move it to `architecture/model/`, or set
 `+MODEL_DIR=model+` in the `Makefile`. Passed when `make check-models` succeeds.
-. *Bring the pins up:* `+QUALITY_VERSION = v5.0.0+` and `+OPENSPEC_VERSION = 2.4.2+` in the
+. *Bring the pins up:* `+QUALITY_VERSION = v5.0.0+` or later and `+OPENSPEC_VERSION = 2.4.2+` in the
 `Makefile`, then <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>. Compare `AGENTS.md` with the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[template], then give it the
 line `+<!-- meaningfy-template-version: 3.1.0 -->+`
@@ -210,7 +213,9 @@ line `+<!-- meaningfy-template-version: 3.1.0 -->+`
 later than 5.3.0, run `scaffold.sh` again with your usual `-p`, `-n` and archetype flags and
 `+--skip-existing+`: it adds `css/site-overrides.css` and `partials/head-meta.hbs`. If you already had
 a `head-meta.hbs`, add the template's `<link>` line to it. Move your own rules from `site.css` to
-`site-overrides.css` and delete `site.css`. Passed when `make build-docs` succeeds and the site has
+`site-overrides.css` and delete `site.css`. In `docs/antora.yml` and `architecture/antora.yml`, write
+`+version: ~+` without quotes: with them, every page address has a `~` folder in it. Links from
+outside to the old addresses then need changing. Passed when `make build-docs` succeeds and the site has
 its menu and page layout.
 . *Set up Node 22 in your CI workflow,* which running the scaffold again leaves as it was. Copy the
 step that does so, before `make validate-spine`, from the

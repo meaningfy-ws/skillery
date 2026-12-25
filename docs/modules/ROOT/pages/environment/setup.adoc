@@ -366,6 +366,9 @@ https://code.claude.com/docs/en/discover-plugins[Claude Code, discover and insta
 Before a major upgrade, read the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md[CHANGELOG]'s "Action required" notes; a project
 on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.md`].
 
+*Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
+`epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
+
 *Added the marketplace from `meaningfy-ws/skillery`, `+#develop+` or `+#dist+`?* It does not follow
 releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
 reinstall your bundles.
@@ -404,10 +407,6 @@ plugins.
 
 |===
 | Situation | What it is | What to do
-
-| Upgrading from ≤ 2.11
-| 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots)
-| *Follow the action list* in the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md#300---2026-10-26[CHANGELOG migration note].
 
 | `feature-dev@claude-plugins-official`
 | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer`

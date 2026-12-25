@@ -100,7 +100,7 @@ def test_a_scaffolded_site_keeps_its_styling(tmp_path):
     assert build.returncode == 0, build.stdout + build.stderr
     site = tmp_path / "docs/build/site"
     assert ".nav-panel" in (site / "_/css/site.css").read_text()  # a rule of the default UI
-    page = next(site.glob("demo/**/index.html")).read_text()
+    page = (site / "demo/index.html").read_text()  # versionless: no version, and no `~`, in an address
     assert page.index("/css/site.css") < page.index("/css/site-overrides.css")
     assert ".navbar" in (site / "_/css/site-overrides.css").read_text()
 

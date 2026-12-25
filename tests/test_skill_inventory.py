@@ -602,6 +602,24 @@ def test_use_case_view_groups_by_audience():
     assert "| not yet available\n" in unserved
 
 
+def test_a_scheduled_agent_is_started_by_name():
+    text = skill_inventory.render_use_case_view([_uc("nightly", agents=["clock"])], _AREAS,
+                                                [{**_AUDIENCE_BUNDLES[0], "agents": ["clock"]}],
+                                                {"clock": {"type": "scheduled"}})
+    assert "| The nightly result\n| `+claude --agent tech:clock+`\n" in text
+
+
+def test_use_case_view_omits_an_audience_with_no_use_case():
+    text = skill_inventory.render_use_case_view([_uc("sold", skills=["y"])], _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
+    assert "== Business and operations" in text
+    assert "== Technical" not in text and "== Not yet served" not in text
+
+
+def test_use_case_view_says_what_start_leaves_out():
+    text = skill_inventory.render_use_case_view([], _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
+    assert "names the first agent" in text and "xref:development/use-case-gap-map.adoc[" in text
+
+
 def test_a_server_that_no_bundle_ships_starts_nothing():
     ucs = [_uc("next", agents=["wip"], skills=["y"]), _uc("alone", skills=["wip"])]
     text = skill_inventory.render_use_case_view(ucs, _AREAS, _AUDIENCE_BUNDLES, _AGENTS)

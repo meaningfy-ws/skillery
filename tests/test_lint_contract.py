@@ -1,4 +1,6 @@
 """The lint contract runner: registry loading, run order, crashes, exit code (INV-5)."""
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -342,12 +344,19 @@ def test_main_registry_error_prints_it_exits_one_and_writes_no_json(tmp_path, ca
 
     broken = registry(tmp_path, "checks: [unclosed")
     real_run = contract.run
-    monkeypatch.setattr(contract, "run", lambda repo: real_run(repo, registry=broken))
+    monkeypatch.setattr(contract, "run", lambda repo, **checks: real_run(repo, registry=broken, **checks))
     out = tmp_path / "gates" / "lint.json"
     out.parent.mkdir()
     assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(out)]) == 1
     assert "registry error" in capsys.readouterr().out
     assert not out.exists()  # an existing file at that path is left as it was, not deleted
+
+
+def test_the_contract_runner_does_not_import_the_lint(tmp_path):
+    """`lint` imports `contract`, so an import back would be a cycle (#961)."""
+    code = ("import sys, pathlib, tools.repo_lint.contract as c; c.run(pathlib.Path('.'), pathlib.Path(sys.argv[1])); "
+            "sys.exit('tools.repo_lint.lint' in sys.modules)")
+    assert subprocess.run([sys.executable, "-c", code, str(registry(tmp_path, "checks: []"))]).returncode == 0
 
 
 def test_finding_text_line_names_id_requirement_file_line_message_and_fix():

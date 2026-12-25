@@ -197,7 +197,9 @@ rules, a `NOTE` that personal rules are not loaded, and exits 0.
 
 Repository rules are the team's: the weekly review (`rule-steward`) never grooms them, and the
 repository has no candidates, so a row for it cannot be deferred. Two branches can each add the same
-`P-` id; the lint reports the duplicate and the fix is to retire one copy and add it again.
+`P-` id; the lint reports the duplicate, and `rules.py renumber "<file>"` gives one of the two the next free id.
+Its text and dates stay, and `renumbered_from` in the note records the old id. References to that id elsewhere in the
+repository are yours to correct.
 
 == Rules first, before the CLI's memory
 

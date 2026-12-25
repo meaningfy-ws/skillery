@@ -9,6 +9,7 @@ from pathlib import Path
 import yaml
 
 from tools.repo_lint.contract import CheckResult, Exempt, Finding
+from tools.roadmap import derive as roadmap_derive
 
 SCHEMA_REL = "skills/guardrails/assets/schemas/workflow.schema.yaml"
 DEFAULTS_GLOB = "skills/*/assets/workflows/*.workflow.json"
@@ -62,7 +63,7 @@ def workflow_schema(repo: Path) -> CheckResult:
 
 ROLES_REL = "skills/guardrails/assets/role-inventory.json"
 DEPENDENCIES_REL = "dependencies.yaml"
-ROADMAP_REL = "openspec/roadmap.yaml"
+ROADMAP_REL = roadmap_derive.ROADMAP_FILE
 CHANGES_REL = "openspec/changes"
 
 
