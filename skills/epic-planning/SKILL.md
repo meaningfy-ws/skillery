@@ -36,10 +36,12 @@ never in a file (form: `epic-delivery`).
    Read `references/seed-intake.md` before you start eliciting: it adds the seed sources, the
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
-   rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC. Rounds
+   rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
+   Never ask what a seed, story file, record row or the person already answers: take it. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
-   Confirm what you understood inside the next round, in the form of `live-conversation`. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
+   Confirm what you understood inside the next round, in the form of `live-conversation`.
+   Each message that waits for the person says where the work stands, what comes next and the options. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
    can author `.feature` coverage; step definitions stay in implement.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
@@ -54,7 +56,7 @@ never in a file (form: `epic-delivery`).
    `proposal.md` template (`openspec/schemas/meaningfy/templates/proposal.md` in a spine-wired repo):
    why, appetite, **kind** (ask; the kinds table), outline, success measure,
    demo, **key decisions** (each with a citeable `DEC-` id), rabbit-holes,
-   **no-gos** (mandatory). Cite the **golden-thread parents** on one line. Read
+   **no-gos** (mandatory; one already recorded is cited by its file, not rewritten). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
    shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and four writing rules. Keep

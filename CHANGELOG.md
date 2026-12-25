@@ -52,6 +52,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   read. A promotion keeps `prototype/model/`, a wanted field goes into the repository's own model,
   and the draft step now says what to do with the scaffold's placeholder class, the diagram file,
   the words file, the needs heard and constraints nobody asked for.
+- `product-discovery`: what you have already told is not asked again in the question round but read
+  back for you to confirm, and before the fate question you are asked only about what you have not
+  confirmed.
+- `architecture`: the architecture page lists the delivered use cases by id instead of repeating the
+  purpose, and points to where the out of scope list is recorded, adding only what no record holds.
+- `project-setup`: a newly scaffolded architecture page prompts for the same, so you are not asked to
+  write a recorded purpose or out of scope list again.
+- `epic-planning`: shaping does not ask what a record or you have already answered, and cites a
+  recorded no-go instead of rewriting it.
+- `epic-planning`: each message of shaping that waits for you says where the work stands, what comes
+  next and the options.
+- `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
+  records, also for an empty package, the start command and a server with no specification.
 
 ## [5.2.0] - 2026-12-24
 

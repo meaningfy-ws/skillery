@@ -12,8 +12,8 @@ The views follow the https://c4model.com[C4 model].
 
 == 1. Summary
 
-// Three to five sentences: what this iteration delivers and the few choices that shape it, each
-// linked to its decision record.
+// The use cases delivered, by id, not the purpose again; what changed from the earlier plan, each
+// change linked to its decision record.
 
 == 2. Scope
 
@@ -25,7 +25,8 @@ The views follow the https://c4model.com[C4 model].
 |_Service name_ |_one line_ |UC-W1
 |===
 
-*Out of scope* (later iterations): capabilities deliberately left out, or left to other systems.
+*Out of scope*: one line naming the change whose story file or No-gos lists it, then only what no
+record holds yet.
 
 == 3. Stakeholders
 
