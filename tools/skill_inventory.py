@@ -509,8 +509,8 @@ def _open_points(text: str) -> tuple[str, str]:
 _UC_TITLE = re.compile(r"\A# (?P<id>UC-W\d+) (?P<title>.+)")
 # What a use case spec states in its body, one pattern per field; a value may wrap.
 _UC_BODY = {
-    "primary_actor": re.compile(r"\*\*Primary actor:\*\*\s*(.+?)\s*·"),
-    "trigger": re.compile(r"^\*\*Trigger:\*\*\s*(.+?)(?=\n\n)", re.MULTILINE | re.DOTALL),
+    "primary_actor": re.compile(r"\*\*Primary actor:\*\*[ \t]*([^·\s].*?)\s*·"),
+    "trigger": re.compile(r"^\*\*Trigger:\*\*[ \t]*(\S.*?)(?=\n\n)", re.MULTILINE | re.DOTALL),
     "success_guarantee": re.compile(r"^The catalogue SHALL ensure that (.+?)\.?(?=\n\*\*Level)",
                                     re.MULTILINE | re.DOTALL),
 }

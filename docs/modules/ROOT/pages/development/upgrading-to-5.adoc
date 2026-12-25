@@ -203,7 +203,7 @@ also states.
 Passed when `+skillery-roadmap --repo .+` exits 0 and writes `roadmap.html`.
 . *If your domain model is in `model/`,* move it to `architecture/model/`, or set
 `+MODEL_DIR=model+` in the `Makefile`. Passed when `make check-models` succeeds.
-. *Bring the pins up:* `+QUALITY_VERSION = v5.0.0+` and `+OPENSPEC_VERSION = 2.4.2+` in the
+. *Bring the pins up:* `+QUALITY_VERSION = v5.0.0+` or later and `+OPENSPEC_VERSION = 2.4.2+` in the
 `Makefile`, then <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>. Compare `AGENTS.md` with the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[template], then give it the
 line `+<!-- meaningfy-template-version: 3.1.0 -->+`

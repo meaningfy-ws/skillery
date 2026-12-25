@@ -367,9 +367,7 @@ Before a major upgrade, read the link:https://github.com/meaningfy-ws/skillery/b
 on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.md`].
 
 *Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
-`epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`. On Windows, first do
-the Windows step of the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md#300---2026-10-26[3.0.0 action list].
+`epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
 
 *Added the marketplace from `meaningfy-ws/skillery`, `+#develop+` or `+#dist+`?* It does not follow
 releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
