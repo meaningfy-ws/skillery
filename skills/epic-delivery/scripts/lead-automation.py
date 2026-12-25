@@ -123,6 +123,13 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     if not Path(args.repo_path).is_absolute():
         p.error("--repo-path must be an absolute path")
+    if args.form == "cron":
+        for flag, value in (("--harness-cmd", args.harness_cmd), ("--scripts-dir", args.scripts_dir),
+                            ("--save-as", args.save_as)):
+            if not value:
+                p.error(f"--form cron needs {flag}")
+            if flag != "--harness-cmd" and not Path(value).is_absolute():
+                p.error(f"{flag} must be an absolute path")
     sys.stdout.write(render_cron(args) if args.form == "cron" else render(args))
     return 0
 

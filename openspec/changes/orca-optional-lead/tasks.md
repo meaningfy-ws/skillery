@@ -16,7 +16,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
   Steps: 1. Write the tests of INV-1 and INV-2; the first runs the script with stub plugins and a stub
   harness, for precheck exits 0, 1 and 2. 2. Add `render_cron` and the settings.
   Keep: the existing tests unedited (DEC-6). Done when: the test file passes.
-- [ ] 2.2 Refuse the cron form without its settings · D-3 · DEC-9 · small 20
+- [x] 2.2 Refuse the cron form without its settings · D-3 · DEC-9 · small 20
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Test each missing setting and relative path. 2. Add the checks.
   Done when: each case exits 2 with one stderr line.
@@ -52,7 +52,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 - [x] 1.1
 - [x] 2.1
-- [ ] 2.2
+- [x] 2.2
 - [ ] 2.3
 - [ ] 2.4
 - [ ] 3.1

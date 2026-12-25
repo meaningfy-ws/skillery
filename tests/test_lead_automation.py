@@ -273,3 +273,18 @@ def test_both_forms_share_precheck_and_prompt():
 
 def test_the_orca_form_is_the_default():
     assert render(*BASE, "--form", "orca").stdout == render(*BASE).stdout
+
+
+@pytest.mark.parametrize("flag, value", [
+    ("--harness-cmd", None), ("--harness-cmd", ""), ("--scripts-dir", None), ("--save-as", None),
+    ("--scripts-dir", "plugins"), ("--save-as", "lead.sh"), ("--repo-path", "relative/path"),
+])
+def test_the_cron_form_refuses_a_missing_setting_and_a_relative_path(flag, value):
+    """Scenario: A setting is missing (no default is assumed, DEC-9)."""
+    args = [*BASE, *CRON]
+    at = args.index(flag)
+    args[at : at + 2] = [] if value is None else [flag, value]
+    res = render(*args)
+    assert res.returncode == 2
+    assert res.stdout == ""
+    assert len(res.stderr.splitlines()) == 1 and flag in res.stderr
