@@ -154,7 +154,8 @@ measures newer runs against it. Only `accept` writes the file, and only from a `
 baseline's. `accept` then refuses, and no option forces it. To set a new baseline:
 
 1. Under an approval row, make sure the latest `runs` runs with status `ok` are all on the same new
-   models and CLI version. Once the baseline is gone, no check notices a mix.
+   models and CLI version: read `models` and `cli` in the change's `evidence/scenario-runs.jsonl`.
+   Once the baseline is gone, no check notices a mix.
 2. Delete the scenario's `baseline.json`. The old figures stay in git.
 3. Run `compare`. It answers `NO-BASELINE` with the median score and cost. Compare these with the old
    figures yourself, and the runs with `limits.yaml`: without a baseline, no check catches a lower
