@@ -21,8 +21,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   sees a skill's own `baseline.json`. The `shape-lint-size` score gives zero when a run leaves more than
   one proposal, instead of judging the first by name. `tests/scenarios/README.md` lists the five
   commands and says how the cost estimate is made.
-- Test integrity guard (#757): a gate command followed by `|| echo ...`, `|| printf ...` or `|| /bin/true`
-  counts as one whose failure is ignored. An existing project copies `check_test_integrity.py` from
+- Test integrity guard (#757): a gate command that ends in `echo`, `printf` or `/bin/true` after `||` or
+  `;` counts as one whose failure is ignored. An existing project copies `check_test_integrity.py` from
   `skills/project-setup/assets/templates/quality/`.
 - Port contract check (#801): a dotted lowercase name after the first on a `Raises:` line, as in
   `ValueError, struct.error:`, is read. The scaffolded `README.md` and `project-setup` name the target,

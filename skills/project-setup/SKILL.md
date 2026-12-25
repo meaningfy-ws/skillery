@@ -62,7 +62,7 @@ doc-only docs build and link check (`make build-docs`):
 | Archetype | `architecture/model/` | Deploy | Gates, besides `openspec validate --strict` |
 |---|---|---|---|
 | product | yes | conditional | codegen in sync, `check-architecture`, `check-port-contracts` (blocks at Critical), coverage ≥ 80 %, code review |
-| library | no | no | the product's, less codegen (domain, adapters) |
+| library | no | no | as product, no codegen; layers domain/adapters |
 | doc-only | no | no | docs build, link and structure checks |
 
 - `architecture/model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s

@@ -1159,6 +1159,7 @@ RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; t
     RECIPE.replace("-q", "-q; exit 0"),
     RECIPE.replace("-q", "-q || echo failed"),
     RECIPE.replace("-q", '-q || printf "failed; go on\\n" >&2'),
+    RECIPE.replace("-q", "-q; echo done"),
     RECIPE.replace("-q", "-q || /bin/true"),
     RECIPE.replace("-q", "-q; /usr/bin/true"),
     RECIPE.replace("@ ruff", "-@ ruff"),
@@ -1168,7 +1169,7 @@ RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; t
     RECIPE.replace("@ ruff", "-@ ruff") + "\tpython -m compileall src\n",
     RECIPE.replace("-q", "-q -x || true") + "\tpython -m compileall src\n",
     RECIPE.replace("\t@ pytest \\\n\t  -q", "\t-uv run --frozen pytest -q") + "\tpython -m compileall src\n",
-], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "or-echo", "or-printf", "or-bin-true",
+], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "or-echo", "or-printf", "then-echo", "or-bin-true",
         "usr-bin-true", "dash", "second-rule", "idle-split",
         "or-true-beside-a-new-command", "dash-beside-a-new-command", "edited-and-or-true", "edited-and-dash"])
 def test_a_neutered_recipe_is_found(tmp_path, new):
