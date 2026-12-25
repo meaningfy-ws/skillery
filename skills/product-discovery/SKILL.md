@@ -30,9 +30,8 @@ or approved; the model gives only the names and values of what they asked for. A
 and so is a model field they did not mention,
 a loading, empty or error message and the Back button: ask first, or leave out.
 
-**Every message that waits for the person says where the session stands, what comes next and the
-options**: the round, the read-back, a blocking question, a screen, the approval, the fate question
-and a resume.
+**Every message that waits for the person** follows `live-conversation`, *A message that waits*:
+the round, the read-back, a blocking question, a screen, the approval, the fate question and a resume.
 
 ### 1. One round, one read-back, writing nothing
 

@@ -40,12 +40,18 @@ confirms. It does not apply to a document, or to a decision the person takes lat
 Result or recommendation first. Three or more parallel items: a table or text diagram, then prose.
 Explain each term the person may not know in one plain sentence.
 
+## A message that waits
+
+Every message that waits for the person says where the work stands, what comes next and the options
+they have. Ask nothing that a message, seed, story file or planned or present record row already
+answers: take it and name its source. A draft row is no answer yet.
+
 ## Four ways to ask
 
 | Way to ask | When | Form |
 |---|---|---|
 | Open question | you cannot yet name options | who, what, when, where, why, how; one concern each; the bare question, with no example answer and no list of choices after it; a method keeps its own question kinds |
-| Visual to correct | the subject has parts, steps or relations | a table or text diagram of your current picture, then "what is wrong or missing?"; draw it as `architecture`, `conceptual-modelling` or `technical-writing` say |
+| Visual to correct | the subject has parts, steps or relations | a table or text diagram of your current picture, never of facts already told, then "what is wrong or missing?"; draw it as `architecture`, `conceptual-modelling` or `technical-writing` say |
 | Decision question | options are known | context to decide and no more; the real options you know, 2 to 4, never one invented to fill the count; one recommended with its reason; one such question per decision you can name, the rest stay open questions; a picture or path where one exists; never a bare id; independent questions in one message |
 | Confirmation | before you write, or folded into the next round | numbered claims, each only what the person has said or what you can mark as your assumption; never a guess stated as a fact; the person names only what is wrong; an unsure claim shows its strongest other reading; write only on an explicit yes |
 
@@ -71,7 +77,7 @@ If the role is unknown, ask once, or write for the business owner.
 ## Boundary & Related Skills
 
 **Owns:** how a lead agent reports, asks and confirms with a person in a session, including the
-question format. Others cite it and do not restate it.
+question format and what a waiting message says. Others cite it and do not restate it.
 **Delegates:** how a picture is drawn in prose → `technical-writing`.
 
 **Related:** `executive-communication` (the decision card, for a decision taken later and alone);

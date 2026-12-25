@@ -170,6 +170,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   homes table names `product-discovery` as the owner of the screen rows (#880).
 - `stage-check`: the lead settles an unmet item once and asks nobody; the text still said it becomes a
   question for you. A reviewer's *Not checked* names only what it left out of the diff (#512).
+- `live-conversation` now holds two rules that `epic-planning` and `product-discovery` cite: a message
+  that waits says where the work stands, what comes next and your options, and nothing already answered
+  is asked again. A draft record row is not an answer (#999).
+- `epic-planning`: beside the checks it already knows, an interview asks one open question; a no-go
+  recorded in another change is cited by that change (#999).
+- `project-setup`: the guardrails page says how a hand-written `.importlinter` is replaced and that a
+  rule the table cannot hold needs your word first. The scaffolded architecture page asks where a
+  postponed item goes (#999).
 
 ## [5.3.0] - 2026-12-25
 
