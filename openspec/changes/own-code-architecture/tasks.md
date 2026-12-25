@@ -11,7 +11,7 @@ change's folder. Each stage ends with `make validate`.
   Steps: 1. note whether `own-code-gate` is open, merged or archived, and whether the root `ruff.toml` exists; 2. run the check of each row A-1 to A-5 of `design.md`'s Context table; 3. write each measured value and each verdict to `evidence/baseline.md`.
   Reuses: the commands in the table's "Checked by" cells.
   Keep: no row, test or page is edited. Done when: every assumption holds and the file says so; if one fails, do its "Then" cell, and on a stop the lead reports to the owner before any other task.
-- [ ] 1.2 Write the test of the rows · D-1 · DEC-4 · small 0
+- [x] 1.2 Write the test of the rows · D-1 · DEC-4 · small 0
   Files: `tests/test_code_records.py`
   Steps: 1. write `test_each_fault_is_named`, one case per fault of D-1 on a temporary tree, with the case ids `no-row`, `two-rows`, `path-gone`, `whole-root`, `no-node`, `unnamed-node`, each asserting the one line; 2. write `problems(root)`.
   Reuses: the `ROOT` and `EXAMPLES` constants as `tests/test_architecture_targets.py` writes them; `csv` of the standard library; new function, because no script may change and `check_records.py` knows no path.
