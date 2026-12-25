@@ -60,13 +60,13 @@ low-code platforms. `product-discovery` and `platform-realisation` are experimen
 - The path from discovery to plan has new rules against asking twice and for keeping the architecture
   records current (`product-discovery`, `epic-planning`, `architecture`, and the architecture page
   `project-setup` scaffolds). They do not always hold yet: see *Known limits*.
-  - Discovery and shaping should not ask what you or a record have already answered, nor offer again
-    what you put out of scope.
-  - Each message of shaping that waits for you says where the work stands, what comes next and the
-    options.
-  - The architecture page cites the recorded purpose and out of scope list instead of repeating them.
-  - A change that adds a module or an HTTP server plans its row in the architecture records. If the
-    layer check then refuses a hand-written `.importlinter`, derive it again.
+  - The questions should not ask what you or a record have already answered, nor offer again what you
+    put out of scope.
+  - Each message of shaping that waits for you should say where the work stands, what comes next and
+    the options.
+  - The architecture page should cite the recorded purpose and out of scope list, not repeat them.
+  - A change that adds a module or an HTTP server should plan its row in the architecture records. If
+    the layer check then refuses a hand-written `.importlinter`, derive it again.
 - The documentation site groups the bundles by technical and business reader, and each fact about
   Langfuse has one home.
 
