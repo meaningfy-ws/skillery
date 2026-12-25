@@ -37,7 +37,8 @@ and a resume.
 ### 1. One round, one read-back, writing nothing
 
 Story, use cases, model and screens are one session. Read the project's model and use cases, then
-send one message, asked and worded as `live-conversation` says, with only what they do not answer:
+send one message, asked and worded as `live-conversation` says, with only what neither they nor the
+person's messages so far answer (a told topic, or half of one, goes into the read-back as a claim):
 
 | Group | Topics |
 |---|---|
@@ -116,7 +117,10 @@ rebuild the approved screens.
 ### 4. On approval, only on their yes: the fate decision
 
 1. Show what each row records (screen row, use case text, ADR text) as `living-specification`'s
-   *Read-back* says; note which rows they read and agree with.
+   *Read-back* says. A row whose content the read-back or an accepted screen, with the choices made
+   on it, confirmed is agreed: do not ask about it again. Ask only about what a text says that
+   neither confirmed, in the same message as step 2's question.
+   Their answer to the message that shows the rows counts as the reading.
 2. Then ask one question: `discard` (delete `prototype/`, keep the story), `promote` what was
    approved, or `drop` the idea (delete `prototype/`, record why, no shaping). In
    `openspec/changes/<id>/evidence/decisions-log.md` write the answer as `DEC-<n>`, and one line
