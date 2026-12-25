@@ -154,8 +154,8 @@ workflow's stage (see _Loose and strict_); a building workflow warns and goes on
 in `apply` without `test-driven-development`);
 * you leave a phase without a skill it expects, or with a gate not passed (the `full-gates` command,
 `make check-all` unless the repository sets another, with no pass recorded at the current tree);
-* you enter a phase whose precondition did not run (`apply` without `clarity-gate` on the current
-PLAN);
+* you enter a phase whose precondition did not run (`revise`, in EPIC shaping, without `clarity-gate`
+on the current PLAN; `apply` does not ask for it again, because the PLAN arrives gated);
 * a DevOps apply command runs with no consent card answered;
 * a skill of another phase runs, or an external skill does a job a Meaningfy skill owns
 (`writing-plans` where `epic-planning` owns the PLAN).
@@ -258,8 +258,8 @@ A file that extends another can set its own `stage`. A project file with `+"exte
 and `+"stage": "building"+` turns DevOps refusals and consent cards into warnings, so set it only
 if that is what you want.
 
-* *Building never blocks.* A commit while the phase's expected skill or a gate is missing (a skill
-a subagent loaded counts), a push, or an archive while plan or process drift is open goes through.
+* *Building never blocks.* A commit while the phase's expected skill or a skill gate is missing (a skill
+a subagent loaded counts; a check or command gate is judged when you leave the phase, not at a commit), a push, or an archive while plan or process drift is open goes through.
 Navigator then warns you and the model and writes each warning to the change's `deviations.md`
 as `+warned:<key>+`. That line does not accept the warning, so the next push warns again. If the
 write fails, the warning says so. The warning tells the model to list it in the PR body and the

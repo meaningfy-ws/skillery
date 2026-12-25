@@ -775,6 +775,27 @@ def test_a_late_critical_in_a_stage_with_no_review_is_a_skip_miss(tmp_path):
     assert "RECALL MISS" not in signals
 
 
+def test_a_round_whose_lead_count_is_in_no_transcript_warns(tmp_path):
+    lead, agents = _lens_run([(_rv("correctness", "-"), "no line"), (_rv("design", "-"), _rv("design", 0))])
+    twin = _evidence(tmp_path, "x", f"{_rv('correctness', 2)}\n")  # dropped as a twin, so its count is not used
+    rows, signals, _ = _cost(tmp_path, lead, agents, [twin])
+    assert {(r["lens"], r["accepted"]) for r in rows} == {("correctness", "0"), ("design", "0")}
+    assert "NO COUNT: x stage=2 role=reviewer lens=correctness" in signals
+    assert signals.count("NO COUNT:") == 1  # a lead's 0 is a count
+    assert "warnings: 1" in signals
+
+
+def test_a_run_with_units_and_no_recorded_cost_warns(tmp_path):
+    lead, agents = _lens_run([(_rv("design", "-"), _rv("design", 1))])
+    root = _write_session(tmp_path, [USER, *lead], agents=agents)  # no cost-state record
+    out = tmp_path / "out"
+    digest_mod.digest(root, out, 36500)
+    report_mod.main(out)
+    signals = (out / "signals.txt").read_text()
+    assert "NO COST: x stage=2 role=reviewer lens=design" in signals
+    assert "warnings: 1" in signals
+
+
 def test_evidence_lines_count_without_a_twin_and_drop_with_one(tmp_path):
     lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 1))])
     twin = _evidence(tmp_path, "x", f"{_rv('correctness', 1)}\n```\n{_late('ci', 'design')}\n```\n{_late('ci', 'correctness')}\n")

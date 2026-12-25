@@ -21,5 +21,7 @@ Feature: A review reports what the team will fix
   @manual
   Scenario: What a passed static check enforces is not reported
     Given a brief that lists import-linter among the passed checks
-    When the reviewer applies the architecture lens
-    Then no finding repeats a rule that import-linter enforces
+    And a diff with a layer violation that import-linter does not catch
+    When the reviewer applies the design lens
+    Then no finding repeats what import-linter already checked
+    And the layer violation found by reading is reported
