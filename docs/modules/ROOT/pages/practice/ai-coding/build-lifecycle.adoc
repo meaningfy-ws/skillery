@@ -78,7 +78,7 @@ EPIC-tier loop below.
 === EPIC tier (one Epic at a time: the SDLC loop)
 
 . *Shape the Epic*: the EPIC _is_ the OpenSpec `proposal.md` (Shape-Up bet: appetite, problem,
-solution outline, key decisions, rabbit-holes, no-gos). Owner:
+solution outline, key decisions, no-gos). Owner:
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`].
 . *Derive the PLAN*: the PLAN _is_ `design.md` + `tasks.md`. Owner:
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`].

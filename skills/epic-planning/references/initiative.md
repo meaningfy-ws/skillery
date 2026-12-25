@@ -14,7 +14,7 @@ An initiative becomes several EPICs in this order:
    case and fits one appetite. Shape each with the skill's workflow; keep the evidence of step 3 in the
    change that needs it.
 6. **Order** the EPICs: dependencies first (library work before the EPIC that needs it), then
-   value, in each EPIC's Rabbit-holes or Why. **EPICs depend on EPICs, never stages on stages.** Each
+   value, in each EPIC's Why. **EPICs depend on EPICs, never stages on stages.** Each
    proposal names the EPIC it starts after, archived (`Starts after: <id> archived`), or `none`. No
    task or stage names another EPIC's task or stage: split that part off as a later EPIC, or start
    the whole EPIC after the other is archived. Two EPICs that only edit the same files both start;

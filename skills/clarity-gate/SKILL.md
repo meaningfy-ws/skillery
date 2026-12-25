@@ -71,6 +71,10 @@ Each adds one line to `evidence/clarity-gate.md`. A fresh run takes the next `<n
 When the developer accepts the open gaps, the last line stays `fail` and `Accepted gaps: <gap> (DEC-<n>)`
 goes below it; the roadmap then reads the PLAN as gated.
 
+**A `TINY` PLAN is not scored.** It gets one unscored pass over the checklist, inline, which also judges
+what the EPIC readiness check judges (`epic-planning`). An item that does not hold is fixed and read
+again; all 14 holding is a pass. Its line: `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`.
+
 ### Scoring honestly
 
 - A 9/10 that hides one critical assumption is a failed gate, not a pass.

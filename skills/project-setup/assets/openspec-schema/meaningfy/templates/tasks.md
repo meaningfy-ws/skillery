@@ -10,11 +10,6 @@
   Steps: <test first; numbered when there is more than one, each starting with a verb>
   Keep: <what must not change>. Done when: <check>.
 
-## Roadmap
-
-<!-- The task ids in execution order. -->
-- [ ] 1.1
-
 ## Verification
 
 <!-- One line: how the whole change is checked. -->

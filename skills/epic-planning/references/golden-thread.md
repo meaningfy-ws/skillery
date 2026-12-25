@@ -2,16 +2,12 @@
 
 The golden thread answers **"why does this code exist?"** in one hop — each
 artifact cites its parent, so any commit traces up to the requirement that
-justifies it. This matters for explainability positioning (DORA, the EU AI Act).
+justifies it.
 
-## Status: deliberately coarse and provisional
-
-> **This chain is intentionally vague for now** (Q2.3). We refine it once the architecture documentation standard is fully shaped.
-
-## The chain (coarse form)
+## The chain (coarse and provisional, Q2.3)
 
 ```
-Decision Package      (consulting-tier root — openspec/decisions/<id>.md; the decision deliverable of a package that names one)
+Decision Package      (consulting-tier root; the decision deliverable of a package that names one)
   → product / requirement specification
     → architecture     (scenarios, ADRs, use cases, C4 + ArchiMate views, contracts, …)
       → EPIC / change   (the work shape; see the note on conflation below)
@@ -21,7 +17,7 @@ Decision Package      (consulting-tier root — openspec/decisions/<id>.md; the 
 ```
 
 The **Decision Package** (`decision-package`, EPIC-07) is the consulting-tier **root** when an engagement starts there: a durable
-*executive narrative* artifact (recommendation, scope, buy/build/defer, execution brief), so it lives
+*executive narrative* artifact, so it lives
 at `openspec/decisions/<id>.md` — **not** in `openspec/specs/` (which are RFC-2119 behaviour
 contracts). The first requirement/architecture entries cite it as their parent. For repos that do not
 begin with a consulting engagement, the root is simply the requirement specification.
@@ -29,11 +25,9 @@ begin with a consulting engagement, the root is simply the requirement specifica
 > **Convention, not yet a schema type.** `openspec/decisions/` is the *intended* home; the `meaningfy`
 > schema defines no `decisions` artifact type, so `openspec validate --strict` does not check it.
 
-Each layer **cites the one above it** ("cite your parent").
-
 ## IDs: human-readable, minted at authoring time (Q2.3=A)
 
-- Structured, human-readable prefixes already in use across this series:
+- Prefixes:
   `DEC-`, `EPIC-`, `ADR-`, `RISK-`, plus `R<n>` for requirements and `T<n>` for
   tasks within a PLAN. IDs are **minted by the author** when the artifact is
   written — no auto-minting, no content hashes, no path-derived IDs (those break

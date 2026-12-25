@@ -37,10 +37,9 @@ never in a file (form: `epic-delivery`).
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
-   Never ask what a seed, story file, record row or the person already answers: take it. This holds
-   for the interviews below too: state a known check or invariant as taken, with its source and no
-   question on it, never "what is wrong or missing?" over a list of known ones, and ask only about a
-   new one, by itself. Rounds
+   Never ask what a seed, story file, record row or the person already answers: take it. In
+   the interviews below too: state a known check or invariant as taken, with its source, never
+   "what is wrong or missing?" over a list of known ones, and ask only about a new one, by itself. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
    Confirm what you understood inside the next round, in the form of `live-conversation`.
@@ -50,15 +49,15 @@ never in a file (form: `epic-delivery`).
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
    an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go
    in `inputs/qa.md`. **Include a risk question**: what could go wrong in the world around the EPIC,
-   how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each risk gets a
-   `RISK-` id; scope traps go to Rabbit-holes, the rest to the PLAN's Risks. Inside a subagent (it
+   how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each risk, a scope
+   trap included, gets a `RISK-` id and goes to the PLAN's Risks. Inside a subagent (it
    cannot ask), return the open concerns as one question round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
    `proposal.md` template (`openspec/schemas/meaningfy/templates/proposal.md` in a spine-wired repo):
    why, appetite, **kind** (ask; the kinds table), outline, success measure,
-   demo, **key decisions** (each with a citeable `DEC-` id), rabbit-holes,
+   demo, **key decisions** (each with a citeable `DEC-` id),
    **no-gos** (mandatory; one already recorded is cited by its file, not rewritten). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
@@ -70,16 +69,17 @@ never in a file (form: `epic-delivery`).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
-   baseline or what must not be used to reach it, or a demo nobody can see.
+   baseline or what must not be used to reach it, or a demo nobody can see. At `TINY`, skip this
+   check: the pass of step 8 judges the same four.
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
    `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
    the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
    line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
-   From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
-   decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,
-   roadmap). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
+   From the shaped EPIC, produce the design half (algorithm, examples, error matrix, decisions
+   with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
+   acceptance). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
    PLAN moves or rewrites, it lists the CI lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
@@ -93,17 +93,17 @@ never in a file (form: `epic-delivery`).
    adjacent stages merge only when their lines stay within `small_stage.max_added_lines` of the
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
    `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
-   The design half also holds an `## Invariants` section: each row addresses all six write-path kinds
-   and names a test per path, and the gate checks it; no accepted gap waives that item. Read
-   `references/invariants.md` when you write the section: it adds the six kinds, the test rule, the
-   empty and unconfirmed cases and a worked example.
+   The design half also holds an `## Invariants` section, which the gate checks; no accepted gap
+   waives that item. Read `references/invariants.md` when you write it: it adds the six write-path
+   kinds, the test rule, the empty and unconfirmed cases and a worked example.
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
    agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it
    inline. Find the input, state or order of events that breaks it, and the assumption that sinks it. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
    Run `make lint` before gate run 1.
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
    above, inline at TINY to MEDIUM; the gap check always inline; when the developer asks for subagents,
-   they attack, score and check at any appetite). Score the `design.md`+`tasks.md`
+   they attack, score and check at any appetite). At `TINY`, make one unscored pass over the checklist
+   instead of the scored run and the gap check (`clarity-gate`, *Scored once*). Score the `design.md`+`tasks.md`
    pair; the `.feature` scenarios are written before the gate, and nothing goes to implementation
    until it passes. Below 9: list the gaps and **revise the PLAN**,
    never patch code to dodge a gap, then run one gap check. `clarity-gate`, *Scored once*, holds it, a
@@ -123,7 +123,7 @@ EPICs of an initiative, ask the owner to `/compact` with the line `Focus: <id>: 
 questions; next: <phase>`, and never compact yourself.
 
 **History leaves the shaped files.** Banners, re-shape notes, superseded DECs and re-gate notes go to
-`evidence/decisions-log.md`. A parked EPIC keeps its proposal and drops its PLAN.
+`evidence/decisions-log.md`.
 
 The navigator mod reads these phases from [`assets/workflows/epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
 
@@ -161,7 +161,6 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 ### What you do NOT do
 
 - Write implementation code or Gherkin step definitions, or commit changes.
-- Run the living-spec lifecycle (archive, groom): that is `spec-stewardship`.
 - Decide architecture unilaterally: propose options with trade-offs; the developer decides.
 
 ## Before you hand over

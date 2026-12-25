@@ -349,8 +349,11 @@ def test_position_planned_and_unread_gate_log(tmp_path):
         ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n", "8.7"),
         # a gated PLAN revised later
         ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
+        # a TINY PLAN gets one unscored pass over the checklist
+        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n", "unscored"),
     ],
-    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check"],
+    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check",
+         "tiny-unscored"],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
@@ -360,6 +363,12 @@ def test_position_gated_real_forms(tmp_path, gate, score):
 def test_position_last_run_fail_is_not_gated(tmp_path):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="run 1, 2026-12-15, 8.0/10, fail\n")
     assert _pos(tmp_path, "a").label == "planned"
+
+
+def test_position_failed_unscored_pass_is_not_gated(tmp_path):
+    gate = "run 1, 2026-12-26, unscored: 12 of 14 items hold, fail\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
+    assert (_pos(tmp_path, "a").label, _pos(tmp_path, "a").note) == ("planned", None)
 
 
 def test_position_failed_gap_check_is_not_gated(tmp_path):

@@ -413,14 +413,33 @@ Changes listed in `openspec/changes/.lean-migration-pending` SHALL be skipped wh
 - **WHEN** a task line in `tasks.md` cites no `D-n` or `DEC-n`
 - **THEN** the clarity gate lists it as a gap
 
+### Requirement: The shaped files hold no roadmap, goals, anti-pattern or rabbit-hole section
+The `meaningfy` templates SHALL hold no `## Roadmap` in `tasks.md`, no `## Goals / Non-Goals` and no
+anti-patterns table in `design.md`, and no `## Rabbit-holes` in `proposal.md`. A trap SHALL sit in its
+decision or in the *Keep* line of its task, and a scope trap SHALL be a `RISK-n` under the PLAN's
+Risks. The no-gos of the proposal SHALL stay. Archived and open changes SHALL keep their sections.
+
+#### Scenario: A new change from the templates
+- **WHEN** a planner creates a change from the `meaningfy` templates
+- **THEN** its files hold none of the four sections, and `## No-gos` and `## Risks / Trade-offs` are there
+
+### Requirement: An entry states its problem first
+A work shape, a design and a decision SHALL each state first the problem (what is solved and why it
+matters), then the choice, alone, then its reasons; the proposal template SHALL ask for the
+significance of the problem (the owner, 2026-12-25).
+
+#### Scenario: A decision in the template
+- **WHEN** a planner fills a `DEC-n` of the proposal template
+- **THEN** the entry reads problem, decision, `Because:`, `So:` in that order
+
 ### Requirement: The clarity-gate checklist is small
 The checklist `clarity-gate/references/clarity-gate-checklist.md` SHALL hold 14 items, the 6-criterion rubric and the
-score reading in at most 4 KB. It SHALL require no number of rows: each anti-pattern row, error-matrix
+score reading in at most 4 KB. It SHALL require no number of rows: each error-matrix
 row and worked example SHALL name this change's risk, and an empty table SHALL pass with a one-line
 reason (lean-shaping-planning DEC-3, DEC-5, DEC-8; D-1, D-2, D-4).
 
 #### Scenario: A TINY PLAN with one row
-- **WHEN** a `TINY` PLAN has 1 anti-pattern row and 1 error-matrix row, each naming its risk
+- **WHEN** a `TINY` PLAN has 1 error-matrix row naming its risk
 - **THEN** the gate asks for no more rows
 
 ### Requirement: The gate asks whether each part is necessary
@@ -430,7 +449,7 @@ to a seed, a `DEC-`, a scenario or a failure case, and an untraced one SHALL be 
 (lean-shaping-planning DEC-4; D-4).
 
 #### Scenario: A row traces to nothing
-- **WHEN** the gate reads an anti-pattern row that no seed, `DEC-`, scenario or failure case supports
+- **WHEN** the gate reads an error-matrix row that no seed, `DEC-`, scenario or failure case supports
 - **THEN** item 14 lists the row as a gap naming it
 
 #### Scenario: A removable row
@@ -623,6 +642,20 @@ fail a shape with no kind.
 #### Scenario: The readiness check refuses a shape with no kind
 - **WHEN** the planner runs the EPIC readiness check on a proposal with no kind
 - **THEN** the check fails and the planner asks the developer for the kind
+
+### Requirement: A TINY PLAN gets one unscored pass
+A `TINY` PLAN SHALL get one unscored pass over the clarity-gate checklist in place of the EPIC
+readiness check, the scored run and the gap check; the pass SHALL judge what the readiness check
+judges. Its line in `evidence/clarity-gate.md` SHALL be
+`run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, which the roadmap reads as gated on `pass`.
+
+#### Scenario: A TINY PLAN whose items all hold
+- **WHEN** the planner finds all 14 items holding on a `TINY` PLAN and logs the line with `pass`
+- **THEN** the roadmap shows the EPIC as `gated unscored`, with no readiness check and no score
+
+#### Scenario: A TINY shape with no kind
+- **WHEN** the pass reads a `TINY` proposal with no kind
+- **THEN** the pass fails and the planner asks the developer for the kind
 
 ### Requirement: Each kind says how its work is proven done
 The kinds table SHALL give, for each kind, what the PLAN states going in, when the work is done and
