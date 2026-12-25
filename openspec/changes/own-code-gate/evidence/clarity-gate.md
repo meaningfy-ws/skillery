@@ -22,3 +22,13 @@ names the command and says it is the file `make install` reads); gap 3 closed (D
 task 3.4 points to D-6); gap 4 closed (the four passages rewritten).
 
 run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass
+
+Run 2, a fresh run of the whole PLAN by the same reader, because the closing round rewrote DEC-5 (a
+large revision): the reformatting waits only for an open pull request that changes a file it
+reformats. Changed with it: the third error-matrix row of `design.md` and the steps of task 1.1.
+Criteria: actionability 9.5, specificity 9, consistency 9, structure 9.5, disambiguation 9,
+reference clarity 9.5. All 14 items hold; item 10's invariants clause holds as in run 1. No gap
+listed. Noted, not a gap: a pull request opened after the check of task 1.1 and before the merge
+can still conflict; that is RISK-1 as accepted, and its author rebases.
+
+run 2, 2026-12-25, 9.2/10, pass

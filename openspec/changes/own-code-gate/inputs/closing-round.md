@@ -1,7 +1,10 @@
 # Closing decision round: own-code-gate
 
-Secondary input, never groomed. Written by the planner on 2026-12-25, after the gate; not answered
-yet. After the answers, delivery asks only a scope change or a breaking change to a public interface.
+Secondary input, never groomed. Written by the planner on 2026-12-25, after the gate. After the
+answers, delivery asks only a scope change or a breaking change to a public interface.
+
+**Answered on 2026-12-25.** The owner: "Accept all as recommended". Q1 A, Q2 A, Q3 A, Q4 A, Q5 A,
+Q6 A, Q7 A. Q5 rewrote DEC-5 in `proposal.md`; the PLAN was gated again (run 2, 9.2/10, pass).
 
 State: the PLAN has 4 stages and 13 tasks. Gate run 1 scored 8.7/10 with four gaps; the gap check
 found 4 of 4 closed (`evidence/clarity-gate.md`). No gate gap is open, so the round has no question

@@ -130,7 +130,7 @@ The tests of INV-1 are in `tests/test_own_code_gate.py`, that of INV-2 in `tests
 |---|---|---|
 | The formatter changes a syntax tree | the comparison of 1.1 names the file | stop; report to the owner; nothing is merged |
 | The test count differs after the reformatting | the two counts of 1.1 | a test pins the bytes of a formatted file: update the pin in the same pull request and name it there |
-| Another pull request is open at stage 1 (RISK-1) | `gh pr list` | the lead reports it and the stage waits (DEC-5) |
+| An open pull request changes a file the formatter changes, at stage 1 (RISK-1) | `gh pr diff <n> --name-only` of each open pull request, against the formatter's file list | the lead reports it and the stage waits until it is merged or closed (DEC-5); any other open pull request is ignored |
 | mypy is not in the shared `.venv` | `make check-own-code` fails: `mypy: command not found` | `.venv/bin/pip install -r requirements-quality.txt`, once, in 3.2: the file `make install` reads, without a new venv; `CONTRIBUTING.md` names `make install` |
 | mypy still reports a code that a module's section names | 3.2: `mypy` exits 1 on a listed module | stop; record a delivery `D-n`; no `ignore_errors` |
 | The reformatting commit is not in `develop` (a squash merge) | `git cat-file -e` on the listed id, first step of 3.1 | correct the id in `.git-blame-ignore-revs` |

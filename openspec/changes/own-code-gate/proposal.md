@@ -89,7 +89,7 @@ the guard refuse it. In a freshly scaffolded project they leave one file unforma
   script gains a way to run that part alone; no second guard is written. A removed entry passes, and an
   added one needs a decision line that names the added file (DEC-8).
 - **DEC-5** Layout mixed with logic cannot be reviewed. Everything is reformatted once, alone in its
-  pull request, when no other pull request is open and after the release. Because: later refactoring
+  pull request, when no open pull request changes a file it reformats and after the release. Because: later refactoring
   diffs then show only logic. So: the syntax trees before and after are compared once, in that pull
   request, and no check is kept for it; the commit is listed in `.git-blame-ignore-revs`; the changelog
   names the files a scaffold copies.

@@ -10,12 +10,13 @@ commits behind, so callers are from a text search: the guard is imported by T an
 
 - [ ] 1.1 Reformat all Python in scope once · D-7 · DEC-5
   Files: the formatter's output only (272 `.py` files and 2 Markdown references; counted as generated)
-  Steps: 1. Check `gh pr list` (error matrix). 2. Record the passed-test count of `make test`.
-  3. Render `ruff.toml.tmpl` to `$TMPDIR` with the two placeholders of D-1's first row and nothing
-  else. 4. Run `ruff format --config <that file> --extend-exclude tests/fixtures --extend-exclude
-  tests/scenarios tools skills tests`. 5. Compare `ast.dump` of every `.py` file with its version at
-  `HEAD`, by a throwaway script under `$TMPDIR`; read the diff of the two Markdown files. 6. Run
-  `make bundles`, then `make validate`.
+  Steps: 1. Record the passed-test count of `make test`. 2. Render `ruff.toml.tmpl` to `$TMPDIR`
+  with the two placeholders of D-1's first row and nothing else. 3. Run `ruff format --config <that file> --extend-exclude
+  tests/fixtures --extend-exclude tests/scenarios tools skills tests`, first with `--check` to list
+  the files it would change; check the open pull requests against that list (error matrix, third
+  row), then run it without. 4. Compare `ast.dump` of every `.py` file with its version at `HEAD`, by
+  a throwaway script under `$TMPDIR`; read the diff of the two Markdown files. 5. Run `make bundles`,
+  then `make validate`.
   Reuses: `skills/project-setup/assets/templates/root/ruff.toml.tmpl`
   Keep: no edit by hand; no file outside the formatter's output and the generated files; every skill
   within 24 KB. Done when: 0 syntax trees differ, the passed-test count is the same, and the pull

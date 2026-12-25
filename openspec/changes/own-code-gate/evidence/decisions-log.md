@@ -21,3 +21,6 @@
 2026-12-25 · spec delta of `test-integrity-guard` · the requirement "A decision line lifts a finding on its path only" is not modified; the added requirement "An added list entry is lifted by its key" names itself its one exception · the modified text would pass the 500 characters that strict validation allows
 2026-12-25 · code index · 593 commits behind, `impact` found no symbol; the callers in `tasks.md` come from a text search · not re-indexed in a planning session
 2026-12-25 · gate · run 1 8.7/10, fail, four gaps; gap check 4 of 4 closed, pass · scored inline at MEDIUM (P-0006)
+2026-12-25 · closing round · answered · the owner: "Accept all as recommended"; every question of `inputs/closing-round.md` takes its recommended option; RISK-1 to RISK-8 accepted, `mypy==1.20.2` confirmed, the six planner assumptions stand, the size over the recommended budget is accepted and nothing is cut
+2026-12-25 · DEC-5 · re-shaped in place: from "when no other pull request is open" to "when no open pull request changes a file it reformats" · Q5 of the closing round, option A; a pull request that touches none of those files cannot conflict
+2026-12-25 · gate · run 2, a fresh run after the change of DEC-5: 9.2/10, pass · a changed `DEC-` is a large revision
