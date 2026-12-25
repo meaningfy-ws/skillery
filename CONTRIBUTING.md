@@ -17,7 +17,8 @@ In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or late
 2. `make lint`: the repository guardrail; run it while editing.
 3. `make validate`: lint, the test suite, the mods' tests and the docs build; run it before every PR.
    It leaves out the two tests that install a full environment in a scaffolded project; after a
-   change to `mutate_changed.py` or its Make targets run `pytest -m mutation tests/test_mutate_changed.py`.
+   change to `scaffold.sh`, the `project-setup` templates, `mutate_changed.py` or the `mutate-changed`
+   and `beartype-tests` Make targets run `pytest -m mutation tests/test_mutate_changed.py`.
 4. `make bundles`: after a bundle membership, agent frontmatter or `VERSION` change, renders the
    marketplace, `bundles/` and the package version. Commit what it writes; never edit it by hand.
 5. `make skill-inventory`: after you add, rename, re-bundle or re-describe a skill, or change its
