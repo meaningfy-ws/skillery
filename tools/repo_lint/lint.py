@@ -887,7 +887,7 @@ def _xref_pages(page: Path, target: str) -> list[Path] | None:
 # A link to a file or a folder of this repository, by its address on GitHub; the punctuation of a
 # sentence around a bare address is not part of it.
 _REPO_LINK = re.compile(rf"{re.escape(skill_inventory.GITHUB)}/(blob|tree)/develop/"
-                        r"""([^\s\[\]()<>"'*#?]*[^\s\[\]()<>"'*#?.,;:!])(?:[#?][^\s\[\]()<>"'*]*)?""")
+                        r"""([^\s\[\]()<>"'*|#?]*[^\s\[\]()<>"'*|#?.,;:!_])(?:[#?][^\s\[\]()<>"'*|]*)?""")
 
 
 def _broken_repo_links(repo: Path, text: str) -> list[str]:

@@ -98,7 +98,7 @@ Worked example, a stage under this flow (repository on `merge-on: local-gates`):
 
 The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
 commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
-The phases navigator shows are in xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.md`]; their order is owned by `epic-delivery`.
+The phases navigator shows are in xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.adoc`]; their order is owned by `epic-delivery`.
 
 === Work shaping (seed → gated PLAN)
 
@@ -131,14 +131,14 @@ propose (delta-only)  → apply  → archive (merge into specs/)
 The phases of these patterns, and of the other Meaningfy activities, are also data: one workflow
 file per activity, kept in the skill that owns it. The xref:bundles/meaningfy-navigator/navigator.adoc[navigator] mod
 reads them to show the phase and to warn when a step is skipped. A skill that hosts one is an
-_activity skill_ (xref:development/creating-skills.adoc#activity-skills[`creating-skills.md`]).
+_activity skill_ (xref:development/creating-skills.adoc#activity-skills[`creating-skills.adoc`]).
 
 *One lead per workflow.* Each default workflow has exactly one lead worker: the agent whose
 primary skill is the workflow's host skill (its `owner`) and whose type is `lead`, or `scheduled`
 when its *Input* offers a `human session` (as `sales-agent` does). The workflow file has no field
 of its own for the lead: it follows from the agent's type and primary skill, and the workflow's
 top-level `activate.agents` lists it. The lead may delegate parts of the work
-(xref:development/agent-template.adoc#workers[`agent-template.md` § _Workers_]). The `+workflow_lead+` check of
+(xref:development/agent-template.adoc#workers[`agent-template.adoc` § _Workers_]). The `+workflow_lead+` check of
 `make validate` holds both rules; the _Lead_ column below is a summary kept by hand.
 
 *The phase contract.* Each phase of a default workflow also states what it loads, who proposes
@@ -146,7 +146,7 @@ top-level `activate.agents` lists it. The lead may delegate parts of the work
 each file states `decisions.escalate`, what waits for the owner. Five blocking checks of `make lint`
 (`+workflow_phase_contract+`, `+workflow_phase_roles+`, `+workflow_phase_model+`,
 `+workflow_decision_policy+`, `+workflow_refs_resolve+`) hold it in the default files; a repository's
-own file may omit it. Keys are listed in xref:development/mods.adoc#workflow-files[`mods.md`].
+own file may omit it. Keys are listed in xref:development/mods.adoc#workflow-files[`mods.adoc`].
 
 *The opponent field.* In the release, documentation, devops, architecting and modelling files
 every phase names a real opponent: `+{human: developer}+`, or `+{role: cold-reader}+` where the
@@ -163,7 +163,7 @@ phase loads is there. The rule is the spec `workflow-definitions`; the install s
 `catalogue-governance`.
 
 *Criteria on every phase.* Each phase of a default workflow says how it succeeds and how it fails,
-in one line each (`criteria`, schema in xref:development/mods.adoc#workflow-files[`mods.md`]). The
+in one line each (`criteria`, schema in xref:development/mods.adoc#workflow-files[`mods.adoc`]). The
 `+workflow_criteria+` check of `make validate`, beside `+workflow_lead+`, requires it in the default
 files. A line names the evidence and stays neutral to the repository ("the version file is bumped",
 not a file only skillery has). A repository's own file may add criteria and need not.
@@ -224,7 +224,7 @@ A repository can change them with its own files in `+docs/navigator/*.workflow.j
 the name of a default replaces it; a file with `+"extends": "<name>"+` replaces only the fields it
 gives; a file with a new name adds a workflow. The smallest one declares the repository strict,
 so navigator blocks a skipped step (what strict refuses is in
-xref:bundles/meaningfy-navigator/navigator.adoc#loose-and-strict[`navigator.md`]):
+xref:bundles/meaningfy-navigator/navigator.adoc#loose-and-strict[`navigator.adoc`]):
 
 [,json]
 ----
@@ -251,7 +251,7 @@ This shows the changed gate only. Because `gates` is replaced whole, the real fi
 link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/navigator/epic-delivery.workflow.json[`docs/navigator/epic-delivery.workflow.json`] restates the
 other gates too.
 
-The schema is described in xref:development/mods.adoc#workflow-files[`mods.md`].
+The schema is described in xref:development/mods.adoc#workflow-files[`mods.adoc`].
 
 ==== Activation by command
 
@@ -323,7 +323,7 @@ Which skill owns each verb. This is the concrete
 
 ____
 The clarity gate (PLAN, semantic) and `+openspec validate --strict+` (structure,
-CI) are complementary — see xref:development/spine.adoc#two-gates-two-natures[`README.md`].
+CI) are complementary — see xref:development/spine.adoc#two-gates-two-natures[`spine.adoc`].
 ____
 
 == superpowers ↔ spine

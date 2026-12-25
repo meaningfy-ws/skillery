@@ -2,11 +2,11 @@
 
 The one canonical standard for an `+agents/<name>.md+` file in this repository. An agent is a *thin
 wrapper*: role, job, dispatch contract and glue. Every reusable method lives in a skill (see
-xref:development/governance.adoc[`governance.md`] placement rule 2). The validator checks this
+xref:development/governance.adoc[`governance.adoc`] placement rule 2). The validator checks this
 standard (`+agent_conformance+` and `+agent_bundle_membership+` in `+tools/repo_lint/lint.py+`); the living
 requirement is "Agents conform to the agent authoring standard" in
 `openspec/specs/catalogue-governance/spec.md`. The skill counterpart is
-xref:development/skill-template.adoc[`skill-template.md`].
+xref:development/skill-template.adoc[`skill-template.adoc`].
 
 == Frontmatter contract
 
@@ -99,11 +99,11 @@ dispatch name stay the role (`agents/lawyer.md`, `name: lawyer`), and skill name
 persona. The agents are listed in the roster of
 xref:architecture:index.adoc#agent-roster[the architecture page].
 * *A lead's primary skill is an activity skill*
-(xref:development/creating-skills.adoc#activity-skills[`creating-skills.md` § _Activity skills_]).
+(xref:development/creating-skills.adoc#activity-skills[`creating-skills.adoc` § _Activity skills_]).
 * *Workflows.* A workflow is an asset of its activity skill. A worker walks a workflow and never
 owns one: the workflow, the agent's tools and refusals, and its skills' rules together constrain
 it. Each workflow has exactly one lead worker
-(xref:development/workflows.adoc#workflow-files[`workflows.md` § _Workflow files_]).
+(xref:development/workflows.adoc#workflow-files[`workflows.adoc` § _Workflow files_]).
 * *Leads delegate.* Every agent of type `lead` may spawn subagents, so its `tools` include `Agent`
 and its `disallowedTools` do not deny it; it follows `guardrails`, _Subagent dispatch_. Its
 *Refuses* line names whom it delegates a job to, preferring a read-only subagent for a survey or
@@ -233,7 +233,7 @@ the field when the agent loads from a plugin, which is the only way this reposit
 | `effort`
 | no
 | Adopted
-| `low`, `medium`, `high`, `xhigh` or `max`; the role inventory gives each agent's value, with its model, role and tool ceiling (`skills/guardrails/assets/role-inventory.json`), and the lint `+role_inventory+` fails on a difference. The table is rendered in xref:development/agent-roles.adoc[`agent-roles.md`]
+| `low`, `medium`, `high`, `xhigh` or `max`; the role inventory gives each agent's value, with its model, role and tool ceiling (`skills/guardrails/assets/role-inventory.json`), and the lint `+role_inventory+` fails on a difference. The table is rendered in xref:development/agent-roles.adoc[`agent-roles.adoc`]
 
 | `omitClaudeMd`
 | no
