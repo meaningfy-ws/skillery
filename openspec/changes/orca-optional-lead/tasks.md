@@ -39,7 +39,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
   `env -i HOME="$HOME"`, and switching off. 2. Add the list and D-5's limits, Windows by hand, no
   failed-CI fixer, macOS untried, and releasing a dead claim. 3. Add the nav and index rows.
   Keep: no command that turns permissions off. Done when: `make build-docs` passes.
-- [ ] 3.2 Label the Orca pages optional · DEC-6 · small 6
+- [x] 3.2 Label the Orca pages optional · DEC-6 · small 6
   Files: `docs/modules/ROOT/pages/development/orca-bot.adoc`, `docs/modules/ROOT/pages/development/orca-bot-guide.adoc`, `docs/modules/ROOT/pages/development/orca-bot-new-project.adoc`
   Steps: under each title add one sentence that links the new page.
   Done when: `make build-docs` passes.
@@ -56,7 +56,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [x] 2.3
 - [x] 2.4
 - [x] 3.1
-- [ ] 3.2
+- [x] 3.2
 - [ ] 3.3
 
 ## Verification

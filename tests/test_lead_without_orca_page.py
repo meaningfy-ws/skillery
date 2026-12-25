@@ -33,6 +33,12 @@ def test_the_print_command_uses_flags_the_renderer_has():
     assert all(f"{flag} " in command and f'"{flag}"' in source for flag in needed)
 
 
+def test_each_orca_page_says_under_its_title_that_it_is_optional():
+    for name in ("orca-bot", "orca-bot-guide", "orca-bot-new-project"):
+        lead = (DOCS / f"pages/development/{name}.adoc").read_text(encoding="utf-8").split("\n\n")[1]
+        assert "optional" in lead and "xref:development/lead-without-orca.adoc[" in lead, name
+
+
 def test_the_page_is_in_the_navigation_and_the_index():
     assert "xref:development/lead-without-orca.adoc[]" in (DOCS / "nav.adoc").read_text(encoding="utf-8")
     index = (DOCS / "pages/development/index.adoc").read_text(encoding="utf-8")
