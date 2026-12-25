@@ -42,6 +42,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `meaningfy-git-workflow`, `epic-delivery`: a session releases its own worktree claim in a later turn,
   also when its process was restarted in between. On Linux the claim stays live while a worker runs in
   the worktree, so the roadmap lead no longer starts a second session on the same item (#741, #919).
+- `epic-delivery`: the roadmap lead sees work that is pushed on `feature/<id>` and not merged yet. It
+  goes on at the next open task and notices a question waiting there, instead of offering finished work.
+- Roadmap: a finished EPIC with a task box left open for the archive is offered for its close, and a
+  task ticked while planning no longer makes a gated EPIC read as delivering.
 - integrity-guard: `make check-integrity` now also fails a test whose list of cases was emptied, that
   was rebound or moved under a condition, or that a link replaced; a gate whose recipe can no longer
   fail or that a later `CHECKS` line drops; and a lowered `--cov-fail-under 70`. It tracks tests under

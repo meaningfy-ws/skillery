@@ -14,6 +14,7 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
    `<id> held: live cap <n> full: ...` line names the roadmap EPICs holding the slots.
    A started EPIC goes before stage 1 of another, the one whose hand-over merged last first; another EPIC
    moves only while that one is in flight or waits on the owner.
+   An EPIC's tasks and note are read from its pushed `feature/<id>` where that is ahead of the base.
    It reads and never claims; the session claims. (D-4)
 2. **Worktree and claim.** Create the EPIC's worktree and branch when they are missing, where
    and as `meaningfy-git-workflow` says. Take the claim there before the first write, `take <kind> --task
@@ -23,7 +24,7 @@ One session runs on each trigger (a merge, or the hourly tick). It does one item
    - `plan`: apply D-5 below, then release.
    - `ready` or `next`: run the stage loop, unchanged. Commit and push the hand-over note, then
      **release the claim before `gh pr merge`**, so the merge event finds the EPIC free. (D-6)
-   - `close`: every build box is ticked. Take the one step after the build that the note's Next
+   - `close`: the build is done, though a box that also names a close step may be open. Take the one step after the build that the note's Next
      names, in the stage loop's close order: the acceptance report and the close PR (never merged
      by the lead), the accept, the docs stage, or the archive, whose session merges the archive PR
      after the local gates and then runs the close-out. Commit the note with Next naming the

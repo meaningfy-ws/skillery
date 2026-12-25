@@ -10,4 +10,4 @@
 
 ## Delivery decisions
 
-None yet.
+2026-12-25 · D-7 · the headless run passed 4 of 4, but `sha=$(git rev-parse HEAD) && git merge` was refused under `Bash(git *)`, with no rule named · task 3.1 states this on the page and tells the reader to add a rule for the merge command or to run the stage loop's merge by hand; the allow-list is not widened in this EPIC (recommendation, owner not asked: no scope change)
