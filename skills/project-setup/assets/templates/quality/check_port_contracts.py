@@ -54,7 +54,8 @@ from pathlib import Path
 
 DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 RAISES_AND = r"\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+"  # between two names of one entry
-RAISES_ENTRY = re.compile(rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})[A-Za-z_][\w.]*)*)\s*:")
+RAISES_ENTRY = re.compile(  # a further name has a capital, so prose such as `or subclass` is none
+    rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:\w+\.)*[A-Z]\w*)*)\s*:")
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"

@@ -112,8 +112,14 @@ def failing(rules):
     return (idle if bodies else 1), live, ignored
 
 
+def programs(commands):
+    """How many of the commands run each program, `uv run` and its options skipped."""
+    return Counter(re.match(r"(?:uv\s+run\s+(?:-\S+\s+)*)?(\S*)", command).group(1) for command in commands)
+
+
 def neutered(target, old, new):
-    """True when a rule of the target can no longer fail, or a command that could fail is now ignored.
+    """True when a rule of the target can no longer fail, or a command that could fail is now ignored:
+    the same command, or one more ignored and one fewer live, in all or of one program.
     A recipe split into new prerequisites, one of which can fail, is not neutered."""
     (rules, needs), (new_rules, new_needs) = old, new
     if not any(new_rules[target]) and any(
@@ -121,7 +127,8 @@ def neutered(target, old, new):
         return False
     (idle, live, ignored), (new_idle, new_live, new_ignored) = failing(rules[target]), failing(new_rules[target])
     return (new_idle > idle or len(new_ignored) > len(ignored) and len(new_live) < len(live)
-            or bool((set(live) - set(new_live)) & set(new_ignored)))
+            or bool((set(live) - set(new_live)) & set(new_ignored))
+            or bool((programs(live) - programs(new_live)) & (programs(new_ignored) - programs(ignored))))
 
 
 def line_of(text, pattern):

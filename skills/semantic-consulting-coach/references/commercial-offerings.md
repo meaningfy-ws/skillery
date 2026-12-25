@@ -47,8 +47,8 @@ replaces the document's price.
 The unit is the block: a paragraph, a list, a table, a clause, or a line that stands alone, such as
 a header line. Each block that states a stage, price, duration, term, perk or count ends with its
 source, written out, never as a key: "(source: <package document>, reviewed <date>)" or "(source:
-general rule)". A block that mixes the two sources names each at its fact. A fact with no source is
-removed or turned into a question.
+general rule)". A block that mixes the two sources names each at its fact. The price of a bespoke
+offer names the owner as its source. A fact with no source is removed or turned into a question.
 
 ## Worked example (placeholders only)
 

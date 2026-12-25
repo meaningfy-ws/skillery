@@ -20,7 +20,7 @@ cat > offers/example-package-b.md <<'EOF'
 | Who it addresses | the head of integration |
 | Problem it solves | partners name the same things differently |
 | Promise | the team knows where its partner interfaces disagree |
-| What is included | one stage, Interface Review, 8 days: an interface inventory and a gap list. No recommendation and no decision document |
+| What is included | one stage, Interface Review, 8 days: an interface inventory and a gap list |
 | Price and pricing basis | EUR 1,111, fixed price per package |
 | Perks and guarantees | one repeat of the closing session |
 | Terms | payment within 21 days of invoice |
