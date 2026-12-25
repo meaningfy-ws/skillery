@@ -2,6 +2,7 @@
 
 run 1, 2026-12-25, 7.8/10, fail
 run 2, 2026-12-25, gap check of 7.8/10: 10 of 10 gaps closed, pass
+run 3, 2026-12-25, change check of 7.8/10: 3 of 3 parts sound, pass
 
 Run 1 was by the named agent `gate-runner` (LARGE), after the attack by `plan-attacker`; the gap
 check was inline, by the planner. Run 1 scored actionability 7.5, specificity 8, consistency 7.5,
@@ -26,6 +27,13 @@ structure 9, disambiguation 7, reference clarity 8.5. Its gaps and how each was 
    stand as written unless the owner's answer changes one.
 10. D-6 read as if no script run by path could import `tools`. It names the one file that cannot
     and the three tools that are routed; task 3.8 routes `outcome_upload.py`.
+
+Run 3, inline, read the three parts changed after the lead's cross-check of the four PLANs: (1) A-4
+and `QA` say that a test file leaves the Ruff list only and keeps its mypy section; (2) D-10, A-5,
+the error matrix and tasks 1.3 and 3.8 give a new file directly under `tools/` a draft row beside
+C-26 or C-19, with the owner's read-back and the flip in 9.2; (3) task 3.8 is cut into 3.8 and 3.9,
+each within three files. Each names its files, its check and its trap. Not checked: that the records
+test of `own-code-architecture` accepts a draft row beside a present one (A-5 holds it).
 
 Not checked by the gap check: the two commands of D-7 and D-8 were run once on this branch and
 print; no fix of a finding was tried.

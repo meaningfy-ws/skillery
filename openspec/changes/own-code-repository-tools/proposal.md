@@ -66,7 +66,8 @@ or weakened; a new dependency.
 
 ## Demo
 
-The owner opens the gate's two lists and finds no entry for `tools/` or `tests/`, then opens the
+The owner opens the gate's two lists and finds no entry for `tools/` in either and none for
+`tests/` in the Ruff list, then opens the
 comparison report of the `repo_lint` pull request and sees the lint's messages equal before and
 after. They read the sorting table and say whether the code scenarios become executable.
 

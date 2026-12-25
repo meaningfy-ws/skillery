@@ -5,7 +5,8 @@ archived. `EV` is `openspec/changes/own-code-repository-tools/evidence`. `LISTS`
 settings files of `own-code-gate` that hold the Ruff and mypy lists (names confirmed in 1.1).
 `QA` (D-5): the task first deletes from `LISTS` the debt entries of its files (a task for named
 rules: those rule codes), fixes until `ruff check <files>` and `mypy <files>` report nothing, and
-commits the deletion with the fix; `LISTS` comes beside each task's files. Before each stage's pull request the lead runs D-2 on base and head and writes
+commits the deletion with the fix; `LISTS` comes beside each task's files. For a test file `QA`
+is Ruff only: its mypy section stays (A-4). Before each stage's pull request the lead runs D-2 on base and head and writes
 `EV/compare-<stage>.md`; a row that differs sends the stage back. Impact: none run at planning
 (RISK-9); 1.1 runs it and the lead copies a task's lines into its brief. Stage 5 holds the
 riskiest task (5.2). "Entry" means a debt entry of a file, never a lasting line of the template
@@ -24,11 +25,11 @@ task.
   Steps: write a test that parses each tracked `tools/**/*.py` with `ast` and fails on an absolute import whose first name is not in `sys.stdlib_module_names`, `tools`, `yaml`, `jsonschema` or `referencing`.
   Reuses: new, because no test holds INV-4.
   Keep: no product file. Done when: it passes, and fails with `import pydantic` added to one file by hand.
-- [ ] 1.3 Add `tools/config_resolver.py` · D-6 · DEC-1 · small 15
+- [ ] 1.3 Add `tools/config_resolver.py` · D-6 · D-10 · DEC-1 · small 15
   Files: `tools/config_resolver.py`, `tests/test_config_resolver.py`, `architecture/modules/architecture/examples/components.csv`
-  Steps: 1. Write tests for `environment`, `require` (same `KeyError` as `os.environ[name]`) and `optional`. 2. Write the three functions. 3. Widen the area-1 row only if `own-code-architecture`'s test fails on the new file.
-  Reuses: new, because the settings exempt this file name from `TID251` (A-3) and no module reads the environment for others.
-  Keep: no class, no caching, no default values of its own. Done when: `QA` and the tests pass.
+  Steps: 1. Write tests for `environment`, `require` (same `KeyError` as `os.environ[name]`) and `optional`. 2. Write the three functions. 3. Add one `draft` row to `components.csv`: a copy of C-26 with `tools/config_resolver.py` added to `package` (D-10).
+  Reuses: new, because the settings exempt this file name from `TID251` (A-3) and no module reads the environment for others; the row form of `own-code-architecture` D-5.
+  Keep: no class, no caching, no default values of its own; row C-26 itself unchanged, no `read_by` written. Done when: `QA`, the tests and `make check-records` pass.
 - [ ] 1.4 Clean `pr_trace.py` and `spine_ids.py` · D-4 · D-5 · D-6 · DEC-1 · DEC-4 · small 10
   Files: `tools/pr_trace.py`, `tools/spine_ids.py`, `tests/test_pr_trace_present.py`
   Steps: 1. Apply D-4. 2. Apply D-5; the environment read becomes `require("GITHUB_EVENT_PATH")`.
@@ -105,12 +106,17 @@ task.
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
   Keep: the `KeyError` on a missing variable; the request bodies. Done when: as 3.2.
-- [ ] 3.8 Clean `outcome_upload.py` and move the two exceptions · D-5 · D-6 · DEC-1 · DEC-4
-  Files: `tools/outcome_upload.py`, `tools/exceptions.py`, `tools/langfuse_route.py`
-  Steps: 1. Move `Refused` (with D-5's alias rule) and `PostRefused` to the new module; import them back by name. 2. Apply D-5 to `outcome_upload.py`; its environment reads go through `tools/config_resolver.py`, imported after the path insert.
-  Reuses: new module, because DEC-1 asks one per package and the single-file tools form one.
-  Keep: `outcome_upload.Refused` importable; `langfuse_route.PostRefused` is the same class object and still extends `SystemExit`. Done when: as 3.2, and `grep -rnE '^class \w+\(.*(Exception|Error|SystemExit)' tools/scenarios tools/*.py` names only `exceptions.py` files.
-- [ ] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
+- [ ] 3.8 Add `tools/exceptions.py` with `PostRefused` · D-5 · D-10 · DEC-1
+  Files: `tools/exceptions.py`, `tools/langfuse_route.py`, `architecture/modules/architecture/examples/components.csv`
+  Steps: 1. Create the module with `PostRefused`; import it back into `langfuse_route.py` by name. 2. Add one `draft` row to `components.csv`: a copy of C-19 with `tools/exceptions.py` added to `package` (D-10).
+  Reuses: new module, because DEC-1 asks one per package and the single-file tools form one; the row form of `own-code-architecture` D-5.
+  Keep: `langfuse_route.PostRefused` is the same class object and still extends `SystemExit`; row C-19 itself unchanged, no `read_by` written. Done when: as 3.2, and `make check-records` passes.
+- [ ] 3.9 Clean `outcome_upload.py` and move `Refused` · D-5 · D-6 · DEC-1 · DEC-4
+  Files: `tools/outcome_upload.py`, `tools/exceptions.py`
+  Steps: 1. Move `Refused` to `tools/exceptions.py` with D-5's alias rule; import it back by name. 2. Apply D-5; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
+  Reuses: `tools/exceptions.py`; `tools/config_resolver.py`.
+  Keep: `outcome_upload.Refused` importable. Done when: as 3.2, and `grep -rnE '^class \w+\(.*(Exception|Error|SystemExit)' tools/scenarios tools/*.py` names only `exceptions.py` files.
+- [ ] 3.10 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
   Files: `LISTS`, `CHANGELOG.md`
   Steps: as 1.5, into this stage's `EV/compare-<stage>.md`.
   Reuses: the lists of `own-code-gate`.
@@ -322,9 +328,9 @@ of D-9 (`tests/fixtures/`, `tests/lint_fixtures/`, inputs of `tests/scenarios/`)
   Keep: no feature file edited. Done when: the sums are equal.
 - [ ] 9.2 Write the close and the BDD question · DEC-7 · D-9 · small 0
   Files: `EV/close.md`
-  Steps: 1. Measure the success table of `proposal.md` again. 2. List each file still listed, with rule and reason, and each stage not reached. 3. Put the count of `code` scenarios and a recommendation on executable scenarios to the owner.
+  Steps: 1. Measure the success table of `proposal.md` again. 2. List each file still listed, with rule and reason, and each stage not reached. 3. Put the count of `code` scenarios and a recommendation on executable scenarios to the owner. 4. Name the two `draft` rows of D-10 for the owner's read-back, and D-10's flip command for the archiver.
   Reuses: `EV/baseline.md`, the comparison reports.
-  Keep: no step definition, no runner. Done when: the owner has the table and the question; the acceptance demo follows `epic-delivery`.
+  Keep: no step definition, no runner; no agent makes a row `planned` or runs the flip before the archive. Done when: the owner has the table, the question and the two rows to read; the acceptance demo follows `epic-delivery`.
 
 ## Verification
 

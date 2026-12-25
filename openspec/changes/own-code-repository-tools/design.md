@@ -4,7 +4,8 @@
 
 Spec `lint-contract` (one requirement added, `specs/lint-contract/spec.md`); specs
 `code-principles-governance` and `roadmap` are read, not changed. `own-code-gate` DEC-1, DEC-3, DEC-8
-(the settings and the lists); `own-code-architecture` DEC-1, DEC-4 (the component rows); rules
+(the settings and the lists); `own-code-architecture` DEC-1, DEC-4 (the component rows; two
+planned rows beside C-19 and C-26 of `components.csv`, D-10); rules
 P-0009, P-0013, P-0020; issues 469, 690, 691.
 
 ## Context
@@ -51,8 +52,8 @@ re-shaped. Because: a figure invented now would be wrong then. So: the builder f
 | A-1 | The baseline is the number of list entries for `tools/` and `tests/` at the archive of `own-code-gate`; the Context table is close to it | a debt entry is a wildcard or a folder (the template's own lasting lines, such as `tests/**/*.py` for `PLR2004`, are no debt and stay), or the number of files with a debt entry differs by more than a tenth from the Context table's 34 for `tools/` or 135 for `tests/` |
 | A-2 | The lists are Ruff's `per-file-ignores` and mypy's per-module sections in root settings files; removing an entry needs no decision line | the guard fails on a removed entry |
 | A-3 | The root Ruff settings keep the template's line that exempts `**/config_resolver.py` from `TID251` | the line is absent |
-| A-4 | The gate made no type list for `tests/` | a mypy section names a test module: no task here fixes type errors in tests |
-| A-5 | The component rows of `own-code-architecture` follow the five areas, and a new file inside an area's folder falls under its row | a row cuts across two areas, or its test fails on `tools/repo_lint/reading.py` |
+| A-4 | Test modules are on the gate's mypy list (`own-code-gate` D-6 runs mypy on `tests`) and stay there: DEC-2 names the Ruff list only, and no task here fixes a type error in a test. A test file may leave the Ruff list while its mypy section stays | the guard refuses a test file whose Ruff entry is deleted and whose mypy section stays |
+| A-5 | The component rows of `own-code-architecture` follow the five areas; a new file inside a folder a row names falls under that row; a new file directly under `tools/` has no row and gets one by D-10, and a `draft` row satisfies the records test | a row cuts across two areas, or its test fails on `tools/repo_lint/reading.py` |
 | A-6 | `tools/roadmap` is in this EPIC, as the last code area | the records or `own-code-shipped-scripts` claim it |
 | A-7 | The gate checks `tools/roadmap` for Python 3.10 or the builder can run Ruff with `--target-version py310` on it | neither is possible |
 | A-8 | One pull request per stage is accepted, the largest being the test stages (54 and 81 files) | the owner or the gate caps a pull request below that |
@@ -101,7 +102,8 @@ A finding can be removed in ways that change behaviour. The builder removes each
 smallest edit that keeps behaviour. The lists hide a listed finding from Ruff and mypy, so a task
 first deletes its files' debt entries from the lists (a rule-family task: the rule codes it
 fixes), then fixes until `ruff check <files>` and `mypy <files>` report nothing, and commits the
-deletion with the fix; `tasks.md` calls this `QA`. From that commit the gate guards the file.
+deletion with the fix; `tasks.md` calls this `QA`. From that commit the gate guards the file. For
+a test file `QA` is Ruff only (A-4); a file a task creates enters no list and passes both.
 
 | Finding | Edit | Trap |
 |---|---|---|
@@ -193,6 +195,19 @@ accepted that such a file does not stop its area. So: the stage's
 last task writes each such file, rule and reason in `evidence/compare-<n>.md`, and the close sums
 them against the success measure.
 
+### D-10 A new file directly under `tools/` gets a planned component row
+`own-code-architecture` D-2 names single files under `tools/`, so `tools/config_resolver.py` and
+`tools/exceptions.py` have no row, and its D-5 lets a present cell change only by a planned row
+that the owner reads back. The task that creates the file adds one `draft` row to
+`components.csv`: a copy of the present row (C-26 for `config_resolver.py`, C-19 for
+`exceptions.py`) with the new path added to `package`. Because: the builder may write a draft
+and may not name a reader or edit a present row. So: at the close the owner reads the two rows
+back and they become `planned` with `realised_by` `own-code-repository-tools`; once this change
+folder is archived, the archiver runs
+`python skills/project-setup/assets/templates/quality/flip_records.py own-code-repository-tools architecture/modules/architecture/examples openspec/changes`.
+Trap: no agent writes `read_by` or runs `make page-read`. A new file inside `tools/scenarios`,
+`tools/repo_lint` or `tools/roadmap` needs no row (A-5).
+
 ## Algorithm / approach
 
 Nine stages, one pull request each, in DEC-5's order: (1) baseline and area 1, (2) area 2, (3) area
@@ -237,7 +252,8 @@ restated here.
 | The `PT018` fix changes a test | the per-file counts of D-8, or a failing test | revert that file and split its assertions by hand |
 | A finding has no behaviour-keeping fix | the builder, in the task | the file stays listed (D-9); never a `noqa` |
 | Another pull request edits `lint.py` during the split | `gh pr list` before the merge | wait for it to merge, rebase, run the comparison again |
-| `own-code-architecture`'s test fails on a new file | `make validate` | widen the area's row in `components.csv` in the same task |
+| `own-code-architecture`'s test fails on a new file | `make validate` | directly under `tools/`: the draft row of D-10 is missing, add it; inside a folder, or with the draft row present: A-5 failed, stop. Never edit a present row |
+| The owner has not read the draft rows back at the close | the rows are still `draft` in `components.csv` | the close names them as open; the archive waits for the reading, then the flip |
 | `make validate` is red for a cause outside the stage | the gate log | fixed outside the EPIC; the stage waits |
 
 ## Risks / Trade-offs
@@ -263,5 +279,5 @@ restated here.
 
 ## Open Questions
 
-None for the builder. D-6, D-8, D-9 and the risks stand as written unless the owner's answer to
-the closing round (`inputs/closing-round.md`), logged in `evidence/decisions-log.md`, changes one.
+None for the builder. The owner accepted D-6, D-8, D-9 and the risks as written in the closing
+round (`inputs/closing-round.md`). D-10's read-back is the owner's act at the close.

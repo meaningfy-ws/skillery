@@ -84,6 +84,22 @@ Feature: The repository's tools meet the house standard and behave as before
     When the owner opens it
     Then every row reads equal and no existing test but the three patches changed
 
+  Scenario: A new file directly under tools gets a draft component row
+    Given the present component rows of "own-code-architecture"
+    When a task creates "tools/config_resolver.py"
+    Then one draft row beside C-26 names the file and row C-26 is unchanged
+
+  Scenario: A test file leaves the Ruff list and stays on the type list
+    Given a test file with a Ruff entry and a mypy section
+    When its Ruff findings are fixed
+    Then its Ruff entry is deleted and its mypy section is unchanged
+
+  @manual
+  Scenario: The owner reads the two component rows back
+    Given the two draft rows named in the close
+    When the owner reads them back
+    Then they are planned, and the flip runs once the change is archived
+
   @manual
   Scenario: The owner decides on executable scenarios
     Given the sorting table and the planner's recommendation

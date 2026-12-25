@@ -7,13 +7,18 @@
 
 Answer with the option letter per question; "all as recommended" accepts every recommendation.
 
+**Answered 2026-12-25, by the owner through the roadmap lead: accept as recommended. Q1 A, Q2 A,
+Q3 A, Q4 A, Q5 A, Q6 A; the size is accepted and nothing is cut.** The sentence on the two draft
+component rows in Q1 (D-10) was added after the lead's cross-check and is not covered by the answer.
+
 ## Q1 A new module for environment reads (D-6, RISK-8)
 
 The gate's rule forbids `os.environ` outside one module. `tools/` has 9 such reads and the tests 83.
 The EPIC did not name a new module.
 
 - **A (recommended)** Add `tools/config_resolver.py` with three small functions; every read goes
-  through it. The 92 findings leave the lists.
+  through it. The 92 findings leave the lists. The file, and `tools/exceptions.py`, each get a
+  draft component row that you read back at the close (D-10).
 - **B** No new module; the 38 files stay listed for that rule for good. "0 on the list" is missed.
 - **C** Ask `own-code-gate` to drop the rule for this repository. It changes a sibling EPIC.
 
@@ -59,7 +64,7 @@ RISK-9 no impact analysis at planning, the code index is stale (mitigated: task 
 
 (1) The PLAN was derived before the earlier EPICs are archived, on your words "Start shaping them in
 parallel". (2) The spec delta was written by the planner, not a subagent. (3) The three files hold
-57 KB against the 32.8 KB recommended at LARGE, because of 56 tasks. Also: the proposal's "Modified
+60 KB against the 32.8 KB recommended at LARGE, because of 57 tasks. Also: the proposal's "Modified
 Capabilities" now names `lint-contract` (one added requirement), where it said "None".
 
 - **A (recommended)** Accept as logged in `evidence/decisions-log.md`.
