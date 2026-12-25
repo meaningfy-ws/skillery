@@ -76,6 +76,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - For contributors: a scenario run with a missing, unreadable or expired login is refused before it
   uses up an approved run. A run whose measuring fails is recorded `invalid` with its real cost, and an
   evidence file whose last line was cut short by a killed run can be read again (#560).
+- For contributors: the test suite no longer fails when the Langfuse helper tests run before the scenario
+  upload tests in the same worker.
 - `guardrails`: the opponent rule R2 says again that the proponent revises after the opponent's read (#542).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
