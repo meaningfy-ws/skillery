@@ -761,7 +761,7 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 | `stable`
 | `methodology`
 | —
-| `stream-coding`, `epic-planning`, `writing-antipatterns`, `bdd-gherkin`, `conceptual-modelling`, `linkml-engineering`, `epic-delivery`, `technical-writing`, `test-strategy`
+| `stream-coding`, `epic-planning`, `writing-antipatterns`, `bdd-gherkin`, `epic-delivery`, `technical-writing`, `test-strategy`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/conceptual-modelling/SKILL.md[`conceptual-modelling`]
 | Build a living conceptual model of a product project's domain and choose its source.

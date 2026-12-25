@@ -97,7 +97,6 @@ by its C4 level, notation, semantic misuse, what to remove or add, the corrected
 | Question | If not | Action |
 |---|---|---|
 | Does every ADR trace to a driver, and every driver to an ADR? | A gap or an unjustified decision | Add the driver or drop the decision |
-| Does each diagram answer exactly one C4 question in its level's notation? | Mixed levels | Split it per the checklist |
 | Does every Blue use case refine one White and restate nothing? | DRY broken | Cut the repeated contract |
 | Does each ADR have options, consequences and a Confirmation? | Not reviewable | Complete it from the template |
 | Has the walkthrough passed every planned or present ADR? | Premature acceptance | Set its row to draft |
@@ -113,4 +112,4 @@ that needs an ADR uses `assets/ADR_TEMPLATE.md`.
 in a repo (`project-setup`), the living conceptual model and its source (`conceptual-modelling`), or
 the LinkML craft and generated artefacts (`linkml-engineering`).
 
-**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `conceptual-modelling`, `linkml-engineering`, `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).
+**Related:** `stream-coding` (doc-first delivery method), `epic-planning`, `writing-antipatterns` (genre failure modes for ADRs and contracts), `bdd-gherkin` (projects the use case catalogue into `.feature` scenarios), `epic-delivery`, `technical-writing`, `test-strategy` (answers `VAL, VER, ADQ, CLR, RSK` in its matrix, `references/architecture.md`).

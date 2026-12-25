@@ -32,9 +32,7 @@ Business requirement → Driver → Architecture decision (ADR) → Specificatio
 "Handle 10K concurrent users" → Scalability → async message queue → AsyncAPI: order-events
 ```
 
-A decision you cannot trace is unjustified: add the requirement or remove the decision. A
-requirement you cannot trace to a decision is not architectural, or is a gap. Record explicit
-non-drivers (choices left for later) so they are not mistaken for gaps.
+Record explicit non-drivers (choices left for later) so they are not mistaken for gaps.
 
 ## Checklist before you design
 
