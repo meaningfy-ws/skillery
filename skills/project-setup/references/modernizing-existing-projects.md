@@ -1,8 +1,7 @@
 # Modernizing an existing project
 
-The upgrade is a shaped change in the repo's own spine: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`: appetite, slices,
-key decisions, rabbit-holes, no-gos) and the PLAN (`design.md` +
-`tasks.md`, the order below), gated by `clarity-gate`; the human approves before any slice lands;
+The upgrade is a shaped change in the repo's own spine: audit; imagine this repo's ideal target; propose the EPIC (`proposal.md`, in slices)
+and the PLAN (the order below), gated by `clarity-gate`; the human approves before any slice lands;
 apply in slices; archive into `openspec/specs/`.
 
 ## 1. Assess
@@ -19,20 +18,18 @@ finding reads as a constraint.
 
 1. Pin behaviour: golden files of each public entrypoint's output in `tests/characterisation/`;
    at close each becomes a scenario test or is deleted with a decision id.
-2. Additive files that touch nothing (configs, a permissive `.importlinter`, `LICENSE`,
+2. Additive files (configs, a permissive `.importlinter`, `LICENSE`,
    `CHANGELOG.md`, `.claude/`, CI): one `--skip-existing` run.
-3. The spine; the modernization itself is then a change.
+3. The spine; the modernization is then a change.
 4. Agent files: a symlink becomes a regular file, repo content merges into `AGENTS.md`, `CLAUDE.md`
-   becomes the pointer, the standard stays global (DEC-12). `.claude/memory/epics/` moves to
+   becomes the pointer, the standard stays global. `.claude/memory/epics/` moves to
    `openspec/changes/` (in flight), `openspec/specs/` (kept truth), `config.yaml`'s `context:`.
 5. pyproject normalization, Poetry → uv.
 6. Ruff replaces the old linters (lint debt in its own commits); add strict mypy by ratchet (`assets/templates/root/mypy-ratchet.ini`).
 7. Tests into tiers with the marker hook and the coverage gate.
-8. The `/src` lift, alone, with `git mv`: the highest blast radius.
+8. The `/src` lift alone, never with a tooling swap, with `git mv`: the highest blast radius.
 9. Tighten `.importlinter` to the real contracts until `make check-architecture` passes; violations fixed in their own commits.
 10. Pillars: docs, `infra/`, `architecture/model/`, the CD stub, if wanted.
-
-Never mix the `/src` lift with a tooling swap.
 
 ## 3. Apply
 
@@ -68,4 +65,4 @@ template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `ch
 
 ## 4. Verify
 
-After each commit, `make check-all`; never go on while it is red.
+After each commit, `make check-all`; never go on while red.

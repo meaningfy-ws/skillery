@@ -19,6 +19,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   a key decision of the proposal changed.
 - `epic-planning`: an EPIC that starts after another one gets no plan until that one is archived. You
   merge its proposal yourself; the Orca bot merges only a gated plan.
+- `epic-planning`, the `meaningfy` templates: a new plan has no Roadmap list in `tasks.md`, no Goals
+  and Non-Goals, no anti-patterns table and no Rabbit-holes section. A trap goes in its decision or in
+  the task's *Keep* line; a scope trap is a risk of the plan; the no-gos stay. Existing plans keep
+  their sections.
+- `epic-planning`, `clarity-gate`: a TINY plan gets one unscored pass over the checklist, with no
+  separate readiness check and no score; the roadmap reads its line as gated.
+- `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
+  why it matters), then the choice alone, then its reasons.
+- `epic-planning` and `project-setup` are within the 24 KB budget again, by wording only.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a

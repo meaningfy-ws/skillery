@@ -43,20 +43,20 @@ EPIC template (DEC-13). The templates SHALL be edited in `project-setup`'s copy 
 The files and headings of the `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL stay as they are (DEC-12),
 except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5)
 and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`,
-`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).
+`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3); four sections leave them (below).
 
 #### Scenario: The proposal template's three new headings
 - **WHEN** the proposal template is compared with the one before shape-kinds
-- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`, and
-  `## Success measure` and `## Demo` after `## Solution outline`
+- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`,
+  `## Success measure` and `## Demo` after `## Solution outline`, and no `## Rabbit-holes`
 
 #### Scenario: The design template's new headings
 - **WHEN** the design template is compared with the one before activity-test-profiles
 - **THEN** its `##` headings are identical except for `## Invariants`, placed before `## Error matrix`,
-  and `## Records touched`, placed first
+  `## Records touched`, placed first, and no `## Goals / Non-Goals`
 
 ### Requirement: Planning effort follows the appetite
-A PLAN's depth SHALL follow its appetite. At every appetite the clarity gate SHALL score a PLAN once;
+A PLAN's depth SHALL follow its appetite. At every appetite above `TINY` the clarity gate SHALL score a PLAN once;
 below 9/10 the PLAN SHALL be revised and one gap check SHALL say of each listed gap whether it is
 closed, without a new score. All closed is a pass. Gaps still open SHALL go to the developer as one
 question round, and a gap the developer accepts SHALL be recorded as a `DEC-` in `design.md`
@@ -413,14 +413,33 @@ Changes listed in `openspec/changes/.lean-migration-pending` SHALL be skipped wh
 - **WHEN** a task line in `tasks.md` cites no `D-n` or `DEC-n`
 - **THEN** the clarity gate lists it as a gap
 
+### Requirement: The shaped files hold no roadmap, goals, anti-pattern or rabbit-hole section
+The `meaningfy` templates SHALL hold no `## Roadmap` in `tasks.md`, no `## Goals / Non-Goals` and no
+anti-patterns table in `design.md`, and no `## Rabbit-holes` in `proposal.md`. A trap SHALL sit in its
+decision or in the *Keep* line of its task, and a scope trap SHALL be a `RISK-n` under the PLAN's
+Risks. The no-gos of the proposal SHALL stay. Archived and open changes SHALL keep their sections.
+
+#### Scenario: A new change from the templates
+- **WHEN** a planner creates a change from the `meaningfy` templates
+- **THEN** its files hold none of the four sections, and `## No-gos` and `## Risks / Trade-offs` are there
+
+### Requirement: An entry states its problem first
+A work shape, a design and a decision SHALL each state first the problem (what is solved and why it
+matters), then the choice, alone, then its reasons; the proposal template SHALL ask for the
+significance of the problem (the owner, 2026-12-25).
+
+#### Scenario: A decision in the template
+- **WHEN** a planner fills a `DEC-n` of the proposal template
+- **THEN** the entry reads problem, decision, `Because:`, `So:` in that order
+
 ### Requirement: The clarity-gate checklist is small
 The checklist `clarity-gate/references/clarity-gate-checklist.md` SHALL hold 14 items, the 6-criterion rubric and the
-score reading in at most 4 KB. It SHALL require no number of rows: each anti-pattern row, error-matrix
+score reading in at most 4 KB. It SHALL require no number of rows: each error-matrix
 row and worked example SHALL name this change's risk, and an empty table SHALL pass with a one-line
 reason (lean-shaping-planning DEC-3, DEC-5, DEC-8; D-1, D-2, D-4).
 
 #### Scenario: A TINY PLAN with one row
-- **WHEN** a `TINY` PLAN has 1 anti-pattern row and 1 error-matrix row, each naming its risk
+- **WHEN** a `TINY` PLAN has 1 error-matrix row naming its risk
 - **THEN** the gate asks for no more rows
 
 ### Requirement: The gate asks whether each part is necessary
@@ -430,7 +449,7 @@ to a seed, a `DEC-`, a scenario or a failure case, and an untraced one SHALL be 
 (lean-shaping-planning DEC-4; D-4).
 
 #### Scenario: A row traces to nothing
-- **WHEN** the gate reads an anti-pattern row that no seed, `DEC-`, scenario or failure case supports
+- **WHEN** the gate reads an error-matrix row that no seed, `DEC-`, scenario or failure case supports
 - **THEN** item 14 lists the row as a gap naming it
 
 #### Scenario: A removable row
@@ -624,6 +643,21 @@ fail a shape with no kind.
 - **WHEN** the planner runs the EPIC readiness check on a proposal with no kind
 - **THEN** the check fails and the planner asks the developer for the kind
 
+### Requirement: A TINY PLAN gets one unscored pass
+A `TINY` PLAN SHALL get one unscored pass over the clarity-gate checklist in place of the EPIC
+readiness check, the scored run and the gap check, judging what that check judges. Its log line
+SHALL be `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, read by the roadmap as gated
+on `pass`; a later change check SHALL write `change check of unscored`. A passed pass SHALL meet any
+text that asks for 9/10.
+
+#### Scenario: A TINY PLAN whose items all hold
+- **WHEN** the planner finds all 14 items holding on a `TINY` PLAN and logs the line with `pass`
+- **THEN** the roadmap shows the EPIC as `gated unscored`, with no readiness check and no score
+
+#### Scenario: A TINY shape with no kind
+- **WHEN** the pass reads a `TINY` proposal with no kind
+- **THEN** the pass fails and the planner asks the developer for the kind
+
 ### Requirement: Each kind says how its work is proven done
 The kinds table SHALL give, for each kind, what the PLAN states going in, when the work is done and
 who runs it. The `architecture` and `modelling` rows SHALL cite the paragraph of `architecture` and
@@ -696,7 +730,7 @@ and `skip_specs: true` in its `.openspec.yaml`, and the owner, not the roadmap l
 
 #### Scenario: The predecessor is still open
 - **WHEN** a planner has shaped EPIC `b` with `Starts after: a archived` and `a` is not archived
-- **THEN** it stops after the readiness check, and `b` holds no `design.md`, `tasks.md` or spec delta
+- **THEN** it stops after shaping, and `b` holds no `design.md`, `tasks.md` or spec delta
 
 #### Scenario: The predecessor is archived
 - **WHEN** `a` is archived and a planner opens `b`
