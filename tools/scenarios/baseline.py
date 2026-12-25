@@ -10,7 +10,7 @@ import statistics
 from pathlib import Path
 from typing import Optional
 
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 from tools.scenarios.compare import NO_BASELINE_ACCEPTS, Verdict
 from tools.scenarios.record import BASELINE
 

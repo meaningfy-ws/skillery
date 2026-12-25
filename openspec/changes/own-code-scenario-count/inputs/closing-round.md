@@ -1,12 +1,15 @@
 # Closing decision round: own-code-scenario-count
 
-> Secondary input, not groomed. For the owner. Not answered. The PLAN (`design.md`, `tasks.md`)
+> Secondary input, not groomed. For the owner. The PLAN (`design.md`, `tasks.md`)
 > passed the gate: run 1 at 8.9 of 10 with three gaps, gap check three of three closed
 > (`evidence/clarity-gate.md`), scored inline by the planner. No gap is open. The repository names
 > its merge policy (P-0009) and the PLAN adds no library, so neither is asked. After this round,
 > delivery asks only on a scope change; its one planned question is the BDD decision itself.
 
 Answer with the option letter per question; "all as recommended" accepts every recommendation.
+
+**Answered 2026-12-25, by the owner through the coordinator: every question takes its recommended
+option. Q1 A, Q2 A, Q3 A, Q4 A, Q5 A.** The PLAN already holds these options; nothing in it changes.
 
 ## Q1 The kind of the EPIC
 

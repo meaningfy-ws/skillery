@@ -2,6 +2,7 @@
 
 run 1, 2026-12-25, 8.9/10, fail
 run 1, 2026-12-25, gap check of 8.9/10: 3 of 3 gaps closed, pass
+run 1, 2026-12-25, change check of 8.9/10: 2 of 2 parts sound, pass
 
 Both were inline, by the planner who wrote the PLAN (SMALL; rule P-0006); no independent reader
 scored it. The attack before run 1 was inline too and is recorded in `decisions-log.md`.

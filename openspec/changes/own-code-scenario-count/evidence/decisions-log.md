@@ -18,5 +18,10 @@
 2026-12-25 · gate · run 1 at 8.9, three gaps; gap check three of three closed, pass; inline · `evidence/clarity-gate.md`
 2026-12-25 · roadmap · the initiative block `own-code-standard` is added with this EPIC's row only · the block is not on `develop` yet; the pull request of `own-code-gate` adds the same block, so the second to land rebases
 2026-12-25 · closing round · written to `inputs/closing-round.md`, not answered · the planner does not decide it
+2026-12-25 · closing round · answered · the owner, through the coordinator: every question takes its recommended option (Q1 A kind `general`, Q2 A the figure "of which proved", Q3 A the nine-in-ten second reading, Q4 A a table of one commit, Q5 A unclear scenarios count as `agent`); the PLAN held these options already
+2026-12-25 · roadmap · `develop` merged in after `own-code-gate` and `own-code-architecture` landed; the initiative block is `develop`'s, with this EPIC's row added last; the copied block of this branch is dropped · the block is on `develop` now
+2026-12-25 · A-1 · cites `own-code-gate` DEC-7 at its path on `develop`, not on its branch · the change is on `develop` and the id resolves; the citation of `own-code-repository-tools` stays by commit and question, since that change is not on `develop`
+2026-12-25 · gate · change check of the two changed parts (A-1's citation, Open Questions): sound, inline · `evidence/clarity-gate.md`
+2026-12-25 · measures · after the merge of `develop` the count is 63 feature files and 623 scenarios; the figures of the proposal and the design stay as dated baselines of `c0b43434`, and the roadmap row names no number · D-1: task 1.1 records the count it finds, and a count other than 607 is no failure
 
 ## Delivery decisions

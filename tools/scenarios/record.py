@@ -9,7 +9,7 @@ import json
 from contextlib import contextmanager
 from pathlib import Path
 
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 
 BASELINE = "baseline.json"  # written by `accept` into the scenario folder; never part of its own hash
@@ -19,8 +19,7 @@ TORN = "torn"  # the kind of the line written after one that a killed write cut 
 def _files(base: Path) -> list:
     if base.is_file():
         return [base]
-    return sorted(p for p in base.rglob("*")
-                  if p.is_file() and "__pycache__" not in p.parts and p.relative_to(base).as_posix() != BASELINE)
+    return sorted(p for p in base.rglob("*") if p.is_file() and "__pycache__" not in p.parts)
 
 
 def _cover_path(root: Path, name: str) -> Path:
@@ -31,16 +30,26 @@ def _cover_path(root: Path, name: str) -> Path:
 
 
 def covers_hash(root, covers, scenario_folder) -> str:
-    """sha256 over sorted relative paths and bytes of each covered skill or agent and the scenario."""
+    """sha256 over sorted relative paths and bytes of each covered skill or agent and the scenario.
+
+    Each part gives its label and its number of files, and each piece its length before its bytes, so no
+    file content can pass for another file."""
     root = Path(root)
     digest = hashlib.sha256()
+
+    def add(piece: bytes) -> None:
+        digest.update(b"%d:" % len(piece) + piece)
+
+    scenario = Path(scenario_folder)
     parts = [(name, _cover_path(root, name)) for name in sorted(covers)]
-    parts.append(("scenario", Path(scenario_folder)))
+    parts.append(("scenario", scenario))
     for label, base in parts:
-        digest.update(label.encode() + b"\0")
-        for path in _files(base):
-            rel = path.name if base.is_file() else path.relative_to(base).as_posix()
-            digest.update(rel.encode() + b"\0" + path.read_bytes() + b"\0")
+        files = [path for path in _files(base) if path != scenario / BASELINE]
+        add(label.encode())
+        add(b"%d" % len(files))
+        for path in files:
+            add((path.name if base.is_file() else path.relative_to(base).as_posix()).encode())
+            add(path.read_bytes())
     return digest.hexdigest()
 
 

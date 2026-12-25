@@ -4,9 +4,9 @@
 *Audience:* Developers and technical leads building Meaningfy systems with Claude Code.
 
 *Purpose:* the _why_ and _what_ of the build-plane lifecycle: how a Meaningfy software contract
-gets built, end to end. For the operational _how_, see xref:practice/ai-coding/openspec-runbook.adoc[openspec-runbook.md] (day-to-day
-OpenSpec flow), xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.md] (the `openspec/` layout), and
-xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.md] (the build-tier gate set). This doc narrates and
+gets built, end to end. For the operational _how_, see xref:practice/ai-coding/openspec-runbook.adoc[openspec-runbook.adoc] (day-to-day
+OpenSpec flow), xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.adoc] (the `openspec/` layout), and
+xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.adoc] (the build-tier gate set). This doc narrates and
 points; it never restates a skill's rules.
 
 '''
@@ -70,7 +70,7 @@ software build) has no owning skill today; named here so it is visible, not clos
 a separately-shaped future EPIC.
 . *Project & repo setup.* Owner: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`]:
 scaffolds the spine, the layered package, tooling, and CI; see
-xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.md] for what gets laid down.
+xref:environment/openspec-setup-guide.adoc[openspec-setup-guide.adoc] for what gets laid down.
 
 The architecture from step 2 is then sliced into a backlog of shaped Epics, each one run through the
 EPIC-tier loop below.
@@ -102,13 +102,13 @@ of agents and runs the PLAN stage by stage, each stage one PR. Each stage runs t
 and fix, check, merge), scaled by the EPIC's appetite. After the last stage, the developer accepts
 the EPIC at the acceptance demo when it delivers or changes a use case, the lead writes any docs the EPIC owes, and archives it. The team, the loop and its scaling are owned by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]; the people's view is
-xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.md].
+xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.adoc].
 
-These map directly onto the OpenSpec build-tier loop; see xref:development/workflows.adoc#verb-roster[`docs/development/workflows.md`]
+These map directly onto the OpenSpec build-tier loop; see xref:development/workflows.adoc#verb-roster[`workflows.adoc`]
 for the verb roster and the command→skill map. The EPIC↔change↔file mapping is defined in
-xref:development/epic-change-memory-mapping.adoc[`docs/development/epic-change-memory-mapping.md`]. Delivery & release
+xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`]. Delivery & release
 sits past the archive step, as a separate lane; see the diagram below and
-xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.md].
+xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.adoc].
 
 '''
 
@@ -296,7 +296,7 @@ Model tiers (cost/capability matched to the task):
 
 Every capability is owned by exactly one place; no other skill re-specifies it. This prose narrates
 the machine-readable map in link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`] (the validator's
-tripwire) and the command→skill map in xref:development/workflows.adoc#command-driving-meaningfy-discipline[`docs/development/workflows.md`].
+tripwire) and the command→skill map in xref:development/workflows.adoc#command-driving-meaningfy-discipline[`workflows.adoc`].
 
 |===
 | Capability | Owner

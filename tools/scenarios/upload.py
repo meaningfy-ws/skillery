@@ -14,6 +14,7 @@ from typing import Callable, Optional
 
 from tools.langfuse_route import PostRefused, attr, post
 from tools.scenarios import approvals, layout, record
+from tools.scenarios.refusal import Refused
 from tools.scenarios.run import Deps
 
 KEYS = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
@@ -93,16 +94,16 @@ def upload_command(change: str, scenario_dir, deps: Deps, post_fn: Optional[Call
         try:
             scenario = layout.load_scenario(scenario_dir)
         except (layout.LayoutError, OSError) as exc:
-            raise approvals.Refused(f"REFUSED {exc}") from exc
+            raise Refused(f"REFUSED {exc}") from exc
         records = record.finals(approvals.evidence_path(change, deps.repo), scenario.id)
         problem = refusal(deps.env, records)
         if problem:
-            raise approvals.Refused(problem)
+            raise Refused(problem)
         try:
             count = upload(scenario, records, post_fn)
         except PostRefused as exc:
-            raise approvals.Refused(f"REFUSED {exc}") from exc
-    except approvals.Refused as exc:
+            raise Refused(f"REFUSED {exc}") from exc
+    except Refused as exc:
         deps.out(str(exc))
         return 2
     deps.out(f"UPLOADED {count} runs of {scenario.id} to {DATASET}")

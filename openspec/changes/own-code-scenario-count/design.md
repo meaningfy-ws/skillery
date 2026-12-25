@@ -23,7 +23,7 @@ planner. Because: a sort for a decision nobody still asks is waste. So: 1.1 runs
 
 | Id | Assumption | Fails when |
 |---|---|---|
-| A-1 | DEC-7 in the proposal of `own-code-gate` (open, archived, or on `origin/feature/own-code-gate`) defers the BDD decision to a sort into code and agent scenarios | the decision is gone or asks another outcome |
+| A-1 | `own-code-gate` DEC-7 (`openspec/changes/own-code-gate/proposal.md`, or the same file in its archived folder) defers the BDD decision to a sort into code and agent scenarios | the decision is gone or asks another outcome |
 | A-2 | No BDD runner is a dependency, so no test executes a feature file | `grep -nwE 'pytest[-_]bdd\|behave' pyproject.toml requirements-dev.txt requirements-quality.txt` prints a line |
 | A-3 | No feature file carries a class tag | `git ls-files 'tests/*.feature' \| xargs grep -lE '@(code\|agent)\b'` prints a file |
 
@@ -163,5 +163,5 @@ which proved".
 
 ## Open Questions
 
-None for the delivering session. The questions of `inputs/closing-round.md` are the owner's; the
-decisions stand as written unless an answer changes one.
+None for the delivering session. The owner accepted the kind, the fourth figure of D-3, D-4's
+second reading and RISK-1 to RISK-3 as written in the closing round (`inputs/closing-round.md`).

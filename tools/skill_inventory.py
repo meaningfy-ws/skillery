@@ -861,7 +861,7 @@ def render_bundle_install(name: str, bundles: dict[str, dict], marketplace: str,
 def render_bundle_verify() -> str:
     """Its own block, placed after the page's last install command."""
     return ("== Verify\n\nAfter every command above, verify the install: "
-            f"xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].\n")
+            f"xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].\n")
 
 
 def _dependency_rows(dependencies: list[dict]) -> list[list[str]]:

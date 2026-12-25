@@ -17,6 +17,7 @@ from pathlib import Path
 from typing import Callable, Mapping
 
 from tools.scenarios import approvals, home, layout, measure, record, session
+from tools.scenarios.refusal import Refused
 from tools.trigger_run import scratch_env
 
 REPO = Path(__file__).resolve().parents[2]
@@ -127,7 +128,7 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
     try:
         home.check_login(deps.login, deps.repo)  # before the `started` line, so a refusal uses up no run
     except home.HomeError as exc:
-        raise approvals.Refused(f"REFUSED {exc}") from None
+        raise Refused(f"REFUSED {exc}") from None
     run_id = uuid.uuid4().hex[:12]
     spent = record.spent(ev_path, approval)
     cap = session.run_cap(decision.row.ceiling, spent, decision.row.cap)
@@ -174,19 +175,19 @@ def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps)
     """Execute the `run` subcommand; returns the exit code."""
     try:
         if "CI" in deps.env:
-            raise approvals.Refused("REFUSED CI is set: scenarios run locally, never in CI")
+            raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
         try:
             scenario = layout.load_scenario(scenario_dir)
         except (layout.LayoutError, OSError) as exc:
-            raise approvals.Refused(f"REFUSED {exc}") from exc
+            raise Refused(f"REFUSED {exc}") from exc
         if runs < 1:
-            raise approvals.Refused("REFUSED runs must be at least 1")
+            raise Refused("REFUSED runs must be at least 1")
         if deps.keep is not None and deps.keep.resolve().is_relative_to(deps.repo.resolve()):
-            raise approvals.Refused("REFUSED --keep must name a folder outside the repository")
+            raise Refused("REFUSED --keep must name a folder outside the repository")
         ev_path = approvals.evidence_path(change, deps.repo)
         ap_path = approvals.approvals_path(change, deps.repo)
         if not ap_path.is_file():
-            raise approvals.Refused(f"REFUSED no approvals file for change {change}")
+            raise Refused(f"REFUSED no approvals file for change {change}")
         covers = record.covers_hash(deps.repo, scenario.covers, scenario.path)
         version = (deps.repo / "VERSION").read_text().strip()
         with record.open_evidence(ev_path) as handle:
@@ -203,7 +204,7 @@ def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps)
                 statuses.append(status)
                 if stop:
                     break
-    except approvals.Refused as exc:
+    except Refused as exc:
         deps.out(str(exc))
         return 2
     return 0 if statuses and all(s == "ok" for s in statuses) and len(statuses) == runs else 1

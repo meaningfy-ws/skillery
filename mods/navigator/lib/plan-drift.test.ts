@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { ADDED_CAP, parseDiffAdded, parseStatus, planDrift, smallAddedOf, type PlanInput } from './plan-drift.ts'
+import { ADDED_CAP, parseDiffAdded, parseStatus, planDrift, addedOutside, type PlanInput } from './plan-drift.ts'
 import { archiveCheck, appendDeviation, parseDeviations } from './deviations.ts'
 
 const input = (over: Partial<PlanInput> = {}): PlanInput => ({
@@ -91,70 +91,70 @@ const numstat = (...rows: ([string, string | number] | [string, string | number,
 
 test('D-2 smallAdded: Markdown outside the excluded folders counts, lines under them do not', () => {
   const exclude = ['tests/', 'docs/']
-  assert.equal(smallAddedOf(numstat(['skills/x/SKILL.md', 1044]), exclude), 1044)
-  assert.equal(smallAddedOf(numstat(['tests/unit/a.py', 300]), exclude), 0)
-  assert.equal(smallAddedOf(numstat(['docs/a.md', 40], ['src/a.py', 7], ['tests/b.py', 9]), exclude), 7)
-  assert.equal(smallAddedOf(numstat(['a.py', 10, 99]), exclude), 10) // only the added column
-  assert.equal(smallAddedOf('', exclude), 0)
+  assert.equal(addedOutside(numstat(['skills/x/SKILL.md', 1044]), exclude), 1044)
+  assert.equal(addedOutside(numstat(['tests/unit/a.py', 300]), exclude), 0)
+  assert.equal(addedOutside(numstat(['docs/a.md', 40], ['src/a.py', 7], ['tests/b.py', 9]), exclude), 7)
+  assert.equal(addedOutside(numstat(['a.py', 10, 99]), exclude), 10) // only the added column
+  assert.equal(addedOutside('', exclude), 0)
 })
 
 test('D-2 smallAdded: uncapped, and a binary file counts 0', () => {
   assert.ok(2500 > ADDED_CAP, 'the cap is below the count this test needs')
-  assert.equal(smallAddedOf(numstat(['big/a.txt', 2500]), ['tests/']), 2500)
-  assert.equal(smallAddedOf(numstat(['img.png', '-', '-'], ['a.py', 3]), []), 3)
+  assert.equal(addedOutside(numstat(['big/a.txt', 2500]), ['tests/']), 2500)
+  assert.equal(addedOutside(numstat(['img.png', '-', '-'], ['a.py', 3]), []), 3)
 })
 
 test('D-2 smallAdded: absent or empty exclude counts every line; an entry is a whole top-level folder', () => {
   const rows = numstat(['tests/a.py', 5], ['docs/b.md', 6], ['src/c.py', 7])
-  assert.equal(smallAddedOf(rows, undefined), 18)
-  assert.equal(smallAddedOf(rows, []), 18)
-  assert.equal(smallAddedOf(numstat(['tests-extra/a.py', 4], ['mytests/a.py', 2], ['tests', 1]), ['tests/']), 7)
-  assert.equal(smallAddedOf(numstat(['tests/a/b/c.py', 4]), ['tests/']), 0) // a nested path is under the folder
+  assert.equal(addedOutside(rows, undefined), 18)
+  assert.equal(addedOutside(rows, []), 18)
+  assert.equal(addedOutside(numstat(['tests-extra/a.py', 4], ['mytests/a.py', 2], ['tests', 1]), ['tests/']), 7)
+  assert.equal(addedOutside(numstat(['tests/a/b/c.py', 4]), ['tests/']), 0) // a nested path is under the folder
 })
 
 test('D-2 smallAdded: a rename is judged by its new path', () => {
-  assert.equal(smallAddedOf(numstat(['tests/{a => b}/x.py', 5], ['src/{old => new}/y.py', 3], ['src/old.py => tests/new.py', 2]), ['tests/']), 3)
+  assert.equal(addedOutside(numstat(['tests/{a => b}/x.py', 5], ['src/{old => new}/y.py', 3], ['src/old.py => tests/new.py', 2]), ['tests/']), 3)
 })
 
 // Adversarial (stage 2, security lens): paths that slip through `exclude`, or are excluded wrongly.
 const EX = ['tests/']
 
 test('ATTACK exclude escape: a rename out of the excluded folder counts, by brace and by arrow form', () => {
-  assert.equal(smallAddedOf(numstat(['{tests => lib}/x.py', 4]), EX), 4)
-  assert.equal(smallAddedOf(numstat(['tests/a.py => lib/a.py', 4]), EX), 4)
-  assert.equal(smallAddedOf(numstat(['{ => lib}/x.py', 4]), EX), 4)
-  assert.equal(smallAddedOf(numstat(['tests/{sub => }/x.py', 4]), EX), 0) // stays under tests/ (empty new part)
-  assert.equal(smallAddedOf(numstat(['{lib => tests}/x.py', 4]), EX), 0) // moved into tests/: new path decides
-  assert.equal(smallAddedOf(numstat(['{ => tests}/x.py', 4]), EX), 0)
+  assert.equal(addedOutside(numstat(['{tests => lib}/x.py', 4]), EX), 4)
+  assert.equal(addedOutside(numstat(['tests/a.py => lib/a.py', 4]), EX), 4)
+  assert.equal(addedOutside(numstat(['{ => lib}/x.py', 4]), EX), 4)
+  assert.equal(addedOutside(numstat(['tests/{sub => }/x.py', 4]), EX), 0) // stays under tests/ (empty new part)
+  assert.equal(addedOutside(numstat(['{lib => tests}/x.py', 4]), EX), 0) // moved into tests/: new path decides
+  assert.equal(addedOutside(numstat(['{ => tests}/x.py', 4]), EX), 0)
 })
 
 test('ATTACK exclude escape: near-miss names do not hide lines (no slash, longer name, dot-slash, other case)', () => {
-  assert.equal(smallAddedOf(numstat(['tests', 3], ['testsuite/x.py', 5], ['Tests/x.py', 7], ['a/tests/x.py', 11], ['xtests/y.py', 13]), EX), 39)
+  assert.equal(addedOutside(numstat(['tests', 3], ['testsuite/x.py', 5], ['Tests/x.py', 7], ['a/tests/x.py', 11], ['xtests/y.py', 13]), EX), 39)
 })
 
 test('ATTACK exclude escape: a dot-segment path is resolved before the prefix test (docs/../lib/x counts)', () => {
-  assert.equal(smallAddedOf(numstat(['docs/../lib/x.py', 9]), ['docs/']), 9)
-  assert.equal(smallAddedOf(numstat(['./tests/x.py', 9]), EX), 0) // a leading ./ is the same folder
+  assert.equal(addedOutside(numstat(['docs/../lib/x.py', 9]), ['docs/']), 9)
+  assert.equal(addedOutside(numstat(['./tests/x.py', 9]), EX), 0) // a leading ./ is the same folder
 })
 
 test('ATTACK exclude escape: a quoted unusual path under an excluded folder is excluded (git quotes non-ASCII)', () => {
-  assert.equal(smallAddedOf(numstat(['"tests/\\303\\251.py"', 6]), EX), 0)
-  assert.equal(smallAddedOf(numstat(['"lib/\\303\\251.py"', 6]), EX), 6)
-  assert.equal(smallAddedOf(numstat(['"lib/\\303\\251.py" => "tests/\\303\\251.py"', 6]), EX), 0) // a quoted rename: the new path decides
+  assert.equal(addedOutside(numstat(['"tests/\\303\\251.py"', 6]), EX), 0)
+  assert.equal(addedOutside(numstat(['"lib/\\303\\251.py"', 6]), EX), 6)
+  assert.equal(addedOutside(numstat(['"lib/\\303\\251.py" => "tests/\\303\\251.py"', 6]), EX), 0) // a quoted rename: the new path decides
 })
 
 test('ATTACK exclude escape: binary rows count 0 whatever the folder; a CRLF feed and blank rows do not break the count', () => {
-  assert.equal(smallAddedOf('-\t-\ttests/a.png\n-\t-\tsrc/b.png\n', EX), 0)
-  assert.equal(smallAddedOf('5\t0\tsrc/a.py\r\n3\t0\ttests/b.py\r\n\n\n', EX), 5)
+  assert.equal(addedOutside('-\t-\ttests/a.png\n-\t-\tsrc/b.png\n', EX), 0)
+  assert.equal(addedOutside('5\t0\tsrc/a.py\r\n3\t0\ttests/b.py\r\n\n\n', EX), 5)
 })
 
 test('ATTACK exclude escape: an empty or slash-only exclude entry, were it to reach the count, must not hide everything', () => {
-  assert.equal(smallAddedOf(numstat(['src/a.py', 5]), ['']), 5)
-  assert.equal(smallAddedOf(numstat(['src/a.py', 5]), ['/']), 5)
+  assert.equal(addedOutside(numstat(['src/a.py', 5]), ['']), 5)
+  assert.equal(addedOutside(numstat(['src/a.py', 5]), ['/']), 5)
 })
 
 test('ATTACK numstat garbage: a row whose added column is not a number is not silently a small stage', () => {
   // safe behaviour: unreadable input is not a count of 0 (the caller shows a 0-reviewer allowance for 0)
-  assert.notEqual(smallAddedOf('garbage without tabs\n', EX), 0)
-  assert.notEqual(smallAddedOf('x\t0\tsrc/a.py\n', EX), 0)
+  assert.notEqual(addedOutside('garbage without tabs\n', EX), 0)
+  assert.notEqual(addedOutside('x\t0\tsrc/a.py\n', EX), 0)
 })

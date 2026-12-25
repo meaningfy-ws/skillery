@@ -138,9 +138,25 @@ initiatives:
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal
+    notes:
+      - "2026-12-25 (owner): four EPICs from the owner's seed and the Python audit of that day; `own-code-gate` is shaped and its PLAN gated; the other three are shaped on their own branches (pull requests 1067, 1066, 1065) and not merged. The slices and their order are its DEC-6."
     epics:
+      - id: own-code-gate
+        summary: "The scaffold's Ruff and formatter checks run on skillery's own Python in `make validate`, with a guarded list of the files still to clean."
+        starts_after: []
+      - id: own-code-architecture
+        summary: "Architecture as docs for skillery's code: one component row per area with who runs it, the context and container views, and a test that every product Python file has a row."
+        starts_after: []
+      - id: own-code-repository-tools
+        summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the type check on our own code starts here (`own-code-gate` DEC-2); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
+        starts_after: [own-code-architecture]
+        appetite: LARGE
+      - id: own-code-shipped-scripts
+        summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
+        starts_after: [own-code-repository-tools]
+        appetite: LARGE
       - id: own-code-scenario-count
-        summary: "The 607 feature scenarios listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
+        summary: "The feature scenarios under `tests/` listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
         starts_after: []
   - id: development-lifecycles
     title: A development style per project

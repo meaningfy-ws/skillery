@@ -100,6 +100,10 @@ def recipes(text):
     return out, needs
 
 
+# a command that always succeeds, with its arguments and a redirection such as `>&2`
+SUCCEEDS = r"(?:echo|printf|(?:(?:/usr)?/bin/)?true|exit 0|:)(?:\s(?:[^;&|]|>&)*)?"
+
+
 def failing(rules):
     """(rules that cannot fail, the commands that can fail, the commands whose failure is ignored)
     of one target; a target with no command in any rule counts as one that cannot fail."""
@@ -108,9 +112,9 @@ def failing(rules):
         before = len(live)
         for line in rule:
             prefix, command = re.match(r"([\s@+-]*)(.*)", re.sub(r"'[^']*'|\"[^\"]*\"", "_", line)).groups()
-            if not command or re.fullmatch(r"#.*|(?:echo|printf|true|exit 0|:)(?:\s[^;&|]*)?", command):
+            if not command or re.fullmatch(rf"#.*|{SUCCEEDS}", command):
                 continue
-            bare = re.sub(r"\s*(?:\|\||;)\s*(?:true|exit 0|:)\s*(?:#.*)?$", "", command)
+            bare = re.sub(rf"\s*(?:\|\||;)\s*{SUCCEEDS}\s*(?:#.*)?$", "", command)
             (ignored if "-" in prefix or bare != command else live).append(bare)
         idle += len(live) == before
     return (idle if bodies else 1), live, ignored
