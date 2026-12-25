@@ -260,26 +260,25 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
 
 - [x] 4.1 Run the second walk and measure it · D-1 · D-4 · D-7 · DEC-5 · DEC-8
   Files: `EV/measure.md`, `EV/walk-after.md`
-  Steps: build D-7's ref and `diff -r`; move the baseline folder (D-3); run as 2.1; on a failed walk,
-  do D-7's one rework and one more walk. Dropped when no break is `fix`.
+  Steps: build D-7's ref and `diff -r`; move the baseline folder (D-3); run as 2.1.
   Keep: `cases.md` and D-1's values. Done when: the second row and D-7's pass or fail are written.
-D-7's one rework (D-32), before the third walk. Each adds to `FEATURE` and `TEXT`, which hold its text.
+Rework: 4.3 to 4.5 (D-32), 4.6 and 4.7 (D-39). Each adds to `FEATURE` and `TEXT`. Impact: none, prose. Done when: its test and `make lint` pass.
 
-- [x] 4.3 The seed of a promotion is shown, not asked about · D-7 · D-9 · B-11 · small 3
-  Files: `skills/product-discovery/SKILL.md`. Impact: none, prose. Keep: both approvals.
-  Done when: its test and `make lint` pass.
-- [x] 4.4 The interviews of shaping ask only what is new · D-7 · D-9 · B-5 · small 4
-  Files: `skills/epic-planning/SKILL.md`. Impact: none, prose. Keep: the interviews.
-  Done when: its test and `make lint` pass.
-- [x] 4.5 The rows rule starts from the folder's list · D-7 · D-9 · B-9 · small 4
-  Files: `skills/architecture/references/architecture-index-page.md`. Impact: none, prose.
-  Keep: D-23 and D-27. Done when: its test and `make lint` pass.
+- [x] 4.3 The seed of a promotion is shown, not asked about · D-7 · B-11 · small 3
+  Files: `skills/product-discovery/SKILL.md`. Keep: both approvals.
+- [x] 4.4 The interviews of shaping ask only what is new · D-7 · B-5 · small 4
+  Files: `skills/epic-planning/SKILL.md`. Keep: the interviews.
+- [x] 4.5 The rows rule starts from the folder's list · D-7 · B-9 · small 4
+  Files: `skills/architecture/references/architecture-index-page.md`. Keep: D-23 and D-27.
+- [ ] 4.6 A told half of a topic gets no question · D-39 · B-1 · small 4
+  Files: `skills/product-discovery/SKILL.md`. Keep: the other topics.
+- [ ] 4.7 What is out of scope is never offered again · D-39 · B-5 · small 4
+  Files: `skills/architecture/references/business-requirements-to-architecture.md`. Keep: its table.
 - [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
   Files: `EV/acceptance-report.md`, `CHANGELOG.md`
   Steps: both rows side by side; each break with what fixed it or why not; the DEC-3 candidates not
   done; the low-code fixes named as proven by scenario only; the INV-3 update and delete paths as
   "not exercised"; where the built application and its architecture page are.
-  With no `fix` break: one row, delete `specs/` and set `skip_specs: true` in `.openspec.yaml`.
   Keep: numbers as measured. Done when: `make validate` passes.
 
 ## Roadmap
@@ -301,6 +300,8 @@ D-7's one rework (D-32), before the third walk. Each adds to `FEATURE` and `TEXT
 - [x] 4.3
 - [x] 4.4
 - [x] 4.5
+- [ ] 4.6
+- [ ] 4.7
 - [ ] 4.2
 
 ## Verification
