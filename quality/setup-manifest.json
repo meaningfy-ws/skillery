@@ -434,7 +434,7 @@
     "scripts/quality/check_contracts.py": "a767eb42aa553b7e3b134ddc13ddd45b9a42658f99ff9b64f82a1ffa208cc42e",
     "scripts/quality/check_fit.py": "699afcdd3ad38d4533687e965342d8819976ad31aa5a2dbc9a0c3267d96f9886",
     "scripts/quality/check_page.py": "db72e95df5222dcd7beb63bab83a22c5f9c41ae1b2d0024f93dff3e5105cd249",
-    "scripts/quality/check_port_contracts.py": "268c94c8e995a6c6d5d105b9abb62e85f39356f0fadb831246f5c0230e24818e",
+    "scripts/quality/check_port_contracts.py": "49cb36761b70c3896cf6cac661aba2f744c81808d8ff5e4cae8e62c70d0495b9",
     "scripts/quality/check_profile.py": "1db7a34ee2268a903344a7a04fd83a22b7c8807e8366cd05e8281bc714928b39",
     "scripts/quality/check_records.py": "cd19d75b36ff61a131557771e91d34eedfd8793100bdf9048e875bf160b9114c",
     "scripts/quality/check_setup.py": "71bd12abd24320f30a7685821766c9e51f9f90e383ef9cce84a5eaf2dc35f4fa",

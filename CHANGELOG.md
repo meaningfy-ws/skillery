@@ -28,6 +28,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `project-setup`: `make check-port-contracts` no longer passes an untested implementation whose class
+  name repeats another one or starts with `Test`; two implementations of one port that share a name
+  are now a finding, so rename one ([#801](https://github.com/meaningfy-ws/skillery/issues/801)).
 - `platform-realisation`: a literal beside `{{ }}` or in a nested object under a secret-like name
   is refused; an unknown
   `--activate` name or a duplicate workflow id is refused before any write; a load that cannot be read
