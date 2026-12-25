@@ -73,4 +73,5 @@ justify the scope.>
 
 Immediate: <countersign the SoW.> · Short-term: <kick-off, inputs/access secured.> ·
 Medium-term: <the package's deliverable delivered; decide on the execution stage.>
+(source: <package document>, reviewed <date>)   <!-- drop it only if no step states a stage, duration, price, term or count -->
 ```

@@ -281,7 +281,8 @@ def _check(tables: Mapping[str, dict]) -> None:
         for column in table["columns"]:
             link = column.get("link")
             if link is None:
-                column["uidt"]  # a column with no type is not one
+                if column["uidt"] in _LINKS:  # a column with no type is not one: KeyError
+                    raise PlatformError(f"{_FILE}: the link column {column['title']!r} of {name!r} has no 'link'")
                 continue
             partner = _by_title(tables.get(link["to"], {}).get("columns", []), link["other"])
             back = (partner or {}).get("link") or {}

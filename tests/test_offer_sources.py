@@ -1,0 +1,42 @@
+"""One citing unit for an offer, the block, stated in one place (issue #862, owner decision of 2026-12-25)."""
+
+import re
+from pathlib import Path
+
+REPO = Path(__file__).resolve().parents[1]
+PROTOCOL = "skills/semantic-consulting-coach/references/commercial-offerings.md"
+PROPOSALS = "skills/proposal-writing/SKILL.md"
+WRITER = "agents/proposal-writer.md"
+UNIT = re.compile(
+    r"\b(?:each|every) (?:sentence|line|cell|block|price line|header line|clause)\b|\bone for each\b", re.IGNORECASE
+)
+
+
+def flat(path: str) -> str:
+    return " ".join((REPO / path).read_text(encoding="utf-8").split())
+
+
+def test_the_protocol_asks_for_one_source_per_block():
+    text = flat(PROTOCOL)
+    assert "Each block that states a stage, price, duration, term, perk or count" in text
+    assert "each sentence" not in text and "One short source per fact" not in text
+
+
+def test_no_other_text_states_the_unit():
+    for path in (PROPOSALS, WRITER, "skills/decision-package/SKILL.md"):
+        assert UNIT.findall(flat(path)) == [], path
+    assert "*Citing*" in flat(PROPOSALS) and "*Citing*" in flat(WRITER)
+
+
+def test_a_missing_price_stops_a_proposal_only():
+    assert "| The price is missing, for a proposal |" in flat(PROTOCOL)
+    assert "a missing price returns the question and no draft" in flat(WRITER)
+
+
+def test_the_next_steps_of_a_proposal_have_a_source_slot():
+    template = (REPO / "skills/proposal-writing/assets/proposal-template.md").read_text(encoding="utf-8")
+    assert "(source: <package document>, reviewed <date>)" in template.split("## Next steps")[1]
+
+
+def test_the_pipeline_text_names_no_stage_of_the_offer_ladder():
+    assert "workshop → Proof of Value" not in flat("skills/sales-pipeline-custody/assets/pipelines.yaml")

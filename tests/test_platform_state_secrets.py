@@ -357,8 +357,9 @@ def test_a_name_a_person_gave_inside_a_widget_is_not_a_secret_name(properties):
 
 
 @pytest.mark.parametrize("name", ["primaryColumns", "columnTypeMap", "template"])
-def test_a_plain_string_where_a_widget_map_holds_objects_is_refused(name):
-    data = widget(**{name: {"token": SECRET}})
+@pytest.mark.parametrize("value", [SECRET, [SECRET]], ids=["string", "list"])
+def test_a_literal_where_a_widget_map_holds_objects_is_refused(name, value):
+    data = widget(**{name: {"token": value}})
 
     assert f"{name}.token" in refusal(data, "appsmith/equipment.json")
 
