@@ -672,6 +672,14 @@ def _title(do: str) -> str:
     return " ".join(re.sub(r"[^A-Za-z0-9 -]", "", do).split()[:6])
 
 
+def _fewer_duplicates(finding: tuple[str, str, str], before: set) -> bool:
+    """True for a duplicate id that some of its files left: `P-0001: a.md, b.md` after `P-0001: a.md, b.md, c.md`."""
+    rid, _, files = finding[2].partition(": ")
+    old = (m.partition(": ") for _, code, m in before if code == "duplicate-id")
+    return finding[1] == "duplicate-id" and any(
+        i == rid and set(files.split(", ")) < set(names.split(", ")) for i, _, names in old)
+
+
 def _commit(root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_run: bool = False) -> None:
     """Write (path, meta, body, old_path) changes unless they add a new lint
     error; print new warnings. A new file whose id another file already holds raises FileExistsError, so
@@ -686,10 +694,8 @@ def _commit(root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_
     for path, meta, body, old in changes:
         after = [n for n in after if n.path not in (path, old)] + [Note(path, meta, body)]
     both = lambda ns: sorted([(label, ns)] + others, key=lambda s: s[0] != "vault")
-    # a duplicate id is the same finding when one of three rules leaves it, though the files named differ
-    key = lambda f: (*f[:2], f[2].split(":")[0]) if f[1] == "duplicate-id" else f
-    before = {key(f) for f in _lint_all(both(notes), playbooks)}
-    new = [f for f in _lint_all(both(after), playbooks) if key(f) not in before]
+    before = set(_lint_all(both(notes), playbooks))
+    new = [f for f in _lint_all(both(after), playbooks) if f not in before and not _fewer_duplicates(f, before)]
     errors = [f"ERROR {c}: {m}" for lvl, c, m in new if lvl == "ERROR"]
     if errors:
         raise Refused("the write would add lint errors; nothing written\n" + "\n".join(errors))
@@ -850,7 +856,7 @@ def _duplicate(notes: list[Note], which: str) -> Note:
     if REPO_ID.fullmatch(which):
         named = sorted((n for n in notes if n.meta.get("id") == which), key=lambda n: n.meta.get("added", ""))
     else:
-        named = [n for n in notes if n.path.name == Path(which).name and n.meta.get("id")]
+        named = [n for n in notes if (n.path.name == which or n.path == Path(which).resolve()) and n.meta.get("id")]
     if not named:
         raise Refused(f"no rule {which} in the repository's {REPO_DIR}/")
     note = named[-1]
@@ -876,11 +882,14 @@ def cmd_renumber(args) -> int:
     if new in taken:
         raise Refused(f"{new} is taken")
     path = note.path.with_name(new + note.path.name[len(new):])
-    _commit(root, [(path, {**note.meta, "id": new, "renumbered_from": old}, note.body, note.path)], args.dry_run)
-    for n in notes:
-        for k in LINKS:
-            if n is not note and n.meta.get(k) == old:
-                print(f"NOTE {n.meta.get('id')} has {k} {old}: if it means the renumbered rule, update it to {new}")
+    links = [f"NOTE {n.meta.get('id')} has {k} {old}" for n in notes for k in LINKS
+             if n is not note and n.meta.get(k) == old]
+    try:
+        _commit(root, [(path, {**note.meta, "id": new, "renumbered_from": old}, note.body, note.path)], args.dry_run)
+    except Refused as e:
+        raise Refused("\n".join([str(e), *(f"{ln}: if it means this rule, renumber the other rule" for ln in links)]))
+    for ln in links:
+        print(f"{ln}: if it means the renumbered rule, update it to {new}")
     return 0
 
 

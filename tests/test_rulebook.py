@@ -1254,10 +1254,34 @@ def test_renumber_gives_the_named_file_the_next_free_id(repo, vault, spelling):
 
 def test_renumber_by_id_takes_the_note_added_last(repo, vault):
     first = _note(repo, "P-0001", "docs/rules")
-    old = _twin(repo, added="2030-01-01")
+    old = _twin(repo, "ask before a merge", added="2030-01-01")  # sorts before the older note by file name
     r = run("renumber", "P-0001", vault=vault, cwd=repo)
     assert r.returncode == 0, r.stderr
     assert first.exists() and not old.exists()
+
+
+def test_renumber_refuses_a_path_outside_the_store(repo, vault, tmp_path):
+    old = _twin(repo)
+    r = run("renumber", str(tmp_path / "elsewhere" / old.name), vault=vault, cwd=repo)
+    assert r.returncode == 4 and "no rule" in r.stderr and old.exists()
+
+
+def test_renumber_refused_for_a_link_names_the_way_out(repo, vault):
+    first = _note(repo, "P-0001", "docs/rules")
+    other = _twin(repo, scope=["activity:writing"])
+    _twin(repo, "push a typo", "P-0006", exception_of="P-0001")
+    r = run("renumber", first.name, vault=vault, cwd=repo)
+    assert r.returncode == 4 and "narrow-exception: P-0006" in r.stderr
+    assert "P-0006 has exception_of P-0001" in r.stderr and "renumber the other rule" in r.stderr
+    assert run("renumber", other.name, vault=vault, cwd=repo).returncode == 0
+
+
+def test_a_rename_of_a_rule_with_a_shared_id_stays_refused(repo, vault):
+    _twin(repo)
+    before = _tree(repo)
+    r = run("update", "P-0001", "--do", "always ask first", vault=vault, cwd=repo)
+    assert r.returncode == 4 and "duplicate-id" in r.stderr
+    assert _tree(repo) == before
 
 
 def test_renumber_by_id_asks_for_the_file_when_both_were_added_on_one_day(repo, vault):
