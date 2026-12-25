@@ -65,6 +65,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   next and the options.
 - `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
   records, also for an empty package, the start command and a server with no specification.
+- `rulebook`: finds, reads and writes the rules, playbooks and candidates of a vault whose folders carry
+  no numbers (`How to/`, `Inbox/`), as well as `08 How to/` and `00 Inbox/`
+  ([#768](https://github.com/meaningfy-ws/skillery/issues/768)).
 
 ## [5.2.0] - 2026-12-24
 

@@ -26,6 +26,8 @@ from pathlib import Path
 RULES_DIR = "08 How to/Rules"
 PLAYBOOKS_DIR = "08 How to/Playbooks"
 PROPOSED_DIR = "00 Inbox/proposed"
+VAULT_MARKS = ("How to", "08 How to")  # a folder that marks a vault root; _folder() maps the three paths above
+MARKS_TEXT = "'How to/' or '08 How to/'"
 PLAYBOOK_FULL_MAX = 600  # words: a longer playbook loads as its outline, the owner's text is read on demand
 TYPES = ("trigger", "preference", "default-with-exception", "constraint", "procedure", "checklist",
          "selection-heuristic", "parameter", "convention", "escalation", "quality-criterion", "principle")
@@ -165,19 +167,31 @@ class Note:
     error: str | None = None
 
 
+def _is_vault(root: Path) -> bool:
+    return any((root / name).is_dir() for name in VAULT_MARKS)
+
+
+def _folder(root: Path, sub: str) -> str:
+    """`sub` as this vault names it: without the folder number when the vault holds `How to/` and not the
+    numbered folder."""
+    if (root / sub.split("/")[0]).is_dir() or not (root / "How to").is_dir():
+        return sub
+    return re.sub(r"^\d\d ", "", sub)
+
+
 def find_vault() -> Path:
     env = os.environ.get("MEANINGFY_VAULT")
     root = Path(env) if env else Path.cwd()
-    if (root / "08 How to").is_dir():
+    if _is_vault(root):
         return root
     where = f"MEANINGFY_VAULT={env}" if env else "the current directory"
-    raise EnvError(f"vault not found: {where} has no '08 How to/' folder. "
+    raise EnvError(f"vault not found: {where} has no {MARKS_TEXT} folder. "
                    "Set MEANINGFY_VAULT to the vault root, or run from the vault root.")
 
 
 def read_dir(root: Path, sub: str, kind: str = "rule") -> list[Note]:
     notes = []
-    for p in sorted((root / sub).glob(REPO_GLOB if sub == REPO_DIR else "*.md")):
+    for p in sorted((root / _folder(root, sub)).glob(REPO_GLOB if sub == REPO_DIR else "*.md")):
         try:
             meta, body = parse_note(p.read_text(encoding="utf-8"))
         except (ValueError, UnicodeDecodeError) as e:
@@ -208,7 +222,7 @@ def _find_repo(vault: Path | None) -> tuple[Path | None, str]:
     if root == Path.home().resolve():
         return None, "repository root is the home folder"
     inside_vault = vault is not None and cwd.is_relative_to(vault.resolve())
-    if inside_vault or any((p / "08 How to").is_dir() for p in (cwd, *cwd.parents) if p.is_relative_to(root)):
+    if inside_vault or any(_is_vault(p) for p in (cwd, *cwd.parents) if p.is_relative_to(root)):
         return None, "this is the vault"
     return root, ""
 
@@ -482,7 +496,7 @@ def _line(rid: str, m: dict) -> str:
 
 
 def _stamp_path(vault: Path) -> Path:
-    return vault / RULES_DIR / STEWARD_STAMP
+    return vault / _folder(vault, RULES_DIR) / STEWARD_STAMP
 
 
 def _days_since_report(vault: Path) -> int | None:
@@ -725,7 +739,7 @@ def _write_pointer(root: Path) -> None:
 
 
 def _all_ids(root: Path, subs=(RULES_DIR, PROPOSED_DIR), pattern=ID) -> list[str]:
-    return [m.group(0) for sub in subs for p in (root / sub).glob("*.md") if (m := pattern.match(p.name))]
+    return [m.group(0) for sub in subs for p in (root / _folder(root, sub)).glob("*.md") if (m := pattern.match(p.name))]
 
 
 def _find(root: Path, rid: str, sub: str = RULES_DIR) -> Note | None:
@@ -763,7 +777,7 @@ def cmd_add(args) -> int:
         if not args.candidate:
             meta.update(approved=today, last_confirmed=today)
         meta["private"] = "false" if repo else "true"
-        path = root / (PROPOSED_DIR if args.candidate else sub) / f"{rid} {_title(f.get('do', ''))}.md"
+        path = root / _folder(root, PROPOSED_DIR if args.candidate else sub) / f"{rid} {_title(f.get('do', ''))}.md"
         changes = [(path, meta, "", None)] + ([] if args.candidate else _superseded(root, meta, today, sub))
         try:
             _commit(root, changes, args.dry_run)
@@ -782,7 +796,7 @@ def _target(rid: str) -> tuple[Path, str]:
 def _rewrite(root: Path, rid: str, change: dict, note: Note | None = None, sub: str = RULES_DIR) -> None:
     note = note or _find(root, rid, sub)
     if not note:
-        raise Refused(f"no rule {rid} in {sub}/")
+        raise Refused(f"no rule {rid} in {_folder(root, sub)}/")
     _commit(root, [(note.path, {**note.meta, **change}, note.body, note.path)])
 
 
@@ -793,7 +807,8 @@ def cmd_update(args) -> int:
         raise Usage("update needs at least one field to change")
     note = _find(root, args.id, sub) or (None if sub == REPO_DIR else _find(root, args.id, PROPOSED_DIR))
     if not note:
-        raise Refused(f"no rule {args.id} in {sub}/" + ("" if sub == REPO_DIR else f" or {PROPOSED_DIR}/"))
+        raise Refused(f"no rule {args.id} in {_folder(root, sub)}/"
+                      + ("" if sub == REPO_DIR else f" or {_folder(root, PROPOSED_DIR)}/"))
     path = note.path
     if "do" in change:  # the title follows `do` (D-3); a rename follows the move procedure
         path = note.path.with_name(f"{args.id} {_title(change['do'])}.md")
@@ -836,8 +851,8 @@ def cmd_approve(args) -> int:
         if _find(root, args.id):
             print(f"{args.id} already approved")
             return 0
-        raise Refused(f"no candidate {args.id} in {PROPOSED_DIR}/")
-    dest = root / RULES_DIR / note.path.name
+        raise Refused(f"no candidate {args.id} in {_folder(root, PROPOSED_DIR)}/")
+    dest = root / _folder(root, RULES_DIR) / note.path.name
     clash = [p for p in root.rglob(note.path.name) if p != note.path]
     if clash:
         raise Refused(f"another note has the name {note.path.name}: {clash[0].relative_to(root).as_posix()}")
@@ -886,8 +901,8 @@ def cmd_where(args) -> int:
     vault = _vault_or_none()
     env = os.environ.get("MEANINGFY_VAULT")
     repo, why = _find_repo(vault)
-    print(f"vault: {vault}" if vault else "vault: none (MEANINGFY_VAULT not set and no '08 How to/' here)"
-          if not env else f"vault: none (MEANINGFY_VAULT={env} has no '08 How to/' folder)")
+    print(f"vault: {vault}" if vault else f"vault: none (MEANINGFY_VAULT not set and no {MARKS_TEXT} here)"
+          if not env else f"vault: none (MEANINGFY_VAULT={env} has no {MARKS_TEXT} folder)")
     state = "present" if repo and (repo / REPO_DIR).is_dir() else "not yet created"
     print(f"repository: {repo} (docs/rules/ {state})" if repo else f"repository: none ({why})")
     print(f"default store: {'repository' if repo else 'vault'}\n{_routing_policy()}\n{END}")
