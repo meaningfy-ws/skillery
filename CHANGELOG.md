@@ -34,9 +34,6 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   has, `make check-setup` compares it with the documentation-only file set, and there is no `infra/`
   folder unless you pass `--infra`. For an existing one, run `scaffold.sh` again with
   `--skip-existing`: it names the lines to change in your `Makefile` (#934, #935, #418).
-
-### Fixed
-
 - integrity-guard: `make check-integrity` now also fails a test whose list of cases was emptied, that
   was rebound or moved under a condition, or that a link replaced; a gate whose recipe can no longer
   fail or that a later `CHECKS` line drops; and a lowered `--cov-fail-under 70`. It tracks tests under
