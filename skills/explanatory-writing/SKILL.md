@@ -49,7 +49,7 @@ If the request is Reference or How-to, decline and point back to `technical-writ
 **An explainer for the blog.** It is a public post, so it takes the *Review profile* of
 `meaningfy-voice` (`references/channels/blog.md`): state its criteria before you draft. The
 adversarial reader reads the draft before hand-over, by the brief in `guardrails`
-(`references/adversarial-reader.md`). A documentation page or an internal note needs neither.
+(`references/adversarial-reader.md`).
 
 **The seven craft moves:** one controlling metaphor · a concrete example beside every abstract
 claim · self-answered question pivots · short declaratives · direct address · coin-and-explain,
