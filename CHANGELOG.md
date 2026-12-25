@@ -75,6 +75,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   holds and asked only about what the agent derived and any new point.
 - `product-discovery`: the question round strikes each part of a question that your messages answer.
 - `architecture`: the requirements questions do not offer or ask again what you put out of scope.
+- `estimation`, `skill-orchestration`: an estimate is the effort, never the price; as in
+  `proposal-writing`, a price comes only from the package document or, for a bespoke offer, from the owner
+  ([#862](https://github.com/meaningfy-ws/skillery/issues/862)).
 
 ## [5.2.0] - 2026-12-24
 
