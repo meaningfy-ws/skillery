@@ -347,9 +347,8 @@ def _use_case_body(rel: str, text: str) -> list[str]:
             if not re.search(pattern, text, re.MULTILINE)]
     extensions = [b for b in re.split(r"^#### Scenario: ", text, flags=re.MULTILINE)
                   if re.match(r"\S+\.E\d", b)]
-    if not any("\n- **AND** " in b.partition("\n- **THEN** ")[2] for b in extensions):
-        out.append(f"{rel}: no Minimal Guarantees (AND under an extension's THEN)")
-    return out
+    return out + [f"{rel}: no Minimal Guarantees (AND under an extension's THEN) in {b.split()[0]}"
+                  for b in extensions if "\n- **AND** " not in b.partition("\n- **THEN** ")[2]]
 
 
 def use_case_catalogue(repo: Path) -> list[str]:
@@ -379,6 +378,8 @@ def use_case_catalogue(repo: Path) -> list[str]:
             slug = re.sub(r"[^a-z0-9]+", "-", name.lower()).strip("-")
             if folder.name not in (slug, f"{slug}-use-case"):  # D-7
                 out.append(f"{rel}: folder does not match the title '{name}'")
+            elif folder.name != slug and not (repo / "openspec/specs" / slug).is_dir():
+                out.append(f"{rel}: suffix '-use-case' without a capability 'openspec/specs/{slug}'")
             if uid in seen:
                 out.append(f"{rel}: duplicate id '{uid}' (also {seen[uid]})")
             seen.setdefault(uid, rel)

@@ -129,6 +129,12 @@ def test_projection_leaves_foreign_specs(repo):
     assert foreign.read_text(encoding="utf-8") == "# other\n"
 
 
+def test_the_check_scripts_have_no_copy():
+    """Spec architecture-records, "No copy of the check scripts"."""
+    assert not (ROOT / "scripts/quality").exists()
+    assert f"{SCRIPTS}/check_records.py" in make(ROOT, "--dry-run", "check-records").stdout
+
+
 def test_validate_checks_the_records_and_never_records_a_reading():
     run = make(ROOT, "--dry-run", "validate")
 
