@@ -563,9 +563,10 @@ def _start_line(u: dict, owners: dict[str, dict], agents: dict[str, dict]) -> st
         return "not yet available"
     kind, name = first
     bundle = owners[name]["name"]
+    mark = " (`partial`)" if u.get("status") == "partial" else ""
     if kind == "agent" and agents[name]["type"] in ("lead", "scheduled"):
-        return f"`+claude --agent {bundle}:{name}+`"
-    return f"the `{name}` {kind} of `{bundle}`"
+        return f"`+claude --agent {bundle}:{name}+`{mark}"
+    return f"the `{name}` {kind} of `{bundle}`{mark}"
 
 
 def _view_tables(ucs: list[dict], facets: dict[str, dict[str, str]], owners: dict[str, dict],
@@ -604,7 +605,8 @@ def render_use_case_view(ucs: list[dict], facets: dict[str, dict[str, str]], bun
         "What you can ask for: when to use it, what you get and what to start. Install the bundle that is "
         f"named first; {_xref('bundles/index', 'the bundle chooser')} lists them. _Start_ names the first agent "
         "that serves the use case, or else its first skill; the "
-        f"{_xref('development/use-case-gap-map', 'use case gap map')} lists all of them.",
+        f"{_xref('development/use-case-gap-map', 'use case gap map')} lists all of them. `partial` marks a "
+        "use case that is only partly served today.",
         "",
     ]
     for group, heading in bundle_gen.AUDIENCE_GROUPS:

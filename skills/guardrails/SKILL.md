@@ -94,9 +94,9 @@ already exists; this skill is the map.
     is costly. When unsure, take the next model up. When a cheaper model's report fails the check,
     re-run one model up, not patch its output. `model_rank` orders the models
     from cheapest. The model of each role is in `assets/role-inventory.json`.
-  - **The lead's model follows the appetite.** Picked at session start, never switched (§6):
-    **sonnet** for TINY to MEDIUM, shaping and delivery; **opus** for LARGE-and-up planning
-    (`planner`) and a session started for a hard call. A sonnet lead hands each **hard
+  - **The lead's model follows the appetite.** Picked at start, never switched (§6):
+    **fable** for shaping and planning (`planner`, workers too; no Fable: the strongest model);
+    **sonnet** for delivery; **opus** for a hard call. A sonnet lead hands each **hard
     call** (no PLAN recommendation, a re-shape, HIGH or CRITICAL impact) to one
     `general-purpose` subagent with `model: opus` and a fresh brief, and records the decision.
   - **The base report back**, plus the fields of its purpose. Read `references/subagent-reports.md`

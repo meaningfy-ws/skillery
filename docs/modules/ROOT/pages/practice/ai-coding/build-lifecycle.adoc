@@ -277,8 +277,11 @@ Model tiers (cost/capability matched to the task):
 |===
 | Tier | Use for
 
+| *Fable*
+| shaping and planning
+
 | *Opus*
-| planning, analysis, review (high-judgement work)
+| analysis, review (high-judgement work)
 
 | *Sonnet*
 | implementation, BDD authoring
@@ -367,7 +370,7 @@ notation over the same requirements. We keep one normative home, not two.
 
 The surviving thin wrappers live in link:https://github.com/meaningfy-ws/skillery/tree/develop/agents[`agents/`]:
 
-* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]: drives EPIC/PLAN authoring with the developer (Opus; type `lead`).
+* link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/epic-planner.md[`epic-planner`]: drives EPIC/PLAN authoring with the developer (Fable; type `lead`).
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/team-lead.md[`team-lead`]: runs the epic session and its stages (Sonnet; type `lead`).
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/release-manager.md[`release-manager`]: cuts and publishes a release (Sonnet; type `lead`).
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/implementer.md[`implementer`]: drives TDD implementation (Sonnet; type `delegated`).
