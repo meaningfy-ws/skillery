@@ -300,7 +300,8 @@ def _accepted_dec_gap(log: list[str]) -> bool:
 
 def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, after: Sequence[str] = ()) -> Position:
     """D-3, first match wins. With a checked task, `deferred` and an unarchived `after` predecessor
-    qualify `delivering`; deferred wins over waiting."""
+    qualify `delivering`; deferred wins over waiting. A gated EPIC without a hand-over note has merged
+    no stage: its checked tasks were done at planning, and it stays `gated` (#748)."""
     if id_ in found.archived:
         return Position(f"archived {found.archived[id_][0]}")
     folder = found.open.get(id_)
@@ -310,7 +311,10 @@ def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, af
     flat = [c for s in sections for c in s]
     if flat and all(flat):
         return Position("delivered")
-    if any(flat):
+    gate_file = folder / "evidence" / "clarity-gate.md"
+    log = _lines(gate_file)
+    score = _gate_score(log) if log else None
+    if any(flat) and not (score and not (folder / "handover.md").is_file()):
         first_open = next(n for n, s in enumerate(sections, 1) if not all(s))
         stage = f"stage {first_open} of {len(sections)}"
         if deferred:
@@ -319,9 +323,6 @@ def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, af
         if waiting:
             return Position(f"waiting for {', '.join(waiting)}, {stage}")
         return Position(f"delivering {stage}", kind=DELIVERING)
-    gate_file = folder / "evidence" / "clarity-gate.md"
-    log = _lines(gate_file)
-    score = _gate_score(log) if log else None
     if score:
         return Position(f"gated {score}")
     if (folder / "design.md").is_file() and (folder / "tasks.md").is_file():
