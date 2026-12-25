@@ -263,63 +263,17 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Steps: build D-7's ref and `diff -r`; move the baseline folder (D-3); run as 2.1; on a failed walk,
   do D-7's one rework and one more walk. Dropped when no break is `fix`.
   Keep: `cases.md` and D-1's values. Done when: the second row and D-7's pass or fail are written.
-D-7's one rework is tasks 4.3 to 4.5 (D-32), done in that order before the third walk; each has the
-form of stage 3 (`FEATURE`, `TEXT`, `Old` and `New` blocks).
+D-7's one rework (D-32), before the third walk. Each adds to `FEATURE` and `TEXT`, which hold its text.
 
-- [ ] 4.3 The seed of a promotion is shown, not asked about · D-7 · D-8 · D-9 · B-11 · INV-1 · small 3
-  Files: `skills/product-discovery/SKILL.md`, `FEATURE`, `TEXT`
-  Steps: scenario "the seed of a promotion asks nothing already confirmed"; the test asserts the `New`
-  block and that "read it back, then delete" is gone. Then the edit.
-  Old, `skills/product-discovery/SKILL.md`:
-  ```text
-     [the seed form](assets/prototype-seed.md), read it back, then delete the rest of `prototype/`, never `prototype/model/`.
-  ```
-  New:
-  ```text
-     [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
-     `prototype/model/`. Say in the next message what the seed holds and that all of it is confirmed;
-     ask only about a point that is new.
-  ```
-  Impact: none, prose.
-  Keep: both promotion approvals, the commit of the prototype before the deletion.
-  Done when: the test fails before the edit and passes after; `make lint` passes.
-- [ ] 4.4 The interviews of shaping ask only what is new · D-7 · D-8 · D-9 · B-5 · INV-1 · small 4
-  Files: `skills/epic-planning/SKILL.md`, `FEATURE`, `TEXT`
-  Steps: scenario "shaping states a known check and does not ask about it"; the test asserts the `New`
-  block. Then the edit.
-  Old, `skills/epic-planning/SKILL.md`:
-  ```text
-     Never ask what a seed, story file, record row or the person already answers: take it. Rounds
-  ```
-  New:
-  ```text
-     Never ask what a seed, story file, record row or the person already answers: take it. This holds
-     for the interviews below too: state a known check or invariant as taken, with its source and no
-     question on it, never "what is wrong or missing?" over a list of known ones, and ask only about a
-     new one, by itself. Rounds
-  ```
-  Impact: none, prose.
-  Keep: the interviews, the risk question, the round caps, the test of B-5's first fix.
-  Done when: the test fails before the edit and passes after; `make lint` passes.
-- [ ] 4.5 The rows rule starts from the folder's list · D-7 · D-8 · D-9 · B-9 · INV-3 · small 4
-  Files: `skills/architecture/references/architecture-index-page.md`, `FEATURE`, `TEXT`
-  Steps: reword the scenario and the test of task 3.7 to the `New` block. Then the edit.
-  Old, `skills/architecture/references/architecture-index-page.md`:
-  ```text
-  **Rows.** A change plans each missing row: `components.csv`, one per module or package directly in
-  the product package (empty ones and `__main__.py` too, the latter with no `package`);
-  `contracts.csv`, one per HTTP server
-  ```
-  New:
-  ```text
-  **Rows.** A change plans each missing row. `components.csv`: list the product package's folder, then
-  one row per module or package in it, an empty one too. The start command `__main__.py` is one of
-  them: it gets its own row, with no `package`. `contracts.csv`: one per HTTP server
-  ```
-  Impact: none, prose.
-  Keep: D-23's `guarded_by` and D-27's sentence.
-  Done when: the test fails before the edit and passes after; `make lint` (the architecture prose
-  budget, 24576 bytes) passes.
+- [ ] 4.3 The seed of a promotion is shown, not asked about · D-7 · D-9 · B-11 · small 3
+  Files: `skills/product-discovery/SKILL.md`. Impact: none, prose. Keep: both approvals.
+  Done when: its test and `make lint` pass.
+- [ ] 4.4 The interviews of shaping ask only what is new · D-7 · D-9 · B-5 · small 4
+  Files: `skills/epic-planning/SKILL.md`. Impact: none, prose. Keep: the interviews.
+  Done when: its test and `make lint` pass.
+- [ ] 4.5 The rows rule starts from the folder's list · D-7 · D-9 · B-9 · small 4
+  Files: `skills/architecture/references/architecture-index-page.md`. Impact: none, prose.
+  Keep: D-23 and D-27. Done when: its test and `make lint` pass.
 - [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
   Files: `EV/acceptance-report.md`, `CHANGELOG.md`
   Steps: both rows side by side; each break with what fixed it or why not; the DEC-3 candidates not
