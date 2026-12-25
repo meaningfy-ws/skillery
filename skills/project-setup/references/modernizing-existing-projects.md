@@ -9,7 +9,7 @@ apply in slices; archive into `openspec/specs/`.
 
 `scripts/scaffold.sh -p <pkg> -n "<Name>" -a <archetype> --dry-run` writes nothing, prints
 `+ create` per missing standard file and `= keep` per present one, and flags an `AGENTS.md` or
-`CLAUDE.md` symlink. Then rate each dimension of `assurance-profile`'s gap rubric as conformant,
+`CLAUDE.md` symlink and a `.claude/settings.json` that leaves AI attribution on. Then rate each dimension of `assurance-profile`'s gap rubric as conformant,
 partial or missing; a scaffolded repository prints it with `make check-setup RUBRIC=1`.
 
 Carry only detected gaps into the EPIC: a conformant dimension named as a no-go, decision or

@@ -381,11 +381,23 @@ keepdir() {
   [[ -e "$TARGET/$rel/.gitkeep" ]] || printf '%s' "$note" > "$TARGET/$rel/.gitkeep"
 }
 
+# attribution_off : true when the Claude Code settings file switches AI attribution off; false also
+# when it cannot be read.
+attribution_off() {
+  python3 -I -c '
+import json, sys
+found = json.load(open(sys.argv[1], encoding="utf-8"))["attribution"]
+off = {"commit": "", "pr": "", "sessionUrl": False}
+sys.exit(0 if found is False or all(found[key] == value for key, value in off.items()) else 1)
+' "$1" 2>/dev/null
+}
+
 # scaffold_agentic : the agentic layer. AGENTS.md is the canonical, CLI-agnostic instruction file;
 # CLAUDE.md is a thin pointer that imports it (@AGENTS.md). Both are REGULAR files — never a
 # symlink. An existing symlink in either name is reported for reconciliation, never replaced.
 # The .claude/ memory is a regenerable INDEX — the truth is openspec/specs/ (so we DO NOT render
 # the retired EPIC/PLAN/task forms here).
+# .claude/settings.json switches AI attribution off; an existing file that leaves it on is reported.
 scaffold_agentic() {
   local f
   for f in AGENTS.md CLAUDE.md; do
@@ -397,6 +409,13 @@ scaffold_agentic() {
     fi
   done
   [[ "$SCRIPT" -eq 1 ]] || render "$TPL/agentic/MEMORY.md.tmpl"  "$TARGET/.claude/memory/MEMORY.md"
+  local settings=".claude/settings.json"
+  # Never overwritten, not even with --force: it may hold the team's permissions and hooks.
+  if [[ -e "$TARGET/$settings" || -L "$TARGET/$settings" ]]; then echo "  = keep   $settings"
+  else render "$TPL/agentic/settings.json" "$TARGET/$settings"; fi
+  if [[ -e "$TARGET/$settings" ]] && ! attribution_off "$TARGET/$settings"; then
+    echo "  ! $settings does not switch AI attribution off — add the \"attribution\" block by hand (references/agentic-setup.md)"
+  fi
   keepdir ".claude/skills"  "Project-specific skills only — do NOT vendor the skillery here."
   keepdir ".claude/agents"  "Optional thin local agent wrappers — usually rely on installed skillery agents."
 }

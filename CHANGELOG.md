@@ -35,6 +35,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `meaningfy-git-workflow`: commits and pull requests are `type: summary` with no brackets in the
+  title, and carry no AI attribution. Where drafts are not available, unfinished work is marked in the
+  description or a label, and `[skip ci]` goes in the commit body (#408).
+- `project-setup`: a new scaffold writes a `.claude/settings.json` that switches AI attribution off.
+  An existing settings file is kept, and the dry run reports it when it leaves attribution on (#409).
 - `project-setup`: in a new documentation-only project, `make check-all` runs only checks the project
   has, `make check-setup` compares it with the documentation-only file set, and there is no `infra/`
   folder unless you pass `--infra`. For an existing one, run `scaffold.sh` again with
