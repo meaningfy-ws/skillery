@@ -226,7 +226,8 @@ def test_a_note_may_hold_the_next_stage(change, hold):
     assert check_handover(change) == []
 
 
-@pytest.mark.parametrize("hold", ["- Waits for other-change to be archived.", "- the owner's answer"])
+@pytest.mark.parametrize("hold", ["- Waits for other-change to be archived.", "- the owner's answer",
+                                  "- other-change archived, third archived", "- other-change archived and third archived"])
 def test_a_hold_that_names_no_change_to_archive_is_refused(change, hold):
     write(change, with_hold(hold))
     problems = check_handover(change)

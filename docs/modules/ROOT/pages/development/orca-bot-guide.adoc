@@ -112,8 +112,9 @@ Everything else it does without asking. Read the merged PRs afterwards.
 [#standing-acceptance]
 To accept one EPIC in advance, say so in any session and name it, for example "close `<id>` yourself
 when every criterion passes". The session logs your words in that EPIC's decisions log. The bot then
-accepts only when every criterion of the acceptance report passes, and asks you otherwise. Say "off"
-for that EPIC to withdraw it.
+accepts only when every criterion of the acceptance report passes, and asks you otherwise, naming the
+criterion that did not pass. If the acceptance report is already waiting for you, that session does
+this at once. Say "off" for that EPIC to withdraw it.
 
 == Working efficiently
 

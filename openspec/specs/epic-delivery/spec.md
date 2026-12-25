@@ -864,7 +864,8 @@ change an existing one; one that no longer fits SHALL be a spec divergence in it
 
 ### Requirement: The lead ends its turn after the merge
 After the merge command the lead SHALL write
-one line, "stage n merged; start a fresh session: <Prompt>", and end its turn; it SHALL offer no
+one line, "stage n merged; start a fresh session: <Prompt>", or, where a roadmap lead runs this
+repository's stages, "stage n merged; the roadmap lead takes the next stage", and end its turn; it SHALL offer no
 `/compact` and SHALL start no next stage's Prepare (DEC-1, D-4). The next stage SHALL run in a fresh
 session that starts from `handover.md` and the PLAN. The session of the last build stage SHALL run
 accept, docs and archive.
@@ -1116,9 +1117,10 @@ SHALL NOT merge without the owner's `accept` or standing acceptance (DEC-10, D-8
 - **THEN** the EPIC reads as live and no session is started for it
 
 ### Requirement: A standing acceptance is the owner's, for one EPIC
-The lead SHALL accept an EPIC without the owner's reply only when its `evidence/decisions-log.md` has a
-`standing acceptance · on` line, logged from the owner's own message naming that EPIC, and every
-criterion of the acceptance report passes. Otherwise the close PR SHALL wait for the owner (#707).
+The lead SHALL accept an EPIC without the owner's reply only when the last `standing acceptance` line of
+its `evidence/decisions-log.md` reads `on`, logged from the owner's own message naming that EPIC, and
+the acceptance report has at least one criterion and every one passes. A last line that reads `off`
+withdraws it. Otherwise the close PR SHALL wait for the owner (#707).
 
 #### Scenario: Every criterion passes
 - **WHEN** the owner switched the standing acceptance on for `x` and every criterion of its report reads pass
@@ -1126,7 +1128,15 @@ criterion of the acceptance report passes. Otherwise the close PR SHALL wait for
 
 #### Scenario: One criterion was not run
 - **WHEN** the standing acceptance is on for `x` and one criterion of its report was not run
-- **THEN** the close PR stays open and the lead raises it to the owner
+- **THEN** the close PR stays open and the lead names that criterion there and asks the owner for `accept x` or `reject x: ...`
+
+#### Scenario: The owner withdraws it
+- **WHEN** the log of `x` has an `on` line and, after it, an `off` line
+- **THEN** the close PR stays open until the owner replies, also when every criterion passes
+
+#### Scenario: It is switched on when the close PR is already open
+- **WHEN** the owner switches it on for `x` and the close PR of `x` is open and unanswered
+- **THEN** the session that gets the message logs the line and applies the standing acceptance itself
 
 ### Requirement: Accept and reject close the EPIC
 On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage,

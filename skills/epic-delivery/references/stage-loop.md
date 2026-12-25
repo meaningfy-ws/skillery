@@ -270,14 +270,18 @@ developer's answer, the docs stage, the archive, the close-out.
   the verdict, the date) to the close PR, merges it after the local gates, then runs the docs
   stage, the archive and the close-out.
 - **Standing acceptance** (#707): off unless the owner, in their own message, switches it on for one
-  EPIC they name; no setting covers several. The session that gets the message logs it in that EPIC's
-  `evidence/decisions-log.md` as `<date> · standing acceptance · on · <the owner's words>`; the last
-  such line rules, `off` withdraws it, and no agent writes one unasked. With it on, the lead accepts
-  in the owner's place only when every criterion of the report's sections 5 and 6 reads pass, and at
-  least one is there: it adds `evidence/acceptance.md` with what was shown, the date and that line
-  quoted as the verdict, says so in section 8, and goes on as after `accept <id>`. A criterion that
-  failed, was not run or needs a person's eye leaves the close PR open: it waits for the owner's
-  answer, and the lead raises it as [`roadmap-lead.md`](roadmap-lead.md), *A blocked EPIC*, says.
+  EPIC they name; no setting covers several. The session that gets the message takes the EPIC's claim,
+  logs it in that EPIC's `evidence/decisions-log.md` as
+  `<date> · standing acceptance · on · <the owner's words>`, commits and pushes the line on
+  `feature/<id>` and releases. The last such line rules, `off` withdraws it, and no agent writes one
+  unasked. With it on, the lead accepts in the owner's place only when every criterion of the report's
+  sections 5 and 6 reads pass, and at least one is there: it adds `evidence/acceptance.md` with what
+  was shown, the date and that line quoted as the verdict, says so in section 8, and goes on as after
+  `accept <id>`. When the close PR is already open, no later session starts on it, so the session that
+  gets the message does this itself before it releases. A criterion that failed, was not run or needs a
+  person's eye leaves the close PR open: it waits for the owner's answer, and the lead comments there
+  which criterion did not pass and asks for `accept <id>` or `reject <id>: …` (in Orca, also a
+  Needs-you item).
 - **`reject <id>: …`**: the lead logs the rejection in `evidence/decisions-log.md` and plans a fix
   stage; nothing is archived. A `reject` is also valid before the acceptance report, while a stage PR
   is still open: the lead keeps that PR as a draft (`gh pr ready --undo` when it is ready), clears

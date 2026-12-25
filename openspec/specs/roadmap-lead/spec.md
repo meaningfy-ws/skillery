@@ -139,8 +139,13 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 
 ### Requirement: A held stage waits for its change
 An EPIC SHALL be live as `held` while its note's `## Held until`, read as `## Open` is, names a change
-that is not archived on the base, or holds a line that names none. A hold SHALL NOT count toward the
-live cap and SHALL end with no edit of the note once each change is archived (#971).
+that is not archived on the base. A hold SHALL NOT count toward the live cap and SHALL end with no
+edit of the note once each change is archived. A hold with a line that names no change, or one neither
+listed nor in `openspec/changes/`, could never end: it SHALL read as `open` and be raised (#971).
+
+#### Scenario: The hold could never end
+- **WHEN** the note of `demo` holds the line `- no-such-change archived`
+- **THEN** the precheck prints `demo blocked delivering,open blocked` when nothing else can start
 
 #### Scenario: The other change is not archived
 - **WHEN** `demo` is delivering, its note names open task 3.1 and `Held until` reads `- other archived`
@@ -280,13 +285,14 @@ session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D
 
 ### Requirement: The lead stops at the acceptance report
 The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC without the
-owner's `accept <id>` or their standing acceptance for that EPIC (`epic-delivery`, #707). The queue SHALL print `<id> close - close` for every delivered, unarchived
-EPIC, whatever its note's Next says (#750); the session SHALL take the one step after the build that
-Next names and end; without the owner's accept that step is at most the report and the close PR,
-which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).
+owner's `accept <id>` or their standing acceptance for that EPIC (`epic-delivery`, #707). The queue
+SHALL print `<id> close - close` for every delivered, unarchived EPIC, whatever its note's Next says
+(#750); the session SHALL take the one step after the build that Next names and end; without the
+owner's accept or a standing acceptance that every criterion meets, that step is at most the report
+and the close PR, which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).
 
 #### Scenario: The last stage
-- **WHEN** the precheck prints `demo close - close` and no acceptance report exists
+- **WHEN** the precheck prints `demo close - close`, no acceptance report exists and no standing acceptance is on for `demo`
 - **THEN** the session opens the close PR, releases the claim and ends, and the lead does not merge it
 
 #### Scenario: The archive is next

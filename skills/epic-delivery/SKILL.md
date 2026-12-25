@@ -61,7 +61,8 @@ PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing libra
 upstream; neither goes into the code. **One session runs one stage of an EPIC.** A stage merge
 ends the session and the turn: after the merge command the lead writes one line, "stage <n> merged;
 start a fresh session: <Prompt>", and starts no next Prepare. Before it claims, an interactive session
-checks whether a roadmap lead already runs this repository's stages (the stage loop's Prepare). After the last stage a fresh session runs
+checks whether a roadmap lead already runs this repository's stages (the stage loop's Prepare); where
+one does, that line names the lead instead of a fresh session. After the last stage a fresh session runs
 the close: the acceptance report, then on the developer's `accept`, or their standing acceptance for
 this EPIC, the docs, the archive and the close-out (the stage loop's *The close*). The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session

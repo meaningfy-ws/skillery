@@ -21,7 +21,8 @@ from pathlib import Path
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
 # Optional, right after Open: what the next stage waits for. It never blocks the merge of this one (#971).
 HOLD = "Held until"
-_HOLD_LINE = re.compile(r"\s*(?:[-*]\s+)?`?([a-z0-9][a-z0-9-]*)`? archived\b")
+_HOLD_SECTION = re.compile(r"^## held\b[^\n]*$(.*?)(?=^## |\Z)", re.M | re.S | re.I)  # a misspelt heading holds too
+_HOLD_LINE = re.compile(r"(?:[-*]\s+)?`?([a-z0-9][a-z0-9-]*)`? archived(?:\s*\([^)]*\))?\.?")
 LOG = "evidence/decisions-log.md"
 # The page `make roadmap` regenerates from the note goes in the note's commit (stage loop, merge-ready.sh).
 ROADMAP_PAGE = "docs/development/roadmap.html"
@@ -42,10 +43,10 @@ def section(text: str, name: str) -> str:
 
 def holds(text: str) -> list[tuple[str, str | None]]:
     """Each line of `## Held until` with the change it waits for, None when it names none."""
-    lines = [line.strip() for line in section(text, HOLD).splitlines() if line.strip()]
+    lines = [line.strip() for body in _HOLD_SECTION.findall(text) for line in body.splitlines() if line.strip()]
     if [line.rstrip(".").lower() for line in lines] == ["none"]:
         return []
-    return [(line, m.group(1) if (m := _HOLD_LINE.match(line)) else None) for line in lines]
+    return [(line, m.group(1) if (m := _HOLD_LINE.fullmatch(line)) else None) for line in lines]
 
 
 def _starts_with_accept(next_section: str) -> bool:

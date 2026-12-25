@@ -163,15 +163,19 @@ def open_questions(tree: Path) -> set[str]:
     return found
 
 
-def held_stages(tree: Path, archived: set[str]) -> set[str]:
-    """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971).
-    A line that names no change holds too: `check-handover.py`, whose rule this is, refuses it."""
+def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[str], set[str]]:
+    """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971), and
+    those whose hold could never end, because a line names no change or an unknown one."""
     sys.dont_write_bytecode = True  # as in load_derive
     spec = importlib.util.spec_from_file_location("check_handover_script", Path(__file__).with_name("check-handover.py"))
     handover = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(handover)
-    return {note.parent.name for note in (tree / "openspec" / "changes").glob("*/handover.md")
-            if any(id_ not in archived for _, id_ in handover.holds(note.read_text(encoding="utf-8")))}
+    held, endless = set(), set()
+    for note in (tree / "openspec" / "changes").glob("*/handover.md"):
+        waits_for = {id_ for _, id_ in handover.holds(note.read_text(encoding="utf-8"))} - archived
+        if waits_for:
+            (held if waits_for <= known else endless).add(note.parent.name)
+    return held, endless
 
 
 def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
@@ -458,7 +462,9 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, s
         listed = roadmap_ids(tree, derive)
         started = overlay_branches(repo, base, tree, listed)
         asked = open_questions(tree)  # before a finished build gets the base's note back
-        held = held_stages(tree, set(derive.changes(tree).archived))
+        found = derive.changes(tree)
+        held, endless = held_stages(tree, set(found.archived), listed | set(found.open))
+        asked |= endless  # only a person can correct the line
         result = next_with_branches(repo, tree, roadmap_cmd, started)
         live = live_set(repo, claim_script, prs, asked, result.get("delivering", []))
         for id_ in held:

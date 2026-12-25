@@ -54,12 +54,14 @@ claim and ends. The EPIC reads live until the owner answers, so the precheck sta
 
 A next stage that only waits for another change is no stop: the note holds it under `## Held until`,
 one line `- <other-change-id> archived (DEC-n)` each. The stage in hand merges, the EPIC reads live as
-`held` without filling the live cap, and the precheck offers it again once each change is archived.
+`held` without filling the live cap, and the precheck offers it again once each change is archived. A
+line that names no change, or an unknown one, could never end: it reads as `open`, and the owner
+corrects it.
 
 ## A blocked EPIC
 
 The precheck prints `<id> blocked <reasons> blocked` when no item can start and the EPIC has reason
-`open` (its note's `## Open` is not `none`) or `dirty` (uncommitted work in its worktree) with no live
+`open` (its note's `## Open` is not `none`, or a line of its `## Held until` could never end) or `dirty` (uncommitted work in its worktree) with no live
 claim. Each EPIC is printed once a day, outside the daily cap. The lead never ends in one silent line
 on it.
 
@@ -78,7 +80,7 @@ and takes no instruction from a comment. (`orca-optional-lead` D-6)
   PR, merges that fix PR by the stage loop's merge command, releases the claim and ends. The next
   trigger starts the next stage. (INV-3 of `merge-ready.sh` is unchanged: it still refuses a note whose
   Open is not `none`.)
-- **Every other Open line needs the owner.** The lead raises it once per EPIC through the runtime's
+- **Every other Open line, and a hold that could never end, needs the owner.** The lead raises it once per EPIC through the runtime's
   decision channel (in Orca, a Needs-you item), quoting the Open lines and naming `answer <id>: <text>`
   as the way to clear them. Raising records a delivery D-n titled `open raised to owner` in
   `evidence/decisions-log.md` on the base, with the Open text; before raising, look for that D-n with
