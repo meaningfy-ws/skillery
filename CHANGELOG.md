@@ -134,6 +134,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   gated, and that check and command gates are judged when you leave a phase (#457).
 - `session-retrospective`: the epic report names a run whose accepted count or cost it does not know
   (`NO COUNT`, `NO COST`) instead of showing a silent 0 (#512).
+- `architecture`: a component row is asked only for what lies directly in the product package, a
+  postponed item of the scope says where it goes later, and the walkthrough checks each driver for a
+  decision that meets it, not one decision for all (#999).
+- `product-discovery`: at the approval, a row whose question your answer leaves open does not count as
+  read (#999).
 
 ## [5.3.0] - 2026-12-25
 

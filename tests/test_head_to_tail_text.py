@@ -51,8 +51,8 @@ def test_a_confirmed_claim_is_not_asked_again_before_the_fate_question():
         "1. Show what each row records (screen row, use case text, ADR text) as "
         "`living-specification`'s *Read-back* says. A row whose content the read-back or an accepted "
         "screen, with the choices made on it, confirmed is agreed: do not ask about it again. Ask only "
-        "about what a text says that neither confirmed, in the same message as step 2's question. "
-        "Their answer to the message that shows the rows counts as the reading."
+        "about what a text says that neither confirmed, in step 2's message. "
+        "Their answer to that message counts as the reading, except of a row it leaves open."
     ) in text
     assert "note which rows they read and agree with" not in text
 
@@ -64,7 +64,7 @@ def test_the_architecture_page_does_not_write_a_recorded_fact_again():
         "1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the "
         "earlier plan, each change linked to its ADR. 2. **Scope.** In scope as a table: service, what "
         "the user can do, use cases. Out of scope: one line naming the change whose story file or "
-        "No-gos lists it, then only what no record holds yet."
+        "No-gos lists it, then only what no record holds yet; say where a postponed one goes."
     ) in text
     assert "Out of scope as a short list" not in text
 
@@ -112,10 +112,16 @@ def test_every_module_and_http_server_has_a_row():
 
     assert (
         "**Rows.** A change plans each missing row. `components.csv`: list the product package's "
-        "folder, then one row per module or package in it, an empty one too. The start command "
-        "`__main__.py` is one of them: it gets its own row, with no `package`. `contracts.csv`: one "
+        "folder, then one row per module or package directly in it, an empty one too. The start command "
+        "`__main__.py` is one too, with no `package`. `contracts.csv`: one "
         "per HTTP server (no specification: `file` empty, `guarded_by` still due)."
     ) in text
+
+
+def test_the_walkthrough_checks_each_driver_against_the_decisions():
+    text = _collapsed(INDEX_PAGE)
+
+    assert "Then check that each driver is met by a decision." in text
 
 
 def test_the_records_rule_points_to_the_rows_a_change_plans():
@@ -133,7 +139,7 @@ def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
 
     assert (
         "Once a planned or present row has a `package`, the layer check refuses a hand-written "
-        "`.importlinter`: carry any rule of its own into the table, then run "
+        "`.importlinter`: carry its own rules into the table, then run "
         "`make architecture-derive OVERWRITE=1` in the same change."
     ) in text
 
