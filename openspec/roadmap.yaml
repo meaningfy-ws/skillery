@@ -139,7 +139,7 @@ initiatives:
     title: Skillery's own code to the house standard
     group: normal
     notes:
-      - "2026-12-25 (planner, not confirmed by the owner): four EPICs from the owner's seed and the Python audit of that day; only `own-code-gate` is shaped. The slices and their order are its DEC-6."
+      - "2026-12-25 (owner): four EPICs from the owner's seed and the Python audit of that day; only `own-code-gate` is shaped. The slices and their order are its DEC-6."
     epics:
       - id: own-code-gate
         summary: "The scaffold's Ruff, formatter and strict type checks run on skillery's own Python in `make validate`, with a guarded list of the files still to clean."
@@ -149,7 +149,7 @@ initiatives:
         starts_after: [own-code-gate]
         appetite: SMALL
       - id: own-code-repository-tools
-        summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half). Not shaped."
+        summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
         starts_after: [own-code-architecture]
         appetite: LARGE
       - id: own-code-shipped-scripts
