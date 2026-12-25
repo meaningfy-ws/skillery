@@ -60,6 +60,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - no-shell-edits: `git checkout` and `git restore` with `--ours` or `--theirs` run, so an agent can take
   one side of a conflict. The denial message now names that route, and the `jq` route for the CLI's
   own settings.
+- `project-setup`: `make check-semgrep` scans every top-level folder with an `__init__.py`, not only the
+  first package, so a project with several may see new findings; list any other package in
+  `EXTRA_PACKAGES`. A project whose job is to build SPARQL names those folders in
+  `SPARQL_BUILDER_PATHS`, where the rule against SPARQL built from strings only reports. An existing
+  project copies the variables from `EXTRA_PACKAGES` to `SPARQL_RULE` and the `check-semgrep` recipe
+  from the `Makefile` template (#432, #433).
+- `project-setup`: `make check-makefile` accepts target-specific variables such as
+  `test: export SLOTS = 4`. It no longer reports a target defined twice (#431).
 
 ## [5.3.0] - 2026-12-25
 

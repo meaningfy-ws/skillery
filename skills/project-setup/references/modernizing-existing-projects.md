@@ -50,7 +50,12 @@ green.
    findings, list the failing files in `[lint.per-file-ignores]` with a comment naming the tracking
    issue, and drop each file when clean. Never `ruff check --add-noqa`: its comments carry
    no reason.
-2. `check-makefile`, then `check-layout` (rename the banned files first), then `check-semgrep`.
+2. `check-makefile`, then `check-layout` (rename the banned files first), then `check-semgrep`. It
+   scans every top-level folder with an `__init__.py`; list any other package in `EXTRA_PACKAGES`.
+   Where building SPARQL is a folder's job (a query builder, a persistence layer), name the folder in
+   `SPARQL_BUILDER_PATHS` with a comment giving the reason: `mfy-sparql-built-from-strings` then only
+   reports there. An older `Makefile` takes the variables from `EXTRA_PACKAGES` to `SPARQL_RULE` and
+   the `check-semgrep` recipe from the template.
 3. The import contracts: fix any contract naming a module that no longer exists (import-linter 2.16
    refuses it), move to the container form, give each `ignore_imports` entry its decision comment
    (a new ADR where none exists).

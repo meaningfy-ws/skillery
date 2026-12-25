@@ -51,3 +51,7 @@ built-in ignore list skips `tests/`.
 
 The checkmake file sets `maxbodylength` to 15 lines. That is the longest recipe the project
 `Makefile` template needs; raise it only with a reason written here.
+
+It disables `uniquetargets`, because checkmake reads a target-specific variable
+(`test: export SLOTS = 4`) as a second definition of the target, and the rule can only skip targets
+by name. GNU make itself warns, without failing, when a second recipe overrides the first.
