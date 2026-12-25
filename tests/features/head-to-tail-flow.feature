@@ -67,7 +67,7 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   Scenario: the seed of a promotion asks nothing already confirmed
     Given a promotion whose content the person has confirmed
     When discovery has written the seed
-    Then it says what the seed holds and asks only about a point that is new
+    Then it names the derived part as derived and asks about it and about a new point only
 
   # Proved by: tests/test_head_to_tail_text.py::test_shaping_states_a_known_check_and_does_not_ask_about_it
   Scenario: shaping states a known check and does not ask about it

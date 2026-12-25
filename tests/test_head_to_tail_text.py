@@ -127,10 +127,12 @@ def test_the_seed_of_a_promotion_asks_nothing_already_confirmed():
 
     assert (
         "[the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never "
-        "`prototype/model/`. Say in the next message what the seed holds and that all of it is "
-        "confirmed; ask only about a point that is new."
+        "`prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what "
+        "you derived and nobody has read, the domain interfaces. Ask only about the derived part and "
+        "a new point; their answer fills the seed's `## Approval`."
     ) in text
     assert "read it back, then delete" not in text
+    assert "all of it is confirmed" not in text
 
 
 def test_shaping_states_a_known_check_and_does_not_ask_about_it():

@@ -133,8 +133,9 @@ rebuild the approved screens.
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
    prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
    [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
-   `prototype/model/`. Say in the next message what the seed holds and that all of it is confirmed;
-   ask only about a point that is new.
+   `prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what you
+   derived and nobody has read, the domain interfaces. Ask only about the derived part and a new
+   point; their answer fills the seed's `## Approval`.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
