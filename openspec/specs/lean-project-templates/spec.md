@@ -155,7 +155,7 @@ testcontainers.
 ### Requirement: The testing reference fits the prose budget of project-setup
 `project-setup` SHALL stay
 within the 24,576-byte prose budget without an exception (test-gate-ladder DEC-4, DEC-5).
-Since 2026-12-25 it is 850 bytes over and listed under `pending: [budget]` in `skill-budget.yaml`
+Since 2026-12-25 it is 624 bytes over and listed under `pending: [budget]` in `skill-budget.yaml`
 until it is trimmed.
 
 #### Scenario: The budget

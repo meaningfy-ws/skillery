@@ -745,6 +745,20 @@ questions SHALL be cited, not restated (living-specification DEC-4).
 - **WHEN** a planner takes in a seed that adds an optional field
 - **THEN** its `inputs/qa.md` holds a `fit:` line naming question 3 and the identifiers it consulted before the first question round
 
+### Requirement: The need test is answered before an EPIC is written
+Seed intake SHALL run the need test of `living-specification` from the repository itself and SHALL
+record its `need:` line in `inputs/qa.md`. "Already implemented" or "not needed" SHALL end or cut
+the EPIC. The proposal SHALL name what it extends, with its path, and each task SHALL carry a
+`Reuses:` line or `new, because`. The plan attack and the gate SHALL treat a missing line as a gap.
+
+#### Scenario: The seed asks for what exists
+- **WHEN** a planner finds the seed's behaviour already implemented in the repository
+- **THEN** `inputs/qa.md` holds a `need:` line with the path, and no EPIC is written for that part
+
+#### Scenario: A task adds new code
+- **WHEN** a task of the PLAN reuses nothing
+- **THEN** its `Reuses:` line reads `new, because` with a reason, and the builder's report names the new code
+
 ### Requirement: Each invariant names its kind and its home
 Each row of a PLAN's `## Invariants` section SHALL carry a *Kind* cell, `state` or `history`, and a
 *Home* cell: the aggregate the invariant belongs to, and the model validator, contract or test that

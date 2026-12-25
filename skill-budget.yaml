@@ -2,9 +2,9 @@
 # The lean standard: docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard
 #
 # pending: a skill over the budget that awaits its trim; lint fails the entry once the skill is within it.
-# Both were trimmed on 2026-12-25 and grew again by changes merged while they were pending.
+# project-setup grew by two changes merged while it was pending (the attribution settings and the
+# Semgrep scan variables); its trim is the owner's to decide.
 pending:
-  epic-planning: [budget]
   project-setup: [budget]
 # over_budget: the exceptions, each for a recorded reason (DEC-2). Exempt from the budget only.
 over_budget:
