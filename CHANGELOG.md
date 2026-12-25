@@ -35,6 +35,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `pkg/tests/`, and tests and contracts inside `if`, `try` and `with` blocks. It refuses a `BASE` that
   starts with `-`, and ends with a message instead of a traceback on an odd `quality-profile.toml`, a
   very deep expression or a file name that is not UTF-8.
+- no-shell-edits: `git checkout` and `git restore` with `--ours` or `--theirs` run, so an agent can take
+  one side of a conflict. The denial message now names that route, and the `jq` route for the CLI's
+  own settings.
 
 ## [5.3.0] - 2026-12-25
 

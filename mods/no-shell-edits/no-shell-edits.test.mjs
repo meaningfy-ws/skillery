@@ -24,8 +24,18 @@ const DENIED = [
   "git checkout -- a.py",
   "git checkout HEAD~1 -- a.py b.py",
   "git restore a.py",
+  "git checkout -- --ours a.py",
+  "git checkout --ours -- a.py && git checkout -- b.py",
+  "python3 -c \"import json; json.dump({}, open('/home/u/.claude.json','w'))\"",
 ];
+// The route the message names for the CLI's own settings (#450).
+const SETTINGS_ROUTE = "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && mv F.new F";
 const ALLOWED = [
+  // One side of a conflict (#444): a builder's rebase stopped on the first of these.
+  "git checkout --ours -- pkg/rp-manifest.json",
+  "git checkout --theirs a.py",
+  "git restore --ours a.py",
+  SETTINGS_ROUTE.replaceAll("F", "~/.claude.json"),
   "ls",
   "sed -n 419,430p a.yaml",
   "grep -n 'sed -i' AGENTS.md",
@@ -49,6 +59,11 @@ for (const command of DENIED) {
 for (const command of ALLOWED) {
   test(`allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
 }
+
+test("the message names the allowed routes", () => {
+  assert.ok(MESSAGE.includes("git checkout --ours or --theirs"));
+  assert.ok(MESSAGE.includes(SETTINGS_ROUTE));
+});
 
 const run = (input) => spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8" });
 const hookJson = (command) => JSON.stringify({ tool_name: "Bash", tool_input: { command } });
