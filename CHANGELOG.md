@@ -64,6 +64,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `product-discovery`: when you promote a prototype, the agent pushes the tag `prototype/<change id>` on
+  its commit and names it in the seed, so a squash merge no longer loses the approved prototype (#880).
 - `epic-delivery`: a session you start for a stage first checks whether a roadmap lead already runs the
   repository, and asks whether to hand the stage over or lead it there (#723).
 - `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the

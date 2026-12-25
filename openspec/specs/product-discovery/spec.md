@@ -231,8 +231,13 @@ decisions' `ADR-` ids; each domain interface with its operations.
 On a promotion the skill SHALL write `inputs/seeds/prototype.md`, which `epic-planning` reads,
 holding: the medium; the model classes and example instances used; each field the screens needed that
 an imported model lacks, sent to the fit test (`skills/living-specification/SKILL.md#fit-test-and-ride-along`);
-the prototype's commit; the fate decision with its id, both approvals and the kept part; and the
-user's approval and date (DEC-10).
+the prototype's commit and the pushed tag `prototype/<change id>` that keeps it; the fate decision
+with its id, both approvals and the kept part; and the user's approval and date (DEC-10).
+
+#### Scenario: The prototype commit outlives a squash merge
+- **GIVEN** a promoted prototype whose pull request is merged by squash and whose branch is deleted
+- **WHEN** someone looks up the commit that the seed names
+- **THEN** the tag `prototype/<change id>` still leads to it
 
 #### Scenario: A field the model lacks goes to the fit test
 - **GIVEN** a model imported from another repository and a screen field that none of its classes carries

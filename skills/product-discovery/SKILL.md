@@ -20,8 +20,7 @@ made-up rows into a mock page and leaves no record. Here: talk, go, prototype, a
 
 "Our clerks lose track of requests; show me." One question round, one read-back, the go, then a list
 and a detail screen, one at a time, on the model's example requests. "Add who is responsible", but no
-model class has it: "The data holds no such field. What should it say, and who fills it in?" No name
-is made up.
+model class has it: "The data holds no such field. What should it say, and who fills it in?"
 
 ## Rules
 
@@ -139,22 +138,22 @@ lead.
    agreed rows go to `planned` (`realised_by` `<id>`, `read_by` the user, on
    `architecture/readers.txt` with their agreement, `read_on` today, strength `reviewed`); rerun the
    check. The archive makes them `present`; the change that builds a screen edits no row. Commit the
-   prototype, ask the technical owner what to keep, write `inputs/seeds/prototype.md` from
-   [the seed form](assets/prototype-seed.md), then delete the rest of `prototype/`, never
-   `prototype/model/`. Say in the next message what the seed holds: what is confirmed, and what you
-   derived and nobody has read, the domain interfaces. Ask the business user only about the derived
-   part and a new point; only their explicit yes fills the seed's `## Approval`.
+   prototype, push it as tag `prototype/<id>`, ask the technical owner what to keep, write
+   `inputs/seeds/prototype.md` from [the seed form](assets/prototype-seed.md), then delete the rest of
+   `prototype/`, never `prototype/model/`. Say in the next message what the seed holds: what is
+   confirmed, and what you derived and nobody has read, the domain interfaces. Ask the business user
+   only about the derived part and a new point; only their explicit yes fills the seed's `## Approval`.
 4. In `prototype-first`, each outcome also passes `development-style`'s gate; elsewhere no gate
    entry, style or tier change.
 5. `Makefile` has `page-read`: ask outright whether the user has read the architecture page, also
    when the check could not run; run `make page-read READER="<name>"` only on their yes.
-6. After a promotion, end by saying: every file the session wrote, with the use case and ADR texts,
+6. After a promotion, say last: every file the session wrote, with the use case and ADR texts,
    `readers.txt`, `evidence/` and the kept part of `prototype/`, is merged first, in a reviewed pull
    request (`meaningfy-git-workflow`) with no `proposal.md`; shaping starts after, on a new branch.
 
 ## Boundary & Related Skills
 
-**Owns:** the one discovery session, its question round, read-back and go, the prototype loop, the screen rows' life, the fate question
+**Owns:** the discovery session, its question round, read-back and go, the prototype loop, the screen rows' life, the fate question
 and the seed.
 **Does not own:** styles and gates (`development-style`), asking (`live-conversation`), UI tests (`ui-testing`), use cases and ADRs
 (`architecture`), the model (`conceptual-modelling`), homes and the fit test
