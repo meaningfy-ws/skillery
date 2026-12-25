@@ -146,7 +146,7 @@ initiatives:
         starts_after: []
       - id: own-code-architecture
         summary: "Architecture as docs for skillery's code: one component row per area with who runs it, the context and container views, and a test that every product Python file has a row."
-        starts_after: [own-code-gate]
+        starts_after: []
       - id: own-code-repository-tools
         summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
         starts_after: [own-code-architecture]

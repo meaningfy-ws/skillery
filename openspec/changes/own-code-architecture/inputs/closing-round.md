@@ -10,6 +10,12 @@ The owner, relayed by the coordinator, verbatim: "Accept all as recommended".
 | Q4 The risks | RISK-2, RISK-3, RISK-4, RISK-5 and RISK-7 accepted | Risks of `design.md`, unchanged |
 | Q5 The size of the PLAN | A: accepted, nothing cut | `evidence/decisions-log.md` |
 
+After the re-shape of 2026-12-25 (`evidence/decisions-log.md`): Q1 stands (now D-5 of `design.md`).
+Q2 and Q3 are withdrawn, since the copies of the bundle rows and the "shipped" check were cut. Of Q4,
+RISK-2, RISK-3 and RISK-7 stand; the risk about the audit rule went with the rule rows, and RISK-5
+now reads "the EPIC runs beside `own-code-gate`", which the owner's decision to start beside it
+accepts. Q5 stands, for a smaller PLAN. The cuts open no new question.
+
 Secondary input: the round as it went to the owner through the coordinator. The gate passed (run 1,
 8.9, then 4 of 4 gaps closed), so no gap is open. The repository names its merge policy (rule
 P-0009), and the PLAN uses no external library beyond the standard library, so neither is asked.

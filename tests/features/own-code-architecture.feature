@@ -29,19 +29,9 @@ Feature: The architecture records describe skillery's code and who runs it
       | "tools"      |
 
   # Proved by: tests/test_code_records.py::test_each_fault_is_named (cases no-node, unnamed-node)
-  Scenario: Components and nodes name each other
-    When a component names no node, or a node is named by no component
+  Scenario: Code components and nodes name each other
+    When a component with paths names no node, or a node is named by no component
     Then the gate fails with one line that names that component or that node
-
-  # Proved by: tests/test_code_records.py::test_each_fault_is_named (cases shipped-at-home, unshipped-abroad)
-  Scenario Outline: Only shipped code runs outside this repository
-    When the component of <path> names <nodes>
-    Then the gate fails with one line that names the component
-
-    Examples:
-      | path              | nodes                    |
-      | "tools/repo_lint" | a scaffolded project     |
-      | "skills/rulebook" | only this repository     |
 
   # Proved by: make check-records and make build-docs, both inside make validate
   Scenario: The records and the page still pass their checks
