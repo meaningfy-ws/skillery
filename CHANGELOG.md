@@ -127,6 +127,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - For contributors: `make lint` asks for the minimal guarantees in every extension of a use case, and
   refuses the folder suffix `-use-case` where no capability has the name. The use case page no longer
   fails on an agent or skill that no bundle ships, and the menu lists every page under `use-cases/` (#961).
+- navigator: writing a hand-over note no longer makes a passed check read as out of date (#457).
+- navigator: the small-stage line count reads renamed, quoted and `../` paths correctly, and
+  `small_stage.exclude` refuses `./`, `../`, a leading dash or space, and control characters (#512).
+- The navigator guide says that entering `apply` gives no `clarity-gate` warning, as the plan arrives
+  gated, and that check and command gates are judged when you leave a phase (#457).
+- `session-retrospective`: the epic report names a run whose accepted count or cost it does not know
+  (`NO COUNT`, `NO COST`) instead of showing a silent 0 (#512).
 
 ## [5.3.0] - 2026-12-25
 

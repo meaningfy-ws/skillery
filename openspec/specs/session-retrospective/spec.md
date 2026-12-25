@@ -206,6 +206,18 @@ new ids, a group split into its ids.
 - **WHEN** a stage's mark carried `risk=recorded` and the deep review ran
 - **THEN** its rows say so, and the report shows the deep review's findings and accepted count apart from the other stages
 
+### Requirement: A count or a cost the report does not know is named
+`epic_report.py` SHALL print a `NO COUNT` line for a transcript run it matched to no lead count, and
+a `NO COST` line for a run with tokens and no recorded cost, and SHALL count each as a warning (#512).
+
+#### Scenario: The lead's count is only in the evidence file
+- **WHEN** a transcript round has no lead count and its evidence line is dropped as a twin
+- **THEN** the report prints a `NO COUNT` line naming the epic, the stage, the role and the lens
+
+#### Scenario: A session without a recorded cost
+- **WHEN** a run has tokens and its session recorded no cost
+- **THEN** the report prints a `NO COST` line naming the epic, the stage, the role and the lens
+
 ### Requirement: The review-cost file holds counts only and reaches the evidence
 The file SHALL hold counts only, and no private text SHALL go
 into the repository. The lead SHALL copy the epic's rows into `evidence/review-cost.md` before the
