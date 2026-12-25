@@ -85,6 +85,13 @@ Feature: The navigator follows the work, not the launch directory
       When the followed branch is "feature/aggregate-events"
       Then the followed change is "aggregate-events"
 
+    # Traces to: session-navigation, "A deferred change" (#513)
+    Scenario: A commit that only records a deferral raises no deviation
+      Given the lead follows the change "tenant-dump-restore" in "apply"
+      When the lead writes "DEFERRED 2026-12-16 by owner decision: ..." above the first section of its "proposal.md" and commits it
+      Then the progress line says there is no change for branch "feature/tenant-dump-restore"
+      And no gate warning is given and no "deviations.md" is written
+
   Rule: A deviation is recorded in the change of the worktree being worked
 
     # Traces to: drift-detection, "Accepting a deviation"; workflow-engine D-4 (acts come only from the person's prompt), D-13

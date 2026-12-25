@@ -58,7 +58,13 @@ A subagent's events SHALL use the subagent's own directory, and
 a subagent's write SHALL NOT change what the lead follows. The followed change SHALL be the open
 change the followed branch names, matched on whole name segments (the longest wins), else the
 archived change it names; with neither, the mod SHALL follow no change and say so. It SHALL NOT
-pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185).
+pick a change by modification time (navigator-follows-the-work DEC-2, DEC-3, #185). An open change
+whose `proposal.md` opens with the deferral note of `epic-portfolio-review` SHALL NOT be followed,
+nor another in its place, until the note is removed (#513).
+
+#### Scenario: A deferred change
+- **WHEN** the followed branch is `feature/tenant-dump-restore` and that change's `proposal.md` holds "DEFERRED 2026-12-16 by owner decision: ..." above its first section
+- **THEN** the navigator follows no change, and a commit, push or merge that records the deferral meets no gate and raises no deviation
 
 #### Scenario: A branch that names no change
 - **WHEN** the followed branch is `docs/shape-backlog` and the open changes are `aggregate-events` and `release-pipeline`
