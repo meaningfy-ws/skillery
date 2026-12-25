@@ -80,6 +80,31 @@ def test_make_build_docs_builds_the_working_tree_of_a_linked_worktree(tmp_path):
     assert not (linked / ".gates/site/skillery/other.html").exists()
 
 
+TEMPLATE_UI = ROOT / "skills/project-setup/assets/templates/docs/supplemental-ui"
+
+
+def test_the_scaffolded_site_adds_to_the_main_stylesheet():
+    """A supplemental css/site.css replaces the default UI's whole stylesheet (#961)."""
+    assert [p.name for p in (TEMPLATE_UI / "css").iterdir()] == ["site-overrides.css"]
+    assert "/css/site-overrides.css" in (TEMPLATE_UI / "partials/head-meta.hbs").read_text()
+
+
+@needs_antora
+def test_a_scaffolded_site_keeps_its_styling(tmp_path):
+    subprocess.run(["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "demo", "-n", "Demo",
+                    "--target", str(tmp_path), "--skip-existing", "--no-lock"], check=True, capture_output=True)
+    git(tmp_path, "init", "-q")
+    git(tmp_path, "add", "-A")
+    git(tmp_path, "commit", "-qm", "scaffold")
+    build = build_docs(tmp_path)
+    assert build.returncode == 0, build.stdout + build.stderr
+    site = tmp_path / "docs/build/site"
+    assert ".nav-panel" in (site / "_/css/site.css").read_text()  # a rule of the default UI
+    page = next(site.glob("demo/**/index.html")).read_text()
+    assert page.index("/css/site.css") < page.index("/css/site-overrides.css")
+    assert ".navbar" in (site / "_/css/site-overrides.css").read_text()
+
+
 REPO_URL = "https://github.com/meaningfy-ws/skillery"
 
 
