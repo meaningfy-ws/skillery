@@ -105,7 +105,7 @@ def _cycle_errors(deps: dict[str, list[str]]) -> list[str]:
 
     def visit(node, path):
         if node in path:
-            errors.append(f"{ROADMAP_FILE}: cycle {' -> '.join([*path[path.index(node):], node])} — fix: remove one starts_after edge")
+            errors.append(f"{ROADMAP_FILE}: cycle {' → '.join([*path[path.index(node):], node])} — fix: remove one starts_after edge")
             return
         if node in done or node not in deps:
             return
@@ -125,7 +125,10 @@ def validate(doc) -> list[str]:
 
 
 def waves(doc) -> dict[str, int]:
-    """Wave of each EPIC id: 1 + the deepest wave of its `starts_after`, none gives 1 (global)."""
+    """Wave of each EPIC id: 1 + the deepest wave of its `starts_after`, none gives 1 (global).
+
+    `doc` must have passed `validate`: on a cycle this never ends.
+    """
     deps = {e["id"]: e["starts_after"] for e in _epics(doc)}
     memo: dict[str, int] = {}
 
@@ -181,6 +184,11 @@ def changes(repo: Path) -> Changes:
         for folder in sorted(arch.iterdir()):
             m = re.fullmatch(rf"({_DATE})-(.+)", folder.name)
             if folder.is_dir() and m:
+                if m.group(2) in archived:
+                    errors.append(
+                        f"openspec/changes/{_ARCHIVE_DIR}: {m.group(2)} is archived twice "
+                        f"({archived[m.group(2)][1].name} and {folder.name}) — fix: rename or remove one of the two folders"
+                    )
                 archived[m.group(2)] = (m.group(1), folder)
     for id_ in sorted(opened.keys() & archived.keys()):
         errors.append(
@@ -363,7 +371,7 @@ def _stated_size(proposal: str) -> str | None:
 def appetite(repo: Path, epic: dict, found: Changes) -> tuple[str | None, list[str]]:
     """D-4: the size the proposal's `## Appetite` states, else the yaml's, else none."""
     id_ = epic["id"]
-    folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+    folder = _folder(id_, found)
     size = _stated_size("\n".join(_lines(folder / "proposal.md"))) if folder is not None else None
     yaml_size = epic.get("appetite")
     if size and yaml_size:
@@ -403,7 +411,7 @@ def starts_after_errors(repo: Path, doc, found: Changes) -> list[str]:
     errors = []
     for epic in _epics(doc):
         id_ = epic["id"]
-        folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+        folder = _folder(id_, found)
         if folder is None:
             continue
         copied = starts_after_line("\n".join(_lines(folder / "proposal.md")))
@@ -510,6 +518,7 @@ def _epic_row(
         wave=wave,
         appetite=appetite(repo, epic, found)[0],
         position=pos.label,
+        note=pos.note,
         href=_href(id_, found),
         after=list(epic["starts_after"]),
         chips=chips,

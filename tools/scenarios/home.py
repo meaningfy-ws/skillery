@@ -19,7 +19,7 @@ from tools.trigger_run import scratch_env
 PREFIX = "skillery-scenario-"
 MARKETPLACE = "meaningfy-skillery"
 CREDENTIALS = ".credentials.json"
-_NAME = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._-]*$")
+_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
 Run = Callable[[list, Path, dict], None]
 
@@ -77,12 +77,16 @@ def make_home(repo: Path, tmp_root: Path | None = None) -> Path:
     if _inside(root, repo):
         raise HomeError("the temporary folder resolves inside the repository")
     home = Path(tempfile.mkdtemp(prefix=PREFIX, dir=root.resolve())).resolve()
-    (home / ".claude").mkdir(mode=0o700)
+    try:
+        (home / ".claude").mkdir(mode=0o700)
+    except OSError:
+        shutil.rmtree(home, ignore_errors=True)
+        raise
     return home
 
 
-def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) -> Path:
-    """Copy the owner's login into the home; refuse a missing, unreadable or expired one."""
+def check_login(login: Path, repo: Path, now: float | None = None) -> None:
+    """Refuse a missing, unreadable or expired login."""
     login = Path(login)
     if _inside(login, repo):
         raise HomeError("the login path resolves inside the repository")
@@ -96,6 +100,11 @@ def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) ->
         raise LoginExpired("the login has no valid expiry: log in with `claude` again") from None
     if expires / 1000 <= (time.time() if now is None else now):
         raise LoginExpired("the login has expired: log in with `claude` again")
+
+
+def copy_login(login: Path, home: Path, repo: Path, now: float | None = None) -> Path:
+    """Copy the owner's login into the home, once `check_login` accepts it."""
+    check_login(login, repo, now)
     dest = home / ".claude" / CREDENTIALS
     dest.touch(mode=0o600)
     shutil.copyfile(login, dest)
@@ -115,7 +124,7 @@ def write_settings(home: Path) -> Path:
 def install_bundles(home: Path, repo: Path, bundles: Sequence[str], run: Run) -> None:
     """Install the bundles from the working tree into the scratch config."""
     for b in bundles:
-        if not _NAME.match(b):
+        if not _NAME.fullmatch(b):
             raise HomeError(f"not a bundle name: {b!r}")
     env = scratch_env(str(home))
     run(["claude", "plugin", "marketplace", "add", str(Path(repo).resolve())], home, env)
@@ -226,7 +235,7 @@ def keep(home: Path, dest: Path, tokens: str | Sequence[str]) -> Path | None:
         if _holds_token(dest, needles):
             _destroy(dest)
             return None
-    except OSError as exc:
+    except Exception as exc:  # an unscanned copy never stays, whatever failed
         _destroy(dest)
         raise HomeError(f"the keep step failed ({type(exc).__name__})") from None
     return dest

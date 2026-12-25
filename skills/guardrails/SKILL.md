@@ -115,7 +115,8 @@ already exists; this skill is the map.
     reader's brief and its report.
   - **R2.** Every activity has a proponent and a fresh opponent. A report steers the next step; it
     is not proof. When a coherent unit is complete, a fresh subagent that did not do it attacks it
-    once, cold, against stated criteria. In an EPIC's delivery it is the verifier of each stage, per `epic-delivery`.
+    once, cold, against stated criteria, and the proponent revises. In an EPIC's delivery it is
+    the verifier of each stage from MEDIUM up, and the single review pass below that, per `epic-delivery`.
     Count progress from the work itself, never from a status file, and question a report with short
     closed questions ("did the run produce output?").
 - **Enforced by:** `assets/requirements.yaml` (R2), the binding's one-line mandate (read every session), each agent's `## Report`
