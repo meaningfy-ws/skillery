@@ -1,6 +1,6 @@
 """The id grammar of a change (`DEC-`, `D-`, `RISK-`, `INV-`) and the forms that define an id.
 
-One owner for `plan_lint` and `migration_facts` (lean-shaping-planning D-3, D-14). A form defines an id
+One owner of the grammar, read by `plan_lint` (lean-shaping-planning D-3, D-14). A form defines an id
 when it is a heading whose text starts with the id, a bold run that starts with the id (an `<a id=..></a>`
 anchor before it is only text), a table first cell, or the id field of a log line.
 """
