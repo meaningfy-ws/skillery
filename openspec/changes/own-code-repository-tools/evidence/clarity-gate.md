@@ -47,3 +47,43 @@ is a rename in place with an alias (D-5). (3) D-10, task 9.2 and the manual scen
 row, for `tools/config_resolver.py`. (4) No file of the PLAN still names `exceptions.py` as a file to
 create. Nothing was added, so no new input, state or order of events arises. Not checked: whether a
 class whose `N818` rename is blocked by a printed name exists; D-5 already keeps such a file listed.
+
+## The PLAN derived again after the re-shape of 2026-12-25
+
+run 5, 2026-12-25, 8.0/10, fail
+run 6, 2026-12-25, gap check of 8.0/10: 8 of 8 gaps closed, pass
+
+Runs 1 to 4 scored the PLAN of three outcomes. The owner's re-shape (the type check built here,
+the tests and the scenario count split off) made a new PLAN, so it was attacked again by
+`plan-attacker` and scored again: run 5 by the named agent `gate-runner`, as an independent reader,
+not inline. It scored actionability 7.5, specificity 8.5, consistency 7.0, structure 9.0,
+disambiguation 7.5, reference clarity 9.0. The gap check, run 6, was inline, by the planner. The
+gaps and how each was closed:
+
+1. Task 1.7 compared the type settings with the stage's base, where the file does not exist. In
+   stage 1 it compares with the commit of task 1.2.
+2. D-7 had two rules for a shared helper, and four helpers and one constant had no task. D-7 has
+   one rule (shared by two new modules: to `reading.py`), task 5.2 names the five and searches for
+   others, and a new check module imports from `reading.py` only.
+3. `optional` was defined with two arguments and called with one. Its default is `None`, and task
+   4.5 holds the present expression.
+4. Task 1.1 forbade an edit it ordered. It writes the baseline, and the log only when it stops; a
+   line that lifts the guard is a failed A-2; the lead searches and rewords before each pull request.
+5. Acceptance lines passed with no work. The move tasks check the module of each moved function
+   (`MOVED`); the page tasks name what the page must hold or list each line read.
+6. The test files did not follow D-4's naming, task 1.6 left one module out, and tasks wrote a
+   report they did not list. D-4 names the file the task names; 1.6's file covers both tools; what
+   stays unchanged is reported to the lead, who writes the comparison report.
+7. The five confirm tasks had four files. The two list files come beside every task that removes
+   an entry, the stage's last task included; put to the owner in the closing round, Q12.
+8. The accepted invariant "no new runtime dependency" had no row, and the logged reason was wrong.
+   INV-6 holds it for this EPIC's changes by the lead's reading of the added imports per stage; the
+   log line is corrected. No lasting test, as the no-go allows one new check.
+
+Also changed on the reader's remarks: INV-5's home is the service; a task stops when more than
+three callers' files would join it (D-5).
+
+Not checked by the gap check: no command of the PLAN was run but mypy with D-11's settings and a
+trial list (32 sections, no error on the 50 files); the guard was read, not run; the shared helpers
+of gap 2 were confirmed by a search for their definitions, not for every user; the gap check is
+the planner's own reading, not a second independent run.

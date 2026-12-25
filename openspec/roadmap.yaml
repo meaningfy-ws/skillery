@@ -149,7 +149,7 @@ initiatives:
         starts_after: [own-code-gate]
         appetite: SMALL
       - id: own-code-repository-tools
-        summary: "`tools/` and the test files leave the gate's lists, area by area, behaviour unchanged (issue 691, first half); `lint.py` split into its checks; the feature scenarios counted by kind for the BDD decision."
+        summary: "`tools/` leaves the gate's Ruff list and a new type list, area by area, behaviour unchanged (issue 691, first half); the type check of `tools/` is built here (`own-code-gate` DEC-2); `lint.py` split into its checks."
         starts_after: [own-code-architecture]
       - id: own-code-shipped-scripts
         summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."

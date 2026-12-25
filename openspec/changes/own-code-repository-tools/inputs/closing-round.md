@@ -69,3 +69,78 @@ Capabilities" now names `lint-contract` (one added requirement), where it said "
 
 - **A (recommended)** Accept as logged in `evidence/decisions-log.md`.
 - **B** Ask for a shorter PLAN: the tasks of a stage are then merged and name fewer files.
+
+# Round 2, after the re-shape of 2026-12-25: OPEN, not answered
+
+The owner decided on 2026-12-25 that the type check is built here for `tools/` only, that the test
+files and the scenario count are two other EPICs, and that an independent reader gates the PLAN.
+The answers of round 1 stand where the PLAN did not change. What no longer applies in round 1: in
+Q1 the 83 reads of the tests and `tools/exceptions.py`; in Q2 the test tasks (the list files beside
+a task stand); in Q3 the data files under `tests/`; in Q5 RISK-5. The import-set test (old task
+1.2) is cut, as the decision allowed. Below are only the new or changed questions.
+
+## Q7 The form of the type list (D-11)
+
+32 of the 50 files fail strict mypy today (404 errors). The list must let them pass until cleaned.
+
+- **A (recommended)** One section per failing module that names the error codes it fails. A listed
+  module cannot gain an error of another code. Tried: 32 sections, mypy then reports nothing.
+- **B** One section per failing module with `ignore_errors`. Shorter; a listed module can gain any
+  error until it is cleaned.
+- **C** The scaffold's form, sections that relax flags. It cannot silence some codes found here
+  (`union-attr`, `arg-type`), so those files could not be listed at all.
+
+## Q8 A stub package for `yaml` (D-11; an external library)
+
+mypy needs type stubs for `yaml`, which 13 files import. The stubs are a tool of the check, pinned
+in `requirements-quality.txt` beside mypy; `tools/` does not import them and CI installs them only
+for the advisory step.
+
+- **A (recommended)** Pin `mypy==1.20.2` (the scaffold's pin) and `types-PyYAML==6.0.12.20261223`.
+- **B** No stub package: `yaml` is ignored, and every value read from YAML is untyped. One pin less;
+  the check sees less.
+
+## Q9 `Starts after:` (the owner's field; `own-code-gate` DEC-6 sets the order)
+
+The line reads "`own-code-architecture` archived". The review of the four EPICs found that the
+files of this EPIC need only `own-code-gate` (the target, the Ruff list, the guard) and one
+component row of the architecture records. The PLAN is written on the present value.
+
+- **A (recommended)** Change it to "`own-code-gate` archived". This EPIC can then run beside
+  `own-code-architecture`. Changes: the line, the roadmap row, and D-10 (the row for
+  `tools/config_resolver.py` is added by whichever of the two EPICs is delivered second).
+- **B** Keep it. Nothing changes; this EPIC waits for the architecture records.
+
+## Q10 The size (appetite)
+
+After the split the EPIC is one outcome: `tools/` on the standard, with the type check that keeps
+it there. It is 45 tasks in 6 stages (it was 56 in 9), LARGE at its upper edge, and the three
+files hold 67 KB against the 32.8 KB recommended (60 KB before: fewer tasks, a longer design).
+
+- **A (recommended)** Keep it as one LARGE. The split of `lint.py` (stage 5, 10 tasks) is the one
+  structural change DEC-1 names, and it needs stage 4 done first.
+- **B** Make the split of `lint.py` its own EPIC after this one: 35 tasks here, 10 there, a fifth
+  own-code EPIC on the roadmap.
+
+## Q11 The new risks to accept
+
+RISK-10 the type check slows `make validate` or breaks on a new release (mitigated: exact pins,
+the seconds are measured in task 1.3).
+RISK-11 another pull request that edits a listed module of `tools/` meets the type check from
+stage 1 on (accepted as the purpose of the check).
+RISK-12 a line in another open change that holds a decision id and a settings file's name makes
+the guard pass every list change (this EPIC keeps its own files clean; it cannot hold others).
+
+- **A (recommended)** Accept all three.
+- **B** Name the risk you do not accept, and what you want instead.
+
+## Q12 A caller's file may join a task (D-5)
+
+Typing a function can make mypy fail in a file that calls it. D-5 lets the task fix a clean
+caller in the same commit, or add the new error code to a caller that is still listed. A task can
+so touch more than its three files; with more than three such callers it stops and is split. The
+two list files also come beside the last task of each stage, which removes the entries left.
+
+- **A (recommended)** Accept: the alternative is a red gate between two tasks.
+- **B** Forbid it: the callee then keeps its old signature and stays listed until its callers are
+  cleaned, and the order of the areas has to change.

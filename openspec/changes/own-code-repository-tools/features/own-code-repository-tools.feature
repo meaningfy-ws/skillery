@@ -1,5 +1,5 @@
 Feature: The repository's tools meet the house standard and behave as before
-  Proven by the plan: D-1 to D-9 and INV-1 to INV-4 in design.md.
+  Proven by the plan: D-1 to D-11 and INV-1, INV-2 and INV-5 in design.md.
 
   Scenario: The lint gives the same result after an area is cleaned
     Given the lint's exit code, text and JSON recorded on the stage's base commit
@@ -33,35 +33,45 @@ Feature: The repository's tools meet the house standard and behave as before
     When a module of "tools/repo_lint/checks" is imported before "tools.repo_lint.lint"
     Then the import succeeds
 
-  Scenario: No test is lost when assertions are split
-    Given the count of asserted clauses and of test functions per test file before the fix
-    When the composite assertions are split
-    Then no file has fewer asserted clauses, each has the same test functions, and no test is newly skipped
-
   Scenario: A check's message is pinned before its function is cleaned
     Given a check function of the lint that carries a finding
     When its file is to be cleaned
     Then a test asserts its whole list of messages on a tree where it fires
-
-  Scenario: A data file under tests is not edited
-    Given a fixture file whose findings a test expects by line
-    When the test stages run
-    Then the file is unchanged and stays listed with its reason
 
   Scenario: A line without a test gets one first
     Given a line with a finding that no test runs
     When its file is to be cleaned
     Then a test of its present behaviour is committed before the line changes
 
-  Scenario: A new dependency is refused
-    Given the import-set test
-    When a file under "tools" imports a package outside the standard library and the three allowed ones
-    Then the test fails and names the file and the package
-
   Scenario: An environment variable is missing
     Given a tool that needed a variable before
     When the variable is not set
     Then the tool fails with the same error as before
+
+  Scenario: A type error in an unlisted module fails the gate
+    Given a module under "tools" with no section in "mypy.ini"
+    When a function without annotations is added to it
+    Then "make check-own-code" fails and names the file, the line and "no-untyped-def"
+
+  Scenario: A listed module cannot gain an error of another code
+    Given a module under "tools" listed for "type-arg" only
+    When a function without annotations is added to it
+    Then "make check-own-code" fails and names "no-untyped-def"
+
+  Scenario: The type list names a module that is gone
+    Given a section of "mypy.ini" for a module of "tools" whose file was deleted
+    When the settings test runs
+    Then it fails and names the section
+
+  Scenario: The tests are not type-checked
+    Given a test file with a type error
+    When "make check-own-code" runs
+    Then the type check does not report the file
+
+  Scenario: A removed list entry needs its decision line
+    Given a cleaned file whose entry is removed from "ruff.toml" or "mypy.ini"
+    When no commit message and no open change holds a line with a decision id and the file's name
+    Then the gate's guard fails and names the settings file
 
   Scenario: A cleaned file stays clean
     Given a file under "tools" that left both lists
@@ -69,14 +79,9 @@ Feature: The repository's tools meet the house standard and behave as before
     Then "make validate" fails and names the file, the line and the rule
 
   Scenario: An assumption fails at the start of delivery
-    Given the baseline task finds a debt entry that names a folder
+    Given the baseline task finds a Ruff key for "tools" that names a folder
     When the builder checks the assumptions
     Then delivery stops before any code task and the plan goes back to the planner
-
-  Scenario: The sorting table adds up
-    Given the sorting table of the feature files
-    When its three columns are summed
-    Then the sum equals the number of scenarios counted in the files
 
   @manual
   Scenario: The owner reads the comparison of the split
@@ -87,21 +92,10 @@ Feature: The repository's tools meet the house standard and behave as before
   Scenario: A new file directly under tools gets a draft component row
     Given the present component rows of "own-code-architecture"
     When a task creates "tools/config_resolver.py"
-    Then one draft row beside C-26 names the file and row C-26 is unchanged
-
-  Scenario: A test file leaves the Ruff list and stays on the type list
-    Given a test file with a Ruff entry and a mypy section
-    When its Ruff findings are fixed
-    Then its Ruff entry is deleted and its mypy section is unchanged
+    Then one new draft row names the file alone and row C-26 is unchanged
 
   @manual
-  Scenario: The owner reads the component row back
+  Scenario: The owner reads the new component row
     Given the draft row named in the close
-    When the owner reads it back
-    Then it is planned, and the flip runs once the change is archived
-
-  @manual
-  Scenario: The owner decides on executable scenarios
-    Given the sorting table and the planner's recommendation
-    When the owner reads the number of scenarios about code
-    Then the owner says whether they become executable in a new EPIC
+    When the owner reads it
+    Then it is present, with the reader and the date of the reading
