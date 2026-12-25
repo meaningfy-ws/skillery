@@ -48,3 +48,9 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a product with an empty package, a start command and an HTTP server without a specification
     When a change plans the architecture records
     Then it plans a row for every module and for every HTTP server that has none
+
+  # Proved by: tests/test_head_to_tail_text.py::test_the_records_rule_points_to_the_rows_a_change_plans
+  Scenario: the records rule points to the rows a change plans
+    Given a change that adds a module or a server
+    When the rule for the architecture records is read
+    Then it points to the rows the change plans

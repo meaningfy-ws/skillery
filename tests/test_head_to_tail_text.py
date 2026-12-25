@@ -10,6 +10,7 @@ PAGE_TEMPLATE = (
     "skills/project-setup/assets/templates/architecture/modules/architecture/pages/index.adoc"
 )
 SHAPING = "skills/epic-planning/SKILL.md"
+ARCHITECTURE = "skills/architecture/SKILL.md"
 
 
 def _collapsed(path):
@@ -99,3 +100,13 @@ def test_every_module_and_http_server_has_a_row():
         "`package`); `contracts.csv`, one per HTTP server (no specification: `file` empty, "
         "`guarded_by` still due)."
     ) in text
+
+
+def test_the_records_rule_points_to_the_rows_a_change_plans():
+    lines = (ROOT / ARCHITECTURE).read_text(encoding="utf-8").splitlines()
+    records = next(line for line in lines if line.startswith("**Records.**"))
+
+    assert (
+        "Read `references/architecture-index-page.md` when adding a module or server: it adds the "
+        "*Rows* rule."
+    ) in records
