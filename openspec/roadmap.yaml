@@ -145,9 +145,8 @@ initiatives:
         summary: "The scaffold's Ruff and formatter checks run on skillery's own Python in `make validate`, with a guarded list of the files still to clean."
         starts_after: []
       - id: own-code-architecture
-        summary: "Architecture as docs for skillery's tools and scripts: records of what each is and who runs it, beside the nine bundles. Not shaped."
-        starts_after: [own-code-gate]
-        appetite: SMALL
+        summary: "Architecture as docs for skillery's code: one component row per area with who runs it, the context and container views, and a test that every product Python file has a row."
+        starts_after: []
       - id: own-code-repository-tools
         summary: "`tools/` and the tests refactored to the standard, area by area, behaviour unchanged (issue 691, first half); the type check on our own code starts here (`own-code-gate` DEC-2); the feature files sorted into code scenarios and agent scenarios, then the BDD decision. Not shaped."
         starts_after: [own-code-architecture]
