@@ -26,7 +26,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
   Steps: as 1.3, for every other file; then run CHECK-2.
   Reuses: `EV/scenarios.tsv` of 1.3.
   Keep: as 1.3. Done when: CHECK-1 prints nothing and CHECK-2 prints only the three classes.
-- [ ] 1.5 Tally the table · D-3 · DEC-1 · small 0
+- [x] 1.5 Tally the table · D-3 · DEC-1 · small 0
   Files: `EV/feature-sorting.md`
   Steps: 1. Add the rule of D-2 with its examples. 2. Add the table from ROWS and TOTAL. 3. Run CHECK-3 and compare TOTAL's last number with COUNT's number of lines.
   Reuses: `EV/scenarios.tsv`.
