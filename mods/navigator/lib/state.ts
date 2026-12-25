@@ -37,8 +37,6 @@ export const EMPTY: NavState = {
   gatesByChange: {},
   warnings: [],
   accepted: [],
-  planTruncated: false,
-  planAdded: null,
   smallAdded: null,
   thresholds: null,
   parentModel: '',
@@ -85,7 +83,7 @@ export type Signal =
   | { kind: 'Compacted'; id: string; trigger: string }
   | { kind: 'SetMode'; id: string; mode: 'loose' | 'strict' }
   | { kind: 'Accepted'; id: string; keys: string[] }
-  | { kind: 'PlanRead'; id: string; warnings: Warning[]; truncated: boolean; added: number; smallAdded: number | null }
+  | { kind: 'PlanRead'; id: string; warnings: Warning[]; smallAdded: number | null }
   | { kind: 'RootFollowed'; id: string; root: Root }
   | { kind: 'AgentRooted'; id: string; agentId: string; root: string }
   | { kind: 'SkillCallStarted'; id: string; toolUseId: string; name: string; agentId: string | null; at: number }
@@ -101,7 +99,7 @@ const kindOf = (v: unknown) => (v === null ? 'null' : Array.isArray(v) ? 'array'
 /** What a field that defaults to null holds otherwise; `thresholds` is unparsed, so anything. */
 const NULLABLE: Record<string, string | undefined> = { change: 'object', root: 'object', lastChangeId: 'string',
   workflow: 'string', variant: 'string', phase: 'string', signalPhase: 'string', usd: 'number',
-  planAdded: 'number', smallAdded: 'number', mark: 'object' }
+  smallAdded: 'number', mark: 'object' }
 
 const isObject = (v: unknown): v is Record<string, unknown> => kindOf(v) === 'object'
 const strings = (v: unknown): string[] => (Array.isArray(v) ? v.filter(x => typeof x === 'string') : [])
@@ -164,8 +162,7 @@ function apply(state: NavState, s: Signal): NavState {
       // A hand-off needs an old change to leave: the first read of a session only sets lastChangeId (D-8).
       const left = state.lastChangeId !== null && s.change?.id !== state.lastChangeId
       const read = { ...(left ? handOff(state, state.lastChangeId!) : state), change: s.change, openChanges: s.openChanges,
-        lastChangeId: s.change?.id ?? null, planAdded: switched ? null : state.planAdded,
-        smallAdded: switched ? null : state.smallAdded }
+        lastChangeId: s.change?.id ?? null, smallAdded: switched ? null : state.smallAdded }
       // Returning to a change the session left restores its passed gates (#207); they judge the design they were read against.
       const kept = s.change && switched ? read.gatesByChange[s.change.id] : undefined
       const restored = kept ? withoutKept(read, s.change!.id, kept.gates) : read
@@ -278,7 +275,7 @@ function apply(state: NavState, s: Signal): NavState {
     case 'Compacted':
       return state // lean() keeps these (lib/lean.ts)
     case 'PlanRead': // each read replaces the last, so fixed drift disappears
-      return { ...state, planTruncated: s.truncated, planAdded: s.added, smallAdded: s.smallAdded,
+      return { ...state, smallAdded: s.smallAdded,
         warnings: [...state.warnings.filter(w => !w.key.startsWith('plan:')), ...s.warnings] }
     case 'AcceptedRead': // the change's deviations.md, read each main turn: a change switch takes its own
       return { ...state, accepted: s.keys }

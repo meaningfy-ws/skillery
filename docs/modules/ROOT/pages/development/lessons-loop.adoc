@@ -20,7 +20,7 @@ other catalogue change.
 
 * Engagement-local: `+changes/<id>/inputs/lessons.md+` (preserved, never groomed).
 * Cross-engagement themes that recur graduate into a skill edit or a new skill
-(following xref:development/creating-skills.adoc[`+../spec/CREATING_SKILLS.md+`]).
+(following xref:development/creating-skills.adoc[`creating-skills.adoc`]).
 
 == Running the loop on ourselves
 

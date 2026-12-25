@@ -70,6 +70,13 @@ def test_an_empty_no_gos_section_fails_only_that_check(tmp_path):
     assert run(tmp_path)[1]["score"] == "0.75"
 
 
+def test_two_proposals_score_zero_whichever_name_sorts_first(tmp_path):
+    """The run writes one EPIC; a second one is not hidden behind the first (issue 571)."""
+    write_proposal(tmp_path, GOOD)
+    write_proposal(tmp_path, "# Another\n", change="zz-another")
+    assert run(tmp_path) == (0, {"score": "0.00", "decisions": "0"})
+
+
 def test_the_prompt_names_the_seed_where_the_input_is_copied():
     import yaml
     prompt = yaml.safe_load((SCORE.parent / "scenario.yaml").read_text())["prompt"]

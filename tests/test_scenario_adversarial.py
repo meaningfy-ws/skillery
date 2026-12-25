@@ -13,7 +13,7 @@ from tools.scenarios import baseline as B
 from tools.scenarios import compare as C
 from tools.scenarios import record, run, session
 from tools.scenarios import upload as U
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 from tools.scenarios.run import Deps
 
 TOKEN, REFRESH = "sk-ant-oat-FAKE-ACCESS", "sk-ant-ort-FAKE-REFRESH"

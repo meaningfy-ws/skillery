@@ -20,7 +20,7 @@ Every artifact is exactly one of these, and that decides its home:
 | Harness
 | Isolated context
 | `agents/`
-| Thin wrapper — see xref:development/agent-template.adoc[`agent-template.md`]; a named agent is a worker (xref:development/agent-template.adoc#workers[§ _Workers_])
+| Thin wrapper — see xref:development/agent-template.adoc[`agent-template.adoc`]; a named agent is a worker (xref:development/agent-template.adoc#workers[§ _Workers_])
 
 | *Doc*
 | Humans
@@ -44,7 +44,7 @@ Every artifact is exactly one of these, and that decides its home:
 | Tools, in a project's `make` targets and in skillery's tests
 | Run by `make`, never loaded
 | `quality/`
-| An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check's message cites it — see xref:development/quality.adoc[`quality.md`]
+| An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check's message cites it — see xref:development/quality.adoc[`quality.adoc`]
 |===
 
 Authoring governance (`docs/modules/ROOT/pages/development/`, incl. `docs/modules/ROOT/examples/skill-template.md`) and distribution
@@ -52,7 +52,7 @@ Authoring governance (`docs/modules/ROOT/pages/development/`, incl. `docs/module
 spec *spine* (`docs/development/` + `openspec/`) is projected into project repos by the
 `project-setup` skill. Each non-core bundle declares `meaningfy-core` and the bundles it `requires`
 in its rendered manifest, so installing it installs them (spec `catalogue-governance`; the
-workflow reach rule is in xref:development/workflows.adoc#workflow-files[`workflows.md`]).
+workflow reach rule is in xref:development/workflows.adoc#workflow-files[`workflows.adoc`]).
 
 == Placement rules
 
@@ -64,7 +64,7 @@ xref:development/index.adoc#2-principles[principle 4 of the development method].
 needs a declared runtime type, or needs a model pin or a tool denial that must hold
 (a tool restriction holds as a denial, `disallowedTools`). Refusals a tool
 restriction can enforce are enforced, not written — see
-xref:development/agent-template.adoc#deterministic-before-prose[`agent-template.md`].
+xref:development/agent-template.adoc#deterministic-before-prose[`agent-template.adoc`].
 . *A doc narrates and points.* Single source of _authority_ + marked derivations (e.g. a human
 "coding prompt" document whose operational twin is a skill — say which is operational).
 . *A binding routes and mandates.* It is thin and always-on; it never restates the standard.
@@ -73,15 +73,15 @@ number or a list it needs is a data file in the owning skill's `assets/`, which 
 . *A requirement has an id in the catalogue.* The meta principle, R1, R2 and the skill, bundle,
 core, system, check and linter requirements are listed once, with their ids, in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/guardrails/assets/requirements.yaml[`requirements.yaml`]; a doc or a check cites
-the id and never restates the rule (xref:development/token-economy.adoc[`token-economy.md`]).
+the id and never restates the rule (xref:development/token-economy.adoc[`token-economy.adoc`]).
 
 == Agents
 
-The agent authoring standard is xref:development/agent-template.adoc[`agent-template.md`], checked by
+The agent authoring standard is xref:development/agent-template.adoc[`agent-template.adoc`], checked by
 `+agent_conformance+` in `+tools/repo_lint+`. The model, effort, role and tool ceiling of each agent
 come from the role inventory (`skills/guardrails/assets/role-inventory.json`), checked by
 `+role_inventory+`; `make skill-inventory` renders the activity table and
-xref:development/agent-roles.adoc[`agent-roles.md`] from it.
+xref:development/agent-roles.adoc[`agent-roles.adoc`] from it.
 
 == Validation as guardrail
 
@@ -89,7 +89,7 @@ A repo this method produces validates itself (see `+tools/repo_lint+`). The chec
 `+ALL_CHECKS+` list in `+tools/repo_lint/lint.py+`: among them `bundles.yaml`↔dirs consistency,
 strict-YAML frontmatter with `name`==dir, declared facets, no broken navigational links, skill
 size, rendered bundle files in sync with `bundles.yaml` (`+bundle_gates+`), agents conforming to
-xref:development/agent-template.adoc[`agent-template.md`] (`+agent_conformance+`) and a complete documentation
+xref:development/agent-template.adoc[`agent-template.adoc`] (`+agent_conformance+`) and a complete documentation
 register (`+doc_register_complete+`). Run it in CI. The validator is the reusable guardrail — adopt it alongside this spec.
 
 === Adding a check

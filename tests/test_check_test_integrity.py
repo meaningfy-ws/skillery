@@ -1157,6 +1157,11 @@ RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; t
     "CHECKS = test\n\n.PHONY: test\ntest:\n",
     RECIPE.replace("-q", "-q || true"),
     RECIPE.replace("-q", "-q; exit 0"),
+    RECIPE.replace("-q", "-q || echo failed"),
+    RECIPE.replace("-q", '-q || printf "failed; go on\\n" >&2'),
+    RECIPE.replace("-q", "-q; echo done"),
+    RECIPE.replace("-q", "-q || /bin/true"),
+    RECIPE.replace("-q", "-q; /usr/bin/true"),
     RECIPE.replace("@ ruff", "-@ ruff"),
     RECIPE + "\ntest:\n\t:\n",
     "CHECKS = test\ntest: unit\nunit:\n\t:\n",
@@ -1164,7 +1169,8 @@ RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; t
     RECIPE.replace("@ ruff", "-@ ruff") + "\tpython -m compileall src\n",
     RECIPE.replace("-q", "-q -x || true") + "\tpython -m compileall src\n",
     RECIPE.replace("\t@ pytest \\\n\t  -q", "\t-uv run --frozen pytest -q") + "\tpython -m compileall src\n",
-], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "dash", "second-rule", "idle-split",
+], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "or-echo", "or-printf", "then-echo", "or-bin-true",
+        "usr-bin-true", "dash", "second-rule", "idle-split",
         "or-true-beside-a-new-command", "dash-beside-a-new-command", "edited-and-or-true", "edited-and-dash"])
 def test_a_neutered_recipe_is_found(tmp_path, new):
     assert edit(tmp_path, "Makefile", RECIPE, new) == ["gate neutered: test"]
@@ -1183,7 +1189,11 @@ def test_one_ignored_copy_of_a_repeated_command_is_found(tmp_path):
     "CHECKS = test\ninclude test.mk\n",
     "CHECKS = test\ntest: unit e2e\nunit:\n\tpytest unit\ne2e:\n\tpytest e2e\n",
     RECIPE.replace("\t@ pytest", "\t-rm -f .coverage\n\trm -r .cache || true\n\t@ pytest"),
-], ids=["shorter", "edited", "no-gate", "included", "split", "cleanup"])
+    RECIPE.replace("-q", "-q || (echo failed; exit 1)"),
+    RECIPE.replace("-q", "-q || { echo failed; exit 1; }"),
+    RECIPE.replace("-q", "-q && echo passed"),
+], ids=["shorter", "edited", "no-gate", "included", "split", "cleanup", "echo-then-exit", "echo-then-exit-in-braces",
+        "echo-on-success"])
 def test_an_edited_recipe_that_can_still_fail_is_clean(tmp_path, new):
     assert edit(tmp_path, "Makefile", RECIPE, new) == []
 

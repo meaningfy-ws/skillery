@@ -1,22 +1,22 @@
 = Work Shaper: playbook
 
 ____
-Role definition, mandate, and RACI cells: xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+Role definition, mandate, and RACI cells: xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 ____
 
 ____
 Your place in the agent team: you are the developer in a shaping session; you work through the
 lead and the planner. See
-xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.md`] and
-xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.md`].
+xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.adoc`] and
+xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.adoc`].
 ____
 
 Seeded from the Employee Handbook's _Project Owner: the Work Shaper_ mandate, adapted to today's
 way of working. You own and steer the `epic-planning` skill (and the `epic-planner` lead
 you start as your shaping session), governing and checking rather than hand-writing every artifact. See
-xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 
-See xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`]'s Work Shaper block for this role's
+See xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`]'s Work Shaper block for this role's
 position on the Architect–Builder spectrum (not restated here). It is also this repo's explicit
 *bridge role*: it consults with the Solution Architect and coordinates with Sales/Presales at
 its boundary, but the activity itself (turning a decided scope into a shaped, buildable bet) is
@@ -31,21 +31,21 @@ delivery once you mark the plan's pull request ready.
 * *Epic shaping*: you are accountable (`A/R`) for the Work Breakdown Structure, the project
 roadmap, the Epic Pitch (Shape-Up), the risk list, and the ongoing mapping of discovered work into
 stories with the Builder. See
-xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 * *Shape the Epic / Derive the PLAN*: the steps inside the build loop where your
 artifacts (`proposal.md`, `design.md` + `tasks.md`) are authored. See
-xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.adoc`].
 
 The artifact you produce differs by plane (an Epic pitch for a software build, an ontology/model
 project, or a training engagement), same role, different plane. See
-xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 
 == Skills you invoke
 
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]: the skill this role owns and steers;
 drives Epic/PLAN authoring.
 
-Full list: xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+Full list: xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 
 == Handed to you by
 
@@ -54,19 +54,19 @@ direct-to-build's own elicitation, hand you the decided scope to shape into a be
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../../ai-sales/engagement-lifecycle.md`].
 * The *Solution Architect* consults (`C`) during Epic shaping (documented collaboration, not
 a conflation). See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 
 == You hand off to
 
 * The shaped Epic (PLAN) hands off to the *Solution Builder* for the build loop, once the clarity
 gate is passed. See
-xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.adoc`].
 * You remain present through delivery to oversee the shape (is this still the bet made, is the
 appetite intact), but the delivery-close accountability itself belongs to the *Solution Shipper*.
-See xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.md`].
+See xref:practice/roles-and-raci.adoc#work-shaper[`roles-and-raci.adoc`].
 
 == Your done
 
 The Epic is shaped and ready to build when its PLAN (`design.md` + `tasks.md`) passes the clarity
 gate at ≥9/10. See
-xref:practice/ai-coding/dod-quality-gates.adoc#the-build-tier-gate-set[`dod-quality-gates.md`].
+xref:practice/ai-coding/dod-quality-gates.adoc#the-build-tier-gate-set[`dod-quality-gates.adoc`].

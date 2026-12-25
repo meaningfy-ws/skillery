@@ -38,7 +38,7 @@ another location.
 
 == Interactive sessions: devops-engineer
 
-. Install the bundle: xref:environment/setup.adoc[`setup.md`], Step 3.
+. Install the bundle: xref:environment/setup.adoc[`setup.adoc`], Step 3.
 . Unlock your Vaultwarden session in the terminal you start the agent from (`bw unlock`, then export
 the session as `bw` tells you). The agent uses *your* session: it pipes each credential from
 `bw` straight into the command that needs it, and never prints, stores, commits or reports a

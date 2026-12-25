@@ -12,6 +12,8 @@ Classes are matched by name, so two implementations of one port may not share a 
 Each exception a port's abstract method names under a Google-style `Raises:` section (`Name:` or
 `Name, Other:` on an indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
 it inherits.
+Known limits: a `Raises:` line with prose before the colon is not read; a test base imported from
+outside TESTS is taken for a class of the same name in it.
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
 
@@ -54,8 +56,8 @@ from pathlib import Path
 
 DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 RAISES_AND = r"\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+"  # between two names of one entry
-RAISES_ENTRY = re.compile(  # a further name has a capital, so prose such as `or subclass` is none
-    rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:\w+\.)*[A-Z]\w*)*)\s*:")
+RAISES_ENTRY = re.compile(  # a further name has a capital or a dot, so prose such as `or subclass` is none
+    rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:(?:\w+\.)+\w+|[A-Z]\w*))*)\s*:")
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"

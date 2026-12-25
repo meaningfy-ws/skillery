@@ -18,7 +18,7 @@ deliverable in its own right, not an afterthought squeezed into the last week of
 == What's included
 
 *No skill in this catalogue owns training and capability-building work.* The activity is named
-twice in xref:practice/roles-and-raci.adoc[`roles-and-raci.md`]'s RACI matrix: as `CBLC-lite`
+twice in xref:practice/roles-and-raci.adoc[`roles-and-raci.adoc`]'s RACI matrix: as `CBLC-lite`
 (Capacity-Building Life Cycle, run inside an existing software contract; accountable: Solution
 Builder) and `CBLC-standalone` (a dedicated, stand-alone training engagement; accountable: Solution
 Shipper). Neither row cites an owning skill, and a search of every skill under `skills/` for

@@ -253,7 +253,8 @@ def test_link_to_a_file_of_this_repository_on_github(tmp_path, path, ok):
         f"README.md -> {target}", *[f"{_PAGES}/a.adoc -> {target}"] * 2])
 
 
-@pytest.mark.parametrize("sentence", ["See {}.", "{}, then", "<{}>", "*{}*", "{}#part.", "\"{}\"", "{}<path>"])
+@pytest.mark.parametrize("sentence", ["See {}.", "{}, then", "<{}>", "*{}*", "{}#part.", "\"{}\"", "{}<path>", "_{}_",
+                                      "|{}|next", "_{}#part_"])
 def test_repository_address_in_a_sentence_ends_before_its_punctuation(tmp_path, sentence):
     _page(tmp_path, "docs/a.md", "x\n")
     _page(tmp_path, f"{_PAGES}/a.adoc", sentence.format(f"{_REPO_URL}/blob/develop/docs/a.md") + "\n")

@@ -7,7 +7,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from tools.scenarios import baseline, layout, record
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 
 @dataclass(frozen=True)
