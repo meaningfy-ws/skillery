@@ -11,7 +11,7 @@ D-7 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2 to D-4, specs/stage-automation/. Task 3.1 carries D-7.
+Stage 2, task 2.1. Read first: tasks.md §2, design.md D-2, D-3, specs/stage-automation/. Task 3.1 carries D-7.
 
 ## Prompt
 On feature/orca-optional-lead: Start on sonnet. Act as the roadmap lead. Deliver stage 2 of openspec/changes/orca-optional-lead from handover.md.
