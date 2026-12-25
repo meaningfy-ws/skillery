@@ -105,7 +105,9 @@ def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
     for text in (_flat("skills/epic-planning/references/plan-shapes.md"), _flat(templates + "tasks.md")):
         assert "Reuses:" in text and "new, because" in text
     assert "an existing implementation or abstraction it missed" in _flat(SKILL)
-    assert "`need:` line" in _flat(CHECKLIST) and "`Reuses:`" in _flat(CHECKLIST)
+    assert "a missing `need:` (`inputs/qa.md`) or `Reuses:` line" in _flat(CHECKLIST)
+    assert "or a missing `need:` or `Reuses:` line" in _flat(SKILL)
+    assert "or a missing `need:` or `Reuses:` line" in _flat("agents/plan-attacker.md")
     brief = _flat("skills/epic-delivery/assets/templates/builder-brief.md")
     assert "**Reuse:**" in brief and "new code only where none fits" in brief
     assert "new code only where none fits" in _flat("agents/implementer.md")

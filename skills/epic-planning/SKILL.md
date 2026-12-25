@@ -99,7 +99,7 @@ never in a file (form: `epic-delivery`).
    kinds, the test rule, the empty and unconfirmed cases and a worked example.
 7. **Attack the PLAN.** Before the gate, try to break it: at LARGE and above the named
    agent `plan-attacker` attacks (`guardrails`, *Subagent dispatch*), at TINY to MEDIUM you attack it
-   inline. Find the input, state or order of events that breaks it, the assumption that sinks it, and an existing implementation or abstraction it missed. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
+   inline. Find the input, state or order of events that breaks it, the assumption that sinks it, and an existing implementation or abstraction it missed, or a missing `need:` or `Reuses:` line. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
    Run `make lint` before gate run 1.
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
    above, inline at TINY to MEDIUM; the gap check always inline; when the developer asks for subagents,

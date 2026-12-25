@@ -7,6 +7,7 @@ status: active
 scope:
   - activity:planning
   - activity:building
+  - activity:code-review
 when: shaping an EPIC, deriving its PLAN, building or reviewing a task
 do: "ask as a senior developer, from the repository itself: is it already implemented, where is it really needed, which existing abstraction can be extended or aligned with, what is the smallest change; record the answers, reuse before new code, and flag a new abstraction or duplicate where an existing one would have served"
 because: the owner asked that the planner and the implementers act as a senior developer before adding anything
