@@ -1,5 +1,7 @@
 = Working with the skillery bot
 
+Orca is optional: the lead also runs from cron, see xref:development/lead-without-orca.adoc[Run the roadmap lead without Orca].
+
 *Audience:* a skillery developer who wants an EPIC delivered by the Orca bot `skillery-lead`.
 Installing the bot: xref:development/orca-bot.adoc[`orca-bot.md`]. A bot for another project:
 xref:development/orca-bot-new-project.adoc[`orca-bot-new-project.md`].
@@ -52,6 +54,10 @@ and 2 is the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/e
 | `+gh pr ready <n>+`
 |===
 
+When the EPIC starts after one that is not archived yet, stop after step 1 and merge that PR yourself:
+the bot does not take a proposal without a plan. Do step 2 once the other EPIC is archived, on a new
+`+feature/<id>+` branch with its own PR.
+
 Step 1 starts in the main checkout and ends with the draft PR:
 
 [,sh]
@@ -77,7 +83,8 @@ EPIC in its `+starts_after+` is archived. No new stage 1 starts while two EPICs 
 tells you, once a day per EPIC; this does not count as a start.
 
 It skips an EPIC that is busy: an open PR names it, its worktree has uncommitted changes or another
-session working in it, or its hand-over note on `develop` holds an open question. It starts nothing
+session working in it, or its hand-over note on `develop` holds an open question or, under
+`+## Held until+`, waits for another change to be archived. It starts nothing
 while the last CI run on `develop` failed, or after three starts that day (UTC).
 
 == When the bot needs you
@@ -101,6 +108,13 @@ The bot posts each session's result in its chat in Orca (bot `skillery-lead`). R
 |===
 
 Everything else it does without asking. Read the merged PRs afterwards.
+
+[#standing-acceptance]
+To accept one EPIC in advance, say so in any session and name it, for example "close `<id>` yourself
+when every criterion passes". The session logs your words in that EPIC's decisions log. The bot then
+accepts only when every criterion of the acceptance report passes, and asks you otherwise, naming the
+criterion that did not pass. If the acceptance report is already waiting for you, that session does
+this at once. Say "off" for that EPIC to withdraw it.
 
 == Working efficiently
 

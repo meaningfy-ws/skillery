@@ -79,7 +79,7 @@ artifacts:
       - proposal
   - id: design
     generates: design.md
-    description: PLAN (design half) — the HOW, algorithm, decisions, anti-patterns
+    description: PLAN (design half) — the HOW, algorithm, decisions, risks
     template: design.md
     instruction: >
       Create the design document — the first half of the PLAN. In Meaningfy the
@@ -94,7 +94,7 @@ artifacts:
 
 
       Fill the template section by section; it opens with Records touched. Each new technical choice is a
-      `### D-n <title>` with its decision, because and so; an invariant's write
+      `### D-n <title>` with its problem, decision, because and so; an invariant's write
       path that cannot break it is `none`; the file holds the current state
       only, with history in `evidence/decisions-log.md`. The skeletons are in
       the epic-planning skill's `references/plan-shapes.md`. Reference the EPIC
@@ -125,8 +125,7 @@ artifacts:
       (short ids, never slug anchors), at most 3 files, steps with the test
       first, what must not change, done when, size.
 
-      - Close with a **Roadmap** checklist (the task ids in execution order) and
-      a one-line **Verification** note.
+      - Close with a one-line **Verification** note.
 
 
       Reference specs for WHAT and design.md for HOW. Each task is verifiable.

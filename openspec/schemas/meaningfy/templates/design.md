@@ -12,26 +12,16 @@
 
 <!-- Current state and constraints. -->
 
-## Goals / Non-Goals
-
-**Goals:**
-
-**Non-Goals:**
-
 ## Decisions
 
-<!-- One entry per new technical choice; tasks cite the id. -->
+<!-- One entry per new technical choice; tasks cite the id. A trap of this change (what not to do,
+     what to do instead) goes in its decision, or in the Keep line of its task. -->
 ### D-1 <title>
-<decision>. Because: <reason>. So: <what the builder does>.
+<problem: what it solves and why it matters>. <decision, alone>. Because: <reason>. So: <what the builder does>.
 
 ## Algorithm / approach
 
 <!-- The shape of the solution, with worked examples. State whether operations are safe to retry. -->
-
-### Anti-patterns
-<!-- One row per trap of this change, naming its risk; fewer rows with a one-line reason. -->
-| Don't | Do instead | Why |
-|---|---|---|
 
 ## Invariants
 
@@ -51,7 +41,7 @@
 
 ## Risks / Trade-offs
 
-<!-- RISK-n: likelihood, impact, mitigation or acceptance. -->
+<!-- RISK-n: likelihood, impact, mitigation or acceptance. Scope traps (rabbit-holes) are risks here. -->
 
 ## Open Questions
 

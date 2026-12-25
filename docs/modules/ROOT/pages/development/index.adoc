@@ -18,7 +18,7 @@ the structural references it routes to are listed in <<8-where-things-live,§8>>
 This folder is the method's one home; it is not a skill, is in no bundle and is never installed:
 xref:development/creating-skills.adoc[`creating-skills.md`] (the authoring guide), xref:development/skill-template.adoc[`skill-template.md`],
 xref:development/agent-template.adoc[`agent-template.md`], xref:development/agent-skills-spec.adoc[`agent-skills-spec.md`],
-xref:development/governance.adoc[`governance.md`], xref:development/catalogue-architecture.adoc[`catalogue-architecture.md`], and how
+xref:development/governance.adoc[`governance.md`], xref:architecture:index.adoc[the architecture page], and how
 this repo runs its own spine, hooks and releases.
 
 '''
@@ -211,7 +211,7 @@ a skill. If you find yourself writing method in an agent, stop and move it.
 variables in the step text, under `tests/features/`. An agent is "in" when its scenarios reference
 the installed skills by name.
 
-Model names are family aliases (`opus`, `sonnet`, `haiku`).
+Model names are family aliases (`fable`, `opus`, `sonnet`, `haiku`).
 
 == 5. Documentation standard — what every skill and agent must carry
 
@@ -308,6 +308,15 @@ output; without them the issue is answered, not fixed.
 `ownership.yaml`; the fix never lands in a second place.
 * *No fix without a probe or a test.* A description change ships with a probe; an agent change
 ships with a scenario.
+* *A fixed behaviour failure leaves a repeatable case.* When a skill or agent
+behaved wrongly in a run, the fix ships a committed case under
+`+tests/evals/<bundle>/<case>/+`: the prompt that failed, with placeholders for client facts, and a
+grader for what should have come out. A person starts it, within an approved spend and never on every
+change, because each run costs money
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/evals/README.md[`tests/evals/README.md`]).
+A later edit of that skill or agent can then be checked against the same prompt.
+Where the failure was a skipped step, the fix also adds a step with a visible output: the skill or
+agent has to state what it did, for example "document read: ...", before it goes on.
 * *Triage weekly, batch small fixes.* Small defects are collected and shipped as one batch EPIC per
 cycle; trigger and docs fixes may go straight to PR.
 * *Close with the release.* An issue is closed by the PR that fixes it and named in the CHANGELOG
@@ -570,6 +579,11 @@ at any depth below it.
 | Setting up a delivery bot for another repository
 | —
 
+| `docs/modules/ROOT/pages/development/lead-without-orca.adoc`
+| hand-written
+| Running the roadmap lead from cron, without Orca: set-up, the allow-list and its limits, checks, switching off
+| —
+
 | `docs/modules/ROOT/pages/development/workflow-engine.adoc`
 | hand-written
 | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools
@@ -705,6 +719,8 @@ A skill or agent change is done when every line below is true. It is the review 
 * [ ] Agent: type declared, dispatch contract present, body holds no method, scenarios in
     `tests/features/`.
 * [ ] Probes: one positive, one near-miss; before/after kept.
+* [ ] A fixed behaviour failure has its committed case and, where a step was skipped, a step
+    with a visible output (<<7-feedback-and-improvement-loop,§7>>).
 * [ ] Exactly one bundle; the six facets of `facets.yaml` declared; `make skill-inventory`; `make bundles` if membership
     or agent frontmatter changed; `make validate` green.
 * [ ] Licence and provenance recorded for vendored or third-party content — per-skill `LICENSE.txt`
@@ -712,10 +728,9 @@ A skill or agent change is done when every line below is true. It is the review 
     commit, licence, date, reviewer) per <<2-principles,principle 4>>.
 * [ ] README row if it is a new entry point; CHANGELOG line in user language; issue referenced.
 * [ ] Fresh install shows the expected skills (release-time).
-* [ ] The iteration contract is stated (principle 13): goal, inputs, done, stop, output and next
-    trigger.
+* [ ] The iteration contract is stated: the six fields of principle 13.
 * [ ] Scenario evidence is attached where `tests/scenarios/` holds a scenario for the change; a
-    model spend to produce it happens only after the owner accepts the lead's proposal (X-12). A
+    model spend to produce it happens only after the owner accepts the lead's proposal (R1). A
     scenario with no baseline is a recorded skip: the decision in the change's `decisions-log.md`
     that cut it (`scenario-runner` D-40), and `affected` keeps listing it.
 * [ ] EPIC: the PLAN passed its clarity gate (no scenario sign-off, R-0033); the trial-run acceptance recorded in `evidence/acceptance.md` before archive (<<3-lifecycle-skills,§3>>).

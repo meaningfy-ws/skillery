@@ -8,6 +8,8 @@ pass:
       type: object
       additionalProperties: false
       required: [name, phases]
+      $defs:
+        override: {type: object}
       properties:
         name: {type: string}
         phases:

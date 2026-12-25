@@ -102,6 +102,39 @@ def test_flip_refuses(tmp_path):
     assert_refused(root, f"{last}: cannot parse")
 
 
+def test_flip_refuses_a_repeated_header_cell(tmp_path):
+    root = project(tmp_path)
+    append(root, "drivers.csv", PLANNED_DR8)
+    table(root, "zz.csv").write_bytes(b"id,status,realised_by,status\nZ-1,draft,add-cache,planned\n")
+    assert_refused(root, "zz.csv: status: repeated header cell")
+
+
+def test_flip_names_the_table_it_cannot_write(tmp_path, monkeypatch, capsys):
+    root = project(tmp_path)
+    append(root, "drivers.csv", PLANNED_DR8)
+    last = table(root, "zz.csv")
+    last.write_bytes(b"id,status,realised_by\nZ-1,planned,add-cache\n")
+    module = load()
+    replace = module.os.replace
+
+    def full_disk(source, target):
+        if Path(target) == last:
+            raise OSError(28, "No space left on device")
+        replace(source, target)
+
+    arguments = ["flip", "add-cache", str(root / EXAMPLES), str(root / CHANGES)]
+    with monkeypatch.context() as patched:
+        patched.setattr(module.os, "replace", full_disk)
+        assert module.main(arguments) == 2
+    out, err = capsys.readouterr()
+    assert out == "drivers.csv: DR-8: planned -> present\n"
+    assert err == f"{last}: cannot write: No space left on device; running it again is safe\n"
+    assert not list((root / EXAMPLES).glob("*.tmp"))
+
+    assert module.main(arguments) == 0
+    assert capsys.readouterr().out == "zz.csv: Z-1: planned -> present\n"
+
+
 def test_flip_skips_a_table_without_the_three_columns(tmp_path):
     root = project(tmp_path)
     table(root, "notes.csv").write_bytes(b"id,status\nN-1,planned\nN-1,planned\n")

@@ -12,6 +12,206 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.4.0] - 2026-12-25
+
+Planning is lighter and asks harder questions first, and the roadmap lead, the agent that delivers your
+EPICs one item at a time, no longer needs Orca. New projects start with working documentation styling
+and with AI attribution off. Many checks of a scaffolded project are stricter or more accurate; an
+existing project gets them only when you follow the steps below.
+
+**Action needed**
+
+No skill, agent or bundle was removed or renamed. Update your bundles as usual, then look for your case.
+
+*Everyone who uses `meaningfy-core` or `meaningfy-building`*
+
+- **The planner now runs on Fable.** The `epic-planner` agent declares the model `fable` instead of
+  `opus`, and so does a planning worker that a lead starts. A session you open yourself keeps the model you
+  open it with, so open planning sessions on Fable. If you have no access to it, use the strongest model
+  you have.
+- **A new hook, `trace-tag`, can edit `~/.claude/settings.json`.** It runs at session start and changes one
+  thing: a `skillery:<version>` tag already present in `CC_LANGFUSE_TRACE_TAGS` is set to the version of
+  `meaningfy-core` installed for your user. It adds no tag. A stale tag in a project's settings or in the
+  shell is only named in the session: correct it there (#361).
+
+*Projects made with `project-setup`*
+
+Updating the plugins changes no file in your project. `make check-setup` compares with the latest
+release, so after this one it lists files that differ. It is a report, not a gate. To bring a project up:
+
+1. **Missing files:** run `scaffold.sh` again with your usual flags and `--skip-existing`. It adds the files
+   you lack and changes none you have. New since 5.3.0 are `.claude/settings.json` (AI attribution off),
+   for a documentation site `css/site-overrides.css` and `partials/head-meta.hbs`, and for a
+   documentation-only project `scripts/quality/check_setup.py`. If you already have a
+   `.claude/settings.json`, add the attribution block by hand if you want it.
+2. **Documentation site:** move your own rules from `docs/supplemental-ui/css/site.css` to
+   `site-overrides.css` and delete `site.css`, which replaced the whole default styling. If you already had
+   a `head-meta.hbs`, add the template's `<link>` line to it, or your rules are not loaded. In both
+   `antora.yml` files write `version: ~` without quotes. Page addresses lose their `~` folder, so
+   links from outside need changing.
+3. **CI:** copy the step that sets up Node 22 into your workflow, before `make validate-spine`. OpenSpec
+   2.4.2 needs Node 22.20 or later.
+4. **`Makefile`:** replace both parts headed "Shared checks", the settings and the targets, with those of
+   the template. Copy them together: the new `check-semgrep` target scans nothing but the tests without
+   the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
+   rules. Then copy the `check-setup` and `mutate-changed` recipes.
+5. **Check scripts:** copy the ones `make check-setup` names, and `tests/changed.py` with
+   `tests/mutate_changed.py`. Then expect new findings:
+   - `make check-integrity` catches more ways of weakening a test or a gate, and reports changes to the
+     pytest, coverage, mypy and ruff tables of shared config files;
+   - `make check-semgrep` scans every top-level package, not only the first. Name any other package in
+     `EXTRA_PACKAGES`, and the folders whose job is to build SPARQL in `SPARQL_BUILDER_PATHS` (#432, #433);
+   - `make check-port-contracts` no longer skips an adapter whose name ends in `Contract` (#801).
+6. **Plan templates:** your project keeps its own copy in `openspec/schemas/meaningfy/`, and neither step 1
+   nor `make check-setup` updates it. Copy the new `schema.yaml` and `templates/` if you want new plans in
+   the shorter form. Existing plans keep their sections.
+7. **Documentation-only projects:** set in your `Makefile` what the warnings of step 1 name (the `CHECKS`
+   and `ADVISORY` lists and the line `ARCHETYPE = doc-only`). `make check-all` and `make check-setup` then
+   fit such a project.
+
+The [upgrade guide](docs/modules/ROOT/pages/development/upgrading-to-5.adoc) says more about steps 2 and 3,
+in steps 10 and 11 of "From 4.x".
+
+*If you use these*
+
+- **A new library gets no `infra/` folder** unless you pass `--infra`. A new product still gets one.
+- **NocoDB with `platform-realisation` (experimental):** `load` now refuses to change a column's type or to
+  remove a table, a base that holds one, or a link, also with `--destroy`, because data could be lost.
+  Make the change on screen on each target, then capture.
+- **A React prototype made with `product-discovery`:** copy `eslint.config.js` and
+  `scripts/prepare_model.py` from the template to get the stricter checks (#880).
+- **An Orca bot with its own settings file:** correct the `skillery:` tag there by hand after the update.
+
+### Added
+
+- The roadmap lead can run from cron, without Orca: `lead-automation.py --form cron` prints the start
+  script, and a blocked EPIC reaches you on GitHub. Set-up:
+  [Run the roadmap lead without Orca](docs/modules/ROOT/pages/development/lead-without-orca.adoc). Read
+  *Known limits* first. Orca stays supported.
+- You can accept one EPIC in advance. The lead then closes it itself, only when every criterion of the
+  acceptance report passes. It is off unless you switch it on for that EPIC (#707).
+- A hand-over note can hold a later stage until another change is archived (`## Held until`). The hold ends
+  by itself once that change is archived (#971).
+- `rulebook`: `rules.py renumber` gives one of two rules that share an id the next free one (#388).
+- `scaffold.sh --infra` adds the `infra/` folder to a library or a documentation-only project.
+
+### Changed
+
+- **A plan is scored once.** After its revision only the listed gaps are checked, unless the revision
+  changes a key decision of the proposal. A TINY plan gets one pass over the checklist and no score.
+- **An EPIC that starts after another one gets no plan until that one is archived.** You merge its proposal
+  yourself; the lead merges only a gated plan.
+- **New plans are shorter:** no Roadmap list in `tasks.md`, no Goals and Non-Goals, no anti-patterns table
+  and no Rabbit-holes section.
+- **Planning first asks whether the work is needed:** is it already there, who needs it, what can be
+  extended, what is the smallest change. Each task names what it reuses, and the design review flags a new
+  abstraction or a duplicate where an existing one would have served.
+- A work shape, a design and a decision state the problem first, then the choice, then its reasons.
+- The size budget of an EPIC and its plan is a strong recommendation. In skillery's own repository
+  `make lint` only prints a note about it.
+
+### Fixed
+
+*Planning and delivery*
+
+- The roadmap lead sees work pushed on `feature/<id>` and not yet merged, so it goes on at the next open
+  task instead of offering finished work. It offers a finished EPIC for its close also when a task box was
+  left open for the archive.
+- The lead no longer starts a second session on an item whose worktree is in use (on Linux), and a session
+  can release its own claim in a later turn (#741, #919).
+- A session you start for a stage first checks whether a lead already runs the repository (#723).
+- `reject` while a stage pull request is still open keeps it a draft and builds the fix on it (#924).
+- How acceptance runs are made is written down, with who counts the passes (#921, #922, #923).
+- The `implementer` agent adds the scenarios its brief names to `.feature` files. It refused every such edit
+  before; it still never changes an existing scenario (#700).
+- `stage-check`: the lead settles an unmet item itself instead of asking you (#512).
+- The hooks after a stage merge recognise the documented merge command, ignore a mere mention of it, and
+  take the pull request from the event itself (#599).
+- The roadmap page shows `gate log unread` for a planned EPIC with no score line, and its check fails on a
+  change archived twice (#547).
+- `spec-stewardship`: archiving repairs broken links also in a repository without `make fix-spec-links`, and
+  no longer offers valid records for removal (#414, #859).
+- `test-suite-care`: its helpers get smaller batches, so that they stay within the output limit (#411).
+
+*Navigator and other hooks*
+
+- The navigator no longer follows a change deferred by owner decision (#513), and writing a hand-over note
+  no longer makes a passed check look out of date (#457).
+- The navigator counts the lines of renamed and quoted files correctly, and gives clearer errors for a wrong
+  workflow file (#512, #574).
+- `no-shell-edits` lets an agent take one side of a merge conflict with `git checkout` or `git restore` and
+  `--ours` or `--theirs`.
+
+*Discovery and architecture*
+
+- `product-discovery`: promoting a prototype pushes the tag `prototype/<change id>`, so a squash merge no
+  longer loses the approved version. The skill now says that no real personal data or credential goes into a
+  prototype, and the React checks close more ways round them (#880).
+- Interviews are told not to ask again what is already answered, and a row your approval leaves open does
+  not count as read (#999).
+- `architecture`: the walkthrough checks each driver for a decision that meets it, and a postponed item says
+  where it goes later (#999).
+- `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express it;
+  the text said lowest (#719).
+- `living-specification` says how a present record may be reworded and when a planned one replaces it (#859).
+
+*Projects made with `project-setup`*
+
+- A new documentation-only project passes its own checks (#934, #935, #418).
+- `make check-makefile` accepts target-specific variables and no longer reports a target defined twice (#431).
+- `make check-setup`, `mutate-changed`, `records-flip`, `check-integrity` and `check_fit.py` give clear
+  messages for more kinds of wrong input. A `BASE` or an address is no longer read as an option or run
+  by the shell (#814, #844, #859, #757).
+- `make check-architecture` names each layer folder that has no row in the components table, once
+  `.importlinter` is generated from it (#999).
+- The message for a suppression without a reason shows the form mypy accepts (#721).
+- Not said in earlier notes: `make check-records` fails a planned row that names no open change (#859).
+
+*Writing and offers*
+
+- `explanatory-writing`: a blog explainer gets success criteria before the draft and an adversarial read
+  before you receive it (#463).
+- `proposal-writing`, `decision-package`: each block of an offer names its source, not each sentence. The
+  `proposal-writer` agent returns a question and no draft when the price is missing (#862).
+- `platform-realisation`: the secret check catches more values under secret-like names in Appsmith (#973).
+
+*Git and set-up*
+
+- `meaningfy-git-workflow`: titles are `type: summary` with no brackets, and commits and pull requests carry
+  no AI attribution (#408, #409).
+- The set-up page and the upgrade guide are corrected: the order of steps from 4.x, Node versions, the bundle
+  that `meaningfy-building` requires, upgrades from 2.11 or earlier, and six more renamed OpenSpec
+  commands (#961).
+
+*For contributors to skillery*
+
+- `make validate` no longer runs two tests that install a full environment. Run them with
+  `pytest -m mutation tests/test_mutate_changed.py`. Scaffold tests share runs, and two causes of false test
+  failures are gone.
+- A fix of a skill or agent that misbehaved in a run commits the prompt that failed as a test case and, where
+  a step was skipped, adds a step with a visible output (#920).
+- A scenario run without a working login is refused before it uses up an approval, and an upload that
+  Langfuse refuses exits 2 (#560, #571).
+- `make lint` finds links to repository files on GitHub that do not exist, use cases it cannot read, and more
+  malformed workflow files (#574, #641, #961). It fails a skill over the 24 KB budget unless
+  `skill-budget.yaml` lists it.
+- `tests/scenarios/README.md` says how to set a new baseline when `compare` answers `INCOMPARABLE` (#571).
+- `tools/migration_facts.py` and `tools/scenarios/probe.py` are removed: the migration the first checked is
+  over, and the question the second was written for is answered.
+
+### Known limits
+
+- **The lead without Orca has not delivered a whole EPIC yet.** One headless Claude Code session was run on
+  Linux. Expect the stage merge to be refused under the allow-list on the page, so that you merge each
+  stage by hand; the page says how. macOS and other agent programs are untried, and Windows has no
+  scheduled form.
+- **Planning on Fable from a Sonnet session:** the navigator refuses a helper that asks for a stronger model
+  than its caller's. Open the planning session itself on Fable.
+- **The upgrade of an existing project** was tried only for step 1, on new 5.3.0 projects. The steps done by
+  hand have not been run from start to end.
+- **Two new test cases** for `decision-package` and `proposal-writing` are written and have not been run (#920).
+- The limits listed under 5.3.0 for discovery, low-code and static pages were not tested again.
+
 ## [5.3.0] - 2026-12-25
 
 A business user can now go further from telling the story of an application to seeing it run: discovery

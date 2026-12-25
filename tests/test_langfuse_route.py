@@ -2,8 +2,8 @@
 
 No network: urlopen is stubbed."""
 import base64
-import importlib
 import json
+import runpy
 import urllib.error
 
 import pytest
@@ -20,7 +20,8 @@ def test_attr_encodes_string_list_and_other_values():
 def test_import_needs_no_keys(monkeypatch):
     for k in ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"):
         monkeypatch.delenv(k, raising=False)
-    importlib.reload(L)  # must not raise
+    # Must not raise. A fresh copy: a reload would replace the shared PostRefused, which upload.py catches.
+    runpy.run_path(L.__file__)
 
 
 def test_post_without_keys_refuses(monkeypatch):

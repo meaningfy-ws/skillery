@@ -17,7 +17,7 @@ When the stacks repo's own rules ask for a change, they win. When unsure, open o
 
 | Shape | For | Files |
 |---|---|---|
-| **A. Feature or stack** | a new or changed stack, VM or capability | `proposal.md` (Appetite, Why, decisions, Rabbit-holes, No-gos) · `design.md` (decisions, anti-patterns, error matrix, a phase table with an "idempotent?" column, clarity self-score) · `tasks.md` · the spec delta · `inputs/` |
+| **A. Feature or stack** | a new or changed stack, VM or capability | `proposal.md` (Appetite, Why, decisions, No-gos) · `design.md` (decisions, error matrix, a phase table with an "idempotent?" column, clarity self-score) · `tasks.md` · the spec delta · `inputs/` |
 | **B. Operation or migration** | moving data, a cutover, a resize or rebuild with downtime, a retirement | everything in A, plus an append-only `execution-log.md` ([template](../assets/templates/execution-log.md)) and `scripts/` (cutover, rollback, copy check, counts) |
 | **C. Bug sweep** | several defects found together | `proposal.md`, one hypothesis file per bug with a "How to verify" section, a triage table, a small spec delta |
 

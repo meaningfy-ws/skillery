@@ -274,6 +274,8 @@ In both, the rows on a screen come from the model's example instances, never fro
 
 `prototype/` holds one medium. To change it, the agent asks you first, commits the old prototype and rebuilds the approved screens. A seed names the medium used.
 
+When you promote a prototype, the agent pushes the tag `prototype/<change id>` on its commit, so you can still find the approved prototype after a squash merge. The seed names the commit and the tag.
+
 Static pages are new, and `product-discovery` is experimental. Known limits:
 
 * The test can miss a value typed into the page outside a data row, and it misses any screen that was given no test.
@@ -485,7 +487,7 @@ The build loop, step by step, with its OpenSpec verbs (full map in xref:developm
 | `epic-delivery` + `spec-stewardship` skill
 |===
 
-BDD scenario authoring is a *design-phase* activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); only *step definitions* are written at implement time.
+BDD scenario authoring is a *design-phase* activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); at implement time the builder writes the *step definitions* and adds the scenarios the PLAN lists for its task, changing no existing one.
 
 *Runbooks and playbooks:* xref:practice/ai-coding/openspec-runbook.adoc[the OpenSpec runbook], xref:practice/ai-coding/working-with-agents.adoc[working with agents], xref:practice/ai-coding/dod-quality-gates.adoc[the quality gates], xref:practice/ai-coding/test-suite-audit.adoc[auditing a slow test suite], and by role: xref:practice/ai-coding/playbooks/developer.adoc[Developer], xref:practice/ai-coding/playbooks/work-shaper.adoc[Work Shaper], xref:practice/ai-coding/playbooks/solution-builder.adoc[Solution Builder], xref:practice/ai-coding/playbooks/solution-shipper.adoc[Solution Shipper]. To move an existing project to the 5.x setup, follow xref:development/upgrading-to-5.adoc[upgrading to 5].
 

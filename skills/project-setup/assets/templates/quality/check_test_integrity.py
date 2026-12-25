@@ -7,7 +7,7 @@ Compares the working tree (untracked files included) with the merge base of HEAD
 (default develop). Prints `file:line: what: reason` per finding; a finding is lifted when a commit
 message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
-and the finding's path.
+and the finding's path. A file replaced by a link counts as deleted.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
@@ -17,9 +17,11 @@ needs the word "readers" on its line, beside the path.
 Exit codes: 0 clean or all lifted, 1 an unlifted finding, 2 the repository or a records table cannot be read.
 """
 import ast
+import configparser
 import csv
 import fnmatch
 import io
+import os
 import posixpath
 import re
 import subprocess
@@ -34,6 +36,9 @@ DECISION = re.compile(r"\b(?:DEC|D|ADR)-\d+\b")
 K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = ("mypy.ini", "ruff.toml", ".coveragerc", ".importlinter", "pytest.ini", ".semgrepignore", "conftest.py")
 K6_PREFIX = "scripts/quality/"
+K6_SHARED = ("pyproject.toml", "setup.cfg", "tox.ini")
+TOOLS = ("pytest", "coverage", "mypy", "ruff")
+INI_TOOL = re.compile(r"(?:tool:)?(pytest$|ruff$|coverage(?=:|$)|mypy(?=-|$))")
 SKIP = re.compile(r"\b(skip|skipif|xfail|quarantine)\b")
 LINK = re.compile(r"/issues/\d+|#\d+")
 RANK = {"off": 0, "advisory": 1, "enforced": 2}
@@ -57,12 +62,77 @@ SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep",
 
 
 def gate_levels(text):
-    """{target: level} from the CHECKS and ADVISORY variables of a Makefile text."""
-    out = {}
+    """Two {target: level} from the CHECKS and ADVISORY variables of a Makefile text: the targets some
+    assignment of the variable holds, and those every one holds (a later one, or another branch)."""
+    some, every = {}, {}
     for var, level in (("ADVISORY", "advisory"), ("CHECKS", "enforced")):
-        for found in re.finditer(rf"^{var}\s*[?:+]*=((?:.*\\\n)*.*)", text or "", re.M):
-            out.update({target: level for target in found.group(1).replace("\\\n", " ").split()})
-    return out
+        held = []
+        for found in re.finditer(
+                rf"^ *(?:(?:override|export) +)*{var}[ \t]*([?:+]*)=((?:.*\\\n)*.*)", text, re.M):
+            targets = set(found.group(2).replace("\\\n", " ").partition("#")[0].split())
+            itself = targets & {f"$({var})", f"${{{var}}}"}
+            targets -= itself
+            if held and (itself or found.group(1) == "+"):
+                held = [one | targets for one in held]
+            elif found.group(1) != "?" or not held:
+                held.append(targets)
+        if held:
+            some.update(dict.fromkeys(set.union(*held), level))
+            every.update(dict.fromkeys(set.intersection(*held), level))
+    return some, every
+
+
+def recipes(text):
+    """({target: [the command lines of each of its rules]}, {target: its prerequisites}) of a Makefile text."""
+    out, needs, current = {}, {}, []
+    for line in text.replace("\\\n", " ").splitlines():
+        rule = re.match(r"([^\t#:=][^#:=]*)::?(?!=)([^#]*)", line)
+        if rule:
+            prerequisites, inline, command = rule.group(2).partition(";")
+            current = [command] if inline else []
+            for target in rule.group(1).split():
+                out.setdefault(target, []).append(current)
+                needs.setdefault(target, set()).update(prerequisites.split())
+        elif line.startswith("\t"):
+            current.append(line)
+        elif line.strip() and not re.match(r"\s*(#|(ifn?def|ifn?eq|else|endif)\b)", line):
+            current = []
+    return out, needs
+
+
+def failing(rules):
+    """(rules that cannot fail, the commands that can fail, the commands whose failure is ignored)
+    of one target; a target with no command in any rule counts as one that cannot fail."""
+    idle, live, ignored, bodies = 0, [], [], [rule for rule in rules if rule]
+    for rule in bodies:
+        before = len(live)
+        for line in rule:
+            prefix, command = re.match(r"([\s@+-]*)(.*)", re.sub(r"'[^']*'|\"[^\"]*\"", "_", line)).groups()
+            if not command or re.fullmatch(r"#.*|(?:echo|printf|true|exit 0|:)(?:\s[^;&|]*)?", command):
+                continue
+            bare = re.sub(r"\s*(?:\|\||;)\s*(?:true|exit 0|:)\s*(?:#.*)?$", "", command)
+            (ignored if "-" in prefix or bare != command else live).append(bare)
+        idle += len(live) == before
+    return (idle if bodies else 1), live, ignored
+
+
+def programs(commands):
+    """How many of the commands run each program, `uv run` and its options skipped."""
+    return Counter(re.match(r"(?:uv\s+run\s+(?:-\S+\s+)*)?(\S*)", command).group(1) for command in commands)
+
+
+def neutered(target, old, new):
+    """True when a rule of the target can no longer fail, or a command that could fail is now ignored:
+    the same command, or one more ignored and one fewer live, in all or of one program.
+    A recipe split into new prerequisites, one of which can fail, is not neutered."""
+    (rules, needs), (new_rules, new_needs) = old, new
+    if not any(new_rules[target]) and any(
+            failing(new_rules.get(name, []))[1] for name in new_needs[target] - needs[target]):
+        return False
+    (idle, live, ignored), (new_idle, new_live, new_ignored) = failing(rules[target]), failing(new_rules[target])
+    return (new_idle > idle or len(new_ignored) > len(ignored) and len(new_live) < len(live)
+            or bool((set(live) - set(new_live)) & set(new_ignored))
+            or bool((programs(live) - programs(new_live)) & (programs(new_ignored) - programs(ignored))))
 
 
 def line_of(text, pattern):
@@ -70,11 +140,20 @@ def line_of(text, pattern):
 
 
 def makefile_findings(old, new):
-    """K6 Makefile: a target whose level falls (CHECKS > ADVISORY > absent) or a lower --cov-fail-under."""
-    before, after = gate_levels(old), gate_levels(new)
+    """K6 Makefile: a target whose level falls (CHECKS > ADVISORY > absent), a gate whose recipe can no
+    longer fail, or a lower --cov-fail-under."""
+    old, new = ((text or "").replace("\r\n", "\n") for text in (old, new))
+    some, every = gate_levels(old)
+    lowered = {target for before, after in zip((some, every), gate_levels(new))
+               for target, level in before.items() if RANK[after.get(target, "off")] < RANK[level]}
     found = [(line_of(old, rf"(?<![\w-]){re.escape(target)}(?![\w-])"), f"gate lowered: {target}")
-             for target, level in before.items() if RANK[after.get(target, "off")] < RANK[level]]
-    cov = [max(map(int, re.findall(r"--cov-fail-under=(\d+)", text or "")), default=0) for text in (old, new)]
+             for target in lowered]
+    before, after = recipes(old), recipes(new)
+    for target in some.keys() & before[0].keys() & after[0].keys():
+        if neutered(target, before, after):
+            found.append((line_of(new, rf"^(?!\.PHONY)(?:[^\t#:=]*\s)?{re.escape(target)}(?:\s[^:=]*)?:"),
+                          f"gate neutered: {target}"))
+    cov = [max(map(int, re.findall(r"--cov-fail-under(?:=|\s+)(\d+)", text)), default=0) for text in (old, new)]
     if cov[1] < cov[0]:
         found.append((line_of(old, "--cov-fail-under"), f"gate lowered: --cov-fail-under {cov[0]} -> {cov[1]}"))
     return sorted(found)
@@ -102,8 +181,37 @@ def profile_findings(old, new, registry):
                  f"level lowered: {row} {before[row]} -> {after[row]}",
                  (DECISION.search(str(over.get(row, {}).get("decision", ""))) or [None])[0])
                 for row in before if RANK[after[row]] < RANK[before[row]]]
-    except (ImportError, ValueError, LookupError, AttributeError) as error:
+    except (ImportError, ValueError, LookupError, AttributeError, TypeError) as error:
         raise Unreadable(f"{PROFILE}: cannot parse") from error
+
+
+def tool_tables(path, text):
+    """{tool: its tables} of the test, coverage, type and lint tools in a pyproject.toml, setup.cfg or tox.ini;
+    None when it cannot be parsed."""
+    try:
+        if path.endswith(".toml"):
+            import tomllib
+            held = tomllib.loads(text).get("tool", {})
+            return {tool: held[tool] for tool in TOOLS if tool in held}
+        parser = configparser.ConfigParser(strict=False, interpolation=None)
+        parser.read_string(text)
+        found = {}
+        for name in parser.sections():
+            tool = INI_TOOL.match(name)
+            if tool:
+                found.setdefault(tool.group(1), {})[name] = dict(parser[name])
+        return found
+    except (ImportError, ValueError, AttributeError, TypeError, configparser.Error):
+        return None
+
+
+def tool_findings(path, old, new):
+    """K6 shared config: a table of a gate's tool that differs; the rest of the file is no gate."""
+    before, after = tool_tables(path, old or ""), tool_tables(path, new or "")
+    if before is None or after is None:
+        return [(1, "gate config changed: cannot parse")]
+    return sorted((line_of(new, rf"^\s*\[+\s*(?:tool\s*[.:]\s*)?[\"']?{tool}\b"), f"gate config changed: {tool}")
+                  for tool in TOOLS if before.get(tool) != after.get(tool))
 
 
 def open_change_spec(path):
@@ -243,12 +351,13 @@ def findings(path, old, new, registry=None, named=()):
         return makefile_findings(old, new)
     if path == PROFILE:
         return profile_findings(old, new, registry)
+    if PurePosixPath(path).name in K6_SHARED:
+        return tool_findings(path, old, new)
     if any(fnmatch.fnmatchcase(path, glob) for glob in K4_GLOBS) or open_change_spec(path):
         what = "scenario or spec changed"
     elif PurePosixPath(path).name in K6_NAMES or path.startswith(K6_PREFIX):
         what = "gate config changed"
-    elif path.startswith("tests/") and fnmatch.fnmatchcase(PurePosixPath(path).name, "test_*.py") \
-            or fnmatch.fnmatchcase(path, "tests/*_test.py"):
+    elif "tests" in PurePosixPath(path).parts[:-1] and re.fullmatch(r"test_.*\.py|.*_test\.py", PurePosixPath(path).name):
         return sorted(test_findings(path, old, new) + [
             (n, "skip without issue link") for n, text in added(old, new)
             if SKIP.search(text) and not LINK.search(text) and not ("skipif" in text and "which(" in text)])
@@ -282,39 +391,118 @@ def parse(path, text):
         raise Unreadable(f"{path}:{error.lineno or 1}: cannot parse") from error
 
 
-def contracts_of(path, text, scope=""):
-    """Return {(qualname, unparsed decorator): line} of the contract decorators of one file."""
+def statements(body, under=()):
+    """Yield (statement, the conditions it stands under) of a body and of its if, try and with blocks.
+    A try with a handler and a with are conditions too: both can swallow what stops the statement."""
+    for node in body:
+        yield node, under
+        if isinstance(node, ast.If):
+            conditions, orelse = under, [node]
+            while len(orelse) == 1 and isinstance(orelse[0], ast.If):  # a loop: an elif chain can be long
+                branch = orelse[0]
+                test, orelse = ast.unparse(branch.test), branch.orelse
+                yield from statements(branch.body, (*conditions, test))
+                conditions = (*conditions, f"not {test}")
+            yield from statements(orelse, conditions)
+        elif isinstance(node, (ast.With, ast.AsyncWith)):
+            yield from statements(node.body, (*under, *(f"with {ast.unparse(item)}" for item in node.items)))
+        elif hasattr(node, "handlers"):
+            yield from statements(node.body + node.orelse, (*under, "try") if node.handlers else under)
+            yield from statements(node.finalbody, under)
+            for handler in node.handlers:
+                yield from statements(handler.body, (*under, "except"))
+
+
+def contracts_of(path, text, scope="", under=()):
+    """Return {(qualname, unparsed decorator, conditions): line} of the contract decorators of one file."""
     found = {}
-    nodes = [parse(path, text)] if isinstance(text, str) else [text]
-    for node in ast.iter_child_nodes(nodes[0]):
+    for node, conditions in statements((parse(path, text) if isinstance(text, str) else text).body, under):
         if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef, ast.ClassDef)):
             name = scope + node.name
             for dec in node.decorator_list:
                 head = dec.func if isinstance(dec, ast.Call) else dec
                 if getattr(head, "attr", getattr(head, "id", "")).endswith(CONTRACTS):
-                    found[(name, ast.unparse(dec))] = dec.lineno
-            found.update(contracts_of(path, node, name + "."))
+                    found[(name, ast.unparse(dec), conditions)] = dec.lineno
+            found.update(contracts_of(path, node, name + ".", conditions))
     return found
 
 
 def contract_findings(path, old, new):
-    """K5: a contract decorator of the base absent in the tree, keyed by qualname and its text."""
+    """K5: a contract decorator of the base absent in the tree, keyed by qualname and its text; one
+    that now stands under another condition is absent, one under none any more is not."""
     after = contracts_of(path, new) if new is not None else {}
     return sorted((line, f"contract removed or changed: {name}")
-                  for (name, dec), line in (contracts_of(path, old) if old is not None else {}).items()
-                  if (name, dec) not in after)
+                  for (name, dec, under), line in (contracts_of(path, old) if old is not None else {}).items()
+                  if (name, dec, under) not in after and (name, dec, ()) not in after)
+
+
+def assigned(node):
+    """{name: value} of the names a statement binds or deletes; the value is None when it has none."""
+    if isinstance(node, ast.Assign):
+        return {target.id: node.value for target in node.targets if isinstance(target, ast.Name)}
+    if isinstance(node, ast.AnnAssign) and node.value and isinstance(node.target, ast.Name):
+        return {node.target.id: node.value}
+    if isinstance(node, ast.Delete):
+        return {target.id: None for target in node.targets if isinstance(target, ast.Name)}
+    if isinstance(node, (ast.Import, ast.ImportFrom)):
+        return {alias.asname or alias.name: None for alias in node.names}
+    return {}
+
+
+def without_cases(marks, values):
+    """True when a parametrize among the marks has an empty list of cases, literal or by a name in values."""
+    for mark in marks:
+        if isinstance(mark, ast.Call) and getattr(mark.func, "attr", "") == "parametrize":
+            cases = next((word.value for word in mark.keywords if word.arg == "argvalues"), None) or \
+                (mark.args[1] if len(mark.args) > 1 else None)
+            cases = values.get(cases.id) if isinstance(cases, ast.Name) else cases
+            if isinstance(cases, (ast.List, ast.Tuple)) and not cases.elts or isinstance(cases, ast.Call) \
+                    and getattr(cases.func, "id", "") in ("list", "tuple", "set") and not cases.args:
+                return True
+    return False
 
 
 def tests_of(path, text):
-    """Return {qualname: (line, assertion count)} of the test functions of one parsed file."""
+    """Return {(qualname, conditions): (line, assertion count, without cases)} of the test functions of
+    one parsed file; a name that is bound to something else later is no test."""
     tree = parse(path, text)
+    values = {name: value for node, _under in statements(tree.body) for name, value in assigned(node).items()}
+    bindings = Counter()
+    for node in ast.walk(tree):  # a list bound twice, or filled after its assignment, is not known to be empty
+        if isinstance(node, ast.Name) and isinstance(node.ctx, ast.Store):
+            bindings[node.id] += 1
+        elif isinstance(node, (ast.Import, ast.ImportFrom)):
+            bindings.update(assigned(node).keys())
+        elif isinstance(node, (ast.Attribute, ast.Subscript)):
+            bindings[getattr(node.value, "id", None)] += 2
+        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != "parametrize":
+            bindings.update({getattr(arg, "id", None): 2 for arg in node.args})
+    values = {name: value for name, value in values.items() if bindings[name] == 1}
     tests = {}
-    for node in tree.body:
-        cls = isinstance(node, ast.ClassDef) and node.name.startswith("Test")
-        prefix = node.name + "." if cls else ""
-        for fn in node.body if cls else [node]:
-            if isinstance(fn, (ast.FunctionDef, ast.AsyncFunctionDef)) and fn.name.startswith("test_"):
-                tests[prefix + fn.name] = (fn.lineno, sum(assertions(n) for n in ast.walk(fn)))
+
+    def collect(body, prefix, under, empty):
+        nodes = list(statements(body, under))
+        bound = [(name, value) for node, conditions in nodes if conditions == under
+                 for name, value in assigned(node).items()]
+        if any(name == "__test__" and getattr(value, "value", None) is False for name, value in bound):
+            return
+        empty = empty or any(name == "pytestmark" and without_cases(getattr(value, "elts", [value]), values)
+                             for name, value in bound)
+        for node, conditions in nodes:
+            for name, value in assigned(node).items():
+                if value and any(getattr(part, "id", "") == name for part in ast.walk(value)):
+                    continue  # wrapped, as a decorator does
+                for key in [key for key in tests if f"{key[0]}.".startswith(f"{prefix}{name}.")
+                            and key[1][:len(conditions)] == conditions]:
+                    del tests[key]
+            if isinstance(node, (ast.FunctionDef, ast.AsyncFunctionDef)) and node.name.startswith("test_"):
+                tests[(prefix + node.name, conditions)] = (
+                    node.lineno, sum(assertions(n) for n in ast.walk(node)),
+                    empty or without_cases(node.decorator_list, values))
+            elif not prefix and isinstance(node, ast.ClassDef) and node.name.startswith("Test"):
+                collect(node.body, node.name + ".", conditions, empty or without_cases(node.decorator_list, values))
+
+    collect(tree.body, "", (), False)
     return tests
 
 
@@ -332,15 +520,21 @@ def assertions(node):
 
 
 def test_findings(path, old, new):
-    """K1 and K2: a base test absent in the tree, or with fewer assertions."""
+    """K1 and K2: a base test absent in the tree, newly under a condition, without cases, or with fewer
+    assertions."""
     before = tests_of(path, old) if old is not None else {}
     after = tests_of(path, new) if new is not None else {}
     found = []
-    for name, (line, count) in before.items():
-        if name not in after:
-            found.append((line, f"test removed: {name}"))
-        elif after[name][1] < count:
-            found.append((after[name][0], f"assertions {count} -> {after[name][1]}: {name}"))
+    for (name, under), (line, count, empty) in before.items():
+        now = after.get((name, under)) or after.get((name, ()))
+        if not now:
+            moved = next((test[0] for key, test in after.items() if key[0] == name), None)
+            found.append((moved, f"test now conditional: {name}") if moved else (line, f"test removed: {name}"))
+            continue
+        if now[1] < count:
+            found.append((now[0], f"assertions {count} -> {now[1]}: {name}"))
+        if now[2] and not empty:
+            found.append((now[0], f"test without cases: {name}"))
     return sorted(found)
 
 
@@ -451,6 +645,8 @@ def read(base):
     if git("rev-parse", "--show-toplevel", check=False).returncode:
         raise Unreadable("cannot read: not a git repository")
     top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
+    if base.startswith("-"):
+        raise Unreadable(f"cannot read: the base {base} is an option, not a branch or commit")
     merge_base = git("merge-base", "HEAD", base, check=False)
     if merge_base.returncode:
         raise Unreadable(f"cannot read: no merge base of HEAD and {base}")
@@ -463,15 +659,21 @@ def read(base):
     tables = base_tables(mb)
     named, pages = named_files(tables), present_pages(tables)
     archived = {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in top.glob(f"{ARCHIVE}/*") if p.is_dir()}
-    for path in sorted({n.decode() for n in names.split(b"\0") if n}):
+    for path in sorted({n.decode("utf-8", "surrogateescape") for n in names.split(b"\0") if n}):
         shown = git("show", f"{mb}:{path}", check=False)
         old = None if shown.returncode else decode(shown.stdout)
+        # A link, of the file or of a folder above it, does not stand for the file the base held.
+        linked = old is not None and os.path.realpath(top / path) != str(Path(os.path.realpath(top), path))
         try:
-            new = decode((top / path).read_bytes()) if (top / path).is_file() else None
+            new = decode((top / path).read_bytes()) if (top / path).is_file() and not linked else None
         except OSError as error:
             raise Unreadable(f"cannot read: {path}: {error}") from error
-        on_path = findings(path, old, new, registry, named) + record_findings(path, old, new, archived, pages)
-        found += [(path, *item) for item in on_path]
+        try:
+            on_path = findings(path, old, new, registry, named) + record_findings(path, old, new, archived, pages)
+        except (RecursionError, MemoryError) as error:
+            raise Unreadable(f"{path}: cannot parse") from error
+        shown_path = path.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
+        found += [(shown_path, *item) for item in on_path]
         count += suppressions(old, new)
     return (found, *decision_lines(top, mb), count)
 

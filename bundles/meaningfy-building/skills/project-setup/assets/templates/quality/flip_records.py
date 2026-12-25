@@ -6,7 +6,8 @@
 In every `*.csv` directly in TABLES_DIR, each row planned with `realised_by` equal to CHANGE replaces
 the present row of its id, or, with none, becomes present. Every other line keeps its bytes, and no
 cell is run. All tables are read before any is written. Prints one line per row; a second run prints
-nothing. Exit codes: 0 done, 2 refused or unreadable (one line on stderr, nothing written).
+nothing. Exit codes: 0 done, 2 one line on stderr: refused or unreadable, nothing written; or a table
+that cannot be written, the tables printed before it done.
 """
 import csv
 import io
@@ -64,6 +65,9 @@ def flip(name: str, records: list[tuple[list[str], str]], change: str) -> tuple[
     header = records[0][0] if records else []
     if not {"id", "status", "realised_by"} <= set(header):
         return texts, []
+    for number, cell in enumerate(header):
+        if cell in header[:number]:
+            raise Refused(f"{name}: {cell}: repeated header cell")
     rows = [dict(zip(header, cells)) for cells, _ in records]
     present, other = {}, {}  # id -> record number
     for number, row in enumerate(rows[1:], start=1):
@@ -114,7 +118,10 @@ def run(change: str, tables: Path, changes: Path) -> None:
         if report:
             changed.append((path, mark + "".join(texts), report))
     for path, text, report in changed:
-        write(path, text)
+        try:
+            write(path, text)
+        except OSError as error:
+            raise Refused(f"{path}: cannot write: {error.strerror}; running it again is safe") from error
         print("\n".join(report))
 
 

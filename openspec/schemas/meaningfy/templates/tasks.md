@@ -7,13 +7,9 @@
 
 - [ ] 1.1 <verb phrase> · D-1 · DEC-1 · small <lines>
   Files: <at most 3>
-  Steps: <test first>
+  Steps: <test first; numbered when there is more than one, each starting with a verb>
+  Reuses: <the path it reuses or extends> | new, because <reason>
   Keep: <what must not change>. Done when: <check>.
-
-## Roadmap
-
-<!-- The task ids in execution order. -->
-- [ ] 1.1
 
 ## Verification
 

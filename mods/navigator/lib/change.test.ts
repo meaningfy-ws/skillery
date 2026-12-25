@@ -112,6 +112,29 @@ test('an open change is preferred to an archived one', () => {
   assert.equal(r.change?.archived, false)
 })
 
+// ---------------------------------------------------------------- a deferred change (#513)
+const NOTE = 'DEFERRED 2026-12-16 by owner decision: merged into other; what resumes it.'
+const deferred = (id: string, top: string): ChangeFiles => ({ ...file(id, '## 1. A\n- [x] 1.1 a\n- [ ] 1.2 b\n'), proposal: `# ${id}\n\n${top}\n\n## Problem\n\ntext\n` })
+
+test('a change whose proposal opens with the deferral note is not followed, however the note is set', () => {
+  for (const top of [NOTE, `> **${NOTE}**`, `<!-- STATUS 2026-12-01: shaping -->\n\n${NOTE}`, NOTE.replace('owner decision', 'owner\r\ndecision')]) {
+    assert.deepEqual(readChange([deferred('nav', top)], [], null, 'feature/nav', APPETITES), { change: null, openChanges: 1 }, top)
+  }
+})
+
+test('a deferred change does not hand its branch to a shorter id or an archived change', () => {
+  const r = readChange([file('nav'), deferred('nav-two', NOTE)], ARCHIVED_CHANGES, 'nav-two', 'feature/nav-two', APPETITES)
+  assert.equal(r.change, null)
+})
+
+test('a text that only mentions a deferral leaves the change followed; so does removing the note', () => {
+  const quoted = { ...deferred('nav', 'text'), proposal: `# nav\n\ntext\n\n## Method\n\n${NOTE}\n` }
+  for (const c of [quoted, deferred('nav', `<!-- ${NOTE} -->`), deferred('nav', `<!--\n${NOTE}\n-->`), deferred('nav', 'DEFERRED <date> by owner decision: merged into <main>'),
+    deferred('nav', `We expect it to be ${NOTE}`), deferred('nav', `It takes over what was\n${NOTE}`), deferred('nav', 'text')]) {
+    assert.equal(readChange([c], [], null, 'feature/nav', APPETITES).change?.id, 'nav', c.proposal)
+  }
+})
+
 test('fixtures: the open changes of a synthetic repository, one without tasks', () => {
   assert.deepEqual(ids(OPEN_CHANGES).slice(-1), ['release-pipeline'])
   const r = readChange(OPEN_CHANGES, [], null, 'docs/shape-release-pipeline', APPETITES)

@@ -12,7 +12,7 @@ Checks on EPICs, PLANs, scenarios and the iteration that closes them, with the V
 | VER | CHK-61 EPIC readiness check | `epic-planning` | the lightweight clarity gate | before deriving the PLAN | the verifier | exists |
 | VER | CHK-65 Gate failure recovery and accepted-gap decision | `epic-planning` | the Failure Recovery table | at the gate | the verifier | exists |
 | VER | CHK-67 Golden thread, PLAN cites its parent EPIC | `epic-planning` | `openspec validate` | PLAN | the verifier | exists |
-| VER | CHK-114 `openspec validate --strict` and the opsx verify command, every change archived with its specs merged | `spec-stewardship` | `openspec validate --strict` | end of an iteration; archive | the verifier | exists |
+| VER | CHK-114 `openspec validate --strict` and the `openspec-verify-change` skill, every change archived with its specs merged | `spec-stewardship` | `openspec validate --strict` | end of an iteration; archive | the verifier | exists |
 | VER | CHK-137 No open plan drift at archive | `spec-stewardship` | the navigator's Archive check, `deviations.md` | archive | the verifier | exists |
 | ADQ | CHK-62 Test-scenario interview | `epic-planning` | the interview | seed intake | the checker | exists |
 | ROB | CHK-64 Attack the PLAN | `epic-planning` | a fresh agent | before the gate | the adversary | exists |

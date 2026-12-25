@@ -18,7 +18,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `planner`
 | epic-planner
-| opus
+| fable
 |
 | named
 |
@@ -133,7 +133,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 | Read, Grep, Glob, Skill
 | test-run
 
-| `gate-run-2`
+| `gap-check`
 | (general-purpose)
 | sonnet
 |

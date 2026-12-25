@@ -5,6 +5,7 @@
 **Goal:** <ids>, test-first, one red run per test file or parametrised table. Update the docs it changes.
 **Read:** `design.md#d-<n>`; `.feature`; spec requirement; `design-by-contract` when the task names an `INV-` row or a port.
 **Source:** <spec or reference implementation the task follows, or "none">. Follow it; report each deviation under *Substituted*.
+**Reuse:** <the task's `Reuses:` line>. Before writing, look in the touched area for a helper, pattern or abstraction that fits and use it as the surrounding code does; new code only where none fits, named in the report with the reason.
 **Decided:** <DEC and D ids>.
 **Out of scope:** <...>; a ban states its purpose and how the result is checked.
 **Gate:** `skills/epic-delivery/scripts/quiet-gate.sh .gates/<task-id>.log <task gate command>` (own), or narrow and non-test checks only (shared; `stage-loop.md` step 2). Its verdict line is your verification; do not run it twice.

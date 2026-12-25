@@ -5,12 +5,15 @@ The probe at the end runs the real scaffold.sh into a temporary repository.
 """
 from __future__ import annotations
 
+import hashlib
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -105,6 +108,16 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     assert "- **Hooks**" not in text
     # D-10: mypy rejects `# type: ignore[code] -- reason`; the reason follows a second `#`.
     assert "`  # -- <reason>`" in suppressions and "mypy rejects" in suppressions
+
+
+def test_suppression_rule_and_spec_show_the_type_ignore_form_mypy_accepts():
+    # #721: the rule's message, its fixture and the living spec named the form mypy rejects (D-10).
+    rule = ROOT / "quality/semgrep/suppressions/mfy-suppression-without-reason.yaml"
+    spec = ROOT / "openspec/specs/quality-checks/spec.md"
+    for path in (rule, rule.with_suffix(".py"), spec):
+        text = _text(path)
+        assert re.search(r"type: ignore\[[^\]]+\]  # -- \S", text), path
+        assert not re.search(r"type: ignore\[[^\]]+\] -- ", text), path
 
 
 def test_domain_no_io_forbids_standard_io():
@@ -208,8 +221,67 @@ def test_scaffold_writes_the_serena_project():
     assert ".serena/project.yml" in _text(SCAFFOLD)
 
 
+_SHARED: Path | None = None  # the folder of the scaffolds this run has made, one per flag set
+
+
+@pytest.fixture(scope="session", autouse=True)
+def _shared_scaffolds(request, tmp_path_factory):
+    """One folder for the whole run: the workers of a parallel run share the parent of their own."""
+    global _SHARED
+    base = tmp_path_factory.getbasetemp()
+    _SHARED = (base.parent if hasattr(request.config, "workerinput") else base) / "shared-scaffolds"
+    _SHARED.mkdir(exist_ok=True)
+
+
+def _names_its_place(tree: Path) -> bool:
+    place = str(tree)
+    return any(place in os.readlink(p) if p.is_symlink() else p.is_file() and place.encode() in p.read_bytes()
+               for p in tree.rglob("*"))
+
+
+def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
+    """`subprocess.run` of scaffold.sh: the same command, environment and day run once, each caller gets a copy.
+
+    Two workers of a parallel run may both make the first run; one of the two scaffolds is kept.
+
+    The script itself runs on a target that already holds files or whose path is more than plain
+    characters, with `--dry-run`, with another script or tiers file, and whenever it fails. A scaffold
+    whose files name its target is not kept. A caller edits its own copy: the kept one is never handed out.
+    """
+    target = Path(argv[argv.index("--target") + 1])
+    env = kwargs.get("env") or os.environ
+    if (_SHARED is None or argv[1] != str(SCAFFOLD) or "--dry-run" in argv or "ASSURANCE_TIERS" in env
+            or re.search(r"[^\w./-]", str(target)) or (target.exists() and any(target.iterdir()))):
+        return subprocess.run(argv, **kwargs)
+    flags = json.dumps([
+        ["<target>" if arg == str(target) else arg for arg in argv],
+        sorted(item for item in env.items() if not item[0].startswith("PYTEST_")),
+        sorted((name, repr(value)) for name, value in kwargs.items() if name != "env"),
+        time.strftime("%Y-%m-%d"),  # the script writes the date
+    ])
+    slot = _SHARED / hashlib.sha256(flags.encode()).hexdigest()[:24]
+    if not slot.exists():
+        done = subprocess.run(argv, **kwargs)
+        if done.returncode == 0 and target.is_dir() and not _names_its_place(target):
+            part = slot.with_suffix(f".{os.getpid()}.part")
+            shutil.rmtree(part, ignore_errors=True)
+            shutil.copytree(target, part / "tree", symlinks=True)
+            (part / "said.json").write_text(json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8")
+            try:
+                part.rename(slot)  # whole or absent; another worker may have kept the same scaffold first
+            except OSError:
+                shutil.rmtree(part, ignore_errors=True)
+        return done
+    made_in, out, err = json.loads((slot / "said.json").read_text(encoding="utf-8"))
+    target.mkdir(parents=True, exist_ok=True)
+    mode = stat.S_IMODE(target.stat().st_mode)
+    shutil.copytree(slot / "tree", target, symlinks=True, dirs_exist_ok=True)
+    target.chmod(mode)  # the copy brings the first caller's folder mode
+    return subprocess.CompletedProcess(argv, 0, out.replace(made_in, str(target)), err.replace(made_in, str(target)))
+
+
 def _scaffold(target: Path, *extra: str) -> None:
-    subprocess.run(
+    _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
          "--no-lock", "--no-docs", "--no-infra", "--target", str(target), "--skip-existing", *extra],
         cwd=ROOT, check=True, capture_output=True, text=True,
@@ -320,7 +392,7 @@ def test_reindex_prints_a_progress_line():
 
 
 def _run_scaffold(target: Path, *extra: str, script: Path = SCAFFOLD, name: str = "Order Processing"):
-    return subprocess.run(
+    return _run_shared(
         ["bash", str(script), "-p", "orders", "-n", name, "-a", "product",
          "--no-lock", "--no-docs", "--no-infra", "--target", str(target), *extra],
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
@@ -329,6 +401,27 @@ def _run_scaffold(target: Path, *extra: str, script: Path = SCAFFOLD, name: str 
 
 def _snapshot(root: Path) -> dict[str, bytes]:
     return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+
+
+@needs_bash
+def test_same_flags_scaffold_once_and_each_target_gets_its_own_copy(tmp_path):
+    if re.search(r"[^\w./-]", str(tmp_path)):
+        pytest.skip("no scaffold is shared under a temp folder whose path needs quoting")
+    first, second = tmp_path / "first", tmp_path / "second"
+    one = _run_scaffold(first, name="Shared Probe")
+    pristine = _snapshot(first)
+    (first / "AGENTS.md").write_text("# my own edit\n", encoding="utf-8")
+    two = _run_scaffold(second, name="Shared Probe")
+    assert (one.returncode, two.returncode) == (0, 0), one.stderr + two.stderr
+    assert _snapshot(second) == pristine, "the copy is the scaffold, without the first caller's edit"
+    made = (first / "README.md").stat().st_mtime_ns
+    assert (second / "README.md").stat().st_mtime_ns == made, "the second target is a copy, not a second run"
+    assert two.stdout == one.stdout.replace(str(first), str(second)) and str(second) in two.stdout
+    again = _run_scaffold(second, "--skip-existing", name="Shared Probe")
+    assert "skip (exists): README.md" in again.stdout, "a filled target runs the script itself"
+    spaced = tmp_path / "with space"
+    assert _run_scaffold(spaced, name="Shared Probe").returncode == 0
+    assert (spaced / "README.md").stat().st_mtime_ns != made, "a path that needs quoting runs the script itself"
 
 
 @needs_bash
@@ -443,6 +536,18 @@ def test_ci_template_is_the_light_set_only(path):
     for heavy in HEAVY_CI_STEPS:
         assert heavy not in text, heavy
     assert "make validate-spine" in text and "make check-bindings" in text
+
+
+@pytest.mark.parametrize("path", [CI_CODE, CI_DOC_ONLY])
+def test_ci_sets_up_node_before_the_spec_check(path):
+    """OpenSpec 2.4.2 needs Node 22.20 or later; the runner's own Node may be older (#961)."""
+    doc = yaml.safe_load(_text(path).replace("<<", "").replace(">>", ""))
+    before = []
+    for step in doc["jobs"]["spec" if path == CI_DOC_ONLY else "lint"]["steps"]:
+        if step.get("run") == "make validate-spine":
+            break
+        before.append(step)
+    assert [x["with"]["node-version"] for x in before if "setup-node" in x.get("uses", "")] == ["22"]
 
 
 def test_code_ci_lints_and_installs_only_the_lint_group():
@@ -1186,7 +1291,7 @@ def test_source_scripts_installed(tmp_path):
 
 
 def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | None = None):
-    return subprocess.run(
+    return _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock",
          "--no-docs", "--no-infra", "--target", str(target), *extra],
         cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
@@ -1581,7 +1686,21 @@ def test_check_setup_offline_exits_2(tmp_path):
     done = subprocess.run(["make", "check-setup", "SETUP_MANIFEST_URL=file:///absent"], cwd=tmp_path,
                           capture_output=True, text=True, timeout=60)
     assert done.returncode == 2
-    assert "file:///absent" in done.stdout + done.stderr
+    # make turns every failure into 2: this line is what tells a failed download from a finding
+    assert "cannot download file:///absent" in done.stdout + done.stderr
+
+
+@needs_bash
+@needs_make
+def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path):  # 814
+    assert _assure(tmp_path).returncode == 0
+    target = _make_target(_text(tmp_path / "Makefile"), "check-setup")
+    assert "--connect-timeout" in target and "--max-time" in target
+    for url in ("file:///absent$$(touch made)", "file:///absent';touch made;'"):  # make turns $$ into $
+        done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL={url}"], cwd=tmp_path,
+                              capture_output=True, text=True, timeout=60)
+        assert not (tmp_path / "made").exists(), url
+        assert f"cannot download {url.replace('$$', '$')}" in done.stdout
 
 
 @needs_bash
@@ -1607,7 +1726,7 @@ def test_invariants_columns():
 # ---- architecture records: the source folder and the scripts (architecture-records 3.1) ----
 
 def _scaffold_with(target: Path, *extra: str) -> None:
-    subprocess.run(
+    _run_shared(
         ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
          "--no-lock", "--no-infra", "--target", str(target), "--skip-existing", *extra],
         cwd=ROOT, check=True, capture_output=True, text=True,
@@ -1620,7 +1739,7 @@ def test_standard_scaffold_renders_the_architecture_component(tmp_path):
     desc = yaml.safe_load(_text(tmp_path / "architecture/antora.yml"))
     docs = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
     assert desc == {"name": docs["name"], "version": docs["version"]}
-    assert desc["version"] == "~"
+    assert desc["version"] is None  # a quoted "~" becomes a folder in every page address
     for script in ("check_records.py", "render_records.py"):
         assert (tmp_path / "scripts/quality" / script).is_file()
 
@@ -1753,6 +1872,7 @@ SPECS_README = TPL / "openspec/specs-README.md.tmpl"
 @needs_make
 @pytest.mark.parametrize("archetype", ["product", "doc-only"])
 def test_scaffold_projects_a_use_case(tmp_path, archetype):
+    """use-case-requirements: "The scaffold can project a use case", "A hand-written spec stays"."""
     hand = tmp_path / "openspec/specs/legacy-billing/spec.md"
     hand.parent.mkdir(parents=True)
     hand.write_text("# Billing\n", encoding="utf-8")
@@ -1779,12 +1899,14 @@ def test_script_scaffold_projects_nothing(tmp_path):
 
 
 def test_specs_readme_names_the_use_cases_as_the_truth():
+    """use-case-requirements: "An agent reads which text wins"."""
     text = _text(SPECS_README)
     assert "architecture/use-cases/" in text and "use-cases.csv" in text and "make specs-project" in text
     assert "THE TRUTH" not in text and "specs win" not in text
 
 
 def test_conftest_accepts_scenario_ids():
+    """use-case-requirements: "The tag needs no registered marker"."""
     # A child process: the template registers Hypothesis profiles on import.
     probe = (
         "import runpy, sys; hook = runpy.run_path(sys.argv[1])['pytest_bdd_apply_tag'];"
@@ -1799,6 +1921,7 @@ def test_conftest_accepts_scenario_ids():
 
 
 def test_requirements_page_points_to_use_cases():
+    """use-case-requirements: "The scaffolded page has one pointer", "The architecture index page cites a use case id"."""
     page = _text(DOCS_ROOT / "pages/requirements/index.adoc")
     assert not re.search(r"\bFR-", page) and ".Main flow" not in page and "Actor::" not in page
     assert "== Non-functional requirements" in page and "== Related" in page
@@ -1816,9 +1939,18 @@ COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth
      "openspec/changes-README.md.tmpl"],
 )
 def test_no_template_makes_the_copy_the_truth(rel):
+    """use-case-requirements: "An agent reads which text wins"."""
     text = " ".join(_text(TPL / rel).split())
     assert not COPY_IS_TRUTH.search(text)
     assert "use cases in `architecture/use-cases/`" in text and "use-cases.csv" in text
+
+
+@pytest.mark.parametrize("rel", ["references/agentic-setup.md", "references/modernizing-existing-projects.md"])
+def test_no_reference_makes_the_copy_the_truth(rel):
+    """use-case-requirements: "An agent reads which text wins" (#836)."""
+    text = " ".join(_text(ROOT / "skills/project-setup" / rel).split())
+    assert not re.search(r"the specs win|`openspec/specs/` \(kept truth\)", text)
+    assert "`architecture/use-cases/`" in text
 
 
 @needs_bash
@@ -1838,11 +1970,11 @@ SIX_BRANCHES = "def branchy(x):\n" + "".join(f"    if x['{n}']:\n        return 
 
 
 def _uv_stub(tmp_path: Path) -> Path:
-    """A `uv` that runs the tool of this repository's environment, so no project sync is needed."""
+    """A `uv` that runs the tool of the environment the tests run in: a real `uv run` here would sync the project."""
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"
-    uv.write_text(f'#!/bin/sh\nshift\nexec {shutil.which("uv")} run --project {ROOT} "$@"\n', encoding="utf-8")
+    uv.write_text(f'#!/bin/sh\nshift\nPATH="{Path(sys.executable).parent}:$PATH" exec "$@"\n', encoding="utf-8")
     uv.chmod(0o755)
     return bin_dir
 
@@ -2381,6 +2513,60 @@ def test_doc_only_scaffold_runs_the_ci_style_step(tmp_path):  # development-styl
     assert done.returncode == 0, done.stdout + done.stderr
 
 
+DOC_ONLY_CHECKS = ["check-bindings", "validate-spine", "check-specs"]
+
+
+@needs_make
+def test_doc_only_check_all_runs_to_the_end(tmp_path):  # 934
+    repo, stubs = tmp_path / "repo", tmp_path / "bin"
+    assert _assure(repo, archetype="doc-only").returncode == 0
+    rendered = _text(repo / "Makefile")
+    assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (DOC_ONLY_CHECKS, [])
+    stubs.mkdir()
+    for name, code in (("npx", 0), ("uv", 1)):  # npx needs the network; no check here may need uv
+        (stubs / name).write_text(f'#!/bin/sh\necho "{name} $*"\nexit {code}\n', encoding="utf-8")
+        (stubs / name).chmod(0o755)
+    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    done = _make_in(repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}, "check-all")
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert "validate --all --strict" in done.stdout and "Full verification suite passed" in done.stdout
+
+
+@needs_bash
+def test_kept_doc_only_makefile_names_what_to_set(tmp_path):  # 934, 935: a Makefile from before the fix
+    assert _assure(tmp_path, archetype="doc-only").returncode == 0
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert again.returncode == 0 and "WARNING" not in again.stdout, again.stdout + again.stderr
+    makefile = tmp_path / "Makefile"
+    trimmed = _text(makefile).replace("ADVISORY = \n", "ADVISORY =\n")  # as an editor saves it
+    makefile.write_text(trimmed, encoding="utf-8")
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert "WARNING" not in again.stdout, again.stdout
+    old = trimmed.replace("ARCHETYPE = doc-only\n", "")
+    old = old.replace("CHECKS = " + " ".join(DOC_ONLY_CHECKS), "CHECKS = lint test")
+    makefile.write_text(old, encoding="utf-8")
+    again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "set CHECKS = " + " ".join(DOC_ONLY_CHECKS) in again.stdout
+    assert "add the line 'ARCHETYPE = doc-only'" in again.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize(("archetype", "flags", "expected"), [
+    ("product", (), True), ("product", ("--no-infra",), False),
+    ("library", (), False), ("doc-only", (), False),
+    ("library", ("--infra",), True), ("doc-only", ("--infra",), True),
+])
+def test_infra_default_follows_the_archetype(tmp_path, archetype, flags, expected):  # 418
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock", "--no-docs",
+         "--target", str(tmp_path), *flags],
+        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+    )
+    assert done.returncode == 0, done.stdout + done.stderr
+    assert (tmp_path / "infra/compose.yaml").exists() == expected
+
+
 @needs_bash
 def test_minimal_writes_the_record_only_with_style(tmp_path):
     assert _assure(tmp_path / "plain", "--minimal").returncode == 0
@@ -2501,3 +2687,49 @@ def test_adv_style_crlf_record_is_read(tmp_path):
     done = _assure(tmp_path, "--dry-run")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "assurance: script" in done.stdout
+
+
+# --- AI attribution off from the first commit (#409) ---
+
+ATTRIBUTION_OFF = {"commit": "", "pr": "", "sessionUrl": False}
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    "extra", [(), ("-a", "library"), ("-a", "doc-only"), ("--assurance", "script"), ("--minimal",)],
+    ids=["product", "library", "doc-only", "script", "minimal"])
+def test_scaffold_switches_ai_attribution_off(tmp_path, extra):
+    _scaffold(tmp_path, *extra)
+    settings = json.loads(_text(tmp_path / ".claude/settings.json"))
+    assert settings["attribution"] == ATTRIBUTION_OFF
+
+
+def _settings_run(repo: Path, content: str, mode: str) -> str:
+    """The scaffolder's output over an existing settings file, which must stay as it was."""
+    path = repo / ".claude/settings.json"
+    path.parent.mkdir()
+    path.write_text(content, encoding="utf-8")
+    done = subprocess.run(
+        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal",
+         "--target", str(repo), mode], cwd=ROOT, check=True, capture_output=True, text=True)
+    assert _text(path) == content
+    return done.stdout
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
+@pytest.mark.parametrize("content", [
+    "{}", "[]", "not json", '{"attribution": true}', '{"attribution": {"commit": "", "pr": ""}}',
+    '{"attribution": {"commit": "By Claude", "pr": "", "sessionUrl": false}}',
+], ids=["absent", "not an object", "unreadable", "on", "session link left on", "commit text"])
+def test_existing_settings_that_leave_attribution_on_are_reported(tmp_path, mode, content):
+    lines = [ln for ln in _settings_run(tmp_path, content, mode).splitlines() if "AI attribution" in ln]
+    assert len(lines) == 1 and ".claude/settings.json" in lines[0]
+
+
+@needs_bash
+@pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
+@pytest.mark.parametrize("attribution", [ATTRIBUTION_OFF, False], ids=["object", "false"])
+def test_existing_settings_with_attribution_off_are_not_reported(tmp_path, mode, attribution):
+    content = json.dumps({"model": "opus", "attribution": attribution})
+    assert "AI attribution" not in _settings_run(tmp_path, content, mode)

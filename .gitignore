@@ -153,7 +153,7 @@ venv.bak/
 # Rope project settings
 .ropeproject
 
-# mkdocs documentation
+# A documentation site built at the root by an earlier release
 /site
 
 # mypy

@@ -1,4 +1,6 @@
 """The lint contract runner: registry loading, run order, crashes, exit code (INV-5)."""
+import subprocess
+import sys
 from pathlib import Path
 
 import pytest
@@ -163,15 +165,19 @@ def test_registry_error_stops_before_any_check(tmp_path):
 # ---- task 1.2: the legacy text output stays byte-identical (design D-2) ----
 # Both snapshots were taken from the pre-change `lint.main`; `<repo>` stands for the tree's path.
 # Re-taken in stage 1 (delivery D-1): the synthetic trees have no facets.yaml, so the advisory SK-1 note is added.
+# Re-taken for #574: `workflow_schema` reports a tree with no default workflow file; the clean tree has one.
+# Re-taken for #641: that file loads nothing, so `workflow_refs_resolve` has no exempt row.
 SK1_NOTE = "(assist) description_caps: 1 exempt: bundles.yaml (absent: sum not computed)\n"
 FAILING_SNAPSHOT = (
-    "FAIL — 5 problem(s):\n"
+    "FAIL — 6 problem(s):\n"
     "  - boundary_section_present: alpha: SKILL.md has no '## Boundary ...' section\n"
     "  - agents_canonical_invariant: AGENTS.md is missing\n"
     "  - agents_canonical_invariant: CLAUDE.md is missing\n"
     "  - hooks_inventory_shape: hooks.yaml is missing\n"
     "  - bundle_gates: bundles.yaml: cannot be read as YAML "
     "([Errno 2] No such file or directory: '<repo>/bundles.yaml')\n"
+    "  - workflow_schema [SY-2]: skills/*/assets/workflows/*.workflow.json: no default workflow file matches this path"
+    " — fix: restore the files, or correct DEFAULTS_GLOB when they moved\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
     "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
     + SK1_NOTE
@@ -193,7 +199,7 @@ def _synthetic_tree(tmp_path: Path) -> Path:
     (tmp_path / "facets.yaml").write_text("skill_facets:\n  type:\n    practice: how to do one craft well\n", encoding="utf-8")
     schema = tmp_path / "skills" / "guardrails" / "assets" / "schemas" / "workflow.schema.yaml"  # workflow_schema (SY-2) needs one
     schema.parent.mkdir(parents=True)
-    schema.write_text("type: object\n", encoding="utf-8")
+    schema.write_text("type: object\n$defs:\n  override: {type: object}\n", encoding="utf-8")
     (tmp_path / "tests").mkdir()
     (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes:\n  - {prompt: p, expect: alpha}\n", encoding="utf-8")
     return tmp_path
@@ -212,6 +218,9 @@ def test_main_text_on_a_clean_tree_is_unchanged(tmp_path, capsys, monkeypatch):
 
     monkeypatch.setattr(lint, "ALL_CHECKS", ())  # the clean tree: no blocking check applies
     repo = _synthetic_tree(tmp_path)
+    default = repo / "skills" / "guardrails" / "assets" / "workflows" / "w.workflow.json"  # SY-2 needs one
+    default.parent.mkdir()
+    default.write_text('{"decisions": {"escalate": []}}\n', encoding="utf-8")
     assert lint.main([str(repo)]) == 0
     assert capsys.readouterr().out == CLEAN_SNAPSHOT
 
@@ -342,12 +351,19 @@ def test_main_registry_error_prints_it_exits_one_and_writes_no_json(tmp_path, ca
 
     broken = registry(tmp_path, "checks: [unclosed")
     real_run = contract.run
-    monkeypatch.setattr(contract, "run", lambda repo: real_run(repo, registry=broken))
+    monkeypatch.setattr(contract, "run", lambda repo, **checks: real_run(repo, registry=broken, **checks))
     out = tmp_path / "gates" / "lint.json"
     out.parent.mkdir()
     assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(out)]) == 1
     assert "registry error" in capsys.readouterr().out
     assert not out.exists()  # an existing file at that path is left as it was, not deleted
+
+
+def test_the_contract_runner_does_not_import_the_lint(tmp_path):
+    """`lint` imports `contract`, so an import back would be a cycle (#961)."""
+    code = ("import sys, pathlib, tools.repo_lint.contract as c; c.run(pathlib.Path('.'), pathlib.Path(sys.argv[1])); "
+            "sys.exit('tools.repo_lint.lint' in sys.modules)")
+    assert subprocess.run([sys.executable, "-c", code, str(registry(tmp_path, "checks: []"))]).returncode == 0
 
 
 def test_finding_text_line_names_id_requirement_file_line_message_and_fix():

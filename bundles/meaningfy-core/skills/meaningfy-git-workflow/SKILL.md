@@ -27,7 +27,7 @@ Task: add credit-note support, OpenSpec change `add-export`, task 2.3.
 - Commit:
 
   ```text
-  feat(billing): add credit-note support
+  feat: add credit-note support
 
   Clients asked to correct an issued invoice without voiding it.
 
@@ -37,19 +37,25 @@ Task: add credit-note support, OpenSpec change `add-export`, task 2.3.
   Refs: add-export 2.3
   ```
 
-- PR: title "Add credit-note support", one reviewer, `[WIP]` prefix until ready (private repo, free
-  tier: no drafts).
+- PR: title `feat: add credit-note support`, one reviewer; until it is ready the description opens
+  with "Work in progress" (private repo, free tier: no drafts).
 
 ## Commits
 
-- Follow **Conventional Commits** (`type(scope): summary`).
-- **Summary line:** imperative mood, **no trailing period or punctuation**; keep it short and
-  meaningful (e.g. `feat: add credit-note support`, not `Added credit notes.`).
-- **Body:** separated from the summary by one blank line, in three parts:
+- Follow **Conventional Commits** as `type: summary`, with **no brackets in the subject**: no scope
+  after the type and no bracketed marker. Name the area in the summary when it helps. A breaking
+  change is `type!: summary` or a `BREAKING CHANGE:` line in the body.
+- **No AI attribution** in a commit or a PR: no `Co-Authored-By` for an agent, no "Generated with"
+  line, no session link. This wins over a tool's default: a repository scaffolded by
+  `project-setup` switches it off in its settings, and everywhere else you leave it out yourself.
+- **Summary line:** imperative mood, at most 72 characters, **no trailing period or punctuation**;
+  keep it meaningful (e.g. `feat: add credit-note support`, not `Added credit notes.`).
+- **Body:** separated from the summary by one blank line, wrapped at about 72 columns, describing
+  the final result and not the process, in three parts:
   - **Why** — the reason for the change, in a sentence or two.
   - **What** — one bullet per concern changed.
   - **Trace** — `Refs: <change-id> <task>` when the commit belongs to an OpenSpec change (for
-    example `Refs: add-export 2.3`). A PR body's Trace names openspec/changes/<id> for each change
+    example `Refs: add-export 2.3`), and `Closes #<n>` for an issue it finishes. A PR body's Trace names openspec/changes/<id> for each change
     folder the PR adds, edits or archives; the `pr-trace` check fails a PR that does not.
 
   A trivial change (a typo, a link) takes a one-line body instead.
@@ -58,8 +64,8 @@ Task: add credit-note support, OpenSpec change `add-export`, task 2.3.
   locally and **squash** into one before sharing; if already pushed, squash + rebase + force-push
   at the end.
 - Use the developer's **company email** for company projects (set globally or per-repo).
-- In **infrastructure repos** the scope is the service or VM changed (`fix(<stack>): …`), and a
-  docs-only commit carries `[skip ci]` so it triggers no deploy.
+- In **infrastructure repos** the summary names the service or VM changed (`fix: <stack> …`), and a
+  docs-only commit carries `[skip ci]` in its body so it triggers no deploy.
 
 ## Branch naming
 
@@ -114,19 +120,20 @@ one-writer rule and the census findings.
 ## Pull Requests
 
 - The feature's **main developer** opens the PR (another dev may open it in their stead).
-- Give the PR a **short, meaningful title** — not the verbatim branch name.
+- Give the PR a **short, meaningful title** in the commit form (`type: summary`, no brackets) — not
+  the verbatim branch name.
 - Assign **at least one reviewer** (four-eyes), except for small/non-critical/non-functional
   changes or when sole-developer; assign at least one assignee (may be yourself) as the merger.
-- Mark work-in-progress with a **`[WIP]`** title prefix or the draft feature; remove it and
-  notify reviewers when ready.
+- Mark work in progress with the draft feature, or where drafts are not available as below; remove
+  the mark and notify reviewers when ready.
 - Keep the PR branch up to date against its base (rebase for small changes; merge for large).
   When other sessions merge into the base in parallel, rebase just before opening each PR.
 
 ## Free-tier GitHub constraints
 
 We do not use paid GitHub plans, so on private repos: **reviewers are limited to 1**, and
-**draft PRs are not available** — use the **`[WIP]` title prefix** instead of a draft. Any PR
-automation must assume this, not the paid-tier feature set.
+**draft PRs are not available** — mark unfinished work in the **description or a label**, never in
+the title. Any PR automation must assume this, not the paid-tier feature set.
 
 ## Dev-environment hygiene
 

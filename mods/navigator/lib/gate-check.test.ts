@@ -379,6 +379,14 @@ test('DD-17: a passed check goes stale after an edit, as a passed command gate d
   assert.equal(edited.gates['validated']?.state, 'stale')
 })
 
+test('#457: a hand-over note keeps a passed check, as the tree key does; tasks.md, evidence and other notes make it stale', () => {
+  const after = (path: string) =>
+    reduce(reduce(start(), passed('validated')), { kind: 'FileTouched', id: id(), path, at: 20 }).gates['validated']?.state
+  assert.equal(after('openspec/changes/x/handover.md'), 'ok')
+  for (const p of ['openspec/changes/x/tasks.md', 'openspec/changes/x/evidence/a.md',
+    'openspec/changes/archive/2026-01-01-x/handover.md', 'docs/handover.md']) assert.equal(after(p), 'stale', p)
+})
+
 // ---------------------------------------------------------------- validate and the fixer bound (DD-17)
 
 const withPhase = (workflowDoc: object, phase: string, root = '/r'): NavState => {

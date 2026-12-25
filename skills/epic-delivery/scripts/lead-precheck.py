@@ -7,7 +7,7 @@ Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--m
 Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
 <kind>` from the roadmap's `next` (the base's `tools.roadmap`, else the installed `skillery_roadmap`,
 else `--roadmap-cmd`, to which `next --json` is appended): started EPICs first, the last merged stage's before
-the others. With no item left, `<id> blocked <reason>[,<reason>] blocked` for an EPIC held back until a person
+the others. An EPIC's `tasks.md` and hand-over are read from its pushed `feature/<id>` where that is ahead of the base. With no item left, `<id> blocked <reason>[,<reason>] blocked` for an EPIC held back until a person
 acts, once a day per EPIC (`--peek` prints it only when it is the last line logged today). Exit 1 prints nothing to start (a red base, the daily
 cap, no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
@@ -38,10 +38,12 @@ _LOCK_AT = 1 << 30  # Windows locks a byte range: one far past the log's text ne
 # code page must not end the reading of its error line.
 _TEXT = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace" if WINDOWS else "strict"}
 
-LIVE_REASONS = ("pr", "dirty", "claim", "open", "delivering")
+LIVE_REASONS = ("pr", "dirty", "claim", "open", "held", "delivering")
 _CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
 _OPEN = re.compile(r"^## Open\s*$(.*?)(?=^## |\Z)", re.M | re.S)
 _TICKED = re.compile(r"^\s*-\s+\[[xX]\]", re.M)
+_TICKED_ID = re.compile(r"^\s*-\s+\[[xX]\]\s+(\d+\.\d+)\b", re.M)
+_OPEN_BOX = re.compile(r"^(\s*-\s+\[) (\]\s+)(\d+\.\d+)\b", re.M)
 _ANSWERED = "closing round · answered"
 
 
@@ -151,7 +153,7 @@ def roadmap_python(repo: Path) -> str:
 
 
 def open_questions(tree: Path) -> set[str]:
-    """Ids whose note on the base has an `## Open` that is not `none`."""
+    """Ids whose note in `tree` has an `## Open` that is not `none`."""
     found = set()
     for note in (tree / "openspec" / "changes").glob("*/handover.md"):
         m = _OPEN.search(note.read_text(encoding="utf-8"))
@@ -159,6 +161,21 @@ def open_questions(tree: Path) -> set[str]:
         if body and body.lower() != "none":
             found.add(note.parent.name)
     return found
+
+
+def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[str], set[str]]:
+    """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971), and
+    those whose hold could never end, because a line names no change, an unknown one or the note's own."""
+    sys.dont_write_bytecode = True  # as in load_derive
+    spec = importlib.util.spec_from_file_location("check_handover_script", Path(__file__).with_name("check-handover.py"))
+    handover = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(handover)
+    held, endless = set(), set()
+    for note in (tree / "openspec" / "changes").glob("*/handover.md"):
+        waits_for = {id_ for _, id_ in handover.holds(note.read_text(encoding="utf-8"))} - archived
+        if waits_for:
+            (held if waits_for <= known - {note.parent.name} else endless).add(note.parent.name)
+    return held, endless
 
 
 def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
@@ -173,13 +190,14 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
             if run(["git", "-C", path, "status", "--porcelain"]).strip():
                 reasons.setdefault(id_, set()).add("dirty")
             claim = run_json([sys.executable, claim_script, "--worktree", path, "show", "--json"])
-            if claim and claim_is_live(claim, claim_script):
+            if claim and claim_is_live(claim, claim_script, path):
                 reasons.setdefault(id_, set()).add("claim")
     return reasons
 
 
-def claim_is_live(claim: dict, claim_script: str | None = None) -> bool:
-    """Unreleased, and on this host its pid runs; no pid or another host reads live.
+def claim_is_live(claim: dict, claim_script: str | None = None, worktree: str | None = None) -> bool:
+    """Unreleased, and on this host its pid runs or, by the claim script, an agent is at work on it
+    (a lead ends its turn while its workers run, #741); no pid or another host reads live.
 
     On Windows `os.kill(pid, 0)` would send Ctrl+C, so the claim script's own check decides."""
     if WINDOWS:
@@ -189,19 +207,27 @@ def claim_is_live(claim: dict, claim_script: str | None = None) -> bool:
     try:
         os.kill(claim["pid"], 0)
     except ProcessLookupError:
-        return False
+        wc = _load_claim_script(claim_script)
+        # an older claim script has no such check: the pid alone decides
+        return hasattr(wc, "agent_at_work") and wc.agent_at_work(wc.Claim(**claim), worktree)
     except OSError:
         return True
     return True
+
+
+def _load_claim_script(claim_script: str | None):
+    sys.dont_write_bytecode = True  # as in load_derive
+    spec = importlib.util.spec_from_file_location("worktree_claim_script", claim_script)
+    wc = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(wc)
+    return wc
 
 
 def _windows_claim_is_live(claim: dict, claim_script: str | None) -> bool:
     if claim.get("host") != socket.gethostname() or not isinstance(claim.get("pid"), int):
         return True
     try:
-        spec = importlib.util.spec_from_file_location("worktree_claim_script", claim_script)
-        wc = importlib.util.module_from_spec(spec)
-        spec.loader.exec_module(wc)
+        wc = _load_claim_script(claim_script)
         return wc.claim_live(wc.Claim(**claim))
     except Exception as exc:  # an older claim script without the Windows check, or none
         raise Failure(f"the claim script cannot judge a claim on Windows: {exc}") from exc
@@ -233,6 +259,97 @@ def pr_head_file(repo: Path, sha: str, path: str) -> str | None:
         return None
     proc = subprocess.run(["git", "show", f"{sha}:{path}"], cwd=repo, **_TEXT)
     return proc.stdout if proc.returncode == 0 else None
+
+
+def branch_tasks(repo: Path, base: str, sha: str, fork: str, path: str) -> str | None:
+    """The branch's tasks when only it changed them since the fork, else the base's with the branch's
+    ticks added. A tick the base has had since the fork is the base's to keep or to revert."""
+    ours, theirs = (pr_head_file(repo, ref, path) for ref in (f"origin/{base}", sha))
+    if ours is None or theirs is None:
+        return None
+    since = run(["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo).split()
+    if not since:
+        return theirs
+    had = {t for commit in [fork, *since] for t in _TICKED_ID.findall(pr_head_file(repo, commit, path) or "")}
+    added = set(_TICKED_ID.findall(theirs)) - had
+    return _OPEN_BOX.sub(lambda m: f"{m[1]}x{m[2]}{m[3]}" if m[3] in added else m[0], ours)
+
+
+def branch_note(repo: Path, base: str, sha: str, fork: str, path: str) -> str | None:
+    """The branch's hand-over, unless the base changed it last."""
+    theirs = pr_head_file(repo, sha, path)
+    if run(["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo).strip():
+        ours_at, theirs_at = (int(run(["git", "log", "-1", "--format=%ct", ref, "--", path], repo).strip() or 0)
+                              for ref in (f"origin/{base}", sha))
+        return theirs if theirs_at > ours_at else None
+    return theirs
+
+
+def overlay_branches(repo: Path, base: str, tree: Path, ids: set[str]) -> dict[str, dict[Path, str | None]]:
+    """Put the progress of each pushed `feature/<id>`, its `tasks.md` and `handover.md`, into `tree` (#725).
+
+    Gives, for each EPIC with a task ticked only on its branch, the base's text of the two files.
+    """
+    started = {}
+    heads = [ln.split("\t") for ln in run(["git", "ls-remote", "origin", "refs/heads/feature/*"], repo).splitlines()]
+    folders = {i: tree / "openspec" / "changes" / i for i in ids}
+    heads = [(sha, ref, id_) for sha, ref in heads
+             if (id_ := ref[len("refs/heads/feature/"):]) in ids and (folders[id_] / "tasks.md").is_file()]
+    if heads:  # an empty refmap: no remote-tracking branch of the owner's checkout moves
+        run(["git", "fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", *(ref for _, ref, _ in heads)], repo)
+    for sha, _, id_ in heads:
+        try:
+            fork = run(["git", "merge-base", f"origin/{base}", sha], repo).strip()
+        except Failure:  # unrelated history: not this EPIC's work
+            continue
+        path = f"openspec/changes/{id_}"
+        try:
+            theirs = {folders[id_] / "tasks.md": branch_tasks(repo, base, sha, fork, f"{path}/tasks.md"),
+                      folders[id_] / "handover.md": branch_note(repo, base, sha, fork, f"{path}/handover.md")}
+        except UnicodeDecodeError:  # one unreadable branch does not stop the other EPICs
+            continue
+        ours = {file: file.read_text(encoding="utf-8") if file.is_file() else None for file in theirs}
+        for file, text in theirs.items():
+            if text is not None:
+                file.write_text(text, encoding="utf-8")
+        before, after = (_TICKED_ID.findall(side[folders[id_] / "tasks.md"] or "") for side in (ours, theirs))
+        if set(after) - set(before):
+            started[id_] = ours
+    return started
+
+
+def mid_stage(tree: Path, started: dict, result: dict) -> list[dict]:
+    """The first open task, from stage 1 on, of each EPIC in delivery on its branch that got no item."""
+    got = {i["id"] for i in result.get("startable", [])}
+    items = []
+    for id_ in started:
+        tasks = (tree / "openspec" / "changes" / id_ / "tasks.md").read_text(encoding="utf-8")
+        stages = re.findall(r"^##\s+[1-9]\d*\..*?(?=^##\s|\Z)", tasks, re.M | re.S)  # never a `## Roadmap` line
+        task = next((m[3] for stage in stages if (m := _OPEN_BOX.search(stage))), None)
+        if task and id_ not in got and id_ in result.get("delivering", []):
+            items.append({"id": id_, "stage": int(task.split(".")[0]), "task": task, "kind": "next"})
+    return items
+
+
+def next_with_branches(repo: Path, tree: Path, roadmap_cmd: str | None, started: dict) -> dict:
+    """`next --json` over the overlaid tree. An EPIC started on its branch is delivering, its item a
+    `next`: its first open task when the note, written at the end of a stage, names none. One with its
+    close, or with no open task, has a stage to merge, so the base's item stands."""
+    result = run_next(repo, tree, roadmap_cmd)
+    unnamed = mid_stage(tree, started, result)
+    going_on = {i["id"] for i in [*result.get("startable", []), *unnamed] if i["kind"] != "close"}
+    unmerged = [i for i in started if i not in going_on]
+    for id_ in unmerged:
+        for file, text in started[id_].items():
+            file.unlink(missing_ok=True) if text is None else file.write_text(text, encoding="utf-8")
+    if unmerged:
+        result = run_next(repo, tree, roadmap_cmd)
+    for item in result.get("startable", []):
+        if item["kind"] == "ready" and item["id"] in started:
+            item["kind"] = "next"
+            result.setdefault("delivering", []).append(item["id"])
+    result["startable"] = [*unnamed, *result.get("startable", [])]  # a started EPIC goes first
+    return result
 
 
 def eligible_plan(repo: Path, pr: dict, derive) -> str | None:
@@ -281,13 +398,13 @@ def listed_outside_deferred(text: str, id_: str, derive) -> bool:
         return False
 
 
-def live_set(repo: Path, claim_script: str, prs: list[dict], tree: Path, delivering: list[str]) -> dict[str, set[str]]:
+def live_set(repo: Path, claim_script: str, prs: list[dict], asked: set[str], delivering: list[str]) -> dict[str, set[str]]:
     """D-4 step 3: every live EPIC and why."""
     live = worktree_reasons(repo, claim_script)
     for pr in prs:
         for id_ in set(_CHANGE.findall(pr.get("body") or "")):
             live.setdefault(id_, set()).add("pr")
-    for id_ in open_questions(tree):
+    for id_ in asked:
         live.setdefault(id_, set()).add("open")
     for id_ in delivering:
         live.setdefault(id_, set()).add("delivering")
@@ -302,13 +419,13 @@ def roadmap_ids(tree: Path, derive) -> set[str]:
         doc = yaml.safe_load((tree / derive.ROADMAP_FILE).read_text(encoding="utf-8"))
         return {e["id"] for init in doc["initiatives"] for e in init["epics"]}
     except (OSError, yaml.YAMLError, KeyError, TypeError) as exc:
-        raise Failure(f"base roadmap unreadable: {exc}") from exc
+        raise Failure(f"base roadmap unreadable: {' '.join(str(exc).split())}") from exc
 
 
-def _waits_on_owner(why: set[str]) -> bool:
-    """Live only for an `## Open` question (and its started tasks): no PR, claim or dirty worktree.
-    Such an EPIC lets another move, so it does not count toward `--max-live`."""
-    return "open" in why and why <= {"open", "delivering"}
+def _waits(why: set[str]) -> bool:
+    """Live only for an `## Open` question or a `## Held until` (and its started tasks): no PR, claim or
+    dirty worktree. Such an EPIC lets another move, so it does not count toward `--max-live`."""
+    return bool(why & {"open", "held"}) and why <= {"open", "held", "delivering"}
 
 
 def _needs_a_person(why: set[str]) -> bool:
@@ -342,10 +459,17 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, s
         tree = Path(tmp)
         archive_tree(repo, base, tree)
         derive = load_derive(tree)
-        result = run_next(repo, tree, roadmap_cmd)
-        live = live_set(repo, claim_script, prs, tree, result.get("delivering", []))
         listed = roadmap_ids(tree, derive)
-        holding = {i: w for i, w in live.items() if i in listed and not _waits_on_owner(w)}
+        started = overlay_branches(repo, base, tree, listed)
+        asked = open_questions(tree)  # before a finished build gets the base's note back
+        found = derive.changes(tree)
+        held, endless = held_stages(tree, set(found.archived), listed | set(found.open))
+        asked |= endless  # only a person can correct the line
+        result = next_with_branches(repo, tree, roadmap_cmd, started)
+        live = live_set(repo, claim_script, prs, asked, result.get("delivering", []))
+        for id_ in held:
+            live.setdefault(id_, set()).add("held")
+        holding = {i: w for i, w in live.items() if i in listed and not _waits(w)}
         for pr in prs:  # plan PRs first; their own PR is no live reason, others are
             id_ = eligible_plan(repo, pr, derive)
             if id_ is None:

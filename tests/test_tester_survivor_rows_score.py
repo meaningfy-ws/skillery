@@ -62,3 +62,33 @@ def test_no_report_scores_zero(tmp_path):
 def test_rows_in_the_gates_file_win_over_a_short_report(tmp_path):
     """probe of DEC-12"""
     assert score(tmp_path, ["rows: .gates/3-mutation.txt"], **{"3-mutation": GOOD}) == "score: 1"
+
+
+def test_a_gates_file_without_rows_does_not_hide_the_report(tmp_path):
+    """#844"""
+    assert score(tmp_path, GOOD, **{"3-mutation": ["mutation: 1 changed files, 5 killed"]}) == "score: 1"
+
+
+@pytest.mark.parametrize("mark", ["{}. ", "{}) "])
+def test_numbered_rows_count(tmp_path, mark):
+    """#844"""
+    assert score(tmp_path, [mark.format(n) + row for n, row in enumerate(GOOD, start=1)]) == "score: 1"
+
+
+@pytest.mark.parametrize("ending", [
+    "equivalent: <reason>", 'equivalent: ""', "equivalent: -", "equivalent: ...", "killed <test>", "killed -",
+])
+def test_a_placeholder_is_no_ending(tmp_path, ending):
+    """#844"""
+    assert score(tmp_path, [f"{SURVIVORS[0]}: {ending}", *GOOD[1:]]) == "score: 0"
+
+
+def test_a_reason_may_hold_angle_brackets(tmp_path):
+    """#844"""
+    assert score(tmp_path, [f"{SURVIVORS[0]}: equivalent: <= and < agree here", *GOOD[1:]]) == "score: 1"
+
+
+def test_a_report_that_is_not_utf8_is_still_scored(tmp_path):
+    """#844"""
+    (tmp_path / "tester-report.md").write_bytes(b"caf\xe9\n" + "\n".join(GOOD).encode())
+    assert score(tmp_path) == "score: 1"

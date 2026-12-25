@@ -241,11 +241,11 @@ A role row SHALL carry a non-empty `no_agent_reason` when no `agents/*.md` decla
 - **WHEN** the only agent declaring a role is deleted and the row carries no reason
 - **THEN** `role_agent_or_reason` fails, naming the row
 
-### Requirement: The merged reviewer and gate run 2 have set players
+### Requirement: The merged reviewer and the gap check have set players
 The `reviewer-merged` role SHALL be played by `code-reviewer`; the
-`gate-run-2` row SHALL keep general-purpose with `spawn: model` and the reason "run inline by the
+`gap-check` row SHALL keep general-purpose with `spawn: model` and the reason "run inline by the
 planner" (agent-contract DEC-1, DEC-9).
 
-#### Scenario: Gate run 2 has no catalogue agent
-- **WHEN** the lint runs on the `gate-run-2` row, which no agent declares
+#### Scenario: The gap check has no catalogue agent
+- **WHEN** the lint runs on the `gap-check` row, which no agent declares
 - **THEN** `role_agent_or_reason` passes on the reason "run inline by the planner"

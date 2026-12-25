@@ -251,7 +251,8 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   let baseFound = false
   for (const ref of ['origin/develop', 'origin/main', 'develop', 'main']) {
     const mb = (await git($, root, ['merge-base', 'HEAD', ref]))?.trim()
-    if (mb) { base = mb; baseFound = true; break }
+    // Only one full commit id becomes a git argument; any other answer counts as no base.
+    if (mb && /^[0-9a-f]{40,64}$/.test(mb)) { base = mb; baseFound = true; break }
   }
   const names = (await git($, root, ['diff', '--name-only', `${base}...HEAD`])) ?? ''
   const status = (await git($, root, ['status', '--porcelain'])) ?? ''

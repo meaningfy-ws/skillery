@@ -62,6 +62,11 @@ jobs:
       - name: Install the lint group
         run: make install-lint
 
+      - name: Set up Node (OpenSpec needs 22.20 or later)
+        uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
       - name: Spec check (openspec validate --strict)
         run: make validate-spine
 

@@ -56,6 +56,11 @@ def test_schema_rejects_a_typed_epic_branch_and_names_the_entry():
     assert "initiatives/0/epics/1" in error and "'branch'" in error
 
 
+def test_schema_rejects_an_id_with_a_trailing_newline():
+    (error,) = _schema_errors(_doc(_epic("alpha\n")))
+    assert "initiatives/0/epics/0/id" in error
+
+
 def test_schema_file_is_draft_2020_12():
     assert yaml.safe_load(SCHEMA.read_text())["$schema"].endswith("2020-12/schema")
 
@@ -228,12 +233,12 @@ def test_graph_errors_unknown_dependency():  # create
 
 def test_graph_errors_cycle_names_its_path():  # update
     errs = roadmap.validate(_doc(_epic("a", ["b"]), _epic("b", ["a"])))
-    assert len(errs) == 1 and "a -> b -> a" in errs[0]
+    assert len(errs) == 1 and "a → b → a" in errs[0]
 
 
 def test_graph_errors_self_cycle():
     errs = roadmap.validate(_doc(_epic("a", ["a"])))
-    assert len(errs) == 1 and "a -> a" in errs[0]
+    assert len(errs) == 1 and "a → a" in errs[0]
 
 
 def test_graph_errors_renamed_id_leaves_dangling_reference():  # replace
@@ -267,7 +272,7 @@ def test_graph_errors_initiative_id_equal_to_an_epic_id():
 
 def test_graph_errors_schema_failure_skips_graph_checks():
     errs = roadmap.validate(_doc(_epic("a", ["a"], state="x")))
-    assert errs and all("->" not in e for e in errs)
+    assert errs and all("→" not in e for e in errs)
 
 
 def test_graph_errors_missing_jsonschema_gives_one_error(monkeypatch):
@@ -343,8 +348,19 @@ def test_position_planned_and_unread_gate_log(tmp_path):
         ("- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n", "9.3"),
         # evidence-scope: unprefixed lines
         ("run 1, 2026-12-05, 8.5/10, fail\nrun 2, 2026-12-12, 9.1/10, pass (inline)\n", "9.1"),
+        # a gap check repeats the run and the score it follows: no new score
+        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n", "8.7"),
+        # a gap check with an open gap the owner accepted
+        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n", "8.7"),
+        # a gated PLAN revised later
+        ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
+        # a TINY PLAN gets one unscored pass over the checklist
+        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n", "unscored"),
+        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
+         "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n", "unscored"),
     ],
-    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed"],
+    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check",
+         "tiny-unscored", "tiny-change-check"],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
@@ -353,6 +369,18 @@ def test_position_gated_real_forms(tmp_path, gate, score):
 
 def test_position_last_run_fail_is_not_gated(tmp_path):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="run 1, 2026-12-15, 8.0/10, fail\n")
+    assert _pos(tmp_path, "a").label == "planned"
+
+
+def test_position_failed_unscored_pass_is_not_gated(tmp_path):
+    gate = "run 1, 2026-12-26, unscored: 12 of 14 items hold, fail\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
+    assert (_pos(tmp_path, "a").label, _pos(tmp_path, "a").note) == ("planned", None)
+
+
+def test_position_failed_gap_check_is_not_gated(tmp_path):
+    gate = "run 1, 2026-12-25, 8.7/10, fail\nrun 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n"
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
     assert _pos(tmp_path, "a").label == "planned"
 
 
@@ -381,6 +409,15 @@ def test_position_delivering_stage_with_zero_based_headings(tmp_path):
     tasks = "## 0. Pilot\n- [x] 0.1 a\n- [x] 0.2 b\n## 1. Next\n- [x] 1.1 c\n- [ ] 1.2 d\n## 2. Last\n- [ ] 2.1 e\n"
     _change(tmp_path, "a", design=True, tasks=tasks)
     assert _pos(tmp_path, "a").label == "delivering stage 2 of 3"
+
+
+def test_position_planning_ticks_of_a_gated_epic_are_not_delivery(tmp_path):
+    """#748: without a hand-over note no stage has merged."""
+    gate, tasks = "run 1, 2026-12-01: 9.2/10 pass\n", "## 1. S\n- [x] 1.1 spike\n- [ ] 1.2 y\n"
+    _change(tmp_path, "a", design=True, tasks=tasks, gate=gate)
+    assert _pos(tmp_path, "a").label == "gated 9.2"
+    (tmp_path / "openspec/changes/a/handover.md").write_text("## Next\ntask 1.2\n")
+    assert _pos(tmp_path, "a").label == "delivering stage 1 of 1"
 
 
 def test_position_ignores_inline_checkbox_and_checked_open_todos(tmp_path):
@@ -480,6 +517,13 @@ def test_changes_open_and_archived_both_is_an_error(tmp_path):
     _change(tmp_path, "a", archived="2026-06-18")
     errs = roadmap.changes(tmp_path).errors
     assert len(errs) == 1 and "a" in errs[0] and "archive" in errs[0]
+
+
+def test_changes_archived_twice_is_an_error_naming_both_folders(tmp_path):
+    _change(tmp_path, "a", archived="2026-06-18")
+    _change(tmp_path, "a", archived="2026-07-01")
+    (error,) = roadmap.changes(tmp_path).errors
+    assert "2026-06-18-a" in error and "2026-07-01-a" in error
 
 
 def test_changes_listed_create_folder_without_entry(tmp_path):

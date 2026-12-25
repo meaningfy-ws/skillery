@@ -1,0 +1,259 @@
+= Run the roadmap lead without Orca
+
+*Audience:* the owner of a repository who wants its EPICs delivered unattended, on a Linux machine
+without Orca. With Orca, you can use xref:development/orca-bot.adoc[the bot] instead.
+
+The roadmap lead is an agent session that takes one item of the roadmap. Each full hour, cron runs a
+start script. The script runs the lead's precheck and, only when an item may start, one headless
+session (nobody at the screen) of your agent program. That session merges a plan, delivers a stage or
+closes an EPIC, then ends. What the lead picks up and your own part are the same as with the bot:
+xref:development/orca-bot-guide.adoc[Working with the skillery bot].
+
+== What is proven
+
+*Expect to merge each stage yourself.* The lead merges a stage with one command that starts with
+`+sha=$(...) &&+`. In our headless run a `git merge` command of that form was refused, although
+`Bash(git *)` was on the allow-list, and the refusal named no rule to add. The real command ends in
+`gh pr merge` and was not tried, so it will probably be refused too. Then the stage's pull request stays
+open and the EPIC waits: <<merge-stage,merge it by hand>>. The acceptance scenario with a one-task EPIC
+under cron will probably stop there as well, at the merge of stage 1.
+
+|===
+| Where | State
+
+| Linux with Claude Code
+| one headless session was run, and it waited for its subagent; a whole EPIC under cron has not been run yet
+
+| macOS
+| the script is meant for it, but nobody has tried it
+
+| Windows
+| no scheduled form; <<by-hand,start the lead by hand>>
+
+| Another agent program
+| the script accepts its headless command, but nothing shows that the lead finishes a stage there
+|===
+
+The automation _Fix failed CI on a stage PR_ exists only with Orca. Local gates decide the merge, so
+a red CI run waits for you.
+
+== Before you start
+
+You need:
+
+* Claude Code, installed and signed in.
+* `gh`, signed in with push and merge rights on the repository.
+* A repository with `develop` as its integration branch and an OpenSpec spine (the `project-setup` skill
+scaffolds it).
+* A skillery checkout, to print the start script from: `git clone https://github.com/meaningfy-ws/skillery`.
+* The `meaningfy-building` and `meaningfy-core` plugins, installed as
+xref:environment/setup.adoc[Setup] says.
+* A checkout of the repository with a `.venv` that holds PyYAML. In skillery, `make install` makes it.
+* In another repository, a roadmap: step 1 of
+xref:development/orca-bot-new-project.adoc[Set up a delivery bot for another project].
+
+The checkout may be on any branch: the precheck reads `develop` from GitHub, and the lead writes only in
+`+<checkout>/.worktrees/<id>+`, where `+<id>+` is the EPIC's short name. Stay out of that folder while
+the lead uses it.
+
+The machine must be on at the full hour: cron does not catch up on a missed run.
+
+== 1. Write the allow-list
+
+The session has nobody to ask, so it may do only what a list permits. Every other call is refused.
+
+Make a folder for the lead with `mkdir -p ~/skillery-lead`. Save this list in it as `allow-list.json`,
+with `SCRIPTS_DIR` replaced by the absolute path of your plugin folder, for example
+`/home/me/.claude/plugins/cache/meaningfy-skillery`:
+
+[,json]
+----
+{
+  "permissions": {
+    "allow": [
+      "Read",
+      "Edit",
+      "Write",
+      "Glob",
+      "Grep",
+      "Skill",
+      "Agent",
+      "Bash(git *)",
+      "Bash(gh pr *)",
+      "Bash(gh run list *)",
+      "Bash(gh run view *)",
+      "Bash(gh issue list *)",
+      "Bash(gh issue create *)",
+      "Bash(gh issue comment *)",
+      "Bash(make *)",
+      "Bash(uv *)",
+      "Bash(python3 *)",
+      "Bash(npm ci *)",
+      "Bash(npx *)",
+      "Bash(SCRIPTS_DIR/*)"
+    ]
+  }
+}
+----
+
+Read it before you use it, and add the build and test commands of your project. Know its limits:
+
+* *It is no sandbox.* `make` and `python3` run any code, with your rights.
+* *It is not the only list.* The allow rules in your own Claude Code settings also count.
+* *It probably does not cover the stage merge* (_What is proven_ above). Add a rule of your own for the
+merge command and test it, or merge each stage by hand. We have not looked for a rule that works.
+* *Its last line covers the plugin folder only.* In skillery itself the lead may also call scripts by the
+relative path `skills/epic-delivery/scripts/`; if one is refused, add `Bash(skills/epic-delivery/scripts/*)`.
+
+== 2. Print the start script
+
+Run this in a skillery checkout, in a terminal where `claude` and `gh` work: the script keeps that
+terminal's `PATH`. `+<checkout>+` is the absolute path of the repository's checkout, `+<owner>/<repo>+`
+its GitHub name.
+
+[,sh]
+----
+L="$HOME/skillery-lead"
+python3 skills/epic-delivery/scripts/lead-automation.py --form cron \
+  --repo-path <checkout> --github <owner>/<repo> \
+  --scripts-dir "$HOME/.claude/plugins/cache/meaningfy-skillery" \
+  --save-as "$L/lead.sh" \
+  --harness-cmd "CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=7200000 BASH_DEFAULT_TIMEOUT_MS=600000 claude -p --permission-mode dontAsk --settings '$L/allow-list.json'" \
+  > "$L/lead.sh"
+----
+
+The first variable lets the session wait two hours for its subagents; by default Claude Code stops
+them after ten minutes. The second gives a shell command ten minutes.
+
+Read `lead.sh`. In a repository other than skillery, replace
+`skills/epic-delivery/references/roadmap-lead.md` in its last line with
+`+the epic-delivery skill reference roadmap-lead.md+`, because that path exists only in skillery.
+
+Print the script again, and repeat that replacement, when `claude` or `gh` moves to another folder.
+
+== 3. Check it as cron will run it
+
+cron gives a script almost no environment. `env -i` comes close to that, so most sign-ins that work only
+in your terminal fail here, where you can see it. In the checkout:
+
+[,sh]
+----
+env -i HOME="$HOME" PATH="$PATH" claude auth status
+env -i HOME="$HOME" PATH="$PATH" gh auth status
+env -i HOME="$HOME" PATH="$PATH" git push --dry-run origin HEAD:refs/heads/lead-check
+ls -d ~/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/
+ls -d ~/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/
+----
+
+* The first must print `"loggedIn": true`. It starts no session. If it does not, run `claude auth login`.
+* The second must say that you are logged in. When its line ends in `(keyring)`, the token may still not
+open under cron, where nobody has unlocked the keyring, even though this check passes.
+`gh auth login --insecure-storage` keeps it in a plain file in your home folder instead.
+* The third must end with a `+[new branch]+` line; it pushes nothing. If it asks for a password or a
+key, use an `https` remote and run `gh auth setup-git`.
+* The last two must each list a folder. When a plugin is missing, the script ends with exit code 1
+and says nothing.
+
+To see what the lead would pick, without a session or a counted start, run the precheck with `--peek` as
+xref:development/orca-bot-guide.adoc#when-nothing-happens[When nothing happens] shows.
+
+Then run the script itself. *If an item may start, this starts a real session*, which can push and
+merge, and counts as one of the day's three starts:
+
+[,sh]
+----
+env -i HOME="$HOME" /bin/sh ~/skillery-lead/lead.sh; echo "exit $?"
+----
+
+|===
+| Exit code | Meaning
+
+| 0
+| a session ran and ended
+
+| 1
+| nothing may start: no free item, the day's starts are used, or CI is red on `develop`. With no message it can also be a missing plugin folder, and after a session has started it is the agent program's own code
+
+| 2
+| the precheck failed, and the line above says why
+
+| 127
+| the agent program was not found: print the script again from a terminal where it works
+|===
+
+Once a session has started, the exit code is the agent program's own.
+
+== 4. Switch it on
+
+Copy the line that starts with `+0 * * * *+` from the top of `lead.sh`, without its `#`, into
+`crontab -e`. The log is `~/skillery-lead/lead.sh.log`; read it after the first full hour.
+
+A session can last longer than an hour. The next run then leaves that EPIC alone and may start another
+one, up to two EPICs at a time.
+
+== When the lead needs you
+
+The lead writes on GitHub: a comment on the EPIC's open pull request or, without one, an issue titled
+`+<id> is blocked+`. It takes no instruction from a GitHub comment. Answer in a new Claude Code session in
+the checkout, with the whole of this message:
+
+----
+Act as the roadmap lead for <owner>/<repo> (checkout <checkout>): follow the epic-delivery skill reference roadmap-lead.md.
+answer <id>: <your answer>
+----
+
+For the pull request `+docs: <id> acceptance report+`, the last line is `+accept <id>+` or
+`+reject <id>: <what is wrong>+` instead. You can also
+xref:development/orca-bot-guide.adoc#standing-acceptance[accept one EPIC in advance].
+
+[#merge-stage]
+=== Merge a stage that waits
+
+A refused merge may bring no message. Look for these signs once no session is running:
+
+* a stage's pull request is open and is not a draft (a draft waits for your answer instead);
+* `lead.sh.log` repeats `+<id> live: pr+`. An open acceptance report gives the same line.
+
+Run this in the checkout:
+
+[,sh]
+----
+b=$(ls -d ~/.claude/plugins/cache/meaningfy-skillery/meaningfy-building/*/ | sort -V | tail -n 1)
+sha=$("${b}skills/epic-delivery/scripts/merge-ready.sh" local-gates <n> <gate-sha> <id>) \
+  && gh pr merge <n> --match-head-commit "$sha" --admin --merge
+----
+
+`+<n>+` is the number of the pull request, `+<gate-sha>+` the commit that its description names in the
+gate result, and `+<id>+` the EPIC's short name. When the first command refuses, it says why and nothing is
+merged. After the merge, the next full hour goes on with the EPIC.
+
+=== Release the claim of a dead session
+
+A session claims the EPIC's worktree, so that no second one works in it. When a Claude Code session
+dies, the next one takes over its claim if the worktree is clean. The claim cannot recognise another
+agent program, so there it stays until you release it. First make sure that no session still works in
+the worktree, then:
+
+[,sh]
+----
+c=$(ls -d ~/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/*/ | sort -V | tail -n 1)
+claim="${c}skills/meaningfy-git-workflow/scripts/worktree_claim.py"
+python3 "$claim" --worktree <checkout>/.worktrees/<id> show
+python3 "$claim" --worktree <checkout>/.worktrees/<id> release --force
+----
+
+[#by-hand]
+== Start the lead by hand
+
+On Windows, or whenever you do not want a schedule, open Claude Code in the checkout and type:
+
+----
+Act as the roadmap lead for <owner>/<repo> (checkout <checkout>): follow the epic-delivery skill reference roadmap-lead.md.
+----
+
+It runs the same precheck, does one item and ends. Start it again for the next item.
+
+== Switch it off
+
+Delete the line with `crontab -e`. A session that is already running goes on to its end; to stop it,
+end its process, then look at the worktree for uncommitted work.

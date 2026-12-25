@@ -102,6 +102,14 @@ def test_a_refusal_names_the_approval_and_the_estimate():
         decide(text=HEADER)
 
 
+def test_a_duplicate_id_refusal_says_what_to_do_and_names_the_estimate():
+    with pytest.raises(ap.Refused, match="remove or rename") as e:
+        decide(text=HEADER + ROW + ROW, baseline_cost=2.0)
+    assert "A-1" in str(e.value) and "estimate 6.00 USD" in str(e.value)
+    with pytest.raises(ap.Refused, match=r"estimate 6\.00 USD"):  # no baseline: the highest Cap of the rows
+        decide(text=HEADER + ROW + ROW)
+
+
 def test_the_approvals_file_holds_the_owners_a1_a2_and_a3_rows_and_no_other():
     """D-26: rows A-1, A-2 and A-3, each written once on the owner's instruction; no other."""
     text = (REPO / "openspec/changes/archive/2026-12-17-scenario-runner/inputs/approvals.md").read_text()

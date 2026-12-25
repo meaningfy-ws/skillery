@@ -26,7 +26,7 @@ The views follow the https://c4model.com[C4 model].
 |===
 
 *Out of scope*: one line naming the change whose story file or No-gos lists it, then only what no
-record holds yet.
+record holds yet; a postponed item says where it goes.
 
 == 3. Stakeholders
 

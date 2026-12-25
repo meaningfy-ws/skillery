@@ -37,11 +37,13 @@ On each new instance the person provides an API token with access to the base.
 
 | Change | Way |
 |---|---|
-| Adding or removing a column, adding a select option, removing a filter | edit the file and load |
+| Adding a column, removing one that is not a link, adding a select option, removing a filter | edit the file and load |
 | Renaming a column | the person renames it on screen, then capture: in the files a rename counts as a removal and a new column |
-| Changing a column's type, removing or renaming a select option, removing a table or a link | not proven as a file edit: on screen, then capture |
+| Changing a column's type, a link's kind or the table it links to | refused, also with `--destroy`, since the data could be lost: the person changes it on screen on each target, then capture there, by *Both sides changed* in `SKILL.md` when other committed changes wait for it |
+| Removing a table, a base that holds one, or a link | refused, also with `--destroy`: on screen on each target, then capture there, by *Both sides changed* in `SKILL.md` when other committed changes wait for it |
+| Removing or renaming a select option | not proven as a file edit: on screen, then capture |
 | Any other edit to the schema | not proven as a file edit: on screen, then capture |
-| A removal or retype where a name on its path contains a slash | refused: on screen, then capture |
+| A removal where a name on its path contains a slash | refused: on screen, then capture |
 
 ## Not known to be kept
 

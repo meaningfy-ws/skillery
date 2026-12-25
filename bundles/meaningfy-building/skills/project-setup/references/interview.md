@@ -12,7 +12,7 @@ groups 3 to 6.
 | 4 Runtime | Python 3.12, 3.11, 3.13 |
 | 5 Product | flavour service, pipeline or cli; FastAPI, Starlette, Flask; Airflow, Prefect, none; Typer, Click, argparse; model source LinkML, model2owl, other, never defaulted silently; UI tool: Playwright, Cypress, none |
 | 6 Datastores (product) | MongoDB, PostgreSQL, Redis, Neo4j (with LinkML: `--neo4j`), none; external systems |
-| 7 Pillars | docs yes (library: reference only); infra yes for service and pipeline; CI unless Script; deployable no (product only); tiers no, start single |
+| 7 Pillars | docs yes (library: reference only); infra yes for service and pipeline (library, doc-only: only with `--infra`); CI unless Script; deployable no (product only); tiers no, start single |
 | 8 Governance | Apache-2.0; GitHub org; branch `develop` |
 
 **Style.** Ask everyone, before any technical question; the data is in `development-style`'s

@@ -86,6 +86,7 @@
 ** xref:development/hook-bindings.adoc[]
 ** xref:development/hooks.adoc[]
 ** xref:development/langfuse-deployment-spec.adoc[]
+** xref:development/lead-without-orca.adoc[]
 ** xref:development/lessons-loop.adoc[]
 ** xref:development/mods.adoc[]
 ** xref:development/orca-bot-guide.adoc[]

@@ -236,7 +236,7 @@ def test_unknown_model_alias_fails_the_bundle_gate_and_the_render(tmp_path):
 
 
 def test_vocabularies_are_two_constants():
-    assert gen.MODEL_ALIASES == ("opus", "sonnet", "haiku")
+    assert gen.MODEL_ALIASES == ("fable", "opus", "sonnet", "haiku")
     assert gen.AGENT_TYPES == ("delegated", "lead", "scheduled")
 
 
@@ -570,6 +570,7 @@ def test_real_core_plugin_names_the_hooks_file_and_no_types_and_navigator_keeps_
         "./mods/no-shell-edits/hooks.json",
         "./mods/quiet-tools/hooks.json",
         "./mods/rules-first/hooks.json",
+        "./mods/trace-tag/hooks.json",
     ]
     assert "types" not in core and "userConfig" not in core
     nav = json.loads(manifests["bundles/meaningfy-navigator/.claude-plugin/plugin.json"])

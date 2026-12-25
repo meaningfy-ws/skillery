@@ -126,11 +126,11 @@ holder (`branch-discipline` DEC-13, DEC-7, D-2).
 - **THEN** the stage session stops with one line naming the shaping session and writes nothing
 
 #### Scenario: A dead claim over a clean tree
-- **WHEN** the holder's process has ended and the worktree has no uncommitted changes
+- **WHEN** the holder's process has ended, no agent is at work there and the worktree has no uncommitted changes
 - **THEN** a new session takes the claim
 
 #### Scenario: A dead claim over a dirty tree
-- **WHEN** the holder's process has ended and the worktree has uncommitted changes
+- **WHEN** the holder's process has ended, no agent is at work there and the worktree has uncommitted changes
 - **THEN** the take is refused and the census reports `STALE-CLAIM` for the worktree
 
 #### Scenario: Two sessions take at once
@@ -144,6 +144,20 @@ holder (`branch-discipline` DEC-13, DEC-7, D-2).
 #### Scenario: Close-out over a live claim
 - **WHEN** the close-out of `x` runs while another session holds the claim on worktree `x`
 - **THEN** it deletes nothing and names the holder
+
+### Requirement: A claim outlives the process that took it
+The claim SHALL record the session id the runtime gives, and that session SHALL be able to release it
+in a later turn, under another process. On Linux a claim whose process has ended SHALL stay live while
+another agent process of its session, or one working in its worktree or a task worktree of it, runs on
+the host.
+
+#### Scenario: A release in a later turn
+- **WHEN** a session takes the claim, its process ends, and it runs `release` under a new process
+- **THEN** the claim is released, and another session's `release` with the same holder string is refused
+
+#### Scenario: A lead hands off to a worker
+- **WHEN** the holder's process has ended and a worker's process runs in the worktree
+- **THEN** another session's take is refused, and after the worker ends the claim is dead
 
 ### Requirement: A dead plan or stage claim is taken over only over a clean tree
 For kinds `plan` and `stage`, a dead holder's claim SHALL be taken over only over a clean tree,

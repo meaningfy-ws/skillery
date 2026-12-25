@@ -2,7 +2,8 @@
 
 Run on 2026-12-24 on the disposable instances of `tests/platform/compose.yaml` (n8n 3.6.8, NocoDB
 2026.12.0, Appsmith CE v2.8.3), with the fixture of `tests/platform/fixtures.py` on A. Fixture data
-only. Raw responses kept for the adapter tests are under `saved/`.
+only. Raw responses kept for the adapter tests are under `saved/`; in the Appsmith export the value of
+the `xc-token` header is replaced by `<redacted>`.
 
 ## Result
 
@@ -150,6 +151,7 @@ workflow with B's ids, then activate; Appsmith import with B's ids, data source 
 | NocoDB view id | the same two, `actionConfiguration.queryParameters[].value` | rewritten |
 | n8n credential id | workflow `nodes[].credentials.<type>.id` | rewritten |
 | n8n workflow id | workflow `id`, `shared[].workflowId` | kept (`shared` is dropped as volatile) |
+| n8n project id | workflow `shared[].projectId`, `shared[].project.id` | dropped with `shared` |
 | Appsmith workspace and application ids | inside `gitSyncId` of data sources, pages and actions | kept, harmless |
 
 **Addresses and secrets are in no captured file** once `datasourceConfiguration` is dropped. They

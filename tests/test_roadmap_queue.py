@@ -3,9 +3,11 @@
 One Hypothesis property over generated roadmaps and change folders, then the named examples.
 """
 
+import re
 import tempfile
 from pathlib import Path
 
+import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
@@ -19,6 +21,7 @@ _GROUPS = [
 _GATE = "- run 1, 2026-01-01: 9.5/10 pass\n"
 _TWO_STAGES = "## 1. Stage 1\n\n- [ ] 1.1 a\n- [ ] 1.2 b\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n"
 _STARTED = "## 1. Stage 1\n\n- [x] 1.1 a\n- [x] 1.2 b\n\n## 2. Stage 2\n\n- [ ] 2.1 c\n- [ ] 2.2 d\n"
+_LAST_BOX = _STARTED.replace("- [ ] 2.1 c\n- [ ] 2.2 d", "- [x] 2.1 c\n- [ ] 2.2 Regenerate and archive the change")
 _DONE = "## 1. Stage 1\n\n- [x] 1.1 a\n"
 
 STATES = ("candidate", "planned", "gated", "delivering", "delivering-no-task", "delivered-accept",
@@ -131,17 +134,74 @@ def test_the_close_item_prints_its_line():
     assert item.line() == "a close - close"
 
 
-def test_a_started_epic_without_a_note_resumes_at_its_first_open_task():
-    """2026-12-21: contracts-in-code had its spike 1.1 ticked at planning and no hand-over yet; it held
-    the live cap as delivering and got no item."""
-    with tempfile.TemporaryDirectory() as tmp:
-        doc = _build(Path(tmp), [("a", "gated", "normal", [])])
-        roadmap_first = "## Roadmap\n\n- [ ] 2.1 → 2.2\n\n"
-        (Path(tmp) / "openspec/changes/a/tasks.md").write_text(roadmap_first + _STARTED.replace("- [x] 1.2 b", "- [ ] 1.2 b"))
-        result = queue.startable(Path(tmp), doc, derive.changes(Path(tmp)))
-        assert [i.line() for i in result.items] == ["a 1 1.2 next"] and result.delivering == ["a"]
-        (Path(tmp) / "openspec/changes/a/evidence/clarity-gate.md").unlink()  # not gated: nothing
-        assert queue.startable(Path(tmp), doc, derive.changes(Path(tmp))).items == []
+def _with_tasks(repo: Path, tasks: str, next_text: str | None = None) -> queue.Queue:
+    """The queue of one gated EPIC `a` with `tasks`, and a hand-over note when `next_text` is given."""
+    doc = _build(repo, [("a", "gated", "normal", [])])
+    folder = repo / "openspec/changes/a"
+    (folder / "tasks.md").write_text(tasks)
+    if next_text is not None:
+        (folder / "handover.md").write_text(_note(next_text))
+    return queue.startable(repo, doc, derive.changes(repo))
+
+
+def test_a_gated_epic_with_a_task_ticked_at_planning_is_ready_not_delivering(tmp_path):
+    """#748: contracts-in-code had its spike 1.1 ticked at planning and no hand-over yet; read as
+    delivering it held the live cap. Its item is its first open task."""
+    tasks = "## Roadmap\n\n- [ ] 2.1 → 2.2\n\n" + _STARTED.replace("- [x] 1.2 b", "- [ ] 1.2 b")
+    result = _with_tasks(tmp_path, tasks)
+    assert [i.line() for i in result.items] == ["a 1 1.2 ready"] and result.delivering == []
+
+
+def test_a_first_stage_done_at_planning_starts_at_the_next_one(tmp_path):
+    result = _with_tasks(tmp_path, _STARTED)
+    assert [i.line() for i in result.items] == ["a 2 2.1 ready"] and result.delivering == []
+
+
+@pytest.mark.parametrize("next_text", [
+    "Accept the EPIC: the owner reads the report.", "Acceptance, the close and the archive.",
+    "Archive: the change is accepted.", "The close: write the report.", "**Close-out** after the archive.",
+    "1. Docs stage, then the archive.", "Spec sync and archive.",
+    # openings found in this repository's own notes
+    "Close: write evidence/acceptance-report.md and open the close PR.", "The EPIC close (accept, docs, archive).",
+    "EPIC close: acceptance report.", "On accept: the docs stage, then the archive.",
+    "The archive PR, then the close-out.", "Merge the archive PR #950, then the close-out.",
+    "The owner accepted. Archive the change.", "Accepted 2026-12-20, no docs owed.", "Docs owed, then the archive.",
+    "Close the EPIC: accept, docs, archive.",
+])
+def test_a_built_epic_with_an_open_box_is_closed_when_its_next_names_a_close_step(tmp_path, next_text):
+    """#765: the last task also names the archive, so it stays open; the note says that the build is done."""
+    result = _with_tasks(tmp_path, _LAST_BOX, next_text)
+    assert [i.line() for i in result.items] == ["a close - close"] and result.delivering == ["a"]
+
+
+@pytest.mark.parametrize("next_text", [
+    "Answer the question.", "Close stage 2 first.", "Accepted findings of stage 1 first.",
+    "Closed questions, then the archive.", "Close the review findings, then go on.",
+    "Close the stage: open its PR.",
+])
+def test_an_epic_in_its_build_is_not_closed(tmp_path, next_text):
+    assert _with_tasks(tmp_path, _LAST_BOX, next_text).items == []
+
+
+def test_a_stage_nobody_started_is_not_closed_unless_it_is_the_close(tmp_path):
+    next_text = "Accept the demo with the owner, then go on."
+    assert _with_tasks(tmp_path / "build", _STARTED, next_text).items == []
+    closing = _STARTED.replace("2.1 c", "2.1 Accept the EPIC").replace("2.2 d", "2.2 Archive the change")
+    assert [i.line() for i in _with_tasks(tmp_path / "close", closing, next_text).items] == ["a close - close"]
+
+
+@pytest.mark.parametrize("title,lines", [
+    ("Close", ["a close - close"]), ("Stage 2: the close", ["a close - close"]),
+    ("Acceptance (waits for nothing)", ["a close - close"]),
+    ("Stage 2: the acceptance tests", []), ("Close remaining gaps", []),
+])
+def test_an_untouched_stage_headed_as_the_close_is_the_close(tmp_path, title, lines):
+    headed = re.sub(r"^## 2\..*$", f"## 2. {title}", _STARTED, flags=re.M)
+    assert [i.line() for i in _with_tasks(tmp_path, headed, "Accept the EPIC.").items] == lines
+
+
+def test_a_close_step_that_names_an_open_task_is_that_task(tmp_path):
+    assert [i.line() for i in _with_tasks(tmp_path, _STARTED, "Accept the EPIC, task 2.1.").items] == ["a 2 2.1 next"]
 
 
 def test_a_deferred_gated_epic_is_not_ready():

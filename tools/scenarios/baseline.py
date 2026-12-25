@@ -53,8 +53,8 @@ def accept(scenario_dir, scenario: str, verdict: Verdict, covers_hash: str, runs
     records = verdict.records
     if not records or (runs is not None and len(records) != runs):
         raise Refused(f"REFUSED {scenario}: {len(records)} scored records, the policy asks {runs}")
-    first = records[-1]
-    data = {"scenario": scenario, "covers_hash": covers_hash, "models": first["models"], "cli": first["cli"],
+    latest = records[-1]
+    data = {"scenario": scenario, "covers_hash": covers_hash, "models": latest["models"], "cli": latest["cli"],
             "runs": len(records), "accepted": verdict.accepted, "medians": _medians(records)}
     tmp = path.with_name(f".{BASELINE}.tmp")
     tmp.write_text(json.dumps(data, indent=2, sort_keys=True) + "\n")

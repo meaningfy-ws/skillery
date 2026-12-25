@@ -64,7 +64,7 @@ By default, the lead agent commits, pushes, opens the pull request and merges fo
 delivers, without asking. The developer may withdraw that for one named EPIC; the limits of the
 grant are in the `epic-delivery` skill.
 
-// Optional: this project's habits (AI attribution in commits or not, where temporary files go,
+// Optional: this project's habits (where temporary files go,
 // how often the code index is refreshed).
 == Habits
 

@@ -5,7 +5,9 @@ Usage: stop-gate.py --repo <owner/name>   (the hook JSON arrives on stdin: sessi
                                            stop_hook_active)
 
 Armed only when the session's transcript holds a Bash call running `merge-ready.sh ci <n>` or
-`merge-ready.sh local-gates <n> ...`; the last such call names the pull request. For a stage PR whose
+`merge-ready.sh local-gates <n> ...`; the last such call names the pull request. A mention in an echo, grep, git
+or gh command does not count. Accepted, since it holds once at most: a call that failed, or whose merge then
+failed, and a mention in a heredoc or after a `;` inside quotes arm it too. For a stage PR whose
 hand-over has problems the first Stop of the session prints `{"decision": "block", "reason": ...}` naming
 every problem and writes one marker file; any later Stop of the session, or one with `stop_hook_active`,
 prints a `systemMessage` with the remaining problems instead (INV-4). When GitHub or the input cannot be
@@ -24,7 +26,13 @@ import tempfile
 from pathlib import Path
 
 MAX_LINE = 1_000_000  # transcript lines longer than this are skipped, never held in memory
-MERGE_CALL = re.compile(r"merge-ready\.sh[\"']?\s+(?:ci|local-gates)(?:\s+(\S+))?")
+# Any call counts, whatever wraps it, unless the command it stands in is one that only names the script: a missed
+# merge ends unchecked in silence, a false one holds the session once.
+MERGE_CALL = re.compile(r"merge-ready\.sh[\"']?\s+(?:ci|local-gates)(?:\s+[\"']?([^\s;&|()`\"']+))?")
+MENTION = re.compile(r"[\s({]*(?:echo|printf|grep|rg|git|gh)\s")
+COMMAND_START = re.compile(r"[\n;&|]|\$\(")
+SUBSTITUTION = re.compile(r"\$\([^()\n]*\)")  # a closed one before the call is part of its path or a value
+LOOK_BACK = 2000  # characters read before a call to find the command it stands in
 SAFE_SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 
 
@@ -57,7 +65,9 @@ def merged_pr(path: str) -> int | None:
     last = None
     for command in bash_commands(bounded_lines(path)):
         for call in MERGE_CALL.finditer(command):
-            last = call.group(1)
+            before = SUBSTITUTION.sub("", command[max(call.start() - LOOK_BACK, 0):call.start()])
+            if not MENTION.match(COMMAND_START.split(before)[-1]):
+                last = call.group(1)
     return int(last) if last is not None and last.isascii() and last.isdigit() else None
 
 
@@ -132,7 +142,7 @@ def owned_by_user(path: Path, info=None) -> bool:
 
 def marker_path(session: str, create: bool) -> Path | None:
     """The session's marker path under a private per-user folder; None when the folder cannot be trusted."""
-    if not SAFE_SESSION.fullmatch(session) or session in (".", ".."):
+    if not SAFE_SESSION.fullmatch(session):
         return None
     try:
         folder = Path(tempfile.gettempdir()) / f"stage-gate-{user_id()}"
@@ -167,6 +177,7 @@ def write_marker(session: str) -> bool:
     return True
 
 
+# The same function is in stage-feed.py, which says why.
 def load_handover():
     path = Path(__file__).parent / "check-handover.py"
     spec = importlib.util.spec_from_file_location("check_handover_script", path)

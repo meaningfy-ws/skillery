@@ -6,6 +6,7 @@ D-3). ``write`` is called last by ``bundle_gen.write``; ``render`` is what the f
 from __future__ import annotations
 
 import hashlib
+import itertools
 import json
 import re
 import subprocess
@@ -18,14 +19,15 @@ MAKEFILE_TEMPLATE = "skills/project-setup/assets/templates/root/Makefile.tmpl"
 AGENTS_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
 ARCHETYPES = ("product", "library")
 TIERS = ("script", "standard", "critical")
+DOC_ONLY = "doc-only"  # no tier: one key of its own
 EXCLUDED_ROOTS = ("pkg", "tests", ".git")
 SCRIPTS = "scripts/quality"
 
 
-def _scaffold(repo: Path, archetype: str, tier: str, target: Path) -> None:
+def _scaffold(repo: Path, archetype: str, tier: str | None, target: Path) -> None:
     subprocess.run(
-        ["bash", str(repo / SCAFFOLD), "-p", "pkg", "-n", "Pkg", "-a", archetype, "--assurance", tier,
-         "--no-docs", "--no-infra", "--no-ci", "--no-lock", "--target", str(target)],
+        ["bash", str(repo / SCAFFOLD), "-p", "pkg", "-n", "Pkg", "-a", archetype,
+         *(("--assurance", tier) if tier else ()), "--no-docs", "--no-infra", "--no-ci", "--no-lock", "--target", str(target)],
         cwd=repo, check=True, capture_output=True, text=True,
     )
 
@@ -45,7 +47,7 @@ def _files(target: Path) -> list[str]:
 
 
 def build(repo: Path) -> dict:
-    """The manifest as data: six scaffold runs into temporary folders."""
+    """The manifest as data: seven scaffold runs into temporary folders."""
     repo = Path(repo)
     makefile = (repo / MAKEFILE_TEMPLATE).read_text(encoding="utf-8")
     template = re.search(r"meaningfy-template-version:\s*(\S+)",
@@ -55,17 +57,16 @@ def build(repo: Path) -> dict:
     files: dict[str, list[str]] = {}
     scripts: dict[str, str] = {}
     openspec = _pin(makefile, "OPENSPEC_VERSION")
-    for archetype in ARCHETYPES:
-        for tier in TIERS:
-            with tempfile.TemporaryDirectory() as tmp:
-                target = Path(tmp) / "repo"
-                _scaffold(repo, archetype, tier, target)
-                files[f"{archetype}/{tier}"] = _files(target)
-                scaffolded = (target / "Makefile").read_text(encoding="utf-8")
-                openspec = _pin(scaffolded, "OPENSPEC_VERSION")
-                for path in sorted((target / SCRIPTS).glob("*")):
-                    if path.is_file():
-                        scripts[f"{SCRIPTS}/{path.name}"] = hashlib.sha256(path.read_bytes()).hexdigest()
+    for archetype, tier in (*itertools.product(ARCHETYPES, TIERS), (DOC_ONLY, None)):
+        with tempfile.TemporaryDirectory() as tmp:
+            target = Path(tmp) / "repo"
+            _scaffold(repo, archetype, tier, target)
+            files[f"{archetype}/{tier}" if tier else archetype] = _files(target)
+            scaffolded = (target / "Makefile").read_text(encoding="utf-8")
+            openspec = _pin(scaffolded, "OPENSPEC_VERSION")
+            for path in sorted((target / SCRIPTS).glob("*")):
+                if path.is_file():
+                    scripts[f"{SCRIPTS}/{path.name}"] = hashlib.sha256(path.read_bytes()).hexdigest()
     return {
         "version": (repo / "VERSION").read_text(encoding="utf-8").strip(),
         "quality_version": _pin(makefile, "QUALITY_VERSION"),

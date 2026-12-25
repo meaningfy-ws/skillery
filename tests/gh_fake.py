@@ -11,7 +11,8 @@ test can assert that only reads happened. The fake answers the four calls of `ch
   gh api repos/R/commits/<sha>                       -> {"files": [{"filename": f}, ...]} from
                                                         scenario["commits"][sha]
 
-`scenario["fail"]` true makes every call fail with exit 1 (GitHub unreachable).
+`scenario["fail"]` true makes every call fail with exit 1 (GitHub unreachable); a text is the error printed.
+`scenario["pages"]` true prints the files as `gh --paginate` does, one array per page, one file a page.
 """
 
 import json
@@ -28,7 +29,7 @@ with open(os.environ["GH_FAKE_LOG"], "a") as log:
     log.write(json.dumps(sys.argv[1:]) + "\\n")
 args = sys.argv[1:]
 if scenario.get("fail"):
-    print("gh: network unreachable", file=sys.stderr)
+    print(scenario["fail"] if isinstance(scenario["fail"], str) else "gh: network unreachable", file=sys.stderr)
     sys.exit(1)
 if args[:2] == ["pr", "view"]:
     print(json.dumps(scenario["pr"]))
@@ -36,7 +37,8 @@ if args[:2] == ["pr", "view"]:
 if args[:1] == ["api"]:
     endpoint = [a for a in args[1:] if a.startswith("repos/")][0]
     if "/pulls/" in endpoint and endpoint.endswith("/files"):
-        print(json.dumps(scenario["files"]))
+        pages = [[f] for f in scenario["files"]] if scenario.get("pages") else [scenario["files"]]
+        print("".join(json.dumps(page) for page in pages))
         sys.exit(0)
     if "/contents/" in endpoint:
         path = endpoint.split("/contents/", 1)[1].split("?ref=", 1)[0]

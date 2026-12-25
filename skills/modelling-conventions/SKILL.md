@@ -44,9 +44,9 @@ a specific value is required, chiefly when reusing a published vocabulary term. 
 this way renders to OWL and SHACL completely; identity is a modelling decision, not a serialisation
 detail.
 
-**3. State where consistency lives.** One root per aggregate owns its invariants and is the only way
-in; a value object has no identity and is defined by its values. An invariant across two aggregates
-is no model rule: the service that coordinates them owns it.
+**3. State where consistency lives.** One root per aggregate owns its invariants; a
+value object has no identity and is defined by its values. An invariant across two aggregates is no
+model rule.
 
 **Simpler means smaller.** Asked to make a model more elegant, crisper or simpler, propose fewer
 concepts and links that still satisfy every requirement, never more classes or associations.

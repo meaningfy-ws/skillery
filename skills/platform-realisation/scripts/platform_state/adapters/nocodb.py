@@ -281,7 +281,8 @@ def _check(tables: Mapping[str, dict]) -> None:
         for column in table["columns"]:
             link = column.get("link")
             if link is None:
-                column["uidt"]  # a column with no type is not one
+                if column["uidt"] in _LINKS:  # a column with no type is not one: KeyError
+                    raise PlatformError(f"{_FILE}: the link column {column['title']!r} of {name!r} has no 'link'")
                 continue
             partner = _by_title(tables.get(link["to"], {}).get("columns", []), link["other"])
             back = (partner or {}).get("link") or {}
@@ -306,24 +307,44 @@ def _retyped(old: Mapping, new: Mapping) -> bool:
 
 
 def _removals(state: Mapping, wanted: Mapping) -> set[str]:
-    """Every object a load removes or changes the type of, as `<kind>/<logical name>` (D-7 rule 4)."""
+    """Every object a load removes, as `<kind>/<logical name>` (D-7 rule 4); a view of another type is replaced.
+
+    A column of another type, a removed table (also with its base) and a removed link are refused, also
+    when named: what becomes of the data is not proven.
+    """
     found = [("base", base) for base in state.keys() - wanted.keys()]
+    retyped = []
+    unproven = [f"the table {base}/{name}" for base, held in state.items()
+                for name in held["tables"].keys() - wanted.get(base, {}).keys()]
     for base in state.keys() & wanted.keys():
         tables, files = state[base]["tables"], wanted[base]
-        found += [("table", base, name) for name in tables.keys() - files.keys()]
         for name in tables.keys() & files.keys():
             for column in tables[name]["columns"]:
                 new = _by_title(files[name]["columns"], column["title"])
-                if new is None or _retyped(column, new):
+                if new is None and "link" in column:
+                    unproven.append(f"the link {base}/{name}/{column['title']}")
+                elif new is None:
                     found.append(("field", base, name, column["title"]))
+                elif _retyped(column, new):
+                    retyped.append(f"{base}/{name}/{column['title']}")
             for title, view in tables[name]["views"].items():
                 new = files[name]["views"].get(title)
                 if new is None or new["type"] != view["doc"]["type"]:
                     found.append(("view", base, name, title))
+    if retyped:
+        raise Refused(
+            f"the tool cannot change the type of the column {', '.join(sorted(retyped))}, it could lose the "
+            "column's data: change it on screen, then capture"
+        )
+    if unproven:
+        raise Refused(
+            f"the tool cannot remove {', '.join(sorted(unproven))}, it could lose data: "
+            "remove it on screen, then capture"
+        )
     # The text is split on "/" again to remove: with one in a name it would reach another object.
     if unclear := sorted(f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])):
         raise Refused(
-            f"the tool cannot remove or retype {', '.join(unclear)}, a name on its path holds '/': "
+            f"the tool cannot remove or replace {', '.join(unclear)}, a name on its path holds '/': "
             "change it on screen, then capture"
         )
     return {"/".join(item) for item in found}
@@ -339,7 +360,7 @@ def _refuse_unproven(state: Mapping, wanted: Mapping) -> None:
                 unproven.append(f"the table name of {base}/{name}")
             for old in old_table["columns"]:
                 new = _by_title(new_table["columns"], old["title"])
-                if new is None or _retyped(old, new) or "link" in old:
+                if new is None or "link" in old:
                     continue
                 if any(old.get(key) != new.get(key) for key in _PLAIN):
                     unproven.append(f"a setting of the column {base}/{name}/{old['title']}")
@@ -373,35 +394,16 @@ class _Load:
         self.applied: list[str] = []
 
     def remove(self, removals: AbstractSet[str]) -> None:
-        def depth(item: str) -> tuple[int, str]:
-            # Links go before their tables: a table deleted first leaves the other side behind as text.
-            return ("view", "field", "table", "base").index(item.split("/")[0]), item
-
-        gone: set[str] = set()
-        for item in sorted(removals, key=depth):
+        for item in sorted(removals, reverse=True):  # a view goes before the columns it shows
             kind, base, *rest = item.split("/")
             if kind == "base":
                 self.client.meta("DELETE", f"bases/{self.state[base]['id']}")
             else:
                 table = self.state[base]["tables"][rest[0]]
-                if kind == "table":
-                    self.client.meta("DELETE", f"tables/{table['id']}")
-                elif kind == "view":
+                if kind == "view":
                     self.client.meta("DELETE", f"views/{table['views'][rest[1]]['id']}")
                 else:
-                    column = _by_title(table["columns"], rest[1])
-                    new = _by_title(self.wanted[base][rest[0]]["columns"], rest[1])
-                    ident = table["ids"][rest[1]]
-                    if new and "link" not in new and "link" not in column:
-                        self.client.meta("PATCH", f"columns/{ident}", _column_body(new))
-                        self.applied.append(item)
-                        continue
-                    if ident not in gone:
-                        self.client.meta("DELETE", f"columns/{ident}")
-                        gone.add(ident)
-                        if "link" in column:  # deleting one side of a link deletes both
-                            link = column["link"]
-                            gone.add(self.state[base]["tables"][link["to"]]["ids"][link["other"]])
+                    self.client.meta("DELETE", f"columns/{table['ids'][rest[1]]}")
             self.applied.append(f"removed {item}")
 
     def add_options(self) -> None:

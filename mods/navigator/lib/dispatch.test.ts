@@ -102,8 +102,8 @@ test('reviewQuota is the ceiling, UX included, whatever the plan size; null with
   assert.equal(reviewQuota({ ...navAt('LARGE', 1), change: null }), null)
 })
 
-// D-4: the default review is two grouped runs; five single lenses only on a recorded risk.
-const GROUPS = [['L1', 'L2'], ['L3', 'L4', 'L5']]
+// D-4: a review set of two runs, with a higher ceiling only on a recorded risk.
+const GROUPS = [['correctness'], ['design']]
 const WR: Workflow = { ...W, reviews: {
   MEDIUM: { ...review(2, true), lenses: GROUPS },
   LARGE: { ...review(2, true, 1), risk_reviewers: 5 },

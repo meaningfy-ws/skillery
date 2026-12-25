@@ -54,11 +54,59 @@ def test_reach_is_skipped_when_the_owning_bundle_is_unknown(tmp_path: Path, bund
     assert result.exempt == [Exempt("skills/s/assets/workflows/w.workflow.json", reason)]
 
 
+def _tree(repo: Path, workflow: str, **sources: str) -> None:
+    (repo / "skills/s/assets/workflows").mkdir(parents=True)
+    (repo / "skills/s/assets/workflows/w.workflow.json").write_text(workflow, encoding="utf-8")
+    (repo / "openspec").mkdir()
+    (repo / workflow_contract.ROADMAP_REL).write_text(sources.get("roadmap", "initiatives: []\n"), encoding="utf-8")
+
+
+def test_a_workflow_that_loads_nothing_has_no_exempt_row(tmp_path: Path) -> None:
+    """#641: no `loads` entry is reach-checked, so nothing is exempt from it, even with no bundles.yaml."""
+    _tree(tmp_path, '{"name": "w", "phases": [{"id": "a"}]}')
+    result = workflow_contract.workflow_refs_resolve(tmp_path)
+    assert (result.findings, result.exempt) == ([], [])
+
+
+@pytest.mark.parametrize("bad", ["just text", "{id: i, epics: 5}"])
+def test_a_malformed_initiative_hides_no_other_one(tmp_path: Path, bad: str) -> None:
+    """#641: the bad node is skipped; the epics of the other initiatives still resolve."""
+    _tree(tmp_path, '{"name": "w", "phases": [{"id": "a", "opponent": {"none_yet": "e"}}, '
+                    '{"id": "b", "opponent": {"none_yet": "ghost"}}]}',
+          roadmap=f"initiatives:\n  - {bad}\n  - {{id: j, epics: [{{id: e}}]}}\n")
+    findings = workflow_contract.workflow_refs_resolve(tmp_path).findings
+    assert ["none_yet 'ghost'" in f.message for f in findings] == [True]
+
+
 def test_a_missing_schema_is_one_finding(tmp_path: Path) -> None:
     result = workflow_contract.workflow_schema(tmp_path)
     assert [f.file for f in result.findings] == [workflow_contract.SCHEMA_REL]
     assert "missing" in result.findings[0].message
     assert result.findings[0].fix
+
+
+_SOUND = "type: object\n$defs:\n  override: {type: object}\n"
+
+
+@pytest.mark.parametrize("schema, default, file, message", [
+    (_SOUND, True, None, None),
+    ("type: 3\n$defs:\n  override: {type: object}\n", True, workflow_contract.SCHEMA_REL, "not a valid JSON Schema"),
+    ("type: object\n", True, workflow_contract.SCHEMA_REL, "$defs/override"),
+    ("type: object\n$defs: 3\n", True, workflow_contract.SCHEMA_REL, "not a valid JSON Schema"),
+    (_SOUND + "$ref: '#/$defs/nope'\n", True, workflow_contract.SCHEMA_REL, "nope"),
+    (_SOUND, False, workflow_contract.DEFAULTS_GLOB, "no default workflow file"),
+], ids=["sound", "malformed schema", "no override definition", "malformed definitions", "dangling reference",
+        "no default file"])
+def test_a_schema_check_that_could_check_nothing_is_one_finding(tmp_path: Path, schema, default, file, message) -> None:
+    """#574: a schema that cannot judge, or a glob that matches nothing, must not pass in silence."""
+    (tmp_path / workflow_contract.SCHEMA_REL).parent.mkdir(parents=True)
+    (tmp_path / workflow_contract.SCHEMA_REL).write_text(schema, encoding="utf-8")
+    if default:
+        (tmp_path / "skills/s/assets/workflows").mkdir(parents=True)
+        (tmp_path / "skills/s/assets/workflows/w.workflow.json").write_text(_WORKFLOW, encoding="utf-8")
+    findings = workflow_contract.workflow_schema(tmp_path).findings
+    assert [f.file for f in findings] == ([file] if file else [])
+    assert all(message in f.message and f.fix for f in findings)
 
 
 def test_a_missing_jsonschema_package_is_one_finding(tmp_path: Path, monkeypatch) -> None:

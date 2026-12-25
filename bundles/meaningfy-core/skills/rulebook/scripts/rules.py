@@ -1,7 +1,8 @@
 #!/usr/bin/env python3
 """rules.py: the one reader and writer of the owner's rule notes (rulebook skill). Stdlib only.
 
-Subcommands: load, cite, check, lint, search, add, update, confirm, retire, approve, override, stats, where.
+Subcommands: load, cite, check, lint, search, add, update, confirm, retire, renumber, approve, override,
+stats, where.
 Two stores: the owner's vault (R- ids) and, in a git repository, its docs/rules/ folder (P- ids).
 Exit codes: 0 ok; 1 check found a violation or lint found an error; 2 usage error;
 3 environment (vault or Langfuse not found or unreachable); 4 write refused.
@@ -35,7 +36,7 @@ STATUSES = ("idea", "active", "dropped")
 REQUIRED = ("id", "type", "strength", "status", "scope", "when", "do", "because", "source", "added")
 KEY_ORDER = ("kind", "id", "type", "strength", "status", "scope", "when", "do", "instead_of", "slot", "value",
              "exception_of", "supersedes", "check_absent", "check_present", "because", "source", "added",
-             "approved", "last_confirmed", "retired", "retired_reason", "private")
+             "approved", "last_confirmed", "renumbered_from", "retired", "retired_reason", "private")
 PATTERN_KEYS = ("check_absent", "check_present")
 FIELDS = ("type", "strength", "scope", "when", "do", "instead_of", "slot", "value", "exception_of", "supersedes",
           "check_absent", "check_present", "because", "source")
@@ -671,6 +672,14 @@ def _title(do: str) -> str:
     return " ".join(re.sub(r"[^A-Za-z0-9 -]", "", do).split()[:6])
 
 
+def _fewer_duplicates(finding: tuple[str, str, str], before: set) -> bool:
+    """True for a duplicate id that some of its files left: `P-0001: a.md, b.md` after `P-0001: a.md, b.md, c.md`."""
+    rid, _, files = finding[2].partition(": ")
+    old = (m.partition(": ") for _, code, m in before if code == "duplicate-id")
+    return finding[1] == "duplicate-id" and any(
+        i == rid and set(files.split(", ")) < set(names.split(", ")) for i, _, names in old)
+
+
 def _commit(root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_run: bool = False) -> None:
     """Write (path, meta, body, old_path) changes unless they add a new lint
     error; print new warnings. A new file whose id another file already holds raises FileExistsError, so
@@ -686,7 +695,7 @@ def _commit(root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_
         after = [n for n in after if n.path not in (path, old)] + [Note(path, meta, body)]
     both = lambda ns: sorted([(label, ns)] + others, key=lambda s: s[0] != "vault")
     before = set(_lint_all(both(notes), playbooks))
-    new = [f for f in _lint_all(both(after), playbooks) if f not in before]
+    new = [f for f in _lint_all(both(after), playbooks) if f not in before and not _fewer_duplicates(f, before)]
     errors = [f"ERROR {c}: {m}" for lvl, c, m in new if lvl == "ERROR"]
     if errors:
         raise Refused("the write would add lint errors; nothing written\n" + "\n".join(errors))
@@ -839,6 +848,48 @@ def cmd_retire(args) -> int:
         return 0
     _rewrite(root, args.id, {"status": "dropped", "retired": args.today.isoformat(), "retired_reason": args.reason},
              note, sub)
+    return 0
+
+
+def _duplicate(notes: list[Note], which: str) -> Note:
+    """The note to renumber: the file named, or, for an id, the one of its notes that was added last."""
+    if REPO_ID.fullmatch(which):
+        named = sorted((n for n in notes if n.meta.get("id") == which), key=lambda n: n.meta.get("added", ""))
+    else:
+        named = [n for n in notes if (n.path.name == which or n.path == Path(which).resolve()) and n.meta.get("id")]
+    if not named:
+        raise Refused(f"no rule {which} in the repository's {REPO_DIR}/")
+    note = named[-1]
+    same = [n for n in notes if n.meta.get("id") == note.meta["id"]]
+    if len(same) == 1:
+        raise Refused(f"{note.meta['id']} is held by one rule: nothing to renumber")
+    if len(named) > 1 and named[-2].meta.get("added", "") == note.meta.get("added", ""):
+        raise Refused(f"name the file to renumber, several rules hold {which}: "
+                      + ", ".join(n.path.name for n in named))
+    return note
+
+
+def cmd_renumber(args) -> int:
+    """Give one of the rules that share an id a free one, in the repository store. Everything else stays."""
+    root = _repo_root()
+    notes = read_dir(root, REPO_DIR)
+    note = _duplicate(notes, args.rule)
+    old = note.meta["id"]
+    taken = {*_all_ids(root, (REPO_DIR,), REPO_ID), *(n.meta.get("id") for n in notes)}
+    new = args.to or f"P-{max(int(i[2:]) for i in taken if i and REPO_ID.fullmatch(i)) + 1:04d}"
+    if not REPO_ID.fullmatch(new):
+        raise Refused(f"{new} is not a repository rule id P-NNNN")
+    if new in taken:
+        raise Refused(f"{new} is taken")
+    path = note.path.with_name(new + note.path.name[len(new):])
+    links = [f"NOTE {n.meta.get('id')} has {k} {old}" for n in notes for k in LINKS
+             if n is not note and n.meta.get(k) == old]
+    try:
+        _commit(root, [(path, {**note.meta, "id": new, "renumbered_from": old}, note.body, note.path)], args.dry_run)
+    except Refused as e:
+        raise Refused("\n".join([str(e), *(f"{ln}: if it means this rule, renumber the other rule" for ln in links)]))
+    for ln in links:
+        print(f"{ln}: if it means the renumbered rule, update it to {new}")
     return 0
 
 
@@ -1135,7 +1186,12 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("id", type=_id)
     s.add_argument("--reason", required=True)
     s.set_defaults(func=cmd_retire)
-    s = sub.add_parser("stats", parents=[clock], help="usage per rule from Langfuse, and the steward's flags")
+    s = sub.add_parser("renumber", help="give one of the repository rules that share an id a free one")
+    s.add_argument("rule", help="the file of the rule, or the shared id for the rule added last")
+    s.add_argument("--to", type=_id, help="the new id; default the next free one")
+    s.add_argument("--dry-run", action="store_true", help="print the warnings the write would add; write nothing")
+    s.set_defaults(func=cmd_renumber)
+    s = sub.add_parser("stats", parents=[clock],help="usage per rule from Langfuse, and the steward's flags")
     s.add_argument("--since", default="30d")
     s.add_argument("--from-file", help="read a saved observations response instead of the API")
     s.set_defaults(func=cmd_stats)

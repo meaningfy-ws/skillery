@@ -279,7 +279,7 @@ requirements:
     source: handbook
   - id: C5
     family: C
-    statement: A bundle runs unattended - a decision policy per R1, escalation only for what cannot be undone, and an Orca binding for its triggers.
+    statement: A bundle runs unattended - a decision policy per R1, escalation only for what cannot be undone, and a binding for its triggers.
     level: bundle
     enforcement: [reviewer, navigator]
     source: handbook

@@ -21,6 +21,12 @@ Feature: plan-attacker attacks one PLAN as the planner's opponent and reports wh
       | holds a task that two stages both depend on |
       | holds an assumption the specs do not back   |
 
+  Scenario: An existing implementation the PLAN missed is a finding
+    Given the PLAN holds a task that writes a helper the repository already has
+    When the planner dispatches the plan-attacker on the PLAN
+    Then a finding names the existing helper with its path
+    And it quotes the task line it attacks
+
   Scenario: A removable row is listed as surplus
     Given the PLAN holds a design section whose removal loses no failure case
     When the planner dispatches the plan-attacker on the PLAN

@@ -132,6 +132,9 @@ initiatives:
       - id: delivery-telemetry
         summary: "Where an EPIC's time goes per stage and role: one more table in the session report, from the local digest."
         starts_after: []
+      - id: orca-optional-lead
+        summary: "The unattended roadmap lead runs without Orca: a cron line beside the Orca automations, GitHub as the channel to the owner, and Orca named as one option."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal

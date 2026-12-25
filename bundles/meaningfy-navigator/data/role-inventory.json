@@ -18,7 +18,7 @@
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
     "planner": {
-      "model": "opus", "agents": ["epic-planner"], "played_by": [],
+      "model": "fable", "agents": ["epic-planner"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch"]},
       "bypass": ["test-run", "git-write", "env-sync"], "deny_commands": []},
@@ -86,7 +86,7 @@
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Skill"]},
       "bypass": ["test-run"], "deny_commands": []},
-    "gate-run-2": {
+    "gap-check": {
       "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
       "spawn": "model", "no_agent_reason": "run inline by the planner",
       "bypass": ["test-run"], "deny_commands": []},

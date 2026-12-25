@@ -6,7 +6,7 @@ from portfolio.models import Flag, Skip, Unavailable
 _DATE = r"\d{4}-\d{2}-\d{2}"
 _WAITING = re.compile(r"not\s+(yet\s+)?gated|gate\s+(run\s+\d+\s+)?waits?", re.IGNORECASE)
 _RUN = re.compile(rf"run\s+\d+,\s*{_DATE}")
-_SCORE = re.compile(r"\d+(?:\.\d+)?/10")
+_SCORE = re.compile(r"\d+(?:\.\d+)?/10|\bunscored\b")  # `unscored`: the one pass of a TINY PLAN
 _VERDICT = re.compile(r"\b(pass|fail)\b")
 
 

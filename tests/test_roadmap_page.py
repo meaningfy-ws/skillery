@@ -109,6 +109,12 @@ def test_view_delivering_epic_has_done_build_wait(tmp_path):
     assert _states(_view(tmp_path, _doc(_epic("alpha"))), "alpha") == ["done", "build", "wait"]
 
 
+def test_the_page_shows_an_unread_gate_log_and_the_diagrams_do_not(tmp_path):
+    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="no verdict here\n")
+    text = roadmap.render_html(tmp_path, _doc(_epic("a")))
+    assert text.count("gate log unread") == 1 and "<small>planned (gate log unread)" in text
+
+
 def test_view_archived_epic_is_all_done(tmp_path):
     _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
     assert _states(_view(tmp_path, _doc(_epic("old"))), "old") == ["done"]

@@ -56,7 +56,8 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 ## Rules
 
 **Archetypes.** Each fixes its gates. CI runs the light ones and, for product or library (never
-doc-only), the job `artefacts`; `make check-all` runs the rest:
+doc-only), the job `artefacts`; `make check-all` runs the rest, except a doc-only
+repository's docs build and link check, which are `make build-docs`:
 
 | Archetype | `architecture/model/` | Deploy | Gates, besides `openspec validate --strict` |
 |---|---|---|---|

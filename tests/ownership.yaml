@@ -93,7 +93,7 @@ capabilities:
     claim_patterns: ["Machines check, agents judge", "coordinator routes and does not read", "One cold read per artefact"]
   - tag: decide-by-recommendation
     owner: guardrails
-    claim_patterns: ["nothing is spent until accepted", "Decide by recommendation; escalate only"]
+    claim_patterns: ["nothing is spent until accepted", "Decide by recommendation[;,] escalate only"]
   - tag: proponent-opponent
     owner: guardrails
     claim_patterns: ["has a proponent and a fresh opponent"]

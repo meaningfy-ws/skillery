@@ -30,8 +30,8 @@ the budget without one.
 
 ### Requirement: Skills waiting for their rewrite are listed, and the list cannot rot
 The catalogue check SHALL exempt a skill listed as pending in `skill-budget.yaml` from the checks
-its entry names, until the skill is rewritten. Only a skill that existed when the standard was
-introduced SHALL be listed (enforced by review; the lint does not know when a skill was added).
+its entry names, until the skill is rewritten or trimmed. Only a skill that predates the standard, or
+one that grew past the budget while the check did not fail (2026-12-25), SHALL be listed (by review).
 The check SHALL fail for an exemption no longer needed, a name that is not a skill, or a
 malformed file. A missing file SHALL mean no skill is listed.
 

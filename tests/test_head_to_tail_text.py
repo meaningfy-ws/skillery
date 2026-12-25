@@ -11,6 +11,8 @@ PAGE_TEMPLATE = (
 )
 SHAPING = "skills/epic-planning/SKILL.md"
 ARCHITECTURE = "skills/architecture/SKILL.md"
+CONVERSATION = "skills/live-conversation/SKILL.md"
+GUARDRAILS = "skills/project-setup/references/architecture-guardrails.md"
 
 
 def _collapsed(path):
@@ -50,9 +52,9 @@ def test_a_confirmed_claim_is_not_asked_again_before_the_fate_question():
     assert (
         "1. Show what each row records (screen row, use case text, ADR text) as "
         "`living-specification`'s *Read-back* says. A row whose content the read-back or an accepted "
-        "screen, with the choices made on it, confirmed is agreed: do not ask about it again. Ask only "
-        "about what a text says that neither confirmed, in the same message as step 2's question. "
-        "Their answer to the message that shows the rows counts as the reading."
+        "screen, with the choices made on it, confirmed is agreed: do not ask again. Ask only "
+        "about what a text says that neither confirmed. Rows and questions go in step 2's message; "
+        "its answer counts as the reading, except of a row whose question stays open."
     ) in text
     assert "note which rows they read and agree with" not in text
 
@@ -64,7 +66,7 @@ def test_the_architecture_page_does_not_write_a_recorded_fact_again():
         "1. **Summary.** The use cases delivered, by id, not the purpose again; what changed from the "
         "earlier plan, each change linked to its ADR. 2. **Scope.** In scope as a table: service, what "
         "the user can do, use cases. Out of scope: one line naming the change whose story file or "
-        "No-gos lists it, then only what no record holds yet."
+        "No-gos lists it, then only what no record holds yet; a postponed item says where it goes."
     ) in text
     assert "Out of scope as a short list" not in text
 
@@ -78,33 +80,43 @@ def test_a_scaffolded_architecture_page_asks_for_no_recorded_fact_again():
     ) in text
     assert (
         "*Out of scope*: one line naming the change whose story file or No-gos lists it, then only "
-        "what no record holds yet."
+        "what no record holds yet; a postponed item says where it goes."
     ) in text
     assert "what this iteration delivers" not in text
     assert "capabilities deliberately left out" not in text
 
 
 def test_shaping_does_not_ask_what_is_already_answered():
-    text = _collapsed(SHAPING)
-
     assert (
-        "Never ask what a seed, story file, record row or the person already answers: take it."
-    ) in text
+        "Ask nothing that a message, seed, story file or planned or present record row already "
+        "answers: take it and name its source. A draft row is no answer yet."
+    ) in _collapsed(CONVERSATION)
+    assert "Never ask what is already answered (`live-conversation`, *A message that waits*)." in _collapsed(SHAPING)
 
 
 def test_a_recorded_no_go_is_cited():
     text = _collapsed(SHAPING)
 
-    assert "one already recorded is cited by its file, not rewritten" in text
-
-
-def test_a_waiting_message_of_shaping_says_what_comes_next():
-    text = _collapsed(SHAPING)
-
     assert (
-        "Each message that waits for the person says where the work stands, what comes next and the "
-        "options."
+        "one already recorded is cited by the change whose story file or No-gos lists it, not rewritten"
     ) in text
+
+
+def test_a_waiting_message_says_what_comes_next():
+    """One home, `live-conversation`; shaping and discovery cite it and do not restate it."""
+    rule = "says where the work stands, what comes next and the options"
+
+    assert f"Every message that waits for the person {rule}" in _collapsed(CONVERSATION)
+    assert (
+        "in the form of `live-conversation`, *A message that waits* included."
+    ) in _collapsed(SHAPING)
+    assert (
+        "**Every message that waits for the person** follows `live-conversation`, *A message that "
+        "waits*: the round, the read-back, a blocking question, a screen, the approval, the fate "
+        "question and a resume."
+    ) in _collapsed(DISCOVERY)
+    for owner in (SHAPING, DISCOVERY):
+        assert "stands, what comes next and the options" not in _collapsed(owner), owner
 
 
 def test_every_module_and_http_server_has_a_row():
@@ -112,10 +124,16 @@ def test_every_module_and_http_server_has_a_row():
 
     assert (
         "**Rows.** A change plans each missing row. `components.csv`: list the product package's "
-        "folder, then one row per module or package in it, an empty one too. The start command "
-        "`__main__.py` is one of them: it gets its own row, with no `package`. `contracts.csv`: one "
+        "folder, then one row per module or package directly in it (not `__init__.py`), an empty one too. "
+        "The start command `__main__.py` gets a row with no `package`. `contracts.csv`: one "
         "per HTTP server (no specification: `file` empty, `guarded_by` still due)."
     ) in text
+
+
+def test_the_walkthrough_checks_each_driver_against_the_decisions():
+    text = _collapsed(INDEX_PAGE)
+
+    assert "Then check that each driver is met by a decision." in text
 
 
 def test_the_records_rule_points_to_the_rows_a_change_plans():
@@ -129,13 +147,16 @@ def test_the_records_rule_points_to_the_rows_a_change_plans():
 
 
 def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
-    text = _collapsed(INDEX_PAGE)
-
     assert (
         "Once a planned or present row has a `package`, the layer check refuses a hand-written "
-        "`.importlinter`: carry any rule of its own into the table, then run "
-        "`make architecture-derive OVERWRITE=1` in the same change."
-    ) in text
+        "`.importlinter`: `project-setup`, `references/architecture-guardrails.md`, says how to replace it "
+        "in the same change."
+    ) in _collapsed(INDEX_PAGE)
+    assert (
+        "A hand-written file is refused: in one change move its rules to the table, run with "
+        "`OVERWRITE=1` and name `.importlinter` in a decision line. Ask before a rule the table "
+        "cannot hold is lost."
+    ) in _collapsed(GUARDRAILS)
 
 
 def test_the_seed_of_a_promotion_asks_nothing_already_confirmed():
@@ -155,8 +176,7 @@ def test_shaping_states_a_known_check_and_does_not_ask_about_it():
     text = _collapsed(SHAPING)
 
     assert (
-        "Never ask what a seed, story file, record row or the person already answers: take it. This "
-        "holds for the interviews below too: state a known check or invariant as taken, with its "
-        "source and no question on it, never \"what is wrong or missing?\" over a list of known ones, "
-        "and ask only about a new one, by itself. Rounds"
+        "This holds for the interviews below too: list the known checks and invariants as taken, with "
+        "no question on them, never \"what is wrong or missing?\"; beside each list ask one open "
+        "question, in the same message, for what you do not know. Rounds"
     ) in text

@@ -70,11 +70,13 @@ def project(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def prepare(root: Path, **env: str) -> subprocess.CompletedProcess[str]:
+def prepare(
+    root: Path, target: str = "src/generated", **env: str
+) -> subprocess.CompletedProcess[str]:
     bin_dir = str(Path(sys.executable).parent)
     env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", **env}
     return subprocess.run(
-        [sys.executable, str(SCRIPT), "prototype.json", "src/generated"],
+        [sys.executable, str(SCRIPT), "prototype.json", target],
         cwd=root, env=env, capture_output=True, text=True, check=False,
     )
 
@@ -223,6 +225,82 @@ def test_bad_domain_name_fails(project: Path) -> None:
     write(project, "src/domains/my-requests/port.ts", "export interface Port {}\n")
 
     assert_stopped(project, 2, "prepare-model: my-requests: not a domain name")
+
+
+@pytest.mark.parametrize("name", ["mode", "case", "undefined"])
+def test_domain_name_that_breaks_typescript_fails(project: Path, name: str) -> None:
+    write(project, f"src/domains/{name}/port.ts", "export interface Port {}\n")
+
+    assert_stopped(project, 2, f"prepare-model: {name}: not a domain name")
+
+
+def test_domain_name_of_a_generated_constant_fails(project: Path) -> None:
+    for name in ("requests", "requestsMock"):
+        write(project, f"src/domains/{name}/port.ts", "export interface Port {}\n")
+
+    assert_stopped(project, 2, "prepare-model: requestsMock: not a domain name")
+
+
+def test_silent_validator_failure_fails(project: Path) -> None:
+    prepared(project)
+    write(project, "bin/linkml-validate", "#!/bin/sh\nexit 3\n")
+    (project / "bin/linkml-validate").chmod(0o755)
+
+    result = prepare(project, PATH=f"{project / 'bin'}{os.pathsep}{os.environ['PATH']}")
+
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert result.stderr == (
+        f"prepare-model: {REQUESTS}: linkml-validate failed with exit 3 and no output\n")
+    assert not (project / "src/generated").exists()
+
+
+@pytest.mark.parametrize("value", [
+    ".nan", ".inf", "!!binary aGk=", "&loop [*loop]", '"\\ud800"', "[" * 3000 + "]" * 3000,
+], ids=["nan", "inf", "binary", "loop", "surrogate", "deep"])
+def test_value_json_cannot_hold_fails(project: Path, value: str) -> None:
+    write(project, REQUESTS, f"- id: R-1\n  cost: {value}\n")
+
+    assert_stopped(project, 2, f"prepare-model: cannot read {REQUESTS}")
+
+
+@pytest.mark.parametrize("text", [
+    '{"schema": 5, "instances": []}',
+    '{"schema": "model/schema.yaml", "instances": [{"class": ["Request"], "file": "x.yaml"}]}',
+    '{"schema": "model/schema.yaml", "instances": [{"class": "Request", "file": 5}]}',
+], ids=["schema", "class", "file"])
+def test_setting_that_is_no_text_fails(project: Path, text: str) -> None:
+    write(project, "prototype.json", text)
+
+    assert_stopped(project, 2, "prepare-model: cannot read prototype.json")
+
+
+@pytest.mark.parametrize("target", [".", "src", "src/..", "link/generated"])
+def test_other_output_folder_is_refused(project: Path, target: str) -> None:
+    write(project, "src/App.tsx", "export {}\n")
+    if target == "link/generated":
+        (project / "link").mkdir()
+        (project / target).symlink_to(project / "src")
+    before = tree(project)
+
+    result = prepare(project, target)
+
+    assert result.returncode == 2, result.stdout + result.stderr
+    assert result.stderr == f"prepare-model: {target}: the target must be a folder named generated\n"
+    assert tree(project) == before
+
+
+def test_links_in_the_output_are_not_followed(project: Path) -> None:
+    out = prepared(project)
+    write(project, "own/notes.txt", "mine\n")
+    (out / "requests.json").unlink()
+    (out / "requests.json").symlink_to(project / "own/notes.txt")
+    (out / "folder").symlink_to(project / "own")
+
+    prepared(project)
+
+    assert (project / "own/notes.txt").read_text(encoding="utf-8") == "mine\n"
+    assert not (out / "requests.json").is_symlink()
+    assert sorted(p.name for p in out.iterdir()) == ["domains.ts", "requests.json", "types.ts"]
 
 
 # The static mode: `prepare_model.py --static prototype.json data.js`.

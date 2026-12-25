@@ -4,11 +4,15 @@ from __future__ import annotations
 
 import json
 from collections.abc import Callable, Iterator
+from functools import cache, partial
+from itertools import chain
 from pathlib import Path
 
 import yaml
 
+from tools.bundle_gen.gen import CORE_BUNDLE, load
 from tools.repo_lint.contract import CheckResult, Exempt, Finding
+from tools.roadmap import derive as roadmap_derive
 
 SCHEMA_REL = "skills/guardrails/assets/schemas/workflow.schema.yaml"
 DEFAULTS_GLOB = "skills/*/assets/workflows/*.workflow.json"
@@ -25,7 +29,8 @@ def _json_path(path) -> str:
 def workflow_schema(repo: Path) -> CheckResult:
     result = CheckResult()
     try:
-        from jsonschema import Draft202012Validator
+        from jsonschema import Draft202012Validator, SchemaError
+        from referencing.exceptions import Unresolvable  # a dependency of jsonschema
     except ImportError:
         result.findings.append(Finding(SCHEMA_REL, None, "jsonschema is not installed",
                                        "pip install -r requirements-dev.txt"))
@@ -38,13 +43,25 @@ def workflow_schema(repo: Path) -> CheckResult:
         result.findings.append(Finding(SCHEMA_REL, None, f"{SCHEMA_REL} missing or unparseable: {exc}",
                                        f"create {SCHEMA_REL}, the one workflow schema"))
         return result
+    try:
+        Draft202012Validator.check_schema(schema)
+    except SchemaError as exc:
+        result.findings.append(Finding(SCHEMA_REL, None, f"not a valid JSON Schema: {_json_path(exc.path)}: {exc.message}",
+                                       "correct the schema; no workflow file is checked until it is valid"))
+        return result
     defs = schema.get("$defs", {})
+    if "override" not in defs:
+        result.findings.append(Finding(SCHEMA_REL, None, "has no $defs/override, the form of a repository's own file",
+                                       "add $defs/override; no workflow file is checked without it"))
+        return result
     validators = {
         "default": Draft202012Validator(schema),
-        # A repository override is checked against $defs/override when the schema has one.
-        "repo": Draft202012Validator({"$ref": "#/$defs/override", "$defs": defs} if "override" in defs else schema),
+        "repo": Draft202012Validator({"$ref": "#/$defs/override", "$defs": defs}),
     }
     files = [(p, "default") for p in sorted(repo.glob(DEFAULTS_GLOB))]
+    if not files:
+        result.findings.append(Finding(DEFAULTS_GLOB, None, "no default workflow file matches this path",
+                                       "restore the files, or correct DEFAULTS_GLOB when they moved"))
     files += [(p, "repo") for p in sorted(repo.glob(OVERRIDES_GLOB))]
     for path, origin in files:
         rel = path.relative_to(repo).as_posix()
@@ -53,7 +70,11 @@ def workflow_schema(repo: Path) -> CheckResult:
         except (OSError, ValueError) as exc:
             result.findings.append(Finding(rel, None, f"not valid JSON: {exc}", "make the file one valid JSON object"))
             continue
-        error = next(iter(sorted(validators[origin].iter_errors(data), key=lambda e: [str(p) for p in e.path])), None)
+        try:
+            error = next(iter(sorted(validators[origin].iter_errors(data), key=lambda e: [str(p) for p in e.path])), None)
+        except Unresolvable as exc:
+            result.findings.append(Finding(SCHEMA_REL, None, f"a $ref does not resolve: {exc}", "correct the $ref"))
+            return result
         if error is not None:
             result.findings.append(Finding(rel, None, f"{_json_path(error.absolute_path)}: {error.message}",
                                            f"fix the file to match {SCHEMA_REL}"))
@@ -62,7 +83,7 @@ def workflow_schema(repo: Path) -> CheckResult:
 
 ROLES_REL = "skills/guardrails/assets/role-inventory.json"
 DEPENDENCIES_REL = "dependencies.yaml"
-ROADMAP_REL = "openspec/roadmap.yaml"
+ROADMAP_REL = roadmap_derive.ROADMAP_FILE
 CHANGES_REL = "openspec/changes"
 
 
@@ -119,7 +140,7 @@ def workflow_phase_roles(repo: Path) -> CheckResult:
 
 def workflow_phase_model(repo: Path) -> CheckResult:
     """SK-12: every phase names its `model`."""
-    return _each_phase(repo, _missing("model"), "set `model` to opus, sonnet or haiku, as the proponent role's")
+    return _each_phase(repo, _missing("model"), "set `model` to fable, opus, sonnet or haiku, as the proponent role's")
 
 
 def workflow_decision_policy(repo: Path) -> CheckResult:
@@ -139,9 +160,11 @@ def _read_roles(repo: Path) -> set[str]:
 
 
 def _read_epics(repo: Path) -> set[str]:
+    """The epic ids of the roadmap; a malformed initiative or epic is skipped."""
     epics: set[str] = set()
     for initiative in yaml.safe_load((repo / ROADMAP_REL).read_text(encoding="utf-8"))["initiatives"]:
-        for epic in initiative.get("epics") or []:
+        listed = initiative.get("epics") if isinstance(initiative, dict) else None
+        for epic in listed if isinstance(listed, list) else []:
             if isinstance(epic, dict) and isinstance(epic.get("id"), str):
                 epics.add(epic["id"])
     return epics
@@ -169,6 +192,8 @@ def _loads_resolves(repo: Path, entry: str, externals: dict[str, str | None] | N
     if externals is not None and entry in externals:
         return True
     skill, _, sub = entry.partition("/")
+    if not skill or "//" in entry:  # `/x` and `x//etc` would leave skills/<skill>/
+        return False
     folder = repo / "skills" / skill
     if ".." in entry.split("/") or not folder.is_dir():
         return None if externals is None else False
@@ -197,7 +222,6 @@ def _read_externals(repo: Path) -> dict[str, str | None]:
 def _reach(repo: Path, rel: str) -> tuple[str, set[str], dict[str, list[str]]] | str:
     """(own bundle, reach set, skill -> bundles) of a workflow file; the exempt reason (a str) when reach is
     skipped: `bundles.yaml` invalid (`bundle_gates` reports it), or the owning skill in 0 or 2 bundles."""
-    from tools.bundle_gen.gen import CORE_BUNDLE, load
     try:
         bundles = load(repo)["bundles"]
     except (ValueError, KeyError, TypeError, OSError):
@@ -214,70 +238,81 @@ def _reach(repo: Path, rel: str) -> tuple[str, set[str], dict[str, list[str]]] |
     return own[0], {own[0], CORE_BUNDLE, *requires}, holders
 
 
+Problems = Iterator[tuple[str, str]]  # (message, fix) of each problem of one phase
+
+
+def _check_loads(repo: Path, phase: dict, sources: _Sources, reach_of: Callable[[], tuple | str]) -> Problems:
+    loads = phase.get("loads")
+    for entry in loads if isinstance(loads, list) else []:
+        if not isinstance(entry, str):
+            continue
+        externals = sources.get(DEPENDENCIES_REL, _read_externals)
+        resolved = _loads_resolves(repo, entry, externals)
+        if resolved is False:
+            yield (f"loads '{entry}', which is no skills/ folder, no file under one and no external "
+                   f"of {DEPENDENCIES_REL}", "name an existing skill, a file under it or a dependencies.yaml skill")
+        if resolved is not True:
+            continue
+        reach = reach_of()
+        if isinstance(reach, str):
+            continue
+        own, reachable, holders = reach
+        bundle_of = externals or {}
+        if entry in bundle_of:
+            held = [bundle_of[entry]] if bundle_of[entry] else None
+        else:
+            held = holders.get(entry.partition("/")[0], [])
+        if held is not None and not reachable.intersection(held):
+            yield (f"loads '{entry}' ({', '.join(held) or 'no bundle'}), not required by {own}",
+                   "drop the load, or ask the owner to require the bundle")
+
+
+def _check_roles(repo: Path, phase: dict, sources: _Sources) -> Problems:
+    opponent = phase.get("opponent")
+    if not isinstance(opponent, dict):
+        opponent = {}
+    for kind, role in (("proponent", phase.get("proponent")), ("opponent role", opponent.get("role"))):
+        if isinstance(role, str):
+            roles = sources.get(ROLES_REL, _read_roles)
+            if roles is not None and role not in roles:
+                yield f"{kind} '{role}' is not a role of {ROLES_REL}", f"use a key of `roles` in {ROLES_REL}"
+    wanted = opponent.get("none_yet")
+    if isinstance(wanted, str):
+        epics = sources.get(ROADMAP_REL, _read_epics)
+        is_change = wanted != "archive" and (repo / CHANGES_REL / wanted).is_dir()
+        if epics is not None and not is_change and wanted not in epics:
+            yield (f"none_yet '{wanted}' is no change folder (not archive) and no epic of {ROADMAP_REL}",
+                   f"name the EPIC that will fill the opponent, in {CHANGES_REL} or {ROADMAP_REL}")
+
+
+def _check_next(phase: dict, own: set[str], by_workflow: dict[str, set[str]]) -> Problems:
+    nxt = phase.get("next")
+    for step in nxt if isinstance(nxt, list) else []:
+        target = step.get("phase") if isinstance(step, dict) else None
+        if isinstance(target, str) and not _next_resolves(target, own, by_workflow):
+            yield (f"next.phase '{target}' is no phase of this file and no `<workflow>:<phase>` "
+                   "of a default file", "name a phase id of the file, or `<workflow>:<phase>`")
+
+
 def workflow_refs_resolve(repo: Path) -> CheckResult:
     """SK-4: every `loads`, `proponent`, `opponent.role`, `next.phase` and `none_yet` resolves, and every `loads`
     skill is in the workflow's reach set (D-5, INV-3)."""
     result = CheckResult()
     sources = _Sources(repo, result)
     workflows = list(_workflows(repo))
-    ids = {rel: {str(p.get("id")) for _, p in _phases(data)} for rel, data in workflows}
+    ids = {rel: {p["id"] for _, p in _phases(data) if isinstance(p.get("id"), str)} for rel, data in workflows}
     by_workflow: dict[str, set[str]] = {}
     for rel, data in workflows:
         for key in (data.get("name"), Path(rel).name.removesuffix(".workflow.json")):
             if isinstance(key, str):
                 by_workflow.setdefault(key, set()).update(ids[rel])
-    changes = repo / CHANGES_REL
-
-    def add(rel: str, label: str, message: str, fix: str) -> None:
-        result.findings.append(Finding(rel, None, f"phase '{label}' {message}", fix))
-
     for rel, data in workflows:
-        reach = _reach(repo, rel)
-        if isinstance(reach, str):
-            result.exempt.append(Exempt(rel, reach))
+        reach_of = cache(partial(_reach, repo, rel))
         for label, phase in _phases(data):
-            loads = phase.get("loads")
-            for entry in loads if isinstance(loads, list) else []:
-                if not isinstance(entry, str):
-                    continue
-                resolved = _loads_resolves(repo, entry, sources.get(DEPENDENCIES_REL, _read_externals))
-                if resolved is False:
-                    add(rel, label, f"loads '{entry}', which is no skills/ folder, no file under one and no external "
-                        f"of {DEPENDENCIES_REL}", "name an existing skill, a file under it or a dependencies.yaml skill")
-                if resolved is not True or isinstance(reach, str):
-                    continue
-                own, reachable, holders = reach
-                bundle_of = sources.get(DEPENDENCIES_REL, _read_externals) or {}
-                if entry in bundle_of:
-                    held = [bundle_of[entry]] if bundle_of[entry] else None
-                else:
-                    held = holders.get(entry.partition("/")[0], [])
-                if held is not None and not reachable.intersection(held):
-                    add(rel, label, f"loads '{entry}' ({', '.join(held) or 'no bundle'}), not required by {own}",
-                        "drop the load, or ask the owner to require the bundle")
-            proponent = phase.get("proponent")
-            if isinstance(proponent, str):
-                roles = sources.get(ROLES_REL, _read_roles)
-                if roles is not None and proponent not in roles:
-                    add(rel, label, f"proponent '{proponent}' is not a role of {ROLES_REL}",
-                        f"use a key of `roles` in {ROLES_REL}")
-            opponent = phase.get("opponent")
-            if isinstance(opponent, dict) and isinstance(opponent.get("role"), str):
-                roles = sources.get(ROLES_REL, _read_roles)
-                if roles is not None and opponent["role"] not in roles:
-                    add(rel, label, f"opponent role '{opponent['role']}' is not a role of {ROLES_REL}",
-                        f"use a key of `roles` in {ROLES_REL}")
-            if isinstance(opponent, dict) and isinstance(opponent.get("none_yet"), str):
-                wanted = opponent["none_yet"]
-                epics = sources.get(ROADMAP_REL, _read_epics)
-                is_change = wanted != "archive" and (changes / wanted).is_dir()
-                if epics is not None and not is_change and wanted not in epics:
-                    add(rel, label, f"none_yet '{wanted}' is no change folder (not archive) and no epic of {ROADMAP_REL}",
-                        f"name the EPIC that will fill the opponent, in {CHANGES_REL} or {ROADMAP_REL}")
-            nxt = phase.get("next")
-            for step in nxt if isinstance(nxt, list) else []:
-                target = step.get("phase") if isinstance(step, dict) else None
-                if isinstance(target, str) and not _next_resolves(target, ids[rel], by_workflow):
-                    add(rel, label, f"next.phase '{target}' is no phase of this file and no `<workflow>:<phase>` "
-                        "of a default file", "name a phase id of the file, or `<workflow>:<phase>`")
+            for message, fix in chain(_check_loads(repo, phase, sources, reach_of), _check_roles(repo, phase, sources),
+                                      _check_next(phase, ids[rel], by_workflow)):
+                result.findings.append(Finding(rel, None, f"phase '{label}' {message}", fix))
+        # exempt only a file with an entry the reach rule would have judged
+        if reach_of.cache_info().currsize and isinstance(reach_of(), str):
+            result.exempt.append(Exempt(rel, reach_of()))
     return result

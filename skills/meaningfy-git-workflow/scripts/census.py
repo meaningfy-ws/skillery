@@ -19,7 +19,7 @@ from typing import Callable
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from branch_state import GitError, RepoState, Worktree, fetch_prune, read  # noqa: E402
-from worktree_claim import Claim, ClaimError, is_live, pid_alive, read_claim  # noqa: E402
+from worktree_claim import Claim, ClaimError, agent_at_work, is_live, pid_alive, read_claim  # noqa: E402
 
 BASES = ("develop", "main", "master", "releases")
 PREFIXES = ("feature/", "release/", "hotfix/")
@@ -150,7 +150,8 @@ def _stale_claims(state: RepoState, claims: dict[str, Claim], host: str, alive: 
     return [
         Finding("STALE-CLAIM", w.path, f"{claims[w.path].kind} {claims[w.path].holder} is dead, tree is dirty")
         for w in sorted(state.worktrees, key=lambda w: w.path)
-        if w.path in claims and state.dirty.get(w.path) and not is_live(claims[w.path], host, alive)
+        if w.path in claims and state.dirty.get(w.path)
+        and not is_live(claims[w.path], host, lambda p: alive(p) or agent_at_work(claims[w.path], w.path))
     ]
 
 

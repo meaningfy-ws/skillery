@@ -35,6 +35,7 @@ class EpicRow:
     state: str = ""  # what the change's hand-over says was done; empty without one
     branch: str | None = None  # `feature/<id>`; none once archived
     branch_href: str | None = None  # the branch's pull requests on GitHub, when the file names the repository
+    note: str | None = None  # a remark on the position, for the row only, not for the diagrams
 
 
 @dataclass(frozen=True)

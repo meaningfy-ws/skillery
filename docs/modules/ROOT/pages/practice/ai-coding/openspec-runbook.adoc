@@ -60,7 +60,7 @@ brownfield codebase analysis) and enumerate what was read.
 . *Elicit*: clarifying questions, only on what the seeds, the records and the person do not already answer, one concern per question, asked together in rounds; no silent assumptions.
 . *Archive the seeds* to `+changes/<id>/inputs/+`: preserved, never groomed (traceability).
 . *Shape the EPIC* (`/openspec-propose` → `proposal.md`): appetite, why, solution, key decisions
-(`DEC-` ids), rabbit-holes, no-gos; cite the golden-thread parent.
+(`DEC-` ids), no-gos; cite the golden-thread parent.
 . *Derive the PLAN* (`design.md` + `tasks.md`) and *gate it* with
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`] at ≥9/10 before implementation.
 

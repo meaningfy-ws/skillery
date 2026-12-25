@@ -546,15 +546,54 @@ def test_a_removal_is_reported_as_destructive_and_refused_until_named():
     assert tool(fake).export(target()) == wanted
 
 
-def test_a_type_change_is_destructive_and_made_when_named():
+def link_as_text(tables):
+    for table, title in (("Items", "Loans"), ("Loans", "Items")):
+        column = column_of(tables, table, title)
+        del column["link"]
+        column.update(text(title))
+
+
+def text_as_link(tables):
+    column = column_of(tables, "Items", "Category")
+    del column["options"]
+    column.update(uidt="Links", link={"type": "hm", "to": "Loans", "other": "Lent"})
+    tables["Loans"]["columns"].append(
+        {"title": "Lent", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Category"}})
+
+
+def link_of_another_kind(tables):
+    column_of(tables, "Items", "Loans")["link"]["type"] = "mm"
+    column_of(tables, "Loans", "Items")["link"]["type"] = "mm"
+
+
+def link_to_another_table(tables):
+    column_of(tables, "Items", "Loans")["link"].update(to="Items", other="Lent by")
+    tables["Items"]["columns"].append(
+        {"title": "Lent by", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Loans"}})
+    tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if c["title"] != "Items"]
+
+
+@pytest.mark.parametrize(
+    ("change", "fields"),
+    [
+        (lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"), ["equipment/Loans/Due"]),
+        (link_as_text, ["equipment/Items/Loans", "equipment/Loans/Items"]),
+        (text_as_link, ["equipment/Items/Category"]),
+        (link_of_another_kind, ["equipment/Items/Loans", "equipment/Loans/Items"]),
+        (link_to_another_table, ["equipment/Items/Loans"]),
+    ],
+    ids=["plain", "link-as-text", "text-as-link", "link-kind", "link-table"],
+)
+def test_a_column_type_change_is_refused_before_any_write_also_when_named(change, fields):
     fake = fixture()
-    wanted = edited(tool(fake).export(target()), lambda t: column_of(t, "Loans", "Due").update(uidt="LongText"))
-    assert tool(fake).destructive(target(), wanted) == {"field/equipment/Loans/Due"}
-    with pytest.raises(models.Refused):
-        apply(fake, wanted)
+    wanted = edited(tool(fake).export(target()), change)
+
+    with pytest.raises(models.Refused, match="on screen") as refused:
+        tool(fake).destructive(target(), wanted)
+    assert all(field in str(refused.value) for field in fields)
+    with pytest.raises(models.Refused, match="on screen"):
+        apply(fake, wanted, {f"field/{field}" for field in fields})
     assert not fake.writes
-    apply(fake, wanted, {"field/equipment/Loans/Due"})
-    assert fake.column("Loans", "Due")["uidt"] == "LongText"
 
 
 def test_the_internal_address_is_referenced_without_a_trailing_slash():
@@ -563,43 +602,58 @@ def test_the_internal_address_is_referenced_without_a_trailing_slash():
     assert references["nocodb.url"] == "http://nocodb:8080"
 
 
-def test_a_removed_table_takes_the_links_to_it_first_so_none_is_left_as_text():
+def without_items_table(tables):
+    del tables["Items"]
+    tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if "link" not in c]
+
+
+def without_one_link(tables):
+    for table, title in (("Items", "Loans"), ("Loans", "Items")):
+        tables[table]["columns"].remove(column_of(tables, table, title))
+
+
+@pytest.mark.parametrize(
+    ("change", "named", "shown"),
+    [
+        (without_items_table, {"table/equipment/Items", "field/equipment/Loans/Items", "field/equipment/Loans/Items1"},
+         ["the table equipment/Items", "the link equipment/Loans/Items", "the link equipment/Loans/Items1"]),
+        (without_one_link, {"field/equipment/Items/Loans", "field/equipment/Loans/Items"},
+         ["the link equipment/Items/Loans", "the link equipment/Loans/Items"]),
+        (None, {"base/equipment"}, ["the table equipment/Items", "the table equipment/Loans"]),
+    ],
+    ids=["table", "link", "base-with-tables"],
+)
+def test_a_table_or_link_removal_is_refused_before_any_write_also_when_named(change, named, shown):
     fake = fixture()
+    wanted = edited(tool(fake).export(target()), change) if change else models.Snapshot({})
 
-    def change(tables):
-        del tables["Items"]
-        tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if "link" not in c]
-        for view in tables["Loans"]["views"].values():
-            view["columns"] = [c for c in view["columns"] if c["column"] not in ("Items", "Items1")]
-
-    wanted = edited(tool(fake).export(target()), change)
-    named = {"table/equipment/Items", "field/equipment/Loans/Items", "field/equipment/Loans/Items1"}
-    assert tool(fake).destructive(target(), wanted) == named
-    apply(fake, wanted, named)
-    assert tool(fake).export(target()) == wanted
+    with pytest.raises(models.Refused, match="on screen") as refused:
+        tool(fake).destructive(target(), wanted)
+    assert all(item in str(refused.value) for item in shown)
+    with pytest.raises(models.Refused, match="on screen"):
+        apply(fake, wanted, named)
+    assert not fake.writes
 
 
-def test_views_and_bases_missing_from_the_files_are_destructive():
+def test_views_and_empty_bases_missing_from_the_files_are_destructive():
     fake = fixture()
     captured = tool(fake).export(target())
     wanted = edited(captured, lambda t: t["Loans"]["views"].pop("New loan"))
     assert tool(fake).destructive(target(), wanted) == {"view/equipment/Loans/New loan"}
-    empty = models.Snapshot({})
-    assert tool(fake).destructive(target(), empty) == {"base/equipment"}
-    apply(fake, empty, {"base/equipment"})
-    assert [b["title"] for b in fake.bases.values()] == ["Getting Started"]
+    fake.add_base("spare")
+    assert tool(fake).destructive(target(), captured) == {"base/spare"}
+    apply(fake, captured, {"base/spare"})
+    assert "spare" not in [b["title"] for b in fake.bases.values()]
 
 
-@pytest.mark.parametrize("gone", ["base", "table", "field", "view"])
+@pytest.mark.parametrize("gone", ["base", "field", "view"])
 def test_a_removal_whose_name_holds_a_slash_is_refused_so_that_no_other_object_goes(gone):
     # "<kind>/<logical name>" is split on "/": `base/equipment/old` would delete the base `equipment`.
     fake = fixture()
-    base, loans = next(b for b, v in fake.bases.items() if v["title"] == "equipment"), fake.table("Loans")["id"]
+    loans = fake.table("Loans")["id"]
     wanted = tool(fake).export(target())
     if gone == "base":
-        fake.add_table(fake.add_base("equipment/old"), "Kept", "kept", [text("Name", pv=True)])
-    elif gone == "table":
-        fake.add_table(base, "Loans/old", "loans_old", [text("Name", pv=True)])
+        fake.add_base("equipment/old")
     elif gone == "field":
         fake.add_column(loans, text("Due/old"))
     else:
@@ -608,7 +662,7 @@ def test_a_removal_whose_name_holds_a_slash_is_refused_so_that_no_other_object_g
 
     with pytest.raises(models.Refused, match="on screen"):
         tool(fake).destructive(target(), wanted)
-    name = {"base": "equipment/old", "table": "equipment/Loans/old", "field": "equipment/Loans/Due/old",
+    name = {"base": "equipment/old", "field": "equipment/Loans/Due/old",
             "view": "equipment/Loans/New loan/old"}[gone]
     with pytest.raises(models.Refused, match="on screen"):
         apply(fake, wanted, {f"{gone}/{name}"})
@@ -651,6 +705,18 @@ def test_one_side_of_a_link_alone_is_refused():
         tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if c["title"] != "Items1"]
 
     with pytest.raises(models.PlatformError, match="Also lent with"):
+        apply(fake, edited(tool(fake).export(target()), change))
+    assert not fake.writes
+
+
+def test_a_link_column_that_says_no_link_is_refused():
+    fake = fixture()
+
+    def change(tables):
+        del column_of(tables, "Items", "Loans")["link"]
+        del column_of(tables, "Loans", "Items")["link"]
+
+    with pytest.raises(models.PlatformError, match="the link column 'Loans' of 'Items' has no 'link'"):
         apply(fake, edited(tool(fake).export(target()), change))
     assert not fake.writes
 

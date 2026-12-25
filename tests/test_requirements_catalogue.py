@@ -31,6 +31,7 @@ MAX_STATEMENT = 160
 def validate(data):
     """Return the list of structural errors of a loaded catalogue."""
     errors = []
+    data = data or {}  # an empty file loads as None
     types = data.get("types") or []
     if len(types) != 4 or {t.get("name") for t in types} != TYPE_NAMES:
         errors.append("types: exactly the four types Methodology, Practice, Policy, Template")
@@ -49,19 +50,19 @@ def validate(data):
         for field in FIELDS:
             if entry.get(field) in (None, "", []):
                 errors.append(f"{rid}: missing {field}")
-        if entry.get("family") not in FAMILIES:
+        if entry.get("family") not in list(FAMILIES):  # a list, so an unhashable value is reported
             errors.append(f"{rid}: family outside the set")
         statement = entry.get("statement") or ""
         if "\n" in statement.strip() or len(statement) > MAX_STATEMENT:
             errors.append(f"{rid}: statement must be one line of at most {MAX_STATEMENT}")
-        if entry.get("level") not in LEVELS:
+        if entry.get("level") not in list(LEVELS):
             errors.append(f"{rid}: level outside the set")
         enforcement = entry.get("enforcement")
         if not isinstance(enforcement, list) or not set(enforcement) <= ENFORCEMENT:
             errors.append(f"{rid}: enforcement outside the set")
-        if entry.get("source") not in SOURCES:
+        if entry.get("source") not in list(SOURCES):
             errors.append(f"{rid}: source outside the set")
-        if entry.get("source") in NOTE_SOURCES and not str(entry.get("note") or "").strip():
+        if entry.get("source") in list(NOTE_SOURCES) and not str(entry.get("note") or "").strip():
             errors.append(f"{rid}: note required for source {entry.get('source')}")
     return errors
 
@@ -121,6 +122,12 @@ def test_level_enforcement_source_sets():
     assert any("level" in e for e in validate(_data(_entry(level="galaxy"))))
     assert any("enforcement" in e for e in validate(_data(_entry(enforcement=["magic"]))))
     assert any("source" in e for e in validate(_data(_entry(source="rumour"))))
+
+
+def test_an_empty_file_and_a_list_valued_field_are_reported_not_raised():
+    assert any("types" in e for e in validate(None))
+    for field in ("family", "level", "source"):
+        assert any(f"{field} outside" in e for e in validate(_data(_entry(**{field: ["skill"]})))), field
 
 
 def test_exactly_four_types():
@@ -289,6 +296,12 @@ def test_token_economy_doc_holds_none_of_the_guardrails_rule_phrases():
     text = DOC.read_text(encoding="utf-8")
     for pattern in patterns:
         assert not re.search(pattern, text, re.IGNORECASE), pattern
+
+
+def test_the_r1_claim_is_caught_as_the_handbook_and_the_catalogue_write_it():
+    caps = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8"))["capabilities"]
+    (patterns,) = [c["claim_patterns"] for c in caps if c["tag"] == "decide-by-recommendation"]
+    assert any(re.search(p, _real()["R1"]["statement"], re.IGNORECASE) for p in patterns if "Decide" in p)
 
 
 def test_note_required_for_proposed_and_assigned():

@@ -181,11 +181,69 @@ def test_auth_failure_stops_the_batch(world):
     assert len(world.state["calls"]) == 1
 
 
-def test_missing_login_is_a_refusal_with_a_final_line_and_no_home_left(world):
-    world.deps.login = world.repo.parent / "nope.json"
+@pytest.mark.parametrize("login", [
+    None,  # no file
+    {"claudeAiOauth": {"accessToken": SECRET, "expiresAt": 1}},  # expired
+])
+def test_an_unusable_login_is_a_refusal_that_uses_up_no_run(world, login):
+    world.deps.login = world.repo.parent / "other.json"
+    if login:
+        world.deps.login.write_text(json.dumps(login))
     assert scenario_run.main(world.argv, world.deps) == 2
-    assert world.state["calls"] == [] and lines(world)[-1]["cost_usd"] == 0.0
+    assert world.state["calls"] == [] and lines(world) == []
+    assert any(o.startswith("REFUSED") and "log in" in o for o in world.out)
     assert list(world.tmp.iterdir()) == []
+
+
+def test_a_login_that_expires_between_runs_stops_the_batch_and_keeps_the_first_run(world):
+    def session(scenario, home, cap):
+        world.deps.login.write_text(json.dumps({"claudeAiOauth": {"expiresAt": 1}}))
+        return world.state["result"]
+    world.deps.session = session
+    assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 2
+    assert [l["kind"] for l in lines(world)] == ["started", "final"]
+
+
+def test_a_failed_home_command_is_infra_at_no_cost_and_stops_the_batch(world):
+    def fail(args, cwd, env):
+        raise R.home.HomeError("command failed: claude")
+    world.deps.home_run = fail
+    assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 1
+    started, final = lines(world)
+    assert final["status"] == "infra" and final["cost_usd"] == 0.0 and world.state["calls"] == []
+
+
+def test_an_error_after_the_paid_session_is_recorded_invalid_with_its_cost(world):
+    def digest(root, out_dir):
+        out_dir.mkdir()
+        (out_dir / "sessions.jsonl").write_text('{"main": ')  # measure cannot read it
+        return True
+    world.deps.digest = digest
+    assert scenario_run.main(world.argv, world.deps) == 1
+    final = lines(world)[-1]
+    assert final["status"] == "invalid" and final["cost_usd"] == 0.5
+    assert any("JSONDecodeError" in o for o in world.out) and list(world.tmp.iterdir()) == []
+
+
+def test_an_unreadable_score_output_is_invalid_but_still_measured_and_kept(world, tmp_path):
+    (world.scn / "score").write_text("#!/bin/sh\nprintf 'score: 1\\n\\377\\n'\n")
+    assert scenario_run.main(world.argv + ["--keep", str(tmp_path / "kept")], world.deps) == 1
+    final = lines(world)[-1]
+    assert final["status"] == "invalid" and final["scanned"] and final["models"] and final["kept"]
+
+
+def test_fewer_than_one_run_and_a_missing_approvals_file_are_refused(world):
+    assert scenario_run.main(world.argv + ["--runs", "0"], world.deps) == 2
+    world.approvals.unlink()
+    assert scenario_run.main(world.argv, world.deps) == 2
+    assert "no approvals file" in world.out[-1]
+    assert world.state["calls"] == [] and not world.evidence.exists()
+
+
+def test_a_leaked_refresh_token_makes_the_run_invalid(world):
+    world.state["leak"] = "rt-FAKE"
+    assert scenario_run.main(world.argv, world.deps) == 1
+    assert lines(world)[-1]["status"] == "invalid"
 
 
 def test_login_removed_when_the_session_raises(world):

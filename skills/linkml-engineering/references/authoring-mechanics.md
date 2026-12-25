@@ -99,7 +99,7 @@ Class annotations mark the aggregate: `aggregate_root: true` on the root, `value
 class with no identity. An invariant a slot constraint states carries no id (a PLAN cites the slot).
 One a class `rules:` block states carries its id at the start of the rule's `description`; one no
 construct states is the annotation `invariant_INV-<n>: <statement>`. Never both for one invariant.
-Ids are numbered per schema. An invariant across two aggregates is no model rule.
+Ids are unique within their schema. An invariant across two aggregates is no model rule.
 
 ```yaml
 Loan:

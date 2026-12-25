@@ -10,6 +10,7 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tools import skill_inventory
 from tools.repo_lint import contract, lint
 
 
@@ -233,6 +234,29 @@ def test_adoc_code_and_comments_hold_no_links(tmp_path):
 
 def test_adoc_template_placeholder_is_no_reference(tmp_path):
     _page(tmp_path, f"{_PAGES}/a.adoc", "= <<PROJECT_NAME>>\n\nPython <<PYTHON_VERSION>>\n")
+    assert lint.broken_links(tmp_path) == []
+
+
+_REPO_URL = "https://github.com/meaningfy-ws/skillery"
+
+
+@pytest.mark.parametrize("path, ok", [
+    ("blob/develop/docs/a%20b.md", True), ("blob/develop/docs/a%20b.md#part", True), ("tree/develop/docs", True),
+    ("tree/develop/docs/", True), ("blob/develop/docs/gone.md", False), ("tree/develop/gone", False),
+    ("blob/develop/docs", False), ("blob/v5.0.0/docs/gone.md", True), ("issues/1", True)])
+def test_link_to_a_file_of_this_repository_on_github(tmp_path, path, ok):
+    _page(tmp_path, "docs/a b.md", "x\n")
+    _page(tmp_path, f"{_PAGES}/a.adoc", f"link:{_REPO_URL}/{path}[x] and {_REPO_URL}/{path}[y]\n")
+    _page(tmp_path, "README.md", f"[x]({_REPO_URL}/{path})\n")
+    target = f"{_REPO_URL}/{path}"
+    assert sorted(lint.broken_links(tmp_path)) == ([] if ok else [
+        f"README.md -> {target}", *[f"{_PAGES}/a.adoc -> {target}"] * 2])
+
+
+@pytest.mark.parametrize("sentence", ["See {}.", "{}, then", "<{}>", "*{}*", "{}#part.", "\"{}\"", "{}<path>"])
+def test_repository_address_in_a_sentence_ends_before_its_punctuation(tmp_path, sentence):
+    _page(tmp_path, "docs/a.md", "x\n")
+    _page(tmp_path, f"{_PAGES}/a.adoc", sentence.format(f"{_REPO_URL}/blob/develop/docs/a.md") + "\n")
     assert lint.broken_links(tmp_path) == []
 
 
@@ -1020,6 +1044,14 @@ def test_unregistered_doc_is_flagged(tmp_path, name):
     assert lint.doc_register_complete(tmp_path) == [f"docs/{name}: not in the documentation register ({_REGISTER} §8)"]
 
 
+def test_a_docs_page_under_bundles_is_not_skipped(tmp_path):
+    """The generated `bundles/` tree is skipped; the bundle pages of the docs are not (#961)."""
+    _register(tmp_path, [_REGISTER])
+    page = "docs/modules/ROOT/pages/bundles/x/index.adoc"
+    _page(tmp_path, page, "x")
+    assert lint.doc_register_complete(tmp_path) == [f"{page}: not in the documentation register ({_REGISTER} §8)"]
+
+
 def test_folder_prefix_covers_nested_docs(tmp_path):
     _register(tmp_path, [_REGISTER, "docs/ai-sales/**"])
     _page(tmp_path, "docs/ai-sales/x/y.adoc", "x")
@@ -1051,8 +1083,8 @@ def _uc_spec(fm):
     out += ["## Requirements", f"### Requirement: {fm['id']} {fm['title']}"]
     if "success_guarantee" in fm:
         out.append(f"The catalogue SHALL ensure that {fm['success_guarantee']}.")
-    if "primary_actor" in fm:
-        out.append(f"**Level:** White · **Primary actor:** {fm['primary_actor']} · **Scope:** x")
+    actor = f"**Primary actor:** {fm['primary_actor']} · " if "primary_actor" in fm else ""
+    out.append(f"**Level:** White · {actor}**Scope:** x")
     out += [f"#### Scenario: {fm['id']}.MS Main success\n- **GIVEN** p\n- **WHEN** 1. s\n- **THEN** g",
             f"#### Scenario: {fm['id']}.E1a e\n- **WHEN** e\n- **THEN** h\n- **AND** minimal guarantee"]
     return "\n\n".join(out) + "\n"
@@ -1088,6 +1120,22 @@ def test_use_case_missing_field_is_flagged(tmp_path, field, where):
     assert lint.use_case_catalogue(tmp_path) == [f"{where}: missing '{field}'"]
 
 
+@pytest.mark.parametrize("old, new, field", [
+    (" · **Scope:** x", "", "primary_actor"),
+    ("**Primary actor:** the owner ·", "**Primary actor:** ·", "primary_actor"),
+    ("**Trigger:** t\n", "**Trigger:**\n", "trigger"),
+    ("SHALL ensure that g", "SHALL give g", "success_guarantee"),
+    ("\n\n**Level:**", "\n\nMore.\n\n**Scope:**", "success_guarantee")])
+def test_use_case_the_generator_cannot_read_is_flagged(tmp_path, old, new, field):
+    """The lint and the generator read spec.md by the same patterns (#961)."""
+    spec = _uc_spec(_UC)
+    assert old in spec
+    _uc_repo(tmp_path, _UC, spec=spec.replace(old, new))
+    with pytest.raises(ValueError, match=field):
+        skill_inventory.collect_use_cases(tmp_path)
+    assert f"{_UC_SPEC}: missing '{field}'" in lint.use_case_catalogue(tmp_path)
+
+
 def test_use_case_without_its_title_line_is_flagged(tmp_path):
     _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace("# UC-W1 Vault work\n", "# Vault work\n", 1))
     assert lint.use_case_catalogue(tmp_path) == [f"{_UC_SPEC}: missing 'id'", f"{_UC_SPEC}: missing 'title'"]
@@ -1096,7 +1144,16 @@ def test_use_case_without_its_title_line_is_flagged(tmp_path):
 @pytest.mark.parametrize("folder", ["vault-work", "vault-work-use-case"])
 def test_use_case_folder_named_after_the_title_passes(tmp_path, folder):
     _uc_repo(tmp_path, _UC, folder=folder)
+    if folder != "vault-work":  # the suffix is for a name that is already a capability (D-7)
+        (tmp_path / "openspec/specs/vault-work").mkdir(parents=True)
     assert lint.use_case_catalogue(tmp_path) == []
+
+
+def test_use_case_suffix_without_a_clash_is_flagged(tmp_path):
+    _uc_repo(tmp_path, _UC, folder="vault-work-use-case")
+    assert lint.use_case_catalogue(tmp_path) == [
+        "architecture/use-cases/vault-work-use-case/spec.md: suffix '-use-case' without a capability "
+        "'openspec/specs/vault-work'"]
 
 
 def test_use_case_folder_must_match_title(tmp_path):
@@ -1142,10 +1199,17 @@ def test_use_case_bad_status_is_flagged(tmp_path):
     ("- **GIVEN** p", "no Preconditions (GIVEN)"),
     (".MS Main success", "no Main Success Scenario (.MS)"),
     (".E1a e", "no Extensions (.E)"),
-    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN)")])
+    ("- **AND** minimal guarantee", "no Minimal Guarantees (AND under an extension's THEN) in UC-W1.E1a")])
 def test_use_case_missing_a_template_section_is_flagged(tmp_path, cut, message):
     _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC).replace(cut, ""))
     assert f"{_UC_SPEC}: {message}" in lint.use_case_catalogue(tmp_path)
+
+
+def test_every_extension_repeats_the_minimal_guarantees(tmp_path):
+    second = "#### Scenario: UC-W1.E2a f\n- **WHEN** f\n- **THEN** h\n"
+    _uc_repo(tmp_path, _UC, spec=_uc_spec(_UC) + "\n" + second)
+    assert lint.use_case_catalogue(tmp_path) == [
+        f"{_UC_SPEC}: no Minimal Guarantees (AND under an extension's THEN) in UC-W1.E2a"]
 
 
 def test_use_case_catalogue_must_not_repeat_a_spec_fact(tmp_path):
@@ -1522,6 +1586,7 @@ def _bad(line: int, path: str) -> str:
 def test_prose_budget_flags_an_unlisted_skill_over_budget(tmp_path):
     _lean(tmp_path, "s", "b" * 100, {"r.md": "r" * 24477})
     assert lint.prose_budget(tmp_path) == ["s: prose is 24577 bytes (body 100, references 24477); budget 24576"]
+    assert not [n for n in lint.skill_size_report(tmp_path) if "prose is" in n]
 
 
 def test_prose_budget_counts_every_reference_file_but_no_material(tmp_path):
@@ -2435,6 +2500,17 @@ def test_page_defining_a_record_id_is_flagged(tmp_path, name, text, line):
 ])
 def test_page_citing_a_record_id_passes(tmp_path, text):
     assert _single_source(tmp_path, "docs/modules/ROOT/pages/a.adoc", text) == []
+
+
+@pytest.mark.parametrize("cols, columns", [
+    ("3*", 3), ("3", 3), ("1,2*", 3), ("2*,1", 3), ("2*<.^1a,m", 3), ("1;2", 2), ("3a", 1), ("30%,~", 2), ("1,", 2)])
+def test_single_source_counts_the_columns_as_asciidoctor_does(tmp_path, cols, columns):
+    row = "| x\n" * (columns - 1)
+    text = f'[cols="{cols}"]\n|===\n| h\n{row}| ADR-0001\n{row}|===\n'
+    assert _single_source(tmp_path / "first", "docs/a.adoc", text) == [("docs/a.adoc", 3 + columns)]
+    if columns > 1:
+        text = f'[cols="{cols}"]\n|===\n{row}| ADR-0001\n|===\n'
+        assert _single_source(tmp_path / "last", "docs/a.adoc", text) == []
 
 
 def test_generated_view_may_list_record_ids(tmp_path):

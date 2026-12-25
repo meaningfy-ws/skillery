@@ -90,12 +90,20 @@ const toChange = (c: ChangeFiles, id: string, appetites: string[], archived: boo
   ({ id, appetite: appetiteOf(c.proposal, appetites), ...progress(c.tasks), planHash: c.planHash,
     designMtime: c.designMtime, hasDesign: c.design, hasTasks: c.tasks !== null, archived })
 
-/** The branch's change: an open one it names, else the archived one it just followed; else none (D-3). */
+/** The deferral note of `epic-portfolio-review` starts a paragraph above the proposal's first `## ` heading, plain or
+ *  quoted and bold (#513). */
+const isDeferred = (proposal: string) =>
+  lines(proposal).replace(/<!--[\s\S]*?-->/g, '').split(/^## /m)[0]!.split(/\n[>\s]*\n|^# .*\n/m)
+    .some(paragraph => /^[>*\s]*DEFERRED\s+\d{4}-\d{2}-\d{2}\s+by\s+owner\s+decision\b/.test(paragraph))
+
+/** The branch's change: an open one it names, else the archived one it just followed; else none (D-3).
+ *  A deferred one it names is followed by nothing else in its place. */
 export function readChange(open: ChangeFiles[], archived: ChangeFiles[], lastChangeId: string | null, branch: string,
   appetites: string[]): { change: Change | null; openChanges: number } {
   const id = matchOpen(branch, open.map(c => c.id))
   const folder = id === null ? matchArchived(branch, archived.map(c => c.id), lastChangeId) : null
-  const files = id === null ? archived.find(c => c.id === folder) : open.find(c => c.id === id)
+  const named = id === null ? archived.find(c => c.id === folder) : open.find(c => c.id === id)
+  const files = named && id !== null && isDeferred(named.proposal) ? undefined : named
   return { change: files ? toChange(files, id ?? lastChangeId!, appetites, id === null) : null, openChanges: open.length }
 }
 

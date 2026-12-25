@@ -5,12 +5,14 @@
 
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
-lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template version) behind the
-manifest, and scripts under scripts/quality/ whose bytes differ from the manifest's. A pin ahead is
-not a finding. Where check_profile.py and the profile exist, its lines are repeated once. Silent when
-current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per direct subpackage (how many
-other components import it, and it imports); it never changes the exit code. `--rubric` prints the gap
-rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per row (exit 2 when it cannot be read). Exit codes: 0 current, 1 a finding, 2 cannot read (the larger of its own and the profile check's).
+lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template
+version) behind the manifest, and scripts under scripts/quality/ whose bytes differ from the
+manifest's. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
+repeated once. Silent when current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per
+direct subpackage (how many other components import it, and it imports); it never changes the exit
+code. `--rubric` prints the gap rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per
+row (exit 2 when it cannot be read). Exit codes: 0 current, 1 a finding, 2 cannot read, an unknown
+flag or a crash of the profile check (the larger of its own and the profile check's).
 """
 import ast
 import hashlib
@@ -18,10 +20,14 @@ import json
 import re
 import subprocess
 import sys
+from itertools import zip_longest
 from pathlib import Path
 
+USAGE = "usage: check_setup.py MANIFEST [root] [--fan] [--rubric]"
+FLAGS = ("--fan", "--rubric")
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
+DOC_ONLY = "doc-only"
 
 
 class Unreadable(Exception):
@@ -89,24 +95,32 @@ def behind(label, path, line, have, want):
     have_v, want_v = parse_version(have), parse_version(want)
     if have_v is None or want_v is None:
         return [f"{path}:{line}: versions: {label} {have} is not a version"]
-    return [f"{path}:{line}: versions: {label} {have} is behind {want}"] if have_v < want_v else []
+    pairs = list(zip_longest(have_v, want_v, fillvalue=0))  # 1.4 is 1.4.0
+    late = [mine for mine, _ in pairs] < [theirs for _, theirs in pairs]
+    return [f"{path}:{line}: versions: {label} {have} is behind {want}"] if late else []
 
 
-def expected_files(manifest, profile_key):
+def expected_files(manifest, key):
     files = manifest["files"]
-    if profile_key is not None:
-        if profile_key not in files:
-            raise Unreadable(f"quality-profile.toml:1: manifest: has no key {profile_key}")
-        if not files[profile_key]:
-            raise Unreadable(f"quality-profile.toml:1: manifest: key {profile_key} lists no files")
-        return set(files[profile_key])
-    return set.intersection(*(set(paths) for paths in files.values())) if files else set()
+    if key is not None:
+        source = "Makefile" if key == DOC_ONLY else "quality-profile.toml"
+        if key not in files:
+            raise Unreadable(f"{source}:1: manifest: has no key {key}")
+        if not files[key]:
+            raise Unreadable(f"{source}:1: manifest: key {key} lists no files")
+        return set(files[key])
+    code = [set(paths) for name, paths in files.items() if name != DOC_ONLY]
+    return set.intersection(*code) if code else set()
 
 
 def profile_key(root):
+    """The manifest key: `<archetype>/<tier>` of the profile. A doc-only repository has no profile:
+    its Makefile says `ARCHETYPE = doc-only`. None when neither says."""
     text = read_text(root / "quality-profile.toml")
     if text is None:
-        return None
+        makefile = read_text(root / "Makefile") or ""
+        _, archetype = pin_line(makefile.splitlines(), r"ARCHETYPE\s*[:?]?=\s*(\S+)")
+        return DOC_ONLY if archetype == DOC_ONLY else None
     archetype = re.search(r'^archetype\s*=\s*"([^"]*)"', text, re.MULTILINE)
     tier = re.search(r'^tier\s*=\s*"([^"]*)"', text, re.MULTILINE)
     return f"{archetype.group(1)}/{tier.group(1)}" if archetype and tier else None
@@ -154,6 +168,10 @@ def profile_lines(root):
     done = subprocess.run([sys.executable, str(script), str(root)], capture_output=True, text=True)
     if done.stderr:
         print(done.stderr, end="", file=sys.stderr)
+    # Python exits 1 on a crash too; a real finding always prints its line
+    if done.returncode not in (0, 1, 2) or (done.returncode == 1 and not done.stdout):
+        print("scripts/quality/check_profile.py:1: profile: did not run to its end", file=sys.stderr)
+        return [], 2
     return done.stdout.splitlines(), done.returncode
 
 
@@ -225,6 +243,7 @@ def effective_levels(root):
     if not (root / "quality-profile.toml").is_file() or not (root / "scripts/quality/check_profile.py").is_file():
         return {}
     sys.path.insert(0, str(root / "scripts/quality"))
+    sys.dont_write_bytecode = True  # a report leaves no __pycache__ in the repository
     try:
         try:
             import check_profile
@@ -263,8 +282,9 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     flags = [a for a in args if a.startswith("--")]
     args = [a for a in args if not a.startswith("--")]
-    if not args:
-        print("usage: check_setup.py MANIFEST [root] [--fan]", file=sys.stderr)
+    unknown = [flag for flag in flags if flag not in FLAGS]
+    if unknown or not args:
+        print(f"unknown flag {unknown[0]}; {USAGE}" if unknown else USAGE, file=sys.stderr)
         return 2
     root = Path(args[1] if len(args) > 1 else ".")
     try:

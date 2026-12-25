@@ -221,10 +221,75 @@ def test_a_live_claim_makes_the_change_live_and_a_released_one_does_not(world):
     assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
 
 
+@pytest.mark.skipif(not Path("/proc/self/environ").exists(), reason="reads /proc")
+def test_a_handed_off_claim_stays_live_while_a_worker_runs_there(world, tmp_path):
+    """#741: the lead that took the claim has ended its turn; its worker still runs in the worktree."""
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    wt = world.worktree("a")
+    lead = subprocess.Popen([sys.executable, "-c", "pass"])
+    lead.wait()
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "stage"], check=True,
+                   capture_output=True, env={**os.environ, "WORKTREE_CLAIM_PID": str(lead.pid)})
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+    (tmp_path / "claude").symlink_to(Path(sys.executable).resolve())
+    with subprocess.Popen([str(tmp_path / "claude"), "-c", "print(flush=True); import time; time.sleep(120)"],
+                          cwd=wt, stdout=subprocess.PIPE) as worker:
+        worker.stdout.readline()
+        try:
+            assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+        finally:
+            worker.kill()
+
+
+@pytest.mark.skipif(stubs.WINDOWS, reason="Windows always asks the claim script")
+def test_an_older_claim_script_keeps_the_pid_check(tmp_path):
+    """The claim script comes from another plugin, whose version may be behind."""
+    old = tmp_path / "worktree_claim.py"
+    old.write_text("class Claim: pass\n")
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    claim = {"kind": "stage", "holder": "h", "pid": dead.pid, "host": os.uname().nodename, "time": 0.0, "task": None}
+    assert not load_precheck().claim_is_live(claim, str(old), str(tmp_path))
+
+
 def test_an_open_question_on_the_base_note_makes_the_change_live(world):
     files = {**epic_files("a", STARTED, note_text=note("Which option?")), **epic_files("b")}
     world.base(["a", "b"], files)
     assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+
+
+def held_note(hold: str = "- other archived (DEC-4)") -> str:
+    return note().replace("## Next\n", f"## Held until\n{hold}\n\n## Next\n")
+
+
+def test_a_hold_keeps_the_next_stage_back_until_the_change_is_archived(world):
+    """#971: the hold needs nobody and lifts by itself."""
+    world.base(["a", "other"], {**epic_files("a", STARTED, note_text=held_note()), **epic_files("other")})
+    world.set_gh(prs=[pr(7, "other", head="feature/other-stage-1")])
+    assert world.run() == (1, "", "a live: delivering, held\nother live: pr")
+    world.set_gh()
+    git(world.repo, "rm", "-rq", "openspec/changes/other")
+    world.base(["a"], {"openspec/changes/archive/2026-01-02-other/proposal.md": "# P\n"})
+    assert world.run("--peek")[:2] == (0, "a 2 2.1 next")
+
+
+@pytest.mark.parametrize("hold", ["- Waits for a to be archived", "- no-such-change archived", "- a archived"])
+def test_a_hold_that_could_never_end_is_raised_to_a_person(world, hold):
+    world.base(["a"], epic_files("a", STARTED, note_text=held_note(hold)))
+    assert world.run()[:2] == (0, "a blocked delivering,open blocked")
+
+
+@pytest.mark.parametrize("heading", ["## Held Until", "## Held until:"])
+def test_a_misspelt_heading_still_holds(world, heading):
+    text = held_note().replace("## Held until", heading)
+    world.base(["a", "other"], {**epic_files("a", STARTED, note_text=text), **epic_files("other")})
+    assert world.run("--peek")[:2] == (0, "other 1 1.1 ready")
+
+
+def test_a_held_epic_does_not_fill_the_live_cap(world):
+    """The change it waits for must be able to start, also at --max-live 1."""
+    world.base(["a", "other"], {**epic_files("a", STARTED, note_text=held_note()), **epic_files("other")})
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "other 1 1.1 ready")
 
 
 def test_a_delivering_epic_with_nothing_else_live_is_next(world):
@@ -369,6 +434,14 @@ def test_an_eligible_plan_pr_is_printed_before_a_ready_item(world):
     assert world.run("--peek")[:2] == (0, "p plan 5 plan")
 
 
+def test_a_plan_pr_gated_by_its_gap_check_is_eligible(world):
+    gate = "- run 1, 2026-01-01, 8.7/10, fail\n- run 1, 2026-01-01, gap check of 8.7/10: 4 of 4 gaps closed, pass\n"
+    world.base(["a"], {})
+    world.pull(5, "p", plan_files(gate=gate), ids=["a", "p"])
+    world.set_gh(prs=[pr(5, "p")])
+    assert world.run("--peek")[:2] == (0, "p plan 5 plan")
+
+
 def test_a_plan_pr_is_not_counted_by_max_live(world):
     world.base(["a"], epic_files("a"))
     world.pull(5, "p", plan_files(), ids=["a", "p"])
@@ -386,6 +459,8 @@ def test_a_plan_pr_is_not_counted_by_max_live(world):
     ("no design", {}, {"drop": "design.md"}),
     ("no tasks", {}, {"drop": "tasks.md"}),
     ("gate fails", {}, {"gate": "- run 1, 2026-01-01: 6.0/10 fail\n"}),
+    ("gap check fails", {}, {"gate": "- run 1, 2026-01-01, 8.7/10, fail\n"
+                                     "- run 1, 2026-01-01, gap check of 8.7/10: 3 of 4 gaps closed, fail\n"}),
     ("no gate log", {}, {"drop": "evidence/clarity-gate.md"}),
     ("no decisions log", {}, {"drop": "evidence/decisions-log.md"}),
     ("closing round not answered", {}, {"decisions": "2026-01-01 · D-1 · x\n"}),
@@ -519,6 +594,140 @@ def test_a_ready_epic_with_a_newer_note_waits_behind_a_started_one(world):
     world.base(["a", "b"], epic_files("b", STARTED, note_text=note()))
     world.base(["a", "b"], epic_files("a", note_text=note(next_text="Stage 1.")))
     assert world.run("--peek")[:2] == (0, "b 2 2.1 next")
+
+
+# --- #725: an EPIC's progress is read from its pushed feature branch -----------------------------
+
+TASKS, NOTE = "openspec/changes/a/tasks.md", "openspec/changes/a/handover.md"
+
+
+def tasks_at(done: int) -> str:
+    """Two stages of tasks 1.1, 1.2 and 2.1, the first `done` of them ticked."""
+    boxes = ["x" if n < done else " " for n in range(3)]
+    return "## 1. Stage 1\n\n- [{}] 1.1 a\n- [{}] 1.2 b\n\n## 2. Stage 2\n\n- [{}] 2.1 c\n".format(*boxes)
+
+
+def push(world, branch: str, files: dict[str, str], day: int) -> None:
+    """Commit `files` on `branch` (off develop when new) on that day of 2030, and push it."""
+    exists = git(world.repo, "branch", "--list", branch)
+    git(world.repo, "checkout", "-q", *([branch] if exists else ["-b", branch, "develop"]))
+    for rel, text in files.items():
+        write(world.repo, rel, text)
+    git(world.repo, "add", "-A")
+    subprocess.run(["git", "-C", str(world.repo), "-c", "user.name=t", "-c", "user.email=t@t", "commit", "-qm", "x"],
+                   check=True, env={**os.environ, "GIT_COMMITTER_DATE": f"2030-01-{day:02}T00:00:00Z"})
+    git(world.repo, "push", "-q", "origin", branch)
+    git(world.repo, "checkout", "-q", "develop")
+
+
+def test_the_next_task_is_the_one_open_on_the_feature_branch(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(1)}, 1)
+    git(world.repo, "branch", "-qD", "feature/a")  # the pushed branch is read, not a local one
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+
+
+def test_an_epic_started_on_its_branch_goes_first_and_fills_the_live_cap(world):
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    push(world, "feature/b", {"openspec/changes/b/tasks.md": STARTED}, 1)
+    assert world.run("--peek", "--max-live", "1")[:2] == (0, "b 2 2.1 next")
+    world.set_gh(prs=[pr(7, "b", head="feature/b-stage-1")])
+    code, out, err = world.run("--peek", "--max-live", "1")
+    assert (code, out) == (1, "") and "a held: live cap 1 full: b (delivering, pr)" in err
+
+
+def test_a_question_open_on_the_feature_branch_blocks_the_epic(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(1), NOTE: note("Which option?", "task 1.2")}, 1)
+    assert world.run()[:2] == (0, "a blocked delivering,open blocked")
+
+
+def test_a_feature_branch_without_progress_changes_nothing(world):
+    """The branch that a merged plan PR leaves behind."""
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {"x.txt": "x"}, 1)
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+
+
+def test_a_branch_left_behind_by_a_squash_merge_adds_nothing_and_its_next_work_counts(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(1), NOTE: note(next_text="task 1.2")}, 1)
+    push(world, "develop", {TASKS: tasks_at(1), NOTE: note(next_text="task 1.2") + "merged\n"}, 2)
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+    push(world, "feature/a", {TASKS: tasks_at(2), NOTE: note()}, 3)
+    assert world.run("--peek")[:2] == (0, "a 2 2.1 next")
+
+
+def test_a_later_base_edit_does_not_hide_the_ticks_of_the_branch(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(1)}, 1)
+    push(world, "develop", {TASKS: tasks_at(0).replace("1.2 b", "1.2 b, reworded")}, 2)
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+
+
+def test_a_stage_reverted_on_the_base_is_open_again(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(2), NOTE: note()}, 1)
+    push(world, "develop", {TASKS: tasks_at(2), NOTE: note()}, 2)
+    (world.repo / NOTE).unlink()
+    push(world, "develop", {TASKS: tasks_at(0)}, 3)
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+
+
+def test_a_stage_merged_with_a_merge_commit_and_reverted_is_open_again(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    push(world, "feature/a", {TASKS: tasks_at(2)}, 1)
+    git(world.repo, "merge", "-q", "--no-ff", "-m", "stage 1", "feature/a")
+    push(world, "develop", {TASKS: tasks_at(0)}, 2)
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+
+
+def test_a_task_done_in_the_middle_of_a_stage_gives_the_next_open_one(world):
+    """The note is written at the end of a stage, so it still names the finished task."""
+    world.base(["a"], epic_files("a", tasks_at(0), note_text=note(next_text="task 1.1")))
+    push(world, "feature/a", {TASKS: tasks_at(1)}, 1)
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+
+
+def test_a_build_finished_on_one_branch_does_not_drop_the_open_task_of_another(world):
+    """`c` is ready and listed first: the started EPIC still goes first. A Roadmap line is no task."""
+    world.base(["c", "a", "b"], {**epic_files("c"),
+                                 **epic_files("a", tasks_at(0), note_text=note(next_text="the rest of stage 1")),
+                                 **epic_files("b", tasks_at(1), note_text=note(next_text="task 1.2"))})
+    push(world, "feature/a", {TASKS: "## Roadmap\n\n- [ ] 1.1 -> 1.2\n\n" + tasks_at(1)}, 1)
+    push(world, "feature/b", {"openspec/changes/b/tasks.md": tasks_at(3)}, 1)
+    world.set_gh(prs=[pr(7, "b", head="feature/b-stage-2")])
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+
+
+def test_a_build_finished_only_on_the_branch_is_not_closed(world):
+    """Its last stage has not merged: the lead gets the base's open task, never the acceptance or silence."""
+    world.base(["a"], epic_files("a", tasks_at(1), note_text=note(next_text="task 1.2")))
+    push(world, "feature/a", {TASKS: tasks_at(3), NOTE: note(next_text="The archive follows.")}, 1)
+    assert world.run("--peek")[:2] == (0, "a 1 1.2 next")
+
+
+def test_an_unreadable_file_on_one_branch_does_not_stop_another_epic(world):
+    world.base(["a", "b"], {**epic_files("a", tasks_at(0)), **epic_files("b")})
+    git(world.repo, "checkout", "-q", "-b", "feature/a", "develop")
+    (world.repo / NOTE).write_bytes(b"\xff\n")
+    git(world.repo, "add", "-A")
+    git(world.repo, "commit", "-qm", "bytes")
+    git(world.repo, "push", "-q", "origin", "feature/a")
+    git(world.repo, "checkout", "-q", "develop")
+    push(world, "feature/b", {"openspec/changes/b/tasks.md": STARTED}, 1)
+    assert world.run("--peek")[:2] == (0, "b 2 2.1 next")
+
+
+def test_a_feature_branch_of_unrelated_history_is_not_read(world):
+    world.base(["a"], epic_files("a", tasks_at(0)))
+    git(world.repo, "checkout", "-q", "--orphan", "other")
+    write(world.repo, TASKS, tasks_at(1))
+    git(world.repo, "add", "-A")
+    git(world.repo, "commit", "-qm", "orphan")
+    git(world.repo, "push", "-q", "origin", "other:refs/heads/feature/a")
+    git(world.repo, "checkout", "-q", "develop")
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
 
 
 # --- Windows: no fcntl, no os.uname, no python3; tool output is UTF-8 ----------------------------

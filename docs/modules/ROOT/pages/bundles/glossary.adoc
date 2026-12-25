@@ -54,7 +54,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/references/business-requirements-to-architecture.md[drivers]
 
 | *EPIC*
-| The OpenSpec `proposal.md` of a change, a Shape-Up bet: appetite, why, solution, decisions, rabbit-holes and no-gos.
+| The OpenSpec `proposal.md` of a change, a Shape-Up bet: appetite, why, solution, decisions and no-gos.
 | xref:development/spine.adoc[spine]
 
 | *`evidence/`*

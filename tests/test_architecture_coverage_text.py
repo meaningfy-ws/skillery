@@ -57,6 +57,13 @@ def test_homes_place_standing_risks_in_the_records():
     assert any(row.startswith("| A change's risks (`RISK-n`) and invariants |") for row in rows)
 
 
+def test_homes_name_the_owner_of_the_screen_rows():
+    """#880: `product-discovery` owns the life of a screen row."""
+    rows = _text(ROOT / "skills/living-specification/SKILL.md").split("Homes today", 1)[1].splitlines()
+    records = next(row for row in rows if "record tables" in row)
+    assert records.strip("| ").split("|")[-1].strip() == "`architecture`; screen rows `product-discovery`"
+
+
 def test_how_to_lists_every_table():
     listed = re.findall(r"^\| `([a-z-]+\.csv)`$", _text(HOW_TO), re.M)
     assert sorted(listed) == sorted(check_records.TABLES)
