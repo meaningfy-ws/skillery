@@ -104,14 +104,17 @@ low-code platforms. `product-discovery` and `platform-realisation` are experimen
     [Check the records](docs/modules/ROOT/pages/bundles/meaningfy-building/architecture-records.adoc#3-check-the-records)
     says which rows to look for before you accept a change;
   - whether the records follow a later change or removal has not been tried.
-- **Low-code** has not been tried from start to end by someone who did not build it, and whether it is
-  faster than an engineered build is not measured. The tool does not detect a secret typed as data into
-  a widget: read each capture's difference before you commit it.
-- **One-session discovery** has not been timed against 5.2.0.
-- **Static pages:** the browser test can miss a value typed outside a data row, and misses any screen
-  given no test. A static page has no backend and can be mistaken for a working product. The
+- **Low-code** has not been tried from start to end, and whether it is faster than an engineered build
+  is not measured. Git holds neither the records in your tables nor passwords, keys and users: back up
+  the records with the platform itself. The tool does not detect a secret or private data typed into a
+  widget: read each capture's difference before you commit it.
+- **One-session discovery** has had no trial yet, so whether it is faster than 5.2.0 is not known.
+- **Static pages:** the trial met five of its six checks, and the manual scenarios have not been run.
+  The browser test can miss a value typed outside a data row, and misses any screen given no test. A
+  static page has no backend and can be mistaken for a working product. The
   [`meaningfy-building` page](docs/modules/ROOT/pages/bundles/meaningfy-building/index.adoc) lists more.
-- **`time.tsv`** counts overlapping calls each, and sees only this machine's sessions.
+- **`time.tsv`** counts overlapping calls each, and sees only this machine's sessions. A wait on a
+  permission prompt counts as tool time, and the figures are lower bounds.
 
 ## [5.2.0] - 2026-12-24
 
