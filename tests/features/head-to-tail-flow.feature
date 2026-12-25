@@ -1,6 +1,12 @@
 Feature: The flow from discovery to delivery asks once and keeps its records current
   The fixes of the change head-to-tail-flow.
 
+  # Proved by: tests/test_head_to_tail_text.py::test_what_is_out_of_scope_is_not_offered_again
+  Scenario: what is out of scope is not offered again
+    Given a person who put something out of scope
+    When requirements are elicited
+    Then it is not asked again or offered as an option, and a gap it leaves is stated
+
   # Proved by: tests/test_head_to_tail_text.py::test_a_told_topic_is_not_asked_in_the_round
   Scenario: a told topic is not asked in the round
     Given a person who has already told one of the topics of the question round

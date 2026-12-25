@@ -17,6 +17,17 @@ def _collapsed(path):
     return " ".join((ROOT / path).read_text(encoding="utf-8").split())
 
 
+def test_what_is_out_of_scope_is_not_offered_again():
+    text = _collapsed("skills/architecture/references/business-requirements-to-architecture.md")
+
+    assert (
+        "## Questions to ask Ask only what no story file, record or message answers. What the person "
+        "put out of scope is settled for the product, not only for a trial: never ask it again or "
+        "offer it as an option. Where it leaves a gap, state the gap and ask how to fill it within "
+        "the scope. | Area |"
+    ) in text
+
+
 def test_a_told_topic_is_not_asked_in_the_round():
     text = _collapsed(DISCOVERY)
 
