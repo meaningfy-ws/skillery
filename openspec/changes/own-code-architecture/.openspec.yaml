@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-25
+# no PLAN yet: the planning session removes this line and writes the spec deltas
+skip_specs: true
