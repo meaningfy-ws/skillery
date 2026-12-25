@@ -148,7 +148,8 @@ None.
 
 ### Modified Capabilities
 
-None: no requirement of a living spec changes.
+- `lint-contract`: one added requirement, a moved legacy check stays importable from
+  `tools.repo_lint.lint` (DEC-4). No behaviour of the lint changes.
 
 ## Impact
 
