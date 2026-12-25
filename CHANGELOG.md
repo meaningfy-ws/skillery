@@ -116,7 +116,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - navigator: the small-stage line count reads renamed, quoted and `../` paths correctly, and
   `small_stage.exclude` refuses `./`, `../`, a leading dash or space, and control characters (#512).
 - The navigator guide says that entering `apply` gives no `clarity-gate` warning, as the plan arrives
-  gated, and that a commit is not judged on check and command gates (#457).
+  gated, and that check and command gates are judged when you leave a phase (#457).
 - `session-retrospective`: the epic report names a run whose accepted count or cost it does not know
   (`NO COUNT`, `NO COST`) instead of showing a silent 0 (#512).
 

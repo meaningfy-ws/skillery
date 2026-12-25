@@ -259,7 +259,9 @@ and `+"stage": "building"+` turns DevOps refusals and consent cards into warning
 if that is what you want.
 
 * *Building never blocks.* A commit while the phase's expected skill or a skill gate is missing (a skill
-a subagent loaded counts; a check or command gate is judged when you leave the phase, not at a commit), a push, or an archive while plan or process drift is open goes through.
+a subagent loaded counts; a check or command gate is judged when you leave the phase, so a commit
+warns about it only if you left with it open and came back), a push, or an archive while plan or
+process drift is open goes through.
 Navigator then warns you and the model and writes each warning to the change's `deviations.md`
 as `+warned:<key>+`. That line does not accept the warning, so the next push warns again. If the
 write fails, the warning says so. The warning tells the model to list it in the PR body and the

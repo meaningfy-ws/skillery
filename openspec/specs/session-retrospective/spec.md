@@ -207,7 +207,7 @@ new ids, a group split into its ids.
 - **THEN** its rows say so, and the report shows the deep review's findings and accepted count apart from the other stages
 
 ### Requirement: A count or a cost the report does not know is named
-`epic_report.py` SHALL print a `NO COUNT` line for a run whose accepted count is in no transcript, and
+`epic_report.py` SHALL print a `NO COUNT` line for a transcript run it matched to no lead count, and
 a `NO COST` line for a run with tokens and no recorded cost, and SHALL count each as a warning (#512).
 
 #### Scenario: The lead's count is only in the evidence file
