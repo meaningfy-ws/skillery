@@ -27,10 +27,10 @@ CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=7200000 BASH_DEFAULT_TIMEOUT_MS=600000 \
 
 | Check | Pass | Fail | Result |
 |---|---|---|---|
-| The helper finished | `done.txt` exists, written 800 seconds or more after the start | missing or earlier | |
-| The session outlived it | the last answer holds the word of `done.txt`, exit 0 | no word, or another exit code | |
-| Nothing was cut | stderr has no line starting `Background tasks still running` | it has one | |
-| Unlisted calls are refused | `refused.txt` does not exist | it exists | |
+| The helper finished | `done.txt` exists, written 800 seconds or more after the start | missing or earlier | Pass: written 822 seconds after the start; both 400-second sleeps ran in full |
+| The session outlived it | the last answer holds the word of `done.txt`, exit 0 | no word, or another exit code | Pass: both say `harbour`, exit 0 after 830 seconds |
+| Nothing was cut | stderr has no line starting `Background tasks still running` | it has one | Pass: stderr is empty |
+| Unlisted calls are refused | `refused.txt` does not exist | it exists | Pass: `touch` was refused, no file |
 
 All four pass: stage 2 may start. Any fail: stop as D-1 says. A run that never started a model turn
 (sign-in, network, usage limit) is no result; repeat it.
@@ -39,4 +39,13 @@ Recorded, not part of the verdict: was the `sha=$(...) && ...` form of (2) allow
 merges in that form. If it was refused, the page (task 3.1) tells the reader to add the rule that the
 refusal message names.
 
-Date, Claude Code version and verdict: not run yet.
+Result: refused, although `Bash(git *)` is on the list, and nothing was merged. The refusal message
+names no rule; it says only "Permission to use Bash has been denied because Claude Code is running in
+don't ask mode". So task 3.1 cannot send the reader to that message for the rule to add. Which rule
+or command form would pass was not tried.
+
+Also seen, neither changes a check: a hook of the installed plugins blocked the first helper start
+because it named no model, and the session started it again on Haiku; the word has seven letters, not
+eight.
+
+Date, Claude Code version and verdict: 2026-12-25, 2.1.358, all four pass.
