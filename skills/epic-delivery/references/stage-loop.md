@@ -7,6 +7,14 @@ review set of each appetite is in
 ## The steps
 
 1. **Prepare.**
+   - **Is there a roadmap lead?** An interactive session looks before it claims for an unattended lead
+     of this repository: an enabled entry of `orca automations list --json`, or a script named in
+     `crontab -l`, whose prompt says "Act as the roadmap lead" and names the repository or its
+     checkout; or a line in `AGENTS.md`. A missing command counts as none. Where one runs, the session
+     says so and asks once, unless the developer already chose: hand the stage over (recommended: the
+     next tick takes it, or `orca automations run <id>` now, and this session ends), or lead it here.
+   - **A hold.** While a change under the note's `## Held until` is not archived, no stage starts:
+     the session names it and ends.
    - **Claim first.** Before any write the lead takes the worktree's claim, `worktree_claim.py take
      stage --task <n.m>`, and releases it before the merge command of step 6 (`meaningfy-git-workflow`,
      `references/branch-lifecycle.md`, *One writer per worktree*). A refused claim ends the session
@@ -21,7 +29,8 @@ review set of each appetite is in
      after the PLAN was gated: a change inside the PLAN is a `D-n`, one that breaks the bet a stop.
      Stage n>1 runs `git fetch origin && git merge --ff-only origin/develop`; when it refuses, rebase
      onto `origin/develop`. In a repository that squashes, `git switch -C <branch> origin/develop`
-     (every commit is merged, the note last). The resync after a stage merge and the stop on a
+     (every commit is merged, the note last, except a pushed *Standing acceptance* line, which the
+     lead cherry-picks back). The resync after a stage merge and the stop on a
      commit outside a PR are `meaningfy-git-workflow`'s (`references/branch-lifecycle.md`, *The EPIC
      branch*).
    - **Merge policy.** The lead searches `AGENTS.md` and the repository's rules once for `merge-on:`
@@ -222,6 +231,7 @@ review set of each appetite is in
    command again), a refused merge, or only the local branch left. After a merge of a stage with
    more to build, the lead ends the session and the turn with one line, "stage n merged; start a
    fresh session: <Prompt>" (the note's Prompt), offers no compaction and starts no next Prepare.
+   Where Prepare found a roadmap lead, the line is "stage n merged; the roadmap lead takes the next stage".
    After the last build stage, the next session runs [the close](#the-close).
 
 A LARGE EPIC with screens, three stages, runs this way: the scenarios are set at the gate; per
@@ -240,8 +250,8 @@ developer's answer, the docs stage, the archive, the close-out.
 
 - **Acceptance report.** The lead writes `evidence/acceptance-report.md` on the EPIC's branch,
   commits, pushes and opens the close PR `docs: <id> acceptance report`, its body naming
-  `openspec/changes/<id>` and linking the report. It never merges that PR and ends the session: an
-  unanswered close PR keeps the EPIC live. The report is for a reader who has not followed the
+  `openspec/changes/<id>` and linking the report. It never merges that PR (one exception:
+  *Standing acceptance* below) and ends the session: an unanswered close PR keeps the EPIC live. The report is for a reader who has not followed the
   EPIC: plain British English, every id, acronym and file name explained at first use or left out,
   at most two pages, in eight sections:
   1. *In short*: the problem solved and what changed for the people who use it, one paragraph.
@@ -260,6 +270,19 @@ developer's answer, the docs stage, the archive, the close-out.
 - **`accept <id>`**, the developer's only: the lead adds `evidence/acceptance.md` (what was shown,
   the verdict, the date) to the close PR, merges it after the local gates, then runs the docs
   stage, the archive and the close-out.
+- **Standing acceptance** (#707): off unless the owner, in their own message, switches it on for one
+  EPIC they name; no setting covers several. The session that gets the message takes the EPIC's claim,
+  logs it in that EPIC's `evidence/decisions-log.md` as
+  `<date> · standing acceptance · on · <the owner's words>`, commits and pushes the line on
+  `feature/<id>` and releases. The last such line rules, `off` withdraws it, and no agent writes one
+  unasked. With it on, the lead accepts in the owner's place only when every criterion of the report's
+  sections 5 and 6 reads pass, and at least one is there: it adds `evidence/acceptance.md` with what
+  was shown, the date and that line quoted as the verdict, says so in section 8, and goes on as after
+  `accept <id>`. When the close PR is already open, no later session starts on it, so the session that
+  gets the message does this itself before it releases. A criterion that failed, was not run or needs a
+  person's eye leaves the close PR open: it waits for the owner's answer, and the lead comments there
+  which criterion did not pass and asks for `accept <id>` or `reject <id>: …` (in Orca, also a
+  Needs-you item).
 - **`reject <id>: …`**: the lead logs the rejection in `evidence/decisions-log.md` and plans a fix
   stage; nothing is archived. A `reject` is also valid before the acceptance report, while a stage PR
   is still open: the lead keeps that PR as a draft (`gh pr ready --undo` when it is ready), clears

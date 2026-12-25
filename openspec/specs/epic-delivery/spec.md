@@ -831,18 +831,43 @@ The archive procedure of `spec-stewardship` SHALL end with one line that asks th
 
 ### Requirement: One session runs one stage
 The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull
-request, after the check and before the merge command, with five headings and nothing else: Done,
-Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point to
-`design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
+request, after the check and before the merge command, with five headings and, but for a hold, nothing
+else: Done, Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point
+to `design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
 `skills/epic-delivery/assets/templates/handover.md`.
 
 #### Scenario: A note that copies the design
 - **WHEN** a note restates decisions of `design.md`
 - **THEN** the template is cut back to `D-n` ids and pointers
 
+### Requirement: A note may hold the next stage
+After Open the note MAY have the heading `Held until`, one line for each change the next stage waits
+for. It SHALL NOT block the merge of the stage in hand (#971).
+
+#### Scenario: The next stage waits for another change
+- **WHEN** the note's Open is `none` and `Held until` reads `- other archived (DEC-4)`
+- **THEN** `merge-ready.sh` lets the stage in hand merge, and no session starts the next stage before `other` is archived
+
+### Requirement: An interactive session looks for a roadmap lead first
+Before it claims a stage, an interactive session SHALL check whether an unattended roadmap lead runs
+the repository and, when one does, SHALL say so and offer to hand the stage over or to lead it there.
+The line after the merge SHALL then name the roadmap lead instead of a fresh session (#723).
+
+#### Scenario: The repository has an enabled roadmap lead
+- **WHEN** a person asks an interactive session to deliver `demo` and an enabled automation acts as the roadmap lead of that repository
+- **THEN** the session names it and asks once, before any claim, whether to hand the stage over or lead it
+
+### Requirement: A builder adds the listed scenarios and changes none
+The builder SHALL add the scenarios the PLAN lists for its task to the `.feature` files and SHALL NOT
+change an existing one; one that no longer fits SHALL be a spec divergence in its report (#700).
+
+#### Scenario: The PLAN lists a new scenario
+- **WHEN** a task's brief names a scenario the PLAN lists for an existing `.feature` file
+- **THEN** the builder adds it with its step definitions and leaves the scenarios already there unchanged
+
 ### Requirement: The lead ends its turn after the merge
-After the merge command the lead SHALL write
-one line, "stage n merged; start a fresh session: <Prompt>", and end its turn; it SHALL offer no
+After the merge command the lead SHALL write one line, "stage n merged; start a fresh session:
+<Prompt>" (a roadmap lead's repository has its own line, below), and end its turn; it SHALL offer no
 `/compact` and SHALL start no next stage's Prepare (DEC-1, D-4). The next stage SHALL run in a fresh
 session that starts from `handover.md` and the PLAN. The session of the last build stage SHALL run
 accept, docs and archive.
@@ -850,6 +875,10 @@ accept, docs and archive.
 #### Scenario: A stage merges and the next one starts
 - **WHEN** stage 1's pull request is merged by the merge command
 - **THEN** the lead writes the one line "stage 1 merged; start a fresh session: <Prompt>", offers no `/compact`, starts no Prepare for stage 2 and ends its turn
+
+#### Scenario: A stage merges where a roadmap lead runs the stages
+- **WHEN** stage 1 merges in a repository whose stages a roadmap lead runs
+- **THEN** the one line is "stage 1 merged; the roadmap lead takes the next stage"
 
 #### Scenario: The last stage merges
 - **WHEN** the last build stage merges
@@ -1083,7 +1112,7 @@ DEC-15, DEC-16, DEC-17).
 The Close of the stage loop SHALL write the acceptance report to `evidence/acceptance-report.md`
 (eight sections, plain British English, two pages, with the demo rule of
 `verification-validation.md`) and open it as the PR `docs: <id> acceptance report`, which the lead
-SHALL NOT merge (DEC-10, D-8).
+SHALL NOT merge without the owner's `accept` or standing acceptance (DEC-10, D-8, #707).
 
 #### Scenario: The last stage merges
 - **WHEN** the last stage of EPIC `x` has merged and the precheck prints `x close - close`
@@ -1092,6 +1121,28 @@ SHALL NOT merge (DEC-10, D-8).
 #### Scenario: The report is unanswered
 - **WHEN** the close PR is open and the owner has not replied
 - **THEN** the EPIC reads as live and no session is started for it
+
+### Requirement: A standing acceptance is the owner's, for one EPIC
+The lead SHALL accept an EPIC without the owner's reply only when the last `standing acceptance` line of
+its `evidence/decisions-log.md` reads `on`, logged from the owner's own message naming that EPIC, and
+the acceptance report has at least one criterion and every one passes. A last line that reads `off`
+withdraws it. Otherwise the close PR SHALL wait for the owner (#707).
+
+#### Scenario: Every criterion passes
+- **WHEN** the owner switched the standing acceptance on for `x` and every criterion of its report reads pass
+- **THEN** the lead writes `evidence/acceptance.md` quoting the owner's line, merges the close PR and goes on with the close
+
+#### Scenario: One criterion was not run
+- **WHEN** the standing acceptance is on for `x` and one criterion of its report was not run
+- **THEN** the close PR stays open and the lead names that criterion there and asks the owner for `accept x` or `reject x: ...`
+
+#### Scenario: The owner withdraws it
+- **WHEN** the log of `x` has an `on` line and, after it, an `off` line
+- **THEN** the close PR stays open until the owner replies, also when every criterion passes
+
+#### Scenario: It is switched on when the close PR is already open
+- **WHEN** the owner switches it on for `x` and the close PR of `x` is open and unanswered
+- **THEN** the session that gets the message logs the line and applies the standing acceptance itself
 
 ### Requirement: Accept and reject close the EPIC
 On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage,

@@ -4,7 +4,7 @@
 Usage: stage-feed.py --repo <owner/name>   (the hook JSON arrives on stdin, field `prompt`)
 
 Acts only on a prompt holding `[Orca event: GitHub · pr merged` and the first `Link:` to a pull request
-of `--repo`. For a merged stage PR it prints the hand-over's Prompt, Next and Open sections (at most
+of `--repo`. For a merged stage PR it prints the hand-over's Prompt, Next, Open and any Held until sections (at most
 60 lines), plus a line per problem saying that no stage may start. Anything else prints nothing; a
 failed read adds one `stage-feed: <reason>` line on stderr. After the text, for any merge of `--repo`, it
 prints the branch census summary (`meaningfy-git-workflow/scripts/census.py --summary`, 20 s timeout);
@@ -23,7 +23,7 @@ from pathlib import Path
 CENSUS_TIMEOUT = 20  # seconds
 MARKER = "[Orca event: GitHub · pr merged"
 MAX_LINES = 60
-SECTIONS = ("Prompt", "Next", "Open")
+SECTIONS = ("Prompt", "Next", "Open", "Held until")
 
 
 def pr_number(prompt: str, repo: str) -> int | None:
@@ -45,7 +45,9 @@ def render(change: str, pr: int, note: str | None, problems: list[str], section)
     head = [f"Stage hand-over of openspec/changes/{change} from PR #{pr}:"]
     body: list[str] = []
     for name in SECTIONS if note is not None else ():
-        body += [f"## {name}", *section(note, name).strip().splitlines()]
+        text = section(note, name).strip()
+        if text or name != "Held until":  # the one optional section
+            body += [f"## {name}", *text.splitlines()]
     room = max(MAX_LINES - len(head) - len(tail), 0)
     return "\n".join([*head, *body[:room], *tail])
 

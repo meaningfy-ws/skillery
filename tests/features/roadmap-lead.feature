@@ -39,6 +39,19 @@ Feature: The roadmap lead runs the roadmap with no prompt typed
     When the owner sends "answer <id>: <the decision>"
     Then the session takes the claim, clears "Open", marks the pull request ready and resumes the stage
 
+  # Issue #707. Spec epic-delivery: A standing acceptance is the owner's, for one EPIC.
+  Scenario Outline: A standing acceptance closes one EPIC only on a full pass
+    Given the owner switched the standing acceptance on for one EPIC
+    And its acceptance report has <criteria>
+    When the lead runs the close of that EPIC
+    Then the close pull request <outcome>
+
+    Examples:
+      | criteria                     | outcome                                       |
+      | every criterion passed       | is merged with the owner's words as the verdict |
+      | one criterion that failed    | stays open and the owner is told              |
+      | one criterion that never ran | stays open and the owner is told              |
+
   Scenario: The session start shows the census line
     Given a merge event starts a lead session while two stray branches exist
     When the session's first prompt arrives
