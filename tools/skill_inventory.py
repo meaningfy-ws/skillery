@@ -547,18 +547,20 @@ def _areas(ucs: list[dict], facets: dict[str, dict[str, str]]) -> list[str]:
     return [a for a in facets.get("area", {}) if any(u.get("area") == a for u in ucs)]
 
 
-def _served_first(u: dict) -> tuple[str, str] | None:
-    """(kind, name) of the first agent that serves the use case, else of its first skill."""
+def _served_first(u: dict, owners: dict[str, dict]) -> tuple[str, str] | None:
+    """(kind, name) of the first agent that serves the use case, else of its first skill. One that no
+    bundle ships cannot be installed, so it does not count."""
     served = u.get("served_by") or {}
     for key, kind in (("agents", "agent"), ("skills", "skill")):
-        if served.get(key):
-            return kind, served[key][0]
+        for name in served.get(key) or []:
+            if name in owners:
+                return kind, name
     return None
 
 
 def _start_line(u: dict, owners: dict[str, dict], agents: dict[str, dict]) -> str:
     """What to start for a use case (D-16); only a lead or a scheduled agent is started by name."""
-    first = _served_first(u)
+    first = _served_first(u, owners)
     if u.get("status") == "missing" or first is None:
         return "not yet available"
     kind, name = first
@@ -591,7 +593,7 @@ def render_use_case_view(ucs: list[dict], facets: dict[str, dict[str, str]], bun
     owners = {name: b for b in bundles for name in [*b["skills"], *b["agents"]]}
 
     def audience(u: dict) -> str | None:
-        first = _served_first(u)
+        first = _served_first(u, owners)
         return owners[first[1]]["audience"] if first else None
 
     out = [
@@ -934,7 +936,7 @@ def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> st
         return " · ".join(names) or ", ".join(f"the `{m}` mod" for m in bundle["mods"]) or "—"
 
     rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/index.adoc)", holds(b), f"{b['description'].rstrip('.')}.",
-             _needs(n, b)] for n, b in bundles.items()]
+             _needs(n, {**b, "requires": _required(n, bundles)})] for n, b in bundles.items()]
     return "\n".join(_md_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
 
 
@@ -1101,7 +1103,7 @@ def render_nav(repo: Path) -> str:
     if architecture.is_dir():
         out += _nav_folder(architecture, architecture, 1, "architecture:")
     if use_cases.is_file():
-        out.append(_nav_entry(use_cases, root, 1, ""))
+        out += _nav_folder(use_cases.parent, root, 1)
     return "\n".join(out) + "\n"
 
 
