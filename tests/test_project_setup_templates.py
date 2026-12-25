@@ -240,7 +240,9 @@ def _names_its_place(tree: Path) -> bool:
 
 
 def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
-    """`subprocess.run` of scaffold.sh: one run for each command, environment and day, a copy for each caller.
+    """`subprocess.run` of scaffold.sh: the same command, environment and day run once, each caller gets a copy.
+
+    Two workers of a parallel run may both make the first run; one of the two scaffolds is kept.
 
     The script itself runs on a target that already holds files or whose path is more than plain
     characters, with `--dry-run`, with another script or tiers file, and whenever it fails. A scaffold
@@ -403,6 +405,8 @@ def _snapshot(root: Path) -> dict[str, bytes]:
 
 @needs_bash
 def test_same_flags_scaffold_once_and_each_target_gets_its_own_copy(tmp_path):
+    if re.search(r"[^\w./-]", str(tmp_path)):
+        pytest.skip("no scaffold is shared under a temp folder whose path needs quoting")
     first, second = tmp_path / "first", tmp_path / "second"
     one = _run_scaffold(first, name="Shared Probe")
     pristine = _snapshot(first)
