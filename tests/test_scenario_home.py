@@ -93,6 +93,20 @@ def test_make_home_refuses_a_temp_root_inside_the_repository(tmp_path):
         H.make_home(tmp_path / "repo", link)
 
 
+def test_make_home_leaves_nothing_when_the_claude_folder_cannot_be_made(tmp_path, monkeypatch):
+    def full(self, *args, **kwargs):
+        raise OSError("no space left")
+    monkeypatch.setattr(Path, "mkdir", full)
+    with pytest.raises(OSError):
+        H.make_home(REPO, tmp_path)
+    assert list(tmp_path.iterdir()) == []
+
+
+def test_install_bundles_refuses_a_name_with_a_trailing_newline(tmp_path):
+    with pytest.raises(H.HomeError, match="bundle name"):
+        H.install_bundles(tmp_path, REPO, ["b\n"], lambda *a: None)
+
+
 def test_copy_login_copies_with_private_mode(tmp_path):
     h = H.make_home(REPO, tmp_path)
     dest = H.copy_login(_login(tmp_path, _future()), h, REPO)

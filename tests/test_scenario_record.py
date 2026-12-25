@@ -91,15 +91,40 @@ def test_spent_charges_final_cost_and_killed_run_at_its_cap(tmp_path):
     assert record.runs_used(path, "A-1") == 2
 
 
+STARTED = '{"approval": "A-1", "cap": 2.0, "kind": "started", "run_id": "r1", "scenario": "s"}\n'
+TORN = '{"approval": "A-1", "cost_usd": 0.5, "kind": "fi'
+
+
+def test_a_torn_last_line_is_skipped_and_its_run_is_charged_its_cap(tmp_path):
+    path = tmp_path / "e.jsonl"
+    path.write_text(STARTED + TORN)
+    assert record.spent(path, "A-1") == 2.0 and record.runs_used(path, "A-1") == 1
+
+
+def test_a_record_after_a_torn_line_is_read(tmp_path):
+    path = tmp_path / "e.jsonl"
+    path.write_text(STARTED + TORN)
+    with record.open_evidence(path) as f:
+        record.append_started(f, run_id="r2", scenario="s", approval="A-1", cap=3.0)
+    assert path.read_text().startswith(STARTED + TORN)  # append-only: the torn text stays
+    assert record.spent(path, "A-1") == 5.0 and record.runs_used(path, "A-1") == 2
+
+
+def test_a_broken_line_that_no_killed_write_explains_still_fails(tmp_path):
+    """It may hold spend, so it is never skipped."""
+    path = tmp_path / "e.jsonl"
+    path.write_text(TORN + "\n" + STARTED)
+    with pytest.raises(json.JSONDecodeError):
+        record.spent(path, "A-1")
+
+
 SPIKE_RECORD = Path(__file__).parent / "fixtures" / "scenarios" / "spike-record.jsonl"
 
 
 def test_spike_record_parses_and_is_charged_as_spent():
     """The spike's real record (task 2.2): three started and three final lines, all `ok`."""
-    lines = record._read(SPIKE_RECORD)
-    finals = [l for l in lines if l["kind"] == "final"]
-    assert [l["kind"] for l in lines].count("started") == 3 and len(finals) == 3
-    assert {l["status"] for l in finals} == {"ok"} and {l["scenario"] for l in finals} == {"shape-lint-size"}
+    finals = record.finals(SPIKE_RECORD, "shape-lint-size")
+    assert len(finals) == 3 and {l["status"] for l in finals} == {"ok"}
     assert all(l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals)
     assert record.runs_used(SPIKE_RECORD, "A-1") == 3
     assert record.spent(SPIKE_RECORD, "A-1") == pytest.approx(sum(l["cost_usd"] for l in finals))

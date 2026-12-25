@@ -68,6 +68,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   repository, and asks whether to hand the stage over or lead it there (#723).
 - `epic-delivery`: the brief rules say who writes `.feature` files in a stage: the builder adds the
   scenarios the plan lists and never changes an existing one (#700).
+- Roadmap: the page shows `gate log unread` beside a planned EPIC whose gate log has no score line. The
+  roadmap check now fails when a change is archived twice, naming both folders, and when an id ends in
+  a line break (#547).
+- For contributors: a scenario run with a missing, unreadable or expired login is refused before it
+  uses up an approved run. A run whose measuring fails is recorded `invalid` with its real cost, and an
+  evidence file whose last line was cut short by a killed run can be read again (#560).
+- `guardrails`: the opponent rule R2 says again that the proponent revises after the opponent's read (#542).
 - `project-setup`: the pages of a new documentation site no longer have a `~` folder in their address.
   To correct an existing site, follow step 10 of "From 4.x" in the upgrade guide; its addresses change
   (#961).

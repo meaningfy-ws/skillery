@@ -56,8 +56,9 @@ def _epic_cell(row: EpicRow) -> str:
     after = f"<small>after {', '.join(map(escape, row.after))}</small>" if row.after else ""
     size = f" · {escape(row.appetite)}" if row.appetite else ""
     state = f'<p class="state">{_text(row.state)}</p>' if row.state else ""
+    note = f" ({escape(row.note)})" if row.note else ""
     return (
-        f'<th scope="row" class="ep">{progress}<b>{name}</b><small>{escape(row.position)}{size}</small>'
+        f'<th scope="row" class="ep">{progress}<b>{name}</b><small>{escape(row.position)}{note}{size}</small>'
         f"<p>{_text(row.summary)}</p>{state}{after}{_branch(row)}"
         f'<div class="mini"><i style="width:{pct}%"></i></div></th>'
     )

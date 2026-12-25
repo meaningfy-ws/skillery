@@ -56,6 +56,11 @@ def test_schema_rejects_a_typed_epic_branch_and_names_the_entry():
     assert "initiatives/0/epics/1" in error and "'branch'" in error
 
 
+def test_schema_rejects_an_id_with_a_trailing_newline():
+    (error,) = _schema_errors(_doc(_epic("alpha\n")))
+    assert "initiatives/0/epics/0/id" in error
+
+
 def test_schema_file_is_draft_2020_12():
     assert yaml.safe_load(SCHEMA.read_text())["$schema"].endswith("2020-12/schema")
 
@@ -228,12 +233,12 @@ def test_graph_errors_unknown_dependency():  # create
 
 def test_graph_errors_cycle_names_its_path():  # update
     errs = roadmap.validate(_doc(_epic("a", ["b"]), _epic("b", ["a"])))
-    assert len(errs) == 1 and "a -> b -> a" in errs[0]
+    assert len(errs) == 1 and "a → b → a" in errs[0]
 
 
 def test_graph_errors_self_cycle():
     errs = roadmap.validate(_doc(_epic("a", ["a"])))
-    assert len(errs) == 1 and "a -> a" in errs[0]
+    assert len(errs) == 1 and "a → a" in errs[0]
 
 
 def test_graph_errors_renamed_id_leaves_dangling_reference():  # replace
@@ -267,7 +272,7 @@ def test_graph_errors_initiative_id_equal_to_an_epic_id():
 
 def test_graph_errors_schema_failure_skips_graph_checks():
     errs = roadmap.validate(_doc(_epic("a", ["a"], state="x")))
-    assert errs and all("->" not in e for e in errs)
+    assert errs and all("→" not in e for e in errs)
 
 
 def test_graph_errors_missing_jsonschema_gives_one_error(monkeypatch):
@@ -512,6 +517,13 @@ def test_changes_open_and_archived_both_is_an_error(tmp_path):
     _change(tmp_path, "a", archived="2026-06-18")
     errs = roadmap.changes(tmp_path).errors
     assert len(errs) == 1 and "a" in errs[0] and "archive" in errs[0]
+
+
+def test_changes_archived_twice_is_an_error_naming_both_folders(tmp_path):
+    _change(tmp_path, "a", archived="2026-06-18")
+    _change(tmp_path, "a", archived="2026-07-01")
+    (error,) = roadmap.changes(tmp_path).errors
+    assert "2026-06-18-a" in error and "2026-07-01-a" in error
 
 
 def test_changes_listed_create_folder_without_entry(tmp_path):

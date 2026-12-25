@@ -99,13 +99,14 @@ def decide(text: str, *, approval_id: str, scenario: str, models: Sequence[str],
     if "CI" in env:
         raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
     matches = [r for r in parse_rows(text) if r.id == approval_id]
+    unpriced = (f"estimate {runs * baseline_cost:.2f} USD" if baseline_cost is not None
+                else "estimate unknown without a Cap")
     if len(matches) > 1:
-        raise Refused(f"REFUSED {len(matches)} rows share the id {approval_id}; ids are unique, need {need}")
+        raise Refused(f"REFUSED {len(matches)} rows share the id {approval_id}; ids must be unique: remove or "
+                      f"rename one in approvals.md; need {need}, {unpriced}")
     row = matches[0] if matches else None
     if row is None:
-        known = baseline_cost is not None
-        raise Refused(f"REFUSED no row {approval_id}; need {need}, estimate "
-                      + (f"{runs * baseline_cost:.2f} USD" if known else "unknown without a Cap"))
+        raise Refused(f"REFUSED no row {approval_id}; need {need}, {unpriced}")
     est = _estimate(row, runs, baseline_cost)
     if row.date > today:
         raise Refused(f"REFUSED {approval_id} is dated {row.date}, in the future; estimate {est:.2f} USD")
