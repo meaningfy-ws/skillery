@@ -16,7 +16,7 @@ metadata:
 Architecture and human intent become **shaped EPICs**, each deriving a gated **PLAN**. The mistake
 it corrects: a spec on silent assumptions, or a parallel `EPIC.md`/`PLAN.md` beside the spine. The
 artifacts are OpenSpec-native (the `meaningfy` schema): **EPIC ≡ `proposal.md`** (the Shape-Up work
-shape), **PLAN ≡ `design.md` + `tasks.md`** (the pair the gate scores). Ask before assuming.
+shape), **PLAN ≡ `design.md` + `tasks.md`** (the pair the gate scores).
 
 ## Quick Start
 
@@ -37,13 +37,16 @@ never in a file (form: `epic-delivery`).
    elicitation discipline, the layout of `inputs/` and the format of the Q&A record.
 2. **Elicit** (`/openspec-explore`). Ask *clarifying questions*, **one concern per question, together in
    rounds**, to settle every ambiguity, conflict and assumption **before** writing the EPIC.
-   Never ask what a seed, story file, record row or the person already answers: take it. Rounds
+   Never ask what a seed, story file, record row or the person already answers: take it. This holds
+   for the interviews below too: state a known check or invariant as taken, with its source and no
+   question on it, never "what is wrong or missing?" over a list of known ones, and ask only about a
+   new one, by itself. Rounds
    are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
    Confirm what you understood inside the next round, in the form of `live-conversation`.
    Each message that waits for the person says where the work stands, what comes next and the options. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
-   can author `.feature` coverage; step definitions stay in implement.
+   can author `.feature` coverage.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
    an example of it holding and one of it breaking; "none" is accepted with a reason; the answers go
    in `inputs/qa.md`. **Include a risk question**: what could go wrong in the world around the EPIC,
@@ -120,7 +123,7 @@ The navigator mod reads these phases from [`assets/workflows/epic-shaping.workfl
 
 ### The shaping session: from an initiative to a backlog of EPICs
 
-The steps above shape **one** EPIC; this is how an initiative becomes several, in order:
+The steps above shape **one** EPIC; an initiative becomes several in this order:
 
 1. **Architect** the initiative: use cases, drivers, decisions, C4 views (`architecture`).
 2. **Model** the new concepts at concept level (`conceptual-modelling`).
@@ -156,8 +159,8 @@ is logged.
 
 ### Appetite — how deep and extensive the solution may be
 
-An EPIC's appetite is one of six named sizes, never a number of days or weeks: an agent cannot act
-on a duration, but it can act on how far the solution should go.
+An EPIC's appetite is one of six named sizes, never a duration: an agent can act only on how far
+the solution should go.
 
 | Size | How deep and how extensive the solution may be |
 |---|---|
@@ -168,7 +171,7 @@ on a duration, but it can act on how far the solution should go.
 | `VERY LARGE` | Cuts across the system or the method; many artifacts migrate; delivered in stages. |
 | `HUGE` | Reshapes the system or the method itself. Split into several EPICs before planning. |
 
-The size is a judgement; the examples illustrate it. When the work outgrows its appetite, cut scope or
+The size is a judgement. When the work outgrows its appetite, cut scope or
 re-shape the EPIC (below), never let it grow silently.
 
 ### When the bet itself is wrong (freeze vs re-shape)
@@ -178,7 +181,7 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 - **PLAN-level** (the breakdown is off, the bet holds) → **revise the PLAN**.
 - **EPIC-level** (the *bet itself* is invalid) → **re-shape the EPIC as a deliberate,
   logged event**: rewrite the DEC in place and add a line to `evidence/decisions-log.md`, never a
-  silent edit. The audit trail keeps the freeze meaningful.
+  silent edit.
 
 ### What you do NOT do
 
