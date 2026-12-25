@@ -3,6 +3,7 @@
 The evidence file is append-only and held under an exclusive `flock` for a whole `run` call.
 A `started` line precedes each session; a run with no final line was killed and is charged its cap.
 """
+
 import fcntl
 import hashlib
 import json
@@ -12,7 +13,9 @@ from pathlib import Path
 from tools.scenarios.refusal import Refused
 
 
-BASELINE = "baseline.json"  # written by `accept` into the scenario folder; never part of its own hash
+BASELINE = (
+    "baseline.json"  # written by `accept` into the scenario folder; never part of its own hash
+)
 TORN = "torn"  # the kind of the line written after one that a killed write cut short
 
 
@@ -65,7 +68,9 @@ def open_evidence(path):
             raise Refused(f"REFUSED evidence {path.name} is locked by another call") from exc
         try:
             text = path.read_text()
-            if text and not text.endswith("\n"):  # a killed write: close its line, so the next record stands alone
+            if text and not text.endswith(
+                "\n"
+            ):  # a killed write: close its line, so the next record stands alone
                 handle.write("\n")
                 _append(handle, {"kind": TORN})
             yield handle
@@ -79,8 +84,16 @@ def _append(handle, data: dict) -> None:
 
 
 def append_started(handle, *, run_id, scenario, approval, cap) -> None:
-    _append(handle, {"kind": "started", "run_id": run_id, "scenario": scenario,
-                     "approval": approval, "cap": cap})
+    _append(
+        handle,
+        {
+            "kind": "started",
+            "run_id": run_id,
+            "scenario": scenario,
+            "approval": approval,
+            "cap": cap,
+        },
+    )
 
 
 def append_final(handle, rec: dict) -> None:
@@ -109,7 +122,11 @@ def _read(path) -> list:
 
 def finals(path, scenario) -> list:
     """The final records of one scenario, in file order (the order the runs finished)."""
-    return [l for l in _read(path) if l.get("kind", "final") == "final" and l.get("scenario") == scenario]
+    return [
+        l
+        for l in _read(path)
+        if l.get("kind", "final") == "final" and l.get("scenario") == scenario
+    ]
 
 
 def spent(path, approval) -> float:
@@ -128,4 +145,6 @@ def spent(path, approval) -> float:
 
 def runs_used(path, approval) -> int:
     """Runs begun under the approval: its `started` lines."""
-    return sum(1 for l in _read(path) if l.get("kind") == "started" and l.get("approval") == approval)
+    return sum(
+        1 for l in _read(path) if l.get("kind") == "started" and l.get("approval") == approval
+    )

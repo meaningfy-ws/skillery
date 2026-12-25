@@ -21,6 +21,7 @@ Known glitches this script is built around:
   counting in Langfuse must count distinct `tool_id`, not spans.
 - Langfuse has no cost (no model prices); the cost here is Claude Code's own `cost-state` record.
 """
+
 import argparse
 import json
 import os
@@ -34,19 +35,60 @@ from pathlib import Path
 
 EPIC_RE = re.compile(r"openspec/changes/(?:archive/(?:\d{4}-\d{2}-\d{2}-)?)?([a-z0-9][a-z0-9-]+)")
 NOT_EPICS = {"archive"}
-WRAPPERS = {"uv", "poetry", "npx", "pipx", "sudo", "time", "timeout", "run", "exec", "python", "python3", "-m"}
+WRAPPERS = {
+    "uv",
+    "poetry",
+    "npx",
+    "pipx",
+    "sudo",
+    "time",
+    "timeout",
+    "run",
+    "exec",
+    "python",
+    "python3",
+    "-m",
+}
 FILE_TOOLS = {"Read", "Edit", "Write", "NotebookEdit"}
-MARK_RE = re.compile(r"^[-*\s`]*mark: change=([a-z0-9][a-z0-9-]*) phase=(shape|plan|deliver) stage=(\d+|-)( risk=recorded)?`?\s*$")
+MARK_RE = re.compile(
+    r"^[-*\s`]*mark: change=([a-z0-9][a-z0-9-]*) phase=(shape|plan|deliver) stage=(\d+|-)( risk=recorded)?`?\s*$"
+)
 MARK_BAD_RE = re.compile(r"^[-*\s`]*mark:")
-RESULT_RE = re.compile(r"^[-*\s`]*result: stage=(\S+) role=(tester|reviewer|checker|late)( \w[\w-]*=\S+)+`?\s*$")
+RESULT_RE = re.compile(
+    r"^[-*\s`]*result: stage=(\S+) role=(tester|reviewer|checker|late)( \w[\w-]*=\S+)+`?\s*$"
+)
 KV_RE = re.compile(r"(\w[\w-]*)=(\S+)")
 UNKNOWN_THRESHOLD = 0.01
 # Record types the script reads, plus those seen in real transcripts (types only) and skipped on purpose.
-HANDLED_TYPES = {"ai-title", "pr-link", "cost-state", "system", "assistant", "user", "api-request", "attachment"}
-SKIPPED_TYPES = {"last-prompt", "mode", "permission-mode", "session-owner", "atis-latch", "file-history-snapshot",
-                 "file-history-delta", "api-request-shape", "api-request-blob", "tools-used", "queue-operation",
-                 "relocated", "worktree-state", "frame-link", "artifact-comment-monitor",
-                 "artifact-autoreact-ledger", "fork-context-ref"}
+HANDLED_TYPES = {
+    "ai-title",
+    "pr-link",
+    "cost-state",
+    "system",
+    "assistant",
+    "user",
+    "api-request",
+    "attachment",
+}
+SKIPPED_TYPES = {
+    "last-prompt",
+    "mode",
+    "permission-mode",
+    "session-owner",
+    "atis-latch",
+    "file-history-snapshot",
+    "file-history-delta",
+    "api-request-shape",
+    "api-request-blob",
+    "tools-used",
+    "queue-operation",
+    "relocated",
+    "worktree-state",
+    "frame-link",
+    "artifact-comment-monitor",
+    "artifact-autoreact-ledger",
+    "fork-context-ref",
+}
 KNOWN_TYPES = HANDLED_TYPES | SKIPPED_TYPES
 
 
@@ -64,7 +106,12 @@ def command_head(cmd):
             continue
         head = toks[0].rsplit("/", 1)[-1]
         nxt = toks[1] if len(toks) > 1 else ""
-        return f"{head} {nxt}" if head in ("git", "gh", "make", "npm", "openspec", "docker") and re.match(r"^[a-z]", nxt) else head
+        return (
+            f"{head} {nxt}"
+            if head in ("git", "gh", "make", "npm", "openspec", "docker")
+            and re.match(r"^[a-z]", nxt)
+            else head
+        )
     return "(cd only)"
 
 
@@ -92,8 +139,15 @@ def well_formed(r, typ, unknown):
     Non-dict blocks of a list are dropped and counted; the rest of the record is kept."""
     m = r.get("message")
     content = m.get("content") if isinstance(m, dict) else None
-    ok_content = content is None or isinstance(content, list) or (typ == "user" and isinstance(content, str))
-    if not (isinstance(m, dict) and ok_content and r.get("timestamp") and isinstance(m.get("usage") or {}, dict)):
+    ok_content = (
+        content is None or isinstance(content, list) or (typ == "user" and isinstance(content, str))
+    )
+    if not (
+        isinstance(m, dict)
+        and ok_content
+        and r.get("timestamp")
+        and isinstance(m.get("usage") or {}, dict)
+    ):
         unknown["(malformed)"] += 1
         return False
     if isinstance(content, list):
@@ -104,10 +158,33 @@ def well_formed(r, typ, unknown):
 
 def parse_stream(path, session, agent=""):
     """One transcript file -> (stats dict, list of events)."""
-    st = {"calls": 0, "in": 0, "cache_write": 0, "cache_read": 0, "out": 0, "first_ctx": 0, "max_ctx": 0,
-          "models": Counter(), "first": None, "last": None, "turn_s": 0.0, "compactions": 0, "cwd": "",
-          "title": "", "prs": set(), "cost": {}, "api_s": {}, "tool_s": {}, "prompt": "", "report": "",
-          "epics": Counter(), "branches": Counter(), "lines": 0, "unknown": Counter(), "assistants": 0}
+    st = {
+        "calls": 0,
+        "in": 0,
+        "cache_write": 0,
+        "cache_read": 0,
+        "out": 0,
+        "first_ctx": 0,
+        "max_ctx": 0,
+        "models": Counter(),
+        "first": None,
+        "last": None,
+        "turn_s": 0.0,
+        "compactions": 0,
+        "cwd": "",
+        "title": "",
+        "prs": set(),
+        "cost": {},
+        "api_s": {},
+        "tool_s": {},
+        "prompt": "",
+        "report": "",
+        "epics": Counter(),
+        "branches": Counter(),
+        "lines": 0,
+        "unknown": Counter(),
+        "assistants": 0,
+    }
     events, pending, seen_msgs, epic, llm_event, llm_start = [], {}, set(), "", None, None
 
     def guess_epics(blob):  # the path guess only; the report applies the lead's mark (D-2)
@@ -129,9 +206,21 @@ def parse_stream(path, session, agent=""):
                 emit(t, "result", kv["role"], line.strip(), stage=kv["stage"], kv=kv)
 
     def emit(t, kind, name="", text="", dur=None, err=False, limit=300, **extra):
-        events.append({"ts": t, "session": session, "agent": agent, "kind": kind, "name": name,
-                       "dur_s": None if dur is None else round(dur, 1), "err": err, "epic": epic,
-                       "branch": branch, "text": text[:limit], **extra})
+        events.append(
+            {
+                "ts": t,
+                "session": session,
+                "agent": agent,
+                "kind": kind,
+                "name": name,
+                "dur_s": None if dur is None else round(dur, 1),
+                "err": err,
+                "epic": epic,
+                "branch": branch,
+                "text": text[:limit],
+                **extra,
+            }
+        )
 
     with open(path, encoding="utf-8", errors="replace") as fh:
         for line in fh:
@@ -151,7 +240,9 @@ def parse_stream(path, session, agent=""):
                 st["unknown"][typ or "(no type)"] += 1
             if typ in ("assistant", "user") and not well_formed(r, typ, st["unknown"]):
                 continue
-            before = st["last"]  # timestamp of the previous record: start of an LLM call or of an idle gap
+            before = st[
+                "last"
+            ]  # timestamp of the previous record: start of an LLM call or of an idle gap
             if t:
                 st["first"] = st["first"] or t
                 st["last"] = t
@@ -161,7 +252,7 @@ def parse_stream(path, session, agent=""):
             if typ == "ai-title":
                 st["title"] = r.get("aiTitle", "")
             elif typ == "pr-link":
-                st["prs"].add(f'{r.get("prRepository")}#{r.get("prNumber")}')
+                st["prs"].add(f"{r.get('prRepository')}#{r.get('prNumber')}")
             elif typ == "cost-state":  # cumulative per process start; keep the max per start
                 k = r.get("startTime")
                 st["cost"][k] = max(st["cost"].get(k, 0), r.get("totalCostUSD", 0))
@@ -176,13 +267,19 @@ def parse_stream(path, session, agent=""):
             elif typ == "assistant":
                 st["assistants"] += 1
                 m = r.get("message", {})
-                for b in m.get("content") or []:  # before the llm event, so the call that writes a mark is filed under it
+                for b in (
+                    m.get("content") or []
+                ):  # before the llm event, so the call that writes a mark is filed under it
                     if b.get("type") == "text":
                         read_lines(t, b.get("text", ""), not agent)
                 u, mid = m.get("usage"), m.get("id")
                 if u and mid not in seen_msgs:  # one API call is logged once per content block
                     seen_msgs.add(mid)
-                    ctx = u.get("input_tokens", 0) + u.get("cache_creation_input_tokens", 0) + u.get("cache_read_input_tokens", 0)
+                    ctx = (
+                        u.get("input_tokens", 0)
+                        + u.get("cache_creation_input_tokens", 0)
+                        + u.get("cache_read_input_tokens", 0)
+                    )
                     st["calls"] += 1
                     st["in"] += u.get("input_tokens", 0)
                     st["cache_write"] += u.get("cache_creation_input_tokens", 0)
@@ -192,10 +289,20 @@ def parse_stream(path, session, agent=""):
                     st["max_ctx"] = max(st["max_ctx"], ctx)
                     st["models"][m.get("model", "?")] += 1
                     llm_start = before or t
-                    emit(t, "llm", m.get("model", "?"), dur=ts(t) - ts(llm_start), tin=u.get("input_tokens", 0),
-                         cw=u.get("cache_creation_input_tokens", 0), cr=u.get("cache_read_input_tokens", 0), out=u.get("output_tokens", 0))
+                    emit(
+                        t,
+                        "llm",
+                        m.get("model", "?"),
+                        dur=ts(t) - ts(llm_start),
+                        tin=u.get("input_tokens", 0),
+                        cw=u.get("cache_creation_input_tokens", 0),
+                        cr=u.get("cache_read_input_tokens", 0),
+                        out=u.get("output_tokens", 0),
+                    )
                     llm_event = events[-1]
-                elif u and t and llm_event:  # a later content block of the same response: the call ran until here
+                elif (
+                    u and t and llm_event
+                ):  # a later content block of the same response: the call ran until here
                     llm_event["dur_s"] = round(ts(t) - ts(llm_start), 1)
                 for b in m.get("content") or []:
                     if b.get("type") == "text" and b.get("text", "").strip():
@@ -214,7 +321,13 @@ def parse_stream(path, session, agent=""):
                     elif "<command-name>" in txt:
                         emit(t, "slash", re.search(r"<command-name>([^<]*)", txt).group(1))
                     elif not txt.lstrip().startswith("<"):
-                        emit(t, "prompt", text=txt, limit=2000, idle_s=round(ts(t) - ts(before)) if before else 0)
+                        emit(
+                            t,
+                            "prompt",
+                            text=txt,
+                            limit=2000,
+                            idle_s=round(ts(t) - ts(before)) if before else 0,
+                        )
                     continue
                 for b in content or []:
                     if b.get("type") != "tool_result" or b.get("tool_use_id") not in pending:
@@ -236,7 +349,14 @@ def parse_stream(path, session, agent=""):
                     elif name == "Skill":
                         emit(t0, "skill", inp.get("skill", ""), inp.get("args", "") or "", dur, err)
                     elif name == "Agent":
-                        emit(t0, "dispatch", inp.get("subagent_type", "") or "general-purpose", inp.get("description", ""), dur, err)
+                        emit(
+                            t0,
+                            "dispatch",
+                            inp.get("subagent_type", "") or "general-purpose",
+                            inp.get("description", ""),
+                            dur,
+                            err,
+                        )
                     elif name == "AskUserQuestion":
                         qs = " | ".join(q.get("question", "") for q in inp.get("questions", []))
                         emit(t0, "ask", str(len(inp.get("questions", []))), qs, dur, err, 600)
@@ -253,7 +373,11 @@ def repo_of(cwd, fallback):
         return fallback
     here = Path(cwd)
     if not here.is_dir():  # a removed worktree
-        return Path(cwd.split("/.claude/worktrees/")[0]).name if "/.claude/worktrees/" in cwd else here.name
+        return (
+            Path(cwd.split("/.claude/worktrees/")[0]).name
+            if "/.claude/worktrees/" in cwd
+            else here.name
+        )
     for d in (here, *here.parents):
         g = d / ".git"
         if g.is_dir():
@@ -265,7 +389,10 @@ def repo_of(cwd, fallback):
 
 
 def tokens(st):
-    return {k: st[k] for k in ("calls", "in", "cache_write", "cache_read", "out", "first_ctx", "max_ctx")}
+    return {
+        k: st[k]
+        for k in ("calls", "in", "cache_write", "cache_read", "out", "first_ctx", "max_ctx")
+    }
 
 
 def warn_drift(lines, unknown, no_usage, any_cost, sessions):
@@ -273,7 +400,10 @@ def warn_drift(lines, unknown, no_usage, any_cost, sessions):
     n = sum(unknown.values())
     if lines and n / lines > UNKNOWN_THRESHOLD:
         types = ", ".join(f"{k}={v}" for k, v in unknown.most_common())
-        print(f"warning: unknown records {n} of {lines} lines ({100 * n / lines:.1f}%, threshold 1%): {types}", file=sys.stderr)
+        print(
+            f"warning: unknown records {n} of {lines} lines ({100 * n / lines:.1f}%, threshold 1%): {types}",
+            file=sys.stderr,
+        )
     for sid in no_usage:
         print(f"warning: session {sid[:8]} has assistant records and no usage", file=sys.stderr)
     if sessions and not any_cost:
@@ -291,7 +421,11 @@ def digest(root, out, days):
     out.mkdir(parents=True, exist_ok=True)
     out.chmod(0o700)  # the digest holds private text
     n, lines, unknown, no_usage, any_cost = 0, 0, Counter(), [], False
-    with fresh(out / "sessions.jsonl") as fs, fresh(out / "agents.jsonl") as fa, fresh(out / "events.jsonl") as fe:
+    with (
+        fresh(out / "sessions.jsonl") as fs,
+        fresh(out / "agents.jsonl") as fa,
+        fresh(out / "events.jsonl") as fe,
+    ):
         for path in sorted(root.glob("*/*.jsonl")):
             sub_files = sorted((path.parent / path.stem).rglob("agent-*.jsonl"))
             if max(f.stat().st_mtime for f in [path, *sub_files]) < cutoff:
@@ -313,46 +447,111 @@ def digest(root, out, days):
                     meta = {}
                 if not isinstance(meta, dict):
                     meta = {}
-                if not meta and meta_f.exists():  # corrupt (an empty valid file is not worth a warning)
+                if (
+                    not meta and meta_f.exists()
+                ):  # corrupt (an empty valid file is not worth a warning)
                     a["unknown"]["(malformed)"] += 1
                 events += aev
                 streams.append(a)
                 st["epics"].update(a["epics"])
                 sub_tot.update(tokens(a))
                 kinds = Counter(e["kind"] for e in aev)
-                fa.write(json.dumps({
-                    "session": sid, "repo": repo, "agent": aid, "type": meta.get("agentType", ""),
-                    "description": meta.get("description", ""), "depth": meta.get("spawnDepth"),
-                    "model": a["models"].most_common(1)[0][0] if a["models"] else "",
-                    "start": a["first"], "end": a["last"],
-                    "dur_s": round(ts(a["last"]) - ts(a["first"]), 1) if a["first"] else None,
-                    **tokens(a), "tool_calls": sum(kinds.values()) - kinds["llm"],"bash": kinds["bash"], "files": kinds["file"],
-                    "epic": a["epics"].most_common(1)[0][0] if a["epics"] else "",
-                    "prompt_chars": len(a["prompt"]), "report_chars": len(a["report"]),
-                    "prompt": a["prompt"], "report": a["report"][:1500]}) + "\n")
+                fa.write(
+                    json.dumps(
+                        {
+                            "session": sid,
+                            "repo": repo,
+                            "agent": aid,
+                            "type": meta.get("agentType", ""),
+                            "description": meta.get("description", ""),
+                            "depth": meta.get("spawnDepth"),
+                            "model": a["models"].most_common(1)[0][0] if a["models"] else "",
+                            "start": a["first"],
+                            "end": a["last"],
+                            "dur_s": round(ts(a["last"]) - ts(a["first"]), 1)
+                            if a["first"]
+                            else None,
+                            **tokens(a),
+                            "tool_calls": sum(kinds.values()) - kinds["llm"],
+                            "bash": kinds["bash"],
+                            "files": kinds["file"],
+                            "epic": a["epics"].most_common(1)[0][0] if a["epics"] else "",
+                            "prompt_chars": len(a["prompt"]),
+                            "report_chars": len(a["report"]),
+                            "prompt": a["prompt"],
+                            "report": a["report"][:1500],
+                        }
+                    )
+                    + "\n"
+                )
             for e in sorted(events, key=lambda e: e["ts"] or ""):
                 e["repo"] = repo
                 fe.write(json.dumps(e) + "\n")
             main_ev = [e for e in events if not e["agent"]]
-            fs.write(json.dumps({
-                "session": sid, "repo": repo, "title": st["title"], "start": st["first"], "end": st["last"],
-                "wall_s": round(ts(st["last"]) - ts(st["first"])), "turn_s": round(st["turn_s"]),
-                "api_s": round(sum(st["api_s"].values())), "tool_s": round(sum(st["tool_s"].values())),
-                "ask_wait_s": round(sum(e["dur_s"] or 0 for e in main_ev if e["kind"] == "ask")),
-                # main thread only; parallel tool calls overlap, so llm+local+ask+idle can exceed wall_s
-                "llm_s": round(sum(e["dur_s"] or 0 for e in main_ev if e["kind"] == "llm")),
-                "local_s": round(sum(e["dur_s"] or 0 for e in main_ev if e["kind"] in ("bash", "file", "tool", "skill"))),
-                "idle_s": round(sum(e.get("idle_s", 0) for e in main_ev if e["kind"] == "prompt")),
-                "sub_llm_s": round(sum(e["dur_s"] or 0 for e in events if e["agent"] and e["kind"] == "llm")),
-                "sub_local_s": round(sum(e["dur_s"] or 0 for e in events if e["agent"] and e["kind"] in ("bash", "file", "tool", "skill"))),
-                "cost_usd": round(sum(st["cost"].values()), 2),
-                "prompts": sum(e["kind"] == "prompt" for e in main_ev), "compactions": st["compactions"],
-                "main": tokens(st), "subagents": {"count": len(sub_files), **{k: sub_tot[k] for k in ("calls", "in", "cache_write", "cache_read", "out")}},
-                "models": dict(st["models"]), "epics": dict(st["epics"].most_common(8)),
-                "branches": dict(st["branches"].most_common(8)), "prs": sorted(st["prs"]),
-                "skills": dict(Counter(e["name"] for e in events if e["kind"] == "skill")),
-                "bash_top": dict(Counter(e["name"] for e in events if e["kind"] == "bash").most_common(12)),
-            }) + "\n")
+            fs.write(
+                json.dumps(
+                    {
+                        "session": sid,
+                        "repo": repo,
+                        "title": st["title"],
+                        "start": st["first"],
+                        "end": st["last"],
+                        "wall_s": round(ts(st["last"]) - ts(st["first"])),
+                        "turn_s": round(st["turn_s"]),
+                        "api_s": round(sum(st["api_s"].values())),
+                        "tool_s": round(sum(st["tool_s"].values())),
+                        "ask_wait_s": round(
+                            sum(e["dur_s"] or 0 for e in main_ev if e["kind"] == "ask")
+                        ),
+                        # main thread only; parallel tool calls overlap, so llm+local+ask+idle can exceed wall_s
+                        "llm_s": round(sum(e["dur_s"] or 0 for e in main_ev if e["kind"] == "llm")),
+                        "local_s": round(
+                            sum(
+                                e["dur_s"] or 0
+                                for e in main_ev
+                                if e["kind"] in ("bash", "file", "tool", "skill")
+                            )
+                        ),
+                        "idle_s": round(
+                            sum(e.get("idle_s", 0) for e in main_ev if e["kind"] == "prompt")
+                        ),
+                        "sub_llm_s": round(
+                            sum(
+                                e["dur_s"] or 0 for e in events if e["agent"] and e["kind"] == "llm"
+                            )
+                        ),
+                        "sub_local_s": round(
+                            sum(
+                                e["dur_s"] or 0
+                                for e in events
+                                if e["agent"] and e["kind"] in ("bash", "file", "tool", "skill")
+                            )
+                        ),
+                        "cost_usd": round(sum(st["cost"].values()), 2),
+                        "prompts": sum(e["kind"] == "prompt" for e in main_ev),
+                        "compactions": st["compactions"],
+                        "main": tokens(st),
+                        "subagents": {
+                            "count": len(sub_files),
+                            **{
+                                k: sub_tot[k]
+                                for k in ("calls", "in", "cache_write", "cache_read", "out")
+                            },
+                        },
+                        "models": dict(st["models"]),
+                        "epics": dict(st["epics"].most_common(8)),
+                        "branches": dict(st["branches"].most_common(8)),
+                        "prs": sorted(st["prs"]),
+                        "skills": dict(Counter(e["name"] for e in events if e["kind"] == "skill")),
+                        "bash_top": dict(
+                            Counter(e["name"] for e in events if e["kind"] == "bash").most_common(
+                                12
+                            )
+                        ),
+                    }
+                )
+                + "\n"
+            )
             n += 1
             lines += sum(s["lines"] for s in streams)
             for s in streams:
@@ -369,9 +568,16 @@ def git_root_of(folder):
     here = folder.resolve()
     while not here.exists():
         here = here.parent
-    env = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}  # GIT_DIR and friends would hide a tree
+    env = {
+        k: v for k, v in os.environ.items() if not k.startswith("GIT_")
+    }  # GIT_DIR and friends would hide a tree
     try:
-        r = subprocess.run(["git", "-C", str(here), "rev-parse", "--show-toplevel"], capture_output=True, text=True, env=env)
+        r = subprocess.run(
+            ["git", "-C", str(here), "rev-parse", "--show-toplevel"],
+            capture_output=True,
+            text=True,
+            env=env,
+        )
         top = Path(r.stdout.strip()) if r.returncode == 0 else None
     except FileNotFoundError:  # no git on the path
         top = None
@@ -383,11 +589,18 @@ def main(argv=None):
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("--days", type=float, default=14)
     ap.add_argument("--root", type=Path, default=Path.home() / ".claude/projects")
-    ap.add_argument("--out", type=Path, default=Path.home() / ".cache/session-retrospective" / time.strftime("%Y-%m-%d"))
+    ap.add_argument(
+        "--out",
+        type=Path,
+        default=Path.home() / ".cache/session-retrospective" / time.strftime("%Y-%m-%d"),
+    )
     a = ap.parse_args(argv)
     tree = git_root_of(a.out)
     if tree:
-        print(f"output folder is inside a git working tree: {tree}; pass --out outside it", file=sys.stderr)
+        print(
+            f"output folder is inside a git working tree: {tree}; pass --out outside it",
+            file=sys.stderr,
+        )
         sys.exit(2)
     t0 = time.time()
     print(f"{digest(a.root, a.out, a.days)} sessions -> {a.out} in {time.time() - t0:.0f}s")

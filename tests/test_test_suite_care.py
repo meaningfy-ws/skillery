@@ -5,6 +5,7 @@ files the tests build by hand (T-3 to T-6), or by a real coverage run when cover
 (T-7). The lanes template runs on a temporary git repository (T-8), the scaffold into a temporary
 folder (T-9). The rest reads the skill texts.
 """
+
 import json
 import re
 import shutil
@@ -94,9 +95,14 @@ def test_phase_times_keeps_every_session_of_a_multi_session_run(pytester, monkey
     out = pytester.path / "out" / "phases.jsonl"
     out.parent.mkdir()
     for module in ("test_one.py", "test_two.py"):
-        pytester.runpytest_subprocess("-p", "phase_times", f"--phase-times-out={out}", module).assert_outcomes(passed=1)
+        pytester.runpytest_subprocess(
+            "-p", "phase_times", f"--phase-times-out={out}", module
+        ).assert_outcomes(passed=1)
     lines = _jsonl(sorted(out.parent.glob("phases.jsonl*")))
-    assert {x["test"].split("::")[0] for x in lines if "phase" in x} == {"test_one.py", "test_two.py"}
+    assert {x["test"].split("::")[0] for x in lines if "phase" in x} == {
+        "test_one.py",
+        "test_two.py",
+    }
 
 
 # T-2
@@ -148,14 +154,18 @@ CONTEXTS = {
 
 
 def _overlap(*args):
-    return subprocess.run([sys.executable, str(OVERLAP), *map(str, args)], capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, str(OVERLAP), *map(str, args)], capture_output=True, text=True
+    )
 
 
 def _phases_file(tmp_path):
-    lines = [{"test": "t.py::test_empty", "phase": "call", "outcome": "passed", "seconds": 0.0},
-             {"test": "t.py::test_failed", "phase": "call", "outcome": "failed", "seconds": 0.0},
-             {"test": "t.py::test_small", "phase": "call", "outcome": "passed", "seconds": 0.0},
-             {"fixture": "x", "scope": "function", "test": "t.py::test_small", "seconds": 0.0}]
+    lines = [
+        {"test": "t.py::test_empty", "phase": "call", "outcome": "passed", "seconds": 0.0},
+        {"test": "t.py::test_failed", "phase": "call", "outcome": "failed", "seconds": 0.0},
+        {"test": "t.py::test_small", "phase": "call", "outcome": "passed", "seconds": 0.0},
+        {"fixture": "x", "scope": "function", "test": "t.py::test_small", "seconds": 0.0},
+    ]
     path = tmp_path / "phases.jsonl"
     path.write_text("".join(json.dumps(x) + "\n" for x in lines))
     return path
@@ -200,8 +210,13 @@ def test_overlap_compare_lists_only_the_changed_test(tmp_path):
     result = _overlap(after, "--compare", before)
     assert result.returncode == 0, result.stderr
     changed = json.loads(result.stdout)["changed"]
-    assert changed == [{"test": "t.py::test_big", "only_after": ["/src/mod.py:13"],
-                        "only_before": ["/src/mod.py:4"]}]
+    assert changed == [
+        {
+            "test": "t.py::test_big",
+            "only_after": ["/src/mod.py:13"],
+            "only_before": ["/src/mod.py:4"],
+        }
+    ]
 
 
 # T-7
@@ -215,7 +230,7 @@ def test_overlap_on_a_real_branch_coverage_run(pytester, monkeypatch):
     pytester.makepyfile(
         mod="def f(x):\n    if x:\n        return 1\n    return 0\n\ndef g():\n    return 2\n",
         test_mod="from mod import f, g\n\ndef test_a():\n    assert f(1) == 1\n\n"
-                 "def test_b():\n    assert f(1) == 1\n    assert g() == 2\n",
+        "def test_b():\n    assert f(1) == 1\n    assert g() == 2\n",
     )
     pytester.runpytest_subprocess(
         "-p", "pytest_cov", "--cov=mod", "--cov-branch", "--cov-context=test", "--cov-report="
@@ -272,25 +287,34 @@ def test_overlap_malformed_phases_line_exits_2(tmp_path, line):
 
 # T-19 (#314): the map refresher
 REFRESH = SCRIPTS / "refresh_map.py"
-MAP = ("test,level,confidence\r\n"
-       "t.py::test_a,scenario,high\r\n"
-       "t.py::test_b,none,none\r\n"
-       "t.py::test_c,scenario,high\r\n"
-       "t.py::test_d,scenario,high\r\n"
-       "t.py::test_e,scenario,high\r\n"
-       "t.py::test_f,scenario,high\r\n")
+MAP = (
+    "test,level,confidence\r\n"
+    "t.py::test_a,scenario,high\r\n"
+    "t.py::test_b,none,none\r\n"
+    "t.py::test_c,scenario,high\r\n"
+    "t.py::test_d,scenario,high\r\n"
+    "t.py::test_e,scenario,high\r\n"
+    "t.py::test_f,scenario,high\r\n"
+)
 
 
 def _refresh(tmp_path, collected, map_text=MAP):
     path = tmp_path / "scenario-map.csv"
     path.write_bytes(map_text.encode())
-    run = subprocess.run([sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
-                         input=collected, capture_output=True, text=True)
+    run = subprocess.run(
+        [sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
+        input=collected,
+        capture_output=True,
+        text=True,
+    )
     return run, path.read_bytes().decode()
 
 
 def test_refresh_map_drops_a_vanished_test_and_lists_new_ids(tmp_path):
-    collected = "".join(f"t.py::test_{n}\n" for n in "acdef") + "t.py::test_g[1]\nt.py::test_g[2]\n\n6 tests\n"
+    collected = (
+        "".join(f"t.py::test_{n}\n" for n in "acdef")
+        + "t.py::test_g[1]\nt.py::test_g[2]\n\n6 tests\n"
+    )
     run, text = _refresh(tmp_path, collected)
     assert run.returncode == 1, run.stdout + run.stderr
     assert "t.py::test_b" not in text and text.startswith("test,level,confidence\r\n")
@@ -314,9 +338,14 @@ def test_refresh_map_refuses_to_remove_more_than_a_fifth(tmp_path):
 ALL_SIX = "".join(f"t.py::test_{n}\n" for n in "abcdef")
 
 
-@pytest.mark.parametrize("summary", ["6/9 tests collected (3 deselected) in 0.01s",
-                                     "Interrupted: 1 error during collection",
-                                     "6 tests collected, 1 error in 0.02s"])
+@pytest.mark.parametrize(
+    "summary",
+    [
+        "6/9 tests collected (3 deselected) in 0.01s",
+        "Interrupted: 1 error during collection",
+        "6 tests collected, 1 error in 0.02s",
+    ],
+)
 def test_refresh_map_refuses_a_filtered_or_failed_collection(tmp_path, summary):
     run, text = _refresh(tmp_path, ALL_SIX + "\n" + summary + "\n")
     assert run.returncode == 2, run.stderr
@@ -328,7 +357,9 @@ def test_refresh_map_keeps_lf_ids_with_spaces_and_errors_inside_a_case(tmp_path)
     run, text = _refresh(tmp_path, "t.py::test_a[2 errors]\ndir x/t.py::test_s[a::b]\n", lf_map)
     assert run.returncode == 0, run.stderr
     assert text == lf_map
-    assert not list(tmp_path.glob("*.tmp")) and [p.name for p in tmp_path.iterdir()] == ["scenario-map.csv"]
+    assert not list(tmp_path.glob("*.tmp")) and [p.name for p in tmp_path.iterdir()] == [
+        "scenario-map.csv"
+    ]
 
 
 @pytest.mark.parametrize("map_text", ["level,confidence\nx,y\n", "test,level\nt.py::test_a\n"])
@@ -339,8 +370,12 @@ def test_refresh_map_malformed_map_exits_4(tmp_path, map_text):
 
 
 def test_refresh_map_unreadable_input_exits_2_with_its_name(tmp_path):
-    run = subprocess.run([sys.executable, str(REFRESH), "--map", str(tmp_path / "nomap.csv"),
-                          "--collect", "-"], input="t.py::test_a\n", capture_output=True, text=True)
+    run = subprocess.run(
+        [sys.executable, str(REFRESH), "--map", str(tmp_path / "nomap.csv"), "--collect", "-"],
+        input="t.py::test_a\n",
+        capture_output=True,
+        text=True,
+    )
     assert run.returncode == 2
     assert "nomap.csv" in run.stderr and "Traceback" not in run.stderr
 
@@ -348,29 +383,53 @@ def test_refresh_map_unreadable_input_exits_2_with_its_name(tmp_path):
 # T-20: the refresher on real collect output, as scenario-map.md documents the command
 def test_refresh_map_reads_real_collect_output(pytester, monkeypatch):
     monkeypatch.setenv("PYTEST_DISABLE_PLUGIN_AUTOLOAD", "1")
-    pytester.makepyfile(test_t="import pytest\n\n@pytest.mark.parametrize('x', [1, 2])\n"
-                               "def test_a(x):\n    pass\n\ndef test_new():\n    pass\n")
+    pytester.makepyfile(
+        test_t="import pytest\n\n@pytest.mark.parametrize('x', [1, 2])\n"
+        "def test_a(x):\n    pass\n\ndef test_new():\n    pass\n"
+    )
     pytester.makeini("[pytest]\naddopts = -q\n")  # a project's own -q would make -q into -qq
     collected = pytester.runpytest_subprocess("--collect-only", "-q", "-o", "addopts=")
     path = pytester.path / "map.csv"
-    path.write_text("test,level\ntest_t.py::test_a,none\ntest_t.py::test_gone,none\n"
-                    + "".join(f"test_t.py::test_k{n},none\n" for n in range(4)))
-    run = subprocess.run([sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
-                         input="\n".join(collected.outlines), capture_output=True, text=True)
-    assert run.returncode == 3, run.stdout + run.stderr  # 5 of 6 rows gone: refused, so ids were read
+    path.write_text(
+        "test,level\ntest_t.py::test_a,none\ntest_t.py::test_gone,none\n"
+        + "".join(f"test_t.py::test_k{n},none\n" for n in range(4))
+    )
+    run = subprocess.run(
+        [sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
+        input="\n".join(collected.outlines),
+        capture_output=True,
+        text=True,
+    )
+    assert run.returncode == 3, (
+        run.stdout + run.stderr
+    )  # 5 of 6 rows gone: refused, so ids were read
     pytester.makepyfile(test_bad="import nonexistent_module_xyz\n")
     failed = pytester.runpytest_subprocess("--collect-only", "-q", "-o", "addopts=")
-    run = subprocess.run([sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
-                         input="\n".join(failed.outlines), capture_output=True, text=True)
+    run = subprocess.run(
+        [sys.executable, str(REFRESH), "--map", str(path), "--collect", "-"],
+        input="\n".join(failed.outlines),
+        capture_output=True,
+        text=True,
+    )
     assert run.returncode == 2, run.stdout + run.stderr
 
 
 # T-8: the changed-files lane on a temporary git repository
 REPO_FILES = [
-    "pytest.ini", "uv.lock", "docs/a.md", "tests/__init__.py", "tests/conftest.py",
-    "tests/unit/__init__.py", "tests/unit/test_top.py", "tests/unit/services/test_x.py",
-    "tests/feature/x.feature", "tests/integration/test_i.py", "tests/e2e/test_e.py",
-    "pkg/__init__.py", "pkg/services/x.py", "pkg/models/m.py",
+    "pytest.ini",
+    "uv.lock",
+    "docs/a.md",
+    "tests/__init__.py",
+    "tests/conftest.py",
+    "tests/unit/__init__.py",
+    "tests/unit/test_top.py",
+    "tests/unit/services/test_x.py",
+    "tests/feature/x.feature",
+    "tests/integration/test_i.py",
+    "tests/e2e/test_e.py",
+    "pkg/__init__.py",
+    "pkg/services/x.py",
+    "pkg/models/m.py",
 ]
 
 
@@ -394,25 +453,29 @@ def lane_repo(tmp_path):
 
 
 def _changed(repo, base="develop"):
-    return subprocess.run([sys.executable, "-m", "tests.changed", base], cwd=repo,
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, "-m", "tests.changed", base], cwd=repo, capture_output=True, text=True
+    )
 
 
-@pytest.mark.parametrize("path, code, out", [
-    ("pytest.ini", 3, ""),
-    ("uv.lock", 3, ""),
-    ("tests/unit/services/test_x.py", 0, "tests/unit/services/\n"),
-    ("tests/unit/test_top.py", 0, "tests/unit/test_top.py\n"),
-    ("tests/feature/x.feature", 0, "tests/feature/\n"),
-    ("tests/integration/test_i.py", 0, ""),
-    ("tests/e2e/test_e.py", 0, ""),
-    ("tests/conftest.py", 3, ""),
-    ("tests/changed.py", 3, ""),
-    ("pkg/services/x.py", 0, "tests/unit/services/\n"),
-    ("pkg/models/m.py", 3, ""),
-    ("pkg/__init__.py", 3, ""),
-    ("docs/a.md", 0, ""),
-])
+@pytest.mark.parametrize(
+    "path, code, out",
+    [
+        ("pytest.ini", 3, ""),
+        ("uv.lock", 3, ""),
+        ("tests/unit/services/test_x.py", 0, "tests/unit/services/\n"),
+        ("tests/unit/test_top.py", 0, "tests/unit/test_top.py\n"),
+        ("tests/feature/x.feature", 0, "tests/feature/\n"),
+        ("tests/integration/test_i.py", 0, ""),
+        ("tests/e2e/test_e.py", 0, ""),
+        ("tests/conftest.py", 3, ""),
+        ("tests/changed.py", 3, ""),
+        ("pkg/services/x.py", 0, "tests/unit/services/\n"),
+        ("pkg/models/m.py", 3, ""),
+        ("pkg/__init__.py", 3, ""),
+        ("docs/a.md", 0, ""),
+    ],
+)
 def test_changed_lane_rules(lane_repo, path, code, out):
     with (lane_repo / path).open("a") as f:
         f.write("y = 2\n")
@@ -453,9 +516,26 @@ def test_changed_lane_unknown_base_exits_2(lane_repo):
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash required to run scaffold.sh")
 def test_scaffold_has_the_lanes(tmp_path):
     subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "demo_pkg", "-n", "Demo", "-a", "product",
-         "--no-lock", "--no-docs", "--no-infra", "--target", str(tmp_path), "--skip-existing"],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "demo_pkg",
+            "-n",
+            "Demo",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(tmp_path),
+            "--skip-existing",
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
     changed = (tmp_path / "tests/changed.py").read_text()
     assert "<<PACKAGE>>" not in changed and "demo_pkg" in changed

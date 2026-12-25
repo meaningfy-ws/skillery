@@ -36,7 +36,12 @@ else:
 _LOCK_AT = 1 << 30  # Windows locks a byte range: one far past the log's text never blocks a reader
 # Tools speak UTF-8. On Windows a Python child does so only when told, and a tool's stray byte in the
 # code page must not end the reading of its error line.
-_TEXT = {"capture_output": True, "text": True, "encoding": "utf-8", "errors": "replace" if WINDOWS else "strict"}
+_TEXT = {
+    "capture_output": True,
+    "text": True,
+    "encoding": "utf-8",
+    "errors": "replace" if WINDOWS else "strict",
+}
 
 LIVE_REASONS = ("pr", "dirty", "claim", "open", "held", "delivering")
 _CHANGE = re.compile(r"openspec/changes/([a-z0-9][a-z0-9-]*)")
@@ -87,7 +92,9 @@ def attempts_today(log: Path, repo: Path, today: str) -> list[str]:
         return []
     except OSError as exc:
         raise Failure(f"attempts log unreadable: {exc}") from exc
-    return [ln.split(f" {repo} ", 1)[1] for ln in lines if ln.startswith(today) and f" {repo} " in ln]
+    return [
+        ln.split(f" {repo} ", 1)[1] for ln in lines if ln.startswith(today) and f" {repo} " in ln
+    ]
 
 
 def append_attempt(log: Path, repo: Path, line: str) -> None:
@@ -139,7 +146,11 @@ def run_next(repo: Path, tree: Path, roadmap_cmd: str | None = None) -> dict:
             words.escape = ""  # a backslash there is a path separator
         cmd = list(words)
     else:
-        cmd = [roadmap_python(repo), "-m", "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap"]
+        cmd = [
+            roadmap_python(repo),
+            "-m",
+            "tools.roadmap" if vendors_roadmap(tree) else "skillery_roadmap",
+        ]
     return run_json([*cmd, "next", "--json"], tree)
 
 
@@ -167,7 +178,9 @@ def held_stages(tree: Path, archived: set[str], known: set[str]) -> tuple[set[st
     """Ids whose note in `tree` holds the next stage until a change that is not archived yet (#971), and
     those whose hold could never end, because a line names no change, an unknown one or the note's own."""
     sys.dont_write_bytecode = True  # as in load_derive
-    spec = importlib.util.spec_from_file_location("check_handover_script", Path(__file__).with_name("check-handover.py"))
+    spec = importlib.util.spec_from_file_location(
+        "check_handover_script", Path(__file__).with_name("check-handover.py")
+    )
     handover = importlib.util.module_from_spec(spec)
     spec.loader.exec_module(handover)
     held, endless = set(), set()
@@ -184,9 +197,11 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
     path = None
     for line in run(["git", "worktree", "list", "--porcelain"], repo).splitlines() + [""]:
         if line.startswith("worktree "):
-            path = line[len("worktree "):]
-        elif line.startswith("branch refs/heads/feature/") and path and os.path.isdir(path):  # a pruned one is gone
-            id_ = line[len("branch refs/heads/feature/"):]
+            path = line[len("worktree ") :]
+        elif (
+            line.startswith("branch refs/heads/feature/") and path and os.path.isdir(path)
+        ):  # a pruned one is gone
+            id_ = line[len("branch refs/heads/feature/") :]
             if run(["git", "-C", path, "status", "--porcelain"]).strip():
                 reasons.setdefault(id_, set()).add("dirty")
             claim = run_json([sys.executable, claim_script, "--worktree", path, "show", "--json"])
@@ -195,7 +210,9 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
     return reasons
 
 
-def claim_is_live(claim: dict, claim_script: str | None = None, worktree: str | None = None) -> bool:
+def claim_is_live(
+    claim: dict, claim_script: str | None = None, worktree: str | None = None
+) -> bool:
     """Unreleased, and on this host its pid runs or, by the claim script, an agent is at work on it
     (a lead ends its turn while its workers run, #741); no pid or another host reads live.
 
@@ -249,7 +266,9 @@ def load_derive(tree: Path):
     try:
         from skillery_roadmap import derive
     except ImportError as exc:
-        raise Failure(f"no tools/roadmap in the base and skillery_roadmap is not installed: {exc}") from exc
+        raise Failure(
+            f"no tools/roadmap in the base and skillery_roadmap is not installed: {exc}"
+        ) from exc
     return derive
 
 
@@ -267,10 +286,16 @@ def branch_tasks(repo: Path, base: str, sha: str, fork: str, path: str) -> str |
     ours, theirs = (pr_head_file(repo, ref, path) for ref in (f"origin/{base}", sha))
     if ours is None or theirs is None:
         return None
-    since = run(["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo).split()
+    since = run(
+        ["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo
+    ).split()
     if not since:
         return theirs
-    had = {t for commit in [fork, *since] for t in _TICKED_ID.findall(pr_head_file(repo, commit, path) or "")}
+    had = {
+        t
+        for commit in [fork, *since]
+        for t in _TICKED_ID.findall(pr_head_file(repo, commit, path) or "")
+    }
     added = set(_TICKED_ID.findall(theirs)) - had
     return _OPEN_BOX.sub(lambda m: f"{m[1]}x{m[2]}{m[3]}" if m[3] in added else m[0], ours)
 
@@ -278,25 +303,49 @@ def branch_tasks(repo: Path, base: str, sha: str, fork: str, path: str) -> str |
 def branch_note(repo: Path, base: str, sha: str, fork: str, path: str) -> str | None:
     """The branch's hand-over, unless the base changed it last."""
     theirs = pr_head_file(repo, sha, path)
-    if run(["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo).strip():
-        ours_at, theirs_at = (int(run(["git", "log", "-1", "--format=%ct", ref, "--", path], repo).strip() or 0)
-                              for ref in (f"origin/{base}", sha))
+    if run(
+        ["git", "log", "--first-parent", "--format=%H", f"{fork}..origin/{base}", "--", path], repo
+    ).strip():
+        ours_at, theirs_at = (
+            int(run(["git", "log", "-1", "--format=%ct", ref, "--", path], repo).strip() or 0)
+            for ref in (f"origin/{base}", sha)
+        )
         return theirs if theirs_at > ours_at else None
     return theirs
 
 
-def overlay_branches(repo: Path, base: str, tree: Path, ids: set[str]) -> dict[str, dict[Path, str | None]]:
+def overlay_branches(
+    repo: Path, base: str, tree: Path, ids: set[str]
+) -> dict[str, dict[Path, str | None]]:
     """Put the progress of each pushed `feature/<id>`, its `tasks.md` and `handover.md`, into `tree` (#725).
 
     Gives, for each EPIC with a task ticked only on its branch, the base's text of the two files.
     """
     started = {}
-    heads = [ln.split("\t") for ln in run(["git", "ls-remote", "origin", "refs/heads/feature/*"], repo).splitlines()]
+    heads = [
+        ln.split("\t")
+        for ln in run(["git", "ls-remote", "origin", "refs/heads/feature/*"], repo).splitlines()
+    ]
     folders = {i: tree / "openspec" / "changes" / i for i in ids}
-    heads = [(sha, ref, id_) for sha, ref in heads
-             if (id_ := ref[len("refs/heads/feature/"):]) in ids and (folders[id_] / "tasks.md").is_file()]
+    heads = [
+        (sha, ref, id_)
+        for sha, ref in heads
+        if (id_ := ref[len("refs/heads/feature/") :]) in ids
+        and (folders[id_] / "tasks.md").is_file()
+    ]
     if heads:  # an empty refmap: no remote-tracking branch of the owner's checkout moves
-        run(["git", "fetch", "-q", "--refmap=", "--no-write-fetch-head", "origin", *(ref for _, ref, _ in heads)], repo)
+        run(
+            [
+                "git",
+                "fetch",
+                "-q",
+                "--refmap=",
+                "--no-write-fetch-head",
+                "origin",
+                *(ref for _, ref, _ in heads),
+            ],
+            repo,
+        )
     for sha, _, id_ in heads:
         try:
             fork = run(["git", "merge-base", f"origin/{base}", sha], repo).strip()
@@ -304,15 +353,23 @@ def overlay_branches(repo: Path, base: str, tree: Path, ids: set[str]) -> dict[s
             continue
         path = f"openspec/changes/{id_}"
         try:
-            theirs = {folders[id_] / "tasks.md": branch_tasks(repo, base, sha, fork, f"{path}/tasks.md"),
-                      folders[id_] / "handover.md": branch_note(repo, base, sha, fork, f"{path}/handover.md")}
+            theirs = {
+                folders[id_] / "tasks.md": branch_tasks(repo, base, sha, fork, f"{path}/tasks.md"),
+                folders[id_] / "handover.md": branch_note(
+                    repo, base, sha, fork, f"{path}/handover.md"
+                ),
+            }
         except UnicodeDecodeError:  # one unreadable branch does not stop the other EPICs
             continue
-        ours = {file: file.read_text(encoding="utf-8") if file.is_file() else None for file in theirs}
+        ours = {
+            file: file.read_text(encoding="utf-8") if file.is_file() else None for file in theirs
+        }
         for file, text in theirs.items():
             if text is not None:
                 file.write_text(text, encoding="utf-8")
-        before, after = (_TICKED_ID.findall(side[folders[id_] / "tasks.md"] or "") for side in (ours, theirs))
+        before, after = (
+            _TICKED_ID.findall(side[folders[id_] / "tasks.md"] or "") for side in (ours, theirs)
+        )
         if set(after) - set(before):
             started[id_] = ours
     return started
@@ -324,10 +381,14 @@ def mid_stage(tree: Path, started: dict, result: dict) -> list[dict]:
     items = []
     for id_ in started:
         tasks = (tree / "openspec" / "changes" / id_ / "tasks.md").read_text(encoding="utf-8")
-        stages = re.findall(r"^##\s+[1-9]\d*\..*?(?=^##\s|\Z)", tasks, re.M | re.S)  # never a `## Roadmap` line
+        stages = re.findall(
+            r"^##\s+[1-9]\d*\..*?(?=^##\s|\Z)", tasks, re.M | re.S
+        )  # never a `## Roadmap` line
         task = next((m[3] for stage in stages if (m := _OPEN_BOX.search(stage))), None)
         if task and id_ not in got and id_ in result.get("delivering", []):
-            items.append({"id": id_, "stage": int(task.split(".")[0]), "task": task, "kind": "next"})
+            items.append(
+                {"id": id_, "stage": int(task.split(".")[0]), "task": task, "kind": "next"}
+            )
     return items
 
 
@@ -341,7 +402,9 @@ def next_with_branches(repo: Path, tree: Path, roadmap_cmd: str | None, started:
     unmerged = [i for i in started if i not in going_on]
     for id_ in unmerged:
         for file, text in started[id_].items():
-            file.unlink(missing_ok=True) if text is None else file.write_text(text, encoding="utf-8")
+            file.unlink(missing_ok=True) if text is None else file.write_text(
+                text, encoding="utf-8"
+            )
     if unmerged:
         result = run_next(repo, tree, roadmap_cmd)
     for item in result.get("startable", []):
@@ -354,13 +417,17 @@ def next_with_branches(repo: Path, tree: Path, roadmap_cmd: str | None, started:
 
 def eligible_plan(repo: Path, pr: dict, derive) -> str | None:
     """D-5: the id of a plan PR that passes every check on its fetched head, else None."""
-    if pr.get("isDraft") or pr.get("isCrossRepository"):  # a fork's head would run its code on the lead's host
+    if pr.get("isDraft") or pr.get(
+        "isCrossRepository"
+    ):  # a fork's head would run its code on the lead's host
         return None
     head = pr.get("headRefName", "")
     if not head.startswith("feature/"):
         return None
-    id_ = head[len("feature/"):]
-    if id_ not in _CHANGE.findall(pr.get("body") or "") or not re.fullmatch(r"[a-z0-9][a-z0-9-]*", id_):
+    id_ = head[len("feature/") :]
+    if id_ not in _CHANGE.findall(pr.get("body") or "") or not re.fullmatch(
+        r"[a-z0-9][a-z0-9-]*", id_
+    ):
         return None
     run(["git", "fetch", "-q", "origin", f"pull/{pr['number']}/head"], repo)
     sha = run(["git", "rev-parse", "FETCH_HEAD"], repo).strip()
@@ -398,7 +465,9 @@ def listed_outside_deferred(text: str, id_: str, derive) -> bool:
         return False
 
 
-def live_set(repo: Path, claim_script: str, prs: list[dict], asked: set[str], delivering: list[str]) -> dict[str, set[str]]:
+def live_set(
+    repo: Path, claim_script: str, prs: list[dict], asked: set[str], delivering: list[str]
+) -> dict[str, set[str]]:
     """D-4 step 3: every live EPIC and why."""
     live = worktree_reasons(repo, claim_script)
     for pr in prs:
@@ -436,25 +505,55 @@ def _needs_a_person(why: set[str]) -> bool:
 def blocked_item(stuck: dict[str, set[str]], printed: list[str], peek: bool) -> str | None:
     """The first EPIC of `stuck` not yet printed as blocked today; a peek, run by the session that
     a printed line started, only repeats that line's EPIC, so nobody is told twice."""
-    told = [ln.split(" ", 1)[0] for ln in (printed[-1:] if peek else printed) if ln.endswith(" blocked")]
+    told = [
+        ln.split(" ", 1)[0] for ln in (printed[-1:] if peek else printed) if ln.endswith(" blocked")
+    ]
     id_ = next((i for i in stuck if (i in told) == peek), None)
     return f"{id_} blocked {','.join(sorted(stuck[id_]))} blocked" if id_ else None
 
 
 def finish_first(repo: Path, base: str, items: list[dict]) -> list[dict]:
     """Started EPICs before `ready` ones, the EPIC whose hand-over was merged last first (P-0015, #747)."""
-    names = run(["git", "log", "-m", "--first-parent", "--name-only", "--format=", f"origin/{base}", "--",
-                 "openspec/changes/*/handover.md"], repo).splitlines()
+    names = run(
+        [
+            "git",
+            "log",
+            "-m",
+            "--first-parent",
+            "--name-only",
+            "--format=",
+            f"origin/{base}",
+            "--",
+            "openspec/changes/*/handover.md",
+        ],
+        repo,
+    ).splitlines()
     newest = list(dict.fromkeys(Path(n).parent.name for n in names if n))
     rank = {id_: n for n, id_ in enumerate(newest)}
-    return sorted(items, key=lambda i: (1, 0) if i["kind"] == "ready" else (0, rank.get(i["id"], len(rank))))
+    return sorted(
+        items, key=lambda i: (1, 0) if i["kind"] == "ready" else (0, rank.get(i["id"], len(rank)))
+    )
 
 
-def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, stuck=None) -> str | None:
+def choose(
+    repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, stuck=None
+) -> str | None:
     """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held
     back, and `stuck` (a dict) the reasons of each one that only a person can free."""
-    prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
-                    "number,body,headRefName,isDraft,isCrossRepository"], repo)
+    prs = run_json(
+        [
+            "gh",
+            "pr",
+            "list",
+            "--state",
+            "open",
+            "--limit",
+            "200",
+            "--json",
+            "number,body,headRefName,isDraft,isCrossRepository",
+        ],
+        repo,
+    )
     with tempfile.TemporaryDirectory() as tmp:
         tree = Path(tmp)
         archive_tree(repo, base, tree)
@@ -474,7 +573,11 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, s
             id_ = eligible_plan(repo, pr, derive)
             if id_ is None:
                 continue
-            others = [p for p in prs if p["number"] != pr["number"] and id_ in _CHANGE.findall(p.get("body") or "")]
+            others = [
+                p
+                for p in prs
+                if p["number"] != pr["number"] and id_ in _CHANGE.findall(p.get("body") or "")
+            ]
             if live.get(id_, set()) - {"pr"} or others:
                 continue
             return f"{id_} plan {pr['number']} plan"
@@ -486,11 +589,15 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, s
                 continue
             if item["kind"] == "ready" and len(holding) >= max_live:
                 if blocked is not None:
-                    held_by = ", ".join(f"{i} ({', '.join(sorted(w))})" for i, w in sorted(holding.items()))
+                    held_by = ", ".join(
+                        f"{i} ({', '.join(sorted(w))})" for i, w in sorted(holding.items())
+                    )
                     blocked.append(f"{item['id']} held: live cap {max_live} full: {held_by}")
                 continue
             return f"{item['id']} {item['stage']} {item['task']} {item['kind']}"
-    if stuck is not None:  # a delivering EPIC whose Next names no task has no item, and stalls the same
+    if (
+        stuck is not None
+    ):  # a delivering EPIC whose Next names no task has no item, and stalls the same
         ids = [i["id"] for i in result.get("startable", [])] + result.get("delivering", [])
         stuck.update({i: live[i] for i in ids if _needs_a_person(live.get(i, set()))})
     return None
@@ -505,8 +612,11 @@ def main(argv=None) -> int:
     p.add_argument("--max-live", type=int, default=2)
     p.add_argument("--peek", action="store_true")
     p.add_argument("--attempts-log", type=Path)
-    p.add_argument("--roadmap-cmd", help="the roadmap command, run in the extracted base with `next --json` "
-                   "appended (default: the base's tools.roadmap, else the installed skillery_roadmap)")
+    p.add_argument(
+        "--roadmap-cmd",
+        help="the roadmap command, run in the extracted base with `next --json` "
+        "appended (default: the base's tools.roadmap, else the installed skillery_roadmap)",
+    )
     args = p.parse_args(argv)
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
     log = args.attempts_log or state / "skillery-lead" / "attempts"
@@ -517,10 +627,14 @@ def main(argv=None) -> int:
             return 1
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
         printed = attempts_today(log, repo, today)
-        capped = sum(not ln.endswith(" blocked") for ln in printed) >= args.max_per_day  # a blocked line starts no work
+        capped = (
+            sum(not ln.endswith(" blocked") for ln in printed) >= args.max_per_day
+        )  # a blocked line starts no work
         blocked: list[str] = []
         stuck: dict[str, set[str]] = {}
-        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked, stuck)
+        line = choose(
+            repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked, stuck
+        )
         if line is None:
             for entry in blocked:  # stderr tells a stall from nothing to do
                 print(entry, file=sys.stderr)
@@ -537,7 +651,10 @@ def main(argv=None) -> int:
         print(f"lead-precheck: {exc}", file=sys.stderr)
         return 2
     except Exception as exc:  # unreadable input of any kind is a failed tool, never a traceback
-        print(f"lead-precheck: unexpected {type(exc).__name__}: {' '.join(str(exc).split())[:120]}", file=sys.stderr)
+        print(
+            f"lead-precheck: unexpected {type(exc).__name__}: {' '.join(str(exc).split())[:120]}",
+            file=sys.stderr,
+        )
         return 2
 
 

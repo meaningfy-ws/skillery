@@ -41,9 +41,18 @@ def test_rules_are_bullets_and_only_four_entries_start_with_a_backtick():
 def test_assets_exist_and_examples_are_the_spikes():
     forms = (SKILL / "assets" / "contract-forms.md").read_text(encoding="utf-8")
     assert all(layer in forms for layer in ("models/", "adapters/", "services/", "entrypoints/"))
-    spike = {ln.strip() for ln in SPIKE.read_text(encoding="utf-8").splitlines()}
+
+    def unwrapped(text: str) -> str:
+        """The text without what the formatter moves: whitespace, commas and round brackets."""
+        return re.sub(r"[\s,()]", "", text)
+
+    spike = unwrapped(SPIKE.read_text(encoding="utf-8"))
     examples = (SKILL / "assets" / "examples.md").read_text(encoding="utf-8")
-    code = [ln.strip() for block in re.findall(r"```python\n(.*?)```", examples, re.S)
-            for ln in block.splitlines() if ln.strip()]
+    code = [
+        ln.strip()
+        for block in re.findall(r"```python\n(.*?)```", examples, re.S)
+        for ln in block.splitlines()
+        if ln.strip()
+    ]
     assert code
-    assert [ln for ln in code if ln not in spike] == []
+    assert [ln for ln in code if unwrapped(ln) not in spike] == []

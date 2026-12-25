@@ -66,8 +66,11 @@ def documents(schema: Path) -> Iterator[tuple[Path, dict]]:
         except (yaml.YAMLError, ValueError) as error:  # ValueError: an impossible date
             raise Unreadable(f"{path}: {' '.join(str(error).split())}") from error
         yield path, document
-        pending += [path.parent / f"{name}.yaml"
-                    for name in names(document.get("imports"), path) if ":" not in name]
+        pending += [
+            path.parent / f"{name}.yaml"
+            for name in names(document.get("imports"), path)
+            if ":" not in name
+        ]
 
 
 def source(definition: dict, path: Path):

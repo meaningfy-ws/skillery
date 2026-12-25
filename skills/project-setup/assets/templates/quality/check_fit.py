@@ -10,6 +10,7 @@ develop) is a failure, except the use cases, their table, the generated model an
 change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
 each), 2 no known kind, or git cannot be read.
 """
+
 import os
 import re
 import sys
@@ -42,8 +43,14 @@ def ride_along(path: str, proposal: str) -> bool:
         return False
     names = {path, path.removeprefix(MODEL)}
     declared = "|".join(re.escape(name) for name in names)
-    return re.search(rf"^(?:- )?`(?:{declared})`: ride-along(?![\w-])",
-                     section(proposal, "What Changes"), re.MULTILINE) is not None
+    return (
+        re.search(
+            rf"^(?:- )?`(?:{declared})`: ride-along(?![\w-])",
+            section(proposal, "What Changes"),
+            re.MULTILINE,
+        )
+        is not None
+    )
 
 
 def failure(path: str, proposal: str) -> str | None:
@@ -51,7 +58,9 @@ def failure(path: str, proposal: str) -> str | None:
     if path.startswith(PASSES):
         return None
     # a records table or a page is never a ride-along
-    in_records = path.startswith(PAGES) or (path.startswith(TABLES) and "/" not in path.removeprefix(TABLES))
+    in_records = path.startswith(PAGES) or (
+        path.startswith(TABLES) and "/" not in path.removeprefix(TABLES)
+    )
     if not in_records and ride_along(path, proposal):
         return None
     return "a modelling shape" if path.startswith(MODEL) else "an architecture shape"
@@ -60,8 +69,11 @@ def failure(path: str, proposal: str) -> str | None:
 def changed_paths(top: Path, base: str) -> list[str]:
     """The guard's: the diff since the merge base, untracked files included."""
     merge_base = git("-C", str(top), "merge-base", "HEAD", base).stdout.decode().strip()
-    names = git("-C", str(top), "diff", "--name-only", "--no-renames", "-z", merge_base).stdout + b"\0" + \
-        git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
+    names = (
+        git("-C", str(top), "diff", "--name-only", "--no-renames", "-z", merge_base).stdout
+        + b"\0"
+        + git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
+    )
     return sorted({name.decode() for name in names.split(b"\0") if name})
 
 
@@ -76,7 +88,9 @@ def run(base: str, change: str | None) -> int:
     path = top / "openspec/changes" / (change or "") / "proposal.md"
     if not change or not path.is_file():
         return 0
-    proposal = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.DOTALL)
+    proposal = re.sub(
+        r"<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.DOTALL
+    )
     word = re.search(r"[A-Za-z]+", section(proposal, "Kind"))
     kind = word.group(0).lower() if word else None
     if kind not in KINDS:

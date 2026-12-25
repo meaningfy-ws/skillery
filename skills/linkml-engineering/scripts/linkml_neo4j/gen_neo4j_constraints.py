@@ -51,6 +51,7 @@ for real and this comment is updated with its result.
 Usage:  python gen_neo4j_constraints.py schema.yaml [--profile community|full]
    or:  gen-neo4j-constraints schema.yaml --profile community   (once installed)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field

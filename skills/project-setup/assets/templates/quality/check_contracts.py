@@ -9,6 +9,7 @@ directly above it that names a decision (DEC-n, D-n or ADR-n). Each entry needs 
 an inline comment does not count. Prints `file:line: entry: reason` per failure.
 Exit codes: 0 clean, 1 a failure, 2 the file cannot be read.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -64,10 +65,17 @@ def problems(path, lines):
         name.startswith("importlinter:contract:")
         and values(body, "type") == ["layers"]
         and [v.lower() for v in values(body, "exhaustive")] == ["true"]
-        and root and root in values(body, "containers")
-        for name, body in sections.items())
-    found = [] if exhaustive else [
-        f"{path}:1: {root or 'root_package'}: no layers contract is exhaustive over the root package"]
+        and root
+        and root in values(body, "containers")
+        for name, body in sections.items()
+    )
+    found = (
+        []
+        if exhaustive
+        else [
+            f"{path}:1: {root or 'root_package'}: no layers contract is exhaustive over the root package"
+        ]
+    )
     for number, _key, value in entries:
         above = lines[number - 2] if number >= 2 else ""
         if not (is_comment(above) and DECISION.search(above)):

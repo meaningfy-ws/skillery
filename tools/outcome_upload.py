@@ -13,6 +13,7 @@ cost, report. Only those fields go up; the report has the Langfuse keys and abso
 Nothing is posted without the three keys LANGFUSE_BASE_URL, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY,
 and nothing is posted when a check of the input fails.
 """
+
 import hashlib
 import json
 import os
@@ -21,7 +22,9 @@ import sys
 import time
 from pathlib import Path
 
-sys.path.insert(0, str(Path(__file__).resolve().parents[1]))  # run as a script: the repo root on the path
+sys.path.insert(
+    0, str(Path(__file__).resolve().parents[1])
+)  # run as a script: the repo root on the path
 
 from tools.langfuse_route import attr, post  # noqa: E402
 
@@ -51,9 +54,13 @@ def _pass_sentence(grader: Path) -> str:
 
 def _cases(cases_dir: Path) -> dict:
     found = {}
-    for folder in sorted(p for p in cases_dir.iterdir() if p.is_dir() and re.fullmatch(r"c-\d+", p.name)):
-        found[folder.name] = {"prompt": (folder / "prompt.md").read_text(),
-                              "pass": _pass_sentence(folder / "graders" / "outcome.md")}
+    for folder in sorted(
+        p for p in cases_dir.iterdir() if p.is_dir() and re.fullmatch(r"c-\d+", p.name)
+    ):
+        found[folder.name] = {
+            "prompt": (folder / "prompt.md").read_text(),
+            "pass": _pass_sentence(folder / "graders" / "outcome.md"),
+        }
     if not found:
         raise Refused(f"no case folder c-N in {cases_dir}")
     return found
@@ -66,8 +73,13 @@ def _clean(text, env) -> str:
 
 
 def _create_dataset(post_fn) -> str:
-    _, body = post_fn("/api/public/datasets", {"name": DATASET, "description":
-                      "Five cases on the scope of a check (openspec/changes/evidence-scope, D-9)."})
+    _, body = post_fn(
+        "/api/public/datasets",
+        {
+            "name": DATASET,
+            "description": "Five cases on the scope of a check (openspec/changes/evidence-scope, D-9).",
+        },
+    )
     return json.loads(body)["id"]
 
 
@@ -80,9 +92,16 @@ def dataset_command(cases_dir, env, post_fn, out) -> int:
         return 2
     _create_dataset(post_fn)
     for name, case in cases.items():
-        post_fn("/api/public/dataset-items", {"datasetName": DATASET, "id": f"{DATASET}-{name}",
-                "input": {"prompt": case["prompt"]}, "expectedOutput": {"pass": case["pass"]},
-                "metadata": {"case": name}})
+        post_fn(
+            "/api/public/dataset-items",
+            {
+                "datasetName": DATASET,
+                "id": f"{DATASET}-{name}",
+                "input": {"prompt": case["prompt"]},
+                "expectedOutput": {"pass": case["pass"]},
+                "metadata": {"case": name},
+            },
+        )
     out(f"created dataset {DATASET} with {len(cases)} items")
     return 0
 
@@ -114,32 +133,64 @@ def runs_command(cases_dir, experiment, results, env, post_fn, out) -> int:
     experiment_id = hashlib.md5(experiment.encode()).hexdigest()[:16]
     now = time.time_ns()
     for n, r in enumerate(rows):
-        tid = hashlib.md5(f'{experiment}|{r["case"]}|{r["run"]}'.encode()).hexdigest()
-        item = f'{DATASET}-{r["case"]}'
+        tid = hashlib.md5(f"{experiment}|{r['case']}|{r['run']}".encode()).hexdigest()
+        item = f"{DATASET}-{r['case']}"
         report = _clean(r.get("report") or "", env)
-        span = {"traceId": tid, "spanId": tid[:16], "name": "evidence-scope-run", "kind": 1,
-                "startTimeUnixNano": str(now + n), "endTimeUnixNano": str(now + n + 1000),
-                "attributes": [attr("langfuse.trace.name", f'evidence-scope {r["case"]}'),
-                               attr("langfuse.trace.input", {"prompt": cases[r["case"]]["prompt"]}),
-                               attr("langfuse.trace.output", {"report": report}),
-                               attr("langfuse.trace.tags", [DATASET, experiment, r["case"]]),
-                               attr("langfuse.experiment.id", experiment_id),
-                               attr("langfuse.experiment.name", experiment),
-                               attr("langfuse.experiment.dataset.id", ds_id),
-                               attr("langfuse.experiment.item.id", item),
-                               attr("langfuse.experiment.item.expected_output", {"pass": cases[r["case"]]["pass"]}),
-                               attr("langfuse.experiment.item.root_observation_id", tid[:16]),
-                               attr("langfuse.observation.input", {"prompt": cases[r["case"]]["prompt"]}),
-                               attr("langfuse.observation.output", {"report": report})]}
-        post_fn("/api/public/otel/v1/traces", {"resourceSpans": [{
-            "resource": {"attributes": [attr("service.name", "skillery-evidence-scope")]},
-            "scopeSpans": [{"scope": {"name": "outcome_upload"}, "spans": [span]}]}]})
+        span = {
+            "traceId": tid,
+            "spanId": tid[:16],
+            "name": "evidence-scope-run",
+            "kind": 1,
+            "startTimeUnixNano": str(now + n),
+            "endTimeUnixNano": str(now + n + 1000),
+            "attributes": [
+                attr("langfuse.trace.name", f"evidence-scope {r['case']}"),
+                attr("langfuse.trace.input", {"prompt": cases[r["case"]]["prompt"]}),
+                attr("langfuse.trace.output", {"report": report}),
+                attr("langfuse.trace.tags", [DATASET, experiment, r["case"]]),
+                attr("langfuse.experiment.id", experiment_id),
+                attr("langfuse.experiment.name", experiment),
+                attr("langfuse.experiment.dataset.id", ds_id),
+                attr("langfuse.experiment.item.id", item),
+                attr(
+                    "langfuse.experiment.item.expected_output", {"pass": cases[r["case"]]["pass"]}
+                ),
+                attr("langfuse.experiment.item.root_observation_id", tid[:16]),
+                attr("langfuse.observation.input", {"prompt": cases[r["case"]]["prompt"]}),
+                attr("langfuse.observation.output", {"report": report}),
+            ],
+        }
+        post_fn(
+            "/api/public/otel/v1/traces",
+            {
+                "resourceSpans": [
+                    {
+                        "resource": {
+                            "attributes": [attr("service.name", "skillery-evidence-scope")]
+                        },
+                        "scopeSpans": [{"scope": {"name": "outcome_upload"}, "spans": [span]}],
+                    }
+                ]
+            },
+        )
         scores = {"skill-fired": 1 if r.get("skill_fired") else 0, "cost_usd": r.get("cost") or 0}
         if r.get("outcome") is not None:
             scores["outcome"] = 1 if r["outcome"] else 0
-        for name, value in scores.items():  # fixed score id: a re-upload overwrites, never duplicates
-            post_fn("/api/public/scores", {"id": f"{tid}-{name}", "traceId": tid, "observationId": tid[:16],
-                                           "name": name, "value": value, "dataType": "NUMERIC"})
+        for (
+            name,
+            value,
+        ) in scores.items():  # fixed score id: a re-upload overwrites, never duplicates
+            post_fn(
+                "/api/public/scores",
+                {
+                    "id": f"{tid}-{name}",
+                    "traceId": tid,
+                    "observationId": tid[:16],
+                    "name": name,
+                    "value": value,
+                    "dataType": "NUMERIC",
+                },
+            )
     out(f"uploaded {len(rows)} runs to {experiment}")
     return 0
 

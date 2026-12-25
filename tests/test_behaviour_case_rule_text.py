@@ -13,14 +13,22 @@ def _part(start: str, end: str) -> str:
 
 def test_a_fixed_behaviour_failure_leaves_a_committed_case():
     rule = _part("* *A fixed behaviour failure leaves a repeatable case.*", "* *Triage weekly")
-    for phrase in ("committed", "tests/evals/<bundle>/<case>/", "the prompt that failed", "never on every change",
-                   "placeholders"):
+    for phrase in (
+        "committed",
+        "tests/evals/<bundle>/<case>/",
+        "the prompt that failed",
+        "never on every change",
+        "placeholders",
+    ):
         assert phrase in rule, phrase
 
 
 def test_a_skipped_step_gets_a_step_with_a_visible_output():
     rule = _part("* *A fixed behaviour failure leaves a repeatable case.*", "* *Triage weekly")
-    assert "Where the failure was a skipped step, the fix also adds a step with a visible output" in rule
+    assert (
+        "Where the failure was a skipped step, the fix also adds a step with a visible output"
+        in rule
+    )
 
 
 def test_the_definition_of_done_asks_for_the_case():

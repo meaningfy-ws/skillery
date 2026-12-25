@@ -90,13 +90,18 @@ def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]
             data.write_text(text, encoding="utf-8")
             result = subprocess.run(
                 [validator, "-s", str(schema), "-C", target, str(data)],
-                capture_output=True, text=True, check=False,
+                capture_output=True,
+                text=True,
+                check=False,
             )
             if result.returncode:
                 lines = result.stdout.splitlines() or result.stderr.strip().splitlines()[-1:]
                 if not lines:
-                    raise Stop(2, f"prepare-model: {name}: linkml-validate failed with exit "
-                                  f"{result.returncode} and no output")
+                    raise Stop(
+                        2,
+                        f"prepare-model: {name}: linkml-validate failed with exit "
+                        f"{result.returncode} and no output",
+                    )
                 failures += [f"{name}: {line.replace(f'{folder}/', '')}" for line in lines]
     if failures:
         raise Stop(1, *failures)
@@ -104,8 +109,12 @@ def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]
 
 def domain_switch(folder: Path) -> str:
     """Wire both adapters of each domain folder; ``vite --mode live`` picks the live one."""
-    names = sorted(path.name for path in folder.iterdir() if path.is_dir()) if folder.is_dir() else []
-    taken = RESERVED | {f"{name}{suffix}" for name in names for suffix in ("Live", "Mock", "Port", "Both")}
+    names = (
+        sorted(path.name for path in folder.iterdir() if path.is_dir()) if folder.is_dir() else []
+    )
+    taken = RESERVED | {
+        f"{name}{suffix}" for name in names for suffix in ("Live", "Mock", "Port", "Both")
+    }
     for name in names:
         if name in taken or not re.fullmatch(r"[a-z][a-zA-Z0-9]*", name):
             raise Stop(2, f"prepare-model: {name}: not a domain name")

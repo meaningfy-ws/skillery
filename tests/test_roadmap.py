@@ -28,7 +28,9 @@ def _doc(*epics, issues=None, **extra):
     doc = {
         "schema": "roadmap/1",
         "groups": [dict(g) for g in _GROUPS],
-        "initiatives": [{"id": "init", "title": "Init", "group": "normal", "epics": list(epics), **extra}],
+        "initiatives": [
+            {"id": "init", "title": "Init", "group": "normal", "epics": list(epics), **extra}
+        ],
     }
     if issues is not None:
         doc["issues"] = issues
@@ -47,7 +49,9 @@ def _schema_errors(doc):
 
 
 def test_valid_document_passes():
-    assert _schema_errors(_doc(_epic(appetite="LARGE"), notes=["n"], branch="b")) == []  # an initiative's branch is typed
+    assert (
+        _schema_errors(_doc(_epic(appetite="LARGE"), notes=["n"], branch="b")) == []
+    )  # an initiative's branch is typed
 
 
 def test_schema_rejects_a_typed_epic_branch_and_names_the_entry():
@@ -73,9 +77,13 @@ def test_schema_file_is_draft_2020_12():
         # update: a score added to an existing entry
         lambda d: d["initiatives"][0]["epics"][0].update(score=9),
         # replace: summary renamed to status
-        lambda d: d["initiatives"][0]["epics"][0].update(status=d["initiatives"][0]["epics"][0].pop("summary")),
+        lambda d: d["initiatives"][0]["epics"][0].update(
+            status=d["initiatives"][0]["epics"][0].pop("summary")
+        ),
         # bulk: whole file rewritten with typed keys at every level
-        lambda d: d.update(date="2026-01-01", initiatives=[{**d["initiatives"][0], "position": "x"}]),
+        lambda d: d.update(
+            date="2026-01-01", initiatives=[{**d["initiatives"][0], "position": "x"}]
+        ),
     ],
     ids=["create", "update", "replace", "bulk"],
 )
@@ -151,7 +159,12 @@ def test_schema_rejects_malformed_groups_and_issues(edit):
 
 
 def test_an_epic_group_overrides_the_initiative_default():
-    assert roadmap.epic_group(_doc(_epic("a", group="critical"))["initiatives"][0], _epic("a", group="critical")) == "critical"
+    assert (
+        roadmap.epic_group(
+            _doc(_epic("a", group="critical"))["initiatives"][0], _epic("a", group="critical")
+        )
+        == "critical"
+    )
     assert roadmap.epic_group({"group": "normal"}, _epic("a")) == "normal"
 
 
@@ -190,7 +203,11 @@ def test_duplicate_group_and_issue_ids_are_errors():
     doc = _doc(_epic("a"), issues=[_issue("x"), _issue("x")])
     doc["groups"].append(dict(_GROUPS[0]))
     errs = roadmap.validate(doc)
-    assert len(errs) == 2 and any("group" in e and "critical" in e for e in errs) and any("x" in e for e in errs)
+    assert (
+        len(errs) == 2
+        and any("group" in e and "critical" in e for e in errs)
+        and any("x" in e for e in errs)
+    )
 
 
 def test_an_issue_id_may_not_reuse_an_epic_id():
@@ -205,7 +222,10 @@ def _two_inits(*groups):
     return {
         "schema": "roadmap/1",
         "groups": [dict(g) for g in _GROUPS],
-        "initiatives": [{"id": f"i{n}", "title": "T", "group": "normal", "epics": g} for n, g in enumerate(groups)],
+        "initiatives": [
+            {"id": f"i{n}", "title": "T", "group": "normal", "epics": g}
+            for n, g in enumerate(groups)
+        ],
     }
 
 
@@ -341,26 +361,56 @@ def test_position_planned_and_unread_gate_log(tmp_path):
     "gate, score",
     [
         # lint-contract: run line with prose between the score and the verdict
-        ("- run 1, 2026-12-15, 8.85/10, fail (item 10)\n- run 2, 2026-12-15, 9.3/10 on the five listed gaps (inline), pass. Fixes: x\n", "9.3"),
+        (
+            "- run 1, 2026-12-15, 8.85/10, fail (item 10)\n- run 2, 2026-12-15, 9.3/10 on the five listed gaps (inline), pass. Fixes: x\n",
+            "9.3",
+        ),
         # skill-types: planner inline, score after a colon
-        ("- run 1, 2026-12-15, 8.8/10, fail\n- run 2, 2026-12-15, planner inline, on those gaps only (R-0005): 9/10, pass\n", "9"),
+        (
+            "- run 1, 2026-12-15, 8.8/10, fail\n- run 2, 2026-12-15, planner inline, on those gaps only (R-0005): 9/10, pass\n",
+            "9",
+        ),
         # agent-contract: prefixed with "Gate run 2:"
-        ("- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n", "9.3"),
+        (
+            "- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n",
+            "9.3",
+        ),
         # evidence-scope: unprefixed lines
         ("run 1, 2026-12-05, 8.5/10, fail\nrun 2, 2026-12-12, 9.1/10, pass (inline)\n", "9.1"),
         # a gap check repeats the run and the score it follows: no new score
-        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n", "8.7"),
+        (
+            "- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n",
+            "8.7",
+        ),
         # a gap check with an open gap the owner accepted
-        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n", "8.7"),
+        (
+            "- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n",
+            "8.7",
+        ),
         # a gated PLAN revised later
-        ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
+        (
+            "- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n",
+            "9.1",
+        ),
         # a TINY PLAN gets one unscored pass over the checklist
         ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n", "unscored"),
-        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
-         "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n", "unscored"),
+        (
+            "- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
+            "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n",
+            "unscored",
+        ),
     ],
-    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check",
-         "tiny-unscored", "tiny-change-check"],
+    ids=[
+        "lint-contract",
+        "skill-types",
+        "agent-contract",
+        "unprefixed",
+        "gap-check",
+        "accepted-gap",
+        "change-check",
+        "tiny-unscored",
+        "tiny-change-check",
+    ],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
@@ -368,7 +418,13 @@ def test_position_gated_real_forms(tmp_path, gate, score):
 
 
 def test_position_last_run_fail_is_not_gated(tmp_path):
-    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="run 1, 2026-12-15, 8.0/10, fail\n")
+    _change(
+        tmp_path,
+        "a",
+        design=True,
+        tasks="## 1. S\n- [ ] 1.1 x\n",
+        gate="run 1, 2026-12-15, 8.0/10, fail\n",
+    )
     assert _pos(tmp_path, "a").label == "planned"
 
 
@@ -385,7 +441,9 @@ def test_position_failed_gap_check_is_not_gated(tmp_path):
 
 
 def test_position_last_run_fail_with_accepted_dec_gap_is_gated(tmp_path):
-    gate = "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: the item 12 residual (DEC-4)\nwrapped\n"
+    gate = (
+        "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: the item 12 residual (DEC-4)\nwrapped\n"
+    )
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
     assert _pos(tmp_path, "a").label == "gated 8.9"
     gate = "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: none yet.\n"
@@ -470,7 +528,9 @@ def test_appetite_from_proposal_bold(tmp_path, bold, size):
     assert roadmap.appetite(tmp_path, {"id": "a"}, roadmap.changes(tmp_path)) == (size, [])
 
 
-_TEMPLATE_COMMENT = "<!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->"
+_TEMPLATE_COMMENT = (
+    "<!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->"
+)
 
 
 @pytest.mark.parametrize(
@@ -498,14 +558,21 @@ def test_appetite_is_read_with_or_without_bold(tmp_path, body, size):
 
 def test_appetite_absent_section_falls_back_to_yaml(tmp_path):
     _change(tmp_path, "context-economy", proposal="# P\n## Why\n")
-    got = roadmap.appetite(tmp_path, {"id": "context-economy", "appetite": "SMALL"}, roadmap.changes(tmp_path))
+    got = roadmap.appetite(
+        tmp_path, {"id": "context-economy", "appetite": "SMALL"}, roadmap.changes(tmp_path)
+    )
     assert got == ("SMALL", [])
-    assert roadmap.appetite(tmp_path, {"id": "context-economy"}, roadmap.changes(tmp_path)) == (None, [])
+    assert roadmap.appetite(tmp_path, {"id": "context-economy"}, roadmap.changes(tmp_path)) == (
+        None,
+        [],
+    )
 
 
 def test_appetite_typed_in_both_is_an_error(tmp_path):
     _change(tmp_path, "a", proposal="# P\n## Appetite\n**LARGE.** x\n")
-    size, errs = roadmap.appetite(tmp_path, {"id": "a", "appetite": "LARGE"}, roadmap.changes(tmp_path))
+    size, errs = roadmap.appetite(
+        tmp_path, {"id": "a", "appetite": "LARGE"}, roadmap.changes(tmp_path)
+    )
     assert size == "LARGE" and len(errs) == 1 and "remove it from the yaml" in errs[0]
 
 
@@ -575,7 +642,9 @@ _BLOCKQUOTE = (
 
 def test_starts_after_line_forms():
     assert roadmap.starts_after_line("# P\n\n**Starts after:** none\n\ntext\n") == []
-    assert roadmap.starts_after_line("**Starts after:** `lint-contract` archived\n") == ["lint-contract"]
+    assert roadmap.starts_after_line("**Starts after:** `lint-contract` archived\n") == [
+        "lint-contract"
+    ]
     assert roadmap.starts_after_line(_WRAPPED) == ["skill-types", "workflow-contract"]
     assert roadmap.starts_after_line(_BLOCKQUOTE) == ["scenario-runner", "other"]
     assert roadmap.starts_after_line("# P\n\nno such line\n") is None
@@ -628,11 +697,14 @@ def test_starts_after_copy_bulk_every_entry_checked(tmp_path):
 def test_starts_after_copy_internal_wrapped_and_blockquote_forms(tmp_path):
     _change(tmp_path, "dependency-lint", proposal=_WRAPPED)
     _change(tmp_path, "evaluate-catalogue", proposal=_BLOCKQUOTE)
-    assert _copy_errors(
-        tmp_path,
-        _epic("dependency-lint", ["skill-types", "workflow-contract"]),
-        _epic("evaluate-catalogue", ["scenario-runner", "other"]),
-    ) == []
+    assert (
+        _copy_errors(
+            tmp_path,
+            _epic("dependency-lint", ["skill-types", "workflow-contract"]),
+            _epic("evaluate-catalogue", ["scenario-runner", "other"]),
+        )
+        == []
+    )
 
 
 def test_starts_after_copy_candidate_and_archived(tmp_path):
@@ -667,7 +739,11 @@ def _repo(tmp_path):
 
 
 def _stale_only(errors):
-    return len(errors) == 1 and "docs/development/roadmap.html" in errors[0] and "make roadmap" in errors[0]
+    return (
+        len(errors) == 1
+        and "docs/development/roadmap.html" in errors[0]
+        and "make roadmap" in errors[0]
+    )
 
 
 def test_drift_errors_clean_tree(tmp_path):
@@ -702,7 +778,9 @@ def _bulk(repo):
     (repo / "openspec/changes/alpha").rename(archive / "2026-02-03-alpha")
 
 
-@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk], ids=lambda f: f.__name__[1:])
+@pytest.mark.parametrize(
+    "mutate", [_create, _update, _replace, _delete, _bulk], ids=lambda f: f.__name__[1:]
+)
 def test_stale_page_named(tmp_path, mutate):
     repo = _repo(tmp_path)
     mutate(repo)
@@ -713,7 +791,9 @@ def _internal(repo):
     """The renderer itself: nothing in the tree changes."""
 
 
-@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk, _internal], ids=lambda f: f.__name__[1:])
+@pytest.mark.parametrize(
+    "mutate", [_create, _update, _replace, _delete, _bulk, _internal], ids=lambda f: f.__name__[1:]
+)
 def test_pure(tmp_path, monkeypatch, mutate):
     """INV-1: after each write path two runs give the same page, with no clock, network, process or git."""
     import socket
@@ -739,7 +819,8 @@ def test_no_module_of_the_package_reads_the_date():
         f"{path.name}:{node.lineno}"
         for path in sorted((REPO / "tools" / "roadmap").glob("*.py"))
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
-        if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) in {"now", "today"}
+        if isinstance(node, ast.Call)
+        and getattr(node.func, "attr", getattr(node.func, "id", "")) in {"now", "today"}
     ]
     assert calls == []
 
@@ -766,7 +847,11 @@ def test_drift_errors_reads_changes_errors(tmp_path):
 
 
 def test_drift_errors_reports_appetite_and_copy_errors(tmp_path):
-    _change(tmp_path, "alpha", proposal="# P\n\n**Starts after:** `x` archived\n\n## Appetite\n\n**MEDIUM.**\n")
+    _change(
+        tmp_path,
+        "alpha",
+        proposal="# P\n\n**Starts after:** `x` archived\n\n## Appetite\n\n**MEDIUM.**\n",
+    )
     _write_yaml(tmp_path, _doc(_epic("alpha", appetite="SMALL")))
     errors = roadmap.drift_errors(tmp_path)
     assert any("appetite" in e for e in errors) and any("Starts after" in e for e in errors)
@@ -822,7 +907,9 @@ def test_real_repo_generation_is_noop():
 
 def test_real_repo_candidates_after_roadmap_spine():
     epics = {e["id"]: e for i in roadmap.load(REPO)["initiatives"] for e in i["epics"]}
-    assert epics["roadmap-dates"]["starts_after"] == []  # the owner's order, roadmap-lead DEC-15, 2026-12-16
+    assert (
+        epics["roadmap-dates"]["starts_after"] == []
+    )  # the owner's order, roadmap-lead DEC-15, 2026-12-16
     # shaped 2026-12-16: the appetite now comes from its proposal, not the yaml
     assert "appetite" not in epics["roadmap-dates"]
     assert roadmap.appetite(REPO, epics["roadmap-dates"], roadmap.changes(REPO))[0] == "MEDIUM"

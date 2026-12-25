@@ -23,8 +23,10 @@ import shlex
 import sys
 from pathlib import Path
 
-PROMPT = ("Act as the roadmap lead for {github} (checkout {repo}): "
-          "follow skills/epic-delivery/references/roadmap-lead.md; unattended run.")
+PROMPT = (
+    "Act as the roadmap lead for {github} (checkout {repo}): "
+    "follow skills/epic-delivery/references/roadmap-lead.md; unattended run."
+)
 _CACHE = '"$HOME"/.claude/plugins/cache/meaningfy-skillery'
 # Newest installed plugin versions, as the hook commands of docs/modules/ROOT/pages/development/orca-bot.adoc resolve them.
 # A missing plugin exits 1, which Orca records as a skipped run. The checkout's own `.venv` runs the
@@ -39,8 +41,10 @@ _PRECHECK = (
     "--max-per-day {per_day} --max-live {live}"
 )
 # On Windows a venv keeps its python in Scripts, and `python3` may be the Store stub, which runs nothing.
-_WINDOWS_FALLBACK = ('p={repo}/.venv/Scripts/python.exe; [ -x "$p" ] || p=python3; '
-                     '"$p" -c "" >/dev/null 2>&1 || p=python')
+_WINDOWS_FALLBACK = (
+    'p={repo}/.venv/Scripts/python.exe; [ -x "$p" ] || p=python3; '
+    '"$p" -c "" >/dev/null 2>&1 || p=python'
+)
 
 
 class Usage(argparse.ArgumentParser):
@@ -56,11 +60,17 @@ def positive(text: str) -> int:
     return value
 
 
-def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None, folder: str = _CACHE) -> str:
+def precheck(
+    repo: str, per_day: int, live: int, roadmap_cmd: str | None = None, folder: str = _CACHE
+) -> str:
     """`folder` holds the installed plugins, as shell text."""
     quoted = shlex.quote(repo)
-    fallback = "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == "nt" else "p=python3"
-    inner = _PRECHECK.format(cache=folder, repo=quoted, per_day=per_day, live=live, fallback=fallback)
+    fallback = (
+        "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == "nt" else "p=python3"
+    )
+    inner = _PRECHECK.format(
+        cache=folder, repo=quoted, per_day=per_day, live=live, fallback=fallback
+    )
     if roadmap_cmd:
         inner += f" --roadmap-cmd {shlex.quote(roadmap_cmd)}"
     return f"sh -c {shlex.quote(inner)}"
@@ -68,8 +78,21 @@ def precheck(repo: str, per_day: int, live: int, roadmap_cmd: str | None = None,
 
 def render(args) -> str:
     pre = precheck(args.repo_path, args.max_per_day, args.max_live, args.roadmap_cmd)
-    common = ["orca", "automations", "create", "--bot", args.bot, "--agent", "claude", "--model", args.model,
-              "--runs-in", "new", "--results-to", "chat"]
+    common = [
+        "orca",
+        "automations",
+        "create",
+        "--bot",
+        args.bot,
+        "--agent",
+        "claude",
+        "--model",
+        args.model,
+        "--runs-in",
+        "new",
+        "--results-to",
+        "chat",
+    ]
     tail = ["--precheck", pre, "--prompt", PROMPT.format(github=args.github, repo=args.repo_path)]
     stem = f"Roadmap lead {args.github.rsplit('/', 1)[-1]}"  # one bot, several repos: the name tells them apart (S-8)
     triggers = [
@@ -88,44 +111,78 @@ def render(args) -> str:
 
 def render_cron(args) -> str:
     """The start script; its cron line is a comment, because cron cuts a command at 998 characters (D-2)."""
-    pre = precheck(args.repo_path, args.max_per_day, args.max_live, args.roadmap_cmd, shlex.quote(args.scripts_dir))
+    pre = precheck(
+        args.repo_path,
+        args.max_per_day,
+        args.max_live,
+        args.roadmap_cmd,
+        shlex.quote(args.scripts_dir),
+    )
     line = f"/bin/sh {shlex.quote(args.save_as)} >>{shlex.quote(args.save_as + '.log')} 2>&1"
     cron_line = line.replace("%", r"\%")  # cron turns a bare `%` into a newline
     prompt = PROMPT.format(github=args.github, repo=args.repo_path)
-    return "\n".join([
-        "#!/bin/sh",
-        f"# Save as {args.save_as}, then add this line with crontab -e:",
-        f"# 0 * * * * {cron_line}",
-        f"PATH={shlex.quote(os.environ.get('PATH', ''))}; export PATH",
-        f"cd {shlex.quote(args.repo_path)} || exit 2",
-        f"{pre} || exit $?",
-        f"{args.harness_cmd} {shlex.quote(prompt)}",  # no `exec`: it refuses a leading `NAME=value`
-    ]) + "\n"
+    return (
+        "\n".join(
+            [
+                "#!/bin/sh",
+                f"# Save as {args.save_as}, then add this line with crontab -e:",
+                f"# 0 * * * * {cron_line}",
+                f"PATH={shlex.quote(os.environ.get('PATH', ''))}; export PATH",
+                f"cd {shlex.quote(args.repo_path)} || exit 2",
+                f"{pre} || exit $?",
+                f"{args.harness_cmd} {shlex.quote(prompt)}",  # no `exec`: it refuses a leading `NAME=value`
+            ]
+        )
+        + "\n"
+    )
 
 
 def main(argv=None) -> int:
     p = Usage(description=__doc__.splitlines()[0])
-    p.add_argument("--repo-path", required=True, help="absolute path of the skillery checkout the precheck reads")
+    p.add_argument(
+        "--repo-path",
+        required=True,
+        help="absolute path of the skillery checkout the precheck reads",
+    )
     p.add_argument("--bot", default="skillery-lead")
     p.add_argument("--model", default="claude-sonnet-5-5")
     p.add_argument("--github", default="meaningfy-ws/skillery")
     p.add_argument("--max-per-day", type=positive, default=3)
     p.add_argument("--max-live", type=positive, default=2)
-    p.add_argument("--roadmap-cmd", help="passed to the precheck as its --roadmap-cmd (default: the installed skillery_roadmap)")
-    p.add_argument("--form", choices=("orca", "cron"), default="orca",
-                   help="orca: the automations (default); cron: a start script with its cron line, for Linux and "
-                        "macOS, which ignores --bot and --model")
-    p.add_argument("--harness-cmd", help="cron form: the harness's headless command, shell text used as given; "
-                                         "the prompt follows as its last argument")
-    p.add_argument("--scripts-dir", help="cron form: absolute path of the folder that holds "
-                                         "meaningfy-building/<version>/ and meaningfy-core/<version>/")
-    p.add_argument("--save-as", help="cron form: absolute path to save the script to; the log is that path plus .log")
+    p.add_argument(
+        "--roadmap-cmd",
+        help="passed to the precheck as its --roadmap-cmd (default: the installed skillery_roadmap)",
+    )
+    p.add_argument(
+        "--form",
+        choices=("orca", "cron"),
+        default="orca",
+        help="orca: the automations (default); cron: a start script with its cron line, for Linux and "
+        "macOS, which ignores --bot and --model",
+    )
+    p.add_argument(
+        "--harness-cmd",
+        help="cron form: the harness's headless command, shell text used as given; "
+        "the prompt follows as its last argument",
+    )
+    p.add_argument(
+        "--scripts-dir",
+        help="cron form: absolute path of the folder that holds "
+        "meaningfy-building/<version>/ and meaningfy-core/<version>/",
+    )
+    p.add_argument(
+        "--save-as",
+        help="cron form: absolute path to save the script to; the log is that path plus .log",
+    )
     args = p.parse_args(argv)
     if not Path(args.repo_path).is_absolute():
         p.error("--repo-path must be an absolute path")
     if args.form == "cron":
-        for flag, value in (("--harness-cmd", args.harness_cmd), ("--scripts-dir", args.scripts_dir),
-                            ("--save-as", args.save_as)):
+        for flag, value in (
+            ("--harness-cmd", args.harness_cmd),
+            ("--scripts-dir", args.scripts_dir),
+            ("--save-as", args.save_as),
+        ):
             if not value:
                 p.error(f"--form cron needs {flag}")
             if flag != "--harness-cmd" and not Path(value).is_absolute():

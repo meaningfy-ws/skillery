@@ -45,14 +45,18 @@ def test_task_size_keys():
     missing = [key for key in TASK_SIZE_KEYS if not isinstance(thresholds.get(key), int)]
     assert not missing, f"session-thresholds.json lacks the task-size keys (INV-2): {missing}"
 
-    numbers = re.compile(r"\b(at most|more than|past|over)\s+\d+\s+(files|minutes|tool calls)\b", re.I)
+    numbers = re.compile(
+        r"\b(at most|more than|past|over)\s+\d+\s+(files|minutes|tool calls)\b", re.I
+    )
     hits = []
     for skill in ("epic-planning", "epic-delivery"):
         for path in sorted((ROOT / "skills" / skill).rglob("*.md")):
             for number, line in enumerate(path.read_text(encoding="utf-8").splitlines(), 1):
                 if numbers.search(line):
                     hits.append(f"{path.relative_to(ROOT)}:{number}: {line.strip()}")
-    assert not hits, "a task-size number is written in prose, not as its key (INV-2):\n" + "\n".join(hits)
+    assert not hits, (
+        "a task-size number is written in prose, not as its key (INV-2):\n" + "\n".join(hits)
+    )
 
     named = {
         key
@@ -61,7 +65,9 @@ def test_task_size_keys():
         for key in TASK_SIZE_KEYS
         if key in path.read_text(encoding="utf-8")
     }
-    assert named == set(TASK_SIZE_KEYS), f"keys not named in the skills (INV-2): {set(TASK_SIZE_KEYS) - named}"
+    assert named == set(TASK_SIZE_KEYS), (
+        f"keys not named in the skills (INV-2): {set(TASK_SIZE_KEYS) - named}"
+    )
 
 
 def _section(text: str, start: str, end: str) -> str:
@@ -70,7 +76,9 @@ def _section(text: str, start: str, end: str) -> str:
 
 def test_prepare_names_setup_check():
     """conformance-and-drift D-7: Prepare runs `check-setup`, asks nobody, and the ledger has its row."""
-    text = (ROOT / "skills" / "epic-delivery" / "references" / "stage-loop.md").read_text(encoding="utf-8")
+    text = (ROOT / "skills" / "epic-delivery" / "references" / "stage-loop.md").read_text(
+        encoding="utf-8"
+    )
     prepare = _section(text, "1. **Prepare.**", "\n2. **")
     assert "check-setup" in prepare, "Prepare does not name the setup check"
     assert "QUALITY_VERSION" in prepare, "Prepare does not name the pin that re-runs it"
@@ -100,4 +108,6 @@ def test_checker_reads_profile_lines():
     """conformance-and-drift D-7: the checker reads the lines of `check_profile.py` as evidence."""
     text = (ROOT / "skills" / "stage-check" / "SKILL.md").read_text(encoding="utf-8")
     check = _section(text, "## Check", "\n## ")
-    assert "scripts/quality/check_profile.py" in check, "the checker does not read the profile check"
+    assert "scripts/quality/check_profile.py" in check, (
+        "the checker does not read the profile check"
+    )

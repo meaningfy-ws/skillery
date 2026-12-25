@@ -4,6 +4,7 @@ Fixtures under tests/fixtures/session-retrospective/projects/ are hand-written a
 session with a Skill call and a failing `make validate`, plus one subagent (`agent-x`) with its meta file.
 The scripts are loaded by path, as tests/test_rulebook.py loads its script.
 """
+
 import contextlib
 import importlib.util
 import io
@@ -55,13 +56,22 @@ def test_parse_stream_counts_a_response_once_and_times_the_command():
     st, events = digest_mod.parse_stream(PROJECTS / "-home-u-work-repos-demo/sess-1.jsonl", "s")
     assert st["calls"] == 2 and st["first_ctx"] == 120
     bash = [e for e in events if e["kind"] == "bash"][0]
-    assert (bash["name"], bash["dur_s"], bash["err"], bash["epic"]) == ("make validate", 40.0, True, "demo-epic")
+    assert (bash["name"], bash["dur_s"], bash["err"], bash["epic"]) == (
+        "make validate",
+        40.0,
+        True,
+        "demo-epic",
+    )
     assert digest_mod.repo_of(st["cwd"], "") == "demo"
 
 
 def test_digest_then_report_writes_the_three_outputs(digest_dir):
     sessions = [json.loads(line) for line in (digest_dir / "sessions.jsonl").open()]
-    assert len(sessions) == 1 and sessions[0]["repo"] == "demo" and sessions[0]["subagents"]["count"] == 1
+    assert (
+        len(sessions) == 1
+        and sessions[0]["repo"] == "demo"
+        and sessions[0]["subagents"]["count"] == 1
+    )
     report_mod.main(digest_dir)
     for name in ("epics.tsv", "phases.tsv", "rounds.tsv", "signals.txt"):
         assert (digest_dir / name).is_file()
@@ -105,15 +115,35 @@ def _write_session(root, records, name="s1", agents=None):
         sub = folder / name / "subagents"
         sub.mkdir(parents=True, exist_ok=True)
         (sub / f"agent-{agent}.jsonl").write_text(_jsonl(recs))
-        (sub / f"agent-{agent}.meta.json").write_text(json.dumps({"agentType": "implementer", "description": "d", "spawnDepth": 1}))
+        (sub / f"agent-{agent}.meta.json").write_text(
+            json.dumps({"agentType": "implementer", "description": "d", "spawnDepth": 1})
+        )
     return root / "projects"
 
 
-USER = {"type": "user", "timestamp": "2026-11-01T10:00:00Z", "cwd": "/x/demo", "message": {"content": "hello"}}
+USER = {
+    "type": "user",
+    "timestamp": "2026-11-01T10:00:00Z",
+    "cwd": "/x/demo",
+    "message": {"content": "hello"},
+}
 USAGE = {"input_tokens": 1, "output_tokens": 1}
-ASSISTANT = {"type": "assistant", "timestamp": "2026-11-01T10:00:05Z",
-             "message": {"id": "m1", "model": "m", "usage": USAGE, "content": [{"type": "text", "text": "hi"}]}}
-COST = {"type": "cost-state", "startTime": "s0", "totalCostUSD": 1.0, "timestamp": "2026-11-01T10:00:09Z"}
+ASSISTANT = {
+    "type": "assistant",
+    "timestamp": "2026-11-01T10:00:05Z",
+    "message": {
+        "id": "m1",
+        "model": "m",
+        "usage": USAGE,
+        "content": [{"type": "text", "text": "hi"}],
+    },
+}
+COST = {
+    "type": "cost-state",
+    "startTime": "s0",
+    "totalCostUSD": 1.0,
+    "timestamp": "2026-11-01T10:00:09Z",
+}
 
 
 def _run(root, tmp_path):
@@ -122,7 +152,9 @@ def _run(root, tmp_path):
 
 def test_two_percent_unknown_records_warn_with_counts_and_types(tmp_path, capsys):
     filler = [{"type": "mode"}] * 95
-    root = _write_session(tmp_path, [USER, ASSISTANT, COST, *filler, {"type": "mystery"}, "{not json"])
+    root = _write_session(
+        tmp_path, [USER, ASSISTANT, COST, *filler, {"type": "mystery"}, "{not json"]
+    )
     _run(root, tmp_path)
     err = capsys.readouterr().err
     assert "warning: unknown records 2 of 100 lines (2.0%, threshold 1%): " in err
@@ -168,7 +200,10 @@ def test_output_inside_a_git_tree_is_refused_and_nothing_is_written(tmp_path, ca
     with pytest.raises(SystemExit) as exc:
         digest_mod.main(_args(root, "--out", str(repo / "deep/out")))
     assert exc.value.code == 2
-    assert f"output folder is inside a git working tree: {repo.resolve()}; pass --out outside it" in capsys.readouterr().err
+    assert (
+        f"output folder is inside a git working tree: {repo.resolve()}; pass --out outside it"
+        in capsys.readouterr().err
+    )
     assert not (repo / "deep").exists()
 
 
@@ -206,7 +241,12 @@ def test_the_default_output_is_under_the_home_cache(tmp_path, monkeypatch):
     root = _write_session(tmp_path / "t", [USER, ASSISTANT, COST])
     monkeypatch.setenv("HOME", str(tmp_path / "home"))
     digest_mod.main(_args(root))
-    assert (tmp_path / "home/.cache/session-retrospective" / time.strftime("%Y-%m-%d") / "sessions.jsonl").is_file()
+    assert (
+        tmp_path
+        / "home/.cache/session-retrospective"
+        / time.strftime("%Y-%m-%d")
+        / "sessions.jsonl"
+    ).is_file()
 
 
 def test_an_output_folder_outside_any_tree_is_written(tmp_path):
@@ -263,8 +303,11 @@ def _t(n):
 
 def _a(n, *blocks):
     """An assistant record at second n holding the given content blocks."""
-    return {"type": "assistant", "timestamp": _t(n),
-            "message": {"id": f"m{n}", "model": "m", "usage": USAGE, "content": list(blocks)}}
+    return {
+        "type": "assistant",
+        "timestamp": _t(n),
+        "message": {"id": f"m{n}", "model": "m", "usage": USAGE, "content": list(blocks)},
+    }
 
 
 def _text(s):
@@ -276,7 +319,11 @@ def _tool(i, name, **inp):
 
 
 def _done(n, i):
-    return {"type": "user", "timestamp": _t(n), "message": {"content": [{"type": "tool_result", "tool_use_id": i}]}}
+    return {
+        "type": "user",
+        "timestamp": _t(n),
+        "message": {"content": [{"type": "tool_result", "tool_use_id": i}]},
+    }
 
 
 def _brief(n):
@@ -300,21 +347,27 @@ def test_the_shared_mark_lines_fixture(case):
 
 
 def test_a_session_with_marks_has_no_guessed_row(tmp_path):
-    phases, _, signals, events = _review(tmp_path, [_a(1, _text(MARK_X2)), _a(3, _text("work")), _a(5, _text("more"))])
+    phases, _, signals, events = _review(
+        tmp_path, [_a(1, _text(MARK_X2)), _a(3, _text("work")), _a(5, _text("more"))]
+    )
     assert [e["name"] for e in events if e["kind"] == "mark"] == ["x"]
     assert [(p[1], p[2], p[3]) for p in phases] == [("x", "deliver", "2")]
     assert "guessed share of cost: 0%" in signals
 
 
 def test_a_late_mark_leaves_the_earlier_events_guessed(tmp_path):
-    phases, _, signals, _ = _review(tmp_path, [_a(1, _text("early")), _a(3, _text(MARK_X2)), _a(5, _text("late"))])
+    phases, _, signals, _ = _review(
+        tmp_path, [_a(1, _text("early")), _a(3, _text(MARK_X2)), _a(5, _text("late"))]
+    )
     by_phase = {p[2]: p[3] for p in phases}
     assert by_phase == {"guessed:unmarked": "-", "deliver": "2"}
     assert "guessed share of cost: 33%" in signals
 
 
 def test_a_malformed_mark_is_counted_and_ignored(tmp_path):
-    phases, _, signals, events = _review(tmp_path, [_a(1, _text("mark: change=x phase=ship stage=2"))])
+    phases, _, signals, events = _review(
+        tmp_path, [_a(1, _text("mark: change=x phase=ship stage=2"))]
+    )
     assert [e["kind"] for e in events if e["kind"].startswith("mark")] == ["mark-bad"]
     assert [p[2] for p in phases] == ["guessed:unmarked"]
     assert "malformed mark lines: 1" in signals
@@ -333,7 +386,11 @@ def test_a_tilde_fence_hides_a_mark_and_a_backtick_line_inside_it_does_not_close
 
 
 def test_a_subagent_keeps_the_epic_phase_and_stage_of_its_spawn(tmp_path):
-    lead = [_a(1, _text(MARK_X2)), _a(5, _text("mark: change=y phase=deliver stage=3")), _a(9, _text("end"))]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(5, _text("mark: change=y phase=deliver stage=3")),
+        _a(9, _text("end")),
+    ]
     sub = [_brief(2), _a(3, _text("a")), _a(7, _text("b"))]
     phases, _, _, _ = _review(tmp_path, lead, agents={"w": sub})
     assert ("x", "deliver/build", "2") in {(p[1], p[2], p[3]) for p in phases}
@@ -341,18 +398,36 @@ def test_a_subagent_keeps_the_epic_phase_and_stage_of_its_spawn(tmp_path):
 
 
 def test_an_archive_skill_after_a_deliver_mark_is_guessed_from_there(tmp_path):
-    after = {"type": "user", "timestamp": _t(5), "message": {"content": "see openspec/changes/next-one/tasks.md"}}
-    lead = [_a(1, _text("mark: change=x phase=deliver stage=3")), _a(3, _tool("k", "Skill", skill="spec-stewardship")),
-            _done(4, "k"), after, _a(6, _text("archiving"))]
+    after = {
+        "type": "user",
+        "timestamp": _t(5),
+        "message": {"content": "see openspec/changes/next-one/tasks.md"},
+    }
+    lead = [
+        _a(1, _text("mark: change=x phase=deliver stage=3")),
+        _a(3, _tool("k", "Skill", skill="spec-stewardship")),
+        _done(4, "k"),
+        after,
+        _a(6, _text("archiving")),
+    ]
     phases, _, _, _ = _review(tmp_path, lead)
     # F3: after the span ends the epic falls back to the path guess, not the archived change
-    assert {(p[1], p[2], p[3]) for p in phases} == {("x", "deliver", "3"), ("next-one", "guessed:archive", "-")}
+    assert {(p[1], p[2], p[3]) for p in phases} == {
+        ("x", "deliver", "3"),
+        ("next-one", "guessed:archive", "-"),
+    }
 
 
 def test_a_commit_skill_keeps_the_mark_and_a_release_skill_ends_it(tmp_path):
-    lead = [_a(1, _text("mark: change=x phase=deliver stage=3")), _a(3, _tool("k", "Skill", skill="meaningfy-core:meaningfy-git-workflow")),
-            _done(4, "k"), _a(6, _text("committed")), _a(8, _tool("r", "Skill", skill="meaningfy-building:meaningfy-release")),
-            _done(9, "r"), _a(11, _text("released"))]
+    lead = [
+        _a(1, _text("mark: change=x phase=deliver stage=3")),
+        _a(3, _tool("k", "Skill", skill="meaningfy-core:meaningfy-git-workflow")),
+        _done(4, "k"),
+        _a(6, _text("committed")),
+        _a(8, _tool("r", "Skill", skill="meaningfy-building:meaningfy-release")),
+        _done(9, "r"),
+        _a(11, _text("released")),
+    ]
     phases, _, _, _ = _review(tmp_path, lead)
     assert {(p[2], p[3]) for p in phases} == {("deliver", "3"), ("guessed:release", "-")}
     lead = lead[:4]
@@ -367,7 +442,11 @@ def test_a_session_with_no_mark_files_its_events_as_guessed(digest_dir):
 
 
 def test_worker_line_and_lead_line_in_a_body_file_make_one_round(tmp_path):
-    lead = [_a(1, _text(MARK_X2)), _a(5, _tool("w", "Write", file_path="/b.md", content=f"body\n{LEAD_LINE}\n")), _done(6, "w")]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(5, _tool("w", "Write", file_path="/b.md", content=f"body\n{LEAD_LINE}\n")),
+        _done(6, "w"),
+    ]
     sub = [_brief(2), _a(3, _text(f"findings:\n{WORKER_LINE}"))]
     _, rounds, signals, _ = _review(tmp_path, lead, agents={"r": sub})
     assert rounds == [["demo", "x", "s1", "2", "reviewer", "L1+L2", "1", "3", "1", "-"]]
@@ -381,7 +460,11 @@ def test_a_lead_quoting_an_unaccepted_line_adds_no_round(tmp_path):
 
 
 def test_a_re_review_is_a_second_round(tmp_path):
-    lead = [_a(1, _text(MARK_X2)), _a(5, _text(LEAD_LINE)), _a(9, _text(LEAD_LINE.replace("accepted=1", "accepted=0")))]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(5, _text(LEAD_LINE)),
+        _a(9, _text(LEAD_LINE.replace("accepted=1", "accepted=0"))),
+    ]
     sub = [_brief(2), _a(3, _text(WORKER_LINE)), _a(7, _text(WORKER_LINE))]
     _, rounds, _, _ = _review(tmp_path, lead, agents={"r": sub})
     assert [(r[6], r[8]) for r in rounds] == [("1", "1"), ("2", "0")]
@@ -389,8 +472,13 @@ def test_a_re_review_is_a_second_round(tmp_path):
 
 def test_a_lead_line_with_no_worker_line_is_one_round_and_a_repeat_adds_none(tmp_path):
     body = f"gh pr create --title t --body \"$(cat <<'EOF'\nsummary\n- {LEAD_LINE}\nEOF\n)\""
-    lead = [_a(1, _text(MARK_X2)), _a(3, _tool("p", "Bash", command=body)), _done(4, "p"),
-            _a(5, _tool("q", "Bash", command=body.replace("create", "edit"))), _done(6, "q")]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(3, _tool("p", "Bash", command=body)),
+        _done(4, "p"),
+        _a(5, _tool("q", "Bash", command=body.replace("create", "edit"))),
+        _done(6, "q"),
+    ]
     _, rounds, _, _ = _review(tmp_path, lead)
     assert [(r[4], r[6], r[8]) for r in rounds] == [("reviewer", "1", "1")]
 
@@ -399,7 +487,12 @@ def test_an_edited_pr_body_repeating_an_earlier_round_does_not_fill_a_later_one(
     w3, w1 = WORKER_LINE, WORKER_LINE.replace("findings=3", "findings=1")
     l3, l1 = LEAD_LINE, LEAD_LINE.replace("findings=3 accepted=1", "findings=1 accepted=0")
     body = f"gh pr edit 7 --body \"$(cat <<'EOF'\n- {l3}\n- {l1}\nEOF\n)\""
-    lead = [_a(1, _text(MARK_X2)), _a(5, _text(l3)), _a(9, _tool("p", "Bash", command=body)), _done(10, "p")]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(5, _text(l3)),
+        _a(9, _tool("p", "Bash", command=body)),
+        _done(10, "p"),
+    ]
     sub = [_brief(2), _a(3, _text(w3)), _a(7, _text(w1))]
     _, rounds, _, _ = _review(tmp_path, lead, agents={"r": sub})
     assert [(r[6], r[7], r[8]) for r in rounds] == [("1", "3", "1"), ("2", "1", "0")]
@@ -414,22 +507,38 @@ def test_a_quoted_lead_line_in_a_pr_body_keeps_its_count(tmp_path):
 
 # --- stage-1 review fixes: malformed records ------------------------------------------------------
 
-@pytest.mark.parametrize("bad", [
-    {**ASSISTANT, "message": "x"},
-    {**USER, "message": {"content": 5}},
-    {**ASSISTANT, "message": {"id": "m9", "usage": USAGE, "content": ["str", {"type": "text", "text": "ok"}]}},
-    {**ASSISTANT, "timestamp": None},
-    {**ASSISTANT, "message": {"id": "m9", "usage": "x", "content": []}},
-], ids=["message", "content", "block", "no-timestamp", "usage"])
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        {**ASSISTANT, "message": "x"},
+        {**USER, "message": {"content": 5}},
+        {
+            **ASSISTANT,
+            "message": {
+                "id": "m9",
+                "usage": USAGE,
+                "content": ["str", {"type": "text", "text": "ok"}],
+            },
+        },
+        {**ASSISTANT, "timestamp": None},
+        {**ASSISTANT, "message": {"id": "m9", "usage": "x", "content": []}},
+    ],
+    ids=["message", "content", "block", "no-timestamp", "usage"],
+)
 def test_a_wrong_shape_record_is_counted_malformed_and_skipped(tmp_path, bad):
     path = tmp_path / "s.jsonl"
     path.write_text(_jsonl([USER, bad, ASSISTANT]))
     st, _ = digest_mod.parse_stream(path, "s")
-    assert st["unknown"]["(malformed)"] == 1  # a bad block drops the block only, the other kinds the whole record
+    assert (
+        st["unknown"]["(malformed)"] == 1
+    )  # a bad block drops the block only, the other kinds the whole record
 
 
 def test_a_corrupt_agent_meta_is_counted_malformed(tmp_path, capsys):
-    root = _write_session(tmp_path, [USER, ASSISTANT, COST], agents={"a": [_brief(2), _a(3, _text("x"))]})
+    root = _write_session(
+        tmp_path, [USER, ASSISTANT, COST], agents={"a": [_brief(2), _a(3, _text("x"))]}
+    )
     (tmp_path / "projects/-x/s1/subagents/agent-a.meta.json").write_text("{not json")
     assert _run(root, tmp_path) == 1
     assert "(malformed)=1" in capsys.readouterr().err
@@ -451,13 +560,24 @@ def test_report_exits_2_naming_the_missing_file(digest_dir, tmp_path, capsys, mi
 
 
 # agent_audit listing (agent-runtime task 2.2): synthetic listing records, built in tmp_path (DEC-7).
-LISTING = "\n".join(["TRIGGER: header line, not a skill", "- plain-one", "- ns:plain-two",
-                     "- mine:with-desc: Does a thing: with a colon", "- other:also-desc: Another", "- bare"])
+LISTING = "\n".join(
+    [
+        "TRIGGER: header line, not a skill",
+        "- plain-one",
+        "- ns:plain-two",
+        "- mine:with-desc: Does a thing: with a colon",
+        "- other:also-desc: Another",
+        "- bare",
+    ]
+)
 
 
 def _listing_rec(content, ts="2026-12-01T10:00:00Z", initial=True):
-    return {"type": "attachment", "timestamp": ts,
-            "attachment": {"type": "skill_listing", "content": content, "isInitial": initial}}
+    return {
+        "type": "attachment",
+        "timestamp": ts,
+        "attachment": {"type": "skill_listing", "content": content, "isInitial": initial},
+    }
 
 
 def _session(root, sid, records, mtime, sub=False, project="-p"):
@@ -468,7 +588,11 @@ def _session(root, sid, records, mtime, sub=False, project="-p"):
     return path
 
 
-ASSISTANT_REC = {"type": "assistant", "timestamp": "2026-12-01T10:00:01Z", "message": {"model": "m-1", "content": []}}
+ASSISTANT_REC = {
+    "type": "assistant",
+    "timestamp": "2026-12-01T10:00:01Z",
+    "message": {"model": "m-1", "content": []},
+}
 
 
 def test_parse_listing_splits_described_and_name_only():
@@ -504,13 +628,17 @@ def test_listing_exits_1_without_a_transcript_or_a_listing(tmp_path, capsys):
 
 
 # agent_audit agents (agent-runtime task 4.4): a made tree of one main session and its subagents (DEC-7).
-INV = {"bundles": ["meaningfy-building"], "roles": {
-    "builder": {"model": "sonnet", "agents": ["implementer"], "played_by": []},
-    "fixer": {"model": "sonnet", "agents": [], "played_by": ["implementer"]},
-    "checker": {"model": "sonnet", "agents": ["checker"], "played_by": []},
-    "attack": {"model": "opus", "agents": [], "played_by": ["general-purpose"]},
-    "general": {"model": None, "agents": ["general-purpose"], "played_by": []},
-    "explorer": {"model": "haiku", "agents": ["Explore"], "played_by": []}}}
+INV = {
+    "bundles": ["meaningfy-building"],
+    "roles": {
+        "builder": {"model": "sonnet", "agents": ["implementer"], "played_by": []},
+        "fixer": {"model": "sonnet", "agents": [], "played_by": ["implementer"]},
+        "checker": {"model": "sonnet", "agents": ["checker"], "played_by": []},
+        "attack": {"model": "opus", "agents": [], "played_by": ["general-purpose"]},
+        "general": {"model": None, "agents": ["general-purpose"], "played_by": []},
+        "explorer": {"model": "haiku", "agents": ["Explore"], "played_by": []},
+    },
+}
 OPUS, SONNET, HAIKU = "claude-opus-4-7", "claude-sonnet-4-6", "claude-haiku-4-5"
 SECRET = "SECRET-PROMPT-TEXT"
 
@@ -520,21 +648,29 @@ def _call(name, **inp):
 
 
 def _warn(rule):
-    return {"type": "hook_additional_context", "hookEvent": "PreToolUse", "content": [f"x {SECRET} [role-rule: {rule}]"]}
+    return {
+        "type": "hook_additional_context",
+        "hookEvent": "PreToolUse",
+        "content": [f"x {SECRET} [role-rule: {rule}]"],
+    }
 
 
 def _start(text):
     return {"type": "hook_additional_context", "hookEvent": "SubagentStart", "content": [text]}
 
 
-def _sub(root, sid, aid, atype, model, brief, calls=(), hooks=(), meta_model="inherit", project="-p"):
+def _sub(
+    root, sid, aid, atype, model, brief, calls=(), hooks=(), meta_model="inherit", project="-p"
+):
     d = root / project / sid / "subagents"
     d.mkdir(parents=True, exist_ok=True)
     recs = [{"type": "user", "message": {"role": "user", "content": brief}}]
     recs += [{"type": "attachment", "attachment": h} for h in hooks]
     recs.append({"type": "assistant", "message": {"model": model, "content": list(calls)}})
     (d / f"agent-{aid}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
-    (d / f"agent-{aid}.meta.json").write_text(json.dumps({"agentType": atype, "model": meta_model, "description": aid}))
+    (d / f"agent-{aid}.meta.json").write_text(
+        json.dumps({"agentType": atype, "model": meta_model, "description": aid})
+    )
 
 
 @pytest.fixture
@@ -543,13 +679,37 @@ def tree(tmp_path):
     main = [{"type": "weird", "x": 1}, {"type": "attachment", "attachment": _warn("spawn-model")}]
     _session(root, "s1", main, time.time())
     bash = lambda c, **k: _call("Bash", command=c, **k)
-    _sub(root, "s1", "a1", "meaningfy-building:implementer", SONNET, f"Goal {SECRET}", hooks=[_start("Rules (rules-first): coding")],
-         calls=[bash("sed -i s/a/b/ f"), bash("ls 2>&1"), bash("echo x > /dev/null"), bash("echo x > out.txt"),
-                bash("make", dangerouslyDisableSandbox=True), _call("Edit", file_path="f"), _call("Write", file_path="g"),
-                _call("mcp__serena__replace_symbol_body"), _call("mcp__serena__find_symbol")])
+    _sub(
+        root,
+        "s1",
+        "a1",
+        "meaningfy-building:implementer",
+        SONNET,
+        f"Goal {SECRET}",
+        hooks=[_start("Rules (rules-first): coding")],
+        calls=[
+            bash("sed -i s/a/b/ f"),
+            bash("ls 2>&1"),
+            bash("echo x > /dev/null"),
+            bash("echo x > out.txt"),
+            bash("make", dangerouslyDisableSandbox=True),
+            _call("Edit", file_path="f"),
+            _call("Write", file_path="g"),
+            _call("mcp__serena__replace_symbol_body"),
+            _call("mcp__serena__find_symbol"),
+        ],
+    )
     _sub(root, "s1", "a2", "meaningfy-building:implementer", SONNET, "Goal\n## Rules\n- one")
-    _sub(root, "s1", "a3", "meaningfy-building:implementer", SONNET, "Goal", hooks=[_warn("sandbox-bypass")],
-         calls=[bash("ls | tee log.txt"), bash("echo hi >> /dev/null")])
+    _sub(
+        root,
+        "s1",
+        "a3",
+        "meaningfy-building:implementer",
+        SONNET,
+        "Goal",
+        hooks=[_warn("sandbox-bypass")],
+        calls=[bash("ls | tee log.txt"), bash("echo hi >> /dev/null")],
+    )
     _sub(root, "s1", "c1", "meaningfy-building:checker", OPUS, "check")
     _sub(root, "s1", "g1", "general-purpose", OPUS, "role: attack\nGo", meta_model=OPUS)
     _sub(root, "s1", "g2", "general-purpose", OPUS, "Go")
@@ -563,7 +723,9 @@ def tree(tmp_path):
 
 def _agents(root, inv=None, *extra):
     out, err = io.StringIO(), io.StringIO()
-    argv = ["agents", "--root", str(root), "--json", *extra] + (["--inventory", str(inv)] if inv else [])
+    argv = ["agents", "--root", str(root), "--json", *extra] + (
+        ["--inventory", str(inv)] if inv else []
+    )
     with contextlib.redirect_stdout(out), contextlib.redirect_stderr(err):
         code = audit_mod.main(argv)
     return code, out.getvalue(), err.getvalue()
@@ -580,9 +742,15 @@ def test_agents_counts_every_column_per_agent_type(tree):
     assert imp["rules"] == {"start": 1, "brief": 1, "none": 1}
     assert imp["warnings"] == {"sandbox-bypass": 1}
     assert data["rows"]["lead"]["warnings"] == {"spawn-model": 1}
-    assert data["rows"]["general-purpose"]["runs"] == 3 and data["rows"]["general-purpose"]["models"] == {OPUS: 2, SONNET: 1}
+    assert data["rows"]["general-purpose"]["runs"] == 3 and data["rows"]["general-purpose"][
+        "models"
+    ] == {OPUS: 2, SONNET: 1}
     assert data["rows"]["other:code-reviewer"]["runs"] == 1
-    assert data["total"]["runs"] == 9 and data["total"]["rules"] == {"start": 1, "brief": 1, "none": 7}
+    assert data["total"]["runs"] == 9 and data["total"]["rules"] == {
+        "start": 1,
+        "brief": 1,
+        "none": 7,
+    }
     assert "weird=1" in err
 
 
@@ -592,15 +760,24 @@ def test_agents_names_each_opus_run_outside_its_role(tree):
     assert data["rows"]["checker"]["opus_outside"] == 1
     assert data["rows"]["general-purpose"]["opus_outside"] == 1
     assert data["rows"]["implementer"]["opus_outside"] == 0
-    assert {(r["agent"], r["id"]) for r in data["opus_outside"]} == {("checker", "c1"), ("general-purpose", "g2")}
+    assert {(r["agent"], r["id"]) for r in data["opus_outside"]} == {
+        ("checker", "c1"),
+        ("general-purpose", "g2"),
+    }
     assert data["total"]["opus_outside"] == 2
 
 
 def test_agents_without_an_inventory_prints_n_a_and_the_reason(tree, capsys):
     root, inv = tree
     data = json.loads(_agents(root)[1])
-    assert data["rows"]["meaningfy-building:checker"]["opus_outside"] == "n/a" and "no --inventory" in data["opus_note"]
-    assert audit_mod.main(["agents", "--root", str(root), "--inventory", str(root / "missing.json")]) == 0
+    assert (
+        data["rows"]["meaningfy-building:checker"]["opus_outside"] == "n/a"
+        and "no --inventory" in data["opus_note"]
+    )
+    assert (
+        audit_mod.main(["agents", "--root", str(root), "--inventory", str(root / "missing.json")])
+        == 0
+    )
     out = capsys.readouterr().out
     assert "n/a" in out and "missing.json" in out
 
@@ -618,7 +795,15 @@ def test_agents_last_line_for_one_warning_in_forty_spawns(tmp_path):
     root = tmp_path / "projects"
     _session(root, "s1", [], time.time())
     for i in range(40):
-        _sub(root, "s1", f"x{i}", "Explore", HAIKU, "look", hooks=[_warn("spawn-model")] if i == 0 else [])
+        _sub(
+            root,
+            "s1",
+            f"x{i}",
+            "Explore",
+            HAIKU,
+            "look",
+            hooks=[_warn("spawn-model")] if i == 0 else [],
+        )
     data = json.loads(_agents(root)[1])
     assert data["line"] == "warnings 1 of 40 spawns (2.5 %)"
 
@@ -674,7 +859,11 @@ def _cost(tmp_path, records, agents=None, evidence=()):
     digest_mod.digest(root, out, 36500)
     report_mod.main(out, [str(p) for p in evidence])
     lines = (out / "review-cost.tsv").read_text().splitlines()
-    return [dict(zip(lines[0].split("\t"), l.split("\t"))) for l in lines[1:]], (out / "signals.txt").read_text(), out
+    return (
+        [dict(zip(lines[0].split("\t"), l.split("\t"))) for l in lines[1:]],
+        (out / "signals.txt").read_text(),
+        out,
+    )
 
 
 def _lens_run(lens_lines):
@@ -690,13 +879,19 @@ def test_result_re_reads_the_late_role():
 
 
 def test_a_grouped_run_with_a_line_per_lens_shares_its_tokens_and_cost(tmp_path):
-    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 2)), (_rv("design", "-"), _rv("design", 1))])
+    lead, agents = _lens_run(
+        [(_rv("correctness", "-"), _rv("correctness", 2)), (_rv("design", "-"), _rv("design", 1))]
+    )
     rows, _, _ = _cost(tmp_path, lead, agents)
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"correctness", "design"}
     assert [(by[l]["units"], by[l]["cost"], by[l]["runs"]) for l in by] == [("6", "2.00", "1")] * 2
     assert (by["correctness"]["accepted"], by["design"]["accepted"]) == ("2", "1")
-    assert by["correctness"]["epic"] == "x" and by["correctness"]["stage"] == "2" and by["correctness"]["role"] == "reviewer"
+    assert (
+        by["correctness"]["epic"] == "x"
+        and by["correctness"]["stage"] == "2"
+        and by["correctness"]["role"] == "reviewer"
+    )
 
 
 def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
@@ -705,7 +900,9 @@ def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"security", "correctness"}
     assert [(by[l]["units"], by[l]["cost"]) for l in by] == [("3", "1.67")] * 2
-    assert sum(int(r["findings"]) for r in rows) == 3 and sum(int(r["accepted"]) for r in rows) == 1  # counts are not doubled
+    assert (
+        sum(int(r["findings"]) for r in rows) == 3 and sum(int(r["accepted"]) for r in rows) == 1
+    )  # counts are not doubled
     assert "L1+L2" in (out / "rounds.tsv").read_text()  # rounds.tsv keeps the raw line
 
 
@@ -715,7 +912,9 @@ def test_the_three_old_design_lenses_are_one_row(tmp_path):
     assert [(r["lens"], r["runs"], r["units"]) for r in rows] == [("design", "1", "6")]
 
 
-@pytest.mark.parametrize("extra, critical, warnings", [("", "2", 0), (" critical=1", "1", 0), (" critical=3", "2", 1)])
+@pytest.mark.parametrize(
+    "extra, critical, warnings", [("", "2", 0), (" critical=1", "1", 0), (" critical=3", "2", 1)]
+)
 def test_critical_defaults_to_accepted_and_is_capped_at_it(tmp_path, extra, critical, warnings):
     rows, signals, _ = _cost(tmp_path, *_lens_run([(_rv("design", "-"), _rv("design", 2, extra))]))
     assert [(r["accepted"], r["critical"]) for r in rows] == [("2", critical)]
@@ -723,8 +922,12 @@ def test_critical_defaults_to_accepted_and_is_capped_at_it(tmp_path, extra, crit
 
 
 def test_the_risk_flag_follows_the_mark_in_force_for_the_round(tmp_path):
-    lead = [_a(1, _text(MARK_RISK)), _a(3, _text(_rv("design", 1))), _a(5, _text(MARK_X2)),
-            _a(7, _text(_rv("design", 1, stage=3)))]
+    lead = [
+        _a(1, _text(MARK_RISK)),
+        _a(3, _text(_rv("design", 1))),
+        _a(5, _text(MARK_X2)),
+        _a(7, _text(_rv("design", 1, stage=3))),
+    ]
     rows, _, _ = _cost(tmp_path, lead)
     assert {(r["stage"], r["risk"]) for r in rows} == {("2", "risk"), ("3", "-")}
 
@@ -742,9 +945,15 @@ def test_a_transcript_round_without_an_agent_keeps_its_row_and_warns(tmp_path):
 
 
 def test_two_late_lines_with_equal_counts_and_different_sources_are_two_rounds(tmp_path):
-    lead = [_a(1, _text(MARK_X2)), _a(3, _text(_late("checker", "design"))), _a(5, _text(_late("ci", "design")))]
+    lead = [
+        _a(1, _text(MARK_X2)),
+        _a(3, _text(_late("checker", "design"))),
+        _a(5, _text(_late("ci", "design"))),
+    ]
     rows, signals, out = _cost(tmp_path, lead)
-    assert [(r["role"], r["lens"], r["runs"], r["units"], r["critical"]) for r in rows] == [("late", "design", "2", "-", "2")]
+    assert [(r["role"], r["lens"], r["runs"], r["units"], r["critical"]) for r in rows] == [
+        ("late", "design", "2", "-", "2")
+    ]
     assert len((out / "rounds.tsv").read_text().splitlines()) == 3
     assert "warnings: 0" in signals  # a late line has no agent and needs none
 
@@ -753,11 +962,16 @@ def test_a_late_line_never_fills_a_worker_round(tmp_path):
     lead, agents = _lens_run([(_rv("design", "-"), _rv("design", 1))])
     lead.append(_a(20, _text(_late("ci", "design"))))
     rows, _, _ = _cost(tmp_path, lead, agents)
-    assert {(r["role"], r["runs"], r["accepted"]) for r in rows} == {("reviewer", "1", "1"), ("late", "1", "1")}
+    assert {(r["role"], r["runs"], r["accepted"]) for r in rows} == {
+        ("reviewer", "1", "1"),
+        ("late", "1", "1"),
+    }
 
 
 def test_recall_per_lens_and_a_recall_miss_for_a_covered_lens(tmp_path):
-    lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 3)), (_rv("design", "-"), _rv("design", 0))])
+    lead, agents = _lens_run(
+        [(_rv("correctness", "-"), _rv("correctness", 3)), (_rv("design", "-"), _rv("design", 0))]
+    )
     lead += [_a(20, _text(_late("ci", "correctness"))), _a(22, _text(_late("checker", "security")))]
     _, signals, _ = _cost(tmp_path, lead, agents)
     assert "RECALL MISS: x stage=2 lens=correctness source=ci" in signals
@@ -776,8 +990,12 @@ def test_a_late_critical_in_a_stage_with_no_review_is_a_skip_miss(tmp_path):
 
 
 def test_a_round_whose_lead_count_is_in_no_transcript_warns(tmp_path):
-    lead, agents = _lens_run([(_rv("correctness", "-"), "no line"), (_rv("design", "-"), _rv("design", 0))])
-    twin = _evidence(tmp_path, "x", f"{_rv('correctness', 2)}\n")  # dropped as a twin, so its count is not used
+    lead, agents = _lens_run(
+        [(_rv("correctness", "-"), "no line"), (_rv("design", "-"), _rv("design", 0))]
+    )
+    twin = _evidence(
+        tmp_path, "x", f"{_rv('correctness', 2)}\n"
+    )  # dropped as a twin, so its count is not used
     rows, signals, _ = _cost(tmp_path, lead, agents, [twin])
     assert {(r["lens"], r["accepted"]) for r in rows} == {("correctness", "0"), ("design", "0")}
     assert "NO COUNT: x stage=2 role=reviewer lens=correctness" in signals
@@ -798,12 +1016,24 @@ def test_a_run_with_units_and_no_recorded_cost_warns(tmp_path):
 
 def test_evidence_lines_count_without_a_twin_and_drop_with_one(tmp_path):
     lead, agents = _lens_run([(_rv("correctness", "-"), _rv("correctness", 1))])
-    twin = _evidence(tmp_path, "x", f"{_rv('correctness', 1)}\n```\n{_late('ci', 'design')}\n```\n{_late('ci', 'correctness')}\n")
-    arch = _evidence(tmp_path, "archive/2026-12-20-review-restructure", f"- {_late('after-merge', 'design', acc=2)}\n", "acceptance.md")
+    twin = _evidence(
+        tmp_path,
+        "x",
+        f"{_rv('correctness', 1)}\n```\n{_late('ci', 'design')}\n```\n{_late('ci', 'correctness')}\n",
+    )
+    arch = _evidence(
+        tmp_path,
+        "archive/2026-12-20-review-restructure",
+        f"- {_late('after-merge', 'design', acc=2)}\n",
+        "acceptance.md",
+    )
     rows, signals, out = _cost(tmp_path, lead, agents, [twin, arch])
     key = lambda r: (r["epic"], r["role"], r["lens"], r["runs"], r["critical"])
-    assert sorted(map(key, rows)) == [("review-restructure", "late", "design", "1", "2"), ("x", "late", "correctness", "1", "1"),
-                                      ("x", "reviewer", "correctness", "1", "1")]
+    assert sorted(map(key, rows)) == [
+        ("review-restructure", "late", "design", "1", "2"),
+        ("x", "late", "correctness", "1", "1"),
+        ("x", "reviewer", "correctness", "1", "1"),
+    ]
     assert "warnings: 0" in signals
     before = (out / "review-cost.tsv").read_text()
     report_mod.main(out, [str(twin), str(arch)])  # a second run counts nothing twice
@@ -837,9 +1067,25 @@ def test_the_command_line_takes_evidence_files(tmp_path):
 
 # --- delivery-telemetry task 1.1: the time table --------------------------------------------------
 
+
 def _ev(session, kind, agent="", repo="demo", dur=None, **extra):
-    return {"ts": _t(1), "session": session, "agent": agent, "kind": kind, "name": "", "text": "", "dur_s": dur, "err": False,
-            "epic": "", "repo": repo, "tin": 1, "cw": 0, "cr": 0, "out": 1, **extra}
+    return {
+        "ts": _t(1),
+        "session": session,
+        "agent": agent,
+        "kind": kind,
+        "name": "",
+        "text": "",
+        "dur_s": dur,
+        "err": False,
+        "epic": "",
+        "repo": repo,
+        "tin": 1,
+        "cw": 0,
+        "cr": 0,
+        "out": 1,
+        **extra,
+    }
 
 
 def _mark(session, change="x", **extra):
@@ -848,9 +1094,31 @@ def _mark(session, change="x", **extra):
 
 def _time(tmp_path, events, agents=()):
     """Report on a hand-made digest; returns (time.tsv rows as lists, the path of time.tsv)."""
-    sessions = [{"session": s, "repo": "demo", "cost_usd": 1.0, "main": {"first_ctx": 0}} for s in sorted({e["session"] for e in events})]
-    subs = [{"session": s, "agent": a, "type": t, "description": "", "prompt": "", "repo": "demo", "epic": "", "first_ctx": 0, "dur_s": 0,
-             "calls": 0, "in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "prompt_chars": 0, "report_chars": 0} for s, a, t in agents]
+    sessions = [
+        {"session": s, "repo": "demo", "cost_usd": 1.0, "main": {"first_ctx": 0}}
+        for s in sorted({e["session"] for e in events})
+    ]
+    subs = [
+        {
+            "session": s,
+            "agent": a,
+            "type": t,
+            "description": "",
+            "prompt": "",
+            "repo": "demo",
+            "epic": "",
+            "first_ctx": 0,
+            "dur_s": 0,
+            "calls": 0,
+            "in": 0,
+            "out": 0,
+            "cache_read": 0,
+            "cache_write": 0,
+            "prompt_chars": 0,
+            "report_chars": 0,
+        }
+        for s, a, t in agents
+    ]
     for name, records in (("sessions", sessions), ("agents", subs), ("events", events)):
         (tmp_path / f"{name}.jsonl").write_text(_jsonl(records) if records else "")
     report_mod.main(tmp_path)
@@ -860,35 +1128,79 @@ def _time(tmp_path, events, agents=()):
 
 
 def test_time_table_merges_one_epic(tmp_path):
-    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800),
-                               _mark("s2", "2026-12-24-x", repo="wt"), _ev("s2", "llm", repo="wt", dur=5400)])
+    rows, _ = _time(
+        tmp_path,
+        [
+            _mark("s1"),
+            _ev("s1", "llm", dur=1800),
+            _mark("s2", "2026-12-24-x", repo="wt"),
+            _ev("s2", "llm", repo="wt", dur=5400),
+        ],
+    )
     assert rows == [["x", "deliver", "2", "2.00", "0.00", "0.00", "0.00"]]
 
 
 def test_time_table_splits_by_kind(tmp_path):
-    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800), _ev("s1", "ask", dur=900), _ev("s1", "prompt", idle_s=7200),
-                               *[_ev("s1", kind, dur=900) for kind in ("bash", "tool", "file", "skill")]])
+    rows, _ = _time(
+        tmp_path,
+        [
+            _mark("s1"),
+            _ev("s1", "llm", dur=1800),
+            _ev("s1", "ask", dur=900),
+            _ev("s1", "prompt", idle_s=7200),
+            *[_ev("s1", kind, dur=900) for kind in ("bash", "tool", "file", "skill")],
+        ],
+    )
     assert rows == [["x", "deliver", "2", "0.50", "1.00", "0.25", "2.00"]]
 
 
 def test_time_table_gives_a_subagent_its_role(tmp_path):
-    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800), _ev("s1", "dispatch", dur=9000),
-                               _ev("s1", "llm", "w", dur=5400), _ev("s1", "bash", "w", dur=3600), _ev("s1", "bash", "unlisted", dur=3600)],
-                    agents=[("s1", "w", "implementer")])
-    assert rows == [["x", "deliver", "2", "0.50", "0.00", "0.00", "0.00"],
-                    ["x", "deliver/build", "2", "1.50", "1.00", "0.00", "0.00"],
-                    ["x", "deliver/other", "2", "0.00", "1.00", "0.00", "0.00"]]
+    rows, _ = _time(
+        tmp_path,
+        [
+            _mark("s1"),
+            _ev("s1", "llm", dur=1800),
+            _ev("s1", "dispatch", dur=9000),
+            _ev("s1", "llm", "w", dur=5400),
+            _ev("s1", "bash", "w", dur=3600),
+            _ev("s1", "bash", "unlisted", dur=3600),
+        ],
+        agents=[("s1", "w", "implementer")],
+    )
+    assert rows == [
+        ["x", "deliver", "2", "0.50", "0.00", "0.00", "0.00"],
+        ["x", "deliver/build", "2", "1.50", "1.00", "0.00", "0.00"],
+        ["x", "deliver/other", "2", "0.00", "1.00", "0.00", "0.00"],
+    ]
 
 
 def test_time_table_loses_no_second(tmp_path):
-    events = [_ev("s1", "llm", dur=1234.5), _ev("s1", "llm", dur=None), _ev("s1", "bash", dur=-50), _ev("s1", "prompt", idle_s=4321),
-              _ev("s1", "prompt"), _mark("s1"), _ev("s1", "llm", dur=777), _ev("s1", "file", dur=3333), _ev("s1", "ask", dur=2222),
-              _ev("s2", "tool", "w", dur=1111), _ev("s2", "compact"), _mark("s2", "a"), _ev("s2", "skill", dur=5555)]
+    events = [
+        _ev("s1", "llm", dur=1234.5),
+        _ev("s1", "llm", dur=None),
+        _ev("s1", "bash", dur=-50),
+        _ev("s1", "prompt", idle_s=4321),
+        _ev("s1", "prompt"),
+        _mark("s1"),
+        _ev("s1", "llm", dur=777),
+        _ev("s1", "file", dur=3333),
+        _ev("s1", "ask", dur=2222),
+        _ev("s2", "tool", "w", dur=1111),
+        _ev("s2", "compact"),
+        _mark("s2", "a"),
+        _ev("s2", "skill", dur=5555),
+    ]
     rows, path = _time(tmp_path, events)
-    assert [r[:3] for r in rows] == [["(no epic)", "guessed:unmarked", "-"], ["(no epic)", "guessed:unmarked/other", "-"],
-                                     ["a", "deliver", "2"], ["x", "deliver", "2"]]
+    assert [r[:3] for r in rows] == [
+        ["(no epic)", "guessed:unmarked", "-"],
+        ["(no epic)", "guessed:unmarked/other", "-"],
+        ["a", "deliver", "2"],
+        ["x", "deliver", "2"],
+    ]
     for column, seconds in zip((3, 4, 5, 6), (1234.5 + 777, 3333 + 1111 + 5555, 2222, 4321)):
-        assert sum(float(r[column]) for r in rows) * 3600 == pytest.approx(seconds, abs=18 * len(rows))
+        assert sum(float(r[column]) for r in rows) * 3600 == pytest.approx(
+            seconds, abs=18 * len(rows)
+        )
     before = path.read_bytes()
     report_mod.main(tmp_path)
     assert path.read_bytes() == before

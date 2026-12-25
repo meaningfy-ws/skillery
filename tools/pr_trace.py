@@ -3,6 +3,7 @@
 
 Body from $GITHUB_EVENT_PATH, paths from the test merge commit against its base parent; exit 1 on a miss.
 """
+
 from __future__ import annotations
 
 import json

@@ -3,6 +3,7 @@
 Quiet gates, the thin AGENTS template, code intelligence where the agents work, the bindings check.
 The probe at the end runs the real scaffold.sh into a temporary repository.
 """
+
 from __future__ import annotations
 
 import hashlib
@@ -62,7 +63,11 @@ def _make_target(text: str, name: str) -> str:
 def _addopts(text: str) -> list[str]:
     m = re.search(r"^addopts\s*=\s*\n((?:[ \t]+.*\n)+)", text, re.M)
     assert m, "no addopts block"
-    return [ln.strip() for ln in m.group(1).splitlines() if ln.strip() and not ln.strip().startswith("#")]
+    return [
+        ln.strip()
+        for ln in m.group(1).splitlines()
+        if ln.strip() and not ln.strip().startswith("#")
+    ]
 
 
 def test_pytest_ini_prints_a_result_not_a_log():
@@ -143,8 +148,13 @@ def test_ratchet_asset_has_the_per_module_section_and_no_pretty():
         assert phrase in comment, phrase
     assert "[mypy-orders.legacy.billing,orders.legacy.export]" in text
     assert "# Ratchet, issue #123 -- remove a module once clean; never add one." in text
-    for flag in ("disallow_untyped_defs", "disallow_incomplete_defs", "disallow_untyped_calls",
-                 "disallow_any_generics", "warn_return_any"):
+    for flag in (
+        "disallow_untyped_defs",
+        "disallow_incomplete_defs",
+        "disallow_untyped_calls",
+        "disallow_any_generics",
+        "warn_return_any",
+    ):
         assert f"{flag} = False" in text, flag
     assert "pretty" not in text and "strict" not in text.split("[mypy-", 1)[1]
 
@@ -200,7 +210,9 @@ def test_claude_template_has_no_gitnexus_block_and_says_why():
 
 def test_serena_template_lists_python_and_the_worktree_note():
     text = _text(SERENA)
-    doc = yaml.safe_load(text.replace("<<PROJECT_SLUG>>", "demo").replace("<<SERENA_EXTRA_SERVERS>>", ""))
+    doc = yaml.safe_load(
+        text.replace("<<PROJECT_SLUG>>", "demo").replace("<<SERENA_EXTRA_SERVERS>>", "")
+    )
     assert doc["language_servers"][0] == "python"
     assert doc["ls_workspace_folders"] == ["."]
     assert "worktree" in text and "its own Serena project" in text
@@ -213,7 +225,9 @@ def test_check_bindings_is_wired_into_the_quality_gate():
     assert "check-bindings" in quality
     target = _make_target(text, "check-bindings")
     assert "gitnexus:start" in target and "CLAUDE.md" in target and "exit 1" in target
-    assert ".PHONY" in text and "check-bindings" in re.search(r"^\.PHONY:.*check-bindings.*$", text, re.M).group(0)
+    assert ".PHONY" in text and "check-bindings" in re.search(
+        r"^\.PHONY:.*check-bindings.*$", text, re.M
+    ).group(0)
 
 
 def test_scaffold_writes_the_serena_project():
@@ -235,8 +249,12 @@ def _shared_scaffolds(request, tmp_path_factory):
 
 def _names_its_place(tree: Path) -> bool:
     place = str(tree)
-    return any(place in os.readlink(p) if p.is_symlink() else p.is_file() and place.encode() in p.read_bytes()
-               for p in tree.rglob("*"))
+    return any(
+        place in os.readlink(p)
+        if p.is_symlink()
+        else p.is_file() and place.encode() in p.read_bytes()
+        for p in tree.rglob("*")
+    )
 
 
 def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
@@ -250,15 +268,23 @@ def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
     """
     target = Path(argv[argv.index("--target") + 1])
     env = kwargs.get("env") or os.environ
-    if (_SHARED is None or argv[1] != str(SCAFFOLD) or "--dry-run" in argv or "ASSURANCE_TIERS" in env
-            or re.search(r"[^\w./-]", str(target)) or (target.exists() and any(target.iterdir()))):
+    if (
+        _SHARED is None
+        or argv[1] != str(SCAFFOLD)
+        or "--dry-run" in argv
+        or "ASSURANCE_TIERS" in env
+        or re.search(r"[^\w./-]", str(target))
+        or (target.exists() and any(target.iterdir()))
+    ):
         return subprocess.run(argv, **kwargs)
-    flags = json.dumps([
-        ["<target>" if arg == str(target) else arg for arg in argv],
-        sorted(item for item in env.items() if not item[0].startswith("PYTEST_")),
-        sorted((name, repr(value)) for name, value in kwargs.items() if name != "env"),
-        time.strftime("%Y-%m-%d"),  # the script writes the date
-    ])
+    flags = json.dumps(
+        [
+            ["<target>" if arg == str(target) else arg for arg in argv],
+            sorted(item for item in env.items() if not item[0].startswith("PYTEST_")),
+            sorted((name, repr(value)) for name, value in kwargs.items() if name != "env"),
+            time.strftime("%Y-%m-%d"),  # the script writes the date
+        ]
+    )
     slot = _SHARED / hashlib.sha256(flags.encode()).hexdigest()[:24]
     if not slot.exists():
         done = subprocess.run(argv, **kwargs)
@@ -266,9 +292,13 @@ def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
             part = slot.with_suffix(f".{os.getpid()}.part")
             shutil.rmtree(part, ignore_errors=True)
             shutil.copytree(target, part / "tree", symlinks=True)
-            (part / "said.json").write_text(json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8")
+            (part / "said.json").write_text(
+                json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8"
+            )
             try:
-                part.rename(slot)  # whole or absent; another worker may have kept the same scaffold first
+                part.rename(
+                    slot
+                )  # whole or absent; another worker may have kept the same scaffold first
             except OSError:
                 shutil.rmtree(part, ignore_errors=True)
         return done
@@ -277,31 +307,59 @@ def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
     mode = stat.S_IMODE(target.stat().st_mode)
     shutil.copytree(slot / "tree", target, symlinks=True, dirs_exist_ok=True)
     target.chmod(mode)  # the copy brings the first caller's folder mode
-    return subprocess.CompletedProcess(argv, 0, out.replace(made_in, str(target)), err.replace(made_in, str(target)))
+    return subprocess.CompletedProcess(
+        argv, 0, out.replace(made_in, str(target)), err.replace(made_in, str(target))
+    )
 
 
 def _scaffold(target: Path, *extra: str) -> None:
     _run_shared(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
-         "--no-lock", "--no-docs", "--no-infra", "--target", str(target), "--skip-existing", *extra],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Order Processing",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+            "--skip-existing",
+            *extra,
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
 
 
 needs_make = pytest.mark.skipif(
     shutil.which("bash") is None or shutil.which("make") is None, reason="bash and make required"
 )
-needs_bash = pytest.mark.skipif(shutil.which("bash") is None, reason="bash required to run scaffold.sh")
+needs_bash = pytest.mark.skipif(
+    shutil.which("bash") is None, reason="bash required to run scaffold.sh"
+)
 
-GITNEXUS_BLOCK = "\n<!-- gitnexus:start -->\n# GitNexus: Code Intelligence\nblock\n<!-- gitnexus:end -->\n"
+GITNEXUS_BLOCK = (
+    "\n<!-- gitnexus:start -->\n# GitNexus: Code Intelligence\nblock\n<!-- gitnexus:end -->\n"
+)
 
 
 @needs_bash
 @pytest.mark.parametrize("archetype", ["product", "library"])
 def test_queries_installed(tmp_path, archetype):
     _scaffold(tmp_path, "-a", archetype)
-    templates = {p.name: p.read_bytes() for p in (SKILL / "assets/templates/quality").glob("records-*.rq")}
-    installed = {p.name: p.read_bytes() for p in (tmp_path / "scripts/quality").glob("records-*.rq")}
+    templates = {
+        p.name: p.read_bytes() for p in (SKILL / "assets/templates/quality").glob("records-*.rq")
+    }
+    installed = {
+        p.name: p.read_bytes() for p in (tmp_path / "scripts/quality").glob("records-*.rq")
+    }
     assert len(templates) == 7
     assert installed == templates
 
@@ -357,7 +415,9 @@ def test_check_bindings_fails_when_agents_is_over_its_budget(tmp_path):
     agents.write_text(_text(agents) + "x" * budget, encoding="utf-8")
     bad = _bindings(tmp_path)
     assert bad.returncode != 0
-    assert "AGENTS.md" in bad.stdout + bad.stderr and f"budget of {budget}" in bad.stdout + bad.stderr
+    assert (
+        "AGENTS.md" in bad.stdout + bad.stderr and f"budget of {budget}" in bad.stdout + bad.stderr
+    )
 
 
 @needs_make
@@ -391,16 +451,38 @@ def test_reindex_prints_a_progress_line():
     assert "ICON_PROGRESS" in _make_target(_text(MAKEFILE), "reindex")
 
 
-def _run_scaffold(target: Path, *extra: str, script: Path = SCAFFOLD, name: str = "Order Processing"):
+def _run_scaffold(
+    target: Path, *extra: str, script: Path = SCAFFOLD, name: str = "Order Processing"
+):
     return _run_shared(
-        ["bash", str(script), "-p", "orders", "-n", name, "-a", "product",
-         "--no-lock", "--no-docs", "--no-infra", "--target", str(target), *extra],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(script),
+            "-p",
+            "orders",
+            "-n",
+            name,
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+            *extra,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
 
 
 def _snapshot(root: Path) -> dict[str, bytes]:
-    return {str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        str(p.relative_to(root)): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()
+    }
 
 
 @needs_bash
@@ -413,15 +495,21 @@ def test_same_flags_scaffold_once_and_each_target_gets_its_own_copy(tmp_path):
     (first / "AGENTS.md").write_text("# my own edit\n", encoding="utf-8")
     two = _run_scaffold(second, name="Shared Probe")
     assert (one.returncode, two.returncode) == (0, 0), one.stderr + two.stderr
-    assert _snapshot(second) == pristine, "the copy is the scaffold, without the first caller's edit"
+    assert _snapshot(second) == pristine, (
+        "the copy is the scaffold, without the first caller's edit"
+    )
     made = (first / "README.md").stat().st_mtime_ns
-    assert (second / "README.md").stat().st_mtime_ns == made, "the second target is a copy, not a second run"
+    assert (second / "README.md").stat().st_mtime_ns == made, (
+        "the second target is a copy, not a second run"
+    )
     assert two.stdout == one.stdout.replace(str(first), str(second)) and str(second) in two.stdout
     again = _run_scaffold(second, "--skip-existing", name="Shared Probe")
     assert "skip (exists): README.md" in again.stdout, "a filled target runs the script itself"
     spaced = tmp_path / "with space"
     assert _run_scaffold(spaced, name="Shared Probe").returncode == 0
-    assert (spaced / "README.md").stat().st_mtime_ns != made, "a path that needs quoting runs the script itself"
+    assert (spaced / "README.md").stat().st_mtime_ns != made, (
+        "a path that needs quoting runs the script itself"
+    )
 
 
 @needs_bash
@@ -478,15 +566,22 @@ def test_project_name_with_sed_metacharacters_renders_literally(tmp_path):
 def test_typescript_flag_and_frontend_folder_list_typescript_once(tmp_path):
     (tmp_path / "frontend").mkdir()
     assert _run_scaffold(tmp_path, "--skip-existing", "--typescript").returncode == 0
-    assert yaml.safe_load(_text(tmp_path / ".serena/project.yml"))["language_servers"] == ["python", "typescript"]
+    assert yaml.safe_load(_text(tmp_path / ".serena/project.yml"))["language_servers"] == [
+        "python",
+        "typescript",
+    ]
 
 
 @needs_bash
 def test_missing_template_fails_naming_the_template_and_leaves_no_temp_file(tmp_path):
     skill = tmp_path / "skill"
     shutil.copytree(SKILL, skill)
-    shutil.copytree(ROOT / "skills/assurance-profile", tmp_path / "assurance-profile")  # the registry sibling
-    shutil.copytree(ROOT / "skills/development-style", tmp_path / "development-style")  # the style data sibling
+    shutil.copytree(
+        ROOT / "skills/assurance-profile", tmp_path / "assurance-profile"
+    )  # the registry sibling
+    shutil.copytree(
+        ROOT / "skills/development-style", tmp_path / "development-style"
+    )  # the style data sibling
     (skill / "assets/templates/root/dot-serena-project.yml.tmpl").unlink()
     target = tmp_path / "out"
     done = _run_scaffold(target, "--skip-existing", script=skill / "scripts/scaffold.sh")
@@ -496,7 +591,9 @@ def test_missing_template_fails_naming_the_template_and_leaves_no_temp_file(tmp_
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash required to run scaffold.sh")
-@pytest.mark.parametrize("extra, servers", [((), ["python"]), (("--typescript",), ["python", "typescript"])])
+@pytest.mark.parametrize(
+    "extra, servers", [((), ["python"]), (("--typescript",), ["python", "typescript"])]
+)
 def test_scaffold_fills_the_serena_language_servers(tmp_path, extra, servers):
     _scaffold(tmp_path, *extra)
     doc = yaml.safe_load(_text(tmp_path / ".serena/project.yml"))
@@ -508,7 +605,10 @@ def test_scaffold_fills_the_serena_language_servers(tmp_path, extra, servers):
 def test_scaffold_detects_a_frontend_folder(tmp_path):
     (tmp_path / "frontend").mkdir()
     _scaffold(tmp_path)
-    assert yaml.safe_load(_text(tmp_path / ".serena/project.yml"))["language_servers"] == ["python", "typescript"]
+    assert yaml.safe_load(_text(tmp_path / ".serena/project.yml"))["language_servers"] == [
+        "python",
+        "typescript",
+    ]
 
 
 # ---- issue #197: CI is light, the local gate runs in parallel -------------------------------
@@ -519,9 +619,19 @@ CI_REFERENCE = SKILL / "references/ci-and-infra.md"
 
 # What CI must not run: the full toolchain, the test suite, any artefact build.
 HEAVY_CI_STEPS = (
-    "make install\n", "make test", "make build", "make typecheck", "make check-architecture",
-    "make check-semgrep", "make check-layout", "make check-makefile", "make clean-code",
-    "make ci-", "make check-all", "--all-groups", "pytest",
+    "make install\n",
+    "make test",
+    "make build",
+    "make typecheck",
+    "make check-architecture",
+    "make check-semgrep",
+    "make check-layout",
+    "make check-makefile",
+    "make clean-code",
+    "make ci-",
+    "make check-all",
+    "--all-groups",
+    "pytest",
 )
 
 
@@ -547,7 +657,9 @@ def test_ci_sets_up_node_before_the_spec_check(path):
         if step.get("run") == "make validate-spine":
             break
         before.append(step)
-    assert [x["with"]["node-version"] for x in before if "setup-node" in x.get("uses", "")] == ["22"]
+    assert [x["with"]["node-version"] for x in before if "setup-node" in x.get("uses", "")] == [
+        "22"
+    ]
 
 
 def test_code_ci_lints_and_installs_only_the_lint_group():
@@ -564,8 +676,12 @@ def test_ci_has_the_artefacts_job():
     assert job["if"] == "github.event_name == 'pull_request'"
     assert job["env"] == {"UV_NO_SYNC": "1", "BASE": "origin/${{ github.base_ref }}"}
     checkout, setup, install, run = job["steps"]
-    assert checkout["uses"].startswith("actions/checkout@") and checkout["with"] == {"fetch-depth": 0}
-    (lint_setup,) = [s for s in jobs["lint"]["steps"] if s.get("uses", "").startswith("astral-sh/setup-uv@")]
+    assert checkout["uses"].startswith("actions/checkout@") and checkout["with"] == {
+        "fetch-depth": 0
+    }
+    (lint_setup,) = [
+        s for s in jobs["lint"]["steps"] if s.get("uses", "").startswith("astral-sh/setup-uv@")
+    ]
     assert (setup["uses"], setup["with"]) == (lint_setup["uses"], lint_setup["with"])
     assert [install["run"], run["run"]] == ["make install-checks", "make check-artefacts"]
     header = " ".join(line.lstrip("# ") for line in text.split("\nname:", 1)[0].splitlines())
@@ -592,10 +708,15 @@ TIERS_TSV = ROOT / "skills/assurance-profile/assets/tiers.tsv"
 def _registry_lists(tier: str) -> tuple[list[str], list[str]]:
     """CHECKS and ADVISORY derived from tiers.tsv: the make rows at that tier, in row order."""
     col = {"script": 3, "standard": 4, "critical": 5}[tier]
-    rows = [r.split("\t") for r in TIERS_TSV.read_text(encoding="utf-8").splitlines()
-            if r.strip() and not r.startswith("#")]
-    return ([r[2] for r in rows if r[1] == "make" and r[col] == "enforced"],
-            [r[2] for r in rows if r[1] == "make" and r[col] == "advisory"])
+    rows = [
+        r.split("\t")
+        for r in TIERS_TSV.read_text(encoding="utf-8").splitlines()
+        if r.strip() and not r.startswith("#")
+    ]
+    return (
+        [r[2] for r in rows if r[1] == "make" and r[col] == "enforced"],
+        [r[2] for r in rows if r[1] == "make" and r[col] == "advisory"],
+    )
 
 
 def _list_of(makefile: str, name: str) -> list[str]:
@@ -615,7 +736,9 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     assert _list_of(rendered, "ADVISORY") == advisory
     assert advisory == ["check-port-contracts", "check-fit"]  # DEC-6, DEC-7: advisory at Standard
     critical = _registry_lists("critical")[0]
-    assert critical.index("check-port-contracts") == critical.index("check-architecture") + 1  # enforced after layers
+    assert (
+        critical.index("check-port-contracts") == critical.index("check-architecture") + 1
+    )  # enforced after layers
     for name in checks + advisory:
         _make_target(rendered, name)  # each stays a target of its own
 
@@ -624,8 +747,13 @@ def _stub_check_all(tmp_path: Path, checks: str, advisory: str) -> subprocess.Co
     _scaffold(tmp_path)
     (tmp_path / "stub.mk").write_text("ok:\n\t@true\nbad:\n\t@false\n", encoding="utf-8")
     env = {**os.environ, "MAKEFILES": "stub.mk"}
-    return subprocess.run(["make", "check-all", "JOBS=1", f"CHECKS={checks}", f"ADVISORY={advisory}"],
-                          cwd=tmp_path, capture_output=True, text=True, env=env)
+    return subprocess.run(
+        ["make", "check-all", "JOBS=1", f"CHECKS={checks}", f"ADVISORY={advisory}"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
 
 
 @needs_make
@@ -654,9 +782,13 @@ def test_scaffolded_check_all_lists_the_parallel_targets(tmp_path):
     # sub-make's output sync under some sandboxes, so the targets it names are listed by a plain
     # dry run of their own (same targets, no -O) instead of through check-all's sub-make.
     out = subprocess.run(["make", "-n", "check-all"], cwd=tmp_path, capture_output=True, text=True)
-    invocation = re.search(r"^make.* -k -O -j\d+ (lint typecheck check-architecture .+)$", out.stdout, re.M)
+    invocation = re.search(
+        r"^make.* -k -O -j\d+ (lint typecheck check-architecture .+)$", out.stdout, re.M
+    )
     assert invocation, out.stdout + out.stderr
-    listed = subprocess.run(["make", "-n", *invocation.group(1).split()], cwd=tmp_path, capture_output=True, text=True)
+    listed = subprocess.run(
+        ["make", "-n", *invocation.group(1).split()], cwd=tmp_path, capture_output=True, text=True
+    )
     assert listed.returncode == 0, listed.stderr
     for command in ("ruff check", "mypy", "lint-imports", "pytest", "openspec"):
         assert command in listed.stdout, command
@@ -666,8 +798,17 @@ def test_scaffolded_check_all_lists_the_parallel_targets(tmp_path):
 
 GITIGNORE = TPL / "root/dot-gitignore"
 LANES_FIXTURE = ROOT / "tests/fixtures/project-setup/lane-dry-runs.json"
-LANES = ("test", "test-unit", "test-feature", "test-e2e", "test-integration", "test-characterisation",
-         "test-fast", "profile-tests", "coverage-report")
+LANES = (
+    "test",
+    "test-unit",
+    "test-feature",
+    "test-e2e",
+    "test-integration",
+    "test-characterisation",
+    "test-fast",
+    "profile-tests",
+    "coverage-report",
+)
 # test-changed runs its recipe even under -n (it calls $(MAKE)); a stub uv makes it deterministic.
 CHANGED_CASES = {
     "test-changed:fallback": ("3", ""),
@@ -692,8 +833,9 @@ def _lane_outputs(repo: Path, stub_dir: Path) -> dict[str, str]:
     base_env["PATH"] = f"{stub_dir}{os.pathsep}{os.environ['PATH']}"
 
     def run(lane: str, **env: str) -> str:
-        out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True,
-                             env={**base_env, **env})
+        out = subprocess.run(
+            ["make", "-n", lane], cwd=repo, capture_output=True, text=True, env={**base_env, **env}
+        )
         return (out.stdout + out.stderr).replace(str(repo), "<REPO>")
 
     result = {lane: run(lane) for lane in LANES}
@@ -735,7 +877,8 @@ def test_every_lane_without_test_control_is_unchanged(tmp_path):
     stubs.mkdir()
     # $(PARALLEL) is empty, so a lane may gain a blank: compare with runs of blanks collapsed.
     assert {k: _collapse(v) for k, v in _lane_outputs(repo, stubs).items()} == {
-        k: _collapse(v) for k, v in recorded.items()}
+        k: _collapse(v) for k, v in recorded.items()
+    }
 
 
 QUEUE_TAG = "v0.41.0"  # newest rdf-persistence tag, read 2026-12-14 (RISK-6)
@@ -755,7 +898,9 @@ def _queued_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
 
 
 def _dry(repo: Path, env: dict[str, str], lane: str, **extra: str) -> str:
-    out = subprocess.run(["make", "-n", lane], cwd=repo, capture_output=True, text=True, env={**env, **extra})
+    out = subprocess.run(
+        ["make", "-n", lane], cwd=repo, capture_output=True, text=True, env={**env, **extra}
+    )
     return out.stdout + out.stderr
 
 
@@ -770,7 +915,10 @@ def test_a_project_opts_in_to_the_test_queue(tmp_path):
     assert "--testmon --testmon-forceselect" in _dry(repo, env, "test-changed")
     pyproject = _text(repo / "pyproject.toml")
     assert '"rdf-persistence-test-control==0.41.0"' in pyproject
-    assert f'rdf-persistence-test-control = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}", subdirectory = "test-control" }}' in pyproject
+    assert (
+        f'rdf-persistence-test-control = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}", subdirectory = "test-control" }}'
+        in pyproject
+    )
     assert f'rdf-persistence = {{ git = "{QUEUE_GIT}", tag = "{QUEUE_TAG}" }}' in pyproject
     assert "<<" not in pyproject
     assert "[tool.uv.sources]" in pyproject
@@ -784,7 +932,11 @@ def test_a_project_does_not_opt_in_to_the_test_queue(tmp_path):
     _scaffold(repo)
     assert not (repo / "test-control.mk").exists()
     pyproject = _text(repo / "pyproject.toml")
-    assert "rdf-persistence" not in pyproject and "tool.uv.sources" not in pyproject and "<<" not in pyproject
+    assert (
+        "rdf-persistence" not in pyproject
+        and "tool.uv.sources" not in pyproject
+        and "<<" not in pyproject
+    )
 
 
 LANE_CHECK = "tests/unit/test_lanes.py"
@@ -793,9 +945,22 @@ LANE_CHECK = "tests/unit/test_lanes.py"
 def _run_lane_check(repo: Path) -> subprocess.CompletedProcess:
     """The scaffolded check, run by skillery's own pytest (nothing is installed or synced)."""
     return subprocess.run(
-        [sys.executable, "-m", "pytest", str(repo / LANE_CHECK), "--rootdir", str(repo),
-         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider", "-rs"],
-        cwd=repo, capture_output=True, text=True,
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            str(repo / LANE_CHECK),
+            "--rootdir",
+            str(repo),
+            "-c",
+            str(repo / "pytest.ini"),
+            "-p",
+            "no:cacheprovider",
+            "-rs",
+        ],
+        cwd=repo,
+        capture_output=True,
+        text=True,
     )
 
 
@@ -815,15 +980,24 @@ def test_no_lane_check_without_the_test_queue(tmp_path):
 
 
 @needs_make
-@pytest.mark.parametrize("lane, recipe", [
-    ("test-serial-dist", '$(PYTEST) $(TEST_PATH) -n auto -m "unit and not quarantine"'),
-    ("test-quarantined", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"'),
-    ("test-or-unparenthesised", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit and not quarantine or feature"'),
-    ("test-or-no-parens", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature and not quarantine"'),
-    ("test-single-quoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m 'unit'"),
-    ("test-unquoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m unit"),
-    ("test-seed-extra", '$(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit"'),
-])
+@pytest.mark.parametrize(
+    "lane, recipe",
+    [
+        ("test-serial-dist", '$(PYTEST) $(TEST_PATH) -n auto -m "unit and not quarantine"'),
+        ("test-quarantined", '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit"'),
+        (
+            "test-or-unparenthesised",
+            '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit and not quarantine or feature"',
+        ),
+        (
+            "test-or-no-parens",
+            '$(PYTEST) $(TEST_PATH) $(PARALLEL) -m "unit or feature and not quarantine"',
+        ),
+        ("test-single-quoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m 'unit'"),
+        ("test-unquoted", "$(PYTEST) $(TEST_PATH) $(PARALLEL) -m unit"),
+        ("test-seed-extra", '$(SEED_RUN) pytest $(TEST_PATH) --testmon -m "unit"'),
+    ],
+)
 def test_the_lane_check_names_a_lane_added_without_its_rules(tmp_path, lane, recipe):
     repo, _ = _queued_repo(tmp_path)
     with (repo / "Makefile").open("a", encoding="utf-8") as makefile:
@@ -876,7 +1050,9 @@ def _property_repo(tmp_path: Path) -> tuple[Path, Path]:
     repo = tmp_path / "repo"
     _scaffold(repo)
     log = tmp_path / "examples.log"
-    (repo / "tests/unit/test_prop.py").write_text(PROPERTY_TEST.format(log=str(log)), encoding="utf-8")
+    (repo / "tests/unit/test_prop.py").write_text(
+        PROPERTY_TEST.format(log=str(log)), encoding="utf-8"
+    )
     return repo, log
 
 
@@ -884,9 +1060,22 @@ def _run_property(repo: Path, log: Path, *flags: str) -> list[str]:
     """Run the property test with skillery's pytest on the repository's config; return the examples."""
     log.unlink(missing_ok=True)
     done = subprocess.run(
-        [sys.executable, "-m", "pytest", str(repo / "tests/unit/test_prop.py"), "--rootdir", str(repo),
-         "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider", *flags],
-        cwd=repo, capture_output=True, text=True,
+        [
+            sys.executable,
+            "-m",
+            "pytest",
+            str(repo / "tests/unit/test_prop.py"),
+            "--rootdir",
+            str(repo),
+            "-c",
+            str(repo / "pytest.ini"),
+            "-p",
+            "no:cacheprovider",
+            *flags,
+        ],
+        cwd=repo,
+        capture_output=True,
+        text=True,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     return log.read_text(encoding="utf-8").splitlines()
@@ -910,8 +1099,13 @@ def test_the_tester_profile_tries_1000_examples(tmp_path):
 def test_make_test_runs_the_same_100_examples_twice(tmp_path):
     """P-2: the flag `make -n test` prints is `gate`, and two runs with it agree."""
     repo, log = _property_repo(tmp_path)
-    dry = subprocess.run(["make", "-n", "test"], cwd=repo, capture_output=True, text=True,
-                         env={k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}})
+    dry = subprocess.run(
+        ["make", "-n", "test"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env={k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}},
+    )
     flags = re.findall(r"--hypothesis-profile=\S+", dry.stdout)
     assert flags == ["--hypothesis-profile=gate"], dry.stdout + dry.stderr
     first = _run_property(repo, log, *flags)
@@ -934,15 +1128,33 @@ def test_a_pin_is_selected_by_its_own_lane_and_not_by_the_fast_lanes(tmp_path):
     repo = tmp_path / "repo"
     _scaffold(repo)
     (repo / "tests/characterisation").mkdir()
-    (repo / "tests/characterisation/test_pin.py").write_text("def test_pin():\n    pass\n", encoding="utf-8")
+    (repo / "tests/characterisation/test_pin.py").write_text(
+        "def test_pin():\n    pass\n", encoding="utf-8"
+    )
     (repo / "tests/unit/test_u.py").write_text("def test_u():\n    pass\n", encoding="utf-8")
 
     def collected(expression: str) -> str:
         done = subprocess.run(
-            [sys.executable, "-m", "pytest", "--collect-only", "-q", "-m", expression,
-             "tests/characterisation/test_pin.py", "tests/unit/test_u.py", "--rootdir", str(repo),
-             "-c", str(repo / "pytest.ini"), "-p", "no:cacheprovider"],
-            cwd=repo, capture_output=True, text=True,
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "--collect-only",
+                "-q",
+                "-m",
+                expression,
+                "tests/characterisation/test_pin.py",
+                "tests/unit/test_u.py",
+                "--rootdir",
+                str(repo),
+                "-c",
+                str(repo / "pytest.ini"),
+                "-p",
+                "no:cacheprovider",
+            ],
+            cwd=repo,
+            capture_output=True,
+            text=True,
         )
         return done.stdout + done.stderr
 
@@ -986,7 +1198,10 @@ def test_ui_tool_playwright_python_pins_deps_and_writes_the_e2e_conftest(tmp_pat
     assert "uv run playwright install chromium" in browsers and "--with-deps" not in browsers
     assert "uv run playwright install-deps chromium" in makefile  # the CI / fresh-machine note
     assert "UI tests: Playwright (Python)" in _text(tmp_path / "AGENTS.md")
-    assert not (tmp_path / "playwright.config.ts").exists() and not (tmp_path / "package.json").exists()
+    assert (
+        not (tmp_path / "playwright.config.ts").exists()
+        and not (tmp_path / "package.json").exists()
+    )
 
 
 @needs_bash
@@ -1002,7 +1217,11 @@ def test_ui_tool_playwright_typescript_writes_config_and_package(tmp_path, how):
     assert "defineBddConfig" in config and "playwright-bdd" in config and "retries: 0" in config
     assert "width: 1280" in config and "height: 720" in config and "chromium" in config
     pkg = _json(base / "package.json")
-    assert set(pkg["devDependencies"]) == {"@playwright/test", "playwright-bdd", "@axe-core/playwright"}
+    assert set(pkg["devDependencies"]) == {
+        "@playwright/test",
+        "playwright-bdd",
+        "@axe-core/playwright",
+    }
     assert all(re.fullmatch(r"\d+\.\d+\.\d+", v) for v in pkg["devDependencies"].values())
     run = _make_target(_text(tmp_path / "Makefile"), "test-ui")
     assert "npx bddgen && npx playwright test" in run
@@ -1018,13 +1237,20 @@ def test_ui_tool_cypress_writes_config_and_package(tmp_path):
     config = _text(tmp_path / "cypress.config.js")
     assert ".feature" in config and "retries: 0" in config
     assert "await addCucumberPreprocessorPlugin(on, config)" in config
-    assert "createEsbuildPlugin" in config and "file:preprocessor" in config and "return config" in config
+    assert (
+        "createEsbuildPlugin" in config
+        and "file:preprocessor" in config
+        and "return config" in config
+    )
     assert "cypress-axe" in _text(tmp_path / "tests/e2e/support/e2e.js")
     assert "stepDefinitions" in _text(tmp_path / ".cypress-cucumber-preprocessorrc.json")
     pkg = _json(tmp_path / "package.json")
     assert set(pkg["devDependencies"]) == {
-        "cypress", "@badeball/cypress-cucumber-preprocessor", "cypress-axe",
-        "@bahmutov/cypress-esbuild-preprocessor", "esbuild",
+        "cypress",
+        "@badeball/cypress-cucumber-preprocessor",
+        "cypress-axe",
+        "@bahmutov/cypress-esbuild-preprocessor",
+        "esbuild",
     }
     assert all(re.fullmatch(r"\d+\.\d+\.\d+", v) for v in pkg["devDependencies"].values())
     assert "npx cypress run" in _make_target(_text(tmp_path / "Makefile"), "test-ui")
@@ -1053,7 +1279,12 @@ def test_ui_tool_none_or_default_changes_nothing(tmp_path, extra):
     assert "ui-browsers" not in makefile and "test-ui" not in makefile and "<<" not in makefile
     assert "playwright" not in _text(tmp_path / "pyproject.toml")
     assert "<<" not in _text(tmp_path / "pyproject.toml")
-    for name in ("package.json", "playwright.config.ts", "cypress.config.js", "tests/e2e/conftest.py"):
+    for name in (
+        "package.json",
+        "playwright.config.ts",
+        "cypress.config.js",
+        "tests/e2e/conftest.py",
+    ):
         assert not (tmp_path / name).exists()
 
 
@@ -1061,9 +1292,26 @@ def test_ui_tool_none_or_default_changes_nothing(tmp_path, extra):
 @pytest.mark.parametrize("archetype", ["library", "doc-only"])
 def test_ui_tool_needs_the_product_archetype(tmp_path, archetype):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--ui-tool", "playwright",
-         "--no-lock", "--target", str(tmp_path)],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            archetype,
+            "--ui-tool",
+            "playwright",
+            "--no-lock",
+            "--target",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 2
     assert "--ui-tool needs the product archetype" in done.stderr
@@ -1093,10 +1341,13 @@ def _tests_paths(config: Path) -> list[Path]:
 
 
 @needs_bash
-@pytest.mark.parametrize("tool, files", [
-    ("cypress", ("cypress.config.js", ".cypress-cucumber-preprocessorrc.json")),
-    ("playwright", ("playwright.config.ts",)),
-])
+@pytest.mark.parametrize(
+    "tool, files",
+    [
+        ("cypress", ("cypress.config.js", ".cypress-cucumber-preprocessorrc.json")),
+        ("playwright", ("playwright.config.ts",)),
+    ],
+)
 @pytest.mark.parametrize("where", ["root", "frontend"])
 def test_ui_config_paths_resolve_to_the_repository_tests_e2e(tmp_path, tool, files, where):
     extra = ["--typescript"] if tool == "playwright" and where == "root" else []
@@ -1114,7 +1365,9 @@ def test_ui_config_paths_resolve_to_the_repository_tests_e2e(tmp_path, tool, fil
 
 
 @needs_bash
-@pytest.mark.parametrize("extra", [(), ("--ui-tool", "cypress"), ("--ui-tool", "playwright", "--typescript")])
+@pytest.mark.parametrize(
+    "extra", [(), ("--ui-tool", "cypress"), ("--ui-tool", "playwright", "--typescript")]
+)
 def test_ruff_has_the_e2e_ignore_only_for_python_playwright(tmp_path, extra):
     done = _run_scaffold(tmp_path, "--skip-existing", *extra)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -1136,13 +1389,16 @@ def test_scaffold_leaves_no_temp_dir_or_trap():
 
 
 @needs_bash
-@pytest.mark.parametrize("tool, kept, names", [
-    ("playwright", "Makefile", ("ui-browsers",)),
-    ("playwright", "pyproject.toml", ("pytest-playwright", "axe-playwright-python")),
-    ("playwright", "AGENTS.md", ("UI tests: Playwright (Python)",)),
-    ("cypress", "Makefile", ("test-ui",)),
-    ("cypress", "AGENTS.md", ("UI tests: Cypress (JavaScript)",)),
-])
+@pytest.mark.parametrize(
+    "tool, kept, names",
+    [
+        ("playwright", "Makefile", ("ui-browsers",)),
+        ("playwright", "pyproject.toml", ("pytest-playwright", "axe-playwright-python")),
+        ("playwright", "AGENTS.md", ("UI tests: Playwright (Python)",)),
+        ("cypress", "Makefile", ("test-ui",)),
+        ("cypress", "AGENTS.md", ("UI tests: Cypress (JavaScript)",)),
+    ],
+)
 def test_a_kept_file_that_misses_the_ui_tool_gets_a_warning(tmp_path, tool, kept, names):
     (tmp_path / kept).write_bytes(b"# mine\n")
     done = _run_scaffold(tmp_path, "--skip-existing", "--ui-tool", tool)
@@ -1163,12 +1419,28 @@ def test_a_complete_ui_scaffold_prints_no_half_applied_warning(tmp_path):
 @needs_bash
 def test_a_test_under_tests_e2e_gets_the_e2e_marker_from_its_folder(tmp_path):
     assert _run_scaffold(tmp_path, "--skip-existing").returncode == 0
-    (tmp_path / "tests/e2e/test_probe.py").write_text("def test_probe():\n    assert True\n", encoding="utf-8")
+    (tmp_path / "tests/e2e/test_probe.py").write_text(
+        "def test_probe():\n    assert True\n", encoding="utf-8"
+    )
 
     def collected(marker: str) -> str:
         return subprocess.run(
-            [sys.executable, "-m", "pytest", "tests/e2e", "-m", marker, "--collect-only", "-q", "-p", "no:cacheprovider"],
-            cwd=tmp_path, capture_output=True, text=True, timeout=120,
+            [
+                sys.executable,
+                "-m",
+                "pytest",
+                "tests/e2e",
+                "-m",
+                marker,
+                "--collect-only",
+                "-q",
+                "-p",
+                "no:cacheprovider",
+            ],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=120,
         ).stdout
 
     assert "test_probe" in collected("e2e")
@@ -1180,9 +1452,13 @@ def test_pyproject_template_keeps_the_pyright_table_with_checking_off_for_serena
 
     text = _text(TPL / "root/pyproject.toml.tmpl")
     for placeholder, value in (
-        ("<<UI_PY_DEPS>>", ""), ("<<TEST_QUEUE_DEPS>>", ""), ("<<TEST_QUEUE_SOURCES>>", ""),
-        ("<<PYTHON_VERSION>>", "3.12"), ("<<PACKAGE>>", "mypkg"),
-        ("<<PROJECT_SLUG>>", "my-proj"), ("<<DESCRIPTION>>", "d"),
+        ("<<UI_PY_DEPS>>", ""),
+        ("<<TEST_QUEUE_DEPS>>", ""),
+        ("<<TEST_QUEUE_SOURCES>>", ""),
+        ("<<PYTHON_VERSION>>", "3.12"),
+        ("<<PACKAGE>>", "mypkg"),
+        ("<<PROJECT_SLUG>>", "my-proj"),
+        ("<<DESCRIPTION>>", "d"),
     ):
         text = text.replace(placeholder, value)
     pyright = tomllib.loads(text)["tool"]["pyright"]
@@ -1192,16 +1468,29 @@ def test_pyproject_template_keeps_the_pyright_table_with_checking_off_for_serena
 
 
 STRICT_MYPY_LINES = (
-    "strict = True", "warn_unreachable = True", "plugins = pydantic.mypy",
+    "strict = True",
+    "warn_unreachable = True",
+    "plugins = pydantic.mypy",
     "enable_error_code = ignore-without-code, redundant-expr, truthy-bool, possibly-undefined",
-    "pretty = False", "show_error_context = False", "mypy_path = .",
-    "explicit_package_bases = True", "namespace_packages = True",
-    "[pydantic-mypy]", "init_forbid_extra = True", "init_typed = True",
-    "warn_required_dynamic_aliases = True", "[mypy-tests.*]", "disallow_untyped_defs = False",
+    "pretty = False",
+    "show_error_context = False",
+    "mypy_path = .",
+    "explicit_package_bases = True",
+    "namespace_packages = True",
+    "[pydantic-mypy]",
+    "init_forbid_extra = True",
+    "init_typed = True",
+    "warn_required_dynamic_aliases = True",
+    "[mypy-tests.*]",
+    "disallow_untyped_defs = False",
 )
 IMPLIED_BY_STRICT = (
-    "warn_unused_configs", "warn_unused_ignores", "warn_return_any", "implicit_reexport",
-    "check_untyped_defs", "no_implicit_optional",
+    "warn_unused_configs",
+    "warn_unused_ignores",
+    "warn_return_any",
+    "implicit_reexport",
+    "check_untyped_defs",
+    "no_implicit_optional",
 )
 
 
@@ -1245,9 +1534,25 @@ def test_scaffolded_typecheck_dry_run_checks_tests_and_check_all_keeps_it(tmp_pa
 @needs_bash
 def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "doc-only", "--test-queue",
-         "--no-lock", "--target", str(tmp_path)],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            "doc-only",
+            "--test-queue",
+            "--no-lock",
+            "--target",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 2
     assert "--test-queue needs a Python package" in done.stderr
@@ -1258,9 +1563,27 @@ def test_a_doc_only_repository_asks_for_the_queue(tmp_path):
 @pytest.mark.parametrize("archetype", ["product", "library"])
 def test_test_queue_is_accepted_for_a_python_archetype(tmp_path, archetype):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--test-queue",
-         "--no-lock", "--no-docs", "--no-infra", "--target", str(tmp_path)],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            archetype,
+            "--test-queue",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
 
@@ -1277,12 +1600,23 @@ def test_source_scripts_installed(tmp_path):
         ("script", "product", "script", {"check_fit.py"}),
     ):
         target = tmp_path / name
-        done = _assure(target, *(("--assurance", tier) if tier and tier != "standard" else ()), archetype=archetype)
+        done = _assure(
+            target,
+            *(("--assurance", tier) if tier and tier != "standard" else ()),
+            archetype=archetype,
+        )
         assert done.returncode == 0, done.stdout + done.stderr
         quality = target / "scripts/quality"
-        assert {s for s in ("check_fit.py", "flip_records.py") if (quality / s).is_file()} == expected, name
-    flipped = subprocess.run(["make", "records-flip", "CHANGE=add-cache"], cwd=tmp_path / "product",
-                             capture_output=True, text=True, check=False)
+        assert {
+            s for s in ("check_fit.py", "flip_records.py") if (quality / s).is_file()
+        } == expected, name
+    flipped = subprocess.run(
+        ["make", "records-flip", "CHANGE=add-cache"],
+        cwd=tmp_path / "product",
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     assert flipped.returncode != 0
     assert "records-flip: add-cache is not archived" in flipped.stderr
 
@@ -1292,9 +1626,27 @@ def test_source_scripts_installed(tmp_path):
 
 def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | None = None):
     return _run_shared(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock",
-         "--no-docs", "--no-infra", "--target", str(target), *extra],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            archetype,
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+            *extra,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
         env={**os.environ, **(env or {})},
     )
 
@@ -1387,9 +1739,26 @@ def test_code_archetypes_get_the_integrity_script(tmp_path, archetype):
 @needs_bash
 def test_doc_only_does_not_get_the_integrity_script(tmp_path):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
-         "--target", str(tmp_path), "-a", "doc-only"],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(tmp_path),
+            "-a",
+            "doc-only",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert not (tmp_path / "scripts/quality/check_test_integrity.py").exists()
@@ -1402,14 +1771,32 @@ def test_scaffold_installs_port_contract_check(tmp_path):
     assert done.returncode == 0, done.stdout + done.stderr
     script = product / "scripts/quality/check_port_contracts.py"
     assert script.read_bytes() == (TPL / "quality/check_port_contracts.py").read_bytes()
-    ran = subprocess.run(["python3", str(script), "orders", "tests"], cwd=product,
-                         capture_output=True, text=True)
+    ran = subprocess.run(
+        ["python3", str(script), "orders", "tests"], cwd=product, capture_output=True, text=True
+    )
     assert ran.returncode == 0, ran.stdout + ran.stderr  # the fresh skeleton has no finding
     doc = tmp_path / "doc"
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
-         "--target", str(doc), "-a", "doc-only"],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(doc),
+            "-a",
+            "doc-only",
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert not (doc / "scripts/quality/check_port_contracts.py").exists()
@@ -1419,9 +1806,25 @@ def test_scaffold_installs_port_contract_check(tmp_path):
 @pytest.mark.parametrize("extra", [("-a", "doc-only"), ("--minimal",)])
 def test_no_profile_for_doc_only_or_minimal(tmp_path, extra):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "--no-lock", "--no-docs", "--no-infra",
-         "--target", str(tmp_path), *extra],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(tmp_path),
+            *extra,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert not (tmp_path / "quality-profile.toml").exists()
@@ -1469,7 +1872,10 @@ def test_unreadable_tier_is_refused(tmp_path):
 
 @needs_bash
 def test_overrides_print_a_note(tmp_path):
-    _profile(tmp_path, 'archetype = "product"\ntier = "standard"\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n')
+    _profile(
+        tmp_path,
+        'archetype = "product"\ntier = "standard"\n[[override]]\ncheck = "tests"\nlevel = "advisory"\n',
+    )
     done = _assure(tmp_path, "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
     assert "NOTE:" in done.stdout and "[[override]]" in done.stdout
@@ -1507,8 +1913,12 @@ def _edited_registry(tmp_path: Path, edit) -> dict:
 @needs_bash
 def test_edited_row_moves_list(tmp_path):  # INV-1
     def lower_layers(rows: list[str]) -> list[str]:  # layers: Standard enforced -> advisory
-        return [r.replace("\tenforced\tenforced\t", "\tadvisory\tenforced\t") if r.startswith("layers\t") else r
-                for r in rows]
+        return [
+            r.replace("\tenforced\tenforced\t", "\tadvisory\tenforced\t")
+            if r.startswith("layers\t")
+            else r
+            for r in rows
+        ]
 
     env = _edited_registry(tmp_path, lower_layers)
     out = tmp_path / "out"
@@ -1523,19 +1933,44 @@ def test_script_skeleton(tmp_path):  # D-5; Standard and Critical keep the full 
     done = _assure(tmp_path / "s", "--assurance", "script", "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
     s = tmp_path / "s"
-    for absent in ("openspec", ".importlinter", "orders/domain", "orders/adapters", "orders/services",
-                   "orders/entrypoints", "orders/commons", "architecture/model", "tests/unit", "tests/feature",
-                   "tests/e2e", "tests/integration", "tests/manual", ".claude/memory/MEMORY.md", ".github"):
+    for absent in (
+        "openspec",
+        ".importlinter",
+        "orders/domain",
+        "orders/adapters",
+        "orders/services",
+        "orders/entrypoints",
+        "orders/commons",
+        "architecture/model",
+        "tests/unit",
+        "tests/feature",
+        "tests/e2e",
+        "tests/integration",
+        "tests/manual",
+        ".claude/memory/MEMORY.md",
+        ".github",
+    ):
         assert not (s / absent).exists(), absent
     assert (s / "tests/test_smoke.py").is_file() and (s / "orders/__init__.py").is_file()
-    notes = [line for line in done.stdout.splitlines() if line.startswith("NOTE:") and "Script" in line]
+    notes = [
+        line for line in done.stdout.splitlines() if line.startswith("NOTE:") and "Script" in line
+    ]
     assert len(notes) == 1 and "openspec/" in notes[0] and "tests/test_smoke.py" in notes[0]
     for tier in ("standard", "critical"):
         full = tmp_path / tier
         assert _assure(full, "--assurance", tier).returncode == 0
-        for present in ("openspec/config.yaml", ".importlinter", "orders/domain", "orders/commons/domain", "architecture/model",
-                        "tests/unit/test_smoke.py", "tests/feature", "tests/manual", ".claude/memory/MEMORY.md",
-                        ".github/workflows/ci.yaml"):
+        for present in (
+            "openspec/config.yaml",
+            ".importlinter",
+            "orders/domain",
+            "orders/commons/domain",
+            "architecture/model",
+            "tests/unit/test_smoke.py",
+            "tests/feature",
+            "tests/manual",
+            ".claude/memory/MEMORY.md",
+            ".github/workflows/ci.yaml",
+        ):
             assert (full / present).exists(), (tier, present)
 
 
@@ -1562,7 +1997,11 @@ def test_one_tier_everywhere(tmp_path, tier):  # INV-4
     rendered = _text(tmp_path / "Makefile")
     assert tomllib.loads(_text(tmp_path / "quality-profile.toml"))["tier"] == tier
     assert (_list_of(rendered, "CHECKS"), _list_of(rendered, "ADVISORY")) == (checks, advisory)
-    lines = [ln for ln in _text(tmp_path / "AGENTS.md").splitlines() if ln.startswith("- **Assurance tier:**")]
+    lines = [
+        ln
+        for ln in _text(tmp_path / "AGENTS.md").splitlines()
+        if ln.startswith("- **Assurance tier:**")
+    ]
     assert len(lines) == 1 and f"**Assurance tier:** {tier} (`quality-profile.toml`)" in lines[0]
     assert "assurance-profile" in lines[0]
 
@@ -1579,7 +2018,14 @@ def test_kept_agents_without_the_tier_line_warns(tmp_path):
 def test_script_agents_has_no_spine_or_layers(tmp_path):
     assert _assure(tmp_path, "--assurance", "script").returncode == 0
     text = _text(tmp_path / "AGENTS.md")
-    for gone in ("openspec/", ".importlinter", "## The spine", "regenerable index", "<<", "NOT_SCRIPT"):
+    for gone in (
+        "openspec/",
+        ".importlinter",
+        "## The spine",
+        "regenerable index",
+        "<<",
+        "NOT_SCRIPT",
+    ):
         assert gone not in text, gone
     assert "**Assurance tier:** script" in text and "## How work runs here" in text
 
@@ -1587,16 +2033,33 @@ def test_script_agents_has_no_spine_or_layers(tmp_path):
 @needs_bash
 def test_minimal_agents_unchanged(tmp_path):
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal", "--target", str(tmp_path)],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Order Processing",
+            "--minimal",
+            "--target",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     # What the template yields with no tier line and every marker dropped (the output before this change).
     expected = "".join(
-        line.replace("<<PROJECT_NAME>>", "Order Processing").replace("<<PACKAGE>>", "orders")
+        line.replace("<<PROJECT_NAME>>", "Order Processing")
+        .replace("<<PACKAGE>>", "orders")
         .replace("<<DEFAULT_BRANCH>>", "develop")
         for line in _text(AGENTS).splitlines(keepends=True)
-        if not re.fullmatch(r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|STYLE_LINE|UI_TESTS_LINE)>>", line.strip())
+        if not re.fullmatch(
+            r"<<(/?NOT_SCRIPT|ASSURANCE_LINE|STYLE_LINE|UI_TESTS_LINE)>>", line.strip()
+        )
     )
     assert _text(tmp_path / "AGENTS.md") == expected
     assert "Assurance tier" not in expected
@@ -1605,7 +2068,11 @@ def test_minimal_agents_unchanged(tmp_path):
 def test_icontract_pinned_without_hypothesis_plugin():  # D-3
     text = (TPL / "root/pyproject.toml.tmpl").read_text(encoding="utf-8")
     block = re.search(r"^dependencies = \[\n(.*?)^\]", text, flags=re.M | re.S).group(1)
-    first = next(line.strip() for line in block.splitlines() if line.strip() and not line.strip().startswith("#"))
+    first = next(
+        line.strip()
+        for line in block.splitlines()
+        if line.strip() and not line.strip().startswith("#")
+    )
     assert first == '"icontract==2.7.3",'
     assert "icontract-hypothesis" not in text
 
@@ -1645,7 +2112,8 @@ def test_scaffolded_tiers_pass(tmp_path, tier):  # INV-1
     assert _assure(tmp_path, "--assurance", tier).returncode == 0
     assert (tmp_path / "scripts/quality/check_profile.py").is_file()
     assert (tmp_path / "scripts/quality/assurance-limits.tsv").read_bytes() == (
-        ROOT / "skills/assurance-profile/assets/limits.tsv").read_bytes()
+        ROOT / "skills/assurance-profile/assets/limits.tsv"
+    ).read_bytes()
     done = _make(tmp_path, "check-profile")
     assert done.returncode == 0, done.stdout + done.stderr
 
@@ -1655,11 +2123,16 @@ def test_scaffolded_tiers_pass(tmp_path, tier):  # INV-1
 def test_registry_copy_change_is_read(tmp_path):  # INV-1
     assert _assure(tmp_path, "--assurance", "standard").returncode == 0
     registry = tmp_path / "scripts/quality/assurance-tiers.tsv"
-    registry.write_text(registry.read_text(encoding="utf-8")
-                        + "extra\tmake\tcheck-extra\tenforced\tenforced\tenforced\tAn added row\n", encoding="utf-8")
+    registry.write_text(
+        registry.read_text(encoding="utf-8")
+        + "extra\tmake\tcheck-extra\tenforced\tenforced\tenforced\tAn added row\n",
+        encoding="utf-8",
+    )
     done = _make(tmp_path, "check-profile")
     assert done.returncode != 0
-    assert "extra: check-extra is enforced (standard) but not in CHECKS" in done.stdout + done.stderr
+    assert (
+        "extra: check-extra is enforced (standard) but not in CHECKS" in done.stdout + done.stderr
+    )
 
 
 # ---- conformance-and-drift 2.6: check-setup is installed, on demand and in no gate list -------------
@@ -1672,10 +2145,14 @@ def test_check_setup_in_no_list(tmp_path, tier):  # INV-3
     assert _assure(tmp_path, "--assurance", tier).returncode == 0
     makefile = (tmp_path / "Makefile").read_text(encoding="utf-8")
     assert "check-setup" not in _list_of(makefile, "CHECKS") + _list_of(makefile, "ADVISORY")
-    assert "check-setup" not in (ROOT / "skills/assurance-profile/assets/tiers.tsv").read_text(encoding="utf-8")
+    assert "check-setup" not in (ROOT / "skills/assurance-profile/assets/tiers.tsv").read_text(
+        encoding="utf-8"
+    )
     assert re.search(r"^check-setup:", makefile, re.M)
-    for name, source in (("check_setup.py", "skills/project-setup/assets/templates/quality/check_setup.py"),
-                         ("setup-rubric.tsv", "skills/assurance-profile/assets/setup-rubric.tsv")):
+    for name, source in (
+        ("check_setup.py", "skills/project-setup/assets/templates/quality/check_setup.py"),
+        ("setup-rubric.tsv", "skills/assurance-profile/assets/setup-rubric.tsv"),
+    ):
         assert (tmp_path / "scripts/quality" / name).read_bytes() == (ROOT / source).read_bytes()
 
 
@@ -1683,8 +2160,13 @@ def test_check_setup_in_no_list(tmp_path, tier):  # INV-3
 @needs_make
 def test_check_setup_offline_exits_2(tmp_path):
     assert _assure(tmp_path).returncode == 0
-    done = subprocess.run(["make", "check-setup", "SETUP_MANIFEST_URL=file:///absent"], cwd=tmp_path,
-                          capture_output=True, text=True, timeout=60)
+    done = subprocess.run(
+        ["make", "check-setup", "SETUP_MANIFEST_URL=file:///absent"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
     assert done.returncode == 2
     # make turns every failure into 2: this line is what tells a failed download from a finding
     assert "cannot download file:///absent" in done.stdout + done.stderr
@@ -1696,9 +2178,17 @@ def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path)
     assert _assure(tmp_path).returncode == 0
     target = _make_target(_text(tmp_path / "Makefile"), "check-setup")
     assert "--connect-timeout" in target and "--max-time" in target
-    for url in ("file:///absent$$(touch made)", "file:///absent';touch made;'"):  # make turns $$ into $
-        done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL={url}"], cwd=tmp_path,
-                              capture_output=True, text=True, timeout=60)
+    for url in (
+        "file:///absent$$(touch made)",
+        "file:///absent';touch made;'",
+    ):  # make turns $$ into $
+        done = subprocess.run(
+            ["make", "check-setup", f"SETUP_MANIFEST_URL={url}"],
+            cwd=tmp_path,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
         assert not (tmp_path / "made").exists(), url
         assert f"cannot download {url.replace('$$', '$')}" in done.stdout
 
@@ -1708,8 +2198,13 @@ def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path)
 def test_check_setup_flags_pass_through(tmp_path):
     assert _assure(tmp_path).returncode == 0
     manifest = ROOT / "quality/setup-manifest.json"
-    done = subprocess.run(["make", "check-setup", f"SETUP_MANIFEST_URL=file://{manifest}", "FAN=1", "RUBRIC=1"],
-                          cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    done = subprocess.run(
+        ["make", "check-setup", f"SETUP_MANIFEST_URL=file://{manifest}", "FAN=1", "RUBRIC=1"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
     assert done.returncode == 0, done.stdout + done.stderr
     assert "fan: orders/commons: in 0, out 0" in done.stdout.splitlines()
     assert len([line for line in done.stdout.splitlines() if line.startswith("rubric: ")]) == 16
@@ -1717,19 +2212,44 @@ def test_check_setup_flags_pass_through(tmp_path):
 
 def test_invariants_columns():
     """DEC-8: the PLAN template and the gate checklist name the Kind and Home columns."""
-    tmpl = (ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates/design.md").read_text(encoding="utf-8")
-    assert "| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |" in tmpl
-    checklist = (ROOT / "skills/clarity-gate/references/clarity-gate-checklist.md").read_text(encoding="utf-8")
+    tmpl = (
+        ROOT / "skills/project-setup/assets/openspec-schema/meaningfy/templates/design.md"
+    ).read_text(encoding="utf-8")
+    assert (
+        "| Id | Invariant | Kind | Example (holds; breaks) | Write paths that can break it | Home | Test |"
+        in tmpl
+    )
+    checklist = (ROOT / "skills/clarity-gate/references/clarity-gate-checklist.md").read_text(
+        encoding="utf-8"
+    )
     assert "*Kind*" in checklist and "*Home*" in checklist
 
 
 # ---- architecture records: the source folder and the scripts (architecture-records 3.1) ----
 
+
 def _scaffold_with(target: Path, *extra: str) -> None:
     _run_shared(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "-a", "product",
-         "--no-lock", "--no-infra", "--target", str(target), "--skip-existing", *extra],
-        cwd=ROOT, check=True, capture_output=True, text=True,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Order Processing",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-infra",
+            "--target",
+            str(target),
+            "--skip-existing",
+            *extra,
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
     )
 
 
@@ -1767,7 +2287,7 @@ def test_architecture_pages_live_in_the_architecture_component():
     index = _text(ARCH / "pages/index.adoc")
     assert "include::example$drivers.csv[]" in index and "include::example$decisions.csv[]" in index
     adr = _text(ARCH / "pages/decisions/adr-0001-record-architecture-decisions.adoc")
-    assert "| Status" not in adr and "[cols=\"1,3\"]" not in adr
+    assert "| Status" not in adr and '[cols="1,3"]' not in adr
 
 
 DOCS_ROOT = TPL / "docs/modules/ROOT"
@@ -1788,7 +2308,9 @@ def test_no_docs_page_links_to_the_moved_pages_by_the_old_path():
 def test_playbooks_and_workflow_carry_the_architecture_start_path():
     for name in ("antora-playbook.yml.tmpl", "antora-playbook.local.yml.tmpl"):
         text = _text(TPL / "docs" / name)
-        assert text.count("start_paths: [docs, architecture]") == 1 and "start_path: docs" not in text
+        assert (
+            text.count("start_paths: [docs, architecture]") == 1 and "start_path: docs" not in text
+        )
     assert _text(TPL / "ci/docs.yaml.tmpl").count("architecture/**") == 1
 
 
@@ -1805,7 +2327,9 @@ def test_check_records_is_registered_by_tier(tmp_path, tier, in_checks):
     makefile = _text(tmp_path / "Makefile")
     assert ("check-records" in _make_list(makefile, "CHECKS")) is in_checks
     assert "check-records" not in _make_list(makefile, "ADVISORY")
-    assert re.search(r"^check-records:", makefile, re.M) and re.search(r"^records-rdf:", makefile, re.M)
+    assert re.search(r"^check-records:", makefile, re.M) and re.search(
+        r"^records-rdf:", makefile, re.M
+    )
     assert "RECORDS_BASE ?= https://example.org/orders/architecture/" in makefile
 
 
@@ -1819,7 +2343,11 @@ def test_check_specs_is_registered_by_tier(tmp_path, tier, in_checks):
     assert ("check-specs" in _make_list(makefile, "CHECKS")) is in_checks
     assert "check-specs" not in _make_list(makefile, "ADVISORY")
     script = "python3 scripts/quality/project_specs.py architecture openspec"
-    for target, mode in (("specs-project", ""), ("specs-absorb", ' --absorb "$(CHANGE)"'), ("check-specs", " --check")):
+    for target, mode in (
+        ("specs-project", ""),
+        ("specs-absorb", ' --absorb "$(CHANGE)"'),
+        ("check-specs", " --check"),
+    ):
         assert f"{script}{mode}\n" in _make_target(makefile, target) + "\n"
 
 
@@ -1834,12 +2362,20 @@ def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
     version = re.search(r"^QUALITY_VERSION\s*= (\S+)$", _text(repo / "Makefile"), re.M).group(1)
     (repo / ".quality/architecture-records").mkdir(parents=True)
     (repo / ".quality/.version").write_text(f"{version}\n", encoding="utf-8")
-    shutil.copy(ROOT / "quality/architecture-records/records.yaml", repo / ".quality/architecture-records")
-    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}",
-           "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
+    shutil.copy(
+        ROOT / "quality/architecture-records/records.yaml", repo / ".quality/architecture-records"
+    )
+    env = {
+        **os.environ,
+        "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}",
+        "DO_NOT_TRACK": "1",
+        "OPENSPEC_TELEMETRY": "0",
+    }
 
     def make(*args: str) -> subprocess.CompletedProcess:
-        return subprocess.run(["make", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=180)
+        return subprocess.run(
+            ["make", *args], cwd=repo, env=env, capture_output=True, text=True, timeout=180
+        )
 
     def passes(*args: str) -> None:
         done = make(*args)
@@ -1855,10 +2391,14 @@ def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
     # the records are checked first: a broken row hides the page's line
     drivers.write_text(draft + row.format("x"), encoding="utf-8")
     done = make("check-records")
-    assert "drivers.csv: DR-x:" in done.stdout and "read-back" not in done.stdout, done.stdout + done.stderr
+    assert "drivers.csv: DR-x:" in done.stdout and "read-back" not in done.stdout, (
+        done.stdout + done.stderr
+    )
     drivers.write_text(draft + row.format(2), encoding="utf-8")
     done = make("check-records")
-    assert done.returncode != 0 and "architecture page: read-back:" in done.stdout, done.stdout + done.stderr
+    assert done.returncode != 0 and "architecture page: read-back:" in done.stdout, (
+        done.stdout + done.stderr
+    )
     passes("page-read", "READER=Ana Pop")
     passes("check-records")
     change.rmdir()  # an empty change is not a spine
@@ -1887,7 +2427,11 @@ def test_scaffold_projects_a_use_case(tmp_path, archetype):
     for target in ("specs-project", "check-specs"):
         done = subprocess.run(["make", target], cwd=tmp_path, capture_output=True, text=True)
         assert done.returncode == 0, done.stdout + done.stderr
-    assert (tmp_path / "openspec/specs/process-request/spec.md").read_text(encoding="utf-8").endswith(_text(use_case))
+    assert (
+        (tmp_path / "openspec/specs/process-request/spec.md")
+        .read_text(encoding="utf-8")
+        .endswith(_text(use_case))
+    )
     assert hand.read_text(encoding="utf-8") == "# Billing\n"
 
 
@@ -1901,7 +2445,11 @@ def test_script_scaffold_projects_nothing(tmp_path):
 def test_specs_readme_names_the_use_cases_as_the_truth():
     """use-case-requirements: "An agent reads which text wins"."""
     text = _text(SPECS_README)
-    assert "architecture/use-cases/" in text and "use-cases.csv" in text and "make specs-project" in text
+    assert (
+        "architecture/use-cases/" in text
+        and "use-cases.csv" in text
+        and "make specs-project" in text
+    )
     assert "THE TRUTH" not in text and "specs win" not in text
 
 
@@ -1913,9 +2461,19 @@ def test_conftest_accepts_scenario_ids():
         "print([hook(tag) for tag in sys.argv[2:]])"
     )
     done = subprocess.run(
-        [sys.executable, "-c", probe, str(TPL / "tests/conftest.py"),
-         "UC-W1.E2a", "UC-B1.1.MS", "manual", "UC-W1"],
-        check=True, capture_output=True, text=True,
+        [
+            sys.executable,
+            "-c",
+            probe,
+            str(TPL / "tests/conftest.py"),
+            "UC-W1.E2a",
+            "UC-B1.1.MS",
+            "manual",
+            "UC-W1",
+        ],
+        check=True,
+        capture_output=True,
+        text=True,
     )
     assert done.stdout.strip() == "[True, True, None, None]"
 
@@ -1926,17 +2484,28 @@ def test_requirements_page_points_to_use_cases():
     assert not re.search(r"\bFR-", page) and ".Main flow" not in page and "Actor::" not in page
     assert "== Non-functional requirements" in page and "== Related" in page
     assert "`architecture/use-cases/`" in page and "`use-cases.csv`" in page
-    assert re.search(r"^\|_Service name_ \|_one line_ \|UC-W1$", _text(ARCH / "pages/index.adoc"), re.M)
-    assert [str(p) for p in TPL.rglob("*") if p.is_file() and re.search(rb"\bUC-1\b", p.read_bytes())] == []
+    assert re.search(
+        r"^\|_Service name_ \|_one line_ \|UC-W1$", _text(ARCH / "pages/index.adoc"), re.M
+    )
+    assert [
+        str(p) for p in TPL.rglob("*") if p.is_file() and re.search(rb"\bUC-1\b", p.read_bytes())
+    ] == []
 
 
-COPY_IS_TRUTH = re.compile(r"openspec/specs/?`?(,| \()? ?the durable truth|truth(:| is) `?openspec/specs|specs/`? wins", re.I)
+COPY_IS_TRUTH = re.compile(
+    r"openspec/specs/?`?(,| \()? ?the durable truth|truth(:| is) `?openspec/specs|specs/`? wins",
+    re.I,
+)
 
 
 @pytest.mark.parametrize(
     "rel",
-    ["agentic/AGENTS.md.tmpl", "agentic/MEMORY.md.tmpl", "openspec/config.yaml.tmpl",
-     "openspec/changes-README.md.tmpl"],
+    [
+        "agentic/AGENTS.md.tmpl",
+        "agentic/MEMORY.md.tmpl",
+        "openspec/config.yaml.tmpl",
+        "openspec/changes-README.md.tmpl",
+    ],
 )
 def test_no_template_makes_the_copy_the_truth(rel):
     """use-case-requirements: "An agent reads which text wins"."""
@@ -1945,7 +2514,9 @@ def test_no_template_makes_the_copy_the_truth(rel):
     assert "use cases in `architecture/use-cases/`" in text and "use-cases.csv" in text
 
 
-@pytest.mark.parametrize("rel", ["references/agentic-setup.md", "references/modernizing-existing-projects.md"])
+@pytest.mark.parametrize(
+    "rel", ["references/agentic-setup.md", "references/modernizing-existing-projects.md"]
+)
 def test_no_reference_makes_the_copy_the_truth(rel):
     """use-case-requirements: "An agent reads which text wins" (#836)."""
     text = " ".join(_text(ROOT / "skills/project-setup" / rel).split())
@@ -1959,14 +2530,20 @@ def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
     schema = ROOT / "quality/architecture-records/records.yaml"
     done = subprocess.run(
         [sys.executable, "scripts/quality/check_records.py", "architecture", str(schema)],
-        cwd=tmp_path, capture_output=True, text=True,
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
     )
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
 
 
 # ---- rules-to-checks 3.1 and 3.2: the edge pass and check-features (DEC-9, DEC-13) -----------
 
-SIX_BRANCHES = "def branchy(x):\n" + "".join(f"    if x['{n}']:\n        return x\n" for n in "abcdef") + "    return None\n"
+SIX_BRANCHES = (
+    "def branchy(x):\n"
+    + "".join(f"    if x['{n}']:\n        return x\n" for n in "abcdef")
+    + "    return None\n"
+)
 
 
 def _uv_stub(tmp_path: Path) -> Path:
@@ -1974,7 +2551,10 @@ def _uv_stub(tmp_path: Path) -> Path:
     bin_dir = tmp_path / "bin"
     bin_dir.mkdir()
     uv = bin_dir / "uv"
-    uv.write_text(f'#!/bin/sh\nshift\nPATH="{Path(sys.executable).parent}:$PATH" exec "$@"\n', encoding="utf-8")
+    uv.write_text(
+        f'#!/bin/sh\nshift\nPATH="{Path(sys.executable).parent}:$PATH" exec "$@"\n',
+        encoding="utf-8",
+    )
     uv.chmod(0o755)
     return bin_dir
 
@@ -2005,7 +2585,9 @@ def test_complexity_six_passes_in_services(tmp_path):
     assert out.returncode == 0, out.stdout + out.stderr
 
 
-UNBOUND = 'Scenario "Left out" is not bound to any test in the feature "Named" in the file x.feature:5'
+UNBOUND = (
+    'Scenario "Left out" is not bound to any test in the feature "Named" in the file x.feature:5'
+)
 GHOST = "ERROR tests/feature/test_ghost.py - pytest_bdd.exceptions.ScenarioNotFound: S..."
 
 
@@ -2015,8 +2597,13 @@ def _check_features(tmp_path: Path, body: str, rc: int = 0) -> subprocess.Comple
     stub.write_text(f"#!/bin/sh\ncat <<'END'\n{body}\nEND\nexit {rc}\n", encoding="utf-8")
     stub.chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k not in ("MAKELEVEL", "MAKEFLAGS", "MFLAGS")}
-    return subprocess.run(["make", "check-features", f"PYTEST={stub}"], cwd=tmp_path, capture_output=True, text=True,
-                          env=env)
+    return subprocess.run(
+        ["make", "check-features", f"PYTEST={stub}"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        env=env,
+    )
 
 
 @needs_make
@@ -2043,21 +2630,33 @@ def test_check_features_fails_when_the_command_crashes(tmp_path):
 
 ARCH_MODULE = "architecture/modules/architecture"
 PAGE = TPL / ARCH_MODULE / "pages/index.adoc"
-INCLUDED_TABLES = ("stakeholders.csv", "drivers.csv", "nodes.csv", "components.csv",
-                   "decisions.csv", "risks.csv", "contracts.csv", "rules.csv")
+INCLUDED_TABLES = (
+    "stakeholders.csv",
+    "drivers.csv",
+    "nodes.csv",
+    "components.csv",
+    "decisions.csv",
+    "risks.csv",
+    "contracts.csv",
+    "rules.csv",
+)
 
 
 def _table_blocks(page: str) -> list[list[str]]:
     """The lines inside each CSV table of the page."""
-    return [block.strip().splitlines()
-            for block in re.findall(r"^\[%header,format=csv\]\n\|===\n(.*?)^\|===$", page, re.M | re.S)]
+    return [
+        block.strip().splitlines()
+        for block in re.findall(r"^\[%header,format=csv\]\n\|===\n(.*?)^\|===$", page, re.M | re.S)
+    ]
 
 
 def test_page_includes_are_shipped():
     """INV-3: every table the page includes is shipped, and no row is typed into the page."""
     blocks = _table_blocks(_text(PAGE))
     assert blocks == [[f"include::example${name}[]"] for name in INCLUDED_TABLES]
-    assert [name for name in INCLUDED_TABLES if not (PAGE.parents[1] / "examples" / name).is_file()] == []
+    assert [
+        name for name in INCLUDED_TABLES if not (PAGE.parents[1] / "examples" / name).is_file()
+    ] == []
 
 
 # ---- the generated import contracts (change generated-views, D-5) -----------
@@ -2074,8 +2673,11 @@ def _product_with_printing_uv(tmp_path: Path, *extra: str) -> tuple[Path, dict[s
     (stubs / "uv").write_text('#!/bin/sh\necho "uv $*"\n', encoding="utf-8")
     (stubs / "uv").chmod(0o755)
     _scaffold(repo, *extra)
-    env = {k: v for k, v in os.environ.items()
-           if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}
+    }
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
 
 
@@ -2111,12 +2713,15 @@ def test_check_architecture_reads_the_table(tmp_path):
 
 
 @needs_make
-@pytest.mark.parametrize(("args", "from_env"), [
-    pytest.param((), {}, id="unset"),
-    pytest.param(("OVERWRITE=0",), {}, id="0"),
-    pytest.param(("OVERWRITE=no",), {}, id="no"),
-    pytest.param((), {"OVERWRITE": "yes"}, id="yes from the environment"),
-])
+@pytest.mark.parametrize(
+    ("args", "from_env"),
+    [
+        pytest.param((), {}, id="unset"),
+        pytest.param(("OVERWRITE=0",), {}, id="0"),
+        pytest.param(("OVERWRITE=no",), {}, id="no"),
+        pytest.param((), {"OVERWRITE": "yes"}, id="yes from the environment"),
+    ],
+)
 def test_only_overwrite_1_replaces_a_hand_written_file(tmp_path, args, from_env):
     repo, env = _product_with_printing_uv(tmp_path)
     _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
@@ -2189,7 +2794,9 @@ def test_records_flip_in_a_doc_only_project(tmp_path):
 @needs_bash
 def test_library_holds_the_script(tmp_path):
     _scaffold(tmp_path, "-a", "library")
-    assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (TPL / "quality/derive_importlinter.py").read_bytes()
+    assert (tmp_path / DERIVE_SCRIPT).read_bytes() == (
+        TPL / "quality/derive_importlinter.py"
+    ).read_bytes()
 
 
 COLLECTOR = "@antora/collector-extension"
@@ -2223,21 +2830,30 @@ def test_docs_workflow_installs_before_it_builds():
 def test_descriptor_runs_the_copy_step(tmp_path):
     _scaffold_with(tmp_path)
     table = tmp_path / ARCH_MODULE / "examples/use-cases.csv"  # not scaffolded: the project adds it
-    table.write_text("id,title,status,file\nUC-W1,Order,present,architecture/use-cases/place-order/spec.md\n",
-                     encoding="utf-8")
+    table.write_text(
+        "id,title,status,file\nUC-W1,Order,present,architecture/use-cases/place-order/spec.md\n",
+        encoding="utf-8",
+    )
     use_case = tmp_path / "architecture/use-cases/place-order/spec.md"
     use_case.parent.mkdir(parents=True)
     use_case.write_text("# UC-W1 Place an order\n", encoding="utf-8")
 
     descriptor = yaml.safe_load(_text(tmp_path / "docs/antora.yml"))
     collector = descriptor["ext"]["collector"]
-    done = subprocess.run(collector["run"]["command"], shell=True, cwd=tmp_path, capture_output=True, text=True)
+    done = subprocess.run(
+        collector["run"]["command"], shell=True, cwd=tmp_path, capture_output=True, text=True
+    )
 
     assert done.returncode == 0, done.stderr
     assert descriptor["nav"][0] == "modules/ROOT/nav.adoc"
     staged = tmp_path / collector["scan"]["dir"]
-    assert all((tmp_path / "docs" / entry).is_file() or (staged / entry).is_file() for entry in descriptor["nav"])
-    assert (staged / "modules/architecture/pages/use-cases/place-order.adoc").read_bytes() == use_case.read_bytes()
+    assert all(
+        (tmp_path / "docs" / entry).is_file() or (staged / entry).is_file()
+        for entry in descriptor["nav"]
+    )
+    assert (
+        staged / "modules/architecture/pages/use-cases/place-order.adoc"
+    ).read_bytes() == use_case.read_bytes()
 
 
 @needs_bash
@@ -2251,14 +2867,22 @@ def test_build_docs_fails_on_a_warning(tmp_path):
     _scaffold_with(tmp_path)
     stubs = tmp_path / "bin"
     stubs.mkdir()
-    (stubs / "npx").write_text('#!/bin/sh\necho "npx $*" > "$NPX_LOG"\nexit "$NPX_EXIT"\n', encoding="utf-8")
+    (stubs / "npx").write_text(
+        '#!/bin/sh\necho "npx $*" > "$NPX_LOG"\nexit "$NPX_EXIT"\n', encoding="utf-8"
+    )
     (stubs / "npx").chmod(0o755)
     log = tmp_path / "npx.log"
     env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "NPX_LOG": str(log)}
 
     for exit_code, fails in (("0", False), ("1", True)):
-        done = subprocess.run(["make", "build-docs"], cwd=tmp_path, env={**env, "NPX_EXIT": exit_code},
-                              capture_output=True, text=True, check=False)
+        done = subprocess.run(
+            ["make", "build-docs"],
+            cwd=tmp_path,
+            env={**env, "NPX_EXIT": exit_code},
+            capture_output=True,
+            text=True,
+            check=False,
+        )
         assert (done.returncode != 0) is fails, done.stdout + done.stderr
         assert "--log-failure-level=warn" in _text(log).split()
 
@@ -2268,8 +2892,10 @@ def test_artefacts_page_includes_the_registry():
     page = _text(TPL / ARCH_MODULE / "pages/artefacts.adoc")
     assert _table_blocks(page) == [["include::example$artefacts.csv[]"]]
     assert page.count("|===") == 2  # no other table, so no typed row
-    assert ("A check runs only where `scripts/quality/assurance-tiers.tsv` exists and the project's tier "
-            "sets it.") in " ".join(page.split())
+    assert (
+        "A check runs only where `scripts/quality/assurance-tiers.tsv` exists and the project's tier "
+        "sets it."
+    ) in " ".join(page.split())
     assert "** xref:architecture:artefacts.adoc[" in _text(DOCS_ROOT / "nav.adoc")
 
 
@@ -2289,15 +2915,23 @@ def _lane_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
     stubs.mkdir()
     (stubs / "uv").write_text(
         f'#!/bin/sh\n[ "$1 $2" = "run python" ] || {{ echo "stub uv: $*" >&2; exit 1; }}\n'
-        f'shift 2\nexec "{sys.executable}" "$@"\n', encoding="utf-8")
+        f'shift 2\nexec "{sys.executable}" "$@"\n',
+        encoding="utf-8",
+    )
     (stubs / "uv").chmod(0o755)
     env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
 
 
 def _lane(repo: Path, env: dict[str, str]) -> subprocess.CompletedProcess:
-    return subprocess.run(["make", "check-artefacts", "CHECKS=lint check-records check-specs"],
-                          cwd=repo, env=env, capture_output=True, text=True, check=False)
+    return subprocess.run(
+        ["make", "check-artefacts", "CHECKS=lint check-records check-specs"],
+        cwd=repo,
+        env=env,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 @needs_make
@@ -2305,11 +2939,16 @@ def test_lane_runs_and_fails(tmp_path):
     repo, env = _lane_repo(tmp_path)
     done = _lane(repo, env)
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "The architecture records pass" in done.stdout and "The specs match the use cases" in done.stdout
+    assert (
+        "The architecture records pass" in done.stdout
+        and "The specs match the use cases" in done.stdout
+    )
     assert "Ruff" not in done.stdout
 
     drivers = repo / ARCH_MODULE / "examples/drivers.csv"
-    drivers.write_text(_text(drivers) + 'DR-x,Fast,draft,,,,reviewed,"Read.",Ana,,,\n', encoding="utf-8")
+    drivers.write_text(
+        _text(drivers) + 'DR-x,Fast,draft,,,,reviewed,"Read.",Ana,,,\n', encoding="utf-8"
+    )
     bad = _lane(repo, env)
     assert bad.returncode != 0
     assert "drivers.csv" in bad.stdout + bad.stderr and "DR-x" in bad.stdout + bad.stderr
@@ -2352,12 +2991,15 @@ def _check_style(repo: Path) -> subprocess.CompletedProcess:
 
 
 @needs_bash
-@pytest.mark.parametrize(("flags", "style", "decision"), [
-    ((), "engineered", None),
-    (("--style", "engineered"), "engineered", None),
-    (("--style", "prototype-first"), "prototype-first", None),
-    (("--style", "low-code:DEC-7"), "low-code", "DEC-7"),
-])
+@pytest.mark.parametrize(
+    ("flags", "style", "decision"),
+    [
+        ((), "engineered", None),
+        (("--style", "engineered"), "engineered", None),
+        (("--style", "prototype-first"), "prototype-first", None),
+        (("--style", "low-code:DEC-7"), "low-code", "DEC-7"),
+    ],
+)
 def test_style_is_recorded(tmp_path, flags, style, decision):  # INV-1
     done = _assure(tmp_path, *flags)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -2371,13 +3013,16 @@ def test_style_is_recorded(tmp_path, flags, style, decision):  # INV-1
 
 
 @needs_bash
-@pytest.mark.parametrize(("flags", "tier"), [
-    ((), "standard"),
-    (("--style", "engineered"), "standard"),
-    (("--style", "prototype-first"), "script"),
-    (("--style", "low-code"), "script"),
-    (("--style", "low-code", "--assurance", "standard"), "standard"),
-])
+@pytest.mark.parametrize(
+    ("flags", "tier"),
+    [
+        ((), "standard"),
+        (("--style", "engineered"), "standard"),
+        (("--style", "prototype-first"), "script"),
+        (("--style", "low-code"), "script"),
+        (("--style", "low-code", "--assurance", "standard"), "standard"),
+    ],
+)
 def test_default_tier_follows_the_style(tmp_path, flags, tier):  # D-4
     done = _assure(tmp_path, *flags)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -2392,7 +3037,9 @@ def test_recorded_style_gives_the_tier_on_a_rerun_and_a_profile_wins(tmp_path): 
     assert again.returncode == 0, again.stdout + again.stderr
     assert 'tier = "script"' in _text(tmp_path / "quality-profile.toml")
     profile = tmp_path / "quality-profile.toml"
-    profile.write_text(_text(profile).replace('tier = "script"', 'tier = "standard"'), encoding="utf-8")
+    profile.write_text(
+        _text(profile).replace('tier = "script"', 'tier = "standard"'), encoding="utf-8"
+    )
     assert "assurance: standard" in _assure(tmp_path, "--dry-run").stdout
 
 
@@ -2418,7 +3065,9 @@ def test_critical_light_style_with_a_decision_id_passes_and_reruns(tmp_path):
 def test_critical_profile_refuses_a_recorded_light_style_without_a_decision(tmp_path):
     assert _assure(tmp_path, "--style", "low-code").returncode == 0
     profile = tmp_path / "quality-profile.toml"
-    profile.write_text(_text(profile).replace('tier = "script"', 'tier = "critical"'), encoding="utf-8")
+    profile.write_text(
+        _text(profile).replace('tier = "script"', 'tier = "critical"'), encoding="utf-8"
+    )
     before = _snapshot(tmp_path)
     done = _assure(tmp_path, "--skip-existing")
     assert done.returncode == 2, done.stdout + done.stderr
@@ -2426,10 +3075,23 @@ def test_critical_profile_refuses_a_recorded_light_style_without_a_decision(tmp_
 
 
 @needs_bash
-@pytest.mark.parametrize("value", [
-    "waterfall", "", "Low-Code", "low\\x2dcode", "low-code:", "low-code:DEC 1", 'low-code:DEC-1"\nstyle = "x',
-    "low-code:DEC-1:x", "low-code:-", "low-code\n", "low-code:DEC-1\n", "engineered|prototype-first",
-])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "waterfall",
+        "",
+        "Low-Code",
+        "low\\x2dcode",
+        "low-code:",
+        "low-code:DEC 1",
+        'low-code:DEC-1"\nstyle = "x',
+        "low-code:DEC-1:x",
+        "low-code:-",
+        "low-code\n",
+        "low-code:DEC-1\n",
+        "engineered|prototype-first",
+    ],
+)
 def test_bad_style_value_refused(tmp_path, value):
     done = _assure(tmp_path, "--style", value)
     assert done.returncode == 2, done.stdout + done.stderr
@@ -2445,11 +3107,14 @@ def test_style_without_a_value_refused(tmp_path):
 
 
 @needs_bash
-@pytest.mark.parametrize("present", [
-    {STYLE_RECORD: 'style = "prototype-first"\n'},
-    {"openspec/config.yaml": "schema: meaningfy\n"},
-    {"quality-profile.toml": 'tier = "standard"\n'},
-])
+@pytest.mark.parametrize(
+    "present",
+    [
+        {STYLE_RECORD: 'style = "prototype-first"\n'},
+        {"openspec/config.yaml": "schema: meaningfy\n"},
+        {"quality-profile.toml": 'tier = "standard"\n'},
+    ],
+)
 @pytest.mark.parametrize("extra", [(), ("--minimal",)])
 def test_style_other_than_the_recorded_one_refused(tmp_path, present, extra):
     for name, body in present.items():
@@ -2473,10 +3138,15 @@ def test_unreadable_or_unknown_record_refused(tmp_path, body):
 
 
 @needs_bash
-@pytest.mark.parametrize("extra", [
-    ("--force",), ("--skip-existing",), ("--force", "--style", "prototype-first:DEC-2"),
-    ("--force", "--minimal", "--style", "prototype-first"),
-])
+@pytest.mark.parametrize(
+    "extra",
+    [
+        ("--force",),
+        ("--skip-existing",),
+        ("--force", "--style", "prototype-first:DEC-2"),
+        ("--force", "--minimal", "--style", "prototype-first"),
+    ],
+)
 def test_existing_record_not_overwritten(tmp_path, extra):  # INV-1, INV-2
     assert _assure(tmp_path, "--style", "prototype-first").returncode == 0
     record = tmp_path / STYLE_RECORD
@@ -2497,7 +3167,9 @@ def test_engineered_differs_only_by_the_record_and_the_check(tmp_path):
 
 
 @needs_bash
-@pytest.mark.parametrize("extra", [(), ("-a", "doc-only"), ("-a", "library", "--assurance", "script")])
+@pytest.mark.parametrize(
+    "extra", [(), ("-a", "doc-only"), ("-a", "library", "--assurance", "script")]
+)
 def test_style_check_installed(tmp_path, extra):  # D-5
     done = _assure(tmp_path, *extra)
     assert done.returncode == 0, done.stdout + done.stderr
@@ -2526,14 +3198,22 @@ def test_doc_only_check_all_runs_to_the_end(tmp_path):  # 934
     for name, code in (("npx", 0), ("uv", 1)):  # npx needs the network; no check here may need uv
         (stubs / name).write_text(f'#!/bin/sh\necho "{name} $*"\nexit {code}\n', encoding="utf-8")
         (stubs / name).chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}}
+    env = {
+        k: v
+        for k, v in os.environ.items()
+        if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}
+    }
     done = _make_in(repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}, "check-all")
     assert done.returncode == 0, done.stdout + done.stderr
-    assert "validate --all --strict" in done.stdout and "Full verification suite passed" in done.stdout
+    assert (
+        "validate --all --strict" in done.stdout and "Full verification suite passed" in done.stdout
+    )
 
 
 @needs_bash
-def test_kept_doc_only_makefile_names_what_to_set(tmp_path):  # 934, 935: a Makefile from before the fix
+def test_kept_doc_only_makefile_names_what_to_set(
+    tmp_path,
+):  # 934, 935: a Makefile from before the fix
     assert _assure(tmp_path, archetype="doc-only").returncode == 0
     again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
     assert again.returncode == 0 and "WARNING" not in again.stdout, again.stdout + again.stderr
@@ -2552,16 +3232,39 @@ def test_kept_doc_only_makefile_names_what_to_set(tmp_path):  # 934, 935: a Make
 
 
 @needs_bash
-@pytest.mark.parametrize(("archetype", "flags", "expected"), [
-    ("product", (), True), ("product", ("--no-infra",), False),
-    ("library", (), False), ("doc-only", (), False),
-    ("library", ("--infra",), True), ("doc-only", ("--infra",), True),
-])
+@pytest.mark.parametrize(
+    ("archetype", "flags", "expected"),
+    [
+        ("product", (), True),
+        ("product", ("--no-infra",), False),
+        ("library", (), False),
+        ("doc-only", (), False),
+        ("library", ("--infra",), True),
+        ("doc-only", ("--infra",), True),
+    ],
+)
 def test_infra_default_follows_the_archetype(tmp_path, archetype, flags, expected):  # 418
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", archetype, "--no-lock", "--no-docs",
-         "--target", str(tmp_path), *flags],
-        cwd=ROOT, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            archetype,
+            "--no-lock",
+            "--no-docs",
+            "--target",
+            str(tmp_path),
+            *flags,
+        ],
+        cwd=ROOT,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 0, done.stdout + done.stderr
     assert (tmp_path / "infra/compose.yaml").exists() == expected
@@ -2590,7 +3293,9 @@ def test_kept_makefile_without_check_style_is_warned_about(tmp_path):
     (tmp_path / "Makefile").write_text("check-all:\n", encoding="utf-8")
     done = _assure(tmp_path, "--skip-existing")
     assert done.returncode == 0, done.stdout + done.stderr
-    [warning] = [line for line in done.stdout.splitlines() if "check-style" in line and "WARNING" in line]
+    [warning] = [
+        line for line in done.stdout.splitlines() if "check-style" in line and "WARNING" in line
+    ]
     assert "python3 scripts/quality/check_style.py" in warning and "check-all" in warning
 
 
@@ -2606,7 +3311,9 @@ def test_no_check_style_warning_without_a_kept_makefile_that_lacks_it(tmp_path, 
 
 @needs_make
 @pytest.mark.parametrize("tier", ["script", "standard", "critical"])
-def test_check_all_fails_on_a_style_finding_at_every_tier(tmp_path, tier):  # development-styles 2.3, D-5
+def test_check_all_fails_on_a_style_finding_at_every_tier(
+    tmp_path, tier
+):  # development-styles 2.3, D-5
     assert _assure(tmp_path, "--assurance", tier).returncode == 0
     (tmp_path / "stub.mk").write_text("ok:\n\t@true\n", encoding="utf-8")
     env = {**os.environ, "MAKEFILES": "stub.mk"}
@@ -2614,7 +3321,9 @@ def test_check_all_fails_on_a_style_finding_at_every_tier(tmp_path, tier):  # de
     clean = _make_in(tmp_path, env, *args)
     assert clean.returncode == 0, clean.stdout + clean.stderr
     record = tmp_path / STYLE_RECORD
-    record.write_text(_text(record).replace('style = "engineered"', 'style = "waterfall"'), encoding="utf-8")
+    record.write_text(
+        _text(record).replace('style = "engineered"', 'style = "waterfall"'), encoding="utf-8"
+    )
     out = _make_in(tmp_path, env, *args)
     assert out.returncode != 0 and "Full verification suite passed" not in out.stdout
     assert STYLE_RECORD in out.stdout + out.stderr
@@ -2639,9 +3348,23 @@ def test_missing_development_style_data_names_the_bundle(tmp_path, extra):
     for name in ("project-setup", "assurance-profile"):
         shutil.copytree(ROOT / "skills" / name, skills / name)
     done = subprocess.run(
-        ["bash", str(skills / "project-setup/scripts/scaffold.sh"), "-p", "orders", "-n", "Orders",
-         "--no-lock", "--target", str(tmp_path / "out"), *extra],
-        cwd=tmp_path, capture_output=True, text=True, stdin=subprocess.DEVNULL, timeout=120,
+        [
+            "bash",
+            str(skills / "project-setup/scripts/scaffold.sh"),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "--no-lock",
+            "--target",
+            str(tmp_path / "out"),
+            *extra,
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        stdin=subprocess.DEVNULL,
+        timeout=120,
     )
     assert done.returncode == 1, done.stdout + done.stderr
     assert "development-style" in done.stderr and "meaningfy-building" in done.stderr
@@ -2652,10 +3375,19 @@ def test_missing_development_style_data_names_the_bundle(tmp_path, extra):
 
 
 @needs_bash
-@pytest.mark.parametrize("value", [
-    "low-code:$(touch pwned)", "low-code:`id`", "low-code:DEC|x", "low-code:DEC&", "low-code:../x",
-    "$(touch pwned)", "../engineered", "-low-code",
-])
+@pytest.mark.parametrize(
+    "value",
+    [
+        "low-code:$(touch pwned)",
+        "low-code:`id`",
+        "low-code:DEC|x",
+        "low-code:DEC&",
+        "low-code:../x",
+        "$(touch pwned)",
+        "../engineered",
+        "-low-code",
+    ],
+)
 def test_adv_style_injection_writes_nothing(tmp_path, value):
     done = _assure(tmp_path, "--style", value)
     assert done.returncode == 2, done.stdout + done.stderr
@@ -2663,12 +3395,15 @@ def test_adv_style_injection_writes_nothing(tmp_path, value):
 
 
 @needs_bash
-@pytest.mark.parametrize("body", [
-    pytest.param('style = "low-code"\nstyle = "engineered"\n', id="two-styles"),
-    pytest.param('style = ["low-code"]\n', id="list"),
-    pytest.param('style = "low-code|x"\n', id="metachar"),
-    pytest.param(None, id="dangling-link"),
-])
+@pytest.mark.parametrize(
+    "body",
+    [
+        pytest.param('style = "low-code"\nstyle = "engineered"\n', id="two-styles"),
+        pytest.param('style = ["low-code"]\n', id="list"),
+        pytest.param('style = "low-code|x"\n', id="metachar"),
+        pytest.param(None, id="dangling-link"),
+    ],
+)
 def test_adv_style_hostile_record_refused(tmp_path, body):
     repo, outside = tmp_path / "repo", tmp_path / "outside.toml"
     repo.mkdir()
@@ -2696,8 +3431,10 @@ ATTRIBUTION_OFF = {"commit": "", "pr": "", "sessionUrl": False}
 
 @needs_bash
 @pytest.mark.parametrize(
-    "extra", [(), ("-a", "library"), ("-a", "doc-only"), ("--assurance", "script"), ("--minimal",)],
-    ids=["product", "library", "doc-only", "script", "minimal"])
+    "extra",
+    [(), ("-a", "library"), ("-a", "doc-only"), ("--assurance", "script"), ("--minimal",)],
+    ids=["product", "library", "doc-only", "script", "minimal"],
+)
 def test_scaffold_switches_ai_attribution_off(tmp_path, extra):
     _scaffold(tmp_path, *extra)
     settings = json.loads(_text(tmp_path / ".claude/settings.json"))
@@ -2710,20 +3447,45 @@ def _settings_run(repo: Path, content: str, mode: str) -> str:
     path.parent.mkdir()
     path.write_text(content, encoding="utf-8")
     done = subprocess.run(
-        ["bash", str(SCAFFOLD), "-p", "orders", "-n", "Order Processing", "--minimal",
-         "--target", str(repo), mode], cwd=ROOT, check=True, capture_output=True, text=True)
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Order Processing",
+            "--minimal",
+            "--target",
+            str(repo),
+            mode,
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     assert _text(path) == content
     return done.stdout
 
 
 @needs_bash
 @pytest.mark.parametrize("mode", ["--dry-run", "--skip-existing", "--force"])
-@pytest.mark.parametrize("content", [
-    "{}", "[]", "not json", '{"attribution": true}', '{"attribution": {"commit": "", "pr": ""}}',
-    '{"attribution": {"commit": "By Claude", "pr": "", "sessionUrl": false}}',
-], ids=["absent", "not an object", "unreadable", "on", "session link left on", "commit text"])
+@pytest.mark.parametrize(
+    "content",
+    [
+        "{}",
+        "[]",
+        "not json",
+        '{"attribution": true}',
+        '{"attribution": {"commit": "", "pr": ""}}',
+        '{"attribution": {"commit": "By Claude", "pr": "", "sessionUrl": false}}',
+    ],
+    ids=["absent", "not an object", "unreadable", "on", "session link left on", "commit text"],
+)
 def test_existing_settings_that_leave_attribution_on_are_reported(tmp_path, mode, content):
-    lines = [ln for ln in _settings_run(tmp_path, content, mode).splitlines() if "AI attribution" in ln]
+    lines = [
+        ln for ln in _settings_run(tmp_path, content, mode).splitlines() if "AI attribution" in ln
+    ]
     assert len(lines) == 1 and ".claude/settings.json" in lines[0]
 
 

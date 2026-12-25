@@ -1,5 +1,6 @@
 """Tests of the fit check template (source-changes task 3.1, D-6): a copy of the sample project as a
 git repository with base develop, the script run as `python3 S [BASE [CHANGE]]`."""
+
 import shutil
 import subprocess
 import sys
@@ -52,7 +53,9 @@ def edit(root: Path, name: str) -> None:
 
 
 def run(root: Path, *args: str) -> tuple[int, list[str], str]:
-    done = subprocess.run([sys.executable, str(SCRIPT), *args], cwd=root, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [sys.executable, str(SCRIPT), *args], cwd=root, capture_output=True, text=True, check=False
+    )
     return done.returncode, done.stdout.splitlines(), done.stderr.strip()
 
 
@@ -60,31 +63,89 @@ def run(root: Path, *args: str) -> tuple[int, list[str], str]:
 FIT = {
     "table": ("add-cache", "development", "SMALL", f"{TABLES}/components.csv", "", ARCH),
     "model": ("add-cache", "development", "SMALL", f"{MODEL}/customer.yaml", "", MODELLING),
-    "ride-along": ("add-cache", "development", "SMALL", f"{MODEL}/customer.yaml",
-                   "`customer.yaml`: ride-along, optional `nickname` slot", None),
-    "ride-along-medium": ("add-cache", "development", "MEDIUM", f"{MODEL}/customer.yaml",
-                          "`customer.yaml`: ride-along, optional `nickname` slot", MODELLING),
-    "not-a-ride-along": ("add-cache", "development", "SMALL", f"{MODEL}/customer.yaml",
-                         "`customer.yaml`: required slot, not a ride-along", MODELLING),
-    "schema-ride-along": ("add-cache", "development", "SMALL", f"{MODEL}/schema.yaml",
-                          "`schema.yaml`: ride-along, optional `nickname` slot of `Customer`", None),
-    "element-named-first": ("add-cache", "development", "SMALL", f"{MODEL}/schema.yaml",
-                            "`customer` schema: optional `nickname` slot, ride-along", MODELLING),
-    "generated": ("add-cache", "development", "SMALL", f"{MODEL}/generated/neo4j/constraints.cypher", "", None),
-    "readers": ("add-cache", "development", "SMALL", "architecture/readers.txt",
-                "`architecture/readers.txt`: ride-along", None),
-    "table-ride-along": ("add-cache", "development", "SMALL", f"{TABLES}/components.csv",
-                         f"`{TABLES}/components.csv`: ride-along", ARCH),
+    "ride-along": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{MODEL}/customer.yaml",
+        "`customer.yaml`: ride-along, optional `nickname` slot",
+        None,
+    ),
+    "ride-along-medium": (
+        "add-cache",
+        "development",
+        "MEDIUM",
+        f"{MODEL}/customer.yaml",
+        "`customer.yaml`: ride-along, optional `nickname` slot",
+        MODELLING,
+    ),
+    "not-a-ride-along": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{MODEL}/customer.yaml",
+        "`customer.yaml`: required slot, not a ride-along",
+        MODELLING,
+    ),
+    "schema-ride-along": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{MODEL}/schema.yaml",
+        "`schema.yaml`: ride-along, optional `nickname` slot of `Customer`",
+        None,
+    ),
+    "element-named-first": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{MODEL}/schema.yaml",
+        "`customer` schema: optional `nickname` slot, ride-along",
+        MODELLING,
+    ),
+    "generated": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{MODEL}/generated/neo4j/constraints.cypher",
+        "",
+        None,
+    ),
+    "readers": (
+        "add-cache",
+        "development",
+        "SMALL",
+        "architecture/readers.txt",
+        "`architecture/readers.txt`: ride-along",
+        None,
+    ),
+    "table-ride-along": (
+        "add-cache",
+        "development",
+        "SMALL",
+        f"{TABLES}/components.csv",
+        f"`{TABLES}/components.csv`: ride-along",
+        ARCH,
+    ),
     "risks": ("add-cache", "development", "SMALL", f"{TABLES}/risks.csv", "", ARCH),
     "new-table": ("add-cache", "development", "SMALL", f"{TABLES}/nodes.csv", "", ARCH),
-    "use-case": ("add-cache", "development", "SMALL", "architecture/use-cases/order/spec.md", "", None),
+    "use-case": (
+        "add-cache",
+        "development",
+        "SMALL",
+        "architecture/use-cases/order/spec.md",
+        "",
+        None,
+    ),
     "use-case-table": ("add-cache", "development", "SMALL", f"{TABLES}/use-cases.csv", "", None),
     "adr-page": ("add-cache", "development", "SMALL", ADR_PAGE, f"`{ADR_PAGE}`: ride-along", ARCH),
     "general-kind": ("shape-api", "general", "SMALL", f"{TABLES}/components.csv", "", None),
 }
 
 
-@pytest.mark.parametrize("change,kind,appetite,file,declaration,shape", FIT.values(), ids=FIT.keys())
+@pytest.mark.parametrize(
+    "change,kind,appetite,file,declaration,shape", FIT.values(), ids=FIT.keys()
+)
 def test_fit_of_a_change(tmp_path, change, kind, appetite, file, declaration, shape):
     root = project(tmp_path, change, proposal(kind, appetite, declaration))
     edit(root, file)
@@ -115,7 +176,9 @@ def test_fit_finds_the_change(tmp_path):
     assert run(root, "develop", "add-cache")[0] == 1
     # an archived change is done
     (root / "openspec/changes/archive").mkdir()
-    (root / "openspec/changes/add-cache").rename(root / "openspec/changes/archive/2026-12-22-add-cache")
+    (root / "openspec/changes/add-cache").rename(
+        root / "openspec/changes/archive/2026-12-22-add-cache"
+    )
     assert run(root, "develop", "add-cache") == (0, [], "")
 
 
@@ -130,9 +193,15 @@ def test_fit_reads_the_head_branch_of_a_detached_checkout(tmp_path, monkeypatch)
     assert run(root)[0] == 1
 
 
-@pytest.mark.parametrize("text", ["## Appetite\n\nSMALL\n", proposal("developmnt", "SMALL"),
-                                  proposal("<!-- development -->", "SMALL")],
-                         ids=["no-kind", "misspelt", "only-a-comment"])
+@pytest.mark.parametrize(
+    "text",
+    [
+        "## Appetite\n\nSMALL\n",
+        proposal("developmnt", "SMALL"),
+        proposal("<!-- development -->", "SMALL"),
+    ],
+    ids=["no-kind", "misspelt", "only-a-comment"],
+)
 def test_fit_errors(tmp_path, text):
     root = project(tmp_path, text=text)
     assert run(root) == (2, [], "check-fit: add-cache: no known kind in proposal.md")
@@ -158,7 +227,11 @@ def test_fit_errors_outside_a_git_repository(tmp_path):
 
 
 def test_fit_reads_a_kind_after_a_two_line_comment(tmp_path):
-    root = project(tmp_path, text=proposal("<!-- One kind, as\nthe first word -->\n**Development**, code only.",
-                                           "SMALL"))
+    root = project(
+        tmp_path,
+        text=proposal(
+            "<!-- One kind, as\nthe first word -->\n**Development**, code only.", "SMALL"
+        ),
+    )
     edit(root, f"{TABLES}/components.csv")
     assert run(root)[0] == 1

@@ -1,4 +1,5 @@
 """The fixture harness (design D-5, INV-2): every registry row proves itself on its own fixture pair."""
+
 from pathlib import Path
 
 import pytest
@@ -37,7 +38,9 @@ def prove(row: Row, fixture: dict, tmp_path: Path) -> list[str]:
     if not expects:
         problems.append(f"{row.id}: fail tree has no `expect` entry")
     for e in expects:
-        if not any(f.file == e.get("file") and str(e.get("message")) in f.message for f in result.findings):
+        if not any(
+            f.file == e.get("file") and str(e.get("message")) in f.message for f in result.findings
+        ):
             problems.append(f"{row.id}: no finding for expect {e}")
     for f in result.findings:
         if not (f.fix and f.fix.strip()):
@@ -82,7 +85,9 @@ GOOD_FIXTURE = {
 
 
 def _bites(repo: Path) -> CheckResult:
-    return CheckResult([Finding("bad.md", 1, "broken", "mend it")] if (repo / "bad.md").exists() else [])
+    return CheckResult(
+        [Finding("bad.md", 1, "broken", "mend it")] if (repo / "bad.md").exists() else []
+    )
 
 
 def test_harness_accepts_a_check_that_bites(tmp_path: Path) -> None:
@@ -102,7 +107,9 @@ def test_harness_rejects_a_finding_on_the_pass_tree(tmp_path: Path) -> None:
 
 def test_harness_rejects_a_finding_without_a_fix(tmp_path: Path) -> None:
     def no_fix(repo: Path) -> CheckResult:
-        return CheckResult([Finding("bad.md", 1, "broken", "")] if (repo / "bad.md").exists() else [])
+        return CheckResult(
+            [Finding("bad.md", 1, "broken", "")] if (repo / "bad.md").exists() else []
+        )
 
     assert any("without a fix" in p for p in prove(_toy(no_fix), GOOD_FIXTURE, tmp_path))
 

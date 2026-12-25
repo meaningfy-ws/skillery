@@ -63,7 +63,10 @@ class FakeN8n:
             start = int(parse_qs(parts.query).get("cursor", ["0"])[0])
             following = start + self.page_size
             return 200, json.dumps(
-                {"data": items[start:following], "nextCursor": str(following) if following < len(items) else None}
+                {
+                    "data": items[start:following],
+                    "nextCursor": str(following) if following < len(items) else None,
+                }
             ).encode()
         self.writes.append(f"{method} {'/'.join(path)}")
         workflow = self.workflows[path[1]]
@@ -123,10 +126,16 @@ class FakeN8n:
 
 
 def target(name="test", kind="test", **platform):
-    values = {"url": "http://127.0.0.1:5678", "internal_url": "http://n8n:5678", "key_env": "N8N_API_KEY"}
+    values = {
+        "url": "http://127.0.0.1:5678",
+        "internal_url": "http://n8n:5678",
+        "key_env": "N8N_API_KEY",
+    }
     values |= {"cli": ("docker", "exec", "box", "n8n")} | platform
     return models.Target(
-        name, kind, {"n8n": models.Platform(**values), "nocodb": models.Platform("http://nocodb:8080", "T")}
+        name,
+        kind,
+        {"n8n": models.Platform(**values), "nocodb": models.Platform("http://nocodb:8080", "T")},
     )
 
 
@@ -136,11 +145,20 @@ def api_key(monkeypatch):
 
 
 def tool(fake, nocodb=None):
-    return n8n.N8nTool(nocodb or NocoDB(), request=fake.request, run=fake.run, wait=lambda seconds: None)
+    return n8n.N8nTool(
+        nocodb or NocoDB(), request=fake.request, run=fake.run, wait=lambda seconds: None
+    )
 
 
 def workflow(name, ident, active=False, **changes):
-    plain = {"name": name, "id": ident, "active": active, "nodes": [], "connections": {}, "settings": {}}
+    plain = {
+        "name": name,
+        "id": ident,
+        "active": active,
+        "nodes": [],
+        "connections": {},
+        "settings": {},
+    }
     return plain | changes
 
 
@@ -156,12 +174,24 @@ def exported(*workflows):
 
 
 def test_export_keeps_only_the_named_fields():
-    dirty = copy.deepcopy(CLI_EXPORT) | {"pinData": {"Webhook": [{"body": "Ana Pop"}]}, "staticData": {"last": 1}}
+    dirty = copy.deepcopy(CLI_EXPORT) | {
+        "pinData": {"Webhook": [{"body": "Ana Pop"}]},
+        "staticData": {"last": 1},
+    }
     dirty["nodes"][0]["unheardOf"] = "x"
 
     data = read(exported(dirty), WORKFLOW_FILE)
 
-    assert set(data) == {"id", "name", "description", "nodes", "connections", "settings", "tags", "nodeGroups"}
+    assert set(data) == {
+        "id",
+        "name",
+        "description",
+        "nodes",
+        "connections",
+        "settings",
+        "tags",
+        "nodeGroups",
+    }
     assert "unheardOf" not in data["nodes"][0]
     assert data["nodes"][0]["webhookId"] == "record-loan"
     assert b"fixture@example.org" not in exported(dirty).files[WORKFLOW_FILE]
@@ -175,7 +205,10 @@ def test_export_writes_ids_and_addresses_as_placeholders():
 
     assert nocodb["parameters"]["projectId"]["value"] == "${nocodb.base:equipment}"
     assert nocodb["parameters"]["table"]["value"] == "${nocodb.table:equipment/Loans}"
-    assert nocodb["credentials"]["nocoDbApiToken"] == {"id": "${connection:nocodb}", "name": "nocodb"}
+    assert nocodb["credentials"]["nocoDbApiToken"] == {
+        "id": "${connection:nocodb}",
+        "name": "nocodb",
+    }
     assert webhook["parameters"]["callback"] == "${n8n.url}/webhook/record-loan"
 
 
@@ -183,7 +216,10 @@ def test_export_lists_the_active_names_and_the_connections_of_the_workflows():
     snapshot = exported(CLI_EXPORT, workflow("draft", "d1"))
 
     assert snapshot.files["n8n/active.json"] == models.normalise(["record-loan"])
-    assert snapshot.files["connections.md"] == (HEADING + "| n8n | nocodb | nocoDbApiToken |\n").encode()
+    assert (
+        snapshot.files["connections.md"]
+        == (HEADING + "| n8n | nocodb | nocoDbApiToken |\n").encode()
+    )
 
 
 def test_export_reads_every_page():
@@ -197,14 +233,21 @@ def test_export_of_an_empty_instance_runs_no_export_command():
 
     snapshot = tool(fake).export(target())
 
-    assert dict(snapshot.files) == {"n8n/active.json": models.normalise([]), "connections.md": HEADING.encode()}
+    assert dict(snapshot.files) == {
+        "n8n/active.json": models.normalise([]),
+        "connections.md": HEADING.encode(),
+    }
     assert not any("export:workflow" in command for command in fake.commands)
 
 
 def test_export_leaves_archived_workflows_out():
     snapshot = exported(workflow("kept", "k"), workflow("gone", "g", isArchived=True))
 
-    assert sorted(snapshot.files) == ["connections.md", "n8n/active.json", "n8n/workflows/kept.json"]
+    assert sorted(snapshot.files) == [
+        "connections.md",
+        "n8n/active.json",
+        "n8n/workflows/kept.json",
+    ]
 
 
 def test_a_workflow_name_never_leaves_the_folder():
@@ -214,7 +257,9 @@ def test_a_workflow_name_never_leaves_the_folder():
 
 
 def test_tags_are_kept_by_name():
-    tagged = workflow("t", "1", tags=[{"id": "x2", "name": "b", "createdAt": "now"}, {"id": "x1", "name": "a"}])
+    tagged = workflow(
+        "t", "1", tags=[{"id": "x2", "name": "b", "createdAt": "now"}, {"id": "x1", "name": "a"}]
+    )
 
     assert read(exported(tagged), "n8n/workflows/t.json")["tags"] == [{"name": "a"}, {"name": "b"}]
 
@@ -291,7 +336,10 @@ def test_a_redirect_is_not_followed_so_the_key_stays_with_its_host():
             self.send_header("Location", f"http://127.0.0.1:{other.server_port}/x")
             self.end_headers()
 
-    servers = [http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler) for handler in (Elsewhere, Redirecting)]
+    servers = [
+        http.server.ThreadingHTTPServer(("127.0.0.1", 0), handler)
+        for handler in (Elsewhere, Redirecting)
+    ]
     other, first = servers
     for server in servers:
         threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -368,11 +416,17 @@ def test_loading_into_an_empty_target_fills_its_ids_and_leaves_the_workflow_inac
 
     loaded = fake.workflows[CLI_EXPORT["id"]]
     parameters = loaded["nodes"][1]["parameters"]
-    assert (parameters["projectId"]["value"], parameters["table"]["value"]) == ("base-of-b", "table-of-b")
+    assert (parameters["projectId"]["value"], parameters["table"]["value"]) == (
+        "base-of-b",
+        "table-of-b",
+    )
     assert loaded["nodes"][1]["credentials"]["nocoDbApiToken"]["id"] == "credential-of-b"
     assert loaded["active"] is False
     assert report.applied == ("workflow/record-loan",)
-    assert any("record-loan" in note and "--activate" in note and "active.json" in note for note in report.notes)
+    assert any(
+        "record-loan" in note and "--activate" in note and "active.json" in note
+        for note in report.notes
+    )
 
 
 def test_a_capture_after_a_load_equals_what_was_loaded():
@@ -498,7 +552,9 @@ def test_a_file_without_an_id_is_loaded_and_activated_by_name():
 
 
 def test_a_large_workflow_is_copied_in_parts():
-    large = workflow("large", "1", nodes=[{"name": "Note", "parameters": {"content": "ă" * 200_000}}])
+    large = workflow(
+        "large", "1", nodes=[{"name": "Note", "parameters": {"content": "ă" * 200_000}}]
+    )
     fake = empty_instance()
 
     apply(fake, exported(large))
@@ -529,7 +585,9 @@ def test_destructive_refuses_two_workflows_with_one_id_before_any_write():
     assert fake.writes == []
 
 
-@pytest.mark.parametrize("unreachable", [False, True], ids=["activate fails", "n8n stops answering"])
+@pytest.mark.parametrize(
+    "unreachable", [False, True], ids=["activate fails", "n8n stops answering"]
+)
 def test_a_failed_reactivation_says_how_to_start_the_workflow_again(unreachable):
     fake = FakeN8n([CLI_EXPORT | {"active": True}])
     fake.import_fails = True

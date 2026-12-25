@@ -1,4 +1,5 @@
 """Reads the spine's files: the open changes, their text, the archive and the catalogue names. Read-only."""
+
 import re
 from pathlib import Path
 
@@ -20,7 +21,11 @@ class SpineAdapter:
     def _folders(self):
         if not self.base.is_dir():
             return []
-        return [f for f in sorted(self.base.iterdir()) if f.is_dir() and f.name != "archive" and not f.name.startswith(".")]
+        return [
+            f
+            for f in sorted(self.base.iterdir())
+            if f.is_dir() and f.name != "archive" and not f.name.startswith(".")
+        ]
 
     def _lines(self, change, name):
         path = self.base / change / name
@@ -58,14 +63,20 @@ class SpineAdapter:
         return ticks
 
     def last_run_line(self, change):
-        runs = [line for line in self._lines(change, "evidence/clarity-gate.md") if _RUN.search(line.text)]
+        runs = [
+            line
+            for line in self._lines(change, "evidence/clarity-gate.md")
+            if _RUN.search(line.text)
+        ]
         return runs[-1] if runs else None
 
     def scope_text(self, change):
         return [line for name in SCOPE for line in self._lines(change, name)]
 
     def recommendation_lines(self, change):
-        return [line for line in self.scope_text(change) if "by recommendation" in line.text.lower()]
+        return [
+            line for line in self.scope_text(change) if "by recommendation" in line.text.lower()
+        ]
 
     def handover_next(self, change):
         out, inside = [], False
@@ -78,14 +89,22 @@ class SpineAdapter:
 
     def archived(self):
         arch = self.base / "archive"
-        found = [re.fullmatch(rf"({_DATE})-(.+)", f.name) for f in sorted(arch.iterdir())] if arch.is_dir() else []
+        found = (
+            [re.fullmatch(rf"({_DATE})-(.+)", f.name) for f in sorted(arch.iterdir())]
+            if arch.is_dir()
+            else []
+        )
         return [(m.group(2), m.group(1)) for m in found if m]
 
     def _names(self, folder, files):
         path = self.repo / folder
         if not path.is_dir():
             return []
-        return sorted(p.stem if files else p.name for p in path.iterdir() if p.is_file() == files and not p.name.startswith("."))
+        return sorted(
+            p.stem if files else p.name
+            for p in path.iterdir()
+            if p.is_file() == files and not p.name.startswith(".")
+        )
 
     def skill_names(self):
         return self._names("skills", False)

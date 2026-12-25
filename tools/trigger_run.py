@@ -7,6 +7,7 @@ Each line of out.jsonl holds the set, item index, query, should_trigger, run, th
 order, the first tool, fired, the cost, the turns and error (a failed run, which trigger_upload.py
 skips). A query fires when a Skill call names the set's skill (`<skill>` or `<bundle>:<skill>`).
 """
+
 import json
 import os
 import subprocess
@@ -36,23 +37,57 @@ def parse(stream: str, skill: str) -> dict:
             error = bool(event.get("is_error"))
     fired = any(name == skill or name.endswith(":" + skill) for name in skills)
     # error: the run failed (no result event, or an API error); it is not a miss and is not scored
-    return {"skills": skills, "first_tool": first, "fired": fired, "cost": cost, "turns": turns, "error": error}
+    return {
+        "skills": skills,
+        "first_tool": first,
+        "fired": fired,
+        "cost": cost,
+        "turns": turns,
+        "error": error,
+    }
 
 
 def scratch_env(home: str) -> dict:
     """The environment of a `claude -p` run under the isolated configuration `home`."""
-    return {"PATH": os.environ["PATH"], "TERM": "dumb", "USER": os.environ.get("USER", ""), "HOME": home,
-            "CLAUDE_CONFIG_DIR": f"{home}/.claude", "XDG_CONFIG_HOME": f"{home}/xdg", "DO_NOT_TRACK": "1",
-            "CLAUDE_CODE_SYNC_PLUGINS": "0", "ENABLE_CLAUDEAI_MCP_SERVERS": "false"}
+    return {
+        "PATH": os.environ["PATH"],
+        "TERM": "dumb",
+        "USER": os.environ.get("USER", ""),
+        "HOME": home,
+        "CLAUDE_CONFIG_DIR": f"{home}/.claude",
+        "XDG_CONFIG_HOME": f"{home}/xdg",
+        "DO_NOT_TRACK": "1",
+        "CLAUDE_CODE_SYNC_PLUGINS": "0",
+        "ENABLE_CLAUDEAI_MCP_SERVERS": "false",
+    }
 
 
 def run_one(home: str, max_turns: int, skill: str, query: str) -> dict:
     env = scratch_env(home)
     try:
         proc = subprocess.run(
-            ["claude", "-p", query, "--model", "sonnet", "--output-format", "stream-json", "--verbose",
-             "--strict-mcp-config", "--max-turns", str(max_turns), "--allowedTools", "Skill Read Glob Grep"],
-            cwd=f"{home}/work", env=env, stdin=subprocess.DEVNULL, capture_output=True, text=True, timeout=300)
+            [
+                "claude",
+                "-p",
+                query,
+                "--model",
+                "sonnet",
+                "--output-format",
+                "stream-json",
+                "--verbose",
+                "--strict-mcp-config",
+                "--max-turns",
+                str(max_turns),
+                "--allowedTools",
+                "Skill Read Glob Grep",
+            ],
+            cwd=f"{home}/work",
+            env=env,
+            stdin=subprocess.DEVNULL,
+            capture_output=True,
+            text=True,
+            timeout=300,
+        )
     except subprocess.TimeoutExpired:
         return parse("", skill)
     return parse(proc.stdout, skill)
@@ -70,14 +105,29 @@ def main(argv: list[str]) -> None:
     def job(j):
         skill, i, item, r = j
         res = run_one(home, int(max_turns), skill, item["query"])
-        return {"side": side, "set": skill, "idx": i, "query": item["query"],
-                "should_trigger": item["should_trigger"], "run": r, **res}
+        return {
+            "side": side,
+            "set": skill,
+            "idx": i,
+            "query": item["query"],
+            "should_trigger": item["should_trigger"],
+            "run": r,
+            **res,
+        }
 
     with ThreadPoolExecutor(int(workers)) as ex, open(out, "a") as f:
         for res in ex.map(job, jobs):
             f.write(json.dumps(res) + "\n")
             f.flush()
-            print(res["set"], res["idx"], res["run"], res["fired"], res["skills"], res["cost"], flush=True)
+            print(
+                res["set"],
+                res["idx"],
+                res["run"],
+                res["fired"],
+                res["skills"],
+                res["cost"],
+                flush=True,
+            )
 
 
 if __name__ == "__main__":

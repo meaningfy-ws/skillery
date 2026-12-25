@@ -21,7 +21,7 @@ from pathlib import Path
 
 import stubs
 
-_FAKE = '''
+_FAKE = """
 import json, os, sys
 
 scenario = json.loads(open(os.environ["GH_FAKE_SCENARIO"]).read())
@@ -54,7 +54,7 @@ if args[:1] == ["api"]:
         sys.exit(0)
 print("gh: unexpected call " + " ".join(args), file=sys.stderr)
 sys.exit(1)
-'''
+"""
 
 
 @dataclass
@@ -84,7 +84,9 @@ def install(tmp_path: Path, scenario: dict) -> GhFake:
     return GhFake(bin_dir=bin_dir, log=tmp_path / "gh-calls.log", scenario=scenario_file)
 
 
-def stage_scenario(change: str, sha: str, note: str, tasks: str, design: str, last_commit_files=None) -> dict:
+def stage_scenario(
+    change: str, sha: str, note: str, tasks: str, design: str, last_commit_files=None
+) -> dict:
     """A stage PR: ticks tasks.md, adds the note; the head commit changes `last_commit_files`."""
     base = f"openspec/changes/{change}"
     return {
@@ -94,6 +96,12 @@ def stage_scenario(change: str, sha: str, note: str, tasks: str, design: str, la
             {"filename": f"{base}/handover.md", "status": "added"},
             {"filename": "skills/x/SKILL.md", "status": "modified"},
         ],
-        "contents": {f"{base}/tasks.md": tasks, f"{base}/design.md": design, f"{base}/handover.md": note},
-        "commits": {sha: last_commit_files if last_commit_files is not None else [f"{base}/handover.md"]},
+        "contents": {
+            f"{base}/tasks.md": tasks,
+            f"{base}/design.md": design,
+            f"{base}/handover.md": note,
+        },
+        "commits": {
+            sha: last_commit_files if last_commit_files is not None else [f"{base}/handover.md"]
+        },
     }

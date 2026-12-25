@@ -17,7 +17,8 @@ import pytest
 
 ROOT = Path(__file__).resolve().parents[2]
 pytestmark = pytest.mark.skipif(
-    not (ROOT / "test-control.mk").exists(), reason="no test-control.mk: the test-queue profile is not in use"
+    not (ROOT / "test-control.mk").exists(),
+    reason="no test-control.mk: the test-queue profile is not in use",
 )
 
 MODULE_RUN = re.compile(r"python3? -m \S+")
@@ -29,12 +30,25 @@ SUFFIX = " and not quarantine"
 
 def _lanes() -> list[str]:
     """Targets of the Makefile and test-control.mk whose recipe runs pytest ($(PYTEST) or $(SEED_RUN))."""
-    text = "".join(p.read_text(encoding="utf-8") for p in (ROOT / "Makefile", ROOT / "test-control.mk") if p.exists())
-    return sorted({name for name, recipe in TARGET.findall(text) if "$(PYTEST)" in recipe or "$(SEED_RUN)" in recipe})
+    text = "".join(
+        p.read_text(encoding="utf-8")
+        for p in (ROOT / "Makefile", ROOT / "test-control.mk")
+        if p.exists()
+    )
+    return sorted(
+        {
+            name
+            for name, recipe in TARGET.findall(text)
+            if "$(PYTEST)" in recipe or "$(SEED_RUN)" in recipe
+        }
+    )
 
 
 def _selections(cmd: str) -> list[str]:
-    return [next(g for g in m.groups() if g is not None) for m in SELECTION.finditer(MODULE_RUN.sub("", cmd))]
+    return [
+        next(g for g in m.groups() if g is not None)
+        for m in SELECTION.finditer(MODULE_RUN.sub("", cmd))
+    ]
 
 
 def _leaves_quarantine_out(selection: str) -> bool:
@@ -43,17 +57,33 @@ def _leaves_quarantine_out(selection: str) -> bool:
 
 def _commands(lane: str) -> list[str]:
     dry = subprocess.run(["make", "-n", lane], cwd=ROOT, capture_output=True, text=True, check=True)
-    return [line for line in dry.stdout.splitlines() if "pytest" in line and not line.startswith("echo")]
+    return [
+        line for line in dry.stdout.splitlines() if "pytest" in line and not line.startswith("echo")
+    ]
 
 
 def test_every_parallel_lane_distributes_by_loadgroup() -> None:
-    bad = sorted({lane for lane in _lanes() for cmd in _commands(lane)
-                  if WORKERS.search(cmd) and "--dist loadgroup" not in cmd})
+    bad = sorted(
+        {
+            lane
+            for lane in _lanes()
+            for cmd in _commands(lane)
+            if WORKERS.search(cmd) and "--dist loadgroup" not in cmd
+        }
+    )
     assert not bad, f"lane {', lane '.join(bad)}: parallel (-n) without --dist loadgroup"
 
 
 def test_every_lane_leaves_quarantined_tests_out() -> None:
-    bad = sorted({lane for lane in _lanes() for cmd in _commands(lane)
-                  if not all(_leaves_quarantine_out(s) for s in _selections(cmd))})
-    assert not bad, (f"lane {', lane '.join(bad)}: selects quarantined tests "
-                     f"(end -m with $(NOT_QUARANTINE); parenthesise an `or`)")
+    bad = sorted(
+        {
+            lane
+            for lane in _lanes()
+            for cmd in _commands(lane)
+            if not all(_leaves_quarantine_out(s) for s in _selections(cmd))
+        }
+    )
+    assert not bad, (
+        f"lane {', lane '.join(bad)}: selects quarantined tests "
+        f"(end -m with $(NOT_QUARANTINE); parenthesise an `or`)"
+    )
