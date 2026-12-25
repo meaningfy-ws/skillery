@@ -135,6 +135,13 @@ initiatives:
       - id: orca-optional-lead
         summary: "The unattended roadmap lead runs without Orca: a cron line beside the Orca automations, GitHub as the channel to the owner, and Orca named as one option."
         starts_after: []
+  - id: own-code-standard
+    title: Skillery's own code to the house standard
+    group: normal
+    epics:
+      - id: own-code-scenario-count
+        summary: "The 607 feature scenarios listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal
