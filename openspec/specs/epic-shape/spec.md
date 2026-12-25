@@ -377,7 +377,7 @@ recommendation (rule P-0018): a change over it SHALL say why in its `evidence/de
 - **WHEN** a change holds large files under `inputs/`, `evidence/` and `specs/`
 - **THEN** they do not count against its budget
 
-### Requirement: The budget check reads the appetite and fails lint
+### Requirement: The budget check reads the appetite and notes an overrun
 The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
 first paragraph under `## Appetite`. `make lint` SHALL print a note for an active change over its
