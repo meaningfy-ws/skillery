@@ -258,20 +258,20 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
 
 ## 4. Stage 4: the second walk and the close
 
-- [ ] 4.1 Run the second walk and measure it · D-1 · D-4 · D-7 · DEC-5 · DEC-8
+- [x] 4.1 Run the second walk and measure it · D-1 · D-4 · D-7 · DEC-5 · DEC-8
   Files: `EV/measure.md`, `EV/walk-after.md`
   Steps: build D-7's ref and `diff -r`; move the baseline folder (D-3); run as 2.1; on a failed walk,
   do D-7's one rework and one more walk. Dropped when no break is `fix`.
   Keep: `cases.md` and D-1's values. Done when: the second row and D-7's pass or fail are written.
 D-7's one rework (D-32), before the third walk. Each adds to `FEATURE` and `TEXT`, which hold its text.
 
-- [ ] 4.3 The seed of a promotion is shown, not asked about · D-7 · D-9 · B-11 · small 3
+- [x] 4.3 The seed of a promotion is shown, not asked about · D-7 · D-9 · B-11 · small 3
   Files: `skills/product-discovery/SKILL.md`. Impact: none, prose. Keep: both approvals.
   Done when: its test and `make lint` pass.
-- [ ] 4.4 The interviews of shaping ask only what is new · D-7 · D-9 · B-5 · small 4
+- [x] 4.4 The interviews of shaping ask only what is new · D-7 · D-9 · B-5 · small 4
   Files: `skills/epic-planning/SKILL.md`. Impact: none, prose. Keep: the interviews.
   Done when: its test and `make lint` pass.
-- [ ] 4.5 The rows rule starts from the folder's list · D-7 · D-9 · B-9 · small 4
+- [x] 4.5 The rows rule starts from the folder's list · D-7 · D-9 · B-9 · small 4
   Files: `skills/architecture/references/architecture-index-page.md`. Impact: none, prose.
   Keep: D-23 and D-27. Done when: its test and `make lint` pass.
 - [ ] 4.2 Compare and report · D-7 · D-8 · DEC-3 · DEC-7 · RISK-6 · RISK-8
@@ -297,10 +297,10 @@ D-7's one rework (D-32), before the third walk. Each adds to `FEATURE` and `TEXT
 - [x] 3.7
 - [x] 3.8
 - [x] 3.9
-- [ ] 4.1
-- [ ] 4.3
-- [ ] 4.4
-- [ ] 4.5
+- [x] 4.1
+- [x] 4.3
+- [x] 4.4
+- [x] 4.5
 - [ ] 4.2
 
 ## Verification

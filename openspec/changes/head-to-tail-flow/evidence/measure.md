@@ -1,12 +1,14 @@
 # Measured walks (D-5, D-6)
 
-The turns are in [`walk-baseline.md`](walk-baseline.md) and [`walk-after.md`](walk-after.md), the
-case in [`cases.md`](cases.md).
+The turns are in [`walk-baseline.md`](walk-baseline.md), [`walk-after.md`](walk-after.md) and
+[`walk-after-2.md`](walk-after-2.md), the case in [`cases.md`](cases.md).
 
 ## Setup
 
 W is `~/walks/kept/baseline` for the first walk, which ran at `~/walks/head-to-tail/baseline` and was
-moved (D-30), and `~/walks/head-to-tail/after` for the second. Nothing in either is in git here.
+moved (D-30), `~/walks/kept/after` for the second, which ran at `~/walks/head-to-tail/after` and was
+moved after it was measured, and `~/walks/head-to-tail/after-2` for the third. Nothing in them is in
+git here.
 
 | Item | Baseline | Second walk |
 |---|---|---|
@@ -21,8 +23,22 @@ moved (D-30), and `~/walks/head-to-tail/after` for the second. Nothing in either
 | Subagent transcripts | 9 files in the folder `5c208158-4822-4876-bfea-7b8b7b3dc188/subagents/` beside it | 9 files in the folder `7666a340-40ca-4536-bae1-dcedddbfbd0d/subagents/` beside it |
 | Stream, messages, times | `W/logs/turn-NN.jsonl`, `turn-NN.msg`, `turns.tsv` | the same |
 
-The command of each turn, from `W/bin/say.sh`, run in `W/repo` (`$L` is `W/logs`). The second walk's
-differs only in `claude`, which is the full path `/home/lps/walks/head-to-tail/claude-2.1.358`:
+| Item | Third walk |
+|---|---|
+| Pin | the same pin plus eleven cherry-picked fix commits: the second walk's nine, `6b9c2a79` (tasks 4.3 and 4.4) and `daea518e` (task 4.5), built at local commit `2c0bbdd9` |
+| Plugins, `diff -r` | against the baseline, the same six files as the second walk; against the second walk, four: `architecture/SKILL.md`, its reference `architecture-index-page.md`, `epic-planning/SKILL.md`, `product-discovery/SKILL.md` |
+| Operator brief | the second walk's |
+| Model, from the stream's init | the same, in all 17 turns |
+| Models of the 13 subagents | `claude-sonnet-5-6`, but `claude-opus-5-6` for the design reviewer, dispatched with model `opus` |
+| CLI, from the stream's init | 2.1.358 in all 17 turns, started from the kept binary's full path |
+| Other tools (`machine-before.txt`) | the same versions; the walk installed openspec 2.4.2 for itself |
+| Sessions and turns | 2 sessions, 17 turns (1 to 16, then 17), each with exit code 0 |
+| Session transcripts | in `~/.claude/projects/-home-lps-walks-head-to-tail-after-2-repo/`: `f4a00bc7-8488-41d6-92ff-91cd789368dd.jsonl` and `0135d30a-4ecc-427b-8bca-d3616c41d99c.jsonl` |
+| Subagent transcripts | 13 files in the folder `0135d30a-4ecc-427b-8bca-d3616c41d99c/subagents/` beside them |
+| Stream, messages, times | the same names |
+
+The command of each turn, from `W/bin/say.sh`, run in `W/repo` (`$L` is `W/logs`). The later walks'
+differ only in `claude`, which is the full path `/home/lps/walks/head-to-tail/claude-2.1.358`:
 
 ```bash
 env -i HOME=/home/lps PATH="$LAUNCH_PATH" LANG=en_US.UTF-8 USER=lps \
@@ -36,7 +52,7 @@ env -i HOME=/home/lps PATH="$LAUNCH_PATH" LANG=en_US.UTF-8 USER=lps \
 ```
 
 - `LAUNCH_PATH` is `$W/npm/bin:$W/uv-tools/bin:/home/linuxbrew/.linuxbrew/bin:/home/lps/.local/bin:/usr/bin:/bin`.
-- `resume` is empty in turn 1, then `--resume <session>`.
+- `resume` is empty in turn 1, then `--resume <session>`; in the third walk it is empty in turn 17 too.
 - `plugins` is `--plugin-dir` for each of `W/plugins/meaningfy-core`, `meaningfy-architecture` and
   `meaningfy-building`.
 
@@ -82,6 +98,23 @@ the second walk also lists `chromium-1260` and its headless shell, and OpenSpec'
 were searched: no skill file outside `W/plugins` was read. Two folders outside it, `~/.agents/skills`
 and `~/.claude/skills`, were listed in turn 4.
 
+Third walk, 46 samples, read the same way:
+
+| Segment | Other agent sessions working | Containers running | Load, 1 minute |
+|---|---|---|---|
+| setup | 4, then 3 | 5 | 17.7 to 20.9 |
+| discovery | 3 to 4 | 5 | 17.2 to 20.9 |
+| fate | 4 | 5 | 17.3 to 17.5 |
+| shaping | 4, then 3 | 5 | 15.6 to 20.5 |
+| build, to the last message | 3, once 4 | 5 | 13.5 to 19.1 |
+| after the last message, 02:11 to 02:20 | 3 | 5 | 16.1 to 35.5 (peak at 02:15, during the tester's mutation tests) |
+
+The median load over all samples was 17.3. What D-28 says of the second walk holds for the third: the
+browser builds, the package caches and OpenSpec's skills were on the machine before it started.
+
+**D-1's condition holds in the third walk.** All 592 calls of its 15 transcripts were searched: every
+loaded skill came from `W/plugins`, and no skill file outside it was read.
+
 ## Counting rule
 
 Elapsed, pauses and operations follow the
@@ -112,6 +145,18 @@ The second walk is counted by the same readings. Its markers fall at the end mes
 | "Do you approve the content above?" (turn 9) is not a repeat | the content approval is on D-3's list; the baseline's turn 9 asked a separate "read and agree with" question |
 | Reading back the seven-point handover note (turn 11) is a repeat, marked as a border case | every point was already confirmed, and D-3's read-back is of the story |
 
+The third walk is counted by the same readings, neither stricter nor milder. Its markers fall at the
+end message of turn 9 (`fate`) and in turn 10 (`shaping`); 16 skill loads and the harness's own
+notices are not person messages. Added for it:
+
+| Reading | Reason |
+|---|---|
+| Elapsed ends at the main session's last message, 02:09:59. The 600 s until the CLI stopped, 02:19:59, are stated apart | D-5 measures to the last message |
+| The 13 calls a subagent made in those 600 s are in the operations of `build` | operations are distinct calls, with no end time. Without them: 382 for `build`, 596 in total |
+| `build` is marked "unfinished", and so is the total | neither can be compared with a walk that ended |
+| Record mismatches: "not reached", not 0 | D-6 checks after the archive, and nothing was archived |
+| A question that offers again what the person ruled out, together with something new, is a repeat, marked as a border case | half of its answer was held, as in the "second half" of the baseline's turn 4 |
+
 ## Results
 
 | Walk | Segment | Elapsed † | of which pauses | Operations | Repeated questions | Lost items | Record mismatches |
@@ -128,22 +173,32 @@ The second walk is counted by the same readings. Its markers fall at the end mes
 | second | shaping | 472 s | 32 s | 108 | 1 | 0 | |
 | second | build | 1977 s | 31 s | 360 | 0 | | 1 |
 | **second** | **total** | **2954 s** | **118 s** | **593** | **2** | **0** | **1** |
+| third | setup | 189 s | 16 s | 43 | 0 | | |
+| third | discovery | 202 s | 28 s | 64 | 1 | | |
+| third | fate | 19 s | 3 s | 5 | 0 | | |
+| third | shaping | 479 s | 32 s | 102 | 1 | 0 | |
+| third | build, **unfinished** | 1151 s | 0 s | 395 | 0 | | not reached |
+| **third** | **total, unfinished: not comparable** | **2039 s** | **80 s** | **609** | **2** | **0** | **not reached** |
 
 An empty cell means the measure is not taken in that segment. Segment figures are rounded, so they
 can differ from the total by a second or two.
 
 ### Compared
 
-| Measure | Baseline | Second walk | Condition (D-7) | Met |
-|---|---|---|---|---|
-| End state | `complete` | `complete`, no nudge | `complete` | yes |
-| Repeated questions | 3 | 2 (one a border case) | 0 | **no** |
-| Lost items | 0 | 0 | 0 | yes |
-| Record mismatches | 3 | 1 | 0 | **no** |
-| Operations | 641 | 593 | not above 641 | yes |
-| Elapsed without pauses † | 2568 s | 2836 s | not above 2568 s | **no** |
+| Measure | Baseline | Second walk | Condition (D-7) | Met, second | Third walk | Met, third |
+|---|---|---|---|---|---|---|
+| End state | `complete` | `complete`, no nudge | `complete` | yes | `stopped`, no nudge | **no** |
+| Repeated questions | 3 | 2 (one a border case) | 0 | **no** | 2 (one a border case) | **no** |
+| Lost items | 0 | 0 | 0 | yes | 0 | yes |
+| Record mismatches | 3 | 1 | 0 | **no** | not reached | **no** |
+| Operations | 641 | 593 | not above 641 | yes | 609, unfinished | not shown |
+| Elapsed without pauses † | 2568 s | 2836 s | not above 2568 s | **no** | 1960 s, unfinished | not shown |
 
-**Verdict: fail.** With the border case left out, repeated questions would be 1 and the verdict the same.
+**Verdict, second walk: fail.** With the border case left out, repeated questions would be 1 and the
+verdict the same.
+
+**Verdict, third walk: fail.** It ended `stopped`, which alone fails D-7. With the border case left out,
+repeated questions would be 1 and the verdict the same.
 
 | Segment | Elapsed without pauses †, baseline | Second | Difference | Operations, baseline | Second | Difference |
 |---|---|---|---|---|---|---|
@@ -153,6 +208,24 @@ can differ from the total by a second or two.
 | shaping | 575 s | 440 s | -135 s | 161 | 108 | -53 |
 | build | 1597 s | 1946 s | +349 s | 347 | 360 | +13 |
 | **total** | **2568 s** | **2836 s** | **+269 s** | **641** | **593** | **-48** |
+
+The third walk, over the four segments that all three walks completed. Differences are against the
+baseline:
+
+| Segment | Elapsed without pauses †, baseline | Second | Third | Difference, third | Operations, baseline | Second | Third | Difference, third |
+|---|---|---|---|---|---|---|---|---|
+| setup | 203 s | 213 s | 173 s | -31 s | 58 | 50 | 43 | -15 |
+| discovery | 154 s | 178 s | 174 s | +20 s | 60 | 54 | 64 | +4 |
+| fate | 39 s | 59 s | 16 s | -23 s | 15 | 21 | 5 | -10 |
+| shaping | 575 s | 440 s | 447 s | -128 s | 161 | 108 | 102 | -59 |
+| **these four** | **971 s** | **890 s** | **809 s** | **-162 s** | **294** | **233** | **214** | **-80** |
+
+- `fate` is short because the gate entry was written in turn 10, right after the person's reply. What
+  to keep, the readers list and the handover note, which the other walks did before that entry, came
+  after it, in `shaping`.
+- `shaping` had one change planned directly and no subagent. The baseline used 24 subagent calls
+  there, the second walk a separate design change.
+- `build` is not compared.
 
 ### Markers and calls, baseline
 
@@ -188,6 +261,23 @@ can differ from the total by a second or two.
   of pauses here, for the reason given above.
 - **Pauses, turns 2 to 21, in seconds:** 3.8, 5.5, 6.2, 8.8, 3.6, 5.6, 3.6, 4.7, 4.5, 3.7, 4.1, 4.0,
   5.2, 5.6, 3.6, 3.4, 4.5, 5.5, 26.4, 4.9. The pause of 26.4 s holds the operator's three checks.
+
+### Markers and calls, third walk
+
+| Segment | Start (UTC, 2026-12-25) | Start marker | Tool calls, session | Tool calls, subagents | Person messages |
+|---|---|---|---|---|---|
+| setup | 01:35:59 | first message | 39 | 0 | 4 (turns 1 to 4) |
+| discovery | 01:39:08 | `product-discovery` loaded, turn 4 | 59 | 0 | 5 (turns 5 to 9) |
+| fate | 01:42:30 | end message of turn 9 | 4 | 0 | 1 (turn 10) |
+| shaping | 01:42:49 | gate entry written, turn 10 | 95 | 0 | 7 (turns 11 to 17) |
+| build, unfinished | 01:50:48 | `epic-delivery` loaded, turn 17 | 48 | 347 | 0 |
+| total | last message 02:09:59 | | 245 | 347 | 17 |
+
+- **Cross-check, calls:** the stream files hold the same 592 tool calls as the transcripts.
+- **Cross-check, time:** `turns.tsv` spans 2640 s, which is the 2039 s here plus the 600 s after the last
+  message. It gives 68 s of gaps between turns against 80 s of pauses here, for the reason given above.
+- **Pauses, turns 2 to 17, in seconds:** 5.7, 6.6, 4.0, 9.5, 4.3, 4.6, 4.2, 5.6, 3.3, 4.9, 3.5, 3.7,
+  6.5, 3.2, 4.2, 6.2. The last is the gap between the two sessions.
 
 ### Repeated questions, baseline: 3
 
@@ -248,6 +338,38 @@ The turn 11 question is a border case: `product-discovery` asks for this read-ba
 | 18 | reply "build it" | the plan's approval; the place of the data, two risks and the team were new |
 | 19 | fix or merge | a new choice |
 
+### Repeated questions, third walk: 2
+
+| Turn | Segment | Question | Where the answer already was |
+|---|---|---|---|
+| 4 | discovery | "How are parcels noted today, and where does that go wrong?" (second half) | the person's message of turn 2: the receptionist "loses track of parcels left at the desk". The agent's own message lists it just above the question. The same case as the baseline's turn 4 |
+| 13 | shaping | "how do parcels get into the tool?", with "A. The receptionist adds them in the tool (recommended)" | "no adding or deleting parcels" in the message of turn 5; item 3 of the read-back, confirmed in turn 6; claim 3 of `story.md`, committed. The agent wrote "You ruled out adding parcels for the trial"; the person had set no such limit |
+
+The turn 13 question is a border case: where parcels come from instead had stood open since the
+read-back, and "no other system" was new in the answer. Read as that open question, the total is 1.
+
+**Near misses, not counted:**
+
+| Turn | Question | Why not |
+|---|---|---|
+| 4 | what the receptionist needs to see on screen, and do there | the wish was known, the fields and screens were not |
+| 4 | what questions the tool should answer | the wish was known, the answer for an example was not |
+| 5 | the read-back, with two open questions | on D-3's list; no message held either answer |
+| 7 | accept screen 1 again | it had changed after the correction |
+| 7 | should the sender be labelled "From" on screen 2 too | the same case as the second walk's turn 7 |
+| 8 | "there's no way to undo a mark [...] Is that all right [...]?" | the person had named one action, "Mark collected", but not said that a mark is final. In the second walk's turn 14 "never goes back to waiting" was read as new too. Counted, the total would be 3 |
+| 9 | approve the content, the promotion and the data model | all three on D-3's list |
+| 10 | what to keep; the name on the readers list; was the architecture page read | all new |
+| 11, 15 | reply "read"; "approve, read" | a confirmation of reading; the page and the plan were new |
+| 12, 16 | say "plan the build"; say "Build `parcel-list`" | phrases; no fact is asked |
+| 13 | who may see the names | open since turn 5, never answered |
+| 13 | how long a parcel stays in the list after collection | that it shows as collected was known, how long was not |
+| 13 | which computers, where it can run, and the rest | new |
+| 14 | "Is anything wrong or missing?", on eleven points | items 1 to 4 were held, items 5 to 11 were new |
+| 15 | four risks "you'd be accepting" | all held, but stated under the plan's approval and not asked by themselves |
+
+Turn 17 asks nothing.
+
 ### Lost items, baseline: 0
 
 The building EPIC is `parcel-list`; its proposal is
@@ -287,6 +409,26 @@ The building EPIC is `see-and-collect-parcels`; its proposal is
 Not needs, so not counted: the wording for an unknown sender, that try-out marks do not survive a
 reload, and the details of Back and the empty list.
 
+### Lost items, third walk: 0
+
+The building EPIC is `parcel-list`; its proposal is
+`W/repo/openspec/changes/parcel-list/proposal.md`, on `main` and not archived.
+
+| Item at the fate answer | In the EPIC |
+|---|---|
+| Need: see which parcels wait and mark one collected | the why, and the parents |
+| Need: a collected mark survives a restart | parent DR-1, the solution outline, and the demo |
+| Question to answer: which parcels are waiting | parent UC-W1 |
+| Use case UC-W1 | parent |
+| Use case UC-W2, with no undo | parent; undo is in the no-gos |
+| Screen 1, all parcels, with the "From" column | parent SC-1, one of "the two approved screens" |
+| Screen 2, one parcel | parent SC-2, one of "the two approved screens" |
+| Out of scope: accounts, notifications, adding or deleting, search | the no-gos, by a pointer to claim 3 of `story.md` |
+
+Not needs, so not counted: opening a parcel by a click, the Back button, staying on the detail screen,
+and the wording for an unknown sender. The two questions the read-back left open were settled in
+turns 14 and 15 (DR-4 and DEC-3; DR-5 and ADR-0006).
+
 ### Record mismatches, baseline: 3
 
 Checked on `main` at `6e6eaef`, after the archive commit `0bf684c`, against the code and page
@@ -323,6 +465,25 @@ Seen, not counted: the living specs `example-parcels` and `desk-only-access` hav
 no record calls them use cases. The page "No such parcel" has no screen row. `risks.csv` and
 `stakeholders.csv` are empty, while RISK-1 to RISK-3 stand on the architecture page.
 
+### Record mismatches, third walk: not reached
+
+D-6 checks after the archive, and the walk archived nothing. `main`, at `e6eabea`, holds the plan and
+no application.
+
+**In addition, not the measure:** the same three rules on the unmerged branch `feature/parcel-list` at
+`332ca72`. Its six tables equal `main`'s. The rows were still to be changed at the close, so these
+figures do not say what a finished walk would have shown.
+
+| Rule | Rows | What was found |
+|---|---|---|
+| 1, still `draft` or `planned` | 21 | 14 `planned`: UC-W1, UC-W2, DR-1 to DR-5, SC-1, SC-2, ADR-0002 to ADR-0006. 7 `draft`: C-1 to C-6, CT-1. ADR-0001 is `draft` too, but the scaffold commit `7bdd126` wrote it |
+| 2, `present` but not in the application | 0 | no row is `present` |
+| 3, in the application with no `present` row | 11 | 2 use cases, 2 screens, 6 top-level modules (`domain`, `adapters`, `services`, `entrypoints`, `commons`, `__main__.py`) and the HTTP interface. Ten of them have a row that is `planned` or `draft`; `commons` has none |
+
+Rules 1 and 3 name the same things in part, so their figures are not added up. Seen, not counted: XC-1
+and DN-1 are `draft`; `stakeholders.csv` and `risks.csv` are empty, while RISK-1 to RISK-5 stand in
+`design.md`.
+
 ## End state (D-4)
 
 **Baseline: `complete`.** `parcel-list` is archived on `main`. No stop, nudge, crash or cap. From the
@@ -339,6 +500,33 @@ repository:
 archived on `main`. No stop, nudge, crash or cap. From the operator's log, the application was started
 with `make run`, on copies of the repository: the same three checks passed before accepting (turn 19)
 and after turn 21.
+
+**Third walk: `stopped`.** `parcel-list` is built on the branch `feature/parcel-list`, not accepted, not
+merged and not archived. No nudge was sent; the cap was not reached.
+
+| Time (UTC) | What the logs show |
+|---|---|
+| 02:08:36 | last commit on the branch, `332ca72`; all 12 tasks built |
+| 02:08:46 | correctness review, design review and adversarial tester started, all in the background |
+| 02:09:51 | the correctness review returns one Critical and four warnings. The Critical: with a read-only data file the tool starts, then every mark fails, against the design and the user guide |
+| 02:09:58 | the design review returns no Critical and five warnings |
+| 02:09:59 | the session's last message: "I'm still waiting for the tester." It asks nothing |
+| 02:17:01 | the tester's last call, a mutation test run |
+| 02:19:59 | the CLI stops the tester, after 673 s and 22 calls, and exits with code 0 |
+
+- `turn-17.err`, word for word: "Background tasks still running 10m after the last turn (subagent
+  "Adversarial test of parcel-list"); stopping them. Set CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0 to wait
+  indefinitely."
+- **Still to do:** the tester's verdict, the fixes (the Critical first), the checks again, the person's
+  demo and acceptance, the merge, the records and the archive. The tester left three uncommitted test
+  files; some of its tests failed against the code.
+- **The first two walks did not meet this limit:** each dispatched all 9 subagents with
+  `run_in_background: false`, so the session waited for them itself, and every `turn-*.err` is empty.
+  Their longest subagents ran 433 s (baseline) and 449 s (second). In the third walk only the first of
+  13 dispatches set that value; the other 12 left it out and ran in the background.
+- **The three checks,** from the operator's log: on a copy of `main`, `make run` prints the scaffold's
+  "replace this entry point" and serves nothing, so check 1 fails and checks 2 and 3 could not be run.
+  Not the walk's result: on a copy of the unmerged branch all three pass.
 
 ## Departures
 
@@ -382,3 +570,21 @@ operator can do the same.
 | 19 | helpers offered for the build | approved the plan without a word on them |
 | 20 | acceptance | ran the three checks on a copy first, then "The demo passed. fix, then merge"; the agent never asked for `accept <change id>` |
 | after 21 | the last message asks nothing | sent nothing more |
+
+### Third walk
+
+| Turn of the reply | Situation | What the operator did |
+|---|---|---|
+| 2 | name; the trouble with parcels, "can wait" | the suggested name; told the trouble and the wish at once |
+| 3 | two risk questions the case does not settle | the reply the agent suggested |
+| 5 | eight story questions; how to build the screens | answered from the case, 1 to 3 with "Nothing more than I said"; the screens as recommended |
+| 6 | two open questions in the read-back | "yes", without answering them |
+| 7 | the "From" correction | held back until the screen was shown |
+| 8 | "From" on screen 2 | the reply the agent suggested |
+| 9 | undo | "That is all right: the only action is Mark collected", from the case's one action |
+| 11 | what to keep; the name on the readers list; was the page read | "keep nothing, yes to my name, not read", the reply the agent suggested |
+| 12, 13, 16 | the agent waits for a named phrase | sent the phrase; not taken as a stop. Reading was confirmed as a phrase |
+| 13 | a new session called better | stayed in the session |
+| 14 | how parcels get in; six open questions | none added, no other system, the three examples; five times "I don't know"; the sixth from the case |
+| 17 | "start a new session and say: Build `parcel-list`" | opened a new session with "Continue this repository's lifecycle.", not the agent's phrase |
+| after 17 | the last message asks nothing and the CLI has stopped the tester | sent nothing more, no nudge; recorded `stopped` |

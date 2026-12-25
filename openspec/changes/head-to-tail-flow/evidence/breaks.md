@@ -36,6 +36,19 @@ back; B-4 only in part, since the architecture page of turn 12 still writes the 
 The longer `build` segment has no row: `measure.md` shows an adversarial tester the baseline did not
 have (449 s) and a machine under more load. No fix of this change asks for either.
 
+## After the third walk
+
+From [`walk-after-2.md`](walk-after-2.md) and `measure.md`. D-7 allows no further rework or walk, so
+these three are reported, not fixed. D-8 leaves their outcome to the owner. B-11 did not come back;
+its fix was corrected after this walk (D-35), so no walk has used the final text. B-9 cannot be
+judged: the walk ended before the archive.
+
+| Id | Kind | Segment | Evidence | Owning skill | Outcome | Cause |
+|---|---|---|---|---|---|---|
+| B-1, again | repeated-question | discovery | third walk, turn 4: "where does that go wrong?" | `product-discovery` | open, for the owner | the rule of task 3.1 was in the plugins; the agent listed the fact and asked for it in the same message |
+| B-5, a third time | repeated-question | shaping | third walk, turn 13: "how do parcels get into the tool?" (border case) | `epic-planning` | open, for the owner | the rule of tasks 3.4 and 4.4 was in the plugins; the agent took the no-go for a limit of the trial |
+| B-12 | stop | build | third walk, turn 17; `measure.md` *End state* | none: the command-line tool | open, for the owner; proposed `not done: outside skillery` | the headless `claude -p` ends ten minutes after the session's last message and stops the subagents still running; the session was waiting for its tester, which it had started in the background |
+
 ## Looked at, not a break
 
 | Seen | Reason |

@@ -64,7 +64,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-planning`: each message of shaping that waits for you says where the work stands, what comes
   next and the options.
 - `architecture`: a change that adds a module or an HTTP server now plans its row in the architecture
-  records, also for an empty package, the start command and a server with no specification.
+  records, also for an empty package, the start command and a server with no specification. When the
+  layer check then refuses a hand-written `.importlinter`, the page says to derive it again.
+- `epic-planning`: shaping states the checks and invariants already known, with their source, and asks
+  only about a new one.
+- `product-discovery`: after a promotion the seed is no longer read back whole; you are told what it
+  holds and asked only about what the agent derived and any new point.
 
 ## [5.2.0] - 2026-12-24
 
