@@ -485,7 +485,7 @@ The build loop, step by step, with its OpenSpec verbs (full map in xref:developm
 | `epic-delivery` + `spec-stewardship` skill
 |===
 
-BDD scenario authoring is a *design-phase* activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); only *step definitions* are written at implement time.
+BDD scenario authoring is a *design-phase* activity (the `.feature` files are a PLAN artifact the clarity gate scores for coverage); at implement time the builder writes the *step definitions* and adds the scenarios the PLAN lists for its task, changing no existing one.
 
 *Runbooks and playbooks:* xref:practice/ai-coding/openspec-runbook.adoc[the OpenSpec runbook], xref:practice/ai-coding/working-with-agents.adoc[working with agents], xref:practice/ai-coding/dod-quality-gates.adoc[the quality gates], xref:practice/ai-coding/test-suite-audit.adoc[auditing a slow test suite], and by role: xref:practice/ai-coding/playbooks/developer.adoc[Developer], xref:practice/ai-coding/playbooks/work-shaper.adoc[Work Shaper], xref:practice/ai-coding/playbooks/solution-builder.adoc[Solution Builder], xref:practice/ai-coding/playbooks/solution-shipper.adoc[Solution Shipper]. To move an existing project to the 5.x setup, follow xref:development/upgrading-to-5.adoc[upgrading to 5].
 

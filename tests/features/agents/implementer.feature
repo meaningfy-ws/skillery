@@ -126,6 +126,14 @@ Feature: implementer turns one ready task into tested code and reports back
     Then it refuses
     And it reports the changed files for the caller to commit
 
+  # Failure case: skillery issue #700 (the builder left the .feature part of its task undone).
+  Scenario: It adds the planned scenarios and changes no existing one
+    Given the brief names a new scenario for the task
+    And an existing scenario in the same file no longer fits the spec
+    When the implementer works the task
+    Then it adds the new scenario to the `.feature` file, with its step definitions
+    And it leaves the existing scenario as it is and reports it as a spec divergence
+
   Scenario: A design-level failure returns a spec fix
     Given the task cannot be implemented as specified
     When the implementer reports

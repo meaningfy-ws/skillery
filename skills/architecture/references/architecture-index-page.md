@@ -31,8 +31,8 @@ It opens with the scope and the change that made it, then:
 **Rows.** A change plans each missing row. `components.csv`: list the product package's folder, then
 one row per module or package directly in it (not `__init__.py`), an empty one too. The start command
 `__main__.py` gets a row with no `package`. `contracts.csv`: one per HTTP server (no specification: `file` empty, `guarded_by` still due). Once a planned or present row has a `package`, the layer check refuses a
-hand-written `.importlinter`: carry its own rules into the table, then run
-`make architecture-derive OVERWRITE=1` in the same change.
+hand-written `.importlinter`: `project-setup`, `references/architecture-guardrails.md`, says how to
+replace it in the same change.
 
 ## Consumer needs (a library)
 

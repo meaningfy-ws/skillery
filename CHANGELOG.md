@@ -174,6 +174,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   decision that meets it, not one decision for all (#999).
 - `product-discovery`: at the approval, a row whose question your answer leaves open does not count as
   read (#999).
+- `living-specification`: the rule of change says how a wording fix may edit a present row, and that a
+  planned row replacing a present one is merged before the branch that flips it starts (#859). The
+  homes table names `product-discovery` as the owner of the screen rows (#880).
+- `stage-check`: the lead settles an unmet item once and asks nobody; the text still said it becomes a
+  question for you. A reviewer's *Not checked* names what it did not look at, not every catalogue entry (#512).
+- `live-conversation` now holds two rules that `epic-planning` and `product-discovery` cite: a message
+  that waits says where the work stands, what comes next and your options, and nothing already answered
+  is asked again. A draft record row is not an answer (#999).
+- `epic-planning`: beside the checks it already knows, an interview asks one open question; a no-go
+  recorded in another change is cited by that change (#999).
+- `project-setup`: the guardrails page says how a hand-written `.importlinter` is replaced and that a
+  rule the table cannot hold needs your word first. The scaffolded architecture page asks where a
+  postponed item goes (#999).
+- `implementer`: it adds the scenarios its brief names to the `.feature` files, and refuses only to
+  change an existing one. It refused every `.feature` edit before, against the brief rule (#700).
 
 ## [5.3.0] - 2026-12-25
 

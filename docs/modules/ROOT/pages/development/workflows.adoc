@@ -273,14 +273,8 @@ stage that touches a security surface. Each stage gets one `correctness`{plus}``
 `reviewers` is the ceiling a turn may spawn. From MEDIUM up the last stage's run gives way to the
 epic-end set. From LARGE up the deep review, three runs (`correctness`, `design`, `security`), runs
 when the lead's mark records a risk for the stage (`+risk_reviewers+`), and each entry from LARGE up
-also has a `+small_stage+`:
-
-[,json]
-----
-"small_stage": { "max_added_lines": 150, "reviewers": 0, "lenses": [], "exclude": ["tests/", "docs/"] }
-----
-
-It marks a stage whose added lines, outside the excluded folders, are at or under the limit: no
+also has a `+small_stage+`; its limit (`+max_added_lines+`) and excluded folders (`+exclude+`) are
+in that file. It marks a stage whose added lines, outside the excluded folders, are at or under the limit: no
 review run, and the PR body says `review: skipped (small stage)`. When the lead may use it, and what it records, are owned by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`] (_The loop of a stage_); navigator shows the
 small figure beside the full set and checks the over-spawn against the full set; at MEDIUM there is

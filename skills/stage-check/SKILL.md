@@ -61,8 +61,8 @@ The base report of `guardrails` (`references/subagent-reports.md`), the verdict 
 the report's line cap. It ends with the checker's result line, written as `epic-delivery`
 `references/team-and-briefs.md` defines it, `accepted=-`.
 
-`verdict=pass` only when every item is met. A fail names each unmet item; the lead turns it into a
-question for the developer.
+`verdict=pass` only when every item is met. A fail names each unmet item; the lead settles it
+once, asking nobody (`epic-delivery`, `references/stage-loop.md`, step 5).
 
 ## Boundary & Related Skills
 

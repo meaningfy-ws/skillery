@@ -51,6 +51,15 @@ def test_rule_of_change_is_stated():
     assert "`` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``" in quick
 
 
+def test_rule_of_change_names_its_order_and_its_exception_once():
+    """#859: the guard lifts a wording fix by name, and no branch flips a replacing row it planned itself."""
+    flat = " ".join(_text("skills/living-specification/SKILL.md").split())
+    assert "Merge a replacing planned row before starting the branch that flips it." in flat
+    assert "`D-<n> <path>: <id> wording only` there allows a wording fix in place; a row already read " \
+           "also needs a later `read_on`." in flat
+    assert flat.count("replaces") == 2  # the archive rule and `supersedes`, each stated once
+
+
 def test_records_at_archive_in_order():
     text = _text("skills/spec-stewardship/SKILL.md")
     steps = " ".join(text[text.index("## Archiving in a project"):text.index("## Grooming the durable")].split())
