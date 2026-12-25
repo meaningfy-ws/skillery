@@ -577,6 +577,11 @@ at any depth below it.
 | Setting up a delivery bot for another repository
 | —
 
+| `docs/modules/ROOT/pages/development/lead-without-orca.adoc`
+| hand-written
+| Running the roadmap lead from cron, without Orca: set-up, the allow-list and its limits, checks, switching off
+| —
+
 | `docs/modules/ROOT/pages/development/workflow-engine.adoc`
 | hand-written
 | Why skillery has its own workflow engine (navigator), how it works, its limits, and how it compares with LangGraph and other tools

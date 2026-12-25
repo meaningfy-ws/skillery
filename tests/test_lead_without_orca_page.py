@@ -1,0 +1,39 @@
+"""The page for the lead without Orca (orca-optional-lead D-5, D-7, DEC-3, DEC-4, DEC-7)."""
+
+import json
+import re
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+DOCS = ROOT / "docs/modules/ROOT"
+PAGE = DOCS / "pages/development/lead-without-orca.adoc"
+RENDERER = ROOT / "skills/epic-delivery/scripts/lead-automation.py"
+
+
+def _block(language: str, holding: str) -> str:
+    blocks = re.findall(rf"\[,{language}\]\n----\n(.*?)\n----", PAGE.read_text(encoding="utf-8"), re.DOTALL)
+    return next(b for b in blocks if holding in b)
+
+
+def test_the_list_names_commands_and_never_the_whole_shell():
+    allow = json.loads(_block("json", "permissions"))["permissions"]["allow"]
+    assert {"Bash(git *)", "Bash(gh pr *)", "Bash(make *)", "Bash(SCRIPTS_DIR/*)"} <= set(allow)
+    assert not {"Bash", "Bash(*)", "Bash(sh *)", "Bash(bash *)"} & set(allow)
+
+
+def test_no_command_turns_permissions_off():
+    text = PAGE.read_text(encoding="utf-8")
+    assert "--permission-mode dontAsk" in text
+    assert not re.search(r"dangerously|bypassPermissions", text)
+
+
+def test_the_print_command_uses_flags_the_renderer_has():
+    needed = {"--form", "--repo-path", "--github", "--scripts-dir", "--save-as", "--harness-cmd"}
+    command, source = _block("sh", "--form cron"), RENDERER.read_text(encoding="utf-8")
+    assert all(f"{flag} " in command and f'"{flag}"' in source for flag in needed)
+
+
+def test_the_page_is_in_the_navigation_and_the_index():
+    assert "xref:development/lead-without-orca.adoc[]" in (DOCS / "nav.adoc").read_text(encoding="utf-8")
+    index = (DOCS / "pages/development/index.adoc").read_text(encoding="utf-8")
+    assert "| `docs/modules/ROOT/pages/development/lead-without-orca.adoc`" in index

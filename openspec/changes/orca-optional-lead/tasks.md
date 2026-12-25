@@ -33,7 +33,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## 3. Page
 
-- [ ] 3.1 Write the page for the lead without Orca · D-5 · DEC-3 · DEC-7 · small 110
+- [x] 3.1 Write the page for the lead without Orca · D-5 · DEC-3 · DEC-7 · small 110
   Files: `docs/modules/ROOT/pages/development/lead-without-orca.adoc`, `docs/modules/ROOT/nav.adoc`, `docs/modules/ROOT/pages/development/index.adoc`
   Steps: 1. Write set-up, a check of `gh`, `git push --dry-run` and the script under
   `env -i HOME="$HOME"`, and switching off. 2. Add the list and D-5's limits, Windows by hand, no
@@ -55,7 +55,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [x] 2.2
 - [x] 2.3
 - [x] 2.4
-- [ ] 3.1
+- [x] 3.1
 - [ ] 3.2
 - [ ] 3.3
 
