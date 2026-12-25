@@ -53,10 +53,12 @@ author in openspec/changes/<id>/     (epic-planning: proposal.md + design.md + t
 - **After archive, repair the links.** The archive copies a delta's relative links into `specs/`
   verbatim, so a delta nested deeper than its merged home leaves over-deep `../` links. Where the
   `Makefile` has `fix-spec-links`, run it; without it, list them with
-  `git grep --untracked -nF '](../' -- openspec/specs` and correct each depth by hand. The move also
-  breaks links into the change from other open changes and pages, which no target repairs: list them
-  with `git grep -nE '(changes|\.\.)/<id>/' -- . ':!openspec/changes/archive'` and point each at
-  `archive/<date>-<id>/`.
+  `git grep --untracked -nF '](../' -- openspec/specs` and correct by hand each that does not resolve.
+  The move also breaks links into the change from other open changes and pages, which no target
+  repairs: list the candidates with
+  `git grep --untracked -nE '(changes|\.\.)/<id>/' -- . ':!openspec/changes/archive'` and point at
+  `archive/<date>-<id>/` only a link that led into `openspec/changes/<id>/`: a capability or skill of
+  the same name keeps its link, and a generated page is regenerated.
 - **Seed inputs survive.** `changes/<id>/inputs/` (and `evidence/`, when present) is preserved
   with the archived change — never deleted or groomed.
 - **Who archives.** In an EPIC's delivery, the lead runs the archive at the end of the epic session
@@ -92,9 +94,10 @@ refuses to remove a last requirement.
   capability names coherent, and ensure no requirement lost detail in a MODIFIED delta (a common
   pitfall — MODIFIED must carry the full updated requirement, not a fragment).
 - A planned row naming no open change: look for its change under `openspec/changes/archive/` first. If
-  it was archived, the row is valid and only its flip was forgotten: run
-  `make records-flip CHANGE=<id>`. Only a row whose change was never archived is removed, or claimed
-  by an open change.
+  it was archived and its `proposal.md` shows it delivered, the row is valid and only its flip was
+  forgotten: run `make records-flip CHANGE=<id>`. Never flip the row of a change that was dropped or
+  superseded: the flip would replace the present row. Such a row, and one whose change was never
+  archived, is removed, or claimed by an open change.
 - Brownfield changes are **delta-only**: `propose` the delta → `apply` → `archive`. Do not rewrite
   the whole spec; express the change as ADDED/MODIFIED/REMOVED/RENAMED.
 
