@@ -1757,3 +1757,179 @@ def test_settings_an_unrelated_open_change_does_not_lift(tmp_path, touched, expe
         Path(tmp_path, name).write_text(text, encoding="utf-8")
     assert run(tmp_path, "--settings", "develop") == expected
     assert run(tmp_path, "develop") == (0, [RUFF_FINDING + "lifted by D-2"], "")
+
+
+# --- own-code-gate stage 2: the adversarial tester's attacks on --settings -----------------------
+
+OTHER_DESIGN = "openspec/changes/other/design.md"
+SETTINGS_UNLIFTED = (1, [RUFF_FINDING + NO], "")
+SETTINGS_LIFTED = (0, [RUFF_FINDING + "lifted by D-2"], "")
+
+
+def settings_repo(tmp_path, base=None, edit=None, message="edit"):
+    """A repository whose branch changes ruff.toml; base and edit add files to each commit."""
+    make_repo(tmp_path, {"ruff.toml": "a = 1\n", **(base or {})})
+    commit(tmp_path, message, {"ruff.toml": "a = 2\n", **(edit or {})})
+    return tmp_path
+
+
+@pytest.mark.parametrize(
+    "args",
+    [
+        ("--settings",),
+        ("--settings", "--settings", "develop"),
+        ("--settings", "develop", "--settings"),
+        ("develop", "--settings", "ignored"),
+    ],
+)
+def test_settings_in_any_position_and_twice(tmp_path, args):
+    """probe of D-3: the option is one switch, wherever and however often it stands."""
+    settings_repo(tmp_path, edit={T_A: "x = 1  # noqa\n"})
+    assert run(tmp_path, *args) == SETTINGS_UNLIFTED
+
+
+@pytest.mark.parametrize("base", ["--settings=develop", "--setting", "-s", "--", "--upload-pack=x"])
+def test_settings_with_a_base_that_reads_as_an_option_exits_2(tmp_path, base):
+    """probe of D-3: an option-like base beside --settings never reaches git."""
+    settings_repo(tmp_path)
+    code, out, err = run(tmp_path, "--settings", base)
+    assert (code, out) == (2, [])
+    assert base in err
+
+
+def replace_by_link(repo):
+    (repo / "ruff.toml").unlink()
+    (repo / "ruff.toml").symlink_to("same.toml")
+
+
+def replace_by_folder(repo):
+    (repo / "ruff.toml").unlink()
+    (repo / "ruff.toml").mkdir()
+    (repo / "ruff.toml" / "inner.toml").write_text("a = 1\n", encoding="utf-8")
+
+
+@pytest.mark.parametrize(
+    ("path", "change"),
+    [
+        ("ruff.toml", lambda repo: (repo / "ruff.toml").unlink()),
+        ("ruff.toml", replace_by_link),
+        ("ruff.toml", replace_by_folder),
+        ("ruff.toml", lambda repo: (repo / "ruff.toml").write_bytes(b"\xff[[\x00 = \n")),
+        ("ruff.toml", lambda repo: (repo / "ruff.toml").write_bytes(b"a = 1\r\n")),
+        ("pkg/sub/ruff.toml", lambda repo: (repo / "pkg/sub/ruff.toml").write_text("b = 2\n")),
+        ("pkg/sub/mypy.ini", lambda repo: (repo / "pkg/sub/mypy.ini").write_text("[mypy]\n")),
+    ],
+    ids=["deleted", "link", "folder", "unparsable", "line-ends", "subfolder", "untracked"],
+)
+def test_settings_finds_a_settings_file_in_any_state(tmp_path, path, change):
+    """probe of D-3: a settings file deleted, replaced, unparsable, nested or new is one finding."""
+    make_repo(
+        tmp_path, {"ruff.toml": "a = 1\n", "same.toml": "a = 1\n", "pkg/sub/ruff.toml": "b = 1\n"}
+    )
+    change(tmp_path)
+    code, out, err = run(tmp_path, "--settings", "develop")
+    assert (code, err) == (1, "")
+    # the line is not compared: changed line ends are reported one line past the end
+    assert [(line.split(":")[0], line.split(": ", 1)[1]) for line in out] == [
+        (path, f"gate config changed: {NO}")
+    ]
+
+
+def test_settings_reads_no_file_that_only_looks_like_one(tmp_path):
+    """probe of D-3: a renamed copy, a template and a longer name are not settings files."""
+    names = ["ruff.toml.bak", "xruff.toml", "ruff.toml.tmpl", "mypy.ini.orig", "ruff.toml/x.cfg"]
+    make_repo(tmp_path, {"README.md": "x\n"})
+    commit(tmp_path, "add", dict.fromkeys(names, "a = 1\n"))
+    assert run(tmp_path, "--settings", "develop") == (0, [], "")
+
+
+def test_settings_output_is_the_settings_lines_of_the_whole_run(tmp_path):
+    """probe of D-3: with no open change, --settings prints the whole run's settings lines only."""
+    before = {
+        "ruff.toml": "a = 1\n",
+        "pkg/ruff.toml": "a = 1\n",
+        "mypy.ini": "[mypy]\n",
+        "pytest.ini": "[pytest]\n",
+        "features/a.feature": "Feature: a\n",
+        T_A: TWO,
+    }
+    make_repo(tmp_path, before)
+    after = {name: text + "# noqa\n" for name, text in before.items() if name != T_A}
+    commit(tmp_path, "D-9 names pkg/ruff.toml", {**after, T_A: ONE})
+    code, whole, err = run(tmp_path, "develop")
+    assert (code, err, whole[-1]) == (1, "", "suppressions added: 5")
+    kept = [
+        line for line in whole if line.split(":")[0].rpartition("/")[2] in ("ruff.toml", "mypy.ini")
+    ]
+    assert len(kept) == 3 < len(whole) - 1
+    assert run(tmp_path, "--settings", "develop") == (1, kept, "")
+
+
+def test_settings_a_line_must_name_the_whole_path(tmp_path):
+    """probe of D-3: what a lifting line must hold is unchanged, a decision id and the whole path."""
+    message = "D-1 sub/ruff.toml\n\nD-2 xruff.toml ruff.toml.bak ruff.tomlx a/ruff.toml/b"
+    settings_repo(tmp_path, {"sub/ruff.toml": "a = 1\n"}, {"sub/ruff.toml": "a = 2\n"}, message)
+    assert run(tmp_path, "--settings", "develop") == (
+        1,
+        [RUFF_FINDING + NO, "sub/ruff.toml:1: gate config changed: lifted by D-1"],
+        "",
+    )
+
+
+@pytest.mark.parametrize(
+    "touched",
+    [
+        "openspec/changes/other-two/tasks.md",
+        "openspec/changes/oth/tasks.md",
+        "openspec/changes/archive/other/tasks.md",
+        "openspec/changes/archive/2026-01-01-other/design.md",
+        "docs/openspec/changes/other/tasks.md",
+        "openspec/changes/other.md",
+        "openspec/specs/other/spec.md",
+    ],
+)
+def test_settings_a_path_that_looks_like_the_change_does_not_lift(tmp_path, touched):
+    """probe of D-4: only a file under openspec/changes/<id>/ makes <id> the branch's change."""
+    settings_repo(tmp_path, {OTHER_DESIGN: "D-2 edits ruff.toml\n"}, {touched: "- [x] 1.1\n"})
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_UNLIFTED
+
+
+def test_settings_a_line_outside_the_two_files_does_not_lift(tmp_path):
+    """probe of D-4: of the branch's change only design.md and the decisions log lift."""
+    change = "openspec/changes/other"
+    edit = {f"{change}/{name}": "D-2 edits ruff.toml\n" for name in ("tasks.md", "proposal.md")}
+    edit[f"{change}/evidence/notes.md"] = "D-2 edits ruff.toml\n"
+    edit[f"{change}/specs/design.md"] = "D-2 edits ruff.toml\n"
+    settings_repo(tmp_path, {OTHER_DESIGN: "nothing\n"}, edit)
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_UNLIFTED
+
+
+def test_settings_a_change_the_branch_only_deleted_a_file_of_lifts(tmp_path):
+    """probe of D-4: a deleted file is a changed file, so its change is the branch's."""
+    tasks = "openspec/changes/other/tasks.md"
+    make_repo(
+        tmp_path, {"ruff.toml": "a = 1\n", OTHER_DESIGN: "D-2 edits ruff.toml\n", tasks: "x\n"}
+    )
+    commit(tmp_path, "edit", {"ruff.toml": "a = 2\n"}, remove=[tasks])
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_LIFTED
+
+
+def test_settings_a_line_in_an_untracked_design_lifts(tmp_path):
+    """probe of D-4: an untracked design.md of a new change is the branch's own file."""
+    settings_repo(tmp_path)
+    design = tmp_path / "openspec/changes/mine/design.md"
+    design.parent.mkdir(parents=True)
+    design.write_text("D-2 edits ruff.toml\n", encoding="utf-8")
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_LIFTED
+
+
+def test_the_guard_imports_by_statement_only():
+    """probe of INV-2: no import by name at run time, which the import test would not see."""
+    tree = ast.parse(SCRIPT.read_text(encoding="utf-8"))
+    called = {
+        getattr(node.func, "attr", getattr(node.func, "id", ""))
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Call)
+    }
+    assert called
+    assert not called & {"__import__", "import_module", "exec", "eval", "run_path", "run_module"}

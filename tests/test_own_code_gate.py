@@ -6,6 +6,7 @@ The settings are the rendered scaffold template plus the differences D-1 names; 
 
 from __future__ import annotations
 
+import re
 import shutil
 import subprocess
 
@@ -109,3 +110,107 @@ def test_list_keys_are_tracked_files():
     tracked = set(listing.stdout.splitlines())
 
     assert [key for key in added_keys() if "*" in key or key not in tracked] == []
+
+
+# --- stage 2: the adversarial tester's probes ----------------------------------------------------
+
+SCOPE = ("tools/", "skills/", "tests/")
+MAGIC = (
+    '"""A module."""\n\n\n'
+    "def is_adult(age: int) -> bool:\n"
+    '    """Say whether the age is adult."""\n'
+    "    return age > 18\n"
+)
+
+
+def ruff_as_the_gate(name, text):
+    """Ruff as `make check-own-code` runs it, from the root, on text standing at a path."""
+    done = subprocess.run(
+        [
+            "ruff",
+            "check",
+            "--no-cache",
+            "--output-format",
+            "concise",
+            "--stdin-filename",
+            name,
+            "-",
+        ],
+        cwd=ROOT,
+        input=text,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
+    return done.returncode, done.stdout
+
+
+def test_list_values_are_whole_rule_codes():
+    """probe of D-2: a key names the codes its file fails, never a prefix, `ALL` or nothing."""
+    table = root_settings()["lint"][LIST_TABLE]
+    whole = re.compile(r"[A-Z]+\d{3,4}")
+
+    assert [
+        key
+        for key in added_keys()
+        if not table[key]
+        or not all(isinstance(code, str) and whole.fullmatch(code) for code in table[key])
+    ] == []
+
+
+def test_list_keys_are_python_files_in_scope():
+    """probe of D-2: a key outside the gate's paths or the excluded test data lists nothing."""
+    excluded = tuple(f"{folder}/" for folder in ALLOWED["extend-exclude"])
+
+    assert [
+        key
+        for key in added_keys()
+        if not (key.endswith(".py") and key.startswith(SCOPE)) or key.startswith(excluded)
+    ] == []
+
+
+@needs_git
+def test_no_other_settings_file_stands_in_scope():
+    """probe of INV-1 (F-1, F-2): Ruff takes the nearest settings file, and `.ruff.toml` before
+    `ruff.toml`; none is tracked beside the root file or under the gate's paths."""
+    listing = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    excluded = tuple(f"{folder}/" for folder in ALLOWED["extend-exclude"])
+    nearer = [
+        path
+        for path in listing.stdout.splitlines()
+        if path == ".ruff.toml"
+        or path.startswith(SCOPE)
+        and not path.startswith(excluded)
+        and path.rpartition("/")[2] in ("ruff.toml", ".ruff.toml", "pyproject.toml")
+    ]
+
+    assert nearer == []
+
+
+@needs_ruff
+def test_a_new_file_in_scope_with_a_finding_fails():
+    """probe of INV-1, create: a file the list does not name fails the gate's own command."""
+    name = "tools/zz_not_listed_module.py"
+    assert name not in root_settings()["lint"][LIST_TABLE]
+
+    code, output = ruff_as_the_gate(name, MAGIC)
+
+    assert code == 1
+    assert f"{name}:6:" in output
+    assert "PLR2004" in output
+
+
+@needs_ruff
+def test_a_listed_file_is_held_to_the_rules_it_is_not_listed_for():
+    """probe of D-2 (DEC-3): a key silences its own codes for its file and no other rule."""
+    table = root_settings()["lint"][LIST_TABLE]
+    keys = [key for key in added_keys() if not key.startswith("tests/")]
+    listed = [key for key in keys if "PLR2004" in table[key]][:3]
+    unlisted = [key for key in keys if "PLR2004" not in table[key]][:3]
+    assert listed
+    assert unlisted
+
+    assert [key for key in listed if ruff_as_the_gate(key, MAGIC)[0] != 0] == []
+    assert [key for key in unlisted if "PLR2004" not in ruff_as_the_gate(key, MAGIC)[1]] == []
