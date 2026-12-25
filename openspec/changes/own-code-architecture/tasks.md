@@ -6,7 +6,7 @@ change's folder. Each stage ends with `make validate`.
 
 ## 1. Stage 1: the rows and their test
 
-- [ ] 1.1 Re-measure the baselines and confirm the assumptions · D-1 · D-4 · DEC-4 · small 0
+- [x] 1.1 Re-measure the baselines and confirm the assumptions · D-1 · D-4 · DEC-4 · small 0
   Files: `evidence/baseline.md`
   Steps: 1. note whether `own-code-gate` is open, merged or archived, and whether the root `ruff.toml` exists; 2. run the check of each row A-1 to A-5 of `design.md`'s Context table; 3. write each measured value and each verdict to `evidence/baseline.md`.
   Reuses: the commands in the table's "Checked by" cells.
