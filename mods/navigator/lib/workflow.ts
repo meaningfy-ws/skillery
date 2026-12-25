@@ -20,7 +20,7 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const TOP_KEYS = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
   'reviews', 'roles', 'replaces', 'planDrift', 'decisions']
 export const PHASE_KEYS = ['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny', 'loads', 'proponent', 'opponent', 'model', 'next']
-export const MODELS = ['opus', 'sonnet', 'haiku']
+export const MODELS = ['fable', 'opus', 'sonnet', 'haiku']
 export const TRIGGERS = ['continue', 'developer', 'merge', 'ci', 'schedule', 'webhook', 'none']
 const LOADS = /^[a-z0-9-]+(\/[^\s]+)?$/
 const OPPONENTS = ['role', 'human', 'none_yet']

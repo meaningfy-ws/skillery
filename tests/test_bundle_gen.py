@@ -236,7 +236,7 @@ def test_unknown_model_alias_fails_the_bundle_gate_and_the_render(tmp_path):
 
 
 def test_vocabularies_are_two_constants():
-    assert gen.MODEL_ALIASES == ("opus", "sonnet", "haiku")
+    assert gen.MODEL_ALIASES == ("fable", "opus", "sonnet", "haiku")
     assert gen.AGENT_TYPES == ("delegated", "lead", "scheduled")
 
 

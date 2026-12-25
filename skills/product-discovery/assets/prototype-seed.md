@@ -58,7 +58,9 @@ Model reviewed by <technical owner> · <date>
 
 ## Prototype commit
 
-<commit hash>
+<!-- The pushed tag keeps the commit when the pull request is merged by squash. -->
+
+<commit hash>, tag `prototype/<change id>`
 
 ## Fate decision
 
