@@ -76,6 +76,10 @@ def write_table(tree: Path, table: str, rows: list[dict]) -> None:
         writer.writerows(rows)
 
 
+def test_records_cover_the_code():
+    assert problems(ROOT) == []
+
+
 @pytest.mark.parametrize(
     ("files", "components", "nodes", "line"),
     [

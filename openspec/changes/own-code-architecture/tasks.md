@@ -21,7 +21,7 @@ change's folder. Each stage ends with `make validate`.
   Steps: 1. add DN-1 to DN-4; 2. read each area of C-11, C-16, C-19, C-20, C-22 and C-26 against its code; 3. add its row.
   Reuses: the audit's section 1 (`own-code-gate`, `inputs/seeds/python-audit-report.md`).
   Keep: the nine present rows byte for byte; no count in a cell. Done when: `problems(ROOT)` holds no line that names a file under `tools/`, and `make check-records` passes.
-- [ ] 1.4 Write the rows of `skills/` and the mods · D-2 · DEC-1 · small 11
+- [x] 1.4 Write the rows of `skills/` and the mods · D-2 · DEC-1 · small 11
   Files: `EX/components.csv`, `tests/test_code_records.py`
   Steps: 1. write `test_records_cover_the_code`, which asserts `problems(ROOT) == []`, and see it fail; 2. read each area of C-10, C-12 to C-15, C-17, C-18, C-21 and C-23 to C-25 against its code; 3. add its row.
   Reuses: as 1.3; `problems` of 1.2.
