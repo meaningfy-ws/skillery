@@ -377,6 +377,7 @@ def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
+@pytest.mark.mutation  # on demand, not in `make validate`: `pytest -m mutation tests/test_mutate_changed.py`
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-6
     subprocess.run(
@@ -460,6 +461,7 @@ def test_the_gate_check_fails_when_the_registry_makes_mutation_a_gate(tmp_path):
     assert gated(repo) == ["mutate-changed"]
 
 
+@pytest.mark.mutation  # on demand, not in `make validate`: `pytest -m mutation tests/test_mutate_changed.py`
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_beartype_target_fails_on_a_wrong_return_type(project):  # M-10
     subprocess.run(

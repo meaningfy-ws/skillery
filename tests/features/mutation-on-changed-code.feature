@@ -114,6 +114,7 @@ Feature: A Critical project learns which changed lines its tests do not check
     Then it runs no mutation and its report holds no survivor rows
 
   # Proved by: tests/test_mutate_changed.py::test_the_beartype_target_fails_on_a_wrong_return_type
+  # (on demand, outside `make validate`: `pytest -m mutation tests/test_mutate_changed.py`)
   Scenario: A type violation
     When a function returns a value its type hint does not allow, under the import hook
     Then the tester writes a test from it and reports the test
