@@ -315,6 +315,9 @@ grader for what should have come out. A person starts it, within an approved spe
 change, because each run costs money
 (link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/evals/README.md[`tests/evals/README.md`]).
 A later edit of that skill or agent can then be checked against the same prompt.
+Where the failure was a skipped step, the fix also adds a step with a visible output: the skill or
+agent has to state what it did, for example "document read: ...", before it goes on. New wording
+alone does not count as the fix.
 * *Triage weekly, batch small fixes.* Small defects are collected and shipped as one batch EPIC per
 cycle; trigger and docs fixes may go straight to PR.
 * *Close with the release.* An issue is closed by the PR that fixes it and named in the CHANGELOG
@@ -717,7 +720,8 @@ A skill or agent change is done when every line below is true. It is the review 
 * [ ] Agent: type declared, dispatch contract present, body holds no method, scenarios in
     `tests/features/`.
 * [ ] Probes: one positive, one near-miss; before/after kept.
-* [ ] A fixed behaviour failure has its committed case (<<7-feedback-and-improvement-loop,§7>>).
+* [ ] A fixed behaviour failure has its committed case, and a skipped step its visible output
+    (<<7-feedback-and-improvement-loop,§7>>).
 * [ ] Exactly one bundle; the six facets of `facets.yaml` declared; `make skill-inventory`; `make bundles` if membership
     or agent frontmatter changed; `make validate` green.
 * [ ] Licence and provenance recorded for vendored or third-party content — per-skill `LICENSE.txt`
