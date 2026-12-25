@@ -53,7 +53,10 @@ def test_stage_title_drops_number_prefix_and_decision_references(heading):
 
 
 def test_stage_title_keeps_a_trailing_parenthesis_that_is_not_a_decision():
-    assert roadmap._stage_title("## 2. Stage 2: the spike (on approval A-1)") == "the spike (on approval A-1)"
+    assert (
+        roadmap._stage_title("## 2. Stage 2: the spike (on approval A-1)")
+        == "the spike (on approval A-1)"
+    )
 
 
 def test_stages_of_an_archived_change(tmp_path):
@@ -128,15 +131,26 @@ def test_view_archived_chips_carry_no_task_count(tmp_path):
 
 def test_view_gated_epic_with_finished_dependencies_is_ready(tmp_path):
     _change(tmp_path, "base", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
-    _change(tmp_path, "next", design=True, tasks="## 1. A\n\n- [ ] 1.1 a\n\n## 2. B\n\n- [ ] 2.1 b\n",
-            gate="run 1, 2026-12-01: 9.2/10 pass\n")
+    _change(
+        tmp_path,
+        "next",
+        design=True,
+        tasks="## 1. A\n\n- [ ] 1.1 a\n\n## 2. B\n\n- [ ] 2.1 b\n",
+        gate="run 1, 2026-12-01: 9.2/10 pass\n",
+    )
     doc = _doc(_epic("base"), _epic("next", ["base"]))
     assert _states(_view(tmp_path, doc), "next") == ["ready", "wait"]
 
 
 def test_view_gated_epic_behind_an_open_dependency_waits(tmp_path):
     _change(tmp_path, "base", tasks="## 1. A\n\n- [ ] 1.1 a\n")
-    _change(tmp_path, "next", design=True, tasks="## 1. A\n\n- [ ] 1.1 a\n", gate="run 1, 2026-12-01: 9.2/10 pass\n")
+    _change(
+        tmp_path,
+        "next",
+        design=True,
+        tasks="## 1. A\n\n- [ ] 1.1 a\n",
+        gate="run 1, 2026-12-01: 9.2/10 pass\n",
+    )
     doc = _doc(_epic("base"), _epic("next", ["base"]))
     assert _states(_view(tmp_path, doc), "next") == ["wait"]
 
@@ -163,8 +177,13 @@ def _handover(folder, done):
 
 
 def test_state_is_the_first_paragraph_of_done(tmp_path):
-    _handover(_change(tmp_path, "alpha", tasks=_TASKS), "Stage 1 shipped\nacross two lines.\n\nSecond paragraph.")
-    assert _view(tmp_path, _doc(_epic("alpha"))).epics[0].state == "Stage 1 shipped across two lines."
+    _handover(
+        _change(tmp_path, "alpha", tasks=_TASKS),
+        "Stage 1 shipped\nacross two lines.\n\nSecond paragraph.",
+    )
+    assert (
+        _view(tmp_path, _doc(_epic("alpha"))).epics[0].state == "Stage 1 shipped across two lines."
+    )
 
 
 def test_state_is_cut_at_a_word_with_an_ellipsis(tmp_path):
@@ -173,7 +192,9 @@ def test_state_is_cut_at_a_word_with_an_ellipsis(tmp_path):
     assert len(state) <= 281 and state.endswith("word…")
 
 
-@pytest.mark.parametrize("handover", [None, "# H\n\n## Next\nonly next\n", "# H\n\n## Done\n\n## Next\nx\n"])
+@pytest.mark.parametrize(
+    "handover", [None, "# H\n\n## Next\nonly next\n", "# H\n\n## Done\n\n## Next\nx\n"]
+)
 def test_state_is_empty_without_a_done_paragraph(tmp_path, handover):
     folder = _change(tmp_path, "alpha", tasks=_TASKS)
     if handover:
@@ -182,7 +203,10 @@ def test_state_is_empty_without_a_done_paragraph(tmp_path, handover):
 
 
 def test_state_of_an_archived_epic_comes_from_its_archive_folder(tmp_path):
-    _handover(_change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02"), "It ended well.")
+    _handover(
+        _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02"),
+        "It ended well.",
+    )
     assert _view(tmp_path, _doc(_epic("old"))).epics[0].state == "It ended well."
 
 
@@ -191,8 +215,14 @@ def test_log_is_the_archive_newest_first(tmp_path):
         _change(tmp_path, id_, archived=date)
     doc = _doc(_epic("older"), _epic("newer"), _epic("also"))
     log = _view(tmp_path, doc).log
-    assert [(e.date, e.id) for e in log] == [("2026-03-04", "also"), ("2026-03-04", "newer"), ("2026-01-02", "older")]
-    assert log[0].summary == "S" and log[0].href == "../../openspec/changes/archive/2026-03-04-also/"
+    assert [(e.date, e.id) for e in log] == [
+        ("2026-03-04", "also"),
+        ("2026-03-04", "newer"),
+        ("2026-01-02", "older"),
+    ]
+    assert (
+        log[0].summary == "S" and log[0].href == "../../openspec/changes/archive/2026-03-04-also/"
+    )
 
 
 def test_log_lists_an_archived_change_the_roadmap_does_not(tmp_path):
@@ -224,7 +254,9 @@ def test_a_candidate_shows_its_summary(tmp_path):
 def test_log_and_state_reach_the_page_escaped(tmp_path):
     _handover(_change(tmp_path, "alpha", tasks=_TASKS), "<b>x</b> `code`")
     _change(tmp_path, "old", archived="2026-01-02")
-    page = roadmap_page.render_html(_view(tmp_path, _doc(_epic("alpha"), _epic("old", summary="<i>y</i>"))))
+    page = roadmap_page.render_html(
+        _view(tmp_path, _doc(_epic("alpha"), _epic("old", summary="<i>y</i>")))
+    )
     assert "&lt;b&gt;x&lt;/b&gt; <code>code</code>" in page
     assert "2026-01-02" in page and "&lt;i&gt;y&lt;/i&gt;" in page and "<i>y</i>" not in page
 
@@ -244,7 +276,15 @@ def _html(tmp_path, doc=None):
 
 def test_page_names_every_epic_chip_and_wave(tmp_path):
     page = _html(tmp_path)
-    for text in ("alpha", "cand", "the spike", "Wave 1", "Wave 2", 'class="chip build"', 'class="chip done"'):
+    for text in (
+        "alpha",
+        "cand",
+        "the spike",
+        "Wave 1",
+        "Wave 2",
+        'class="chip build"',
+        'class="chip done"',
+    ):
         assert text in page
 
 
@@ -257,11 +297,18 @@ def test_page_escapes_what_the_yaml_carries(tmp_path):
     doc["initiatives"][0]["epics"][0]["summary"] = '<img src="x">'
     page = _html(tmp_path, doc)
     assert "<script>x</script>" not in page and "<img" not in page
-    assert 'title="• a &lt;script&gt;x&lt;/script&gt; &amp; code"' in page  # the notes are a tooltip: plain text
+    assert (
+        'title="• a &lt;script&gt;x&lt;/script&gt; &amp; code"' in page
+    )  # the notes are a tooltip: plain text
 
 
 def test_page_escapes_stage_titles_ids_branches_and_appetites(tmp_path):
-    _change(tmp_path, "alpha", proposal="# P\n\n## Appetite\n\n**LARGE.** x\n", tasks="## 1. <b>bold</b> & more\n\n- [ ] 1.1 a\n")
+    _change(
+        tmp_path,
+        "alpha",
+        proposal="# P\n\n## Appetite\n\n**LARGE.** x\n",
+        tasks="## 1. <b>bold</b> & more\n\n- [ ] 1.1 a\n",
+    )
     doc = _doc(_epic("alpha"), branch="<i>b</i>")
     doc["initiatives"][0]["title"] = "<u>T</u>"
     page = roadmap_page.render_html(_view(tmp_path, doc))
@@ -278,8 +325,12 @@ _MERMAID_SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9
 
 def test_the_only_external_resource_is_the_pinned_mermaid_script_before_the_pages_own(tmp_path):
     page = _html(tmp_path)
-    tag = f'<script src="{_MERMAID_URL}" integrity="{_MERMAID_SRI}" crossorigin="anonymous"></script>'
-    assert re.findall(r'<(?:script|link|img|iframe)\b[^>]*?\b(?:src|href)="([^"]*)"', page) == [_MERMAID_URL]
+    tag = (
+        f'<script src="{_MERMAID_URL}" integrity="{_MERMAID_SRI}" crossorigin="anonymous"></script>'
+    )
+    assert re.findall(r'<(?:script|link|img|iframe)\b[^>]*?\b(?:src|href)="([^"]*)"', page) == [
+        _MERMAID_URL
+    ]
     assert page.count(tag) == 1
     assert page.index(tag) < page.index("<script>\n")
     assert "http://" not in page and "https://" not in page.replace(_MERMAID_URL, "")
@@ -304,7 +355,10 @@ def _grouped(tmp_path):
     _change(tmp_path, "old", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
     _change(tmp_path, "alpha", tasks=_TASKS)
     doc = _doc(
-        _epic("alpha", group="critical"), _epic("old"), _epic("beta"), _epic("later", group="deferred-epics"),
+        _epic("alpha", group="critical"),
+        _epic("old"),
+        _epic("beta"),
+        _epic("later", group="deferred-epics"),
         issues=[
             _issue("fix-it", number=7, initiative="init"),
             _issue("park-it", group="deferred-issues", initiative="other"),
@@ -315,7 +369,9 @@ def _grouped(tmp_path):
         {"id": "deferred-epics", "title": "Deferred EPICs", "kind": "epics"},
         {"id": "deferred-issues", "title": "Deferred issues", "kind": "issues"},
     ]
-    doc["initiatives"].append({"id": "other", "title": "Other", "group": "normal", "epics": [_epic("gamma")]})
+    doc["initiatives"].append(
+        {"id": "other", "title": "Other", "group": "normal", "epics": [_epic("gamma")]}
+    )
     return doc
 
 
@@ -368,18 +424,26 @@ def test_an_archived_epic_is_implemented_in_its_own_section_and_leaves_its_group
 
 def test_an_issue_links_to_github_only_with_a_repository_and_a_number(tmp_path):
     def hrefs(doc):
-        return {i.id: i.href for s in _view(tmp_path, doc).sections for g in s.groups for i in g.issues}
+        return {
+            i.id: i.href for s in _view(tmp_path, doc).sections for g in s.groups for i in g.issues
+        }
 
     doc = _grouped(tmp_path)
     plain = hrefs(doc)
     doc["repository"] = "owner/name"
     assert set(plain.values()) == {None}
-    assert hrefs(doc) == {"fix-it": "https://github.com/owner/name/issues/7", "park-it": None, "loose": None}
+    assert hrefs(doc) == {
+        "fix-it": "https://github.com/owner/name/issues/7",
+        "park-it": None,
+        "loose": None,
+    }
 
 
 def test_page_nests_a_fold_per_group_inside_a_fold_per_initiative(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
-    assert page.index("<summary>Init") < page.index("<summary>Critical") < page.index("<summary>Other")
+    assert (
+        page.index("<summary>Init") < page.index("<summary>Critical") < page.index("<summary>Other")
+    )
     for title in ("Critical", "Normal", "Tickets", "Deferred EPICs", "Deferred issues", "General"):
         assert f"<summary>{title}" in page
     assert page.count('<details class="grp init" open>') == 3  # init, other, general
@@ -409,7 +473,9 @@ def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
     assert "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
 
 
-def test_initiative_notes_are_a_tooltip_on_its_heading_and_the_branch_sits_before_its_groups(tmp_path):
+def test_initiative_notes_are_a_tooltip_on_its_heading_and_the_branch_sits_before_its_groups(
+    tmp_path,
+):
     doc = _grouped(tmp_path)
     doc["initiatives"][0].update(notes=["a note", "b `note`"], branch="feature/x")
     page = roadmap_page.render_html(_view(tmp_path, doc))
@@ -443,7 +509,9 @@ def test_the_epic_cell_shows_the_branch_after_what_it_waits_for(tmp_path, reposi
 
 
 def test_the_branch_is_escaped(tmp_path):
-    row = replace(_view(tmp_path, _doc(_epic("alpha"))).epics[0], branch="<i>b</i>", branch_href='x"y')
+    row = replace(
+        _view(tmp_path, _doc(_epic("alpha"))).epics[0], branch="<i>b</i>", branch_href='x"y'
+    )
     cell = roadmap_page._epic_cell(row)
     assert '<small><a href="x&quot;y"><code>&lt;i&gt;b&lt;/i&gt;</code></a></small>' in cell
 
@@ -475,7 +543,7 @@ def test_group_heading_shows_the_percentage_of_stages_done(tmp_path):
     critical = page[page.index("<summary>Critical") : page.index("<summary>Normal")]
     assert '1 EPIC · 1/3 stages done · <b class="pct">33%</b>' in critical
     other = page[page.index("<summary>Other") : page.index("<summary>General")]
-    assert '1 EPIC · 0/0 stages done</span>' in other  # no stages, no percentage
+    assert "1 EPIC · 0/0 stages done</span>" in other  # no stages, no percentage
 
 
 # ---------- counts read as English ----------
@@ -490,7 +558,9 @@ def test_one_epic_and_one_issue_are_singular_and_many_are_plural(tmp_path):
 
 
 def test_controls_are_hidden_until_the_script_runs(tmp_path):
-    assert '<div class="bar" hidden>' in roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
+    assert '<div class="bar" hidden>' in roadmap_page.render_html(
+        _view(tmp_path, _grouped(tmp_path))
+    )
 
 
 def test_page_says_it_is_generated(tmp_path):
@@ -578,7 +648,10 @@ def test_an_epic_whose_predecessors_are_all_archived_still_reads_delivering(tmp_
     _change(tmp_path, "base", tasks="## 1. A\n\n- [x] 1.1 a\n", archived="2026-01-02")
     _change(tmp_path, "next", tasks=_ONE_OPEN)
     row = _row(_view(tmp_path, _doc(_epic("base"), _epic("next", ["base"]))), "next")
-    assert (row.position, [c.state for c in row.chips]) == ("delivering stage 2 of 2", ["done", "build"])
+    assert (row.position, [c.state for c in row.chips]) == (
+        "delivering stage 2 of 2",
+        ["done", "build"],
+    )
 
 
 def test_deferred_beats_waiting_and_archived_beats_deferred(tmp_path):
@@ -586,7 +659,9 @@ def test_deferred_beats_waiting_and_archived_beats_deferred(tmp_path):
     _change(tmp_path, "park", tasks=_ONE_OPEN)
     _change(tmp_path, "gone", tasks=_ONE_OPEN, archived="2026-01-02")
     doc = _deferred_doc(
-        _epic("base"), _epic("park", ["base"], group="deferred-epics"), _epic("gone", ["base"], group="deferred-epics")
+        _epic("base"),
+        _epic("park", ["base"], group="deferred-epics"),
+        _epic("gone", ["base"], group="deferred-epics"),
     )
     view = _view(tmp_path, doc)
     assert _row(view, "park").position == "deferred, stage 2 of 2"
@@ -594,7 +669,13 @@ def test_deferred_beats_waiting_and_archived_beats_deferred(tmp_path):
 
 
 def test_an_epic_with_no_checked_task_keeps_its_plain_position_even_when_deferred(tmp_path):
-    _change(tmp_path, "park", design=True, tasks="## 1. A\n\n- [ ] 1.1 a\n", gate="run 1, 2026-12-01: 9.2/10 pass\n")
+    _change(
+        tmp_path,
+        "park",
+        design=True,
+        tasks="## 1. A\n\n- [ ] 1.1 a\n",
+        gate="run 1, 2026-12-01: 9.2/10 pass\n",
+    )
     row = _row(_view(tmp_path, _deferred_doc(_epic("park", group="deferred-epics"))), "park")
     assert row.position == "gated 9.2"
 
@@ -603,9 +684,14 @@ def test_the_gantt_does_not_mark_deferred_or_waiting_epics_active(tmp_path):
     _change(tmp_path, "base", tasks="## 1. A\n\n- [x] 1.1 a\n- [ ] 1.2 b\n")
     _change(tmp_path, "park", tasks=_ONE_OPEN)
     _change(tmp_path, "next", tasks=_ONE_OPEN)
-    doc = _deferred_doc(_epic("base"), _epic("park", group="deferred-epics"), _epic("next", ["base"]))
+    doc = _deferred_doc(
+        _epic("base"), _epic("park", group="deferred-epics"), _epic("next", ["base"])
+    )
     gantt = epic_gantt(_view(tmp_path, doc))
-    assert "park · deferred, stage 2 of 2 :t" in gantt and "next · waiting for base, stage 2 of 2 :t" in gantt
+    assert (
+        "park · deferred, stage 2 of 2 :t" in gantt
+        and "next · waiting for base, stage 2 of 2 :t" in gantt
+    )
     assert "base · delivering stage 1 of 1 :active" in gantt
 
 
@@ -624,7 +710,9 @@ def test_title_and_heading_name_the_repository_after_the_slash(tmp_path):
     assert "<title>widget roadmap</title>" in page and "<h1>widget roadmap</h1>" in page
 
 
-@pytest.mark.parametrize("repository, name", [("widget", "widget"), ("a/b/widget", "widget"), ("o/x&y", "x&amp;y")])
+@pytest.mark.parametrize(
+    "repository, name", [("widget", "widget"), ("a/b/widget", "widget"), ("o/x&y", "x&amp;y")]
+)
 def test_title_without_a_slash_uses_the_whole_value_and_escapes(tmp_path, repository, name):
     page = _titled(tmp_path, repository=repository)
     assert f"<title>{name} roadmap</title>" in page and f"<h1>{name} roadmap</h1>" in page
@@ -651,7 +739,10 @@ def test_an_epic_row_derives_its_branch_until_it_is_archived(tmp_path, repositor
     pulls = "https://github.com/owner/name/pulls?q=is%3Apr+head%3Afeature%2F"
     for id_ in ("alpha", "cand"):  # open and candidate
         row = _row(view, id_)
-        assert (row.branch, row.branch_href) == (f"feature/{id_}", pulls + id_ if repository else None)
+        assert (row.branch, row.branch_href) == (
+            f"feature/{id_}",
+            pulls + id_ if repository else None,
+        )
     assert (_row(view, "old").branch, _row(view, "old").branch_href) == (None, None)
 
 
@@ -703,7 +794,11 @@ def test_the_diagram_text_is_escaped(tmp_path):
 
 def test_page_without_epics_has_no_diagram(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _doc(issues=[_issue("loose")])))
-    assert 'class="mermaid"' not in page and "Dependencies" not in page and "<summary>Gantt" not in page
+    assert (
+        'class="mermaid"' not in page
+        and "Dependencies" not in page
+        and "<summary>Gantt" not in page
+    )
 
 
 @pytest.mark.parametrize("path", ["create", "update", "replace", "delete", "bulk", "internal"])
@@ -729,7 +824,12 @@ def test_every_epic_once(tmp_path, path):
 
     graph, gantt = _diagram_texts(page)
     ids = [e["id"] for init in doc["initiatives"] for e in init["epics"]]
-    assert page.count('<th scope="row" class="ep">') == graph.count("<br/>") == gantt.count(" · ") == len(ids)
+    assert (
+        page.count('<th scope="row" class="ep">')
+        == graph.count("<br/>")
+        == gantt.count(" · ")
+        == len(ids)
+    )
     for id_ in ids:
         assert len(re.findall(rf"<b>(?:<a [^>]*>)?{id_}(?:</a>)?</b>", page)) == 1, id_
         assert graph.count(f'["{id_}<br/>') == 1, id_

@@ -3,6 +3,7 @@
 Pure over the roadmap document and the change folders; it writes nothing. It reuses the positions of
 `derive` and keeps its own set of archived ids: a delivered EPIC does not unlock a dependent.
 """
+
 from __future__ import annotations
 
 import re
@@ -20,9 +21,15 @@ _NEXT_SECTION = re.compile(r"^## Next\s*$(.*?)(?=^## |\Z)", re.M | re.S)
 _CLOSE_STEP = re.compile(
     r"[\s>*_-]*(?:\d+\.\s+)?[*_]*(?:on )?(?:the )?(?:epic )?"
     r"(?:accept|acceptance|(?:merge the )?archive|close(?:-?out)?(?! the (?!epic|change))|docs (?:stage|owed)|spec sync"
-    r"|owner accepted|accepted(?= \d|[.,:]))\b(?! stage)", re.I)
-_CLOSE_STAGE = re.compile(r"##\s+\d+\.\s+(?:stage \d+\W+)?(?:the )?(?:close|acceptance)\s*(?:$|\()", re.I | re.M)
-_CLOSE_WORK = re.compile(r"\b(?:accept|acceptance|archive|close|close-?out|docs stage|spec sync)\b", re.I)
+    r"|owner accepted|accepted(?= \d|[.,:]))\b(?! stage)",
+    re.I,
+)
+_CLOSE_STAGE = re.compile(
+    r"##\s+\d+\.\s+(?:stage \d+\W+)?(?:the )?(?:close|acceptance)\s*(?:$|\()", re.I | re.M
+)
+_CLOSE_WORK = re.compile(
+    r"\b(?:accept|acceptance|archive|close|close-?out|docs stage|spec sync)\b", re.I
+)
 
 
 @dataclass(frozen=True)
@@ -77,7 +84,8 @@ def _awaits_close(folder: Path) -> bool:
         return False
     stages = re.findall(r"^##\s+\d+\..*?(?=^##\s|\Z)", _read(folder / "tasks.md"), re.M | re.S)
     return all(
-        re.search(r"^\s*-\s+\[[xX]\]", stage, re.M) or _CLOSE_STAGE.match(stage)
+        re.search(r"^\s*-\s+\[[xX]\]", stage, re.M)
+        or _CLOSE_STAGE.match(stage)
         or all(map(_CLOSE_WORK.search, _OPEN_TASK.findall(stage)))
         for stage in stages
     )
@@ -105,9 +113,15 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
                 items.append(Item(id_, int(task.split(".")[0]), task, NEXT))
             elif _awaits_close(folder):
                 items.append(Item(id_, "close", "-", CLOSE))
-        elif pos.label == "delivered" and folder:  # every step after the build, whatever the note's Next says (#750)
+        elif (
+            pos.label == "delivered" and folder
+        ):  # every step after the build, whatever the note's Next says (#750)
             items.append(Item(id_, "close", "-", CLOSE))
-        elif pos.label.startswith("gated") and group != derive.DEFERRED_GROUP and set(epic["starts_after"]) <= archived:
+        elif (
+            pos.label.startswith("gated")
+            and group != derive.DEFERRED_GROUP
+            and set(epic["starts_after"]) <= archived
+        ):
             task = _ready_task(_read(folder / "tasks.md"))
             if task:
                 items.append(Item(id_, int(task.split(".")[0]), task, READY))

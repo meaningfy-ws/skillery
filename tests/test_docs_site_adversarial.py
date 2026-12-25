@@ -8,18 +8,47 @@ import subprocess
 import pytest
 import yaml
 
-from tests.test_docs_site import (ROOT, aliases, commit, deploy, git, object_id, publish_cli,
-                                  published, show, write)  # noqa: F401  (published is a fixture)
+from tests.test_docs_site import (
+    ROOT,
+    aliases,
+    commit,
+    deploy,
+    git,
+    object_id,
+    publish_cli,
+    published,
+    show,
+    write,
+)  # noqa: F401  (published is a fixture)
 from tools.docs_site import publish
 
-HOSTILE = ["", "..", "../5.1.0", "5.1.0/..", "5.1.0/../../x", "/5.1.0", "5.1.0\n", "5.1.0 ",
-           "-5.1.0", "--push", "--upload-pack=touch PWNED", "$(touch PWNED)", "5.1.0;touch PWNED",
-           "refs/heads/main", "HEAD", "5.1.0:docs", "5.1.0^{commit}", "latest", ".git"]
+HOSTILE = [
+    "",
+    "..",
+    "../5.1.0",
+    "5.1.0/..",
+    "5.1.0/../../x",
+    "/5.1.0",
+    "5.1.0\n",
+    "5.1.0 ",
+    "-5.1.0",
+    "--push",
+    "--upload-pack=touch PWNED",
+    "$(touch PWNED)",
+    "5.1.0;touch PWNED",
+    "refs/heads/main",
+    "HEAD",
+    "5.1.0:docs",
+    "5.1.0^{commit}",
+    "latest",
+    ".git",
+]
 
 
 def refs(repo):
-    return subprocess.run(["git", "for-each-ref"], cwd=repo, check=True,
-                          capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["git", "for-each-ref"], cwd=repo, check=True, capture_output=True, text=True
+    ).stdout
 
 
 def workflow():
@@ -59,10 +88,16 @@ def test_hostile_tag_names_do_not_decide_latest():
     assert publish.is_newest("1.0.0", tags)
 
 
-@pytest.mark.parametrize("subject", [
-    "release: (main --output=PWNED)", "release: (main HEAD)", "release: (main ../../etc)",
-    "release: (main 0ceb90db; id)", "release: (main 0ceb90db) trailing",
-])
+@pytest.mark.parametrize(
+    "subject",
+    [
+        "release: (main --output=PWNED)",
+        "release: (main HEAD)",
+        "release: (main ../../etc)",
+        "release: (main 0ceb90db; id)",
+        "release: (main 0ceb90db) trailing",
+    ],
+)
 def test_a_commit_subject_cannot_choose_an_arbitrary_ref(subject):
     assert publish.source_ref("v5.0.0", subject) == "v5.0.0"
 
@@ -71,19 +106,22 @@ def test_deploy_touches_only_gh_pages(published, tmp_path):
     main = object_id(published, "main")
     deploy(published, tmp_path, "5.2.0", "antora")
     assert object_id(published, "main") == main
-    status = subprocess.run(["git", "status", "--porcelain"], cwd=published, check=True,
-                            capture_output=True, text=True).stdout
+    status = subprocess.run(
+        ["git", "status", "--porcelain"], cwd=published, check=True, capture_output=True, text=True
+    ).stdout
     assert status == ""
-    worktrees = subprocess.run(["git", "worktree", "list"], cwd=published, check=True,
-                               capture_output=True, text=True).stdout
+    worktrees = subprocess.run(
+        ["git", "worktree", "list"], cwd=published, check=True, capture_output=True, text=True
+    ).stdout
     assert len(worktrees.splitlines()) == 1
 
 
 @pytest.mark.parametrize("name", ["../../escaped", "/tmp/escaped", "<img src=x>"])
 def test_a_poisoned_versions_json_is_not_committed(published, tmp_path, name):
     git(published, "checkout", "-q", "gh-pages")
-    write(published, {"versions.json": json.dumps(
-        [{"version": name, "title": name, "aliases": []}])})
+    write(
+        published, {"versions.json": json.dumps([{"version": name, "title": name, "aliases": []}])}
+    )
     commit(published, "poison")
     git(published, "checkout", "-q", "main")
     before = object_id(published, "gh-pages")
@@ -108,8 +146,9 @@ def test_a_stale_gh_pages_never_overwrites_the_remote(published, tmp_path):
 
 
 def test_no_workflow_expression_is_pasted_into_a_script():
-    scripts = [step["run"] for job in workflow()["jobs"].values()
-               for step in job["steps"] if "run" in step]
+    scripts = [
+        step["run"] for job in workflow()["jobs"].values() for step in job["steps"] if "run" in step
+    ]
     assert not [script for script in scripts if "${{" in script]
 
 

@@ -6,6 +6,7 @@ is resolved against that thing's own file, and every records table and `make` ch
 DO NOT hand-edit the generated page; regenerate it with `make artefact-overview`.
 `tests/test_artefact_overview.py` fails the build on drift.
 """
+
 from __future__ import annotations
 
 import ast
@@ -41,8 +42,19 @@ CONFIRMERS = {
 READ_BACKS = ("row", "page", "line", "expert", "pull-request")
 ALL_TABLES = "tables"  # in `derived_from`: every row whose file is a records table
 # The `make` rows of tiers.tsv that check no artefact of the registry.
-OTHER_CHECKS = ("ruff", "strict-types", "port-contract-tests", "bindings", "semgrep", "layout", "makefile",
-                "spine", "tests", "features", "profile")
+OTHER_CHECKS = (
+    "ruff",
+    "strict-types",
+    "port-contract-tests",
+    "bindings",
+    "semgrep",
+    "layout",
+    "makefile",
+    "spine",
+    "tests",
+    "features",
+    "profile",
+)
 
 
 def _read(repo: Path, rel: str) -> str:
@@ -57,8 +69,11 @@ def _rows(repo: Path) -> list[dict[str, str]]:
 def _tiers(repo: Path) -> dict[str, dict[str, str]]:
     """The `make` rows of tiers.tsv: id -> its three levels."""
     fields = ("id", "by", "target", "script", "standard", "critical")
-    rows = (dict(zip(fields, line.split("\t"))) for line in _read(repo, TIERS).splitlines()
-            if line.strip() and not line.startswith("#"))
+    rows = (
+        dict(zip(fields, line.split("\t")))
+        for line in _read(repo, TIERS).splitlines()
+        if line.strip() and not line.startswith("#")
+    )
     return {row["id"]: row for row in rows if row["by"] == "make"}
 
 
@@ -99,7 +114,9 @@ class _Catalogue:
         self.ids = {row["id"] for row in rows}
         self.checks = _tiers(repo)
         self.workflows = _workflows(repo)
-        self.targets = set(re.findall(r"^([A-Za-z0-9_-]+):(?!=)", _read(repo, MAKEFILE), re.MULTILINE))
+        self.targets = set(
+            re.findall(r"^([A-Za-z0-9_-]+):(?!=)", _read(repo, MAKEFILE), re.MULTILINE)
+        )
         self.files = _project_files(repo)
 
     def opponent(self, phase: str) -> dict | None:
@@ -183,7 +200,9 @@ def problems(repo: Path) -> list[str]:
         if row["id"] in seen:
             found.append(f"{row['id']}: id: repeated")
         seen.add(row["id"])
-        found += [f"{row['id']}: {column}: {reason}" for column, reason in _row_problems(row, catalogue)]
+        found += [
+            f"{row['id']}: {column}: {reason}" for column, reason in _row_problems(row, catalogue)
+        ]
     return found + list(_coverage_problems(rows, catalogue))
 
 
@@ -194,8 +213,10 @@ def _code(text: str) -> str:
 
 def _checked_by(row: dict[str, str], tiers: dict[str, dict[str, str]]) -> str:
     """Each check of a row with its levels at Script, Standard and Critical, or why there is none."""
-    levels = [f"{_code(c)}: {tiers[c]['script']}, {tiers[c]['standard']}, {tiers[c]['critical']}"
-              for c in row["checks"].split()]
+    levels = [
+        f"{_code(c)}: {tiers[c]['script']}, {tiers[c]['standard']}, {tiers[c]['critical']}"
+        for c in row["checks"].split()
+    ]
     return " +\n".join(levels) or f"none: {row['unchecked']}"
 
 
@@ -230,27 +251,48 @@ def render(repo: Path) -> str:
         "     tests/test_artefact_overview.py fails the build if this drifts.",
         "////",
         "",
-        (f"The artefacts of a scaffolded project, from its link:{SOURCE_URL}/{REGISTRY}[registry]. A source is "
-         "written by a person or with one, in the workflow phase of its heading; a derived file is made "
-         "by a command. *Checked by* names each `make` check of the tier registry that reads the "
-         "artefact, with its level at the Script, Standard and Critical tiers."),
+        (
+            f"The artefacts of a scaffolded project, from its link:{SOURCE_URL}/{REGISTRY}[registry]. A source is "
+            "written by a person or with one, in the workflow phase of its heading; a derived file is made "
+            "by a command. *Checked by* names each `make` check of the tier registry that reads the "
+            "artefact, with its level at the Script, Standard and Critical tiers."
+        ),
         "",
     ]
     for workflow, phases in workflows.items():
         for phase, opponent in phases.items():
-            found = [r for r in rows if not r["derived_from"] and r["phase"] == f"{workflow}/{phase}"]
+            found = [
+                r for r in rows if not r["derived_from"] and r["phase"] == f"{workflow}/{phase}"
+            ]
             if found:
                 out += [f"== {workflow}/{phase}", ""]
-                out += _table([*head, "Confirmed by", "Checked by"], [
-                    [*_artefact(r), CONFIRMERS.get(r["read_back"]) or f"the {opponent['human']}",
-                     _checked_by(r, tiers)] for r in found])
+                out += _table(
+                    [*head, "Confirmed by", "Checked by"],
+                    [
+                        [
+                            *_artefact(r),
+                            CONFIRMERS.get(r["read_back"]) or f"the {opponent['human']}",
+                            _checked_by(r, tiers),
+                        ]
+                        for r in found
+                    ],
+                )
     out += ["== Derived files", ""]
     derived = []
     for row in (r for r in rows if r["derived_from"]):
-        sources = [s for name in row["derived_from"].split()
-                   for s in (tables if name == ALL_TABLES else [name])]
-        derived.append([*_artefact(row), ", ".join(_code(s) for s in sources), _code(f"make {row['command']}"),
-                        _checked_by(row, tiers)])
+        sources = [
+            s
+            for name in row["derived_from"].split()
+            for s in (tables if name == ALL_TABLES else [name])
+        ]
+        derived.append(
+            [
+                *_artefact(row),
+                ", ".join(_code(s) for s in sources),
+                _code(f"make {row['command']}"),
+                _checked_by(row, tiers),
+            ]
+        )
     out += _table([*head, "Made from", "Command", "Checked by"], derived)
     return "\n".join(out)
 

@@ -1,4 +1,5 @@
 """Load a scenario folder and fail on a shape the runner cannot trust (D-1, DEC-1, DEC-11)."""
+
 import os
 import re
 from dataclasses import dataclass
@@ -41,7 +42,9 @@ def _read(path):
 def _check_limits(folder, limits):
     extra = sorted(set(limits) - LIMIT_KEYS)
     if extra:
-        raise LayoutError(f"{folder.name}: limits.yaml key {extra[0]!r} is not one of {sorted(LIMIT_KEYS)}")
+        raise LayoutError(
+            f"{folder.name}: limits.yaml key {extra[0]!r} is not one of {sorted(LIMIT_KEYS)}"
+        )
     missing = sorted(LIMIT_KEYS - set(limits))
     if missing:
         raise LayoutError(f"{folder.name}: limits.yaml lacks {missing[0]!r}")
@@ -81,7 +84,15 @@ def load_scenario(folder):
     _check_tools(folder, raw["allowed_tools"])
     limits = _read(folder / "limits.yaml")
     _check_limits(folder, limits)
-    return Scenario(path=folder, id=raw["id"], entry=raw["entry"], covers=tuple(raw["covers"]),
-                    bundles=tuple(raw["bundles"]), prompt=raw["prompt"],
-                    allowed_tools=tuple(raw["allowed_tools"]), max_turns=raw["max_turns"],
-                    timeout_s=raw.get("timeout_s", DEFAULT_TIMEOUT_S), limits=limits)
+    return Scenario(
+        path=folder,
+        id=raw["id"],
+        entry=raw["entry"],
+        covers=tuple(raw["covers"]),
+        bundles=tuple(raw["bundles"]),
+        prompt=raw["prompt"],
+        allowed_tools=tuple(raw["allowed_tools"]),
+        max_turns=raw["max_turns"],
+        timeout_s=raw.get("timeout_s", DEFAULT_TIMEOUT_S),
+        limits=limits,
+    )

@@ -1,4 +1,5 @@
 """Contract checks beyond their fixtures: the catalogue reader's failure shapes (design D-4, A-1)."""
+
 from pathlib import Path
 
 import pytest
@@ -29,7 +30,9 @@ def test_requirement_ids_reads_the_real_catalogue() -> None:
     [None, "- id: SK-2\n", "requirements: nope\n", "requirements:\n  - SK-2\n", ": : :\n"],
     ids=["missing", "top-level list", "not a list", "entry not a mapping", "unparseable"],
 )
-def test_unreadable_catalogue_is_one_finding_naming_the_file(tmp_path: Path, catalogue: str | None) -> None:
+def test_unreadable_catalogue_is_one_finding_naming_the_file(
+    tmp_path: Path, catalogue: str | None
+) -> None:
     findings = check_cites_requirement(_tree(tmp_path, catalogue)).findings
     assert [f.file for f in findings] == [CATALOGUE]
     assert findings[0].fix

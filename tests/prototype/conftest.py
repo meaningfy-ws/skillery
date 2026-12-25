@@ -17,7 +17,12 @@ TEMPLATE = REPO / "skills/product-discovery/assets/template"
 FIXTURE = REPO / "tests/fixtures/prototype"
 STATIC = REPO / "skills/product-discovery/assets/static"
 UNTRACKED = shutil.ignore_patterns(
-    "node_modules", "dist", "generated", "test-results", "playwright-report", "__pycache__",
+    "node_modules",
+    "dist",
+    "generated",
+    "test-results",
+    "playwright-report",
+    "__pycache__",
     "data.js",
 )
 
@@ -32,8 +37,13 @@ class Prototype:
         # The model step's `python3` and `linkml-validate` are the ones running these tests.
         path = f"{Path(sys.executable).parent}{os.pathsep}{os.environ['PATH']}"
         return subprocess.run(
-            command, cwd=self.root, env={**os.environ, "PATH": path},
-            stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True, check=False,
+            command,
+            cwd=self.root,
+            env={**os.environ, "PATH": path},
+            stdout=subprocess.PIPE,
+            stderr=subprocess.STDOUT,
+            text=True,
+            check=False,
         )
 
     def passes(self, *command: str) -> None:
@@ -76,7 +86,9 @@ def installed(tmp_path_factory) -> Path:
 def clone(installed: Path, root: Path, *overlays: Path) -> Prototype:
     shutil.copytree(installed, root, ignore=UNTRACKED)
     # Hard links: each copy gets its own tree without a second install.
-    shutil.copytree(installed / "node_modules", root / "node_modules", symlinks=True, copy_function=os.link)
+    shutil.copytree(
+        installed / "node_modules", root / "node_modules", symlinks=True, copy_function=os.link
+    )
     for overlay in overlays:
         shutil.copytree(overlay, root, dirs_exist_ok=True)
     return Prototype(root)
@@ -105,6 +117,8 @@ def static_installed(tmp_path_factory) -> Path:
 def static_template(static_installed: Path, tmp_path: Path) -> Prototype:
     """A static mock as the skill starts it: the static template and the one model step."""
     mock = clone(static_installed, tmp_path / "static")
-    mock.write("scripts/prepare_model.py",
-               (TEMPLATE / "scripts/prepare_model.py").read_text(encoding="utf-8"))
+    mock.write(
+        "scripts/prepare_model.py",
+        (TEMPLATE / "scripts/prepare_model.py").read_text(encoding="utf-8"),
+    )
     return mock

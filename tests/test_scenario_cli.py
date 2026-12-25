@@ -1,6 +1,7 @@
 """The `run` subcommand (tools/scenario_run.py, tools/scenarios/run.py, scenario-runner D-2, D-5, INV-1, INV-2).
 
 No model runs: the session, the digest and every external command are stubs; the login is a fake file."""
+
 import datetime as dt
 import json
 import stat
@@ -15,7 +16,9 @@ from tools.scenarios.session import SessionResult
 
 SECRET = "sk-ant-FAKE-ACCESS"
 TODAY = dt.date(2026, 12, 15)
-HEADER = "| Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |\n|---|---|---|---|---|---|---|\n"
+HEADER = (
+    "| Date | Id | Scope | Models | Runs | Cap USD | Ceiling USD |\n|---|---|---|---|---|---|---|\n"
+)
 ROW = "| 2026-12-15 | A-1 | demo | claude-opus-5-5 | 3 | 2.00 | 5.00 |\n"
 EVIDENCE = "openspec/changes/chg/evidence/scenario-runs.jsonl"
 
@@ -32,15 +35,28 @@ def world(tmp_path):
     scn = tmp_path / "scn"
     (scn / "input").mkdir(parents=True)
     (scn / "expected.md").write_text("e")
-    (scn / "limits.yaml").write_text("roles:\n  lead: claude-opus-5-5\nmax_sessions: 1\nmax_workers: 0\nmax_review_runs: 0\n")
-    (scn / "scenario.yaml").write_text("id: demo\nentry: x\ncovers: [a]\nbundles: [b]\nprompt: go\n"
-                                       "allowed_tools: [Read]\nmax_turns: 3\n")
+    (scn / "limits.yaml").write_text(
+        "roles:\n  lead: claude-opus-5-5\nmax_sessions: 1\nmax_workers: 0\nmax_review_runs: 0\n"
+    )
+    (scn / "scenario.yaml").write_text(
+        "id: demo\nentry: x\ncovers: [a]\nbundles: [b]\nprompt: go\n"
+        "allowed_tools: [Read]\nmax_turns: 3\n"
+    )
     score = scn / "score"
     score.write_text("#!/bin/sh\necho 'score: 1'\necho 'decisions: 2'\n")
     score.chmod(score.stat().st_mode | stat.S_IEXEC)
     login = tmp_path / "login.json"
-    login.write_text(json.dumps({"claudeAiOauth": {"accessToken": SECRET, "refreshToken": "rt-FAKE",
-                                                   "expiresAt": 9999999999999}}))
+    login.write_text(
+        json.dumps(
+            {
+                "claudeAiOauth": {
+                    "accessToken": SECRET,
+                    "refreshToken": "rt-FAKE",
+                    "expiresAt": 9999999999999,
+                }
+            }
+        )
+    )
     tmp = tmp_path / "tmp"
     tmp.mkdir()
     out = []
@@ -48,7 +64,9 @@ def world(tmp_path):
 
     def session(scenario, home, cap):
         state["calls"].append(cap)
-        assert (home / ".claude" / ".credentials.json").exists()  # the login is present during the run
+        assert (
+            home / ".claude" / ".credentials.json"
+        ).exists()  # the login is present during the run
         if state["leak"]:
             proj = home / ".claude" / "projects" / "p"
             proj.mkdir(parents=True)
@@ -58,15 +76,51 @@ def world(tmp_path):
     def digest(root, out_dir):
         out_dir.mkdir()
         (out_dir / "sessions.jsonl").write_text(json.dumps({"main": {"first_ctx": 7}}) + "\n")
-        (out_dir / "events.jsonl").write_text(json.dumps({"kind": "llm", "agent": "", "name": "claude-opus-5-5",
-                                                          "ts": "1", "tin": 1, "cw": 0, "cr": 0, "out": 2}) + "\n")
+        (out_dir / "events.jsonl").write_text(
+            json.dumps(
+                {
+                    "kind": "llm",
+                    "agent": "",
+                    "name": "claude-opus-5-5",
+                    "ts": "1",
+                    "tin": 1,
+                    "cw": 0,
+                    "cr": 0,
+                    "out": 2,
+                }
+            )
+            + "\n"
+        )
         return state["digest_ok"]
 
-    deps = R.Deps(repo=repo, login=login, tmp_root=tmp, home_run=lambda a, c, e: None, session=session,
-                  digest=digest, cli_version=lambda: "9.9", today=lambda: TODAY, env={}, out=out.append)
+    deps = R.Deps(
+        repo=repo,
+        login=login,
+        tmp_root=tmp,
+        home_run=lambda a, c, e: None,
+        session=session,
+        digest=digest,
+        cli_version=lambda: "9.9",
+        today=lambda: TODAY,
+        env={},
+        out=out.append,
+    )
     argv = ["run", "--change", "chg", "--approval", "A-1", "--scenario", str(scn)]
-    return type("W", (), dict(repo=repo, scn=scn, deps=deps, out=out, state=state, argv=argv, tmp=tmp,
-                              approvals=approvals, evidence=repo / EVIDENCE))
+    return type(
+        "W",
+        (),
+        dict(
+            repo=repo,
+            scn=scn,
+            deps=deps,
+            out=out,
+            state=state,
+            argv=argv,
+            tmp=tmp,
+            approvals=approvals,
+            evidence=repo / EVIDENCE,
+        ),
+    )
 
 
 def lines(world):
@@ -77,9 +131,17 @@ def test_ok_run_records_started_then_final_and_cleans_up(world):
     assert scenario_run.main(world.argv, world.deps) == 0
     started, final = lines(world)
     assert started["kind"] == "started" and started["cap"] == 2.0 and started["approval"] == "A-1"
-    assert final["kind"] == "final" and final["status"] == "ok" and final["run_id"] == started["run_id"]
+    assert (
+        final["kind"] == "final"
+        and final["status"] == "ok"
+        and final["run_id"] == started["run_id"]
+    )
     assert final["score"] == 1.0 and final["decisions"] == 2 and final["cost_usd"] == 0.5
-    assert final["bundle_version"] == "9.9.9" and final["cli"] == "9.9" and len(final["covers_hash"]) == 64
+    assert (
+        final["bundle_version"] == "9.9.9"
+        and final["cli"] == "9.9"
+        and len(final["covers_hash"]) == 64
+    )
     assert final["start_tokens"] == 7 and final["models"]["lead"] == "claude-opus-5-5"
     assert list(world.tmp.iterdir()) == []  # home and login removed
 
@@ -126,24 +188,33 @@ def test_the_final_record_shows_the_scan_took_place_and_how_many_tokens(world):
     assert final["scanned"] is True and final["scanned_tokens"] == 2  # access and refresh token
 
 
-@pytest.mark.parametrize("login", [
-    {"claudeAiOauth": {"expiresAt": 9999999999999}},  # no token in the file
-    {"claudeAiOauth": {"accessToken": "", "refreshToken": None, "expiresAt": 9999999999999}},
-])
+@pytest.mark.parametrize(
+    "login",
+    [
+        {"claudeAiOauth": {"expiresAt": 9999999999999}},  # no token in the file
+        {"claudeAiOauth": {"accessToken": "", "refreshToken": None, "expiresAt": 9999999999999}},
+    ],
+)
 def test_no_token_read_fails_closed_as_invalid(world, login):
-    def session(scenario, home, cap):  # the login is emptied after the copy, as an unreadable file would be
+    def session(
+        scenario, home, cap
+    ):  # the login is emptied after the copy, as an unreadable file would be
         (home / ".claude" / ".credentials.json").write_text(json.dumps(login))
         return world.state["result"]
+
     world.deps.session = session
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
-    assert final["status"] == "invalid" and final["scanned"] is False and final["scanned_tokens"] == 0
+    assert (
+        final["status"] == "invalid" and final["scanned"] is False and final["scanned_tokens"] == 0
+    )
 
 
 def test_unreadable_credentials_file_fails_closed_as_invalid(world):
     def session(scenario, home, cap):
         (home / ".claude" / ".credentials.json").write_text("not json")
         return world.state["result"]
+
     world.deps.session = session
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
@@ -181,10 +252,13 @@ def test_auth_failure_stops_the_batch(world):
     assert len(world.state["calls"]) == 1
 
 
-@pytest.mark.parametrize("login", [
-    None,  # no file
-    {"claudeAiOauth": {"accessToken": SECRET, "expiresAt": 1}},  # expired
-])
+@pytest.mark.parametrize(
+    "login",
+    [
+        None,  # no file
+        {"claudeAiOauth": {"accessToken": SECRET, "expiresAt": 1}},  # expired
+    ],
+)
 def test_an_unusable_login_is_a_refusal_that_uses_up_no_run(world, login):
     world.deps.login = world.repo.parent / "other.json"
     if login:
@@ -199,6 +273,7 @@ def test_a_login_that_expires_between_runs_stops_the_batch_and_keeps_the_first_r
     def session(scenario, home, cap):
         world.deps.login.write_text(json.dumps({"claudeAiOauth": {"expiresAt": 1}}))
         return world.state["result"]
+
     world.deps.session = session
     assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 2
     assert [l["kind"] for l in lines(world)] == ["started", "final"]
@@ -207,6 +282,7 @@ def test_a_login_that_expires_between_runs_stops_the_batch_and_keeps_the_first_r
 def test_a_failed_home_command_is_infra_at_no_cost_and_stops_the_batch(world):
     def fail(args, cwd, env):
         raise R.home.HomeError("command failed: claude")
+
     world.deps.home_run = fail
     assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 1
     started, final = lines(world)
@@ -218,6 +294,7 @@ def test_an_error_after_the_paid_session_is_recorded_invalid_with_its_cost(world
         out_dir.mkdir()
         (out_dir / "sessions.jsonl").write_text('{"main": ')  # measure cannot read it
         return True
+
     world.deps.digest = digest
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
@@ -249,6 +326,7 @@ def test_a_leaked_refresh_token_makes_the_run_invalid(world):
 def test_login_removed_when_the_session_raises(world):
     def boom(*a):
         raise RuntimeError("crash")
+
     world.deps.session = boom
     with pytest.raises(RuntimeError):
         scenario_run.main(world.argv, world.deps)
@@ -258,6 +336,7 @@ def test_login_removed_when_the_session_raises(world):
 
 def test_second_call_is_refused_by_the_lock(world):
     from tools.scenarios import record
+
     with record.open_evidence(world.evidence):
         assert scenario_run.main(world.argv, world.deps) == 2
     assert world.state["calls"] == []
@@ -272,8 +351,10 @@ def test_leftover_homes_are_swept_at_start(world):
 
 def test_digest_is_a_command_with_an_argument_list(tmp_path, monkeypatch):
     stub = tmp_path / "digest.py"
-    stub.write_text("import sys, json\nopen(sys.argv[sys.argv.index('--out') + 1] + '.args', 'w')"
-                    ".write(json.dumps(sys.argv[1:]))\n")
+    stub.write_text(
+        "import sys, json\nopen(sys.argv[sys.argv.index('--out') + 1] + '.args', 'w')"
+        ".write(json.dumps(sys.argv[1:]))\n"
+    )
     monkeypatch.setattr(R, "DIGEST_SCRIPT", stub)
     assert R.run_digest(tmp_path / "root", tmp_path / "out") is True
     args = json.loads((tmp_path / "out.args").read_text())
@@ -291,6 +372,7 @@ POLICY = "margin: 0.15\nruns: 3\nscore_tolerance: 0\nmax_reruns: 2\n"
 def cmp(world):
     """The `world` plus a policy file and a way to append final records of the current content."""
     from tools.scenarios import record
+
     (world.repo / "tests" / "scenarios").mkdir(parents=True)
     (world.repo / "tests" / "scenarios" / "policy.yaml").write_text(POLICY)
     current = record.covers_hash(world.repo, ["a"], world.scn)
@@ -299,11 +381,26 @@ def cmp(world):
         world.evidence.parent.mkdir(parents=True, exist_ok=True)
         with open(world.evidence, "a") as handle:
             for i in range(n):
-                handle.write(json.dumps({
-                    "kind": "final", "run_id": f"r{i}-{cost}-{status}", "scenario": "demo", "status": status,
-                    "covers_hash": covers_hash or current, "score": score, "cost_usd": cost,
-                    "models": {"lead": "claude-opus-5-5"}, "cli": "9.9", "sessions": 1, "workers": 0,
-                    "review_runs": 0}) + "\n")
+                handle.write(
+                    json.dumps(
+                        {
+                            "kind": "final",
+                            "run_id": f"r{i}-{cost}-{status}",
+                            "scenario": "demo",
+                            "status": status,
+                            "covers_hash": covers_hash or current,
+                            "score": score,
+                            "cost_usd": cost,
+                            "models": {"lead": "claude-opus-5-5"},
+                            "cli": "9.9",
+                            "sessions": 1,
+                            "workers": 0,
+                            "review_runs": 0,
+                        }
+                    )
+                    + "\n"
+                )
+
     world.add = add
     world.baseline = world.scn / "baseline.json"
     world.cmp = lambda sub, *extra: [sub, "--change", "chg", "--scenario", str(world.scn), *extra]
@@ -320,7 +417,9 @@ def test_compare_without_a_baseline_prints_no_baseline_and_exits_0(cmp):
 def test_accept_then_compare_passes_and_a_cost_rise_fails_with_exit_1(cmp):
     cmp.add()
     assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 0 and cmp.baseline.exists()
-    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0 and cmp.out[-1].startswith("PASS demo")
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0 and cmp.out[-1].startswith(
+        "PASS demo"
+    )
     cmp.add(cost=0.9)  # +80 %, the latest three
     assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1
     assert cmp.out[-1].startswith("FAIL demo") and "$0.50→$0.90" in cmp.out[-1]
@@ -366,7 +465,9 @@ def test_accept_takes_one_scenario_per_call(cmp):
 
 def test_stale_and_insufficient_are_reported_with_exit_1(cmp):
     cmp.add(2)
-    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith("INSUFFICIENT")
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith(
+        "INSUFFICIENT"
+    )
     cmp.add(1, covers_hash="old")
     assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith("STALE")
 

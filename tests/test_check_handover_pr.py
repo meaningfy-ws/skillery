@@ -49,7 +49,11 @@ def run(tmp_path, scenario, n="540", extra=None):
     fake = gh_fake.install(tmp_path, scenario)
     args = ["--pr", n, "--repo", SLUG] if extra is None else extra
     done = subprocess.run(
-        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, env=fake.env(), timeout=60
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        env=fake.env(),
+        timeout=60,
     )
     return done, fake
 
@@ -101,7 +105,9 @@ def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
 def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
     """#679: PR mode reads the delivery D-n from evidence/decisions-log.md at the head."""
     scenario = stage(note=note(decided="D-1, D-9"))
-    scenario["contents"][f"{BASE}/evidence/decisions-log.md"] = "## Delivery decisions\n\n- 2026-12-17 · D-9 · x · Undo: y\n"
+    scenario["contents"][f"{BASE}/evidence/decisions-log.md"] = (
+        "## Delivery decisions\n\n- 2026-12-17 · D-9 · x · Undo: y\n"
+    )
     done, _ = run(tmp_path, scenario)
     assert (done.returncode, done.stdout) == (0, "")
 
@@ -132,10 +138,28 @@ def test_note_rules_are_the_folder_rules(tmp_path):
 
 STAGE_KINDS = [
     # (files of the PR: (name, status) tuples, tasks.md at head, exit, text)
-    ("ticks the plan's tasks of an open change", [("tasks.md", "modified"), ("handover.md", "added")], True, 0, ""),
-    ("adds the plan of a change", [("tasks.md", "added"), ("design.md", "added")], True, 0, "not a stage PR: #540"),
+    (
+        "ticks the plan's tasks of an open change",
+        [("tasks.md", "modified"), ("handover.md", "added")],
+        True,
+        0,
+        "",
+    ),
+    (
+        "adds the plan of a change",
+        [("tasks.md", "added"), ("design.md", "added")],
+        True,
+        0,
+        "not a stage PR: #540",
+    ),
     ("adds only a proposal", [("proposal.md", "added")], False, 0, "not a stage PR: #540"),
-    ("moves a change to the archive", [("tasks.md", "removed"), ("design.md", "removed")], False, 0, "not a stage PR: #540"),
+    (
+        "moves a change to the archive",
+        [("tasks.md", "removed"), ("design.md", "removed")],
+        False,
+        0,
+        "not a stage PR: #540",
+    ),
 ]
 
 
@@ -148,7 +172,10 @@ def test_only_a_stage_pr_is_checked(tmp_path, label, files, tasks_at_head, code,
         del scenario["contents"][f"{BASE}/tasks.md"]
     if label.startswith("moves"):
         scenario["files"].append(
-            {"filename": f"openspec/changes/archive/2026-12-16-{CHANGE}/tasks.md", "status": "added"}
+            {
+                "filename": f"openspec/changes/archive/2026-12-16-{CHANGE}/tasks.md",
+                "status": "added",
+            }
         )
     done, _ = run(tmp_path, scenario)
     assert (done.returncode, done.stdout.strip()) == (code, text), label
@@ -177,8 +204,10 @@ def test_each_file_of_a_stage_is_read_once(tmp_path):
 
 def test_a_file_that_is_not_utf8_cannot_be_read(monkeypatch):
     """A read error, as any other: OSError, so `--pr` ends with exit 2 and not a traceback."""
+
     def undecodable(*args, **kwargs):
         raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
     monkeypatch.setattr(script.subprocess, "run", undecodable)
     with pytest.raises(OSError):
         script._raw(SLUG, "tasks.md", SHA)
@@ -186,7 +215,10 @@ def test_a_file_that_is_not_utf8_cannot_be_read(monkeypatch):
 
 def test_a_failed_read_whose_address_holds_404_is_not_a_missing_file(tmp_path, monkeypatch):
     """#599: only `HTTP 404` means not found; pull request 404 or a commit id holding 404 does not."""
-    fake = gh_fake.install(tmp_path, {"fail": "gh: Bad gateway (HTTP 502) https://api.github.com/repos/x/pulls/404/files"})
+    fake = gh_fake.install(
+        tmp_path,
+        {"fail": "gh: Bad gateway (HTTP 502) https://api.github.com/repos/x/pulls/404/files"},
+    )
     for key, value in fake.env().items():
         monkeypatch.setenv(key, value)
     with pytest.raises(OSError) as error:

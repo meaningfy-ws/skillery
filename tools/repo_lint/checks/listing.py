@@ -4,6 +4,7 @@ the listed lines `- <bundle>:<name>: <description>` sum to at most LISTING_CAP.
 Measured 2026-12-13 (agent-runtime D-1): the session's skill listing holds 30,000 characters on Opus and
 Sonnet 5.5; other plugins use 10,652 of them, leaving 19,348 for ours.
 """
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -35,15 +36,30 @@ def description_caps(repo: Path) -> CheckResult:
         if cap is None:
             result.exempt.append(Exempt(rel, "untyped: skill_type_declared reports it"))
         elif len(desc) > cap:
-            result.findings.append(Finding(rel, None, f"{kind} description is {len(desc)} characters (cap {cap})",
-                                           f"shorten it to {cap} characters or fewer"))
+            result.findings.append(
+                Finding(
+                    rel,
+                    None,
+                    f"{kind} description is {len(desc)} characters (cap {cap})",
+                    f"shorten it to {cap} characters or fewer",
+                )
+            )
         if name in bundle_of:
             total += len(f"- {bundle_of[name]}:{name}: {desc}")
     if bundles is None:
-        reason = "absent: sum not computed" if not (repo / BUNDLES_REL).is_file() else "invalid: bundle_gates reports it"
+        reason = (
+            "absent: sum not computed"
+            if not (repo / BUNDLES_REL).is_file()
+            else "invalid: bundle_gates reports it"
+        )
         result.exempt.append(Exempt(BUNDLES_REL, reason))
     elif total > LISTING_CAP:
-        result.findings.append(Finding(BUNDLES_REL, None,
-                                       f"listed descriptions total {total} characters (limit {LISTING_CAP})",
-                                       "shorten listed descriptions, or hide a skill with disable-model-invocation"))
+        result.findings.append(
+            Finding(
+                BUNDLES_REL,
+                None,
+                f"listed descriptions total {total} characters (limit {LISTING_CAP})",
+                "shorten listed descriptions, or hide a skill with disable-model-invocation",
+            )
+        )
     return result

@@ -58,7 +58,9 @@ def test_only_the_checklist_states_the_count():
             continue
         if path.name == "catalogue-map.adoc":
             continue  # generated from descriptions; checked through them
-        for number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+        for number, line in enumerate(
+            path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
+        ):
             if COUNT_PATTERN.search(line):
                 hits.append(f"{path.relative_to(ROOT)}:{number}")
     assert not hits, hits

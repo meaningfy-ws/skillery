@@ -14,20 +14,40 @@ from tools.docs_site import publish
 ROOT = Path(__file__).resolve().parent.parent
 
 
-needs_antora = pytest.mark.skipif(not (ROOT / "docs/node_modules/.bin/antora").exists(),
-                                  reason="needs the docs toolchain (make install)")
+needs_antora = pytest.mark.skipif(
+    not (ROOT / "docs/node_modules/.bin/antora").exists(),
+    reason="needs the docs toolchain (make install)",
+)
 
 
 def git(cwd, *args):
-    subprocess.run(["git", "-c", "user.name=t", "-c", "user.email=t@localhost",
-                    "-c", "commit.gpgsign=false", "-c", "core.hooksPath=/dev/null", *args],
-                   cwd=cwd, check=True, capture_output=True)
+    subprocess.run(
+        [
+            "git",
+            "-c",
+            "user.name=t",
+            "-c",
+            "user.email=t@localhost",
+            "-c",
+            "commit.gpgsign=false",
+            "-c",
+            "core.hooksPath=/dev/null",
+            *args,
+        ],
+        cwd=cwd,
+        check=True,
+        capture_output=True,
+    )
 
 
 def small_site(root, link):
     """A committed repository with the real Makefile and playbook and two pages."""
-    for name in ("Makefile", "docs/antora-playbook.local.yml", "docs/extensions",
-                 "docs/supplemental-ui"):
+    for name in (
+        "Makefile",
+        "docs/antora-playbook.local.yml",
+        "docs/extensions",
+        "docs/supplemental-ui",
+    ):
         source, target = ROOT / name, root / name
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copytree(source, target) if source.is_dir() else shutil.copy(source, target)
@@ -53,10 +73,13 @@ def build_docs(root):
 
 
 @needs_antora
-@pytest.mark.parametrize(("link", "passes"), [
-    ("xref:other.adoc[]", True),
-    ("xref:missing.adoc[]", False),
-])
+@pytest.mark.parametrize(
+    ("link", "passes"),
+    [
+        ("xref:other.adoc[]", True),
+        ("xref:missing.adoc[]", False),
+    ],
+)
 def test_make_build_docs_fails_on_a_broken_xref(tmp_path, link, passes):
     """The real target on a small site: a quiet flag once made strict pass everything."""
     small_site(tmp_path, link)
@@ -91,8 +114,22 @@ def test_the_scaffolded_site_adds_to_the_main_stylesheet():
 
 @needs_antora
 def test_a_scaffolded_site_keeps_its_styling(tmp_path):
-    subprocess.run(["bash", str(ROOT / "skills/project-setup/scripts/scaffold.sh"), "-p", "demo", "-n", "Demo",
-                    "--target", str(tmp_path), "--skip-existing", "--no-lock"], check=True, capture_output=True)
+    subprocess.run(
+        [
+            "bash",
+            str(ROOT / "skills/project-setup/scripts/scaffold.sh"),
+            "-p",
+            "demo",
+            "-n",
+            "Demo",
+            "--target",
+            str(tmp_path),
+            "--skip-existing",
+            "--no-lock",
+        ],
+        check=True,
+        capture_output=True,
+    )
     git(tmp_path, "init", "-q")
     git(tmp_path, "add", "-A")
     git(tmp_path, "commit", "-qm", "scaffold")
@@ -100,7 +137,9 @@ def test_a_scaffolded_site_keeps_its_styling(tmp_path):
     assert build.returncode == 0, build.stdout + build.stderr
     site = tmp_path / "docs/build/site"
     assert ".nav-panel" in (site / "_/css/site.css").read_text()  # a rule of the default UI
-    page = (site / "demo/index.html").read_text()  # versionless: no version, and no `~`, in an address
+    page = (
+        site / "demo/index.html"
+    ).read_text()  # versionless: no version, and no `~`, in an address
     assert page.index("/css/site.css") < page.index("/css/site-overrides.css")
     assert ".navbar" in (site / "_/css/site-overrides.css").read_text()
 
@@ -131,21 +170,28 @@ def test_every_playbook_pins_repository_links(name):
     assert "./extensions/repo-links.js" in (ROOT / "docs" / name).read_text()
 
 
-@pytest.mark.parametrize("name", ["Makefile", ".github/workflows/releases.yml",
-                                  "tools/docs_site/publish.py"])
+@pytest.mark.parametrize(
+    "name", ["Makefile", ".github/workflows/releases.yml", "tools/docs_site/publish.py"]
+)
 def test_no_docs_build_is_quietened(name):
-    builds = [line.split("#")[0] for line in (ROOT / name).read_text().splitlines()
-              if "antora" in line or "mkdocs build" in line or '"mike"' in line]
+    builds = [
+        line.split("#")[0]
+        for line in (ROOT / name).read_text().splitlines()
+        if "antora" in line or "mkdocs build" in line or '"mike"' in line
+    ]
     assert not [line for line in builds if "--quiet" in line or "--silent" in line or " -q" in line]
 
 
-@pytest.mark.parametrize(("version", "tags", "expected"), [
-    ("5.0.0", [], True),
-    ("5.0.0", ["v5.0.0", "v4.6.0"], True),
-    ("5.10.0", ["v5.9.0", "v5.10.0"], True),
-    ("4.6.0", ["v5.0.0", "v4.6.0"], False),
-    ("5.0.0", ["v5.0.0", "nightly", "v6.0.0-rc1"], True),
-])
+@pytest.mark.parametrize(
+    ("version", "tags", "expected"),
+    [
+        ("5.0.0", [], True),
+        ("5.0.0", ["v5.0.0", "v4.6.0"], True),
+        ("5.10.0", ["v5.9.0", "v5.10.0"], True),
+        ("4.6.0", ["v5.0.0", "v4.6.0"], False),
+        ("5.0.0", ["v5.0.0", "nightly", "v6.0.0-rc1"], True),
+    ],
+)
 def test_only_the_newest_release_takes_latest(version, tags, expected):
     assert publish.is_newest(version, tags) is expected
 
@@ -162,21 +208,30 @@ def commit(root, message):
 
 
 def show(root, spec):
-    return subprocess.run(["git", "show", spec], cwd=root, check=True,
-                          capture_output=True, text=True).stdout
+    return subprocess.run(
+        ["git", "show", spec], cwd=root, check=True, capture_output=True, text=True
+    ).stdout
 
 
 def object_id(root, spec):
-    return subprocess.run(["git", "rev-parse", spec], cwd=root, check=True,
-                          capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        ["git", "rev-parse", spec], cwd=root, check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def publish_cli(cwd, *args):
-    identity = {f"GIT_{who}_{what}": "t@localhost"
-                for who in ("AUTHOR", "COMMITTER") for what in ("NAME", "EMAIL")}
-    return subprocess.run([sys.executable, str(ROOT / "tools/docs_site/publish.py"), *args],
-                          cwd=cwd, capture_output=True, text=True,
-                          env={**os.environ, **identity})
+    identity = {
+        f"GIT_{who}_{what}": "t@localhost"
+        for who in ("AUTHOR", "COMMITTER")
+        for what in ("NAME", "EMAIL")
+    }
+    return subprocess.run(
+        [sys.executable, str(ROOT / "tools/docs_site/publish.py"), *args],
+        cwd=cwd,
+        capture_output=True,
+        text=True,
+        env={**os.environ, **identity},
+    )
 
 
 @pytest.fixture
@@ -188,8 +243,16 @@ def published(tmp_path):
     git(repo, "config", "core.hooksPath", "/dev/null")
     git(repo, "config", "commit.gpgsign", "false")
     entry = {"version": "5.1.0", "title": "5.1.0", "aliases": ["latest"]}
-    write(repo, {".nojekyll": "", "index.html": "to latest/", "versions.json": json.dumps([entry]),
-                 "5.1.0/index.html": "mkdocs", "latest/index.html": "mkdocs"})
+    write(
+        repo,
+        {
+            ".nojekyll": "",
+            "index.html": "to latest/",
+            "versions.json": json.dumps([entry]),
+            "5.1.0/index.html": "mkdocs",
+            "latest/index.html": "mkdocs",
+        },
+    )
     commit(repo, "5.1.0")
     git(repo, "checkout", "-q", "-b", "main")
     git(repo, "tag", "v5.1.0")
@@ -209,8 +272,10 @@ def aliases(repo):
 
 
 def test_deploy_keeps_earlier_versions(published, tmp_path):
-    before = {name: object_id(published, f"gh-pages:{name}")
-              for name in ("5.1.0", "index.html", ".nojekyll")}
+    before = {
+        name: object_id(published, f"gh-pages:{name}")
+        for name in ("5.1.0", "index.html", ".nojekyll")
+    }
     deploy(published, tmp_path, "5.2.0", "antora")
     assert {name: object_id(published, f"gh-pages:{name}") for name in before} == before
     assert object_id(published, "gh-pages:latest") == object_id(published, "gh-pages:5.2.0")
@@ -249,10 +314,13 @@ def test_an_empty_build_is_not_published(published, tmp_path):
     assert show(published, "gh-pages:5.1.0/index.html") == "mkdocs"
 
 
-@pytest.mark.parametrize(("files", "status"), [
-    ({"docs/antora.yml": "name: skillery\n"}, 0),
-    ({"mkdocs.yml": "site_name: skillery\n"}, 1),
-])
+@pytest.mark.parametrize(
+    ("files", "status"),
+    [
+        ({"docs/antora.yml": "name: skillery\n"}, 0),
+        ({"mkdocs.yml": "site_name: skillery\n"}, 1),
+    ],
+)
 def test_a_tag_without_antora_sources_is_refused(published, files, status):
     write(published, files)
     commit(published, "sources")
@@ -262,10 +330,13 @@ def test_a_tag_without_antora_sources_is_refused(published, files, status):
     assert done.stdout.strip() == ("v5.2.0" if status == 0 else "")
 
 
-@pytest.mark.parametrize(("subject", "expected"), [
-    ("release: v5.0.0 (main 0ceb90db1234)", "0ceb90db1234"),
-    ("chore: release 3.3.0", "v5.0.0"),
-])
+@pytest.mark.parametrize(
+    ("subject", "expected"),
+    [
+        ("release: v5.0.0 (main 0ceb90db1234)", "0ceb90db1234"),
+        ("chore: release 3.3.0", "v5.0.0"),
+    ],
+)
 def test_docs_are_built_from_the_sources_of_the_release(subject, expected):
     assert publish.source_ref("v5.0.0", subject) == expected
 

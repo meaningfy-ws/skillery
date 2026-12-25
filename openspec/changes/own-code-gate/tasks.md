@@ -8,7 +8,7 @@ or CRITICAL result.
 
 ## 1. Stage 1: the reformatting, alone (DEC-5)
 
-- [ ] 1.1 Reformat all Python in scope once · D-5 · DEC-5
+- [x] 1.1 Reformat all Python in scope once · D-5 · DEC-5
   Files: the formatter's output only (272 `.py` files and 2 Markdown references; counted as generated)
   Steps: 1. Record the passed-test count of `make test`. 2. Render `ruff.toml.tmpl` to `$TMPDIR`
   with the two placeholders of D-1's first row and nothing else. 3. Run `ruff format --config <that
@@ -21,7 +21,7 @@ or CRITICAL result.
   Keep: no edit by hand; no file outside the formatter's output and the generated files; every skill
   within 24 KB. Done when: 0 syntax trees differ, the passed-test count is the same, and the pull
   request body gives both figures.
-- [ ] 1.2 List the reformatting commit for `git blame` and name the copied files · D-5 · DEC-5 · small 3
+- [x] 1.2 List the reformatting commit for `git blame` and name the copied files · D-5 · DEC-5 · small 3
   Files: `.git-blame-ignore-revs`, `CHANGELOG.md`
   Steps: 1. Add the full id of 1.1's commit, in a second commit. 2. Add a changelog line naming the
   reformatted files a scaffold copies (RISK-2, RISK-3).

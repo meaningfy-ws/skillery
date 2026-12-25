@@ -11,7 +11,10 @@ from platform_fake import FakeGate, commit, files_of
 from platform_state import cli, models
 from test_platform_state_capture import WORKFLOW, World
 
-SCRIPT = Path(__file__).resolve().parents[1] / "skills/platform-realisation/scripts/platform_state/cli.py"
+SCRIPT = (
+    Path(__file__).resolve().parents[1]
+    / "skills/platform-realisation/scripts/platform_state/cli.py"
+)
 LOAN = "workflows/record-loan.json"
 CONFIG = """
 [[target]]
@@ -60,7 +63,9 @@ class Shell(World):
         return self
 
     def change(self, **data):
-        (self.root / "platform" / WORKFLOW).write_bytes(models.normalise({"name": "record-loan", **data}))
+        (self.root / "platform" / WORKFLOW).write_bytes(
+            models.normalise({"name": "record-loan", **data})
+        )
         commit(self.root)
 
 
@@ -139,7 +144,9 @@ def test_drift_exits_3_on_a_target_behind_head(shell):
 def test_load_exits_0_and_passes_the_persons_yes_on(shell):
     shell.captured().change(nodes=4)
 
-    code, out, _ = shell.run("load", "--target", "main", "--yes-live", "main", "--activate", "record-loan")
+    code, out, _ = shell.run(
+        "load", "--target", "main", "--yes-live", "main", "--activate", "record-loan"
+    )
 
     assert (code, "workflow/record-loan" in out) == (0, True)
     assert shell.n8n.applies[-1][3] == {"record-loan"}
@@ -158,7 +165,9 @@ def test_load_passes_the_named_removals_on(shell):
     (shell.root / "platform" / WORKFLOW).unlink()
     commit(shell.root)
 
-    code, *_ = shell.run("load", "--target", "main", "--yes-live", "main", "--destroy", "workflow/record-loan")
+    code, *_ = shell.run(
+        "load", "--target", "main", "--yes-live", "main", "--destroy", "workflow/record-loan"
+    )
 
     assert (code, shell.n8n.on("main").objects) == (0, {})
 
@@ -185,7 +194,9 @@ def test_load_prints_the_notes_of_an_adapter(shell, monkeypatch):
     shell.captured().change(nodes=4)
     apply = shell.n8n.apply
     note = "workflow record-loan could not be activated: n8n answered 400"
-    monkeypatch.setattr(shell.n8n, "apply", lambda *args: models.Report(apply(*args).applied, (note,)))
+    monkeypatch.setattr(
+        shell.n8n, "apply", lambda *args: models.Report(apply(*args).applied, (note,))
+    )
 
     code, out, _ = shell.run("load", "--target", "main", "--yes-live", "main")
 
@@ -193,7 +204,9 @@ def test_load_prints_the_notes_of_an_adapter(shell, monkeypatch):
 
 
 def test_a_missing_gitleaks_exits_2(shell):
-    code, *_ = shell.run("capture", "--target", "main", gate=FakeGate(models.PlatformError("install gitleaks")))
+    code, *_ = shell.run(
+        "capture", "--target", "main", gate=FakeGate(models.PlatformError("install gitleaks"))
+    )
 
     assert code == 2
 
@@ -232,14 +245,18 @@ def test_the_adapters_of_the_targets_platforms_are_built(monkeypatch):
     class Nocodb:
         pass
 
-    monkeypatch.setitem(sys.modules, "platform_state.adapters.nocodb", types.SimpleNamespace(NocodbTool=Nocodb))
+    monkeypatch.setitem(
+        sys.modules, "platform_state.adapters.nocodb", types.SimpleNamespace(NocodbTool=Nocodb)
+    )
     platform = models.Platform(url="u", key_env="K")
 
     tools = cli.build_tools(models.Target("main", platforms={"n8n": platform, "nocodb": platform}))
 
     assert set(tools) == {"nocodb", "n8n"}
     assert isinstance(tools["nocodb"], Nocodb)
-    assert set(cli.build_tools(models.Target("main", platforms={"appsmith": platform}))) == {"appsmith"}
+    assert set(cli.build_tools(models.Target("main", platforms={"appsmith": platform}))) == {
+        "appsmith"
+    }
 
 
 def test_a_platform_whose_adapter_is_not_there_is_a_setup_error(monkeypatch):
@@ -252,7 +269,10 @@ def test_a_platform_whose_adapter_is_not_there_is_a_setup_error(monkeypatch):
 
 def test_the_script_runs_by_its_path(tmp_path):
     done = subprocess.run(
-        [sys.executable, str(SCRIPT), "drift", "--target", "main"], cwd=tmp_path, capture_output=True, text=True
+        [sys.executable, str(SCRIPT), "drift", "--target", "main"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
     )
 
     assert (done.returncode, done.stdout, len(done.stderr.splitlines())) == (2, "", 1)

@@ -1,4 +1,5 @@
 """The Mermaid texts of the roadmap page: pure functions of the view."""
+
 from __future__ import annotations
 
 from datetime import date, timedelta
@@ -8,8 +9,12 @@ from .view import EpicRow, View
 
 # Gantt units per appetite (DEC-8); no appetite gives 1
 UNITS = {"TINY": 1, "SMALL": 2, "MEDIUM": 3, "LARGE": 5, "VERY LARGE": 8, "HUGE": 13}
-_DEFERRED_GROUP = "deferred-epics"  # as derive.DEFERRED_GROUP; derive is not imported, it sits above the page
-_DAY_ONE = date(2001, 1, 1)  # a Monday: Mermaid's Gantt knows calendar input only; one unit is one day
+_DEFERRED_GROUP = (
+    "deferred-epics"  # as derive.DEFERRED_GROUP; derive is not imported, it sits above the page
+)
+_DAY_ONE = date(
+    2001, 1, 1
+)  # a Monday: Mermaid's Gantt knows calendar input only; one unit is one day
 _DAILY_TICKS_UP_TO = 28  # units; a longer chart ticks weekly
 
 
@@ -55,7 +60,9 @@ def epic_gantt(view: View) -> str:
     """One section per lane and one bar per EPIC, which starts where the last EPIC it waits for ends."""
     lanes = _lanes(view)
     rows = {e.id: e for _, epics in lanes for e in epics}
-    deferred = {e.id for s in view.sections for g in s.groups if g.id == _DEFERRED_GROUP for e in g.epics}
+    deferred = {
+        e.id for s in view.sections for g in s.groups if g.id == _DEFERRED_GROUP for e in g.epics
+    }
 
     @cache
     def start(id_: str) -> int:
@@ -69,7 +76,11 @@ def epic_gantt(view: View) -> str:
     for title, epics in lanes:
         out.append(f"  section {title}")
         for e in epics:
-            mark = ", deferred" if e.id in deferred and not e.position.startswith("deferred") else ""
+            mark = (
+                ", deferred" if e.id in deferred and not e.position.startswith("deferred") else ""
+            )
             day = _DAY_ONE + timedelta(days=start(e.id))
-            out.append(f"  {e.id} · {e.position}{mark} :{_tag(e)}t{number[e.id]}, {day}, {bar_length(e)}d")
+            out.append(
+                f"  {e.id} · {e.position}{mark} :{_tag(e)}t{number[e.id]}, {day}, {bar_length(e)}d"
+            )
     return "\n".join(out)

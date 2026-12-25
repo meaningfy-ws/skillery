@@ -4,6 +4,7 @@ Python-only groups always run, CI included (CI installs only pyyaml and pytest).
 their tool is not on PATH, as tests/test_formal_reasoning.py does. Hypothesis is never imported here
 (D-18); the property tests live in tests/test_quality_properties.py, from stage 3.
 """
+
 import http.client
 import importlib.util
 import json
@@ -37,7 +38,9 @@ COSMIC = ROOT / "skills/cosmic-python"
 needs_semgrep = pytest.mark.skipif(shutil.which("semgrep") is None, reason="semgrep not on PATH")
 needs_ruff = pytest.mark.skipif(shutil.which("ruff") is None, reason="ruff not on PATH")
 needs_lslint = pytest.mark.skipif(shutil.which("ls-lint") is None, reason="ls-lint not on PATH")
-needs_checkmake = pytest.mark.skipif(shutil.which("checkmake") is None, reason="checkmake not on PATH")
+needs_checkmake = pytest.mark.skipif(
+    shutil.which("checkmake") is None, reason="checkmake not on PATH"
+)
 needs_vale = pytest.mark.skipif(shutil.which("vale") is None, reason="vale not on PATH")
 VALE = QUALITY / "vale"
 VALE_INI = VALE / "vale.ini"
@@ -48,9 +51,11 @@ VALE_FIX = FIX / "vale/vale"
 # --- Helpers under test (pure Python) ----------------------------------------------------------
 
 # What a rule's message cites (design D-3): a catalogue entry, a checklist item, the suppression rule.
-MESSAGE_FORM = re.compile(r"cosmic-python:(?:[A-Z]{2}-[A-Z0-9-]+|testing-checklist#\d+)"
-                          r"|design-by-contract:[A-Z]{2}-[A-Z0-9-]+"
-                          r"|project-setup:config-files#suppressions")
+MESSAGE_FORM = re.compile(
+    r"cosmic-python:(?:[A-Z]{2}-[A-Z0-9-]+|testing-checklist#\d+)"
+    r"|design-by-contract:[A-Z]{2}-[A-Z0-9-]+"
+    r"|project-setup:config-files#suppressions"
+)
 RULE_ID_PREFIX = "mfy-"
 
 
@@ -65,11 +70,16 @@ def fixture_problems(folder):
             problems.append(f"{name}: no fixture {fixture.name}")
         else:
             text = fixture.read_text(encoding="utf-8")
-            problems += [f"{name}: fixture has no `{mark}:` mark" for mark in ("ruleid", "ok")
-                         if not re.search(rf"#\s*{mark}:", text)]
+            problems += [
+                f"{name}: fixture has no `{mark}:` mark"
+                for mark in ("ruleid", "ok")
+                if not re.search(rf"#\s*{mark}:", text)
+            ]
         for rule in yaml.safe_load(rule_file.read_text(encoding="utf-8"))["rules"]:
             if not rule["id"].startswith(RULE_ID_PREFIX):
-                problems.append(f"{name}: rule id '{rule['id']}' does not start with {RULE_ID_PREFIX}")
+                problems.append(
+                    f"{name}: rule id '{rule['id']}' does not start with {RULE_ID_PREFIX}"
+                )
             if not MESSAGE_FORM.search(rule.get("message", "")):
                 problems.append(f"{name}: message cites none of the four owner forms")
     return problems
@@ -122,17 +132,22 @@ def parse_part(part):
     part = part.strip()
     partial = PARTIAL.search(part)
     if partial:
-        part = part[:partial.start()].strip()
+        part = part[: partial.start()].strip()
     partial = partial.group(1).strip() if partial else None
     review = REVIEW_ONLY.fullmatch(part)
     if review:
         if partial or len(review.group(1).split()) < MIN_REASON_WORDS:
-            raise ValueError(f"review only needs a reason of {MIN_REASON_WORDS} words and no partial: {part!r}")
+            raise ValueError(
+                f"review only needs a reason of {MIN_REASON_WORDS} words and no partial: {part!r}"
+            )
         return {"tool": "review", "refs": [], "partial": None}
     for tool, shape in TOOL_SHAPES:
         if shape.fullmatch(part):
-            return {"tool": tool, "refs": re.findall(r"`([^`]+)`", part) if tool != "import-linter" else [],
-                    "partial": partial}
+            return {
+                "tool": tool,
+                "refs": re.findall(r"`([^`]+)`", part) if tool != "import-linter" else [],
+                "partial": partial,
+            }
     raise ValueError(f"not a Checked by value: {part!r}")
 
 
@@ -164,8 +179,12 @@ def catalogue_values(text):
 
 def semgrep_rule_ids(semgrep_dir):
     """Rule ids of the gating and report-only folders (the suppressions rule is not named by a value)."""
-    return {rule["id"] for folder in ("rules", "report-only") for f in (semgrep_dir / folder).glob("*.yaml")
-            for rule in yaml.safe_load(f.read_text(encoding="utf-8"))["rules"]}
+    return {
+        rule["id"]
+        for folder in ("rules", "report-only")
+        for f in (semgrep_dir / folder).glob("*.yaml")
+        for rule in yaml.safe_load(f.read_text(encoding="utf-8"))["rules"]
+    }
 
 
 def ruff_select(toml_text):
@@ -176,9 +195,12 @@ def ruff_covers(select, code):
     """A letters-only selector is a linter (`DTZ`, `E`), `PL` is the umbrella of the four Pylint
     linters (`PLC`, `PLE`, `PLR`, `PLW`) and `ALL` is everything; one with digits is a code prefix."""
     letters = code.rstrip("0123456789")
-    return any(code.startswith(s) if s != s.rstrip("0123456789")
-               else s == "ALL" or letters == s or (s == "PL" and letters.startswith("PL"))
-               for s in select)
+    return any(
+        code.startswith(s)
+        if s != s.rstrip("0123456789")
+        else s == "ALL" or letters == s or (s == "PL" and letters.startswith("PL"))
+        for s in select
+    )
 
 
 def cross_check_problems(values, semgrep_dir, select, make_targets):
@@ -196,10 +218,14 @@ def cross_check_problems(values, semgrep_dir, select, make_targets):
                 if part["tool"] == "semgrep" and ref not in ids:
                     problems.append(f"{entry_name}: Semgrep rule {ref} has no rule file")
                 if part["tool"] == "ruff" and not ruff_covers(select, ref):
-                    problems.append(f"{entry_name}: Ruff code {ref} is not in the template's select")
+                    problems.append(
+                        f"{entry_name}: Ruff code {ref} is not in the template's select"
+                    )
                 if part["tool"] == "make" and ref not in make_targets:
                     problems.append(f"{entry_name}: make target {ref} is not in Makefile.tmpl")
-    return problems + [f"{rule_id}: no Checked by value names this rule" for rule_id in sorted(ids - named)]
+    return problems + [
+        f"{rule_id}: no Checked by value names this rule" for rule_id in sorted(ids - named)
+    ]
 
 
 def _join_continuations(text):
@@ -207,8 +233,11 @@ def _join_continuations(text):
 
 
 def makefile_phony(text):
-    return {t for m in re.finditer(r"^\.PHONY\s*:(.*)$", _join_continuations(text), re.M)
-            for t in m.group(1).split()}
+    return {
+        t
+        for m in re.finditer(r"^\.PHONY\s*:(.*)$", _join_continuations(text), re.M)
+        for t in m.group(1).split()
+    }
 
 
 def makefile_targets(text):
@@ -239,20 +268,33 @@ def manifest_problems(entries):
         who = e["id"] if isinstance(e.get("id"), str) and e["id"] else f"entry {i}"
         problems += [f"{who}: missing field {f}" for f in MANIFEST_FIELDS if f not in e]
         problems += [f"{who}: unknown field {f}" for f in e if f not in MANIFEST_FIELDS]
-        problems += [f"{who}: {f} must be a non-empty string"
-                     for f in ("id", "repo", "licence", "why") if f in e and not (e[f] and isinstance(e[f], str))]
+        problems += [
+            f"{who}: {f} must be a non-empty string"
+            for f in ("id", "repo", "licence", "why")
+            if f in e and not (e[f] and isinstance(e[f], str))
+        ]
         if isinstance(e.get("id"), str) and e["id"] and not re.fullmatch(r"[a-z0-9-]+", e["id"]):
             problems.append(f"{who}: id must match [a-z0-9-]+")
         if isinstance(e.get("repo"), str) and e["repo"] and not e["repo"].startswith("https://"):
             problems.append(f"{who}: repo must start with https://")
-        if "commit" in e and not (isinstance(e["commit"], str) and re.fullmatch(r"[0-9a-f]{40}", e["commit"])):
+        if "commit" in e and not (
+            isinstance(e["commit"], str) and re.fullmatch(r"[0-9a-f]{40}", e["commit"])
+        ):
             problems.append(f"{who}: commit must be 40 lower-case hex characters")
         if "mode" in e and e["mode"] not in modes:
             problems.append(f"{who}: mode must be one of {', '.join(modes)}")
         paths = e.get("paths", [])
-        if "paths" in e and not (isinstance(paths, list) and paths and all(
-                isinstance(p, str) and PLAIN_PATH.fullmatch(p) and not p.startswith("/")
-                and ".." not in p.split("/") for p in paths)):
+        if "paths" in e and not (
+            isinstance(paths, list)
+            and paths
+            and all(
+                isinstance(p, str)
+                and PLAIN_PATH.fullmatch(p)
+                and not p.startswith("/")
+                and ".." not in p.split("/")
+                for p in paths
+            )
+        ):
             problems.append(f"{who}: paths must be a non-empty list of plain relative paths")
         if isinstance(e.get("id"), str):
             if e["id"] in seen:
@@ -263,9 +305,13 @@ def manifest_problems(entries):
 
 def ruff_expectations(text):
     """{(row, code)} from the `# expect: CODE[, CODE]` marks of a Ruff fixture."""
-    return {(row, code) for row, line in enumerate(text.splitlines(), 1)
-            for m in [re.search(r"#\s*expect:\s*([A-Z0-9, ]+)", line)] if m
-            for code in re.split(r"[,\s]+", m.group(1).strip())}
+    return {
+        (row, code)
+        for row, line in enumerate(text.splitlines(), 1)
+        for m in [re.search(r"#\s*expect:\s*([A-Z0-9, ]+)", line)]
+        if m
+        for code in re.split(r"[,\s]+", m.group(1).strip())
+    }
 
 
 def render_placeholders(text):
@@ -276,9 +322,21 @@ def render_placeholders(text):
 
 # --- Test builders -----------------------------------------------------------------------------
 
+
 def rule_yaml(rule_id="mfy-x", message="a thing (cosmic-python:AP-DICT-AS-MODEL)"):
-    return yaml.safe_dump({"rules": [{"id": rule_id, "message": message, "severity": "ERROR",
-                                      "languages": ["python"], "pattern": "foo()"}]})
+    return yaml.safe_dump(
+        {
+            "rules": [
+                {
+                    "id": rule_id,
+                    "message": message,
+                    "severity": "ERROR",
+                    "languages": ["python"],
+                    "pattern": "foo()",
+                }
+            ]
+        }
+    )
 
 
 def write_rule(folder, name, fixture="# ruleid: mfy-x\nfoo()\n# ok: mfy-x\nbar()\n", **kw):
@@ -290,6 +348,7 @@ def write_rule(folder, name, fixture="# ruleid: mfy-x\nfoo()\n# ok: mfy-x\nbar()
 
 # --- TC-03 fixture presence, marks, id prefix, message form -----------------------------------
 
+
 @pytest.mark.parametrize("folder", SEMGREP_FOLDERS)
 def test_semgrep_folder_rules_have_fixtures_marks_and_message_form(folder):
     assert fixture_problems(SEMGREP / folder) == []
@@ -300,25 +359,36 @@ def test_good_rule_has_no_problem(tmp_path):
     assert fixture_problems(tmp_path) == []
 
 
-@pytest.mark.parametrize("message", [
-    "x (cosmic-python:AP-SPARQL-FROM-STRINGS)",
-    "x (cosmic-python:testing-checklist#12)",
-    "x (project-setup:config-files#suppressions)",
-    "x (design-by-contract:AP-CONTRACT-WEAKENED)"])
+@pytest.mark.parametrize(
+    "message",
+    [
+        "x (cosmic-python:AP-SPARQL-FROM-STRINGS)",
+        "x (cosmic-python:testing-checklist#12)",
+        "x (project-setup:config-files#suppressions)",
+        "x (design-by-contract:AP-CONTRACT-WEAKENED)",
+    ],
+)
 def test_each_message_form_is_accepted(tmp_path, message):
     write_rule(tmp_path, "mfy-x", message=message)
     assert fixture_problems(tmp_path) == []
 
 
-@pytest.mark.parametrize("case, kwargs, needle", [
-    ("no fixture", {"fixture": None}, "no fixture"),
-    ("ruleid only", {"fixture": "# ruleid: mfy-x\nfoo()\n"}, "ok:"),
-    ("ok only", {"fixture": "# ok: mfy-x\nbar()\n"}, "ruleid:"),
-    ("id without prefix", {"rule_id": "x"}, "mfy-"),
-    ("no message form", {"message": "avoid foo"}, "message"),
-    ("an unknown owner", {"message": "x (cosmic-python:testing-checklist)"}, "message"),
-    ("a contract owner without an id", {"message": "x (design-by-contract:weakened)"}, "message"),
-])
+@pytest.mark.parametrize(
+    "case, kwargs, needle",
+    [
+        ("no fixture", {"fixture": None}, "no fixture"),
+        ("ruleid only", {"fixture": "# ruleid: mfy-x\nfoo()\n"}, "ok:"),
+        ("ok only", {"fixture": "# ok: mfy-x\nbar()\n"}, "ruleid:"),
+        ("id without prefix", {"rule_id": "x"}, "mfy-"),
+        ("no message form", {"message": "avoid foo"}, "message"),
+        ("an unknown owner", {"message": "x (cosmic-python:testing-checklist)"}, "message"),
+        (
+            "a contract owner without an id",
+            {"message": "x (design-by-contract:weakened)"},
+            "message",
+        ),
+    ],
+)
 def test_fixture_problem_is_named(tmp_path, case, kwargs, needle):
     write_rule(tmp_path, "mfy-x", **kwargs)
     problems = fixture_problems(tmp_path)
@@ -338,19 +408,28 @@ TODAY = date(2026, 12, 21)
 
 def write_dated_rule(folder, name, end_date=None):
     folder.mkdir(parents=True, exist_ok=True)
-    rule = {"id": name, "message": "x", "severity": "ERROR", "languages": ["python"], "pattern": "foo()"}
+    rule = {
+        "id": name,
+        "message": "x",
+        "severity": "ERROR",
+        "languages": ["python"],
+        "pattern": "foo()",
+    }
     if end_date is not None:
         rule["metadata"] = {"end-date": end_date}
     (folder / f"{name}.yaml").write_text(yaml.safe_dump({"rules": [rule]}))
 
 
-@pytest.mark.parametrize("end_date, expected", [
-    (None, "mfy-x: no end date"),
-    ("soon", "mfy-x: end date soon is not a date"),
-    ("2026-12-20", "mfy-x: end date 2026-12-20 has passed"),
-    ("2026-12-21", None),
-    ("2027-06-30", None),
-])
+@pytest.mark.parametrize(
+    "end_date, expected",
+    [
+        (None, "mfy-x: no end date"),
+        ("soon", "mfy-x: end date soon is not a date"),
+        ("2026-12-20", "mfy-x: end date 2026-12-20 has passed"),
+        ("2026-12-21", None),
+        ("2027-06-30", None),
+    ],
+)
 def test_end_date_problems(tmp_path, end_date, expected):
     write_dated_rule(tmp_path, "mfy-x", end_date)
     assert end_date_problems(tmp_path, TODAY) == ([expected] if expected else [])
@@ -362,17 +441,21 @@ def test_report_only_rules_all_have_a_live_end_date():
 
 # --- TC-04 the "Checked by" parser -------------------------------------------------------------
 
-@pytest.mark.parametrize("value, tool, refs", [
-    ("Ruff `PLR2004`", "ruff", ["PLR2004"]),
-    ("Ruff `C901`, `PLR0912`, `PLR0913`", "ruff", ["C901", "PLR0912", "PLR0913"]),
-    ("Ruff `C901` `PLR0912`", "ruff", ["C901", "PLR0912"]),
-    ("import-linter, the tier and layer contracts", "import-linter", []),
-    ("import-linter a forbidden contract", "import-linter", []),
-    ("Semgrep `mfy-test-real-sleep`", "semgrep", ["mfy-test-real-sleep"]),
-    ("ls-lint", "ls-lint", []),
-    ("make `test`", "make", ["test"]),
-    ("make `clean-code`", "make", ["clean-code"]),
-])
+
+@pytest.mark.parametrize(
+    "value, tool, refs",
+    [
+        ("Ruff `PLR2004`", "ruff", ["PLR2004"]),
+        ("Ruff `C901`, `PLR0912`, `PLR0913`", "ruff", ["C901", "PLR0912", "PLR0913"]),
+        ("Ruff `C901` `PLR0912`", "ruff", ["C901", "PLR0912"]),
+        ("import-linter, the tier and layer contracts", "import-linter", []),
+        ("import-linter a forbidden contract", "import-linter", []),
+        ("Semgrep `mfy-test-real-sleep`", "semgrep", ["mfy-test-real-sleep"]),
+        ("ls-lint", "ls-lint", []),
+        ("make `test`", "make", ["test"]),
+        ("make `clean-code`", "make", ["clean-code"]),
+    ],
+)
 def test_one_tool_value_parses(value, tool, refs):
     parsed = parse_checked_by(value)
     assert [(p["tool"], p["refs"]) for p in parsed] == [(tool, refs)]
@@ -389,8 +472,10 @@ def test_partial_is_kept_on_its_tool():
 
 
 def test_values_joined_by_semicolon_parse_each():
-    value = ("Ruff `PLR2004`; Semgrep `mfy-free-string-key` "
-             "(partial: subscripts and attribute names are report-only)")
+    value = (
+        "Ruff `PLR2004`; Semgrep `mfy-free-string-key` "
+        "(partial: subscripts and attribute names are report-only)"
+    )
     parsed = parse_checked_by(value)
     assert [p["tool"] for p in parsed] == ["ruff", "semgrep"]
     assert parsed[0]["partial"] is None and "subscripts" in parsed[1]["partial"]
@@ -401,52 +486,63 @@ def test_a_semicolon_inside_a_partial_does_not_split():
     assert len(parsed) == 1 and parsed[0]["partial"] == "names; the rest is read"
 
 
-@pytest.mark.parametrize("value, why", [
-    ("", "empty"),
-    ("   ", "blank"),
-    ("review only", "no reason"),
-    ("review only, because too short", "reason under three words"),
-    ("review only, because it is a judgement; Ruff `E501`", "review only joined to a tool"),
-    ("Ruff `E501`; review only, because it is a judgement", "review only joined to a tool"),
-    ("review only, because it is a judgement (partial: none)", "partial on review only"),
-    ("Ruff", "Ruff without a code"),
-    ("Ruff PLR2004", "code not in backticks"),
-    ("Semgrep", "Semgrep without an id"),
-    ("Semgrep `no-prefix`", "not an mfy id"),
-    ("make test", "target not in backticks"),
-    ("make", "make without a target"),
-    ("import-linter", "no contract kind in words"),
-    ("Pylint `C0114`", "unknown tool"),
-    ("Ruff `E501` (see above)", "a parenthesis that is not a partial"),
-    ("Ruff `E501` (partial: )", "empty partial"),
-    ("Ruff `E501`;", "empty part"),
-])
+@pytest.mark.parametrize(
+    "value, why",
+    [
+        ("", "empty"),
+        ("   ", "blank"),
+        ("review only", "no reason"),
+        ("review only, because too short", "reason under three words"),
+        ("review only, because it is a judgement; Ruff `E501`", "review only joined to a tool"),
+        ("Ruff `E501`; review only, because it is a judgement", "review only joined to a tool"),
+        ("review only, because it is a judgement (partial: none)", "partial on review only"),
+        ("Ruff", "Ruff without a code"),
+        ("Ruff PLR2004", "code not in backticks"),
+        ("Semgrep", "Semgrep without an id"),
+        ("Semgrep `no-prefix`", "not an mfy id"),
+        ("make test", "target not in backticks"),
+        ("make", "make without a target"),
+        ("import-linter", "no contract kind in words"),
+        ("Pylint `C0114`", "unknown tool"),
+        ("Ruff `E501` (see above)", "a parenthesis that is not a partial"),
+        ("Ruff `E501` (partial: )", "empty partial"),
+        ("Ruff `E501`;", "empty part"),
+    ],
+)
 def test_unparsable_value_is_refused(value, why):
     with pytest.raises(ValueError):
         parse_checked_by(value)
 
 
 def test_catalogue_values_are_read_from_table_rows_and_suffixes():
-    text = ("| ID | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n"
-            "| `AP-Y` | b |  |\n\nNot a table row.\n"
-            "3. A checklist item. *Checked by:* review only, because it needs a reader\n"
-            "- A bullet *Checked by:* ls-lint\n")
+    text = (
+        "| ID | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n"
+        "| `AP-Y` | b |  |\n\nNot a table row.\n"
+        "3. A checklist item. *Checked by:* review only, because it needs a reader\n"
+        "- A bullet *Checked by:* ls-lint\n"
+    )
     assert catalogue_values(text) == [
-        ("AP-X", "Ruff `E501`"), ("AP-Y", ""),
+        ("AP-X", "Ruff `E501`"),
+        ("AP-Y", ""),
         ("3. A checklist item.", "review only, because it needs a reader"),
-        ("- A bullet", "ls-lint")]
+        ("- A bullet", "ls-lint"),
+    ]
 
 
 DESIGN_BY_CONTRACT = ROOT / "skills/design-by-contract/SKILL.md"
-CATALOGUE_SOURCES = [COSMIC / "references/principles-and-anti-patterns.md",
-                     COSMIC / "references/testing-checklist.md",
-                     DESIGN_BY_CONTRACT]  # D-42: cosmic-python's SKILL.md holds no entry; design-by-contract owns four
+CATALOGUE_SOURCES = [
+    COSMIC / "references/principles-and-anti-patterns.md",
+    COSMIC / "references/testing-checklist.md",
+    DESIGN_BY_CONTRACT,
+]  # D-42: cosmic-python's SKILL.md holds no entry; design-by-contract owns four
 NUMBERED_ITEM = re.compile(r"(\d+)\. ")
 
 
 def source_entries(source):
     """The entries of one source; the skill's numbered steps are a walk-through, not checklist items."""
-    return catalogue_entries(source.read_text(encoding="utf-8"), numbered=source != DESIGN_BY_CONTRACT)
+    return catalogue_entries(
+        source.read_text(encoding="utf-8"), numbered=source != DESIGN_BY_CONTRACT
+    )
 
 
 def catalogue_entries(text, numbered=True):
@@ -470,10 +566,16 @@ def catalogue_entries(text, numbered=True):
 
 
 def test_the_collector_finds_a_row_and_an_item_with_no_value():
-    text = ("| id | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n| `AP-Y` | b | |\n\n"
-            "1. First item\n   goes on. *Checked by:* ls-lint\n2. Second item.\n")
+    text = (
+        "| id | Rule | Checked by |\n|---|---|---|\n| `AP-X` | a | Ruff `E501` |\n| `AP-Y` | b | |\n\n"
+        "1. First item\n   goes on. *Checked by:* ls-lint\n2. Second item.\n"
+    )
     assert catalogue_entries(text) == [
-        ("AP-X", "Ruff `E501`"), ("AP-Y", ""), ("testing-checklist#1", "ls-lint"), ("testing-checklist#2", "")]
+        ("AP-X", "Ruff `E501`"),
+        ("AP-Y", ""),
+        ("testing-checklist#1", "ls-lint"),
+        ("testing-checklist#2", ""),
+    ]
 
 
 def test_no_id_has_two_owners():
@@ -485,8 +587,18 @@ def test_no_id_has_two_owners():
 
 CODE_REVIEW = ROOT / "skills/meaningfy-code-review/SKILL.md"
 REGION_ID = re.compile(r"`((?:PR|BP|AP)-[A-Z0-9-]+)`")
-PROMOTED = ("testing-checklist#6", "testing-checklist#14", "testing-checklist#15", "testing-checklist#17",
-            "BP-INJECT-ADAPTERS", "CC-DIP", "BP-STRICT-BASE-MODEL", "AP-IO-IN-MODELS", "AP-LOGIC-IN-EDGES", "CC-LSP")
+PROMOTED = (
+    "testing-checklist#6",
+    "testing-checklist#14",
+    "testing-checklist#15",
+    "testing-checklist#17",
+    "BP-INJECT-ADAPTERS",
+    "CC-DIP",
+    "BP-STRICT-BASE-MODEL",
+    "AP-IO-IN-MODELS",
+    "AP-LOGIC-IN-EDGES",
+    "CC-LSP",
+)
 MAX_REVIEW_ONLY = {"items": 14, "ids": 20}
 
 
@@ -497,8 +609,10 @@ def review_only(value):
 def fully_checked(value):
     """No review part, no partial and no report-only rule (design: INV-4)."""
     report_only = {f.stem for f in (SEMGREP / "report-only").glob("*.yaml")}
-    return not any(p["tool"] == "review" or p["partial"] or set(p["refs"]) & report_only
-                   for p in parse_checked_by(value))
+    return not any(
+        p["tool"] == "review" or p["partial"] or set(p["refs"]) & report_only
+        for p in parse_checked_by(value)
+    )
 
 
 def test_review_only_share():
@@ -515,8 +629,11 @@ def test_review_only_share():
 def test_no_region_names_a_fully_checked_entry():
     """INV-4: a lens region lists no entry that a gating check fully enforces."""
     values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
-    region = "\n".join(line for line in CODE_REVIEW.read_text(encoding="utf-8").splitlines()
-                       if line.startswith("| **`"))
+    region = "\n".join(
+        line
+        for line in CODE_REVIEW.read_text(encoding="utf-8").splitlines()
+        if line.startswith("| **`")
+    )
     named = sorted(set(REGION_ID.findall(region)))
     assert named, "no region id found"
     assert [i for i in named if i in values and fully_checked(values[i])] == []
@@ -535,11 +652,16 @@ def test_the_live_catalogue_values_all_parse(source):
 
 # --- TC-05 the cross-checks --------------------------------------------------------------------
 
+
 def make_semgrep_dir(tmp_path, gating=("mfy-a",), report=(), suppress=("mfy-suppress",)):
     for folder, ids in (("rules", gating), ("report-only", report), ("suppressions", suppress)):
         for rule_id in ids:
-            write_rule(tmp_path / folder, rule_id, rule_id=rule_id,
-                       fixture=f"# ruleid: {rule_id}\nfoo()\n# ok: {rule_id}\nbar()\n")
+            write_rule(
+                tmp_path / folder,
+                rule_id,
+                rule_id=rule_id,
+                fixture=f"# ruleid: {rule_id}\nfoo()\n# ok: {rule_id}\nbar()\n",
+            )
     return tmp_path
 
 
@@ -595,7 +717,7 @@ def test_an_unparsable_value_is_named_with_its_entry(tmp_path):
 
 
 def test_ruff_selection_is_read_from_the_template_text():
-    select = ruff_select("[lint]\nselect = [\n  \"E\",  # a\n  \"DTZ\",\n]\n")
+    select = ruff_select('[lint]\nselect = [\n  "E",  # a\n  "DTZ",\n]\n')
     assert select == ["E", "DTZ"]
 
 
@@ -607,9 +729,14 @@ def test_makefile_targets_and_phony_are_read():
 
 def test_the_live_catalogue_names_only_real_checkers():
     values = dict(v for s in CATALOGUE_SOURCES for v in source_entries(s))
-    template = re.sub(r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M)  # a bare placeholder line
+    template = re.sub(
+        r"^<<\w+>>$", "", RUFF_TMPL.read_text(encoding="utf-8"), flags=re.M
+    )  # a bare placeholder line
     select = ruff_select(template)
-    assert cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text())) == []
+    assert (
+        cross_check_problems(values, SEMGREP, select, makefile_targets(MAKEFILE_TMPL.read_text()))
+        == []
+    )
 
 
 # --- TC-06 the manifest of external sources ----------------------------------------------------
@@ -618,8 +745,15 @@ COMMIT = "a" * 40
 
 
 def entry(**changes):
-    base = {"id": "src", "repo": "https://github.com/o/r", "commit": COMMIT, "paths": ["p"],
-            "licence": "MIT", "why": "a reason", "mode": "report-only"}
+    base = {
+        "id": "src",
+        "repo": "https://github.com/o/r",
+        "commit": COMMIT,
+        "paths": ["p"],
+        "licence": "MIT",
+        "why": "a reason",
+        "mode": "report-only",
+    }
     return {**base, **changes}
 
 
@@ -636,18 +770,21 @@ def test_each_mode_passes(mode):
     assert manifest_problems([entry(mode=mode)]) == []
 
 
-@pytest.mark.parametrize("changes, field", [
-    ({"commit": "a" * 39}, "commit"),
-    ({"commit": "a" * 41}, "commit"),
-    ({"commit": "G" * 40}, "commit"),
-    ({"commit": "A" * 40}, "commit"),
-    ({"mode": "block"}, "mode"),
-    ({"paths": []}, "paths"),
-    ({"paths": "p"}, "paths"),
-    ({"licence": ""}, "licence"),
-    ({"why": ""}, "why"),
-    ({"repo": ""}, "repo"),
-])
+@pytest.mark.parametrize(
+    "changes, field",
+    [
+        ({"commit": "a" * 39}, "commit"),
+        ({"commit": "a" * 41}, "commit"),
+        ({"commit": "G" * 40}, "commit"),
+        ({"commit": "A" * 40}, "commit"),
+        ({"mode": "block"}, "mode"),
+        ({"paths": []}, "paths"),
+        ({"paths": "p"}, "paths"),
+        ({"licence": ""}, "licence"),
+        ({"why": ""}, "why"),
+        ({"repo": ""}, "repo"),
+    ],
+)
 def test_a_wrong_field_names_the_entry_and_the_field(changes, field):
     problems = manifest_problems([entry(id="the-entry", **changes)])
     assert problems, changes
@@ -678,6 +815,7 @@ def test_a_manifest_that_is_not_a_list_is_refused():
 
 # --- TC-10 the required targets ---------------------------------------------------------------
 
+
 def required_targets(ini):
     parser = ConfigParser()
     parser.read(ini, encoding="utf-8")
@@ -698,12 +836,18 @@ def test_a_renamed_or_unphony_target_is_missing():
 
 # --- TC-12 the gap rows (switched on by task 3.7, D-17) ----------------------------------------
 
+
 def test_no_gap_row_names_this_epic_after_stage_3():
-    rows = (ROOT / "skills/test-strategy/references/software.md").read_text(encoding="utf-8").splitlines()
+    rows = (
+        (ROOT / "skills/test-strategy/references/software.md")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     assert [r for r in rows if r.startswith("|") and r.rstrip().endswith("gap → B |")] == []
 
 
 # --- TC-13 the Ruff fixtures under the template's selection (needs ruff) -----------------------
+
 
 @pytest.fixture(scope="module")
 def ruff_findings(tmp_path_factory):
@@ -712,14 +856,27 @@ def ruff_findings(tmp_path_factory):
     config.write_text(render_placeholders(RUFF_TMPL.read_text(encoding="utf-8")))
     for source in (FIX / "ruff").glob("*.py"):
         shutil.copy(source, work / source.name)
-    result = subprocess.run(["ruff", "check", "--config", str(config), "--no-cache",
-                             "--output-format", "json", str(work)],
-                            capture_output=True, text=True, timeout=120)
+    result = subprocess.run(
+        [
+            "ruff",
+            "check",
+            "--config",
+            str(config),
+            "--no-cache",
+            "--output-format",
+            "json",
+            str(work),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
     assert result.returncode in (0, 1), result.stderr
     found = {}
     for finding in json.loads(result.stdout):
         found.setdefault(Path(finding["filename"]).name, set()).add(
-            (finding["location"]["row"], finding["code"]))
+            (finding["location"]["row"], finding["code"])
+        )
     return found
 
 
@@ -738,27 +895,55 @@ def test_good_case_is_silent(ruff_findings):
 
 def test_ruff_expectations_are_read_from_marks():
     assert ruff_expectations("a\nb()  # expect: S113\nc()  # expect: DTZ005, E722\n") == {
-        (2, "S113"), (3, "DTZ005"), (3, "E722")}
+        (2, "S113"),
+        (3, "DTZ005"),
+        (3, "E722"),
+    }
 
 
 # --- IT-01 Semgrep rule tests (needs semgrep) --------------------------------------------------
 
 # A layer rule reads the project's layers, not its tests: a hit under `tests/` stays silent (D-12).
 LAYER_HITS = {
-    "mfy-adapter-built-in-service": ("services", "from pkg.adapters.db import Db\n\n\ndef run():\n    return Db()\n"),
+    "mfy-adapter-built-in-service": (
+        "services",
+        "from pkg.adapters.db import Db\n\n\ndef run():\n    return Db()\n",
+    ),
     "mfy-io-in-domain": ("domain", "def load(path):\n    return open(path)\n"),
-    "mfy-model-not-on-strict-base": ("models", "from pydantic import BaseModel\n\n\nclass A(BaseModel):\n    x: int\n"),
+    "mfy-model-not-on-strict-base": (
+        "models",
+        "from pydantic import BaseModel\n\n\nclass A(BaseModel):\n    x: int\n",
+    ),
 }
 
 
 def semgrep_hits(rule, tmp_path, relative, source):
     """Relative paths of the files in which a rule of either folder fires, run from `tmp_path`."""
-    config = next(p for folder in ("rules", "report-only") for p in [SEMGREP / folder / f"{rule}.yaml"] if p.is_file())
+    config = next(
+        p
+        for folder in ("rules", "report-only")
+        for p in [SEMGREP / folder / f"{rule}.yaml"]
+        if p.is_file()
+    )
     target = tmp_path / relative
     target.parent.mkdir(parents=True)
     target.write_text(source, encoding="utf-8")
-    done = subprocess.run(["semgrep", "scan", "--metrics=off", "--quiet", "--json", "--config", str(config), relative],
-                          cwd=tmp_path, capture_output=True, text=True, check=False)
+    done = subprocess.run(
+        [
+            "semgrep",
+            "scan",
+            "--metrics=off",
+            "--quiet",
+            "--json",
+            "--config",
+            str(config),
+            relative,
+        ],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
     return {r["path"] for r in json.loads(done.stdout)["results"]}
 
 
@@ -769,20 +954,30 @@ def test_a_layer_rule_fires_in_its_layer_and_not_under_tests(rule, tmp_path):
     assert semgrep_hits(rule, tmp_path / "a", f"pkg/{layer}/m.py", source) == {f"pkg/{layer}/m.py"}
     assert semgrep_hits(rule, tmp_path / "b", f"tests/unit/pkg/{layer}/m.py", source) == set()
 
+
 @needs_semgrep
 @pytest.mark.parametrize("folder", SEMGREP_FOLDERS)
 def test_semgrep_rule_fixtures_pass(folder):
     assert (SEMGREP / folder).is_dir()
-    result = subprocess.run(["semgrep", "scan", "--test", "--metrics=off", str(SEMGREP / folder)],
-                            capture_output=True, text=True, timeout=600)
+    result = subprocess.run(
+        ["semgrep", "scan", "--test", "--metrics=off", str(SEMGREP / folder)],
+        capture_output=True,
+        text=True,
+        timeout=600,
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
 # --- IT-02 ls-lint on trees (needs ls-lint) ----------------------------------------------------
 
+
 def run_lslint(tree):
-    return subprocess.run(["ls-lint", "-config", str(LSLINT_CONFIG), "-workdir", str(tree)],
-                          capture_output=True, text=True, timeout=120)
+    return subprocess.run(
+        ["ls-lint", "-config", str(LSLINT_CONFIG), "-workdir", str(tree)],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
 
 
 @needs_lslint
@@ -801,10 +996,16 @@ def test_lslint_names_both_banned_files_in_the_bad_tree():
 
 # --- IT-03 checkmake on the rendered template (needs checkmake) --------------------------------
 
+
 def run_checkmake(tmp_path, text):
     (tmp_path / "Makefile").write_text(text)
-    return subprocess.run(["checkmake", "--config", str(CHECKMAKE_INI), "Makefile"],
-                          cwd=tmp_path, capture_output=True, text=True, timeout=120)
+    return subprocess.run(
+        ["checkmake", "--config", str(CHECKMAKE_INI), "Makefile"],
+        cwd=tmp_path,
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
 
 
 @needs_checkmake
@@ -827,7 +1028,9 @@ def test_checkmake_rejects_the_template_without_test(tmp_path):
 def test_checkmake_accepts_target_specific_variables(tmp_path):
     """#431: a target-specific variable line is not a second definition of its target."""
     text = render_placeholders(MAKEFILE_TMPL.read_text(encoding="utf-8"))
-    result = run_checkmake(tmp_path, f"{text}\ntest-unit: export SLOTS = 1\ntest-unit: LANE := unit\n")
+    result = run_checkmake(
+        tmp_path, f"{text}\ntest-unit: export SLOTS = 1\ntest-unit: LANE := unit\n"
+    )
     assert result.returncode == 0, result.stdout + result.stderr
 
 
@@ -851,19 +1054,30 @@ def semgrep_project(root, files, **variables):
         (root / name).parent.mkdir(parents=True, exist_ok=True)
         (root / name).write_text(text)
     subprocess.run(["git", "init", "-q", str(root)], check=True)
-    return ["make", "-o", "quality-tools", "check-semgrep", *(f"{k}={v}" for k, v in variables.items())]
+    return [
+        "make",
+        "-o",
+        "quality-tools",
+        "check-semgrep",
+        *(f"{k}={v}" for k, v in variables.items()),
+    ]
 
 
 def run_check_semgrep(root, files, **variables):
-    command = semgrep_project(root, files, SEMGREP="semgrep scan --metrics=off --quiet", **variables)
+    command = semgrep_project(
+        root, files, SEMGREP="semgrep scan --metrics=off --quiet", **variables
+    )
     result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=300)
     return result.returncode, result.stdout + result.stderr
 
 
-@pytest.mark.parametrize("variables, scanned", [
-    ({}, "other pkg"),
-    ({"EXTRA_PACKAGES": "lib/deep"}, "lib/deep other pkg"),
-])
+@pytest.mark.parametrize(
+    "variables, scanned",
+    [
+        ({}, "other pkg"),
+        ({"EXTRA_PACKAGES": "lib/deep"}, "lib/deep other pkg"),
+    ],
+)
 def test_every_semgrep_pass_scans_every_package(tmp_path, variables, scanned):
     """#433: each top-level package is scanned, tests once, and a folder without __init__.py is not."""
     files = {"other/__init__.py": "", "notes/x.py": ""}
@@ -877,27 +1091,38 @@ def test_every_semgrep_pass_scans_every_package(tmp_path, variables, scanned):
 @needs_semgrep
 def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
     """#432: the finding is printed, and the target passes."""
-    code, output = run_check_semgrep(tmp_path, {"pkg/store/q.py": BUILDS_SPARQL},
-                                     SPARQL_BUILDER_PATHS="pkg/store")
+    code, output = run_check_semgrep(
+        tmp_path, {"pkg/store/q.py": BUILDS_SPARQL}, SPARQL_BUILDER_PATHS="pkg/store"
+    )
     assert code == 0 and "pkg/store/q.py" in output and SPARQL_RULE in output, output
 
 
 @needs_semgrep
-@pytest.mark.parametrize("files, variables, named", [
-    ({"pkg/store/q.py": BUILDS_SPARQL}, {}, "pkg/store/q.py"),
-    # The same folder name below another package is not exempt.
-    ({"pkg/store/q.py": "", "other/__init__.py": "", "other/pkg/store/q.py": BUILDS_SPARQL},
-     {"SPARQL_BUILDER_PATHS": "pkg/store"}, "other/pkg/store/q.py"),
-    # The other gating rules keep gating in the builder paths.
-    ({"pkg/store/q.py": "class BadError(Exception):\n    pass\n"},
-     {"SPARQL_BUILDER_PATHS": "pkg/store"}, "mfy-exception-outside-exceptions-module"),
-])
+@pytest.mark.parametrize(
+    "files, variables, named",
+    [
+        ({"pkg/store/q.py": BUILDS_SPARQL}, {}, "pkg/store/q.py"),
+        # The same folder name below another package is not exempt.
+        (
+            {"pkg/store/q.py": "", "other/__init__.py": "", "other/pkg/store/q.py": BUILDS_SPARQL},
+            {"SPARQL_BUILDER_PATHS": "pkg/store"},
+            "other/pkg/store/q.py",
+        ),
+        # The other gating rules keep gating in the builder paths.
+        (
+            {"pkg/store/q.py": "class BadError(Exception):\n    pass\n"},
+            {"SPARQL_BUILDER_PATHS": "pkg/store"},
+            "mfy-exception-outside-exceptions-module",
+        ),
+    ],
+)
 def test_check_semgrep_still_gates(tmp_path, files, variables, named):
     code, output = run_check_semgrep(tmp_path, files, **variables)
     assert code != 0 and named in output, output
 
 
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
+
 
 def load_script():
     spec = importlib.util.spec_from_file_location("external_sources", SCRIPT)
@@ -936,7 +1161,9 @@ def project(tmp_path, monkeypatch, entries):
     return tmp_path
 
 
-def test_fetch_downloads_the_archive_of_the_pinned_commit_and_unpacks_it_whole(tmp_path, monkeypatch, capsys):
+def test_fetch_downloads_the_archive_of_the_pinned_commit_and_unpacks_it_whole(
+    tmp_path, monkeypatch, capsys
+):
     project(tmp_path, monkeypatch, [entry(id="one")])
     download = FakeDownload()
     assert load_script().main(["fetch"], download=download) == 0
@@ -995,15 +1222,22 @@ def test_an_archive_that_escapes_its_folder_is_refused(tmp_path, monkeypatch):
 
 
 def test_paths_prints_one_line_for_the_asked_mode(tmp_path, monkeypatch, capsys):
-    project(tmp_path, monkeypatch, [
-        entry(id="a", mode="gate", paths=["x/y", "z"]),
-        entry(id="b", mode="report-only", paths=["q"]),
-        entry(id="c", mode="gate", paths=["w"])])
+    project(
+        tmp_path,
+        monkeypatch,
+        [
+            entry(id="a", mode="gate", paths=["x/y", "z"]),
+            entry(id="b", mode="report-only", paths=["q"]),
+            entry(id="c", mode="gate", paths=["w"]),
+        ],
+    )
     script = load_script()
     assert script.main(["paths", "gate"]) == 0
     gate = capsys.readouterr().out
-    assert gate == ("--config .quality/external/a/x/y --config .quality/external/a/z "
-                    "--config .quality/external/c/w\n")
+    assert gate == (
+        "--config .quality/external/a/x/y --config .quality/external/a/z "
+        "--config .quality/external/c/w\n"
+    )
     assert script.main(["paths", "report-only"]) == 0
     assert capsys.readouterr().out == "--config .quality/external/b/q\n"
 
@@ -1028,10 +1262,13 @@ def test_a_missing_manifest_exits_2_with_a_message(tmp_path, monkeypatch, capsys
 
 # --- TC-09 the manifest at the project boundary and the failure paths (design D-40) -------------
 
+
 def run_main(tmp_path, monkeypatch, entries=None, raw=None, argv=("fetch",), download=None):
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".quality/semgrep").mkdir(parents=True)
-    (tmp_path / ".quality/semgrep/external.json").write_text(raw if raw is not None else json.dumps(entries))
+    (tmp_path / ".quality/semgrep/external.json").write_text(
+        raw if raw is not None else json.dumps(entries)
+    )
     return load_script().main(list(argv), download=download or FakeDownload())
 
 
@@ -1042,28 +1279,32 @@ def test_a_manifest_of_the_wrong_shape_exits_2_with_a_message(tmp_path, monkeypa
     assert "external.json" in err and "Traceback" not in err
 
 
-@pytest.mark.parametrize("changes, field", [
-    ({"repo": "http://github.com/o/r"}, "repo"),
-    ({"repo": "git@github.com:o/r"}, "repo"),
-    ({"id": "Up"}, "id"),
-    ({"id": "../x"}, "id"),
-    ({"id": "a/b"}, "id"),
-    ({"id": ""}, "id"),
-    ({"commit": "a" * 39}, "commit"),
-    ({"commit": "A" * 40}, "commit"),
-    ({"commit": 12}, "commit"),
-    ({"paths": ["../etc"]}, "paths"),
-    ({"paths": ["a/../b"]}, "paths"),
-    ({"paths": ["/etc"]}, "paths"),
-    ({"paths": ["a b"]}, "paths"),
-    ({"paths": ["a;b"]}, "paths"),
-    ({"paths": "p"}, "paths"),
-    ({"paths": []}, "paths"),
-    ({"mode": "block"}, "mode"),
-])
+@pytest.mark.parametrize(
+    "changes, field",
+    [
+        ({"repo": "http://github.com/o/r"}, "repo"),
+        ({"repo": "git@github.com:o/r"}, "repo"),
+        ({"id": "Up"}, "id"),
+        ({"id": "../x"}, "id"),
+        ({"id": "a/b"}, "id"),
+        ({"id": ""}, "id"),
+        ({"commit": "a" * 39}, "commit"),
+        ({"commit": "A" * 40}, "commit"),
+        ({"commit": 12}, "commit"),
+        ({"paths": ["../etc"]}, "paths"),
+        ({"paths": ["a/../b"]}, "paths"),
+        ({"paths": ["/etc"]}, "paths"),
+        ({"paths": ["a b"]}, "paths"),
+        ({"paths": ["a;b"]}, "paths"),
+        ({"paths": "p"}, "paths"),
+        ({"paths": []}, "paths"),
+        ({"mode": "block"}, "mode"),
+    ],
+)
 @pytest.mark.parametrize("command", [("fetch",), ("paths", "gate")])
-def test_an_invalid_entry_exits_2_naming_the_entry_and_the_field(tmp_path, monkeypatch, capsys, command,
-                                                                   changes, field):
+def test_an_invalid_entry_exits_2_naming_the_entry_and_the_field(
+    tmp_path, monkeypatch, capsys, command, changes, field
+):
     download = FakeDownload()
     assert run_main(tmp_path, monkeypatch, [entry(**changes)], argv=command, download=download) == 2
     captured = capsys.readouterr()
@@ -1078,11 +1319,14 @@ def test_an_entry_missing_a_field_exits_2_naming_it(tmp_path, monkeypatch, capsy
     assert "mode" in capsys.readouterr().err
 
 
-@pytest.mark.parametrize("error", [EOFError("cut"), http.client.IncompleteRead(b"x"),
-                                   http.client.RemoteDisconnected("gone")])
+@pytest.mark.parametrize(
+    "error",
+    [EOFError("cut"), http.client.IncompleteRead(b"x"), http.client.RemoteDisconnected("gone")],
+)
 def test_a_cut_download_exits_1_and_leaves_nothing_behind(tmp_path, monkeypatch, capsys, error):
     def download(url):
         raise error
+
     assert run_main(tmp_path, monkeypatch, [entry(id="one")], download=download) == 1
     assert "one" in capsys.readouterr().err
     assert list((tmp_path / ".quality/external").iterdir()) == []
@@ -1098,8 +1342,15 @@ def test_a_source_folder_that_is_empty_is_fetched_again(tmp_path, monkeypatch, c
 
 def test_entries_sharing_a_repo_and_commit_download_once(tmp_path, monkeypatch):
     download = FakeDownload()
-    assert run_main(tmp_path, monkeypatch, [entry(id="a"), entry(id="b"), entry(id="c", commit="b" * 40)],
-                    download=download) == 0
+    assert (
+        run_main(
+            tmp_path,
+            monkeypatch,
+            [entry(id="a"), entry(id="b"), entry(id="c", commit="b" * 40)],
+            download=download,
+        )
+        == 0
+    )
     assert len(download.urls) == 2
     assert (tmp_path / ".quality/external/a/README.md").is_file()
     assert (tmp_path / ".quality/external/b/README.md").is_file()
@@ -1107,11 +1358,15 @@ def test_entries_sharing_a_repo_and_commit_download_once(tmp_path, monkeypatch):
 
 def test_a_trailing_slash_on_the_repo_is_dropped(tmp_path, monkeypatch):
     download = FakeDownload()
-    assert run_main(tmp_path, monkeypatch, [entry(repo="https://github.com/o/r/")], download=download) == 0
+    assert (
+        run_main(tmp_path, monkeypatch, [entry(repo="https://github.com/o/r/")], download=download)
+        == 0
+    )
     assert download.urls == [f"https://github.com/o/r/archive/{COMMIT}.tar.gz"]
 
 
 # --- TC-14 each tool version agrees across the files that name it (design D-40) -----------------
+
 
 def _one(pattern, text):
     found = set(re.findall(pattern, text, re.M))
@@ -1123,27 +1378,52 @@ def test_each_tool_version_agrees_across_files():
     make = MAKEFILE_TMPL.read_text(encoding="utf-8")
     shas = (TEMPLATES / "quality/tools.sha256").read_text(encoding="utf-8")
     requirements = (ROOT / "requirements-quality.txt").read_text(encoding="utf-8")
-    ruff_pin = _one(r"^\s*\"ruff==([^\"]+)\"", (TEMPLATES / "root/pyproject.toml.tmpl").read_text(encoding="utf-8"))
+    ruff_pin = _one(
+        r"^\s*\"ruff==([^\"]+)\"",
+        (TEMPLATES / "root/pyproject.toml.tmpl").read_text(encoding="utf-8"),
+    )
     versions = {  # tool -> every version the files name
-        "semgrep": {_one(r"^SEMGREP_VERSION\s*=\s*(\S+)", make), _one(r"^semgrep==(\S+)", requirements)},
-        "ls-lint": {_one(r"^LS_LINT_VERSION\s*=\s*(\S+)", make),
-                    *re.findall(r"  ls-lint-([\d.]+)-", shas)},
-        "checkmake": {_one(r"^CHECKMAKE_VERSION\s*=\s*(\S+)", make),
-                      *re.findall(r"  checkmake-([\d.]+)-", shas)},
-        "vale": {_one(r"Vale \(([\d.]+)\)",
-                      (ROOT / "docs/modules/ROOT/pages/development/quality.adoc").read_text(encoding="utf-8"))},
-        "ruff": {ruff_pin, _one(r"^ruff==(\S+)", requirements),
-                 _one(r"rev:\s*v(\S+)", (TEMPLATES / "root/dot-pre-commit-config.yaml").read_text(encoding="utf-8"))},
+        "semgrep": {
+            _one(r"^SEMGREP_VERSION\s*=\s*(\S+)", make),
+            _one(r"^semgrep==(\S+)", requirements),
+        },
+        "ls-lint": {
+            _one(r"^LS_LINT_VERSION\s*=\s*(\S+)", make),
+            *re.findall(r"  ls-lint-([\d.]+)-", shas),
+        },
+        "checkmake": {
+            _one(r"^CHECKMAKE_VERSION\s*=\s*(\S+)", make),
+            *re.findall(r"  checkmake-([\d.]+)-", shas),
+        },
+        "vale": {
+            _one(
+                r"Vale \(([\d.]+)\)",
+                (ROOT / "docs/modules/ROOT/pages/development/quality.adoc").read_text(
+                    encoding="utf-8"
+                ),
+            )
+        },
+        "ruff": {
+            ruff_pin,
+            _one(r"^ruff==(\S+)", requirements),
+            _one(
+                r"rev:\s*v(\S+)",
+                (TEMPLATES / "root/dot-pre-commit-config.yaml").read_text(encoding="utf-8"),
+            ),
+        },
     }
-    registered = {d["name"].lower(): str(d["pin"]) for d in yaml.safe_load(
-        (ROOT / "dependencies.yaml").read_text(encoding="utf-8"))
-        if d["name"].lower() in versions and "pin" in d}
+    registered = {
+        d["name"].lower(): str(d["pin"])
+        for d in yaml.safe_load((ROOT / "dependencies.yaml").read_text(encoding="utf-8"))
+        if d["name"].lower() in versions and "pin" in d
+    }
     for tool, pin in registered.items():
         versions[tool].add(pin)
     assert {t: v for t, v in versions.items() if len(v) != 1} == {}
 
 
 # --- TC-15 the stopping rule and its neighbours (design D-54, D-55) -----------------------------
+
 
 def _checklist_rule(n):
     text = (COSMIC / "references/testing-checklist.md").read_text(encoding="utf-8")
@@ -1179,7 +1459,9 @@ def test_examples_rows_in_one_class_bdd_gherkin_quality_checks():
 
 def test_coverage_below_the_floor_the_row_holds_its_phrases():
     principles = (COSMIC / "references/principles-and-anti-patterns.md").read_text(encoding="utf-8")
-    row = next(line for line in principles.splitlines() if line.startswith("| `BP-COVERAGE-PER-LAYER`"))
+    row = next(
+        line for line in principles.splitlines() if line.startswith("| `BP-COVERAGE-PER-LAYER`")
+    )
     phrases = ("80%", "never add a test only to raise the number")
     assert _missing(row, phrases) == [], "Coverage below the floor"
 
@@ -1210,8 +1492,11 @@ def vale_manifest_problems(entries):
 
 
 def vale_folder_problems(folder):
-    return [f"{p.name}: not a Vale configuration or manifest" for p in sorted(folder.rglob("*"))
-            if p.is_file() and p.relative_to(folder).as_posix() not in VALE_FILES]
+    return [
+        f"{p.name}: not a Vale configuration or manifest"
+        for p in sorted(folder.rglob("*"))
+        if p.is_file() and p.relative_to(folder).as_posix() not in VALE_FILES
+    ]
 
 
 def vale_packages(ini_text):
@@ -1229,8 +1514,14 @@ def vale_rules(ini_text):
 
 
 def vale_entry(**changes):
-    base = {"id": "Google", "repository": "https://github.com/vale-cli/Google", "tag": "v0.7.2",
-            "licence": "MIT", "reason": "a reason", "mode": "report-only"}
+    base = {
+        "id": "Google",
+        "repository": "https://github.com/vale-cli/Google",
+        "tag": "v0.7.2",
+        "licence": "MIT",
+        "reason": "a reason",
+        "mode": "report-only",
+    }
     return {**base, **changes}
 
 
@@ -1244,7 +1535,9 @@ def test_c_tc_10_the_live_vale_manifest_is_valid():
     assert vale_manifest_problems(json.loads(VALE_MANIFEST.read_text(encoding="utf-8"))) == []
 
 
-@pytest.mark.parametrize("field", VALE_MANIFEST_FIELDS[1:])  # an entry with no id has no name to show
+@pytest.mark.parametrize(
+    "field", VALE_MANIFEST_FIELDS[1:]
+)  # an entry with no id has no name to show
 def test_c_tc_10_a_missing_field_names_the_entry_and_the_field(field):
     e = vale_entry(id="the-entry")
     del e[field]
@@ -1290,21 +1583,41 @@ def test_c_tc_12_a_package_with_no_entry_is_seen():
 
 
 @needs_vale
-def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_good_page(tmp_path, monkeypatch):
+def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_good_page(
+    tmp_path, monkeypatch
+):
     ini_text = VALE_INI.read_text(encoding="utf-8")
     rules = vale_rules(ini_text)
     assert rules, "no enabled rule in vale.ini"
     config = tmp_path / "vale.ini"
-    config.write_text(ini_text, encoding="utf-8")  # a copy: the sync lands beside it, never in quality/
+    config.write_text(
+        ini_text, encoding="utf-8"
+    )  # a copy: the sync lands beside it, never in quality/
     monkeypatch.setenv("XDG_CONFIG_HOME", str(tmp_path / "xdg-config"))
     monkeypatch.setenv("XDG_DATA_HOME", str(tmp_path / "xdg-data"))
-    sync = subprocess.run(["vale", "sync", "--config", str(config)], capture_output=True, text=True, timeout=300)
+    sync = subprocess.run(
+        ["vale", "sync", "--config", str(config)], capture_output=True, text=True, timeout=300
+    )
     assert sync.returncode == 0, sync.stdout + sync.stderr
-    run = subprocess.run(["vale", "--config", str(config), "--output=JSON", "--no-exit",
-                          str(VALE_FIX / "bad.md"), str(VALE_FIX / "good.md")],
-                         capture_output=True, text=True, timeout=120)
+    run = subprocess.run(
+        [
+            "vale",
+            "--config",
+            str(config),
+            "--output=JSON",
+            "--no-exit",
+            str(VALE_FIX / "bad.md"),
+            str(VALE_FIX / "good.md"),
+        ],
+        capture_output=True,
+        text=True,
+        timeout=120,
+    )
     assert run.returncode == 0, run.stdout + run.stderr
-    found = {Path(path).name: [a["Check"] for a in alerts] for path, alerts in json.loads(run.stdout).items()}
+    found = {
+        Path(path).name: [a["Check"] for a in alerts]
+        for path, alerts in json.loads(run.stdout).items()
+    }
     assert sorted(found.get("bad.md", [])) == rules
     assert found.get("good.md", []) == []
     assert not (VALE / "styles").exists()
@@ -1314,49 +1627,83 @@ def test_c_it_1_vale_flags_the_bad_page_once_per_enabled_rule_and_leaves_the_goo
 
 CHECK_CONTRACTS = TEMPLATES / "quality/check_contracts.py"
 CONTRACT_HEAD = "[importlinter]\nroot_package = mypkg\n\n"
-LAYERS = ("[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
-          "exhaustive = true\nlayers =\n    (services)\n    (models)\n")
+LAYERS = (
+    "[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
+    "exhaustive = true\nlayers =\n    (services)\n    (models)\n"
+)
 
 CONTRACT_CASES = {
     "clean, no ignore_imports": (CONTRACT_HEAD + LAYERS, 0, []),
     "no exhaustive root contract": (
-        CONTRACT_HEAD + LAYERS.replace("exhaustive = true\n", ""), 1,
-        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+        CONTRACT_HEAD + LAYERS.replace("exhaustive = true\n", ""),
+        1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"],
+    ),
     "exhaustive but the root is not a container": (
-        CONTRACT_HEAD + LAYERS.replace("containers = mypkg", "containers = other"), 1,
-        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"]),
+        CONTRACT_HEAD + LAYERS.replace("containers = mypkg", "containers = other"),
+        1,
+        [".importlinter:1: mypkg: no layers contract is exhaustive over the root package"],
+    ),
     "ignore entry with a decision comment above": (
-        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge\n    mypkg.a -> mypkg.b\n", 0, []),
+        CONTRACT_HEAD
+        + LAYERS
+        + "ignore_imports =\n    ; ADR-7 legacy bridge\n    mypkg.a -> mypkg.b\n",
+        0,
+        [],
+    ),
     "comment two lines above": (
-        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    # D-3 bridge\n\n    mypkg.a -> mypkg.b\n", 1,
-        [".importlinter:15: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    # D-3 bridge\n\n    mypkg.a -> mypkg.b\n",
+        1,
+        [".importlinter:15: mypkg.a -> mypkg.b: no decision comment on the line above"],
+    ),
     "inline comment does not count": (
-        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    mypkg.a -> mypkg.b  ; DEC-4 bridge\n", 1,
-        [".importlinter:13: mypkg.a -> mypkg.b  ; DEC-4 bridge: no decision comment on the line above"]),
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    mypkg.a -> mypkg.b  ; DEC-4 bridge\n",
+        1,
+        [
+            ".importlinter:13: mypkg.a -> mypkg.b  ; DEC-4 bridge: no decision comment on the line above"
+        ],
+    ),
     "comment without a decision id": (
-        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; legacy bridge\n    mypkg.a -> mypkg.b\n", 1,
-        [".importlinter:14: mypkg.a -> mypkg.b: no decision comment on the line above"]),
+        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; legacy bridge\n    mypkg.a -> mypkg.b\n",
+        1,
+        [".importlinter:14: mypkg.a -> mypkg.b: no decision comment on the line above"],
+    ),
     "exhaustive_ignores entry without a comment": (
-        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    config\n", 1,
-        [".importlinter:13: config: no decision comment on the line above"]),
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    config\n",
+        1,
+        [".importlinter:13: config: no decision comment on the line above"],
+    ),
     "exhaustive_ignores entry with a comment": (
-        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    # DEC-12 settings module\n    config\n", 0, []),
+        CONTRACT_HEAD + LAYERS + "exhaustive_ignores =\n    # DEC-12 settings module\n    config\n",
+        0,
+        [],
+    ),
     "worked example: the second entry under one comment fails": (
-        CONTRACT_HEAD + LAYERS + "ignore_imports =\n    ; ADR-7 legacy bridge, removed with the rewrite\n"
-        "    mypkg.loader.services -> mypkg.api.adapters\n    mypkg.loader.services -> mypkg.api.models\n", 1,
-        [".importlinter:15: mypkg.loader.services -> mypkg.api.models: no decision comment on the line above"]),
+        CONTRACT_HEAD
+        + LAYERS
+        + "ignore_imports =\n    ; ADR-7 legacy bridge, removed with the rewrite\n"
+        "    mypkg.loader.services -> mypkg.api.adapters\n    mypkg.loader.services -> mypkg.api.models\n",
+        1,
+        [
+            ".importlinter:15: mypkg.loader.services -> mypkg.api.models: no decision comment on the line above"
+        ],
+    ),
 }
 
 
 @pytest.mark.parametrize("text, code, lines", CONTRACT_CASES.values(), ids=CONTRACT_CASES.keys())
 def test_tc_07_check_contracts_exit_code_and_messages(tmp_path, text, code, lines):
     (tmp_path / ".importlinter").write_text(text, encoding="utf-8")
-    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    run = subprocess.run(
+        ["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path
+    )
     assert run.returncode == code, run.stdout + run.stderr
     assert (run.stdout + run.stderr).splitlines() == lines
 
 
 def test_tc_07_check_contracts_missing_file_exits_2_with_a_message(tmp_path):
-    run = subprocess.run(["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path)
+    run = subprocess.run(
+        ["python3", str(CHECK_CONTRACTS)], capture_output=True, text=True, cwd=tmp_path
+    )
     assert run.returncode == 2
     assert ".importlinter" in run.stdout + run.stderr

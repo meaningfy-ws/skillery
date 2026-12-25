@@ -14,10 +14,18 @@ import pytest
 
 ROOT = Path(__file__).resolve().parent.parent
 
-FILLED = ("release", "documentation", "devops", "architecting", "modelling")  # workflow names (the file's `name`) filled
+FILLED = (
+    "release",
+    "documentation",
+    "devops",
+    "architecting",
+    "modelling",
+)  # workflow names (the file's `name`) filled
 
 WORKFLOWS = sorted(ROOT.glob("skills/*/assets/workflows/*.workflow.json"))
-ROLES = json.loads((ROOT / "skills/guardrails/assets/role-inventory.json").read_text(encoding="utf-8"))["roles"]
+ROLES = json.loads(
+    (ROOT / "skills/guardrails/assets/role-inventory.json").read_text(encoding="utf-8")
+)["roles"]
 WRITE_TOOLS = {"Edit", "Write", "NotebookEdit"}
 READER = "cold-reader"
 READ_PHASE = "cold-read"
@@ -58,20 +66,30 @@ def check_read_only(label, data, roles):
         if not allow:
             out.append(f"{label}: phase {p['id']!r} opponent role {role!r} has no tools.allow")
         elif WRITE_TOOLS & set(allow):
-            out.append(f"{label}: phase {p['id']!r} opponent role {role!r} can write: {sorted(WRITE_TOOLS & set(allow))}")
+            out.append(
+                f"{label}: phase {p['id']!r} opponent role {role!r} can write: {sorted(WRITE_TOOLS & set(allow))}"
+            )
     return out
 
 
 def check_read_placed(label, data, skill_text):
-    reading = {p["id"] for p in _phases(data) if (p.get("opponent") or {}).get("role") == READER and p["id"] != READ_PHASE}
+    reading = {
+        p["id"]
+        for p in _phases(data)
+        if (p.get("opponent") or {}).get("role") == READER and p["id"] != READ_PHASE
+    }
     if not reading:
         return []
     lines = [ln for ln in skill_text.splitlines() if "`adversarial-reader`" in ln]
     if len(lines) != 1:
-        return [f"{label}: phases {sorted(reading)} name {READER}; SKILL.md has {len(lines)} adversarial-reader lines, expected 1"]
+        return [
+            f"{label}: phases {sorted(reading)} name {READER}; SKILL.md has {len(lines)} adversarial-reader lines, expected 1"
+        ]
     found = re.findall(r"at the exit of `([^`]+)`", lines[0])
     if not any(ph in reading for ph in found):
-        return [f"{label}: line {lines[0][:80]!r} sits at {found}, not at a phase naming {READER} ({sorted(reading)})"]
+        return [
+            f"{label}: line {lines[0][:80]!r} sits at {found}, not at a phase naming {READER} ({sorted(reading)})"
+        ]
     return []
 
 
@@ -110,6 +128,7 @@ def test_read_is_placed(path):
 
 # Planted cases: each check must return violations on a planted defect, and none on a sound one.
 
+
 def _wf(*phases):
     return {"name": "planted", "phases": [dict(p) for p in phases]}
 
@@ -123,7 +142,9 @@ def test_planted_proponent_opposes_itself(tmp_path):
 
 def test_planted_opponent_that_can_write(tmp_path):
     f = tmp_path / "w.workflow.json"
-    f.write_text(json.dumps(_wf({"id": "bump", "proponent": "lead", "opponent": {"role": "builder"}})))
+    f.write_text(
+        json.dumps(_wf({"id": "bump", "proponent": "lead", "opponent": {"role": "builder"}}))
+    )
     hits = check_read_only(f.name, _load(f), ROLES)
     assert hits and "builder" in hits[0] and "bump" in hits[0]
 
@@ -131,7 +152,11 @@ def test_planted_opponent_that_can_write(tmp_path):
 def test_planted_opponent_without_tools(tmp_path):
     roles = {"reviewer-merged": {"model": "sonnet"}}
     f = tmp_path / "w.workflow.json"
-    f.write_text(json.dumps(_wf({"id": "bump", "proponent": "lead", "opponent": {"role": "reviewer-merged"}})))
+    f.write_text(
+        json.dumps(
+            _wf({"id": "bump", "proponent": "lead", "opponent": {"role": "reviewer-merged"}})
+        )
+    )
     hits = check_read_only(f.name, _load(f), roles)
     assert hits and "reviewer-merged" in hits[0]
 
@@ -143,12 +168,17 @@ def test_planted_human_opponent_passes(tmp_path):
 
 
 def test_planted_placeholder():
-    hits = check_no_placeholder("w", _wf({"id": "bump", "opponent": {"none_yet": "phase-opponents"}}))
+    hits = check_no_placeholder(
+        "w", _wf({"id": "bump", "opponent": {"none_yet": "phase-opponents"}})
+    )
     assert hits and "bump" in hits[0]
     assert check_no_placeholder("w", _wf({"id": "bump", "opponent": {"role": READER}})) == []
 
 
-_READ_DATA = _wf({"id": "write", "proponent": "lead", "opponent": {"role": READER}}, {"id": "verify", "opponent": {"human": "developer"}})
+_READ_DATA = _wf(
+    {"id": "write", "proponent": "lead", "opponent": {"role": READER}},
+    {"id": "verify", "opponent": {"human": "developer"}},
+)
 _LINE = "The adversarial read (`adversarial-reader`, as x) runs once, at the exit of `write`, on y."
 
 

@@ -4,6 +4,7 @@ Runs the real project-setup scaffold per archetype and asserts the release-lifec
 (`SECURITY.md`, PyPI `release.yaml`) appear exactly where the spec says they should. Plain pytest
 (no pytest_bdd dependency) so it runs under `make test`.
 """
+
 from __future__ import annotations
 
 import shutil
@@ -28,24 +29,41 @@ ARCHETYPES = [
 def _scaffold(target: Path, archetype: str) -> None:
     subprocess.run(
         [
-            "bash", str(SCAFFOLD),
-            "-p", "demo_pkg", "-n", "Demo", "-a", archetype,
-            "--no-lock", "--no-docs", "--no-infra",
-            "--target", str(target), "--skip-existing",
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "demo_pkg",
+            "-n",
+            "Demo",
+            "-a",
+            archetype,
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+            "--skip-existing",
         ],
-        cwd=REPO, check=True, capture_output=True, text=True,
+        cwd=REPO,
+        check=True,
+        capture_output=True,
+        text=True,
     )
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash required to run scaffold.sh")
 @pytest.mark.parametrize("archetype,want_security,want_release", ARCHETYPES)
-def test_release_artifacts_projected_per_archetype(tmp_path, archetype, want_security, want_release):
+def test_release_artifacts_projected_per_archetype(
+    tmp_path, archetype, want_security, want_release
+):
     target = tmp_path / archetype
     target.mkdir()
     _scaffold(target, archetype)
 
     assert (target / "SECURITY.md").exists() is want_security, f"{archetype}: SECURITY.md"
-    assert (target / ".github/workflows/release.yaml").exists() is want_release, f"{archetype}: release.yaml"
+    assert (target / ".github/workflows/release.yaml").exists() is want_release, (
+        f"{archetype}: release.yaml"
+    )
 
 
 def test_release_template_publishes_without_a_token():

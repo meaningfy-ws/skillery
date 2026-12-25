@@ -66,7 +66,12 @@ def _command(mode: str) -> str:
 
 
 def _expand(command: str, n: str, gate: str, change: str) -> str:
-    for key, value in {"<scripts>": (SKILL / "scripts").as_posix(), "<n>": n, "<gate-sha>": gate, "<id>": change}.items():
+    for key, value in {
+        "<scripts>": (SKILL / "scripts").as_posix(),
+        "<n>": n,
+        "<gate-sha>": gate,
+        "<id>": change,
+    }.items():
         command = command.replace(key, value)
     return command
 
@@ -98,8 +103,14 @@ def world(tmp_path_factory):
     open_note = commit("openspec/changes/x/handover.md", note.format("Which option?"))
     closed_note = commit("openspec/changes/x/handover.md", note.format("None"))
     return {
-        "tmp": tmp, "bin": bin_dir, "repo": repo, "gate": gate, "noted": noted, "moved": moved,
-        "open_note": open_note, "closed_note": closed_note,
+        "tmp": tmp,
+        "bin": bin_dir,
+        "repo": repo,
+        "gate": gate,
+        "noted": noted,
+        "moved": moved,
+        "open_note": open_note,
+        "closed_note": closed_note,
     }
 
 
@@ -110,7 +121,11 @@ def _run(world, mode, options):
         command = command.replace("merge-ready.sh ci 1", "merge-ready.sh ci", 1)
     head = world[options["head"]] if "head" in options else world["noted"]
     state = {
-        "pr": {"headRefOid": head, "reviewDecision": options.get("review", ""), "statusCheckRollup": options.get("roll", [])},
+        "pr": {
+            "headRefOid": head,
+            "reviewDecision": options.get("review", ""),
+            "statusCheckRollup": options.get("roll", []),
+        },
         "runs": options.get("runs", []),
         "checks": options.get("checks", [{"bucket": "pass"}]),
         "steps": options.get("steps", 0),
@@ -121,7 +136,13 @@ def _run(world, mode, options):
     state_file = world["tmp"] / "state.json"
     state_file.write_text(json.dumps(state))
     env = stubs.env(world["bin"], STATE=str(state_file), RUN_WAIT="0")
-    proc = subprocess.run([stubs.BASH, "-c", command], cwd=world["repo"] / options.get("cwd", "."), capture_output=True, text=True, env=env)
+    proc = subprocess.run(
+        [stubs.BASH, "-c", command],
+        cwd=world["repo"] / options.get("cwd", "."),
+        capture_output=True,
+        text=True,
+        env=env,
+    )
     return proc.returncode, "merged" in json.loads(state_file.read_text()), proc.stderr
 
 
@@ -143,7 +164,12 @@ CASES = [
     ("ci cancelled", "ci", dict(runs=[_run_ci("cancelled")]), False),
     ("ci no run", "ci", dict(runs=[]), False),
     ("ci no check", "ci", dict(runs=[_run_ci("success")], checks=[]), False),
-    ("ci red third-party check", "ci", dict(runs=[_run_ci("success")], checks=[{"bucket": "fail"}]), False),
+    (
+        "ci red third-party check",
+        "ci",
+        dict(runs=[_run_ci("success")], checks=[{"bucket": "fail"}]),
+        False,
+    ),
     ("ci head moved after the script", "ci", dict(runs=[_run_ci("success")], now="zzz"), False),
     ("ci empty head", "ci", dict(runs=[_run_ci("success")], head="empty"), False),
     ("lg note only changed", "local-gates", {}, True),
@@ -151,9 +177,24 @@ CASES = [
     ("lg code moved, from a subfolder", "local-gates", dict(head="moved", cwd="sub"), False),
     ("lg billing failure, job never started", "local-gates", dict(roll=[JOB], steps=0), True),
     ("lg real red job merges", "local-gates", dict(roll=[JOB], steps=9), True),
-    ("lg cancelled job with steps merges", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=9), True),
-    ("lg cancelled job without steps merges", "local-gates", dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=0), True),
-    ("lg red status without url merges", "local-gates", dict(roll=[{"state": "FAILURE", "targetUrl": ""}]), True),
+    (
+        "lg cancelled job with steps merges",
+        "local-gates",
+        dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=9),
+        True,
+    ),
+    (
+        "lg cancelled job without steps merges",
+        "local-gates",
+        dict(roll=[{**JOB, "conclusion": "CANCELLED"}], steps=0),
+        True,
+    ),
+    (
+        "lg red status without url merges",
+        "local-gates",
+        dict(roll=[{"state": "FAILURE", "targetUrl": ""}]),
+        True,
+    ),
     ("lg review required", "local-gates", dict(review="REVIEW_REQUIRED"), False),
     ("lg ci state unreadable merges", "local-gates", dict(gh_fails=True), True),
     ("lg unknown gate sha", "local-gates", dict(gate="dead"), False),
@@ -207,11 +248,15 @@ def test_a_note_with_an_open_question_is_refused_by_name(world):
 def test_a_trailing_space_or_crlf_on_the_open_heading_does_not_hide_the_question(world):
     repo = world["repo"]
     for suffix in (" ", "\r"):
-        (repo / "openspec/changes/x/handover.md").write_text(f"## Open{suffix}\nWhich?\n\n## Next\nt\n")
+        (repo / "openspec/changes/x/handover.md").write_text(
+            f"## Open{suffix}\nWhich?\n\n## Next\nt\n"
+        )
         _git(repo, "add", "-A")
         _git(repo, "commit", "-qm", "n")
         head = _git(repo, "rev-parse", "HEAD")
-        code, merged, err = _run({**world, "tail": head}, "local-gates", dict(head="tail", gate=world["moved"]))
+        code, merged, err = _run(
+            {**world, "tail": head}, "local-gates", dict(head="tail", gate=world["moved"])
+        )
         assert (code, merged) == (1, False) and "Which?" in err
 
 
@@ -224,7 +269,9 @@ def test_a_hold_on_the_next_stage_does_not_refuse_the_merge_of_this_one(world):
         _git(repo, "add", "-A")
         _git(repo, "commit", "-qm", "n")
         head = _git(repo, "rev-parse", "HEAD")
-        code, merged, _ = _run({**world, "held": head}, "local-gates", dict(head="held", gate=world["moved"]))
+        code, merged, _ = _run(
+            {**world, "held": head}, "local-gates", dict(head="held", gate=world["moved"])
+        )
         assert (code, merged) == expected
 
 
@@ -234,7 +281,13 @@ def test_a_note_whose_open_section_is_none_merges(world):
 
 
 def test_refusals_are_named_not_usage(world):
-    for options in (dict(gate=""), dict(gate="a1b2c3d+dirty"), dict(gate="zz"), dict(id="../x"), dict(gate="deadbeef")):
+    for options in (
+        dict(gate=""),
+        dict(gate="a1b2c3d+dirty"),
+        dict(gate="zz"),
+        dict(id="../x"),
+        dict(gate="deadbeef"),
+    ):
         code, merged, err = _run(world, "local-gates", options)
         assert (code, merged) == (1, False), options
         assert err.startswith("not ready to merge:"), options
@@ -244,7 +297,9 @@ def test_local_gates_missing_arguments_refuse_with_exit_1(world):
     env = stubs.env(world["bin"], STATE=str(world["tmp"] / "state.json"))
     script = str(SKILL / "scripts" / "merge-ready.sh")
     for args in (["local-gates", "1"], ["local-gates", "1", world["gate"]]):
-        proc = subprocess.run([stubs.BASH, script, *args], cwd=world["repo"], capture_output=True, text=True, env=env)
+        proc = subprocess.run(
+            [stubs.BASH, script, *args], cwd=world["repo"], capture_output=True, text=True, env=env
+        )
         assert proc.returncode == 1, args
         assert proc.stderr.startswith("not ready to merge:"), args
 
@@ -395,7 +450,9 @@ def test_a_windows_venv_python_is_the_default_interpreter(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "new")
     venv = sandbox["repo"] / ".venv" / "Scripts"
     venv.mkdir(parents=True)
-    (venv / "python.exe").write_text(f'#!/bin/sh\ntouch "{venv}/ran"\nexec "{sys.executable}" "$@"\n')
+    (venv / "python.exe").write_text(
+        f'#!/bin/sh\ntouch "{venv}/ran"\nexec "{sys.executable}" "$@"\n'
+    )
     (venv / "python.exe").chmod(0o755)
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)
     assert (venv / "ran").exists()

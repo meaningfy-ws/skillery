@@ -83,7 +83,9 @@ def test_task_phrases_cleared(task):
     for name, phrases in FORBIDDEN[task].items():
         text = _normal((ROOT / name).read_text(encoding="utf-8"))
         hits += [f"{name}: {phrase!r}" for phrase in phrases if phrase in text]
-    assert not hits, f"task {task}: a text still waits for criteria confirmation (INV-3):\n" + "\n".join(hits)
+    assert not hits, (
+        f"task {task}: a text still waits for criteria confirmation (INV-3):\n" + "\n".join(hits)
+    )
 
 
 @pytest.mark.parametrize("name", sorted(REQUIRED))

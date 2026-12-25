@@ -26,8 +26,11 @@ artefact_checks = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(artefact_checks)
 
 # make target -> tier id, the `make` rows of the real tier registry
-IDS = {row[2]: row[0] for row in (line.split("\t") for line in TIERS.read_text(encoding="utf-8").splitlines())
-       if len(row) > 3 and row[1] == "make"}
+IDS = {
+    row[2]: row[0]
+    for row in (line.split("\t") for line in TIERS.read_text(encoding="utf-8").splitlines())
+    if len(row) > 3 and row[1] == "make"
+}
 
 
 def write_registry(root: Path, cells: list[str]) -> Path:
@@ -41,8 +44,12 @@ def write_registry(root: Path, cells: list[str]) -> Path:
 
 
 def run(registry: Path, *targets: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), str(registry), str(TIERS), *targets],
-                          capture_output=True, text=True, check=False)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), str(registry), str(TIERS), *targets],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 @given(
@@ -58,7 +65,9 @@ def test_lane_is_the_intersection(checks, cited):
 
 
 def test_lane_is_printed_on_one_line(tmp_path):
-    done = run(write_registry(tmp_path, ["specs records", ""]), "lint", "check-records", "check-specs")
+    done = run(
+        write_registry(tmp_path, ["specs records", ""]), "lint", "check-records", "check-specs"
+    )
     assert (done.returncode, done.stdout) == (0, "check-records check-specs\n")
 
 
@@ -82,7 +91,25 @@ def test_no_folder_prints_nothing(tmp_path):
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="needs bash")
 def test_script_is_installed(tmp_path):
-    subprocess.run(["bash", str(SCAFFOLD), "-p", "orders", "-n", "Orders", "-a", "product", "--no-lock",
-                    "--no-docs", "--no-infra", "--target", str(tmp_path)],
-                   cwd=ROOT, check=True, capture_output=True, text=True)
+    subprocess.run(
+        [
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "orders",
+            "-n",
+            "Orders",
+            "-a",
+            "product",
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(tmp_path),
+        ],
+        cwd=ROOT,
+        check=True,
+        capture_output=True,
+        text=True,
+    )
     assert (tmp_path / "scripts/quality/artefact_checks.py").read_bytes() == SCRIPT.read_bytes()

@@ -8,7 +8,9 @@ import re
 from collections.abc import Iterable, Mapping
 from dataclasses import dataclass, field
 
-_PLACEHOLDER = re.compile(r"\$\{((?:n8n\.url|nocodb\.url)|(?:nocodb\.(?:base|table|view)|connection):[^}]+)\}")
+_PLACEHOLDER = re.compile(
+    r"\$\{((?:n8n\.url|nocodb\.url)|(?:nocodb\.(?:base|table|view)|connection):[^}]+)\}"
+)
 _CONNECTIONS_COLUMNS = ("platform", "name", "type")
 _CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 _CELL_BORDER = re.compile(r"(?<!\\)\|")
@@ -34,7 +36,9 @@ class Platform:
     key_env: str  # the API key; for Appsmith, the password
     version: str | None = None
     cli: tuple[str, ...] = ()  # n8n: the command prefix
-    internal_url: str | None = None  # the address the other platforms use, only when it differs from `url`
+    internal_url: str | None = (
+        None  # the address the other platforms use, only when it differs from `url`
+    )
     user_env: str | None = None  # Appsmith: the account to sign in with
     workspace: str | None = None  # Appsmith: where an application is imported the first time
 
@@ -86,7 +90,9 @@ def write_connections(rows: Iterable[tuple[str, str, str]]) -> bytes:
     lines = []
     for row in sorted(rows):
         if any(cell.splitlines() not in ([], [cell]) for cell in row):
-            raise PlatformError(f"the connection name {row[1]!r} holds a line end: rename it on the platform")
+            raise PlatformError(
+                f"the connection name {row[1]!r} holds a line end: rename it on the platform"
+            )
         lines.append("| " + " | ".join(cell.replace("|", r"\|") for cell in row) + " |\n")
     return (_CONNECTIONS_HEADER + "".join(lines)).encode()
 
@@ -97,7 +103,9 @@ def read_connections(content: bytes) -> set[tuple[str, str, str]]:
     for line in content.decode().splitlines():
         if not line.startswith("|"):
             continue
-        cells = tuple(cell.strip().replace(r"\|", "|") for cell in _CELL_BORDER.split(line.strip())[1:-1])
+        cells = tuple(
+            cell.strip().replace(r"\|", "|") for cell in _CELL_BORDER.split(line.strip())[1:-1]
+        )
         if cells == _CONNECTIONS_COLUMNS or all(cell and set(cell) <= set("-:") for cell in cells):
             continue
         if len(cells) != len(_CONNECTIONS_COLUMNS):
@@ -124,13 +132,17 @@ def to_placeholders(data: object, values: Mapping[str, str]) -> object:
         if not value or not _PLACEHOLDER.fullmatch(f"${{{reference}}}"):
             raise PlatformError(f"not a reference that can be filled again: {reference!r}")
         if value in references:
-            raise PlatformError(f"{references[value]} and {reference} have the same value on the target")
+            raise PlatformError(
+                f"{references[value]} and {reference} have the same value on the target"
+            )
         references[value] = reference
     if not references:
         return data
     # One pass, longest first, so an id is never replaced inside another id or an inserted placeholder.
     pattern = re.compile("|".join(map(re.escape, sorted(references, key=len, reverse=True))))
-    return _map_strings(data, lambda text: pattern.sub(lambda found: f"${{{references[found[0]]}}}", text))
+    return _map_strings(
+        data, lambda text: pattern.sub(lambda found: f"${{{references[found[0]]}}}", text)
+    )
 
 
 def fill_placeholders(data: object, values: Mapping[str, str]) -> object:

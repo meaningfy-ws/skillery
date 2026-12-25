@@ -7,6 +7,7 @@ Prints one line per engine: present with its version, or missing with a hint tha
 dependencies.yaml entry. Exits 3 when an engine named by --need is missing, else 0.
 Needs Python >= 3.11 and the standard library only.
 """
+
 import argparse
 import importlib.util
 import shutil
@@ -17,9 +18,9 @@ MISSING = 3
 # One line per engine (design D-9): name the register entry, never copy the install procedure.
 HINTS = {
     "clingo": "install it as the `clingo` entry of skillery's dependencies.yaml says "
-              "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
+    "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
     "prolog": "install it as the `SWI-Prolog` entry of skillery's dependencies.yaml says "
-              "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
+    "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
 }
 
 
@@ -28,6 +29,7 @@ def clingo_version():
     if importlib.util.find_spec("clingo") is None:
         return None
     import clingo  # lazy: Prolog-only users need no clingo
+
     return clingo.__version__
 
 

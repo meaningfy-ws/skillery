@@ -1,4 +1,5 @@
 """Property tests of the quality templates (D-18). Stage 3: check_contracts.py (D-11)."""
+
 import importlib.util
 from pathlib import Path
 
@@ -14,8 +15,10 @@ cc = importlib.util.module_from_spec(_spec)
 _spec.loader.exec_module(cc)
 
 HEAD = "[importlinter]\nroot_package = mypkg\n\n"
-LAYERS = ("[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
-          "exhaustive = true\nlayers =\n    (services)\n    (models)\n")
+LAYERS = (
+    "[importlinter:contract:layers]\nname = Layers\ntype = layers\ncontainers = mypkg\n"
+    "exhaustive = true\nlayers =\n    (services)\n    (models)\n"
+)
 NAME = st.from_regex(r"[a-z]{1,8}", fullmatch=True)
 ENTRY = st.builds(lambda a, b: f"mypkg.{a} -> mypkg.{b}", NAME, NAME)
 
@@ -36,15 +39,19 @@ def test_r2_value_on_the_key_line(entry, commented):
 
 
 # R1: the root must be among the containers of an exhaustive layers contract; near misses all fail.
-@pytest.mark.parametrize("mutation", [
-    ("exhaustive = true", "exhaustive = false"),
-    ("exhaustive = true", ""),
-    ("type = layers", "type = forbidden"),
-    ("containers = mypkg", "containers = mypkg2"),
-    ("containers = mypkg", "containers = other.mypkg"),
-    ("containers = mypkg", "containers ="),
-    ("[importlinter:contract:layers]", "[contract:layers]"),
-], ids=["false", "absent", "wrong-type", "prefix-name", "dotted-name", "empty", "wrong-section"])
+@pytest.mark.parametrize(
+    "mutation",
+    [
+        ("exhaustive = true", "exhaustive = false"),
+        ("exhaustive = true", ""),
+        ("type = layers", "type = forbidden"),
+        ("containers = mypkg", "containers = mypkg2"),
+        ("containers = mypkg", "containers = other.mypkg"),
+        ("containers = mypkg", "containers ="),
+        ("[importlinter:contract:layers]", "[contract:layers]"),
+    ],
+    ids=["false", "absent", "wrong-type", "prefix-name", "dotted-name", "empty", "wrong-section"],
+)
 def test_r1_near_misses_fail(mutation):
     old, new = mutation
     out = cc.problems("f", (HEAD + LAYERS.replace(old, new)).splitlines())
@@ -52,11 +59,14 @@ def test_r1_near_misses_fail(mutation):
 
 
 @settings(max_examples=40, deadline=None)
-@given(st.sampled_from(["true", "True", "TRUE", "tRuE"]), st.lists(NAME, max_size=3), st.integers(0, 3))
+@given(
+    st.sampled_from(["true", "True", "TRUE", "tRuE"]), st.lists(NAME, max_size=3), st.integers(0, 3)
+)
 def test_r1_any_container_position_and_true_case_passes(flag, others, pos):
     parts = others[:pos] + ["mypkg"] + others[pos:]
     text = HEAD + LAYERS.replace("containers = mypkg", "containers = " + " ".join(parts)).replace(
-        "exhaustive = true", f"exhaustive = {flag}")
+        "exhaustive = true", f"exhaustive = {flag}"
+    )
     assert cc.problems("f", text.splitlines()) == []
 
 

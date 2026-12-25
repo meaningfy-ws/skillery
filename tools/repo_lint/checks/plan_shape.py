@@ -1,4 +1,5 @@
 """Shape checks of the active changes (lean-shaping-planning D-1, D-2)."""
+
 from __future__ import annotations
 
 import json
@@ -19,16 +20,24 @@ def _budgets(repo: Path) -> dict | None:
         doc = json.loads(path.read_text(encoding="utf-8"))
     except (OSError, ValueError):
         return None
-    ok = isinstance(doc, dict) and doc and all(isinstance(v, int) and not isinstance(v, bool) for v in doc.values())
+    ok = (
+        isinstance(doc, dict)
+        and doc
+        and all(isinstance(v, int) and not isinstance(v, bool) for v in doc.values())
+    )
     return doc if ok else None
 
 
 def _no_budget(appetite: str | None, proposal_text: str) -> str:
     """The reason a change with no usable appetite has no budget."""
     para = (lint._appetite_paragraph(proposal_text) or "").strip()
-    return ("the appetite is HUGE (it has no PLAN)" if appetite else
-            f"the appetite is not found in proposal.md under ## Appetite (read: {para[:60]!r})" if para else
-            "no appetite paragraph under ## Appetite in proposal.md")
+    return (
+        "the appetite is HUGE (it has no PLAN)"
+        if appetite
+        else f"the appetite is not found in proposal.md under ## Appetite (read: {para[:60]!r})"
+        if para
+        else "no appetite paragraph under ## Appetite in proposal.md"
+    )
 
 
 def change_budget(repo: Path) -> CheckResult:
@@ -40,8 +49,14 @@ def change_budget(repo: Path) -> CheckResult:
         return result
     budgets = _budgets(repo)
     if budgets is None:
-        result.findings.append(Finding(CHANGE_BUDGETS_FILE, None, f"{CHANGE_BUDGETS_FILE} is missing or malformed",
-                                       "restore the appetite to byte-budget object"))
+        result.findings.append(
+            Finding(
+                CHANGE_BUDGETS_FILE,
+                None,
+                f"{CHANGE_BUDGETS_FILE} is missing or malformed",
+                "restore the appetite to byte-budget object",
+            )
+        )
         return result
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         cid, where = folder.name, f"openspec/changes/{folder.name}"
@@ -49,18 +64,36 @@ def change_budget(repo: Path) -> CheckResult:
             continue  # a change still being shaped has no PLAN to budget (issue #613)
         proposal = folder / "proposal.md"
         if not proposal.exists():
-            result.findings.append(Finding(where, None, f"{cid}: no budget, no appetite paragraph under ## Appetite "
-                                           "in proposal.md", "add proposal.md with an appetite"))
+            result.findings.append(
+                Finding(
+                    where,
+                    None,
+                    f"{cid}: no budget, no appetite paragraph under ## Appetite in proposal.md",
+                    "add proposal.md with an appetite",
+                )
+            )
             continue
         text = proposal.read_text(encoding="utf-8")
         appetite = lint._appetite_of(text, budgets)
         if appetite == "HUGE":
             if (folder / "design.md").exists() or (folder / "tasks.md").exists():
-                result.findings.append(Finding(where, None, f"{cid}: HUGE has no PLAN; split it",
-                                               "split the change, or delete design.md and tasks.md"))
+                result.findings.append(
+                    Finding(
+                        where,
+                        None,
+                        f"{cid}: HUGE has no PLAN; split it",
+                        "split the change, or delete design.md and tasks.md",
+                    )
+                )
         elif appetite not in budgets:
-            result.findings.append(Finding(where, None, f"{cid}: no budget, {_no_budget(appetite, text)}",
-                                           "declare one appetite under ## Appetite in proposal.md"))
+            result.findings.append(
+                Finding(
+                    where,
+                    None,
+                    f"{cid}: no budget, {_no_budget(appetite, text)}",
+                    "declare one appetite under ## Appetite in proposal.md",
+                )
+            )
     return result
 
 
@@ -75,29 +108,48 @@ def change_budget_note(repo: Path) -> CheckResult:
         return result
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         proposal = folder / "proposal.md"
-        if not proposal.exists() or not any((folder / n).exists() for n in ("design.md", "tasks.md")):
+        if not proposal.exists() or not any(
+            (folder / n).exists() for n in ("design.md", "tasks.md")
+        ):
             continue
         appetite = lint._appetite_of(proposal.read_text(encoding="utf-8"), budgets)
         if appetite == "HUGE" or appetite not in budgets:
             continue
         size = sum((folder / n).stat().st_size for n in _SHAPED if (folder / n).exists())
         if size > budgets[appetite]:
-            result.findings.append(Finding(
-                f"openspec/changes/{folder.name}", None,
-                f"{folder.name}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
-                f"{budgets[appetite]} (a strong recommendation)",
-                "stay within it, or say why in evidence/decisions-log.md"))
+            result.findings.append(
+                Finding(
+                    f"openspec/changes/{folder.name}",
+                    None,
+                    f"{folder.name}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
+                    f"{budgets[appetite]} (a strong recommendation)",
+                    "stay within it, or say why in evidence/decisions-log.md",
+                )
+            )
     return result
 
 
-_FENCE = re.compile(r"^\s*(`{3,}|~{3,})(.*)$")  # marker, then the info string (none on a closing fence)
-_SPAN = re.compile(r"(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.DOTALL)  # may cross a line, not a blank line
+_FENCE = re.compile(
+    r"^\s*(`{3,}|~{3,})(.*)$"
+)  # marker, then the info string (none on a closing fence)
+_SPAN = re.compile(
+    r"(`+)(?!`)(?:(?!\n[ \t]*\n).)+?(?<!`)\1(?!`)", re.DOTALL
+)  # may cross a line, not a blank line
 _ID = re.compile(r"(?<![\w-])(?:DEC|D)-\d+\b")
 _BANNER = re.compile(r"^\W*STATUS\b")
 _PHRASES = (
-    (re.compile(r"superseded\s+by", re.IGNORECASE), "Superseded", "'superseded by'", "rewrite the decision in place"),
-    (re.compile(r"\bAmended\b|\bAs\s+delivered\b"), "Amendment", "'Amended' or 'As delivered'",
-     "rewrite the text in place"),
+    (
+        re.compile(r"superseded\s+by", re.IGNORECASE),
+        "Superseded",
+        "'superseded by'",
+        "rewrite the decision in place",
+    ),
+    (
+        re.compile(r"\bAmended\b|\bAs\s+delivered\b"),
+        "Amendment",
+        "'Amended' or 'As delivered'",
+        "rewrite the text in place",
+    ),
 )
 _JOINERS = (", ", " and ", " to ")
 _DEFINES = {"proposal.md": "DEC-", "design.md": "D-"}  # the prefix each file may define
@@ -114,7 +166,12 @@ def _blank(text: str) -> str:
         mark = _FENCE.match(line)
         if fence:
             out.append(_wipe(line))
-            closes = mark and not mark.group(2).strip() and mark.group(1)[0] == fence[0] and len(mark.group(1)) >= len(fence)
+            closes = (
+                mark
+                and not mark.group(2).strip()
+                and mark.group(1)[0] == fence[0]
+                and len(mark.group(1)) >= len(fence)
+            )
             fence = None if closes else fence
         elif mark:
             out.append(_wipe(line))
@@ -137,13 +194,17 @@ def _change_names(changes: Path) -> set[str]:
     names = {p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"}
     archive = changes / "archive"
     if archive.is_dir():
-        names |= {re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in archive.iterdir() if p.is_dir()}
+        names |= {
+            re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in archive.iterdir() if p.is_dir()
+        }
     return names
 
 
 def _follows_name(original: str, pos: int, names: set[str]) -> bool:
     """True when only backticks, spaces or `design` sit between a change name and the position."""
-    m = re.search(r"(?<![\w-])([\w-]+)[ \t`]*(?:design[ \t`]*)?\Z", original[max(0, pos - 120):pos])
+    m = re.search(
+        r"(?<![\w-])([\w-]+)[ \t`]*(?:design[ \t`]*)?\Z", original[max(0, pos - 120) : pos]
+    )
     return bool(m) and m.group(1) in names
 
 
@@ -152,7 +213,8 @@ def _unresolved(original: str, blanked: str, defined: set[str], names: set[str])
     prev_end, prev_foreign = -1, False
     for m in _ID.finditer(blanked):
         foreign = _follows_name(original, m.start(), names) or (
-            prev_foreign and original[prev_end:m.start()] in _JOINERS)
+            prev_foreign and original[prev_end : m.start()] in _JOINERS
+        )
         prev_end, prev_foreign = m.end(), foreign
         if not foreign and m.group() not in defined:
             yield blanked.count("\n", 0, m.start()) + 1, m.group()
@@ -165,7 +227,12 @@ def _marker_findings(name: str, text: str):
         if _BANNER.match(line):
             yield number, "Banner", "a STATUS banner", "delete it; history lives in the git log"
         if name == "design.md" and line.startswith("## Delivery decisions"):
-            yield number, "Log in design", "a '## Delivery decisions' heading", "move it to evidence/decisions-log.md"
+            yield (
+                number,
+                "Log in design",
+                "a '## Delivery decisions' heading",
+                "move it to evidence/decisions-log.md",
+            )
     for pattern, rule, what, fix in _PHRASES:
         for m in pattern.finditer(text):
             yield text.count("\n", 0, m.start()) + 1, rule, what, fix
@@ -181,19 +248,30 @@ def plan_lint(repo: Path) -> CheckResult:
     all_names = _change_names(changes)
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         names = all_names - {folder.name}  # the change's own name makes no id foreign
-        files = {n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()}
+        files = {
+            n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()
+        }
         blanked = {n: _blank(t) for n, t in files.items()}
         defined = _logged_ids(folder)
         for name, prefix in _DEFINES.items():
             if name in blanked:
-                defined.update(i for i in spine_ids.defined_in(blanked[name]) if i.startswith(prefix))
+                defined.update(
+                    i for i in spine_ids.defined_in(blanked[name]) if i.startswith(prefix)
+                )
         for name, text in blanked.items():
             where = f"openspec/changes/{folder.name}/{name}"
             found = list(_marker_findings(name, text)) + [
-                (n, "Unresolved id", f"{i} is defined nowhere in the change",
-                 "define it, drop it, or name the change that owns it")
-                for n, i in _unresolved(files[name], text, defined, names)]
-            result.findings.extend(Finding(where, n, f"{rule}: {what}", fix) for n, rule, what, fix in found)
+                (
+                    n,
+                    "Unresolved id",
+                    f"{i} is defined nowhere in the change",
+                    "define it, drop it, or name the change that owns it",
+                )
+                for n, i in _unresolved(files[name], text, defined, names)
+            ]
+            result.findings.extend(
+                Finding(where, n, f"{rule}: {what}", fix) for n, rule, what, fix in found
+            )
     return result
 
 
@@ -229,7 +307,7 @@ def _kind_problem(text: str, kinds: list[str]) -> tuple[int | None, str | None]:
     if start is None:
         return None, "no `## Kind` section"
     end = next((n for n in range(start + 1, len(lines)) if lines[n].startswith("## ")), len(lines))
-    body = _COMMENT.sub("", "\n".join(lines[start + 1:end]))
+    body = _COMMENT.sub("", "\n".join(lines[start + 1 : end]))
     first = next((line for line in body.split("\n") if line.strip()), None)
     if first is None:
         return start + 1, "`## Kind` is empty"
@@ -248,8 +326,14 @@ def shape_kind(repo: Path) -> CheckResult:
         return result
     kinds = _kinds(repo)
     if not kinds:
-        result.findings.append(Finding(KINDS_FILE, None, f"no kinds found in the table under `## Kinds` of {KINDS_FILE}",
-                                       "restore the kinds table"))
+        result.findings.append(
+            Finding(
+                KINDS_FILE,
+                None,
+                f"no kinds found in the table under `## Kinds` of {KINDS_FILE}",
+                "restore the kinds table",
+            )
+        )
         return result
     for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
         proposal = folder / "proposal.md"
@@ -257,8 +341,13 @@ def shape_kind(repo: Path) -> CheckResult:
             continue  # change_budget reports it
         line, problem = _kind_problem(proposal.read_text(encoding="utf-8"), kinds)
         if problem:
-            result.findings.append(Finding(f"openspec/changes/{folder.name}/proposal.md", line,
-                                           f"{folder.name}: {problem}",
-                                           "name one kind as the first word under `## Kind`; see the kinds table "
-                                           "in epic-planning's references/plan-shapes.md"))
+            result.findings.append(
+                Finding(
+                    f"openspec/changes/{folder.name}/proposal.md",
+                    line,
+                    f"{folder.name}: {problem}",
+                    "name one kind as the first word under `## Kind`; see the kinds table "
+                    "in epic-planning's references/plan-shapes.md",
+                )
+            )
     return result

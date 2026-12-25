@@ -6,6 +6,7 @@ Usage: python decide_action.py --action <id> [--facts '<json>'] [--policy <yaml>
 Prints `<decision>\t<rule>`, decision one of act, park, never, escalate. Exits 2 when the policy or
 the facts cannot be read; the caller then treats the action as park. Precedence is in the policy header.
 """
+
 import argparse
 import json
 import sys

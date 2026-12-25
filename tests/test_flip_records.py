@@ -2,6 +2,7 @@
 
 The properties are the invariants INV-1 and INV-2 of the change `source-changes`.
 """
+
 import contextlib
 import csv
 import importlib.util
@@ -33,8 +34,12 @@ def project(tmp_path: Path, archived: bool = True) -> Path:
 
 
 def run(root: Path, change: str = "add-cache") -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), change, str(root / EXAMPLES), str(root / CHANGES)],
-                          capture_output=True, text=True, check=False)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), change, str(root / EXAMPLES), str(root / CHANGES)],
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def table(root: Path, name: str) -> Path:
@@ -57,7 +62,11 @@ PLANNED_DR8 = "DR-8,Answers are cached,planned,add-cache,Maria Ionescu,2026-12-2
 
 def test_flip_worked_example(tmp_path):
     root = project(tmp_path)
-    append(root, "decisions.csv", "ADR-0002,Cache answers,present,,Maria Ionescu,2026-12-22,reviewed,Why,,,ADR-0001")
+    append(
+        root,
+        "decisions.csv",
+        "ADR-0002,Cache answers,present,,Maria Ionescu,2026-12-22,reviewed,Why,,,ADR-0001",
+    )
     append(root, "drivers.csv", PLANNED_DR3, PLANNED_DR8)
     table(root, "drivers.csv").chmod(0o644)
     before = snapshot(root)
@@ -65,12 +74,21 @@ def test_flip_worked_example(tmp_path):
     result = run(root)
 
     assert (result.returncode, result.stderr) == (0, "")
-    assert result.stdout.splitlines() == ["drivers.csv: DR-3: planned -> present, replaces present",
-                                          "drivers.csv: DR-8: planned -> present"]
+    assert result.stdout.splitlines() == [
+        "drivers.csv: DR-3: planned -> present, replaces present",
+        "drivers.csv: DR-8: planned -> present",
+    ]
     expected = before["drivers.csv"].replace(f"{PLANNED_DR3}\n".encode(), b"")
-    expected = expected.replace(PRESENT_DR3, f"{PLANNED_DR3}\n".replace(",planned,", ",present,").encode())
-    expected = expected.replace(PLANNED_DR8.encode(), PLANNED_DR8.replace(",planned,", ",present,").encode())
-    assert snapshot(root) == {**before, "drivers.csv": expected}  # DR-2, ADR-0001 and ADR-0002 untouched
+    expected = expected.replace(
+        PRESENT_DR3, f"{PLANNED_DR3}\n".replace(",planned,", ",present,").encode()
+    )
+    expected = expected.replace(
+        PLANNED_DR8.encode(), PLANNED_DR8.replace(",planned,", ",present,").encode()
+    )
+    assert snapshot(root) == {
+        **before,
+        "drivers.csv": expected,
+    }  # DR-2, ADR-0001 and ADR-0002 untouched
     assert table(root, "drivers.csv").stat().st_mode & 0o777 == 0o644
 
 
@@ -105,7 +123,9 @@ def test_flip_refuses(tmp_path):
 def test_flip_refuses_a_repeated_header_cell(tmp_path):
     root = project(tmp_path)
     append(root, "drivers.csv", PLANNED_DR8)
-    table(root, "zz.csv").write_bytes(b"id,status,realised_by,status\nZ-1,draft,add-cache,planned\n")
+    table(root, "zz.csv").write_bytes(
+        b"id,status,realised_by,status\nZ-1,draft,add-cache,planned\n"
+    )
     assert_refused(root, "zz.csv: status: repeated header cell")
 
 
@@ -156,7 +176,9 @@ def test_flip_reads_every_table(tmp_path):
     table(root, "nodes.csv").write_bytes(b"id,status,realised_by\nDN-2,planned,add-cache\n")
     result = run(root)
     assert (result.returncode, result.stdout) == (0, "nodes.csv: DN-2: planned -> present\n")
-    assert table(root, "nodes.csv").read_bytes() == b"id,status,realised_by\nDN-2,present,add-cache\n"
+    assert (
+        table(root, "nodes.csv").read_bytes() == b"id,status,realised_by\nDN-2,present,add-cache\n"
+    )
 
 
 # --- INV-1 and INV-2 -----------------------------------------------------------------------------
@@ -168,8 +190,9 @@ ENDS = st.sampled_from(["\n", "\r\n", "\r"])
 
 def render(cells: list[str], quote_all: bool = False) -> str:
     buffer = io.StringIO()
-    csv.writer(buffer, lineterminator="\r\n", quoting=csv.QUOTE_ALL if quote_all else csv.QUOTE_MINIMAL
-               ).writerow(cells)
+    csv.writer(
+        buffer, lineterminator="\r\n", quoting=csv.QUOTE_ALL if quote_all else csv.QUOTE_MINIMAL
+    ).writerow(cells)
     return buffer.getvalue()[:-2]
 
 
@@ -247,7 +270,8 @@ def test_flip_changes_only_its_rows(table_set):
         for name, (_, after, _) in table_set.items():
             assert (examples / name).read_bytes() == after
     assert [line.split(": ")[:2] for line in printed] == [
-        [name, record] for name in sorted(table_set) for record in table_set[name][2]]
+        [name, record] for name in sorted(table_set) for record in table_set[name][2]
+    ]
 
 
 @settings(deadline=None)
@@ -257,4 +281,6 @@ def test_flip_twice_is_flip_once(table_set):
         step()
         once = {path.name: (path.read_bytes(), path.stat().st_ino) for path in examples.iterdir()}
         assert step() == []
-        assert {path.name: (path.read_bytes(), path.stat().st_ino) for path in examples.iterdir()} == once
+        assert {
+            path.name: (path.read_bytes(), path.stat().st_ino) for path in examples.iterdir()
+        } == once

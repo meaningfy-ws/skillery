@@ -5,6 +5,7 @@ the scenario folder, and returns an exit code. `compare` and `affected` write no
 only the one scenario's `baseline.json`. Exit codes: 0 done (compare: `PASS` or `NO-BASELINE`), 1 a
 verdict that is not, 2 a refusal.
 """
+
 from pathlib import Path
 from typing import Optional, Sequence
 
@@ -32,8 +33,16 @@ def _judge(change: str, scenario_dir, accept: Optional[str], deps: Deps):
     except (ValueError, OSError) as exc:
         raise Refused(f"REFUSED {exc}") from exc
     records = record.finals(approvals.evidence_path(change, deps.repo), scenario.id)
-    verdict = compare.compare(scenario.id, records, baseline.load(scenario.path), policy, current,
-                              scenario.limits, accept=accept, texts=texts)
+    verdict = compare.compare(
+        scenario.id,
+        records,
+        baseline.load(scenario.path),
+        policy,
+        current,
+        scenario.limits,
+        accept=accept,
+        texts=texts,
+    )
     return scenario, policy, current, verdict
 
 
