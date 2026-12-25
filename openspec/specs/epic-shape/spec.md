@@ -645,10 +645,10 @@ fail a shape with no kind.
 
 ### Requirement: A TINY PLAN gets one unscored pass
 A `TINY` PLAN SHALL get one unscored pass over the clarity-gate checklist in place of the EPIC
-readiness check, the scored run and the gap check; the pass SHALL judge what the readiness check
-judges. Its line in `evidence/clarity-gate.md` SHALL be
-`run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, which the roadmap reads as gated on `pass`.
-Where a text asks for a PLAN at 9/10 or more, a `TINY` PLAN whose pass passed SHALL meet it.
+readiness check, the scored run and the gap check, judging what that check judges. Its log line
+SHALL be `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, read by the roadmap as gated
+on `pass`; a later change check SHALL write `change check of unscored`. A passed pass SHALL meet any
+text that asks for 9/10.
 
 #### Scenario: A TINY PLAN whose items all hold
 - **WHEN** the planner finds all 14 items holding on a `TINY` PLAN and logs the line with `pass`

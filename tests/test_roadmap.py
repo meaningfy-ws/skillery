@@ -351,9 +351,11 @@ def test_position_planned_and_unread_gate_log(tmp_path):
         ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
         # a TINY PLAN gets one unscored pass over the checklist
         ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n", "unscored"),
+        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
+         "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n", "unscored"),
     ],
     ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check",
-         "tiny-unscored"],
+         "tiny-unscored", "tiny-change-check"],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)

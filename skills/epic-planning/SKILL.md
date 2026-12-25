@@ -71,7 +71,7 @@ never in a file (form: `epic-delivery`).
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see. At `TINY`, skip this
-   check: the pass of step 8 judges the same four.
+   check: the pass of step 8 judges the same.
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
    `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release

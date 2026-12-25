@@ -193,6 +193,13 @@ def test_pf1_reads_the_verdict_of_a_gap_check():
         assert bool(flags_of(status.pf1, spine)) is flagged
 
 
+def test_pf1_reads_the_unscored_pass_of_a_tiny_plan():
+    for verdict, flagged in (("14 of 14 items hold, pass", True), ("12 of 14 items hold, fail", False)):
+        run = Line("gate.md", 1, f"run 1, 2026-12-26, unscored: {verdict}")
+        spine = FakeSpine(**{"a": {"header": lines("a/proposal.md", "# EPIC: not gated"), "last_run": run}})
+        assert bool(flags_of(status.pf1, spine)) is flagged
+
+
 def test_pf2_flags_work_landed_in_an_open_folder():
     done = {"1.1": True, "1.2": True}
     spine = FakeSpine(**{

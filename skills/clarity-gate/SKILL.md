@@ -72,8 +72,8 @@ When the developer accepts the open gaps, the last line stays `fail` and `Accept
 goes below it; the roadmap then reads the PLAN as gated.
 
 **A `TINY` PLAN is not scored.** It gets one unscored pass over the checklist, inline, which also judges
-what the EPIC readiness check judges (`epic-planning`): the kind, the success measure and the demo. An
-item that does not hold is fixed and read again; all 14 and those three holding is a pass, and it
+what the EPIC readiness check judges (`epic-planning`, step 5). An item or a readiness point that
+does not hold is fixed and read again; all 14 and each of those points holding is a pass, and it
 stands wherever a text asks for 9/10. Its line: `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`;
 a later change check writes `change check of unscored` in place of the score.
 
