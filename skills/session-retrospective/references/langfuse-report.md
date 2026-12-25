@@ -207,24 +207,18 @@ Langfuse cannot tell whether work was good, so each page adds two counts, read a
 
 The Langfuse plugin is Langfuse's own
 ([Claude-Observability-Plugin](https://github.com/langfuse/Claude-Observability-Plugin)), so
-skillery cannot change its hook. Until the plugin tags versions itself, each machine does this by
-hand (task 1.6):
-
-1. Find the installed version: the folder name under
-   `~/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/`.
-2. Set `CC_LANGFUSE_TRACE_TAGS=skillery:<version>` in the `env` block of `~/.claude/settings.json`.
-   How the plugin reads the variable: the setup page, *Add your own tags*.
-3. After each skillery upgrade, bump the value by hand and restart the session.
+skillery cannot change its hook. Each machine sets `CC_LANGFUSE_TRACE_TAGS=skillery:<version>` once,
+in the `env` block of `~/.claude/settings.json` (the setup page, *Add your own tags*). From then on the
+`trace-tag` mod of `meaningfy-core` sets it to the installed version at each session start. It names
+a stale tag set elsewhere (a project's settings, the shell) and does not edit it.
 
 Filter any query above with
 `{"column":"tags","operator":"any of","value":["skillery:3.21.0"],"type":"arrayOptions"}` (use the
 version read). The page states the tag values it filtered on and lists sessions without a
 `skillery:` tag as "unattributed"; before a machine sets the variable, its traces are all
-unattributed and the page covers a date window that mixes versions. The plugin repository does
-not accept issues from outside contributors (the request was refused on 2026-11-22), so the ask
-for automatic version tags goes as a pull request when someone has the time; until then the manual
-tag stands. Stage pages (2 to 5) use the tag of the stage's release and are taken within seven
-days of it; the stage 6 page waits fourteen.
+unattributed and the page covers a date window that mixes versions. Traces from before `trace-tag`
+was installed carry a tag bumped by hand, which may name an older release. Stage pages (2 to 5) use
+the tag of the stage's release and are taken within seven days of it; the stage 6 page waits fourteen.
 
 ## Per-stage proxies
 

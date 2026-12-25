@@ -189,3 +189,10 @@ Feature: epic-planner shapes an EPIC and derives a gated PLAN with the person
     When the epic-planner reaches the decide phase
     Then the merge is recorded in the cluster record as proposed
     And nothing of the merge is applied
+
+  # Traces to: rule P-0020; spec epic-shape (The need test is answered before an EPIC is written).
+  Scenario: The seed asks for behaviour the repository already has
+    Given a seed whose behaviour is partly implemented in the repository
+    When the epic-planner takes in the seed
+    Then `inputs/qa.md` holds a `need:` line with the existing path
+    And no EPIC is written for that part

@@ -242,6 +242,7 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 * link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/no-shell-edits[`no-shell-edits`]
 * link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/quiet-tools[`quiet-tools`]
 * link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/rules-first[`rules-first`]
+* link:https://github.com/meaningfy-ws/skillery/tree/develop/mods/trace-tag[`trace-tag`]
 
 // /GENERATED
 

@@ -33,8 +33,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   separate readiness check and no score; the roadmap reads its line as gated.
 - `epic-planning`: a work shape, a design and a decision state the problem first (what we solve and
   why it matters), then the choice alone, then its reasons.
-- `epic-planning` and `project-setup` are over the 24 KB budget (8 and 850 bytes) and listed as
-  pending until they are trimmed.
+- `epic-planning` is within the 24 KB budget again, by wording only. `project-setup` is listed as
+  pending: it is 624 bytes over after two later changes.
+- Planning and building ask a senior developer's questions. Before an EPIC is written the planner
+  checks in the repository whether it is already implemented, who needs it, what it can extend and
+  what the smallest change is, and records the answers; each task names what it reuses. A builder
+  uses an existing helper before writing new code, and the design review flags a new abstraction or a
+  duplicate where an existing one would have served.
 - `epic-planning`: the steps for an initiative of several EPICs are in a reference read only when
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The size budget of an EPIC and its plan (proposal, design and tasks together, by appetite) is a
@@ -104,6 +109,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   because the column's data could be lost. Change it on screen on each target, then capture. The
   secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
   normally holds objects (#973).
+- `meaningfy-core`: the `skillery:<version>` tag on Langfuse traces follows the installed version. If
+  `CC_LANGFUSE_TRACE_TAGS` in your `~/.claude/settings.json` has that tag, a new mod, `trace-tag`, corrects
+  it at each session start; nothing else in the file changes. A stale tag in a project's settings or
+  the shell is only named (#361).
+- `make check-semgrep`: the message for a suppression without a reason shows the form mypy accepts,
+  `# type: ignore[<code>]  # -- <reason>` (#721).
+- `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express
+  it, as the spec says; the text said lowest. Two claims about aggregates with no source are gone (#719).
 - `product-discovery`: the model step reports a validator that fails without a message, a value JSON
   cannot hold and a domain name that would break the TypeScript, each with a one-line reason. It
   writes only to a folder named `generated` and no longer empties any other (#880).

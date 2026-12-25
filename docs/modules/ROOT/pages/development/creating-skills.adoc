@@ -113,7 +113,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`sk
 
 * `pending`: a skill that waits for its lean rewrite or its trim, with the checks it is exempt from
 (`budget`, `pointers`). It is temporary: a new or changed skill meets the standard on arrival and is
-not listed. Today it lists `epic-planning` and `project-setup`.
+not listed. Today it lists `project-setup`.
 * `+over_budget+`: the exceptions, each a skill over 24 KB for a reason recorded after its
 assessment. Exempt from the budget only.
 
