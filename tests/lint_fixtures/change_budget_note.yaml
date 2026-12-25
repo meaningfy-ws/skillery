@@ -1,0 +1,28 @@
+# C4 fixture pair (rule P-0018): proposal + design + tasks of an active change against the byte budget of its
+# appetite, a strong recommendation. The row is advisory: the finding is printed and never fails lint.
+# The asset is shrunk to 200 bytes so the fail tree is small.
+pass:
+  files:
+    skills/clarity-gate/assets/change-budgets.json: |
+      {"TINY": 200}
+    openspec/changes/small-one/proposal.md: |
+      ## Appetite
+
+      TINY.
+    openspec/changes/small-one/design.md: |
+      ### D-1 Short
+fail:
+  files:
+    skills/clarity-gate/assets/change-budgets.json: |
+      {"TINY": 200}
+    openspec/changes/big-one/proposal.md: |
+      ## Appetite
+
+      TINY.
+    openspec/changes/big-one/design.md: |
+      ### D-1 Long
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+      xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+  expect:
+    - {file: openspec/changes/big-one, message: "over the TINY budget of 200"}

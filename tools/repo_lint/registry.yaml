@@ -69,6 +69,12 @@ checks:
     function: tools.repo_lint.checks.plan_shape:change_budget
     requirement: C4
     level: blocking
+  - id: change_budget_note
+    function: tools.repo_lint.checks.plan_shape:change_budget_note
+    requirement: C4
+    level: advisory
+    owner: epic-planner
+    due: 2027-06-30
   - id: plan_lint
     function: tools.repo_lint.checks.plan_shape:plan_lint
     requirement: C4

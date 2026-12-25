@@ -97,7 +97,7 @@ This section is the single statement of a skill's shape; the method and the temp
 | Reference
 | every file under `references/`, any kind, at any depth
 | when a pointer says so
-| budget 24 KB of body plus references (advisory note)
+| body plus references at most 24 KB (failing)
 
 | Material
 | `assets/`, `templates/`, `scripts/`, any other folder
@@ -106,20 +106,20 @@ This section is the single statement of a skill's shape; the method and the temp
 |===
 
 A KB is 1,024 bytes: the budget is 24,576 bytes, the body target 6,144. The frontmatter is not
-counted. Less is the default. The budget is an orientation: `make lint` prints a note for a skill over
-it and does not fail.
+counted. Less is the default. The budget is a must, with minor exceptions: `make validate` fails a
+skill over budget (`+prose_budget+`) unless the list below names it.
 
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skill-budget.yaml[`skill-budget.yaml`], at the root, lists two kinds of entry:
 
-* `pending`: a skill that existed when this standard came in and waits for its lean rewrite, with
-the checks it is exempt from (`budget`, `pointers`). Every skill was rewritten by EPIC
-`lean-skills` (2026-11-16) and the key is gone; a new or changed skill is never listed: it meets
-the standard on arrival.
-* `+over_budget+`: a skill over 24 KB for a reason recorded after its assessment. It gets no budget
-note.
+* `pending`: a skill that waits for its lean rewrite or its trim, with the checks it is exempt from
+(`budget`, `pointers`). It is temporary: a new or changed skill meets the standard on arrival and is
+not listed. Today it holds `epic-planning` and `project-setup`, which grew past 24 KB on 2026-12-25
+while the budget was a note for a day.
+* `+over_budget+`: the exceptions, each a skill over 24 KB for a reason recorded after its
+assessment. Exempt from the budget only.
 
 The list cannot rot: `+prose_budget+` fails an entry for a skill that no longer needs it, a name that
-is not a skill, and a malformed file. Moving prose into material to meet the budget gains nothing;
+is not a skill, and a malformed file. Moving prose into material to pass the budget gains nothing;
 review and the assessment record catch it.
 
 ==== The shape of a body
