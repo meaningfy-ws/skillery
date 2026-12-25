@@ -24,3 +24,15 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     Given a new project with a scaffolded architecture page
     When the page is filled in
     Then its prompts ask for no purpose or out of scope fact that is already recorded
+
+  # Proved by: tests/test_head_to_tail_text.py::test_shaping_does_not_ask_what_is_already_answered
+  Scenario: shaping does not ask what is already answered
+    Given a question that a record or the person already answers
+    When the work is shaped
+    Then the answer is taken from there and the person is not asked to tell it again
+
+  # Proved by: tests/test_head_to_tail_text.py::test_a_recorded_no_go_is_cited
+  Scenario: a recorded no-go is cited
+    Given something left out of the work that is already recorded
+    When the work is shaped
+    Then the shape cites the record and does not write it again

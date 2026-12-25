@@ -9,6 +9,7 @@ INDEX_PAGE = "skills/architecture/references/architecture-index-page.md"
 PAGE_TEMPLATE = (
     "skills/project-setup/assets/templates/architecture/modules/architecture/pages/index.adoc"
 )
+SHAPING = "skills/epic-planning/SKILL.md"
 
 
 def _collapsed(path):
@@ -64,3 +65,17 @@ def test_a_scaffolded_architecture_page_asks_for_no_recorded_fact_again():
     ) in text
     assert "what this iteration delivers" not in text
     assert "capabilities deliberately left out" not in text
+
+
+def test_shaping_does_not_ask_what_is_already_answered():
+    text = _collapsed(SHAPING)
+
+    assert (
+        "Never ask what a seed, story file, record row or the person already answers: take it."
+    ) in text
+
+
+def test_a_recorded_no_go_is_cited():
+    text = _collapsed(SHAPING)
+
+    assert "one already recorded is cited by its file, not rewritten" in text
