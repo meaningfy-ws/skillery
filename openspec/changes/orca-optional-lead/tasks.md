@@ -19,11 +19,11 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [ ] 2.2 Refuse the cron form without its settings · D-3 · DEC-9 · small 20
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Test each missing setting and relative path. 2. Add the checks.
-  Keep: `--form orca` needs none. Done when: each case exits 2 with one stderr line.
-- [ ] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 35
+  Done when: each case exits 2 with one stderr line.
+- [ ] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 30
   Files: `skills/epic-delivery/references/roadmap-lead.md`, `tests/features/roadmap-lead.feature`
   Steps: 1. Move the scenarios of `features/orca-optional-lead.feature` there. 2. State D-6 once in
-  *A blocked EPIC*, for both cases.
+  *A blocked EPIC*.
   Keep: Orca's Needs-you item. Done when: `make lint` passes.
 - [ ] 2.4 Name Orca as one way, not the rule · DEC-6 · small 6
   Files: `skills/epic-planning/SKILL.md`, `skills/guardrails/assets/requirements.yaml`, `tests/test_plan_method_text.py`
@@ -33,14 +33,14 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 
 ## 3. Page
 
-- [ ] 3.1 Write the page on running the lead without Orca · D-5 · DEC-3 · DEC-7 · small 110
+- [ ] 3.1 Write the page for the lead without Orca · D-5 · DEC-3 · DEC-7 · small 110
   Files: `docs/modules/ROOT/pages/development/lead-without-orca.adoc`, `docs/modules/ROOT/nav.adoc`, `docs/modules/ROOT/pages/development/index.adoc`
   Steps: 1. Write set-up, a check of `gh`, `git push --dry-run` and the script under
   `env -i HOME="$HOME"`, and switching off. 2. Add the list and D-5's limits, Windows by hand, no
   failed-CI fixer, macOS untried, and releasing a dead claim. 3. Add the nav and index rows.
   Keep: no command that turns permissions off. Done when: `make build-docs` passes.
 - [ ] 3.2 Label the Orca pages optional · DEC-6 · small 6
-  Files: `orca-bot.adoc`, `orca-bot-guide.adoc`, `orca-bot-new-project.adoc`, in the folder of 3.1's page
+  Files: `docs/modules/ROOT/pages/development/orca-bot.adoc`, `docs/modules/ROOT/pages/development/orca-bot-guide.adoc`, `docs/modules/ROOT/pages/development/orca-bot-new-project.adoc`
   Steps: under each title add one sentence that links the new page.
   Done when: `make build-docs` passes.
 - [ ] 3.3 Update the README and the changelog · DEC-6 · small 6
