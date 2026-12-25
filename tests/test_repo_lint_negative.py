@@ -1519,18 +1519,21 @@ def _bad(line: int, path: str) -> str:
     return f's: line {line}: pointer to {path} is not "Read <file> when <situation>: it adds <what>."'
 
 
-def test_prose_budget_flags_an_unlisted_skill_over_budget(tmp_path):
+def test_a_skill_over_the_prose_budget_gets_a_note_and_no_error(tmp_path):
     _lean(tmp_path, "s", "b" * 100, {"r.md": "r" * 24477})
-    assert lint.prose_budget(tmp_path) == ["s: prose is 24577 bytes (body 100, references 24477); budget 24576"]
+    assert lint.prose_budget(tmp_path) == []
+    assert lint.skill_size_report(tmp_path) == [
+        "s: prose is 24577 bytes (body 100, references 24477); budget 24576"]
 
 
 def test_prose_budget_counts_every_reference_file_but_no_material(tmp_path):
     _lean(tmp_path, "s", "b" * 100, {"r.md": "r" * 24000, "deep/t.adoc": "t" * 476})
     (tmp_path / "skills" / "s" / "assets").mkdir()
     (tmp_path / "skills" / "s" / "assets" / "big.md").write_text("a" * 99999, encoding="utf-8")
-    assert lint.prose_budget(tmp_path) == []
+    assert lint.skill_size_report(tmp_path) == []
     (tmp_path / "skills" / "s" / "references" / "one-more.md").write_text("!", encoding="utf-8")
-    assert lint.prose_budget(tmp_path) == ["s: prose is 24577 bytes (body 100, references 24477); budget 24576"]
+    assert lint.skill_size_report(tmp_path) == [
+        "s: prose is 24577 bytes (body 100, references 24477); budget 24576"]
 
 
 def test_prose_budget_flags_a_stale_over_budget_exception(tmp_path):
@@ -1543,6 +1546,7 @@ def test_prose_budget_accepts_a_recorded_exception(tmp_path):
     _lean(tmp_path, "s", "b" * 30000)
     _budget_file(tmp_path, "over_budget:\n  s: needs the full table\n")
     assert lint.prose_budget(tmp_path) == []
+    assert not [n for n in lint.skill_size_report(tmp_path) if "prose is" in n]
 
 
 def test_prose_budget_flags_an_exception_with_an_empty_reason(tmp_path):
@@ -1593,11 +1597,12 @@ def test_a_malformed_budget_file_gives_one_error_and_silences_both_checks(tmp_pa
     assert lint.reference_pointers(tmp_path) == []
 
 
-def test_a_skill_pending_for_pointers_only_is_held_to_the_budget(tmp_path):
+def test_a_skill_pending_for_pointers_only_still_gets_the_budget_note(tmp_path):
     _lean(tmp_path, "s", "\n- `references/x.md`: topics\n", {"x.md": "r" * 24576})
     _budget_file(tmp_path, "pending:\n  s: [pointers]\n")
     body = len("\n- `references/x.md`: topics\n")
-    assert lint.prose_budget(tmp_path) == [
+    assert lint.prose_budget(tmp_path) == []
+    assert lint.skill_size_report(tmp_path) == [
         f"s: prose is {body + 24576} bytes (body {body}, references 24576); budget 24576"]
 
 

@@ -24,7 +24,7 @@ REQUIRED: dict[str, tuple[str, ...]] = {
     ),
     "skills/epic-delivery/assets/templates/handover.md": ("on <branch>:", "only what blocks the next stage"),
     "skills/meaningfy-git-workflow/SKILL.md": ("names openspec/changes/<id>",),
-    "skills/epic-planning/SKILL.md": (
+    "skills/epic-planning/references/initiative.md": (
         "spine files only",
         "a subagent cannot start another",
         "checks the plans together",

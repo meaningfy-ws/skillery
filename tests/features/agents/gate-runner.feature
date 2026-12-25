@@ -30,10 +30,10 @@ Feature: gate-runner scores a PLAN as the independent reader and reports the sco
     When the planner dispatches the gate-runner
     Then it returns "no PLAN, no gate" and scores nothing
 
-  Scenario: Gate run 2 is not the gate-runner's
-    Given the brief asks for a second run
+  Scenario: The gap check is not the gate-runner's
+    Given the brief asks whether the gaps of an earlier run are closed
     When the planner dispatches the gate-runner
-    Then it refuses, because run 2 is the planner's, inline
+    Then it refuses, because the gap check is the planner's, inline
 
   Scenario: The gate-runner has no tool to edit, to run a command or to start another agent
     When the planner dispatches the gate-runner on the PLAN

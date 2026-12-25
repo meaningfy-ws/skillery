@@ -23,8 +23,8 @@ shape), **PLAN ≡ `design.md` + `tasks.md`** (the pair the gate scores).
 Seed: "the lint should flag a skill over 24 KB". Intake reads the seed and `tools/repo_lint`. One
 round settles the counted files and the exception list; the answers become `DEC-1`, `DEC-2` and a
 `RISK-1` (old skills fail at once), and the round goes to `inputs/`. `proposal.md`: appetite `SMALL`,
-no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap fixed; run 2,
-9/10, logged in `evidence/clarity-gate.md`.
+no-go "no auto-trimming". The PLAN is derived, attacked and gated: run 1, 8/10, one gap; the gap check
+finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec build-tier flow)
 
@@ -62,13 +62,20 @@ never in a file (form: `epic-delivery`).
    **no-gos** (mandatory; one already recorded is cited by its file, not rewritten). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
-   shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and four writing rules. Keep
+   shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and five writing rules. Keep
    it at shaping altitude. The owner commits and pushes `proposal.md` and `inputs/` and
-   opens a draft pull request titled with `EPIC` (the planner commits nothing); the Orca bot merges it once the owner marks it ready.
+   opens a draft pull request titled with `EPIC` (the planner commits nothing). The PLAN joins it; the
+   Orca bot merges it once gated and marked ready by the owner. The owner merges a proposal whose PLAN
+   waits (step 5).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see.
+   **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
+   `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
+   `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
+   the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
+   line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
    decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,
@@ -95,20 +102,19 @@ never in a file (form: `epic-delivery`).
    inline. Find the input, state or order of events that breaks it, and the assumption that sinks it. Each counterexample becomes an error-matrix row, a `RISK-` entry or a PLAN fix.
    Run `make lint` before gate run 1.
 8. **Gate the PLAN** (full `clarity-gate`, ≥9/10; run 1 by the named agent `gate-runner` at LARGE and
-   above, inline at TINY to MEDIUM; run 2 always inline; when the developer asks for subagents, they
-   attack and run both gate runs at any appetite). Score the `design.md`+`tasks.md` pair; the
-   `.feature` scenarios are written before the gate, and nothing goes to implementation until it
-   passes. Below 9: list the gaps and **revise the PLAN**,
-   never patch code to dodge a gap. The gate runs at most twice, the second run reading only the gaps
-   the first listed. Still below 9: the gaps go to the developer as one question round, each with a
-   recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Each run adds
-   a line to `evidence/clarity-gate.md` (`run <n>, <date>, <score>/10, pass|fail`), accepted `DEC-`
-   ids below. Scenarios get no sign-off (R-0033).
+   above, inline at TINY to MEDIUM; the gap check always inline; when the developer asks for subagents,
+   they attack, score and check at any appetite). Score the `design.md`+`tasks.md`
+   pair; the `.feature` scenarios are written before the gate, and nothing goes to implementation
+   until it passes. Below 9: list the gaps and **revise the PLAN**,
+   never patch code to dodge a gap, then run one gap check. `clarity-gate`, *Scored once*, holds it, a
+   later revision of a gated PLAN, and the lines for `evidence/clarity-gate.md`.
+   Gaps still open go to the developer as one question round, each with a
+   recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Scenarios get no sign-off (R-0033).
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
-   in `live-conversation`'s question format: (1) the gate's gaps when below 9; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
+   in `live-conversation`'s question format: (1) the gate's gaps still open; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
    (4) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
-   Shaping end: commit, push, release the claim, open the draft PR (`branch-lifecycle.md`).
+   The owner commits and pushes; you release the claim (`branch-lifecycle.md`).
 
 The PLAN cuts its tasks into stages; delivery after the gate is `epic-delivery`'s.
 
@@ -121,39 +127,8 @@ questions; next: <phase>`, and never compact yourself.
 
 The navigator mod reads these phases from [`assets/workflows/epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
 
-### The shaping session: from an initiative to a backlog of EPICs
-
-The steps above shape **one** EPIC; an initiative becomes several in this order:
-
-1. **Architect** the initiative: use cases, drivers, decisions, C4 views (`architecture`).
-2. **Model** the new concepts at concept level (`conceptual-modelling`).
-3. **Validate** before slicing: the walkthrough and spikes (`architecture`), the model validation
-   when the model changed. A use case step with no home, or a driver with no decision, goes back to
-   step 1.
-4. **Sort each need by owner.** What any consumer of one of our libraries would need goes to that
-   library, as an issue or its own EPIC there; what only this product needs stays here. In doubt,
-   ask the developer with a recommendation (default: the library).
-5. **Slice** the architecture into EPICs, each one vertical slice that delivers or enables a use
-   case and fits one appetite. Shape each with the steps above; keep the evidence of step 3 in the
-   change that needs it.
-6. **Order** the EPICs: dependencies first (library work before the EPIC that needs it), then
-   value, in each EPIC's Rabbit-holes or Why. **EPICs depend on EPICs, never stages on stages.** Each
-   proposal names the EPIC it starts after, archived (`Starts after: <id> archived`), or `none`. No
-   task or stage names another EPIC's task or stage: split that part off as a later EPIC, or start
-   the whole EPIC after the other is archived. Two EPICs that only edit the same files both start;
-   the second to land rebases, and its proposal says so. Where the repository keeps
-   `openspec/roadmap.yaml`, record each EPIC and its `starts_after` there (`spec-stewardship`,
-   *The roadmap*).
-
-**Branch and checks.** The initiative's EPICs are shaped and planned on the initiative's branch
-(`meaningfy-git-workflow`), spine files only, in one session the owner compacts between EPICs, or each
-in a planner subagent. When planners run as subagents, the main session starts each LARGE PLAN's
-`plan-attacker` and `gate-runner`, because a subagent cannot start another. Before the PR, the lead
-checks the plans together for a file two EPICs edit (order named in `Starts after:`), a definition
-both create (one owns, one cites) and a skill whose summed edits pass its prose budget (both Risks
-name it); one log line `cross-check <date>: <n> clashes; fixed in <ids>`. Every change validates
-with the pinned OpenSpec, never a global one. The PR merges once every PLAN is gated and the check
-is logged.
+The steps shape **one** EPIC. Read `references/initiative.md` when the seeds need several: it adds the
+order, `Starts after:`, the shared branch and its checks.
 
 ## Rules
 
@@ -198,7 +173,7 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 | Does `tasks.md` cite its parent EPIC on its first line? | The schema rule fails | Add the parent id |
 | Does a task or stage name another EPIC's stage or task? | Stages wait on stages | Split it off, or set `Starts after:` |
 | Is every task within the size limits (step 6)? | A brief runs long | Split it before the gate |
-| Does `evidence/clarity-gate.md` log each run? | The PLAN is not gated | Run or record the gate (step 8) |
+| Does `evidence/clarity-gate.md` log each scoring and check? | The PLAN is not gated | Run or record the gate (step 8) |
 
 ## Boundary & Related Skills
 

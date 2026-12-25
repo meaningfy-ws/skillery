@@ -16,3 +16,5 @@ ____
 == Consequences
 
 Templates, assets and scripts are outside the budget. A skill that needs more records a justified exception. A body-only budget was rejected.
+
+Since 2026-12-25 the budget is an orientation, by the owner's decision: the lint notes a skill over it and does not fail.

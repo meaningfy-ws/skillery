@@ -116,7 +116,7 @@ The coordinator SHALL use a catalogue agent when one fits the task (DEC-7).
 ### Requirement: The role inventory states each role's model once
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for the
 roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged`, `checker`,
-`cold-reader`, `explorer`, `attack`, `gate-run-1`, `gate-run-2`, `spec-delta`,
+`cold-reader`, `explorer`, `attack`, `gate-run-1`, `gap-check`, `spec-delta`,
 `watch`, `proposal` and `sales`.
 
 #### Scenario: A role's model is looked up
@@ -126,7 +126,7 @@ roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged
 ### Requirement: The role inventory puts each role on a model size
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`, for those roles:
 planner, reviewer-merged, attack and gate-run-1 on the large model; lead,
-builder, fixer, reviewer-single, checker, cold-reader, gate-run-2, spec-delta,
+builder, fixer, reviewer-single, checker, cold-reader, gap-check, spec-delta,
 watch, proposal and sales on the mid model; explorer on the small model.
 
 #### Scenario: The team lead's model

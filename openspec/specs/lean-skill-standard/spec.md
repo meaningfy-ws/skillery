@@ -3,26 +3,25 @@
 ## Purpose
 Keep every skill to the minimum necessary: a small body read whenever the skill fires, reference
 prose opened only when a pointer says when and why, and material that costs no context. The budget
-(24 KB of body plus references, a 6 KB body target) is enforced by `make validate` with recorded
-exceptions in `skill-budget.yaml`; the standard itself is written once, in
+(24 KB of body plus references, a 6 KB body target) is an orientation: the catalogue check notes a
+skill over it and does not fail; the standard itself is written once, in
 `docs/modules/ROOT/pages/development/creating-skills.adoc` § *The lean standard*. Established by EPIC `lean-skills`
 (archived 2026-11-16).
 
 ## Requirements
-### Requirement: A skill's prose stays within the budget
-A skill's prose (its `SKILL.md` body and its reference files, example code included) SHALL stay
+### Requirement: The prose budget is an orientation
+A skill's prose (its `SKILL.md` body and its reference files, example code included) SHOULD stay
 within the budget of DEC-2. Files outside `SKILL.md` and `references/` SHALL NOT count; every
-file under `references/` counts, whatever its kind. A skill over the budget
-SHALL carry a recorded, justified exception, and the catalogue check SHALL fail for a skill over
-the budget without one.
+file under `references/` counts, whatever its kind. The catalogue check SHALL note a skill over the
+budget and SHALL NOT fail for it; a reason recorded in `skill-budget.yaml` silences the note.
 
 #### Scenario: A skill grows past the budget
 - **WHEN** a change brings a skill's prose over the budget and records no exception
-- **THEN** `make validate` fails and names the skill and its size
+- **THEN** `make validate` passes, with a note that names the skill and its size
 
 #### Scenario: A skill with a recorded exception
 - **WHEN** a skill is over the budget and records why it must be in `skill-budget.yaml`
-- **THEN** the check passes
+- **THEN** the check passes without a budget note
 
 #### Scenario: An exception that is no longer needed
 - **WHEN** a skill with a recorded exception is at or under the budget
@@ -41,7 +40,7 @@ malformed file. A missing file SHALL mean no skill is listed.
 
 #### Scenario: A skill pending for its pointers only grows past the budget
 - **WHEN** a skill exempt only from the pointer check goes over 24 KB of prose
-- **THEN** `make validate` fails on the budget
+- **THEN** `make validate` prints the budget note and does not fail on it
 
 #### Scenario: A catalogue with no list
 - **WHEN** the method checks run on a root holding only `skills/foo/SKILL.md`, within budget and

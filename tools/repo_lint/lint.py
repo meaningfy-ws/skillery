@@ -36,7 +36,7 @@ CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
 MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
 HIDE_KEY = "disable-model-invocation"
 # The lean standard (docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard):
-# body plus references at most 24 KB (failing), body target 6 KB (advisory).
+# body plus references 24 KB, body target 6 KB; both advisory.
 PROSE_BUDGET = 24576
 LEAN_BODY_TARGET = 6144
 SKILL_BUDGET_FILE = "skill-budget.yaml"
@@ -267,12 +267,16 @@ def procedure_preload(repo: Path) -> list[str]:
 
 
 def skill_size_report(repo: Path) -> list[str]:
-    """Advisory: SKILL.md bodies above the lean body target."""
+    """Advisory: SKILL.md bodies above the lean body target, and skills whose body plus references are
+    above PROSE_BUDGET without a reason in skill-budget.yaml."""
+    pending, over, _ = _skill_budget(repo)
     out: list[str] = []
-    for name in _skill_dirs(repo):
-        n = len(_body(_skill_md(repo, name)).encode())
-        if n > LEAN_BODY_TARGET:
-            out.append(f"{name}: SKILL.md body is {n} bytes (lean body target {LEAN_BODY_TARGET})")
+    for name, md in _skill_paths(repo).items():
+        body, refs = _prose_size(md)
+        if body > LEAN_BODY_TARGET:
+            out.append(f"{name}: SKILL.md body is {body} bytes (lean body target {LEAN_BODY_TARGET})")
+        if body + refs > PROSE_BUDGET and "budget" not in pending.get(name, []) and name not in over:
+            out.append(f"{name}: prose is {body + refs} bytes (body {body}, references {refs}); budget {PROSE_BUDGET}")
     return out
 
 
@@ -1104,8 +1108,8 @@ def _pointer_errors(repo: Path, skill: str) -> list[str]:
 
 
 def prose_budget(repo: Path) -> list[str]:
-    """D-3/D-4: body plus references within PROSE_BUDGET unless exempt in skill-budget.yaml; this
-    check owns every error about that file, so a stale or unknown entry cannot stay."""
+    """D-4: every error about skill-budget.yaml, so a stale or unknown entry cannot stay. A skill over
+    PROSE_BUDGET is no error: `skill_size_report` notes it."""
     pending, over, bad = _skill_budget(repo)
     if bad:
         return [f"{SKILL_BUDGET_FILE}: {bad}"]
@@ -1125,8 +1129,6 @@ def prose_budget(repo: Path) -> list[str]:
                  (total <= PROSE_BUDGET if c == "budget" else not _pointer_errors(repo, name))]
         if stale:
             out.append(f"{SKILL_BUDGET_FILE}: {name} passes {', '.join(stale)}; remove it from pending")
-        if total > PROSE_BUDGET and "budget" not in exempt and name not in over:
-            out.append(f"{name}: prose is {total} bytes (body {body}, references {refs}); budget {PROSE_BUDGET}")
     return out
 
 
