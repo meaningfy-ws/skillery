@@ -43,7 +43,7 @@ text with whitespace collapsed. An edit is an `Old` block, found exactly once in
 the `New` block that replaces it, line for line as quoted, the task's two-space indent aside; an empty
 `New` block removes the old lines.
 
-- [ ] 3.1 Discovery asks nothing already told or confirmed · D-8 · D-9 · B-1 · B-2 · D-16 · D-17 · INV-1 · small 5
+- [x] 3.1 Discovery asks nothing already told or confirmed · D-8 · D-9 · B-1 · B-2 · D-16 · D-17 · INV-1 · small 5
   Files: `skills/product-discovery/SKILL.md`, `FEATURE`, `TEXT`
   Steps: scenarios "a told topic is not asked in the round" and "a confirmed claim is not asked again
   before the fate question"; the tests assert both `New` blocks are in the skill and "with only what
@@ -73,7 +73,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Impact: none, prose.
   Keep: both promotion approvals (item 3), the showing of each row, the round's table, the description.
   Done when: the two tests fail before the edit and pass after; `make lint` and `make test` pass.
-- [ ] 3.2 The architecture page cites the purpose and the out of scope list · D-8 · D-9 · B-3 · B-4 · small 4
+- [x] 3.2 The architecture page cites the purpose and the out of scope list · D-8 · D-9 · B-3 · B-4 · small 4
   Files: `skills/architecture/references/architecture-index-page.md`, `FEATURE`, `TEXT`
   Steps: scenario "the architecture page does not write a recorded fact again"; the test asserts the
   first `New` block is in the page reference and "Out of scope as a short list" is not. Then the two
@@ -104,7 +104,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Impact: none, prose.
   Keep: items 3 to 11 and the status sentence of item 7.
   Done when: the test fails before the edit and passes after; `make lint` and `make test` pass.
-- [ ] 3.3 The scaffolded page prompts for the same · D-8 · D-9 · B-3 · B-4 · small 4
+- [x] 3.3 The scaffolded page prompts for the same · D-8 · D-9 · B-3 · B-4 · small 4
   Files: `skills/project-setup/assets/templates/architecture/modules/architecture/pages/index.adoc`,
   `FEATURE`, `TEXT`
   Steps: scenario "a scaffolded architecture page asks for no recorded fact again"; the test asserts
@@ -132,7 +132,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Impact: none, prose. No test, check script or other template reads the old text.
   Keep: every heading, table and include.
   Done when: the test fails before the edit and passes after; `make lint` and `make test` pass.
-- [ ] 3.4 Shaping asks and writes nothing already recorded · D-8 · D-9 · B-5 · B-7 · D-17 · INV-1 · small 3
+- [x] 3.4 Shaping asks and writes nothing already recorded · D-8 · D-9 · B-5 · B-7 · D-17 · INV-1 · small 3
   Files: `skills/epic-planning/SKILL.md`, `FEATURE`, `TEXT`
   Steps: scenarios "shaping does not ask what is already answered" and "a recorded no-go is cited";
   the tests assert "Never ask what a seed, story file, record row or the person already answers: take
@@ -158,7 +158,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Impact: none, prose.
   Keep: the round caps, the three interviews of step 2, the description.
   Done when: the two tests fail before the edit and pass after; `make lint` and `make test` pass.
-- [ ] 3.5 A waiting message of shaping says what comes next · D-8 · D-9 · B-6 · D-18 · small 2
+- [x] 3.5 A waiting message of shaping says what comes next · D-8 · D-9 · B-6 · D-18 · small 2
   Files: `skills/epic-planning/SKILL.md`, `FEATURE`, `TEXT`
   Steps: scenario "a waiting message of shaping says what comes next"; the test asserts the added
   sentence is in the skill. Then the edit.
@@ -174,7 +174,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Impact: none, prose.
   Keep: as 3.4.
   Done when: the test fails before the edit and passes after; `make lint` and `make test` pass.
-- [ ] 3.6 Make room in the architecture prose · D-8 · D-9 · B-8 · B-9 · B-10 · small 0
+- [x] 3.6 Make room in the architecture prose · D-8 · D-9 · B-8 · B-9 · B-10 · small 0
   Files: `skills/architecture/SKILL.md`, `skills/architecture/references/business-requirements-to-architecture.md`
   Steps: split from 3.7 and 3.8, which would otherwise pass 3 files. No new test: deletions of text
   stated twice, held by the existing tests and lint. The three edits remove two sentences of
@@ -211,7 +211,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Keep: every other sentence.
   Done when: `wc -c` gives 8894 for `SKILL.md` and 2406 for the reference; `make lint` and `make test`
   pass.
-- [ ] 3.7 Every module and HTTP server gets its row · D-8 · D-9 · B-8 · B-9 · B-10 · DEC-4 · INV-3 · D-23 · small 4
+- [x] 3.7 Every module and HTTP server gets its row · D-8 · D-9 · B-8 · B-9 · B-10 · DEC-4 · INV-3 · D-23 · small 4
   Files: `skills/architecture/references/architecture-index-page.md`, `FEATURE`, `TEXT`
   Steps: scenario "every module and HTTP server has a row, an empty package and the start command
   included"; the test asserts the `**Rows.**` paragraph is in the page reference. Then the edit.
@@ -232,7 +232,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   and `derive_importlinter.py` are unchanged.
   Done when: the test fails before the edit and passes after; `make lint` (the architecture prose
   budget, 24576 bytes) and `make test` pass.
-- [ ] 3.8 A change that adds a module or a server meets the row rule · D-8 · D-9 · B-8 · B-9 · B-10 · INV-3 · small 1
+- [x] 3.8 A change that adds a module or a server meets the row rule · D-8 · D-9 · B-8 · B-9 · B-10 · INV-3 · small 1
   Files: `skills/architecture/SKILL.md`, `FEATURE`, `TEXT`
   Steps: scenario "the records rule points to the rows a change plans"; the test asserts the added
   sentence is in the `**Records.**` paragraph. Then the edit.
@@ -248,7 +248,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Keep: the `**Records.**` paragraph stays one line; `SKILL.md` at most 9063 bytes.
   Done when: the test fails before the edit and passes after; `wc -c` gives 8996 for `SKILL.md`;
   `make lint` (the architecture prose budget, 24576 bytes) and `make test` pass.
-- [ ] 3.9 CHANGELOG lines for the fixes · D-9 · small 6
+- [x] 3.9 CHANGELOG lines for the fixes · D-9 · small 6
   Files: `CHANGELOG.md`
   Steps: under `## [Unreleased]`, in its `### Fixed` list (create it if absent), one line each for 3.1,
   3.2, 3.3, 3.4 and 3.5, and one for 3.7 with 3.8: the skill and what a person now sees. No test: no
@@ -277,15 +277,15 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
 - [x] 2.1
 - [x] 2.2
 - [x] 2.3
-- [ ] 3.1
-- [ ] 3.2
-- [ ] 3.3
-- [ ] 3.4
-- [ ] 3.5
-- [ ] 3.6
-- [ ] 3.7
-- [ ] 3.8
-- [ ] 3.9
+- [x] 3.1
+- [x] 3.2
+- [x] 3.3
+- [x] 3.4
+- [x] 3.5
+- [x] 3.6
+- [x] 3.7
+- [x] 3.8
+- [x] 3.9
 - [ ] 4.1
 - [ ] 4.2
 
