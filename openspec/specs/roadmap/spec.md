@@ -90,7 +90,7 @@ without `proposal.md` SHALL not count (design D-2).
 
 ### Requirement: A next command prints what may start
 `python -m tools.roadmap next [--json] [--repo PATH]` SHALL print one line per startable item,
-`<id> <stage> <task> <kind>`, in group order and then yaml order. It SHALL write
+`<id> <stage> <task> <kind>`, `next` and `close` items before `ready` ones, each part in group order and then yaml order. It SHALL write
 nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, D-3, INV-1).
 
 #### Scenario: A ready EPIC

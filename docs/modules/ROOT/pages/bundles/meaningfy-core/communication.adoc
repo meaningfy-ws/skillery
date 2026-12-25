@@ -59,15 +59,15 @@ lifts an explainer and weakens a contract. That is why the genre is named first 
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]
 | message structure for decisions: governing thought, SCQA, the pyramid
-| `meaningfy-consulting`
+| `meaningfy-core`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/proposal-writing/SKILL.md[`proposal-writing`]
 | the proposal and SoW skeleton, with the scope boundary
 | `meaningfy-sales`
 |===
 
-Install `meaningfy-core` for the voice and the craft; add `meaningfy-consulting` for decisions and
-`meaningfy-sales` for offers.
+Install `meaningfy-core` for the voice, the craft and decision messages; add `meaningfy-consulting`
+for coaching and the Decision Package, and `meaningfy-sales` for offers.
 
 == Inside the voice
 
@@ -169,7 +169,7 @@ still bring the *quotation's own structure* from an accepted example.
 
 | *The quotation skeleton* (section order, exclusions wording, hours table with rate, VAT and total, validity, payment, change control)
 | *not covered*
-| a planned offer skill; it needs an accepted quotation as its source (`add-commercial-chain` in xref:future-features.adoc[`future-features.md`])
+| a planned offer skill; it needs an accepted quotation as its source (the `add-commercial-chain` change)
 
 | *LinkedIn, blog, offer and internal-message voice*
 | *not covered*

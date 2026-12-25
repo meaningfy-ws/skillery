@@ -1,4 +1,4 @@
-.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project platform-roundtrip
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -87,13 +87,22 @@ prototype-static:
 prototype-e2e:
 	. .venv/bin/activate && python -m pytest tests/prototype/browser_gate.py -q
 
+# platform-roundtrip = capture, load into an empty instance and compare, per platform, on disposable
+# containers. Needs Docker and PLATFORM_SECRET (any throwaway value); run by hand before a stage PR that
+# touches an adapter, no CI lane. The instances are removed after the run, also a failed one.
+PLATFORM_COMPOSE = docker compose -f tests/platform/compose.yaml
+
+platform-roundtrip:
+	$(PLATFORM_COMPOSE) down -v
+	$(PLATFORM_COMPOSE) up -d --wait && . .venv/bin/activate && PLATFORM_COMPOSE="$(PLATFORM_COMPOSE)" python tests/platform/roundtrip.py; status=$$?; $(PLATFORM_COMPOSE) down -v; exit $$status
+
 # mods = the mods' tests, in lib/ and beside it, under Node and their type check (navigator DD-24)
 mods:
 	node --test --experimental-strip-types 'mods/*/lib/*.test.ts' 'mods/*/*.test.ts'
 	node --test 'mods/*/*.test.mjs'
 	for m in mods/*/; do if [ -f $$m/tsconfig.json ]; then sh tools/mod_types.sh $${m%/} || exit 1; fi; done
 
-# skill-inventory = regenerate the catalogue map docs/modules/ROOT/pages/skill-inventory.adoc (skills and agents by
+# skill-inventory = regenerate the catalogue map architecture/modules/architecture/pages/catalogue-map.adoc (skills and agents by
 # bundle and by facet, bundle requirements, relations), derived from each SKILL.md, each agent,
 # bundles.yaml and facets.yaml. Freshness enforced by tests/test_skill_inventory.py (`make test`).
 skill-inventory:

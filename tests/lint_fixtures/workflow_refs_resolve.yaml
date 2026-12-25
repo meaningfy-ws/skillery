@@ -20,10 +20,10 @@ pass:
       owner: {name: Meaningfy, email: info@meaningfy.ws}
       description: Catalogue
       bundles:
-        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
-        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
-        - {name: b-req, description: Required, skills: [r], agents: []}
-        - {name: b-two, description: Two, skills: [t], agents: []}
+        - {name: meaningfy-core, description: Core, audience: all,skills: [c], agents: []}
+        - {name: b-own, description: Own, audience: all,skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, audience: all,skills: [r], agents: []}
+        - {name: b-two, description: Two, audience: all, skills: [t], agents: []}
     skills/c/SKILL.md: "x"
     skills/r/SKILL.md: "x"
     openspec/changes/my-change/proposal.md: "x"
@@ -64,11 +64,11 @@ fail:
       owner: {name: Meaningfy, email: info@meaningfy.ws}
       description: Catalogue
       bundles:
-        - {name: meaningfy-core, description: Core, skills: [c], agents: []}
-        - {name: b-own, description: Own, skills: [s], agents: [], requires: [b-req]}
-        - {name: b-req, description: Required, skills: [req-s], agents: [], requires: [b-deep]}
-        - {name: b-deep, description: Deep, skills: [deep-s], agents: []}
-        - {name: b-other, description: Other, skills: [other-s, t], agents: []}
+        - {name: meaningfy-core, description: Core, audience: all,skills: [c], agents: []}
+        - {name: b-own, description: Own, audience: all,skills: [s], agents: [], requires: [b-req]}
+        - {name: b-req, description: Required, audience: all,skills: [req-s], agents: [], requires: [b-deep]}
+        - {name: b-deep, description: Deep, audience: all, skills: [deep-s], agents: []}
+        - {name: b-other, description: Other, audience: all, skills: [other-s, t], agents: []}
     skills/other-s/SKILL.md: "x"
     skills/other-s/references/r.md: "x"
     skills/deep-s/SKILL.md: "x"

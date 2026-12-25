@@ -10,6 +10,10 @@ Set the window once: `FROM` and `TO` are UTC timestamps, `TO` exclusive (the bas
 a user turn, and count calls and spans by distinct `tool_id` where the transcripts are the check
 (Langfuse holds about a third fewer events).
 
+What a trace carries, its known limits and the tag variable are in the skillery repository's
+`docs/modules/ROOT/pages/environment/langfuse-setup.adoc` (*What a trace carries*, *Known limits*,
+*Add your own tags*); this page holds the report's own queries.
+
 ## Pinned fields
 
 Every query depends on these names. Check them first; a missing one marks the page **not
@@ -209,7 +213,7 @@ hand (task 1.6):
 1. Find the installed version: the folder name under
    `~/.claude/plugins/cache/meaningfy-skillery/meaningfy-core/`.
 2. Set `CC_LANGFUSE_TRACE_TAGS=skillery:<version>` in the `env` block of `~/.claude/settings.json`.
-   The plugin reads it from the environment Claude Code runs in; a SessionStart hook cannot set it.
+   How the plugin reads the variable: the setup page, *Add your own tags*.
 3. After each skillery upgrade, bump the value by hand and restart the session.
 
 Filter any query above with

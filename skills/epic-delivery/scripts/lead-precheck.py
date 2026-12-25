@@ -6,8 +6,10 @@ Usage: lead-precheck.py --repo <abs> --claim-script <path> [--base develop] [--m
 
 Prints one line and exits 0: `<id> plan <pr> plan` for an eligible plan PR, else `<id> <stage> <task>
 <kind>` from the roadmap's `next` (the base's `tools.roadmap`, else the installed `skillery_roadmap`,
-else `--roadmap-cmd`, to which `next --json` is appended). Exit 1 prints nothing to start (a red base, the daily cap,
-no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
+else `--roadmap-cmd`, to which `next --json` is appended): started EPICs first, the last merged stage's before
+the others. With no item left, `<id> blocked <reason>[,<reason>] blocked` for an EPIC held back until a person
+acts, once a day per EPIC (`--peek` prints it only when it is the last line logged today). Exit 1 prints nothing to start (a red base, the daily
+cap, no item left) and, when EPICs were held back, names on stderr each one, `<id> live: <reason>[, <reason>]`; exit 2 is a failure of git, gh, the archive, `next` or the claim script, one stderr line.
 It never writes to the repository: it reads, and appends the printed line to the attempts log (not
 with `--peek`). The session claims. Standard library plus PyYAML (the roadmap's own).
 """
@@ -75,15 +77,15 @@ def base_is_red(repo: Path, base: str) -> bool:
     return any(r.get("conclusion") in ("failure", "timed_out") for r in runs)
 
 
-def attempts_today(log: Path, repo: Path, today: str) -> int:
-    """D-4 step 2: this repo's lines of the UTC day."""
+def attempts_today(log: Path, repo: Path, today: str) -> list[str]:
+    """D-4 step 2: the lines printed for this repo in the UTC day, oldest first."""
     try:
         lines = log.read_text(encoding="utf-8").splitlines()
     except FileNotFoundError:
-        return 0
+        return []
     except OSError as exc:
         raise Failure(f"attempts log unreadable: {exc}") from exc
-    return sum(1 for ln in lines if ln.startswith(today) and f" {repo} " in ln)
+    return [ln.split(f" {repo} ", 1)[1] for ln in lines if ln.startswith(today) and f" {repo} " in ln]
 
 
 def append_attempt(log: Path, repo: Path, line: str) -> None:
@@ -309,8 +311,31 @@ def _waits_on_owner(why: set[str]) -> bool:
     return "open" in why and why <= {"open", "delivering"}
 
 
-def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -> str | None:
-    """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held back."""
+def _needs_a_person(why: set[str]) -> bool:
+    """An open question or uncommitted work, with no live session on it: no later run clears that (#708)."""
+    return bool(why & {"open", "dirty"}) and "claim" not in why
+
+
+def blocked_item(stuck: dict[str, set[str]], printed: list[str], peek: bool) -> str | None:
+    """The first EPIC of `stuck` not yet printed as blocked today; a peek, run by the session that
+    a printed line started, only repeats that line's EPIC, so nobody is told twice."""
+    told = [ln.split(" ", 1)[0] for ln in (printed[-1:] if peek else printed) if ln.endswith(" blocked")]
+    id_ = next((i for i in stuck if (i in told) == peek), None)
+    return f"{id_} blocked {','.join(sorted(stuck[id_]))} blocked" if id_ else None
+
+
+def finish_first(repo: Path, base: str, items: list[dict]) -> list[dict]:
+    """Started EPICs before `ready` ones, the EPIC whose hand-over was merged last first (P-0015, #747)."""
+    names = run(["git", "log", "-m", "--first-parent", "--name-only", "--format=", f"origin/{base}", "--",
+                 "openspec/changes/*/handover.md"], repo).splitlines()
+    newest = list(dict.fromkeys(Path(n).parent.name for n in names if n))
+    rank = {id_: n for n, id_ in enumerate(newest)}
+    return sorted(items, key=lambda i: (1, 0) if i["kind"] == "ready" else (0, rank.get(i["id"], len(rank))))
+
+
+def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, stuck=None) -> str | None:
+    """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held
+    back, and `stuck` (a dict) the reasons of each one that only a person can free."""
     prs = run_json(["gh", "pr", "list", "--state", "open", "--limit", "200", "--json",
                     "number,body,headRefName,isDraft,isCrossRepository"], repo)
     with tempfile.TemporaryDirectory() as tmp:
@@ -329,7 +354,7 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -
             if live.get(id_, set()) - {"pr"} or others:
                 continue
             return f"{id_} plan {pr['number']} plan"
-        for item in result.get("startable", []):
+        for item in finish_first(repo, base, result.get("startable", [])):
             why = live.get(item["id"], set())
             if why and not (item["kind"] in ("next", "close") and why == {"delivering"}):
                 if blocked is not None:
@@ -341,6 +366,9 @@ def choose(repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None) -
                     blocked.append(f"{item['id']} held: live cap {max_live} full: {held_by}")
                 continue
             return f"{item['id']} {item['stage']} {item['task']} {item['kind']}"
+    if stuck is not None:  # a delivering EPIC whose Next names no task has no item, and stalls the same
+        ids = [i["id"] for i in result.get("startable", [])] + result.get("delivering", [])
+        stuck.update({i: live[i] for i in ids if _needs_a_person(live.get(i, set()))})
     return None
 
 
@@ -364,13 +392,18 @@ def main(argv=None) -> int:
             print("base head is red")
             return 1
         today = datetime.now(timezone.utc).strftime("%Y-%m-%d")
-        if attempts_today(log, repo, today) >= args.max_per_day:
-            return 1
+        printed = attempts_today(log, repo, today)
+        capped = sum(not ln.endswith(" blocked") for ln in printed) >= args.max_per_day  # a blocked line starts no work
         blocked: list[str] = []
-        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked)
+        stuck: dict[str, set[str]] = {}
+        line = choose(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked, stuck)
         if line is None:
-            for entry in blocked:  # stdout stays empty; stderr tells a stall from nothing to do
+            for entry in blocked:  # stderr tells a stall from nothing to do
                 print(entry, file=sys.stderr)
+            line = blocked_item(stuck, printed, args.peek)
+        elif capped:
+            return 1
+        if line is None:
             return 1
         if not args.peek:  # an attempt counts toward the cap before anything is printed
             append_attempt(log, repo, line)

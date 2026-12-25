@@ -157,3 +157,39 @@ def test_inv1_no_skill_states_a_package_fact():
     errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
               for e in package_fact_errors(p.read_text(encoding="utf-8"))]
     assert not errors, "\n".join(errors)
+
+
+# --- the source of a price (issue #862) -----------------------------------------------------------
+
+PRICE = re.compile(r"\bpric(?:e|es|ed|ing)\b", re.IGNORECASE)
+
+
+def unsourced_price_errors(text: str) -> list[str]:
+    """The sentences and list items that speak of a price without naming both its sources."""
+    parts = re.split(r"\n\s*\n|\n\s*(?:[-*]|\d+\.)\s|(?<=[.!?])\s", text)
+    flat = (" ".join(part.split()) for part in parts)
+    return [s for s in flat if PRICE.search(s) and not ("package document" in s and "owner" in s)]
+
+
+def test_unsourced_price_is_caught():
+    assert unsourced_price_errors("the PERT total + contingency is the\n   fixed-frame price.")
+    assert unsourced_price_errors("A price comes from the package document or the owner.") == []
+
+
+def test_estimation_never_sets_a_price():
+    files = sorted((SKILLS / "estimation").rglob("*.md"))
+    assert files, "no files scanned"
+    errors = [f"{p.relative_to(REPO)}: {e}" for p in files
+              for e in unsourced_price_errors(p.read_text(encoding="utf-8"))]
+    assert not errors, "\n".join(errors)
+
+
+def test_no_skill_bases_a_price_on_effort():
+    errors = [f"{p.relative_to(REPO)}: {m.group(0)}" for p in _skill_files()
+              for m in re.finditer(r"effort-based|estimate and price", p.read_text(encoding="utf-8"), re.IGNORECASE)]
+    assert not errors, "\n".join(errors)
+
+
+def test_proposal_writer_sends_pricing_strategy_to_the_coach():
+    description = (REPO / "agents/proposal-writer.md").read_text(encoding="utf-8").split("\ntype:")[0]
+    assert "Not for pricing strategy alone (semantic-consulting-coach)" in " ".join(description.split())

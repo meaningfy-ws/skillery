@@ -530,16 +530,23 @@ def _dep_skills(repo: Path, d: dict, who: str, owners: dict[str, str]) -> list[s
     return out
 
 
-FUTURE_FEATURES = f"{_PAGES_DIR}/future-features.adoc"
+ROADMAP = "openspec/roadmap.yaml"
+
+
+def _roadmap_ids(path: Path) -> set[str]:
+    """The ids of the roadmap's EPICs and issues; `make roadmap` owns the file's shape."""
+    doc = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
+    entries = [e for i in doc.get("initiatives") or [] for e in i.get("epics") or []]
+    return {e.get("id") for e in entries + (doc.get("issues") or [])}
 
 
 def use_case_changes_registered(repo: Path) -> list[str]:
-    """A partial or missing use case names a change that the future-features page lists
-    (rebundle-by-activity D-12). Silent without architecture/use-cases/ or without the register."""
-    register = repo / FUTURE_FEATURES
-    if not register.exists():
+    """A partial or missing use case names a change that the roadmap lists
+    (architecture-as-docs DEC-4). Silent without architecture/use-cases/ or without the roadmap."""
+    roadmap = repo / ROADMAP
+    if not roadmap.exists():
         return []
-    text = register.read_text(encoding="utf-8")
+    listed = _roadmap_ids(roadmap)
     out: list[str] = []
     for folder in _use_case_folders(repo):
         fm = _use_case_facts(folder) or {}
@@ -548,9 +555,9 @@ def use_case_changes_registered(repo: Path) -> list[str]:
             continue
         rel = f"{USE_CASES_DIR}/{folder.name}/catalogue.yaml"
         if not change:
-            out.append(f"{rel}: status '{status}' needs a change listed in {FUTURE_FEATURES}")
-        elif not re.search(rf"(?<![\w-]){re.escape(change)}(?![\w-])", text):
-            out.append(f"{rel}: change '{change}' is not in {FUTURE_FEATURES}")
+            out.append(f"{rel}: status '{status}' needs a change listed in {ROADMAP}")
+        elif change not in listed:
+            out.append(f"{rel}: change '{change}' is not in {ROADMAP}")
     return out
 
 

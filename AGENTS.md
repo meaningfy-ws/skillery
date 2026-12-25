@@ -29,7 +29,7 @@ The method is [`docs/development/README.md`](docs/modules/ROOT/pages/development
 ## Maintain
 
 - **Skill** ([how](docs/modules/ROOT/pages/development/creating-skills.adoc)): after add, rename, re-bundle, re-describe or facet change run
-  `make skill-inventory` ([map](docs/modules/ROOT/pages/skill-inventory.adoc)); declare the six [`facets.yaml`](facets.yaml) facets; keep a `## Boundary & Related Skills` body section.
+  `make skill-inventory` ([map](architecture/modules/architecture/pages/catalogue-map.adoc)); declare the six [`facets.yaml`](facets.yaml) facets; keep a `## Boundary & Related Skills` body section.
 - **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
 - **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/modules/ROOT/pages/development/hooks.adoc)).
 - **Versioning:** [`VERSION`](VERSION) is the one source.

@@ -4,7 +4,7 @@
 
 The delivery / developer role: product discovery, the spine build loop (epic-planning, epic-delivery, portfolio review, session retrospective, spec-stewardship, clarity-gate, BDD, code review, stage check), clean layered Python (cosmic-python, design by contract), test-suite care and UI testing, repo scaffolding and assurance tiers (project-setup, assurance-profile), CD/deploy (ci-cd-delivery), and the release lifecycle (meaningfy-release).
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
 
@@ -222,7 +222,7 @@ In a Claude Code session, type the sentence with your own facts.
 
 | Say what a product must do
 | `Our clerks lose track of requests; show me.`
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] asks, reads back, waits for your go, then builds screens on example data.
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] asks one round of questions, reads it back, waits for your go, then shows screens on example data one at a time, as xref:#prototype-medium[static pages or React].
 
 | Shape an EPIC
 | to the planner: `the lint should flag a skill over 24 KB`
@@ -249,6 +249,40 @@ In a Claude Code session, type the sentence with your own facts.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`] sets the release job that pushes an image and the deploy request in `infrastructure-stacks`.
 |===
 
+To build an application on Appsmith, NocoDB and n8n, follow xref:bundles/meaningfy-building/low-code.adoc[build a low-code application].
+
+[#prototype-medium]
+== Prototype screens: static pages or React
+
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`] can show the screens in two media. When the project has no `prototype/` folder yet, it asks which one in its round of questions, before the first screen, and recommends static pages.
+
+|===
+| | Static pages | React
+
+| Choose it
+| to see and change screens quickly
+| when the screens must run against a real backend, or the code is to be kept
+
+| To see the first screen
+| open `prototype/index.html` in a browser; no package, build step or server
+| packages are installed and a development server is started first
+|===
+
+In both, the rows on a screen come from the model's example instances, never from typed text. For a static page, a script writes them to `prototype/data.js`, using LinkML from the project's `uv` environment. After a change, reload the page.
+
+*The browser test of a static prototype.* After you have seen the first screen, the agent says what it will install, then installs it once: the test's packages and Chromium. The test needs Node 22.13 or later. It runs after the first screen and after every change, and a screen is ready only when it passes. If Node or the install is missing, you can still view the page, but the agent reports the screen as untested and nothing is promoted.
+
+`prototype/` holds one medium. To change it, the agent asks you first, commits the old prototype and rebuilds the approved screens. A seed names the medium used.
+
+Static pages are new, and `product-discovery` is experimental. Known limits:
+
+* The test can miss a value typed into the page outside a data row, and it misses any screen that was given no test.
+* The check for typed rows empties lists of data only, and Windows line endings in `data.js` may break it.
+* A static page can be mistaken for a working product. It has no backend.
+* The skill does not say to delete the old `prototype/` before a change of medium copies in the new one. Ask the agent to delete it once it is committed.
+* In the last trial, on one small example with an agent playing the user, the work ran from the first message to a built application, but the trial did not pass: questions came again, and xref:bundles/meaningfy-building/architecture-records.adoc[architecture records] were missing. No business user has tried it yet.
+* The agent may repeat a question: about something you already told it, a point you confirmed, or a choice you accepted with a screen. If nothing in it is new, say that it is settled and repeat your answer, because the agent may have no record of it.
+
 // GENERATED:bundle:reference
 
 == Skills
@@ -259,11 +293,15 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 | Skill | What it does | Typed only
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/product-discovery/SKILL.md[`product-discovery`]
-| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data and leaves a seed.
+| Use when a business user wants to say what a product or feature must do and see it as screens before an EPIC is shaped ("brainstorm the product", "sketch the screens", "show it to me"); it talks it through, builds a clickable prototype on model data, static or React, and leaves a seed.
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/development-style/SKILL.md[`development-style`]
 | Use to choose a repository's development style at setup (engineered, prototype-first, low-code) or at its promotion gate: "can we build from this prototype?", "promote it", "record the fate decision".
+| —
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/platform-realisation/SKILL.md[`platform-realisation`]
+| Use to set up, build or operate Appsmith, NocoDB or n8n with their state kept in git: "capture my page edits", "load it to live", "recreate the instances", an n8n workflow prototype.
 | —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]

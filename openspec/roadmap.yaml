@@ -31,6 +31,15 @@ issues:
   - id: epic-delivery-docs-review-set
     title: "`epic-delivery` docs stage: say that the code review set is skipped."
     group: tickets
+  # What is left of two archived EPICs that UC-W6 and UC-W16 still wait for.
+  - id: add-devops-bundle
+    title: "DevOps (UC-W6): the unattended runtime and its allow-listed operations, in `infrastructure-stacks`; needs the owner's hand-runs IT-1..IT-4."
+    group: deferred-issues
+    initiative: catalogue-features
+  - id: named-workers-and-legal
+    title: "Legal documents (UC-W16): Odoo access, and the live trial in the contract repository (`meaningfy-ws/legal-agreements`)."
+    group: deferred-issues
+    initiative: catalogue-features
 # Open work only. An archived EPIC leaves the file once no open proposal names it in
 # `Starts after:`; the page's archive log lists the archived EPICs from their folders.
 initiatives:
@@ -120,24 +129,79 @@ initiatives:
       - id: roadmap-dates
         summary: "One HTML roadmap page with the Mermaid views, its Gantt sized by appetite and stages, not dates (absorbs roadmap-projection, 2026-12-17)."
         starts_after: []
+      - id: delivery-telemetry
+        summary: "Where an EPIC's time goes per stage and role: one more table in the session report, from the local digest."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal
     notes:
-      - "2026-12-23 (owner): three development styles (`engineered`, `prototype-first`, `low-code`), chosen per project, as paths through two layers (discovery, then engineered or platform realisation), as an initiative; the frame EPIC `development-styles` is shaped first. The three rows after it have no change folder and are not shaped."
+      - "2026-12-23 (owner): three development styles (`engineered`, `prototype-first`, `low-code`), chosen per project, as paths through two layers (discovery, then engineered or platform realisation), as an initiative; the frame EPIC `development-styles` is shaped first."
     epics:
       - id: development-styles
         summary: "A development style per project (engineered, prototype-first, low-code) in a new small skill: the phases and their owners, the three questions at setup, the promotion gate."
         starts_after: []
+      - id: one-session-discovery
+        summary: "Discovery as one session with one question round for story, use cases and model; screens still shown and corrected one by one, with the same records and checks."
+        starts_after: []
       - id: prototype-first-workflow
-        summary: "From a narrative to draft requirements and a LinkML model behind the scenes, then the React prototype on a typed port with a mock and a live adapter. Prototyping a workflow (a process to automate) has no owning skill yet. Not shaped."
-        starts_after: [development-styles]
+        summary: "Discovery drafts use cases, architecture drivers and a LinkML model from the user's narrative, each model element quoting the user."
+        starts_after: [one-session-discovery]
       - id: static-page-medium
-        summary: "Static pages with JavaScript as a second prototype medium; not shaped."
+        summary: "Static pages with JavaScript as a second prototype medium, opened from disk on the model's example instances."
         starts_after: [development-styles]
-      - id: low-code-style
-        summary: "The low-code style's setup, tools, maintenance practice and hardening, with the model's instances as demo data; not shaped."
-        starts_after: [development-styles]
+      - id: low-code-realisation
+        summary: "Setup, build and operation on Appsmith, NocoDB and n8n: the latest platform state in git, safe loading, status and next step, a first-use page and a measured trial."
+        starts_after: []
+      - id: head-to-tail-flow
+        summary: "One measured walk from a story to a built product, then fixes for the breaks it records: what carries over at a promotion, and architecture records current after each change. Planned."
+        starts_after: [prototype-first-workflow, low-code-realisation]
+  - id: catalogue-features
+    title: Features the catalogue will add
+    group: deferred-epics
+    notes:
+      - "A feature becomes a change in `openspec/changes/` only when its material is in hand; an empty bundle is never created to reserve a place."
+      - "Parked questions of the v2 work, each to become a row here when answered: HQ-02.2, HQ-02.3, HQ-02.4, HQ-02.5, HQ-04.1, HQ-08.1 and HQ-00.1, in `openspec/changes/archive/2026-10-26-rebundle-by-activity/inputs/hard-questions-v2.md`."
+    epics:
+      - id: add-commercial-chain
+        summary: "Commercial chain (UC-W8 company-style PDF, UC-W9 to UC-W12): `qualifier`, `market-researcher`, `offer-designer`, `negotiation-partner`; needs offer examples, the PDF template and a call transcript source."
+        starts_after: []
+      - id: add-demo-builder
+        summary: "Demo builder (UC-W21): a `demo-builder` agent and demo scaffolding; needs demo examples and the target stack."
+        starts_after: []
+      - id: add-personal-assistants
+        summary: "Personal assistants (UC-W2 to UC-W5): `life-coach`, `secretary`, `planner`, `companion`; needs the owner's routines and a runtime for scheduled and mobile use."
+        starts_after: []
+      - id: add-vault-local-config
+        summary: "Vault local config (UC-W1): colleagues' local variations over one shared spine; needs a colleague's vault variation."
+        starts_after: []
+      - id: add-visual-design
+        summary: "Visual design (UC-W17): a `graphic-designer` agent for brand and visual design; needs the brand guide and design examples."
+        starts_after: []
+      - id: add-business-partners
+        summary: "Business partners (UC-W14, UC-W15): `business-coach` and a scheduled `internal-comms`; needs the employee handbook, Odoo access and pitch examples."
+        starts_after: []
+      - id: add-advisory-agent
+        summary: "Advisory agent (UC-W22): an advisory lead agent over the existing skills; needs a recorded advisory engagement to test against."
+        starts_after: []
+      - id: add-delivery-management
+        summary: "Delivery management (UC-W23): a delivery lead agent for planning, status reporting and hand-over; needs the delivery method and report examples."
+        starts_after: []
+      - id: add-content-creation
+        summary: "Content creation (UC-W24): a content agent and the tone of the voice channel profiles; needs voice samples per channel and audience."
+        starts_after: []
+      - id: add-odoo-memory-skill
+        summary: "Odoo memory skill: how to store and find things in Odoo; needs the Odoo model and access."
+        starts_after: []
+      - id: add-config-items
+        summary: "Config items: rules and settings a bundle or project may ship; waits for a first bundle that needs one."
+        starts_after: []
+      - id: extend-agent-template
+        summary: "Agent aspects: the agent template's runtime, memory, dependency and tool-policy aspects; needs what the scheduled and mobile agents require."
+        starts_after: []
+      - id: define-architecture-standards
+        summary: "Architecture standards and the golden thread (UC-W19): documentation standards and templates, with variants for agile projects without architecture; needs the standards' examples."
+        starts_after: []
   - id: deferred
     title: Deferred while development is halted
     group: deferred-epics

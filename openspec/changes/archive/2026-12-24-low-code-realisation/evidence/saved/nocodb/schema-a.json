@@ -1,0 +1,514 @@
+{
+  "base": "equipment",
+  "tables": {
+    "Items": {
+      "columns": {
+        "Also lent with": {
+          "cdf": null,
+          "description": null,
+          "dtxp": null,
+          "link": {
+            "other": "Items1",
+            "to": "Loans",
+            "type": "mm"
+          },
+          "meta": {
+            "defaultViewColOrder": 12,
+            "defaultViewColVisibility": 1,
+            "plural": "Loans",
+            "singular": "Loan"
+          },
+          "pv": null,
+          "rqd": null,
+          "uidt": "Links",
+          "unique": null
+        },
+        "Category": {
+          "cdf": null,
+          "description": null,
+          "dtxp": null,
+          "meta": {
+            "defaultViewColOrder": 9,
+            "defaultViewColVisibility": 1
+          },
+          "options": [
+            {
+              "color": "#cfdffe",
+              "order": 1,
+              "title": "laptop"
+            },
+            {
+              "color": "#d0f1fd",
+              "order": 2,
+              "title": "projector"
+            },
+            {
+              "color": "#c2f5e8",
+              "order": 3,
+              "title": "camera"
+            }
+          ],
+          "pv": null,
+          "rqd": 0,
+          "uidt": "SingleSelect",
+          "unique": null
+        },
+        "Loans": {
+          "cdf": null,
+          "description": null,
+          "dtxp": null,
+          "link": {
+            "other": "Items",
+            "to": "Loans",
+            "type": "hm"
+          },
+          "meta": {
+            "custom": false,
+            "defaultViewColOrder": 10,
+            "defaultViewColVisibility": 1,
+            "plural": "Loans",
+            "singular": "Loan"
+          },
+          "pv": null,
+          "rqd": null,
+          "uidt": "Links",
+          "unique": null
+        },
+        "Name": {
+          "cdf": null,
+          "description": null,
+          "dtxp": "",
+          "meta": {
+            "defaultViewColOrder": 1,
+            "defaultViewColVisibility": 1
+          },
+          "pv": 1,
+          "rqd": 0,
+          "uidt": "SingleLineText",
+          "unique": null
+        }
+      },
+      "table_name": "items",
+      "views": {
+        "Items": {
+          "columns": [
+            {
+              "column": "Name",
+              "order": 1,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Id",
+              "order": 2,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "CreatedAt",
+              "order": 3,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "UpdatedAt",
+              "order": 4,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_created_by",
+              "order": 5,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_updated_by",
+              "order": 6,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_order",
+              "order": 7,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "__nc_deleted",
+              "order": 8,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Category",
+              "order": 9,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Loans",
+              "order": 10,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc____nc_m2m_items_loans",
+              "order": 11,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Also lent with",
+              "order": 12,
+              "show": true,
+              "width": "200px"
+            }
+          ],
+          "filters": [],
+          "sorts": [],
+          "type": "grids"
+        }
+      }
+    },
+    "Loans": {
+      "columns": {
+        "Borrower": {
+          "cdf": null,
+          "description": null,
+          "dtxp": "",
+          "meta": {
+            "defaultViewColOrder": 1,
+            "defaultViewColVisibility": 1
+          },
+          "pv": 1,
+          "rqd": 0,
+          "uidt": "SingleLineText",
+          "unique": null
+        },
+        "Due": {
+          "cdf": null,
+          "description": "return by",
+          "dtxp": "",
+          "meta": {
+            "defaultViewColOrder": 13,
+            "defaultViewColVisibility": 1
+          },
+          "pv": null,
+          "rqd": 0,
+          "uidt": "Date",
+          "unique": null
+        },
+        "Items": {
+          "cdf": null,
+          "description": null,
+          "dtxp": null,
+          "link": {
+            "other": "Loans",
+            "to": "Items",
+            "type": "bt"
+          },
+          "meta": {
+            "custom": false,
+            "defaultViewColOrder": 10,
+            "defaultViewColVisibility": 1
+          },
+          "pv": null,
+          "rqd": null,
+          "uidt": "LinkToAnotherRecord",
+          "unique": null
+        },
+        "Items1": {
+          "cdf": null,
+          "description": null,
+          "dtxp": null,
+          "link": {
+            "other": "Also lent with",
+            "to": "Items",
+            "type": "mm"
+          },
+          "meta": {
+            "defaultViewColOrder": 12,
+            "defaultViewColVisibility": 1,
+            "plural": "Items",
+            "singular": "Item"
+          },
+          "pv": null,
+          "rqd": null,
+          "uidt": "Links",
+          "unique": null
+        }
+      },
+      "table_name": "loans",
+      "views": {
+        "Loans": {
+          "columns": [
+            {
+              "column": "Borrower",
+              "order": 1,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Id",
+              "order": 2,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "CreatedAt",
+              "order": 3,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "UpdatedAt",
+              "order": 4,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_created_by",
+              "order": 5,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_updated_by",
+              "order": 6,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_order",
+              "order": 7,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "__nc_deleted",
+              "order": 8,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc____items_id",
+              "order": 9,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Items",
+              "order": 10,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc____nc_m2m_items_loans",
+              "order": 11,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Items1",
+              "order": 12,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Due",
+              "order": 13,
+              "show": true,
+              "width": "200px"
+            }
+          ],
+          "filters": [],
+          "sorts": [],
+          "type": "grids"
+        },
+        "New loan": {
+          "columns": [
+            {
+              "column": "Borrower",
+              "order": 1,
+              "show": true,
+              "width": null
+            },
+            {
+              "column": "Id",
+              "order": 2,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "CreatedAt",
+              "order": 3,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "UpdatedAt",
+              "order": 4,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "nc_created_by",
+              "order": 5,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "nc_updated_by",
+              "order": 6,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "nc_order",
+              "order": 7,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "__nc_deleted",
+              "order": 8,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "nc____items_id",
+              "order": 9,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "Items",
+              "order": 10,
+              "show": true,
+              "width": null
+            },
+            {
+              "column": "nc____nc_m2m_items_loans",
+              "order": 11,
+              "show": false,
+              "width": null
+            },
+            {
+              "column": "Items1",
+              "order": 12,
+              "show": true,
+              "width": null
+            },
+            {
+              "column": "Due",
+              "order": 13,
+              "show": true,
+              "width": null
+            }
+          ],
+          "filters": [],
+          "sorts": [],
+          "type": "forms"
+        },
+        "Open loans": {
+          "columns": [
+            {
+              "column": "Borrower",
+              "order": 1,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Due",
+              "order": 1,
+              "show": false,
+              "width": "200px"
+            },
+            {
+              "column": "Id",
+              "order": 2,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "CreatedAt",
+              "order": 3,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "UpdatedAt",
+              "order": 4,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_created_by",
+              "order": 5,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_updated_by",
+              "order": 6,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc_order",
+              "order": 7,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "__nc_deleted",
+              "order": 8,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc____items_id",
+              "order": 9,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Items",
+              "order": 10,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "nc____nc_m2m_items_loans",
+              "order": 11,
+              "show": true,
+              "width": "200px"
+            },
+            {
+              "column": "Items1",
+              "order": 12,
+              "show": true,
+              "width": "200px"
+            }
+          ],
+          "filters": [
+            {
+              "column": "Borrower",
+              "logical": "and",
+              "op": "notblank",
+              "value": null
+            }
+          ],
+          "sorts": [
+            {
+              "column": "Borrower",
+              "direction": "asc"
+            }
+          ],
+          "type": "grids"
+        }
+      }
+    }
+  }
+}

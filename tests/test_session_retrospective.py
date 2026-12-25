@@ -812,3 +812,62 @@ def test_the_command_line_takes_evidence_files(tmp_path):
     digest_mod.digest(root, out, 36500)
     report_mod.cli([str(out), "--evidence", str(ev)])
     assert "\tlate\tdesign\t" in (out / "review-cost.tsv").read_text()
+
+
+# --- delivery-telemetry task 1.1: the time table --------------------------------------------------
+
+def _ev(session, kind, agent="", repo="demo", dur=None, **extra):
+    return {"ts": _t(1), "session": session, "agent": agent, "kind": kind, "name": "", "text": "", "dur_s": dur, "err": False,
+            "epic": "", "repo": repo, "tin": 1, "cw": 0, "cr": 0, "out": 1, **extra}
+
+
+def _mark(session, change="x", **extra):
+    return _ev(session, "mark", name=change, phase="deliver", stage="2", **extra)
+
+
+def _time(tmp_path, events, agents=()):
+    """Report on a hand-made digest; returns (time.tsv rows as lists, the path of time.tsv)."""
+    sessions = [{"session": s, "repo": "demo", "cost_usd": 1.0, "main": {"first_ctx": 0}} for s in sorted({e["session"] for e in events})]
+    subs = [{"session": s, "agent": a, "type": t, "description": "", "prompt": "", "repo": "demo", "epic": "", "first_ctx": 0, "dur_s": 0,
+             "calls": 0, "in": 0, "out": 0, "cache_read": 0, "cache_write": 0, "prompt_chars": 0, "report_chars": 0} for s, a, t in agents]
+    for name, records in (("sessions", sessions), ("agents", subs), ("events", events)):
+        (tmp_path / f"{name}.jsonl").write_text(_jsonl(records) if records else "")
+    report_mod.main(tmp_path)
+    lines = [l.split("\t") for l in (tmp_path / "time.tsv").read_text().splitlines()]
+    assert lines[0] == ["epic", "phase", "stage", "model_h", "tool_h", "ask_h", "idle_h"]
+    return lines[1:], tmp_path / "time.tsv"
+
+
+def test_time_table_merges_one_epic(tmp_path):
+    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800),
+                               _mark("s2", "2026-12-24-x", repo="wt"), _ev("s2", "llm", repo="wt", dur=5400)])
+    assert rows == [["x", "deliver", "2", "2.00", "0.00", "0.00", "0.00"]]
+
+
+def test_time_table_splits_by_kind(tmp_path):
+    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800), _ev("s1", "ask", dur=900), _ev("s1", "prompt", idle_s=7200),
+                               *[_ev("s1", kind, dur=900) for kind in ("bash", "tool", "file", "skill")]])
+    assert rows == [["x", "deliver", "2", "0.50", "1.00", "0.25", "2.00"]]
+
+
+def test_time_table_gives_a_subagent_its_role(tmp_path):
+    rows, _ = _time(tmp_path, [_mark("s1"), _ev("s1", "llm", dur=1800), _ev("s1", "dispatch", dur=9000),
+                               _ev("s1", "llm", "w", dur=5400), _ev("s1", "bash", "w", dur=3600), _ev("s1", "bash", "unlisted", dur=3600)],
+                    agents=[("s1", "w", "implementer")])
+    assert rows == [["x", "deliver", "2", "0.50", "0.00", "0.00", "0.00"],
+                    ["x", "deliver/build", "2", "1.50", "1.00", "0.00", "0.00"],
+                    ["x", "deliver/other", "2", "0.00", "1.00", "0.00", "0.00"]]
+
+
+def test_time_table_loses_no_second(tmp_path):
+    events = [_ev("s1", "llm", dur=1234.5), _ev("s1", "llm", dur=None), _ev("s1", "bash", dur=-50), _ev("s1", "prompt", idle_s=4321),
+              _ev("s1", "prompt"), _mark("s1"), _ev("s1", "llm", dur=777), _ev("s1", "file", dur=3333), _ev("s1", "ask", dur=2222),
+              _ev("s2", "tool", "w", dur=1111), _ev("s2", "compact"), _mark("s2", "a"), _ev("s2", "skill", dur=5555)]
+    rows, path = _time(tmp_path, events)
+    assert [r[:3] for r in rows] == [["(no epic)", "guessed:unmarked", "-"], ["(no epic)", "guessed:unmarked/other", "-"],
+                                     ["a", "deliver", "2"], ["x", "deliver", "2"]]
+    for column, seconds in zip((3, 4, 5, 6), (1234.5 + 777, 3333 + 1111 + 5555, 2222, 4321)):
+        assert sum(float(r[column]) for r in rows) * 3600 == pytest.approx(seconds, abs=18 * len(rows))
+    before = path.read_bytes()
+    report_mod.main(tmp_path)
+    assert path.read_bytes() == before

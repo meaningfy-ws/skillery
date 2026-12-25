@@ -2,20 +2,21 @@
 
 ## Purpose
 How the catalogue describes what it serves and how its parts fit: one file per use case, a generated gap map, foundation skills instead of cross-skill paths, and documentation entered through three doors (Install, Use, Develop).
+
 ## Requirements
+
 ### Requirement: Use cases are catalogued one file each
 
-Each use case the catalogue serves SHALL be one file `use-cases/<id>-<slug>.md`, a White use case in the
-Cockburn convention of the `architecture` skill, with frontmatter `id` (`UC-W<n>`, matching the file
-name), `title`, `primary_actor`, `trigger`, `success_guarantee`, `area`, `served_by` and `status`,
-and optionally `change`. `area` SHALL be a term of
-the `area` facet, and every name in `served_by` SHALL exist in the catalogue. Validation SHALL fail otherwise.
+Each use case the catalogue serves SHALL be one file `architecture/use-cases/<white-name-kebab>/spec.md`, a
+White use case in the Cockburn convention of the `architecture` skill, with one row in `use-cases.csv`
+and its catalogue facts in `catalogue.yaml` beside it. Validation SHALL fail otherwise.
 
 #### Scenario: Adding a use case
 
-- **WHEN** a contributor adds `use-cases/UC-W22-<slug>.md` with valid frontmatter
-- **THEN** validation passes and the regenerated `docs/modules/ROOT/pages/use-cases.adoc` lists it under its area, with no
-  other file edited by hand
+- **WHEN** a contributor adds `architecture/use-cases/<white-name-kebab>/spec.md`, a valid
+  `catalogue.yaml` beside it and its row in `use-cases.csv`
+- **THEN** validation passes and the regenerated views list it under its area, with no other file
+  edited by hand
 
 #### Scenario: A use case naming a skill that does not exist
 
@@ -24,27 +25,39 @@ the `area` facet, and every name in `served_by` SHALL exist in the catalogue. Va
 
 ### Requirement: A use-case body follows the template
 
-Each use case the catalogue serves SHALL have a body holding every section of
-`docs/modules/ROOT/pages/development/use-case-template.adoc` in its order: Brief Description, Stakeholders and Interests,
-Preconditions, Minimal Guarantees, Main Success Scenario, Extensions, Out of Scope, Artefacts,
-Evidence, Feedback Loop, Slices and Open Points (the last opening with a confidence rating).
-Validation SHALL fail otherwise.
+A use case file of the catalogue SHALL have the form that the spec `use-case-requirements` and the
+`architecture` skill's reference `use-cases-cockburn.md` state, and `make check-specs` SHALL check it.
+It SHALL also state its Artefacts, Evidence, Feedback Loop, Slices and Open Points (the last opening
+with a confidence rating). Validation SHALL fail otherwise.
 
 #### Scenario: A use case without its evidence
 
-- **WHEN** a use case has no `## Evidence` section
-- **THEN** validation fails, naming the use case and the missing section
+- **WHEN** a use case does not state its Evidence
+- **THEN** validation fails, naming the use case and the missing part
+
+#### Scenario: A scenario without an id
+
+- **WHEN** a scenario of a use case file in the catalogue has no scenario id
+- **THEN** `make check-specs` prints one line naming the file, and exits 1
 
 ### Requirement: The use-case view is generated
 
-`docs/modules/ROOT/pages/use-cases.adoc` SHALL be generated from the use-case files by the catalogue map generator, showing
-each use case by area with its status and, where set, the follow-on change that closes it. Drift between
-the files and the view SHALL fail validation.
+The catalogue map generator SHALL generate two views from the use-case files and the `catalogue.yaml`
+beside each. The user view SHALL show
+each use case's trigger, success guarantee and start command, grouped by audience and area. The gap
+map, under the development pages, SHALL show each use case by area with its status and, where set, the
+follow-on change that closes it. Drift between the files and a view SHALL fail validation.
 
 #### Scenario: A stale view
 
-- **WHEN** a use case's `status` changes and `docs/modules/ROOT/pages/use-cases.adoc` is not regenerated
+- **WHEN** a use case's `status` changes and the gap map is not regenerated
 - **THEN** validation fails and names the regeneration command
+
+#### Scenario: A business user looks for what to ask for
+
+- **WHEN** a business user opens the user view
+- **THEN** each use case shows when to use it, what the user gets and how to start it, under its
+  audience
 
 ### Requirement: Shared resources live in foundation skills, cited by name
 
@@ -83,13 +96,14 @@ the catalogue architecture). Every link in the three doors SHALL resolve.
 #### Scenario: A colleague who wants to use the catalogue
 
 - **WHEN** a colleague opens the README to find help for writing a proposal
-- **THEN** the Use door leads to `docs/modules/ROOT/pages/use-cases.adoc`, where the proposals use case names the skills or
-  agent that serve it
+- **THEN** the Use door leads to the user view of the use cases, where the proposals use case shows how
+  to start the skills or agent that serve it
 
 ### Requirement: Every skill and agent serves a use case
 
 Every skill under `skills/` and every agent under `agents/` SHALL be named in the `served_by` of at
-least one use case in `use-cases/`. Validation SHALL fail for a skill or agent that no use case names.
+least one use case in `architecture/use-cases/`. Validation SHALL fail for a skill or agent that no use
+case names.
 
 #### Scenario: A new skill without a use case
 
@@ -98,18 +112,33 @@ least one use case in `use-cases/`. Validation SHALL fail for a skill or agent t
 
 #### Scenario: A repository without a use-case catalogue
 
-- **WHEN** a repository that uses the method checks has no `use-cases/` directory
+- **WHEN** a repository that uses the method checks has no `architecture/use-cases/` directory
 - **THEN** the coverage check reports nothing
 
 ### Requirement: Future features are listed in one file
 
-`docs/modules/ROOT/pages/future-features.adoc` SHALL list every feature still to be built in the catalogue, each with its
-use cases, bundle, the agents and skills to build, the material it needs, whether that material is in
-hand, and its change. Every use case whose `status` is `partial` or `missing` SHALL name in `change`
-a change that appears in that file.
+`openspec/roadmap.yaml` SHALL list every feature still to be built in the catalogue. Every use case whose
+`status` is `partial` or `missing` SHALL name in `change` a change that appears in that file. Validation
+SHALL fail otherwise.
 
 #### Scenario: A use case waiting for a feature
 
 - **WHEN** UC-W17 has status `missing` and change `add-visual-design`
-- **THEN** `docs/modules/ROOT/pages/future-features.adoc` has a row for `add-visual-design` listing UC-W17
+- **THEN** `openspec/roadmap.yaml` lists `add-visual-design`
 
+#### Scenario: A change that the roadmap does not list
+
+- **WHEN** a `partial` use case names a `change` that is not in `openspec/roadmap.yaml`
+- **THEN** the lint fails, naming the use case and the change
+
+### Requirement: Use cases are catalogued one file each, catalogue facts
+
+The file `architecture/use-cases/<white-name-kebab>/catalogue.yaml` SHALL hold the catalogue facts of
+the use case beside it: `served_by`, `area` and `status`, and optionally `change`. The use case file SHALL
+carry no frontmatter. `area` SHALL be a term of the `area` facet, and every name in `served_by` SHALL
+exist in the catalogue. Validation SHALL fail otherwise.
+
+#### Scenario: An area outside the facet
+
+- **WHEN** a `catalogue.yaml` names an `area` that `facets.yaml` does not list
+- **THEN** validation fails, naming the use case and the area

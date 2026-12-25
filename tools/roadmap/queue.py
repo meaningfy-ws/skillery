@@ -71,7 +71,7 @@ def _first_task_without_note(folder: Path) -> str | None:
 
 
 def startable(repo: Path, doc, found: derive.Changes) -> Queue:
-    """The items to start, in group order then yaml order, and the EPICs being built."""
+    """The items to start, started EPICs first, then in group and yaml order, and the EPICs being built."""
     positions = derive._positions(repo, doc, found)
     archived = set(found.archived)
     order = {g["id"]: n for n, g in enumerate(doc["groups"])}
@@ -97,4 +97,5 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
             task = _ready_task(_read(folder / "tasks.md"))
             if task:
                 items.append(Item(id_, 1, task, READY))
+    items.sort(key=lambda i: i.kind == READY)  # stable: a started EPIC is finished first (#747)
     return Queue(items, delivering)

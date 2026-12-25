@@ -1,0 +1,6 @@
+# Phases done inside another phase of a style: never shown as the next step.
+# Fields, tab-separated: style phase done_inside
+# phase and done_inside: <block>/<n> of phases.tsv.
+# Blank lines and lines starting with # are ignored.
+low-code	discovery/4	platform/2
+low-code	discovery/5	platform/2

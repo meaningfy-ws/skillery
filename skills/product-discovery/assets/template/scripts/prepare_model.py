@@ -4,6 +4,9 @@
 ``{"schema": "<path>", "instances": [{"class": "<C>", "file": "<path>"}]}``, its paths relative to
 it; an empty ``schema`` means no model yet. Exit 1: an instance breaks the model. Exit 2: the step
 cannot run. After any failure the output folder is gone, so no gate reads old data.
+
+``prepare_model.py --static <prototype.json> <path>/data.js`` writes that one file instead,
+``window.DATA = {<file stem>: <instances>};``, and removes it alone after a failure.
 """
 
 import json
@@ -108,26 +111,39 @@ def domain_switch(folder: Path) -> str:
     return f"{imports}\nconst mode = import.meta.env.MODE === 'live' ? 'live' : 'mock'\n{switches}"
 
 
-def build(source: Path, domains: Path) -> dict[str, str]:
-    """Return the output files, name to text."""
+def to_json(data: object) -> str:
+    return json.dumps(data, indent=2, ensure_ascii=False)
+
+
+def find_validator() -> str:
+    """Return ``linkml-validate``, after checking the LinkML library is there too."""
     try:
-        from linkml.generators import typescriptgen
-        from linkml_runtime.utils.schemaview import SchemaView
+        import linkml.generators  # noqa: F401
+        import linkml_runtime  # noqa: F401
     except ImportError as error:
         raise Stop(2, "prepare-model: LinkML missing; run through uv run") from error
     validator = shutil.which("linkml-validate")
     if validator is None:
         raise Stop(2, "prepare-model: LinkML missing; run through uv run")
+    return validator
 
+
+def read_settings(source: Path) -> tuple[str, list[tuple[str, str]]]:
+    """Return the schema path and each ``(class, instance file)``."""
     try:
         settings = json.loads(source.read_text(encoding="utf-8"))
         schema_name = settings["schema"]
         entries = [(entry["class"], entry["file"]) for entry in settings["instances"]]
     except (OSError, ValueError, KeyError, TypeError) as error:
         raise cannot_read(source) from error
-    files = {"domains.ts": domain_switch(domains)}
-    if not schema_name:
-        return files
+    return schema_name, entries
+
+
+def read_model(
+    source: Path, validator: str, schema_name: str, entries: list[tuple[str, str]]
+) -> dict[str, object]:
+    """Return the cleaned and validated instances, file stem to data."""
+    from linkml_runtime.utils.schemaview import SchemaView
 
     schema = source.parent / schema_name
     try:
@@ -136,21 +152,44 @@ def build(source: Path, domains: Path) -> dict[str, str]:
     except Exception as error:  # the loader raises many types for a schema it cannot read
         raise cannot_read(schema_name) from error
 
+    rows: dict[str, object] = {}
     instances: list[tuple[str, str, str]] = []
     for target, name in entries:
         stem = Path(name).stem
-        if f"{stem}.json" in files:
+        if stem in rows:
             raise Stop(2, f"prepare-model: {stem}: duplicate")
-        data = drop_blanks(view, target, read_instances(source.parent / name, name))
-        text = json.dumps(data, indent=2, ensure_ascii=False) + "\n"
-        instances.append((target, name, text))
-        files[f"{stem}.json"] = text
+        rows[stem] = drop_blanks(view, target, read_instances(source.parent / name, name))
+        instances.append((target, name, to_json(rows[stem]) + "\n"))
     validate(validator, schema, instances)
+    return rows
+
+
+def build(source: Path, domains: Path) -> dict[str, str]:
+    """Return the output files, name to text."""
+    validator = find_validator()
+    schema_name, entries = read_settings(source)
+    files = {"domains.ts": domain_switch(domains)}
+    if not schema_name:
+        return files
+
+    rows = read_model(source, validator, schema_name, entries)
+    files.update({f"{stem}.json": to_json(data) + "\n" for stem, data in rows.items()})
+
+    from linkml.generators import typescriptgen
 
     # LinkML 1.12.1 types a date as an undefined `date` and a decimal as `string`.
     typescriptgen.type_map.update(XSDDate="string", Decimal="number")
+    schema = source.parent / schema_name
     files["types.ts"] = typescriptgen.TypescriptGenerator(str(schema)).serialize()
     return files
+
+
+def write_static(source: Path, target: Path) -> None:
+    """Write the instances as ``window.DATA``, for a page opened from disk."""
+    validator = find_validator()
+    schema_name, entries = read_settings(source)
+    rows = read_model(source, validator, schema_name, entries) if schema_name else {}
+    target.write_text(f"window.DATA = {to_json(rows)};\n", encoding="utf-8")
 
 
 def write(out: Path, files: dict[str, str]) -> None:
@@ -166,18 +205,37 @@ def write(out: Path, files: dict[str, str]) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
-        print("usage: prepare_model.py <prototype.json> <output folder>", file=sys.stderr)
+    static = argv[:1] == ["--static"]
+    paths = argv[1:] if static else argv
+    if len(paths) != 2:
+        print(
+            "usage: prepare_model.py <prototype.json> <output folder>\n"
+            "       prepare_model.py --static <prototype.json> <path>/data.js",
+            file=sys.stderr,
+        )
         return 2
-    source, out = Path(argv[0]), Path(argv[1])
+    source, out = Path(paths[0]), Path(paths[1])
+    if static and (out.name != "data.js" or out.is_dir() or out.is_symlink()):
+        print(f"prepare-model: {out}: the target must be a data.js file", file=sys.stderr)
+        return 2
+
+    def discard() -> None:
+        if static:
+            out.unlink(missing_ok=True)
+        else:
+            shutil.rmtree(out, ignore_errors=True)
+
     try:
-        write(out, build(source, out.parent / "domains"))
+        if static:
+            write_static(source, out)
+        else:
+            write(out, build(source, out.parent / "domains"))
     except Stop as stop:
-        shutil.rmtree(out, ignore_errors=True)
+        discard()
         print(*stop.lines, sep="\n", file=sys.stderr)
         return stop.code
     except BaseException:
-        shutil.rmtree(out, ignore_errors=True)
+        discard()
         raise
     return 0
 

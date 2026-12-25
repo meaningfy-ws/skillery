@@ -89,6 +89,7 @@ class MongoOrderRepository(OrderRepositoryABC):
         ...
 """
 MONGO_FILE = "pkg/adapters/mongo.py"
+SECOND_FILE = "pkg/adapters/second.py"
 TEST_FILE = "tests/integration/test_mongo.py"
 BASE_TREE = {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT, MONGO_FILE: MONGO}
 NO_TEST = (f"{MONGO_FILE}:4: MongoOrderRepository: no TestMongoOrderRepository class "
@@ -138,6 +139,47 @@ CASES = [
      {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT, "tests/fakes.py": MONGO.replace("Mongo", "Fake")}, 1,
      ["tests/fakes.py:4: FakeOrderRepository: no TestFakeOrderRepository class "
       "inheriting OrderRepositoryContract"]),
+    ("same-name-as-other-class",  # issue 801: the first by path is no implementation
+     {**BASE_TREE, "pkg/adapters/aaa.py": "class MongoOrderRepository:\n    pass\n"}, 1, [NO_TEST]),
+    ("same-name-as-tested-implementation",
+     {**BASE_TREE, SECOND_FILE: MONGO, TEST_FILE: TEST_CLASS}, 1,
+     [f"{one}:4: MongoOrderRepository: name repeated at {other}:4, so TestMongoOrderRepository "
+      "cannot prove both; rename one" for one, other in ((MONGO_FILE, SECOND_FILE), (SECOND_FILE, MONGO_FILE))]),
+    ("same-name-base",
+     {**BASE_TREE, "pkg/aaa.py": "class Base:\n    pass\n",
+      "pkg/adapters/base.py": "class Base(OrderRepositoryABC):\n    def run(self):\n        ...\n",
+      MONGO_FILE: MONGO.replace("(OrderRepositoryABC)", "(Base)")}, 1,
+     ["pkg/adapters/base.py:1: Base: no TestBase class inheriting OrderRepositoryContract", NO_TEST]),
+    ("same-name-port",
+     {**BASE_TREE, "pkg/aaa.py": PROTOCOL_PORT}, 1, [NO_TEST]),
+    ("same-name-test-base",
+     {**BASE_TREE, TEST_FILE: "class TestMongoOrderRepository(Suite):\n    pass\n",
+      "tests/a.py": "class Suite(OrderRepositoryContract):\n    pass\n",
+      "tests/b.py": "class Suite:\n    pass\n"}, 1, [NO_TEST]),
+    ("same-name-suite-extended",
+     {**BASE_TREE, TEST_FILE: "class TestMongoOrderRepository(Suite):\n    pass\n",
+      "tests/a.py": "class Suite(OrderRepositoryContract):\n    pass\n",
+      "tests/b.py": "import a\n\n\nclass Suite(a.Suite):\n    pass\n"}, 0, []),
+    ("same-name-as-exempt-adapter",
+     {**BASE_TREE, SECOND_FILE: "# no test backend: DEC-4\n" + MONGO.split("\n\n\n")[1],
+      TEST_FILE: TEST_CLASS}, 1,
+     [f"{MONGO_FILE}:4: MongoOrderRepository: name repeated at {SECOND_FILE}:2, so "
+      "TestMongoOrderRepository cannot prove both; rename one"]),
+    ("same-name-test-class",
+     {**BASE_TREE, TEST_FILE: TEST_CLASS,
+      "tests/a.py": "class TestMongoOrderRepository:\n    pass\n"}, 0, []),
+    ("implementation-named-like-a-test",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("MongoOrderRepository", "TestimonialStore")}, 1,
+     [f"{MONGO_FILE}:4: TestimonialStore: no TestTestimonialStore class "
+      "inheriting OrderRepositoryContract"]),
+    ("fake-named-like-a-test",
+     {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT,
+      "tests/fakes.py": MONGO.replace("MongoOrderRepository", "TestimonialStore")}, 1,
+     ["tests/fakes.py:4: TestimonialStore: no TestTestimonialStore class "
+      "inheriting OrderRepositoryContract"]),
+    ("test-class-is-the-implementation",
+     {**BASE_TREE, TEST_FILE: "class TestMongoOrderRepository(MongoOrderRepository, OrderRepositoryContract):\n"
+                              "    pass\n"}, 0, []),
     ("raises-unproven", {PORT_FILE: PORT_RAISES, CONTRACT_FILE: CONTRACT}, 1, UNPROVEN),
     ("raises-partly-proven",
      {PORT_FILE: PORT_RAISES, CONTRACT_FILE: PROVING.format(arg="OrderNotFound")}, 1, UNPROVEN[:1]),
@@ -322,6 +364,14 @@ def test_test_class_removed(tmp_path):
     (tmp_path / TEST_FILE).unlink()
     build(tmp_path, {"tests/test_x.py": OTHER})
     assert run(tmp_path).returncode == 1
+
+
+def test_tests_folder_inside_package(tmp_path):
+    """A class read twice, once per path, does not repeat its own name."""
+    build(tmp_path, {PORT_FILE: PORT, "pkg/tests/contract.py": CONTRACT, "pkg/tests/fakes.py": MONGO,
+                     "pkg/tests/test_mongo.py": TEST_CLASS})
+    result = run(tmp_path, "pkg", "pkg/tests")
+    assert (result.returncode, result.stdout) == (0, "")
 
 
 def test_quiet_iff_clean(tmp_path):

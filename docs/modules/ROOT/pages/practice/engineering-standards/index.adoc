@@ -1,0 +1,54 @@
+= Engineering standards
+
+*Audience:* an engineer, or a person who briefs an agent, on a Meaningfy code project.
+
+Each standard is owned by one skill. This page only says which: read the skill for the rule.
+
+|===
+| Concern | Owning skill
+
+| Code structure, layers, clean code and project structure
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`]
+
+| Repository scaffolding, tooling, CI and architecture fitness functions
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`]
+
+| Assurance tiers and which checks block
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/assurance-profile/SKILL.md[`assurance-profile`]
+
+| Testing: which check answers which question
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/test-strategy/SKILL.md[`test-strategy`]
+
+| Test-first development
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/test-driven-development/SKILL.md[`test-driven-development`]
+
+| Gherkin scenarios and test data
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/bdd-gherkin/SKILL.md[`bdd-gherkin`]
+
+| UI and end-to-end tests
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ui-testing/SKILL.md[`ui-testing`]
+
+| Design by contract
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/design-by-contract/SKILL.md[`design-by-contract`]
+
+| System architecture and architecture records
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`]
+
+| Documentation
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/technical-writing/SKILL.md[`technical-writing`]
+
+| Git, commits and pull requests
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-git-workflow/SKILL.md[`meaningfy-git-workflow`]
+
+| Code review, including the security lens
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-code-review/SKILL.md[`meaningfy-code-review`]
+
+| Infrastructure access, secrets and exposure
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-security/SKILL.md[`infrastructure-security`]
+
+| Release and versioning
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`]
+
+| Deployment and delivery
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/ci-cd-delivery/SKILL.md[`ci-cd-delivery`]
+|===

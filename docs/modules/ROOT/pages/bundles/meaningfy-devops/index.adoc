@@ -4,7 +4,7 @@
 
 The operations role: provision and change servers as code (infrastructure-operations), run and deploy stacks (stack-operations), monitor, check daily, answer incidents and back up (service-reliability), and keep access and secrets safe (infrastructure-security); with an interactive devops agent, an unattended watch and an infrastructure reviewer.
 
-All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:glossary.adoc[glossary].
+All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/glossary.adoc[glossary].
 
 // /GENERATED
 
@@ -22,7 +22,7 @@ Operating Meaningfy's servers and stacks with an agent (xref:bundles/meaningfy-d
 
 == Install
 
-Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`], xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`].
+Also needs xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`].
 
 First check that Node is on `PATH` (`+node --version+`): the hooks of `meaningfy-core` run on it, and without it they do not run. 23.6 or later covers every bundle.
 
@@ -31,7 +31,6 @@ In Claude Code:
 ----
 /plugin marketplace add meaningfy-ws/skillery#releases
 /plugin install meaningfy-core@meaningfy-skillery
-/plugin install meaningfy-consulting@meaningfy-skillery
 /plugin install meaningfy-devops@meaningfy-skillery
 ----
 
@@ -42,10 +41,6 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 |===
 | Dependency | What it is | Install
 
-| *wondel-ai-skills/meaningfy-consulting*
-| strategy and management skills from Meaningfy's fork of wondelai/skills, routed by skill-orchestration
-| `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill good-strategy-bad-strategy high-output-management --agent claude-code --global --yes+`
-
 | *wondel-ai-skills/meaningfy-core*
 | technical-documentation from Meaningfy's fork of wondelai/skills, routed by skill-orchestration with Meaningfy's overrides
 | `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
@@ -55,7 +50,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 == Prerequisites
 
-Requires `meaningfy-consulting`. It needs the two infrastructure repositories checked out side by side and a `bw` session (xref:bundles/meaningfy-devops/devops-agents.adoc[the devops agents]). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/references/change-shapes.md[`change-shapes.md`]): install OpenSpec, which needs Node 22.20 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@2.4.2`
+It needs the two infrastructure repositories checked out side by side and a `bw` session (xref:bundles/meaningfy-devops/devops-agents.adoc[the devops agents]). Infrastructure changes are specified in the `openspec/` spine of `infrastructure-stacks` (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/references/change-shapes.md[`change-shapes.md`]): install OpenSpec, which needs Node 22.20 or later (npm `engines`), in a terminal: `npm i -g @fission-ai/openspec@2.4.2`
 
 // GENERATED:bundle:verify
 
