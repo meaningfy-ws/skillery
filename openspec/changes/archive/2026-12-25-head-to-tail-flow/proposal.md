@@ -83,17 +83,20 @@ what was built.
 
 ## What Changes
 
-- A recorded walk before and after (DEC-1, DEC-2).
-- Fixes in the owning skills, named by the walk; likely `development-style`, `product-discovery`, `architecture` and `platform-realisation` (DEC-6).
+As delivered (PRs #992, #998, #1001, #1002, #1008):
+
+- Four recorded walks: the baseline, and three after fixes (DEC-1, DEC-2, D-32, D-39).
+- Fixes in `product-discovery`, `epic-planning` and `architecture`, and in the architecture page template of `project-setup` (DEC-6). `development-style` and `platform-realisation` needed none: no break was recorded there.
+- Not reached: the success measure. `deviations.md` says what is missing and why.
 
 ## Capabilities
 
 ### New Capabilities
 
 ### Modified Capabilities
-- `development-styles`: what carries over at a promotion, and record upkeep along a style's path.
+- `development-styles`: engineered realisation starts from what is recorded or told, a waiting message asks only what is new, and records are current after each delivered change.
 
 ## Impact
 
-- Edits files both predecessors edit, so delivery starts after them.
-- The delta spec holds the two outcomes known now; it is completed with the PLAN, once the walk names the breaks.
+- Edited files both predecessors edit, so delivery started after them.
+- People are asked less again in discovery and shaping; the known limits are on the `meaningfy-building` pages (`evidence/docs-owed.md`).

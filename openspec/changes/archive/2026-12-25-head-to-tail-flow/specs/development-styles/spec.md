@@ -3,8 +3,7 @@
 ### Requirement: Engineered realisation starts from what is already recorded or told
 After a promotion, the engineered phases SHALL start from what discovery recorded. Engineered
 realisation SHALL NOT ask the person for what a record or the person has already answered, and a
-recorded fact SHALL be cited, not written again. Each approved need, use case and screen of a
-promotion SHALL be named in the EPIC that builds it, or listed as left out.
+recorded fact SHALL be cited, not written again.
 
 #### Scenario: Shaping after a promotion
 - **WHEN** a promoted project is shaped and a record or the person already answers what shaping would ask, such as a need named in discovery
