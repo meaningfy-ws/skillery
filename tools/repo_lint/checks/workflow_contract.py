@@ -140,7 +140,7 @@ def workflow_phase_roles(repo: Path) -> CheckResult:
 
 def workflow_phase_model(repo: Path) -> CheckResult:
     """SK-12: every phase names its `model`."""
-    return _each_phase(repo, _missing("model"), "set `model` to opus, sonnet or haiku, as the proponent role's")
+    return _each_phase(repo, _missing("model"), "set `model` to fable, opus, sonnet or haiku, as the proponent role's")
 
 
 def workflow_decision_policy(repo: Path) -> CheckResult:

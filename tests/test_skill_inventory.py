@@ -615,6 +615,17 @@ def test_use_case_view_omits_an_audience_with_no_use_case():
     assert "== Technical" not in text and "== Not yet served" not in text
 
 
+def test_use_case_view_marks_a_partly_served_use_case():
+    ucs = [_uc("led", "partial", agents=["boss"]), _uc("sold", "partial", skills=["y"]),
+           _uc("whole", skills=["y"]), _uc("orphan", "partial")]
+    text = skill_inventory.render_use_case_view(ucs, _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
+    assert "| `+claude --agent tech:boss+` (`partial`)\n" in text
+    assert "| the `y` skill of `biz` (`partial`)\n" in text
+    assert "| The whole result\n| the `y` skill of `biz`\n" in text
+    assert "| The orphan result\n| not yet available\n" in text
+    assert "`partial`" in text.split("\n== ")[0]
+
+
 def test_use_case_view_says_what_start_leaves_out():
     text = skill_inventory.render_use_case_view([], _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
     assert "names the first agent" in text and "xref:development/use-case-gap-map.adoc[" in text

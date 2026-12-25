@@ -420,7 +420,7 @@ test('1.4 D-2: a phase with loads, proponent, opponent, model and next loads; on
   assert.equal(phaseErr({ loads: ['epic-planning', 'guardrails/references/activity-tools.md'], proponent: 'planner',
     opponent: { human: 'developer' }, model: 'opus', next: [{ trigger: 'developer', phase: 'design' }] }), null)
   for (const o of [{ role: 'reviewer' }, { human: 'developer' }, { none_yet: 'release-opponents' }]) assert.equal(phaseErr({ opponent: o }), null)
-  for (const m of ['opus', 'sonnet', 'haiku']) assert.equal(phaseErr({ model: m }), null, m)
+  for (const m of ['fable', 'opus', 'sonnet', 'haiku']) assert.equal(phaseErr({ model: m }), null, m)
   assert.equal(phaseErr({ next: [{ trigger: 'none' }] }), null)
   assert.equal(phaseErr({ next: [{ trigger: 'ci', phase: 'a', when: 'green' }, { trigger: 'none', when: 'else' }] }), null)
 })

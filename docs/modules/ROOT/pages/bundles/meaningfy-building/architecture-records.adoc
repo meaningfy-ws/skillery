@@ -157,7 +157,9 @@ rows also passes; the check never asks for a full set. So it does not report a m
 agent may leave one out. Before you accept a change, look for two kinds of row and ask the agent to
 add what is missing: in `components.csv`, one for each module or package directly in the product
 package, also an empty one and the start command `+__main__.py+`; in `contracts.csv`, one for each
-HTTP server, also one with no specification. The full rule is *Rows* in
+HTTP server, also one with no specification. Once `.importlinter` is generated from the table,
+`make check-architecture` names each layer folder, such as `domain`, that has no row, and still
+passes. The full rule is *Rows* in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/references/architecture-index-page.md[`architecture-index-page.md`].
 * *Findings:* one line each, `table: record: field: message`, for example:
 +
