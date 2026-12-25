@@ -61,7 +61,7 @@ download, give the script a manifest file yourself:
 `+python3 scripts/quality/check_setup.py MANIFEST [root] [--fan] [--rubric]+`.
 
 A doc-only repository has no quality profile. The line `ARCHETYPE = doc-only` in its `Makefile` tells
-the check to expect only the files a doc-only scaffold gets.
+the check to expect only the files a doc-only scaffold gets. `RUBRIC=1` does not apply there.
 
 To bring a stale file up to date, re-run the scaffold's `scaffold.sh` for that project.
 
