@@ -146,8 +146,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `test-suite-care`: each mapping subagent gets 100 to 150 tests, not 300 to 500, and writes its rows in
   parts of at most 40, so it no longer runs into the output limit (#411).
 - `platform-realisation`: `load` refuses to change the type of a NocoDB column, also with `--destroy`,
-  because the column's data could be lost. Change it on screen on each target, then capture. The
-  secret gate now also refuses a plain string or a list under a secret-like name in an Appsmith widget
+  because the column's data could be lost. It refuses in the same way to remove a table, a base that
+  holds one, or a link. Change it on screen on each target, then capture. The secret gate now also refuses a plain string or a list under a secret-like name in an Appsmith widget
   map that normally holds objects, and a link column with no `link` is refused with a message (#973).
 - `proposal-writing`, `decision-package`, `proposal-writer`: each block of an offer (a paragraph, a list,
   a table, a clause or a header line) names its source, not each sentence, and one place says so. The
