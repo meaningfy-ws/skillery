@@ -449,6 +449,31 @@ def table_of(rows: list[dict]) -> bytes:
                                      for r in rows)]).encode()
 
 
+UNLISTED = "components.csv: no row for {}; add one for each layer folder (the check still passes)"
+
+
+@pytest.mark.parametrize(("extra", "folders", "line"), [
+    ([], ["services", "domain"], UNLISTED.format("shop.services, shop.domain")),
+    ([row("C-9", "present", "shop.services")], ["services", "domain"], UNLISTED.format("shop.domain")),
+    ([row("C-9", "draft", "shop.domain")], ["domain"], ""),
+    ([], ["pay"], ""),
+    ([], [], ""),
+], ids=["two without a row", "one of two", "a draft row counts", "no layer folder", "no folder"])
+def test_check_names_the_layer_folders_without_a_row(tmp_path, extra, folders, line):
+    """#999 S4-S2: a line for the reader, exit 0, and only from --check."""
+    rows = [row("C-1", "present", "shop.orders"), *extra]
+    rendered = derive.render(rows, "shop").encode()
+    for folder in folders:
+        (tmp_path / "shop" / folder).mkdir(parents=True)
+    assert run(tmp_path, table_of(rows), rendered, "--check") == (0, line, rendered)
+    assert run(tmp_path, table_of(rows), rendered) == (0, "", rendered)
+
+
+def test_check_names_no_folder_beside_a_hand_written_file(tmp_path):
+    (tmp_path / "shop/domain").mkdir(parents=True)
+    assert run(tmp_path, NO_KEPT, HAND_TEXT, "--check") == (0, "", HAND_TEXT)
+
+
 # What can stand in the file: the render of this table or of another, edited, or written by hand.
 file_contents = st.one_of(
     st.none(),

@@ -10,7 +10,8 @@ nothing to do, 1 refused (one line each on stderr), 2 usage or a file that canno
 
 A draft row is left out. The present and the planned rows give the contracts: a package may import
 what the `depends_on` of any of its rows lists, and a package whose module may not exist yet (planned,
-or moving away) is optional.
+or moving away) is optional. When `--check` passes on a generated file, it prints one line for the layer
+folders of ROOT (looked up beside IMPORTLINTER) that are no row's package, whatever its status; exit 0.
 """
 import csv
 import io
@@ -27,6 +28,7 @@ STALE = ".importlinter: stale; run make architecture-derive"
 HAND_WRITTEN = (".importlinter: hand-written; move its rules to components.csv, "
                 "then make architecture-derive OVERWRITE=1")
 NO_ROW = ".importlinter: generated, but no row has a package; add one or restore the hand-owned file"
+UNLISTED = "components.csv: no row for {}; add one for each layer folder (the check still passes)"
 COLUMNS = ("id", "status", "package", "depends_on")
 ROOT_FOLDERS = ("__main__", "entrypoints", "services", "adapters", "domain", "commons")
 COMPONENT_LAYERS = ("entrypoints", "services", "adapters", "domain")
@@ -187,6 +189,13 @@ def write(path: Path, data: bytes) -> None:
         temporary.unlink(missing_ok=True)
 
 
+def unlisted_folders(rows: list[dict], package: Path) -> list[str]:
+    """The layer folders that exist in the root package and are no row's package."""
+    listed = {row["package"] for row in rows}
+    names = [f"{package.name}.{folder}" for folder in ROOT_FOLDERS if (package / folder).is_dir()]
+    return [name for name in names if name not in listed]
+
+
 def run(table: Path, root: str, target: Path, flag: str) -> None:
     """Bring `target` in line with `table`, or say why not; the first state that applies wins."""
     source, current = read(table), read(target)
@@ -206,6 +215,8 @@ def run(table: Path, root: str, target: Path, flag: str) -> None:
             return
         raise Refused(HAND_WRITTEN)
     if current == rendered:
+        if flag == "--check" and (names := unlisted_folders(rows, target.parent / root)):
+            print(UNLISTED.format(", ".join(names)))
         return
     if flag == "--check":
         raise Refused(STALE)
