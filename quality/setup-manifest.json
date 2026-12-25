@@ -494,7 +494,7 @@
     "scripts/quality/check_records.py": "cd19d75b36ff61a131557771e91d34eedfd8793100bdf9048e875bf160b9114c",
     "scripts/quality/check_setup.py": "4cef36697cd24add69ff3a56f78d0ad039e693db756cfa3a4aeee98ea707cbd1",
     "scripts/quality/check_style.py": "35ee0eae7e4387faa8a6ced5c9d5381bd3bbf17adcd5e67aa82b0a4dbd92a3df",
-    "scripts/quality/check_test_integrity.py": "34b19f865603e8828f50c8895c4247ba571fb4f09052c093783057de4f841f1e",
+    "scripts/quality/check_test_integrity.py": "5ca5639bf901ab46b63610b912abeb82c30014cad4afc0bb3cc0ad0d1b0a35f9",
     "scripts/quality/derive_importlinter.py": "6db760f59c323f843d85122d27f83093633fe784d5b53b3472777527ad15f89c",
     "scripts/quality/external_sources.py": "67db507ea35368fcc9691c76298755c908cf9c21e1fda809543068c44eac9b42",
     "scripts/quality/flip_records.py": "b2265f739e4de0e3485934f478f48b2af3fa44be4e1241c84f54a7898ae4d3ff",
