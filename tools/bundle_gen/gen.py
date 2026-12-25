@@ -20,7 +20,7 @@ from tools import setup_manifest
 BUNDLES_FILE = "bundles.yaml"
 BUNDLES_DIR = "bundles"
 MARKETPLACE = ".claude-plugin/marketplace.json"
-MODEL_ALIASES = ("opus", "sonnet", "haiku")
+MODEL_ALIASES = ("fable", "opus", "sonnet", "haiku")
 AGENT_TYPES = ("delegated", "lead", "scheduled")
 PACKAGE_JSON = "package.json"
 VERSION_FILE = "VERSION"

@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-navigator",
-  "version": "5.3.0",
+  "version": "5.4.0",
   "description": "Keep Claude Code on the workflow: hooks that guard actions by the workflow's checks, a reminder, a progress line, plan drift warnings and hygiene prompts (Claude Code only, CLI and desktop)",
   "author": {
     "name": "Meaningfy"

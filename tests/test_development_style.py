@@ -130,6 +130,15 @@ def test_the_seed_form_holds_the_fate_decision() -> None:
         assert field in section, field
 
 
+def test_the_prototype_commit_is_kept_by_a_tag() -> None:
+    """#880: a squash merge drops the commit the seed names."""
+    seed = (SKILLS / "product-discovery" / "assets" / "prototype-seed.md").read_text("utf-8")
+    section = seed.split("\n## Prototype commit\n", 1)[1].split("\n## ", 1)[0]
+    assert "tag `prototype/<change id>`" in section
+    body = " ".join((SKILLS / "product-discovery" / "SKILL.md").read_text("utf-8").split())
+    assert "Commit the prototype, push it as tag `prototype/<id>`" in body
+
+
 def test_discovery_ends_in_the_fate_decision_not_in_delete_or_keep() -> None:
     body = " ".join((SKILLS / "product-discovery" / "SKILL.md").read_text("utf-8").split())
     assert "delete `prototype/`, or keep it" not in body

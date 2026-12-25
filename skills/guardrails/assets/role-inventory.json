@@ -18,7 +18,7 @@
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
     "planner": {
-      "model": "opus", "agents": ["epic-planner"], "played_by": [],
+      "model": "fable", "agents": ["epic-planner"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch"]},
       "bypass": ["test-run", "git-write", "env-sync"], "deny_commands": []},

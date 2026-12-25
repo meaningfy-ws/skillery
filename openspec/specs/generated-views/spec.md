@@ -133,6 +133,19 @@ Without a row that counts, the generator SHALL leave `.importlinter` untouched. 
 - **WHEN** `make check-architecture` runs
 - **THEN** it fails naming the generated file with no rows behind it
 
+### Requirement: The architecture check names a layer folder without a row
+When a generated `.importlinter` is current, `make check-architecture` SHALL print one line naming each layer folder of the scaffold that exists in the root package and that no row of `components.csv` has as its package. The line SHALL NOT fail the check.
+
+#### Scenario: A layer folder without a row
+- **GIVEN** a generated `.importlinter` that is current, and a `domain` folder in the root package that no component row has as its package
+- **WHEN** `make check-architecture` runs
+- **THEN** it prints a line naming the `domain` folder, and passes
+
+#### Scenario: A project without component rows
+- **GIVEN** a freshly scaffolded project whose `components.csv` has no row
+- **WHEN** `make check-architecture` runs
+- **THEN** it prints no line about a missing row
+
 ### Requirement: The records' relations are answered by queries
 A project scaffolded with code, product or library, SHALL hold one SPARQL query file in `scripts/quality/` for each of seven questions over the file `make records-rdf` writes: decisions no driver shapes, White use cases no Blue one refines, the components depending on each component, superseded decisions, contracts no rule guards, threats nothing mitigates, and White use cases no screen serves. The queries SHALL need no change to the rendering or the record schema.
 

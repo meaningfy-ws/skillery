@@ -136,7 +136,7 @@ $defs:
         items: {type: string, pattern: "^[a-z0-9-]+(/[^\\s]+)?$"}
       proponent: {$ref: "#/$defs/text"}
       opponent: {$ref: "#/$defs/opponent"}
-      model: {enum: [opus, sonnet, haiku]}
+      model: {enum: [fable, opus, sonnet, haiku]}
       next:
         type: array
         minItems: 1

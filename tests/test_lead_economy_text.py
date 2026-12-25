@@ -1,7 +1,7 @@
 """Text invariants of lead-economy (openspec/changes/lead-economy, design.md Invariants, T-1).
 
 INV-1: the compaction number is written only in guardrails' session-thresholds.json. INV-2: the
-lead role runs on sonnet, the planner on opus, and each lead agent's `model:` matches its role.
+lead role runs on sonnet, the planner on fable (rule P-0021), and each lead agent's `model:` matches its role.
 INV-3: guardrails section 5 owns the lead's model rule; epic-delivery only points to it. The
 handover Prompt names the model to start on.
 """
@@ -45,10 +45,10 @@ def test_threshold_number_lives_in_data():
     assert not hits, f"the compaction number is restated outside session-thresholds.json: {hits}"
 
 
-def test_lead_role_on_sonnet_planner_on_opus():
+def test_lead_role_on_sonnet_planner_on_fable():
     roles = json.loads(INVENTORY.read_text(encoding="utf-8"))["roles"]
     assert roles["lead"]["model"] == "sonnet", f"lead role model is {roles['lead'].get('model')!r}"
-    assert roles["planner"]["model"] == "opus", f"planner role model is {roles['planner'].get('model')!r}"
+    assert roles["planner"]["model"] == "fable", f"planner role model is {roles['planner'].get('model')!r}"
     wrong = []
     for name in roles["lead"]["agents"]:
         path = ROOT / "agents" / f"{name}.md"
@@ -56,7 +56,7 @@ def test_lead_role_on_sonnet_planner_on_opus():
             wrong.append(name)
     assert not wrong, f"lead agents not on model: sonnet: {wrong}"
     planner = _frontmatter(ROOT / "agents" / "epic-planner.md")
-    assert planner.get("model") == "opus", f"epic-planner model is {planner.get('model')!r}"
+    assert planner.get("model") == "fable", f"epic-planner model is {planner.get('model')!r}"
 
 
 def test_lead_rule_owned_by_guardrails():
@@ -64,7 +64,7 @@ def test_lead_rule_owned_by_guardrails():
     text = (GUARDRAILS / "SKILL.md").read_text(encoding="utf-8")
     assert heading in text, "guardrails SKILL.md lacks the lead-model bullet"
     bullet = re.split(r"\n\s*- \*\*", text.split(heading, 1)[1], maxsplit=1)[0]
-    for words in ("hard call", "model: opus"):
+    for words in ("hard call", "model: opus", "**fable** for shaping and planning", "strongest model"):
         assert words in bullet, f"the lead-model bullet lacks {words!r}"
     delivery = ROOT / "skills" / "epic-delivery"
     assert "model per appetite is guardrails §5's" in (delivery / "SKILL.md").read_text(
@@ -76,6 +76,15 @@ def test_lead_rule_owned_by_guardrails():
         if p.is_file() and p.suffix in TEXT_SUFFIXES and "sonnet leads" in p.read_text(encoding="utf-8")
     ]
     assert not restating, f"epic-delivery restates the lead rule: {restating}"
+
+
+def test_shaping_workflow_phases_run_on_the_planner_model():
+    roles = json.loads(INVENTORY.read_text(encoding="utf-8"))["roles"]
+    path = ROOT / "skills" / "epic-planning" / "assets" / "workflows" / "epic-shaping.workflow.json"
+    phases = json.loads(path.read_text(encoding="utf-8"))["phases"]
+    planned = [p for p in phases if p.get("proponent") == "planner"]
+    wrong = [p["id"] for p in planned if p.get("model") != roles["planner"]["model"]]
+    assert planned and not wrong, f"planner phases not on the planner's model: {wrong}"
 
 
 def test_handover_prompt_names_model():
