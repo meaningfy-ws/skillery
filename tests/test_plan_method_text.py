@@ -96,7 +96,8 @@ def test_four_sections_left_the_plan():
 
 def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
     templates = "skills/project-setup/assets/openspec-schema/meaningfy/templates/"
-    living = _flat("skills/living-specification/SKILL.md")
+    assert "Read `references/need-test.md` before an EPIC is written" in _flat("skills/living-specification/SKILL.md")
+    living = _flat("skills/living-specification/references/need-test.md")
     for question in ("already implemented", "really needed", "to extend or align with", "smallest change"):
         assert question in living, question
     assert "`need: " in living and "from the repository itself" in living
