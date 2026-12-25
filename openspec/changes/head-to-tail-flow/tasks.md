@@ -211,7 +211,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   Keep: every other sentence.
   Done when: `wc -c` gives 8894 for `SKILL.md` and 2406 for the reference; `make lint` and `make test`
   pass.
-- [ ] 3.7 Every module and HTTP server gets its row · D-8 · D-9 · B-8 · B-9 · B-10 · DEC-4 · INV-3 · small 4
+- [ ] 3.7 Every module and HTTP server gets its row · D-8 · D-9 · B-8 · B-9 · B-10 · DEC-4 · INV-3 · D-23 · small 4
   Files: `skills/architecture/references/architecture-index-page.md`, `FEATURE`, `TEXT`
   Steps: scenario "every module and HTTP server has a row, an empty package and the start command
   included"; the test asserts the `**Rows.**` paragraph is in the page reference. Then the edit.
@@ -223,7 +223,7 @@ the `New` block that replaces it, line for line as quoted, the task's two-space 
   ```text
   **Rows.** A change plans each missing row: `components.csv`, one per module or package directly in
   the product package (empty ones and `__main__.py` too, the latter with no `package`);
-  `contracts.csv`, one per HTTP server (`file` empty with no specification).
+  `contracts.csv`, one per HTTP server (no specification: `file` empty, `guarded_by` still due).
 
   ## Consumer needs (a library)
   ```
