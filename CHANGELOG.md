@@ -27,6 +27,15 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
   independent reader understands each decision and task without guessing.
 
+### Fixed
+
+- integrity-guard: `make check-integrity` now also fails a test whose list of cases was emptied, that
+  was rebound or moved under a condition, or that a link replaced; a gate whose recipe can no longer
+  fail or that a later `CHECKS` line drops; and a lowered `--cov-fail-under 70`. It tracks tests under
+  `pkg/tests/`, and tests and contracts inside `if`, `try` and `with` blocks. It refuses a `BASE` that
+  starts with `-`, and ends with a message instead of a traceback on an odd `quality-profile.toml`, a
+  very deep expression or a file name that is not UTF-8.
+
 ## [5.3.0] - 2026-12-25
 
 A business user can now go further from telling the story of an application to seeing it run: discovery
