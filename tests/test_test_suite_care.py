@@ -480,6 +480,13 @@ def test_skill_names_no_repository_path_or_pin():
             assert not re.search(r"[\w.-]+==\d", text), path
 
 
+def test_a_mapper_batch_fits_one_subagent():
+    text = " ".join((SKILL / "references/scenario-map.md").read_text(encoding="utf-8").split())
+    assert "300 to 500" not in text
+    assert "100 to 150 test functions" in text
+    assert "at most 40 rows per call" in text
+
+
 def _rule_numbers(text):
     return [int(n) for n in re.findall(r"^(\d+)\. ", text, re.M)]
 

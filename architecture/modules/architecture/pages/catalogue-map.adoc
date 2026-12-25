@@ -934,7 +934,7 @@ The delivery / developer role: product discovery, the spine build loop (epic-pla
 | `stable`
 | `practice`
 | `epic-planning`, `clarity-gate`
-| `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin`
+| `epic-planning`, `epic-delivery`, `clarity-gate`, `bdd-gherkin`, `living-specification`
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`]
 | Quality gate for specifications before they drive implementation.
