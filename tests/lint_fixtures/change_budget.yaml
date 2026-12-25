@@ -1,5 +1,5 @@
-# C4 fixture pair (lean-shaping-planning D-1): proposal + design + tasks of an active change stay within the byte
-# budget of its appetite, plus 20% (rule P-0018). The asset is shrunk to 200 bytes so the fail tree is small.
+# C4 fixture pair (lean-shaping-planning D-1): an active change with a PLAN names one appetite that has a budget.
+# Its size is a note of `change_budget_note` (rule P-0018), so an over-budget change passes here.
 pass:
   files:
     skills/clarity-gate/assets/change-budgets.json: |
@@ -10,10 +10,6 @@ pass:
       TINY.
     openspec/changes/small-one/design.md: |
       ### D-1 Short
-fail:
-  files:
-    skills/clarity-gate/assets/change-budgets.json: |
-      {"TINY": 200}
     openspec/changes/big-one/proposal.md: |
       ## Appetite
 
@@ -23,5 +19,15 @@ fail:
       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
       xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx
+fail:
+  files:
+    skills/clarity-gate/assets/change-budgets.json: |
+      {"TINY": 200}
+    openspec/changes/no-size/proposal.md: |
+      ## Appetite
+
+      About a week of work.
+    openspec/changes/no-size/design.md: |
+      ### D-1 Short
   expect:
-    - {file: openspec/changes/big-one, message: "over the TINY budget of 200"}
+    - {file: openspec/changes/no-size, message: "no budget, the appetite is not found"}

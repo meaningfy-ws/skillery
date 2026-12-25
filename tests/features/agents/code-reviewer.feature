@@ -28,7 +28,7 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
     Then it returns "one lens, the group correctness+design, or the deep review as three runs"
     And it reviews nothing
 
-  # Traces to: DEC-3; D-4, D-7 (pr-review-modes, "The default review is two grouped runs").
+  # Traces to: DEC-3; D-4, D-7 (pr-review-modes, "Three lenses and the review set inside an EPIC").
   Scenario: The group correctness+design is accepted without a recorded decision
     Given a MEDIUM change with no recorded risk
     When the caller dispatches the code-reviewer with the lens group "correctness+design"

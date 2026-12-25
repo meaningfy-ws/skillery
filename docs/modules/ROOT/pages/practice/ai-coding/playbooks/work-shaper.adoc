@@ -22,7 +22,7 @@ position on the Architect–Builder spectrum (not restated here). It is also thi
 its boundary, but the activity itself (turning a decided scope into a shaped, buildable bet) is
 build-plane work, which is why this playbook lives here rather than in a separate cross-domain tier.
 
-Start that session with `+claude --agent meaningfy-building:epic-planner+`. A
+Start your shaping session with `+claude --agent meaningfy-building:epic-planner+`. A
 xref:development/orca-bot-guide.adoc[bot] does not start shaping or planning by itself: it takes over
 delivery once you mark the plan's pull request ready.
 

@@ -83,7 +83,8 @@ export function parseDiffAdded(diff: string): { added: AddedLine[]; truncated: b
 }
 
 /** D-2: the added lines of `git diff --numstat`, uncapped, over the paths outside every `exclude` folder (a prefix such as
- *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path. Absent or empty `exclude`: every line counts.
+ *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path, a path by
+ *  its form without git's quotes and dot segments. An entry with no folder name excludes nothing. Absent or empty `exclude`: every line counts.
  *  Fails safe: a non-blank row that is not `added<TAB>deleted<TAB>path` gives `null` (unreadable, never a count of 0). */
 export function smallAddedOf(numstat: string, exclude: readonly string[] = []): number | null {
   let total = 0
@@ -92,8 +93,14 @@ export function smallAddedOf(numstat: string, exclude: readonly string[] = []): 
     const [added, , ...rest] = row.split('\t')
     const raw = rest.join('\t')
     if (added === undefined || !raw || !/^(\d+|-)$/.test(added)) return null
-    const path = raw.replace(/\{[^{}]* => ([^{}]*)\}/, '$1').replace(/\/\//g, '/').replace(/^.* => /, '')
-    if (exclude.some(e => path.startsWith(e))) continue
+    const named = raw.replace(/\{[^{}]* => ([^{}]*)\}/, '$1').replace(/^.* => /, '').replace(/^"(.*)"$/, '$1')
+    const parts: string[] = []
+    for (const p of named.split('/')) {
+      if (p === '..') parts.pop()
+      else if (p && p !== '.') parts.push(p)
+    }
+    const path = parts.join('/')
+    if (exclude.some(e => /[^/]/.test(e) && path.startsWith(e))) continue
     total += /^\d+$/.test(added) ? Number(added) : 0
   }
   return total

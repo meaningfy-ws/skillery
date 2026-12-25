@@ -43,8 +43,8 @@ last build stage, has no recorded risk, touches no security surface and adds at 
 - **THEN** one run `correctness`+`design` reviews it, reporting per lens id, followed by one verifier that also reads as the cold reader
 
 ### Requirement: The added-line count of a small stage
-The count SHALL be
-every added line outside the top-level folders the file's `small_stage.exclude` lists (`tests/`
+The added-line count that decides whether a stage is small SHALL be every added line outside the
+top-level folders the epic-delivery workflow file's `small_stage.exclude` lists (`tests/`
 and `docs/` in the default file), whatever the file type, Markdown included, and the navigator
 SHALL count the same lines.
 
@@ -57,8 +57,8 @@ SHALL count the same lines.
 - **THEN** the count is 1,044, the stage is not small, and it gets its `correctness`+`design` run
 
 ### Requirement: The epic-end set of the last build stage
-For each appetite, the review set of the epic-delivery workflow file SHALL also state: from MEDIUM up, the last build stage the epic-end set in its place: `correctness` and
-`design` as two runs over the last stage's own diff, every file listed by at least two of the
+For each appetite, the review set of the epic-delivery workflow file SHALL also state: from MEDIUM up, the last build stage gets the epic-end set in place of the
+per-stage run: `correctness` and `design` as two runs over the last stage's own diff, every file listed by at least two of the
 EPIC's pull requests, the open last-stage one included, the full diff of the stages whose review
 was skipped, the changed docs and the spec deltas, with the accepted findings of earlier stages.
 
@@ -91,7 +91,7 @@ the verifier SHALL also read the stage diff.
 - **THEN** the `correctness` run reports it as a finding, and the verifier does not re-read the stage to find it
 
 ### Requirement: Late Criticals and the tester on a security surface
-A Critical accepted after the check SHALL get its line from the lead when it is accepted. On a security surface
+A Critical accepted after the check SHALL get its `role=late` result line from the lead when it is accepted. On a security surface
 the adversarial tester SHALL run, briefed with the security checklist of the `security` lens's
 region.
 
@@ -108,8 +108,8 @@ record the answer in one line of the PR body.
 - **THEN** the PR body says "security surface: yes" with the reason, the tester runs with the security checklist and writes its attacks as tests, and no `security` lens run is dispatched
 
 ### Requirement: The verifier checks the security line and the late lines
-The verifier SHALL test the security line against the
-diff and the definition; on "yes" it SHALL also check that a tester result line exists; a wrong or
+The verifier SHALL test the security line of the PR body against the diff and the definition of a
+security surface; on "yes" it SHALL also check that a tester result line exists; a wrong or
 missing line, or "yes" with no tester line, SHALL be an unmet item, and the tester SHALL then run
 before the merge. The verifier SHALL also check that each Critical of the tester or CI accepted
 before the check has its `role=late` result line; a missing one SHALL be an unmet item.
@@ -154,8 +154,7 @@ MEDIUM and above only when its condition holds, a security surface being one.
 - **THEN** the verifier and the cold reader run as two separate subagents
 
 ### Requirement: The workflow file is the one statement of the review sets
-That file SHALL be the
-only statement of which review set each appetite gets; `epic-delivery`, its references,
+The epic-delivery workflow file SHALL be the only statement of which review set each appetite gets; `epic-delivery`, its references,
 `meaningfy-code-review`, `guardrails` and the docs SHALL point to it, and worked examples and tests
 MAY illustrate it (review-restructure DEC-2, DEC-4 to DEC-6, D-2, D-3, D-8; delivery-economy DEC-14,
 DEC-16 to DEC-18, D-5; stage-sessions DEC-8).
@@ -181,7 +180,7 @@ VERY LARGE and HUGE it SHALL run.
 
 ### Requirement: No agent marks a validation step done
 Agents SHALL NOT mark a validation step as done on the
-developer's behalf. The demo is provisional until its first run is recorded; the validation review
+developer's behalf. The acceptance demo is provisional until its first run is recorded; the validation review
 stays provisional until an iteration ends (lean-delivery DEC-8; review-restructure DD-5).
 
 #### Scenario: An agent leaves a validation step open
@@ -199,7 +198,7 @@ Meaningfy GitHub, or a local workaround isolated in one adapter with a removal i
 - **THEN** the task is marked blocked by the upstream issue and no workaround is written
 
 ### Requirement: Who chooses the remedy of a dependency gap
-A choice known at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
+When an external library falls short, a choice of remedy known at planning SHALL be the developer's, in planning's closing round; one met in building SHALL take the
 lead's recommendation as a `D-n` with its undo, except that a new dependency, a fork or a
 contribution to the foreign project is a scope change and SHALL be asked (DEC-8; flow-delivery DEC-5, D-5).
 
@@ -225,8 +224,9 @@ the review set per appetite and how reviewers, checkers and testers are recognis
 - **THEN** the band shows `accept`, and the phase's gate passes when `evidence/acceptance.md` is written
 
 ### Requirement: The workflow file names its gate and cites skills
-Its full-gates gate SHALL be named `full-gates` and SHALL match the target `project-setup` scaffolds; a repository
-SHALL set its own command through `extends`. It SHALL cite skills by name (DEC-1, DEC-13;
+The full-gates gate of the epic-delivery workflow file SHALL be named `full-gates` and SHALL match
+the target `project-setup` scaffolds; a repository SHALL set its own command through `extends`. The
+workflow file SHALL cite skills by name (DEC-1, DEC-13;
 lean-delivery DEC-13, DEC-16). The file SHALL be the single source of the review set per appetite.
 
 #### Scenario: The review set the band checks
@@ -254,8 +254,8 @@ unless the project's `AGENTS.md` names another gate.
 
 ### Requirement: Builders in a shared worktree run narrow checks only
 A builder that runs in parallel with other builders in one worktree SHALL run its narrow checks and the non-test checks only. It SHALL report, and not fix, a
-red check on a file outside its scope. The builder's task-gate report SHALL be its verification;
-it SHALL NOT run the gate a second time to prove the claim.
+red check on a file outside its scope. Any builder's task-gate report SHALL be its verification;
+the builder SHALL NOT run the task gate a second time to prove the claim.
 
 #### Scenario: Builders in a shared worktree
 - **WHEN** four builders share one worktree and one of them edits the root `conftest.py`
@@ -284,7 +284,7 @@ The lead SHALL read the diff and the report, and SHALL name a trigger in the com
 - **THEN** the lead re-runs at most the non-test checks and runs no test
 
 ### Requirement: The triggers for shared files and the full gates
-The lead SHALL name a trigger in the commit body for every check it runs, one of three; the other two, besides T1, are:
+The lead SHALL name a trigger in the commit body for every check it runs, one of three; the other two, besides T1 of *The lead names a trigger for each check it runs*, are:
 - **T2**, parallel builders touched a shared file: the lead runs only the tests that file selects.
 - **T3**: the full gates after the fix pass, unless the repository's merge policy makes CI that
   run (`merge-policy` spec).
@@ -384,8 +384,7 @@ a hand-over note SHALL write it before its first brief (proposal DEC-2, DEC-3).
 - **THEN** the lead writes the mark line for the current stage before its first brief
 
 ### Requirement: The mark line stands whole
-The mark SHALL stand
-as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL
+The mark line SHALL stand as a whole line, not inside a code block or a tool input, and a turn that dispatches a worker SHALL
 repeat it in its last message (design D-22).
 
 #### Scenario: The turn that briefs a worker ends
@@ -404,8 +403,7 @@ request body SHALL give their number.
 - **THEN** the lead rejects it as "under the floor", lists it in the EPIC's follow-up issue, which `evidence/decisions-log.md` links under `## Delivery decisions`, and the PR body gives the number of such findings
 
 ### Requirement: The lead keeps the follow-up issue of rejected findings
-The lead SHALL open or extend that issue under the same
-approval as the pull request; where no issue can be opened, the list SHALL stay under
+The lead SHALL open or extend the EPIC's follow-up issue of rejected findings under the same approval as the pull request; where no issue can be opened, the list of rejected findings SHALL stay under
 `## Delivery decisions` in `evidence/decisions-log.md`.
 
 #### Scenario: The second stage has Warnings too
@@ -427,7 +425,7 @@ the lead rejects SHALL be listed with its reason.
 
 ### Requirement: Re-labels and tester tests under the floor
 A lead MAY re-label a finding Critical with a recorded reason; the label, not the lens, decides, and the verifier SHALL judge each re-label, a
-disputed re-label being settled as an unmet item is (below). A tester's test that failed on its first run for a finding
+disputed re-label being settled as *Late and unmet items are fixed once* says. A tester's test that failed on its first run for a finding
 under the floor SHALL be deleted with the reason "under the floor".
 
 #### Scenario: A Warning re-labelled
@@ -514,7 +512,7 @@ surface.
 - **THEN** no tester runs
 
 ### Requirement: The tester's brief and the recorded condition
-When a security surface makes the condition hold, the brief SHALL carry the security
+When a security surface makes the adversarial tester's condition hold, the tester's brief SHALL carry the security
 checklist of the `security` lens's region and SHALL ask for the attacks to be written as tests. In
 Prepare the lead SHALL judge the condition and record the answer in one line of the PR body.
 
@@ -523,7 +521,7 @@ Prepare the lead SHALL judge the condition and record the answer in one line of 
 - **THEN** the tester runs, and its brief carries the `security` checklist and asks for its attacks as tests
 
 ### Requirement: The tester runs early on the riskiest task
-From LARGE up, when the condition holds, the lead SHALL also name in Prepare the stage's riskiest task
+From LARGE up, when the adversarial tester's condition holds, the lead SHALL also name in Prepare the stage's riskiest task
 (the one that adds an invariant, a write order, concurrent writes or a security boundary); the
 tester SHALL run on that task's diff right after its commit, and at Challenge again only if the
 rest of the stage still meets the condition.
@@ -533,8 +531,7 @@ rest of the stage still meets the condition.
 - **THEN** the lead names task 3 in Prepare, the tester runs on task 3's diff right after its commit, and at Challenge it runs again only if tasks 4 to 6 still meet the condition
 
 ### Requirement: The tester's findings and the one definition of its condition
-Its findings SHALL be decided at step 4 with the
-others, except a Critical one that blocks the next task, which goes to a fixer before the next
+The adversarial tester's findings SHALL be decided at step 4 with the other findings, except a Critical one that blocks the next task, which goes to a fixer before the next
 brief (issue #144). The requirement *The adversarial tester runs on its condition* and the stage loop's Prepare SHALL be the one definition of
 the condition; the workflow file's `tester` wording SHALL only point to Prepare (DEC-3, D-5;
 review-restructure DEC-6, D-3).
@@ -564,8 +561,8 @@ D-5; delivery-economy DEC-18; stage-sessions DEC-8, D-7).
 - **THEN** its report ends with one line for `correctness` and one for `design`
 
 ### Requirement: The lead writes the accepted counts and late lines
-The lead's line MAY carry `critical=<n>`, the accepted Criticals; when it is absent, `accepted` SHALL be read as Criticals, since the floor accepts only
-Criticals, and the lead SHALL write it when the developer chose the option to fix every finding.
+The lead's result line MAY carry `critical=<n>`, the accepted Criticals; when `critical` is absent, `accepted` SHALL be read as Criticals, since the floor accepts only
+Criticals, and the lead SHALL write `critical=<n>` when the developer chose the option to fix every finding.
 Only the lead SHALL write the form `role=late`, which records a Critical accepted from anything
 but a reviewer run of its stage, its lens named by the id map from the region the finding belongs
 to.
@@ -583,8 +580,8 @@ to.
 - **THEN** the lead writes `result: stage=2 role=late source=tester lens=design findings=1 accepted=1`
 
 ### Requirement: Where result lines stand and their forms
-The lines MAY also stand, outside code fences, in a change's `evidence/review-cost.md` or `evidence/acceptance.md`, in the same form, and lines that name L1 to L5 SHALL stay legal. A report
-without the line is incomplete and the lead SHALL return it without re-running anything. The verifier's line keeps `role=checker`,
+The result lines MAY also stand, outside code fences, in a change's `evidence/review-cost.md` or `evidence/acceptance.md`, in the same form, and lines that name L1 to L5 SHALL stay legal. A report
+without its result line is incomplete and the lead SHALL return it without re-running anything. The verifier's line keeps `role=checker`,
 because the workflow role `checker` stays (D-7):
 
 ```text
@@ -654,8 +651,7 @@ and stated once, in `epic-delivery`'s stage loop.
 - **THEN** the lead reads none of its output until the completion notice arrives
 
 ### Requirement: The merge command under merge-on ci
-Under `merge-on: ci` the command SHALL, in this
-order: read the head commit of the pull request; wait for every workflow run of that commit; wait
+Under `merge-on: ci` the background command of the Merge step SHALL, in this order: read the head commit of the pull request; wait for every workflow run of that commit; wait
 for the pull request's checks; confirm that the commit has at least one run and that every run ended
 in success, skipped or neutral; confirm that the pull request lists at least one check and that
 every check passed or was skipped; and merge only that commit (`--match-head-commit`).
@@ -673,14 +669,15 @@ every check passed or was skipped; and merge only that commit (`--match-head-com
 - **THEN** nothing is merged and the lead reads the pull request's state and the failing check
 
 ### Requirement: The merge stays visible in the command
-A script of the skill MAY do the waits and confirmations; the merge SHALL stay visible in the command.
+A script of `epic-delivery` MAY do the waits and confirmations of the Merge step's background command;
+the merge SHALL stay visible in that command.
 
 #### Scenario: A script does the waits
 - **WHEN** a script of the skill does the waits and confirmations
 - **THEN** the merge is still visible in the command
 
 ### Requirement: The confirmations stand between the waits and the merge
-The confirmations SHALL stand between the waits and the merge, because `gh pr checks
+The merge command SHALL confirm between its waits and the merge, because `gh pr checks
 --watch` exits 0 when a newer push cancels the run before the new run reports (#283), a pipe
 after the watch (`| tail`) hides its non-zero exit when no check is registered yet (#337), and the
 pull request's checks can miss a queued workflow run (#407). Under `merge-on: local-gates`, the
@@ -700,7 +697,7 @@ refuses the merge.
 - **THEN** the command prints `ci: red (advisory)` and merges, and the red run is a follow-up
 
 ### Requirement: Auto-merge at step 6 and the branch kept
-At step 6 only, after the hand-over note is committed and the approval (or the grant) is given, and where the repository has required checks, `gh pr merge <n> --auto --merge` MAY run in its place, so that the platform merges when the checks pass. No merge command SHALL delete the EPIC's
+At step 6 only, after the hand-over note is committed and the approval (or the grant) is given, and where the repository has required checks, `gh pr merge <n> --auto --merge` MAY run in place of the watch-and-merge command, so that the platform merges when the checks pass. No merge command SHALL delete the EPIC's
 branch: the next stage continues on it, and the assessment session deletes the branches and
 worktrees of archived EPICs (initiative-flow DEC-3).
 
@@ -713,8 +710,8 @@ worktrees of archived EPICs (initiative-flow DEC-3).
 - **THEN** the EPIC's branch still exists and stage 2's session continues on it
 
 ### Requirement: The lead reads no watch output and checks a failed command
-The `--auto` form SHALL NOT run when the pull request opens. The lead SHALL NOT re-read a running
-task's output. On a non-zero exit the lead SHALL first run `gh pr view <n> --json
+The `--auto` form of the merge command SHALL NOT run when the pull request opens. The lead SHALL NOT re-read a running
+task's output. On a non-zero exit of the merge command the lead SHALL first run `gh pr view <n> --json
 state,mergeStateStatus`, `gh pr checks <n>` and `gh run list --commit <sha>` to tell a red check, a check or run not yet registered or
 still running, a refused merge and a merge already done. The merge method SHALL follow the
 repository's own.
@@ -725,8 +722,8 @@ repository's own.
 
 ### Requirement: Approval without a grant and a fix after a red check
 Without the developer's grant for the EPIC, the developer SHALL approve the
-merge before the command runs (lean-delivery D-23). A fix after a red check SHALL be committed
-before the hand-over note, the note re-committed as the last commit, and the command run again
+merge before the merge command runs (lean-delivery D-23). A fix after a red check SHALL be committed
+before the hand-over note, the note re-committed as the last commit, and the merge command run again
 (lean-delivery DEC-6, D-7, D-24; issues #283, #337, #407; delivery-economy DEC-9, D-2; stage-sessions DEC-4).
 
 #### Scenario: No merge authority granted
@@ -784,8 +781,7 @@ section, or per error-matrix row of the stage where the PLAN has none.
 - **THEN** the tester runs Schemathesis against that contract and reports the result
 
 ### Requirement: The tester proves each invariant once
-(stage 2) For each invariant it SHALL
-name the existing test and assert that already proves it, or write the missing test, in the
+(stage 2) For each invariant the adversarial tester SHALL name the existing test and assert that already proves it, or write the missing test, in the
 feature file of the capability, and SHALL write a test only where none proves it (testing checklist,
 the minimal set rule; DEC-9, D-11).
 
@@ -798,8 +794,7 @@ the minimal set rule; DEC-9, D-11).
 - **THEN** the tester writes the missing test in the capability's feature file, and no later pass deletes it
 
 ### Requirement: The tester's report holds one row per property
-Its report SHALL hold one row per property and
-per test added: what it attacks, the test (new or existing), the method, and whether it failed on
+The adversarial tester's report SHALL hold one row per property and per test added: what it attacks, the test (new or existing), the method, and whether it failed on
 its first run. A report on a Python stage without these rows is incomplete and the lead SHALL
 return it. Where a stage changes no Python code, the tester SHALL say so and report the edge
 cases it tried instead. The tester remains a brief for `implementer` (harden-checks-and-tests
@@ -831,18 +826,43 @@ The archive procedure of `spec-stewardship` SHALL end with one line that asks th
 
 ### Requirement: One session runs one stage
 The lead SHALL write `openspec/changes/<id>/handover.md` as the last commit of each stage's pull
-request, after the check and before the merge command, with five headings and nothing else: Done,
-Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point to
-`design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
+request, after the check and before the merge command, with five headings and, but for a hold, nothing
+else: Done, Decided since the PLAN (the `D-n` ids only), Open, Next and Prompt, last. It SHALL point
+to `design.md` and SHALL NOT copy decisions from it. The template SHALL live once, as
 `skills/epic-delivery/assets/templates/handover.md`.
 
 #### Scenario: A note that copies the design
 - **WHEN** a note restates decisions of `design.md`
 - **THEN** the template is cut back to `D-n` ids and pointers
 
+### Requirement: A note may hold the next stage
+After Open the note MAY have the heading `Held until`, one line for each change the next stage waits
+for. It SHALL NOT block the merge of the stage in hand (#971).
+
+#### Scenario: The next stage waits for another change
+- **WHEN** the note's Open is `none` and `Held until` reads `- other archived (DEC-4)`
+- **THEN** `merge-ready.sh` lets the stage in hand merge, and no session starts the next stage before `other` is archived
+
+### Requirement: An interactive session looks for a roadmap lead first
+Before it claims a stage, an interactive session SHALL check whether an unattended roadmap lead runs
+the repository and, when one does, SHALL say so and offer to hand the stage over or to lead it there.
+The line after the merge SHALL then name the roadmap lead instead of a fresh session (#723).
+
+#### Scenario: The repository has an enabled roadmap lead
+- **WHEN** a person asks an interactive session to deliver `demo` and an enabled automation acts as the roadmap lead of that repository
+- **THEN** the session names it and asks once, before any claim, whether to hand the stage over or lead it
+
+### Requirement: A builder adds the listed scenarios and changes none
+The builder SHALL add the scenarios the PLAN lists for its task to the `.feature` files and SHALL NOT
+change an existing one; one that no longer fits SHALL be a spec divergence in its report (#700).
+
+#### Scenario: The PLAN lists a new scenario
+- **WHEN** a task's brief names a scenario the PLAN lists for an existing `.feature` file
+- **THEN** the builder adds it with its step definitions and leaves the scenarios already there unchanged
+
 ### Requirement: The lead ends its turn after the merge
-After the merge command the lead SHALL write
-one line, "stage n merged; start a fresh session: <Prompt>", and end its turn; it SHALL offer no
+After the merge command the lead SHALL write one line, "stage n merged; start a fresh session:
+<Prompt>" (a roadmap lead's repository has its own line, below), and end its turn; it SHALL offer no
 `/compact` and SHALL start no next stage's Prepare (DEC-1, D-4). The next stage SHALL run in a fresh
 session that starts from `handover.md` and the PLAN. The session of the last build stage SHALL run
 accept, docs and archive.
@@ -851,12 +871,16 @@ accept, docs and archive.
 - **WHEN** stage 1's pull request is merged by the merge command
 - **THEN** the lead writes the one line "stage 1 merged; start a fresh session: <Prompt>", offers no `/compact`, starts no Prepare for stage 2 and ends its turn
 
+#### Scenario: A stage merges where a roadmap lead runs the stages
+- **WHEN** stage 1 merges in a repository whose stages a roadmap lead runs
+- **THEN** the one line is "stage 1 merged; the roadmap lead takes the next stage"
+
 #### Scenario: The last stage merges
 - **WHEN** the last build stage merges
 - **THEN** the lead writes the fresh-session line, and the fresh session that follows runs the acceptance demo, the docs decision and the archive
 
 ### Requirement: The hand-over note is the resume point
-The note SHALL be the resume point: when a session ends or idles past
+The hand-over note SHALL be the resume point: when a session ends or idles past
 `idle_reset_minutes`, a fresh session SHALL start from its Prompt. A new EPIC SHALL start in a fresh
 session (flow-delivery DEC-3, D-4; stage-sessions DEC-1, D-4, INV-3).
 
@@ -884,8 +908,8 @@ public interface.
 - **THEN** the lead asks before each commit and merge, as the merge requirement says without a grant
 
 ### Requirement: Other choices in building are recorded, not asked
-Every other choice SHALL take the PLAN's recommendation, or the lead's where the
-PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions` in `evidence/decisions-log.md`.
+Every choice in building other than a scope change or a breaking change to a public interface SHALL
+take the PLAN's recommendation, or the lead's where the PLAN has none, recorded as a `D-n` with its undo under `## Delivery decisions` in `evidence/decisions-log.md`.
 
 #### Scenario: A choice in building
 - **WHEN** a stage meets a choice the PLAN did not settle that changes no scope and no public interface
@@ -962,8 +986,7 @@ Every gate or test an agent runs SHALL go through `skills/epic-delivery/scripts/
 - **THEN** it goes through `quiet-gate.sh` or an equivalent project wrapper
 
 ### Requirement: The wrapper prints a verdict and logs the output
-The wrapper SHALL
-write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr
+The gate wrapper SHALL write the whole output to `<log>`, SHALL print at most 25 lines to its caller, stdout and stderr
 together, namely `PASS|FAIL <cmd> @<sha7> log:<path>` plus, on FAIL, at most 20 failure lines (the
 lines that match a failure pattern, and the last 20 lines of the log when none matches), and SHALL
 exit with the command's exit code. The verdict SHALL name the commit it ran on, and on a dirty
@@ -994,8 +1017,7 @@ working tree the sha SHALL read `@<sha7>+dirty`.
 - **THEN** the verdict reads `FAIL <cmd> @<sha7> log:<path>` with the shell's error line, and the exit code is non-zero
 
 ### Requirement: Gate timeouts and logs
-A run past the timeout (`QUIET_GATE_TIMEOUT`) SHALL
-print `FAIL <cmd> timeout`. Logs SHALL live under `.gates/`, which is git-ignored, and a log that is
+A run of the gate wrapper past the timeout (`QUIET_GATE_TIMEOUT`) SHALL print `FAIL <cmd> timeout`. Logs SHALL live under `.gates/`, which is git-ignored, and a log that is
 missing SHALL still leave the verdict printed. No agent SHALL read a log in full or send a subagent
 to read one; the lead's context SHALL receive the verdict line only (DEC-11, D-1, INV-2, INV-4).
 
@@ -1019,8 +1041,8 @@ note names.
 - **THEN** each lead works on its own branch in its own worktree, and the second to land rebases
 
 ### Requirement: A later stage syncs the EPIC's branch
-A stage after the first SHALL start by fast-forwarding the branch to `develop`, rebasing
-when that refuses, and starting the branch afresh from `develop` in a repository that squashes. The
+A stage after the first SHALL start by fast-forwarding the EPIC's branch to `develop`,
+rebasing when the fast-forward refuses, and starting the branch afresh from `develop` in a repository that squashes. The
 assessment session SHALL delete only the branches and worktrees of archived EPICs (initiative-flow
 DEC-2, DEC-3, DEC-4; X-16).
 
@@ -1083,7 +1105,7 @@ DEC-15, DEC-16, DEC-17).
 The Close of the stage loop SHALL write the acceptance report to `evidence/acceptance-report.md`
 (eight sections, plain British English, two pages, with the demo rule of
 `verification-validation.md`) and open it as the PR `docs: <id> acceptance report`, which the lead
-SHALL NOT merge (DEC-10, D-8).
+SHALL NOT merge without the owner's `accept` or standing acceptance (DEC-10, D-8, #707).
 
 #### Scenario: The last stage merges
 - **WHEN** the last stage of EPIC `x` has merged and the precheck prints `x close - close`
@@ -1093,10 +1115,33 @@ SHALL NOT merge (DEC-10, D-8).
 - **WHEN** the close PR is open and the owner has not replied
 - **THEN** the EPIC reads as live and no session is started for it
 
+### Requirement: A standing acceptance is the owner's, for one EPIC
+The lead SHALL accept an EPIC without the owner's reply only when the last `standing acceptance` line of
+its `evidence/decisions-log.md` reads `on`, logged from the owner's own message naming that EPIC, and
+the acceptance report has at least one criterion and every one passes. A last line that reads `off`
+withdraws it. Otherwise the close PR SHALL wait for the owner (#707).
+
+#### Scenario: Every criterion passes
+- **WHEN** the owner switched the standing acceptance on for `x` and every criterion of its report reads pass
+- **THEN** the lead writes `evidence/acceptance.md` quoting the owner's line, merges the close PR and goes on with the close
+
+#### Scenario: One criterion was not run
+- **WHEN** the standing acceptance is on for `x` and one criterion of its report was not run
+- **THEN** the close PR stays open and the lead names that criterion there and asks the owner for `accept x` or `reject x: ...`
+
+#### Scenario: The owner withdraws it
+- **WHEN** the log of `x` has an `on` line and, after it, an `off` line
+- **THEN** the close PR stays open until the owner replies, also when every criterion passes
+
+#### Scenario: It is switched on when the close PR is already open
+- **WHEN** the owner switches it on for `x` and the close PR of `x` is open and unanswered
+- **THEN** the session that gets the message logs the line and applies the standing acceptance itself
+
 ### Requirement: Accept and reject close the EPIC
 On `accept <id>` the lead SHALL add `evidence/acceptance.md`, merge the close PR, run the docs stage,
 then the archive, then the close-out. On `reject <id>: ...` it SHALL log the rejection in
-`evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8).
+`evidence/decisions-log.md` and plan a fix stage (DEC-10, D-8). A stage PR that is still open at the
+`reject` SHALL stay a draft, and the fix SHALL be built on it (#924).
 
 #### Scenario: The owner accepts
 - **WHEN** the owner replies `accept x`
@@ -1105,6 +1150,10 @@ then the archive, then the close-out. On `reject <id>: ...` it SHALL log the rej
 #### Scenario: The owner rejects
 - **WHEN** the owner replies `reject x: demo fails`
 - **THEN** the lead logs the rejection and plans a fix stage, and archives nothing
+
+#### Scenario: The owner rejects while the stage PR is open
+- **WHEN** the owner replies `reject x: two runs fail` and the last stage's PR of `x` has not merged
+- **THEN** the lead keeps that PR as a draft, builds the fix on it and opens no second PR
 
 ### Requirement: The close-out follows the archive
 After the archive PR of an EPIC merges, the lead SHALL run the close-out of `meaningfy-git-workflow`,
@@ -1219,10 +1268,10 @@ EPIC SHALL get the run only by a recorded `D-n`.
 - **THEN** it runs no mutation and its report holds no survivor rows
 
 ### Requirement: The mutation report and its rows
-Its report SHALL hold the run's count line, or
-`mutation: no` with the reason when the run did not take place or failed, and SHALL say why when
-mutants stayed undecided, changed files were untested, or no mutant was killed or survived. It SHALL hold one row per survivor the
-target prints, each ending as killed (the name of the new test the tester wrote), equivalent (a
+The adversarial tester's report SHALL hold the count line of the mutation run, or `mutation: no` with
+the reason when the run did not take place or failed, and SHALL say why when
+mutants stayed undecided, changed files were untested, or no mutant was killed or survived. It SHALL hold one row per survivor
+`make mutate-changed` prints, each ending as killed (the name of the new test the tester wrote), equivalent (a
 non-empty reason) or open.
 
 #### Scenario: A survivor the tester kills
@@ -1238,8 +1287,8 @@ non-empty reason) or open.
 - **THEN** the report holds the count line and the reason, and does not call the changed code clean
 
 ### Requirement: The lead reads every survivor row
-When the rows pass the report's line limit, they SHALL go to a file that
-git ignores, and the report SHALL give its path, the count of each ending and the open rows. The lead
+When the survivor rows pass the line limit of the adversarial tester's report, the rows SHALL go to a
+file that git ignores, and the report SHALL give the file's path, the count of each ending and the open rows. The lead
 SHALL read every row, in the file too, and SHALL return as incomplete a report with a missing row, a
 row without an ending, or an equivalent row without a reason.
 
@@ -1252,8 +1301,7 @@ row without an ending, or an equivalent row without a reason.
 - **THEN** the report gives the path of a file that holds all rows, the three counts and the open rows
 
 ### Requirement: Open rows follow the floor and lower tiers run no mutation
-The lead SHALL decide open rows under
-the existing floor. Below the Critical tier no mutation run SHALL take place
+The lead SHALL decide the open survivor rows under the severity floor of review findings. Below the Critical tier no mutation run SHALL take place
 (mutation-on-changed-code DEC-1, DEC-4, DEC-5).
 
 #### Scenario: An open survivor

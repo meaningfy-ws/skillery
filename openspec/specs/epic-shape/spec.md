@@ -43,36 +43,46 @@ EPIC template (DEC-13). The templates SHALL be edited in `project-setup`'s copy 
 The files and headings of the `meaningfy` schema's instructions and its `proposal`, `design` and `tasks` templates SHALL stay as they are (DEC-12),
 except that the `design` template gains the headings `## Invariants` (activity-test-profiles DEC-5)
 and `## Records touched` (shape-kinds DEC-5), and the `proposal` template gains `## Kind`,
-`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3).
+`## Success measure` and `## Demo` (shape-kinds DEC-1, DEC-3); four sections leave them (below).
 
 #### Scenario: The proposal template's three new headings
 - **WHEN** the proposal template is compared with the one before shape-kinds
-- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`, and
-  `## Success measure` and `## Demo` after `## Solution outline`
+- **THEN** its `##` headings are identical except for `## Kind` after `## Appetite`,
+  `## Success measure` and `## Demo` after `## Solution outline`, and no `## Rabbit-holes`
 
 #### Scenario: The design template's new headings
 - **WHEN** the design template is compared with the one before activity-test-profiles
 - **THEN** its `##` headings are identical except for `## Invariants`, placed before `## Error matrix`,
-  and `## Records touched`, placed first
+  `## Records touched`, placed first, and no `## Goals / Non-Goals`
 
 ### Requirement: Planning effort follows the appetite
-A PLAN's depth SHALL follow its appetite. At every appetite, and on any re-gate, the clarity gate
-SHALL run at most twice, the second run reading only the gaps the first listed. Gaps left
-after the second run SHALL go to the developer as one question round, and a gap the developer
-accepts SHALL be recorded as a `DEC-` in `design.md`, the one case where a PLAN proceeds below
-9/10 (lean-delivery DEC-2).
+A PLAN's depth SHALL follow its appetite. At every appetite above `TINY` the clarity gate SHALL score a PLAN once;
+below 9/10 the PLAN SHALL be revised and one gap check SHALL say of each listed gap whether it is
+closed, without a new score. All closed is a pass. Gaps still open SHALL go to the developer as one
+question round, and a gap the developer accepts SHALL be recorded as a `DEC-` in `design.md`
+(lean-delivery DEC-2).
 
-#### Scenario: A SMALL PLAN at 8.6 after two runs
-- **WHEN** a SMALL PLAN scores 8.6 on its second clarity-gate run
-- **THEN** the remaining gaps go to the developer in one round, and no third revision runs
+#### Scenario: Every listed gap is closed
+- **WHEN** a PLAN scored 8.7 with four gaps on gate run 1 and the gap check finds all four closed
+- **THEN** the PLAN passes with no new score, and `evidence/clarity-gate.md` gains a line such as `run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass`
 
-#### Scenario: A LARGE PLAN at 8.8 after two runs
-- **WHEN** a LARGE PLAN scores 8.8 on its second clarity-gate run
-- **THEN** the remaining gaps go to the developer in one round, and no third run is made
+#### Scenario: A gap is still open after the gap check
+- **WHEN** the gap check of a SMALL or a LARGE PLAN finds one of the listed gaps open
+- **THEN** that gap goes to the developer in one round, and no further scoring is made
+- **AND** a gap they answer with "fix" is checked again after the fix; one they accept is listed under `Accepted gaps:` in the log
 
-#### Scenario: A re-gate
-- **WHEN** a gated PLAN is changed and gated again
-- **THEN** the gate runs at most twice for that re-gate, and its second run reads only the gaps the first listed
+### Requirement: A gated PLAN revised later is checked in its changed parts
+After a later revision of a gated PLAN only the changed parts SHALL be checked, without a new score.
+A revision that adds, drops or changes a `DEC-` of `proposal.md` is large and SHALL instead get a
+fresh gate run 1 of the whole PLAN.
+
+#### Scenario: A small revision
+- **WHEN** two tasks of a gated PLAN change and no `DEC-` of its `proposal.md` does
+- **THEN** the change check reads those two tasks only and logs `change check of <score>/10` with its verdict
+
+#### Scenario: A large revision
+- **WHEN** a `DEC-` of the `proposal.md` of a gated LARGE PLAN changes
+- **THEN** `gate-runner` scores the whole PLAN afresh, logged as the next run
 
 ### Requirement: Elicitation rounds are capped by appetite
 Elicitation SHALL ask its questions in rounds, capped per EPIC by appetite: `TINY`
@@ -301,15 +311,19 @@ The EPICs of one initiative SHALL be shaped and planned on one branch, named by
 `meaningfy-git-workflow`, that holds spine files only (`openspec/` and the roadmap); the EPICs SHALL
 be shaped and planned in one session that the owner compacts between them, or each in a planner
 subagent. The branch's pull request SHALL merge, under the repository's merge policy, only when
-every PLAN on it is gated and the PLANs have been checked together.
+every EPIC on it that can start has a gated PLAN and the PLANs have been checked together.
 
 #### Scenario: Several EPICs in one initiative
 - **WHEN** a lead shapes and plans eight EPICs of one initiative
 - **THEN** all eight change folders and the roadmap sit on the initiative's branch, which changes no skill, code or doc other than the roadmap, and one pull request carries them
 
 #### Scenario: An EPIC added after the others were gated
-- **WHEN** a ninth EPIC is added to the branch after the others passed their gates
+- **WHEN** a ninth EPIC that starts after `none` is added to the branch after the others passed their gates
 - **THEN** the pull request does not merge until that PLAN is gated and the check is run again
+
+#### Scenario: An EPIC that starts after another of the initiative
+- **WHEN** EPIC `b` of the initiative starts after EPIC `a`, which is not archived
+- **THEN** the pull request merges with the gated PLAN of `a` and the proposal of `b` alone
 
 ### Requirement: A lone EPIC stays on its own branch
 A lone EPIC SHALL be shaped,
@@ -353,29 +367,30 @@ rely on a globally installed `openspec` (initiative-flow DEC-12).
 - **THEN** the pinned CLI rejects it and the planner moves SHALL into the first sentence before the gate
 
 ### Requirement: A change has a size budget by appetite
-`proposal.md`, `design.md` and `tasks.md` of an active change SHALL together stay within a budget read
+`proposal.md`, `design.md` and `tasks.md` of an active change SHOULD together stay within a budget read
 from the appetite in its `proposal.md`: `TINY` 6 KB, `SMALL` 14 KB, `MEDIUM` 22 KB, `LARGE` 32 KB,
 `VERY LARGE` 44 KB (KB = 1024 raw bytes). `inputs/`, `evidence/` and `specs/` SHALL NOT count. The
-budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`.
+budgets SHALL be read from `skills/clarity-gate/assets/change-budgets.json`. The budget is a strong
+recommendation (rule P-0018): a change over it SHALL say why in its `evidence/decisions-log.md`.
 
 #### Scenario: Files that do not count
 - **WHEN** a change holds large files under `inputs/`, `evidence/` and `specs/`
 - **THEN** they do not count against its budget
 
-### Requirement: The budget check reads the appetite and fails lint
+### Requirement: The budget check reads the appetite and notes an overrun
 The appetite SHALL be
 parsed as the navigator's `appetiteOf` does: the workflow appetite names, longest match first, on the
-first paragraph under `## Appetite`. A change MAY exceed its budget by up to 20% (rule P-0018).
-`make lint` SHALL fail on an active change more than 20% over budget or with an
+first paragraph under `## Appetite`. `make lint` SHALL print a note for an active change over its
+budget, at every appetite, and SHALL NOT fail on it. It SHALL fail on an
 unparseable appetite, and no exempt list SHALL exist.
 
 #### Scenario: A MEDIUM change over budget
 - **WHEN** an active `MEDIUM` change has 27 KB in `proposal.md`, `design.md` and `tasks.md` together
-- **THEN** `make lint` fails and names the change, its appetite and the 22 KB budget
+- **THEN** `make lint` passes, with a note that names the change, its appetite and the 22 KB budget
 
-#### Scenario: A MEDIUM change within the 20% tolerance
-- **WHEN** an active `MEDIUM` change has 26 KB in `proposal.md`, `design.md` and `tasks.md` together
-- **THEN** `make lint` passes the budget check
+#### Scenario: A MEDIUM change within its budget
+- **WHEN** an active `MEDIUM` change has 21 KB in `proposal.md`, `design.md` and `tasks.md` together
+- **THEN** `make lint` prints no note about its size
 
 #### Scenario: An archived change over budget
 - **WHEN** an archived change has a `design.md` of 20 KB
@@ -398,15 +413,33 @@ Changes listed in `openspec/changes/.lean-migration-pending` SHALL be skipped wh
 - **WHEN** a task line in `tasks.md` cites no `D-n` or `DEC-n`
 - **THEN** the clarity gate lists it as a gap
 
+### Requirement: The shaped files hold no roadmap, goals, anti-pattern or rabbit-hole section
+The `meaningfy` templates SHALL hold no `## Roadmap` in `tasks.md`, no `## Goals / Non-Goals` and no
+anti-patterns table in `design.md`, and no `## Rabbit-holes` in `proposal.md`. A trap SHALL sit in its
+decision or in the *Keep* line of its task, and a scope trap SHALL be a `RISK-n` under the PLAN's
+Risks. The no-gos of the proposal SHALL stay. Archived and open changes SHALL keep their sections.
+
+#### Scenario: A new change from the templates
+- **WHEN** a planner creates a change from the `meaningfy` templates
+- **THEN** its files hold none of the four sections, and `## No-gos` and `## Risks / Trade-offs` are there
+
+### Requirement: An entry states its problem first
+A work shape, a design and a decision SHALL each state first the problem (what is solved and why it
+matters), then the choice, alone, then its reasons; the proposal template SHALL ask for the
+significance of the problem (the owner, 2026-12-25).
+
+#### Scenario: A decision in the template
+- **WHEN** a planner fills a `DEC-n` of the proposal template
+- **THEN** the entry reads problem, decision, `Because:`, `So:` in that order
+
 ### Requirement: The clarity-gate checklist is small
 The checklist `clarity-gate/references/clarity-gate-checklist.md` SHALL hold 14 items, the 6-criterion rubric and the
-score reading in at most 4 KB. Its minimums SHALL be rows by appetite (anti-pattern rows `TINY` 2,
-`SMALL` 3, `MEDIUM` 4, `LARGE` 5; error-matrix rows the same; worked examples 1, 1, 2, 3), each row
-naming this change's risk; fewer rows SHALL pass with a one-line reason (lean-shaping-planning DEC-3,
-DEC-5, DEC-8; D-1, D-2, D-4).
+score reading in at most 4 KB. It SHALL require no number of rows: each error-matrix
+row and worked example SHALL name this change's risk, and an empty table SHALL pass with a one-line
+reason (lean-shaping-planning DEC-3, DEC-5, DEC-8; D-1, D-2, D-4).
 
-#### Scenario: A TINY PLAN with fewer rows and a reason
-- **WHEN** a `TINY` PLAN has 1 anti-pattern row and 1 error-matrix row, and a one-line reason under the table
+#### Scenario: A TINY PLAN with one row
+- **WHEN** a `TINY` PLAN has 1 error-matrix row naming its risk
 - **THEN** the gate asks for no more rows
 
 ### Requirement: The gate asks whether each part is necessary
@@ -416,7 +449,7 @@ to a seed, a `DEC-`, a scenario or a failure case, and an untraced one SHALL be 
 (lean-shaping-planning DEC-4; D-4).
 
 #### Scenario: A row traces to nothing
-- **WHEN** the gate reads an anti-pattern row that no seed, `DEC-`, scenario or failure case supports
+- **WHEN** the gate reads an error-matrix row that no seed, `DEC-`, scenario or failure case supports
 - **THEN** item 14 lists the row as a gap naming it
 
 #### Scenario: A removable row
@@ -441,7 +474,7 @@ in the change.
 
 #### Scenario: An over-budget change
 - **WHEN** an active `LARGE` change holds 39 KB in `proposal.md`, `design.md` and `tasks.md`
-- **THEN** `make lint` fails naming the change and the 32 KB budget
+- **THEN** `make lint` passes, with a note naming the change and the 32 KB budget
 
 #### Scenario: A banner in a comment
 - **WHEN** `proposal.md` opens with `<!-- STATUS 2026-12-16: DEFERRED -->`
@@ -531,7 +564,7 @@ checked SHALL be archived through `spec-stewardship` instead.
 
 #### Scenario: A change migrates
 - **WHEN** a listed change is not held and has open tasks
-- **THEN** one PR rewrites it, adds `evidence/fact-checklist.md`, removes its id from the list, and `tools/migration_facts.py` exits 0
+- **THEN** one PR rewrites it, adds `evidence/fact-checklist.md`, and removes its id from the list
 
 #### Scenario: A held change
 - **WHEN** a worktree other than the migration's is on a branch naming the change
@@ -540,16 +573,6 @@ checked SHALL be archived through `spec-stewardship` instead.
 #### Scenario: A fully delivered change
 - **WHEN** every task of a listed change is checked
 - **THEN** it goes to `spec-stewardship` for archive and is not rewritten
-
-### Requirement: The migration fact check loses no id
-`tools/migration_facts.py <id> <base>` SHALL exit 1 when a `DEC-`, `D-`, `RISK-` or `INV-` id, a task
-id, a checkbox state or a no-go is lost, and SHALL accept an id defined in the log; for a parked
-change it SHALL check the proposal and name the commit that holds the dropped PLAN (lean-shaping-planning
-DEC-12; D-9; INV-2).
-
-#### Scenario: A lost id
-- **WHEN** a migrated proposal no longer holds `DEC-4` and the log does not either
-- **THEN** `tools/migration_facts.py` exits 1 naming `DEC-4`
 
 ### Requirement: A success measure names its limits
 Before hand-over, `epic-planning` SHALL ask whether each success measure of an EPIC names its inputs, its
@@ -610,6 +633,21 @@ fail a shape with no kind.
 - **WHEN** the planner runs the EPIC readiness check on a proposal with no kind
 - **THEN** the check fails and the planner asks the developer for the kind
 
+### Requirement: A TINY PLAN gets one unscored pass
+A `TINY` PLAN SHALL get one unscored pass over the clarity-gate checklist in place of the EPIC
+readiness check, the scored run and the gap check, judging what that check judges. Its log line
+SHALL be `run 1, <date>, unscored: <held> of 14 items hold, pass|fail`, read by the roadmap as gated
+on `pass`; a later change check SHALL write `change check of unscored`. A passed pass SHALL meet any
+text that asks for 9/10.
+
+#### Scenario: A TINY PLAN whose items all hold
+- **WHEN** the planner finds all 14 items holding on a `TINY` PLAN and logs the line with `pass`
+- **THEN** the roadmap shows the EPIC as `gated unscored`, with no readiness check and no score
+
+#### Scenario: A TINY shape with no kind
+- **WHEN** the pass reads a `TINY` proposal with no kind
+- **THEN** the pass fails and the planner asks the developer for the kind
+
 ### Requirement: Each kind says how its work is proven done
 The kinds table SHALL give, for each kind, what the PLAN states going in, when the work is done and
 who runs it. The `architecture` and `modelling` rows SHALL cite the paragraph of `architecture` and
@@ -641,13 +679,13 @@ SHALL NOT restate the rule's text (`model-behaviour` DEC-4).
 
 ### Requirement: The PLAN is derived and gated while shaping, without scenario sign-off
 Deriving and gating the PLAN SHALL be part of the shaping session, in one workflow owned by
-`epic-planning`: seeds, EPIC, PLAN, gate. A shaping session SHALL end with each EPIC's PLAN gated,
-not "shaped, not planned", in one session at every appetite. At the shape-to-plan boundary and
+`epic-planning`: seeds, EPIC, PLAN, gate. A shaping session SHALL end with the PLAN of each EPIC that
+can start gated, in one session at every appetite. At the shape-to-plan boundary and
 between EPICs the planner SHALL ask the owner to `/compact`, never compacting itself. The developer
 SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
 
 #### Scenario: A shaping session ends
-- **WHEN** a shaping session finishes an EPIC
+- **WHEN** a shaping session finishes an EPIC that starts after `none`
 - **THEN** its PLAN is derived and gated; the session does not end "shaped, not planned"
 
 #### Scenario: The proposal is saved
@@ -672,8 +710,21 @@ SHALL NOT be asked to sign off the scenarios (R-0033; integrity-guard DEC-1).
 
 #### Scenario: Deltas and gate scale with the appetite
 - **WHEN** a `LARGE` EPIC reaches its PLAN
-- **THEN** one subagent runs the attack and gate run 1, one writes every delta, and gate run 2 runs inline on the listed gaps
+- **THEN** one subagent runs the attack and gate run 1, one writes every delta, and the gap check runs inline on the listed gaps
 - **AND** a `SMALL` EPIC at the same point does all of it inline, with no subagent
+
+### Requirement: No PLAN before the EPIC it starts after is archived
+The PLAN of an EPIC (`design.md`, `tasks.md` and spec deltas) SHALL be written only once the EPIC its
+`Starts after:` line names is archived (P-0017). Until then the change SHALL hold the shaped proposal
+and `skip_specs: true` in its `.openspec.yaml`, and the owner, not the roadmap lead, SHALL merge it.
+
+#### Scenario: The predecessor is still open
+- **WHEN** a planner has shaped EPIC `b` with `Starts after: a archived` and `a` is not archived
+- **THEN** it stops after shaping, and `b` holds no `design.md`, `tasks.md` or spec delta
+
+#### Scenario: The predecessor is archived
+- **WHEN** `a` is archived and a planner opens `b`
+- **THEN** it removes `skip_specs`, derives the PLAN and gates it
 
 ### Requirement: Seed intake runs the fit test
 `epic-planning`'s seed intake SHALL run the fit test of `living-specification` on each new
@@ -683,6 +734,20 @@ questions SHALL be cited, not restated (living-specification DEC-4).
 #### Scenario: A seed with a new requirement
 - **WHEN** a planner takes in a seed that adds an optional field
 - **THEN** its `inputs/qa.md` holds a `fit:` line naming question 3 and the identifiers it consulted before the first question round
+
+### Requirement: The need test is answered before an EPIC is written
+Seed intake SHALL run the need test of `living-specification` from the repository itself and SHALL
+record its `need:` line in `inputs/qa.md`. "Already implemented" or "not needed" SHALL end or cut
+the EPIC. The proposal SHALL name what it extends, with its path, and each task SHALL carry a
+`Reuses:` line or `new, because`. The plan attack and the gate SHALL treat a missing line as a gap.
+
+#### Scenario: The seed asks for what exists
+- **WHEN** a planner finds the seed's behaviour already implemented in the repository
+- **THEN** `inputs/qa.md` holds a `need:` line with the path, and no EPIC is written for that part
+
+#### Scenario: A task adds new code
+- **WHEN** a task of the PLAN reuses nothing
+- **THEN** its `Reuses:` line reads `new, because` with a reason, and the builder's report names the new code
 
 ### Requirement: Each invariant names its kind and its home
 Each row of a PLAN's `## Invariants` section SHALL carry a *Kind* cell, `state` or `history`, and a

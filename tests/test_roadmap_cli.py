@@ -128,6 +128,12 @@ def test_the_package_declares_the_command_and_ships_its_assets():
     assert roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml" and roadmap.SCHEMA_PATH.is_file()
 
 
+def test_uv_run_does_not_install_the_repository():
+    """A managed `uv run` leaves an egg-info folder that fails lint, and points the shared `.venv` at its worktree."""
+    meta = tomllib.loads((REPO / "pyproject.toml").read_text(encoding="utf-8"))
+    assert meta["tool"].get("uv", {}).get("managed") is False
+
+
 def test_no_symlink_leaves_the_bundles_folder():
     """CI refuses a git symlink outside bundles/ (a Windows checkout cannot follow it)."""
     assert not (REPO / "tools" / "roadmap" / "roadmap-schema.yaml").is_symlink()

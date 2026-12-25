@@ -43,7 +43,7 @@ aggregation of returned findings and the interactive discussion of them occur in
 - **WHEN** the subagent passes complete
 - **THEN** their findings are aggregated and surfaced in the main thread, where interactive discussion may continue
 
-### Requirement: The default review is two grouped runs
+### Requirement: Three lenses and the review set inside an EPIC
 
 `meaningfy-code-review` SHALL define a fixed set of three lenses: `correctness`, `design` and `security`. Inside an EPIC the review set SHALL be the one the epic-delivery workflow file states: one run, `correctness`+`design`, per stage, none for a small stage the file allows; from MEDIUM up, at the epic end, two runs, `correctness` and `design`, over what no stage's review saw.
 

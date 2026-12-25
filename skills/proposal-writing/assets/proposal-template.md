@@ -36,8 +36,8 @@ Three reasons this is the right next step (drawn from the package's stated purpo
 2. **<What it produces: its deliverable, not open-ended work.>** <evidence> <(source: …)>
 3. **<How it is bounded, and the clean handover that follows.>** <evidence> <(source: …)>
 
-<!-- A reason that states a stage, duration, price, term or perk ends with its source; a reason
-that is our own argument states none of these, and has no source. -->
+<!-- A reason that is our own argument states no stage, duration, price, term or perk, and has no
+source. -->
 
 ## What <package name> delivers
 
@@ -73,4 +73,5 @@ justify the scope.>
 
 Immediate: <countersign the SoW.> · Short-term: <kick-off, inputs/access secured.> ·
 Medium-term: <the package's deliverable delivered; decide on the execution stage.>
+(source: <package document>, reviewed <date>)   <!-- drop it only if no step states a stage, duration, price, term or count -->
 ```

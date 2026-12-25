@@ -9,12 +9,12 @@ names `modules`, plus `config.json`, `types.d.ts` and `register.tsx`; it may car
 well. A *plain command-hooks mod* has only a `hooks.json` with command hooks, and whatever scripts
 it runs.
 
-skillery has six mods. `navigator` is the modules mod, and it also carries command hooks; people
+skillery has seven mods. `navigator` is the modules mod, and it also carries command hooks; people
 install it through the `meaningfy-navigator` bundle, and the user guide is
-xref:bundles/meaningfy-navigator/navigator.adoc[`docs/bundles/meaningfy-navigator/navigator.md`]. The other five are plain:
-<<no-poll-loops,`no-poll-loops`>>, <<no-shell-edits,`no-shell-edits`>> and
-<<quiet-tools,`quiet-tools`>> and `rules-first` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.md`]
-describes `rules-first`), and <<lawyer-refusals,`lawyer-refusals`>> (`meaningfy-legal`). This page is for whoever changes
+xref:bundles/meaningfy-navigator/navigator.adoc[`docs/bundles/meaningfy-navigator/navigator.md`]. The other six are plain:
+<<no-poll-loops,`no-poll-loops`>>, <<no-shell-edits,`no-shell-edits`>>,
+<<quiet-tools,`quiet-tools`>>, `rules-first` and `trace-tag` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.md`]
+describes `rules-first`, and xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_] `trace-tag`), and <<lawyer-refusals,`lawyer-refusals`>> (`meaningfy-legal`). This page is for whoever changes
 them; the sections up to _Events and signals_ describe navigator. The design it follows is the PLAN
 of the `workflow-engine` change (`openspec/changes/archive/2026-12-13-workflow-engine/design.md`), which builds on the
 `navigator` change (`openspec/changes/navigator/design.md`); this page points to them and does not
@@ -328,9 +328,13 @@ every `Bash` call, and `meaningfy-core` carries it. `check(command)` denies a fi
 reverted through the shell: `sed -i`/`+--in-place+`, `perl -i`, an inline `python`/`node` script
 (`-c`, `-e` or a heredoc) that opens a file for writing, a `cat >`/`tee` heredoc whose target is
 not under `/tmp`, `/dev` or `$TMPDIR`, and `git checkout`/`git restore` of a path (`+--+` or a name
-with a file extension; `+git restore --staged+` and branch checkouts run). Quoted text and heredoc
+with a file extension; `+git restore --staged+`, branch checkouts and `+--ours+`/`+--theirs+`, which take
+one side of a conflict, run when the flag comes before unquoted names of files with an extension; for a name without one,
+such as `Makefile`, use `git checkout` without `+--+`). The hook does not check that the file has a conflict: on one without,
+`+--ours+` discards its uncommitted edits. Quoted text and heredoc
 bodies fed to other commands (a commit message, a PR body) are not read. It exits 2 with the
-message; errors fail open. The failure case is a builder that edited a worktree with
+message, which also names the route for the CLI's own settings (`~/.claude.json`,
+`~/.claude/settings.json`): a backup, then `jq` into a copy that replaces the file. Errors fail open. The failure case is a builder that edited a worktree with
 `+python3 - <<E … open(p,'w')+` under the sandbox bypass; the commands are in its test.
 
 == lawyer-refusals

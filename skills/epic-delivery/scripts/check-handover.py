@@ -19,6 +19,10 @@ from dataclasses import dataclass
 from pathlib import Path
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
+# Optional, right after Open: what the next stage waits for. It never blocks the merge of this one (#971).
+HOLD = "Held until"
+_HOLD_SECTION = re.compile(r"^## held\b[^\n]*$(.*?)(?=^## |\Z)", re.M | re.S | re.I)  # a misspelt heading holds too
+_HOLD_LINE = re.compile(r"(?:[-*]\s+)?`?([a-z0-9][a-z0-9-]*)`? archived(?:\s*\([^)]*\))?\.?")
 LOG = "evidence/decisions-log.md"
 # The page `make roadmap` regenerates from the note goes in the note's commit (stage loop, merge-ready.sh).
 ROADMAP_PAGE = "docs/development/roadmap.html"
@@ -35,6 +39,14 @@ def headings(text: str) -> list[str]:
 def section(text: str, name: str) -> str:
     m = re.search(rf"^## {re.escape(name)}\s*$(.*?)(?=^## |\Z)", text, flags=re.M | re.S)
     return m.group(1) if m else ""
+
+
+def holds(text: str) -> list[tuple[str, str | None]]:
+    """Each line of `## Held until` with the change it waits for, None when it names none."""
+    lines = [line.strip() for body in _HOLD_SECTION.findall(text) for line in body.splitlines() if line.strip()]
+    if [line.rstrip(".").lower() for line in lines] == ["none"]:
+        return []
+    return [(line, m.group(1) if (m := _HOLD_LINE.fullmatch(line)) else None) for line in lines]
 
 
 def _starts_with_accept(next_section: str) -> bool:
@@ -58,8 +70,12 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
     evidence/decisions-log.md); `log` is empty when the change has no decisions log.
     """
     problems = []
-    if headings(text) != HEADINGS:
+    after_open = HEADINGS.index("Open") + 1
+    if headings(text) not in (HEADINGS, [*HEADINGS[:after_open], HOLD, *HEADINGS[after_open:]]):
         problems.append(f"headings {headings(text)} are not {HEADINGS}")
+    for line, waits_for in holds(text):
+        if waits_for is None:
+            problems.append(f"{HOLD} holds a line that is not `<change-id> archived`: {line}")
     task_ids = set(re.findall(r"^- \[[ x]\] (\d+\.\d+)\b", tasks, re.M))
     next_section = section(text, "Next")
     named = re.findall(r"\btask (\d+\.\d+)\b", next_section)
@@ -105,10 +121,10 @@ class NotFound(OSError):
 @dataclass(frozen=True)
 class PrChange:
     change: str
-    state: str
     is_stage: bool
-    has_note: bool
     head: str
+    tasks: str | None
+    note: str | None  # read for a stage only
 
 
 def _gh(*args: str) -> str:
@@ -117,9 +133,11 @@ def _gh(*args: str) -> str:
         done = subprocess.run(["gh", *args], capture_output=True, text=True, encoding="utf-8", timeout=GH_TIMEOUT)
     except subprocess.TimeoutExpired as err:
         raise OSError(f"gh timed out after {GH_TIMEOUT} s") from err
+    except UnicodeDecodeError as err:
+        raise OSError(f"the answer is not UTF-8: {err}") from err
     if done.returncode != 0:
         message = done.stderr.strip() or f"gh exited {done.returncode}"
-        raise (NotFound if "404" in message else OSError)(message)
+        raise (NotFound if "HTTP 404" in message else OSError)(message)
     return done.stdout
 
 
@@ -143,11 +161,20 @@ def _raw(repo: str, path: str, sha: str) -> str | None:
         return None
 
 
-def fetch_pr_change(pr: int, repo: str) -> PrChange:
-    """Read the pull request's change folder and kind from GitHub; OSError when it cannot be read."""
+def pr_head(pr: int, repo: str) -> tuple[str, str]:
+    """The pull request's head commit and state; OSError when it cannot be read."""
     try:
         view = json.loads(_gh("pr", "view", str(pr), "--repo", repo, "--json", "headRefOid,state"))
-        head, state = view["headRefOid"], view["state"]
+        return view["headRefOid"], view["state"]
+    except (ValueError, KeyError, TypeError) as err:
+        raise OSError(f"unexpected GitHub answer: {err}") from err
+
+
+def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
+    """Read the pull request's change folder and kind from GitHub, at `head` when the caller has read it;
+    OSError when it cannot be read."""
+    head = head or pr_head(pr, repo)[0]
+    try:
         files = [f for page in _json_values(_gh("api", "--paginate", f"repos/{repo}/pulls/{pr}/files")) for f in page]
         changes = {m.group(1) for f in files if (m := _CHANGE_FILE.match(f["filename"]))}
         if len(changes) != 1:
@@ -155,26 +182,25 @@ def fetch_pr_change(pr: int, repo: str) -> PrChange:
         (change,) = changes
         base = f"openspec/changes/{change}"
         adds_plan = any(f["filename"] in (f"{base}/tasks.md", f"{base}/design.md") and f["status"] == "added" for f in files)
-        has_tasks = _raw(repo, f"{base}/tasks.md", head) is not None
-        has_note = _raw(repo, f"{base}/handover.md", head) is not None
     except (ValueError, KeyError, TypeError) as err:
         raise OSError(f"unexpected GitHub answer: {err}") from err
-    return PrChange(change, state, has_tasks and not adds_plan, has_note, head)
+    tasks = _raw(repo, f"{base}/tasks.md", head)
+    is_stage = tasks is not None and not adds_plan
+    return PrChange(change, is_stage, head, tasks, _raw(repo, f"{base}/handover.md", head) if is_stage else None)
 
 
-def check_pr(pr: int, repo: str) -> tuple[PrChange, list[str]]:
+def check_pr(pr: int, repo: str, head: str | None = None) -> tuple[PrChange, list[str]]:
     """The PrChange and the problems of its hand-over at the head; empty problems on a non-stage PR."""
-    found = fetch_pr_change(pr, repo)
+    found = fetch_pr_change(pr, repo, head)
     if not found.is_stage:
         return found, []
     base = f"openspec/changes/{found.change}"
-    note = _raw(repo, f"{base}/handover.md", found.head)
-    if note is None:
+    if found.note is None:
         return found, [f"missing hand-over note: {base}/handover.md"]
-    texts = [_raw(repo, f"{base}/{name}", found.head) for name in ("tasks.md", "design.md")]
-    if None in texts:
-        raise OSError(f"{base} lacks tasks.md or design.md at {found.head}")
-    problems = check_texts(found.change, note, *texts, _raw(repo, f"{base}/{LOG}", found.head) or "")
+    design = _raw(repo, f"{base}/design.md", found.head)
+    if design is None:
+        raise OSError(f"{base} lacks design.md at {found.head}")
+    problems = check_texts(found.change, found.note, found.tasks, design, _raw(repo, f"{base}/{LOG}", found.head) or "")
     try:
         commit = json.loads(_gh("api", f"repos/{repo}/commits/{found.head}"))
         changed = sorted(f["filename"] for f in commit["files"])

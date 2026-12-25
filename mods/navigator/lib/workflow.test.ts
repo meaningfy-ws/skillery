@@ -62,6 +62,11 @@ test('a repo file with a new name adds a workflow; one extending an unknown name
   assert.deepEqual(r.errors, ["workflow file x: extends unknown workflow 'nope'"])
 })
 
+test('#574: a name-only file with no default of that name says so, not that it extends one', () => {
+  const r = resolveWorkflows([src('d', minimal())], [src('x', '{"name": "nope"}')])
+  assert.deepEqual(r.errors, ["workflow file x: no default workflow named 'nope' to override"])
+})
+
 test('a default file declares no mode and no extends (DEC-5)', () => {
   assert.match(workflowError(JSON.parse(minimal({ mode: 'strict' })), 'default')!, /declares no 'mode'/)
   assert.equal(workflowError(JSON.parse(minimal({ mode: 'strict' })), 'repo'), null)
@@ -248,11 +253,11 @@ test('ATTACK exclude: entries with a separator inside (a path, option with a pat
   }
 })
 
-test('ATTACK exclude: a leading-dash entry is rejected (option lookalike, defence in depth)', { todo: 'F6 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude: a leading-dash entry is rejected (option lookalike, defence in depth)', () => {
   for (const x of ['-x/', '--output=x/', '-/']) assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
 })
 
-test('ATTACK exclude: dot folders and control characters are not top-level folders', { todo: 'F7 under the floor, review-restructure DD-12' }, () => {
+test('ATTACK exclude: dot folders and control characters are not top-level folders', () => {
   for (const x of ['./', '../', '.\n/', 'a\nb/', 'a\tb/', 'a\rb/', ' /', 'a\u0000b/']) {
     assert.match(smallExclude([x]) ?? '', /small_stage\.exclude/, JSON.stringify(x))
   }
@@ -415,7 +420,7 @@ test('1.4 D-2: a phase with loads, proponent, opponent, model and next loads; on
   assert.equal(phaseErr({ loads: ['epic-planning', 'guardrails/references/activity-tools.md'], proponent: 'planner',
     opponent: { human: 'developer' }, model: 'opus', next: [{ trigger: 'developer', phase: 'design' }] }), null)
   for (const o of [{ role: 'reviewer' }, { human: 'developer' }, { none_yet: 'release-opponents' }]) assert.equal(phaseErr({ opponent: o }), null)
-  for (const m of ['opus', 'sonnet', 'haiku']) assert.equal(phaseErr({ model: m }), null, m)
+  for (const m of ['fable', 'opus', 'sonnet', 'haiku']) assert.equal(phaseErr({ model: m }), null, m)
   assert.equal(phaseErr({ next: [{ trigger: 'none' }] }), null)
   assert.equal(phaseErr({ next: [{ trigger: 'ci', phase: 'a', when: 'green' }, { trigger: 'none', when: 'else' }] }), null)
 })
@@ -474,6 +479,13 @@ test('1.6 INV-4 replace: a target replaced by an alias is an alias of an alias, 
 test('1.6 INV-4 delete: an alias whose target was removed is an error', () => {
   const r = parseWorkflow(src('f', reviewsFile({ HUGE: { same_as: 'LARGE' } })), 'default')
   assert.ok('error' in r && r.error.includes("reviews.HUGE: same_as 'LARGE' must name a full entry"), JSON.stringify(r))
+})
+
+test('#574: an alias to a name every object inherits is no full entry', () => {
+  for (const same_as of ['__proto__', 'constructor']) {
+    const r = parseWorkflow(src('f', reviewsFile({ LARGE: FULL, HUGE: { same_as } })), 'default')
+    assert.ok('error' in r && r.error.includes(`reviews.HUGE: same_as '${same_as}' must name a full entry`), JSON.stringify(r))
+  }
 })
 
 test('1.6 an alias with another key, or a non-string target, is rejected', () => {

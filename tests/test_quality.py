@@ -823,6 +823,80 @@ def test_checkmake_rejects_the_template_without_test(tmp_path):
     assert "test" in result.stdout + result.stderr  # the missing target is named
 
 
+@needs_checkmake
+def test_checkmake_accepts_target_specific_variables(tmp_path):
+    """#431: a target-specific variable line is not a second definition of its target."""
+    text = render_placeholders(MAKEFILE_TMPL.read_text(encoding="utf-8"))
+    result = run_checkmake(tmp_path, f"{text}\ntest-unit: export SLOTS = 1\ntest-unit: LANE := unit\n")
+    assert result.returncode == 0, result.stdout + result.stderr
+
+
+# --- check-semgrep of the rendered template (#432, #433) ----------------------------------------
+
+SPARQL_RULE = "mfy-sparql-built-from-strings"
+BUILDS_SPARQL = 'def find(name):\n    return f"SELECT ?s WHERE {{ ?s a {name} }}"\n'
+
+
+def semgrep_project(root, files, **variables):
+    """Write a git repository with the rendered Makefile, the shared rules and `files`; return the
+    command that runs its check-semgrep (without the tool installation)."""
+    template = MAKEFILE_TMPL.read_text(encoding="utf-8").replace("<<ARCHETYPE_LINE>>\n", "")
+    (root / "Makefile").write_text(render_placeholders(template))
+    shutil.copy(TEMPLATES / "root/dot-semgrepignore", root / ".semgrepignore")
+    shutil.copytree(SEMGREP, root / ".quality/semgrep")
+    (root / ".quality/semgrep/external.json").write_text("[]")
+    (root / "scripts/quality").mkdir(parents=True)
+    shutil.copy(SCRIPT, root / "scripts/quality")
+    for name, text in {"pkg/__init__.py": "", "tests/__init__.py": "", **files}.items():
+        (root / name).parent.mkdir(parents=True, exist_ok=True)
+        (root / name).write_text(text)
+    subprocess.run(["git", "init", "-q", str(root)], check=True)
+    return ["make", "-o", "quality-tools", "check-semgrep", *(f"{k}={v}" for k, v in variables.items())]
+
+
+def run_check_semgrep(root, files, **variables):
+    command = semgrep_project(root, files, SEMGREP="semgrep scan --metrics=off --quiet", **variables)
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=300)
+    return result.returncode, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("variables, scanned", [
+    ({}, "other pkg"),
+    ({"EXTRA_PACKAGES": "lib/deep"}, "lib/deep other pkg"),
+])
+def test_every_semgrep_pass_scans_every_package(tmp_path, variables, scanned):
+    """#433: each top-level package is scanned, tests once, and a folder without __init__.py is not."""
+    files = {"other/__init__.py": "", "notes/x.py": ""}
+    command = semgrep_project(tmp_path, files, SEMGREP="echo SCAN", **variables)
+    result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=60)
+    scans = [line for line in result.stdout.splitlines() if line.startswith("SCAN")]
+    assert result.returncode == 0 and len(scans) == 3, result.stdout + result.stderr
+    assert all(line.endswith(f" {scanned} {tmp_path}/tests") for line in scans), scans
+
+
+@needs_semgrep
+def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
+    """#432: the finding is printed, and the target passes."""
+    code, output = run_check_semgrep(tmp_path, {"pkg/store/q.py": BUILDS_SPARQL},
+                                     SPARQL_BUILDER_PATHS="pkg/store")
+    assert code == 0 and "pkg/store/q.py" in output and SPARQL_RULE in output, output
+
+
+@needs_semgrep
+@pytest.mark.parametrize("files, variables, named", [
+    ({"pkg/store/q.py": BUILDS_SPARQL}, {}, "pkg/store/q.py"),
+    # The same folder name below another package is not exempt.
+    ({"pkg/store/q.py": "", "other/__init__.py": "", "other/pkg/store/q.py": BUILDS_SPARQL},
+     {"SPARQL_BUILDER_PATHS": "pkg/store"}, "other/pkg/store/q.py"),
+    # The other gating rules keep gating in the builder paths.
+    ({"pkg/store/q.py": "class BadError(Exception):\n    pass\n"},
+     {"SPARQL_BUILDER_PATHS": "pkg/store"}, "mfy-exception-outside-exceptions-module"),
+])
+def test_check_semgrep_still_gates(tmp_path, files, variables, named):
+    code, output = run_check_semgrep(tmp_path, files, **variables)
+    assert code != 0 and named in output, output
+
+
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
 
 def load_script():

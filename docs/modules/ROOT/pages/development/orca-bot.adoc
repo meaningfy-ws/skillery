@@ -1,5 +1,7 @@
 = The Orca bot `skillery-lead`
 
+Orca is optional: the lead also runs from cron, see xref:development/lead-without-orca.adoc[Run the roadmap lead without Orca].
+
 *Audience:* the owner of the Orca installation that runs skillery's EPIC stages. This page is the
 record of the bot's binding: what to set up, so that it can be re-created. It restates no method:
 the stage loop is link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`], the hand-over rules live in
@@ -54,6 +56,7 @@ I am the roadmap lead for meaningfy-ws/skillery: one item of the roadmap per ses
 One goal per session, one phase. On the owner's request, or when an automation wakes me:
 - **Shape** an EPIC from seeds: follow `epic-planning` (the `epic-planner` agent), end when `proposal.md` and its `inputs/` are committed. Questions go to the owner as one round, each with my recommendation.
 - **Plan** it: derive and gate `design.md` and `tasks.md`, end at the gated PLAN and the closing decision round; the shaping session opens its pull request as a draft, and the owner marks it ready.
+- Shaping and planning run on Fable (rule P-0021): I do neither on my own model, I start a worker for it with the model `claude-fable-5-2`.
 - **Lead** the item the precheck printed (a plan pull request, a stage or a close), per `roadmap-lead.md`. I do each in its own session and never two in one; the next session starts from the committed files.
 - Work in a worktree of the repository, never in a checkout another session may be using.
 
@@ -108,7 +111,7 @@ on this page or in the settings file.
 
 The bot's `.claude/settings.json` (`+~/.orca/bots/skillery-lead/.claude/settings.json+`) holds the
 tracing environment and the two hooks. The commands resolve the newest installed `meaningfy-building`
-version at each run, so a plugin update needs no edit here:
+version at each run, so a plugin update needs no edit of the commands, only of the `skillery:` tag:
 
 [,json]
 ----
@@ -152,7 +155,8 @@ what `+CC_LANGFUSE_TRACE_TAGS+` does is under
 xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_].
 
 When no `meaningfy-building` version is installed, `d` is empty and the command exits 0 (the hook
-adds nothing and blocks nothing). Replace `+<version>+` with the catalogue version in use. The bot needs the `meaningfy-skillery`
+adds nothing and blocks nothing). Replace `+<version>+` with the catalogue version in use, again after each update: `trace-tag` edits
+only the user's own settings file, and names a stale tag here. The bot needs the `meaningfy-skillery`
 marketplace and its `meaningfy-building` plugin installed for the user that runs Orca.
 
 == The two automations
@@ -213,7 +217,8 @@ EOF
 
 A shaping session ends with a draft pull request, opened by its owner
 (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`], step 4); the owner marks it ready when the
-closing round is answered, and the lead merges it when its checks hold (`roadmap-lead.md`).
+closing round is answered, and the lead merges it when its checks hold (`roadmap-lead.md`). A proposal
+whose plan waits for another EPIC's archive is merged by its owner, as the lead takes only a gated plan.
 
 == Re-create the settings
 

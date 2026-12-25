@@ -16,10 +16,12 @@ def test_manifest_keys_and_exclusions() -> None:
     data = json.loads((ROOT / setup_manifest.MANIFEST).read_text(encoding="utf-8"))
     assert set(data) == {"version", "quality_version", "template_version", "openspec_version", "files", "scripts"}
     assert data["version"] == (ROOT / "VERSION").read_text(encoding="utf-8").strip()
-    assert set(data["files"]) == {f"{a}/{t}" for a in ("product", "library") for t in ("script", "standard", "critical")}
-    for paths in data["files"].values():
+    assert set(data["files"]) == {"doc-only"} | {
+        f"{a}/{t}" for a in ("product", "library") for t in ("script", "standard", "critical")}
+    for key, paths in data["files"].items():
         assert paths == sorted(paths)
-        assert "quality-profile.toml" in paths and "Makefile" in paths
+        assert "Makefile" in paths
+        assert ("quality-profile.toml" in paths) == (key != "doc-only")
         assert not [p for p in paths if p.split("/")[0] in ("pkg", "tests")]
     assert data["scripts"]
     assert all(p.startswith("scripts/quality/") for p in data["scripts"])

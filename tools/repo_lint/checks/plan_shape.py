@@ -10,7 +10,6 @@ from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
 CHANGE_BUDGETS_FILE = "skills/clarity-gate/assets/change-budgets.json"
-TOLERANCE_PERCENT = 20  # rule P-0018: a PLAN may exceed the budget of its appetite by up to this much
 _SHAPED = ("proposal.md", "design.md", "tasks.md")
 
 
@@ -33,8 +32,8 @@ def _no_budget(appetite: str | None, proposal_text: str) -> str:
 
 
 def change_budget(repo: Path) -> CheckResult:
-    """D-1: proposal.md + design.md + tasks.md of each active change, in bytes, stay within the budget of its
-    appetite plus TOLERANCE_PERCENT. HUGE has no PLAN. Archived changes are skipped; no list exempts a change (D-2)."""
+    """D-1: each active change with a PLAN names one appetite that has a budget. HUGE has no PLAN. Archived
+    changes are skipped; no list exempts a change (D-2). The size itself is `change_budget_note`'s."""
     result = CheckResult()
     changes = repo / "openspec" / "changes"
     if not changes.exists():
@@ -62,14 +61,32 @@ def change_budget(repo: Path) -> CheckResult:
         elif appetite not in budgets:
             result.findings.append(Finding(where, None, f"{cid}: no budget, {_no_budget(appetite, text)}",
                                            "declare one appetite under ## Appetite in proposal.md"))
-        else:
-            size = sum((folder / n).stat().st_size for n in _SHAPED if (folder / n).exists())
-            limit = budgets[appetite] * (100 + TOLERANCE_PERCENT) // 100
-            if size > limit:
-                result.findings.append(Finding(
-                    where, None, f"{cid}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
-                    f"{budgets[appetite]} plus {TOLERANCE_PERCENT}% ({limit})",
-                    "cut history and duplicates first, else re-shape with the owner"))
+    return result
+
+
+def change_budget_note(repo: Path) -> CheckResult:
+    """Rule P-0018: proposal.md + design.md + tasks.md of an active change, in bytes, against the budget of its
+    appetite. The budget is a strong recommendation, so this is an advisory row: printed, never failing. A change
+    `change_budget` reports gets no note."""
+    result = CheckResult()
+    changes = repo / "openspec" / "changes"
+    budgets = _budgets(repo) if changes.exists() else None
+    if budgets is None:
+        return result
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+        proposal = folder / "proposal.md"
+        if not proposal.exists() or not any((folder / n).exists() for n in ("design.md", "tasks.md")):
+            continue
+        appetite = lint._appetite_of(proposal.read_text(encoding="utf-8"), budgets)
+        if appetite == "HUGE" or appetite not in budgets:
+            continue
+        size = sum((folder / n).stat().st_size for n in _SHAPED if (folder / n).exists())
+        if size > budgets[appetite]:
+            result.findings.append(Finding(
+                f"openspec/changes/{folder.name}", None,
+                f"{folder.name}: {size} bytes in proposal+design+tasks, over the {appetite} budget of "
+                f"{budgets[appetite]} (a strong recommendation)",
+                "stay within it, or say why in evidence/decisions-log.md"))
     return result
 
 

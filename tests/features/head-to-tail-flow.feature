@@ -43,7 +43,7 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
     When the work is shaped
     Then the shape cites the record and does not write it again
 
-  # Proved by: tests/test_head_to_tail_text.py::test_a_waiting_message_of_shaping_says_what_comes_next
+  # Proved by: tests/test_head_to_tail_text.py::test_a_waiting_message_says_what_comes_next
   Scenario: a waiting message of shaping says what comes next
     Given work that is being shaped
     When shaping waits for the person
@@ -79,4 +79,4 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   Scenario: shaping states a known check and does not ask about it
     Given a check or an invariant that is already known
     When shaping interviews the person
-    Then it states it with its source and asks only about a new one
+    Then it states it as taken and asks one open question for what it does not know

@@ -30,7 +30,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/guardrails/ass
 
 | `model`
 | yes
-| a family alias (`opus`, `sonnet`, `haiku`); never a pinned model name
+| a family alias (`fable`, `opus`, `sonnet`, `haiku`); never a pinned model name
 
 | `skills`
 | yes
@@ -97,7 +97,7 @@ with the same `+<Persona> the <role>+` phrase, for example "Tolic the lawyer". `
 capitalised ASCII word, without diacritics. The persona lives only in the text: the file and
 dispatch name stay the role (`agents/lawyer.md`, `name: lawyer`), and skill names never carry a
 persona. The agents are listed in the roster of
-link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/modules/architecture/pages/index.adoc#agent-roster[`catalogue-architecture.md`].
+xref:architecture:index.adoc#agent-roster[the architecture page].
 * *A lead's primary skill is an activity skill*
 (xref:development/creating-skills.adoc#activity-skills[`creating-skills.md` § _Activity skills_]).
 * *Workflows.* A workflow is an asset of its activity skill. A worker walks a workflow and never

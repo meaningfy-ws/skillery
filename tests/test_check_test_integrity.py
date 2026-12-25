@@ -1,6 +1,7 @@
 """Tests of the integrity guard template (integrity-guard tasks 1.1 and 1.2): fixture git
 repositories in tmp_path, the script run as `python3 S`, as TC-07."""
 import importlib.util
+import os
 import shutil
 import subprocess
 import sys
@@ -78,7 +79,7 @@ def test_clean_tree_prints_nothing(tmp_path):
     assert run(tmp_path, "develop") == (0, [], "")
 
 
-def test_binary_file_outside_k4_k6_is_skipped(tmp_path):
+def test_binary_file_on_an_unwatched_path_is_clean(tmp_path):
     make_repo(tmp_path)
     Path(tmp_path, "blob.bin").write_bytes(b"\xff\xfe\x00")
     assert run(tmp_path, "develop") == (0, [], "")
@@ -172,6 +173,23 @@ def test_source_lifts_from_own_lines(tmp_path, base_design, message, design, lif
     commit(tmp_path, message, files)
     tail = "lifted by D-2" if lifted else NO
     assert run(tmp_path, "develop")[:2] == (0 if lifted else 1, [f"{DRIVERS}:10: source changed: {tail}"])
+
+
+@pytest.mark.parametrize("name", ["design.md", "evidence/decisions-log.md"])
+def test_source_and_record_lift_from_a_change_archived_on_the_branch(tmp_path, name):
+    sample_repo(tmp_path, {DRIVERS: TWO_ROWS})
+    line = f"D-1 {DRIVERS}: DR-3 and DR-4 wording only\n"
+    commit(tmp_path, "archive", {DRIVERS: TWO_REWRITTEN, f"openspec/changes/archive/2026-12-22-x/{name}": line})
+    code, out, _ = run(tmp_path, "develop")
+    assert (code, len(out)) == (0, 3)
+    assert all(found.endswith(": lifted by D-1") for found in out)
+
+
+def test_a_replaced_decision_reports_only_source_changed(tmp_path):
+    sample_repo(tmp_path)
+    row = "ADR-0002,Record them in a table,planned,add-cache,Maria Ionescu,2026-12-22,reviewed,Why,,,ADR-0001\n"
+    commit(tmp_path, f"D-4 {DECISIONS_CSV}", {DECISIONS_CSV: fixture_text(DECISIONS_CSV) + row})
+    assert run(tmp_path, "develop")[:2] == (0, [f"{DECISIONS_CSV}:3: source changed: lifted by D-4"])
 
 
 def test_realised_by_lifts_nothing(tmp_path):
@@ -498,6 +516,64 @@ def test_unchanged_k6_file_is_clean(tmp_path):
     make_repo(tmp_path, {"ruff.toml": "a = 1\n"})
     commit(tmp_path, "other", {"README.md": "z\n"})
     assert run(tmp_path, "develop") == (0, [], "")
+
+
+PYPROJECT = '[project]\nname = "p"\ndependencies = ["a>=1"]\n\n'
+TOOL_TABLES = [
+    ("pyproject.toml", PYPROJECT + "[tool.pytest.ini_options]\nxfail_strict = true\n", "true", "false", 5, "pytest"),
+    ("pyproject.toml", PYPROJECT + "[tool.coverage.report]\nfail_under = 80\n", "80", "10", 5, "coverage"),
+    ("pyproject.toml", PYPROJECT + "[[tool.mypy.overrides]]\nmodule = 'p.*'\nstrict = true\n", "true", "false", 5, "mypy"),
+    ("pyproject.toml", PYPROJECT + "[tool]\nruff.lint.select = [\n  'E',\n  'F',\n]\n", "  'F',\n", "", 1, "ruff"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[tool:pytest]\naddopts = --strict-markers\n", "--strict-markers", "", 4, "pytest"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[mypy-p.*]\nignore_errors = False\n", "False", "True", 4, "mypy"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[pytest]\naddopts = -q %d\n", "-q", "-q -k no", 4, "pytest"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[coverage:report]\nfail_under = 80\n", "80", "10", 4, "coverage"),
+]
+
+
+@pytest.mark.parametrize("path, text, old, new, line, tool", TOOL_TABLES)
+@pytest.mark.parametrize("lifted", [False, True])
+def test_a_changed_tool_table_is_found(tmp_path, path, text, old, new, line, tool, lifted):
+    make_repo(tmp_path, {path: text})
+    commit(tmp_path, f"edit D-4 {path}" if lifted else "edit", {path: text.replace(old, new)})
+    code, out, _ = run(tmp_path, "develop")
+    tail = "lifted by D-4" if lifted else "no decision line names this path"
+    assert (code, out) == (0 if lifted else 1, [f"{path}:{line}: gate config changed: {tool}: {tail}"])
+
+
+@pytest.mark.parametrize("path, text, old, new, line, tool", TOOL_TABLES)
+def test_a_deleted_file_or_an_added_tool_table_is_found(tmp_path, path, text, old, new, line, tool):
+    make_repo(tmp_path, {path: text})
+    commit(tmp_path, "delete", remove=[path])
+    assert run(tmp_path, "develop")[1] == [f"{path}:1: gate config changed: {tool}: no decision line names this path"]
+    git(tmp_path, "checkout", "-q", "-b", "add")
+    commit(tmp_path, "add", {path: text})
+    assert run(tmp_path, "HEAD~1")[1] == [f"{path}:{line}: gate config changed: {tool}: no decision line names this path"]
+
+
+@pytest.mark.parametrize("path, before, after", [
+    ("pyproject.toml", PYPROJECT + "[tool.ruff]\nline-length = 9\n",
+     PYPROJECT.replace("a>=1", "a>=2") + "[tool.uv]\npackage = true\n\n# why\n[tool.ruff]\nline-length = 9\n"),
+    ("setup.cfg", "[metadata]\nname = p\n\n[mypy]\nstrict = True\n", "[metadata]\nname = q\n\n[mypy]\nstrict = True\n"),
+    ("tox.ini", "[tox]\nenvlist = py\n\n[testenv]\ncommands = a\n", "[tox]\nenvlist = q\n\n[testenv]\ncommands = b\n"),
+])
+def test_a_change_outside_the_tool_tables_is_clean(tmp_path, path, before, after):
+    """The owner's decision on #757: a dependency or a version is no gate."""
+    make_repo(tmp_path, {path: before})
+    commit(tmp_path, "edit", {path: after})
+    assert run(tmp_path, "develop") == (0, [], "")
+
+
+@pytest.mark.parametrize("path", ["pyproject.toml", "setup.cfg", "tox.ini"])
+@pytest.mark.parametrize("texts", [("[a]\nb = 1\n", "[a\nb\n"), ("[a\nb\n", "[a]\nb = 1\n")])
+@pytest.mark.parametrize("lifted", [False, True])
+def test_a_tool_config_that_cannot_be_parsed_is_found(tmp_path, path, texts, lifted):
+    """Broken or repaired: what changed cannot be told, so a decision line has to say it."""
+    make_repo(tmp_path, {path: texts[0]})
+    commit(tmp_path, f"edit D-4 {path}" if lifted else "edit", {path: texts[1]})
+    code, out, _ = run(tmp_path, "develop")
+    tail = "lifted by D-4" if lifted else "no decision line names this path"
+    assert (code, out) == (0 if lifted else 1, [f"{path}:1: gate config changed: cannot parse: {tail}"])
 
 
 # --- 1.3 tests removed and fewer assertions (K1, K2) ---------------------------------------------
@@ -883,3 +959,262 @@ def test_profile_finding_iff_a_level_falls(rows, old, new):
     expected = any(RANK[level(new, i)] < RANK[level(old, i)] for i in range(len(rows)))
     found = load().findings("quality-profile.toml", text(old), text(new), registry)
     assert bool(found) == expected
+
+
+# --- the bypasses of issue 757 --------------------------------------------------------------------
+
+T_A = "tests/test_a.py"
+ONE = "import pytest\n\n\ndef test_a():\n    assert 1\n"
+
+
+def edit(tmp_path, path, old, new):
+    """What the guard finds, without line and reason, when one file changes from old to new."""
+    make_repo(tmp_path, {path: old})
+    commit(tmp_path, "edit", {path: new})
+    code, out, err = run(tmp_path, "develop")
+    assert (code, err) == (1 if out else 0, "")
+    return [line.split(": ", 1)[1].removesuffix(f": {NO}") for line in out]
+
+
+@pytest.mark.parametrize("base", ["--independent", "--octopus", "--fork-point", "-a"])
+def test_a_base_that_reads_as_an_option_exits_2(tmp_path, base):
+    make_repo(tmp_path, {T_A: ONE})
+    commit(tmp_path, "delete", remove=[T_A])
+    code, out, err = run(tmp_path, base)
+    assert (code, out) == (2, [])
+    assert base in err
+
+
+@pytest.mark.parametrize("folder", [False, True], ids=["file", "folder"])
+def test_a_link_does_not_stand_for_the_test_file(tmp_path, folder):
+    repo, outside = tmp_path / "repo", tmp_path / "outside"
+    repo.mkdir()
+    outside.mkdir()
+    make_repo(repo, {T_A: ONE})
+    (outside / "test_a.py").write_text(ONE, encoding="utf-8")
+    (repo / T_A).unlink()
+    if folder:
+        (repo / "tests").rmdir()
+        (repo / "tests").symlink_to(outside)
+    else:
+        (repo / T_A).symlink_to(outside / "test_a.py")
+    commit(repo, "link")
+    assert run(repo, "develop")[1] == [f"{T_A}:4: test removed: test_a: {NO}"]
+
+
+def test_a_new_link_to_a_gate_config_is_a_finding(tmp_path):
+    make_repo(tmp_path, {"other.ini": "a\n"})
+    (tmp_path / "mypy.ini").symlink_to("other.ini")
+    assert run(tmp_path, "develop")[1] == [f"mypy.ini:1: gate config changed: {NO}"]
+
+
+CASES = "import pytest\n\nCASES = [1, 2]\n\n\n@pytest.mark.parametrize('x', CASES)\ndef test_a(x):\n    assert x\n"
+
+
+@pytest.mark.parametrize("new", [
+    CASES.replace("'x', CASES", "'x', []"),
+    CASES.replace("'x', CASES", "'x', argvalues=()"),
+    CASES.replace("'x', CASES", "'x', list()"),
+    CASES.replace("[1, 2]", "[]"),
+    CASES.replace("CASES = [1, 2]", "CASES = [1, 2]\npytestmark = [pytest.mark.parametrize('y', [])]"),
+], ids=["literal", "keyword", "call", "name", "pytestmark"])
+def test_an_emptied_parametrize_is_found(tmp_path, new):
+    assert edit(tmp_path, T_A, CASES, new) == ["test without cases: test_a"]
+
+
+def test_an_emptied_class_parametrize_is_found(tmp_path):
+    base = "@pytest.mark.parametrize('x', [1])\nclass TestX:\n    def test_a(self, x):\n        assert x\n"
+    assert edit(tmp_path, T_A, base, base.replace("[1]", "[]")) == ["test without cases: TestX.test_a"]
+
+
+def test_a_case_list_filled_later_is_clean(tmp_path):
+    new = CASES.replace("CASES = [1, 2]", "CASES = []\nfor n in (1, 2):\n    CASES.append(n)")
+    assert edit(tmp_path, T_A, CASES, new) == []
+
+
+@pytest.mark.parametrize("tail", [
+    "test_a = None\n", "del test_a\n", "from helpers import noop as test_a\n", "__test__ = False\n"])
+def test_a_rebound_test_is_found(tmp_path, tail):
+    assert edit(tmp_path, T_A, ONE, ONE + "\n\n" + tail) == ["test removed: test_a"]
+
+
+def test_a_rebound_method_and_class_are_found(tmp_path):
+    base = ("class TestX:\n    def test_m(self):\n        assert 1\n\n\n"
+            "class TestY:\n    def test_m(self):\n        assert 1\n")
+    new = base.replace("assert 1\n\n\n", "assert 1\n\n    test_m = None\n\n\n") + "\n\nTestY = None\n"
+    assert edit(tmp_path, T_A, base, new) == ["test removed: TestX.test_m", "test removed: TestY.test_m"]
+
+
+def test_a_test_wrapped_by_an_assignment_is_clean(tmp_path):
+    assert edit(tmp_path, T_A, ONE, ONE + "\n\ntest_a = retry(test_a)\n") == []
+
+
+@pytest.mark.parametrize("head", ["if WINDOWS:\n", "with context():\n", "try:\n"])
+def test_a_test_in_a_block_is_tracked(tmp_path, head):
+    tail = "except ImportError:\n    pass\n" if head == "try:\n" else ""
+    base = head + "    def test_a():\n        assert 1\n        assert 2\n" + tail
+    assert edit(tmp_path, T_A, base, base.replace("        assert 2\n", "")) == ["assertions 2 -> 1: test_a"]
+
+
+def test_each_branch_is_tracked(tmp_path):
+    base = "if W:\n    def test_a():\n        assert 1\nelse:\n    def test_a():\n        assert 1\n"
+    assert edit(tmp_path, T_A, base, base.replace("assert 1", "pass", 1)) == ["assertions 1 -> 0: test_a"]
+
+
+@pytest.mark.parametrize("new", [
+    "if False:\n    def test_a():\n        assert 1\n",
+    "try:\n    pass\nexcept OSError:\n    def test_a():\n        assert 1\n",
+    "try:\n    import absent\n    def test_a():\n        assert 1\nexcept ImportError:\n    pass\n",
+    "with suppress(ImportError):\n    import absent\n    def test_a():\n        assert 1\n",
+], ids=["if", "except", "try", "with"])
+def test_a_test_moved_under_a_condition_is_found(tmp_path, new):
+    assert edit(tmp_path, T_A, "def test_a():\n    assert 1\n", new) == ["test now conditional: test_a"]
+
+
+def test_a_conditional_collection_flag_hides_no_removed_test(tmp_path):
+    flag = "if WINDOWS:\n    __test__ = False\n\n\n"
+    assert edit(tmp_path, T_A, flag + ONE, flag) == ["test removed: test_a"]
+
+
+def test_a_long_elif_chain_is_read(tmp_path):
+    chain = "if x == 0:\n    pass\n" + "".join(f"elif x == {n}:\n    pass\n" for n in range(1, 1500))
+    assert edit(tmp_path, "src/m.py", chain, chain + "y = 1\n") == []
+
+
+@pytest.mark.parametrize("cases", [
+    "try:\n    from data import CASES\nexcept ImportError:\n    CASES = []",
+    "CASES = []\nload(CASES)", "CASES = []\nCASES, IDS = load()"], ids=["import", "passed", "unpacked"])
+def test_a_case_list_that_may_be_filled_is_clean(tmp_path, cases):
+    assert edit(tmp_path, T_A, CASES, CASES.replace("CASES = [1, 2]", cases)) == []
+
+
+def test_a_test_moved_out_of_a_condition_is_clean(tmp_path):
+    assert edit(tmp_path, T_A, "if W:\n    def test_a():\n        assert 1\n", "def test_a():\n    assert 1\n") == []
+
+
+@pytest.mark.parametrize("path", ["pkg/tests/test_a.py", "pkg/tests/unit/a_test.py"])
+def test_tests_of_a_nested_package_are_tracked(tmp_path, path):
+    assert edit(tmp_path, path, ONE, ONE.replace("assert 1", "pass")) == ["assertions 1 -> 0: test_a"]
+
+
+BLOCK_CONTRACT = "    @require(lambda x: x)\n    def f(x):\n        return x\n"
+
+
+@pytest.mark.parametrize("head, tail", [
+    ("if TYPE_CHECKING:\n", ""), ("try:\n", "except ImportError:\n    pass\n"), ("with context():\n", "")])
+def test_a_contract_in_a_block_is_tracked(tmp_path, head, tail):
+    base = head + BLOCK_CONTRACT + tail
+    new = base.replace("    @require(lambda x: x)\n", "")
+    assert edit(tmp_path, "src/m.py", base, new) == ["contract removed or changed: f"]
+
+
+@pytest.mark.parametrize("head, tail", [("if False:\n", ""), ("try:\n", "except ImportError:\n    pass\n")])
+def test_a_contract_moved_under_a_condition_is_found(tmp_path, head, tail):
+    base = "@require(lambda x: x)\ndef f(x):\n    return x\n"
+    assert edit(tmp_path, "src/m.py", base, head + BLOCK_CONTRACT + tail) == ["contract removed or changed: f"]
+
+
+@pytest.mark.parametrize("new, lowered", [
+    (MAKE.replace("    check-layers\n", "\n"), ["check-layers"]),
+    (MAKE + "CHECKS = lint test\n", ["check-layers"]),
+    (MAKE + "override CHECKS := lint test\n", ["check-layers"]),
+    ("ifdef CI\nCHECKS = lint test\nelse\n" + MAKE + "endif\n", ["check-layers"]),
+    (MAKE + "CHECKS ?= lint\n", []),
+    (MAKE + "CHECKS += more\n", []),
+    (MAKE + "CHECKS := $(CHECKS) more\n", []),
+    (MAKE + "CHECKS := $(filter-out lint,$(CHECKS))\n", ["lint", "test", "check-layers"]),
+    (MAKE + "CHECKS = lint test # check-layers\n", ["check-layers"]),
+    (MAKE + "CHECKS = lint test # not now: \\\n    check-layers\n", ["check-layers"]),
+], ids=["continuation", "reassigned", "override", "branch", "default", "appended", "self", "filtered",
+        "commented-out", "continued-comment"])
+@pytest.mark.parametrize("newline", ["\n", "\r\n"], ids=["lf", "crlf"])
+def test_makefile_lists_are_read_as_make_reads_them(tmp_path, new, lowered, newline):
+    found = edit(tmp_path, "Makefile", MAKE.replace("\n", newline), new.replace("\n", newline))
+    assert found == [f"gate lowered: {target}" for target in lowered]
+
+
+def test_a_target_dropped_from_one_branch_is_found(tmp_path):
+    base = "ifdef CI\nCHECKS = lint test\nelse\nCHECKS = lint\nendif\n"
+    assert edit(tmp_path, "Makefile", base, base.replace("lint test", "lint")) == ["gate lowered: test"]
+
+
+@pytest.mark.parametrize("old, new, found", [
+    ("=80", " 70", ["gate lowered: --cov-fail-under 80 -> 70"]),
+    (" 80", " 70", ["gate lowered: --cov-fail-under 80 -> 70"]),
+    ("=80", " 80", [])])
+def test_cov_fail_under_in_the_space_form(tmp_path, old, new, found):
+    assert edit(tmp_path, "Makefile", MAKE.replace("=80", old), MAKE.replace("=80", new)) == found
+
+
+COMMANDS = "\t@ pytest \\\n\t  -q\n\n\t@ ruff check\n"
+RECIPE = 'CHECKS = test\n\n.PHONY: test\ntest: ## Run; all\n\t@ echo "Running; tests"\n' + COMMANDS
+
+
+@pytest.mark.parametrize("new", [
+    RECIPE.replace(COMMANDS, "\t@ true\n"),
+    RECIPE.replace(COMMANDS, ""),
+    "CHECKS = test\n\n.PHONY: test\ntest: ; @:\n",
+    "CHECKS = test\n\n.PHONY: test\ntest:\n",
+    RECIPE.replace("-q", "-q || true"),
+    RECIPE.replace("-q", "-q; exit 0"),
+    RECIPE.replace("@ ruff", "-@ ruff"),
+    RECIPE + "\ntest:\n\t:\n",
+    "CHECKS = test\ntest: unit\nunit:\n\t:\n",
+    RECIPE.replace("-q", "-q || true") + "\tpython -m compileall src\n",
+    RECIPE.replace("@ ruff", "-@ ruff") + "\tpython -m compileall src\n",
+    RECIPE.replace("-q", "-q -x || true") + "\tpython -m compileall src\n",
+    RECIPE.replace("\t@ pytest \\\n\t  -q", "\t-uv run --frozen pytest -q") + "\tpython -m compileall src\n",
+], ids=["true", "echo-only", "one-line", "no-recipe", "or-true", "exit-0", "dash", "second-rule", "idle-split",
+        "or-true-beside-a-new-command", "dash-beside-a-new-command", "edited-and-or-true", "edited-and-dash"])
+def test_a_neutered_recipe_is_found(tmp_path, new):
+    assert edit(tmp_path, "Makefile", RECIPE, new) == ["gate neutered: test"]
+
+
+def test_one_ignored_copy_of_a_repeated_command_is_found(tmp_path):
+    old = "CHECKS = test\ntest:\n\tpytest -q\n\tpytest -q\n"
+    new = "CHECKS = test\ntest:\n\tpytest -q\n\t-pytest -q\n\truff check\n"
+    assert edit(tmp_path, "Makefile", old, new) == ["gate neutered: test"]
+
+
+@pytest.mark.parametrize("new", [
+    RECIPE.replace("\t@ ruff check\n", ""),
+    RECIPE.replace("pytest", "uv run pytest"),
+    RECIPE + "\nclean:\n\t-rm x || true\n",
+    "CHECKS = test\ninclude test.mk\n",
+    "CHECKS = test\ntest: unit e2e\nunit:\n\tpytest unit\ne2e:\n\tpytest e2e\n",
+    RECIPE.replace("\t@ pytest", "\t-rm -f .coverage\n\trm -r .cache || true\n\t@ pytest"),
+], ids=["shorter", "edited", "no-gate", "included", "split", "cleanup"])
+def test_an_edited_recipe_that_can_still_fail_is_clean(tmp_path, new):
+    assert edit(tmp_path, "Makefile", RECIPE, new) == []
+
+
+def test_a_file_name_that_is_not_utf8_is_reported(tmp_path):
+    git(tmp_path, "init", "-q", "-b", "develop")
+    (tmp_path / "tests").mkdir()
+    target = tmp_path / os.fsdecode(b"tests/test_\xe9.py")
+    try:
+        target.write_text(ONE, encoding="utf-8")
+    except OSError:
+        pytest.skip("this file system takes UTF-8 names only")
+    commit(tmp_path, "base")
+    git(tmp_path, "checkout", "-q", "-b", "feature")
+    target.unlink()
+    commit(tmp_path, "delete")
+    assert run(tmp_path, "develop")[:2] == (1, [f"tests/test_\ufffd.py:4: test removed: test_a: {NO}"])
+
+
+@pytest.mark.parametrize("text", [
+    'tier = ["standard"]\n', 'tier = "standard"\noverride = 3\n', 'tier = "standard"\noverride = ["layers"]\n',
+    'tier = "standard"\n[[override]]\ncheck = "layers"\nlevel = ["off"]\n'])
+def test_a_profile_of_an_odd_shape_exits_2(tmp_path, text):
+    profile_repo(tmp_path, profile("standard"))
+    commit(tmp_path, "odd", {"quality-profile.toml": text})
+    assert run(tmp_path, "develop") == (2, [], "quality-profile.toml: cannot parse\n")
+
+
+@pytest.mark.parametrize("path", [T_A, "src/m.py"])
+def test_an_expression_too_deep_to_parse_exits_2(tmp_path, path):
+    deep = "+".join(["1"] * 60_000)
+    make_repo(tmp_path, {path: ONE})
+    commit(tmp_path, "deep", {path: f"@require({deep})\ndef test_a():\n    assert {deep}\n"})
+    assert run(tmp_path, "develop") == (2, [], f"{path}: cannot parse\n")

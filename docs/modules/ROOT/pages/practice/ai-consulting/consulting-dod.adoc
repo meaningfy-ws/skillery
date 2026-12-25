@@ -30,7 +30,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consu
 
 == What it depends on
 
-A real consulting DoD would build on the five method docs in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/practice/ai-consulting/methods[`methods/`]:
+A real consulting DoD would build on the five method docs in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`]:
 
 * xref:practice/ai-consulting/methods/gap-analysis.adoc[`gap-analysis.md`] is owned today, so it could inform a real DoD
 soonest.

@@ -20,13 +20,14 @@ const KEBAB = /^[a-z0-9]+(-[a-z0-9]+)*$/
 export const TOP_KEYS = ['name', 'title', 'owner', 'provisional', 'mode', 'stage', 'extends', 'activate', 'variants', 'phases', 'gates',
   'reviews', 'roles', 'replaces', 'planDrift', 'decisions']
 export const PHASE_KEYS = ['id', 'owner', 'expect', 'allow', 'gates', 'enter', 'criteria', 'deny', 'loads', 'proponent', 'opponent', 'model', 'next']
-export const MODELS = ['opus', 'sonnet', 'haiku']
+export const MODELS = ['fable', 'opus', 'sonnet', 'haiku']
 export const TRIGGERS = ['continue', 'developer', 'merge', 'ci', 'schedule', 'webhook', 'none']
 const LOADS = /^[a-z0-9-]+(\/[^\s]+)?$/
 const OPPONENTS = ['role', 'human', 'none_yet']
 const REQUIRED = ['name', 'title', 'owner', 'activate', 'phases']
 
-/** The first error of a workflow object, or null. `partial` skips the required fields (an `extends` file). */
+/** The first error of a workflow object, or null. `partial` skips the required fields: an `extends` file, or a
+ *  repository file with only a name, which overrides the default of that name. */
 export function workflowError(w: unknown, origin: Origin, partial = false): string | null {
   if (!isObj(w)) return 'not a JSON object'
   const unknown = Object.keys(w).find(k => !TOP_KEYS.includes(k))
@@ -291,7 +292,8 @@ function lensGroups(v: unknown): string[][] | null {
 }
 
 const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses', 'exclude']
-const TOP_FOLDER = /^[^/]+\/$/
+/** One folder name and its slash: no `./` or `../`, no leading dash or space, no control character. */
+const TOP_FOLDER = /^(?!\.{1,2}\/)[^-\s/\x00-\x1f\x7f][^/\x00-\x1f\x7f]*\/$/
 
 const aliasError = (r: Obj, at: string) =>
   Object.keys(r).length !== 1 || !isStr(r.same_as) ? `${at}: an alias is {"same_as": "<key>"} alone` : null
@@ -307,7 +309,7 @@ export function expandReviews<W>(w: W): { workflow: W } | { error: string } {
     if (!isObj(r) || !('same_as' in r)) { out[k] = r; continue }
     const bad = aliasError(r, `reviews.${k}`)
     if (bad) return { error: bad }
-    const t = reviews[r.same_as as string]
+    const t = Object.hasOwn(reviews, r.same_as as string) ? reviews[r.same_as as string] : undefined
     if (!isObj(t) || 'same_as' in t) return { error: `reviews.${k}: same_as '${String(r.same_as)}' must name a full entry` }
     out[k] = structuredClone(t)
   }
@@ -424,7 +426,8 @@ export function resolveWorkflows(defaults: Source[], repo: Source[]): Resolved {
     if (base) {
       const from = byName.get(base)
       if (!from) {
-        errors.push(`workflow file ${src.path}: extends unknown workflow '${base}'`)
+        const nameOnly = base === own.name && Object.keys(own).length === 1
+        errors.push(`workflow file ${src.path}: ${nameOnly ? `no default workflow named '${base}' to override` : `extends unknown workflow '${base}'`}`)
         continue
       }
       const { source: _, ...fields } = from

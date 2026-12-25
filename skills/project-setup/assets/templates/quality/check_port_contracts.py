@@ -9,8 +9,8 @@ Each concrete implementation of a port, in PACKAGE or TESTS (the fake included),
 `Test<Implementation>` under TESTS inheriting that contract, unless the line above its class (or its
 first decorator) is a comment naming a decision (DEC-n, D-n or ADR-n).
 Classes are matched by name, so two implementations of one port may not share a name.
-Each exception a port's abstract method names under a Google-style `Raises:` section (one `Name:`
-per indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
+Each exception a port's abstract method names under a Google-style `Raises:` section (`Name:` or
+`Name, Other:` on an indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
 it inherits.
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
@@ -53,7 +53,9 @@ import sys
 from pathlib import Path
 
 DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
-RAISES_ENTRY = re.compile(r"([A-Za-z_][\w.]*)\s*:")
+RAISES_AND = r"\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+"  # between two names of one entry
+RAISES_ENTRY = re.compile(  # a further name has a capital, so prose such as `or subclass` is none
+    rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:\w+\.)*[A-Z]\w*)*)\s*:")
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"
@@ -91,7 +93,7 @@ def is_exempt(node, lines):
 
 
 def documented_raises(docstring):
-    """Names under a Google-style `Raises:` section: one `Name:` per line at the first entry's indent."""
+    """Names under a Google-style `Raises:` section, from the lines at the first entry's indent."""
     names, section, entry_indent = [], None, None
     for line in (docstring or "").splitlines():
         indent = len(line) - len(line.lstrip())
@@ -105,7 +107,7 @@ def documented_raises(docstring):
             entry_indent = indent if entry_indent is None else entry_indent
             found = RAISES_ENTRY.match(line.strip())
             if indent == entry_indent and found:
-                names.append(found.group(1).split(".")[-1])
+                names += [name.split(".")[-1] for name in re.split(RAISES_AND, found.group(1))]
     return names
 
 
@@ -203,18 +205,15 @@ def contract_of(port):
     return port["name"][:-len(PORT_SUFFIX)] + CONTRACT_SUFFIX
 
 
-def is_implementation(entry):
-    return not (entry["abstract"] or entry["name"].endswith(CONTRACT_SUFFIX))
-
-
 def implementation_problems(entries, port_list, index, tests_index):
     tested_by = {contract_of(port): heirs(contract_of(port), tests_index) for port in port_list}
     implementations = {}
-    for entry in filter(is_implementation, entries):
+    for entry in (entry for entry in entries if not entry["abstract"]):
         reached = chain(entry, index)
         for contract in {contract_of(port) for port in port_list if port["name"] in reached}:
-            # a test class is one by the suite it inherits, not by its `Test` prefix alone
-            if not (entry["name"].startswith("Test") and entry["place"] in tested_by[contract]):
+            # a test class or a suite is one by the suite it inherits, not by its name alone
+            named = entry["name"].startswith("Test") or entry["name"].endswith(CONTRACT_SUFFIX)
+            if entry["name"] != contract and not (named and entry["place"] in tested_by[contract]):
                 implementations.setdefault((contract, entry["name"]), {})[entry["place"]] = entry
     found = []
     for (contract, name), places in implementations.items():

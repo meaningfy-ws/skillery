@@ -20,7 +20,7 @@ POLICY_KEYS = ("margin", "runs", "score_tolerance", "max_reruns")
 LIMIT_FIELDS = (("sessions", "max_sessions"), ("workers", "max_workers"), ("review_runs", "max_review_runs"))
 NO_BASELINE_ACCEPTS = ("PASS", "NO-BASELINE")
 _CHANGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
-_DEC = re.compile(r"DEC-\d+\Z")
+_DEC = re.compile(r"DEC-[0-9]+\Z")
 _DEC_LINE = re.compile(r"^\s*(?:[-*]\s+)?(?:<a [^>]*></a>)?\**DEC-(\d+)\b")
 _NEW_ITEM = re.compile(r"^(?:[-*]\s|#)")
 

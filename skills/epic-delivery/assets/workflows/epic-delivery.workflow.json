@@ -26,7 +26,7 @@
     { "id": "accept", "owner": "epic-delivery", "expect": [],
       "gates": ["acceptance"],
       "criteria": { "succeeds": "evidence/acceptance.md records what was shown, the date and the developer's verdict, or a skip with who and why",
-                    "fails": "evidence/acceptance.md is missing, or it records a rejection that has no decision in design.md" },
+                    "fails": "evidence/acceptance.md is missing, or it records a rejection that is not logged in evidence/decisions-log.md" },
       "enter": { "change": "tasks-done" },
       "loads": ["epic-delivery"], "proponent": "lead", "opponent": { "human": "developer" }, "model": "sonnet",
       "next": [{ "trigger": "continue", "phase": "archive" }] },

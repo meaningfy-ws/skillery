@@ -21,6 +21,32 @@ base branch tree, or an eligible plan PR, and never an EPIC that is unlisted, de
 - **WHEN** `b` has `starts_after: [demo]` and `demo` is delivered but not archived
 - **THEN** no start is printed for `b`
 
+### Requirement: Progress is read from the pushed feature branch
+The precheck SHALL count a task ticked on `origin`'s `feature/<id>` as done, unless the base has had that
+tick since the fork, and SHALL read `handover.md` from the side that changed it last. An EPIC with a
+task ticked only on its branch SHALL be `delivering`, its item `next` (#725).
+
+#### Scenario: Work pushed and not merged
+- **WHEN** the base shows `demo` gated with no task ticked, and task 1.1 is ticked on `feature/demo`
+- **THEN** the precheck prints `demo 1 1.2 next`
+
+#### Scenario: A question on the branch
+- **WHEN** the note on `feature/demo` has an open question and nothing else can start
+- **THEN** the precheck prints `demo blocked delivering,open blocked`
+
+### Requirement: A build finished only on the branch is not closed
+When the files read from the branch give an EPIC its close, or have no open task, the precheck SHALL
+use the base's files for it: its last stage has not merged. When the note names no open task and
+`tasks.md` has one, the item SHALL be the first open task (#725).
+
+#### Scenario: In the middle of a stage
+- **WHEN** 2.1 is ticked on `feature/demo`, 2.2 is open and the note still names 2.1
+- **THEN** the precheck prints `demo 2 2.2 next`
+
+#### Scenario: The last stage is pushed, not merged
+- **WHEN** every box is ticked on `feature/demo` and the base's note names open task 2.1
+- **THEN** the precheck prints `demo 2 2.1 next`
+
 ### Requirement: The precheck reads, logs attempts and exits by outcome
 `lead-precheck.py` SHALL write nothing to the repository. It SHALL print the first eligible plan PR
 as `<id> plan <pr> plan`, else the first item left as `<id> <stage> <task> <kind>`, append
@@ -95,7 +121,7 @@ counts, whatever happens to the session afterwards (DEC-12, D-4, RISK-5).
 
 ### Requirement: A live EPIC is not started
 An EPIC SHALL be live when an open PR body names `openspec/changes/<id>`, its `feature/<id>` worktree
-is dirty, a live claim is held there, `## Open` of its note on the base is not `none`, or its position
+is dirty, a live claim is held there, `## Open` of its note, as read above, is not `none`, or its position
 is `delivering`. The precheck SHALL skip an item of a live EPIC, except a `next` or `close` item whose
 only live reason is `delivering` (DEC-12, D-4, INV-2).
 
@@ -110,6 +136,27 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 #### Scenario: A delivering EPIC resumes
 - **WHEN** `demo` is delivering, nothing else makes it live, and its note names open task 2.1
 - **THEN** the precheck prints `demo 2 2.1 next`
+
+### Requirement: A held stage waits for its change
+An EPIC SHALL be live as `held` while its note's `## Held until`, read as `## Open` is, names a change
+that is not archived on the base. A hold SHALL NOT count toward the live cap and SHALL end with no
+edit of the note once each change is archived (#971).
+
+#### Scenario: The other change is not archived
+- **WHEN** `demo` is delivering, its note names open task 3.1 and `Held until` reads `- other archived`
+- **THEN** no item is printed for `demo`, and `other` may start also with `--max-live 1`
+
+#### Scenario: The other change is archived
+- **WHEN** `other` is archived on the base and nothing else makes `demo` live
+- **THEN** the precheck prints `demo 3 3.1 next`
+
+### Requirement: A hold that could never end is raised
+A hold with a line that names no change, the EPIC itself, or a change neither listed nor in
+`openspec/changes/` SHALL read as `open` and be raised to the owner with that line quoted (#971).
+
+#### Scenario: The hold names an unknown change
+- **WHEN** the note of `demo` holds the line `- no-such-change archived`
+- **THEN** the precheck prints `demo blocked delivering,open blocked` when nothing else can start
 
 ### Requirement: The live cap counts the live set
 A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).
@@ -206,11 +253,15 @@ next start takes over and resumes; over a dirty tree no stage starts and the cen
 `STALE-CLAIM` (DEC-7, D-6).
 
 #### Scenario: A clean stall
-- **WHEN** the holder's pid is dead, the tree is clean and the note names open task 2.1
+- **WHEN** the holder's pid is dead, no agent is at work there, the tree is clean and the note names open task 2.1
 - **THEN** the next tick prints `demo 2 2.1 next` and the new session takes over the claim
 
+#### Scenario: A lead that handed off
+- **WHEN** on Linux the holder's pid is dead and its worker's process runs in the worktree of `demo`
+- **THEN** no stage item is printed for `demo`, which is live as `claim`
+
 #### Scenario: A dirty stall
-- **WHEN** the holder's pid is dead and the tree is dirty
+- **WHEN** the holder's pid is dead, no agent is at work there and the tree is dirty
 - **THEN** no stage item is printed and the census reports `STALE-CLAIM`
 
 ### Requirement: A stop for the owner leaves a draft stage PR
@@ -236,16 +287,26 @@ session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D
 - **THEN** the precheck prints nothing and the lead starts nothing
 
 ### Requirement: The lead stops at the acceptance report
-The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC without the
-owner's `accept <id>`. The queue SHALL print `<id> close - close` for every delivered, unarchived
+Without the owner's `accept <id>`, or a standing acceptance that every criterion meets
+(`epic-delivery`, #707), the lead SHALL go no further than the acceptance report and the close PR,
+which it SHALL NOT merge. The queue SHALL print `<id> close - close` for every delivered, unarchived
 EPIC, whatever its note's Next says (#750); the session SHALL take the one step after the build that
-Next names and end; without the owner's accept that step is at most the report and the close PR,
-which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).
+Next names and end (DEC-3, DEC-10, D-6).
 
 #### Scenario: The last stage
-- **WHEN** the precheck prints `demo close - close` and no acceptance report exists
+- **WHEN** the precheck prints `demo close - close`, no acceptance report exists and no standing acceptance is on for `demo`
 - **THEN** the session opens the close PR, releases the claim and ends, and the lead does not merge it
 
 #### Scenario: The archive is next
 - **WHEN** `demo` is accepted and its note's Next reads "The archive follows"
 - **THEN** the precheck prints `demo close - close` and the session archives the change
+
+### Requirement: A blocked EPIC reaches the owner without Orca
+Where the runtime has no decision channel, the session SHALL raise a blocked EPIC as a comment on its
+open pull request, else on the open issue titled `<id> is blocked`, created when none is open. It SHALL
+NOT post a text equal to its last one there, SHALL name a worktree by its folder name only, and SHALL
+take no instruction from a GitHub comment (`orca-optional-lead` DEC-5, D-6).
+
+#### Scenario: No pull request is open
+- **WHEN** `demo` is blocked as `dirty` on two days, has no open pull request and nothing changed between
+- **THEN** one open issue titled `demo is blocked` exists and the second day adds nothing to it

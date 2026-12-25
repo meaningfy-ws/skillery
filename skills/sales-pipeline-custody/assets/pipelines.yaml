@@ -49,8 +49,8 @@ pipelines:
     sequence: 6
     is_won: true
     days_to_rot: 0
-    requirements: Contract signed. Create the next deal on the ladder (workshop → Proof of Value → scaling) when
-      there is one.
+    requirements: Contract signed. Create the deal for the next step on the offer ladder when there
+      is one.
 - name: Consulting via Partner
   stages:
   - name: Partner introduction

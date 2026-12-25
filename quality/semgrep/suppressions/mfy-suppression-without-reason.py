@@ -28,7 +28,7 @@ q = os.environ["M"]  # type: ignore[arg-type]
 p = os.environ["N"]  # TYPE: IGNORE[misc]
 
 # ok: mfy-suppression-without-reason
-o = os.environ["O"]  # type: ignore[arg-type] -- legacy signature, issue #9
+o = os.environ["O"]  # type: ignore[arg-type]  # -- legacy signature, issue #9
 
 # A file-wide suppression on its own line.
 # ruleid: mfy-suppression-without-reason

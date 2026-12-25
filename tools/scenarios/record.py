@@ -13,6 +13,7 @@ from tools.scenarios.approvals import Refused
 
 
 BASELINE = "baseline.json"  # written by `accept` into the scenario folder; never part of its own hash
+TORN = "torn"  # the kind of the line written after one that a killed write cut short
 
 
 def _files(base: Path) -> list:
@@ -54,6 +55,10 @@ def open_evidence(path):
         except BlockingIOError as exc:
             raise Refused(f"REFUSED evidence {path.name} is locked by another call") from exc
         try:
+            text = path.read_text()
+            if text and not text.endswith("\n"):  # a killed write: close its line, so the next record stands alone
+                handle.write("\n")
+                _append(handle, {"kind": TORN})
             yield handle
         finally:
             fcntl.flock(handle, fcntl.LOCK_UN)
@@ -74,10 +79,23 @@ def append_final(handle, rec: dict) -> None:
 
 
 def _read(path) -> list:
+    """The records of the file. A line cut short by a killed write is skipped: a cut `started` line had no
+    session, a cut final line leaves its run charged at its cap. Any other unreadable line raises."""
     path = Path(path)
     if not path.exists():
         return []
-    return [json.loads(x) for x in path.read_text().splitlines() if x.strip()]
+    text = path.read_text()
+    lines = [x for x in text.splitlines() if x.strip()]
+    records = []
+    for i, line in enumerate(lines):
+        try:
+            records.append(json.loads(line))
+        except json.JSONDecodeError:
+            last = i == len(lines) - 1
+            torn = not text.endswith("\n") if last else lines[i + 1] == json.dumps({"kind": TORN})
+            if not torn:
+                raise
+    return records
 
 
 def finals(path, scenario) -> list:

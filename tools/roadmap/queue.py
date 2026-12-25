@@ -14,7 +14,15 @@ from . import derive
 READY, NEXT, CLOSE = "ready", "next", "close"
 _TASK_ID = re.compile(r"\b(\d+)\.(\d+)\b")
 _UNCHECKED = re.compile(r"^\s*-\s+\[ \]\s+(\d+\.\d+)\b", re.M)
+_OPEN_TASK = re.compile(r"^\s*-\s+\[ \]\s+(.*)$", re.M)
 _NEXT_SECTION = re.compile(r"^## Next\s*$(.*?)(?=^## |\Z)", re.M | re.S)
+# A `## Next` that starts with a step after the build, a list or bold mark aside: "The EPIC close: ...".
+_CLOSE_STEP = re.compile(
+    r"[\s>*_-]*(?:\d+\.\s+)?[*_]*(?:on )?(?:the )?(?:epic )?"
+    r"(?:accept|acceptance|(?:merge the )?archive|close(?:-?out)?(?! the (?!epic|change))|docs (?:stage|owed)|spec sync"
+    r"|owner accepted|accepted(?= \d|[.,:]))\b(?! stage)", re.I)
+_CLOSE_STAGE = re.compile(r"##\s+\d+\.\s+(?:stage \d+\W+)?(?:the )?(?:close|acceptance)\s*(?:$|\()", re.I | re.M)
+_CLOSE_WORK = re.compile(r"\b(?:accept|acceptance|archive|close|close-?out|docs stage|spec sync)\b", re.I)
 
 
 @dataclass(frozen=True)
@@ -44,9 +52,11 @@ def _next_section(folder: Path) -> str:
 
 
 def _ready_task(tasks: str) -> str | None:
-    """The first unchecked task of stage 1."""
-    m = re.search(r"^## 1\..*?(?=^## |\Z)", tasks, re.M | re.S)
-    found = _UNCHECKED.search(m.group(0)) if m else None
+    """The first unchecked task from stage 1 on: a whole stage may be done at planning (a spike).
+
+    Never a `## 0.` precondition nor a `## Roadmap` line."""
+    stages = re.findall(r"^##\s+[1-9]\d*\..*?(?=^##\s|\Z)", tasks, re.M | re.S)
+    found = next((m for s in stages if (m := _UNCHECKED.search(s))), None)
     return found.group(1) if found else None
 
 
@@ -59,15 +69,18 @@ def _next_task(folder: Path) -> str | None:
     return None
 
 
-def _first_task_without_note(folder: Path) -> str | None:
-    """A gated EPIC with a task ticked at planning (a spike) and no hand-over yet: its first unchecked task."""
-    if (folder / "handover.md").is_file():
-        return None
-    if not derive._gate_score(_read(folder / "evidence" / "clarity-gate.md").splitlines()):
-        return None
+def _awaits_close(folder: Path) -> bool:
+    """Built, with a box left open for the close: the note's Next starts with a step after the build,
+    and no stage waits to be built: untouched, not headed as the close, with an open box that names no
+    such step (#765)."""
+    if not _CLOSE_STEP.match(_next_section(folder)):
+        return False
     stages = re.findall(r"^##\s+\d+\..*?(?=^##\s|\Z)", _read(folder / "tasks.md"), re.M | re.S)
-    found = next((m for s in stages if (m := _UNCHECKED.search(s))), None)  # never a `## Roadmap` line
-    return found.group(1) if found else None
+    return all(
+        re.search(r"^\s*-\s+\[[xX]\]", stage, re.M) or _CLOSE_STAGE.match(stage)
+        or all(map(_CLOSE_WORK.search, _OPEN_TASK.findall(stage)))
+        for stage in stages
+    )
 
 
 def startable(repo: Path, doc, found: derive.Changes) -> Queue:
@@ -88,14 +101,15 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
         folder = found.open.get(id_)
         if pos.kind == derive.DELIVERING:
             delivering.append(id_)
-            task = _next_task(folder) or _first_task_without_note(folder)
-            if task:
+            if task := _next_task(folder):
                 items.append(Item(id_, int(task.split(".")[0]), task, NEXT))
+            elif _awaits_close(folder):
+                items.append(Item(id_, "close", "-", CLOSE))
         elif pos.label == "delivered" and folder:  # every step after the build, whatever the note's Next says (#750)
             items.append(Item(id_, "close", "-", CLOSE))
         elif pos.label.startswith("gated") and group != derive.DEFERRED_GROUP and set(epic["starts_after"]) <= archived:
             task = _ready_task(_read(folder / "tasks.md"))
             if task:
-                items.append(Item(id_, 1, task, READY))
+                items.append(Item(id_, int(task.split(".")[0]), task, READY))
     items.sort(key=lambda i: i.kind == READY)  # stable: a started EPIC is finished first (#747)
     return Queue(items, delivering)

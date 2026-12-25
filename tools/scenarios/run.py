@@ -1,7 +1,7 @@
 """The `run` subcommand of the scenario runner (scenario-runner D-2, D-4, D-5, D-6, INV-1, INV-2).
 
 Order of one call: refuse in CI, load the scenario, take the evidence lock, sweep leftover homes,
-read the approval, then per run: `started` line, scratch home, session, score, digest (a command),
+read the approval, then per run: login check, `started` line, scratch home, session, score, digest (a command),
 measure, final record, cleanup. Every external effect goes through `Deps`, so a test stubs each one.
 Exit codes: 0 all runs `ok`, 1 a run not `ok`, 2 a refusal (nothing ran, or the login is unusable).
 """
@@ -65,7 +65,7 @@ def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None,
         proc = subprocess.run([str((scenario.path / "score").resolve())], cwd=work_home / "work",
                               env=scratch_env(str(work_home)), stdin=subprocess.DEVNULL,
                               capture_output=True, text=True, timeout=120)
-    except (subprocess.SubprocessError, OSError):
+    except (subprocess.SubprocessError, OSError, UnicodeDecodeError):
         return None, None
     found = _SCORE.search(proc.stdout)
     if proc.returncode != 0 or not found:
@@ -124,6 +124,10 @@ def _keep_run(work_home: Path, dest: Path, deps: Deps) -> Path | None:
 
 def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path, deps) -> tuple[str, bool]:
     """One run; returns its status and whether the batch must stop."""
+    try:
+        home.check_login(deps.login, deps.repo)  # before the `started` line, so a refusal uses up no run
+    except home.HomeError as exc:
+        raise approvals.Refused(f"REFUSED {exc}") from None
     run_id = uuid.uuid4().hex[:12]
     spent = record.spent(ev_path, approval)
     cap = session.run_cap(decision.row.ceiling, spent, decision.row.cap)
@@ -132,21 +136,22 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
     base = {"run_id": run_id, "scenario": scenario.id, "covers_hash": covers, "bundle_version": version,
             "cli": deps.cli_version(), "approval": approval, "started": started}
     result, score, decisions, measured = session.SessionResult("infra"), None, None, None
-    stop, exit_login, kept = False, False, None
+    stop, kept = False, None
     try:
         with home.scratch_home(deps.repo, deps.login, scenario.path / "input", scenario.bundles,
                                deps.home_run, deps.tmp_root) as work_home:
             result = deps.session(scenario, work_home, cap)
-            if result.status == "ok":
-                score, decisions = score_run(scenario, work_home)
-            measured = measure_run(work_home, deps) if result.status != "infra" else None
-            if deps.keep is not None:
-                kept = _keep_run(work_home, deps.keep / run_id, deps)
+            try:
+                if result.status == "ok":
+                    score, decisions = score_run(scenario, work_home)
+                measured = measure_run(work_home, deps) if result.status != "infra" else None
+                if deps.keep is not None:
+                    kept = _keep_run(work_home, deps.keep / run_id, deps)
+            except Exception as exc:  # the session is paid: whatever fails here, its final line is written
+                deps.out(f"INVALID the run could not be measured or kept ({type(exc).__name__})")
+                measured = {**(measured or {}), "invalid": True}
         # a session with no reported cost (killed, timed out) is charged its cap, as a killed run is
         cost = result.cost if result.cost is not None else cap
-    except (home.LoginMissing, home.LoginExpired) as exc:
-        deps.out(f"REFUSED {exc}")
-        cost, stop, exit_login = 0.0, True, True
     except home.HomeError as exc:
         deps.out(f"INFRA {exc}")
         cost, stop = 0.0, True
@@ -162,8 +167,6 @@ def _scenario_run(scenario, decision, approval, covers, version, handle, ev_path
                                  "scanned": m.get("scanned", False),
                                  "scanned_tokens": m.get("scanned_tokens", 0)})
     deps.out(f"run {run_id} {scenario.id} {status} score={score} cost={cost}")
-    if exit_login:
-        raise approvals.Refused("login unusable")
     return status, stop
 
 

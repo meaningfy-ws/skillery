@@ -105,7 +105,7 @@ def _cycle_errors(deps: dict[str, list[str]]) -> list[str]:
 
     def visit(node, path):
         if node in path:
-            errors.append(f"{ROADMAP_FILE}: cycle {' -> '.join([*path[path.index(node):], node])} — fix: remove one starts_after edge")
+            errors.append(f"{ROADMAP_FILE}: cycle {' → '.join([*path[path.index(node):], node])} — fix: remove one starts_after edge")
             return
         if node in done or node not in deps:
             return
@@ -125,7 +125,10 @@ def validate(doc) -> list[str]:
 
 
 def waves(doc) -> dict[str, int]:
-    """Wave of each EPIC id: 1 + the deepest wave of its `starts_after`, none gives 1 (global)."""
+    """Wave of each EPIC id: 1 + the deepest wave of its `starts_after`, none gives 1 (global).
+
+    `doc` must have passed `validate`: on a cycle this never ends.
+    """
     deps = {e["id"]: e["starts_after"] for e in _epics(doc)}
     memo: dict[str, int] = {}
 
@@ -147,7 +150,7 @@ _TASK = re.compile(r"^\s*-\s+\[([ xX])\]")
 _TRAILING_PARENS = re.compile(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$")  # one level of nesting: `([DEC-1](a.md#b))`
 _DECISION_REF = re.compile(r"\bD(?:EC)?-\d")
 _RUN = re.compile(rf"run\s+(\d+),\s*({_DATE})")
-_SCORE = re.compile(r"(\d+(?:\.\d+)?)/10")
+_SCORE = re.compile(r"(\d+(?:\.\d+)?)/10|\b(unscored)\b")  # `unscored`: the one pass of a TINY PLAN
 _VERDICT = re.compile(r"\b(pass|fail)\b")
 
 
@@ -181,6 +184,11 @@ def changes(repo: Path) -> Changes:
         for folder in sorted(arch.iterdir()):
             m = re.fullmatch(rf"({_DATE})-(.+)", folder.name)
             if folder.is_dir() and m:
+                if m.group(2) in archived:
+                    errors.append(
+                        f"openspec/changes/{_ARCHIVE_DIR}: {m.group(2)} is archived twice "
+                        f"({archived[m.group(2)][1].name} and {folder.name}) — fix: rename or remove one of the two folders"
+                    )
                 archived[m.group(2)] = (m.group(1), folder)
     for id_ in sorted(opened.keys() & archived.keys()):
         errors.append(
@@ -282,7 +290,7 @@ def _gate_score(log: list[str]) -> str | None:
     if not verdict:
         return None
     if verdict.group(1) == "pass" or _accepted_dec_gap(log[runs[-1] :]):
-        return score.group(1)
+        return score.group(1) or score.group(2)
     return ""  # read, but not gated
 
 
@@ -300,7 +308,8 @@ def _accepted_dec_gap(log: list[str]) -> bool:
 
 def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, after: Sequence[str] = ()) -> Position:
     """D-3, first match wins. With a checked task, `deferred` and an unarchived `after` predecessor
-    qualify `delivering`; deferred wins over waiting."""
+    qualify `delivering`; deferred wins over waiting. A gated EPIC without a hand-over note has merged
+    no stage: its checked tasks were done at planning, and it stays `gated` (#748)."""
     if id_ in found.archived:
         return Position(f"archived {found.archived[id_][0]}")
     folder = found.open.get(id_)
@@ -310,7 +319,10 @@ def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, af
     flat = [c for s in sections for c in s]
     if flat and all(flat):
         return Position("delivered")
-    if any(flat):
+    gate_file = folder / "evidence" / "clarity-gate.md"
+    log = _lines(gate_file)
+    score = _gate_score(log) if log else None
+    if any(flat) and not (score and not (folder / "handover.md").is_file()):
         first_open = next(n for n, s in enumerate(sections, 1) if not all(s))
         stage = f"stage {first_open} of {len(sections)}"
         if deferred:
@@ -319,9 +331,6 @@ def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, af
         if waiting:
             return Position(f"waiting for {', '.join(waiting)}, {stage}")
         return Position(f"delivering {stage}", kind=DELIVERING)
-    gate_file = folder / "evidence" / "clarity-gate.md"
-    log = _lines(gate_file)
-    score = _gate_score(log) if log else None
     if score:
         return Position(f"gated {score}")
     if (folder / "design.md").is_file() and (folder / "tasks.md").is_file():
@@ -362,7 +371,7 @@ def _stated_size(proposal: str) -> str | None:
 def appetite(repo: Path, epic: dict, found: Changes) -> tuple[str | None, list[str]]:
     """D-4: the size the proposal's `## Appetite` states, else the yaml's, else none."""
     id_ = epic["id"]
-    folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+    folder = _folder(id_, found)
     size = _stated_size("\n".join(_lines(folder / "proposal.md"))) if folder is not None else None
     yaml_size = epic.get("appetite")
     if size and yaml_size:
@@ -402,7 +411,7 @@ def starts_after_errors(repo: Path, doc, found: Changes) -> list[str]:
     errors = []
     for epic in _epics(doc):
         id_ = epic["id"]
-        folder = found.open.get(id_) or (found.archived[id_][1] if id_ in found.archived else None)
+        folder = _folder(id_, found)
         if folder is None:
             continue
         copied = starts_after_line("\n".join(_lines(folder / "proposal.md")))
@@ -509,6 +518,7 @@ def _epic_row(
         wave=wave,
         appetite=appetite(repo, epic, found)[0],
         position=pos.label,
+        note=pos.note,
         href=_href(id_, found),
         after=list(epic["starts_after"]),
         chips=chips,

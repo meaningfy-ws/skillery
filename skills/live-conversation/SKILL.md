@@ -40,6 +40,12 @@ confirms. It does not apply to a document, or to a decision the person takes lat
 Result or recommendation first. Three or more parallel items: a table or text diagram, then prose.
 Explain each term the person may not know in one plain sentence.
 
+## A message that waits
+
+Every message that waits for the person says where the work stands, what comes next and the options
+they have. Ask nothing that a message, seed, story file or planned or present record row already
+answers: take it and name its source. A draft row is no answer yet.
+
 ## Four ways to ask
 
 | Way to ask | When | Form |
@@ -71,7 +77,7 @@ If the role is unknown, ask once, or write for the business owner.
 ## Boundary & Related Skills
 
 **Owns:** how a lead agent reports, asks and confirms with a person in a session, including the
-question format. Others cite it and do not restate it.
+question format and what a waiting message says. Others cite it and do not restate it.
 **Delegates:** how a picture is drawn in prose → `technical-writing`.
 
 **Related:** `executive-communication` (the decision card, for a decision taken later and alone);

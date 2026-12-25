@@ -1,5 +1,7 @@
 = Set up a delivery bot for another project
 
+Orca is optional: the lead also runs from cron, see xref:development/lead-without-orca.adoc[Run the roadmap lead without Orca].
+
 *Audience:* the owner of an Orca installation who wants a bot to deliver the EPICs of another
 repository, as `skillery-lead` does for skillery. Using it once it runs:
 xref:development/orca-bot-guide.adoc[`orca-bot-guide.md`]. The settings this page copies: xref:development/orca-bot.adoc[`orca-bot.md`].

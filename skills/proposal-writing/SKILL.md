@@ -64,8 +64,7 @@ boundary and the package document's price.
    [`assets/sow-template.md`](assets/sow-template.md). Write the proposal in the executive
    voice (`executive-communication`);
    write the SoW as the contractual companion that pins scope, deliverables, price, and exclusions.
-   In both, every stage, duration, price, term and perk names its source (*Citing* in
-   `commercial-offerings`), one for each block, header line or clause that states one. A draft with
+   In both, commercial facts name their source as *Citing* in `commercial-offerings` says. A draft with
    a field missing, such as the terms, still cites every fact it does use. A condition,
    exclusion, assumption or input we add is marked "proposed, to confirm" and gets no source.
    "General rule" is only what `engagement-lifecycle` says, in its words, nothing added. State no
@@ -73,7 +72,7 @@ boundary and the package document's price.
 6. **Have it read.** Before hand-over, read `references/adversarial-reader.md` of `guardrails`:
    it holds the brief you start the adversarial reader with, against the review profile below.
 7. **Cite pass.** After the reader's revisions, apply step 7 of the protocol to the proposal and
-   SoW as they will be handed over, *Next steps* and every other free line included; an addition of
+   SoW as they will be handed over, *Next steps* and other free text included; an addition of
    ours is marked "proposed, to confirm" instead. A count of the package's work needs a source too.
    State the result in one line under the draft, outside it, and change nothing afterwards.
 

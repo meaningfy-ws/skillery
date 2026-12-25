@@ -52,6 +52,19 @@ class OrderRepositoryABC(ABC):
             errors.OrderLocked: when another writer holds it.
         """
 '''
+PORT_RAISES_LINE = '''\
+from abc import ABC, abstractmethod
+
+
+class OrderRepositoryABC(ABC):
+    @abstractmethod
+    def get(self, order_id):
+        """Return the order.
+
+        Raises:
+            OrderNotFound{sep}errors.OrderLocked: when it fails.
+        """
+'''
 PROVING = """\
 import pytest
 
@@ -191,6 +204,20 @@ CASES = [
      {PORT_FILE: PORT_RAISES,
       CONTRACT_FILE: CONTRACT.replace("Contract:", "Contract(BaseContract):"),
       "tests/base.py": BARE_PROVING.replace("OrderRepositoryContract", "BaseContract")}, 0, []),
+    ("raises-names-with-comma",
+     {PORT_FILE: PORT_RAISES_LINE.format(sep=", "), CONTRACT_FILE: CONTRACT}, 1, UNPROVEN),
+    ("raises-names-with-or",
+     {PORT_FILE: PORT_RAISES_LINE.format(sep=" or "), CONTRACT_FILE: CONTRACT}, 1, UNPROVEN),
+    ("raises-names-on-a-line-proven",
+     {PORT_FILE: PORT_RAISES_LINE.format(sep=", "), CONTRACT_FILE: BARE_PROVING}, 0, []),
+    ("raises-prose-after-a-name",
+     {PORT_FILE: PORT_RAISES_LINE.replace("{sep}errors.OrderLocked", " or subclass"),
+      CONTRACT_FILE: PROVING.format(arg="OrderNotFound")}, 0, []),
+    ("adapter-named-like-a-contract",
+     {**BASE_TREE, MONGO_FILE: MONGO.replace("MongoOrderRepository", "SmartContract")}, 1,
+     [f"{MONGO_FILE}:4: SmartContract: no TestSmartContract class inheriting OrderRepositoryContract"]),
+    ("suite-that-implements-its-port",
+     {PORT_FILE: PORT, CONTRACT_FILE: CONTRACT.replace("Contract:", "Contract(OrderRepositoryABC):")}, 0, []),
     ("extra-raises-undocumented", {PORT_FILE: PORT, CONTRACT_FILE: BARE_PROVING}, 0, []),
     ("missing-path", {"tests/test_x.py": OTHER}, 2, []),
     ("unparsable", {PORT_FILE: "class (:\n", "tests/test_x.py": OTHER}, 2, []),

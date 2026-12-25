@@ -36,8 +36,6 @@ PAGES_DIR = "docs/modules/ROOT/pages"
 NAV_OUTPUT = "docs/modules/ROOT/nav.adoc"
 ARCHITECTURE_PAGES_DIR = "architecture/modules/architecture/pages"
 OUTPUT = f"{ARCHITECTURE_PAGES_DIR}/catalogue-map.adoc"
-# The two readers the lists of the site are grouped for; a bundle of audience `all` is in both.
-AUDIENCE_GROUPS = (("technical", "Technical"), ("business", "Business and operations"))
 # The top folders of PAGES_DIR in the menu's order; a folder not named here follows, by name.
 NAV_SECTIONS = ("bundles", "practice", "environment", "development")
 USE_CASES_DIR = "architecture/use-cases"
@@ -511,8 +509,8 @@ def _open_points(text: str) -> tuple[str, str]:
 _UC_TITLE = re.compile(r"\A# (?P<id>UC-W\d+) (?P<title>.+)")
 # What a use case spec states in its body, one pattern per field; a value may wrap.
 _UC_BODY = {
-    "primary_actor": re.compile(r"\*\*Primary actor:\*\*\s*(.+?)\s*·"),
-    "trigger": re.compile(r"^\*\*Trigger:\*\*\s*(.+?)(?=\n\n)", re.MULTILINE | re.DOTALL),
+    "primary_actor": re.compile(r"\*\*Primary actor:\*\*[ \t]*([^·\s].*?)\s*·"),
+    "trigger": re.compile(r"^\*\*Trigger:\*\*[ \t]*(\S.*?)(?=\n\n)", re.MULTILINE | re.DOTALL),
     "success_guarantee": re.compile(r"^The catalogue SHALL ensure that (.+?)\.?(?=\n\*\*Level)",
                                     re.MULTILINE | re.DOTALL),
 }
@@ -539,7 +537,7 @@ def collect_use_cases(repo: Path) -> list[dict]:
 
 
 def _in_group(audience: str, group: str) -> bool:
-    return audience in (group, "all")
+    return audience in (group, bundle_gen.EVERY_AUDIENCE)
 
 
 def _areas(ucs: list[dict], facets: dict[str, dict[str, str]]) -> list[str]:
@@ -547,25 +545,28 @@ def _areas(ucs: list[dict], facets: dict[str, dict[str, str]]) -> list[str]:
     return [a for a in facets.get("area", {}) if any(u.get("area") == a for u in ucs)]
 
 
-def _served_first(u: dict) -> tuple[str, str] | None:
-    """(kind, name) of the first agent that serves the use case, else of its first skill."""
+def _served_first(u: dict, owners: dict[str, dict]) -> tuple[str, str] | None:
+    """(kind, name) of the first agent that serves the use case, else of its first skill. One that no
+    bundle ships cannot be installed, so it does not count."""
     served = u.get("served_by") or {}
     for key, kind in (("agents", "agent"), ("skills", "skill")):
-        if served.get(key):
-            return kind, served[key][0]
+        for name in served.get(key) or []:
+            if name in owners:
+                return kind, name
     return None
 
 
 def _start_line(u: dict, owners: dict[str, dict], agents: dict[str, dict]) -> str:
     """What to start for a use case (D-16); only a lead or a scheduled agent is started by name."""
-    first = _served_first(u)
+    first = _served_first(u, owners)
     if u.get("status") == "missing" or first is None:
         return "not yet available"
     kind, name = first
     bundle = owners[name]["name"]
+    mark = " (`partial`)" if u.get("status") == "partial" else ""
     if kind == "agent" and agents[name]["type"] in ("lead", "scheduled"):
-        return f"`+claude --agent {bundle}:{name}+`"
-    return f"the `{name}` {kind} of `{bundle}`"
+        return f"`+claude --agent {bundle}:{name}+`{mark}"
+    return f"the `{name}` {kind} of `{bundle}`{mark}"
 
 
 def _view_tables(ucs: list[dict], facets: dict[str, dict[str, str]], owners: dict[str, dict],
@@ -591,7 +592,7 @@ def render_use_case_view(ucs: list[dict], facets: dict[str, dict[str, str]], bun
     owners = {name: b for b in bundles for name in [*b["skills"], *b["agents"]]}
 
     def audience(u: dict) -> str | None:
-        first = _served_first(u)
+        first = _served_first(u, owners)
         return owners[first[1]]["audience"] if first else None
 
     out = [
@@ -602,10 +603,13 @@ def render_use_case_view(ucs: list[dict], facets: dict[str, dict[str, str]], bun
         "// tests/test_skill_inventory.py fails the build if this drifts.",
         "",
         "What you can ask for: when to use it, what you get and what to start. Install the bundle that is "
-        f"named first; {_xref('bundles/index', 'the bundle chooser')} lists them.",
+        f"named first; {_xref('bundles/index', 'the bundle chooser')} lists them. _Start_ names the first agent "
+        "that serves the use case, or else its first skill; the "
+        f"{_xref('development/use-case-gap-map', 'use case gap map')} lists all of them. `partial` marks a "
+        "use case that is only partly served today.",
         "",
     ]
-    for group, heading in AUDIENCE_GROUPS:
+    for group, heading in bundle_gen.AUDIENCE_GROUPS:
         listed = [u for u in ucs if (a := audience(u)) and _in_group(a, group)]
         if listed:
             out += [f"== {heading}", "", *_view_tables(listed, facets, owners, agents)]
@@ -934,7 +938,7 @@ def render_bundle_table(bundles: dict[str, dict], skills: dict[str, dict]) -> st
         return " · ".join(names) or ", ".join(f"the `{m}` mod" for m in bundle["mods"]) or "—"
 
     rows = [[f"[**{n}**]({BUNDLES_DIR}/{n}/index.adoc)", holds(b), f"{b['description'].rstrip('.')}.",
-             _needs(n, b)] for n, b in bundles.items()]
+             _needs(n, {**b, "requires": _required(n, bundles)})] for n, b in bundles.items()]
     return "\n".join(_md_table(["Bundle", "Skills", "What it holds", "Also needs"], rows))
 
 
@@ -956,7 +960,7 @@ def render_home_roles(bundles: dict[str, dict]) -> str:
 def _by_audience(bundles: dict[str, dict]) -> list[tuple[str, dict[str, dict]]]:
     """(heading, bundles of that reader) for each group that has one."""
     groups = [(heading, {n: b for n, b in bundles.items() if _in_group(b["audience"], group)})
-              for group, heading in AUDIENCE_GROUPS]
+              for group, heading in bundle_gen.AUDIENCE_GROUPS]
     return [(heading, members) for heading, members in groups if members]
 
 
@@ -1101,7 +1105,7 @@ def render_nav(repo: Path) -> str:
     if architecture.is_dir():
         out += _nav_folder(architecture, architecture, 1, "architecture:")
     if use_cases.is_file():
-        out.append(_nav_entry(use_cases, root, 1, ""))
+        out += _nav_folder(use_cases.parent, root, 1)
     return "\n".join(out) + "\n"
 
 

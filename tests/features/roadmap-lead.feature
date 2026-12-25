@@ -3,7 +3,7 @@
 # (task 7.5); each run is recorded in evidence/acceptance-report.md (scenario, pass or fail, date, versions).
 @manual
 Feature: The roadmap lead runs the roadmap with no prompt typed
-  Only a real Orca run shows the whole chain: the merge event or the hourly tick, the precheck, the
+  Only a real run shows the whole chain: the merge event or the hourly tick, the precheck, the
   claim, the session and the owner's three Prompts. Each scenario shows one behaviour.
 
   Scenario: A ready plan pull request merges and stage 1 starts
@@ -39,8 +39,37 @@ Feature: The roadmap lead runs the roadmap with no prompt typed
     When the owner sends "answer <id>: <the decision>"
     Then the session takes the claim, clears "Open", marks the pull request ready and resumes the stage
 
+  # Issue #707. Spec epic-delivery: A standing acceptance is the owner's, for one EPIC.
+  Scenario Outline: A standing acceptance closes one EPIC only on a full pass
+    Given the owner switched the standing acceptance on for one EPIC
+    And its acceptance report has <criteria>
+    When the lead runs the close of that EPIC
+    Then the close pull request <outcome>
+
+    Examples:
+      | criteria                     | outcome                                       |
+      | every criterion passed       | is merged with the owner's words as the verdict |
+      | one criterion that failed    | stays open and the owner is told              |
+      | one criterion that never ran | stays open and the owner is told              |
+
   Scenario: The session start shows the census line
     Given a merge event starts a lead session while two stray branches exist
     When the session's first prompt arrives
     Then the hand-over text, if any, comes first
     And the next line reads "branches: 2 findings, run make branches"
+
+  # The two scenarios without Orca trace to: orca-optional-lead DEC-1, DEC-5, DEC-8, INV-3.
+  Scenario: cron delivers a one-task EPIC with no prompt typed
+    Given an account with no Orca and a scratch repository whose one-task EPIC has a plan marked ready
+    And the owner printed the cron form with Claude Code's headless command and installed its cron line
+    When the first full hour passes
+    Then the lead merges the plan pull request
+    When the next full hour passes
+    Then the lead delivers stage 1 and the owner has typed no prompt
+
+  Scenario: A blocked EPIC reaches the owner through GitHub
+    Given no Orca, and an EPIC with uncommitted work in its worktree and no open pull request
+    When the lead runs on it on two days in a row
+    Then one open issue titled "<id> is blocked" names the worktree by its folder name
+    And the second day adds nothing to it
+    And the uncommitted work is untouched

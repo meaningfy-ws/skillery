@@ -1,19 +1,22 @@
 # Plan shapes
 
-The skeletons of the shaped files. Shaped files hold what is true now; history goes to the log.
+The skeletons of the shaped files.
 
 ## Skeletons
 
 - **Work shape** (`proposal.md`): `## Why` then `## Appetite` first, so the bet can be judged from
   the first 15 lines; parents on one line (`Parents: <ids>`). `## What Changes` and `## Impact` are
   pointer lists, because OpenSpec requires both.
-- **DEC** (`**DEC-n** <decision>. Because: <reason>. So: <what the builder does>.`): add `Not:
-  <alternative>` only when a reviewer would propose it, and its cost.
-- **D-n** (`design.md`): `### D-n <title>`, then the decision, because, so. An invariant's write
-  path that cannot break it is `none`.
+- **DEC** (`**DEC-n** <problem>. <decision>. Because: <reason>. So: <what the builder does>.`): add
+  `Not: <alternative>` only when a reviewer would propose it, and its cost.
+- **D-n** (`design.md`): `### D-n <title>`, then the problem, the decision, because, so. An
+  invariant's write path that cannot break it is `none`.
+- **Trap** (what not to do, and what to do instead): in its decision or its task's `Keep:` line;
+  a scope trap is a `RISK-n` under the PLAN's Risks.
 - **Task**: `- [ ] n.m <verb phrase> · D-n · DEC-n · small <lines>`, then `Files:` (at most 3),
-  `Steps:` (test first), `Keep:` (what must not change) and `Done when:`. Cite short ids, never a
-  slug anchor.
+  `Steps:` (test first; numbered when there is more than one, each starting with a verb), `Reuses:`
+  (the path it reuses or extends, or `new, because <reason>`), `Keep:` (what must not change) and
+  `Done when:`. Cite short ids, never a slug anchor.
 - **Log line** (`evidence/decisions-log.md`, under `## Shaping and planning` or
   `## Delivery decisions`): `<date> · <id> · <what changed> · <why>`; a delivery `D-n` ends with its
   undo.
@@ -33,11 +36,14 @@ The skeletons of the shaped files. Shaped files hold what is true now; history g
 
 One kind per shape: work that needs a decision, a model change and code is three shapes linked by `Starts after:`.
 
-## Four writing rules
+## Five writing rules
 
 1. Define a coined term at its first use.
 2. State a rule positively and name the exception.
-3. Put three or more parallel items in a list or a table.
-4. Order every entry problem, decision, consequence.
+3. Put three or more parallel items (reasons, criteria, cases) in a list or a table.
+4. Order a work shape, a design and a decision alike: first the problem (what we solve and why it
+   matters), then the choice, stated alone, then its reasons.
+5. Name the thing. Shorten a folder path if you must, never a single file. Beside a test or probe id,
+   say what it proves.
 
 Other writing rules: `technical-writing`, `writing-antipatterns`.

@@ -60,8 +60,8 @@ node --version
 ----
 
 Every user needs Node on `PATH`: the hooks of `meaningfy-core` run on it, and without it they do not
-run and step 6 does not notice. <<needed-by-every-user,Versions>> differ by what you install; 23.6
-or later covers all of them.
+run and step 6 does not notice. Passed when it prints `v23.6` or later, which covers every bundle. An
+older version may be enough: <<needed-by-every-user,the minimum>> differs by what you install.
 
 === Step 2 — Add the skillery marketplace
 
@@ -125,7 +125,8 @@ In Claude Code:
 [,bash]
 ----
 /plugin install meaningfy-core@meaningfy-skillery
-/plugin install meaningfy-building@meaningfy-skillery   # repeat with the other bundles you need
+/plugin install meaningfy-architecture@meaningfy-skillery   # meaningfy-building requires it
+/plugin install meaningfy-building@meaningfy-skillery       # repeat with the other bundles you need
 ----
 
 === Step 4 — Install the external skills of your bundles
@@ -136,21 +137,24 @@ each bundle you installed and the bundles it requires. Those commands are typed 
 === Step 5 — Meet the prerequisites of your bundles
 
 Do what <<3-prerequisites-per-bundle,section 3>> points to for each bundle you installed, and for
-the bundles they require.
+the bundles they require. For `meaningfy-building`, this is where you install `ponytail`, OpenSpec
+and `stream-coding`.
 
 === Step 6 — Verify
 
-In Claude Code:
+In Claude Code, load what you installed, then open the list of plugins:
 
 [,bash]
 ----
+/reload-plugins
 /plugin
 ----
 
 Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*, and that each
-bundle loads exactly its own skills and agents (skills / agents): `meaningfy-core` 18 / 2,
+bundle loads exactly its own skills and agents. The first number counts skills, the second agents:
+`meaningfy-core` 18 / 2,
 `meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
-`meaningfy-building` 19 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
+`meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3, `meaningfy-legal` 1 / 1,
 `vault-assistant` 9 / 0, `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
@@ -362,6 +366,9 @@ https://code.claude.com/docs/en/discover-plugins[Claude Code, discover and insta
 Before a major upgrade, read the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md[CHANGELOG]'s "Action required" notes; a project
 on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.md`].
 
+*Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
+`epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
+
 *Added the marketplace from `meaningfy-ws/skillery`, `+#develop+` or `+#dist+`?* It does not follow
 releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then step 2 above, and
 reinstall your bundles.
@@ -400,10 +407,6 @@ plugins.
 
 |===
 | Situation | What it is | What to do
-
-| Upgrading from ≤ 2.11
-| 3.0.0 changed the install layout (agents only in `meaningfy-building`; per-bundle plugin roots)
-| *Follow the action list* in the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md#300---2026-10-26[CHANGELOG migration note].
 
 | `feature-dev@claude-plugins-official`
 | official agents (code-architect/explorer/reviewer) overlapping `epic-planner`/`implementer`/`code-reviewer`

@@ -132,8 +132,16 @@ calls, where the trace metadata is not. Up to 20 tags are kept.
 
 The value is read from the environment Claude Code itself runs in. Set it in the `env` block of a
 settings file, for example a repository's `.claude/settings.local.json`, or in the shell that starts
-`claude`. A session hook cannot set it: what a `SessionStart` hook exports reaches the Bash tool, not
-other hooks. So the tags are fixed when the session starts and do not follow a branch change.
+`claude`. What a `SessionStart` hook exports reaches the Bash tool, not other hooks, so a hook cannot
+export the tags, and they do not follow a branch change.
+
+To tell the traces of one skillery version from another, add `skillery:<version>` to the list once, in the
+`env` block of `+~/.claude/settings.json+`. The `trace-tag` mod of `meaningfy-core` then sets that tag to
+the installed version at each session start, and the running session picks it up. It keeps your other
+tags, and adds nothing when there is no `skillery:` tag. The tag follows the `meaningfy-core` installed for
+your user, not one installed for a single project. A `skillery:` tag in a project's settings or in the
+shell is not edited; when it is out of date, the session says so. The settings file is shared: a session
+still running on the old version after an update is tagged with the new one once another session starts.
 
 == Claude Desktop
 

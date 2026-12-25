@@ -51,6 +51,15 @@ def test_rule_of_change_is_stated():
     assert "`` `schema.yaml`: ride-along, optional `nickname` slot of `Customer` ``" in quick
 
 
+def test_rule_of_change_names_its_order_and_its_exception_once():
+    """#859: the guard lifts a wording fix by name, and no branch flips a replacing row it planned itself."""
+    flat = " ".join(_text("skills/living-specification/SKILL.md").split())
+    assert "Merge a replacing planned row before starting the branch that flips it." in flat
+    assert "`D-<n> <path>: <id> wording only` there allows a wording fix in place; a row already read " \
+           "also needs a later `read_on`." in flat
+    assert flat.count("replaces") == 2  # the archive rule and `supersedes`, each stated once
+
+
 def test_records_at_archive_in_order():
     text = _text("skills/spec-stewardship/SKILL.md")
     steps = " ".join(text[text.index("## Archiving in a project"):text.index("## Grooming the durable")].split())
@@ -64,3 +73,24 @@ def test_records_at_archive_in_order():
     flat = " ".join(text.split())
     assert "**Records at archive.**" in flat
     assert "rule of change: `living-specification`" in flat
+
+
+def test_grooming_flips_an_archived_change_before_it_removes_a_row():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    bullet = text.split("- A planned row naming no open change")[1].split("\n- ")[0]
+    assert bullet.index("archived") < bullet.index("`make records-flip CHANGE=<id>`") < bullet.index("removed")
+
+
+@pytest.mark.parametrize("start", ["- The durable truth is ", "- **Truth = "])
+def test_the_truth_includes_records_and_model(start):
+    statement = _text("skills/spec-stewardship/SKILL.md").split(start)[1].split("\n- ")[0]
+    assert "records and model" in " ".join(statement.split())
+
+
+def test_link_repair_works_without_the_make_target():
+    text = _text("skills/spec-stewardship/SKILL.md")
+    bullet = " ".join(text.split("- **After archive, repair the links.**")[1].split("\n- **")[0].split())
+    assert "Where the `Makefile` has `fix-spec-links`" in bullet
+    assert "without it" in bullet
+    assert "git grep" in bullet
+    assert "other open changes" in bullet

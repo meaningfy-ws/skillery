@@ -1,42 +1,32 @@
 # Seed intake & the Q&A record
 
-How `epic-planning` turns messy human input into a shaped EPIC without losing the originals.
-
 ## Seed sources (read all before asking)
 
-- **Human seed files** — the brief, the rough notes, the "what I want" dump. The primary raw input.
+- **Human seed files** — the brief, the rough notes, the "what I want" dump.
 - **Architecture & ADRs** — the system context the EPIC must fit (see the `architecture` skill).
 - **Sample / test data** — concrete examples that pin down ambiguous requirements.
 - **Free notes** — Slack threads, meeting notes, whiteboard photos transcribed.
-- **Existing-codebase analysis** (brownfield) — what already exists and constrains the change;
-  optionally gathered with GitNexus (`gitnexus_query`, `gitnexus_context`).
+- **Existing-codebase analysis** (brownfield) — what already exists and constrains the change.
 
-List what you read, so the human can correct the input set, then run the fit test of
-`living-specification` and write its `fit:` line to `inputs/qa.md`; then elicit.
+List what you read, so the human can correct the input set, then run the need test and
+the fit test of `living-specification` and write their `need:` and `fit:` lines to `inputs/qa.md`;
+then elicit.
 
 ## Elicitation discipline
 
-- Ask and confirm in the form of `live-conversation`.
 - Surface **every** ambiguity, conflict, and unstated assumption — and get a decision on each.
-- Rounds are capped per EPIC by appetite (the numbers are in `SKILL.md`, step 2). Confirm what you
-  understood inside the next round, never in a turn of its own. At the cap, record
-  the gaps still open in the EPIC as assumptions for the developer; send no further round.
 - Make **no silent assumptions** (Human Sovereignty). If something cannot be decided now, park it as
   an Open Question in the PLAN's `design.md`, not a guess.
 
-## Archiving the seeds (traceability, never deleted)
+## Archiving the seeds
 
 Write to `changes/<id>/inputs/`:
 
 - `inputs/seeds/` — the original seed files, verbatim.
-- `inputs/qa.md` — the Q&A record: each question, the answer/decision, and the resulting `DEC-` id
-  if it became a key decision in the EPIC.
+- `inputs/qa.md` — the Q&A record, in the format below.
 
-Rules:
-
-- **Secondary, preserved, never groomed or deleted.** The authored EPIC (`proposal.md`) is the
-  primary, shaped truth; the seeds are evidence of how it was shaped.
-- The EPIC **supersedes** the seeds — when they conflict, the EPIC wins and records why.
+The EPIC **supersedes** the seeds (`SKILL.md`, step 3): when they conflict, the EPIC wins and
+records why.
 
 ## The Q&A record format
 

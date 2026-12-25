@@ -14,6 +14,8 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
       | part                       | state                                  | verdict                               |
       | five headings              | in the template's order                | passes                                |
       | five headings              | missing the Open heading               | fails naming the headings             |
+      | Held until section         | naming a change to be archived         | passes                                |
+      | Held until section         | naming no change to be archived        | fails naming that line                |
       | Next section               | naming an existing task                | passes                                |
       | Next section               | naming a task the plan does not hold   | fails naming the Next section         |
       | Next section               | starting with Accept after the last stage | passes                             |

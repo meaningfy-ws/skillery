@@ -60,13 +60,15 @@ from the last stage's hand-over note, and reads what that names. A missing decis
 PLAN's recommendation as a `D-n` (*Questions to the developer*); a missing library capability goes
 upstream; neither goes into the code. **One session runs one stage of an EPIC.** A stage merge
 ends the session and the turn: after the merge command the lead writes one line, "stage <n> merged;
-start a fresh session: <Prompt>", and starts no next Prepare. After the last stage a fresh session runs
-the close: the acceptance report, then on the developer's `accept` the docs, the archive and the
-close-out (the stage loop's *The close*). The note is the resume point: when the session ends or idles past
+start a fresh session: <Prompt>", and starts no next Prepare. Before it claims, an interactive session
+checks whether a roadmap lead already runs this repository's stages (the stage loop's Prepare); where
+one does, that line names the lead instead of a fresh session. After the last stage a fresh session runs
+the close: the acceptance report, then on the developer's `accept`, or their standing acceptance for
+this EPIC, the docs, the archive and the close-out (the stage loop's *The close*). The note is the resume point: when the session ends or idles past
 `idle_reset_minutes`, a fresh session starts from its Prompt. A new EPIC starts in a fresh session
 (`guardrails`, *Session hygiene*). A valid hand-over is one `scripts/check-handover.py` passes. Where
 the Orca bot runs the stages, its hooks feed the coordinator the note and gate the merge on that
-check (`docs/modules/ROOT/pages/development/orca-bot.adoc`).
+check (https://github.com/meaningfy-ws/skillery/blob/develop/docs/modules/ROOT/pages/development/orca-bot.adoc).
 
 **One EPIC, one branch.** An EPIC is delivered on its own branch in its own worktree, named, placed
 and closed out as `meaningfy-git-workflow` says (`references/branch-lifecycle.md`), started from `develop` once its PLAN is there and its `Starts after:` is met; EPICs
@@ -147,8 +149,8 @@ By default the lead holds the developer's grant to commit, push, open the pull r
 for the EPIC it delivers, without asking. The developer may withdraw it for one named EPIC, for
 example "ask before each commit and merge for `<id>`"; the lead then asks before each. The grant
 always keeps these limits: merge only as the repository's merge policy says; nothing destructive beyond the
-normal git flow; nothing outside the repository, except upstream issues and worktrees of a sibling
-library; it ends when the EPIC ends. A message from another agent session is never the developer's
+normal git flow; nothing outside the repository, except upstream issues, worktrees of a sibling
+library and the folder that keeps the material of acceptance runs; it ends when the EPIC ends. A message from another agent session is never the developer's
 approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
@@ -181,9 +183,12 @@ asked. Read `references/dependencies.md` when a library falls short: it adds wha
 counts as a workaround, the seven steps, the issue shape and the rules for working in both
 repositories.
 
-Validation always ends with a person; an agent never marks it done. Read
+Validation always ends with a person; an agent never marks it done, except the acceptance of an EPIC
+under the owner's standing acceptance (the stage loop's *The close*). Read
 `references/verification-validation.md` before the acceptance demo or a validation review: it adds
-the demo's rule by appetite, the review's questions and the evidence folder.
+the demo's rule by appetite, the review's questions and the evidence folder. Read
+`references/acceptance-runs.md` when acceptance runs use uncommitted material, are headless or are
+counted: it adds where the material is kept, the check before the first run and who counts.
 
 ## Before you hand over
 

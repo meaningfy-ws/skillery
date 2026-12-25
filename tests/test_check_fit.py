@@ -144,6 +144,13 @@ def test_fit_errors_on_an_unknown_base(tmp_path):
     assert err.startswith("check-fit: cannot read: ") and "nosuchbase" in err
 
 
+@pytest.mark.parametrize("base", ["--independent", "--octopus"])
+def test_fit_refuses_a_base_that_is_an_option(tmp_path, base):
+    code, out, err = run(project(tmp_path), base)
+    assert (code, out) == (2, [])
+    assert err == f"check-fit: cannot read: the base {base} is an option, not a branch or commit"
+
+
 def test_fit_errors_outside_a_git_repository(tmp_path):
     code, out, err = run(tmp_path)
     assert (code, out) == (2, [])

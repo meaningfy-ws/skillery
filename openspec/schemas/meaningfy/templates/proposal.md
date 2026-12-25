@@ -6,10 +6,12 @@
 
 **Parents:** <requirement, architecture or EPIC ids, on one line>
 **Starts after:** <EPIC id> archived | none
+**Extends:** <path of the existing abstraction, helper or check it extends> | new, because <reason>
 
 ## Why
 
-<!-- The raw problem or opportunity, and why now. The bet is judged from the first 15 lines. -->
+<!-- First the problem: what we solve and why it matters (how relevant or significant it is), and why
+     now. The bet is judged from the first 15 lines. -->
 
 ## Appetite
 
@@ -34,11 +36,7 @@
 ## Key decisions
 
 <!-- One entry per decision; design.md and tasks.md cite the id. "Not:" only for an alternative a reviewer would propose. -->
-- **DEC-1** <decision>. Because: <reason>. So: <what the builder does>.
-
-## Rabbit-holes
-
-<!-- Known traps; things deliberately left vague. -->
+- **DEC-1** <problem: what it solves and why it matters>. <decision, alone>. Because: <reason>. So: <what the builder does>.
 
 ## No-gos
 

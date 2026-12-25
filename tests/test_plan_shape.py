@@ -42,21 +42,40 @@ def test_within_budget_passes(tmp_path):
     assert plan_shape.change_budget(repo).findings == []
 
 
-def test_over_budget_fails_with_message(tmp_path):
+def test_over_budget_is_a_note_and_no_failure(tmp_path):
+    """Rule P-0018: the budget is a strong recommendation, so lint prints it and does not fail."""
     repo = _repo(tmp_path)
     folder = _change(repo, "a", "TINY", design=8000)
-    (finding,) = plan_shape.change_budget(repo).findings
-    assert finding.message == (f"a: {_size(folder)} bytes in proposal+design+tasks, over the TINY budget of 6144 "
-                               "plus 20% (7372)")
-    assert finding.file == "openspec/changes/a" and finding.fix
-
-
-def test_over_budget_within_the_tolerance_passes(tmp_path):
-    """Rule P-0018: a PLAN may exceed the budget of its appetite by up to 20%."""
-    repo = _repo(tmp_path)
-    folder = _change(repo, "a", "TINY", design=7000)
-    assert 6144 < _size(folder) <= 7372
     assert plan_shape.change_budget(repo).findings == []
+    (finding,) = plan_shape.change_budget_note(repo).findings
+    assert finding.message == (f"a: {_size(folder)} bytes in proposal+design+tasks, over the TINY budget of 6144 "
+                               "(a strong recommendation)")
+    assert finding.file == "openspec/changes/a"
+    assert finding.fix == "stay within it, or say why in evidence/decisions-log.md"
+
+
+def test_the_note_has_no_tolerance(tmp_path):
+    repo = _repo(tmp_path)
+    folder = _change(repo, "a", "TINY", design=6200)
+    assert 6144 < _size(folder) <= 7372
+    assert len(plan_shape.change_budget_note(repo).findings) == 1
+
+
+def test_the_note_is_an_advisory_row_of_the_registry():
+    import yaml
+    root = Path(__file__).resolve().parents[1]
+    rows = {r["id"]: r for r in yaml.safe_load((root / "tools/repo_lint/registry.yaml").read_text())["checks"]}
+    assert rows["change_budget_note"]["level"] == "advisory"
+    assert rows["change_budget"]["level"] == "blocking"
+
+
+def test_the_note_is_silent_where_the_blocking_check_speaks(tmp_path):
+    repo = _repo(tmp_path)
+    _change(repo, "a", "HUGE", design=100)
+    _change(repo, "b", None, design=100)
+    _change(repo, "c", "SMALL", proposal=False, design=100)
+    assert len(plan_shape.change_budget(repo).findings) == 3
+    assert plan_shape.change_budget_note(repo).findings == []
 
 
 def test_huge_proposal_only_passes(tmp_path):
@@ -96,8 +115,8 @@ def test_archive_folder_is_skipped(tmp_path):
 def test_bytes_not_characters(tmp_path):
     repo = _repo(tmp_path)
     folder = _change(repo, "a", "TINY", design="é" * 3700)  # 3700 characters, 7400 bytes
-    assert _size(folder) > 7372 and 3700 + folder.joinpath("proposal.md").stat().st_size < 7372
-    assert len(plan_shape.change_budget(repo).findings) == 1
+    assert _size(folder) > 6144 and 3700 + folder.joinpath("proposal.md").stat().st_size < 6144
+    assert len(plan_shape.change_budget_note(repo).findings) == 1
 
 
 @pytest.mark.parametrize("delta", [-2, -1, 0, 1, 2])
@@ -106,10 +125,11 @@ def test_budget_property(tmp_path, appetite, delta):
     repo = _repo(tmp_path)
     folder = _change(repo, "a", appetite)
     base = _size(folder)
-    limit = BUDGETS[appetite] * 120 // 100
+    limit = BUDGETS[appetite]
     (folder / "design.md").write_text("y" * (limit + delta - base), encoding="utf-8")
     assert _size(folder) == limit + delta
-    assert bool(plan_shape.change_budget(repo).findings) == (delta > 0)
+    assert bool(plan_shape.change_budget_note(repo).findings) == (delta > 0)
+    assert plan_shape.change_budget(repo).findings == []
 
 
 def test_no_exempt_lists():
@@ -124,7 +144,7 @@ def test_a_listed_id_is_no_longer_skipped(tmp_path):
     repo = _repo(tmp_path)
     _change(repo, "a", "TINY", design=9000)
     (repo / "openspec" / "changes" / ".lean-migration-pending").write_text("a\n", encoding="utf-8")
-    assert len(plan_shape.change_budget(repo).findings) == 1
+    assert len(plan_shape.change_budget_note(repo).findings) == 1
 
 
 def test_no_changes_folder_passes(tmp_path):

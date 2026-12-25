@@ -207,6 +207,42 @@ def test_bad_pr_number_decides_nothing(root, command):
     assert gate.stop() == {} and gate.fake.calls() == []
 
 
+@pytest.mark.parametrize("command", [
+    f"echo '{MERGE} ci 540'",
+    f"echo {MERGE} ci 540",
+    f'grep -rn "{MERGE} ci 540" docs',
+    'git commit -m "docs: say when merge-ready.sh ci 540 is run"',
+    "git commit -m 'fix: hold (merge-ready.sh ci 540)'",
+    "cd x && gh pr comment 9 -b 'ran `merge-ready.sh ci 540`'",
+])
+def test_a_command_that_only_mentions_the_merge_check_does_not_arm(root, command):
+    """#599: the script must be the command that runs, not a word of another one."""
+    gate = Gate(root, stage(last_commit_files=["a.py"]), [command])
+    assert gate.stop() == {} and gate.fake.calls() == []
+
+
+@pytest.mark.parametrize("command", [
+    f'sha=$({MERGE} ci 540) && gh pr merge 540 --match-head-commit "$sha" --merge',
+    f'sha="$({MERGE} ci 540)"',
+    f"bash {MERGE} ci 540",
+    f"RUN_WAIT=1 {MERGE} ci 540",
+    f"git fetch\n  {MERGE} ci 540",
+    f"if ! {MERGE} ci 540; then echo no; fi",
+    f'"/a folder/{MERGE}" ci 540',
+    f'"$ROOT"/{MERGE} ci 540',
+    f"$(git rev-parse --show-toplevel)/{MERGE} ci 540",
+    f"timeout --signal KILL 600 env A=1 {MERGE} ci 540",
+    f'bash -lc "{MERGE} local-gates 540 a b"',
+    f"RUN=$(date +%s) rtk bypass /bin/bash {MERGE} ci 540",
+    f"echo $({MERGE} ci 540)",
+    f"git fetch; {MERGE} ci 540",
+], ids=["captured", "captured in quotes", "bash", "variable", "new line", "if not", "quoted path",
+        "quoted root", "computed root", "wrappers", "bash -c", "computed variable", "echo of a run", "after git"])
+def test_every_form_that_runs_the_merge_check_arms(root, command):
+    gate = Gate(root, stage(last_commit_files=["a.py"]), [command])
+    assert gate.stop()["decision"] == "block"
+
+
 def test_malformed_transcript_lines_are_skipped(root):
     """INV-5: malformed JSON lines are skipped, the merge call after them still arms the gate."""
     gate = Gate(root, stage(last_commit_files=["a.py"]), junk=["{not json", "[1,2", '{"message": 3}', ""])

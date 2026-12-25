@@ -50,6 +50,14 @@ line of `evidence/clarity-gate.md`), `planned`, `shaped` (a `## No-gos` heading)
 - **WHEN** task 1.1 of a three-stage `tasks.md` is checked and 1.2 is not
 - **THEN** its position is `delivering stage 1 of 3`
 
+### Requirement: A task ticked at planning is not delivery
+A gated EPIC with no `handover.md` has merged no stage: with some boxes ticked it SHALL stay
+`gated <score>` (#748).
+
+#### Scenario: A spike ticked at planning
+- **WHEN** a gated EPIC has task 1.1 ticked, 1.2 unchecked and no hand-over note
+- **THEN** its position is `gated <score>`, not `delivering`
+
 ### Requirement: The derivation in derive.py never guesses a score
 It SHALL never guess a score: a gate log without a run line gives `planned`
 with the note `gate log unread` (design D-3).
@@ -98,10 +106,9 @@ nothing and exit 0 (items or not), 1 on a source error, 2 on a bad call (DEC-5, 
 - **THEN** `next` prints `demo 1 1.1 ready`
 
 ### Requirement: The kinds ready and next have fixed meanings
-`ready` SHALL mean stage 1 of a
+`ready` SHALL mean the first unchecked task, from stage 1 on, of a
 gated EPIC outside `deferred-epics` with every `starts_after` id archived, not merely delivered;
-`next` SHALL mean a `delivering` EPIC whose `## Next` names an unchecked task, or, for a gated one
-with no hand-over yet (a task ticked at planning, such as a spike), its first unchecked task.
+`next` SHALL mean a `delivering` EPIC whose `## Next` names an unchecked task.
 
 #### Scenario: A waiting and a deferred EPIC
 - **WHEN** `b` has `starts_after: [demo]` with `demo` delivered but not archived, and `c` is gated in `deferred-epics`
@@ -113,7 +120,7 @@ with no hand-over yet (a task ticked at planning, such as a spike), its first un
 
 #### Scenario: A gated EPIC started at planning
 - **WHEN** a gated EPIC has task 1.1 ticked, 1.2 unchecked and no hand-over note
-- **THEN** `next` prints `<id> 1 1.2 next`
+- **THEN** `next` prints `<id> 1 1.2 ready`
 
 ### Requirement: The next command prints the close of a delivered EPIC
 `next` SHALL print `<id> close - close` for an EPIC whose position is `delivered` and that is not
@@ -121,6 +128,20 @@ archived, whatever its `## Next` says (D-3, #750).
 
 #### Scenario: A delivered EPIC awaits its next step
 - **WHEN** `demo` is `delivered` and its `## Next` reads "The archive follows"
+- **THEN** `next` prints `demo close - close`
+
+### Requirement: A built EPIC with an open box is closed
+`next` SHALL print `<id> close - close` for a `delivering` EPIC whose `## Next` names no unchecked task
+and starts with a step after the build (the acceptance, the docs stage, the spec sync, the archive or
+the close), when each stage with an open box has a ticked one, is headed as the close or the acceptance,
+or its open boxes name such a step (#765).
+
+#### Scenario: A stage not built
+- **WHEN** no box of stage 2 is ticked, 2.1 is build work, and `## Next` reads "Accept the stage 1 demo"
+- **THEN** `next` prints no line for the EPIC
+
+#### Scenario: A box left open for the archive
+- **WHEN** `demo` is `delivering`, only task 2.5 "... and archive the change" is unchecked, and its `## Next` reads "Accept the EPIC"
 - **THEN** `next` prints `demo close - close`
 
 ### Requirement: The next command has a JSON form

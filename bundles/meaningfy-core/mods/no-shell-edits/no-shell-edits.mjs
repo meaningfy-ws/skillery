@@ -8,7 +8,10 @@ export const MESSAGE =
   "Shell edits are denied: change files with the Edit tool or Serena, never with sed -i, perl -i, " +
   "an inline python/node script or a cat/tee heredoc, and never discard a file with git checkout " +
   "or git restore. Bash runs commands; temporary files go under $TMPDIR. If Edit is refused because " +
-  "the path is outside the session, stop and report it.";
+  "the path is outside the session, stop and report it. Two routes are allowed. To take one side of " +
+  "a conflicted file: git checkout --ours <file> or git checkout --theirs <file>. To make a change the developer asked for in " +
+  "the CLI's own settings (F = ~/.claude.json or ~/.claude/settings.json) when Edit is not practical: " +
+  "cp -p F F.bak && cp -p F F.new && jq '<filter>' F > F.new && cp F.new F && rm F.new";
 
 // shortcut: input beyond 64 KB is allowed unchecked; raise it only if a real command is that long.
 const MAX_INPUT = 64 * 1024;
@@ -63,6 +66,16 @@ function deniedCommand(words) {
   if (cmd === "perl") return options.some((o) => /^-[A-Za-z]*i/.test(o));
   if (cmd !== "git") return false;
   const [sub, ...rest] = args.filter((w) => !/^-C$|^-c$/.test(w));
+  // One side of a conflict stays in the index, so taking it loses nothing committed.
+  // Only the leading options count: a later word may be a path, a comment or a redirect target.
+  // shortcut: the conflict itself is not checked; on a file without one this discards its edits.
+  const end = rest.findIndex((w) => w === "--" || !w.startsWith("-"));
+  const takesSide = rest.slice(0, end).some((w) => w === "--ours" || w === "--theirs");
+  // Named files only: a folder, a glob, a variable or a quoted (so unread) path may be many files.
+  const paths = rest.filter((w) => !w.startsWith("-") && !/^\d*[<>]/.test(w));
+  const namedFiles = paths.length > 0 && paths.every((w) => looksLikeFile(w) && !/^:|[*?$'{[]/.test(w));
+  const pathsFromList = rest.some((w) => w.startsWith("--pathspec-from-file"));
+  if (takesSide && namedFiles && !pathsFromList && (sub === "checkout" || sub === "restore")) return false;
   if (sub === "restore") return !rest.includes("--staged") || rest.includes("--worktree");
   if (sub !== "checkout") return false;
   if (rest.includes("-b") || rest.includes("-B") || rest.includes("--orphan")) return false;

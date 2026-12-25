@@ -20,7 +20,7 @@ from tools import setup_manifest
 BUNDLES_FILE = "bundles.yaml"
 BUNDLES_DIR = "bundles"
 MARKETPLACE = ".claude-plugin/marketplace.json"
-MODEL_ALIASES = ("opus", "sonnet", "haiku")
+MODEL_ALIASES = ("fable", "opus", "sonnet", "haiku")
 AGENT_TYPES = ("delegated", "lead", "scheduled")
 PACKAGE_JSON = "package.json"
 VERSION_FILE = "VERSION"
@@ -54,7 +54,10 @@ SCHEMA_COPY = ("openspec/schemas/meaningfy", "../../skills/project-setup/assets/
 _TOP_KEYS = ("name", "owner", "description", "bundles")
 _OWNER_KEYS = ("name", "email")
 _BUNDLE_KEYS = ("name", "description", "audience", "skills", "agents")
-AUDIENCES = ("technical", "business", "all")  # who a bundle is for; the site's lists group by it
+# Who a bundle is for: the two readers the site's lists are grouped for, each with its heading, or both.
+AUDIENCE_GROUPS = (("technical", "Technical"), ("business", "Business and operations"))
+EVERY_AUDIENCE = "all"
+AUDIENCES = (*(group for group, _ in AUDIENCE_GROUPS), EVERY_AUDIENCE)
 _BUNDLE_OPTIONAL_KEYS = ("requires", "mods")  # define-catalogue-model D-6; mods: navigator DD-4/DD-5
 _KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)

@@ -74,9 +74,9 @@ Each process SHALL have a default workflow file in its owning skill, with the ph
 - **WHEN** a session loads `epic-planning` and the change has no tasks yet
 - **THEN** the navigator reports the six epic-shaping phases and none of ready, apply, accept or archive
 
-#### Scenario: A delivery session on an unstarted PLAN keeps the clarity check
+#### Scenario: A delivery session on an unstarted PLAN does not ask for the clarity check again
 - **WHEN** a fresh session opens on a change with a PLAN and no task ticked, and loads `epic-delivery`
-- **THEN** the phase is placed in `ready`, then enters `apply` and warns while the clarity gate has not passed
+- **THEN** the phase is placed in `ready`, then enters `apply` with no clarity warning, because the PLAN arrives gated
 
 ### Requirement: The release process has a default workflow
 Each process SHALL have a default workflow file in its owning skill, with the phases the owner named (DEC-1..DEC-5), also:
