@@ -67,7 +67,7 @@ or CRITICAL result.
 
 ## 3. Stage 3: the shipped lint, the pages, the measure (DEC-8)
 
-- [ ] 3.1 Check the format in the shipped `make lint` · D-6 · DEC-8 · small 3
+- [x] 3.1 Check the format in the shipped `make lint` · D-6 · DEC-8 · small 3
   Files: `skills/project-setup/assets/templates/root/Makefile.tmpl`, `tests/test_project_setup_templates.py`, `CHANGELOG.md`
   Steps: 1. Write `test_lint_fails_on_an_unformatted_file`: in a scaffolded project, with a stub `uv`
   on `PATH` that runs the command after `uv run`, `make lint` exits 0; with one unformatted file it
@@ -76,14 +76,14 @@ or CRITICAL result.
   Reuses: the shared scaffold run of `tests/test_project_setup_templates.py`
   Keep: the Ruff and mypy templates, the commit hook, the profile levels; the upgrade reformats no
   project code. Done when: the test passes; `make bundles` and `make validate` are green.
-- [ ] 3.2 Say how a file leaves the list · D-2, D-3 · DEC-3, DEC-4 · small 0
+- [x] 3.2 Say how a file leaves the list · D-2, D-3 · DEC-3, DEC-4 · small 0
   Files: `docs/modules/ROOT/pages/development/quality.adoc`, `CONTRIBUTING.md`
   Steps: Write 1. what the gate runs; 2. that `make install` installs Ruff; 3. that a cleaned file's
   key is removed in the same change; 4. that a change to the list needs a line holding a decision id
   and `ruff.toml`, in the commit message or an open change.
   Reuses: `quality.adoc`
   Keep: no skill prose changes. Done when: `make build-docs` is green.
-- [ ] 3.3 Measure the close · D-4 · DEC-2 · small 0
+- [x] 3.3 Measure the close · D-4 · DEC-2 · small 0
   Files: `openspec/changes/own-code-gate/evidence/acceptance.md`
   Steps: Record each row of the EPIC's success measure on the closing commit, and the seconds
   `check-own-code` takes with cold and with warm caches.
