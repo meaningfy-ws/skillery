@@ -261,7 +261,12 @@ developer's answer, the docs stage, the archive, the close-out.
   the verdict, the date) to the close PR, merges it after the local gates, then runs the docs
   stage, the archive and the close-out.
 - **`reject <id>: …`**: the lead logs the rejection in `evidence/decisions-log.md` and plans a fix
-  stage (steps 4–6); nothing is archived.
+  stage; nothing is archived. A `reject` is also valid before the acceptance report, while a stage PR
+  is still open: the lead keeps that PR as a draft (`gh pr ready --undo` when it is ready), clears
+  `## Open` of the note, whose Next and Prompt now name the fix stage, and builds the fix on it, with
+  no second PR. On that PR the fix stage runs the steps above, except that Prepare neither creates nor syncs the
+  branch and Challenge updates the body of that PR instead of opening one. The PR is marked ready just
+  before the merge command of step 6. When every stage PR has merged, the fix stage opens its own.
 - **Docs stage.** The lead decides at accept. If the EPIC changed a use case, the architecture,
   installation or user-facing behaviour, it loads `technical-writing` first, then writes
   `evidence/docs-owed.md` (the pages owed) during the workflow's *inventory* phase, so the

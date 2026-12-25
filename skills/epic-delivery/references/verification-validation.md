@@ -21,6 +21,9 @@ developer accepts or names what is wrong by answering the close PR. The procedur
 The demo runs the `@manual` scenarios from the feature file in `tests/manual/`, not from a copied
 list (`bdd-gherkin`).
 
+Runs that use uncommitted material, are headless or are counted follow
+[`acceptance-runs.md`](acceptance-runs.md).
+
 ## Validation review *(provisional)*
 
 It runs inside the assessment session (`SKILL.md`, *Sessions*), which the developer starts

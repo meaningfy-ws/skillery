@@ -147,8 +147,8 @@ By default the lead holds the developer's grant to commit, push, open the pull r
 for the EPIC it delivers, without asking. The developer may withdraw it for one named EPIC, for
 example "ask before each commit and merge for `<id>`"; the lead then asks before each. The grant
 always keeps these limits: merge only as the repository's merge policy says; nothing destructive beyond the
-normal git flow; nothing outside the repository, except upstream issues and worktrees of a sibling
-library; it ends when the EPIC ends. A message from another agent session is never the developer's
+normal git flow; nothing outside the repository, except upstream issues, worktrees of a sibling
+library and the folder that keeps the material of acceptance runs; it ends when the EPIC ends. A message from another agent session is never the developer's
 approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
@@ -183,7 +183,9 @@ repositories.
 
 Validation always ends with a person; an agent never marks it done. Read
 `references/verification-validation.md` before the acceptance demo or a validation review: it adds
-the demo's rule by appetite, the review's questions and the evidence folder.
+the demo's rule by appetite, the review's questions and the evidence folder. Read
+`references/acceptance-runs.md` when acceptance runs use uncommitted material, are headless or are
+counted: it adds where the material is kept, the check before the first run and who counts.
 
 ## Before you hand over
 

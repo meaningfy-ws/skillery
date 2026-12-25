@@ -80,8 +80,12 @@ on it.
 Each names the EPIC, and the loop handles it after its own claim. No other start bypasses the
 precheck.
 
-- `answer <id>: <text>`: clear `## Open`, mark the PR ready, resume the stage.
+- `answer <id>: <text>`: clear `## Open`, mark the PR ready (after a `reject` it stays a draft until
+  the merge), resume the stage.
 - `accept <id>`: the acceptance of the close PR, which only the owner gives.
-- `reject <id>: <text>`: log the rejection in `evidence/decisions-log.md` and plan a fix stage.
+- `reject <id>: <text>`: log the rejection in `evidence/decisions-log.md` and plan a fix stage. When a
+  stage PR is still open, it stays a draft and this session builds the fix on it, as the stage loop's
+  *The close* says. The precheck starts nothing on an EPIC with an open PR, so when this session ends
+  before the merge, the owner sends the same `reject` again and the fix goes on from the note.
 
 The bot's own prompt holds only: follow this page.
