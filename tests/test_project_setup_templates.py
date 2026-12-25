@@ -5,14 +5,15 @@ The probe at the end runs the real scaffold.sh into a temporary repository.
 """
 from __future__ import annotations
 
-import fcntl
 import hashlib
 import json
 import os
 import re
 import shutil
+import stat
 import subprocess
 import sys
+import time
 import tomllib
 from pathlib import Path
 
@@ -224,49 +225,56 @@ _SHARED: Path | None = None  # the folder of the scaffolds this run has made, on
 
 
 @pytest.fixture(scope="session", autouse=True)
-def _shared_scaffolds(tmp_path_factory):
+def _shared_scaffolds(request, tmp_path_factory):
     """One folder for the whole run: the workers of a parallel run share the parent of their own."""
     global _SHARED
     base = tmp_path_factory.getbasetemp()
-    _SHARED = (base.parent if os.environ.get("PYTEST_XDIST_WORKER") else base) / "shared-scaffolds"
+    _SHARED = (base.parent if hasattr(request.config, "workerinput") else base) / "shared-scaffolds"
     _SHARED.mkdir(exist_ok=True)
 
 
-def _names_the_target(tree: Path, target: str) -> bool:
-    return any(target in os.readlink(p) if p.is_symlink() else p.is_file() and target.encode() in p.read_bytes()
+def _names_its_place(tree: Path) -> bool:
+    place = str(tree)
+    return any(place in os.readlink(p) if p.is_symlink() else p.is_file() and place.encode() in p.read_bytes()
                for p in tree.rglob("*"))
 
 
 def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
-    """`subprocess.run` of scaffold.sh: the same flags on an empty target run once, each caller gets a copy.
+    """`subprocess.run` of scaffold.sh: one run for each command, environment and day, a copy for each caller.
 
-    The script itself runs on a target that already holds files, with `--dry-run`, with another script
-    or tiers file, and whenever it fails; a caller may edit its target, the shared scaffold is never handed out.
+    The script itself runs on a target that already holds files or whose path is more than plain
+    characters, with `--dry-run`, with another script or tiers file, and whenever it fails. A scaffold
+    whose files name its target is not kept. A caller edits its own copy: the kept one is never handed out.
     """
     target = Path(argv[argv.index("--target") + 1])
     env = kwargs.get("env") or os.environ
     if (_SHARED is None or argv[1] != str(SCAFFOLD) or "--dry-run" in argv or "ASSURANCE_TIERS" in env
-            or (target.exists() and any(target.iterdir()))):
+            or re.search(r"[^\w./-]", str(target)) or (target.exists() and any(target.iterdir()))):
         return subprocess.run(argv, **kwargs)
     flags = json.dumps([
         ["<target>" if arg == str(target) else arg for arg in argv],
         sorted(item for item in env.items() if not item[0].startswith("PYTEST_")),
         sorted((name, repr(value)) for name, value in kwargs.items() if name != "env"),
+        time.strftime("%Y-%m-%d"),  # the script writes the date
     ])
     slot = _SHARED / hashlib.sha256(flags.encode()).hexdigest()[:24]
-    with open(f"{slot}.lock", "w") as lock:
-        fcntl.flock(lock, fcntl.LOCK_EX)  # the first caller scaffolds; the others wait for its copy
-        if not slot.exists():
-            done = subprocess.run(argv, **kwargs)
-            if done.returncode == 0 and target.is_dir() and not _names_the_target(target, str(target)):
-                part = slot.with_suffix(".part")
+    if not slot.exists():
+        done = subprocess.run(argv, **kwargs)
+        if done.returncode == 0 and target.is_dir() and not _names_its_place(target):
+            part = slot.with_suffix(f".{os.getpid()}.part")
+            shutil.rmtree(part, ignore_errors=True)
+            shutil.copytree(target, part / "tree", symlinks=True)
+            (part / "said.json").write_text(json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8")
+            try:
+                part.rename(slot)  # whole or absent; another worker may have kept the same scaffold first
+            except OSError:
                 shutil.rmtree(part, ignore_errors=True)
-                shutil.copytree(target, part / "tree", symlinks=True)
-                (part / "said.json").write_text(json.dumps([str(target), done.stdout, done.stderr]), encoding="utf-8")
-                part.rename(slot)
-            return done
+        return done
     made_in, out, err = json.loads((slot / "said.json").read_text(encoding="utf-8"))
+    target.mkdir(parents=True, exist_ok=True)
+    mode = stat.S_IMODE(target.stat().st_mode)
     shutil.copytree(slot / "tree", target, symlinks=True, dirs_exist_ok=True)
+    target.chmod(mode)  # the copy brings the first caller's folder mode
     return subprocess.CompletedProcess(argv, 0, out.replace(made_in, str(target)), err.replace(made_in, str(target)))
 
 
@@ -407,6 +415,9 @@ def test_same_flags_scaffold_once_and_each_target_gets_its_own_copy(tmp_path):
     assert two.stdout == one.stdout.replace(str(first), str(second)) and str(second) in two.stdout
     again = _run_scaffold(second, "--skip-existing", name="Shared Probe")
     assert "skip (exists): README.md" in again.stdout, "a filled target runs the script itself"
+    spaced = tmp_path / "with space"
+    assert _run_scaffold(spaced, name="Shared Probe").returncode == 0
+    assert (spaced / "README.md").stat().st_mtime_ns != made, "a path that needs quoting runs the script itself"
 
 
 @needs_bash
