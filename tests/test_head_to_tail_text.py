@@ -22,9 +22,12 @@ def test_a_told_topic_is_not_asked_in_the_round():
 
     assert (
         "send one message, asked and worded as `live-conversation` says, with only what neither they "
-        "nor the person's messages so far answer (a told topic, or half of one, goes into the "
-        "read-back as a claim):"
+        "nor the person's messages so far answer. First list the claims those messages give: a topic "
+        "one of them answers goes into the read-back and gets no question, nor half of one. With "
+        "\"what hurts\" told, ask only how it is done today:"
     ) in text
+    assert "how it is done today; what hurts;" in text
+    assert "today and what hurts" not in text
     assert "with only what they do not answer" not in text
 
 

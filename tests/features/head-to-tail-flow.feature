@@ -5,7 +5,7 @@ Feature: The flow from discovery to delivery asks once and keeps its records cur
   Scenario: a told topic is not asked in the round
     Given a person who has already told one of the topics of the question round
     When discovery sends the round
-    Then that topic is not asked and is read back as a claim to confirm
+    Then that topic, or the told half of it, gets no question and is read back as a claim to confirm
 
   # Proved by: tests/test_head_to_tail_text.py::test_a_confirmed_claim_is_not_asked_again_before_the_fate_question
   Scenario: a confirmed claim is not asked again before the fate question

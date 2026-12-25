@@ -38,11 +38,13 @@ and a resume.
 
 Story, use cases, model and screens are one session. Read the project's model and use cases, then
 send one message, asked and worded as `live-conversation` says, with only what neither they nor the
-person's messages so far answer (a told topic, or half of one, goes into the read-back as a claim):
+person's messages so far answer. First list the claims those messages give: a topic one of them
+answers goes into the read-back and gets no question, nor half of one. With "what hurts" told, ask
+only how it is done today:
 
 | Group | Topics |
 |---|---|
-| Story | who uses it and for what; today and what hurts; start to end; what can go wrong; what is out; how they know it works |
+| Story | who uses it and for what; how it is done today; what hurts; start to end; what can go wrong; what is out; how they know it works |
 | Use cases | who does what to reach which result; what each screen shows and lets them do |
 | Model | which things there are and how they relate; one real example of each; which questions the data must answer, with the example's answer |
 | Medium, if no `prototype/` | **static** (recommended): opens in a browser; its test, installed once a screen is seen, needs Node 22.13+, packages and Chromium. **React** needs those first; for a real backend or code to keep |
