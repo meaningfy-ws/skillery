@@ -162,7 +162,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: `make check-port-contracts` reads several exceptions on one `Raises:` line
   (`NotFound, Locked:`) and no longer skips an adapter whose name ends in `Contract`.
   `make check-integrity` sees a check that moved behind a `#` on the `CHECKS` line, and the common
-  ways to make a command ignore its failure beside a new command. `check_fit.py` refuses a `BASE` that starts with `-`. An
+  ways to make a command ignore its failure beside a new command. It also reports a change to the pytest,
+  coverage, mypy or ruff tables of `pyproject.toml`, `setup.cfg` or `tox.ini`, and leaves the rest of
+  those files alone. `check_fit.py` refuses a `BASE` that starts with `-`. An
   existing project copies the three files from `project-setup` (#801, #757).
 - For contributors: two eval cases, not run yet, repeat the prompts that failed for `decision-package`
   and `proposal-writing` (#920).
