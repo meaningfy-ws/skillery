@@ -75,8 +75,8 @@ const FIXTURE = resolveWorkflows([{ path: 'fixture/epic-delivery.workflow.json',
 test('D-3, D-22: one run by default (ceiling 2 from the epic end + 1 UX), three on a recorded risk, the small stage (0 reviewers) shown beside', () => {
   assert.deepEqual(FIXTURE.errors, [])
   const fx = FIXTURE.workflows
-  const planRead = (smallAdded: number, truncated = false): Signal =>
-    ({ kind: 'PlanRead', id: id(), warnings: [], truncated, added: 10, smallAdded })
+  const planRead = (smallAdded: number): Signal =>
+    ({ kind: 'PlanRead', id: id(), warnings: [], smallAdded })
   const fan = (n: number) => Array.from({ length: n }, () => spawn('code-reviewer'))
   const risk: Signal = { kind: 'AnswerShown', id: id(), text: 'mark: change=x phase=deliver stage=2 risk=recorded', at: 3 }
   const strict = (s: NavState): NavState => ({ ...s, mode: { repo: 'strict', session: null } })
@@ -97,7 +97,6 @@ test('D-3, D-22: one run by default (ceiling 2 from the epic end + 1 UX), three 
   const full = at(planRead(151), ...fan(3)) // not small: no allowance, same ceiling
   assert.equal(small(full), null)
   assert.equal(reviewers(full), '3/3')
-  assert.equal(small(at(planRead(10, true))), 0) // the capped diff no longer decides (D-2)
 })
 
 test('DD-32: a refused spawn gives back its slot, so the corrected retry and the next spawn are not over-spawns', () => {
@@ -129,17 +128,14 @@ test('D-4: a MEDIUM stage allows two reviewers, with or without a recorded risk'
 
 test('D-22: no plan read yet, or a change switch, shows no small-stage figure', () => {
   const unread = run(...base('VERY LARGE', thresholds, FIXTURE.workflows))
-  assert.equal(unread.planAdded, null)
   assert.equal(unread.smallAdded, null)
   assert.equal(small(unread), null)
-  const read = reduce(unread, { kind: 'PlanRead', id: id(), warnings: [], truncated: false, added: 10, smallAdded: 140 })
+  const read = reduce(unread, { kind: 'PlanRead', id: id(), warnings: [], smallAdded: 140 })
   assert.equal(small(read), 0)
   assert.equal(read.smallAdded, 140)
   const switched = reduce(read, { kind: 'ChangeRead', id: id(), change: { ...change('VERY LARGE'), id: 'y' }, openChanges: 1, at: 3 })
-  assert.equal(switched.planAdded, null)
   assert.equal(switched.smallAdded, null)
   const same = reduce(read, { kind: 'ChangeRead', id: id(), change: change('VERY LARGE'), openChanges: 1, at: 3 })
-  assert.equal(same.planAdded, 10)
   assert.equal(same.smallAdded, 140)
 })
 

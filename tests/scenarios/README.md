@@ -7,8 +7,7 @@ It answers "does the skill still work end to end", which a trigger probe cannot.
 Scenarios cost money, so they run **locally and never in CI**. No workflow calls the runner, and
 the runner refuses when `CI` is set. No model runs without the owner's dated approval row (below).
 
-This page describes what the code does today. Stage 1 ships `run`; stage 3 adds `compare`,
-`accept`, `affected` and `upload`. The decisions are in
+This page describes what the code does today. The decisions are in
 `openspec/changes/archive/2026-12-17-scenario-runner/design.md` (D-1 to D-7).
 
 ## Layout
@@ -36,15 +35,23 @@ Example: `tests/scenarios/meaningfy-building/epic-planning/shape-lint-size/`.
 Rules the loader enforces (`tools/scenarios/layout.py`): all five files exist, `input` is a
 folder, `score` is executable, models are full ids (`claude-...`, not an alias), the limits are
 non-negative integers, and `allowed_tools` never holds a bare `Bash`: scope it, for example
-`Bash(git *)`. `covers` lists skills; an agent is written `agents/<name>`.
+`Bash(git *)`. `covers` lists skills and agents, each by its bare name.
 
 ## Commands
 
-Stage 1 has one command, `run`, in `tools/scenario_run.py`:
+`tools/scenario_run.py` has five commands. Only `run` starts a model session:
+
+| Command | What it does |
+|---|---|
+| `run` | Runs a scenario under an approval row and records each run |
+| `compare` | Gives the verdict of the latest runs against the baseline |
+| `accept` | Writes the baseline from an allowed verdict ("The baseline", below) |
+| `affected` | Lists the scenarios whose covered content differs from their baseline |
+| `upload` | Sends a scenario's final records to Langfuse as one experiment |
 
 ```
 python tools/scenario_run.py run --change <change-id> --approval <row-id> --scenario <folder> \
-    [--runs N] [--login <file>]
+    [--runs N] [--login <file>] [--keep <folder>]
 ```
 
 | Flag | Meaning |
@@ -54,6 +61,7 @@ python tools/scenario_run.py run --change <change-id> --approval <row-id> --scen
 | `--scenario` | The scenario folder, e.g. `tests/scenarios/<bundle>/<skill>/<name>` |
 | `--runs` | How many runs this call makes (default 1); the estimate covers all of them |
 | `--login` | The login file to copy (default `~/.claude/.credentials.json`); refused inside the repository |
+| `--keep` | A folder outside the repository that keeps each run's work and transcript, without the login |
 
 It takes the lock, sweeps old scratch homes, checks the approval, and then, for each run:
 writes a `started` line, builds the home, runs the session, scores it, reads the session digest,
@@ -95,8 +103,8 @@ The owner writes the row, with a date, before the run. The table has seven colum
 
 The run refuses (`REFUSED <reason>`, exit 2, nothing appended) when `CI` is set; the row is
 absent, malformed or future-dated; its scope or models do not list the request; `Runs` would be
-exceeded; or spent plus estimate exceeds the ceiling. The estimate is `runs` times the baseline
-median cost, or `Cap` when there is no baseline. Each session gets a cap of
+exceeded; or spent plus estimate exceeds the ceiling. The estimate is `runs` times `Cap`, also when
+the scenario has a baseline. Each session gets a cap of
 `min(ceiling - spent, Cap)`, passed to `claude` as `--max-budget-usd`.
 
 Spent per approval is the final `cost_usd` of each run, plus the full `cap` of each `started`
@@ -138,7 +146,8 @@ the `covers_hash` and `bundle_version` the run saw.
 
 A result is evidence about **one version of the covered skills and the scenario folder**. The
 `covers_hash` is a sha256 over the sorted relative paths and bytes of each `skills/<name>/` (or
-`agents/<name>.md`) listed in `covers`, and of the scenario folder. It never reads `bundles/`.
+`agents/<name>.md`) listed in `covers`, and of the scenario folder without its `baseline.json`. It never
+reads `bundles/`.
 A skill the session loads but `covers` does not list is not hashed, so list every skill the
 scenario is meant to test. A record is also one session on one model set: it does not speak for
 other models, other prompts or a later edit of a covered file.
