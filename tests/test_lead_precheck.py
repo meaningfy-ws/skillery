@@ -221,6 +221,37 @@ def test_a_live_claim_makes_the_change_live_and_a_released_one_does_not(world):
     assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
 
 
+@pytest.mark.skipif(not Path("/proc/self/environ").exists(), reason="reads /proc")
+def test_a_handed_off_claim_stays_live_while_a_worker_runs_there(world, tmp_path):
+    """#741: the lead that took the claim has ended its turn; its worker still runs in the worktree."""
+    world.base(["a", "b"], {**epic_files("a"), **epic_files("b")})
+    wt = world.worktree("a")
+    lead = subprocess.Popen([sys.executable, "-c", "pass"])
+    lead.wait()
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "stage"], check=True,
+                   capture_output=True, env={**os.environ, "WORKTREE_CLAIM_PID": str(lead.pid)})
+    assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
+    (tmp_path / "claude").symlink_to(Path(sys.executable).resolve())
+    with subprocess.Popen([str(tmp_path / "claude"), "-c", "print(flush=True); import time; time.sleep(120)"],
+                          cwd=wt, stdout=subprocess.PIPE) as worker:
+        worker.stdout.readline()
+        try:
+            assert world.run("--peek")[:2] == (0, "b 1 1.1 ready")
+        finally:
+            worker.kill()
+
+
+@pytest.mark.skipif(stubs.WINDOWS, reason="Windows always asks the claim script")
+def test_an_older_claim_script_keeps_the_pid_check(tmp_path):
+    """The claim script comes from another plugin, whose version may be behind."""
+    old = tmp_path / "worktree_claim.py"
+    old.write_text("class Claim: pass\n")
+    dead = subprocess.Popen([sys.executable, "-c", "pass"])
+    dead.wait()
+    claim = {"kind": "stage", "holder": "h", "pid": dead.pid, "host": os.uname().nodename, "time": 0.0, "task": None}
+    assert not load_precheck().claim_is_live(claim, str(old), str(tmp_path))
+
+
 def test_an_open_question_on_the_base_note_makes_the_change_live(world):
     files = {**epic_files("a", STARTED, note_text=note("Which option?")), **epic_files("b")}
     world.base(["a", "b"], files)

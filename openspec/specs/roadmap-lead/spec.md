@@ -206,11 +206,15 @@ next start takes over and resumes; over a dirty tree no stage starts and the cen
 `STALE-CLAIM` (DEC-7, D-6).
 
 #### Scenario: A clean stall
-- **WHEN** the holder's pid is dead, the tree is clean and the note names open task 2.1
+- **WHEN** the holder's pid is dead, no agent is at work there, the tree is clean and the note names open task 2.1
 - **THEN** the next tick prints `demo 2 2.1 next` and the new session takes over the claim
 
+#### Scenario: A lead that handed off
+- **WHEN** on Linux the holder's pid is dead and its worker's process runs in the worktree of `demo`
+- **THEN** no stage item is printed for `demo`, which is live as `claim`
+
 #### Scenario: A dirty stall
-- **WHEN** the holder's pid is dead and the tree is dirty
+- **WHEN** the holder's pid is dead, no agent is at work there and the tree is dirty
 - **THEN** no stage item is printed and the census reports `STALE-CLAIM`
 
 ### Requirement: A stop for the owner leaves a draft stage PR

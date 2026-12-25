@@ -24,7 +24,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from branch_state import GitError, RepoState, _git, _ref_exists, fetch_prune, read  # noqa: E402
 from census import read_claims  # noqa: E402
-from worktree_claim import Claim, caller_pid, is_live, pid_alive, pid_started  # noqa: E402
+from worktree_claim import (  # noqa: E402
+    Claim, agent_at_work, caller_pid, caller_session, is_live, pid_alive, pid_started,
+)
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
 ORDER = ("worktree", "local", "remote")
@@ -78,6 +80,7 @@ def plan(
     alive: Callable[[int], bool] = pid_alive,
     fetched: bool = True,
     head_unmerged: Optional[dict[str, int]] = None,
+    session: Optional[str] = None,
 ) -> Plan:
     """What the close-out of `cid` deletes, or why it deletes nothing. Pure: the facts are arguments.
 
@@ -103,7 +106,8 @@ def plan(
         own = (caller_pid is not None and claim is not None and claim.pid == caller_pid
                and claim.host == host  # a pid number is identity on this host only (F-3)
                and claim.started in (None, pid_started(caller_pid)))  # and for one process only (Windows)
-        if claim and not own and is_live(claim, host, alive):
+        own = own or (session is not None and claim is not None and claim.session == session)
+        if claim and not own and is_live(claim, host, lambda p: alive(p) or agent_at_work(claim, w.path)):
             refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
         n = head_unmerged.get(w.path, 0)
         if w.branch is None and n:
@@ -170,7 +174,7 @@ def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional
              if any(w.path == p and not w.is_main for w in state.worktrees)}
     return plan(cid, state, claims=read_claims(state), remote_unmerged=remote_unmerged(repo, remote),
                 cwd=cwd, caller_pid=pid, host=socket.gethostname(), fetched=fetched,
-                head_unmerged=head_unmerged(repo, heads))
+                head_unmerged=head_unmerged(repo, heads), session=caller_session())
 
 
 def execute(repo: Path, action: Action) -> None:
