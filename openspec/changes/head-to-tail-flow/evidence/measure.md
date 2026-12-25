@@ -53,6 +53,11 @@ The session of this EPIC, which ran the operator, was working in every sample an
 "other" column. A sample on a border is read for both segments. The five containers belong to other
 projects.
 
+**The second walk finds things the baseline left on the machine** (D-28), which favours its elapsed
+time. The baseline downloaded a Chromium build into the shared `~/.cache/ms-playwright`
+(`chromium-1255` and `chromium_headless_shell-1255`, 2026-12-24 22:28 UTC), and `HOME` is the
+machine's in both walks, so the package caches of uv and npm are shared too.
+
 ## Counting rule
 
 Elapsed, pauses and operations follow the
