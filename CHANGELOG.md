@@ -76,6 +76,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   prompt that failed as a test case. A person starts it; it never runs on every change. Where the
   skill or agent skipped a step, the fix also adds a step with a visible output (#920).
 - `project-setup`: a library no longer gets the `infra/` folder unless you pass the new `--infra` flag.
+- For contributors: `tests/scenarios/README.md` says how to set a new baseline when `compare` answers
+  `INCOMPARABLE`. `tools/scenarios/probe.py` and its test are removed: the question it was written for,
+  whether the file tools can reach the copied login, is answered (#571).
 
 ### Fixed
 
