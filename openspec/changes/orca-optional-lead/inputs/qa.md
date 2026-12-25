@@ -10,12 +10,21 @@ Read: both seeds; `lead-automation.py`, `lead-precheck.py`, `stage-feed.py`, `ro
 `hooks.yaml`; the three bot pages; `tests/test_lead_automation.py`; the features `roadmap-lead` and
 `merge-starts-next-stage`; `rule-steward/references/schedule.md`.
 
-## Round 1 (sent to the lead for the owner, 2026-12-25; not answered by the owner)
+## Round 1 (answered, 2026-12-25)
 
-The lead stopped before it passed the round on, and its run told the planner to decide. The planner
-took its own recommendation on each question. These are assumptions, not the owner's answers:
-Q1 A → DEC-1, DEC-2 · Q2 A → DEC-3 · Q3 A → DEC-4 · Q4 A → DEC-5 · Q5 A → DEC-8. Of the numbered
-lines, 2 → DEC-6, 4 → DEC-7, 6 to 8 → I-1 to I-3; the rest stand as written.
+The owner, 2026-12-25, relayed by the lead: "Accept all, but make the trigger harness-neutral, not
+Claude Code only".
+
+- Q1 A → DEC-1, DEC-2 · Q2 A → DEC-3 · Q3 A → DEC-4 · Q4 A → DEC-5 · Q5 A → DEC-8.
+- Numbered lines 1 to 8 are confirmed: 2 → DEC-6, 4 → DEC-7, 6 to 8 → I-1 to I-3.
+- "harness-neutral" → DEC-9. It replaces "a headless Claude Code session" in the table below. Line 5
+  stands: no other harness is ported or promised.
+- Reworded by the planner to fit DEC-9: line 7 (the place of the scripts may differ between the two
+  forms, because the Orca form looks in `~/.claude`) and RISK-1 (any harness, tried on Claude Code).
+- Added input, secondary: `seeds/2026-12-25-harness-spike-report.md`, the evidence that other
+  harnesses are not proven.
+
+The round below is kept as it was sent. No second round was needed.
 
 **Recommendation in one line:** an hourly cron line starts the same unattended lead on the user's own
 machine; the Orca bot stays as an optional extra, unchanged.

@@ -1,4 +1,4 @@
-<!-- Provisional, written at shaping: the PLAN completes the deltas once the owner confirms the DECs. -->
+<!-- Provisional, written at shaping: the PLAN completes the deltas. -->
 
 ## RENAMED Requirements
 
@@ -19,4 +19,14 @@ method or field) and SHALL NOT start, resume or stop a session or write to Orca 
 
 #### Scenario: The lead runs without Orca
 - **WHEN** the cron line fires on a machine with no Orca and the precheck exits 0
-- **THEN** one headless session starts with the roadmap lead's prompt
+- **THEN** one headless session of the harness the user configured starts with the roadmap lead's prompt
+
+## ADDED Requirements
+
+### Requirement: The plain trigger names no harness
+The cron line SHALL take the harness's headless command as a setting with no default, and SHALL name
+no harness of its own (`orca-optional-lead` DEC-9).
+
+#### Scenario: A harness command is given
+- **WHEN** the cron line is rendered with `my-harness --run` as the headless command
+- **THEN** the line runs `my-harness --run` when the precheck exits 0, and no other harness name or harness folder is in the line, its precheck or the prompt
