@@ -101,6 +101,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The upgrade guide: from 4.x you now run the scaffold for real before you move the records, and it says
   what to do with an older "Shared checks" block. The setup page says what to do when you upgrade from
   2.11 or earlier, under "Update" (#961).
+- The use case view marks a use case that is only partly served with `partial`, beside what to start.
+  This repository's list of architecture artefacts no longer names files the repository does not have
+  (#961).
 - The use case view says what *Start* names and links the map that lists every agent and skill; the use
   case form page lists the blocks this repository adds to the template (#961).
 - `make lint` finds a link to a file or folder of this repository on GitHub that does not exist, and a
