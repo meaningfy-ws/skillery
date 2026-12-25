@@ -62,7 +62,7 @@ never in a file (form: `epic-delivery`).
    **no-gos** (mandatory; one already recorded is cited by its file, not rewritten). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
-   shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and four writing rules. Keep
+   shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and five writing rules. Keep
    it at shaping altitude. The owner commits and pushes `proposal.md` and `inputs/` and
    opens a draft pull request titled with `EPIC` (the planner commits nothing). The PLAN joins it; the
    Orca bot merges it once gated and marked ready by the owner. The owner merges a proposal whose PLAN

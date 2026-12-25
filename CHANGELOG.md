@@ -23,6 +23,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   needed, and the plan checklist asks for no anchors in links and no number of table rows.
 - The 24 KB prose budget of a skill is an orientation: `make lint` and `make validate` print a note
   for a skill over it and no longer fail.
+- `epic-planning`, `clarity-gate`: plans should read more easily. A decision states its choice first and
+  lists its reasons, files are named in full, steps are numbered, and the plan check asks whether an
+  independent reader understands each decision and task without guessing.
 
 ## [5.3.0] - 2026-12-25
 

@@ -69,6 +69,17 @@ def test_the_skill_does_not_contradict_itself():
     assert "at LARGE and above, or when asked, dispatches the plan attack" in effects
 
 
+def test_the_writing_rules_ask_for_readable_plans():
+    shapes, skill = _flat("skills/epic-planning/references/plan-shapes.md"), _flat(SKILL)
+    assert "## Five writing rules" in shapes and "five writing rules" in skill
+    assert "State the choice alone in the first sentence." in shapes
+    assert "5. Name the thing." in shapes and "say what it proves" in shapes
+    template = "skills/project-setup/assets/openspec-schema/meaningfy/templates/tasks.md"
+    for text in (shapes, _flat(template)):
+        assert "numbered when there is more than one, each starting with a verb" in text
+    assert "**No fluff, and readable**" in _flat(CHECKLIST)
+
+
 def test_the_initiative_section_is_read_on_demand():
     skill = _flat(SKILL)
     assert "### The shaping session" not in skill

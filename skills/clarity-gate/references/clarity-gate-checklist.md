@@ -12,7 +12,7 @@ The full gate for an EPIC or a PLAN (`design.md` and `tasks.md`). Tick 14 items,
 4. **Decision, not wish**: no "might", "ideally", "eventually".
 5. **Prompt-ready**: every section is fit to put in an agent's brief.
 6. **No future state**: the text describes the current decision only.
-7. **No fluff**: no motivational or aspirational prose.
+7. **No fluff, and readable**: the independent reader can say what each decision chooses and what each task does without guessing. Quote each sentence that had to be read twice.
 
 ### Document architecture (7)
 
@@ -26,8 +26,8 @@ The full gate for an EPIC or a PLAN (`design.md` and `tasks.md`). Tick 14 items,
 
 ## Rows by appetite
 
-Each anti-pattern row, error-matrix row and worked example names this change's risk. No number of
-rows is required; an empty table passes with a one-line reason under it. The byte budgets of
+Each anti-pattern row, error-matrix row and worked example names this change's risk. No row
+count is required; an empty table passes with a one-line reason. The byte budgets of
 the change (proposal, design and tasks together) are in `assets/change-budgets.json`; `make lint`
 fails a change that exceeds its budget by more than 20%.
 
@@ -53,8 +53,8 @@ Score = the weighted sum, out of 10.
 |-------|---------|--------|
 | 9 or more | pass, unless item 10's invariants clause fails | proceed |
 | 8.8 to under 9 | the owner may accept a score from 8.8 as good enough, except a failed invariants clause of item 10; the gate never does on its own | record the owner's word |
-| 7 to under 8.8 | 3 to 5 ambiguities | revise, then check each listed gap, with no new score |
-| under 7 | not ready | return to the PLAN, then the same check |
+| 7 to under 8.8 | 3 to 5 ambiguities | revise, then check each listed gap |
+| under 7 | not ready | return to the PLAN, then the same |
 
 ## Failure recovery
 
