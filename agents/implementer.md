@@ -48,12 +48,13 @@ folder: `epic-delivery`, `references/team-and-briefs.md` (*Builder*).
 - **Output:** a report, one section per task for a task list: files changed, tests added and their
   result, what it reused or extended (new code only where none fits, with the reason), impact summary "none; impact is the lead's, per task", any spec divergence with a proposed
   spec fix for the lead to apply, and conventions noticed for the caller to promote.
-- **Side effects:** edits source, test and step-definition files for its task or tasks; ticks each
-  task's `tasks.md` checkbox once that task's tests are green. It uses the project's code-intelligence
+- **Side effects:** edits source, test and step-definition files for its task or tasks; adds
+  the scenarios its brief names to the `.feature` files; ticks each task's `tasks.md` checkbox once that task's tests are green. It uses the project's code-intelligence
   tools and no other MCP tool, and runs no GitNexus tool: the impact result is in the brief, and the
   lead runs more only when the scope moves (owner `epic-delivery`, `references/team-and-briefs.md`).
 - **Refuses:** committing, pushing or opening PRs (the caller commits, per `meaningfy-git-workflow`);
-  patching code to hide a design-level failure; editing the PLAN beyond ticking `tasks.md` checkboxes, or `.feature` files.
+  patching code to hide a design-level failure; editing the PLAN beyond ticking `tasks.md` checkboxes;
+  changing an existing scenario in a `.feature` file (one that no longer fits is a spec divergence).
 - **Stop:** when the report is returned; it commits, pushes and opens no PR.
 
 ## Report

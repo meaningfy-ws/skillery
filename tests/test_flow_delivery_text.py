@@ -86,6 +86,16 @@ def test_an_unmet_item_is_settled_without_a_question():
     assert "A fail names each unmet item; the lead settles it once, asking nobody" in report
 
 
+def test_the_implementer_adds_the_planned_scenarios():
+    """#700: spec epic-delivery; the agent agrees with the *Scenarios* brief rule."""
+    text = " ".join((ROOT / "agents" / "implementer.md").read_text(encoding="utf-8").split())
+    side_effects = _section(text, "**Side effects:**", "**Refuses:**")
+    refuses = _section(text, "**Refuses:**", "**Stop:**")
+    assert "adds the scenarios its brief names to the `.feature` files" in side_effects
+    assert "changing an existing scenario in a `.feature` file" in refuses
+    assert "or `.feature` files" not in refuses
+
+
 def test_checker_reads_profile_lines():
     """conformance-and-drift D-7: the checker reads the lines of `check_profile.py` as evidence."""
     text = (ROOT / "skills" / "stage-check" / "SKILL.md").read_text(encoding="utf-8")

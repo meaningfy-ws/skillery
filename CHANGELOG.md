@@ -187,6 +187,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: the guardrails page says how a hand-written `.importlinter` is replaced and that a
   rule the table cannot hold needs your word first. The scaffolded architecture page asks where a
   postponed item goes (#999).
+- `implementer`: it adds the scenarios its brief names to the `.feature` files, and refuses only to
+  change an existing one. It refused every `.feature` edit before, against the brief rule (#700).
 
 ## [5.3.0] - 2026-12-25
 
