@@ -29,5 +29,5 @@ in a planner subagent. When planners run as subagents, the main session starts e
 checks the plans together for a file two EPICs edit (order named in `Starts after:`), a definition
 both create (one owns, one cites) and a skill whose summed edits pass its prose budget (both Risks
 name it); one log line `cross-check <date>: <n> clashes; fixed in <ids>`. Every change validates
-with the pinned OpenSpec, never a global one. The owner merges the PR once the check is logged
-and every PLAN is gated, except those that wait for an archive (P-0017, the skill's step 5).
+with the pinned OpenSpec, never a global one. The PR merges once every PLAN is gated, except
+those that wait for an archive (the skill's step 5), and the check is logged.

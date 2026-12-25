@@ -44,16 +44,17 @@ def test_the_gate_states_the_gap_check_and_its_log_line():
     assert "*Scored once*" in _flat(SKILL)
     text = _flat("skills/clarity-gate/SKILL.md")
     for phrase in ("scored once", "no new score", "gap check of <score>/10", "change check of <score>/10",
+                   "`Accepted gaps: <gap> (DEC-<n>)`",
                    "**large** when it adds, drops or changes a `DEC-` of `proposal.md`"):
         assert phrase in text, phrase
 
 
 def test_no_plan_before_the_predecessor_is_archived():
     text = _flat(SKILL)
-    assert "(P-0017)" in text and "skip_specs: true" in text
-    assert text.index("(P-0017)") < text.index("**Derive the PLAN**")
-    assert "P-0017" in _flat(INITIATIVE) and "P-0017" in _flat(PLANNER)
-    assert "once every PLAN is gated" not in text + _flat(INITIATIVE)
+    rule = "No PLAN before the EPIC it starts after is archived."
+    assert "skip_specs: true" in text and text.index(rule) < text.index("**Derive the PLAN**")
+    assert "once every PLAN is gated, except those that wait for an archive" in _flat(INITIATIVE)
+    assert "waits until the EPIC it starts after is archived" in _flat(PLANNER)
     phases = {p["id"]: p for p in json.loads((ROOT / WORKFLOW).read_text(encoding="utf-8"))["phases"]}
     assert "not archived" in phases["design"]["criteria"]["fails"]
 

@@ -68,7 +68,8 @@ question round, and a gap the developer accepts SHALL be recorded as a `DEC-` in
 
 #### Scenario: A gap is still open after the gap check
 - **WHEN** the gap check of a SMALL or a LARGE PLAN finds one of the listed gaps open
-- **THEN** that gap goes to the developer in one round, and no further scoring or check is made
+- **THEN** that gap goes to the developer in one round, and no further scoring is made
+- **AND** a gap they answer with "fix" is checked again after the fix; one they accept is listed under `Accepted gaps:` in the log
 
 ### Requirement: A gated PLAN revised later is checked in its changed parts
 After a later revision of a gated PLAN only the changed parts SHALL be checked, without a new score.

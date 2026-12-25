@@ -71,10 +71,11 @@ never in a file (form: `epic-delivery`).
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
    decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see.
-   **No PLAN before the EPIC it starts after is archived (P-0017).** If `Starts after:` names one not in
-   `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas, and
-   `skip_specs: true` in `.openspec.yaml` so that it validates. Once it is archived, a new session
-   removes that line and goes on at step 6.
+   **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
+   `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
+   `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
+   the claim. Once that EPIC is archived, a new session on a new `feature/<id>` branch removes the
+   line and goes on at step 6.
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    From the shaped EPIC, produce the design half (algorithm, examples, anti-patterns, error matrix,
    decisions, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown, acceptance,

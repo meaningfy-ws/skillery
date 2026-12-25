@@ -50,23 +50,26 @@ decision (`epic-planning` says when that is offered; not checklist item 10's inv
 
 ### Scored once, then checked
 
-A PLAN is scored once, by gate run 1. Everything after it is a check, with no new score:
+A PLAN is scored once, by gate run 1. Everything after it is a check you run inline, with no new score:
 
 - **Gap check**, once, after the revision that answers the run: read only the listed gaps and say of
-  each whether it is closed. All closed is a pass; one still open is a fail.
+  each whether it is closed. All closed is a pass; one still open is a fail and goes to the developer.
+  When their answer is to fix it, check that gap again after the fix and log the new count.
 - **Change check**, after a later revision of a gated PLAN: read only the changed parts against the
   checklist. A part with a gap is a fail, and that gap is handled as one still open after a gap check.
-- **A large revision** gets a fresh gate run 1 of the whole PLAN instead. A revision is **large** when
+- **A large revision** gets a fresh gate run 1 of the whole PLAN instead, by the same reader. A revision is **large** when
   it adds, drops or changes a `DEC-` of `proposal.md`; the later runs of archived PLANs found new
   gaps after exactly such changes.
 
 Each adds one line to `evidence/clarity-gate.md`. A fresh run takes the next `<n>`; a check repeats the
-`<n>` and the score of the run it follows, because the roadmap reads the last line. The ids of
-accepted `DEC-` go below it:
+`<n>` and the score of the run it follows, because the roadmap reads the last line:
 
 - run: `run <n>, <date>, <score>/10, pass|fail`
 - gap check: `run <n>, <date>, gap check of <score>/10: <closed> of <listed> gaps closed, pass|fail`
 - change check: `run <n>, <date>, change check of <score>/10: <sound> of <changed> parts sound, pass|fail`
+
+When the developer accepts the open gaps, the last line stays `fail` and `Accepted gaps: <gap> (DEC-<n>)`
+goes below it; the roadmap then reads the PLAN as gated.
 
 ### Scoring honestly
 
