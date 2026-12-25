@@ -11,7 +11,7 @@ Delivery decisions of the log: base, the two applications of the sorting rule, r
 none
 
 ## Next
-Close: write evidence/acceptance-report.md and open the close PR; the owner's answer to the BDD question (evidence/bdd-question.md) is logged at the acceptance demo. Read first: tasks.md Verification, the question section of design.md.
+Accept: on `accept own-code-scenario-count` (or the standing acceptance), add evidence/acceptance.md to the close PR, merge it after the local gates, then the docs stage (evidence/docs-owed.md), the archive and the close-out.
 
 ## Prompt
-On feature/own-code-scenario-count: Start on opus. Act as the roadmap lead. Run the close of openspec/changes/own-code-scenario-count from handover.md.
+On feature/own-code-scenario-count: Start on opus. Act as the roadmap lead. Run the accept step of openspec/changes/own-code-scenario-count from handover.md.
