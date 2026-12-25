@@ -108,7 +108,7 @@ on this page or in the settings file.
 
 The bot's `.claude/settings.json` (`+~/.orca/bots/skillery-lead/.claude/settings.json+`) holds the
 tracing environment and the two hooks. The commands resolve the newest installed `meaningfy-building`
-version at each run, so a plugin update needs no edit here:
+version at each run, so a plugin update needs no edit of the commands, only of the `skillery:` tag:
 
 [,json]
 ----
@@ -152,7 +152,8 @@ what `+CC_LANGFUSE_TRACE_TAGS+` does is under
 xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_].
 
 When no `meaningfy-building` version is installed, `d` is empty and the command exits 0 (the hook
-adds nothing and blocks nothing). Replace `+<version>+` with the catalogue version in use. The bot needs the `meaningfy-skillery`
+adds nothing and blocks nothing). Replace `+<version>+` with the catalogue version in use, again after each update: `trace-tag` edits
+only the user's own settings file, and names a stale tag here. The bot needs the `meaningfy-skillery`
 marketplace and its `meaningfy-building` plugin installed for the user that runs Orca.
 
 == The two automations

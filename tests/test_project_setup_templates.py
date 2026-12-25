@@ -107,6 +107,16 @@ def test_config_files_names_type_ignore_and_drops_the_hooks_line():
     assert "`  # -- <reason>`" in suppressions and "mypy rejects" in suppressions
 
 
+def test_suppression_rule_and_spec_show_the_type_ignore_form_mypy_accepts():
+    # #721: the rule's message, its fixture and the living spec named the form mypy rejects (D-10).
+    rule = ROOT / "quality/semgrep/suppressions/mfy-suppression-without-reason.yaml"
+    spec = ROOT / "openspec/specs/quality-checks/spec.md"
+    for path in (rule, rule.with_suffix(".py"), spec):
+        text = _text(path)
+        assert re.search(r"type: ignore\[[^\]]+\]  # -- \S", text), path
+        assert not re.search(r"type: ignore\[[^\]]+\] -- ", text), path
+
+
 def test_domain_no_io_forbids_standard_io():
     # S2: the standard-library clients join the contract; pathlib does not, a Path value is legal.
     text = _text(TPL / "root/dot-importlinter.tmpl")

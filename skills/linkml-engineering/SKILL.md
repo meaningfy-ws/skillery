@@ -56,7 +56,7 @@ and run the tests; commit the YAML and the regenerated artefacts together.
 
 ### Where a constraint lives
 
-Take the lowest rung that holds it: (1) a schema constraint; (2) a class rule relating slots of one
+Take the highest rung that can express it, from the top: (1) a schema constraint; (2) a class rule relating slots of one
 class, generated only as the authoring mechanics say; (3) SHACL written by hand; (4) a
 code contract on a port or service, also for rules across aggregates; (5) a test alone. Ask: could
 this sit one rung higher?

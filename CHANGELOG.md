@@ -97,6 +97,14 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   because the column's data could be lost. Change it on screen on each target, then capture. The
   secret gate now also refuses a plain string under a secret-like name in an Appsmith widget map that
   normally holds objects (#973).
+- `meaningfy-core`: the `skillery:<version>` tag on Langfuse traces follows the installed version. If
+  `CC_LANGFUSE_TRACE_TAGS` in your `~/.claude/settings.json` has that tag, a new mod, `trace-tag`, corrects
+  it at each session start; nothing else in the file changes. A stale tag in a project's settings or
+  the shell is only named (#361).
+- `make check-semgrep`: the message for a suppression without a reason shows the form mypy accepts,
+  `# type: ignore[<code>]  # -- <reason>` (#721).
+- `linkml-engineering`, `modelling-conventions`: a constraint goes on the highest rung that can express
+  it, as the spec says; the text said lowest. Two claims about aggregates with no source are gone (#719).
 
 ## [5.3.0] - 2026-12-25
 
