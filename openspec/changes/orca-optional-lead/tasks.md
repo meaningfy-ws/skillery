@@ -20,7 +20,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
   Files: `skills/epic-delivery/scripts/lead-automation.py`, `tests/test_lead_automation.py`
   Steps: 1. Test each missing setting and relative path. 2. Add the checks.
   Done when: each case exits 2 with one stderr line.
-- [ ] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 30
+- [x] 2.3 Name the GitHub channel in the lead's loop · D-6 · DEC-5 · small 30
   Files: `skills/epic-delivery/references/roadmap-lead.md`, `tests/features/roadmap-lead.feature`
   Steps: 1. Move the scenarios of `features/orca-optional-lead.feature` there. 2. State D-6 once in
   *A blocked EPIC*.
@@ -53,7 +53,7 @@ Impact: GitNexus does not index `lead-automation.py`; by text search only its te
 - [x] 1.1
 - [x] 2.1
 - [x] 2.2
-- [ ] 2.3
+- [x] 2.3
 - [ ] 2.4
 - [ ] 3.1
 - [ ] 3.2
