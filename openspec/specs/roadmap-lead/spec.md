@@ -29,7 +29,7 @@ SHALL exit 1. `--peek` SHALL print and log nothing. A failure of `git`, `gh`, th
 the claim script SHALL exit 2 with one stderr line (D-4, INV-2).
 
 #### Scenario: Nothing to start
-- **WHEN** no plan PR is eligible and no item is left
+- **WHEN** no plan PR is eligible, no item is left and no EPIC needs a person
 - **THEN** the precheck exits 1 and the session ends in one line
 
 #### Scenario: A tool fails
@@ -44,6 +44,34 @@ the claim script SHALL exit 2 with one stderr line (D-4, INV-2).
 - **WHEN** an eligible plan PR and a `ready` item both exist
 - **THEN** the precheck prints `<id> plan <pr> plan`
 
+### Requirement: A started EPIC is finished first
+The precheck SHALL take `next` and `close` items before `ready` ones, and among them the EPIC whose
+`handover.md` was merged into the base last first (owner rule P-0015, #747). An EPIC that is held back
+SHALL let the following item start, so several EPICs may run in parallel up to the live cap.
+
+#### Scenario: The next stage of the EPIC that just merged
+- **WHEN** `a` (group 2) and `b` (group 1) are delivering and a stage of `a` merged last
+- **THEN** the precheck prints the next stage of `a`
+
+#### Scenario: The EPIC that merged last is in flight
+- **WHEN** an open PR names `a` and `b` is delivering
+- **THEN** the precheck prints the next stage of `b`
+
+### Requirement: A stall that needs a person starts a session
+With no item left, the precheck SHALL print `<id> blocked <reasons> blocked` and exit 0 for a startable
+or delivering EPIC that is live as `open` or `dirty` with no live claim, once per UTC day per EPIC, also
+when the daily cap is reached; `--peek` SHALL print it only when it is the last line logged that day.
+The session SHALL raise it to the owner, or clear a stale `## Open` line,
+and SHALL NOT touch uncommitted work (#708).
+
+#### Scenario: An abandoned dirty worktree
+- **WHEN** the only startable EPIC `demo` is delivering, its worktree is dirty and nobody claims it
+- **THEN** the precheck prints `demo blocked delivering,dirty blocked` and exits 0
+
+#### Scenario: The next tick of the same day
+- **WHEN** `demo` was already printed as blocked today
+- **THEN** the precheck exits 1 and names `demo live: delivering, dirty` on stderr
+
 ### Requirement: Nothing starts on a red base
 The precheck SHALL exit 1 with `base head is red` when a run on the base head commit concluded
 `failure` or `timed_out`, before any other check (DEC-12, D-4).
@@ -53,9 +81,9 @@ The precheck SHALL exit 1 with `base head is red` when a run on the base head co
 - **THEN** the precheck prints `base head is red`, exits 1 and starts nothing
 
 ### Requirement: The daily cap counts every printed attempt
-After the base check the precheck SHALL exit 1 when today's UTC lines in the attempts log reach
-`--max-per-day` (default 3). Every printed line, of any kind and including a plan, counts, whatever
-happens to the session afterwards (DEC-12, D-4, RISK-5).
+After the base check the precheck SHALL print no plan or item and exit 1 when today's UTC lines in the attempts log reach
+`--max-per-day` (default 3). Every printed line, of any kind except `blocked` and including a plan,
+counts, whatever happens to the session afterwards (DEC-12, D-4, RISK-5).
 
 #### Scenario: The daily cap is reached
 - **WHEN** the attempts log holds three lines dated today, one of them a plan line, with `--max-per-day 3`
@@ -77,7 +105,7 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 
 #### Scenario: A dirty worktree
 - **WHEN** the worktree of `feature/demo` has uncommitted changes
-- **THEN** no item is printed for `demo`
+- **THEN** no stage or close item is printed for `demo`
 
 #### Scenario: A delivering EPIC resumes
 - **WHEN** `demo` is delivering, nothing else makes it live, and its note names open task 2.1
@@ -174,7 +202,7 @@ After a stage the session SHALL commit and push the hand-over, and release the c
 
 ### Requirement: A stalled EPIC resumes by takeover
 A session that dies after its claim, before any PR, over a clean tree SHALL leave a dead claim that the
-next start takes over and resumes; over a dirty tree nothing starts and the census reports
+next start takes over and resumes; over a dirty tree no stage starts and the census reports
 `STALE-CLAIM` (DEC-7, D-6).
 
 #### Scenario: A clean stall
@@ -183,7 +211,7 @@ next start takes over and resumes; over a dirty tree nothing starts and the cens
 
 #### Scenario: A dirty stall
 - **WHEN** the holder's pid is dead and the tree is dirty
-- **THEN** nothing is printed and the census reports `STALE-CLAIM`
+- **THEN** no stage item is printed and the census reports `STALE-CLAIM`
 
 ### Requirement: A stop for the owner leaves a draft stage PR
 When the lead needs the owner (an open question, a scope change, a breaking public interface) it SHALL

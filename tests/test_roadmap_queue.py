@@ -151,3 +151,9 @@ def test_a_deferred_gated_epic_is_not_ready():
 def test_items_follow_group_then_yaml_order():
     specs = [("a", "gated", "normal", []), ("b", "gated", "critical", []), ("c", "gated", "normal", [])]
     assert [i.id for i in _items(specs).items] == ["b", "a", "c"]
+
+
+def test_a_started_epic_goes_before_a_ready_one_of_an_earlier_group():
+    """#747, P-0015: a started EPIC is finished before stage 1 of another one."""
+    specs = [("a", "gated", "critical", []), ("b", "delivering", "normal", []), ("c", "delivered-accept", "normal", [])]
+    assert [(i.id, i.kind) for i in _items(specs).items] == [("b", "next"), ("c", "close"), ("a", "ready")]

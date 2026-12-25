@@ -436,6 +436,91 @@ def test_a_stall_names_each_blocked_epic_and_its_live_reason_on_stderr(world):
     assert "a live: delivering, open" in err.splitlines()
 
 
+# --- #708: a stall that needs a person starts a session, once a day per EPIC ---------------------
+
+def test_a_dirty_worktree_nobody_claims_is_printed_as_blocked_once_a_day(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note()))
+    (world.worktree("a") / "scratch.txt").write_text("x")
+    line = "a blocked delivering,dirty blocked"
+    assert world.run()[:2] == (0, line)
+    assert world.run("--peek")[:2] == (0, line)  # the session that run started reads the same item
+    assert world.run() == (1, "", "a live: delivering, dirty")
+    yesterday = (datetime.now(timezone.utc) - timedelta(days=1)).strftime("%Y-%m-%dT12:00:00Z")
+    world.log.write_text(f"{yesterday} {world.repo} {line}\n")
+    assert world.run()[:2] == (0, line)
+
+
+def test_two_blocked_epics_are_printed_one_per_run_and_peek_follows(world):
+    world.base(["a", "b"], {**epic_files("a", STARTED, note_text=note("Which?")),
+                            **epic_files("b", STARTED, note_text=note("Who?"))})
+    for id_ in ("a", "b"):
+        line = f"{id_} blocked delivering,open blocked"
+        assert world.run()[:2] == (0, line)
+        assert world.run("--peek")[:2] == (0, line)
+    assert world.run()[0] == 1
+
+
+def test_a_claimed_dirty_worktree_needs_nobody(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note()))
+    wt = world.worktree("a")
+    subprocess.run([sys.executable, str(CLAIM), "--worktree", str(wt), "take", "stage"], check=True, capture_output=True)
+    (wt / "scratch.txt").write_text("x")
+    assert world.run() == (1, "", "a live: claim, delivering, dirty")
+
+
+def test_a_peek_after_another_item_does_not_tell_a_blocked_epic_again(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note("Which?")))
+    assert world.run()[0] == 0
+    with open(world.log, "a") as fh:
+        fh.write(f"{datetime.now(timezone.utc):%Y-%m-%dT%H:%M:%SZ} {world.repo} b 1 1.1 ready\n")
+    assert world.run("--peek")[:2] == (1, "")
+
+
+def test_a_blocked_epic_whose_next_names_no_task_is_printed(world):
+    world.base(["a"], epic_files("a", STARTED, note_text=note("Which?", "Answer the question.")))
+    assert world.run()[:2] == (0, "a blocked delivering,open blocked")
+
+
+def test_the_daily_cap_holds_an_item_back_but_not_a_blocked_epic(world):
+    world.base(["a", "b"], {**epic_files("a", STARTED, note_text=note("Which?")), **epic_files("b")})
+    assert world.run("--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
+    assert world.run("--max-per-day", "1")[:2] == (1, "")  # b could still start: no stall
+    world.set_gh(prs=[pr(7, "b", head="feature/b-stage-1")])
+    assert world.run("--max-per-day", "1")[:2] == (0, "a blocked delivering,open blocked")
+
+
+def test_a_blocked_line_does_not_use_up_the_daily_cap(world):
+    world.base(["a", "b"], {**epic_files("a", STARTED, note_text=note("Which?")), **epic_files("b")})
+    world.set_gh(prs=[pr(7, "b", head="feature/b-stage-1")])
+    assert world.run("--max-per-day", "1")[:2] == (0, "a blocked delivering,open blocked")
+    world.set_gh()
+    assert world.run("--max-per-day", "1")[:2] == (0, "b 1 1.1 ready")
+
+
+# --- #747: a started EPIC is finished first ------------------------------------------------------
+
+def test_the_epic_whose_stage_merged_last_goes_first(world):
+    ids = ["a", "b", "c"]
+    world.base(ids, {k: v for i in ids for k, v in epic_files(i, STARTED, note_text=note()).items()})
+    for id_ in ("c", "b"):  # c's hand-over is written first and merged last: the merge decides
+        git(world.repo, "checkout", "-q", "-b", f"stage-{id_}", "develop")
+        write(world.repo, f"openspec/changes/{id_}/handover.md", note() + "stage merged\n")
+        git(world.repo, "commit", "-qam", "stage")
+    git(world.repo, "checkout", "-q", "develop")
+    for id_ in ("b", "c"):
+        git(world.repo, "merge", "-q", "--no-ff", "-m", f"merge {id_}", f"stage-{id_}")
+    git(world.repo, "push", "-q", "origin", "develop")
+    assert world.run("--peek")[:2] == (0, "c 2 2.1 next")
+    world.set_gh(prs=[pr(7, "c", head="feature/c-stage-2")])  # c is in flight: another started EPIC runs beside it
+    assert world.run("--peek")[:2] == (0, "b 2 2.1 next")
+
+
+def test_a_ready_epic_with_a_newer_note_waits_behind_a_started_one(world):
+    world.base(["a", "b"], epic_files("b", STARTED, note_text=note()))
+    world.base(["a", "b"], epic_files("a", note_text=note(next_text="Stage 1.")))
+    assert world.run("--peek")[:2] == (0, "b 2 2.1 next")
+
+
 # --- Windows: no fcntl, no os.uname, no python3; tool output is UTF-8 ----------------------------
 
 windows = pytest.mark.skipif(os.name != "nt", reason="the Windows paths")
