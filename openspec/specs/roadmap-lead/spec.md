@@ -137,6 +137,27 @@ only live reason is `delivering` (DEC-12, D-4, INV-2).
 - **WHEN** `demo` is delivering, nothing else makes it live, and its note names open task 2.1
 - **THEN** the precheck prints `demo 2 2.1 next`
 
+### Requirement: A held stage waits for its change
+An EPIC SHALL be live as `held` while its note's `## Held until`, read as `## Open` is, names a change
+that is not archived on the base. A hold SHALL NOT count toward the live cap and SHALL end with no
+edit of the note once each change is archived (#971).
+
+#### Scenario: The other change is not archived
+- **WHEN** `demo` is delivering, its note names open task 3.1 and `Held until` reads `- other archived`
+- **THEN** no item is printed for `demo`, and `other` may start also with `--max-live 1`
+
+#### Scenario: The other change is archived
+- **WHEN** `other` is archived on the base and nothing else makes `demo` live
+- **THEN** the precheck prints `demo 3 3.1 next`
+
+### Requirement: A hold that could never end is raised
+A hold with a line that names no change, the EPIC itself, or a change neither listed nor in
+`openspec/changes/` SHALL read as `open` and be raised to the owner with that line quoted (#971).
+
+#### Scenario: The hold names an unknown change
+- **WHEN** the note of `demo` holds the line `- no-such-change archived`
+- **THEN** the precheck prints `demo blocked delivering,open blocked` when nothing else can start
+
 ### Requirement: The live cap counts the live set
 A `ready` item SHALL be skipped when the live set already holds `--max-live` ids (default 2) (DEC-12, D-4).
 An EPIC that waits on the owner, live only as `open` or `open` and `delivering`, SHALL NOT count
@@ -266,14 +287,14 @@ session SHALL clear `## Open`, mark the PR ready and resume the stage (DEC-12, D
 - **THEN** the precheck prints nothing and the lead starts nothing
 
 ### Requirement: The lead stops at the acceptance report
-The lead SHALL run every stage up to the acceptance report and SHALL NOT accept an EPIC without the
-owner's `accept <id>`. The queue SHALL print `<id> close - close` for every delivered, unarchived
+Without the owner's `accept <id>`, or a standing acceptance that every criterion meets
+(`epic-delivery`, #707), the lead SHALL go no further than the acceptance report and the close PR,
+which it SHALL NOT merge. The queue SHALL print `<id> close - close` for every delivered, unarchived
 EPIC, whatever its note's Next says (#750); the session SHALL take the one step after the build that
-Next names and end; without the owner's accept that step is at most the report and the close PR,
-which the lead SHALL NOT merge (DEC-3, DEC-10, D-6).
+Next names and end (DEC-3, DEC-10, D-6).
 
 #### Scenario: The last stage
-- **WHEN** the precheck prints `demo close - close` and no acceptance report exists
+- **WHEN** the precheck prints `demo close - close`, no acceptance report exists and no standing acceptance is on for `demo`
 - **THEN** the session opens the close PR, releases the claim and ends, and the lead does not merge it
 
 #### Scenario: The archive is next
