@@ -26,4 +26,4 @@ def test_a_skipped_step_gets_a_step_with_a_visible_output():
 def test_the_definition_of_done_asks_for_the_case():
     done = _part("== 9. Definition of Done", "* [ ] EPIC:")
     assert "A fixed behaviour failure has its committed case" in done
-    assert "a skipped step its visible output" in done
+    assert "where a step was skipped, a step with a visible output" in done
