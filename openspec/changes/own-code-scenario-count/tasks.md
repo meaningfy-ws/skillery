@@ -6,7 +6,7 @@ and none needed; no symbol is edited. Riskiest task: 1.4.
 
 ## 1. Stage 1: the list, the table and the question
 
-- [ ] 1.1 Confirm the assumptions and record the base · D-1 · DEC-1 · small 0
+- [x] 1.1 Confirm the assumptions and record the base · D-1 · DEC-1 · small 0
   Files: `EV/feature-sorting.md`
   Steps: 1. Check A-1, A-2 and A-3 as D-1 says. 2. Stop and report to the planner if one fails. 3. Write the base commit, the number of feature files and COUNT's number of lines at the top of the file.
   Reuses: `own-code-gate` DEC-7, read where D-1 says.
