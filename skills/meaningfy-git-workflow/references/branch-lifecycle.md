@@ -53,11 +53,17 @@ the id of the decision that owns it (`branch-discipline` DEC-n, `roadmap-lead` f
 A session takes the worktree's claim before its first write and releases it at its end. (DEC-13)
 
 - **Claim kinds:** `shape`, `plan`, `stage`, `build`, `other`. A claim records holder, kind, pid,
-  host, time and an optional task (`--task <task>`; `show --json` prints it). (DEC-13, `roadmap-lead` D-2)
+  host, time, the session id where the runtime gives one, and an optional task (`--task <task>`;
+  `show --json` prints it). The session that took a claim releases or re-takes it in any later turn,
+  under any pid. (DEC-13, `roadmap-lead` D-2)
 - **Live holder.** A live claim held by another session makes the caller stop in one line naming the
   holder. A claim with no pid, or from another host, is live until released: no timer. (DEC-13)
+- **Handed off.** On Linux a claim whose pid is dead stays live while another `claude` process of its
+  session, or one working in its worktree or a task worktree of it, runs on this host. An idle session
+  left open there counts: close it to free the claim.
 - **Dead holder.** Over a clean tree its claim may be taken over. Over a dirty tree it waits for a
-  person, except that a resumed session re-takes its own claim under its holder string. (DEC-13)
+  person, except that a resumed session re-takes its own claim: by its session id, else under its
+  holder string. (DEC-13)
 - **Kinds `plan` and `stage`:** a dead holder is taken over only over a clean tree, whatever the
   holder string, because every bot session shares one; this is how a stall resumes.
   (`roadmap-lead` D-2)
