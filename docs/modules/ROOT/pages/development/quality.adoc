@@ -2,7 +2,7 @@
 
 How to add and test the *Quality check* type: the executable rules and configurations in
 `quality/` that a project runs through `make check-quality`. The type itself is defined in
-xref:development/governance.adoc[`governance.md`]. The list of checks is link:https://github.com/meaningfy-ws/skillery/blob/develop/quality/README.md[`quality/README.md`].
+xref:development/governance.adoc[`governance.adoc`]. The list of checks is link:https://github.com/meaningfy-ws/skillery/blob/develop/quality/README.md[`quality/README.md`].
 
 == Add a Semgrep rule
 

@@ -9,7 +9,7 @@ import pytest
 
 from tools.scenarios import baseline as B
 from tools.scenarios import compare as C
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 POLICY = C.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
 LIMITS = {"roles": {"lead": "m"}, "max_sessions": 1, "max_workers": 2, "max_review_runs": 1}

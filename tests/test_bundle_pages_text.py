@@ -72,7 +72,7 @@ BUNDLES = [b["name"] for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]]
 @pytest.mark.parametrize("bundle", BUNDLES)
 def test_every_bundle_page_links_the_glossary_and_verifies_after_its_last_command(bundle):
     assert "xref:bundles/glossary.adoc[" in _block(bundle, "summary")
-    assert _block(bundle, "verify").rstrip().endswith("setup.adoc#step-6-verify[`setup.md`, Step 6].")
+    assert _block(bundle, "verify").rstrip().endswith("setup.adoc#step-6-verify[`setup.adoc`, Step 6].")
     after = _text(_page(bundle)).split("// GENERATED:bundle:verify\n")[1]
     assert not re.search(r"^\[,bash\]|npm i -g |^/plugin ", after, re.MULTILINE)
 

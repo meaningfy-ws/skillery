@@ -19,32 +19,32 @@ what it produces, and who in the catalogue does the work.
 | Modelling / ontology
 | Defines the concepts, terms, and relationships your data and systems share, so everyone means the same thing by the same word.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/conceptual-modelling/SKILL.md[`conceptual-modelling`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/linkml-engineering/SKILL.md[`linkml-engineering`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/modelling-conventions/SKILL.md[`modelling-conventions`]
-| xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[semantic-ontology-modelling.md]
+| xref:practice/ai-sales/services/semantic-ontology-modelling.adoc[semantic-ontology-modelling.adoc]
 
 | Software development
 | Builds the working system (services, code, tests) that the model and the architecture describe.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`]
-| xref:practice/ai-sales/services/software-development.adoc[software-development.md]
+| xref:practice/ai-sales/services/software-development.adoc[software-development.adoc]
 
 | Data mappings & integration
 | Connects your existing data sources and systems into the semantic model, so information from different places can be combined and trusted.
 | _No owning skill yet: named gap_
-| xref:practice/ai-sales/services/data-mappings-integration.adoc[data-mappings-integration.md]
+| xref:practice/ai-sales/services/data-mappings-integration.adoc[data-mappings-integration.adoc]
 
 | Analytics / BI connections
 | Wires the semantic model into the reporting and dashboard tools your teams already use.
 | _No owning skill yet: named gap_
-| xref:practice/ai-sales/services/analytics-bi-connections.adoc[analytics-bi-connections.md]
+| xref:practice/ai-sales/services/analytics-bi-connections.adoc[analytics-bi-connections.adoc]
 
 | Agentic framework development
 | Builds AI agents that act on top of your semantic model: answering questions, automating steps, doing work.
 | _No owning skill yet: named gap_
-| xref:practice/ai-sales/services/agentic-framework-development.adoc[agentic-framework-development.md]
+| xref:practice/ai-sales/services/agentic-framework-development.adoc[agentic-framework-development.adoc]
 
 | Training & capability building
 | Builds your team's own ability to use, extend, and maintain the semantic model after Meaningfy leaves.
 | _No owning skill yet: named gap_
-| xref:practice/ai-sales/services/training-capability-building.adoc[training-capability-building.md]
+| xref:practice/ai-sales/services/training-capability-building.adoc[training-capability-building.adoc]
 
 | *Whole Semantic Layer* (all six, as one engagement)
 | Every block above, scoped and sequenced together as a single build: the option for a client who wants the full outcome, not one piece of it.
@@ -66,7 +66,7 @@ does discuss these needs with clients (see
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]'s service-family list),
 but nothing here yet codifies how the work gets built. Training & capability building is in the same
 position: the RACI matrix names the activity (`CBLC-lite`/`CBLC-standalone` in
-xref:practice/roles-and-raci.adoc[`roles-and-raci.md`]) but no skill owns it.
+xref:practice/roles-and-raci.adoc[`roles-and-raci.adoc`]) but no skill owns it.
 
 Prices and durations are *not stated here*. A package's stages, durations and prices live in its
 own package document, shaped by

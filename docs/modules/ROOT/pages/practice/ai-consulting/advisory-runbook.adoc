@@ -32,7 +32,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-packa
 
 Decide which technique in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`] the engagement actually needs. *Gap analysis is
 always in scope*, because it is how step 4 below is done, and it has a real owner (see
-xref:practice/ai-consulting/methods/gap-analysis.adoc[`methods/gap-analysis.md`]). Wardley mapping, enterprise/process
+xref:practice/ai-consulting/methods/gap-analysis.adoc[`methods/gap-analysis.adoc`]). Wardley mapping, enterprise/process
 modelling, data-maturity assessment, and semantic-maturity assessment are named techniques with no
 owning skill today; if intake surfaces a need for one of them, say so plainly to the client rather
 than delivering an ad-hoc version of it under the Decision Package's name. See each stub in

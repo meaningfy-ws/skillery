@@ -614,8 +614,8 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
     assert _list_of(rendered, "CHECKS") == checks
     assert _list_of(rendered, "ADVISORY") == advisory
     assert advisory == ["check-port-contracts", "check-fit"]  # DEC-6, DEC-7: advisory at Standard
-    assert _registry_lists("critical")[0].index("check-port-contracts") == \
-        _registry_lists("critical")[0].index("check-architecture") + 1  # enforced after layers
+    critical = _registry_lists("critical")[0]
+    assert critical.index("check-port-contracts") == critical.index("check-architecture") + 1  # enforced after layers
     for name in checks + advisory:
         _make_target(rendered, name)  # each stays a target of its own
 
