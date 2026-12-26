@@ -3,7 +3,6 @@
 Each case runs the wrapper in a throwaway git repository, so the sha and the dirty marker are real.
 """
 
-import os
 import pathlib
 import re
 import subprocess
@@ -11,6 +10,7 @@ import subprocess
 import pytest
 
 import stubs
+from tests.config_resolver import environment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "quiet-gate.sh"
@@ -31,7 +31,7 @@ def repo(tmp_path):
 
 
 def _run(repo, log, *cmd, timeout=None):
-    env = {**os.environ, "PATH": stubs.path_with()}
+    env = {**environment(), "PATH": stubs.path_with()}
     env.pop("QUIET_GATE_TIMEOUT", None)
     if timeout is not None:
         env["QUIET_GATE_TIMEOUT"] = str(timeout)

@@ -2,7 +2,6 @@
 
 import hashlib
 import json
-import os
 import re
 import shutil
 import subprocess
@@ -10,6 +9,8 @@ import sys
 from pathlib import Path
 
 import pytest
+
+from tests.config_resolver import environment
 
 INPUT = (
     Path(__file__).parent
@@ -144,7 +145,7 @@ def head_of(folder, env=None):
 
 
 def test_replay_hashes_ignore_the_callers_git_configuration(tmp_path):
-    clean = {k: v for k, v in os.environ.items() if not k.startswith("GIT_")}
+    clean = {k: v for k, v in environment().items() if not k.startswith("GIT_")}
     config = tmp_path / "gitconfig"
     config.write_text(
         "[core]\n\tautocrlf = true\n[commit]\n\tgpgsign = true\n[user]\n\tname = other\n"
@@ -188,7 +189,7 @@ def facts(*args, env=None):
         [sys.executable, str(FACTS), *args],
         capture_output=True,
         text=True,
-        env={**os.environ, **(env or {})},
+        env={**environment(), **(env or {})},
     )
 
 

@@ -5,7 +5,6 @@ temporary repository. Findings keep the order of the table in `branch-lifecycle.
 """
 
 import json
-import os
 import socket
 import subprocess
 import sys
@@ -16,6 +15,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import stubs
+from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
@@ -316,7 +316,7 @@ def test_script_on_a_real_repository(tmp_path):
 
 def test_make_branches_runs_the_census_and_exits_zero(tmp_path):
     root = Path(__file__).resolve().parent.parent
-    env = dict(os.environ)
+    env = dict(environment())
     if (
         stubs.WINDOWS
     ):  # there `python3` is absent, or the Microsoft Store's stand-in that runs nothing

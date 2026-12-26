@@ -12,6 +12,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
+
 SCRIPT = (
     Path(__file__).resolve().parents[1]
     / "skills/product-discovery/assets/template/scripts/prepare_model.py"
@@ -76,7 +78,7 @@ def prepare(
     root: Path, target: str = "src/generated", **env: str
 ) -> subprocess.CompletedProcess[str]:
     bin_dir = str(Path(sys.executable).parent)
-    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}", **env}
+    env = {**environment(), "PATH": f"{bin_dir}{os.pathsep}{environment()['PATH']}", **env}
     return subprocess.run(
         [sys.executable, str(SCRIPT), "prototype.json", target],
         cwd=root,
@@ -203,7 +205,7 @@ def test_missing_linkml_fails(project: Path, tmp_path: Path, missing: str) -> No
     result = subprocess.run(
         [sys.executable, str(SCRIPT), "prototype.json", "src/generated"],
         cwd=project,
-        env={**os.environ, **env},
+        env={**environment(), **env},
         capture_output=True,
         text=True,
         check=False,
@@ -256,7 +258,7 @@ def test_silent_validator_failure_fails(project: Path) -> None:
     write(project, "bin/linkml-validate", "#!/bin/sh\nexit 3\n")
     (project / "bin/linkml-validate").chmod(0o755)
 
-    result = prepare(project, PATH=f"{project / 'bin'}{os.pathsep}{os.environ['PATH']}")
+    result = prepare(project, PATH=f"{project / 'bin'}{os.pathsep}{environment()['PATH']}")
 
     assert result.returncode == 2, result.stdout + result.stderr
     assert result.stderr == (
@@ -336,7 +338,7 @@ ROWS = [{"id": "R-1", "cost": 12.5, "raised_on": "2026-12-01"}, {"id": "R-2"}]
 
 def prepare_static(root: Path, target: str = "data.js") -> subprocess.CompletedProcess[str]:
     bin_dir = str(Path(sys.executable).parent)
-    env = {**os.environ, "PATH": f"{bin_dir}{os.pathsep}{os.environ['PATH']}"}
+    env = {**environment(), "PATH": f"{bin_dir}{os.pathsep}{environment()['PATH']}"}
     return subprocess.run(
         [sys.executable, str(SCRIPT), "--static", "prototype.json", target],
         cwd=root,

@@ -7,7 +7,6 @@ Temporary repositories only; the standard library and Hypothesis.
 """
 
 import json
-import os
 import subprocess
 import sys
 import time
@@ -18,6 +17,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import stubs
+from tests.config_resolver import environment
 
 # A `claim` that is a symlink to a file: on Windows only a privileged account or Developer Mode makes one.
 file_symlinks = pytest.mark.skipif(
@@ -76,7 +76,7 @@ def live_pids():
 
 
 def claim_cli(wt: Path, *args: str, pid=None, env_extra=None, cwd=None):
-    env = {**os.environ}
+    env = {**environment()}
     env.pop("ORCA_HOOK_AGENT_PID", None)
     env.pop("WORKTREE_CLAIM_PID", None)
     if pid is not None:
@@ -455,7 +455,7 @@ def test_six_concurrent_takes_exactly_one_wins_and_the_file_is_whole(wt, live_pi
                 "--holder",
                 f"h{i}",
             ],
-            env={**os.environ, "WORKTREE_CLAIM_PID": str(pid)},
+            env={**environment(), "WORKTREE_CLAIM_PID": str(pid)},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -476,7 +476,7 @@ def test_concurrent_takes_over_a_dead_claim_one_winner(wt, dead_pid, live_pids):
     procs = [
         subprocess.Popen(
             [sys.executable, str(CLAIM), "--worktree", str(wt), "take", "plan", "--holder", "bot"],
-            env={**os.environ, "WORKTREE_CLAIM_PID": str(pid)},
+            env={**environment(), "WORKTREE_CLAIM_PID": str(pid)},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -496,7 +496,7 @@ def test_take_and_release_race_never_leaves_a_corrupt_file(wt, live_pids):
         procs.append(
             subprocess.Popen(
                 [sys.executable, str(CLAIM), "--worktree", str(wt), *cmd],
-                env={**os.environ, "WORKTREE_CLAIM_PID": str(live_pids[i])},
+                env={**environment(), "WORKTREE_CLAIM_PID": str(live_pids[i])},
                 stdout=subprocess.PIPE,
                 stderr=subprocess.PIPE,
                 text=True,
@@ -724,7 +724,7 @@ def feed(stdin: str | bytes, *args: str, env_extra=None):
         capture_output=True,
         text=isinstance(stdin, str),
         timeout=60,
-        env={**os.environ, **(env_extra or {})},
+        env={**environment(), **(env_extra or {})},
     )
 
 

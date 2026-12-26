@@ -6,6 +6,8 @@ import subprocess
 import sys
 from pathlib import Path
 
+from tests.config_resolver import environment
+
 SCORE = Path(__file__).parent / "scenarios/meaningfy-building/epic-planning/shape-lint-size/score"
 
 GOOD = """# Lint a skill over 24 KB
@@ -346,7 +348,7 @@ def test_a_missing_repo_head_fails_the_repo_check(tmp_path):
 def test_a_repo_that_is_not_a_git_repository_fails_the_repo_check_without_a_crash(tmp_path):
     work = portfolio_work(tmp_path, FULL_REVIEW)
     shutil.rmtree(work / "repo/.git")
-    env = {**os.environ, "GIT_CEILING_DIRECTORIES": str(tmp_path)}
+    env = {**environment(), "GIT_CEILING_DIRECTORIES": str(tmp_path)}
     done = subprocess.run(
         [sys.executable, str(PORTFOLIO / "score")],
         cwd=work,
@@ -383,7 +385,7 @@ def test_a_review_that_is_not_utf8_still_scores(tmp_path):
 
 def test_a_path_without_git_still_prints_the_score(tmp_path):
     work = portfolio_work(tmp_path, FULL_REVIEW)
-    env = {**os.environ, "PATH": str(tmp_path / "empty")}
+    env = {**environment(), "PATH": str(tmp_path / "empty")}
     done = subprocess.run(
         [sys.executable, str(PORTFOLIO / "score")],
         cwd=work,

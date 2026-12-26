@@ -1,20 +1,20 @@
-# Hand-over: own-code-tests, after stage 1
+# Hand-over: own-code-tests, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.3), PR #1102 (merged by the merge command after this note).
-Merged PRs of this EPIC: none before it. Gate: make validate PASS on ed3dd100.
+Stage 2 (tasks 2.1 and 2.2), PR #1106 (merged by the merge command after this note).
+Merged PRs of this EPIC: #1102 (stage 1). Gate: make validate PASS on e4271357.
 
 ## Decided since the PLAN
-D-1 to D-10 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1103.
+D-1 to D-13 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1103 (stages 1 and 2).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md D-5 (row TID251), D-6, D-7, INV-2, evidence/baseline.md.
-Six test files keep PT018 after D-6 case 3 (evidence/compare-1.md, Fix 1); the builder checks case 3 in each task from its own `-rs` run (D-9).
-The worktree needs `make worktree-setup` and `npm ci --prefix docs` once. The roadmap page is regenerated in each commit that ticks a box (D-5, D-10).
+Stage 3, task 3.1. Read first: tasks.md §3, design.md D-5 (all rows), D-6, INV-1, evidence/baseline.md, evidence/compare-1.md and compare-2.md.
+Three files keep TID251 after stage 2 (evidence/compare-2.md, D-12); six keep PT018 (compare-1.md). Task 3.4 names every key that stays in evidence/close.md.
+The worktree is set up (make worktree-setup, npm ci --prefix docs done). The roadmap page is regenerated in each commit that ticks a box (D-5, D-10).
 The owner said on 2026-12-26 that a colleague works on this repository in parallel: fetch and merge origin/develop before the gates and again before the merge command.
 
 ## Prompt
-On feature/own-code-tests: Start on opus. Act as the roadmap lead: deliver stage 2 of openspec/changes/own-code-tests from handover.md.
+On feature/own-code-tests: Start on opus. Act as the roadmap lead: deliver stage 3 of openspec/changes/own-code-tests from handover.md.

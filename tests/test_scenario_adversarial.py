@@ -3,12 +3,12 @@
 No model, no network, no real Langfuse call: LANGFUSE_* is cleared and urlopen is stubbed to fail."""
 
 import json
-import os
 import stat
 from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
 from tools.scenarios import affected as A
 from tools.scenarios import baseline as B
 from tools.scenarios import compare as C
@@ -27,7 +27,7 @@ KEYS = {
 
 @pytest.fixture(autouse=True)
 def no_network(monkeypatch):
-    for name in list(os.environ):
+    for name in list(environment()):
         if name.startswith(("LANGFUSE", "CC_LANGFUSE")):
             monkeypatch.delenv(name)
 

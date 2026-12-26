@@ -8,7 +8,6 @@ none; local `make validate` installs clingo), unless REQUIRE_ENGINES=1 forces th
 
 import importlib.util
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -16,11 +15,13 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPTS = ROOT / "skills/formal-reasoning/scripts"
 FIX = ROOT / "tests/fixtures/formal-reasoning"
 TEMPLATES = ROOT / "skills/formal-reasoning/templates/reasoning-project"
-REQUIRE = os.environ.get("REQUIRE_ENGINES") == "1"
+REQUIRE = environment().get("REQUIRE_ENGINES") == "1"
 
 needs_clingo = pytest.mark.skipif(
     importlib.util.find_spec("clingo") is None and not REQUIRE, reason="clingo not installed"
@@ -48,7 +49,7 @@ def rules(*args):
 
 
 def test_missing_swipl_prints_hint_and_exits_nonzero():
-    r = run("check_env.py", "--need", "prolog", env={**os.environ, "PATH": ""})
+    r = run("check_env.py", "--need", "prolog", env={**environment(), "PATH": ""})
     assert r.returncode == 3, r.stdout + r.stderr
     assert "swipl" in r.stdout
     assert "missing" in r.stdout
@@ -63,7 +64,7 @@ def test_present_swipl_is_reported_with_version():
 
 
 def test_run_on_prolog_without_swipl_exits_3():
-    r = run("run_rules.py", FIX / "prolog-closure", env={**os.environ, "PATH": ""})
+    r = run("run_rules.py", FIX / "prolog-closure", env={**environment(), "PATH": ""})
     assert r.returncode == 3, r.stdout + r.stderr
     assert "dependencies.yaml" in r.stdout + r.stderr
 
@@ -242,7 +243,7 @@ def test_multiline_rule_is_printed_whole():
 def test_missing_clingo_exits_3(tmp_path):
     (tmp_path / "clingo.py").write_text("raise ImportError('simulated: clingo is not installed')\n")
     r = run(
-        "run_rules.py", FIX / "clingo-conflict", env={**os.environ, "PYTHONPATH": str(tmp_path)}
+        "run_rules.py", FIX / "clingo-conflict", env={**environment(), "PYTHONPATH": str(tmp_path)}
     )
     assert r.returncode == 3, r.stdout + r.stderr
     assert "dependencies.yaml" in r.stderr

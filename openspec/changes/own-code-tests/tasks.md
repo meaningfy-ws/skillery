@@ -36,14 +36,14 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 2. Stage 2: the environment reads
 
-- [ ] 2.1 Add `tests/config_resolver.py` · D-7 · DEC-3 · small 3
+- [x] 2.1 Add `tests/config_resolver.py` · D-7 · DEC-3 · small 3
   Files: `tests/config_resolver.py`, `tests/test_tests_config_resolver.py`
   Steps: 1. Write the two tests of INV-2's create path. 2. Write `environment()`.
   Reuses: new, because the gate's settings exempt only a file of this name from `TID251` (A-4) and
   `tests/` has no module that reads the environment for others.
   Keep: one function; no caching, class or default. Done when: both tests pass and `ruff check` on
   the two files, which enter no list, reports nothing.
-- [ ] 2.2 Route the tests' environment reads · D-2 · D-5 · D-6 · DEC-3
+- [x] 2.2 Route the tests' environment reads · D-2 · D-5 · D-6 · DEC-3
   Files: the test files with `TID251` (26 at planning, without the four of D-6), `ruff.toml`, `CHANGELOG.md`
   Steps: 1. `QA` for `TID251`, by D-5's row `TID251`. 2. Add one changelog line for the stage.
   Reuses: `tests/config_resolver.py`.
