@@ -102,6 +102,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `scripts/quality/check_page.py`, `check_profile.py`, `check_style.py`, `check_setup.py`,
   `derive_importlinter.py` and `external_sources.py`, and the templates `tests/unit/test_lanes.py`,
   `tests/changed.py` and `tests/mutate_changed.py`.
+- The integrity guard of `project-setup`'s scaffold left the Ruff list, with no code that stays; findings,
+  output, exit codes, path and arguments are unchanged, and its exception `Unreadable` is now `UnreadableError`
+  with the old name still working. It is copied into a project, which sees it as changed at its next
+  `make check-setup` and takes it at its next copy: `scripts/quality/check_test_integrity.py`.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
