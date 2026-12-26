@@ -138,7 +138,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 ## 4. Stage 4: `repo_lint` cleaned in place
 
-- [ ] 4.1 Test the untested lines that carry a finding in `repo_lint` · D-4 · DEC-4
+- [x] 4.1 Test the untested lines that carry a finding in `repo_lint` · D-4 · DEC-4
   Files: `tests/test_repo_lint_present.py`
   Steps: 1. As 2.1. 2. For each check function that 4.2 to 4.7 will edit, in `lint.py` and in the modules of `checks/`, first the nine flagged as too complex, write a test that asserts the whole returned list, equal, on a tree where the check fires (D-4).
   Reuses: the tree builders of `tests/test_repo_lint_negative.py`.
