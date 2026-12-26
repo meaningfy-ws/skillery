@@ -236,7 +236,7 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
 
 ## 6. Stage 6: `roadmap`, and the close
 
-- [ ] 6.1 Test the untested lines that carry a finding in `roadmap` · D-4 · DEC-4
+- [x] 6.1 Test the untested lines that carry a finding in `roadmap` · D-4 · DEC-4
   Files: `tests/test_roadmap_present.py`
   Steps: as 2.1.
   Reuses: the fixtures of `tests/test_roadmap.py`.
