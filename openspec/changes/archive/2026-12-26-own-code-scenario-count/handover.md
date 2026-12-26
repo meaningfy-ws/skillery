@@ -1,17 +1,18 @@
-# Hand-over: own-code-scenario-count, after stage 1
+# Hand-over: own-code-scenario-count, archived
 
 ## Done
-Stage 1, PR #1080 (merged by the merge command after this note). It is the only build stage: 63 files, 623 scenarios sorted, table tallied, second reading 28 of 28, the BDD question written with recommendation B.
-Merged PRs of this EPIC: none other. The close PR #1081 (acceptance report and acceptance.md) merged under the standing acceptance, 2026-12-26.
+Stage 1, PR #1080, the only build stage: 63 files, 623 scenarios sorted, table tallied, second reading 28 of 28, the BDD question written with recommendation B.
+Merged PRs of this EPIC: #1073 (EPIC and PLAN), #1080 (stage 1), #1081 (acceptance report and acceptance.md, under the standing acceptance, 2026-12-26).
+No docs owed (`evidence/docs-owed.md`). Review-cost record written (`evidence/review-cost.md`). `proposal.md` reconciled. Archived as `2026-12-26-own-code-scenario-count`, archive PR #1085.
 
 ## Decided since the PLAN
-Delivery decisions of the log: base, the two applications of the sorting rule, review (evidence/decisions-log.md, Delivery decisions).
+Delivery decisions of the log: base, the two applications of the sorting rule, review, the BDD question answered B (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Archive: accepted under the standing acceptance (evidence/acceptance.md); no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, merge the archive PR after the local gates, then the close-out.
+None: the close-out runs with the merge of the archive PR. No further stage.
 
 ## Prompt
-On feature/own-code-scenario-count: Start on opus. Act as the roadmap lead. Run the accept step of openspec/changes/own-code-scenario-count from handover.md.
+none
