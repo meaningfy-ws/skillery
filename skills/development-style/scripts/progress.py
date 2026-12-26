@@ -10,13 +10,17 @@ Exit 0; 2 on an unknown phase or style, or an unreadable file, with the line to 
 
 import argparse
 import sys
-import tomllib
 from dataclasses import dataclass
 from pathlib import Path
+
+import tomllib
 
 ASSETS = Path(__file__).resolve().parent.parent / "assets"
 PROGRESS = "development-progress.toml"
 STYLE = "development-style.toml"
+PLANNED = "planned"  # the owner of a phase that no skill owns yet
+REASSESSMENT = "reassessment"  # the block whose phases offer the gate outcomes
+SET = "set"  # the subcommand that records a phase
 
 
 class SetupError(Exception):
@@ -80,7 +84,7 @@ def status(data: Data, style: str, stored: str | None, skipped: set[str]) -> str
     steps = [p for p in shown if p == current or p not in skipped]
     at = steps.index(current)
     name, owner = data.phases[current]
-    planned = owner == "planned"
+    planned = owner == PLANNED
     if planned:
         notes.append("No skill owns this phase yet.")
     where = [f"{style} style, {name} ({current}), {at + 1} of {len(steps)}", *notes]
@@ -89,7 +93,7 @@ def status(data: Data, style: str, stored: str | None, skipped: set[str]) -> str
     if at + 1 < len(steps):
         following = steps[at + 1]
         next_name, next_owner = data.phases[following]
-        owned = "no skill owns it yet" if next_owner == "planned" else f"owner: {next_owner}"
+        owned = "no skill owns it yet" if next_owner == PLANNED else f"owner: {next_owner}"
         upcoming = f"{next_name} ({following}), {owned}"
     elif style in data.gates:
         upcoming = "the gate (development-style)"
@@ -100,7 +104,7 @@ def status(data: Data, style: str, stored: str | None, skipped: set[str]) -> str
     if steps[:at]:
         options.append("- go back to a finished phase")
     options.append("- stop here, the state is saved")
-    if _block(current) == "reassessment":
+    if _block(current) == REASSESSMENT:
         options += [f"- gate outcome: {outcome}" for outcome in data.gates.get(style, [])]
 
     parts = {"Where you are": where, "Done": done, "Next": [upcoming], "Options": options}
@@ -181,7 +185,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     data = load_data()
     try:
-        if args.command == "set":
+        if args.command == SET:
             write_progress(args.root, data, args.phase, args.skip)
         else:
             stored, skipped = read_progress(args.root, data)

@@ -15,6 +15,8 @@ import subprocess
 import sys
 
 MISSING = 3
+CLINGO = "clingo"
+ANY = "any"  # --need any: one engine is enough
 # One line per engine (design D-9): name the register entry, never copy the install procedure.
 HINTS = {
     "clingo": "install it as the `clingo` entry of skillery's dependencies.yaml says "
@@ -47,7 +49,7 @@ def status():
 
 
 def missing_message(engine):
-    label = "clingo" if engine == "clingo" else "SWI-Prolog (swipl)"
+    label = "clingo" if engine == CLINGO else "SWI-Prolog (swipl)"
     return f"{label}: missing; {HINTS[engine]}"
 
 
@@ -58,7 +60,7 @@ def main(argv=None):
     found = status()
     for engine, version in found.items():
         print(f"{engine}: present, {version}" if version else missing_message(engine))
-    if args.need == "any":
+    if args.need == ANY:
         return 0 if any(found.values()) else MISSING
     if args.need:
         return 0 if found[args.need] else MISSING

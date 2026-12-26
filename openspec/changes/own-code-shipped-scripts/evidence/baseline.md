@@ -101,6 +101,54 @@ name in `tests/`); every listed file is named by at least one:
 Not measured again: the mutation trial of 2026-12-25 below (`fermut` 0.10.0 is still the pin), and
 each script's lowest Python, which task 1.1 records.
 
+## The assumptions of D-1, task 1.1, 2026-12-26, at eaeb3aff
+
+`origin/develop` was eaeb3aff too. Each trial edit was undone; `git status --porcelain` printed
+nothing after each trial. Four hold as written; A-3 holds with the amended command of delivery
+decision D-11 (`decisions-log.md`), and its 30 minutes are not shown for a script with several
+test files.
+
+| Id | Verdict | Command | Output |
+|---|---|---|---|
+| A-1 | holds | `grep -cE '^"skills/' ruff.toml`; the same keys filtered by `\.py" = `; a search of them for `*` or a folder; a `diff` of the sorted keys with the table above | 60; 60; no match; no difference: 60 keys, one per file, the files the table lists |
+| A-2 | holds | trial: `"I001"` deleted from the key of `development-style/scripts/progress.py` and one word added to `tasks.md`, both in the working tree; then `python skills/project-setup/assets/templates/quality/check_test_integrity.py --settings origin/develop` | `ruff.toml:58: gate config changed: lifted by D-2`, exit 0. Before the trial the same command printed nothing, exit 0 |
+| A-3, `stop-gate.py` | holds | `fermut run --no-cache --no-history --no-coverage --no-fail --python .venv/bin/python skills/epic-delivery/scripts/stop-gate.py --tests tests/test_stop_gate.py --json /tmp/stop-gate.py.json`, under `timeout 1800` | exit 0 in 1,297 s (21 min 37 s) with a load average near 55 from other sessions: `522 mutants — killed: 188, survived: 206, timeout: 0, skipped: 128 (ty 128), equivalent: 0, errored: 0  \| score: 47.7%`. It left `?? .fermut/` and nothing else; `rm -rf .fermut` |
+| A-3, `check_test_integrity.py`, as D-3 wrote it | fails | the same command on `skills/project-setup/assets/templates/quality/check_test_integrity.py` with `--tests tests/test_check_test_integrity.py --tests tests/test_project_setup_templates.py --tests tests/test_assurance_profile.py` | exit 2 in 0 s: `error: the argument '--tests <TESTS>' cannot be used multiple times`. No mutant ran |
+| A-3, `check_test_integrity.py`, amended (D-11) | holds with the amended command | `fermut run --no-cache --no-history --no-coverage --no-fail --baseline-timeout 2400 --python .venv/bin/python skills/project-setup/assets/templates/quality/check_test_integrity.py --tests tests/test_check_test_integrity.py --pytest-arg tests/test_project_setup_templates.py --pytest-arg tests/test_assurance_profile.py --json /tmp/check_test_integrity.py.json`, cut short for the trial with `--max-time 60 --jobs 4` | exit 0 in 1,290 s: `baseline suite is green` in 214.5 s (the three files collect 396, 357 and 7 tests), then `2257 mutants — killed: 4, survived: 0, timeout: 0, skipped: 2253 (time-budget 2253)`. It left `?? .fermut/` and nothing else |
+| A-4 | holds | `git grep -nIiE` for a Python version over `skills/**/*.py`, `skills/*/SKILL.md` and `skills/*/references/**` | 14 lines; the rows below. One script promises less than 3.10, `check_stack.py`, and it is recorded |
+| A-5 | holds | trial: one comment line added to `skills/project-setup/assets/templates/quality/artefact_checks.py`; then `make bundles`; `git status --porcelain` | `rendered 115 file(s)/copies from bundles.yaml.`, exit 0; ` M quality/setup-manifest.json` (1 line changed) and the trial file, no other. Undone by removing the comment and running `make bundles` again |
+
+A-3 in words: `fermut` 0.10.0 takes one `--tests` value, which its help calls "Test directory
+passed to pytest"; the form `--tests <file> [--tests <file>]` of D-3 does not run. A first run on
+`stop-gate.py` was stopped by the builder's own limit of 10 minutes and is not counted.
+
+The amended form names the first test file with `--tests` and each further one with
+`--pytest-arg`. The same trial without `--baseline-timeout` stopped before any mutant (exit 3,
+`baseline suite exceeded --baseline-timeout (300s)`, load average near 37), so the amended command
+raises that limit. Not shown: a whole run on `check_test_integrity.py` in 30 minutes. The trial
+was cut on purpose; it has 2,257 mutants, each against a suite of 214.5 s, and the four mutants it
+tested took about 18 minutes with four workers on a loaded machine. `--max-time <seconds>` is the
+tool's own bound on that phase.
+
+After the trials: `make check-own-code` exit 0 (`All checks passed!`, `628 files already
+formatted`, `Success: no issues found in 52 source files`, the guard silent).
+
+A script's stated lowest Python (A-4); the other 64 scripts state none and take 3.10:
+
+| Script under `skills/` | Stated | Where |
+|---|---|---|
+| `formal-reasoning/scripts/check_env.py` | 3.11 or later | its docstring, line 8; `formal-reasoning/SKILL.md:24`; `formal-reasoning/references/engines.md:59` |
+| `formal-reasoning/scripts/run_rules.py` | 3.11 or later | its docstring, line 10; the same two lines |
+| `project-setup/assets/templates/quality/check_profile.py` | 3.11 | its docstring, line 2; its message `needs Python 3.11`, line 21 |
+| `project-setup/assets/templates/quality/check_style.py` | 3.11 | its docstring, line 2; its message `needs Python 3.11`, line 24 |
+| `rulebook/scripts/rules.py` | 3.11 or later | `rulebook/SKILL.md:81` |
+| `stack-operations/scripts/check_stack.py` | 3.8 or later | `stack-operations/references/stack-standard.md:6`; the script has no `from __future__ import annotations`, and its key holds no `UP` code |
+
+Found and not a script's lowest Python: `stop-gate.py:169` and `worktree_claim.py:388` (comments
+on how Python 3.13 and 3.11 behave), `project-setup/references/interview.md:12` (the runtime of a
+scaffolded project), `test-suite-care/references/measuring.md:21` (coverage from Python 3.14).
+34 scripts start with `#!/usr/bin/env python3`, which names no minor version.
+
 ## The planner's measurement, 2026-12-25, at 3408cc60
 
 Taken before `own-code-gate` is delivered, so before its reformatting and its lists. Task 1.1
