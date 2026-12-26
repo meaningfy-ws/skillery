@@ -56,7 +56,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 2. Stage 2: `session-retrospective`
 
-- [ ] 2.1 Clean `agent_audit.py` · D-2 · D-3 · D-5 · DEC-1
+- [x] 2.1 Clean `agent_audit.py` · D-2 · D-3 · D-5 · DEC-1
   Files: `session-retrospective/scripts/agent_audit.py`
   Steps: the cleaning task. Reuses: the test file that names it.
   Keep: INV-1 to INV-3; the printed text of every report line. Done when: as every cleaning task.
