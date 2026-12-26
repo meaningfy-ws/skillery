@@ -6,6 +6,7 @@ The settings are the rendered scaffold template plus the differences D-1 names; 
 
 from __future__ import annotations
 
+import configparser
 import re
 import shutil
 import subprocess
@@ -214,3 +215,62 @@ def test_a_listed_file_is_held_to_the_rules_it_is_not_listed_for():
 
     assert [key for key in listed if ruff_as_the_gate(key, MAGIC)[0] != 0] == []
     assert [key for key in unlisted if "PLR2004" not in ruff_as_the_gate(key, MAGIC)[1]] == []
+
+
+# --- the type settings (own-code-repository-tools, design D-11) ----------------------------------
+
+TYPE_SETTINGS = ROOT / "mypy.ini"
+TYPE_LIST_PREFIX = "mypy-tools."
+TYPE_LIST_KEYS = {"disable_error_code"}
+# The two sections D-11 plans, as data; every other section is the type list, one module each.
+PLANNED_TYPE_SETTINGS = {
+    "mypy": {
+        "python_version": "3.10",
+        "files": "tools",
+        "mypy_path": ".",
+        "explicit_package_bases": "True",
+        "namespace_packages": "True",
+        "strict": "True",
+        "warn_unreachable": "True",
+        "enable_error_code": "ignore-without-code, redundant-expr, truthy-bool, possibly-undefined",
+    },
+    "mypy-jsonschema,jsonschema.*,referencing,referencing.*,rpds,rpds.*": {
+        "follow_imports": "skip",
+        "ignore_missing_imports": "True",
+    },
+}
+
+
+def type_settings():
+    """{section: {key: value}} of the root type settings."""
+    parser = configparser.ConfigParser(interpolation=None)
+    parser.read_string(TYPE_SETTINGS.read_text(encoding="utf-8"))
+    return {name: dict(parser[name]) for name in parser.sections()}
+
+
+def lists_a_tracked_module(name, section, tracked):
+    """True for `[mypy-tools.<module>]` of a tracked file that holds only the codes it fails."""
+    if not name.startswith(TYPE_LIST_PREFIX) or "*" in name or "," in name:
+        return False
+    path = name.removeprefix("mypy-").replace(".", "/")
+    if f"{path}.py" not in tracked and f"{path}/__init__.py" not in tracked:
+        return False
+    return section.keys() == TYPE_LIST_KEYS and all(
+        value.strip() and "*" not in value for value in section.values()
+    )
+
+
+@needs_git
+def test_type_settings_are_the_planned_ones():
+    listing = subprocess.run(
+        ["git", "ls-files"], cwd=ROOT, capture_output=True, text=True, check=True
+    )
+    tracked = set(listing.stdout.splitlines())
+    settings = type_settings()
+
+    assert {name: settings.get(name) for name in PLANNED_TYPE_SETTINGS} == PLANNED_TYPE_SETTINGS
+    assert [
+        name
+        for name, section in settings.items()
+        if name not in PLANNED_TYPE_SETTINGS and not lists_a_tracked_module(name, section, tracked)
+    ] == []
