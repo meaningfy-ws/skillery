@@ -2,7 +2,7 @@
 
 ## Done
 Stage 2 (tasks 2.1 to 2.3), PR #1121 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1118 (stage 1). Gate: make validate PASS on 929209f, the merge of develop. `TID251` stays in the key of `session_digest.py` (D-5).
+Merged PRs of this EPIC: #1118 (stage 1). Gate: make validate PASS on 929209f, the merge of develop. `TID251` stays in the key of `session_digest.py` (the environment read in `git_root_of`).
 
 ## Decided since the PLAN
 D-15, D-16, D-17 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1119.
