@@ -109,7 +109,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `tests/platform_fake.py` and the fake servers of the three `tests/test_platform_adapter_*.py`.
   Keep: no file under `skills/` and no existing test changes; no live system is called. Done
   when: the four classes pass and the wrong-kind test fails as expected.
-- [ ] 4.2 Write the suites of `ReferenceSource`, `RowStore` and `Scanner` · D-6 · DEC-2 · INV-4
+- [x] 4.2 Write the suites of `ReferenceSource`, `RowStore` and `Scanner` · D-6 · DEC-2 · INV-4
   Files: `tests/platform_contracts.py`, `tests/test_platform_contracts.py`
   Steps: 1. Add the three contract classes. 2. Add the eight test classes of D-6's last three rows
   and the three wrong-kind tests.
