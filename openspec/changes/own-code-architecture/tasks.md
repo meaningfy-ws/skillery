@@ -39,9 +39,12 @@ change's folder. Each stage ends with `make validate`.
   Steps: 1. add one line under `Unreleased`, `Added`; 2. check each `Proved by` header against the test ids of 1.2 and 1.4.
   Reuses: the feature file written at planning.
   Keep: no scenario reworded. Done when: `make lint` passes.
-- [ ] 2.3 The owner reads the page back · D-4 · DEC-2 · small 0
+
+## Open todos
+
+- OT-1 The owner reads the page back, after the merge of stage 2 (was task 2.3; an after-the-fact owner check, D-11) · D-4 · DEC-2
   Files: `EX/components.csv`, `EX/nodes.csv`; generated: `openspec/architecture-read-back.txt`
-  Steps: 1. the lead stops and asks the owner to read the built page; 2. correct any row the owner faults, and ask again; 3. set `read_by`, `read_on` and `present` on the rows read; 4. the owner runs `make page-read READER="<name>"`.
+  Steps: 1. the owner reads the built page (sections 5 to 7 of `architecture/modules/architecture/pages/index.adoc`); 2. correct any row the owner faults, and ask again; 3. set `read_by`, `read_on` and `present` on the rows read; 4. the owner runs `make page-read READER="<name>"`.
   Reuses: `make page-read`.
   Keep: no agent runs `page-read` or names a reader before the reading. Done when: `make validate` passes with the new read-back.
 
