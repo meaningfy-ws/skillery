@@ -183,8 +183,8 @@ living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `b
 `cosmic-python`; the doc-first build loop → external `stream-coding`; prose texture →
 `technical-writing`, `explanatory-writing`, cited, not restated; a review of all open EPICs →
 `epic-portfolio-review`.
-**Not an EPIC:** a team's Shape Up work shape kept in a personal vault is a `work-shape` note
-(`vault-conventions`); it may feed an EPIC but is not one.
+**Not an EPIC:** a team's `work-shape` note (`vault-conventions`); it may feed one. A bug fix opens a
+change only when it changes specified behaviour; any other is a direct PR.
 **Related:** `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` (external).
 
 Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/shaping.md`).

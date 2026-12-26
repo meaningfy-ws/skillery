@@ -261,7 +261,7 @@ How skills and agents are conceived, documented, tested, installed, improved and
 [`development/index.adoc`](docs/modules/ROOT/pages/development/index.adoc) (mandated by `AGENTS.md`). Report a defect or
 ask for a skill/agent through the [issue templates](.github/ISSUE_TEMPLATE/).
 Structural detail: [CONTRIBUTING.md](CONTRIBUTING.md) and the [Creating Skills guide](docs/modules/ROOT/pages/development/creating-skills.adoc).
-Run `make validate` before opening a PR; CI runs it too. The governance method is in
+Run `make validate` before opening a PR; the local run is the gate. The governance method is in
 [`governance.adoc`](docs/modules/ROOT/pages/development/governance.adoc).
 
 ## Licensing
