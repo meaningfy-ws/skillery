@@ -88,7 +88,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Files: `epic-portfolio-review/scripts/portfolio/adapters/git.py`, `…/adapters/roadmap.py`, `…/adapters/spine.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_adapters.py`, the suites of 3.1.
   Keep: INV-1 to INV-4; `TID251` and `BLE001` stay. Done when: as every cleaning task.
-- [ ] 3.3 Clean the models and two services · D-2 · D-3 · D-5 · DEC-1 · small 20
+- [x] 3.3 Clean the models and two services · D-2 · D-3 · D-5 · DEC-1 · small 20
   Files: `epic-portfolio-review/scripts/portfolio/models.py`, `…/services/references.py`, `…/services/status.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_services.py`.
   Keep: INV-1 to INV-3; `Unavailable` keeps its name where a test or the report prints it
