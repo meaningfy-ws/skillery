@@ -10,18 +10,21 @@ from pathlib import Path
 
 from tools.bundle_gen.gen import gate_errors, unreleased, write
 
+_CHECK = "check"
+_UNRELEASED = "unreleased"
+
 
 def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
-    cmd = args[0] if args and args[0] in ("generate", "check", "unreleased") else "generate"
-    rest = [a for a in args if a not in ("generate", "check", "unreleased")]
+    cmd = args[0] if args and args[0] in ("generate", _CHECK, _UNRELEASED) else "generate"
+    rest = [a for a in args if a not in ("generate", _CHECK, _UNRELEASED)]
     repo = Path(rest[0]) if rest else Path(__file__).resolve().parents[2]
 
-    if cmd == "unreleased":
+    if cmd == _UNRELEASED:
         print("\n".join(unreleased(repo)))
         return 0
 
-    if cmd == "check":
+    if cmd == _CHECK:
         problems = gate_errors(repo)
         if problems:
             print(f"FAIL — {len(problems)} bundle gate problem(s):")
