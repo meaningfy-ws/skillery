@@ -105,7 +105,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5.
   Reuses: `Policy` for `compare`'s grouped arguments.
   Keep: no caller outside the module changes its call. Done when: as 3.2.
-- [ ] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
+- [x] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
   Files: `tools/scenarios/run.py`, `tools/scenarios/session.py`, `tools/scenarios/commands.py`
   Steps: apply D-5; the default of `Deps.env` becomes `environment`.
   Reuses: `Deps`; `tools/config_resolver.py`.

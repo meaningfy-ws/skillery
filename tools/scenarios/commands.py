@@ -6,8 +6,8 @@ only the one scenario's `baseline.json`. Exit codes: 0 done (compare: `PASS` or 
 verdict that is not, 2 a refusal.
 """
 
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional, Sequence
 
 from tools.scenarios import affected, approvals, baseline, compare, layout, record
 from tools.scenarios.refusal import Refused
@@ -17,14 +17,16 @@ POLICY = Path("tests") / "scenarios" / "policy.yaml"
 SCENARIOS = Path("tests") / "scenarios"
 
 
-def _judge(change: str, scenario_dir, accept: Optional[str], deps: Deps):
+def _judge(
+    change: str, scenario_dir: str | Path, accept: str | None, deps: Deps
+) -> tuple[layout.Scenario, compare.Policy, str, compare.Verdict]:
     """The scenario, the policy, its current hash and the verdict; raises `Refused` on bad input."""
     try:
         scenario = layout.load_scenario(scenario_dir)
     except (layout.LayoutError, OSError) as exc:
         raise Refused(f"REFUSED {exc}") from exc
     policy = compare.load_policy(deps.repo / POLICY)
-    texts = ()
+    texts: Sequence[str] = ()
     if accept:
         accepted_change, _ = compare.parse_accept(accept)
         texts = compare.decision_texts(deps.repo, accepted_change)
@@ -46,7 +48,7 @@ def _judge(change: str, scenario_dir, accept: Optional[str], deps: Deps):
     return scenario, policy, current, verdict
 
 
-def compare_command(change: str, scenario_dir, accept: Optional[str], deps: Deps) -> int:
+def compare_command(change: str, scenario_dir: str | Path, accept: str | None, deps: Deps) -> int:
     try:
         verdict = _judge(change, scenario_dir, accept, deps)[3]
     except Refused as exc:
@@ -56,7 +58,9 @@ def compare_command(change: str, scenario_dir, accept: Optional[str], deps: Deps
     return verdict.exit_code
 
 
-def accept_command(change: str, scenario_dirs: Sequence, accept: Optional[str], deps: Deps) -> int:
+def accept_command(
+    change: str, scenario_dirs: Sequence[str | Path], accept: str | None, deps: Deps
+) -> int:
     try:
         if len(scenario_dirs) != 1:
             raise Refused("REFUSED accept takes one scenario per call")
@@ -69,7 +73,7 @@ def accept_command(change: str, scenario_dirs: Sequence, accept: Optional[str], 
     return 0
 
 
-def affected_command(root: Optional[Path], deps: Deps) -> int:
+def affected_command(root: Path | None, deps: Deps) -> int:
     found = affected.affected(deps.repo, root or deps.repo / SCENARIOS)
     for item in found:
         deps.out(f"AFFECTED {item.id} ({item.reason})")
