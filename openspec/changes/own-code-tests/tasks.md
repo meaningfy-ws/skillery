@@ -11,7 +11,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 1. Stage 1: the gate confirmed, the composite assertions split
 
-- [ ] 1.1 Confirm the assumptions and write the baseline · D-1 · DEC-1
+- [x] 1.1 Confirm the assumptions and write the baseline · D-1 · DEC-1
   Files: `EV/baseline.md`
   Steps: 1. Write for A-1 to A-6 "holds" or "fails" with the command and its output; for A-3 delete
   one code from one key in the working tree, run `make check-own-code`, then put the code back. 2. Write
