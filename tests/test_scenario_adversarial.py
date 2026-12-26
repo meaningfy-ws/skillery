@@ -60,7 +60,8 @@ def measured(home):
 
 def test_clean_transcripts_with_both_tokens_read_are_valid(tmp_path):
     result = measured(make_home(tmp_path, transcripts=[("a/s.jsonl", '{"x": "hello"}\n')]))
-    assert result["invalid"] is False and result["scanned_tokens"] == 2
+    assert result["invalid"] is False
+    assert result["scanned_tokens"] == 2
 
 
 @pytest.mark.parametrize("where", ["a/main.jsonl", "a/sub/agent-1.jsonl", "deep/er/est/x.jsonl"])
@@ -106,7 +107,8 @@ def test_no_readable_token_fails_closed(tmp_path, creds):
     found: `"claudeAiOauth": null` (or a list or string) raises AttributeError in `_login_tokens`
     instead of failing closed."""
     result = measured(make_home(tmp_path, creds=creds, transcripts=[("a/s.jsonl", "{}\n")]))
-    assert result["invalid"] is True and result["scanned"] is False
+    assert result["invalid"] is True
+    assert result["scanned"] is False
 
 
 def test_only_a_refresh_token_present_is_still_scanned_for(tmp_path):
@@ -213,7 +215,8 @@ def go(w, env=None, records=()):
 def test_a_stray_secret_field_in_a_record_never_reaches_a_span(uworld):
     rec = final(token=TOKEN, error=TOKEN, stdout=TOKEN, secret=REFRESH)
     assert go(uworld, records=[rec]) == 0
-    assert TOKEN not in json.dumps(uworld["calls"]) and REFRESH not in json.dumps(uworld["calls"])
+    assert TOKEN not in json.dumps(uworld["calls"])
+    assert REFRESH not in json.dumps(uworld["calls"])
 
 
 def test_langfuse_secret_key_never_reaches_a_posted_body(uworld):
@@ -231,17 +234,21 @@ def test_each_missing_or_empty_key_refuses_before_any_post(uworld, missing, valu
         else {k: v for k, v in KEYS.items() if k != missing}
     )
     assert go(uworld, env=env, records=[final()]) == 2
-    assert uworld["calls"] == [] and "REFUSED" in uworld["out"][0]
+    assert uworld["calls"] == []
+    assert "REFUSED" in uworld["out"][0]
 
 
 def test_no_keys_at_all_and_no_records_refuse(uworld):
-    assert go(uworld, env={}, records=[final()]) == 2 and uworld["calls"] == []
-    assert go(uworld, records=[]) == 2 and uworld["calls"] == []
+    assert go(uworld, env={}, records=[final()]) == 2
+    assert uworld["calls"] == []
+    assert go(uworld, records=[]) == 2
+    assert uworld["calls"] == []
 
 
 def test_one_invalid_record_among_many_blocks_the_whole_upload(uworld):
     recs = [final("a"), final("b", status="invalid"), final("c")]
-    assert go(uworld, records=recs) == 2 and uworld["calls"] == []
+    assert go(uworld, records=recs) == 2
+    assert uworld["calls"] == []
 
 
 def test_a_record_of_another_scenario_that_is_invalid_does_not_block_this_one(uworld):
@@ -257,7 +264,8 @@ def test_trace_ids_are_distinct_across_runs_positions_and_scenarios():
         U.trace_id(final(started="2026-12-15T10:00:01+00:00"), 0),
         U.trace_id(final(scenario="other"), 0),
     }
-    assert len(ids) == 5 and all(len(i) == 32 for i in ids)
+    assert len(ids) == 5
+    assert all(len(i) == 32 for i in ids)
 
 
 def test_a_re_upload_of_the_same_record_gives_the_same_ids(uworld):
@@ -278,7 +286,8 @@ def test_two_runs_in_one_upload_have_distinct_trace_span_and_score_ids(uworld):
         if "otel" in c[0]
     ]
     scores = [c[1]["id"] for c in uworld["calls"] if c[0].endswith("/scores")]
-    assert len({s["traceId"] for s in spans}) == 2 and len({s["spanId"] for s in spans}) == 2
+    assert len({s["traceId"] for s in spans}) == 2
+    assert len({s["spanId"] for s in spans}) == 2
     assert len(set(scores)) == len(scores) == 4
 
 
@@ -544,7 +553,8 @@ def test_stale_beats_insufficient():
 
 def test_stale_beats_no_baseline_incomparable_and_failures():
     old = [rec(covers_hash="OLD", score=0.0, cost=99.0, models={"lead": "z"})] * 3
-    assert judge(old, None).code == "STALE" and judge(old, BASE).code == "STALE"
+    assert judge(old, None).code == "STALE"
+    assert judge(old, BASE).code == "STALE"
 
 
 def test_old_ok_runs_outside_the_latest_window_do_not_make_it_stale():
@@ -570,11 +580,13 @@ def test_non_ok_runs_never_count_toward_the_window_or_hide_staleness():
 
 def test_insufficient_beats_incomparable_and_failures_and_no_baseline():
     two = [rec(score=0.0, cost=99.0, models={"lead": "z"})] * 2
-    assert judge(two, BASE).code == "INSUFFICIENT" and judge(two, None).code == "INSUFFICIENT"
+    assert judge(two, BASE).code == "INSUFFICIENT"
+    assert judge(two, None).code == "INSUFFICIENT"
 
 
 def test_no_records_at_all_is_insufficient_and_never_passes():
-    assert judge([], BASE).code == "INSUFFICIENT" and judge([], None).code == "INSUFFICIENT"
+    assert judge([], BASE).code == "INSUFFICIENT"
+    assert judge([], None).code == "INSUFFICIENT"
 
 
 def test_incomparable_beats_a_score_fail():
@@ -619,7 +631,8 @@ def test_cost_margin_edge(cost, code):
 def test_a_zero_cost_baseline_with_any_spend_fails_without_crashing():
     zero = {**BASE, "medians": {"score": 1.0, "cost_usd": 0.0}}
     verdict = judge([rec(cost=0.01)] * 3, zero)
-    assert verdict.code == "FAIL cost" and "n/a" in verdict.line
+    assert verdict.code == "FAIL cost"
+    assert "n/a" in verdict.line
 
 
 def test_score_median_not_mean_decides():

@@ -185,7 +185,8 @@ def test_message(read):
     write_drivers(read, row(title="Faster"), row("DR-2", "Small"))
     (read / TABLE).with_name("nodes.csv").write_text("id,title,status\n", encoding="utf-8")
     output = fails(read)
-    assert "drivers.csv" in output and "nodes.csv" not in output
+    assert "drivers.csv" in output
+    assert "nodes.csv" not in output
     assert "a person on architecture/readers.txt" in output
     assert 'make page-read READER="<name>"' in output
     assert not re.search(r"sha256|[0-9a-f]{64}", output)

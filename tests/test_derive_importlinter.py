@@ -462,12 +462,14 @@ def test_contracts_on_a_scaffold(shop, tmp_path, case):
 
     broken = [line for line in output.splitlines() if line.endswith("BROKEN")]
     if expected is PASSES:
-        assert done.returncode == 0 and not broken, output
+        assert done.returncode == 0, output
+        assert not broken, output
     elif expected in PRINTED:
         assert done.returncode != 0, output
         assert any(line.startswith(PRINTED[expected]) for line in broken), output
     else:
-        assert done.returncode != 0 and expected.lower() in output.lower(), output
+        assert done.returncode != 0, output
+        assert expected.lower() in output.lower(), output
 
 
 # ---- D-4: modes and exit codes ---------------------------------------------
@@ -697,6 +699,7 @@ def test_registry_names_the_derived_files():
 def test_archive_step_names_the_contracts():
     text = (ROOT / "skills/spec-stewardship/SKILL.md").read_text("utf-8")
     bullet = text.split("- **Records at archive.**")[1].split("\n- **")[0]
-    assert "components.csv" in bullet and ".importlinter" in bullet
+    assert "components.csv" in bullet
+    assert ".importlinter" in bullet
     for cut in ("archive blocks on invalid deltas", "like codegen, with a CI sync-check"):
         assert cut not in " ".join(text.split())

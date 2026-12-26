@@ -52,9 +52,14 @@ def test_create_writes_the_first_baseline_from_no_baseline(tmp_path):
     path = B.accept(tmp_path, "demo", verdict, "H1")
     assert path == tmp_path / "baseline.json"
     data = json.loads(path.read_text())
-    assert data["scenario"] == "demo" and data["covers_hash"] == "H1" and data["runs"] == 3
-    assert data["models"] == MODELS and data["cli"] == CLI and data["accepted"] is None
-    assert data["medians"]["score"] == 1.0 and data["medians"]["cost_usd"] == 0.80
+    assert data["scenario"] == "demo"
+    assert data["covers_hash"] == "H1"
+    assert data["runs"] == 3
+    assert data["models"] == MODELS
+    assert data["cli"] == CLI
+    assert data["accepted"] is None
+    assert data["medians"]["score"] == 1.0
+    assert data["medians"]["cost_usd"] == 0.80
     assert B.load(tmp_path) == data
 
 
@@ -67,8 +72,10 @@ def test_medians_come_from_the_scored_records_only(tmp_path):
     ]
     verdict = judge(records, None)
     data = json.loads(B.accept(tmp_path, "demo", verdict, "H1").read_text())
-    assert data["medians"]["cost_usd"] == 0.7 and data["medians"]["score"] == 1.0
-    assert data["medians"]["decisions"] == 2 and data["medians"]["start_tokens"] == 100
+    assert data["medians"]["cost_usd"] == 0.7
+    assert data["medians"]["score"] == 1.0
+    assert data["medians"]["decisions"] == 2
+    assert data["medians"]["start_tokens"] == 100
 
 
 def test_update_after_pass_replaces_the_file_with_the_new_medians(tmp_path):
@@ -85,7 +92,8 @@ def test_replace_a_cost_rise_with_a_decision_that_names_the_scenario(tmp_path):
     verdict = judge(three(cost=0.98), B.load(tmp_path), accept="chg:DEC-4", texts=texts)
     B.accept(tmp_path, "demo", verdict, "H1")
     data = B.load(tmp_path)
-    assert data["medians"]["cost_usd"] == 0.98 and data["accepted"] == "chg:DEC-4"
+    assert data["medians"]["cost_usd"] == 0.98
+    assert data["accepted"] == "chg:DEC-4"
 
 
 def test_delete_then_accept_is_a_first_baseline_again(tmp_path):

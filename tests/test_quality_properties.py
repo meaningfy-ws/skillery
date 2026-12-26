@@ -55,7 +55,8 @@ def test_r2_value_on_the_key_line(entry, commented):
 def test_r1_near_misses_fail(mutation):
     old, new = mutation
     out = cc.problems("f", (HEAD + LAYERS.replace(old, new)).splitlines())
-    assert len(out) == 1 and "no layers contract is exhaustive" in out[0]
+    assert len(out) == 1
+    assert "no layers contract is exhaustive" in out[0]
 
 
 @settings(max_examples=40, deadline=None)
@@ -72,7 +73,8 @@ def test_r1_any_container_position_and_true_case_passes(flag, others, pos):
 
 def test_r1_root_package_missing_does_not_crash_and_fails():
     out = cc.problems("f", LAYERS.splitlines())
-    assert len(out) == 1 and "no layers contract" in out[0]
+    assert len(out) == 1
+    assert "no layers contract" in out[0]
 
 
 def test_r1_only_one_of_several_contracts_needs_to_qualify():

@@ -138,9 +138,12 @@ GARBAGE = [
 def test_garbage_claim_reads_live_unknown_and_refuses_take(wt, live_pids, text):
     put_claim(wt, text)
     claim = wc.read_claim(wt)
-    assert claim is not None and claim.holder == wc.UNKNOWN
+    assert claim is not None
+    assert claim.holder == wc.UNKNOWN
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert r.returncode == 1 and no_traceback(r) and wc.UNKNOWN in r.stderr
+    assert r.returncode == 1
+    assert no_traceback(r)
+    assert wc.UNKNOWN in r.stderr
     assert put_claim(wt, text).read_text() == text  # refused: nothing was rewritten
 
 
@@ -160,7 +163,8 @@ def test_garbage_claim_reads_live_unknown_and_refuses_take(wt, live_pids, text):
 def test_wrong_typed_fields_read_as_something_without_crash(wt, live_pids, over):
     put_claim(wt, good(**over))
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert no_traceback(r) and r.returncode in (0, 1)
+    assert no_traceback(r)
+    assert r.returncode in (0, 1)
     assert claim_cli(wt, "show", "--json").returncode == 0
 
 
@@ -180,7 +184,8 @@ def test_truncated_claim_file_is_unknown_not_free(wt, live_pids):
 def test_claim_file_with_invalid_utf8_reads_unknown(wt, live_pids):
     claim_path(wt).write_bytes(b'{"kind": "build", "holder": "\xff\xfe"}')
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert r.returncode == 1 and no_traceback(r)
+    assert r.returncode == 1
+    assert no_traceback(r)
 
 
 @pytest.mark.xfail(
@@ -192,7 +197,8 @@ def test_pid_infinity_reads_unknown_not_a_crash(wt, live_pids, raw):
     claim_path(wt).write_text('{"kind":"build","holder":"h","pid":%s,"host":"x","time":0}' % raw)
     assert wc.read_claim(wt) is not None
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert no_traceback(r) and r.returncode in (1, 2)
+    assert no_traceback(r)
+    assert r.returncode in (1, 2)
 
 
 @pytest.mark.xfail(
@@ -213,14 +219,16 @@ def test_pid_alive_of_out_of_range_pid_is_false(pid):
 def test_take_over_claim_with_huge_pid_does_not_crash(wt, live_pids):
     put_claim(wt, good(pid=10**30))
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert no_traceback(r) and r.returncode in (0, 1)
+    assert no_traceback(r)
+    assert r.returncode in (0, 1)
 
 
 @pytest.mark.parametrize("pid", [0, -1, -5, 1])
 def test_pid_zero_negative_or_init_never_lets_a_takeover_through_by_crash(wt, live_pids, pid):
     put_claim(wt, good(pid=pid))
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
-    assert no_traceback(r) and r.returncode in (0, 1)
+    assert no_traceback(r)
+    assert r.returncode in (0, 1)
     assert claim_cli(wt, "show").returncode == 0
 
 
@@ -232,7 +240,8 @@ def test_pid_zero_negative_or_init_never_lets_a_takeover_through_by_crash(wt, li
 def test_show_survives_non_finite_time(wt, raw):
     claim_path(wt).write_text('{"kind":"build","holder":"h","pid":null,"host":"x","time":%s}' % raw)
     r = claim_cli(wt, "show")
-    assert r.returncode == 0 and no_traceback(r)
+    assert r.returncode == 0
+    assert no_traceback(r)
 
 
 # --- symlinks, directories, the worktree removed ------------------------------------------------------
@@ -247,7 +256,8 @@ def test_symlinked_claim_to_garbage_is_unknown_and_force_release_removes_only_th
     claim_path(wt).symlink_to(target)
     assert wc.read_claim(wt).holder == wc.UNKNOWN
     assert claim_cli(wt, "release", "--force").returncode == 0
-    assert target.read_text() == "keep me" and not claim_path(wt).is_symlink()
+    assert target.read_text() == "keep me"
+    assert not claim_path(wt).is_symlink()
 
 
 @file_symlinks
@@ -255,7 +265,8 @@ def test_take_over_a_dangling_symlink_does_not_write_through_it(wt, tmp_path, li
     target = tmp_path / "outside" / "victim"
     claim_path(wt).symlink_to(target)
     assert claim_cli(wt, "take", "build", pid=live_pids[0]).returncode == 0
-    assert not target.exists() and not target.parent.exists()
+    assert not target.exists()
+    assert not target.parent.exists()
     assert wc.read_claim(wt).pid == live_pids[0]
 
 
@@ -266,7 +277,8 @@ def test_take_over_a_dangling_symlink_does_not_write_through_it(wt, tmp_path, li
 def test_claim_that_is_a_directory_is_released_or_refused_cleanly(wt):
     claim_path(wt).mkdir()
     r = claim_cli(wt, "release", "--force")
-    assert no_traceback(r) and r.returncode in (0, 2)
+    assert no_traceback(r)
+    assert r.returncode in (0, 2)
 
 
 def test_removed_worktree_takes_its_claim_with_it(wt, tmp_path, live_pids):
@@ -277,7 +289,8 @@ def test_removed_worktree_takes_its_claim_with_it(wt, tmp_path, live_pids):
     git(wt, "worktree", "remove", "--force", str(other))
     assert claim_cli(other, "show").returncode == 2  # gone, not "free"
     git(wt, "worktree", "add", "-q", "-b", "y", str(other))
-    assert wc.read_claim(other) is None and wc.read_claim(wt).holder == "a"
+    assert wc.read_claim(other) is None
+    assert wc.read_claim(wt).holder == "a"
 
 
 def test_worktree_path_with_space_and_leading_dash(tmp_path, live_pids):
@@ -312,10 +325,13 @@ def test_hostile_holder_round_trips_and_runs_nothing(wt, live_pids, holder):
     r = claim_cli(wt, "take", "build", f"--holder={holder}", f"--task={holder}", pid=live_pids[0])
     assert r.returncode == 0, r.stderr
     data = json.loads(claim_cli(wt, "show", "--json").stdout)
-    assert data["holder"] == holder and data["task"] == holder
-    assert not (wt / "PWN").exists() and not Path("PWN").exists()
+    assert data["holder"] == holder
+    assert data["task"] == holder
+    assert not (wt / "PWN").exists()
+    assert not Path("PWN").exists()
     r2 = claim_cli(wt, "take", "build", f"--holder={holder}", pid=live_pids[1])
-    assert r2.returncode == 1 and holder in r2.stderr
+    assert r2.returncode == 1
+    assert holder in r2.stderr
 
 
 @pytest.mark.xfail(
@@ -325,12 +341,14 @@ def test_hostile_holder_round_trips_and_runs_nothing(wt, live_pids, holder):
 def test_refusal_stays_one_line_for_a_holder_with_a_newline(wt, live_pids):
     claim_cli(wt, "take", "build", "--holder=a\nINJECTED STALE-CLAIM x y", pid=live_pids[0])
     r = claim_cli(wt, "take", "build", pid=live_pids[1])
-    assert r.returncode == 1 and len(r.stderr.strip().splitlines()) == 1
+    assert r.returncode == 1
+    assert len(r.stderr.strip().splitlines()) == 1
 
 
 def test_unknown_kind_is_rejected_before_any_write(wt):
     r = claim_cli(wt, "take", "root")
-    assert r.returncode == 2 and not claim_path(wt).exists()
+    assert r.returncode == 2
+    assert not claim_path(wt).exists()
 
 
 @pytest.mark.xfail(
@@ -378,12 +396,14 @@ def test_release_by_holder_string_of_a_dead_session_is_allowed(wt, dead_pid, liv
 def test_release_without_pid_or_holder_is_refused_for_others(wt, live_pids):
     claim_cli(wt, "take", "build", "--holder", "h", pid=live_pids[0])
     r = claim_cli(wt, "release", env_extra={"WORKTREE_CLAIM_PID": "none"})
-    assert r.returncode == 1 and wc.read_claim(wt) is not None
+    assert r.returncode == 1
+    assert wc.read_claim(wt) is not None
 
 
 def test_release_when_free_is_a_noop(wt):
     r = claim_cli(wt, "release")
-    assert r.returncode == 0 and "no claim" in r.stdout
+    assert r.returncode == 0
+    assert "no claim" in r.stdout
 
 
 def test_claim_taken_with_no_pid_blocks_every_other_session_until_released(wt, live_pids, dead_pid):
@@ -446,7 +466,8 @@ def test_six_concurrent_takes_exactly_one_wins_and_the_file_is_whole(wt, live_pi
     codes = sorted(p.returncode for p in procs)
     assert codes == [0, 1, 1, 1, 1, 1], outs
     claim = wc.read_claim(wt)
-    assert claim.holder != wc.UNKNOWN and claim.pid in live_pids
+    assert claim.holder != wc.UNKNOWN
+    assert claim.pid in live_pids
     assert [p.name for p in claim_path(wt).parent.glob("claim.*.tmp")] == []
 
 
@@ -570,7 +591,8 @@ def test_census_survives_a_claim_with_infinite_pid(wt):
         text=True,
         timeout=120,
     )
-    assert no_traceback(r) and r.returncode in (0, 2)
+    assert no_traceback(r)
+    assert r.returncode in (0, 2)
 
 
 @pytest.mark.xfail(
@@ -586,7 +608,8 @@ def test_census_survives_a_claim_with_invalid_utf8(wt):
         text=True,
         timeout=120,
     )
-    assert no_traceback(r) and r.returncode in (0, 2)
+    assert no_traceback(r)
+    assert r.returncode in (0, 2)
 
 
 @pytest.mark.xfail(
@@ -639,8 +662,10 @@ def test_census_with_hostile_branch_and_worktree_names_runs_nothing(wt, tmp_path
         timeout=120,
         cwd=tmp_path,
     )
-    assert r.returncode == 0 and no_traceback(r), r.stderr
-    assert not (tmp_path / "PWN").exists() and not (wt / "PWN").exists()
+    assert r.returncode == 0, r.stderr
+    assert no_traceback(r), r.stderr
+    assert not (tmp_path / "PWN").exists()
+    assert not (wt / "PWN").exists()
     assert "PREFIX fix/q" in r.stdout
     assert f"DIRTY {spaced.as_posix()} uncommitted changes" in r.stdout
     assert "ORPHAN feature/$(touch${IFS}PWN)" in r.stdout
@@ -666,7 +691,9 @@ def test_census_outside_a_repository_exits_2_with_nothing_on_stdout(tmp_path):
         text=True,
         timeout=120,
     )
-    assert r.returncode == 2 and r.stdout == "" and no_traceback(r)
+    assert r.returncode == 2
+    assert r.stdout == ""
+    assert no_traceback(r)
 
 
 def test_census_changes_nothing_in_the_repository(wt):
@@ -718,12 +745,16 @@ def feed(stdin: str | bytes, *args: str, env_extra=None):
 )
 def test_feed_garbage_stdin_prints_nothing_exit_0(stdin):
     r = feed(stdin)
-    assert r.returncode == 0 and r.stdout == "" and "Traceback" not in r.stderr
+    assert r.returncode == 0
+    assert r.stdout == ""
+    assert "Traceback" not in r.stderr
 
 
 def test_feed_invalid_utf8_stdin_exit_0_nothing_on_stdout():
     r = feed(b'{"prompt": "\xff\xfe"}')
-    assert r.returncode == 0 and r.stdout == b"" and b"Traceback" not in r.stderr
+    assert r.returncode == 0
+    assert r.stdout == b""
+    assert b"Traceback" not in r.stderr
 
 
 @pytest.mark.parametrize("args", [(), ("--repo",), ("--repo", "a", "b"), ("--other", "x")])
@@ -735,7 +766,9 @@ def test_feed_bad_arguments_exit_0_one_stderr_line(args):
             [sys.executable, str(FEED)], input="{}", capture_output=True, text=True, timeout=60
         )
     )
-    assert r.returncode == 0 and r.stdout == "" and len(r.stderr.strip().splitlines()) == 1
+    assert r.returncode == 0
+    assert r.stdout == ""
+    assert len(r.stderr.strip().splitlines()) == 1
 
 
 @pytest.mark.parametrize(
@@ -777,26 +810,28 @@ def test_feed_census_line_failure_paths_keep_stdout_and_exit_0(tmp_path):
         sub = tmp_path / f"run{len(str(extra))}{abs(hash(str(extra)))}"
         sub.mkdir()
         done, _ = tsf.run(sub, tsf.scenario(), extra_env=extra)
-        assert done.returncode == 0 and "OPEN-TEXT" in done.stdout, extra
+        assert done.returncode == 0, extra
+        assert "OPEN-TEXT" in done.stdout, extra
         assert tsf.CENSUS not in done.stdout
-        assert len(done.stderr.strip().splitlines()) == 1 and "Traceback" not in done.stderr, (
-            extra,
-            done.stderr,
-        )
+        assert len(done.stderr.strip().splitlines()) == 1, (extra, done.stderr)
+        assert "Traceback" not in done.stderr, (extra, done.stderr)
 
 
 def test_feed_census_exit_0_with_empty_or_ansi_stdout_prints_it_unchanged(tmp_path):
     import test_stage_feed as tsf
 
     done, _ = tsf.run(tmp_path, tsf.scenario(), census=tsf.stub_census(tmp_path, "pass"))
-    assert done.returncode == 0 and done.stdout.endswith("\n") and "OPEN-TEXT" in done.stdout
+    assert done.returncode == 0
+    assert done.stdout.endswith("\n")
+    assert "OPEN-TEXT" in done.stdout
     (tmp_path / "second").mkdir()
     done, _ = tsf.run(
         tmp_path / "second",
         tsf.scenario(),
         census=tsf.stub_census(tmp_path, r"print('\x1b[31mred')"),
     )
-    assert done.returncode == 0 and done.stdout.rstrip().endswith("red")
+    assert done.returncode == 0
+    assert done.stdout.rstrip().endswith("red")
 
 
 def test_feed_census_not_run_for_a_foreign_repo_merge(tmp_path):
@@ -805,5 +840,7 @@ def test_feed_census_not_run_for_a_foreign_repo_merge(tmp_path):
     marker = tmp_path / "ran"
     stub = tsf.stub_census(tmp_path, f"open({str(marker)!r}, 'w').write('x')")
     done, _ = tsf.run(tmp_path, tsf.scenario(), prompt=tsf.event(repo="other/repo"), census=stub)
-    assert done.returncode == 0 and done.stdout == "" and not marker.exists()
+    assert done.returncode == 0
+    assert done.stdout == ""
+    assert not marker.exists()
     assert time.time() > 0

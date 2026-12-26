@@ -29,14 +29,16 @@ def test_the_check_is_blocking_with_no_waiver() -> None:
     ]
     row = next(r for r in rows if r["id"] == "skill_type_declared")
     assert row["level"] == "blocking"
-    assert "owner" not in row and "due" not in row
+    assert "owner" not in row
+    assert "due" not in row
 
 
 def test_the_skill_template_passes_the_check(tmp_path: Path) -> None:
     template = (REPO / "docs/modules/ROOT/examples/skill-template.md").read_text(encoding="utf-8")
     assert template.startswith("---\n"), "a copy must open with its frontmatter"
     front = template.split("---\n")[1].replace("type: <type>", "type: practice")
-    assert "type: practice" in front and "posture" not in front
+    assert "type: practice" in front
+    assert "posture" not in front
     files = dict(FIXTURE["pass"]["files"])
     files["skills/new/SKILL.md"] = f"---\n{front}---\n"
     _write(tmp_path, files)

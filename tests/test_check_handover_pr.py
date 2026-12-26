@@ -63,7 +63,8 @@ def test_valid_stage_pr_is_clean_and_reads_only(tmp_path):
     done, fake = run(tmp_path, stage())
     assert (done.returncode, done.stdout) == (0, "")
     calls = fake.calls()
-    assert calls and all(c[0] in ("pr", "api") for c in calls)
+    assert calls
+    assert all(c[0] in ("pr", "api") for c in calls)
     forbidden = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
     assert not [c for c in calls if forbidden & set(c)]
     assert not [c for c in calls if c[0] == "pr" and c[1] != "view"]
@@ -99,7 +100,8 @@ def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
     done, _ = run(tmp_path, stage(last_commit_files=files))
     assert done.returncode == 1
     assert "head commit changes" in done.stdout
-    assert "and the roadmap page" in done.stdout and "roadmap pages" not in done.stdout
+    assert "and the roadmap page" in done.stdout
+    assert "roadmap pages" not in done.stdout
 
 
 def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
@@ -110,6 +112,44 @@ def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
     )
     done, _ = run(tmp_path, scenario)
     assert (done.returncode, done.stdout) == (0, "")
+
+
+def merged(base_note: str | None, **kw) -> dict:
+    """A merged stage PR whose note on the base branch is now `base_note`; None: the change is archived."""
+    scenario = stage(**kw)
+    scenario["pr"]["state"] = "MERGED"
+    texts = {**scenario["contents"], f"{BASE}/handover.md": base_note}
+    scenario["base_contents"] = {} if base_note is None else texts
+    return scenario
+
+
+@pytest.mark.parametrize(
+    ("base_note", "last_commit"),
+    [(note(), None), (note(), ["a.py"]), (None, None), (None, ["a.py"])],
+    ids=["note fixed", "note fixed, code last", "archived", "archived, code last"],
+)
+def test_a_merged_pr_is_judged_on_the_base_branch(tmp_path, base_note, last_commit):
+    """#1090: the head of a merged pull request is frozen, so the note is read where it can be fixed."""
+    done, _ = run(
+        tmp_path, merged(base_note, note=note(decided="D-7"), last_commit_files=last_commit)
+    )
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_a_merged_pr_with_the_problem_still_on_the_base_branch_fails(tmp_path):
+    """#1090: an unfixed note, one broken after the merge and an unchanged one behind code are named."""
+    for i, (scenario, fragment) in enumerate(
+        [
+            (merged(note(decided="D-7"), note=note(decided="D-7")), "D-7 is in neither"),
+            (merged(note(decided="D-8")), "D-8 is in neither"),
+            (merged(note(), last_commit_files=["a.py"]), "head commit changes ['a.py']"),
+        ]
+    ):
+        folder = tmp_path / str(i)
+        folder.mkdir()
+        done, _ = run(folder, scenario)
+        assert done.returncode == 1
+        assert fragment in done.stdout
 
 
 def test_note_missing_at_head(tmp_path):
@@ -130,7 +170,8 @@ def test_note_rules_are_the_folder_rules(tmp_path):
     (folder / "design.md").write_text(DESIGN)
     (folder / "handover.md").write_text(bad)
     expected = script.check_handover(folder)
-    assert expected and "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
+    assert expected
+    assert "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
     done, _ = run(tmp_path, stage(note=bad))
     assert done.returncode == 1
     assert done.stdout.splitlines() == expected

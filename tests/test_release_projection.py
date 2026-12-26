@@ -72,10 +72,12 @@ def test_release_template_publishes_without_a_token():
     assert "id-token: write" in text
     assert "pypa/gh-action-pypi-publish" in text
     assert "test.pypi.org" in text  # the dry-run gate
-    assert "PYPI_API_TOKEN" not in text and "password:" not in text
+    assert "PYPI_API_TOKEN" not in text
+    assert "password:" not in text
 
 
 def test_security_policy_yanks_rather_than_deletes():
     """Scenario: a broken release is yanked, not deleted."""
     text = SECURITY_TMPL.read_text(encoding="utf-8").lower()
-    assert "yank" in text and "never deleted" in text
+    assert "yank" in text
+    assert "never deleted" in text

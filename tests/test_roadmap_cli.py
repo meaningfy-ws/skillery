@@ -135,10 +135,8 @@ def test_the_package_declares_the_command_and_ships_its_assets():
     assert (
         meta["tool"]["setuptools"]["package-dir"]["skillery_roadmap.schemas"] == "openspec/schemas"
     )
-    assert (
-        roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml"
-        and roadmap.SCHEMA_PATH.is_file()
-    )
+    assert roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml"
+    assert roadmap.SCHEMA_PATH.is_file()
 
 
 def test_uv_run_does_not_install_the_repository():

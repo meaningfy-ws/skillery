@@ -88,7 +88,8 @@ def test_two_repos_get_distinct_names_and_prompts():
         assert option(first, "--prompt") != option(second, "--prompt")
     assert option(a[0], "--name") == "Roadmap lead alpha: merge"
     assert option(a[1], "--name") == "Roadmap lead alpha: tick"
-    assert "acme/alpha" in option(a[0], "--prompt") and CHECKOUT in option(a[0], "--prompt")
+    assert "acme/alpha" in option(a[0], "--prompt")
+    assert CHECKOUT in option(a[0], "--prompt")
 
 
 def test_roadmap_cmd_is_rendered_into_the_precheck_only_when_given():
@@ -104,7 +105,8 @@ def test_the_merge_rule_has_no_base_filter():
     """Scenario: The base filter depends on L-4 (refuted: the precheck alone guards the base)."""
     merged, _ = commands(render(*BASE).stdout)
     on = option(merged, "--on")
-    assert "base=" not in on and "contains=" not in on
+    assert "base=" not in on
+    assert "contains=" not in on
 
 
 def test_the_prompt_names_the_skill_page_and_states_no_branch_rule():
@@ -120,11 +122,13 @@ def test_the_precheck_resolves_both_plugins_and_passes_the_caps():
     merged, _ = commands(render(*BASE).stdout)
     pre = precheck(merged)
     assert pre.startswith("sh -c ")
-    assert "meaningfy-building" in pre and "meaningfy-core" in pre
+    assert "meaningfy-building" in pre
+    assert "meaningfy-core" in pre
     assert "skills/epic-delivery/scripts/lead-precheck.py" in pre
     assert "skills/meaningfy-git-workflow/scripts/worktree_claim.py" in pre
     assert f"--repo {CHECKOUT}" in pre
-    assert "--max-per-day 3" in pre and "--max-live 2" in pre
+    assert "--max-per-day 3" in pre
+    assert "--max-live 2" in pre
     assert "--peek" not in pre  # the automation's precheck counts the attempt (D-4 step 6)
 
 
@@ -210,13 +214,15 @@ def test_on_windows_the_precheck_finds_the_scripts_venv_and_passes_over_the_stor
 def test_the_cap_flags_are_carried_into_the_precheck():
     res = render(*BASE, "--max-per-day", "5", "--max-live", "1")
     pre = precheck(commands(res.stdout)[0])
-    assert "--max-per-day 5" in pre and "--max-live 1" in pre
+    assert "--max-per-day 5" in pre
+    assert "--max-live 1" in pre
 
 
 def test_the_bot_model_and_github_repository_can_be_set():
     res = render(*BASE, "--bot", "other", "--model", "m-1", "--github", "acme/repo")
     merged, tick = commands(res.stdout)
-    assert option(merged, "--bot") == "other" and option(merged, "--model") == "m-1"
+    assert option(merged, "--bot") == "other"
+    assert option(merged, "--model") == "m-1"
     assert option(merged, "--on") == "github.pr_merged in=acme/repo"
     assert option(tick, "--bot") == "other"
 
@@ -238,7 +244,8 @@ def test_a_usage_error_exits_2_with_one_line_and_prints_no_command():
 def test_it_prints_and_never_runs():
     """The script has no subprocess call: running it changes nothing outside stdout."""
     text = SCRIPT.read_text()
-    assert "subprocess" not in text and "os.system" not in text
+    assert "subprocess" not in text
+    assert "os.system" not in text
 
 
 # --- The cron form (orca-optional-lead D-2, D-3, D-4) ---
@@ -305,7 +312,8 @@ def test_cron_script_starts_the_harness_once(tmp_path, code):
     )
     assert printed.returncode == 0, printed.stderr
     own_text = printed.stdout.replace(str(tmp_path), "").lower()
-    assert "claude" not in own_text and "orca" not in own_text
+    assert "claude" not in own_text
+    assert "orca" not in own_text
     saved.write_text(printed.stdout)
     line = next(ln for ln in printed.stdout.splitlines() if ln.startswith(CRON_LINE))
     command = line.removeprefix(CRON_LINE)
@@ -375,4 +383,5 @@ def test_the_cron_form_refuses_a_missing_setting_and_a_relative_path(flag, value
     res = render(*args)
     assert res.returncode == 2
     assert res.stdout == ""
-    assert len(res.stderr.splitlines()) == 1 and flag in res.stderr
+    assert len(res.stderr.splitlines()) == 1
+    assert flag in res.stderr

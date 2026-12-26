@@ -34,13 +34,15 @@ def test_changes_and_folders_without_proposal(repo):
     changes = spine.changes()
     assert changes == sorted(changes)
     assert {"evidence-scope", "orca-binding", "control-clean"} <= set(changes)
-    assert "archive" not in changes and "stage-sessions" not in changes
+    assert "archive" not in changes
+    assert "stage-sessions" not in changes
     assert spine.folders_without_proposal() == ["stage-sessions"]
 
 
 def test_ticks_count_numbered_sections_only(repo, tmp_path):
     ticks = SpineAdapter(repo).ticks("evidence-scope")
-    assert ticks["1.5"] is True and ticks["2.1"] is False
+    assert ticks["1.5"] is True
+    assert ticks["2.1"] is False
     folder = tmp_path / "openspec/changes/c"
     folder.mkdir(parents=True)
     (folder / "proposal.md").write_text("# c\n")
@@ -62,13 +64,15 @@ def test_last_run_line_has_its_file_and_line(repo, tmp_path):
     spine = SpineAdapter(repo)
     line = spine.last_run_line("evidence-scope")
     assert line.path == "openspec/changes/evidence-scope/evidence/clarity-gate.md"
-    assert line.number == 13 and line.text.startswith("run 3, 2026-12-12, 9.1/10, pass")
+    assert line.number == 13
+    assert line.text.startswith("run 3, 2026-12-12, 9.1/10, pass")
     assert spine.last_run_line("nonexistent") is None
 
 
 def test_header_is_the_lines_before_the_first_section(repo):
     lines = SpineAdapter(repo).header("control-clean")
-    assert lines and lines[0].where == "openspec/changes/control-clean/proposal.md:1"
+    assert lines
+    assert lines[0].where == "openspec/changes/control-clean/proposal.md:1"
     assert all(not line.text.startswith("## ") for line in lines)
     assert any("PLAN gated" in line.text for line in lines)
 
@@ -77,7 +81,8 @@ def test_handover_next_and_recommendation_lines(repo):
     spine = SpineAdapter(repo)
     assert [line.text for line in spine.handover_next("control-clean") if line.text] == ["Task 1.1"]
     found = spine.recommendation_lines("orca-binding")
-    assert found and all("by recommendation" in line.text.lower() for line in found)
+    assert found
+    assert all("by recommendation" in line.text.lower() for line in found)
 
 
 def test_scope_text_reads_the_four_files(repo):
@@ -91,7 +96,8 @@ def test_scope_text_reads_the_four_files(repo):
 def test_archive_and_name_lists(repo):
     spine = SpineAdapter(repo)
     assert ("ui-testing-skill", "2026-11-22") in spine.archived()
-    assert "epic-planning" in spine.skill_names() and "epic-planner" in spine.agent_names()
+    assert "epic-planning" in spine.skill_names()
+    assert "epic-planner" in spine.agent_names()
     assert "navigator" in spine.mod_names()
 
 
@@ -122,7 +128,8 @@ def test_shaped_and_last_touch_follow_the_history(repo):
     history = GitAdapter(repo)
     assert history.shaped("evidence-scope") == "2026-12-12"
     assert history.last_touch("evidence-scope") == "2026-12-16"
-    assert history.shaped("nonexistent") is None and history.last_touch("nonexistent") is None
+    assert history.shaped("nonexistent") is None
+    assert history.last_touch("nonexistent") is None
 
 
 def test_shaped_survives_a_git_mv(tmp_path):
@@ -165,7 +172,8 @@ def test_trace_commits_carry_their_first_outside_path(repo):
 
 def test_trace_count_is_commits_with_a_trace_line(repo):
     traced, total = GitAdapter(repo).trace_count()
-    assert total == int(git(repo, "rev-list", "--count", "HEAD")) and 2 <= traced < total
+    assert total == int(git(repo, "rev-list", "--count", "HEAD"))
+    assert 2 <= traced < total
 
 
 def test_deleted_lines_of_a_path_after_the_ticket(repo):

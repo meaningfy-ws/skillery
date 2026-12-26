@@ -89,7 +89,8 @@ def test_cli_exit_codes():
 
 def test_cli_prints_a_table():
     out = _run("missing").stdout
-    assert "stack" in out.splitlines()[0] and "status" in out.splitlines()[0]
+    assert "stack" in out.splitlines()[0]
+    assert "status" in out.splitlines()[0]
     assert any(
         "s7-no-bind-address" in line and "S7" in line and "missing" in line
         for line in out.splitlines()

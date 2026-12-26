@@ -468,7 +468,8 @@ def test_review_only_with_three_word_reason_parses():
 
 def test_partial_is_kept_on_its_tool():
     parsed = parse_checked_by("Semgrep `mfy-free-string-key` (partial: report-only)")
-    assert parsed[0]["tool"] == "semgrep" and parsed[0]["partial"] == "report-only"
+    assert parsed[0]["tool"] == "semgrep"
+    assert parsed[0]["partial"] == "report-only"
 
 
 def test_values_joined_by_semicolon_parse_each():
@@ -478,12 +479,14 @@ def test_values_joined_by_semicolon_parse_each():
     )
     parsed = parse_checked_by(value)
     assert [p["tool"] for p in parsed] == ["ruff", "semgrep"]
-    assert parsed[0]["partial"] is None and "subscripts" in parsed[1]["partial"]
+    assert parsed[0]["partial"] is None
+    assert "subscripts" in parsed[1]["partial"]
 
 
 def test_a_semicolon_inside_a_partial_does_not_split():
     parsed = parse_checked_by("ls-lint (partial: names; the rest is read)")
-    assert len(parsed) == 1 and parsed[0]["partial"] == "names; the rest is read"
+    assert len(parsed) == 1
+    assert parsed[0]["partial"] == "names; the rest is read"
 
 
 @pytest.mark.parametrize(
@@ -1084,7 +1087,8 @@ def test_every_semgrep_pass_scans_every_package(tmp_path, variables, scanned):
     command = semgrep_project(tmp_path, files, SEMGREP="echo SCAN", **variables)
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=60)
     scans = [line for line in result.stdout.splitlines() if line.startswith("SCAN")]
-    assert result.returncode == 0 and len(scans) == 3, result.stdout + result.stderr
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert len(scans) == 3, result.stdout + result.stderr
     assert all(line.endswith(f" {scanned} {tmp_path}/tests") for line in scans), scans
 
 
@@ -1094,7 +1098,9 @@ def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
     code, output = run_check_semgrep(
         tmp_path, {"pkg/store/q.py": BUILDS_SPARQL}, SPARQL_BUILDER_PATHS="pkg/store"
     )
-    assert code == 0 and "pkg/store/q.py" in output and SPARQL_RULE in output, output
+    assert code == 0, output
+    assert "pkg/store/q.py" in output, output
+    assert SPARQL_RULE in output, output
 
 
 @needs_semgrep
@@ -1118,7 +1124,8 @@ def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
 )
 def test_check_semgrep_still_gates(tmp_path, files, variables, named):
     code, output = run_check_semgrep(tmp_path, files, **variables)
-    assert code != 0 and named in output, output
+    assert code != 0, output
+    assert named in output, output
 
 
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
@@ -1191,7 +1198,8 @@ def test_fetch_with_everything_present_downloads_nothing(tmp_path, monkeypatch, 
     (tmp_path / ".quality/external/there/fetched.txt").write_text("x")
     download = FakeDownload()
     assert load_script().main(["fetch"], download=download) == 0
-    assert download.urls == [] and capsys.readouterr().out == ""
+    assert download.urls == []
+    assert capsys.readouterr().out == ""
 
 
 def test_fetch_on_an_empty_manifest_succeeds_quietly(tmp_path, monkeypatch, capsys):
@@ -1204,7 +1212,8 @@ def test_a_failed_download_exits_1_and_leaves_nothing_behind(tmp_path, monkeypat
     project(tmp_path, monkeypatch, [entry(id="one")])
     assert load_script().main(["fetch"], download=FakeDownload(fail=True)) == 1
     captured = capsys.readouterr()
-    assert "one" in captured.err and captured.out == ""
+    assert "one" in captured.err
+    assert captured.out == ""
     external = tmp_path / ".quality/external"
     assert not external.exists() or list(external.iterdir()) == []
 
@@ -1276,7 +1285,8 @@ def run_main(tmp_path, monkeypatch, entries=None, raw=None, argv=("fetch",), dow
 def test_a_manifest_of_the_wrong_shape_exits_2_with_a_message(tmp_path, monkeypatch, capsys, raw):
     assert run_main(tmp_path, monkeypatch, raw=raw) == 2
     err = capsys.readouterr().err
-    assert "external.json" in err and "Traceback" not in err
+    assert "external.json" in err
+    assert "Traceback" not in err
 
 
 @pytest.mark.parametrize(
@@ -1308,8 +1318,10 @@ def test_an_invalid_entry_exits_2_naming_the_entry_and_the_field(
     download = FakeDownload()
     assert run_main(tmp_path, monkeypatch, [entry(**changes)], argv=command, download=download) == 2
     captured = capsys.readouterr()
-    assert "entry 0" in captured.err and f"{field}:" in captured.err, captured.err
-    assert download.urls == [] and captured.out == ""
+    assert "entry 0" in captured.err, captured.err
+    assert f"{field}:" in captured.err, captured.err
+    assert download.urls == []
+    assert captured.out == ""
 
 
 def test_an_entry_missing_a_field_exits_2_naming_it(tmp_path, monkeypatch, capsys):

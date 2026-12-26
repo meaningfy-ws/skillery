@@ -380,7 +380,8 @@ def test_role_table_renders_one_row_per_role_with_played_by_in_brackets():
 
 def test_roles_page_says_it_is_rendered_and_holds_the_table():
     page = skill_inventory.render_roles_page(_INV)
-    assert "make skill-inventory" in page and "by hand" in page
+    assert "make skill-inventory" in page
+    assert "by hand" in page
     assert skill_inventory.render_roles(_INV["roles"]) in page
 
 
@@ -427,10 +428,8 @@ def test_unreleased_section_lists_wip_skills_and_agents():
         {"draft-skill": {"summary": "Drafts things."}}, ["draft-agent"]
     )
     assert text.startswith("== Unreleased (WIP)")
-    assert (
-        "| `draft-skill`\n| skill\n| Drafts things.\n" in text
-        and "| `draft-agent`\n| agent\n|\n" in text
-    )
+    assert "| `draft-skill`\n| skill\n| Drafts things.\n" in text
+    assert "| `draft-agent`\n| agent\n|\n" in text
     assert skill_inventory.render_unreleased({}, []) == ""
 
 
@@ -561,7 +560,8 @@ def test_type_work_list_names_mixed_skills_and_methodologies_without_workflow(
     text = skill_inventory.generate(repo)
     work = text.split("\n== Type work list", 1)[1].split("\n== ", 1)[0]
     assert "| `mixed`\n| `practice`\n| `assets/templates`\n" in work
-    assert "pure-template" not in work and "flow-method" not in work
+    assert "pure-template" not in work
+    assert "flow-method" not in work
     assert "| `bare-method`\n| b\n" in work
 
 
@@ -581,7 +581,8 @@ def test_unknown_skill_type_fails_generation(tmp_path, monkeypatch):
 def test_type_table_lists_skills_by_type(tmp_path, monkeypatch):
     repo = _plant_repo(tmp_path, monkeypatch, [("a", {"type_": "policy"})])
     text = skill_inventory.generate(repo)
-    assert "=== type" in text and "| `policy`\n| o\n| `a`\n" in text
+    assert "=== type" in text
+    assert "| `policy`\n| o\n| `a`\n" in text
     assert "=== purpose" in text  # the `facets:` tables are unchanged
 
 
@@ -707,7 +708,8 @@ def _page(outs, name):
 
 def test_bundle_page_lists_skills_agents_workflows_and_keeps_hand_text(tmp_path):
     page = _page(_bundle_outs(tmp_path), "meaningfy-core")
-    assert "By hand." in page and "\nold\n" not in page
+    assert "By hand." in page
+    assert "\nold\n" not in page
     assert "The basics." in page
     write = f"{_GH}/blob/develop/skills/write/SKILL.md[`write`]"
     typed = f"{_GH}/blob/develop/skills/typed/SKILL.md[`typed`]"
@@ -736,7 +738,8 @@ def test_bundle_page_names_its_external_dependencies_and_rebases_their_links(tmp
     assert (
         "| *by-name*\n| a xref:development/setup.adoc#x[page]\n| see https://example.org[web]\n"
     ) in core
-    assert "by-field" not in core and "nobody" not in core
+    assert "by-field" not in core
+    assert "nobody" not in core
     assert "| *by-field*\n| —\n| `add`\n" in _page(outs, "mid")
     assert "External dependencies" not in _page(outs, "top")
 
@@ -766,7 +769,8 @@ def test_home_page_lists_every_bundle_by_the_head_of_its_description(tmp_path):
         "Intro.\n\n// GENERATED:bundle:roles\nold\n// /GENERATED\n", encoding="utf-8"
     )
     home = dict(skill_inventory._bundle_outputs(repo))[skill_inventory.HOME_PAGE]
-    assert home.startswith("Intro.") and "\nold\n" not in home
+    assert home.startswith("Intro.")
+    assert "\nold\n" not in home
     assert "* xref:bundles/top/index.adoc[`top`]: Top (also needs `mid`)\n" in home
     assert "* xref:bundles/modded/index.adoc[`modded`]: Only a mod (not a role)\n" in home
     role = {
@@ -788,7 +792,8 @@ def _groups(text, technical, business):
     """The parts of `text` under the technical and the business heading."""
     head, _, rest = text.partition(technical)
     first, _, second = rest.partition(business)
-    assert rest and second, text
+    assert rest, text
+    assert second, text
     return first, second
 
 
@@ -882,7 +887,8 @@ def test_use_case_view_groups_by_audience():
         False,
         False,
     ]
-    assert "orphan" in unserved and "=== sales" in unserved
+    assert "orphan" in unserved
+    assert "=== sales" in unserved
     assert "| The led moment\n| The led result\n| `+claude --agent tech:boss+`\n" in technical
     assert "| the `hand` agent of `tech`\n" in technical
     assert "| the `y` skill of `biz`\n" in business
@@ -905,7 +911,8 @@ def test_use_case_view_omits_an_audience_with_no_use_case():
         [_uc("sold", skills=["y"])], _AREAS, _AUDIENCE_BUNDLES, _AGENTS
     )
     assert "== Business and operations" in text
-    assert "== Technical" not in text and "== Not yet served" not in text
+    assert "== Technical" not in text
+    assert "== Not yet served" not in text
 
 
 def test_use_case_view_marks_a_partly_served_use_case():
@@ -925,7 +932,8 @@ def test_use_case_view_marks_a_partly_served_use_case():
 
 def test_use_case_view_says_what_start_leaves_out():
     text = skill_inventory.render_use_case_view([], _AREAS, _AUDIENCE_BUNDLES, _AGENTS)
-    assert "names the first agent" in text and "xref:development/use-case-gap-map.adoc[" in text
+    assert "names the first agent" in text
+    assert "xref:development/use-case-gap-map.adoc[" in text
 
 
 def test_a_server_that_no_bundle_ships_starts_nothing():
@@ -945,7 +953,8 @@ def test_catalogue_map_draws_one_small_diagram_per_bundle():
         sum("-->" in line or "-.->" in line or "==>" in line for line in d.splitlines()) <= 40
         for d in diagrams
     )
-    assert "== Relations" not in text and "== Map" not in text
+    assert "== Relations" not in text
+    assert "== Map" not in text
     assert "== By facet" in text
 
 
@@ -1049,7 +1058,8 @@ def test_readme_table_lists_each_bundle_with_skills_and_requirements(tmp_path, m
         "Intro.\n<!-- GENERATED:bundle:table -->\nold\n<!-- /GENERATED -->\n", encoding="utf-8"
     )
     text = dict(skill_inventory._outputs(repo))["README.md"]
-    assert text.startswith("Intro.\n") and "\nold\n" not in text
+    assert text.startswith("Intro.\n")
+    assert "\nold\n" not in text
     pages = skill_inventory.BUNDLES_DIR
     assert (
         f"| [**meaningfy-core**]({pages}/meaningfy-core/index.adoc) | `write` *(workflow)* · `typed` "

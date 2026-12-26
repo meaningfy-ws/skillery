@@ -34,7 +34,8 @@ def test_living_specification_points_to_the_registry():
     text = _text(SKILLS / "living-specification/SKILL.md")
     (pointer,) = [line for line in text.split("\n\n") if "artefacts.csv" in line]
     assert "`project-setup` scaffolds" in " ".join(pointer.split())
-    assert "modules/architecture" not in text and "assets/templates" not in text
+    assert "modules/architecture" not in text
+    assert "assets/templates" not in text
     assert "accepted ADR" not in " ".join(text.split())
     (mistake,) = [line for line in text.splitlines() if line.startswith("| Recording a read-back")]
     assert "a row's `read_by` and the page's record do not replace" in mistake
@@ -66,7 +67,8 @@ def test_ci_statements_name_the_lane(name, start):
 def test_the_artefacts_job_is_only_for_product_and_library(name, start):
     (statement,) = [p for p in _text(SKILLS / "project-setup" / name).split("\n\n") if start in p]
     words = " ".join(statement.split())
-    assert "product or library" in words and "doc-only" in words, words
+    assert "product or library" in words, words
+    assert "doc-only" in words, words
 
 
 def test_generated_folder_is_named():

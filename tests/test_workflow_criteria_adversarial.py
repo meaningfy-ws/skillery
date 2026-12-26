@@ -139,13 +139,15 @@ def test_criteria_inside_enter_does_not_satisfy_the_phase(tmp_path):
 def test_phase_without_id_is_still_flagged_and_names_the_file(tmp_path):
     _phases(tmp_path, {"criteria": {}})
     out = lint.workflow_criteria(tmp_path)
-    assert len(out) == 1 and out[0].startswith(f"{WF}: phase ")
+    assert len(out) == 1
+    assert out[0].startswith(f"{WF}: phase ")
 
 
 def test_duplicate_phase_ids_are_each_checked(tmp_path):
     _phases(tmp_path, {"id": "x"}, {"id": "x", "criteria": GOOD}, {"id": "x"})
     out = lint.workflow_criteria(tmp_path)
-    assert out and all(m == f"{WF}: phase 'x' {NEEDS}" for m in out)
+    assert out
+    assert all(m == f"{WF}: phase 'x' {NEEDS}" for m in out)
 
 
 def test_a_bad_phase_next_to_good_ones_is_reported_alone(tmp_path):

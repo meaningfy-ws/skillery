@@ -69,14 +69,18 @@ def test_a_new_worktree_is_linked_and_configured(checkout):
     with_venv(main)
     result = setup(wt)
     assert result.returncode == 0, result.stderr
-    assert (wt / ".venv").is_symlink() and (wt / ".venv").resolve() == (main / ".venv").resolve()
+    assert (wt / ".venv").is_symlink()
+    assert (wt / ".venv").resolve() == (main / ".venv").resolve()
     assert (wt / "node_modules").resolve() == (main / "node_modules").resolve()
     driver = git(wt, "config", "--get", "merge.roadmap.driver")
-    assert DRIVER in driver and driver.endswith("%O %A %B")
+    assert DRIVER in driver
+    assert driver.endswith("%O %A %B")
     for name in HOOKS:
         hook = hooks_dir(main) / name
         text = hook.read_text()
-        assert MARKER in text and f'exec "$script" {name} "$@"' in text and HOOK_SCRIPT in text
+        assert MARKER in text
+        assert f'exec "$script" {name} "$@"' in text
+        assert HOOK_SCRIPT in text
         assert os.access(hook, os.X_OK)
 
 
@@ -105,7 +109,8 @@ def test_no_main_venv_stops_with_exit_one(checkout):
     result = setup(wt)
     assert result.returncode == 1
     assert "make install" in result.stderr
-    assert not (wt / ".venv").exists() and not (wt / "node_modules").exists()
+    assert not (wt / ".venv").exists()
+    assert not (wt / "node_modules").exists()
     assert not (hooks_dir(main) / "post-merge").exists()
 
 

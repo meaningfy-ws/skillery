@@ -23,8 +23,10 @@ def test_deferral_note_requires_the_decision():
     text = _text("deferral-note.md")
     assert re.search(r"^DEFERRED <date> by owner decision: merged into <main>", text, re.M)
     decision = [line for line in text.splitlines() if line.startswith("decision:")]
-    assert decision and _asks_date_and_words(decision[0]), decision
-    assert "tasks.md" in text and "R-0012" in text
+    assert decision, decision
+    assert _asks_date_and_words(decision[0]), decision
+    assert "tasks.md" in text
+    assert "R-0012" in text
 
 
 BRIEF_FIELDS = (
@@ -73,4 +75,5 @@ def test_cluster_record_quotes_the_decision():
     for name in ("Members", "Main", "Absorbed", "Deferred", "Overlaps by kind", "Facts rows cited"):
         _field(text, name)
     moves = [line for line in text.splitlines() if line.startswith("|") and "<move>" in line]
-    assert moves and all(_asks_date_and_words(line) for line in moves), moves
+    assert moves, moves
+    assert all(_asks_date_and_words(line) for line in moves), moves

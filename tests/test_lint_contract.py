@@ -65,7 +65,8 @@ def test_shipped_registry_loads_and_every_row_cites_a_requirement():
 def test_load_registry_reads_rows(tmp_path):
     rows = load_registry(registry(tmp_path, "checks:\n" + row("clean", "clean")))
     assert [r.id for r in rows] == ["clean"]
-    assert rows[0].requirement == "SK-2" and rows[0].level == "blocking"
+    assert rows[0].requirement == "SK-2"
+    assert rows[0].level == "blocking"
     assert (
         rows[0].function.__name__ == "clean"
     )  # pytest may load this file under another module name
@@ -307,16 +308,18 @@ def test_write_json_object_shape_and_status(tmp_path, monkeypatch):
         "note",
         "pass",
     )
-    assert (
-        legacy["legacy"] is True and legacy["requirement"] is None and legacy["level"] == "blocking"
-    )
+    assert legacy["legacy"] is True
+    assert legacy["requirement"] is None
+    assert legacy["level"] == "blocking"
     assert legacy["findings"] == [
         {"file": "", "fix": None, "line": None, "message": "alpha"},
         {"file": "", "fix": None, "line": None, "message": "zeta"},
     ]
     assert finds_["exempt"] == [{"file": "x.md", "reason": "why"}]
-    assert finds_["owner"] == "lead" and finds_["due"] == "2027-01-01"
-    assert clean_["owner"] is None and clean_["due"] is None
+    assert finds_["owner"] == "lead"
+    assert finds_["due"] == "2027-01-01"
+    assert clean_["owner"] is None
+    assert clean_["due"] is None
 
 
 def test_write_json_sorts_findings_and_keys(tmp_path, monkeypatch):
@@ -393,7 +396,8 @@ def test_main_json_unwritable_path_one_stderr_line_exit_one(tmp_path, capsys, mo
         == 1
     )
     err = capsys.readouterr().err
-    assert len(err.strip().splitlines()) == 1 and "lint.json" in err
+    assert len(err.strip().splitlines()) == 1
+    assert "lint.json" in err
 
 
 def test_main_json_without_a_path_is_a_usage_error(tmp_path, capsys):
@@ -524,7 +528,8 @@ def test_inv3_two_full_runs_give_byte_identical_json_with_the_network_blocked(
     for name in ("one.json", "two.json"):
         lint.main(["--json", str(tmp_path / name)])  # no repo argument: the full repository
         outs.append((tmp_path / name).read_bytes())
-    assert outs[0] == outs[1] and outs[0]
+    assert outs[0] == outs[1]
+    assert outs[0]
 
 
 def test_inv5_a_level_change_flips_the_exit_code(tmp_path):

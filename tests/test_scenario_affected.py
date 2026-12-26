@@ -94,10 +94,12 @@ def test_a_broken_layout_or_unknown_cover_is_listed_not_skipped(tmp_path):
     folder = make_repo(tmp_path, covers=("ghost",))
     (folder / "baseline.json").write_text(json.dumps({"covers_hash": "x", "medians": {}}))
     found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
-    assert [a.id for a in found] == ["demo"] and "ghost" in found[0].reason
+    assert [a.id for a in found] == ["demo"]
+    assert "ghost" in found[0].reason
     (folder / "limits.yaml").unlink()
     found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
-    assert found[0].id == "demo" and found[0].reason.startswith("layout")
+    assert found[0].id == "demo"
+    assert found[0].reason.startswith("layout")
 
 
 def test_an_unreadable_baseline_counts_as_affected(tmp_path):

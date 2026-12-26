@@ -152,7 +152,8 @@ def test_ids_differ_across_runs_and_across_a_rebaseline(world):
     world["write"](final("r1"), final("r2"), final("r3", started="2026-12-16T10:00:00+00:00"))
     go(world)
     ids = [s["traceId"] for s in spans(world)]
-    assert len(set(ids)) == 3 and all(len(i) == 32 for i in ids)
+    assert len(set(ids)) == 3
+    assert all(len(i) == 32 for i in ids)
     assert all(s["spanId"] == s["traceId"][:16] for s in spans(world))
 
 
@@ -175,18 +176,21 @@ def test_refused_without_keys_posts_nothing(world):
     world["write"](final("r1"))
     world["deps"].env.pop("LANGFUSE_SECRET_KEY")
     assert go(world) == 2
-    assert world["calls"] == [] and "LANGFUSE_SECRET_KEY" in world["out"][-1]
+    assert world["calls"] == []
+    assert "LANGFUSE_SECRET_KEY" in world["out"][-1]
 
 
 def test_refused_when_a_record_is_invalid_and_nothing_posts(world):
     world["write"](final("r1"), final("r2", status="invalid"))
     assert go(world) == 2
-    assert world["calls"] == [] and "invalid" in world["out"][-1]
+    assert world["calls"] == []
+    assert "invalid" in world["out"][-1]
 
 
 def test_refused_with_no_final_record(world):
     world["write"]()
-    assert go(world) == 2 and world["calls"] == []
+    assert go(world) == 2
+    assert world["calls"] == []
 
 
 def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
@@ -200,7 +204,8 @@ def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
         monkeypatch.setenv(name, value)
     world["write"](final("r1"))
     assert U.upload_command("chg", world["scn"], world["deps"]) == 2
-    assert world["out"][-1].startswith("REFUSED") and "401" in world["out"][-1]
+    assert world["out"][-1].startswith("REFUSED")
+    assert "401" in world["out"][-1]
 
 
 def test_the_command_line_routes_to_upload(world, monkeypatch):
@@ -209,4 +214,5 @@ def test_the_command_line_routes_to_upload(world, monkeypatch):
     code = scenario_run.main(
         ["upload", "--change", "chg", "--scenario", str(world["scn"])], world["deps"]
     )
-    assert code == 0 and len(spans(world)) == 1
+    assert code == 0
+    assert len(spans(world)) == 1

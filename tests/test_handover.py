@@ -77,7 +77,8 @@ def test_removed_note_refuses_and_names_it(change):
     write(change, good_note())
     (change / "handover.md").unlink()
     problems = check_handover(change)
-    assert len(problems) == 1 and str(change / "handover.md") in problems[0]
+    assert len(problems) == 1
+    assert str(change / "handover.md") in problems[0]
 
 
 @pytest.mark.parametrize(
@@ -98,7 +99,8 @@ def test_removed_note_refuses_and_names_it(change):
 def test_broken_note_is_named(change, mutate, fragment):
     write(change, mutate(good_note()))
     problems = check_handover(change)
-    assert problems and any(fragment in p for p in problems)
+    assert problems
+    assert any(fragment in p for p in problems)
 
 
 LOG = "# Decisions log\n\n## Delivery decisions\n\n- 2026-12-17 · D-9 · took the recommendation · Undo: revert\n"
@@ -112,6 +114,19 @@ def test_delivery_decision_in_the_log_holds(change):
     assert check_handover(change) == []
     write(change, good_note(decided="D-1, D-8"))
     assert check_handover(change) == ["D-8 is in neither design.md nor evidence/decisions-log.md"]
+
+
+def test_plan_decision_written_as_the_template_heading_holds(change):
+    """#1089: the design template writes `### D-n <title>`; D-1 is not D-10 and prose defines nothing."""
+    design = "# Design\n\n### D-1 One\n\n### D-2: two\n\n### D-10 Ten\n\nSee ### D-3 there.\n"
+    (change / "design.md").write_text(design, encoding="utf-8")
+    write(change, good_note(decided="D-1, D-2, D-10"))
+    assert check_handover(change) == []
+    (change / "design.md").write_text(design.replace("### D-1 One", ""), encoding="utf-8")
+    write(change, good_note(decided="D-2, D-3"))
+    assert check_handover(change) == [
+        f"{d} is in neither design.md nor evidence/decisions-log.md" for d in ("D-1", "D-3")
+    ]
 
 
 def test_headings_order_matters(change):
@@ -222,7 +237,8 @@ def with_open(open_text: str) -> str:
 def test_open_refuses_lines_that_are_not_blockers(change, line):
     write(change, with_open(line))
     problems = check_handover(change)
-    assert len(problems) == 1 and problems[0].startswith("Open holds a line that is not a blocker")
+    assert len(problems) == 1
+    assert problems[0].startswith("Open holds a line that is not a blocker")
 
 
 @pytest.mark.parametrize(
@@ -265,7 +281,8 @@ def test_a_note_may_hold_the_next_stage(change, hold):
 def test_a_hold_that_names_no_change_to_archive_is_refused(change, hold):
     write(change, with_hold(hold))
     problems = check_handover(change)
-    assert len(problems) == 1 and problems[0].startswith("Held until holds a line that is not")
+    assert len(problems) == 1
+    assert problems[0].startswith("Held until holds a line that is not")
 
 
 def test_the_hold_stands_right_after_open(change):

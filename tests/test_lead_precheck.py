@@ -213,7 +213,8 @@ def test_roadmap_cmd_replaces_the_default_command(tmp_path):
     cmd = f"{sys.executable} -m skillery_roadmap"
     assert world.run("--peek", "--roadmap-cmd", cmd)[:2] == (0, "a 1 1.1 ready")
     code, out, err = world.run("--peek", "--roadmap-cmd", "/nonexistent-roadmap")
-    assert (code, out) == (2, "") and err.startswith("lead-precheck:")
+    assert (code, out) == (2, "")
+    assert err.startswith("lead-precheck:")
 
 
 # --- INV-2: the base, the caps and the live set -------------------------------------------------
@@ -458,7 +459,8 @@ def test_an_unreadable_base_roadmap_exits_two(world):
     git(world.repo, "commit", "-qam", "break")
     git(world.repo, "push", "-q", "origin", "develop")
     code, out, err = world.run("--peek")
-    assert (code, out) == (2, "") and err.startswith("lead-precheck:")
+    assert (code, out) == (2, "")
+    assert err.startswith("lead-precheck:")
 
 
 def test_a_full_live_cap_names_what_holds_it(world):
@@ -487,7 +489,8 @@ def test_a_failing_tool_exits_two_with_one_line(world, what):
         git(world.repo, "push", "-q", "origin", "develop")
     code, out, err = world.run()
     assert (code, out) == (2, "")
-    assert err.startswith("lead-precheck:") and len(err.splitlines()) == 1
+    assert err.startswith("lead-precheck:")
+    assert len(err.splitlines()) == 1
 
 
 def test_a_bad_claim_script_exits_two(world):
@@ -504,7 +507,8 @@ def test_a_bad_claim_script_exits_two(world):
         str(world.log),
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=world.env)
-    assert proc.returncode == 2 and proc.stderr.startswith("lead-precheck:")
+    assert proc.returncode == 2
+    assert proc.stderr.startswith("lead-precheck:")
 
 
 def test_a_pruned_worktree_does_not_stop_the_precheck(world):
@@ -793,7 +797,8 @@ def test_an_epic_started_on_its_branch_goes_first_and_fills_the_live_cap(world):
     assert world.run("--peek", "--max-live", "1")[:2] == (0, "b 2 2.1 next")
     world.set_gh(prs=[pr(7, "b", head="feature/b-stage-1")])
     code, out, err = world.run("--peek", "--max-live", "1")
-    assert (code, out) == (1, "") and "a held: live cap 1 full: b (delivering, pr)" in err
+    assert (code, out) == (1, "")
+    assert "a held: live cap 1 full: b (delivering, pr)" in err
 
 
 def test_a_question_open_on_the_feature_branch_blocks_the_epic(world):

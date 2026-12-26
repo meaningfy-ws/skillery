@@ -159,9 +159,8 @@ def _skill_files() -> list[Path]:
 def test_inv2_field_line_only_in_the_template():
     template = (REPO / TEMPLATE).read_text(encoding="utf-8")
     fields = tuple(template_fields(template))
-    assert FIELD_LINE in template and len(fields) == 12, (
-        "the guard needs the template's twelve fields"
-    )
+    assert FIELD_LINE in template, "the guard needs the template's twelve fields"
+    assert len(fields) == 12, "the guard needs the template's twelve fields"
     assert _skill_files(), "no files scanned"
     errors = [
         f"{p.relative_to(REPO)} {e}"

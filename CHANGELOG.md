@@ -46,6 +46,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
   `scripts/gen_neo4j_constraints.py` and `scripts/gen_neomodel.py`. An existing project sees the new layout
   at its next upgrade. `git blame --ignore-revs-file .git-blame-ignore-revs` skips the commit.
+- Tests: 836 of the 848 composite assertions (`assert a and b`, Ruff `PT018`) in 106 test files are split into
+  one `assert` per clause, and `PT018` leaves the list of `ruff.toml` for 100 of those files, so the gate now
+  holds them to that rule. Six files keep it, for 12 assertions in tests that no run here executes. No test is
+  removed and no asserted clause is dropped.
 
 ### Fixed
 
@@ -65,6 +69,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `check_port_contracts.py` from the same folder.
 - `epic-delivery` (#512): the reviewer row says once which runs use which model, and a stage *within* the
   small-stage limit skips its review, as the limit itself counts as small.
+- `epic-delivery` (#1089): the hand-over check finds a PLAN decision written as the design template writes it,
+  `### D-n <title>`; it accepted only the bold form and reported the others as missing.
+- `epic-delivery` (#1090): the hand-over check reads the note of a merged pull request on its base branch, so a
+  note corrected after the merge passes and an archived change has no problem. The stop gate keeps its
+  once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
   260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.

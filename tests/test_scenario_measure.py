@@ -57,7 +57,9 @@ def test_counts_models_and_tokens_per_phase_and_stage(tmp_path):
         {"session": "s1", "agent": "a3", "type": "implementer", "model": "sonnet"},
     ]
     got = measure(_digest(tmp_path, events, agents))
-    assert got["sessions"] == 1 and got["workers"] == 3 and got["review_runs"] == 2
+    assert got["sessions"] == 1
+    assert got["workers"] == 3
+    assert got["review_runs"] == 2
     assert got["models"] == {"lead": "sonnet", "code-reviewer": "haiku", "implementer": "sonnet"}
     assert got["marks"] == 2
     assert got["tokens"] == {"-/-": 10, "plan/-": 20, "deliver/1": 10}
@@ -66,7 +68,9 @@ def test_counts_models_and_tokens_per_phase_and_stage(tmp_path):
 
 def test_no_mark_puts_all_tokens_under_the_unmarked_key(tmp_path):
     got = measure(_digest(tmp_path, [_llm("2026-01-01T00:00:01Z", "sonnet")], []))
-    assert got["marks"] == 0 and got["tokens"] == {"-/-": 10} and got["workers"] == 0
+    assert got["marks"] == 0
+    assert got["tokens"] == {"-/-": 10}
+    assert got["workers"] == 0
 
 
 def test_scan_finds_the_token_in_any_transcript_and_not_when_absent(tmp_path):

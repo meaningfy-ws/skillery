@@ -113,7 +113,8 @@ def test_inv3_any_hazard_plans_nothing_and_no_hazard_plans_everything(f):
         fetched=fetched,
     )
     if hazards(*f):
-        assert p.refusals and not p.actions
+        assert p.refusals
+        assert not p.actions
     else:
         assert not p.refusals
         assert {a.ref for a in p.actions if a.kind == "worktree"} == {
@@ -167,7 +168,8 @@ def test_a_live_id_that_looks_like_a_task_branch_is_not_a_target():
         alive=alive,
         fetched=True,
     )
-    assert p.actions == [] and p.refusals == []
+    assert p.actions == []
+    assert p.refusals == []
 
 
 def test_the_main_checkout_on_a_target_branch_is_refused():
@@ -307,7 +309,8 @@ def test_dry_run_prints_the_plan_and_deletes_nothing(repo):
         "delete remote branch origin/feature/x",
         "prune worktrees",
     ]
-    assert (repo / ".worktrees/x").is_dir() and "feature/x" in refs(repo)
+    assert (repo / ".worktrees/x").is_dir()
+    assert "feature/x" in refs(repo)
 
 
 def test_unpushed_work_deletes_nothing_and_names_the_worktree_and_commit(repo):
@@ -315,13 +318,15 @@ def test_unpushed_work_deletes_nothing_and_names_the_worktree_and_commit(repo):
     r = closeout(repo, "x")
     assert r.returncode == 1
     assert "UNIQUE-WORK feature/x 1 commit" in r.stderr
-    assert (repo / ".worktrees/x").is_dir() and "refs/remotes/origin/feature/x" in refs(repo)
+    assert (repo / ".worktrees/x").is_dir()
+    assert "refs/remotes/origin/feature/x" in refs(repo)
 
 
 def test_a_dirty_tree_deletes_nothing(repo):
     (repo / ".worktrees/x/stage1").write_text("edited")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and f"DIRTY {(repo / '.worktrees/x').as_posix()}" in r.stderr
+    assert r.returncode == 1
+    assert f"DIRTY {(repo / '.worktrees/x').as_posix()}" in r.stderr
     assert "feature/x" in refs(repo)
 
 
@@ -345,7 +350,9 @@ def test_close_out_over_a_live_claim_deletes_nothing_and_names_the_holder(repo):
             capture_output=True,
         )
         r = closeout(repo, "x", pid=os.getpid())
-        assert r.returncode == 1 and "CLAIMED" in r.stderr and "other-bot" in r.stderr
+        assert r.returncode == 1
+        assert "CLAIMED" in r.stderr
+        assert "other-bot" in r.stderr
         assert (repo / ".worktrees/x").is_dir()
     finally:
         holder.kill()
@@ -354,13 +361,16 @@ def test_close_out_over_a_live_claim_deletes_nothing_and_names_the_holder(repo):
 
 def test_a_cwd_inside_a_target_is_refused(repo):
     r = closeout(repo, "x", cwd=repo / ".worktrees/x")
-    assert r.returncode == 1 and "CWD" in r.stderr and (repo / ".worktrees/x").is_dir()
+    assert r.returncode == 1
+    assert "CWD" in r.stderr
+    assert (repo / ".worktrees/x").is_dir()
 
 
 def test_a_live_id_is_refused(repo):
     (repo / "openspec/changes/x").mkdir(parents=True)
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "NOT-ARCHIVED x" in r.stderr
+    assert r.returncode == 1
+    assert "NOT-ARCHIVED x" in r.stderr
 
 
 def test_an_unmerged_remote_branch_is_refused(repo):
@@ -378,19 +388,23 @@ def test_an_unmerged_remote_branch_is_refused(repo):
     commit(other, "remote-only")
     git(other, "push", "-q", "origin", "feature/x-t1-1")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNMERGED origin/feature/x-t1-1" in r.stderr
+    assert r.returncode == 1
+    assert "UNMERGED origin/feature/x-t1-1" in r.stderr
     assert "feature/x" in git(repo, "ls-remote", "origin")
 
 
 def test_an_unreadable_remote_is_refused(repo):
     git(repo, "remote", "set-url", "origin", str(repo.parent / "missing.git"))
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "REMOTE-UNREAD" in r.stderr and (repo / ".worktrees/x").is_dir()
+    assert r.returncode == 1
+    assert "REMOTE-UNREAD" in r.stderr
+    assert (repo / ".worktrees/x").is_dir()
 
 
 def test_a_bad_id_is_a_usage_error(repo):
     r = closeout(repo, "../x")
-    assert r.returncode == 2 and r.stderr.count("\n") == 1
+    assert r.returncode == 2
+    assert r.stderr.count("\n") == 1
 
 
 def test_race_a_commit_between_plan_and_delete_stops_the_run(repo, monkeypatch, capsys):
@@ -405,4 +419,5 @@ def test_race_a_commit_between_plan_and_delete_stops_the_run(repo, monkeypatch, 
     code = co.main(["--repo", str(repo), "x"])
     assert code == 1
     assert "UNIQUE-WORK feature/x" in capsys.readouterr().err
-    assert (repo / ".worktrees/x").is_dir() and "feature/x" in refs(repo)
+    assert (repo / ".worktrees/x").is_dir()
+    assert "feature/x" in refs(repo)

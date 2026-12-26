@@ -7,7 +7,8 @@ Usage: check-handover.py <change-dir>
 Prints one problem per line. Exit 0: the note is valid (or the pull request is not a stage PR, printed
 as `not a stage PR: #<n>`); 1: problems found; 2: usage error, an unreadable change folder or a
 pull request that cannot be read (`cannot read PR #<n>: ...`). `--pr` reads GitHub with `gh`, read
-calls only. Standard library only; tests and hooks import this file by path.
+calls only; a merged pull request is judged on its base branch, as its head can no longer change.
+Standard library only; tests and hooks import this file by path.
 """
 
 import argparse
@@ -15,8 +16,9 @@ import json
 import re
 import subprocess
 import sys
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
+from urllib.parse import quote
 
 HEADINGS = ["Done", "Decided since the PLAN", "Open", "Next", "Prompt"]
 # Optional, right after Open: what the next stage waits for. It never blocks the merge of this one (#971).
@@ -76,7 +78,7 @@ def _delivered(tasks: str) -> bool:
 def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> list[str]:
     """The one definition of the note rules, applied to the texts of note, tasks.md, design.md and the log.
 
-    A `D-n` is a PLAN decision (`**D-n ` in design.md) or a delivery decision (`· D-n ·` in
+    A `D-n` is a PLAN decision (`### D-n` or `**D-n ` in design.md) or a delivery decision (`· D-n ·` in
     evidence/decisions-log.md); `log` is empty when the change has no decisions log.
     """
     problems = []
@@ -101,7 +103,8 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
     if f"openspec/changes/{change}" not in section(text, "Prompt"):
         problems.append("Prompt does not name the change folder")
     for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
-        if f"**{d} " not in design and f"· {d} ·" not in log:
+        in_design = f"**{d} " in design or re.search(rf"^#+ {d}\b", design, re.M)
+        if not in_design and f"· {d} ·" not in log:
             problems.append(f"{d} is in neither design.md nor {LOG}")
     return problems
 
@@ -130,6 +133,13 @@ _CHANGE_FILE = re.compile(r"^openspec/changes/(?!archive/)([^/]+)/")
 
 class NotFound(OSError):
     """GitHub answered 404 for a file."""
+
+
+@dataclass(frozen=True)
+class PrView:
+    base: str  # the branch it merges into
+    head: str
+    state: str
 
 
 @dataclass(frozen=True)
@@ -169,24 +179,25 @@ def _json_values(text: str) -> list:
     return values
 
 
-def _raw(repo: str, path: str, sha: str) -> str | None:
-    """The file's text at `sha`, or None when it does not exist there."""
+def _raw(repo: str, path: str, ref: str) -> str | None:
+    """The file's text at `ref`, a commit or a branch, or None when it does not exist there."""
     try:
         return _gh(
             "api",
             "-H",
             "Accept: application/vnd.github.raw",
-            f"repos/{repo}/contents/{path}?ref={sha}",
+            f"repos/{repo}/contents/{path}?ref={quote(ref)}",
         )
     except NotFound:
         return None
 
 
-def pr_head(pr: int, repo: str) -> tuple[str, str]:
-    """The pull request's head commit and state; OSError when it cannot be read."""
+def pr_view(pr: int, repo: str) -> PrView:
+    """The pull request's base branch, head commit and state; OSError when it cannot be read."""
     try:
-        view = json.loads(_gh("pr", "view", str(pr), "--repo", repo, "--json", "headRefOid,state"))
-        return view["headRefOid"], view["state"]
+        fields = "baseRefName,headRefOid,state"
+        view = json.loads(_gh("pr", "view", str(pr), "--repo", repo, "--json", fields))
+        return PrView(view["baseRefName"], view["headRefOid"], view["state"])
     except (ValueError, KeyError, TypeError) as err:
         raise OSError(f"unexpected GitHub answer: {err}") from err
 
@@ -194,7 +205,7 @@ def pr_head(pr: int, repo: str) -> tuple[str, str]:
 def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     """Read the pull request's change folder and kind from GitHub, at `head` when the caller has read it;
     OSError when it cannot be read."""
-    head = head or pr_head(pr, repo)[0]
+    head = head or pr_view(pr, repo).head
     try:
         files = [
             f
@@ -219,20 +230,36 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     )
 
 
-def check_pr(pr: int, repo: str, head: str | None = None) -> tuple[PrChange, list[str]]:
-    """The PrChange and the problems of its hand-over at the head; empty problems on a non-stage PR."""
-    found = fetch_pr_change(pr, repo, head)
+def check_pr(pr: int, repo: str, view: PrView | None = None) -> tuple[PrChange, list[str]]:
+    """The PrChange and the problems of its hand-over; empty problems on a non-stage PR.
+
+    The head of a merged pull request is frozen, so its texts are read on the base branch, where a later
+    commit can correct them (#1090); a change that is no longer open there has no problem left.
+    """
+    view = view or pr_view(pr, repo)
+    found = fetch_pr_change(pr, repo, view.head)
     if not found.is_stage:
         return found, []
     base = f"openspec/changes/{found.change}"
+    ref, corrected = found.head, False
+    if view.state == "MERGED":
+        ref = view.base
+        tasks = _raw(repo, f"{base}/tasks.md", ref)
+        if tasks is None:
+            return found, []
+        note = _raw(repo, f"{base}/handover.md", ref)
+        corrected = note != found.note
+        found = replace(found, tasks=tasks, note=note)
     if found.note is None:
         return found, [f"missing hand-over note: {base}/handover.md"]
-    design = _raw(repo, f"{base}/design.md", found.head)
+    design = _raw(repo, f"{base}/design.md", ref)
     if design is None:
-        raise OSError(f"{base} lacks design.md at {found.head}")
+        raise OSError(f"{base} lacks design.md at {ref}")
     problems = check_texts(
-        found.change, found.note, found.tasks, design, _raw(repo, f"{base}/{LOG}", found.head) or ""
+        found.change, found.note, found.tasks, design, _raw(repo, f"{base}/{LOG}", ref) or ""
     )
+    if corrected:  # the note is newer than the head commit
+        return found, problems
     try:
         commit = json.loads(_gh("api", f"repos/{repo}/commits/{found.head}"))
         changed = sorted(f["filename"] for f in commit["files"])

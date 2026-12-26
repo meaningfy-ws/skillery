@@ -30,7 +30,8 @@ def _script(job):
 def test_trigger_has_the_nightly_cron_and_keeps_push_and_pr(wf):
     on = wf.get("on", wf.get(True))  # YAML 1.1 reads a bare `on` as True
     assert on["schedule"] == [{"cron": "0 3 * * *"}]
-    assert "push" in on and "pull_request" in on
+    assert "push" in on
+    assert "pull_request" in on
 
 
 def test_job_needs_every_validation_job_which_exists(wf, job):
@@ -55,9 +56,13 @@ def test_issues_write_is_job_level_only(wf, job):
 
 def test_script_searches_the_open_labelled_issue_before_creating(job):
     s = _script(job)
-    assert TITLE in s and LABEL in s
-    assert "gh issue list" in s and "--state open" in s and "--label nightly" in s
-    assert "gh issue comment" in s and "gh issue create" in s
+    assert TITLE in s
+    assert LABEL in s
+    assert "gh issue list" in s
+    assert "--state open" in s
+    assert "--label nightly" in s
+    assert "gh issue comment" in s
+    assert "gh issue create" in s
     assert s.index("gh issue list") < s.index("gh issue create")
     assert s.index("gh issue list") < s.index("gh issue comment")
 
@@ -66,7 +71,8 @@ def test_create_carries_label_and_title(job):
     s = _script(job)
     create = s[s.index("gh issue create") :]
     assert f"--label {LABEL}" in create
-    assert '--title "$title"' in create and f'title="{TITLE}"' in s
+    assert '--title "$title"' in create
+    assert f'title="{TITLE}"' in s
 
 
 def test_existing_jobs_have_no_schedule_condition(wf):

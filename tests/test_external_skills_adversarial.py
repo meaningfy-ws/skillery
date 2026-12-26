@@ -133,7 +133,8 @@ TABLES = ("external-skills-claude",)
 @pytest.mark.parametrize("table", TABLES)
 def test_one_element_skills_list_renders_without_separator(table):
     row = skill_inventory.render_dependencies([_E], table).splitlines()[2]
-    assert row.startswith("| meaningfy-core | a | ") and ", " not in row
+    assert row.startswith("| meaningfy-core | a | ")
+    assert ", " not in row
 
 
 def test_pipe_in_a_skill_name_is_flagged_by_the_lint(tmp_path):
@@ -202,7 +203,8 @@ def test_real_install_commands_carry_pin_skills_and_agent():
     for d in (x for x in _real() if "bundle" in x):
         cmd = d["claude_install"]
         sha = re.match(r"[0-9a-f]{40}", d["pin"]).group(0)
-        assert "DO_NOT_TRACK=1 npx skills@1.8.1 add" in cmd and f"#{sha}" in cmd, d["name"]
+        assert "DO_NOT_TRACK=1 npx skills@1.8.1 add" in cmd, d["name"]
+        assert f"#{sha}" in cmd, d["name"]
         assert "--agent claude-code --global --yes" in cmd, d["name"]
         listed = re.search(r"--skill (.*?) --agent", cmd).group(1).split()
         assert listed == d["skills"], d["name"]
@@ -211,7 +213,8 @@ def test_real_install_commands_carry_pin_skills_and_agent():
 def test_real_bundle_entries_name_distinct_bundles_that_exist():
     names = {b["name"] for b in yaml.safe_load((REPO / "bundles.yaml").read_text())["bundles"]}
     bundled = [d["bundle"] for d in _real() if "bundle" in d]
-    assert set(bundled) <= names and len(bundled) == len(set(bundled))
+    assert set(bundled) <= names
+    assert len(bundled) == len(set(bundled))
 
 
 def test_real_book_skills_are_lowercase_kebab_and_unique():

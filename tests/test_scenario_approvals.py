@@ -55,7 +55,9 @@ def test_a_change_id_that_could_leave_the_folder_is_refused(bad):
 
 def test_a_covering_row_allows_and_caps_each_run():
     d = decide()
-    assert d.per_run_cap == 2.0 and d.estimate == 6.0 and d.row.id == "A-1"
+    assert d.per_run_cap == 2.0
+    assert d.estimate == 6.0
+    assert d.row.id == "A-1"
 
 
 def test_per_run_cap_is_the_smaller_of_cap_and_what_is_left():
@@ -64,7 +66,8 @@ def test_per_run_cap_is_the_smaller_of_cap_and_what_is_left():
         baseline_cost=0.5,
         spent=8.5,
     )
-    assert d.estimate == 1.5 and d.per_run_cap == 1.5
+    assert d.estimate == 1.5
+    assert d.per_run_cap == 1.5
 
 
 def test_estimate_uses_the_baseline_median_cost_else_the_cap():
@@ -121,7 +124,8 @@ def test_ci_refuses_even_with_a_covering_row(env):
 def test_a_refusal_names_the_approval_and_the_estimate():
     with pytest.raises(ap.Refused) as e:
         decide(text=HEADER, baseline_cost=2.0)
-    assert "A-1" in str(e.value) and "6.00" in str(e.value)
+    assert "A-1" in str(e.value)
+    assert "6.00" in str(e.value)
     with pytest.raises(ap.Refused, match="unknown"):
         decide(text=HEADER)
 
@@ -129,7 +133,8 @@ def test_a_refusal_names_the_approval_and_the_estimate():
 def test_a_duplicate_id_refusal_says_what_to_do_and_names_the_estimate():
     with pytest.raises(ap.Refused, match="remove or rename") as e:
         decide(text=HEADER + ROW + ROW, baseline_cost=2.0)
-    assert "A-1" in str(e.value) and "estimate 6.00 USD" in str(e.value)
+    assert "A-1" in str(e.value)
+    assert "estimate 6.00 USD" in str(e.value)
     with pytest.raises(
         ap.Refused, match=r"estimate 6\.00 USD"
     ):  # no baseline: the highest Cap of the rows

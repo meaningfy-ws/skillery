@@ -139,7 +139,8 @@ def test_archive_folder_is_skipped(tmp_path):
 def test_bytes_not_characters(tmp_path):
     repo = _repo(tmp_path)
     folder = _change(repo, "a", "TINY", design="é" * 3700)  # 3700 characters, 7400 bytes
-    assert _size(folder) > 6144 and 3700 + folder.joinpath("proposal.md").stat().st_size < 6144
+    assert _size(folder) > 6144
+    assert 3700 + folder.joinpath("proposal.md").stat().st_size < 6144
     assert len(plan_shape.change_budget_note(repo).findings) == 1
 
 
@@ -270,8 +271,10 @@ def test_line_numbers_survive_blanking(tmp_path):
 def test_message_names_file_line_and_rule(tmp_path):
     _plan(tmp_path, **{"design.md": "ok\nAmended\n"})
     (finding,) = plan_shape.plan_lint(tmp_path).findings
-    assert finding.file == "openspec/changes/a/design.md" and finding.line == 2
-    assert finding.message.startswith("Amendment:") and finding.fix
+    assert finding.file == "openspec/changes/a/design.md"
+    assert finding.line == 2
+    assert finding.message.startswith("Amendment:")
+    assert finding.fix
 
 
 def test_unresolved_id_fails_and_defined_ids_pass(tmp_path):
