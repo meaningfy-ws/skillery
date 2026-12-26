@@ -19,6 +19,14 @@ BREAK = re.compile(r"<br\s*/?>", re.I)
 EMPTY = {"", "-", "no tool-specific step"}
 
 
+def _check_cells(rule: str, cells: list[str], errors: list[str]) -> None:
+    for name, cell in zip(("Cypress", "Playwright"), cells[1:], strict=False):
+        if BREAK.search(cell):
+            errors.append(f"row '{rule}', {name}: the cell spans more than one line")
+        if cell.lower() not in EMPTY and not LINK.search(cell):
+            errors.append(f"row '{rule}', {name}: the cell has no link to the tool's documentation")
+
+
 def check_rows(text: str) -> list[str]:
     """Return one error per broken rule of the per-tool format."""
     errors = []
@@ -38,15 +46,9 @@ def check_rows(text: str) -> list[str]:
         if len(cells) != 3:
             errors.append(f"row '{rule}': {len(cells)} cells, expected 3")
             continue
-        for name, cell in zip(("Cypress", "Playwright"), cells[1:]):
-            if BREAK.search(cell):
-                errors.append(f"row '{rule}', {name}: the cell spans more than one line")
-            if cell.lower() not in EMPTY and not LINK.search(cell):
-                errors.append(
-                    f"row '{rule}', {name}: the cell has no link to the tool's documentation"
-                )
+        _check_cells(rule, cells, errors)
     # a table row that continues on the next line is a cell that spans two lines
-    for prev, nxt in zip(lines, lines[1:]):
+    for prev, nxt in zip(lines, lines[1:], strict=False):
         if (
             prev.lstrip().startswith("|")
             and nxt.strip()
@@ -99,7 +101,7 @@ def test_tooling_rows_come_after_the_rule_rows():
     ][2:]
     flags = [bool(RULE_ID.match(f)) for f in firsts]
     assert flags == sorted(flags, reverse=True), "a tooling row sits among the rule rows"
-    assert all(f.startswith("Tooling:") for f, rule in zip(firsts, flags) if not rule)
+    assert all(f.startswith("Tooling:") for f, rule in zip(firsts, flags, strict=False) if not rule)
 
 
 def test_row_ids_ignores_non_rule_rows_fixture():

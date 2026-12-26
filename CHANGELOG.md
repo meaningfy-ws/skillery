@@ -30,6 +30,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- The navigator refuses, in a strict repository, a subagent started without a model when its agent needs one
+  (such as `general-purpose` or `Explore`), and a fork whose prompt has no `fork-reason:` line. Before, it
+  only warned; a loose repository, the default, still only warns. Remedy: pass a model, or name a catalogue
+  agent (#446).
 - The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
   unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
   of `tools/` that reads it. Output and exit codes are unchanged.
@@ -62,6 +66,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `tests/config_resolver.py`, called where the read was, and `TID251` leaves the list of `ruff.toml` for 23 of
   those files, so the gate now holds them to that rule. Three files keep it, for one read each that no run
   here executes. No test is removed and each child process receives the environment it received before.
+- Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
+  `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
+  and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
+  each named with its reason in `evidence/close.md` of the change `own-code-tests`. No test is removed or
+  renamed and no asserted clause is dropped.
 
 ### Fixed
 
@@ -88,8 +97,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   commits, so a merge of the base branch after the hand-over commit passes. The stop gate keeps its
   once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
-  260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
+  300 still ended in `.md`, 38 of them in the root Markdown files and `quality/README.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
+- `epic-planning` (#384): it says when a bug fix opens an OpenSpec change: only when the fix changes
+  specified behaviour; any other fix is a direct pull request. `epic-delivery` points to it.
+- Documentation (#844): `AGENTS.md`, `CONTRIBUTING.md` and `README.md` no longer say that CI runs
+  `make validate`, as that workflow is switched off; the local run is the gate.
+- Scaffolded `Makefile` (#1094): `BASE` is `origin/develop` where it exists, else `develop`, so a local `develop`
+  that is behind no longer fails `make check-integrity` for changes others merged. `check-fit`, `test-changed` and
+  `mutate-changed` take the same `BASE`. An existing project copies the `BASE` line of `Makefile.tmpl`, and
+  `check_test_integrity.py` together with `check_fit.py`.
+- Upgrade guide: it warns that replacing the "Shared checks" parts of a `Makefile` drops local recipe changes, as
+  does step 4 of 5.4.0 below (#1091), and it pins `QUALITY_VERSION` to the newest release, not to `v5.0.0` (#1092).
 
 ## [5.4.0] - 2026-12-25
 
@@ -130,9 +149,11 @@ release, so after this one it lists files that differ. It is a report, not a gat
    links from outside need changing.
 3. **CI:** copy the step that sets up Node 22 into your workflow, before `make validate-spine`. OpenSpec
    2.4.2 needs Node 22.20 or later.
-4. **`Makefile`:** replace both parts headed "Shared checks", the settings and the targets, with those of
-   the template. Copy them together: the new `check-semgrep` target scans nothing but the tests without
-   the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
+4. **`Makefile`:** first compare your recipes with the template's: replacing them drops your local changes,
+   and a scan of the tests that you made report-only becomes a gate. Then replace both parts headed
+   "Shared checks", the settings and the targets, with those of the template, and put back the recipe
+   changes you decided on. Copy them together: the new `check-semgrep` target scans nothing but the
+   tests without the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
    rules. Then copy the `check-setup` and `mutate-changed` recipes.
 5. **Check scripts:** copy the ones `make check-setup` names, and `tests/changed.py` with
    `tests/mutate_changed.py`. Then expect new findings:

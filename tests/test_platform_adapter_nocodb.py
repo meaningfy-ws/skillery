@@ -10,11 +10,12 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
-sys.path.insert(0, str(ROOT / "skills/platform-realisation/scripts"))
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/platform-realisation/scripts"))
 
 from platform_state import cli, models, port
 from platform_state.adapters.nocodb import NocodbTool
+
+ROOT = Path(__file__).resolve().parents[1]
 
 FILE = "nocodb/schema.json"
 ENV = {"NOCODB_TOKEN": "s3cret-token"}
@@ -264,54 +265,64 @@ class FakeNocoDB:
             return self.records(method, parts[3], query, body)
         kind, rest = parts[3], parts[4:]
         if kind == "bases":
-            if not rest:
-                return (
-                    self.listed(list(self.bases.values()))
-                    if method == "GET"
-                    else {"id": self.add_base(body["title"])}
-                )
-            if method == "DELETE":
-                for table in [t["id"] for t in self.tables.values() if t["base"] == rest[0]]:
-                    self.delete_table(table)
-                del self.bases[rest[0]]
-                return True
-            if method == "GET":
-                return self.listed([t for t in self.tables.values() if t["base"] == rest[0]])
-            names = [c["title"] for c in body["columns"]]
-            assert len(names) == len(set(names))
-            return {
-                "id": self.add_table(rest[0], body["title"], body["table_name"], body["columns"])
-            }
+            return self._bases(method, rest, body)
         if kind == "tables":
-            table = rest[0]
-            if len(rest) == 1:
-                if method == "DELETE":
-                    self.delete_table(table)
-                    return True
-                return {**self.tables[table], "columns": self.columns_of(table)}
-            if rest[1] == "columns":
-                if body.get("uidt") == "Links":
-                    self.link(body["parentId"], body["childId"], body["title"], body["type"])
-                else:
-                    assert body["title"] not in {c["title"] for c in self.columns_of(table)}
-                    self.add_column(table, body)
-                return True
-            if rest[1] == "views":
-                return self.listed([v for v in self.views.values() if v["table"] == table])
-            return self.add_view(table, body["title"], rest[1])
+            return self._tables(method, rest, body)
         if kind == "columns":
-            if method == "DELETE":
-                self.delete_column(rest[0])
-                return True
-            column = self.columns[rest[0]]
-            column.update({k: v for k, v in body.items() if k != "colOptions"})
-            if "colOptions" in body:
-                column["colOptions"] = body["colOptions"]
-            return True
+            return self._columns(method, rest, body)
         if kind in ("filters", "sorts"):
             for view in self.views.values():
                 view[kind] = [e for e in view[kind] if e["id"] != rest[0]]
             return True
+        return self._view(method, rest, body)
+
+    def _bases(self, method, rest, body):
+        if not rest:
+            return (
+                self.listed(list(self.bases.values()))
+                if method == "GET"
+                else {"id": self.add_base(body["title"])}
+            )
+        if method == "DELETE":
+            for table in [t["id"] for t in self.tables.values() if t["base"] == rest[0]]:
+                self.delete_table(table)
+            del self.bases[rest[0]]
+            return True
+        if method == "GET":
+            return self.listed([t for t in self.tables.values() if t["base"] == rest[0]])
+        names = [c["title"] for c in body["columns"]]
+        assert len(names) == len(set(names))
+        return {"id": self.add_table(rest[0], body["title"], body["table_name"], body["columns"])}
+
+    def _tables(self, method, rest, body):
+        table = rest[0]
+        if len(rest) == 1:
+            if method == "DELETE":
+                self.delete_table(table)
+                return True
+            return {**self.tables[table], "columns": self.columns_of(table)}
+        if rest[1] == "columns":
+            if body.get("uidt") == "Links":
+                self.link(body["parentId"], body["childId"], body["title"], body["type"])
+            else:
+                assert body["title"] not in {c["title"] for c in self.columns_of(table)}
+                self.add_column(table, body)
+            return True
+        if rest[1] == "views":
+            return self.listed([v for v in self.views.values() if v["table"] == table])
+        return self.add_view(table, body["title"], rest[1])
+
+    def _columns(self, method, rest, body):
+        if method == "DELETE":
+            self.delete_column(rest[0])
+            return True
+        column = self.columns[rest[0]]
+        column.update({k: v for k, v in body.items() if k != "colOptions"})
+        if "colOptions" in body:
+            column["colOptions"] = body["colOptions"]
+        return True
+
+    def _view(self, method, rest, body):
         view = self.views[rest[0]]
         if len(rest) == 1:
             del self.views[rest[0]]

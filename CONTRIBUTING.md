@@ -27,10 +27,10 @@ In the clone, with Python 3.11 or later and Node 23.6 or later (or 22.18 or late
 6. To try unreleased work, from your fork or a branch: run `make bundles`, push a throwaway branch,
    install it with `#<branch>` in a scratch config, then delete the branch. Never install from a
    local path ([testing unreleased work](docs/modules/ROOT/pages/development/releasing.adoc#testing-unreleased-work)).
-7. Releases are cut by a maintainer, as [`releasing.md`](docs/modules/ROOT/pages/development/releasing.adoc#cutting-a-release)
+7. Releases are cut by a maintainer, as [`releasing.adoc`](docs/modules/ROOT/pages/development/releasing.adoc#cutting-a-release)
    describes.
 
-Then read the method, [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc).
+Then read the method, [`development/index.adoc`](docs/modules/ROOT/pages/development/index.adoc).
 
 ## How a change gets in
 
@@ -41,9 +41,10 @@ Then read the method, [`docs/development/README.md`](docs/modules/ROOT/pages/dev
 2. **Choose the path**, EPIC or direct PR, by the change-path rule in
    [§3 of the development method](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills).
 3. **Branch from `develop`** (fork first if you are external) and follow the authoring guide,
-   [`docs/development/creating-skills.md`](docs/modules/ROOT/pages/development/creating-skills.adoc). Agents follow
-   [`docs/development/agent-template.md`](docs/modules/ROOT/pages/development/agent-template.adoc).
-4. **Run `make validate`** until it is green. CI runs it again on the PR.
+   [`creating-skills.adoc`](docs/modules/ROOT/pages/development/creating-skills.adoc). Agents follow
+   [`agent-template.adoc`](docs/modules/ROOT/pages/development/agent-template.adoc).
+4. **Run `make validate`** until it is green. This local run is the gate: the CI workflow `validate`
+   is switched off.
 5. **Open a pull request into `develop`** with a conventional-commit title, what changed and why,
    the linked issue, and the before/after on the failure case. Branch naming and PR mechanics are
    in [`meaningfy-git-workflow`](skills/meaningfy-git-workflow).
@@ -56,7 +57,7 @@ and `make validate` is green. That is the only checklist; this page has none of 
 
 ## Tools for the tests of `quality/`
 
-See [`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc#how-skillery-tests-the-checks):
+See [`quality.adoc`](docs/modules/ROOT/pages/development/quality.adoc#how-skillery-tests-the-checks):
 without the tools (Semgrep, Ruff, ls-lint, checkmake, Vale), their tests skip. Vale is the release
 binary on `PATH`; its test fetches the pinned styles into a temporary folder.
 
@@ -70,7 +71,7 @@ change, and give a line that holds a decision id and `ruff.toml`, in a commit me
 change your branch edits. Modules of `tools/` with known type errors are listed in `mypy.ini`, one
 section per module: when you clean one, remove its section in the same change, and the decision line
 names `mypy.ini`. The detail is in
-[`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc#how-a-file-leaves-the-list).
+[`quality.adoc`](docs/modules/ROOT/pages/development/quality.adoc#how-a-file-leaves-the-list).
 
 ## Licence
 

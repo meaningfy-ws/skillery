@@ -21,7 +21,8 @@ MODEL_DIR ?= architecture/model
 MODEL_SCHEMA ?= $(MODEL_DIR)/schema.yaml
 PYDANTIC_FLAGS ?= --meta None
 TEST_PATH    = $(REPO_ROOT)/tests
-BASE        ?= develop
+# The remote develop where it exists: a worktree's local one falls behind.
+BASE        ?= $(if $(shell git rev-parse --verify --quiet refs/remotes/origin/develop 2>/dev/null),origin/develop,develop)
 HEAD        ?= HEAD
 # The mutation tool of mutate-changed, run by `uv run --with` (not a project dependency).
 FERMUT_VERSION = 0.10.0
@@ -239,7 +240,7 @@ test-fast: ## Developer lane: unit and feature tests, no slow ones, no coverage 
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "(unit or feature) and not slow$(NOT_QUARANTINE)"
 
 ifndef TEST_CONTROL
-test-changed: ## Developer lane: the tests of the files changed against BASE (default develop); falls back to test-fast
+test-changed: ## Developer lane: the tests of the files changed against BASE (default origin/develop, else develop); falls back to test-fast
 	@ paths=$$(uv run python -m tests.changed $(BASE)); rc=$$?; \
 	  if [ $$rc -eq 3 ]; then $(MAKE) test-fast; \
 	  elif [ $$rc -ne 0 ]; then exit $$rc; \
@@ -251,7 +252,7 @@ profile-tests: ## The 15 slowest unit and feature tests, by phase
 	@ $(PYTEST) $(TEST_PATH) $(PARALLEL) -m "$(UNIT_OR_FEATURE)" --durations=15 -vv
 
 # Never in a gate: the adversarial tester runs it, and its survivors are read, not counted.
-mutate-changed: ## Surviving mutants on the lines changed between BASE (default develop) and HEAD
+mutate-changed: ## Surviving mutants on the lines changed between BASE (default origin/develop, else develop) and HEAD
 	@ uv run --with fermut==$(FERMUT_VERSION) python -m tests.mutate_changed '$(subst ','\'',$(BASE))' '$(subst ','\'',$(HEAD))'
 
 # Never in a gate either: an optional step of the adversarial tester.

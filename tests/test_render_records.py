@@ -52,8 +52,7 @@ def test_rdf_answers_driver_without_decision(tmp_path):
     found = {
         str(row[0])
         for row in graph.query(
-            "SELECT ?d WHERE { ?d a <%sDriver> . FILTER NOT EXISTS { ?d <%sshapes> ?s } }"
-            % (ARCH, ARCH)
+            f"SELECT ?d WHERE {{ ?d a <{ARCH}Driver> . FILTER NOT EXISTS {{ ?d <{ARCH}shapes> ?s }} }}"
         )
     }
     _, rows = read_table(FIXTURE, "drivers.csv")

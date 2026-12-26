@@ -8,14 +8,14 @@ knowledge. `CLAUDE.md` points here and adds only Claude Code guidance.
 A skills/agents/docs catalogue for **Claude Code** only ([retired second CLI](docs/modules/ROOT/pages/environment/opencode-retired.adoc)).
 Every artifact is one of six types: Skill (`skills/`), Agent (`agents/`, [template](docs/modules/ROOT/pages/development/agent-template.adoc)),
 Doc (`docs/`), Binding (root `AGENTS.md`, `CLAUDE.md`), Mod (`mods/`, [guide](docs/modules/ROOT/pages/development/mods.adoc)), Quality check (`quality/`);
-placement is in [`governance.md`](docs/modules/ROOT/pages/development/governance.adoc). **A fact belongs to one skill and lives nowhere else.**
+placement is in [`governance.adoc`](docs/modules/ROOT/pages/development/governance.adoc). **A fact belongs to one skill and lives nowhere else.**
 Enforced: `AGENTS.md` canonical, `CLAUDE.md` a thin pointer; strict YAML frontmatter; CLI-agnostic skill bodies;
 one [`VERSION`](VERSION) and one [`bundles.yaml`](bundles.yaml). Installs come only from the `releases` branch
-([`releasing.md`](docs/modules/ROOT/pages/development/releasing.adoc)).
+([`releasing.adoc`](docs/modules/ROOT/pages/development/releasing.adoc)).
 
 ## Method
 
-The method is [`docs/development/README.md`](docs/modules/ROOT/pages/development/index.adoc); this binding mandates it.
+The method is [`development/index.adoc`](docs/modules/ROOT/pages/development/index.adoc); this binding mandates it.
 
 - **Change path.** New skill or agent, rename, boundary move, retirement → an EPIC in `openspec/changes/`
   ([spine](docs/modules/ROOT/pages/development/spine.adoc), [`openspec/`](openspec/)). A tweak that moves no boundary → a direct PR. Unsure: EPIC.
@@ -33,7 +33,7 @@ The method is [`docs/development/README.md`](docs/modules/ROOT/pages/development
 - **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
 - **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/modules/ROOT/pages/development/hooks.adoc)).
 - **Versioning:** [`VERSION`](VERSION) is the one source.
-- **Validate:** `make lint` while editing; `make validate` before every PR (CI too, plus `make validate-spine`).
+- **Validate:** `make lint` while editing; `make validate` before every PR, plus `make validate-spine` when `openspec/` changes (the CI workflow `validate` is off).
 
 ## Working conventions
 

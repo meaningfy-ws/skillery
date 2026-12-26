@@ -131,20 +131,21 @@ denied to every subagent (D-6, INV-1).
 ### Requirement: A spawn names an agent with a model, or passes one
 In the mode `warn`, the spawn rule SHALL let the spawn run and tell the caller when the agent's row asks
 for a model, or no row names the agent, and the spawn passes none, and when a fork's prompt has no line
-`fork-reason:`. In the mode `deny` it SHALL refuse the same spawns. Each warning SHALL end in
+`fork-reason:`. In the mode `deny`, which the inventory ships, it SHALL refuse the same spawns; the loose
+mode of the guard engine turns the refusal into a warning. Each message SHALL end in
 `[role-rule: spawn-model]`.
 
 #### Scenario: A general agent without a model
-- **WHEN** the lead spawns `general-purpose` and passes no model
-- **THEN** the spawn runs and the lead reads that it must pass a model or name a catalogue agent
+- **WHEN** the lead spawns `general-purpose` in a strict repository and passes no model
+- **THEN** the spawn is refused and the lead reads that it must pass a model or name a catalogue agent
 
 #### Scenario: A catalogue agent by name
 - **WHEN** the lead spawns `meaningfy-building:implementer` and passes no model
 - **THEN** the spawn runs without a warning
 
 #### Scenario: A fork without a reason
-- **WHEN** the lead forks itself and the prompt has no `fork-reason:` line
-- **THEN** the fork runs and the lead reads that a fork needs a stated reason
+- **WHEN** the lead forks itself in a strict repository and the prompt has no `fork-reason:` line
+- **THEN** the fork is refused and the lead reads that a fork needs a stated reason
 
 ### Requirement: The spawn mode changes to deny only on audit evidence
 The mode SHALL change to `deny` only with the audit of one delivered EPIC of

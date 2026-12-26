@@ -7,7 +7,7 @@ import csv
 import re
 import subprocess
 import sys
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -207,11 +207,14 @@ def files(folder: Path) -> dict[Path, bytes]:
 def test_record_then_check_passes(tmp_path):
     arch = make(tmp_path, row(), row("DR-2", "Small", status="planned", realised_by="c"))
     fails(arch)
-    before = date.today()
+    before = datetime.now().astimezone().date()
     result = record_reading(arch, "Ana")
     assert (result.stdout, result.stderr, result.returncode) == ("", "", 0)
     head = record(arch).read_text(encoding="utf-8").splitlines()[0]
-    assert head in {f"read-back: Ana · {day.isoformat()}" for day in (before, date.today())}
+    assert head in {
+        f"read-back: Ana · {day.isoformat()}"
+        for day in (before, datetime.now().astimezone().date())
+    }
     passes(arch)
 
 

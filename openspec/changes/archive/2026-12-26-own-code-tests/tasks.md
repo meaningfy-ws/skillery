@@ -53,26 +53,26 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 3. Stage 3: the other rules, and the close
 
-- [ ] 3.1 Apply Ruff's safe fixes · D-2 · D-5 · DEC-1
+- [x] 3.1 Apply Ruff's safe fixes · D-2 · D-5 · DEC-1
   Files: the test files with one of D-5's safe codes (43 at planning), `ruff.toml`
   Steps: `QA` for those codes, by D-5's row "The safe codes".
   Reuses: Ruff's own fixes.
   Keep: INV-1; a fixture import stays (3.2). Done when: no key of a file of this task holds one of
   those codes but those `EV/compare-3.md` names, the files' tests pass and `make check-own-code`
   is green.
-- [ ] 3.2 Remove the naming and redefinition findings · D-2 · D-5 · DEC-1
+- [x] 3.2 Remove the naming and redefinition findings · D-2 · D-5 · DEC-1
   Files: the test files with `F811`, `N812`, `N802`, `E741` or `E731` (18 at planning), `ruff.toml`
   Steps: 1. For each renamed fixture, find its importers with a text search of `tests/` for
   `import .*<old>`. 2. `QA` for those codes, by the rows of D-5 that name them.
   Reuses: `pytest.fixture(name=...)`.
   Keep: INV-1; no test function renamed. Done when: as 3.1, for these codes.
-- [ ] 3.3 Remove the remaining rules, one rule per commit · D-2 · D-5 · D-6 · DEC-1
+- [x] 3.3 Remove the remaining rules, one rule per commit · D-2 · D-5 · D-6 · DEC-1
   Files: the test files with any other code (47 at planning, 78 findings in 14 rules), `ruff.toml`
   Steps: per rule, `QA` by the row of D-5 that names it; a code no row names takes the row
   "Another code".
   Reuses: none.
   Keep: INV-1; RISK-6: no edit beyond the finding. Done when: as 3.1, for these codes.
-- [ ] 3.4 Confirm the list and write the close · D-6 · DEC-1 · DEC-4 · small 0
+- [x] 3.4 Confirm the list and write the close · D-6 · DEC-1 · DEC-4 · small 0
   Files: `ruff.toml`, `CHANGELOG.md`, `EV/close.md`
   Steps: 1. List the keys of `ruff.toml` that name a file under `tests/`; delete a key a task left
   with no code. 2. Write `EV/close.md`: each row of the success measure of `proposal.md` with its

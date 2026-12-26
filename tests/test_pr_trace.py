@@ -3,8 +3,6 @@
 import json
 import subprocess
 
-import pytest
-
 from tests.config_resolver import environment
 from tools import pr_trace
 from tools.pr_trace import missing_traces

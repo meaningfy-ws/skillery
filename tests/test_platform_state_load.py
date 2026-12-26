@@ -1,8 +1,7 @@
 """`load` and its refusals on fake platforms (D-7, DEC-3, DEC-6, INV-2)."""
 
 import pytest
-from platform_fake import FakeGate, commit, connections_table, files_of
-
+from platform_fake import commit, connections_table, fake_gate, files_of
 from platform_state import models, services
 from test_platform_state_capture import WORKFLOW, World
 
@@ -12,7 +11,7 @@ LOAN = "workflows/record-loan.json"
 class Loading(World):
     def load(self, target=None, **options):
         target = target or self.target
-        options.setdefault("gate", FakeGate())
+        options.setdefault("gate", fake_gate())
         options.setdefault("yes_live", target.name)
         return services.load(self.repo, self.tools, target, **options)
 
@@ -261,7 +260,7 @@ def test_a_secret_the_platform_writes_during_a_load_does_not_reach_git(world):
 
 def test_load_stops_before_the_platforms_when_the_gate_cannot_run(world):
     with pytest.raises(models.PlatformError, match="gitleaks"):
-        world.load(gate=FakeGate(models.PlatformError("gitleaks is not installed")))
+        world.load(gate=fake_gate(models.PlatformError("gitleaks is not installed")))
 
     assert world.applied() == []
 

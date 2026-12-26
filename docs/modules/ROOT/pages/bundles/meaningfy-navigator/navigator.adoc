@@ -454,12 +454,13 @@ only applies it. The rules run in this order on every tool call:
 . *Inventory notes* warns when the inventory, or a repository file over it, could not be used.
 . *Denied commands* refuses a subagent's `Bash` command that matches a denied entry. One entry
 holds for every subagent: killing by pattern (`pkill -f`, `killall`). A role's row may add more.
-. *Spawn model* warns when an `Agent` spawn passes no model for an agent that needs one, or a
-fork gives no reason.
+. *Spawn model* refuses an `Agent` spawn that passes no model for an agent that needs one, such as
+`general-purpose`, or a fork whose prompt has no `fork-reason:` line. A catalogue agent needs no model.
 . *Sandbox bypass* warns when a command run with the sandbox off is outside the command families
 of the caller's role.
 
-Only the second refuses; the others warn, as long as the inventory's `modes` say `warn`. Each text ends in `+[role-rule: <id>]+`, so you can tell which
+The second and the third refuse in strict mode and only warn in loose mode; the others warn. The
+inventory's `modes` set this for the last two rules. Each text ends in `+[role-rule: <id>]+`, so you can tell which
 rule spoke.
 
 === A refused kill
