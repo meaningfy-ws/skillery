@@ -30,6 +30,9 @@ itself gave 6,597 passed and 2 failed: `test_committed_html_page_is_fresh` and i
 boxes of `tasks.md`; after `make roadmap`, which this commit holds, both pass. Both runs used their
 own `--basetemp`.
 
+After these values were taken the tester added `tests/test_platform_state_adversarial.py`, 57
+cases that all pass (D-24), so the suite of the pull request's head holds 6,745 tests.
+
 Imports: the other two lines the command prints are no imports: the docstring of the dataclass
 `_Import` in `adapters/appsmith.py` holds the word `import`, and one comparison in
 `adapters/nocodb.py` has a comment that holds the word `from`.
