@@ -11,7 +11,7 @@ D-7 to D-12 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The accept: the owner's answer to the close PR, `accept own-code-architecture` or `reject own-code-architecture: <text>`; the report's section 5 has one criterion open, the owner's reading (OT-1). Then the docs stage, the archive and the close-out.
+The archive: the owner accepted (D-13); no docs owed. Archive the change per spec-stewardship, then the close-out. OT-1 (the owner's reading) is an owner todo; check whether the archive may wait on it.
 
 ## Prompt
-On feature/own-code-architecture: Start on sonnet. Act as the team lead. Run the accept of openspec/changes/own-code-architecture from handover.md.
+On feature/own-code-architecture: Start on sonnet. Act as the team lead. Run the archive of openspec/changes/own-code-architecture from handover.md.
