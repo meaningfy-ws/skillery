@@ -196,7 +196,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 8. Stage 8: `rulebook`
 
-- [ ] 8.1 Test the lines of `rules.py` that will change · D-3 · DEC-3
+- [x] 8.1 Test the lines of `rules.py` that will change · D-3 · DEC-3
   Files: `tests/test_rules_present.py`
   Steps: `PIN` for `rulebook/scripts/rules.py`, for the lines 8.2 and 8.3 will change.
   Reuses: the test files that name `rules.py`.
