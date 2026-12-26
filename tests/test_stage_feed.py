@@ -244,9 +244,10 @@ def test_a_pull_request_that_is_not_merged_costs_one_read(tmp_path):
 
 
 def test_a_told_hand_over_reads_each_file_once(tmp_path):
+    """A merged pull request: tasks.md and the note once at the head and once on the base branch (#1090)."""
     _, fake = run(tmp_path, scenario())
     calls = [tuple(c) for c in fake.calls()]
-    assert len(calls) == len(set(calls)) == 7
+    assert len(calls) == len(set(calls)) == 9
 
 
 def test_a_pull_request_with_two_changes_is_one_stderr_line(tmp_path):

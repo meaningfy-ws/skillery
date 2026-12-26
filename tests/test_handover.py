@@ -116,6 +116,19 @@ def test_delivery_decision_in_the_log_holds(change):
     assert check_handover(change) == ["D-8 is in neither design.md nor evidence/decisions-log.md"]
 
 
+def test_plan_decision_written_as_the_template_heading_holds(change):
+    """#1089: the design template writes `### D-n <title>`; D-1 is not D-10 and prose defines nothing."""
+    design = "# Design\n\n### D-1 One\n\n### D-2: two\n\n### D-10 Ten\n\nSee ### D-3 there.\n"
+    (change / "design.md").write_text(design, encoding="utf-8")
+    write(change, good_note(decided="D-1, D-2, D-10"))
+    assert check_handover(change) == []
+    (change / "design.md").write_text(design.replace("### D-1 One", ""), encoding="utf-8")
+    write(change, good_note(decided="D-2, D-3"))
+    assert check_handover(change) == [
+        f"{d} is in neither design.md nor evidence/decisions-log.md" for d in ("D-1", "D-3")
+    ]
+
+
 def test_headings_order_matters(change):
     t = good_note()
     swapped = (

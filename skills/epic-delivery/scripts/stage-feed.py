@@ -65,10 +65,10 @@ def feed(prompt: str, repo: str, handover) -> str:
     pr = pr_number(prompt, repo)
     if pr is None:
         return ""
-    head, state = handover.pr_head(pr, repo)
-    if state != "MERGED":
+    view = handover.pr_view(pr, repo)
+    if view.state != "MERGED":
         return ""
-    found, problems = handover.check_pr(pr, repo, head)
+    found, problems = handover.check_pr(pr, repo, view)
     return (
         render(found.change, pr, found.note, problems, handover.section) if found.is_stage else ""
     )
