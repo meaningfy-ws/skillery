@@ -29,12 +29,12 @@ change's folder. Each stage ends with `make validate`.
 
 ## 2. Stage 2: the page and the reading
 
-- [ ] 2.1 Write the two views and show the table · D-5 · DEC-3 · small 40
+- [x] 2.1 Write the two views and show the table · D-5 · DEC-3 · small 40
   Files: `architecture/modules/architecture/pages/index.adoc`
   Steps: 1. replace the sentence of section 5 with the context diagram and one sentence; 2. the same for section 6 with the container diagram; 3. replace the sentence of section 7 with one sentence and the include of `components.csv`.
   Reuses: the `[mermaid]` block form of `architecture/modules/architecture/pages/catalogue-map.adoc`.
   Keep: sections 8 and 9, and the "Open questions" line of section 10; no element that is not a row. Done when: `make build-docs` passes and only section 8 says "not written yet".
-- [ ] 2.2 Add the changelog line and the scenario traces · DEC-4 · small 3
+- [x] 2.2 Add the changelog line and the scenario traces · DEC-4 · small 3
   Files: `CHANGELOG.md`, `tests/features/own-code-architecture.feature`
   Steps: 1. add one line under `Unreleased`, `Added`; 2. check each `Proved by` header against the test ids of 1.2 and 1.4.
   Reuses: the feature file written at planning.
