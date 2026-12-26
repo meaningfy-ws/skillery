@@ -2,62 +2,66 @@
 
 run 1, 2026-12-25, 8.5/10, fail
 run 1, 2026-12-25, gap check of 8.5/10: 10 of 10 gaps closed, pass
+run 1, 2026-12-26, 8.2/10, fail
+run 1, 2026-12-26, gap check of 8.2/10: 8 of 8 gaps closed, pass
 
-Run 1 by the named agent `gate-runner`, as LARGE asks; the gap check inline, by the planner. The
-PLAN was attacked by the named agent `plan-attacker` before run 1.
+The two lines of 2026-12-25 score the held PLAN, which commit 3155e8be keeps; its tables are in
+this file's history. The lines of 2026-12-26 score the PLAN derived again after the re-shape, at
+MEDIUM. Run 1 by the named agent `gate-runner` and the attack by the named agent `plan-attacker`,
+each an independent subagent, as the coordinator's task asks at any appetite; the gap check
+inline, by the planner, on the listed gaps only. Neither subagent ran a command. The scenarios
+got no sign-off (rule R-0033).
 
-## Run 1
+## Run 1, 2026-12-26
 
 | Criterion | Weight | Score |
 |---|---|---|
-| Actionability | 0.25 | 7.5 |
-| Specificity | 0.20 | 8.5 |
-| Consistency | 0.15 | 9 |
+| Actionability | 0.25 | 8.0 |
+| Specificity | 0.20 | 8.0 |
+| Consistency | 0.15 | 7.0 |
 | Structure | 0.15 | 9.5 |
-| Disambiguation | 0.15 | 8 |
+| Disambiguation | 0.15 | 7.5 |
 | Reference clarity | 0.10 | 9.5 |
 
-Items 2, 3, 4, 6, 8, 9, 11, 12, 13 and 14 hold. Gaps:
+Items 2, 6, 8, 11, 12, 13 and 14 hold. Gaps:
 
-1. Items 1 and 5: D-2 step 1 named no command, and the lists hide the findings it asks for; a task with two test files had no rule.
-2. Item 10, invariants clause: INV-3's update path had a test only for scripts that build an argument parser; 21 scripts read `sys.argv` themselves.
-3. Items 1 and 5: task 25.2 pointed `--scripts-dir` at a folder of the wrong layout, and named no command, repository or stop.
-4. Items 1 and 7: a Clean task's "Done when" did not ask that the findings are gone.
-5. Item 10: the first scenario named no test and was not `@manual`.
-6. Item 10: the accepted scenario "`make validate` passes on a fresh scaffold" was dropped.
-7. Item 1: RISK-4's check against a script's lowest Python was an instruction with no step.
-8. Item 1: `prepare_model.py` and `config_resolver.py`, both copied, had no changelog task.
-9. Item 1: task 1.1 was to give A-4's verdict, which task 1.2 measures; 1.2 had no stop rule.
-10. Item 7: two passages read twice (the stub's exemption in D-6; "there" in task 16.3).
+1. A-2's falsifier was "the guard prints a finding for `ruff.toml`"; a passing guard prints one too (`lifted by D-n`).
+2. D-6, the Context, INV-4 and the baseline said 19 implementations; D-6's table has 18 cells.
+3. INV-4's create path named no test and was written as "not guarded".
+4. The present-test file was named by script; `models.py` exists in both packages.
+5. D-5 said a code stays only by a "stays" cell; tasks 2.3 and 8.3, RISK-7 and an error-matrix row let a structure code stay with no rule for when.
+6. No row of D-4 checked "no key added" or "no `noqa`, `type: ignore` or `Any` added".
+7. The scenario of INV-2 is read by the lead and was not `@manual`.
+8. One sentence of D-2 read twice.
 
-## Gap check
+## Gap check, 2026-12-26
 
-1. Closed: D-2 step 1 gives the Ruff and mypy commands that lift the lists, both tried on `decide_action.py` (3 findings, 4 errors, as in the baseline); step 2 says one run per test file; A-1's falsifier covers the commands.
-2. Closed: D-2 step 3 gives every script a command-line test, for a parser and for `sys.argv`; INV-3's row names it.
-3. Closed: task 25.2 gives the staged layout, the full command, and that the owner ends the run at the merge step. The scratch repository and the headless command are the owner's, asked in the closing round.
-4. Closed: the Clean form's "Done when" asks that the two finding commands report nothing in the task's scope but held findings.
-5. Closed: the scenario is `@manual`, run in task 2.2 and in the owner's demo.
-6. Closed: a `@manual` scenario and task 17.5 validate a fresh scaffold.
-7. Closed: D-3 step 5 starts the script at its lowest Python; tried on `check_stack.py` at 3.8.
-8. Closed: task 6.4, and the "Done when" of 14.8 covers every copied file.
-9. Closed: A-4's verdict is task 1.2's, with the stop.
-10. Closed: both passages rewritten; 16.3 names the file and the command.
+1. Closed: A-2 is falsified when the guard exits other than 0 or its `ruff.toml` line does not end in `lifted by D-2`.
+2. Closed: 18 pairs of port and implementation in D-6, the Context, INV-4, the feature file and the baseline; a class of two ports has one test class per port.
+3. Closed: INV-4 covers the 18 named pairs; its create path is `none`, a new implementation being outside the EPIC (D-6, "Not").
+4. Closed: D-3 names the file, `tests/test_<package>_<module>_present.py` in a package, one per cleaned file; `PIN` and the scenario point to D-3.
+5. Closed: D-5 gives three routes and no other (a "stays" cell; a line no test or mutant reaches; RISK-7's cut, decided by the lead between stages); tasks 2.3 and 8.3, RISK-7 and the error-matrix row cite them.
+6. Closed: D-4's row "List and silencers", with both commands.
+7. Closed: the scenario is `@manual`, shown by the lead's reading.
+8. Closed: the sentence is rewritten.
 
-## The attack, before run 1
+## The attack, 2026-12-26, before run 1
 
-Twelve counterexamples, each folded into the PLAN:
+Eleven counterexamples, each folded into the PLAN:
 
 | Counterexample | Became |
 |---|---|
-| The unattended demo runs the installed release, not the cleaned scripts | task 25.2 stages the closing commit and records the paths that ran |
-| A changed scaffold check makes the setup manifest stale | the Delist form runs `make bundles`; an error-matrix row |
-| A class marked as an expected failure fails on its passing tests, and passes on a forgotten fixture | D-6: one test, `raises=AssertionError` |
-| `_Tool` cannot be built and `_NoScanner` never refuses | D-6: `_Tool` is out; a stub skips the test of a promise it cannot keep |
-| `check_stack.py` promises Python 3.8 | D-3 steps 3 and 5; task 1.1 records each lowest version |
-| "No survivor" contradicts the waiver, and the fallback pin had no second check | the Clean form and the error matrix's second row |
-| DEC-3 says the pins are merged before the cleaning | D-7: a pins pull request, then a cleaning one |
-| INV-3 dropped the command line | INV-3 and D-2 step 3 |
-| The adapters have a check against real platforms | task 13.9 reuses `make platform-roundtrip` |
-| No test runs the example steps; `changed.py` is tested elsewhere | tasks 16.3, 16.4 and 16.5 |
-| The type list names modules, not lines | D-2 step 1 and D-4 |
-| A held finding made a fourth file of some Clean tasks | the Delist task writes the held findings into `EV/pinning.md` |
+| The gate's probe test needs a listed file with `PLR2004`; the EPIC removes them all | DEC-7, D-10, task 13.2 |
+| D-4's "no skip added" contradicts the skips of D-6's stubs | the Tests row counts the contract files apart |
+| The success measure said 0 keys while codes stay | the measure names the files of `evidence/close.md`; D-5's closing rule |
+| A subcommand's help text can change unseen | D-4's Help text row covers each subcommand |
+| A-2's trial did not run the guard itself | A-2 names the guard's own command |
+| The comparison with the installed release came once, at the end | D-9 runs at the end of stages 10, 12 and 13, from a non-red base; RISK-1 narrowed |
+| `I001` in the scripts comes from the `tomllib` fallback | D-5's row, task 1.4 |
+| The Imports command dropped the file headers | D-4's command keeps them |
+| Several tasks named no test file for their script | tasks 7.1, 10.1, 11.1, 12.1 and 13.1 name it |
+| Coverage sees no line of a script that tests start as a process | tried on `stop-gate.py` (0 of 161 lines); D-3: the mutation run takes its place |
+| The base moves when `develop` is merged in | `<base>` is `git merge-base origin/develop HEAD` |
+
+Found sound by the attacker: the guard accepts D-2's line where it stands; the setup manifest is
+generated; D-6's classes exist and can be imported; D-9's options exist.

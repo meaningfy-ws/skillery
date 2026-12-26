@@ -1,5 +1,106 @@
 # Baseline: own-code-shipped-scripts
 
+## The baseline of the PLAN, 2026-12-26, at f933a866 (the merge of `develop`)
+
+This section is the baseline. The section of 2026-12-25 below is kept for comparison only: it was
+taken before the gate existed, and its type figures used other settings.
+
+Method:
+
+- Scope: `git ls-files 'skills/**/*.py'`, 70 files, 16,698 lines after the gate's reformatting, in
+  14 skills.
+- The list: the keys of `[lint.per-file-ignores]` in the root `ruff.toml` that start with `skills/`.
+- The findings: Ruff 0.17.5, `ruff check skills --config ruff.toml --config
+  'lint.per-file-ignores = {"**/config_resolver.py" = ["TID251"]}'`, which lifts the debt keys and
+  keeps the template's one lasting line.
+- Types, for DEC-1 only: mypy 1.20.2 with the root `mypy.ini`, one run per single script from its
+  folder and one per package (`portfolio`, `platform_state`, `linkml_neo4j`), 50 runs. A script that
+  imports its neighbour is counted in both runs, so the sum is an upper bound.
+
+| Measure | Figure |
+|---|---|
+| Files with a key | 60 of 70; 10 have none |
+| Findings the keys hide | 596, of which 79 have an automatic fix |
+| By rule | `PLR2004` 399, `UP045` 32, `TID251` 20, `C901` 20, `N818` 19, `E731` 16, `RUF100` 12, `PLR0913` 9, `B023` 8, `BLE001` 7, `PLR0912` 7, `B905` 7, `I001` 6, `B904` 5, `PLR0915` 5, `N803` 5, `UP035` 4, `DTZ011` 4, `E741` 2, `N802` 2, `N806` 2, `SIM115` 2, `SIM105` 1, `SIM108` 1, `SIM905` 1 |
+| By skill | `project-setup` 147, `session-retrospective` 103, `rulebook` 84, `meaningfy-git-workflow` 66, `platform-realisation` 58, `epic-delivery` 38, `formal-reasoning` 33, `epic-portfolio-review` 17, `stack-operations` 14, `product-discovery` 13, `test-suite-care` 12, `development-style` 5, `linkml-engineering` 3, `service-reliability` 3 |
+| Structure findings (`C901`, `PLR0912`, `PLR0913`, `PLR0915`) | 41 in 16 files |
+| Files whose key holds `PLR2004` alone | 15 |
+| Files with a code that stays (D-5) | `TID251` 12, `BLE001` 7, both 2, `N802` 1: 18 files; `N818` is in 16 keys and stays where the name is printed |
+| Type check of `skills/` in the gate | none: `mypy.ini` has `files = tools`, and `test_type_settings_are_the_planned_ones` fails on any other section |
+| Strict type errors, were `skills/` checked | 3 when run as one command, which stops on duplicate module names; 1,793 over the 50 runs (upper bound), in 60 files; `no-untyped-call` 709, `no-untyped-def` 527, `type-arg` 199 |
+| Ports and implementations | 7 ports, 18 pairs of port and implementation (`design.md` D-6), found again by search on this commit |
+| Open pull requests that change a Python file under `skills/` | none (`gh pr list`, 2026-12-26) |
+| Tools installed and pinned in `requirements-quality.txt` | `ruff==0.17.5`, `coverage==7.17.3`, `pytest-cov==7.1.0`, `fermut==0.10.0` |
+
+The keys, with the file's lines and the number of test files that name it (a search for the file's
+name in `tests/`); every listed file is named by at least one:
+
+| File under `skills/` | Lines | Codes | Tests |
+|---|---|---|---|
+| `development-style/scripts/progress.py` | 196 | I001, PLR2004 | 4 |
+| `epic-delivery/scripts/check-handover.py` | 322 | N818, PLR2004 | 3 |
+| `epic-delivery/scripts/lead-automation.py` | 195 | PLR2004, TID251 | 2 |
+| `epic-delivery/scripts/lead-precheck.py` | 662 | BLE001, C901, N818, PLR0913, PLR2004, TID251 | 3 |
+| `epic-delivery/scripts/stage-feed.py` | 135 | BLE001, PLR2004, TID251 | 2 |
+| `epic-delivery/scripts/stop-gate.py` | 274 | BLE001, PLR2004, SIM105 | 1 |
+| `epic-portfolio-review/scripts/portfolio/adapters/git.py` | 104 | PLR2004, TID251 | 75 |
+| `epic-portfolio-review/scripts/portfolio/adapters/roadmap.py` | 40 | BLE001, PLR2004 | 26 |
+| `epic-portfolio-review/scripts/portfolio/adapters/spine.py` | 116 | PLR2004 | 10 |
+| `epic-portfolio-review/scripts/portfolio/models.py` | 83 | N818 | 37 |
+| `epic-portfolio-review/scripts/portfolio/services/references.py` | 119 | E741 | 44 |
+| `epic-portfolio-review/scripts/portfolio/services/status.py` | 121 | PLR2004 | 57 |
+| `epic-portfolio-review/scripts/portfolio/services/tickets.py` | 34 | PLR2004 | 3 |
+| `epic-portfolio-review/scripts/portfolio_facts.py` | 40 | RUF100 | 2 |
+| `formal-reasoning/scripts/check_env.py` | 69 | PLR2004 | 1 |
+| `formal-reasoning/scripts/run_rules.py` | 417 | B023, C901, I001, N818, PLR2004 | 1 |
+| `linkml-engineering/scripts/linkml_neo4j/gen_neo4j_constraints.py` | 218 | PLR2004 | 3 |
+| `meaningfy-git-workflow/scripts/branch_state.py` | 218 | UP035, UP045 | 5 |
+| `meaningfy-git-workflow/scripts/census.py` | 255 | B023, PLR2004, RUF100, UP035 | 3 |
+| `meaningfy-git-workflow/scripts/closeout.py` | 309 | B023, C901, PLR0912, PLR0913, PLR2004, RUF100, UP035, UP045 | 2 |
+| `meaningfy-git-workflow/scripts/worktree_claim.py` | 566 | B904, PLR0913, PLR2004, TID251, UP035, UP045 | 7 |
+| `platform-realisation/scripts/platform_state/adapters/appsmith.py` | 456 | PLR0913, PLR2004, TID251 | 11 |
+| `platform-realisation/scripts/platform_state/adapters/n8n.py` | 443 | PLR2004, TID251 | 10 |
+| `platform-realisation/scripts/platform_state/adapters/nocodb.py` | 770 | C901, PLR2004, TID251 | 13 |
+| `platform-realisation/scripts/platform_state/cli.py` | 203 | BLE001, I001, PLR2004 | 38 |
+| `platform-realisation/scripts/platform_state/demo.py` | 54 | PLR2004 | 23 |
+| `platform-realisation/scripts/platform_state/models.py` | 173 | N818, PLR2004 | 37 |
+| `platform-realisation/scripts/platform_state/secrets.py` | 246 | I001, PLR2004, TID251 | 2 |
+| `platform-realisation/scripts/platform_state/services.py` | 369 | I001, PLR0913, PLR2004, SIM108 | 15 |
+| `product-discovery/assets/template/scripts/prepare_model.py` | 278 | I001, N818, PLR2004, SIM905 | 2 |
+| `product-discovery/scripts/check_draft_trace.py` | 171 | C901, N818, PLR2004 | 1 |
+| `project-setup/assets/settings/config_resolver.py` | 59 | N802 | 1 |
+| `project-setup/assets/templates/docs/stage_use_cases.py` | 89 | PLR2004 | 2 |
+| `project-setup/assets/templates/quality/artefact_checks.py` | 63 | PLR2004 | 1 |
+| `project-setup/assets/templates/quality/check_contracts.py` | 102 | PLR2004 | 3 |
+| `project-setup/assets/templates/quality/check_fit.py` | 119 | PLR2004, TID251 | 3 |
+| `project-setup/assets/templates/quality/check_page.py` | 136 | DTZ011, PLR2004 | 2 |
+| `project-setup/assets/templates/quality/check_port_contracts.py` | 328 | PLR2004 | 2 |
+| `project-setup/assets/templates/quality/check_profile.py` | 194 | N818, PLR2004 | 4 |
+| `project-setup/assets/templates/quality/check_records.py` | 304 | B023, C901, PLR2004 | 6 |
+| `project-setup/assets/templates/quality/check_setup.py` | 343 | C901, N818, PLR2004 | 2 |
+| `project-setup/assets/templates/quality/check_style.py` | 230 | B905, N818, PLR2004 | 3 |
+| `project-setup/assets/templates/quality/check_test_integrity.py` | 892 | B905, C901, N818, PLR2004 | 3 |
+| `project-setup/assets/templates/quality/derive_importlinter.py` | 309 | N818, PLR2004 | 3 |
+| `project-setup/assets/templates/quality/external_sources.py` | 152 | PLR2004, RUF100 | 2 |
+| `project-setup/assets/templates/quality/flip_records.py` | 149 | B905, N818, PLR2004 | 5 |
+| `project-setup/assets/templates/quality/project_specs.py` | 343 | PLR2004 | 5 |
+| `project-setup/assets/templates/quality/render_records.py` | 95 | PLR2004 | 4 |
+| `project-setup/assets/templates/test-queue/test_lanes.py` | 89 | PLR2004 | 1 |
+| `project-setup/assets/templates/tests/changed.py` | 120 | PLR2004 | 36 |
+| `project-setup/assets/templates/tests/mutate_changed.py` | 136 | PLR2004 | 2 |
+| `rulebook/scripts/rules.py` | 1,559 | B904, C901, DTZ011, E731, N818, PLR0912, PLR0915, PLR2004, TID251 | 28 |
+| `service-reliability/scripts/decide_action.py` | 65 | BLE001, C901, PLR2004 | 1 |
+| `session-retrospective/scripts/agent_audit.py` | 466 | B905, C901, E731, PLR2004 | 1 |
+| `session-retrospective/scripts/epic_report.py` | 666 | B023, C901, E731, E741, N803, N806, PLR0912, PLR0913, PLR0915, PLR2004, RUF100 | 1 |
+| `session-retrospective/scripts/session_digest.py` | 610 | C901, PLR0912, PLR0913, PLR0915, PLR2004, TID251 | 1 |
+| `stack-operations/scripts/check_stack.py` | 194 | BLE001, PLR2004 | 2 |
+| `test-suite-care/scripts/overlap.py` | 164 | N818, PLR2004 | 1 |
+| `test-suite-care/scripts/phase_times.py` | 88 | SIM115 | 1 |
+| `test-suite-care/scripts/refresh_map.py` | 125 | N818, PLR2004 | 1 |
+
+Not measured again: the mutation trial of 2026-12-25 below (`fermut` 0.10.0 is still the pin), and
+each script's lowest Python, which task 1.1 records.
+
 ## The planner's measurement, 2026-12-25, at 3408cc60
 
 Taken before `own-code-gate` is delivered, so before its reformatting and its lists. Task 1.1
