@@ -1,0 +1,17 @@
+# Hand-over: own-code-shipped-scripts, after stage 1
+
+## Done
+Stage 1 (tasks 1.1 to 1.5), PR #1118 (merged by the merge command after this note).
+Merged PRs of this EPIC: none before it. Gate: make validate PASS on 63103d7.
+
+## Decided since the PLAN
+D-11, D-12, D-13 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1119.
+
+## Open
+none
+
+## Next
+Stage 2, task 2.1 (`session-retrospective`). Read first: tasks.md preamble and §2, design.md D-2, D-3 (with D-11), D-4, D-5, evidence/compare-1.md.
+
+## Prompt
+On feature/own-code-shipped-scripts: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/own-code-shipped-scripts from handover.md.
