@@ -16,6 +16,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.config_resolver import environment
+
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
 SCRIPT = SCRIPTS / "worktree_claim.py"
@@ -25,7 +27,7 @@ import worktree_claim as wc  # noqa: E402
 
 
 def run(wt: Path, *args: str, pid: int | None = None, env_extra: dict | None = None):
-    env = {**os.environ}
+    env = {**environment()}
     env.pop("ORCA_HOOK_AGENT_PID", None)
     if pid is not None:
         env["WORKTREE_CLAIM_PID"] = str(pid)
@@ -254,7 +256,7 @@ def test_two_processes_take_at_once_exactly_one_wins(wt, live_pids):
                 "--holder",
                 f"h{i}",
             ],
-            env={**os.environ, "WORKTREE_CLAIM_PID": str(pid)},
+            env={**environment(), "WORKTREE_CLAIM_PID": str(pid)},
             stdout=subprocess.PIPE,
             stderr=subprocess.PIPE,
             text=True,
@@ -274,7 +276,7 @@ proc_only = pytest.mark.skipif(not Path("/proc/self/environ").exists(), reason="
 def session_run(wt: Path, *args: str, pid: int, session: str):
     """The CLI as an agent session calls it: its pid of this turn and the session id that stays. The Orca
     id is the same for all: a `claude` started from a session's shell inherits it."""
-    env = {k: v for k, v in os.environ.items() if k != "WORKTREE_CLAIM_PID"}
+    env = {k: v for k, v in environment().items() if k != "WORKTREE_CLAIM_PID"}
     env.update(
         {
             "ORCA_HOOK_AGENT_PID": str(pid),

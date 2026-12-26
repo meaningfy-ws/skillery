@@ -6,12 +6,13 @@ a subprocess with a recording fake `gh` alone on PATH; INV-3 (reads only) and IN
 """
 
 import json
-import os
 import subprocess
 import sys
 from pathlib import Path
 
 import gh_fake
+
+from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "skills/epic-delivery/scripts/stage-feed.py"
@@ -308,7 +309,7 @@ def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
     data = json.dumps({"prompt": event()}, ensure_ascii=False).encode("utf-8")
     env = {
         "PATH": str(tmp_path),
-        "SYSTEMROOT": os.environ.get("SYSTEMROOT", ""),
+        "SYSTEMROOT": environment().get("SYSTEMROOT", ""),
     }  # no gh: the event shows as its failure
     done = subprocess.run(
         [sys.executable, "-I", str(SCRIPT), "--repo", SLUG],

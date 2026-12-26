@@ -1,12 +1,13 @@
 """The portfolio facts adapters read the replayed fixture (epic-portfolio-review D-2, D-4, D-7, D-11)."""
 
-import os
 import shutil
 import subprocess
 import sys
 from pathlib import Path
 
 import pytest
+
+from tests.config_resolver import environment
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 sys.path.insert(0, str(Path(__file__).parent))
@@ -134,7 +135,7 @@ def test_shaped_and_last_touch_follow_the_history(repo):
 
 def test_shaped_survives_a_git_mv(tmp_path):
     def run(*args, date="2026-01-02T10:00:00+00:00"):
-        env = {**os.environ, "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
+        env = {**environment(), "GIT_AUTHOR_DATE": date, "GIT_COMMITTER_DATE": date}
         return subprocess.run(
             ["git", "-C", str(tmp_path), "-c", "user.name=t", "-c", "user.email=t@invalid", *args],
             check=True,

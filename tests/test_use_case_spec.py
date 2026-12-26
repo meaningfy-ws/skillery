@@ -4,7 +4,6 @@ Design D-7, D-8. Each test works on a copy of the fixture project and asserts on
 OpenSpec's exit code alone.
 """
 
-import os
 import shutil
 import subprocess
 import sys
@@ -12,6 +11,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
 from tests.test_use_case_form import (
     FIXTURE,
     ROW_FILE as USE_CASE,
@@ -31,11 +31,11 @@ pytestmark = pytest.mark.skipif(shutil.which("npx") is None, reason="npx is abse
 
 
 def openspec(root: Path, *args: str) -> subprocess.CompletedProcess:
-    environment = {**os.environ, "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
+    env = {**environment(), "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
     return subprocess.run(
         ["npx", "--yes", OPENSPEC, *args],
         cwd=root,
-        env=environment,
+        env=env,
         capture_output=True,
         text=True,
         check=False,

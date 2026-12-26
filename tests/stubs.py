@@ -18,6 +18,8 @@ import tempfile
 import zipfile
 from pathlib import Path
 
+from tests.config_resolver import environment
+
 WINDOWS = os.name == "nt"
 
 
@@ -71,7 +73,7 @@ def install(bin_dir: Path, name: str, source: str) -> Path:
 def path_with(*dirs, inherit: bool = True) -> str:
     """A PATH of `dirs`, then on Windows Git's own tools, then the inherited PATH."""
     parts = [*map(str, dirs), *(UNIX_BIN if WINDOWS or not inherit else [])]
-    return os.pathsep.join([*parts, os.environ["PATH"]] if inherit else parts)
+    return os.pathsep.join([*parts, environment()["PATH"]] if inherit else parts)
 
 
 def system_path() -> str:
@@ -121,7 +123,7 @@ def link_folder(link: Path, target: Path) -> None:
 
 def env(bin_dir: Path, **extra: str) -> dict[str, str]:
     """The test's environment with the stubs of `bin_dir` first on PATH."""
-    return {**os.environ, "PATH": path_with(bin_dir), **extra}
+    return {**environment(), "PATH": path_with(bin_dir), **extra}
 
 
 def bare_env(**extra: str) -> dict[str, str]:

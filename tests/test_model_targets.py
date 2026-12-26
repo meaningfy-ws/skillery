@@ -13,6 +13,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 SCAFFOLD = ROOT / "skills/project-setup/scripts/scaffold.sh"
 SCHEMA = "architecture/model/schema.yaml"
@@ -84,7 +86,7 @@ def generated(project) -> Path:
 
 
 def _make(repo: Path, target: str) -> subprocess.CompletedProcess:
-    env = {**os.environ, "PATH": f"{repo.parent / 'bin'}{os.pathsep}{os.environ['PATH']}"}
+    env = {**environment(), "PATH": f"{repo.parent / 'bin'}{os.pathsep}{environment()['PATH']}"}
     return subprocess.run(
         ["make", "--no-print-directory", target], cwd=repo, env=env, capture_output=True, text=True
     )

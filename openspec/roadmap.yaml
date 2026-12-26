@@ -151,9 +151,8 @@ initiatives:
         summary: "`tools/` leaves the gate's Ruff list and a new type list, area by area, behaviour unchanged (issue 691, first half); the type check of `tools/` is built here (`own-code-gate` DEC-2); `lint.py` split into its checks."
         starts_after: [own-code-gate]
       - id: own-code-shipped-scripts
-        summary: "The scripts that run in other repositories refactored with behaviour pinned first, load-bearing ones last, contracts on their ports (issue 691, second half). Not shaped."
-        starts_after: [own-code-repository-tools]
-        appetite: LARGE
+        summary: "The Python scripts under `skills/` leave the gate's Ruff list with their changed lines tested first and behaviour unchanged, the unattended ones last; a contract suite on each port of the two packages (issue 691, second half). No type check of `skills/`."
+        starts_after: [own-code-gate]
       - id: own-code-tests
         summary: "The existing test files leave the Ruff list of `own-code-gate`, by rule family, with no test deleted, skipped or weakened; split off `own-code-repository-tools` on 2026-12-25."
         starts_after: [own-code-gate]

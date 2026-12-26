@@ -1,11 +1,11 @@
 """INV-5: a PR touching a change folder names it in its body (design.md D-9)."""
 
 import json
-import os
 import subprocess
 
 import pytest
 
+from tests.config_resolver import environment
 from tools import pr_trace
 from tools.pr_trace import missing_traces
 
@@ -51,7 +51,7 @@ def _git(repo, *args):
         "GIT_AUTHOR_EMAIL": "t@x",
         "GIT_COMMITTER_NAME": "t",
         "GIT_COMMITTER_EMAIL": "t@x",
-        "PATH": os.environ["PATH"],
+        "PATH": environment()["PATH"],
         "HOME": str(repo),
     }
     return subprocess.run(

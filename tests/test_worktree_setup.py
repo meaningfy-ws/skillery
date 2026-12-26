@@ -11,6 +11,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
+
 SCRIPT = (
     Path(__file__).resolve().parent.parent
     / "skills"
@@ -25,7 +27,7 @@ DRIVER = "skills/meaningfy-git-workflow/scripts/roadmap-merge-driver.sh"
 
 
 def env() -> dict:
-    return {**os.environ, "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
+    return {**environment(), "GIT_CONFIG_GLOBAL": "/dev/null", "GIT_CONFIG_SYSTEM": "/dev/null"}
 
 
 def git(repo: Path, *args: str) -> str:
