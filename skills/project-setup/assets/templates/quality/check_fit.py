@@ -26,6 +26,8 @@ PAGES = MODULE + "pages/"
 MODEL = "architecture/model/"
 PASSES = (TABLES + "use-cases.csv", "architecture/use-cases/", MODEL + "generated/")
 KINDS = ("architecture", "modelling", "development", "general")
+DEVELOPMENT = "development"  # the one kind this check holds to its paths
+FOLDER_SEPARATOR = "/"
 BRANCH = re.compile(r"feature/([a-z0-9-]+?)(-t\d+-\d+)?")
 SIZE = re.compile(r"\b(TINY|SMALL|MEDIUM|VERY LARGE|LARGE|HUGE)\b")
 
@@ -59,7 +61,7 @@ def failure(path: str, proposal: str) -> str | None:
         return None
     # a records table or a page is never a ride-along
     in_records = path.startswith(PAGES) or (
-        path.startswith(TABLES) and "/" not in path.removeprefix(TABLES)
+        path.startswith(TABLES) and FOLDER_SEPARATOR not in path.removeprefix(TABLES)
     )
     if not in_records and ride_along(path, proposal):
         return None
@@ -96,7 +98,7 @@ def run(base: str, change: str | None) -> int:
     if kind not in KINDS:
         print(f"{PREFIX}: {change}: no known kind in proposal.md", file=sys.stderr)
         return 2
-    if kind != "development":
+    if kind != DEVELOPMENT:
         return 0
     failed = 0
     for name in changed_paths(top, base):

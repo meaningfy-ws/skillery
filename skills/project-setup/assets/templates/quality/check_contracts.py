@@ -19,6 +19,7 @@ DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 GUARDED_KEYS = ("ignore_imports", "exhaustive_ignores")
 SECTION = re.compile(r"\[([^\]]+)\]")
 KEY = re.compile(r"([A-Za-z_][\w.-]*)\s*[=:](.*)")
+SECOND_LINE = 2  # the first line number that has a line above it
 
 
 def is_comment(line):
@@ -77,7 +78,7 @@ def problems(path, lines):
         ]
     )
     for number, _key, value in entries:
-        above = lines[number - 2] if number >= 2 else ""
+        above = lines[number - 2] if number >= SECOND_LINE else ""
         if not (is_comment(above) and DECISION.search(above)):
             found.append(f"{path}:{number}: {value}: no decision comment on the line above")
     return found
