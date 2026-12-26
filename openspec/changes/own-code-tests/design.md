@@ -2,7 +2,7 @@
 
 ## Records touched
 
-No living spec. Read: `own-code-gate` DEC-3, DEC-4 and its D-1 to D-4 (`openspec/changes/own-code-gate/`); rules P-0009
+No living spec. Read: `own-code-gate` DEC-3, DEC-4 and its D-1 to D-4 (`openspec/changes/archive/2026-12-26-own-code-gate/`); rules P-0009
 (merge policy), P-0020. The measurements and the trial are in `inputs/qa.md`.
 
 ## Context
