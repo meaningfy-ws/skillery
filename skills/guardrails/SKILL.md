@@ -123,7 +123,7 @@ already exists; this skill is the map.
   section (checked by the catalogue's own lint), and the coordinator's own judgement. The
   `no-poll-loops` (`hooks.yaml`) denies a sleep loop or tail wait, and `no-shell-edits` a file written or
   undone by Bash. No hook blocks a spawn,
-  except navigator's spawn rule (`hooks.yaml` `navigator-strict-spawn`). The keys named here live
+  except navigator's spawn rules (`hooks.yaml` `navigator-strict-spawn`, `navigator-role-spawn-model`). The keys named here live
   in `assets/session-thresholds.json`.
 
 ### 6. Session hygiene — keeping the context small and the cache warm

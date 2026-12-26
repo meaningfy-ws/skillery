@@ -540,7 +540,7 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.equal(modelAboveCaller(bare, undefined, 'claude-sonnet-4-5'), null)
   assert.equal(modelAboveCaller(bare, 'claude-sonnet-4-5', 'claude-sonnet-4-5'), null)
   const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
-  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn without a model/.test(d.deny), JSON.stringify(d))
+  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn a catalogue agent by name, without a model/.test(d.deny), JSON.stringify(d))
 })
 
 test('s3 unused skill: a load with another load after it and no tool call; plugin prefix dropped', () => {

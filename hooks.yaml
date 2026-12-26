@@ -307,7 +307,7 @@ hooks:
     provenance: { skill: epic-delivery }
     bindings: [{ mechanism: mod, phase: quality, trigger: prompt.compose }]
   - id: navigator-role-spawn-model
-    intent: "In every session with a repository, held by the lead and every subagent, warn (mode warn in the role inventory) when a spawn names an agent whose role asks for a model, or no listed agent, and passes none, or a fork has no fork-reason line; the warning ends in [role-rule: spawn-model]"
+    intent: "In every session with a repository, held by the lead and every subagent, deny (mode deny in the role inventory) a spawn that names an agent whose role asks for a model, or no listed agent, and passes none, or a fork with no fork-reason line; loose mode turns the deny into a warning; the message ends in [role-rule: spawn-model]"
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: agent.spawn }]
   - id: navigator-role-sandbox-bypass
