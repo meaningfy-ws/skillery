@@ -73,11 +73,13 @@ template plus the test data folders left out and the list below. The target runs
 . `ruff check tools skills tests`.
 . `ruff format --check tools skills tests`; on failure it prints `unformatted files: run make format`.
 `make format` reformats the same paths.
+. `mypy`, the type check of `tools/` with the strict settings of the root `mypy.ini`; `mypy <file>`
+runs it on one file.
 . `check_test_integrity.py --settings origin/develop`, which compares only `ruff.toml` and
 `mypy.ini` with the merge base.
 
-`make install` installs Ruff into `.venv`, at the version `requirements-quality.txt` pins. CI runs
-the target as an advisory step.
+`make install` installs Ruff and mypy into `.venv`, at the versions `requirements-quality.txt` pins.
+CI runs the target as an advisory step.
 
 === How a file leaves the list
 
@@ -92,3 +94,7 @@ left. A test fails on a key whose file is gone.
 lifted by one line that holds a decision id (`DEC-n`, `D-n` or `ADR-n`) and `ruff.toml`. The line
 stands in a commit message of the branch, or in `design.md` or `evidence/decisions-log.md` of an
 open change the branch also edits. A line in another open change does not lift it.
+
+The type list is the sections `[mypy-tools.<module>]` of `mypy.ini`: one section per module of
+`tools/`, with the error codes that module fails. When a module is clean, remove its section in the
+same change; for the type list the decision line names `mypy.ini`.

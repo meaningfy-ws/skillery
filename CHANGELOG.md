@@ -14,6 +14,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- Type check of `tools/`: `make check-own-code` now runs `mypy` with the strict settings of the root `mypy.ini`,
+  on `tools/` only; a module with known errors is listed there for the error codes it fails, so a pull request
+  that adds an error of another code to a module of `tools/` fails the target. Run it on one file with
+  `mypy <file>`; `make install` installs mypy.
 - Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
   and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
   change that has a file the branch changed, or by a change the branch archived; a line in another open
