@@ -36,7 +36,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 2. Stage 2: the environment reads
 
-- [ ] 2.1 Add `tests/config_resolver.py` · D-7 · DEC-3 · small 3
+- [x] 2.1 Add `tests/config_resolver.py` · D-7 · DEC-3 · small 3
   Files: `tests/config_resolver.py`, `tests/test_tests_config_resolver.py`
   Steps: 1. Write the two tests of INV-2's create path. 2. Write `environment()`.
   Reuses: new, because the gate's settings exempt only a file of this name from `TID251` (A-4) and
