@@ -10,6 +10,7 @@ CHECKS, when a key of scripts/quality/assurance-limits.tsv is below its floor fo
 or when an override lowers a level without a decision id. Raising a level never fails.
 Prints `file:line: id: reason` per finding, sorted. Exit codes: 0 clean, 1 a finding, 2 cannot read.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -44,7 +45,9 @@ def registry(path):
             if len(fields) != 7:
                 raise Unreadable(f"{path}:{number}: registry: expected 7 fields, got {len(fields)}")
             if any(level not in RANK for level in fields[3:6]):
-                raise Unreadable(f"{path}:{number}: registry: a level is not off, advisory or enforced")
+                raise Unreadable(
+                    f"{path}:{number}: registry: a level is not off, advisory or enforced"
+                )
             rows[fields[0]] = fields
     return rows
 
@@ -78,7 +81,9 @@ def checks_of(path):
                 number += 1
                 text = text.rstrip()[:-1] + " " + lines[number]
             if "$(" in text:
-                raise Unreadable(f"{path}:{number + 1}: profile: cannot read CHECKS (it holds a $( reference)")
+                raise Unreadable(
+                    f"{path}:{number + 1}: profile: cannot read CHECKS (it holds a $( reference)"
+                )
             targets.update(text.replace("\\", " ").split())
         elif lines[number].startswith("check-all:"):
             all_line = number + 1
@@ -163,7 +168,9 @@ def problems(root):
     first, targets, all_line, runs = checks_of(root / "Makefile")
     for id_, row in rows.items():
         if row[1] == "make" and levels[id_] == "enforced" and row[2] not in targets:
-            found.append(f"Makefile:{first}: {id_}: {row[2]} is enforced ({sources[id_]}) but not in CHECKS")
+            found.append(
+                f"Makefile:{first}: {id_}: {row[2]} is enforced ({sources[id_]}) but not in CHECKS"
+            )
     found += limit_findings(root, limits(root / "scripts/quality/assurance-limits.tsv"), levels)
     if not runs:
         found.append(f"Makefile:{all_line}: profile: check-all does not run CHECKS")

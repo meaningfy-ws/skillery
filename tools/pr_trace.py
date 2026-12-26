@@ -3,16 +3,19 @@
 
 Body from $GITHUB_EVENT_PATH, paths from the test merge commit against its base parent; exit 1 on a miss.
 """
+
 from __future__ import annotations
 
 import json
-import os
 import re
 import subprocess
 import sys
 
+from tools.config_resolver import require
+
 _ARCHIVE = re.compile(r"^openspec/changes/archive/([^/]+)/")
 _FOLDER = re.compile(r"^openspec/changes/([^/]+)/")
+_ARCHIVE_FOLDER = "archive"
 
 
 def change_ids(paths: list[str]) -> list[str]:
@@ -20,7 +23,7 @@ def change_ids(paths: list[str]) -> list[str]:
     ids: list[str] = []
     for path in paths:
         m = _ARCHIVE.match(path) or _FOLDER.match(path)
-        if m and m.group(1) != "archive" and m.group(1) not in ids:
+        if m and m.group(1) != _ARCHIVE_FOLDER and m.group(1) not in ids:
             ids.append(m.group(1))
     return ids
 
@@ -48,7 +51,7 @@ def changed_paths() -> list[str]:
 
 
 def main() -> int:
-    with open(os.environ["GITHUB_EVENT_PATH"], encoding="utf-8") as fh:
+    with open(require("GITHUB_EVENT_PATH"), encoding="utf-8") as fh:
         pr = json.load(fh)["pull_request"]
     missing = missing_traces(changed_paths(), pr.get("body"))
     for cid in missing:

@@ -1,4 +1,5 @@
 """The house commit style (#408): `type: summary`, no brackets in a title, no AI attribution."""
+
 import re
 from pathlib import Path
 
@@ -29,7 +30,8 @@ def test_the_skill_bans_ai_attribution_by_its_three_forms():
 
 def test_unfinished_work_is_marked_in_the_description_or_a_label():
     section = _flat(SKILL).split("## Free-tier GitHub constraints", 1)[1].split(" ## ", 1)[0]
-    assert "description or a label" in section and "never in the title" in section
+    assert "description or a label" in section
+    assert "never in the title" in section
 
 
 def test_skip_ci_goes_in_the_body():

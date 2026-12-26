@@ -37,7 +37,8 @@ def test_items_twelve_and_ten_tightened():
     item12 = re.search(r"^12\. .+$", text, re.MULTILINE).group(0)
     assert "`D-n` or `DEC-n`" in item12
     item10 = re.search(r"^10\. .+$", text, re.MULTILINE).group(0)
-    assert "`none`" in item10 and "no reason" in item10
+    assert "`none`" in item10
+    assert "no reason" in item10
 
 
 def test_rows_by_appetite_replace_the_minimums():
@@ -58,7 +59,9 @@ def test_only_the_checklist_states_the_count():
             continue
         if path.name == "catalogue-map.adoc":
             continue  # generated from descriptions; checked through them
-        for number, line in enumerate(path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1):
+        for number, line in enumerate(
+            path.read_text(encoding="utf-8", errors="ignore").splitlines(), 1
+        ):
             if COUNT_PATTERN.search(line):
                 hits.append(f"{path.relative_to(ROOT)}:{number}")
     assert not hits, hits

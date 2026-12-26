@@ -72,7 +72,7 @@ Each rule has one owner. The table gives the owner a reader follows to the text.
 
 | BU-1 to BU-5
 | A bundle's manifest, dependencies, opponents and agents
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`] and xref:development/governance.adoc[`governance.md`]
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/bundles.yaml[`bundles.yaml`] and xref:development/governance.adoc[`governance.adoc`]
 
 | CO-1 to CO-6, SY-1 to SY-6
 | Core and the system as a whole
@@ -84,7 +84,7 @@ Each rule has one owner. The table gives the owner a reader follows to the text.
 
 | LI-1 to LI-10
 | How a check is built
-| xref:development/quality.adoc[`quality.md`] and the lint under `+tools/repo_lint+`
+| xref:development/quality.adoc[`quality.adoc`] and the lint under `+tools/repo_lint+`
 |===
 
 How a rule is kept:

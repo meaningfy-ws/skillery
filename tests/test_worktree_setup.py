@@ -3,6 +3,7 @@
 Real git in a temporary main checkout with one linked worktree. The user's global git config is
 ignored so a `core.hooksPath` of the machine never leaks in.
 """
+
 import os
 import shutil
 import subprocess
@@ -12,7 +13,10 @@ import pytest
 
 SCRIPT = (
     Path(__file__).resolve().parent.parent
-    / "skills" / "meaningfy-git-workflow" / "scripts" / "worktree-setup.sh"
+    / "skills"
+    / "meaningfy-git-workflow"
+    / "scripts"
+    / "worktree-setup.sh"
 )
 MARKER = "# skillery: roadmap merge hook"
 HOOKS = ("pre-merge-commit", "post-merge", "pre-commit")
@@ -31,7 +35,9 @@ def git(repo: Path, *args: str) -> str:
 
 
 def setup(worktree: Path) -> subprocess.CompletedProcess:
-    return subprocess.run(["sh", str(SCRIPT)], cwd=worktree, capture_output=True, text=True, env=env())
+    return subprocess.run(
+        ["sh", str(SCRIPT)], cwd=worktree, capture_output=True, text=True, env=env()
+    )
 
 
 @pytest.fixture
@@ -63,14 +69,18 @@ def test_a_new_worktree_is_linked_and_configured(checkout):
     with_venv(main)
     result = setup(wt)
     assert result.returncode == 0, result.stderr
-    assert (wt / ".venv").is_symlink() and (wt / ".venv").resolve() == (main / ".venv").resolve()
+    assert (wt / ".venv").is_symlink()
+    assert (wt / ".venv").resolve() == (main / ".venv").resolve()
     assert (wt / "node_modules").resolve() == (main / "node_modules").resolve()
     driver = git(wt, "config", "--get", "merge.roadmap.driver")
-    assert DRIVER in driver and driver.endswith("%O %A %B")
+    assert DRIVER in driver
+    assert driver.endswith("%O %A %B")
     for name in HOOKS:
         hook = hooks_dir(main) / name
         text = hook.read_text()
-        assert MARKER in text and f'exec "$script" {name} "$@"' in text and HOOK_SCRIPT in text
+        assert MARKER in text
+        assert f'exec "$script" {name} "$@"' in text
+        assert HOOK_SCRIPT in text
         assert os.access(hook, os.X_OK)
 
 
@@ -79,11 +89,17 @@ def test_a_second_run_changes_nothing(checkout):
     with_venv(main)
     assert setup(wt).returncode == 0
     watched = [hooks_dir(main) / n for n in HOOKS] + [wt / ".venv", wt / "node_modules"]
-    before = {p: (p.lstat().st_mtime_ns, os.readlink(p) if p.is_symlink() else p.read_text()) for p in watched}
+    before = {
+        p: (p.lstat().st_mtime_ns, os.readlink(p) if p.is_symlink() else p.read_text())
+        for p in watched
+    }
     config_before = (main / ".git" / "config").read_text()
     again = setup(wt)
     assert again.returncode == 0, again.stderr
-    after = {p: (p.lstat().st_mtime_ns, os.readlink(p) if p.is_symlink() else p.read_text()) for p in watched}
+    after = {
+        p: (p.lstat().st_mtime_ns, os.readlink(p) if p.is_symlink() else p.read_text())
+        for p in watched
+    }
     assert after == before
     assert (main / ".git" / "config").read_text() == config_before
 
@@ -93,7 +109,8 @@ def test_no_main_venv_stops_with_exit_one(checkout):
     result = setup(wt)
     assert result.returncode == 1
     assert "make install" in result.stderr
-    assert not (wt / ".venv").exists() and not (wt / "node_modules").exists()
+    assert not (wt / ".venv").exists()
+    assert not (wt / "node_modules").exists()
     assert not (hooks_dir(main) / "post-merge").exists()
 
 
@@ -106,7 +123,7 @@ def test_a_foreign_hook_is_left_untouched(checkout):
     result = setup(wt)
     assert result.returncode == 0, result.stderr
     assert foreign.read_text() == "#!/bin/sh\necho mine\n"
-    assert f"{HOOK_SCRIPT}\" pre-commit" in result.stdout
+    assert f'{HOOK_SCRIPT}" pre-commit' in result.stdout
     assert MARKER in (hooks_dir(main) / "post-merge").read_text()
 
 
@@ -123,7 +140,9 @@ def test_an_existing_real_directory_is_not_replaced(checkout):
 def test_run_in_the_main_checkout_links_nothing(checkout):
     main, _ = checkout
     with_venv(main)
-    result = subprocess.run(["sh", str(SCRIPT)], cwd=main, capture_output=True, text=True, env=env())
+    result = subprocess.run(
+        ["sh", str(SCRIPT)], cwd=main, capture_output=True, text=True, env=env()
+    )
     assert result.returncode == 0, result.stderr
     assert not (main / ".venv").is_symlink()
     assert MARKER in (hooks_dir(main) / "pre-merge-commit").read_text()
@@ -142,7 +161,7 @@ def test_a_configured_hooks_path_is_honoured(checkout):
 
 REPO = Path(__file__).resolve().parent.parent
 HTML = "docs/development/roadmap.html"
-STUB = '''\
+STUB = """\
 import pathlib
 import sys
 
@@ -153,7 +172,7 @@ if any("FAIL" in t for t in texts):
 body = "".join(texts)
 pathlib.Path("docs/development").mkdir(parents=True, exist_ok=True)
 pathlib.Path("docs/development/roadmap.html").write_text("html:" + body)
-'''
+"""
 
 
 def put(repo: Path, rel: str, text: str) -> None:
@@ -171,7 +190,11 @@ def commit(repo: Path, message: str, regenerate: bool = False) -> None:
 
 def merge(repo: Path) -> subprocess.CompletedProcess:
     return subprocess.run(
-        ["git", "merge", "--no-edit", "develop"], cwd=repo, capture_output=True, text=True, env=env()
+        ["git", "merge", "--no-edit", "develop"],
+        cwd=repo,
+        capture_output=True,
+        text=True,
+        env=env(),
     )
 
 
@@ -181,7 +204,11 @@ def roadmap_repo(tmp_path):
     root = tmp_path / "rr"
     root.mkdir()
     git(root, "init", "-q", "-b", "develop")
-    for key, value in (("user.email", "t@example.org"), ("user.name", "t"), ("commit.gpgsign", "false")):
+    for key, value in (
+        ("user.email", "t@example.org"),
+        ("user.name", "t"),
+        ("commit.gpgsign", "false"),
+    ):
         git(root, "config", key, value)
     shutil.copy(REPO / ".gitattributes", root / ".gitattributes")
     scripts = root / "skills" / "meaningfy-git-workflow" / "scripts"

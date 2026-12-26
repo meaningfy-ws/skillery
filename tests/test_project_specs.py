@@ -2,6 +2,7 @@
 
 Design D-4 and the state table of its algorithm; tests assert files, exit code and the state word.
 """
+
 import hashlib
 import itertools
 import subprocess
@@ -46,12 +47,20 @@ def name_rows(root: Path, *names: str) -> None:
 
 
 def snapshot(root: Path) -> dict[str, bytes]:
-    return {p.relative_to(root).as_posix(): p.read_bytes() for p in sorted(root.rglob("*")) if p.is_file()}
+    return {
+        p.relative_to(root).as_posix(): p.read_bytes()
+        for p in sorted(root.rglob("*"))
+        if p.is_file()
+    }
 
 
 def run(root: Path, *mode: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), "architecture", "openspec", *mode],
-                          cwd=root, capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "architecture", "openspec", *mode],
+        cwd=root,
+        capture_output=True,
+        text=True,
+    )
 
 
 def states(result: subprocess.CompletedProcess) -> list[tuple[str, str]]:
@@ -201,12 +210,22 @@ ROW = ("UC-W1", "present", "a")
 FORM_BREAKS = {
     "file no row names": (OLD, [], "no use-cases.csv row names it"),
     "scenario without an id": (OLD + "#### Scenario: Extra\n", [ROW], "Extra: no scenario id"),
-    "scenario of another use case": (OLD + "#### Scenario: UC-W2.MS Extra\n", [ROW], "UC-W2.MS: under UC-W1"),
+    "scenario of another use case": (
+        OLD + "#### Scenario: UC-W2.MS Extra\n",
+        [ROW],
+        "UC-W2.MS: under UC-W1",
+    ),
     "scenario twice": (OLD + "#### Scenario: UC-W1.MS Again\n", [ROW], "UC-W1.MS: twice"),
-    "requirement no row names": (OLD + "### Requirement: UC-B1.1 Blue\n", [ROW],
-                                 "UC-B1.1: no row names this file"),
-    "present row not in its file": (OLD, [ROW, ("UC-B1.2", "present", "a")],
-                                    "UC-B1.2: present, but not in this file"),
+    "requirement no row names": (
+        OLD + "### Requirement: UC-B1.1 Blue\n",
+        [ROW],
+        "UC-B1.1: no row names this file",
+    ),
+    "present row not in its file": (
+        OLD,
+        [ROW, ("UC-B1.2", "present", "a")],
+        "UC-B1.2: present, but not in this file",
+    ),
 }
 
 
@@ -217,7 +236,9 @@ def test_check_reports_form(tmp_path, case):
     lay(tmp_path, text, marked("a", text))
     before = snapshot(tmp_path)
     result = run(tmp_path, "--check")
-    assert (result.returncode, result.stdout) == (1, f"{source('a')}: form: {problem}\n"), result.stderr
+    assert (result.returncode, result.stdout) == (1, f"{source('a')}: form: {problem}\n"), (
+        result.stderr
+    )
     assert snapshot(tmp_path) == before
 
 
@@ -256,7 +277,11 @@ def test_check_notes_a_foreign_spec_and_passes(tmp_path):
 
 def archived(root: Path, change: str, *names: str) -> None:
     for name in names:
-        put(root, f"openspec/changes/archive/2026-01-02-{change}/specs/{name}/spec.md", "## ADDED Requirements\n")
+        put(
+            root,
+            f"openspec/changes/archive/2026-01-02-{change}/specs/{name}/spec.md",
+            "## ADDED Requirements\n",
+        )
 
 
 def text_of(root: Path, path: str) -> str:
@@ -265,7 +290,10 @@ def text_of(root: Path, path: str) -> str:
 
 def test_absorb_brings_merged_and_new_into_the_use_case_folder(tmp_path):
     name_rows(tmp_path, "a", "b")
-    texts = {"a": NEW, "b": NEW.replace("UC-W1", "UC-W2")}  # each folder holds the use case its row names
+    texts = {
+        "a": NEW,
+        "b": NEW.replace("UC-W1", "UC-W2"),
+    }  # each folder holds the use case its row names
     lay(tmp_path, *UNSETTLED["merged"], name="a")
     lay(tmp_path, None, texts["b"], name="b")
     archived(tmp_path, "c", "a", "b")
@@ -294,8 +322,11 @@ def test_absorb_of_a_change_that_is_not_archived_writes_nothing(tmp_path, change
     before = snapshot(tmp_path)
     result = run(tmp_path, "--absorb", change)
     assert result.returncode == code
-    expected = (f"specs-absorb: {change} is not archived; nothing written\n" if change
-                else "specs-absorb: give CHANGE=<change id>\n")
+    expected = (
+        f"specs-absorb: {change} is not archived; nothing written\n"
+        if change
+        else "specs-absorb: give CHANGE=<change id>\n"
+    )
     assert result.stderr == expected
     assert snapshot(tmp_path) == before
 
@@ -375,9 +406,23 @@ def test_absorb_leaves_every_use_case_as_it_was(tmp_path, state):
 
 USE_CASES = [None, OLD, NEW]
 # (text, the text its marker was generated from) or None for no copy; a False origin is no marker
-COPIES = [None, (OLD, False), (NEW, False), (HAND, False), (OLD, OLD), (NEW, NEW), (NEW, OLD), (OLD, NEW)]
-MODES = {"project": (), "check": ("--check",), "absorb": ("--absorb", "c"),
-         "absorb-another": ("--absorb", "other"), "absorb-open": ("--absorb", "open")}
+COPIES = [
+    None,
+    (OLD, False),
+    (NEW, False),
+    (HAND, False),
+    (OLD, OLD),
+    (NEW, NEW),
+    (NEW, OLD),
+    (OLD, NEW),
+]
+MODES = {
+    "project": (),
+    "check": ("--check",),
+    "absorb": ("--absorb", "c"),
+    "absorb-another": ("--absorb", "other"),
+    "absorb-open": ("--absorb", "open"),
+}
 
 
 CASES = list(itertools.product(USE_CASES, COPIES, [True, False]))
@@ -385,17 +430,27 @@ CASES = list(itertools.product(USE_CASES, COPIES, [True, False]))
 
 def lay_case(root: Path, name: str, use_case: str | None, spec: tuple | None) -> None:
     body, origin = spec or (None, False)
-    lay(root, use_case, body if spec is None or origin is False else marked(name, body, origin), name)
+    lay(
+        root,
+        use_case,
+        body if spec is None or origin is False else marked(name, body, origin),
+        name,
+    )
 
 
 def assert_nothing_lost(before: dict, after: dict, name: str, case: tuple, absorbing: bool) -> None:
     """INV-3 for one folder; `absorbing` says this run absorbs a change that names it."""
     use_case, spec, row = case
     body, origin = spec or (None, False)
-    absorbable = absorbing and body is not None and body != use_case and (
-        origin == use_case if use_case is not None else origin is False and row)
+    absorbable = (
+        absorbing
+        and body is not None
+        and body != use_case
+        and (origin == use_case if use_case is not None else origin is False and row)
+    )
     if after.get(source(name)) != before.get(source(name)):
-        assert absorbable and after[source(name)] == body.encode(), (name, case)
+        assert absorbable, (name, case)
+        assert after[source(name)] == body.encode(), (name, case)
     accounted = body == use_case or body == origin
     if body is not None and not accounted and after.get(copy(name)) != before[copy(name)]:
         assert after.get(source(name)) == body.encode(), (name, case)
@@ -430,7 +485,9 @@ def test_no_command_loses_text(tmp_path, mode):
 @pytest.mark.parametrize("mode", MODES)
 def test_no_command_loses_text_across_folders(tmp_path, mode):
     """INV-3's bulk path: every case is a folder of one project, inside and outside the change."""
-    folders = {f"{side}-{number}": case for side in ("in", "out") for number, case in enumerate(CASES)}
+    folders = {
+        f"{side}-{number}": case for side in ("in", "out") for number, case in enumerate(CASES)
+    }
     for name, (use_case, spec, _) in folders.items():
         lay_case(tmp_path, name, use_case, spec)
     name_rows(tmp_path, *(name for name, (_, _, row) in folders.items() if row))

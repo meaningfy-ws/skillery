@@ -5,6 +5,7 @@ The yaml holds the order and the grouping only (INV-1). Positions come from the 
 openspec/changes/ (design.md D-2 to D-4 of the roadmap-spine change). Deterministic: reads the
 working tree only, no git, clock or network (INV-6).
 """
+
 from __future__ import annotations
 
 import re
@@ -21,7 +22,10 @@ _SCHEMA_HOMES = (
     Path(__file__).with_name("schemas"),  # installed: the wheel carries openspec/schemas/ here
     Path(__file__).resolve().parents[2] / "openspec" / "schemas",  # this repo: the one source
 )
-SCHEMA_PATH = next((h / SCHEMA_FILE for h in _SCHEMA_HOMES if (h / SCHEMA_FILE).is_file()), _SCHEMA_HOMES[1] / SCHEMA_FILE)
+SCHEMA_PATH = next(
+    (h / SCHEMA_FILE for h in _SCHEMA_HOMES if (h / SCHEMA_FILE).is_file()),
+    _SCHEMA_HOMES[1] / SCHEMA_FILE,
+)
 DEFAULT_BASE = "../../"  # from docs/development/ to the repo root: where the committed pages sit
 ROADMAP_FILE = "openspec/roadmap.yaml"
 DEFERRED_GROUP = "deferred-epics"  # an EPIC in this group reads `deferred`, not `delivering`
@@ -38,7 +42,9 @@ def load(repo: Path):
     try:
         return yaml.safe_load(path.read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
-        raise RoadmapError(f"{ROADMAP_FILE}: cannot read — fix: restore a valid yaml file ({exc})") from exc
+        raise RoadmapError(
+            f"{ROADMAP_FILE}: cannot read — fix: restore a valid yaml file ({exc})"
+        ) from exc
 
 
 def _epics(doc):
@@ -55,16 +61,24 @@ def _group_errors(doc) -> list[str]:
     errors, kinds = [], {}
     for group in doc["groups"]:
         if group["id"] in kinds:
-            errors.append(f"{ROADMAP_FILE}: duplicate group id {group['id']} — fix: keep one group per id")
+            errors.append(
+                f"{ROADMAP_FILE}: duplicate group id {group['id']} — fix: keep one group per id"
+            )
         kinds.setdefault(group["id"], group["kind"])
 
     def check(what: str, name: str, group: str | None, kind: str) -> None:
         if group is None:
-            errors.append(f"{ROADMAP_FILE}: {what} {name} has no group — fix: set `group` on it or on its initiative")
+            errors.append(
+                f"{ROADMAP_FILE}: {what} {name} has no group — fix: set `group` on it or on its initiative"
+            )
         elif group not in kinds:
-            errors.append(f"{ROADMAP_FILE}: {what} {name} is in unknown group {group} — fix: add the group or name another")
+            errors.append(
+                f"{ROADMAP_FILE}: {what} {name} is in unknown group {group} — fix: add the group or name another"
+            )
         elif kinds[group] != kind:
-            errors.append(f"{ROADMAP_FILE}: {what} {name} is in group {group} (kind {kinds[group]}) — fix: a group of kind {kind} holds it")
+            errors.append(
+                f"{ROADMAP_FILE}: {what} {name} is in group {group} (kind {kinds[group]}) — fix: a group of kind {kind} holds it"
+            )
 
     for init in doc["initiatives"]:
         for epic in init["epics"]:
@@ -86,7 +100,9 @@ def _graph_errors(doc) -> list[str]:
     # one id namespace: initiatives, EPICs and issues
     for entry in [*doc["initiatives"], *_epics(doc), *doc.get("issues", [])]:
         if entry["id"] in seen:
-            errors.append(f"{ROADMAP_FILE}: duplicate id {entry['id']} — fix: keep one entry per id")
+            errors.append(
+                f"{ROADMAP_FILE}: duplicate id {entry['id']} — fix: keep one entry per id"
+            )
         seen.add(entry["id"])
     errors.extend(_group_errors(doc))
     epic_ids = {e["id"] for e in _epics(doc)}
@@ -95,7 +111,9 @@ def _graph_errors(doc) -> list[str]:
         deps.setdefault(epic["id"], epic["starts_after"])
         for dep in epic["starts_after"]:
             if dep not in epic_ids:
-                errors.append(f"{ROADMAP_FILE}: {epic['id']} starts after unknown id {dep} — fix: add {dep} or remove the edge")
+                errors.append(
+                    f"{ROADMAP_FILE}: {epic['id']} starts after unknown id {dep} — fix: add {dep} or remove the edge"
+                )
     errors.extend(_cycle_errors(deps))
     return errors
 
@@ -105,7 +123,9 @@ def _cycle_errors(deps: dict[str, list[str]]) -> list[str]:
 
     def visit(node, path):
         if node in path:
-            errors.append(f"{ROADMAP_FILE}: cycle {' → '.join([*path[path.index(node):], node])} — fix: remove one starts_after edge")
+            errors.append(
+                f"{ROADMAP_FILE}: cycle {' → '.join([*path[path.index(node) :], node])} — fix: remove one starts_after edge"
+            )
             return
         if node in done or node not in deps:
             return
@@ -147,7 +167,9 @@ _DATE = r"\d{4}-\d{2}-\d{2}"
 _NUMBERED = re.compile(r"^##\s+(\d+)\.")
 _ANY_H2 = re.compile(r"^##\s")
 _TASK = re.compile(r"^\s*-\s+\[([ xX])\]")
-_TRAILING_PARENS = re.compile(r"\s*\((?:[^()]|\([^()]*\))*\)\s*$")  # one level of nesting: `([DEC-1](a.md#b))`
+_TRAILING_PARENS = re.compile(
+    r"\s*\((?:[^()]|\([^()]*\))*\)\s*$"
+)  # one level of nesting: `([DEC-1](a.md#b))`
 _DECISION_REF = re.compile(r"\bD(?:EC)?-\d")
 _RUN = re.compile(rf"run\s+(\d+),\s*({_DATE})")
 _SCORE = re.compile(r"(\d+(?:\.\d+)?)/10|\b(unscored)\b")  # `unscored`: the one pass of a TINY PLAN
@@ -177,7 +199,11 @@ def changes(repo: Path) -> Changes:
     opened, archived, errors = {}, {}, []
     if base.is_dir():
         for folder in sorted(base.iterdir()):
-            if folder.is_dir() and folder.name != _ARCHIVE_DIR and (folder / "proposal.md").is_file():
+            if (
+                folder.is_dir()
+                and folder.name != _ARCHIVE_DIR
+                and (folder / "proposal.md").is_file()
+            ):
                 opened[folder.name] = folder
     arch = base / _ARCHIVE_DIR
     if arch.is_dir():
@@ -306,7 +332,9 @@ def _accepted_dec_gap(log: list[str]) -> bool:
     return False
 
 
-def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, after: Sequence[str] = ()) -> Position:
+def position(
+    repo: Path, id_: str, found: Changes, *, deferred: bool = False, after: Sequence[str] = ()
+) -> Position:
     """D-3, first match wins. With a checked task, `deferred` and an unarchived `after` predecessor
     qualify `delivering`; deferred wins over waiting. A gated EPIC without a hand-over note has merged
     no stage: its checked tasks were done at planning, and it stays `gated` (#748)."""
@@ -334,7 +362,9 @@ def position(repo: Path, id_: str, found: Changes, *, deferred: bool = False, af
     if score:
         return Position(f"gated {score}")
     if (folder / "design.md").is_file() and (folder / "tasks.md").is_file():
-        return Position("planned", "gate log unread" if gate_file.is_file() and score is None else None)
+        return Position(
+            "planned", "gate log unread" if gate_file.is_file() and score is None else None
+        )
     proposal = "\n".join(_lines(folder / "proposal.md"))
     if re.search(r"^## No-gos\b", proposal, re.M):
         return Position("shaped")
@@ -345,7 +375,11 @@ def _positions(repo: Path, doc, found: Changes) -> dict[str, Position]:
     """The position of every EPIC, knowing its group (deferred) and its predecessors (waiting)."""
     return {
         e["id"]: position(
-            repo, e["id"], found, deferred=epic_group(init, e) == DEFERRED_GROUP, after=e["starts_after"]
+            repo,
+            e["id"],
+            found,
+            deferred=epic_group(init, e) == DEFERRED_GROUP,
+            after=e["starts_after"],
         )
         for init in doc["initiatives"]
         for e in init["epics"]
@@ -426,7 +460,9 @@ def starts_after_errors(repo: Path, doc, found: Changes) -> list[str]:
 HTML_PAGE = "docs/development/roadmap.html"
 
 
-def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: bool) -> list[model.Chip]:
+def _chips(
+    stage_list: list[Stage], pos: Position, *, archived: bool, ready: bool
+) -> list[model.Chip]:
     """One chip per stage; an EPIC without stages is one chip of its position.
 
     A stage is done when every task is ticked (or the EPIC is archived). The first open stage is being
@@ -437,7 +473,9 @@ def _chips(stage_list: list[Stage], pos: Position, *, archived: bool, ready: boo
         return [model.Chip("done" if archived else "wait", "", pos.label)]
     chips, open_seen = [], False
     for stage in stage_list:
-        detail = "" if archived else f"{stage.done}/{stage.total} tasks"  # an archived change is done, ticked or not
+        detail = (
+            "" if archived else f"{stage.done}/{stage.total} tasks"
+        )  # an archived change is done, ticked or not
         if archived or stage.complete:
             state = "done"
         elif open_seen:
@@ -482,10 +520,17 @@ def _log(doc, found: Changes) -> list[model.Entry]:
     """The archive as a log: the date is the folder's, so nothing is typed (INV-1)."""
     titles = {e["id"]: epic_title(e, found) for e in _epics(doc)}
     entries = [
-        model.Entry(date, id_, titles.get(id_, ""),f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/")
+        model.Entry(
+            date,
+            id_,
+            titles.get(id_, ""),
+            f"{found.base}openspec/changes/{_ARCHIVE_DIR}/{folder.name}/",
+        )
         for id_, (date, folder) in found.archived.items()
     ]
-    return sorted(sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True)  # newest first, ties A to Z
+    return sorted(
+        sorted(entries, key=lambda e: e.id), key=lambda e: e.date, reverse=True
+    )  # newest first, ties A to Z
 
 
 def _issue_row(issue: dict, repository: str | None) -> model.IssueRow:
@@ -499,12 +544,22 @@ def _branch(id_: str, found: Changes, repository: str | None) -> tuple[str | Non
     """The EPIC's branch and the link to its pull requests; neither once archived, no link without a repository."""
     if id_ in found.archived:
         return None, None
-    href = f"https://github.com/{repository}/pulls?q=is%3Apr+head%3Afeature%2F{id_}" if repository else None
+    href = (
+        f"https://github.com/{repository}/pulls?q=is%3Apr+head%3Afeature%2F{id_}"
+        if repository
+        else None
+    )
     return f"feature/{id_}", href
 
 
 def _epic_row(
-    repo: Path, epic: dict, found: Changes, wave: int, pos: Position, finished: set[str], repository: str | None
+    repo: Path,
+    epic: dict,
+    found: Changes,
+    wave: int,
+    pos: Position,
+    finished: set[str],
+    repository: str | None,
 ) -> model.EpicRow:
     """One EPIC of the view: its position, its appetite, its branch and one chip per stage."""
     id_ = epic["id"]
@@ -560,7 +615,9 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
         rows = [  # (group id, row), in file order
             (
                 epic_group(init, e),
-                _epic_row(repo, e, found, wave[e["id"]], pos[e["id"]], finished, doc.get("repository")),
+                _epic_row(
+                    repo, e, found, wave[e["id"]], pos[e["id"]], finished, doc.get("repository")
+                ),
             )
             for e in init["epics"]
         ]
@@ -568,7 +625,9 @@ def view(repo: Path, doc, found: Changes | None = None) -> model.View:
         mine = [i for i in issues if i.get("initiative") == init["id"]]
         sections.append(
             model.Section(
-                model.Initiative(init["id"], init["title"], init.get("notes", []), init.get("branch")),
+                model.Initiative(
+                    init["id"], init["title"], init.get("notes", []), init.get("branch")
+                ),
                 _groups(doc, rows, mine),
                 [r for _, r in rows if r.implemented],
             )
@@ -609,7 +668,9 @@ def _source_errors(repo: Path):
     for epic in _epics(doc):
         errors += appetite(repo, epic, found)[1]
         if not epic_title(epic, found):
-            errors.append(f"{ROADMAP_FILE}: {epic['id']} has no `# EPIC:` title and no summary — fix: add a `summary`")
+            errors.append(
+                f"{ROADMAP_FILE}: {epic['id']} has no `# EPIC:` title and no summary — fix: add a `summary`"
+            )
     errors += starts_after_errors(repo, doc, found)
     return doc, errors
 
@@ -657,7 +718,9 @@ def schema_errors(doc) -> list[str]:
     try:
         from jsonschema import Draft202012Validator
     except ImportError:
-        return [f"{ROADMAP_FILE}: jsonschema is not installed — fix: pip install -r requirements-dev.txt"]
+        return [
+            f"{ROADMAP_FILE}: jsonschema is not installed — fix: pip install -r requirements-dev.txt"
+        ]
     schema = yaml.safe_load(SCHEMA_PATH.read_text(encoding="utf-8"))
     validator = Draft202012Validator(schema)
     errors = []

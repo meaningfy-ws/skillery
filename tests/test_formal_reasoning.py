@@ -5,6 +5,7 @@ F-2 prolog-closure) plus one fixture per refusal. Exit codes (design D-8): 0 pas
 2 input refused, 3 engine missing. Engine tests skip when the engine is absent (CI installs
 none; local `make validate` installs clingo), unless REQUIRE_ENGINES=1 forces them to run.
 """
+
 import importlib.util
 import json
 import os
@@ -22,14 +23,21 @@ TEMPLATES = ROOT / "skills/formal-reasoning/templates/reasoning-project"
 REQUIRE = os.environ.get("REQUIRE_ENGINES") == "1"
 
 needs_clingo = pytest.mark.skipif(
-    importlib.util.find_spec("clingo") is None and not REQUIRE, reason="clingo not installed")
+    importlib.util.find_spec("clingo") is None and not REQUIRE, reason="clingo not installed"
+)
 needs_swipl = pytest.mark.skipif(
-    shutil.which("swipl") is None and not REQUIRE, reason="swipl not on PATH")
+    shutil.which("swipl") is None and not REQUIRE, reason="swipl not on PATH"
+)
 
 
 def run(script, *args, env=None):
-    return subprocess.run([sys.executable, str(SCRIPTS / script), *map(str, args)],
-                          capture_output=True, text=True, env=env, timeout=120)
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / script), *map(str, args)],
+        capture_output=True,
+        text=True,
+        env=env,
+        timeout=120,
+    )
 
 
 def rules(*args):
@@ -38,10 +46,12 @@ def rules(*args):
 
 # --- Installation is separate from use -------------------------------------------------------
 
+
 def test_missing_swipl_prints_hint_and_exits_nonzero():
     r = run("check_env.py", "--need", "prolog", env={**os.environ, "PATH": ""})
     assert r.returncode == 3, r.stdout + r.stderr
-    assert "swipl" in r.stdout and "missing" in r.stdout
+    assert "swipl" in r.stdout
+    assert "missing" in r.stdout
     assert "dependencies.yaml" in r.stdout  # the hint names the entry, not an install procedure
 
 
@@ -59,6 +69,7 @@ def test_run_on_prolog_without_swipl_exits_3():
 
 
 # --- Every run is test-first and paraphrased back ---------------------------------------------
+
 
 @needs_clingo
 def test_all_expected_answers_hold():
@@ -103,14 +114,17 @@ def test_unsat_expectation():
 def test_rule_without_paraphrase_is_refused_with_its_line():
     r = rules(FIX / "no-paraphrase")
     assert r.returncode == 2, r.stdout + r.stderr
-    assert "rules.lp:3" in r.stderr and "paraphrase" in r.stderr
+    assert "rules.lp:3" in r.stderr
+    assert "paraphrase" in r.stderr
 
 
 def test_impure_prolog_is_refused_naming_construct_and_line():
     r = rules(FIX / "impure")
     assert r.returncode == 2, r.stdout + r.stderr
-    assert "rules.pl:2" in r.stderr and "!" in r.stderr
-    assert "rules.pl:4" in r.stderr and "assertz" in r.stderr
+    assert "rules.pl:2" in r.stderr
+    assert "!" in r.stderr
+    assert "rules.pl:4" in r.stderr
+    assert "assertz" in r.stderr
     assert r.stderr.count("rules.pl:") == 2  # the quoted '!' and the comment are not findings
 
 
@@ -154,16 +168,28 @@ def test_json_output_and_repeatability():
     assert [t["actual"] for t in second["tests"]] == [t["actual"] for t in data["tests"]]
 
 
-@pytest.mark.parametrize("fixture,where,needle", [
-    ("lint-lp-prime", "rules.lp:2", "a' :- b."),            # in clingo `'` is part of a name, not a quote
-    ("lint-pl-char-code", "rules.pl:3", "p(X) :- q(X)."),   # `0'a` is a character code, not a quote
-    ("lint-same-line", "rules.lp:2", "c :- d."),            # the second statement on a line has no paraphrase
-    ("lint-block-comment", "rules.lp:1", "block comment"),
-])
+@pytest.mark.parametrize(
+    "fixture,where,needle",
+    [
+        ("lint-lp-prime", "rules.lp:2", "a' :- b."),  # in clingo `'` is part of a name, not a quote
+        (
+            "lint-pl-char-code",
+            "rules.pl:3",
+            "p(X) :- q(X).",
+        ),  # `0'a` is a character code, not a quote
+        (
+            "lint-same-line",
+            "rules.lp:2",
+            "c :- d.",
+        ),  # the second statement on a line has no paraphrase
+        ("lint-block-comment", "rules.lp:1", "block comment"),
+    ],
+)
 def test_lint_cannot_be_bypassed(fixture, where, needle):
     r = rules(FIX / fixture)
     assert r.returncode == 2, r.stdout + r.stderr
-    assert where in r.stderr and needle in r.stderr
+    assert where in r.stderr
+    assert needle in r.stderr
 
 
 def test_missing_explicit_facts_or_tests_file_is_refused():
@@ -175,8 +201,18 @@ def test_missing_explicit_facts_or_tests_file_is_refused():
 
 @needs_swipl
 def test_relative_facts_path_works_for_prolog():
-    r = subprocess.run([sys.executable, str(SCRIPTS / "run_rules.py"), "prolog-closure",
-                        "--facts", "prolog-closure/facts.pl"], cwd=FIX, capture_output=True, text=True)
+    r = subprocess.run(
+        [
+            sys.executable,
+            str(SCRIPTS / "run_rules.py"),
+            "prolog-closure",
+            "--facts",
+            "prolog-closure/facts.pl",
+        ],
+        cwd=FIX,
+        capture_output=True,
+        text=True,
+    )
     assert r.returncode == 0, r.stdout + r.stderr
 
 
@@ -192,7 +228,9 @@ def test_clingo_query_on_an_absent_signature_is_refused(tmp_path):
 @needs_clingo
 def test_clash_names_the_situation():
     r = rules(FIX / "clingo-dead-rule")
-    assert "PASS CLASH-1: [clash_on(r5,r6,channel,tender), clash_on(r5,r6,client,public)]" in r.stdout
+    assert (
+        "PASS CLASH-1: [clash_on(r5,r6,channel,tender), clash_on(r5,r6,client,public)]" in r.stdout
+    )
 
 
 @needs_clingo
@@ -203,7 +241,9 @@ def test_multiline_rule_is_printed_whole():
 
 def test_missing_clingo_exits_3(tmp_path):
     (tmp_path / "clingo.py").write_text("raise ImportError('simulated: clingo is not installed')\n")
-    r = run("run_rules.py", FIX / "clingo-conflict", env={**os.environ, "PYTHONPATH": str(tmp_path)})
+    r = run(
+        "run_rules.py", FIX / "clingo-conflict", env={**os.environ, "PYTHONPATH": str(tmp_path)}
+    )
     assert r.returncode == 3, r.stdout + r.stderr
     assert "dependencies.yaml" in r.stderr
 
@@ -212,7 +252,8 @@ def test_missing_clingo_exits_3(tmp_path):
 def test_prolog_timeout_fails_that_test_and_continues(tmp_path):
     (tmp_path / "rules.pl").write_text("%% Looping never ends.\nloop :- loop.\n")
     (tmp_path / "tests.toml").write_text(
-        '[[test]]\nid="T1"\nquery="loop"\nexpect=[]\n[[test]]\nid="T2"\nquery="true"\nexpect=["true"]\n')
+        '[[test]]\nid="T1"\nquery="loop"\nexpect=[]\n[[test]]\nid="T2"\nquery="true"\nexpect=["true"]\n'
+    )
     r = rules(tmp_path, "--timeout", "1")
     assert r.returncode == 1, r.stdout + r.stderr
     assert "FAIL T1: expected [] got timeout after 1.0 s" in r.stdout
@@ -226,6 +267,7 @@ def test_conjunction_query_prints_the_conjunction():
 
 
 # --- Competency questions are tests with answers agreed beforehand ----------------------------
+
 
 @needs_swipl
 def test_competency_questions_pass_on_the_closure():
@@ -248,6 +290,7 @@ def test_model_change_breaking_a_cq_names_it(tmp_path):
 
 
 # --- The templates run as shipped -------------------------------------------------------------
+
 
 @needs_clingo
 def test_clingo_template_runs():

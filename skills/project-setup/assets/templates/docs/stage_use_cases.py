@@ -6,6 +6,7 @@ the table becomes one page under ``<out>``, listed in ``nav-use-cases.adoc``. ``
 Exit 0; 1 on a bad table, a linked use case file or an ``<out>`` that is linked or outside the repository;
 2 on an unreadable input or a failed write.
 """
+
 from __future__ import annotations
 
 import csv

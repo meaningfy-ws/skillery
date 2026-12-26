@@ -57,10 +57,14 @@ class _NoRedirect(urllib.request.HTTPRedirectHandler):
         return None
 
 
-def http_request(method: str, url: str, headers: Mapping[str, str], body: bytes | None = None) -> tuple[int, bytes]:
+def http_request(
+    method: str, url: str, headers: Mapping[str, str], body: bytes | None = None
+) -> tuple[int, bytes]:
     handlers: list = [_NoRedirect()]
     if urllib.parse.urlsplit(url).hostname in ("127.0.0.1", "localhost", "::1"):
-        handlers.append(urllib.request.ProxyHandler({}))  # a proxy cannot reach this machine's ports
+        handlers.append(
+            urllib.request.ProxyHandler({})
+        )  # a proxy cannot reach this machine's ports
     request = urllib.request.Request(url, data=body, headers=dict(headers), method=method)
     try:
         with urllib.request.build_opener(*handlers).open(request, timeout=60) as response:
@@ -71,14 +75,20 @@ def http_request(method: str, url: str, headers: Mapping[str, str], body: bytes 
 
 def run_command(argv: Sequence[str]) -> str:
     try:
-        done = subprocess.run(list(argv), capture_output=True, encoding="utf-8", timeout=300, check=False)
+        done = subprocess.run(
+            list(argv), capture_output=True, encoding="utf-8", timeout=300, check=False
+        )
     except FileNotFoundError:
-        raise PlatformError(f"{argv[0]} is not installed; set `cli` of n8n in platform.toml") from None
+        raise PlatformError(
+            f"{argv[0]} is not installed; set `cli` of n8n in platform.toml"
+        ) from None
     except subprocess.TimeoutExpired:
         raise PlatformError(f"the n8n command did not end within 300 s: {argv[0]}") from None
     if done.returncode:
         # The end of stderr only: standard output can hold the content of a file.
-        raise PlatformError(f"the n8n command failed ({done.returncode}): {done.stderr.strip()[-300:]}")
+        raise PlatformError(
+            f"the n8n command failed ({done.returncode}): {done.stderr.strip()[-300:]}"
+        )
     return done.stdout
 
 
@@ -114,7 +124,8 @@ class N8nTool(PlatformTool):
 
         references = self._references(target)
         files = {
-            _file_of(name): normalise(to_placeholders(workflow, references)) for name, workflow in workflows.items()
+            _file_of(name): normalise(to_placeholders(workflow, references))
+            for name, workflow in workflows.items()
         }
         files[_ACTIVE] = normalise(sorted(name for name, item in live.items() if item["active"]))
         files[_CONNECTIONS] = write_connections(("n8n", name, kind) for name, kind in connections)
@@ -131,7 +142,11 @@ class N8nTool(PlatformTool):
         return {f"workflow/{name}" for name in live if name not in wanted}
 
     def apply(
-        self, target: Target, snapshot: Snapshot, destroy: AbstractSet[str], activate: AbstractSet[str]
+        self,
+        target: Target,
+        snapshot: Snapshot,
+        destroy: AbstractSet[str],
+        activate: AbstractSet[str],
     ) -> Report:
         wanted = _wanted(snapshot)
         live = self._live(target)
@@ -139,7 +154,9 @@ class N8nTool(PlatformTool):
         if unknown := sorted(set(activate) - set(wanted)):
             raise Refused(f"--activate names no workflow of platform/: {', '.join(unknown)}")
         removals = sorted(set(live) - set(wanted))
-        if unnamed := [f"--destroy workflow/{name}" for name in removals if f"workflow/{name}" not in destroy]:
+        if unnamed := [
+            f"--destroy workflow/{name}" for name in removals if f"workflow/{name}" not in destroy
+        ]:
             raise Refused(f"the load removes workflows; to go on, name each: {' '.join(unnamed)}")
         self._set_connection_ids(target, wanted, _listed_connections(snapshot))
         filled = fill_placeholders(wanted, self._references(target))
@@ -168,16 +185,26 @@ class N8nTool(PlatformTool):
 
     # --- the public API
 
-    def _call(self, target: Target, method: str, path: str, *, allowed: tuple[int, ...] = ()) -> tuple[int, object]:
+    def _call(
+        self, target: Target, method: str, path: str, *, allowed: tuple[int, ...] = ()
+    ) -> tuple[int, object]:
         platform = _platform(target)
         key = os.environ.get(platform.key_env)
         if not key:
-            raise PlatformError(f"set the environment variable {platform.key_env} to the n8n API key")
+            raise PlatformError(
+                f"set the environment variable {platform.key_env} to the n8n API key"
+            )
         if not (key.isascii() and key.isprintable()):
             # The request's own error would quote the key.
-            raise PlatformError(f"{platform.key_env} holds a line end or another character no API key has; set it again")
+            raise PlatformError(
+                f"{platform.key_env} holds a line end or another character no API key has; set it again"
+            )
         url = f"{platform.url.rstrip('/')}/api/v1/{path}"
-        headers = {"X-N8N-API-KEY": key, "Accept": "application/json", "Content-Type": "application/json"}
+        headers = {
+            "X-N8N-API-KEY": key,
+            "Accept": "application/json",
+            "Content-Type": "application/json",
+        }
         try:
             status, raw = self._request(method, url, headers, b"{}" if method == "POST" else None)
         except (OSError, ValueError) as error:
@@ -232,7 +259,9 @@ class N8nTool(PlatformTool):
                 again = f"add --activate {shlex.quote(name)} to the next load"
                 notes.append(f"workflow {name} could not be activated: {error}; {again}")
 
-    def _left_inactive(self, target: Target, snapshot: Snapshot, before: Mapping[str, dict]) -> list[str]:
+    def _left_inactive(
+        self, target: Target, snapshot: Snapshot, before: Mapping[str, dict]
+    ) -> list[str]:
         """The workflows the person may want to start: new ones, and those `active.json` names."""
         recorded = json.loads(snapshot.files.get(_ACTIVE, b"[]"))
         notes = []
@@ -240,7 +269,9 @@ class N8nTool(PlatformTool):
             if item["active"] or (name in before and name not in recorded):
                 continue
             was = ", active in active.json" if name in recorded else ""
-            notes.append(f"workflow {name} is inactive{was}; to start it, load with --activate {name}")
+            notes.append(
+                f"workflow {name} is inactive{was}; to start it, load with --activate {name}"
+            )
         return notes
 
     def _remove(self, target: Target, ident: str, name: str) -> None:
@@ -251,7 +282,9 @@ class N8nTool(PlatformTool):
             if status != 409:
                 return
             self._wait(1)
-        raise PlatformError(f"n8n did not delete workflow {name}; delete it on screen, then load again")
+        raise PlatformError(
+            f"n8n did not delete workflow {name}; delete it on screen, then load again"
+        )
 
     def _set_connection_ids(
         self, target: Target, workflows: Mapping[str, dict], listed: AbstractSet[tuple[str, str]]
@@ -268,10 +301,14 @@ class N8nTool(PlatformTool):
         for item in self._list(target, "credentials"):
             present.setdefault((item["type"], item["name"]), []).append(item["id"])
         if missing := sorted(f"{name} ({kind})" for kind, name in needed - set(present)):
-            raise Refused(f"create these connections in n8n on {target.name}, then load again: {', '.join(missing)}")
+            raise Refused(
+                f"create these connections in n8n on {target.name}, then load again: {', '.join(missing)}"
+            )
         for kind, credential in used:
             idents = present[kind, credential["name"]]
-            require_unique_names(f"{kind} connection", ((credential["name"], ident) for ident in idents))
+            require_unique_names(
+                f"{kind} connection", ((credential["name"], ident) for ident in idents)
+            )
             credential["id"] = idents[0]
 
     # --- the command line
@@ -307,7 +344,15 @@ class N8nTool(PlatformTool):
                 content = json.dumps(workflow | {"isArchived": False}, ensure_ascii=False)
                 for start in range(0, len(content), _CHUNK):
                     chunk = content[start : start + _CHUNK]
-                    self._shell(target, "sh", "-c", 'printf %s "$1" >> "$2"', "sh", chunk, f"{folder}/{number}.json")
+                    self._shell(
+                        target,
+                        "sh",
+                        "-c",
+                        'printf %s "$1" >> "$2"',
+                        "sh",
+                        chunk,
+                        f"{folder}/{number}.json",
+                    )
             self._cli(target, "import:workflow", "--separate", f"--input={folder}")
         finally:
             self._shell(target, "rm", "-rf", folder)
@@ -322,7 +367,9 @@ class N8nTool(PlatformTool):
 def _platform(target: Target) -> Platform:
     platform = target.platforms.get("n8n")
     if platform is None or len(platform.cli) == 0:
-        raise PlatformError(f'set `url`, `key_env` and `cli` under [target.n8n] of "{target.name}" in platform.toml')
+        raise PlatformError(
+            f'set `url`, `key_env` and `cli` under [target.n8n] of "{target.name}" in platform.toml'
+        )
     return platform
 
 
@@ -337,13 +384,18 @@ def _credentials(workflow: Mapping) -> list[tuple[str, dict]]:
 
 def _allowed(workflow: Mapping) -> dict:
     kept = {key: workflow[key] for key in _WORKFLOW_FIELDS if key in workflow}
-    kept["nodes"] = [{k: node[k] for k in _NODE_FIELDS if k in node} for node in workflow.get("nodes", [])]
+    kept["nodes"] = [
+        {k: node[k] for k in _NODE_FIELDS if k in node} for node in workflow.get("nodes", [])
+    ]
     for node in kept["nodes"]:
         if node.get("credentials"):
             node["credentials"] = {
-                kind: {"id": item.get("id"), "name": item["name"]} for kind, item in node["credentials"].items()
+                kind: {"id": item.get("id"), "name": item["name"]}
+                for kind, item in node["credentials"].items()
             }
-    kept["tags"] = sorted(({"name": tag["name"]} for tag in workflow.get("tags") or []), key=lambda t: t["name"])
+    kept["tags"] = sorted(
+        ({"name": tag["name"]} for tag in workflow.get("tags") or []), key=lambda t: t["name"]
+    )
     return kept
 
 
@@ -385,5 +437,7 @@ def _set_workflow_ids(workflows: Mapping[str, dict], live: Mapping[str, dict]) -
         if ident is None:
             continue
         if ident in owners:
-            raise Refused(f"workflows {owners[ident]} and {name} carry one id; delete `id` from the file of {name}")
+            raise Refused(
+                f"workflows {owners[ident]} and {name} carry one id; delete `id` from the file of {name}"
+            )
         owners[ident] = name

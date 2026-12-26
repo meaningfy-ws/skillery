@@ -1,6 +1,7 @@
 """The scenario scratch home (tools/scenarios/home.py, scenario-runner D-3, DEC-19, RISK-4).
 
 Every external command is stubbed and every login is a fake file: no `claude`, no real credential."""
+
 import json
 import os
 import stat
@@ -78,7 +79,8 @@ def test_sweep_does_not_follow_a_symlink(tmp_path):
 
 def test_make_home_is_outside_the_repository_and_private(tmp_path):
     h = H.make_home(REPO, tmp_path)
-    assert h.parent == tmp_path.resolve() and h.name.startswith("skillery-scenario-")
+    assert h.parent == tmp_path.resolve()
+    assert h.name.startswith("skillery-scenario-")
     assert stat.S_IMODE(h.stat().st_mode) == 0o700
 
 
@@ -96,6 +98,7 @@ def test_make_home_refuses_a_temp_root_inside_the_repository(tmp_path):
 def test_make_home_leaves_nothing_when_the_claude_folder_cannot_be_made(tmp_path, monkeypatch):
     def full(self, *args, **kwargs):
         raise OSError("no space left")
+
     monkeypatch.setattr(Path, "mkdir", full)
     with pytest.raises(OSError):
         H.make_home(REPO, tmp_path)
@@ -171,11 +174,13 @@ def test_install_bundles_uses_argument_lists_and_the_scratch_env(tmp_path):
     rec = Recorder()
     H.install_bundles(h, REPO, ["meaningfy-core", "meaningfy-building"], rec)
     cmds = [c[0] for c in rec.calls]
-    assert cmds[0][:4] == ["claude", "plugin", "marketplace", "add"] and str(REPO) in cmds[0]
+    assert cmds[0][:4] == ["claude", "plugin", "marketplace", "add"]
+    assert str(REPO) in cmds[0]
     assert ["claude", "plugin", "install", "meaningfy-core@meaningfy-skillery"] in cmds
     assert ["claude", "plugin", "install", "meaningfy-building@meaningfy-skillery"] in cmds
     for _, _, env in rec.calls:
-        assert env["HOME"] == str(h) and env["CLAUDE_CONFIG_DIR"] == f"{h}/.claude"
+        assert env["HOME"] == str(h)
+        assert env["CLAUDE_CONFIG_DIR"] == f"{h}/.claude"
 
 
 def test_install_bundles_refuses_a_bundle_name_that_is_not_a_plain_name(tmp_path):
@@ -188,10 +193,12 @@ def test_commit_input_copies_into_work_and_commits(tmp_path):
     h = H.make_home(REPO, tmp_path)
     rec = Recorder()
     work = H.commit_input(h, _input(tmp_path), rec)
-    assert work == h / "work" and (work / "a.txt").read_text() == "hello"
+    assert work == h / "work"
+    assert (work / "a.txt").read_text() == "hello"
     cmds = [c[0] for c in rec.calls]
     assert cmds[0][:2] == ["git", "init"]
-    assert any("commit" in c for c in cmds) and all(c[0] == "git" for c in cmds)
+    assert any("commit" in c for c in cmds)
+    assert all(c[0] == "git" for c in cmds)
     assert all(str(c[1]) == str(work) for c in rec.calls)
 
 
@@ -207,10 +214,17 @@ def test_scratch_home_sets_up_in_order_and_removes_everything(tmp_path):
     rec = Recorder()
     tmp = tmp_path / "t"
     tmp.mkdir()
-    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
-                        run=rec, tmp_root=tmp) as h:
+    with H.scratch_home(
+        REPO,
+        _login(tmp_path, _future()),
+        _input(tmp_path),
+        ["meaningfy-core"],
+        run=rec,
+        tmp_root=tmp,
+    ) as h:
         assert (h / ".claude" / ".credentials.json").exists()
-        assert (h / ".claude" / "settings.json").exists() and (h / "work" / "a.txt").exists()
+        assert (h / ".claude" / "settings.json").exists()
+        assert (h / "work" / "a.txt").exists()
         seen = h
     assert not seen.exists()
     assert not list(tmp.glob("skillery-scenario-*"))
@@ -221,8 +235,9 @@ def test_scratch_home_removes_the_login_after_an_error_in_the_body(tmp_path):
     tmp.mkdir()
     holder = {}
     with pytest.raises(RuntimeError, match="boom"):
-        with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), [],
-                            run=Recorder(), tmp_root=tmp) as h:
+        with H.scratch_home(
+            REPO, _login(tmp_path, _future()), _input(tmp_path), [], run=Recorder(), tmp_root=tmp
+        ) as h:
             holder["h"] = h
             raise RuntimeError("boom")
     assert not (holder["h"] / ".claude" / ".credentials.json").exists()
@@ -233,8 +248,14 @@ def test_scratch_home_removes_the_login_when_setup_fails(tmp_path):
     tmp = tmp_path / "t"
     tmp.mkdir()
     with pytest.raises(H.HomeError):
-        with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
-                            run=Recorder(fail_on="install"), tmp_root=tmp):
+        with H.scratch_home(
+            REPO,
+            _login(tmp_path, _future()),
+            _input(tmp_path),
+            ["meaningfy-core"],
+            run=Recorder(fail_on="install"),
+            tmp_root=tmp,
+        ):
             pass
     assert not list(tmp.glob("skillery-scenario-*"))
 
@@ -243,8 +264,9 @@ def test_scratch_home_refusal_leaves_no_home(tmp_path):
     tmp = tmp_path / "t"
     tmp.mkdir()
     with pytest.raises(H.LoginExpired):
-        with H.scratch_home(REPO, _login(tmp_path, _past()), _input(tmp_path), [],
-                            run=Recorder(), tmp_root=tmp):
+        with H.scratch_home(
+            REPO, _login(tmp_path, _past()), _input(tmp_path), [], run=Recorder(), tmp_root=tmp
+        ):
             pass
     assert not list(tmp.glob("skillery-scenario-*"))
 
@@ -255,8 +277,9 @@ def test_scratch_home_sweeps_leftovers_at_start(tmp_path):
     old = tmp / "skillery-scenario-killed"
     (old / ".claude").mkdir(parents=True)
     (old / ".claude" / ".credentials.json").write_text(SECRET)
-    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), [],
-                        run=Recorder(), tmp_root=tmp):
+    with H.scratch_home(
+        REPO, _login(tmp_path, _future()), _input(tmp_path), [], run=Recorder(), tmp_root=tmp
+    ):
         assert not old.exists()
 
 
@@ -264,11 +287,18 @@ def test_the_secret_never_reaches_a_command_line_or_the_environment(tmp_path):
     rec = Recorder()
     tmp = tmp_path / "t"
     tmp.mkdir()
-    with H.scratch_home(REPO, _login(tmp_path, _future()), _input(tmp_path), ["meaningfy-core"],
-                        run=rec, tmp_root=tmp):
+    with H.scratch_home(
+        REPO,
+        _login(tmp_path, _future()),
+        _input(tmp_path),
+        ["meaningfy-core"],
+        run=rec,
+        tmp_root=tmp,
+    ):
         pass
     blob = json.dumps([[c[0], c[2]] for c in rec.calls])
-    assert SECRET not in blob and "FAKE-SECRET" not in blob
+    assert SECRET not in blob
+    assert "FAKE-SECRET" not in blob
 
 
 def _kept_home(tmp_path, plant=None):
@@ -283,19 +313,40 @@ def _kept_home(tmp_path, plant=None):
     H.commit_input(home, inp, H.run_command)
     work = home / "work"
     env = H.scratch_env(str(home))
-    if plant == "git-object":  # the token only in a git object: a committed file name, shown by `log --stat`
+    if (
+        plant == "git-object"
+    ):  # the token only in a git object: a committed file name, shown by `log --stat`
         (work / f"g-{SECRET}.txt").write_text("x")
         H.run_command(["git", "add", "-A"], work, env)
-        H.run_command(["git", "-c", "user.name=s", "-c", "user.email=s@l", "commit", "-q", "-m", "m"], work, env)
+        H.run_command(
+            ["git", "-c", "user.name=s", "-c", "user.email=s@l", "commit", "-q", "-m", "m"],
+            work,
+            env,
+        )
     if plant == "git-message":
-        H.run_command(["git", "-c", "user.name=s", "-c", "user.email=s@l", "commit", "-q", "--allow-empty",
-                       "-m", SECRET], work, env)
+        H.run_command(
+            [
+                "git",
+                "-c",
+                "user.name=s",
+                "-c",
+                "user.email=s@l",
+                "commit",
+                "-q",
+                "--allow-empty",
+                "-m",
+                SECRET,
+            ],
+            work,
+            env,
+        )
     if plant == "git-config":  # never copied: `.git` is left out
         with (work / ".git" / "config").open("a") as f:
             f.write(f"[x]\n\ttoken = {SECRET}\n")
     (home / ".claude" / "projects" / "p").mkdir(parents=True)
     (home / ".claude" / "projects" / "p" / "s.jsonl").write_text(
-        f'{{"t": "{SECRET}"}}' if plant == "transcript" else '{"t": "ok"}')
+        f'{{"t": "{SECRET}"}}' if plant == "transcript" else '{"t": "ok"}'
+    )
     return home
 
 
@@ -303,7 +354,9 @@ def _holds(folder):
     """True when a file's bytes or a name under the folder holds the token (never prints it)."""
     needle = SECRET.encode()
     for p in folder.rglob("*"):
-        if needle in str(p.relative_to(folder)).encode() or (p.is_file() and needle in p.read_bytes()):
+        if needle in str(p.relative_to(folder)).encode() or (
+            p.is_file() and needle in p.read_bytes()
+        ):
             return True
     return False
 
@@ -320,7 +373,9 @@ def test_keep_copies_work_without_git_the_log_and_the_transcript(tmp_path):
     assert not _holds(dest)
 
 
-@pytest.mark.parametrize("plant", ["work-file", "work-name", "transcript", "git-object", "git-message"])
+@pytest.mark.parametrize(
+    "plant", ["work-file", "work-name", "transcript", "git-object", "git-message"]
+)
 def test_keep_deletes_the_copy_when_the_token_is_found(tmp_path, plant):
     home = _kept_home(tmp_path, plant)
     dest = tmp_path / "out" / "run1"
@@ -363,4 +418,5 @@ def test_keep_refuses_an_empty_token(tmp_path):
 
 def test_no_shell_is_used():
     src = (REPO / "tools" / "scenarios" / "home.py").read_text()
-    assert "shell=True" not in src and "os.system" not in src
+    assert "shell=True" not in src
+    assert "os.system" not in src

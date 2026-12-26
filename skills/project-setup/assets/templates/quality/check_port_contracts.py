@@ -12,6 +12,8 @@ Classes are matched by name, so two implementations of one port may not share a 
 Each exception a port's abstract method names under a Google-style `Raises:` section (`Name:` or
 `Name, Other:` on an indented line) needs a `raises(Name)` or `raises((Name, ...))` call in the contract or a class
 it inherits.
+Known limits: a `Raises:` line with prose before the colon is not read; a test base imported from
+outside TESTS is taken for a class of the same name in it.
 Prints `file:line: name: reason` per finding.
 Exit codes: 0 clean (nothing printed), 1 a finding, 2 a path cannot be read or parsed (stderr).
 
@@ -47,6 +49,7 @@ above its class (or its first decorator):
     # no test backend: DEC-4
     class MongoOrderRepository(OrderRepositoryABC): ...
 """
+
 import ast
 import re
 import sys
@@ -54,8 +57,11 @@ from pathlib import Path
 
 DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 RAISES_AND = r"\s*,\s*(?:(?:or|and)\s+)?|\s+(?:or|and)\s+"  # between two names of one entry
-RAISES_ENTRY = re.compile(  # a further name has a capital, so prose such as `or subclass` is none
-    rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:\w+\.)*[A-Z]\w*)*)\s*:")
+RAISES_ENTRY = (
+    re.compile(  # a further name has a capital or a dot, so prose such as `or subclass` is none
+        rf"([A-Za-z_][\w.]*(?:(?:{RAISES_AND})(?:(?:\w+\.)+\w+|[A-Z]\w*))*)\s*:"
+    )
+)
 ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the bases
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"
@@ -81,8 +87,10 @@ def is_abstract(node):
     """DEC-1/D-1: the name ends `ABC` or a method carries `abstractmethod`."""
     return node.name.endswith(PORT_SUFFIX) or any(
         last_name(decorator) == "abstractmethod"
-        for item in node.body if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-        for decorator in item.decorator_list)
+        for item in node.body
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+        for decorator in item.decorator_list
+    )
 
 
 def is_exempt(node, lines):
@@ -113,10 +121,13 @@ def documented_raises(docstring):
 
 def port_raises(node):
     """(line, exception name) for each name a port's abstract methods document under `Raises:`."""
-    return [(item.lineno, name) for item in node.body
-            if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-            and any(last_name(decorator) == "abstractmethod" for decorator in item.decorator_list)
-            for name in documented_raises(ast.get_docstring(item))]
+    return [
+        (item.lineno, name)
+        for item in node.body
+        if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
+        and any(last_name(decorator) == "abstractmethod" for decorator in item.decorator_list)
+        for name in documented_raises(ast.get_docstring(item))
+    ]
 
 
 def proven_raises(node):
@@ -125,18 +136,27 @@ def proven_raises(node):
     for call in ast.walk(node):
         if isinstance(call, ast.Call) and last_name(call.func) == "raises" and call.args:
             first = call.args[0]
-            names |= {last_name(part) for part in (first.elts if isinstance(first, ast.Tuple) else [first])}
+            names |= {
+                last_name(part)
+                for part in (first.elts if isinstance(first, ast.Tuple) else [first])
+            }
     return names
 
 
 def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
     bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
-    return {"name": node.name, "file": path, "line": node.lineno,
-            "place": (path.resolve(), node.lineno),  # one, also when TESTS lies inside PACKAGE
-            "bases": [base for base in bases if base],
-            "abstract": is_abstract(node), "exempt": is_exempt(node, lines),
-            "documented": port_raises(node), "proven": proven_raises(node)}
+    return {
+        "name": node.name,
+        "file": path,
+        "line": node.lineno,
+        "place": (path.resolve(), node.lineno),  # one, also when TESTS lies inside PACKAGE
+        "bases": [base for base in bases if base],
+        "abstract": is_abstract(node),
+        "exempt": is_exempt(node, lines),
+        "documented": port_raises(node),
+        "proven": proven_raises(node),
+    }
 
 
 def parse_dir(root):
@@ -154,8 +174,11 @@ def parse_dir(root):
         except (OSError, ValueError) as error:
             raise SourceError(f"cannot read {path}: {error}") from error
         lines = text.splitlines()
-        entries += [class_entry(node, path, lines)
-                    for node in ast.walk(tree) if isinstance(node, ast.ClassDef)]
+        entries += [
+            class_entry(node, path, lines)
+            for node in ast.walk(tree)
+            if isinstance(node, ast.ClassDef)
+        ]
     return sorted(entries, key=lambda entry: (str(entry["file"]), entry["line"]))
 
 
@@ -183,7 +206,9 @@ def heirs(target, index):
     found, grown = set(), True
     while grown:
         grown = False
-        for entry in (entry for same in index.values() for entry in same if entry["place"] not in found):
+        for entry in (
+            entry for same in index.values() for entry in same if entry["place"] not in found
+        ):
             for base in entry["bases"]:
                 named = {other["place"] for other in index.get(base, [])} - {entry["place"]}
                 if base == target or (named and named <= found):
@@ -195,14 +220,18 @@ def heirs(target, index):
 
 def ports(package, package_entries, index):
     root = Path(package)
-    return [entry for entry in package_entries
-            if entry["name"].endswith(PORT_SUFFIX) and len(entry["name"]) > len(PORT_SUFFIX)
-            and ADAPTERS in entry["file"].relative_to(root).parts[:-1]
-            and ABC_BASES & chain(entry, index)]
+    return [
+        entry
+        for entry in package_entries
+        if entry["name"].endswith(PORT_SUFFIX)
+        and len(entry["name"]) > len(PORT_SUFFIX)
+        and ADAPTERS in entry["file"].relative_to(root).parts[:-1]
+        and ABC_BASES & chain(entry, index)
+    ]
 
 
 def contract_of(port):
-    return port["name"][:-len(PORT_SUFFIX)] + CONTRACT_SUFFIX
+    return port["name"][: -len(PORT_SUFFIX)] + CONTRACT_SUFFIX
 
 
 def implementation_problems(entries, port_list, index, tests_index):
@@ -218,15 +247,23 @@ def implementation_problems(entries, port_list, index, tests_index):
     found = []
     for (contract, name), places in implementations.items():
         test_class = f"Test{name}"
-        tested = any(test["place"] in tested_by[contract] for test in tests_index.get(test_class, []))
+        tested = any(
+            test["place"] in tested_by[contract] for test in tests_index.get(test_class, [])
+        )
         for entry in places.values():
-            others = [f"{other['file']}:{other['line']}"
-                      for other in places.values() if other is not entry]
+            others = [
+                f"{other['file']}:{other['line']}"
+                for other in places.values()
+                if other is not entry
+            ]
             if entry["exempt"] or (tested and not others):
                 continue
-            reason = (f"name repeated at {', '.join(others)}, "
-                      f"so {test_class} cannot prove both; rename one"
-                      if tested else f"no {test_class} class inheriting {contract}")
+            reason = (
+                f"name repeated at {', '.join(others)}, "
+                f"so {test_class} cannot prove both; rename one"
+                if tested
+                else f"no {test_class} class inheriting {contract}"
+            )
             found.append((str(entry["file"]), entry["line"], f"{name}: {reason}"))
     return found
 
@@ -235,20 +272,35 @@ def problems(package, tests):
     package_entries, tests_entries = parse_dir(package), parse_dir(tests)
     index = index_of(package_entries + tests_entries)
     tests_index = index_of(tests_entries)
-    first_index = {name: same[:1] for name, same in tests_index.items()}  # RISK-2: first by path wins
+    first_index = {
+        name: same[:1] for name, same in tests_index.items()
+    }  # RISK-2: first by path wins
     found = []
     port_list = ports(package, package_entries, index)
     for port in port_list:
         contract = contract_of(port)
         if contract not in tests_index:
-            found.append((str(port["file"]), port["line"],
-                          f"{port['name']}: no {contract} class under {tests}"))
+            found.append(
+                (
+                    str(port["file"]),
+                    port["line"],
+                    f"{port['name']}: no {contract} class under {tests}",
+                )
+            )
             continue
         suite = first_index[contract][0]
-        proven = suite["proven"].union(*(first_index[name][0]["proven"]
-                                         for name in chain(suite, first_index) if name in first_index))
-        found += [(str(port["file"]), line, f"{name}: no pytest.raises({name}) in {contract}")
-                  for line, name in port["documented"] if name not in proven]
+        proven = suite["proven"].union(
+            *(
+                first_index[name][0]["proven"]
+                for name in chain(suite, first_index)
+                if name in first_index
+            )
+        )
+        found += [
+            (str(port["file"]), line, f"{name}: no pytest.raises({name}) in {contract}")
+            for line, name in port["documented"]
+            if name not in proven
+        ]
     found += implementation_problems(package_entries + tests_entries, port_list, index, tests_index)
     return [f"{file}:{line}: {text}" for file, line, text in sorted(found)]
 

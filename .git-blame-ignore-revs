@@ -1,0 +1,3 @@
+# Commits that change layout only; use: git blame --ignore-revs-file .git-blame-ignore-revs <file>
+# style: reformat all Python once with the scaffold's Ruff settings
+c049743f8617367a18b74693d10cc5c27023e631

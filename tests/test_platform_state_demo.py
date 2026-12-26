@@ -92,7 +92,10 @@ def test_the_rows_are_inserted_and_a_second_run_adds_none(repo, capsys):
     second = run(capsys, store)
 
     assert (first[0], first[1].splitlines()) == (0, ["Items: 2 rows added", "Loans: 1 rows added"])
-    assert (second[0], second[1].splitlines()) == (0, ["Items: 0 rows added", "Loans: 0 rows added"])
+    assert (second[0], second[1].splitlines()) == (
+        0,
+        ["Items: 0 rows added", "Loans: 0 rows added"],
+    )
     assert sorted(store.tables["Items"]) == ["C-01", "L-01"]
 
 
@@ -102,7 +105,8 @@ def test_a_live_target_is_refused_before_it_is_called(repo, capsys, target):
 
     code, _, err = run(capsys, store, target)
 
-    assert code == 1 and "test target" in err
+    assert code == 1
+    assert "test target" in err
     assert store.calls == []
 
 
@@ -112,17 +116,22 @@ def test_another_version_is_a_warning_and_the_rows_are_inserted(repo, capsys):
 
     code, out, _ = run(capsys, store)
 
-    assert code == 0 and "runs 3" in out and "Items: 2 rows added" in out
+    assert code == 0
+    assert "runs 3" in out
+    assert "Items: 2 rows added" in out
 
 
-@pytest.mark.parametrize("document", ["not json", [], {"rows": []}, {"key": "Name"}, {"key": "Name", "rows": [1]}])
+@pytest.mark.parametrize(
+    "document", ["not json", [], {"rows": []}, {"key": "Name"}, {"key": "Name", "rows": [1]}]
+)
 def test_a_file_that_is_not_demo_rows_is_a_setup_error_before_any_insert(repo, capsys, document):
     write(repo, "Zones", document)
     store = FakeRows()
 
     code, _, err = run(capsys, store)
 
-    assert code == 2 and "demo/Zones.json" in err
+    assert code == 2
+    assert "demo/Zones.json" in err
     assert store.tables == {}
 
 
@@ -132,10 +141,12 @@ def test_no_demo_file_says_so(repo, capsys):
 
     code, out, _ = run(capsys, FakeRows())
 
-    assert code == 0 and "no demo rows" in out
+    assert code == 0
+    assert "no demo rows" in out
 
 
 def test_a_target_without_nocodb_is_a_setup_error(repo, capsys):
     code = cli.main(["demo", "--target", "screens"], build=lambda _: {})
 
-    assert code == 2 and "NocoDB" in capsys.readouterr().err
+    assert code == 2
+    assert "NocoDB" in capsys.readouterr().err

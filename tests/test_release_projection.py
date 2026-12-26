@@ -4,6 +4,7 @@ Runs the real project-setup scaffold per archetype and asserts the release-lifec
 (`SECURITY.md`, PyPI `release.yaml`) appear exactly where the spec says they should. Plain pytest
 (no pytest_bdd dependency) so it runs under `make test`.
 """
+
 from __future__ import annotations
 
 import shutil
@@ -28,24 +29,41 @@ ARCHETYPES = [
 def _scaffold(target: Path, archetype: str) -> None:
     subprocess.run(
         [
-            "bash", str(SCAFFOLD),
-            "-p", "demo_pkg", "-n", "Demo", "-a", archetype,
-            "--no-lock", "--no-docs", "--no-infra",
-            "--target", str(target), "--skip-existing",
+            "bash",
+            str(SCAFFOLD),
+            "-p",
+            "demo_pkg",
+            "-n",
+            "Demo",
+            "-a",
+            archetype,
+            "--no-lock",
+            "--no-docs",
+            "--no-infra",
+            "--target",
+            str(target),
+            "--skip-existing",
         ],
-        cwd=REPO, check=True, capture_output=True, text=True,
+        cwd=REPO,
+        check=True,
+        capture_output=True,
+        text=True,
     )
 
 
 @pytest.mark.skipif(shutil.which("bash") is None, reason="bash required to run scaffold.sh")
 @pytest.mark.parametrize("archetype,want_security,want_release", ARCHETYPES)
-def test_release_artifacts_projected_per_archetype(tmp_path, archetype, want_security, want_release):
+def test_release_artifacts_projected_per_archetype(
+    tmp_path, archetype, want_security, want_release
+):
     target = tmp_path / archetype
     target.mkdir()
     _scaffold(target, archetype)
 
     assert (target / "SECURITY.md").exists() is want_security, f"{archetype}: SECURITY.md"
-    assert (target / ".github/workflows/release.yaml").exists() is want_release, f"{archetype}: release.yaml"
+    assert (target / ".github/workflows/release.yaml").exists() is want_release, (
+        f"{archetype}: release.yaml"
+    )
 
 
 def test_release_template_publishes_without_a_token():
@@ -54,10 +72,12 @@ def test_release_template_publishes_without_a_token():
     assert "id-token: write" in text
     assert "pypa/gh-action-pypi-publish" in text
     assert "test.pypi.org" in text  # the dry-run gate
-    assert "PYPI_API_TOKEN" not in text and "password:" not in text
+    assert "PYPI_API_TOKEN" not in text
+    assert "password:" not in text
 
 
 def test_security_policy_yanks_rather_than_deletes():
     """Scenario: a broken release is yanked, not deleted."""
     text = SECURITY_TMPL.read_text(encoding="utf-8").lower()
-    assert "yank" in text and "never deleted" in text
+    assert "yank" in text
+    assert "never deleted" in text

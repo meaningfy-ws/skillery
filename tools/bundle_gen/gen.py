@@ -4,14 +4,17 @@
 item 2); ``repo_lint`` and ``skill_inventory`` derive from it. ``agent_frontmatter`` is the only
 agent-frontmatter parser: strict, with no fallback.
 """
+
 from __future__ import annotations
 
 import json
 import os
 import re
 import shutil
+from collections.abc import Callable
 from fnmatch import fnmatch
 from pathlib import Path
+from typing import TypedDict
 
 import yaml
 
@@ -30,14 +33,21 @@ _QUALITY_PIN = re.compile(r"^(QUALITY_VERSION\s*=\s*)\S*$", re.MULTILINE)
 SKILLS_DIR = "skills"
 AGENTS_DIR = "agents"
 MODS_DIR = "mods"
-MOD_HOOKS, MOD_TYPES, MOD_CONFIG, MOD_REGISTER = "hooks.json", "types.d.ts", "config.json", "register.tsx"
+MOD_HOOKS, MOD_TYPES, MOD_CONFIG, MOD_REGISTER = (
+    "hooks.json",
+    "types.d.ts",
+    "config.json",
+    "register.tsx",
+)
 MOD_FILES = (MOD_HOOKS, MOD_TYPES, MOD_CONFIG, MOD_REGISTER)
 MOD_MODULES_KEY = "modules"  # in hooks.json: marks an engine-modules mod, which needs all MOD_FILES
 # Data a modules mod reads under ${plugin root}/data/ (navigator design §2): skill assets, never copied.
 # shortcut: every modules mod gets the same data; make it a per-mod map when a second one differs.
-MOD_DATA = (("workflows", "*/assets/workflows/*.workflow.json"),
-            ("", "guardrails/assets/session-thresholds.json"),
-            ("", "guardrails/assets/role-inventory.json"))
+MOD_DATA = (
+    ("workflows", "*/assets/workflows/*.workflow.json"),
+    ("", "guardrails/assets/session-thresholds.json"),
+    ("", "guardrails/assets/role-inventory.json"),
+)
 # bundles/ holds symlinks into skills/ and agents/ plus one plugin.json per bundle: claude.ai's
 # marketplace sync needs the plugin.json (fix-desktop-marketplace-install).
 # Never copied or compared: caches made by running scripts, a mod's unit tests (they do not ship), and
@@ -49,7 +59,10 @@ _ENGINE_DEV = (".claude-plugin/types", "tsconfig.json")
 PLUGIN_AUTHOR = {"name": "Meaningfy"}
 # The bundle every other bundle depends on (workflow-contract D-15); skill_inventory would be a cycle.
 CORE_BUNDLE = "meaningfy-core"
-SCHEMA_COPY = ("openspec/schemas/meaningfy", "../../skills/project-setup/assets/openspec-schema/meaningfy")
+SCHEMA_COPY = (
+    "openspec/schemas/meaningfy",
+    "../../skills/project-setup/assets/openspec-schema/meaningfy",
+)
 
 _TOP_KEYS = ("name", "owner", "description", "bundles")
 _OWNER_KEYS = ("name", "email")
@@ -58,10 +71,81 @@ _BUNDLE_KEYS = ("name", "description", "audience", "skills", "agents")
 AUDIENCE_GROUPS = (("technical", "Technical"), ("business", "Business and operations"))
 EVERY_AUDIENCE = "all"
 AUDIENCES = (*(group for group, _ in AUDIENCE_GROUPS), EVERY_AUDIENCE)
-_BUNDLE_OPTIONAL_KEYS = ("requires", "mods")  # define-catalogue-model D-6; mods: navigator DD-4/DD-5
+_REQUIRES = "requires"
+_MODS = "mods"
+_BUNDLE_OPTIONAL_KEYS = (
+    _REQUIRES,
+    _MODS,
+)  # define-catalogue-model D-6; mods: navigator DD-4/DD-5
 _KEBAB = re.compile(r"^[a-z0-9]+(?:-[a-z0-9]+)*$")
 _FRONTMATTER = re.compile(r"^---\n(.*?)\n---\n?(.*)$", re.DOTALL)
 _STALE = "is stale — run make bundles"
+_NEWLINE = "\n"
+_NODE_MODULES = "node_modules"
+
+
+class _ListedBundle(TypedDict):
+    name: str
+    description: str
+    audience: str
+    skills: list[str]
+    agents: list[str]
+
+
+class Bundle(_ListedBundle, total=False):
+    """One bundle of bundles.yaml, validated by `load`."""
+
+    requires: list[str]
+    mods: list[str]
+
+
+class Owner(TypedDict):
+    name: str
+    email: str
+
+
+class Catalogue(TypedDict):
+    """bundles.yaml, validated by `load`."""
+
+    name: str
+    owner: Owner
+    description: str
+    bundles: list[Bundle]
+
+
+class AgentFrontmatter(TypedDict, total=False):
+    """The frontmatter of an agent file; `repo_lint` checks it against the agent schema."""
+
+    name: str
+    description: str
+    type: str
+    model: str
+    color: str
+    effort: str
+    tools: list[str]
+    disallowedTools: list[str]
+    skills: list[str]
+    metadata: dict[str, object]
+
+
+class _Manifest(TypedDict, total=False):
+    """A bundle's plugin.json."""
+
+    name: str
+    version: str
+    description: str
+    author: dict[str, str]
+    dependencies: list[str]
+    hooks: list[str]
+    types: str
+    userConfig: dict[str, object]
+
+
+class _Versioned(TypedDict, total=False):
+    """What `_version_errors` reads of the marketplace file and of package.json."""
+
+    version: str
+    metadata: dict[str, str]
 
 
 # ------------------------------------------------------------------ read
@@ -69,29 +153,35 @@ def version(repo: Path) -> str:
     return (repo / VERSION_FILE).read_text(encoding="utf-8").strip()
 
 
-def _exact_keys(obj, keys: tuple[str, ...], where: str, optional: tuple[str, ...] = ()) -> None:
+def _exact_keys(
+    obj: object, keys: tuple[str, ...], where: str, optional: tuple[str, ...] = ()
+) -> None:
     if not isinstance(obj, dict):
         raise ValueError(f"{BUNDLES_FILE}: {where} must be a mapping")
     unknown = [k for k in obj if k not in keys and k not in optional]
     missing = [k for k in keys if k not in obj]
     if unknown:
-        raise ValueError(f"{BUNDLES_FILE}: {where} has unknown key(s) {', '.join(map(str, unknown))}")
+        raise ValueError(
+            f"{BUNDLES_FILE}: {where} has unknown key(s) {', '.join(map(str, unknown))}"
+        )
     if missing:
         raise ValueError(f"{BUNDLES_FILE}: {where} is missing key(s) {', '.join(missing)}")
 
 
-def _str_list(value, key: str, where: str) -> list[str]:
+def _str_list(value: object, key: str, where: str) -> list[str]:
     """A list of kebab-case names: each one becomes a path segment, so nothing else is allowed."""
     if not isinstance(value, list):
         raise ValueError(f"{BUNDLES_FILE}: {where} key '{key}' must be a list of names")
     bad = [v for v in value if not isinstance(v, str) or not _KEBAB.match(v)]
     if bad:
-        raise ValueError(f"{BUNDLES_FILE}: {where} key '{key}' has non-kebab-case name(s) "
-                         f"{', '.join(map(str, bad))}")
+        raise ValueError(
+            f"{BUNDLES_FILE}: {where} key '{key}' has non-kebab-case name(s) "
+            f"{', '.join(map(str, bad))}"
+        )
     return value
 
 
-def _bundle(raw, index: int, seen: set[str]) -> dict:
+def _bundle(raw: dict[str, object], index: int, seen: set[str]) -> Bundle:
     _exact_keys(raw, _BUNDLE_KEYS, f"bundle #{index + 1}", optional=_BUNDLE_OPTIONAL_KEYS)
     name = raw["name"]
     where = f"bundle '{name}'"
@@ -101,22 +191,28 @@ def _bundle(raw, index: int, seen: set[str]) -> dict:
         raise ValueError(f"{BUNDLES_FILE}: duplicate bundle name '{name}'")
     seen.add(name)
     desc = raw["description"]
-    if not isinstance(desc, str) or not desc.strip() or "\n" in desc:
+    if not isinstance(desc, str) or not desc.strip() or _NEWLINE in desc:
         raise ValueError(f"{BUNDLES_FILE}: {where} key 'description' must be one non-empty line")
-    if raw["audience"] not in AUDIENCES:
-        raise ValueError(f"{BUNDLES_FILE}: {where} has audience '{raw['audience']}', "
-                         f"not one of {', '.join(AUDIENCES)}")
-    out = {"name": name, "description": desc, "audience": raw["audience"],
-           "skills": _str_list(raw["skills"], "skills", where),
-           "agents": _str_list(raw["agents"], "agents", where)}
-    if "requires" in raw:
+    audience = raw["audience"]
+    if audience not in AUDIENCES:
+        raise ValueError(
+            f"{BUNDLES_FILE}: {where} has audience '{audience}', not one of {', '.join(AUDIENCES)}"
+        )
+    out: Bundle = {
+        "name": name,
+        "description": desc,
+        "audience": audience,
+        "skills": _str_list(raw["skills"], "skills", where),
+        "agents": _str_list(raw["agents"], "agents", where),
+    }
+    if _REQUIRES in raw:
         out["requires"] = _str_list(raw["requires"], "requires", where)
-    if "mods" in raw:
+    if _MODS in raw:
         out["mods"] = _str_list(raw["mods"], "mods", where)
     return out
 
 
-def _check_mods(repo: Path, bundles: list[dict]) -> None:
+def _check_mods(repo: Path, bundles: list[Bundle]) -> None:
     """A mod is in exactly one bundle and its folder holds the four files (navigator DD-5);
     a bundle holds several plain mods but at most one modules mod (rules-first-memory D-7)."""
     owner: dict[str, str] = {}
@@ -124,7 +220,9 @@ def _check_mods(repo: Path, bundles: list[dict]) -> None:
         modules_mods: list[str] = []
         for m in b.get("mods", []):
             if m in owner:
-                raise ValueError(f"{BUNDLES_FILE}: mod '{m}' is in bundles '{owner[m]}' and '{b['name']}'")
+                raise ValueError(
+                    f"{BUNDLES_FILE}: mod '{m}' is in bundles '{owner[m]}' and '{b['name']}'"
+                )
             owner[m] = b["name"]
             is_modules = _is_modules_mod(repo, m)
             if is_modules:
@@ -132,17 +230,23 @@ def _check_mods(repo: Path, bundles: list[dict]) -> None:
             required = MOD_FILES if is_modules else (MOD_HOOKS,)
             missing = [f for f in required if not (repo / MODS_DIR / m / f).is_file()]
             if missing:
-                raise ValueError(f"{BUNDLES_FILE}: mod '{m}' of bundle '{b['name']}' is missing "
-                                 f"{MODS_DIR}/{m}/{', '.join(missing)}")
+                raise ValueError(
+                    f"{BUNDLES_FILE}: mod '{m}' of bundle '{b['name']}' is missing "
+                    f"{MODS_DIR}/{m}/{', '.join(missing)}"
+                )
             links = [p for p in (repo / MODS_DIR / m).rglob("*") if p.is_symlink()]
             if links:  # a copy would follow it and commit what it points to
-                raise ValueError(f"mod '{m}': {links[0].relative_to(repo)} is a symlink; a mod holds only real files")
+                raise ValueError(
+                    f"mod '{m}': {links[0].relative_to(repo)} is a symlink; a mod holds only real files"
+                )
             if (repo / MODS_DIR / m / MOD_CONFIG).is_file():
                 _mod_config(repo, m)
         if len(modules_mods) > 1:
             names = ", ".join(f"'{n}'" for n in modules_mods[:-1]) + f" and '{modules_mods[-1]}'"
-            raise ValueError(f"{BUNDLES_FILE}: bundle '{b['name']}' lists modules mods {names}; "
-                             "a bundle holds at most one modules mod")
+            raise ValueError(
+                f"{BUNDLES_FILE}: bundle '{b['name']}' lists modules mods {names}; "
+                "a bundle holds at most one modules mod"
+            )
 
 
 def _is_modules_mod(repo: Path, mod: str) -> bool:
@@ -160,7 +264,7 @@ def _is_modules_mod(repo: Path, mod: str) -> bool:
     return MOD_MODULES_KEY in hooks
 
 
-def _mod_config(repo: Path, mod: str) -> dict:
+def _mod_config(repo: Path, mod: str) -> dict[str, object]:
     """mods/<m>/config.json, the bundle's userConfig: a JSON object of option definitions."""
     rel = f"{MODS_DIR}/{mod}/{MOD_CONFIG}"
     try:
@@ -172,12 +276,14 @@ def _mod_config(repo: Path, mod: str) -> dict:
     return config
 
 
-def load(repo: Path) -> dict:
+def load(repo: Path) -> Catalogue:
     """Parse and validate bundles.yaml (design.md D2). Raises ValueError naming key and bundle."""
     try:
         doc = yaml.safe_load((repo / BUNDLES_FILE).read_text(encoding="utf-8"))
     except (OSError, yaml.YAMLError) as exc:
-        raise ValueError(f"{BUNDLES_FILE}: cannot be read as YAML ({str(exc).splitlines()[0]})") from exc
+        raise ValueError(
+            f"{BUNDLES_FILE}: cannot be read as YAML ({str(exc).splitlines()[0]})"
+        ) from exc
     _exact_keys(doc, _TOP_KEYS, "the top level")
     _exact_keys(doc["owner"], _OWNER_KEYS, "key 'owner'")
     if not isinstance(doc["bundles"], list):
@@ -185,24 +291,26 @@ def load(repo: Path) -> dict:
     seen: set[str] = set()
     bundles = [_bundle(b, i, seen) for i, b in enumerate(doc["bundles"])]
     _check_mods(repo, bundles)
-    return {"name": doc["name"],
-            "owner": {"name": doc["owner"]["name"], "email": doc["owner"]["email"]},
-            "description": doc["description"],
-            "bundles": bundles}
+    return {
+        "name": doc["name"],
+        "owner": {"name": doc["owner"]["name"], "email": doc["owner"]["email"]},
+        "description": doc["description"],
+        "bundles": bundles,
+    }
 
 
-def agent_frontmatter(repo: Path, stem: str) -> tuple[dict, str]:
+def agent_frontmatter(repo: Path, stem: str) -> tuple[AgentFrontmatter, str]:
     """Strictly parse agents/<stem>.md frontmatter (no fallback) and check its model alias."""
     path = repo / AGENTS_DIR / f"{stem}.md"
     if not path.exists():
         raise ValueError(f"agent '{stem}': {AGENTS_DIR}/{stem}.md does not exist")
     m = _FRONTMATTER.match(path.read_text(encoding="utf-8"))
     try:
-        fm = yaml.safe_load(m.group(1)) if m else None
+        fm: AgentFrontmatter | None = yaml.safe_load(m.group(1)) if m else None
         reason = "not a mapping" if m else "no frontmatter block"
     except yaml.YAMLError as exc:
         fm, reason = None, str(exc).splitlines()[0]
-    if not isinstance(fm, dict):
+    if m is None or not isinstance(fm, dict):
         raise ValueError(f"agent '{stem}': frontmatter is not valid YAML ({reason})")
     model = fm.get("model")
     if model is not None and model not in MODEL_ALIASES:
@@ -211,7 +319,7 @@ def agent_frontmatter(repo: Path, stem: str) -> tuple[dict, str]:
 
 
 # ---------------------------------------------------------------- render
-def _json_bytes(obj) -> bytes:
+def _json_bytes(obj: object) -> bytes:
     return (json.dumps(obj, indent=2, ensure_ascii=False) + "\n").encode("utf-8")
 
 
@@ -222,8 +330,14 @@ def render(repo: Path) -> tuple[bytes, dict[str, str]]:
         "name": doc["name"],
         "owner": doc["owner"],
         "metadata": {"description": doc["description"], "version": ver},
-        "plugins": [{"name": b["name"], "description": b["description"],
-                     "source": f"./{BUNDLES_DIR}/{b['name']}"} for b in doc["bundles"]],
+        "plugins": [
+            {
+                "name": b["name"],
+                "description": b["description"],
+                "source": f"./{BUNDLES_DIR}/{b['name']}",
+            }
+            for b in doc["bundles"]
+        ],
     }
     links: dict[str, str] = {}
     for b in doc["bundles"]:
@@ -236,11 +350,15 @@ def render(repo: Path) -> tuple[bytes, dict[str, str]]:
                 for src in sorted((repo / SKILLS_DIR).glob(pattern)):
                     rel = Path(BUNDLES_DIR, b["name"], "data", sub, src.name)
                     if rel.as_posix() in links:
-                        raise ValueError(f"two skills ship {sub}/{src.name}: {src.relative_to(repo)} and "
-                                         f"{(rel.parent / links[rel.as_posix()]).as_posix()}; rename one")
+                        raise ValueError(
+                            f"two skills ship {sub}/{src.name}: {src.relative_to(repo)} and "
+                            f"{(rel.parent / links[rel.as_posix()]).as_posix()}; rename one"
+                        )
                     links[rel.as_posix()] = os.path.relpath(src, repo / rel.parent)
     for a in sorted({a for b in doc["bundles"] for a in b["agents"]}):
-        agent_frontmatter(repo, a)  # the bundle gate's alias check: an unknown alias fails make bundles
+        agent_frontmatter(
+            repo, a
+        )  # the bundle gate's alias check: an unknown alias fails make bundles
     return _json_bytes(market), links
 
 
@@ -250,11 +368,18 @@ def plugin_manifests(repo: Path) -> dict[str, bytes]:
     names = {b["name"] for b in doc["bundles"]}
     out: dict[str, bytes] = {}
     for b in doc["bundles"]:
-        manifest = {"name": b["name"], "version": ver, "description": b["description"],
-                    "author": PLUGIN_AUTHOR}
-        if b["name"] != CORE_BUNDLE:  # core first, then `requires` in order; unknown names are skipped
+        manifest: _Manifest = {
+            "name": b["name"],
+            "version": ver,
+            "description": b["description"],
+            "author": PLUGIN_AUTHOR,
+        }
+        if (
+            b["name"] != CORE_BUNDLE
+        ):  # core first, then `requires` in order; unknown names are skipped
             wanted = ([CORE_BUNDLE] if CORE_BUNDLE in names else []) + [
-                r for r in b.get("requires", []) if r in names and r != CORE_BUNDLE]
+                r for r in b.get("requires", []) if r in names and r != CORE_BUNDLE
+            ]
             if wanted:
                 manifest["dependencies"] = [f"{r}@{doc['name']}" for r in wanted]
         for m in b.get("mods", []):
@@ -324,8 +449,11 @@ def _schema_copy(repo: Path) -> dict[str, str]:
 def _mod_copies(repo: Path) -> dict[str, str]:
     """A mod is copied, not linked: the engine refuses a hooks module or types file behind a
     symlink (navigator DD-31)."""
-    return {f"{BUNDLES_DIR}/{b['name']}/mods/{m}": f"../../../{MODS_DIR}/{m}"
-            for b in load(repo)["bundles"] for m in b.get("mods", [])}
+    return {
+        f"{BUNDLES_DIR}/{b['name']}/mods/{m}": f"../../../{MODS_DIR}/{m}"
+        for b in load(repo)["bundles"]
+        for m in b.get("mods", [])
+    }
 
 
 def _copies(repo: Path) -> dict[str, str]:
@@ -334,9 +462,16 @@ def _copies(repo: Path) -> dict[str, str]:
 
 def _tree(path: Path) -> dict[str, tuple[bytes, bool]]:
     """Every file under path (or path itself) with its bytes and executable bit."""
-    files = [path] if path.is_file() else sorted(
-        p for p in path.rglob("*")
-        if p.is_file() and not any(fnmatch(part, c) for part in p.relative_to(path).parts for c in _NOT_COPIED))
+    files = (
+        [path]
+        if path.is_file()
+        else sorted(
+            p
+            for p in path.rglob("*")
+            if p.is_file()
+            and not any(fnmatch(part, c) for part in p.relative_to(path).parts for c in _NOT_COPIED)
+        )
+    )
     return {p.relative_to(path).as_posix(): (p.read_bytes(), os.access(p, os.X_OK)) for p in files}
 
 
@@ -354,9 +489,7 @@ def _copy_errors(repo: Path, copies: dict[str, str]) -> list[str]:
     return out
 
 
-def _link_errors(repo: Path, links: dict[str, str], files: dict[str, bytes],
-                 copies: dict[str, str]) -> list[str]:
-    """bundles/ holds exactly the expected links, generated files and copies, nothing else."""
+def _wrong_links(repo: Path, links: dict[str, str]) -> list[str]:
     out: list[str] = []
     for rel, target in links.items():
         p = repo / rel
@@ -367,10 +500,22 @@ def _link_errors(repo: Path, links: dict[str, str], files: dict[str, bytes],
             out.append(f"copy, not a symlink: {rel} — run make bundles")
         else:
             out.append(f"missing link: {rel} — run make bundles")
+    return out
+
+
+def _stale_files(repo: Path, files: dict[str, bytes]) -> list[str]:
+    out: list[str] = []
     for rel, data in files.items():
         p = repo / rel
         if not p.is_file() or p.read_bytes() != data:
             out.append(f"{rel} {_STALE}")
+    return out
+
+
+def _orphans(
+    repo: Path, links: dict[str, str], files: dict[str, bytes], copies: dict[str, str]
+) -> list[str]:
+    out: list[str] = []
     dirs = {Path(rel).parent.as_posix() for rel in [*links, *files, *copies]}
     dirs |= {Path(d).parent.as_posix() for d in dirs}
     root = repo / BUNDLES_DIR
@@ -390,21 +535,39 @@ def _link_errors(repo: Path, links: dict[str, str], files: dict[str, bytes],
     return out
 
 
+def _link_errors(
+    repo: Path, links: dict[str, str], files: dict[str, bytes], copies: dict[str, str]
+) -> list[str]:
+    """bundles/ holds exactly the expected links, generated files and copies, nothing else."""
+    return [
+        *_wrong_links(repo, links),
+        *_stale_files(repo, files),
+        *_orphans(repo, links, files, copies),
+    ]
+
+
 def _version_errors(repo: Path, ver: str) -> list[str]:
     out: list[str] = []
-    for rel, read in ((MARKETPLACE, lambda d: d.get("metadata", {}).get("version")),
-                      (PACKAGE_JSON, lambda d: d.get("version"))):
+    readers: tuple[tuple[str, Callable[[_Versioned], str | None]], ...] = (
+        (MARKETPLACE, lambda d: d.get("metadata", {}).get("version")),
+        (PACKAGE_JSON, lambda d: d.get("version")),
+    )
+    for rel, read in readers:
         path = repo / rel
         if not path.exists():
             continue
         found = read(json.loads(path.read_text(encoding="utf-8")))
         if found != ver:
-            out.append(f"version-sync: {rel} version '{found}' != VERSION '{ver}' — run make bundles")
+            out.append(
+                f"version-sync: {rel} version '{found}' != VERSION '{ver}' — run make bundles"
+            )
     mk = repo / PROJECT_MAKEFILE
     if mk.exists():
         pin = _QUALITY_PIN.search(mk.read_text(encoding="utf-8"))
-        if not pin or pin.group(0)[len(pin.group(1)):] != f"v{ver}":
-            out.append(f"version-sync: {PROJECT_MAKEFILE} QUALITY_VERSION is not 'v{ver}' — run make bundles")
+        if not pin or pin.group(0)[len(pin.group(1)) :] != f"v{ver}":
+            out.append(
+                f"version-sync: {PROJECT_MAKEFILE} QUALITY_VERSION is not 'v{ver}' — run make bundles"
+            )
     return out
 
 
@@ -414,11 +577,18 @@ def unreleased(repo: Path) -> list[str]:
     doc = load(repo)
     skills = {s for b in doc["bundles"] for s in b["skills"]}
     agents = {a for b in doc["bundles"] for a in b["agents"]}
-    out = [f"skills/{p.parent.name}" for p in (repo / "skills").glob("*/SKILL.md") if p.parent.name not in skills]
+    out = [
+        f"skills/{p.parent.name}"
+        for p in (repo / "skills").glob("*/SKILL.md")
+        if p.parent.name not in skills
+    ]
     out += [f"agents/{p.name}" for p in (repo / "agents").glob("*.md") if p.stem not in agents]
     mods = {m for b in doc["bundles"] for m in b.get("mods", [])}
-    out += [f"{MODS_DIR}/{p.name}" for p in (repo / MODS_DIR).glob("*")
-            if p.is_dir() and p.name not in mods and p.name != "node_modules"]
+    out += [
+        f"{MODS_DIR}/{p.name}"
+        for p in (repo / MODS_DIR).glob("*")
+        if p.is_dir() and p.name not in mods and p.name != _NODE_MODULES
+    ]
     return sorted(out)
 
 

@@ -4,7 +4,7 @@ Orca is optional: the lead also runs from cron, see xref:development/lead-withou
 
 *Audience:* the owner of an Orca installation who wants a bot to deliver the EPICs of another
 repository, as `skillery-lead` does for skillery. Using it once it runs:
-xref:development/orca-bot-guide.adoc[`orca-bot-guide.md`]. The settings this page copies: xref:development/orca-bot.adoc[`orca-bot.md`].
+xref:development/orca-bot-guide.adoc[`orca-bot-guide.adoc`]. The settings this page copies: xref:development/orca-bot.adoc[`orca-bot.adoc`].
 
 The method comes with the plugins. You supply three things: the bot, its automations and the
 project's roadmap.
@@ -27,7 +27,7 @@ flowchart LR
 skill scaffolds it).
 * The user who runs Orca has `gh` signed in with merge rights on the project, the Orca GitHub app
 installed on it, and the `meaningfy-building` and `meaningfy-core` plugins
-(xref:environment/setup.adoc[`setup.md`]).
+(xref:environment/setup.adoc[`setup.adoc`]).
 
 == 1. Give the project a roadmap
 
@@ -54,7 +54,7 @@ The precheck still reads the roadmap's rules from the installed package.
 == 2. Create the bot
 
 Create it in the Orca app with agent `claude`. Then, in `+~/.orca/bots/<bot>/+`, take the two blocks
-of xref:development/orca-bot.adoc[`orca-bot.md`]:
+of xref:development/orca-bot.adoc[`orca-bot.adoc`]:
 
 * *`SOUL.md`:* replace `meaningfy-ws/skillery` with `+<owner>/<repo>+`, `skillery-lead` with
 `+<bot>+`, and `skills/epic-delivery/references/roadmap-lead.md` with `+the epic-delivery skill's references/roadmap-lead.md+`, because the `skills/` path exists only in skillery.
@@ -72,7 +72,7 @@ python3 skills/epic-delivery/scripts/lead-automation.py --repo-path <project> \
 
 It prints two `orca automations create` commands. In each `+--prompt+`, make the same path
 replacement as in `SOUL.md`, then run them. Add _Fix failed CI on a stage PR_ from
-xref:development/orca-bot.adoc[`orca-bot.md`], with `+<bot>+` and `+<owner>/<repo>+` in place of skillery's.
+xref:development/orca-bot.adoc[`orca-bot.adoc`], with `+<bot>+` and `+<owner>/<repo>+` in place of skillery's.
 
 === One bot for several repos
 
@@ -89,6 +89,6 @@ it that the prompt's repository is the one a session works in.
 == 4. Check it
 
 In `+<project>+`, run the precheck with `+--peek+`, as
-xref:development/orca-bot-guide.adoc#when-nothing-happens[`orca-bot-guide.md`] shows. Exit 0 or 1 means it can read
+xref:development/orca-bot-guide.adoc#when-nothing-happens[`orca-bot-guide.adoc`] shows. Exit 0 or 1 means it can read
 the project; exit 2 names what is missing. After the next merge or full hour,
 `+orca automations runs --id <id>+` lists the run.

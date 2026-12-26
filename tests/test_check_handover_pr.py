@@ -49,7 +49,11 @@ def run(tmp_path, scenario, n="540", extra=None):
     fake = gh_fake.install(tmp_path, scenario)
     args = ["--pr", n, "--repo", SLUG] if extra is None else extra
     done = subprocess.run(
-        [sys.executable, str(SCRIPT), *args], capture_output=True, text=True, env=fake.env(), timeout=60
+        [sys.executable, str(SCRIPT), *args],
+        capture_output=True,
+        text=True,
+        env=fake.env(),
+        timeout=60,
     )
     return done, fake
 
@@ -59,7 +63,8 @@ def test_valid_stage_pr_is_clean_and_reads_only(tmp_path):
     done, fake = run(tmp_path, stage())
     assert (done.returncode, done.stdout) == (0, "")
     calls = fake.calls()
-    assert calls and all(c[0] in ("pr", "api") for c in calls)
+    assert calls
+    assert all(c[0] in ("pr", "api") for c in calls)
     forbidden = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
     assert not [c for c in calls if forbidden & set(c)]
     assert not [c for c in calls if c[0] == "pr" and c[1] != "view"]
@@ -95,15 +100,56 @@ def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
     done, _ = run(tmp_path, stage(last_commit_files=files))
     assert done.returncode == 1
     assert "head commit changes" in done.stdout
-    assert "and the roadmap page" in done.stdout and "roadmap pages" not in done.stdout
+    assert "and the roadmap page" in done.stdout
+    assert "roadmap pages" not in done.stdout
 
 
 def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
     """#679: PR mode reads the delivery D-n from evidence/decisions-log.md at the head."""
     scenario = stage(note=note(decided="D-1, D-9"))
-    scenario["contents"][f"{BASE}/evidence/decisions-log.md"] = "## Delivery decisions\n\n- 2026-12-17 · D-9 · x · Undo: y\n"
+    scenario["contents"][f"{BASE}/evidence/decisions-log.md"] = (
+        "## Delivery decisions\n\n- 2026-12-17 · D-9 · x · Undo: y\n"
+    )
     done, _ = run(tmp_path, scenario)
     assert (done.returncode, done.stdout) == (0, "")
+
+
+def merged(base_note: str | None, **kw) -> dict:
+    """A merged stage PR whose note on the base branch is now `base_note`; None: the change is archived."""
+    scenario = stage(**kw)
+    scenario["pr"]["state"] = "MERGED"
+    texts = {**scenario["contents"], f"{BASE}/handover.md": base_note}
+    scenario["base_contents"] = {} if base_note is None else texts
+    return scenario
+
+
+@pytest.mark.parametrize(
+    ("base_note", "last_commit"),
+    [(note(), None), (note(), ["a.py"]), (None, None), (None, ["a.py"])],
+    ids=["note fixed", "note fixed, code last", "archived", "archived, code last"],
+)
+def test_a_merged_pr_is_judged_on_the_base_branch(tmp_path, base_note, last_commit):
+    """#1090: the head of a merged pull request is frozen, so the note is read where it can be fixed."""
+    done, _ = run(
+        tmp_path, merged(base_note, note=note(decided="D-7"), last_commit_files=last_commit)
+    )
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+def test_a_merged_pr_with_the_problem_still_on_the_base_branch_fails(tmp_path):
+    """#1090: an unfixed note, one broken after the merge and an unchanged one behind code are named."""
+    for i, (scenario, fragment) in enumerate(
+        [
+            (merged(note(decided="D-7"), note=note(decided="D-7")), "D-7 is in neither"),
+            (merged(note(decided="D-8")), "D-8 is in neither"),
+            (merged(note(), last_commit_files=["a.py"]), "head commit changes ['a.py']"),
+        ]
+    ):
+        folder = tmp_path / str(i)
+        folder.mkdir()
+        done, _ = run(folder, scenario)
+        assert done.returncode == 1
+        assert fragment in done.stdout
 
 
 def test_note_missing_at_head(tmp_path):
@@ -124,7 +170,8 @@ def test_note_rules_are_the_folder_rules(tmp_path):
     (folder / "design.md").write_text(DESIGN)
     (folder / "handover.md").write_text(bad)
     expected = script.check_handover(folder)
-    assert expected and "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
+    assert expected
+    assert "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
     done, _ = run(tmp_path, stage(note=bad))
     assert done.returncode == 1
     assert done.stdout.splitlines() == expected
@@ -132,10 +179,28 @@ def test_note_rules_are_the_folder_rules(tmp_path):
 
 STAGE_KINDS = [
     # (files of the PR: (name, status) tuples, tasks.md at head, exit, text)
-    ("ticks the plan's tasks of an open change", [("tasks.md", "modified"), ("handover.md", "added")], True, 0, ""),
-    ("adds the plan of a change", [("tasks.md", "added"), ("design.md", "added")], True, 0, "not a stage PR: #540"),
+    (
+        "ticks the plan's tasks of an open change",
+        [("tasks.md", "modified"), ("handover.md", "added")],
+        True,
+        0,
+        "",
+    ),
+    (
+        "adds the plan of a change",
+        [("tasks.md", "added"), ("design.md", "added")],
+        True,
+        0,
+        "not a stage PR: #540",
+    ),
     ("adds only a proposal", [("proposal.md", "added")], False, 0, "not a stage PR: #540"),
-    ("moves a change to the archive", [("tasks.md", "removed"), ("design.md", "removed")], False, 0, "not a stage PR: #540"),
+    (
+        "moves a change to the archive",
+        [("tasks.md", "removed"), ("design.md", "removed")],
+        False,
+        0,
+        "not a stage PR: #540",
+    ),
 ]
 
 
@@ -148,7 +213,10 @@ def test_only_a_stage_pr_is_checked(tmp_path, label, files, tasks_at_head, code,
         del scenario["contents"][f"{BASE}/tasks.md"]
     if label.startswith("moves"):
         scenario["files"].append(
-            {"filename": f"openspec/changes/archive/2026-12-16-{CHANGE}/tasks.md", "status": "added"}
+            {
+                "filename": f"openspec/changes/archive/2026-12-16-{CHANGE}/tasks.md",
+                "status": "added",
+            }
         )
     done, _ = run(tmp_path, scenario)
     assert (done.returncode, done.stdout.strip()) == (code, text), label
@@ -177,8 +245,10 @@ def test_each_file_of_a_stage_is_read_once(tmp_path):
 
 def test_a_file_that_is_not_utf8_cannot_be_read(monkeypatch):
     """A read error, as any other: OSError, so `--pr` ends with exit 2 and not a traceback."""
+
     def undecodable(*args, **kwargs):
         raise UnicodeDecodeError("utf-8", b"\xff", 0, 1, "invalid start byte")
+
     monkeypatch.setattr(script.subprocess, "run", undecodable)
     with pytest.raises(OSError):
         script._raw(SLUG, "tasks.md", SHA)
@@ -186,7 +256,10 @@ def test_a_file_that_is_not_utf8_cannot_be_read(monkeypatch):
 
 def test_a_failed_read_whose_address_holds_404_is_not_a_missing_file(tmp_path, monkeypatch):
     """#599: only `HTTP 404` means not found; pull request 404 or a commit id holding 404 does not."""
-    fake = gh_fake.install(tmp_path, {"fail": "gh: Bad gateway (HTTP 502) https://api.github.com/repos/x/pulls/404/files"})
+    fake = gh_fake.install(
+        tmp_path,
+        {"fail": "gh: Bad gateway (HTTP 502) https://api.github.com/repos/x/pulls/404/files"},
+    )
     for key, value in fake.env().items():
         monkeypatch.setenv(key, value)
     with pytest.raises(OSError) as error:

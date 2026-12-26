@@ -4,10 +4,11 @@
 its `env()` puts that folder alone on PATH, its `calls()` lists every argv the fake was run with, so a
 test can assert that only reads happened. The fake answers the four calls of `check-handover.py --pr`:
 
-  gh pr view <n> --repo R --json headRefOid,state   -> scenario["pr"]
+  gh pr view <n> --repo R --json baseRefName,headRefOid,state   -> scenario["pr"]
   gh api --paginate repos/R/pulls/<n>/files          -> scenario["files"] (filename, status)
   gh api -H 'Accept: ...raw' repos/R/contents/<path>?ref=<sha>
-                                                     -> scenario["contents"][path], else HTTP 404
+                                                     -> scenario["contents"][path], else HTTP 404; on the
+                                                        base branch scenario["base_contents"], when given
   gh api repos/R/commits/<sha>                       -> {"files": [{"filename": f}, ...]} from
                                                         scenario["commits"][sha]
 
@@ -21,7 +22,7 @@ from pathlib import Path
 
 import stubs
 
-_FAKE = '''
+_FAKE = """
 import json, os, sys
 
 scenario = json.loads(open(os.environ["GH_FAKE_SCENARIO"]).read())
@@ -41,9 +42,12 @@ if args[:1] == ["api"]:
         print("".join(json.dumps(page) for page in pages))
         sys.exit(0)
     if "/contents/" in endpoint:
-        path = endpoint.split("/contents/", 1)[1].split("?ref=", 1)[0]
-        if path in scenario["contents"]:
-            sys.stdout.write(scenario["contents"][path])
+        path, ref = endpoint.split("/contents/", 1)[1].split("?ref=", 1)
+        contents = scenario["contents"]
+        if ref == scenario["pr"]["baseRefName"]:
+            contents = scenario.get("base_contents", contents)
+        if path in contents:
+            sys.stdout.write(contents[path])
             sys.exit(0)
         print("gh: Not Found (HTTP 404)", file=sys.stderr)
         sys.exit(1)
@@ -54,7 +58,7 @@ if args[:1] == ["api"]:
         sys.exit(0)
 print("gh: unexpected call " + " ".join(args), file=sys.stderr)
 sys.exit(1)
-'''
+"""
 
 
 @dataclass
@@ -84,16 +88,24 @@ def install(tmp_path: Path, scenario: dict) -> GhFake:
     return GhFake(bin_dir=bin_dir, log=tmp_path / "gh-calls.log", scenario=scenario_file)
 
 
-def stage_scenario(change: str, sha: str, note: str, tasks: str, design: str, last_commit_files=None) -> dict:
+def stage_scenario(
+    change: str, sha: str, note: str, tasks: str, design: str, last_commit_files=None
+) -> dict:
     """A stage PR: ticks tasks.md, adds the note; the head commit changes `last_commit_files`."""
     base = f"openspec/changes/{change}"
     return {
-        "pr": {"headRefOid": sha, "state": "OPEN"},
+        "pr": {"baseRefName": "develop", "headRefOid": sha, "state": "OPEN"},
         "files": [
             {"filename": f"{base}/tasks.md", "status": "modified"},
             {"filename": f"{base}/handover.md", "status": "added"},
             {"filename": "skills/x/SKILL.md", "status": "modified"},
         ],
-        "contents": {f"{base}/tasks.md": tasks, f"{base}/design.md": design, f"{base}/handover.md": note},
-        "commits": {sha: last_commit_files if last_commit_files is not None else [f"{base}/handover.md"]},
+        "contents": {
+            f"{base}/tasks.md": tasks,
+            f"{base}/design.md": design,
+            f"{base}/handover.md": note,
+        },
+        "commits": {
+            sha: last_commit_files if last_commit_files is not None else [f"{base}/handover.md"]
+        },
     }

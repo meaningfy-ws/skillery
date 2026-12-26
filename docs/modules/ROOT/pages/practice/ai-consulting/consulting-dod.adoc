@@ -20,7 +20,7 @@ None of these questions has a settled answer in this repository today.
 No advisory engagement has closed yet against a maturity-assessment or gap-analysis deliverable
 specifically, so there is no lived experience in this repository to generalise a real DoD from.
 This is the same discipline
-xref:practice/ai-coding/dod-quality-gates.adoc[`docs/practice/ai-coding/dod-quality-gates.md`] itself follows for the
+xref:practice/ai-coding/dod-quality-gates.adoc[`dod-quality-gates.adoc`] itself follows for the
 build tier: it states gates it has verified, and it does not invent gates it has not. The Proof of
 Value's deliverable is the Decision Package: a recommendation, in/out scope, a pilot-to-scale
 roadmap, and a buy/build/defer call, produced by running gap analysis against the client's
@@ -32,12 +32,12 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consu
 
 A real consulting DoD would build on the five method docs in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`]:
 
-* xref:practice/ai-consulting/methods/gap-analysis.adoc[`gap-analysis.md`] is owned today, so it could inform a real DoD
+* xref:practice/ai-consulting/methods/gap-analysis.adoc[`gap-analysis.adoc`] is owned today, so it could inform a real DoD
 soonest.
-* xref:practice/ai-consulting/methods/data-maturity-assessment.adoc[`data-maturity-assessment.md`],
-xref:practice/ai-consulting/methods/semantic-maturity-assessment.adoc[`semantic-maturity-assessment.md`],
-xref:practice/ai-consulting/methods/wardley-mapping.adoc[`wardley-mapping.md`], and
-xref:practice/ai-consulting/methods/enterprise-process-modelling.adoc[`enterprise-process-modelling.md`] have no owning
+* xref:practice/ai-consulting/methods/data-maturity-assessment.adoc[`data-maturity-assessment.adoc`],
+xref:practice/ai-consulting/methods/semantic-maturity-assessment.adoc[`semantic-maturity-assessment.adoc`],
+xref:practice/ai-consulting/methods/wardley-mapping.adoc[`wardley-mapping.adoc`], and
+xref:practice/ai-consulting/methods/enterprise-process-modelling.adoc[`enterprise-process-modelling.adoc`] have no owning
 skill yet, so a DoD covering them is blocked on the technique existing at all.
 
 == Until then

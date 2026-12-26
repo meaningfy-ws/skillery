@@ -3,8 +3,8 @@
 Orca is optional: the lead also runs from cron, see xref:development/lead-without-orca.adoc[Run the roadmap lead without Orca].
 
 *Audience:* a skillery developer who wants an EPIC delivered by the Orca bot `skillery-lead`.
-Installing the bot: xref:development/orca-bot.adoc[`orca-bot.md`]. A bot for another project:
-xref:development/orca-bot-new-project.adoc[`orca-bot-new-project.md`].
+Installing the bot: xref:development/orca-bot.adoc[`orca-bot.adoc`]. A bot for another project:
+xref:development/orca-bot-new-project.adoc[`orca-bot-new-project.adoc`].
 
 Treat `develop` as a job board. You pin work to it. At each trigger, a pull request merged or the
 full hour, the bot reads the board, takes the first free job, does it in one session and stops.

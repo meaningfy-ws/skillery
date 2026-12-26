@@ -2,6 +2,7 @@
 
 A kept folder must never hold the login token. Every test names its attack and checks with a boolean:
 the token is never printed. Fakes only: no `claude`, no real credential."""
+
 import os
 import subprocess
 import traceback
@@ -38,8 +39,13 @@ def _commit(home, *extra, env=None, msg="m"):
     work = home / "work"
     e = {**H.scratch_env(str(home)), **(env or {})}
     subprocess.run(["git", "add", "-A"], cwd=work, env=e, check=True, capture_output=True)
-    subprocess.run([*GIT, "commit", "-q", "--allow-empty", "-m", msg, *extra], cwd=work, env=e,
-                   check=True, capture_output=True)
+    subprocess.run(
+        [*GIT, "commit", "-q", "--allow-empty", "-m", msg, *extra],
+        cwd=work,
+        env=e,
+        check=True,
+        capture_output=True,
+    )
 
 
 def _holds(folder, token=TOKEN):
@@ -65,6 +71,7 @@ def _expect_hit(home, dest):
 
 # --- the token hidden in work/ -------------------------------------------------------------------
 
+
 def test_attack_token_in_a_file_name(tmp_path):
     _expect_hit(_home(tmp_path, {f"n-{TOKEN}.txt": "x"}), tmp_path / "out" / "r")
 
@@ -84,7 +91,10 @@ def test_attack_token_in_a_symlink_target(tmp_path):
 
 
 def test_attack_token_in_a_binary_file(tmp_path):
-    _expect_hit(_home(tmp_path, {"b.bin": b"\x00\xff\xfe" + TOKEN.encode() + b"\x00\x01"}), tmp_path / "out" / "r")
+    _expect_hit(
+        _home(tmp_path, {"b.bin": b"\x00\xff\xfe" + TOKEN.encode() + b"\x00\x01"}),
+        tmp_path / "out" / "r",
+    )
 
 
 def test_attack_token_in_a_hidden_dotfile(tmp_path):
@@ -147,6 +157,7 @@ def test_every_token_must_be_non_empty(tmp_path, tokens):
 
 
 # --- git and the transcript ----------------------------------------------------------------------
+
 
 def test_attack_token_in_a_committed_file_name_shown_by_the_git_log(tmp_path):
     home = _home(tmp_path)
@@ -224,6 +235,7 @@ def test_attack_token_in_a_transcript_symlink_target(tmp_path):
 
 # --- symlinks pointing outside -------------------------------------------------------------------
 
+
 def test_attack_symlink_to_an_outside_file_is_not_followed(tmp_path):
     outside = tmp_path / "outside.txt"
     outside.write_text(f"secret {TOKEN}")
@@ -232,8 +244,12 @@ def test_attack_symlink_to_an_outside_file_is_not_followed(tmp_path):
     dest = tmp_path / "out" / "r"
     assert H.keep(home, dest, TOKEN) == dest
     assert (dest / "work" / "lnk").is_symlink()
-    assert not _holds(dest) and not any(p.is_file() and not p.is_symlink() and "secret" in p.read_text()
-                                        for p in dest.rglob("*") if p.is_file())
+    assert not _holds(dest)
+    assert not any(
+        p.is_file() and not p.is_symlink() and "secret" in p.read_text()
+        for p in dest.rglob("*")
+        if p.is_file()
+    )
 
 
 def test_attack_symlink_to_an_outside_directory_is_not_followed(tmp_path):
@@ -271,6 +287,7 @@ def test_attack_symlinked_work_directory_is_not_followed(tmp_path):
     (outside / "o.txt").write_text(f"secret {TOKEN}")
     home = _home(tmp_path)
     import shutil
+
     shutil.rmtree(home / "work")
     (home / "work").symlink_to(outside, target_is_directory=True)
     dest = tmp_path / "out" / "r"
@@ -282,6 +299,7 @@ def test_attack_symlinked_work_directory_is_not_followed(tmp_path):
 
 
 # --- misuse: dest, token ---------------------------------------------------------------------------
+
 
 def test_attack_dest_already_exists_is_refused_and_left_intact(tmp_path):
     home = _home(tmp_path)
@@ -352,7 +370,9 @@ def test_attack_error_never_carries_the_token_in_message_or_traceback(tmp_path):
 
 
 @pytest.mark.skipif(IS_ROOT, reason="root reads every file")
-def test_attack_unreadable_file_named_with_the_token_fails_closed_without_the_token_in_the_error(tmp_path):
+def test_attack_unreadable_file_named_with_the_token_fails_closed_without_the_token_in_the_error(
+    tmp_path,
+):
     home = _home(tmp_path)
     bad = home / "work" / f"{TOKEN}.txt"
     bad.write_text(TOKEN)
@@ -368,6 +388,7 @@ def test_attack_unreadable_file_named_with_the_token_fails_closed_without_the_to
 
 
 # --- false positives vs. leaks -------------------------------------------------------------------
+
 
 def test_near_miss_prefix_of_the_token_is_not_a_hit(tmp_path):
     home = _home(tmp_path, {"n.txt": "uses sk-ant-ATTACK and sk-ant-ATTACK-TOKEN-012345678 only"})
@@ -390,6 +411,7 @@ def test_token_with_regex_and_glob_characters_is_matched_literally(tmp_path):
 
 
 # --- permissions and the delete on a hit ---------------------------------------------------------
+
 
 @pytest.mark.skipif(IS_ROOT, reason="root ignores directory modes")
 def test_attack_read_only_directory_holding_the_token_still_ends_with_no_copy(tmp_path):
@@ -425,7 +447,8 @@ def test_attack_unreadable_directory_fails_closed_and_leaves_nothing(tmp_path):
         locked.chmod(0o700)
         if (dest / "work" / "locked").exists():
             (dest / "work" / "locked").chmod(0o700)
-    assert result is None and not left
+    assert result is None
+    assert not left
 
 
 @pytest.mark.skipif(IS_ROOT, reason="root ignores directory modes")
@@ -442,11 +465,13 @@ def test_attack_read_only_transcript_directory_holding_the_token_ends_with_no_co
         p.chmod(0o700)
         if (dest / "transcript" / "p").exists():
             (dest / "transcript" / "p").chmod(0o700)
-    assert result is None and not left
+    assert result is None
+    assert not left
 
 
 def test_keep_without_work_and_without_transcript_returns_an_empty_dest(tmp_path):
     (tmp_path / "t").mkdir()
     home = H.make_home(REPO, tmp_path / "t")
     dest = tmp_path / "out" / "r"
-    assert H.keep(home, dest, TOKEN) == dest and not _holds(dest)
+    assert H.keep(home, dest, TOKEN) == dest
+    assert not _holds(dest)

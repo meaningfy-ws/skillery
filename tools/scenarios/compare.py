@@ -6,6 +6,7 @@ owner's decision. It returns a `Verdict`. Order of the checks: `STALE`, `INSUFFI
 `INCOMPARABLE`, `FAIL score`, `FAIL limit <name>`, `FAIL cost` (unless a decision names the scenario),
 `PASS`. Only `ok` records of the current content are scored; a failure of any other status is counted.
 """
+
 import re
 import statistics
 from dataclasses import dataclass
@@ -14,10 +15,14 @@ from typing import Optional, Sequence
 
 import yaml
 
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 POLICY_KEYS = ("margin", "runs", "score_tolerance", "max_reruns")
-LIMIT_FIELDS = (("sessions", "max_sessions"), ("workers", "max_workers"), ("review_runs", "max_review_runs"))
+LIMIT_FIELDS = (
+    ("sessions", "max_sessions"),
+    ("workers", "max_workers"),
+    ("review_runs", "max_review_runs"),
+)
 NO_BASELINE_ACCEPTS = ("PASS", "NO-BASELINE")
 _CHANGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _DEC = re.compile(r"DEC-[0-9]+\Z")
@@ -57,8 +62,12 @@ def load_policy(path) -> Policy:
         value = data.get(key)
         if isinstance(value, bool) or not isinstance(value, (int, float)) or value < 0:
             raise Refused(f"REFUSED policy key {key!r} is missing or not a non-negative number")
-    return Policy(margin=float(data["margin"]), runs=int(data["runs"]),
-                  score_tolerance=float(data["score_tolerance"]), max_reruns=int(data["max_reruns"]))
+    return Policy(
+        margin=float(data["margin"]),
+        runs=int(data["runs"]),
+        score_tolerance=float(data["score_tolerance"]),
+        max_reruns=int(data["max_reruns"]),
+    )
 
 
 def parse_accept(text: str) -> tuple:
@@ -96,7 +105,7 @@ def decision_names_scenario(texts: Sequence[str], dec: str, scenario: str) -> bo
             if not (found and found.group(1) == number):
                 continue
             item = [line]
-            for follow in lines[i + 1:]:
+            for follow in lines[i + 1 :]:
                 if not follow.strip() or _NEW_ITEM.match(follow):
                     break
                 item.append(follow)
@@ -129,45 +138,82 @@ def _broken_limit(records, limits) -> Optional[str]:
     return None
 
 
-def compare(scenario: str, records: Sequence[dict], baseline: Optional[dict], policy: Policy,
-            covers_hash: str, limits: dict, accept: Optional[str] = None,
-            texts: Sequence[str] = ()) -> Verdict:
+def compare(
+    scenario: str,
+    records: Sequence[dict],
+    baseline: Optional[dict],
+    policy: Policy,
+    covers_hash: str,
+    limits: dict,
+    accept: Optional[str] = None,
+    texts: Sequence[str] = (),
+) -> Verdict:
     """The verdict for one scenario over `records` (its final records, oldest first)."""
     current = [r for r in records if r.get("covers_hash") == covers_hash]
     non_ok = sum(1 for r in current if r.get("status") != "ok")
     ok = [r for r in records if r.get("status") == "ok"]
-    latest = ok[-policy.runs:]
+    latest = ok[-policy.runs :]
     last = latest[-1] if latest else None
     if any(r.get("covers_hash") != covers_hash for r in latest):
         old = sum(1 for r in latest if r.get("covers_hash") != covers_hash)
-        return Verdict("STALE", _line("STALE", scenario, f"{old} of the latest {len(latest)} ok runs ran on "
-                                      "older content; rerun under an approval", non_ok, last))
+        return Verdict(
+            "STALE",
+            _line(
+                "STALE",
+                scenario,
+                f"{old} of the latest {len(latest)} ok runs ran on "
+                "older content; rerun under an approval",
+                non_ok,
+                last,
+            ),
+        )
     if len(latest) < policy.runs:
-        return Verdict("INSUFFICIENT", _line("INSUFFICIENT", scenario,
-                                             f"{len(latest)} of {policy.runs} ok runs", non_ok, last))
+        return Verdict(
+            "INSUFFICIENT",
+            _line(
+                "INSUFFICIENT", scenario, f"{len(latest)} of {policy.runs} ok runs", non_ok, last
+            ),
+        )
     score = statistics.median(r["score"] for r in latest)
     cost = statistics.median(r["cost_usd"] for r in latest)
     if baseline is None:
         detail = f"score {score:.2f} cost ${cost:.2f} no baseline yet;"
-        return Verdict("NO-BASELINE", _line("NO-BASELINE", scenario, detail, non_ok, last), tuple(latest))
-    if any(r.get("models") != baseline["models"] or r.get("cli") != baseline["cli"] for r in latest):
-        detail = "models or CLI differ from the baseline; a new baseline under an approval is needed;"
+        return Verdict(
+            "NO-BASELINE", _line("NO-BASELINE", scenario, detail, non_ok, last), tuple(latest)
+        )
+    if any(
+        r.get("models") != baseline["models"] or r.get("cli") != baseline["cli"] for r in latest
+    ):
+        detail = (
+            "models or CLI differ from the baseline; a new baseline under an approval is needed;"
+        )
         return Verdict("INCOMPARABLE", _line("INCOMPARABLE", scenario, detail, non_ok, last))
     base_score, base_cost = baseline["medians"]["score"], baseline["medians"]["cost_usd"]
     figures = f"score {base_score:.2f}→{score:.2f} cost ${base_cost:.2f}→${cost:.2f} ({_percent(base_cost, cost)})"
     broken = _broken_limit(latest, limits)
     held = f"limits FAIL {broken}" if broken else "limits ok"
     if round(score, 9) < round(base_score - policy.score_tolerance, 9):
-        return Verdict("FAIL score", _line("FAIL", scenario, f"{figures} {held}", non_ok, last), tuple(latest))
+        return Verdict(
+            "FAIL score", _line("FAIL", scenario, f"{figures} {held}", non_ok, last), tuple(latest)
+        )
     if broken:
-        return Verdict(f"FAIL limit {broken}", _line("FAIL", scenario, f"{figures} {held}", non_ok, last),
-                       tuple(latest))
+        return Verdict(
+            f"FAIL limit {broken}",
+            _line("FAIL", scenario, f"{figures} {held}", non_ok, last),
+            tuple(latest),
+        )
     if round(cost, 9) > round(base_cost * (1 + policy.margin), 9):
         dec = accept.split(":", 1)[1] if accept else None
         if accept and decision_names_scenario(texts, dec, scenario):
-            return Verdict("PASS", _line("PASS", scenario, f"{figures} {held}", non_ok, last),
-                           tuple(latest), accepted=accept)
+            return Verdict(
+                "PASS",
+                _line("PASS", scenario, f"{figures} {held}", non_ok, last),
+                tuple(latest),
+                accepted=accept,
+            )
         note = f" ({accept} does not name {scenario})" if accept else ""
         line = _line("FAIL", scenario, f"{figures} {held}", non_ok, last) + note
         return Verdict("FAIL cost", line, tuple(latest))
-    return Verdict("PASS", _line("PASS", scenario, f"{figures} {held}", non_ok, last), tuple(latest))
+    return Verdict(
+        "PASS", _line("PASS", scenario, f"{figures} {held}", non_ok, last), tuple(latest)
+    )

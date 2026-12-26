@@ -28,7 +28,9 @@ def _doc(*epics, issues=None, **extra):
     doc = {
         "schema": "roadmap/1",
         "groups": [dict(g) for g in _GROUPS],
-        "initiatives": [{"id": "init", "title": "Init", "group": "normal", "epics": list(epics), **extra}],
+        "initiatives": [
+            {"id": "init", "title": "Init", "group": "normal", "epics": list(epics), **extra}
+        ],
     }
     if issues is not None:
         doc["issues"] = issues
@@ -47,13 +49,16 @@ def _schema_errors(doc):
 
 
 def test_valid_document_passes():
-    assert _schema_errors(_doc(_epic(appetite="LARGE"), notes=["n"], branch="b")) == []  # an initiative's branch is typed
+    assert (
+        _schema_errors(_doc(_epic(appetite="LARGE"), notes=["n"], branch="b")) == []
+    )  # an initiative's branch is typed
 
 
 def test_schema_rejects_a_typed_epic_branch_and_names_the_entry():
     """D-5: an EPIC's branch is derived, so the file may not type one."""
     (error,) = _schema_errors(_doc(_epic(), _epic("beta", branch="feature/beta")))
-    assert "initiatives/0/epics/1" in error and "'branch'" in error
+    assert "initiatives/0/epics/1" in error
+    assert "'branch'" in error
 
 
 def test_schema_rejects_an_id_with_a_trailing_newline():
@@ -73,9 +78,13 @@ def test_schema_file_is_draft_2020_12():
         # update: a score added to an existing entry
         lambda d: d["initiatives"][0]["epics"][0].update(score=9),
         # replace: summary renamed to status
-        lambda d: d["initiatives"][0]["epics"][0].update(status=d["initiatives"][0]["epics"][0].pop("summary")),
+        lambda d: d["initiatives"][0]["epics"][0].update(
+            status=d["initiatives"][0]["epics"][0].pop("summary")
+        ),
         # bulk: whole file rewritten with typed keys at every level
-        lambda d: d.update(date="2026-01-01", initiatives=[{**d["initiatives"][0], "position": "x"}]),
+        lambda d: d.update(
+            date="2026-01-01", initiatives=[{**d["initiatives"][0], "position": "x"}]
+        ),
     ],
     ids=["create", "update", "replace", "bulk"],
 )
@@ -151,7 +160,12 @@ def test_schema_rejects_malformed_groups_and_issues(edit):
 
 
 def test_an_epic_group_overrides_the_initiative_default():
-    assert roadmap.epic_group(_doc(_epic("a", group="critical"))["initiatives"][0], _epic("a", group="critical")) == "critical"
+    assert (
+        roadmap.epic_group(
+            _doc(_epic("a", group="critical"))["initiatives"][0], _epic("a", group="critical")
+        )
+        == "critical"
+    )
     assert roadmap.epic_group({"group": "normal"}, _epic("a")) == "normal"
 
 
@@ -159,22 +173,30 @@ def test_epic_without_any_group_is_an_error():
     doc = _doc(_epic("a"))
     del doc["initiatives"][0]["group"]
     (err,) = roadmap.validate(doc)
-    assert "a" in err and "no group" in err and "fix:" in err
+    assert "a" in err
+    assert "no group" in err
+    assert "fix:" in err
 
 
 def test_unknown_group_is_named():
     errs = roadmap.validate(_doc(_epic("a", group="ghost"), issues=[_issue(group="phantom")]))
-    assert len(errs) == 2 and "ghost" in errs[0] + errs[1] and "phantom" in errs[0] + errs[1]
+    assert len(errs) == 2
+    assert "ghost" in errs[0] + errs[1]
+    assert "phantom" in errs[0] + errs[1]
 
 
 def test_an_epic_in_an_issues_group_is_an_error():
     (err,) = roadmap.validate(_doc(_epic("a", group="tickets")))
-    assert "a" in err and "tickets" in err and "issues" in err
+    assert "a" in err
+    assert "tickets" in err
+    assert "issues" in err
 
 
 def test_an_issue_in_an_epics_group_is_an_error():
     (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue(group="normal")]))
-    assert "fix-it" in err and "normal" in err and "epics" in err
+    assert "fix-it" in err
+    assert "normal" in err
+    assert "epics" in err
 
 
 def test_an_issue_may_name_its_initiative():
@@ -183,14 +205,19 @@ def test_an_issue_may_name_its_initiative():
 
 def test_an_issue_of_an_unknown_initiative_is_an_error():
     (err,) = roadmap.validate(_doc(_epic("a"), issues=[_issue(initiative="ghost")]))
-    assert "fix-it" in err and "ghost" in err and "initiative" in err and "fix:" in err
+    assert "fix-it" in err
+    assert "ghost" in err
+    assert "initiative" in err
+    assert "fix:" in err
 
 
 def test_duplicate_group_and_issue_ids_are_errors():
     doc = _doc(_epic("a"), issues=[_issue("x"), _issue("x")])
     doc["groups"].append(dict(_GROUPS[0]))
     errs = roadmap.validate(doc)
-    assert len(errs) == 2 and any("group" in e and "critical" in e for e in errs) and any("x" in e for e in errs)
+    assert len(errs) == 2
+    assert any("group" in e and "critical" in e for e in errs)
+    assert any("x" in e for e in errs)
 
 
 def test_an_issue_id_may_not_reuse_an_epic_id():
@@ -205,7 +232,10 @@ def _two_inits(*groups):
     return {
         "schema": "roadmap/1",
         "groups": [dict(g) for g in _GROUPS],
-        "initiatives": [{"id": f"i{n}", "title": "T", "group": "normal", "epics": g} for n, g in enumerate(groups)],
+        "initiatives": [
+            {"id": f"i{n}", "title": "T", "group": "normal", "epics": g}
+            for n, g in enumerate(groups)
+        ],
     }
 
 
@@ -228,22 +258,27 @@ def test_validate_clean_document():
 
 def test_graph_errors_unknown_dependency():  # create
     errs = roadmap.validate(_doc(_epic("a", ["ghost"])))
-    assert len(errs) == 1 and "ghost" in errs[0] and "a" in errs[0]
+    assert len(errs) == 1
+    assert "ghost" in errs[0]
+    assert "a" in errs[0]
 
 
 def test_graph_errors_cycle_names_its_path():  # update
     errs = roadmap.validate(_doc(_epic("a", ["b"]), _epic("b", ["a"])))
-    assert len(errs) == 1 and "a → b → a" in errs[0]
+    assert len(errs) == 1
+    assert "a → b → a" in errs[0]
 
 
 def test_graph_errors_self_cycle():
     errs = roadmap.validate(_doc(_epic("a", ["a"])))
-    assert len(errs) == 1 and "a → a" in errs[0]
+    assert len(errs) == 1
+    assert "a → a" in errs[0]
 
 
 def test_graph_errors_renamed_id_leaves_dangling_reference():  # replace
     errs = roadmap.validate(_doc(_epic("renamed"), _epic("b", ["old"])))
-    assert len(errs) == 1 and "old" in errs[0]
+    assert len(errs) == 1
+    assert "old" in errs[0]
 
 
 def test_graph_errors_removed_dependency_target():  # delete
@@ -253,26 +288,33 @@ def test_graph_errors_removed_dependency_target():  # delete
 
 def test_graph_errors_duplicate_across_initiatives():  # bulk
     errs = roadmap.validate(_two_inits([_epic("a")], [_epic("a")]))
-    assert len(errs) == 1 and "duplicate" in errs[0] and "a" in errs[0]
+    assert len(errs) == 1
+    assert "duplicate" in errs[0]
+    assert "a" in errs[0]
 
 
 def test_graph_errors_duplicate_initiative_ids():
     doc = _two_inits([_epic("a")], [_epic("b")])
     doc["initiatives"][1]["id"] = "i0"
     errs = roadmap.validate(doc)
-    assert len(errs) == 1 and "duplicate" in errs[0] and "i0" in errs[0]
+    assert len(errs) == 1
+    assert "duplicate" in errs[0]
+    assert "i0" in errs[0]
 
 
 def test_graph_errors_initiative_id_equal_to_an_epic_id():
     doc = _two_inits([_epic("a")], [_epic("b")])
     doc["initiatives"][1]["id"] = "a"
     errs = roadmap.validate(doc)
-    assert len(errs) == 1 and "duplicate" in errs[0] and "a" in errs[0]
+    assert len(errs) == 1
+    assert "duplicate" in errs[0]
+    assert "a" in errs[0]
 
 
 def test_graph_errors_schema_failure_skips_graph_checks():
     errs = roadmap.validate(_doc(_epic("a", ["a"], state="x")))
-    assert errs and all("→" not in e for e in errs)
+    assert errs
+    assert all("→" not in e for e in errs)
 
 
 def test_graph_errors_missing_jsonschema_gives_one_error(monkeypatch):
@@ -280,7 +322,8 @@ def test_graph_errors_missing_jsonschema_gives_one_error(monkeypatch):
 
     monkeypatch.setitem(sys.modules, "jsonschema", None)
     errs = roadmap.validate(_doc(_epic("a", ["a"])))
-    assert len(errs) == 1 and "requirements-dev.txt" in errs[0]
+    assert len(errs) == 1
+    assert "requirements-dev.txt" in errs[0]
 
 
 def test_waves_one_plus_deepest_dependency():
@@ -341,26 +384,56 @@ def test_position_planned_and_unread_gate_log(tmp_path):
     "gate, score",
     [
         # lint-contract: run line with prose between the score and the verdict
-        ("- run 1, 2026-12-15, 8.85/10, fail (item 10)\n- run 2, 2026-12-15, 9.3/10 on the five listed gaps (inline), pass. Fixes: x\n", "9.3"),
+        (
+            "- run 1, 2026-12-15, 8.85/10, fail (item 10)\n- run 2, 2026-12-15, 9.3/10 on the five listed gaps (inline), pass. Fixes: x\n",
+            "9.3",
+        ),
         # skill-types: planner inline, score after a colon
-        ("- run 1, 2026-12-15, 8.8/10, fail\n- run 2, 2026-12-15, planner inline, on those gaps only (R-0005): 9/10, pass\n", "9"),
+        (
+            "- run 1, 2026-12-15, 8.8/10, fail\n- run 2, 2026-12-15, planner inline, on those gaps only (R-0005): 9/10, pass\n",
+            "9",
+        ),
         # agent-contract: prefixed with "Gate run 2:"
-        ("- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n", "9.3"),
+        (
+            "- Gate run 1: run 1, 2026-12-15, 8.8/10, fail\n- Gate run 2: run 2, 2026-12-15, 9.3/10, pass, by the planner\n",
+            "9.3",
+        ),
         # evidence-scope: unprefixed lines
         ("run 1, 2026-12-05, 8.5/10, fail\nrun 2, 2026-12-12, 9.1/10, pass (inline)\n", "9.1"),
         # a gap check repeats the run and the score it follows: no new score
-        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n", "8.7"),
+        (
+            "- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 4 of 4 gaps closed, pass\n",
+            "8.7",
+        ),
         # a gap check with an open gap the owner accepted
-        ("- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n", "8.7"),
+        (
+            "- run 1, 2026-12-25, 8.7/10, fail\n- run 1, 2026-12-25, gap check of 8.7/10: 3 of 4 gaps closed, fail\n\nAccepted gaps: item 3 (DEC-9)\n",
+            "8.7",
+        ),
         # a gated PLAN revised later
-        ("- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n", "9.1"),
+        (
+            "- run 1, 2026-12-25, 9.1/10, pass\n- run 1, 2026-12-26, change check of 9.1/10: 2 of 2 parts sound, pass\n",
+            "9.1",
+        ),
         # a TINY PLAN gets one unscored pass over the checklist
         ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n", "unscored"),
-        ("- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
-         "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n", "unscored"),
+        (
+            "- run 1, 2026-12-26, unscored: 14 of 14 items hold, pass\n"
+            "- run 1, 2026-12-27, change check of unscored: 1 of 1 parts sound, pass\n",
+            "unscored",
+        ),
     ],
-    ids=["lint-contract", "skill-types", "agent-contract", "unprefixed", "gap-check", "accepted-gap", "change-check",
-         "tiny-unscored", "tiny-change-check"],
+    ids=[
+        "lint-contract",
+        "skill-types",
+        "agent-contract",
+        "unprefixed",
+        "gap-check",
+        "accepted-gap",
+        "change-check",
+        "tiny-unscored",
+        "tiny-change-check",
+    ],
 )
 def test_position_gated_real_forms(tmp_path, gate, score):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
@@ -368,7 +441,13 @@ def test_position_gated_real_forms(tmp_path, gate, score):
 
 
 def test_position_last_run_fail_is_not_gated(tmp_path):
-    _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="run 1, 2026-12-15, 8.0/10, fail\n")
+    _change(
+        tmp_path,
+        "a",
+        design=True,
+        tasks="## 1. S\n- [ ] 1.1 x\n",
+        gate="run 1, 2026-12-15, 8.0/10, fail\n",
+    )
     assert _pos(tmp_path, "a").label == "planned"
 
 
@@ -385,7 +464,9 @@ def test_position_failed_gap_check_is_not_gated(tmp_path):
 
 
 def test_position_last_run_fail_with_accepted_dec_gap_is_gated(tmp_path):
-    gate = "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: the item 12 residual (DEC-4)\nwrapped\n"
+    gate = (
+        "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: the item 12 residual (DEC-4)\nwrapped\n"
+    )
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate=gate)
     assert _pos(tmp_path, "a").label == "gated 8.9"
     gate = "run 2, 2026-12-15, 8.9/10, fail\n\nAccepted gaps: none yet.\n"
@@ -470,7 +551,9 @@ def test_appetite_from_proposal_bold(tmp_path, bold, size):
     assert roadmap.appetite(tmp_path, {"id": "a"}, roadmap.changes(tmp_path)) == (size, [])
 
 
-_TEMPLATE_COMMENT = "<!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->"
+_TEMPLATE_COMMENT = (
+    "<!-- One size: TINY / SMALL / MEDIUM / LARGE / VERY LARGE / HUGE. Never days or weeks. -->"
+)
 
 
 @pytest.mark.parametrize(
@@ -498,15 +581,24 @@ def test_appetite_is_read_with_or_without_bold(tmp_path, body, size):
 
 def test_appetite_absent_section_falls_back_to_yaml(tmp_path):
     _change(tmp_path, "context-economy", proposal="# P\n## Why\n")
-    got = roadmap.appetite(tmp_path, {"id": "context-economy", "appetite": "SMALL"}, roadmap.changes(tmp_path))
+    got = roadmap.appetite(
+        tmp_path, {"id": "context-economy", "appetite": "SMALL"}, roadmap.changes(tmp_path)
+    )
     assert got == ("SMALL", [])
-    assert roadmap.appetite(tmp_path, {"id": "context-economy"}, roadmap.changes(tmp_path)) == (None, [])
+    assert roadmap.appetite(tmp_path, {"id": "context-economy"}, roadmap.changes(tmp_path)) == (
+        None,
+        [],
+    )
 
 
 def test_appetite_typed_in_both_is_an_error(tmp_path):
     _change(tmp_path, "a", proposal="# P\n## Appetite\n**LARGE.** x\n")
-    size, errs = roadmap.appetite(tmp_path, {"id": "a", "appetite": "LARGE"}, roadmap.changes(tmp_path))
-    assert size == "LARGE" and len(errs) == 1 and "remove it from the yaml" in errs[0]
+    size, errs = roadmap.appetite(
+        tmp_path, {"id": "a", "appetite": "LARGE"}, roadmap.changes(tmp_path)
+    )
+    assert size == "LARGE"
+    assert len(errs) == 1
+    assert "remove it from the yaml" in errs[0]
 
 
 # lookup and listing (INV-4)
@@ -516,33 +608,40 @@ def test_changes_open_and_archived_both_is_an_error(tmp_path):
     _change(tmp_path, "a")
     _change(tmp_path, "a", archived="2026-06-18")
     errs = roadmap.changes(tmp_path).errors
-    assert len(errs) == 1 and "a" in errs[0] and "archive" in errs[0]
+    assert len(errs) == 1
+    assert "a" in errs[0]
+    assert "archive" in errs[0]
 
 
 def test_changes_archived_twice_is_an_error_naming_both_folders(tmp_path):
     _change(tmp_path, "a", archived="2026-06-18")
     _change(tmp_path, "a", archived="2026-07-01")
     (error,) = roadmap.changes(tmp_path).errors
-    assert "2026-06-18-a" in error and "2026-07-01-a" in error
+    assert "2026-06-18-a" in error
+    assert "2026-07-01-a" in error
 
 
 def test_changes_listed_create_folder_without_entry(tmp_path):
     _change(tmp_path, "new-one")
     errs = roadmap.listing_errors(_doc(_epic("a")), roadmap.changes(tmp_path))
-    assert len(errs) == 1 and "new-one" in errs[0] and "add an entry" in errs[0]
+    assert len(errs) == 1
+    assert "new-one" in errs[0]
+    assert "add an entry" in errs[0]
 
 
 def test_changes_listed_replace_renamed_folder(tmp_path):
     _change(tmp_path, "renamed")
     errs = roadmap.listing_errors(_doc(_epic("old")), roadmap.changes(tmp_path))
-    assert len(errs) == 1 and "renamed" in errs[0]
+    assert len(errs) == 1
+    assert "renamed" in errs[0]
 
 
 def test_changes_listed_delete_entry_removed(tmp_path):
     _change(tmp_path, "a")
     _change(tmp_path, "b")
     errs = roadmap.listing_errors(_doc(_epic("a")), roadmap.changes(tmp_path))
-    assert len(errs) == 1 and "b" in errs[0]
+    assert len(errs) == 1
+    assert "b" in errs[0]
 
 
 def test_changes_listed_bulk_archived_entry_stays_listed(tmp_path):
@@ -575,7 +674,9 @@ _BLOCKQUOTE = (
 
 def test_starts_after_line_forms():
     assert roadmap.starts_after_line("# P\n\n**Starts after:** none\n\ntext\n") == []
-    assert roadmap.starts_after_line("**Starts after:** `lint-contract` archived\n") == ["lint-contract"]
+    assert roadmap.starts_after_line("**Starts after:** `lint-contract` archived\n") == [
+        "lint-contract"
+    ]
     assert roadmap.starts_after_line(_WRAPPED) == ["skill-types", "workflow-contract"]
     assert roadmap.starts_after_line(_BLOCKQUOTE) == ["scenario-runner", "other"]
     assert roadmap.starts_after_line("# P\n\nno such line\n") is None
@@ -597,19 +698,26 @@ def test_starts_after_copy_agrees(tmp_path):  # holds
 def test_starts_after_copy_create_new_proposal_disagrees(tmp_path):
     _epic_with_line(tmp_path, "a", "**Starts after:** `x` archived")
     errs = _copy_errors(tmp_path, _epic("a", []))
-    assert len(errs) == 1 and "x" in errs[0] and "[]" in errs[0] and "a" in errs[0]
+    assert len(errs) == 1
+    assert "x" in errs[0]
+    assert "[]" in errs[0]
+    assert "a" in errs[0]
 
 
 def test_starts_after_copy_update_yaml_edited(tmp_path):
     _epic_with_line(tmp_path, "a", "**Starts after:** none")
     errs = _copy_errors(tmp_path, _epic("a", ["lint-contract"]))
-    assert len(errs) == 1 and "lint-contract" in errs[0] and "align the yaml or the line" in errs[0]
+    assert len(errs) == 1
+    assert "lint-contract" in errs[0]
+    assert "align the yaml or the line" in errs[0]
 
 
 def test_starts_after_copy_replace_dependency_renamed_in_yaml_only(tmp_path):
     _epic_with_line(tmp_path, "a", "**Starts after:** `old` archived")
     errs = _copy_errors(tmp_path, _epic("a", ["new"]))
-    assert len(errs) == 1 and "old" in errs[0] and "new" in errs[0]
+    assert len(errs) == 1
+    assert "old" in errs[0]
+    assert "new" in errs[0]
 
 
 def test_starts_after_copy_delete_line_removed_is_unchecked(tmp_path):
@@ -622,23 +730,28 @@ def test_starts_after_copy_bulk_every_entry_checked(tmp_path):
     _epic_with_line(tmp_path, "b", "**Starts after:** `a` archived")
     _epic_with_line(tmp_path, "c", "**Starts after:** none")
     errs = _copy_errors(tmp_path, _epic("c", ["a"]), _epic("b", ["a"]), _epic("a"))
-    assert len(errs) == 1 and "c" in errs[0]
+    assert len(errs) == 1
+    assert "c" in errs[0]
 
 
 def test_starts_after_copy_internal_wrapped_and_blockquote_forms(tmp_path):
     _change(tmp_path, "dependency-lint", proposal=_WRAPPED)
     _change(tmp_path, "evaluate-catalogue", proposal=_BLOCKQUOTE)
-    assert _copy_errors(
-        tmp_path,
-        _epic("dependency-lint", ["skill-types", "workflow-contract"]),
-        _epic("evaluate-catalogue", ["scenario-runner", "other"]),
-    ) == []
+    assert (
+        _copy_errors(
+            tmp_path,
+            _epic("dependency-lint", ["skill-types", "workflow-contract"]),
+            _epic("evaluate-catalogue", ["scenario-runner", "other"]),
+        )
+        == []
+    )
 
 
 def test_starts_after_copy_candidate_and_archived(tmp_path):
     _change(tmp_path, "done", proposal="**Starts after:** `x` archived\n", archived="2026-06-18")
     errs = _copy_errors(tmp_path, _epic("done", []), _epic("cand", ["x"]))
-    assert len(errs) == 1 and "done" in errs[0]
+    assert len(errs) == 1
+    assert "done" in errs[0]
 
 
 def test_changes_archive_dir_itself_is_not_a_change(tmp_path):
@@ -667,7 +780,11 @@ def _repo(tmp_path):
 
 
 def _stale_only(errors):
-    return len(errors) == 1 and "docs/development/roadmap.html" in errors[0] and "make roadmap" in errors[0]
+    return (
+        len(errors) == 1
+        and "docs/development/roadmap.html" in errors[0]
+        and "make roadmap" in errors[0]
+    )
 
 
 def test_drift_errors_clean_tree(tmp_path):
@@ -702,7 +819,9 @@ def _bulk(repo):
     (repo / "openspec/changes/alpha").rename(archive / "2026-02-03-alpha")
 
 
-@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk], ids=lambda f: f.__name__[1:])
+@pytest.mark.parametrize(
+    "mutate", [_create, _update, _replace, _delete, _bulk], ids=lambda f: f.__name__[1:]
+)
 def test_stale_page_named(tmp_path, mutate):
     repo = _repo(tmp_path)
     mutate(repo)
@@ -713,7 +832,9 @@ def _internal(repo):
     """The renderer itself: nothing in the tree changes."""
 
 
-@pytest.mark.parametrize("mutate", [_create, _update, _replace, _delete, _bulk, _internal], ids=lambda f: f.__name__[1:])
+@pytest.mark.parametrize(
+    "mutate", [_create, _update, _replace, _delete, _bulk, _internal], ids=lambda f: f.__name__[1:]
+)
 def test_pure(tmp_path, monkeypatch, mutate):
     """INV-1: after each write path two runs give the same page, with no clock, network, process or git."""
     import socket
@@ -739,7 +860,8 @@ def test_no_module_of_the_package_reads_the_date():
         f"{path.name}:{node.lineno}"
         for path in sorted((REPO / "tools" / "roadmap").glob("*.py"))
         for node in ast.walk(ast.parse(path.read_text(encoding="utf-8")))
-        if isinstance(node, ast.Call) and getattr(node.func, "attr", getattr(node.func, "id", "")) in {"now", "today"}
+        if isinstance(node, ast.Call)
+        and getattr(node.func, "attr", getattr(node.func, "id", "")) in {"now", "today"}
     ]
     assert calls == []
 
@@ -766,10 +888,15 @@ def test_drift_errors_reads_changes_errors(tmp_path):
 
 
 def test_drift_errors_reports_appetite_and_copy_errors(tmp_path):
-    _change(tmp_path, "alpha", proposal="# P\n\n**Starts after:** `x` archived\n\n## Appetite\n\n**MEDIUM.**\n")
+    _change(
+        tmp_path,
+        "alpha",
+        proposal="# P\n\n**Starts after:** `x` archived\n\n## Appetite\n\n**MEDIUM.**\n",
+    )
     _write_yaml(tmp_path, _doc(_epic("alpha", appetite="SMALL")))
     errors = roadmap.drift_errors(tmp_path)
-    assert any("appetite" in e for e in errors) and any("Starts after" in e for e in errors)
+    assert any("appetite" in e for e in errors)
+    assert any("Starts after" in e for e in errors)
 
 
 def test_drift_errors_unreadable_file_is_one_error(tmp_path):
@@ -822,7 +949,9 @@ def test_real_repo_generation_is_noop():
 
 def test_real_repo_candidates_after_roadmap_spine():
     epics = {e["id"]: e for i in roadmap.load(REPO)["initiatives"] for e in i["epics"]}
-    assert epics["roadmap-dates"]["starts_after"] == []  # the owner's order, roadmap-lead DEC-15, 2026-12-16
+    assert (
+        epics["roadmap-dates"]["starts_after"] == []
+    )  # the owner's order, roadmap-lead DEC-15, 2026-12-16
     # shaped 2026-12-16: the appetite now comes from its proposal, not the yaml
     assert "appetite" not in epics["roadmap-dates"]
     assert roadmap.appetite(REPO, epics["roadmap-dates"], roadmap.changes(REPO))[0] == "MEDIUM"

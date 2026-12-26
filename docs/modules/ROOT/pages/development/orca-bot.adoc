@@ -26,7 +26,7 @@ none of it.
 | hook `stage-feed` adds the merged stage's hand-over (Prompt, Next, Open) and names any problem the check finds, then the census line
 
 | The session ends after running `merge-ready.sh`
-| hook `stage-gate` blocks once when the stage pull request has no valid hand-over as its last commit
+| hook `stage-gate` blocks once when the stage pull request has no valid hand-over as its last commit, unless the note has since been corrected on the base branch
 
 | A check fails on a stage pull request
 | automation _Fix failed CI on a stage PR_
@@ -150,7 +150,7 @@ version at each run, so a plugin update needs no edit of the commands, only of t
 ----
 
 Of the trace tags, only `bot:skillery-lead` is the bot's own. The plugin, the keys, the user id, the
-check and what a trace carries are in xref:environment/langfuse-setup.adoc[`langfuse-setup.md`], and
+check and what a trace carries are in xref:environment/langfuse-setup.adoc[`langfuse-setup.adoc`], and
 what `+CC_LANGFUSE_TRACE_TAGS+` does is under
 xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_].
 
@@ -178,7 +178,7 @@ ____
 
 The automations are named `Roadmap lead skillery: merge` and `: tick`; the renderer takes the repo
 name from `+--github+`, so a second repository gets its own pair (see
-xref:development/orca-bot-new-project.adoc#one-bot-for-several-repos[`orca-bot-new-project.md`]).
+xref:development/orca-bot-new-project.adoc#one-bot-for-several-repos[`orca-bot-new-project.adoc`]).
 
 Print the two `orca automations create` commands, then read them before you run them. The renderer
 only prints:

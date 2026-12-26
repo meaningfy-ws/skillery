@@ -3,6 +3,7 @@
 Design D-7, D-8. Each test works on a copy of the fixture project and asserts on files, not on
 OpenSpec's exit code alone.
 """
+
 import os
 import shutil
 import subprocess
@@ -31,8 +32,14 @@ pytestmark = pytest.mark.skipif(shutil.which("npx") is None, reason="npx is abse
 
 def openspec(root: Path, *args: str) -> subprocess.CompletedProcess:
     environment = {**os.environ, "DO_NOT_TRACK": "1", "OPENSPEC_TELEMETRY": "0"}
-    return subprocess.run(["npx", "--yes", OPENSPEC, *args], cwd=root, env=environment,
-                          capture_output=True, text=True, check=False)
+    return subprocess.run(
+        ["npx", "--yes", OPENSPEC, *args],
+        cwd=root,
+        env=environment,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def validate(root: Path) -> subprocess.CompletedProcess:
@@ -41,8 +48,13 @@ def validate(root: Path) -> subprocess.CompletedProcess:
 
 
 def specs(root: Path, *mode: str) -> subprocess.CompletedProcess:
-    return subprocess.run([sys.executable, str(SCRIPT), "architecture", "openspec", *mode],
-                          cwd=root, capture_output=True, text=True, check=False)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), "architecture", "openspec", *mode],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
 
 
 def said(result: subprocess.CompletedProcess) -> str:
@@ -51,7 +63,8 @@ def said(result: subprocess.CompletedProcess) -> str:
 
 def edit(path: Path, old: str, new: str) -> None:
     text = path.read_text(encoding="utf-8")
-    assert old and old in text, (old, path)  # an empty `old` would insert `new` between all characters
+    assert old, (old, path)  # an empty `old` would insert `new` between all characters
+    assert old in text, (old, path)
     path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
 
 
@@ -67,7 +80,9 @@ def project(tmp_path) -> Path:
     return root
 
 
-def archive(root: Path, change: str, deltas: dict[str, str] | None = None, expected: int = 0) -> None:
+def archive(
+    root: Path, change: str, deltas: dict[str, str] | None = None, expected: int = 0
+) -> None:
     """Archive a change: its proposal and tasks are written here, its deltas unless the fixture holds them."""
     folder = root / "openspec/changes" / change
     for capability, delta in (deltas or {}).items():
@@ -75,7 +90,9 @@ def archive(root: Path, change: str, deltas: dict[str, str] | None = None, expec
         (folder / "specs" / capability / "spec.md").write_text(delta, encoding="utf-8")
     (folder / "proposal.md").write_text(
         "## Why\nThe fixture's use cases need this change to prove the archive.\n\n"
-        "## What Changes\n- The use cases, as its spec deltas say.\n", encoding="utf-8")
+        "## What Changes\n- The use cases, as its spec deltas say.\n",
+        encoding="utf-8",
+    )
     (folder / "tasks.md").write_text("## 1. Work\n- [x] 1.1 Done\n", encoding="utf-8")
     archived = openspec(root, "archive", change, "-y")
     assert archived.returncode == expected, said(archived)
@@ -103,8 +120,11 @@ def assert_whole(root: Path, path: str = USE_CASE) -> None:
 def test_validate_use_case(project):
     as_it_is = validate(project)
     assert as_it_is.returncode == 0, said(as_it_is)
-    edit(project / COPY, "SHALL return an answer to each valid request and SHALL keep",
-         "will return an answer to each valid request and will keep")
+    edit(
+        project / COPY,
+        "SHALL return an answer to each valid request and SHALL keep",
+        "will return an answer to each valid request and will keep",
+    )
     without_shall = validate(project)
     assert without_shall.returncode != 0, said(without_shall)
     assert "SHALL" in said(without_shall)
@@ -150,19 +170,29 @@ def add_row(root: Path, row: str) -> None:
 
 
 def test_archive_creates_new_use_case(project):
-    add_row(project, "UC-W2,A client cancels a request,planned,add-cancel,Maria Ionescu,2026-12-21,"
-                     f"reviewed,The use case file reads as the client sees it.,{NEW_FILE},")
+    add_row(
+        project,
+        "UC-W2,A client cancels a request,planned,add-cancel,Maria Ionescu,2026-12-21,"
+        f"reviewed,The use case file reads as the client sees it.,{NEW_FILE},",
+    )
     archive(project, "add-cancel", {"cancel-request": NEW_USE_CASE})
     absorb(project, "add-cancel")
     edit(project / TABLE, ",planned,add-cancel,", ",present,add-cancel,")
 
     broken = form_violations(read(project, NEW_FILE))
-    assert len(broken) == 1 and broken[0].startswith("title:"), broken
+    assert len(broken) == 1, broken
+    assert broken[0].startswith("title:"), broken
     text = read(project, NEW_FILE)
     title = text.split("\n", 1)[0]
-    purpose = text.split("## Purpose\n", 1)[1].lstrip("\n").split("\n", 1)[0]  # OpenSpec may leave a blank line
+    purpose = (
+        text.split("## Purpose\n", 1)[1].lstrip("\n").split("\n", 1)[0]
+    )  # OpenSpec may leave a blank line
     edit(project / NEW_FILE, title, "# UC-W2 A client cancels a request")
-    edit(project / NEW_FILE, purpose, "A client withdraws a request and relies on the work on it to stop.")
+    edit(
+        project / NEW_FILE,
+        purpose,
+        "A client withdraws a request and relies on the work on it to stop.",
+    )
     projected = specs(project)
     assert projected.returncode == 0, said(projected)
 
@@ -203,8 +233,13 @@ def test_removed_use_case_leaves_file(project):
     assert "UC-B1.1" not in read(project)
     assert scenario_problems(read(project)) == []
     broken = row_problems(project / "architecture")
-    assert len(broken) == 1 and broken[0][1].startswith("UC-B1.1: present"), broken
-    row = next(line for line in read(project, TABLE).splitlines(keepends=True) if line.startswith("UC-B1.1,"))
+    assert len(broken) == 1, broken
+    assert broken[0][1].startswith("UC-B1.1: present"), broken
+    row = next(
+        line
+        for line in read(project, TABLE).splitlines(keepends=True)
+        if line.startswith("UC-B1.1,")
+    )
     edit(project / TABLE, row, "")
     assert row_problems(project / "architecture") == []
 
@@ -240,10 +275,19 @@ def test_aborted_archive_is_refused(project):
     billing.parent.mkdir()
     billing.write_text(BILLING, encoding="utf-8", newline="\n")
     before = read(project)
-    white = before[before.index("### Requirement: UC-W1"):before.index("### Requirement: UC-B1.1")]
-    modified = "## MODIFIED Requirements\n\n" + white.replace("to each valid request", "to every request")
+    white = before[
+        before.index("### Requirement: UC-W1") : before.index("### Requirement: UC-B1.1")
+    ]
+    modified = "## MODIFIED Requirements\n\n" + white.replace(
+        "to each valid request", "to every request"
+    )
 
-    archive(project, "drop-billing", {"legacy-billing": DROP_BILLING, "process-request": modified}, expected=1)
+    archive(
+        project,
+        "drop-billing",
+        {"legacy-billing": DROP_BILLING, "process-request": modified},
+        expected=1,
+    )
 
     assert (project / "openspec/changes/drop-billing").is_dir()
     assert "drop-billing is not archived" in absorb(project, "drop-billing", expected=1)

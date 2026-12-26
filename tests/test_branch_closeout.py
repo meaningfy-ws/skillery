@@ -25,8 +25,11 @@ from branch_state import RepoState, Worktree  # noqa: E402
 from worktree_claim import Claim  # noqa: E402
 
 ENV = {
-    "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-    "GIT_COMMITTER_EMAIL": "t@t", **stubs.bare_env(PATH=stubs.system_path()),
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@t",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@t",
+    **stubs.bare_env(PATH=stubs.system_path()),
 }
 HOST = "h"
 OWN, OTHER, DEAD = 100, 200, 300
@@ -44,11 +47,17 @@ TARGET_WTS = [("/r/.worktrees/x", "feature/x"), ("/r/.worktrees/x--t1-1", "featu
 @st.composite
 def facts(draw):
     wts = draw(st.lists(st.sampled_from(TARGET_WTS), unique=True, max_size=2))
-    local = set(draw(st.lists(st.sampled_from(["feature/x", "feature/x-t1-1", "feature/x-t2-1"]),
-                              unique=True))) | {b for _, b in wts}
+    local = set(
+        draw(
+            st.lists(
+                st.sampled_from(["feature/x", "feature/x-t1-1", "feature/x-t2-1"]), unique=True
+            )
+        )
+    ) | {b for _, b in wts}
     remote = set(draw(st.lists(st.sampled_from(["feature/x", "feature/x-t1-1"]), unique=True)))
     state = RepoState(
-        worktrees=[Worktree("/r", "develop", True)] + [Worktree(p, b) for p, b in wts]
+        worktrees=[Worktree("/r", "develop", True)]
+        + [Worktree(p, b) for p, b in wts]
         + [Worktree("/r/.worktrees/y", "feature/y")],
         local_branches=local | {"develop", "feature/y"},
         remote_branches=remote | {"develop", "feature/y"},
@@ -71,10 +80,15 @@ def facts(draw):
 def hazards(state, claims, unmerged, cwd, fetched) -> bool:
     """INV-3's hazards, restated independently of `plan`."""
     tw = [w for w in state.worktrees[1:] if w.path.startswith("/r/.worktrees/x")]
-    tb = {b for b in state.local_branches | state.remote_branches
-          if b == "feature/x" or b.startswith("feature/x-t")}
+    tb = {
+        b
+        for b in state.local_branches | state.remote_branches
+        if b == "feature/x" or b.startswith("feature/x-t")
+    }
     return (
-        not fetched or "x" not in state.archived_ids or "x" in state.live_ids
+        not fetched
+        or "x" not in state.archived_ids
+        or "x" in state.live_ids
         or any(state.dirty.get(w.path) for w in tw)
         or any(w.path in claims and claims[w.path].pid not in (OWN, DEAD) for w in tw)
         or any(state.unique.get(b, 0) for b in tb)
@@ -87,64 +101,137 @@ def hazards(state, claims, unmerged, cwd, fetched) -> bool:
 @given(facts())
 def test_inv3_any_hazard_plans_nothing_and_no_hazard_plans_everything(f):
     state, claims, unmerged, cwd, fetched = f
-    p = co.plan("x", state, claims=claims, remote_unmerged=unmerged, cwd=cwd, caller_pid=OWN,
-                host=HOST, alive=alive, fetched=fetched)
+    p = co.plan(
+        "x",
+        state,
+        claims=claims,
+        remote_unmerged=unmerged,
+        cwd=cwd,
+        caller_pid=OWN,
+        host=HOST,
+        alive=alive,
+        fetched=fetched,
+    )
     if hazards(*f):
-        assert p.refusals and not p.actions
+        assert p.refusals
+        assert not p.actions
     else:
         assert not p.refusals
         assert {a.ref for a in p.actions if a.kind == "worktree"} == {
-            w.path for w in state.worktrees[1:] if w.path.startswith("/r/.worktrees/x")}
-        assert all(not a.ref.startswith("feature/y") and a.ref != "/r/.worktrees/y" for a in p.actions)
+            w.path for w in state.worktrees[1:] if w.path.startswith("/r/.worktrees/x")
+        }
+        assert all(
+            not a.ref.startswith("feature/y") and a.ref != "/r/.worktrees/y" for a in p.actions
+        )
 
 
 def test_plan_orders_worktrees_then_local_then_remote():
-    state = RepoState(worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
-                      local_branches={"develop", "feature/x"}, remote_branches={"feature/x"},
-                      archived_ids={"x"})
-    p = co.plan("x", state, claims={}, remote_unmerged=set(), cwd="/r", caller_pid=None, host=HOST,
-                alive=alive, fetched=True)
+    state = RepoState(
+        worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
+        local_branches={"develop", "feature/x"},
+        remote_branches={"feature/x"},
+        archived_ids={"x"},
+    )
+    p = co.plan(
+        "x",
+        state,
+        claims={},
+        remote_unmerged=set(),
+        cwd="/r",
+        caller_pid=None,
+        host=HOST,
+        alive=alive,
+        fetched=True,
+    )
     assert [(a.kind, a.ref) for a in p.actions] == [
-        ("worktree", "/r/.worktrees/x"), ("local", "feature/x"), ("remote", "feature/x")]
+        ("worktree", "/r/.worktrees/x"),
+        ("local", "feature/x"),
+        ("remote", "feature/x"),
+    ]
 
 
 def test_a_live_id_that_looks_like_a_task_branch_is_not_a_target():
-    state = RepoState(worktrees=[Worktree("/r", "develop", True)],
-                      local_branches={"feature/x-t1-2", "feature/x-tools"}, archived_ids={"x"},
-                      live_ids={"x-t1-2"})
-    p = co.plan("x", state, claims={}, remote_unmerged=set(), cwd="/r", caller_pid=None, host=HOST,
-                alive=alive, fetched=True)
-    assert p.actions == [] and p.refusals == []
+    state = RepoState(
+        worktrees=[Worktree("/r", "develop", True)],
+        local_branches={"feature/x-t1-2", "feature/x-tools"},
+        archived_ids={"x"},
+        live_ids={"x-t1-2"},
+    )
+    p = co.plan(
+        "x",
+        state,
+        claims={},
+        remote_unmerged=set(),
+        cwd="/r",
+        caller_pid=None,
+        host=HOST,
+        alive=alive,
+        fetched=True,
+    )
+    assert p.actions == []
+    assert p.refusals == []
 
 
 def test_the_main_checkout_on_a_target_branch_is_refused():
-    state = RepoState(worktrees=[Worktree("/r", "feature/x", True)], local_branches={"feature/x"},
-                      archived_ids={"x"})
-    p = co.plan("x", state, claims={}, remote_unmerged=set(), cwd="/elsewhere", caller_pid=None,
-                host=HOST, alive=alive, fetched=True)
+    state = RepoState(
+        worktrees=[Worktree("/r", "feature/x", True)],
+        local_branches={"feature/x"},
+        archived_ids={"x"},
+    )
+    p = co.plan(
+        "x",
+        state,
+        claims={},
+        remote_unmerged=set(),
+        cwd="/elsewhere",
+        caller_pid=None,
+        host=HOST,
+        alive=alive,
+        fetched=True,
+    )
     assert p.refusals == ["CHECKED-OUT /r feature/x is the main checkout's branch"]
 
 
-@pytest.mark.skipif(not stubs.WINDOWS, reason="Windows only: a claim records its process's start time")
+@pytest.mark.skipif(
+    not stubs.WINDOWS, reason="Windows only: a claim records its process's start time"
+)
 def test_a_reused_pid_is_neither_the_caller_nor_a_live_holder():
     """The claim names an earlier process with this test's pid: `is_live` must see it dead, whoever asks."""
     claim = Claim("stage", "gone", os.getpid(), HOST, 0.0, started=1)
     assert not co.is_live(claim, HOST, co.pid_alive)
     unreadable = Claim("stage", "other", os.getpid(), HOST, 0.0, started=1)
-    state = RepoState(worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
-                      local_branches={"develop", "feature/x"}, archived_ids={"x"})
+    state = RepoState(
+        worktrees=[Worktree("/r", "develop", True), Worktree("/r/.worktrees/x", "feature/x")],
+        local_branches={"develop", "feature/x"},
+        archived_ids={"x"},
+    )
     # were the pid alone the identity, this claim would be the caller's own and the liveness never asked
     asked = []
-    co.plan("x", state, claims={"/r/.worktrees/x": unreadable}, remote_unmerged=set(), cwd="/r",
-            caller_pid=os.getpid(), host="h", alive=lambda p: asked.append(p) or True, fetched=True)
+    co.plan(
+        "x",
+        state,
+        claims={"/r/.worktrees/x": unreadable},
+        remote_unmerged=set(),
+        cwd="/r",
+        caller_pid=os.getpid(),
+        host="h",
+        alive=lambda p: asked.append(p) or True,
+        fetched=True,
+    )
     assert not asked  # `is_live` answered from the start time
 
 
 # --- the examples, on real repositories -----------------------------------------------------------
 
+
 def git(cwd: Path, *args: str) -> str:
-    return subprocess.run(["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True,
-                          env={**ENV, "HOME": str(cwd)}).stdout
+    return subprocess.run(
+        ["git", "-C", str(cwd), *args],
+        capture_output=True,
+        text=True,
+        check=True,
+        env={**ENV, "HOME": str(cwd)},
+    ).stdout
 
 
 def commit(cwd: Path, name: str) -> None:
@@ -177,10 +264,20 @@ def repo(tmp_path) -> Path:
 
 
 def closeout(repo: Path, *args: str, cwd: Path | None = None, pid: int | None = None):
-    env = {**os.environ, **ENV, "HOME": str(repo), "WORKTREE_CLAIM_PID": str(pid) if pid else "none"}
+    env = {
+        **os.environ,
+        **ENV,
+        "HOME": str(repo),
+        "WORKTREE_CLAIM_PID": str(pid) if pid else "none",
+    }
     env.pop("ORCA_HOOK_AGENT_PID", None)
-    return subprocess.run([sys.executable, str(SCRIPTS / "closeout.py"), "--repo", str(repo), *args],
-                          capture_output=True, text=True, cwd=str(cwd or repo), env=env)
+    return subprocess.run(
+        [sys.executable, str(SCRIPTS / "closeout.py"), "--repo", str(repo), *args],
+        capture_output=True,
+        text=True,
+        cwd=str(cwd or repo),
+        env=env,
+    )
 
 
 def refs(repo: Path) -> str:
@@ -207,9 +304,13 @@ def test_dry_run_prints_the_plan_and_deletes_nothing(repo):
     r = closeout(repo, "x", "--dry-run")
     assert r.returncode == 0
     assert r.stdout.splitlines() == [
-        f"remove worktree {(repo / '.worktrees/x').as_posix()}", "delete branch feature/x",
-        "delete remote branch origin/feature/x", "prune worktrees"]
-    assert (repo / ".worktrees/x").is_dir() and "feature/x" in refs(repo)
+        f"remove worktree {(repo / '.worktrees/x').as_posix()}",
+        "delete branch feature/x",
+        "delete remote branch origin/feature/x",
+        "prune worktrees",
+    ]
+    assert (repo / ".worktrees/x").is_dir()
+    assert "feature/x" in refs(repo)
 
 
 def test_unpushed_work_deletes_nothing_and_names_the_worktree_and_commit(repo):
@@ -217,13 +318,15 @@ def test_unpushed_work_deletes_nothing_and_names_the_worktree_and_commit(repo):
     r = closeout(repo, "x")
     assert r.returncode == 1
     assert "UNIQUE-WORK feature/x 1 commit" in r.stderr
-    assert (repo / ".worktrees/x").is_dir() and "refs/remotes/origin/feature/x" in refs(repo)
+    assert (repo / ".worktrees/x").is_dir()
+    assert "refs/remotes/origin/feature/x" in refs(repo)
 
 
 def test_a_dirty_tree_deletes_nothing(repo):
     (repo / ".worktrees/x/stage1").write_text("edited")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and f"DIRTY {(repo / '.worktrees/x').as_posix()}" in r.stderr
+    assert r.returncode == 1
+    assert f"DIRTY {(repo / '.worktrees/x').as_posix()}" in r.stderr
     assert "feature/x" in refs(repo)
 
 
@@ -231,11 +334,25 @@ def test_close_out_over_a_live_claim_deletes_nothing_and_names_the_holder(repo):
     holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
     try:
         env = {**os.environ, "WORKTREE_CLAIM_PID": str(holder.pid)}
-        subprocess.run([sys.executable, str(SCRIPTS / "worktree_claim.py"), "--worktree",
-                        str(repo / ".worktrees/x"), "take", "stage", "--holder", "other-bot"],
-                       check=True, env=env, capture_output=True)
+        subprocess.run(
+            [
+                sys.executable,
+                str(SCRIPTS / "worktree_claim.py"),
+                "--worktree",
+                str(repo / ".worktrees/x"),
+                "take",
+                "stage",
+                "--holder",
+                "other-bot",
+            ],
+            check=True,
+            env=env,
+            capture_output=True,
+        )
         r = closeout(repo, "x", pid=os.getpid())
-        assert r.returncode == 1 and "CLAIMED" in r.stderr and "other-bot" in r.stderr
+        assert r.returncode == 1
+        assert "CLAIMED" in r.stderr
+        assert "other-bot" in r.stderr
         assert (repo / ".worktrees/x").is_dir()
     finally:
         holder.kill()
@@ -244,45 +361,63 @@ def test_close_out_over_a_live_claim_deletes_nothing_and_names_the_holder(repo):
 
 def test_a_cwd_inside_a_target_is_refused(repo):
     r = closeout(repo, "x", cwd=repo / ".worktrees/x")
-    assert r.returncode == 1 and "CWD" in r.stderr and (repo / ".worktrees/x").is_dir()
+    assert r.returncode == 1
+    assert "CWD" in r.stderr
+    assert (repo / ".worktrees/x").is_dir()
 
 
 def test_a_live_id_is_refused(repo):
     (repo / "openspec/changes/x").mkdir(parents=True)
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "NOT-ARCHIVED x" in r.stderr
+    assert r.returncode == 1
+    assert "NOT-ARCHIVED x" in r.stderr
 
 
 def test_an_unmerged_remote_branch_is_refused(repo):
     git(repo, "push", "-q", "origin", "feature/x:feature/x-t1-1")
     other = repo.parent / "other"
-    git(repo.parent, "clone", "-q", "-b", "feature/x-t1-1", str(repo.parent / "remote.git"), str(other))
+    git(
+        repo.parent,
+        "clone",
+        "-q",
+        "-b",
+        "feature/x-t1-1",
+        str(repo.parent / "remote.git"),
+        str(other),
+    )
     commit(other, "remote-only")
     git(other, "push", "-q", "origin", "feature/x-t1-1")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNMERGED origin/feature/x-t1-1" in r.stderr
+    assert r.returncode == 1
+    assert "UNMERGED origin/feature/x-t1-1" in r.stderr
     assert "feature/x" in git(repo, "ls-remote", "origin")
 
 
 def test_an_unreadable_remote_is_refused(repo):
     git(repo, "remote", "set-url", "origin", str(repo.parent / "missing.git"))
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "REMOTE-UNREAD" in r.stderr and (repo / ".worktrees/x").is_dir()
+    assert r.returncode == 1
+    assert "REMOTE-UNREAD" in r.stderr
+    assert (repo / ".worktrees/x").is_dir()
 
 
 def test_a_bad_id_is_a_usage_error(repo):
     r = closeout(repo, "../x")
-    assert r.returncode == 2 and r.stderr.count("\n") == 1
+    assert r.returncode == 2
+    assert r.stderr.count("\n") == 1
 
 
 def test_race_a_commit_between_plan_and_delete_stops_the_run(repo, monkeypatch, capsys):
     """The check reruns before each delete: a commit made after the plan is caught."""
+
     def commit_after_plan(_plan):
         commit(repo / ".worktrees/x", "late")
+
     monkeypatch.setattr(co, "_between", commit_after_plan)
     monkeypatch.chdir(repo)
     monkeypatch.setenv("WORKTREE_CLAIM_PID", "none")
     code = co.main(["--repo", str(repo), "x"])
     assert code == 1
     assert "UNIQUE-WORK feature/x" in capsys.readouterr().err
-    assert (repo / ".worktrees/x").is_dir() and "feature/x" in refs(repo)
+    assert (repo / ".worktrees/x").is_dir()
+    assert "feature/x" in refs(repo)

@@ -18,7 +18,15 @@ from dataclasses import dataclass
 from urllib.parse import unquote
 
 from .adapters.repository import Repository
-from .models import PlatformError, Refused, Report, Snapshot, Target, read_connections, write_connections
+from .models import (
+    PlatformError,
+    Refused,
+    Report,
+    Snapshot,
+    Target,
+    read_connections,
+    write_connections,
+)
 from .port import PlatformTool
 from .secrets import EXCEPTIONS, Gate, drop_data
 
@@ -62,24 +70,34 @@ def drift(repo: Repository, tools: Tools, target: Target) -> Drift:
 
 
 def capture(
-    repo: Repository, tools: Tools, target: Target, gate: Gate, allow_removal: AbstractSet[str] = frozenset()
+    repo: Repository,
+    tools: Tools,
+    target: Target,
+    gate: Gate,
+    allow_removal: AbstractSet[str] = frozenset(),
 ) -> Report:
     """Write the target's state to `platform/`: all of it, or nothing."""
     gate.require()
     head = repo.head()
     dirty = repo.uncommitted()
     if dirty:
-        raise Refused(f"uncommitted changes in platform/: {', '.join(dirty)}; commit or discard them first")
+        raise Refused(
+            f"uncommitted changes in platform/: {', '.join(dirty)}; commit or discard them first"
+        )
     notes = _version_notes(tools, target)
     export = _export(tools, target)
     # Before the first capture `HEAD` holds nothing a target could be behind, or a load could apply.
     if _compare(repo, target, export)[0] == 3 and repo.committed_files():
-        raise Refused(f"the target {target.name} is only behind HEAD; run load, there is nothing to capture")
+        raise Refused(
+            f"the target {target.name} is only behind HEAD; run load, there is nothing to capture"
+        )
     before = repo.working_files()
     removed = sorted(set(before) - set(export) - allow_removal)
     if removed:
         flags = " ".join(f"--allow-removal {path}" for path in removed)
-        raise Refused(f"the capture would remove files; after the person confirms, name each: {flags}")
+        raise Refused(
+            f"the capture would remove files; after the person confirms, name each: {flags}"
+        )
     gate.check(export, repo.read(EXCEPTIONS))
     repo.write(export, {_SEEN: _seen_with(repo, target, export, head)})
     return Report(_differing(export, before), notes)
@@ -121,7 +139,9 @@ def load(
     missing = sorted(set(committed) - set(after) - apart)
     try:
         if missing:
-            raise Refused(f"applied, but the target lacks {', '.join(missing)}; no file was changed")
+            raise Refused(
+                f"applied, but the target lacks {', '.join(missing)}; no file was changed"
+            )
         gate.check(after, repo.read(EXCEPTIONS))
     except Refused:
         repo.write(None, {_SEEN: _seen_with(repo, target, after, head)})
@@ -134,7 +154,9 @@ def load(
     if _is_empty(export):
         listed = sorted(set(_active_names(committed)) - active)
         if listed:
-            notes.append(f"active elsewhere; after the person confirms, --activate each: {', '.join(listed)}")
+            notes.append(
+                f"active elsewhere; after the person confirms, --activate each: {', '.join(listed)}"
+            )
     else:
         notes.extend(
             f"new workflow {name} is not active; --activate {name} starts it"
@@ -160,18 +182,24 @@ def _refuse_load(
         raise PlatformError(f"platform.toml names no {', '.join(unmanaged)} for {target.name}")
     seen = _seen(repo).get(target.name)
     if not _is_empty(export) and (seen is None or seen["digest"] != Snapshot(export).digest):
-        raise Refused(f"the target {target.name} holds changes git has not captured; capture and commit first")
+        raise Refused(
+            f"the target {target.name} holds changes git has not captured; capture and commit first"
+        )
     dirty = [path for path in repo.uncommitted((".",)) if path != _SEEN]
     if dirty:
         raise Refused(f"uncommitted changes in platform/: {', '.join(dirty)}; commit first")
     if target.kind != "test" and yes_live != target.name:
-        raise Refused(f"{target.name} is live; after the person's yes, repeat with --yes-live {target.name}")
+        raise Refused(
+            f"{target.name} is live; after the person's yes, repeat with --yes-live {target.name}"
+        )
     gone = set()
     for name, tool in tools.items():
         gone |= tool.destructive(target, _part(committed, name))
     unnamed = sorted(gone - destroy)
     if unnamed:
-        flags = " ".join(f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed)
+        flags = " ".join(
+            f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed
+        )
         raise Refused(f"the load removes structure; after the person confirms, name each: {flags}")
     absent = _absent_connections(export, committed)
     if absent:
@@ -199,7 +227,9 @@ def _apply(
             applied = tuple(item for report in reports for item in report.applied)
             applied += getattr(error, "applied", ())
             done = ", ".join(applied) or "nothing"
-            said = "; ".join([f"already applied: {done}", *(note for report in reports for note in report.notes)])
+            said = "; ".join(
+                [f"already applied: {done}", *(note for report in reports for note in report.notes)]
+            )
             message = f"{name}: {error}; {said}; the files are unchanged, run the same load again"
             try:
                 repo.write(None, {_SEEN: _seen_with(repo, target, _export(tools, target), head)})
@@ -214,14 +244,20 @@ def _apply(
 def _part(files: Mapping[str, bytes], platform: str) -> Snapshot:
     """What one adapter is given: its own folder and the connections, of which it reads its rows."""
     return Snapshot(
-        {path: data for path, data in files.items() if path.startswith(f"{platform}/") or path == _CONNECTIONS}
+        {
+            path: data
+            for path, data in files.items()
+            if path.startswith(f"{platform}/") or path == _CONNECTIONS
+        }
     )
 
 
 def _workflows(files: Mapping[str, bytes]) -> set[str]:
     """The names of the workflows of the files; a file name writes some characters as %XX."""
     return {
-        unquote(path.removeprefix(_WORKFLOWS).removesuffix(".json")) for path in files if path.startswith(_WORKFLOWS)
+        unquote(path.removeprefix(_WORKFLOWS).removesuffix(".json"))
+        for path in files
+        if path.startswith(_WORKFLOWS)
     }
 
 
@@ -231,7 +267,9 @@ def _absent_connections(export: Mapping[str, bytes], committed: Mapping[str, byt
     Every listed row but Appsmith's, whose data sources the import creates by name, and n8n's, whose
     export lists only the credentials in use: its adapter refuses a missing one in `destructive`.
     """
-    present = {(platform, name) for platform, name, _ in read_connections(export.get(_CONNECTIONS, b""))}
+    present = {
+        (platform, name) for platform, name, _ in read_connections(export.get(_CONNECTIONS, b""))
+    }
     return sorted(
         f"{name} ({kind}, {platform})"
         for platform, name, kind in read_connections(committed.get(_CONNECTIONS, b""))
@@ -285,10 +323,14 @@ def _is_empty(export: Mapping[str, bytes]) -> bool:
 
 
 def _differing(one: Mapping[str, bytes], other: Mapping[str, bytes]) -> tuple[str, ...]:
-    return tuple(sorted(path for path in one.keys() | other.keys() if one.get(path) != other.get(path)))
+    return tuple(
+        sorted(path for path in one.keys() | other.keys() if one.get(path) != other.get(path))
+    )
 
 
-def _compare(repo: Repository, target: Target, export: Mapping[str, bytes]) -> tuple[int, tuple[str, ...]]:
+def _compare(
+    repo: Repository, target: Target, export: Mapping[str, bytes]
+) -> tuple[int, tuple[str, ...]]:
     paths = _differing(export, repo.committed_files())
     if not paths:
         return 0, ()
@@ -306,9 +348,14 @@ def _seen(repo: Repository) -> dict[str, dict[str, str]]:
         return {}
     try:
         seen = tomllib.loads(content.decode())
-        return {name: {"digest": entry["digest"], "commit": entry["commit"]} for name, entry in seen.items()}
+        return {
+            name: {"digest": entry["digest"], "commit": entry["commit"]}
+            for name, entry in seen.items()
+        }
     except (ValueError, KeyError, TypeError) as error:
-        raise PlatformError(f"platform/{_SEEN} is not readable: {error!r}; restore it from git") from None
+        raise PlatformError(
+            f"platform/{_SEEN} is not readable: {error!r}; restore it from git"
+        ) from None
 
 
 def _seen_with(repo: Repository, target: Target, export: Mapping[str, bytes], head: str) -> bytes:

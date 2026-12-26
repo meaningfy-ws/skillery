@@ -38,7 +38,9 @@ class FakeNocoDB:
         self.fail_on = None
         if sample:  # every fresh instance has this base
             base = self.add_base("Getting Started")
-            self.add_table(base, "Features", "features", [{"title": "Note", "uidt": "SingleLineText"}])
+            self.add_table(
+                base, "Features", "features", [{"title": "Note", "uidt": "SingleLineText"}]
+            )
         self.writes.clear()
 
     def ident(self, kind):
@@ -47,13 +49,22 @@ class FakeNocoDB:
     # -- state -------------------------------------------------------------------------------
     def add_base(self, title):
         ident = self.ident("p")
-        self.bases[ident] = {"id": ident, "title": title, "prefix": f"nc_{self._ids}{len(self.bases)}xx__"}
+        self.bases[ident] = {
+            "id": ident,
+            "title": title,
+            "prefix": f"nc_{self._ids}{len(self.bases)}xx__",
+        }
         return ident
 
     def add_table(self, base, title, table_name, columns):
         ident = self.ident("m")
         prefix = self.bases[base]["prefix"]
-        self.tables[ident] = {"id": ident, "base": base, "title": title, "table_name": prefix + "_" + table_name}
+        self.tables[ident] = {
+            "id": ident,
+            "base": base,
+            "title": title,
+            "table_name": prefix + "_" + table_name,
+        }
         self.views_of_new_table = ident
         primary = [c for c in columns if c.get("pv")][:1]
         for column in primary:
@@ -69,13 +80,27 @@ class FakeNocoDB:
     def add_column(self, table, spec):
         ident = self.ident("c")
         order = 1 + len(self.columns_of(table))
-        column = {"id": ident, "table": table, "system": 0, "meta": {"defaultViewColOrder": order}, **spec}
+        column = {
+            "id": ident,
+            "table": table,
+            "system": 0,
+            "meta": {"defaultViewColOrder": order},
+            **spec,
+        }
         if "colOptions" in spec:
-            options = [
-                {"id": option.get("id") or self.ident("s"), "color": option.get("color", "#eee"),
-                 "order": option.get("order", number), "title": option["title"]}
-                for number, option in enumerate(spec["colOptions"]["options"], 1)
-            ] if "options" in spec["colOptions"] else None
+            options = (
+                [
+                    {
+                        "id": option.get("id") or self.ident("s"),
+                        "color": option.get("color", "#eee"),
+                        "order": option.get("order", number),
+                        "title": option["title"],
+                    }
+                    for number, option in enumerate(spec["colOptions"]["options"], 1)
+                ]
+                if "options" in spec["colOptions"]
+                else None
+            )
             if options is not None:
                 column["colOptions"] = {"options": options}
         self.columns[ident] = column
@@ -88,8 +113,11 @@ class FakeNocoDB:
         return [c for c in self.columns.values() if c["table"] == table]
 
     def column(self, table_title, title):
-        return next(c for c in self.columns.values()
-                    if c["title"] == title and self.tables[c["table"]]["title"] == table_title)
+        return next(
+            c
+            for c in self.columns.values()
+            if c["title"] == title and self.tables[c["table"]]["title"] == table_title
+        )
 
     def table(self, title):
         return next(t for t in self.tables.values() if t["title"] == title)
@@ -100,15 +128,27 @@ class FakeNocoDB:
 
     def add_view(self, table, title, kind):
         ident = self.ident("v")
-        view = {"id": ident, "table": table, "title": title, "type": {"grids": 3, "forms": 1}[kind],
-                "columns": [], "filters": [], "sorts": []}
+        view = {
+            "id": ident,
+            "table": table,
+            "title": title,
+            "type": {"grids": 3, "forms": 1}[kind],
+            "columns": [],
+            "filters": [],
+            "sorts": [],
+        }
         self.views[ident] = view
         for column in self.columns_of(table):
             self._show(view, column["id"])
         return view
 
     def _show(self, view, column):
-        entry = {"id": self.ident("n"), "fk_column_id": column, "show": 1, "order": len(view["columns"]) + 1}
+        entry = {
+            "id": self.ident("n"),
+            "fk_column_id": column,
+            "show": 1,
+            "order": len(view["columns"]) + 1,
+        }
         if view["type"] == 3:
             entry["width"] = "200px"
         view["columns"].append(entry)
@@ -118,25 +158,60 @@ class FakeNocoDB:
         prefix = self.bases[self.tables[table]["base"]]["prefix"]
         name = self.tables[table]["title"]
         taken = {c["title"] for c in self.columns_of(other)} | {title}
-        back = next(n for n in itertools.chain([name], (f"{name}{i}" for i in itertools.count(1))) if n not in taken)
+        back = next(
+            n
+            for n in itertools.chain([name], (f"{name}{i}" for i in itertools.count(1)))
+            if n not in taken
+        )
         shared = self.ident("k")
         if kind == "hm":
-            ends = ({"type": "hm", "fk_child_column_id": shared, "fk_parent_column_id": "p" + shared},
-                    {"type": "bt", "fk_child_column_id": shared, "fk_parent_column_id": "p" + shared})
+            ends = (
+                {"type": "hm", "fk_child_column_id": shared, "fk_parent_column_id": "p" + shared},
+                {"type": "bt", "fk_child_column_id": shared, "fk_parent_column_id": "p" + shared},
+            )
         else:
-            ends = ({"type": "mm", "fk_mm_model_id": shared, "fk_mm_child_column_id": "l" + shared,
-                     "fk_mm_parent_column_id": "r" + shared},
-                    {"type": "mm", "fk_mm_model_id": shared, "fk_mm_child_column_id": "r" + shared,
-                     "fk_mm_parent_column_id": "l" + shared})
-        first = self.add_column(table, {"title": title, "uidt": "Links",
-                                        "colOptions": {**ends[0], "fk_related_model_id": other}})
+            ends = (
+                {
+                    "type": "mm",
+                    "fk_mm_model_id": shared,
+                    "fk_mm_child_column_id": "l" + shared,
+                    "fk_mm_parent_column_id": "r" + shared,
+                },
+                {
+                    "type": "mm",
+                    "fk_mm_model_id": shared,
+                    "fk_mm_child_column_id": "r" + shared,
+                    "fk_mm_parent_column_id": "l" + shared,
+                },
+            )
+        first = self.add_column(
+            table,
+            {
+                "title": title,
+                "uidt": "Links",
+                "colOptions": {**ends[0], "fk_related_model_id": other},
+            },
+        )
         if kind == "hm":
             self.add_column(other, {"title": f"{prefix}_{name.lower()}_id", "uidt": "ForeignKey"})
         else:
-            self.add_column(table, {"title": f"{prefix}_nc_m2m_{name.lower()}", "uidt": "LinkToAnotherRecord",
-                                    "system": 1, "colOptions": {"type": "hm", "fk_related_model_id": "junction"}})
-        second = self.add_column(other, {"title": back, "uidt": "LinkToAnotherRecord" if kind == "hm" else "Links",
-                                         "colOptions": {**ends[1], "fk_related_model_id": table}})
+            self.add_column(
+                table,
+                {
+                    "title": f"{prefix}_nc_m2m_{name.lower()}",
+                    "uidt": "LinkToAnotherRecord",
+                    "system": 1,
+                    "colOptions": {"type": "hm", "fk_related_model_id": "junction"},
+                },
+            )
+        second = self.add_column(
+            other,
+            {
+                "title": back,
+                "uidt": "LinkToAnotherRecord" if kind == "hm" else "Links",
+                "colOptions": {**ends[1], "fk_related_model_id": table},
+            },
+        )
         self.columns[first]["partner"] = second
         self.columns[second]["partner"] = first
 
@@ -166,13 +241,17 @@ class FakeNocoDB:
         query = dict(urllib.parse.parse_qsl(address.query))
         self.requests.append((method, path))
         if request.headers.get("Xc-token") != ENV["NOCODB_TOKEN"]:
-            raise urllib.error.HTTPError(request.full_url, 401, "no", {}, io.BytesIO(b"s3cret-token"))
+            raise urllib.error.HTTPError(
+                request.full_url, 401, "no", {}, io.BytesIO(b"s3cret-token")
+            )
         body = json.loads(request.data) if request.data else None
         if method != "GET":
             if self.fail_on and self.fail_on(method, path, body):
                 raise urllib.error.HTTPError(request.full_url, 500, "no", {}, io.BytesIO(b""))
             self.writes.append((method, path, body))
-        return Answer(json.dumps(self.route(method, path.strip("/").split("/"), query, body)).encode())
+        return Answer(
+            json.dumps(self.route(method, path.strip("/").split("/"), query, body)).encode()
+        )
 
     @staticmethod
     def listed(items):
@@ -186,8 +265,11 @@ class FakeNocoDB:
         kind, rest = parts[3], parts[4:]
         if kind == "bases":
             if not rest:
-                return self.listed(list(self.bases.values())) if method == "GET" else {
-                    "id": self.add_base(body["title"])}
+                return (
+                    self.listed(list(self.bases.values()))
+                    if method == "GET"
+                    else {"id": self.add_base(body["title"])}
+                )
             if method == "DELETE":
                 for table in [t["id"] for t in self.tables.values() if t["base"] == rest[0]]:
                     self.delete_table(table)
@@ -197,7 +279,9 @@ class FakeNocoDB:
                 return self.listed([t for t in self.tables.values() if t["base"] == rest[0]])
             names = [c["title"] for c in body["columns"]]
             assert len(names) == len(set(names))
-            return {"id": self.add_table(rest[0], body["title"], body["table_name"], body["columns"])}
+            return {
+                "id": self.add_table(rest[0], body["title"], body["table_name"], body["columns"])
+            }
         if kind == "tables":
             table = rest[0]
             if len(rest) == 1:
@@ -247,13 +331,22 @@ class FakeNocoDB:
             rows.extend(body)
             return True
         offset = int(query.get("offset", 0))
-        page = [{query["fields"]: row.get(query["fields"])} for row in rows[offset:offset + 2]]  # small pages
-        return {"list": page, "pageInfo": {"totalRows": len(rows), "isLastPage": offset + 2 >= len(rows)}}
+        page = [
+            {query["fields"]: row.get(query["fields"])} for row in rows[offset : offset + 2]
+        ]  # small pages
+        return {
+            "list": page,
+            "pageInfo": {"totalRows": len(rows), "isLastPage": offset + 2 >= len(rows)},
+        }
 
 
 def select(title, *options):
-    return {"title": title, "column_name": title.lower(), "uidt": "SingleSelect",
-            "colOptions": {"options": [{"title": option} for option in options]}}
+    return {
+        "title": title,
+        "column_name": title.lower(),
+        "uidt": "SingleSelect",
+        "colOptions": {"options": [{"title": option} for option in options]},
+    }
 
 
 def text(title, **more):
@@ -264,14 +357,20 @@ def fixture(ids="a"):
     """The trial's fixture: two tables, a select, a has-many and a many-to-many link, views."""
     fake = FakeNocoDB(ids)
     base = fake.add_base("equipment")
-    items = fake.add_table(base, "Items", "items", [text("Name", pv=True), select("Category", "laptop", "camera")])
+    items = fake.add_table(
+        base, "Items", "items", [text("Name", pv=True), select("Category", "laptop", "camera")]
+    )
     loans = fake.add_table(base, "Loans", "loans", [text("Borrower", pv=True)])
     fake.link(items, loans, "Loans", "hm")
     fake.link(items, loans, "Also lent with", "mm")
-    fake.add_column(loans, {"title": "Due", "column_name": "due", "uidt": "Date", "description": "return by"})
+    fake.add_column(
+        loans, {"title": "Due", "column_name": "due", "uidt": "Date", "description": "return by"}
+    )
     view = fake.add_view(loans, "Open loans", "grids")
     borrower = fake.column("Loans", "Borrower")["id"]
-    view["filters"].append({"id": "f1", "fk_column_id": borrower, "comparison_op": "notblank", "logical_op": "and"})
+    view["filters"].append(
+        {"id": "f1", "fk_column_id": borrower, "comparison_op": "notblank", "logical_op": "and"}
+    )
     view["sorts"].append({"id": "o1", "fk_column_id": borrower, "direction": "asc"})
     view["columns"][1].update(show=0, width="90px")
     fake.add_view(loans, "New loan", "forms")
@@ -313,7 +412,8 @@ def apply(fake, snapshot, destroy=frozenset()):
 # -- version and access ------------------------------------------------------------------------
 def test_the_tool_is_a_platform_tool_a_reference_source_and_a_row_store():
     built = tool(FakeNocoDB())
-    assert isinstance(built, port.PlatformTool) and isinstance(built, port.ReferenceSource)
+    assert isinstance(built, port.PlatformTool)
+    assert isinstance(built, port.ReferenceSource)
     assert isinstance(built, port.RowStore)
 
 
@@ -324,7 +424,8 @@ def test_version_is_the_one_the_instance_reports():
 def test_a_bad_token_is_a_platform_error_that_shows_no_value():
     with pytest.raises(models.PlatformError) as refused:
         tool(FakeNocoDB(), {"NOCODB_TOKEN": "wrong"}).version(target())
-    assert "wrong" not in str(refused.value) and "s3cret" not in str(refused.value)
+    assert "wrong" not in str(refused.value)
+    assert "s3cret" not in str(refused.value)
 
 
 @pytest.mark.parametrize("key", ["SECRETKEY\r", "SECRET\nKEY", "SECRETKEY’"])
@@ -332,7 +433,8 @@ def test_a_token_no_header_can_hold_is_refused_without_showing_it(key):
     # The real opener: its own error quotes the header's value.
     with pytest.raises(models.PlatformError, match="NOCODB_TOKEN") as refused:
         NocodbTool({"NOCODB_TOKEN": key}).version(target())
-    assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+    assert "SECRET" not in str(refused.value)
+    assert "’" not in str(refused.value)
 
 
 def test_an_unset_variable_and_a_missing_platform_are_named():
@@ -344,7 +446,10 @@ def test_an_unset_variable_and_a_missing_platform_are_named():
 
 def test_a_short_list_is_a_platform_error():
     fake = fixture()
-    fake.listed = lambda items: {"list": items[:-1], "pageInfo": {"totalRows": len(items), "isLastPage": False}}
+    fake.listed = lambda items: {
+        "list": items[:-1],
+        "pageInfo": {"totalRows": len(items), "isLastPage": False},
+    }
     with pytest.raises(models.PlatformError, match="only part"):
         tool(fake).export(target())
 
@@ -353,7 +458,10 @@ def test_a_short_list_is_a_platform_error():
 def test_export_writes_the_schema_and_connections_with_no_rows():
     snapshot = tool(fixture()).export(target())
     assert set(snapshot.files) == {FILE, "connections.md"}
-    assert snapshot.files["connections.md"] == b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
+    assert (
+        snapshot.files["connections.md"]
+        == b"# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
+    )
 
 
 def test_export_of_a_fresh_instance_holds_no_schema_because_the_sample_base_is_left_out():
@@ -375,7 +483,10 @@ def test_a_prefix_holding_an_underscore_is_left_out_of_a_table_name(prefix):
 
     tables = schema(tool(fake).export(target()))["bases"]["equipment"]["tables"]
 
-    assert {name: table["table_name"] for name, table in tables.items()} == {"Items": "items", "Loans": "loans"}
+    assert {name: table["table_name"] for name, table in tables.items()} == {
+        "Items": "items",
+        "Loans": "loans",
+    }
 
 
 def test_export_names_everything_and_holds_no_id_and_no_record():
@@ -390,23 +501,46 @@ def test_export_names_everything_and_holds_no_id_and_no_record():
 
 def test_export_records_columns_in_order_with_options_and_link_partners():
     tables = schema(tool(fixture()).export(target()))["bases"]["equipment"]["tables"]
-    assert [c["title"] for c in tables["Loans"]["columns"]] == ["Borrower", "Items", "Items1", "Due"]
-    assert column_of(tables, "Items", "Loans")["link"] == {"type": "hm", "to": "Loans", "other": "Items"}
-    assert column_of(tables, "Loans", "Items1")["link"] == {"type": "mm", "to": "Items", "other": "Also lent with"}
-    assert [o["title"] for o in column_of(tables, "Items", "Category")["options"]] == ["laptop", "camera"]
+    assert [c["title"] for c in tables["Loans"]["columns"]] == [
+        "Borrower",
+        "Items",
+        "Items1",
+        "Due",
+    ]
+    assert column_of(tables, "Items", "Loans")["link"] == {
+        "type": "hm",
+        "to": "Loans",
+        "other": "Items",
+    }
+    assert column_of(tables, "Loans", "Items1")["link"] == {
+        "type": "mm",
+        "to": "Items",
+        "other": "Also lent with",
+    }
+    assert [o["title"] for o in column_of(tables, "Items", "Category")["options"]] == [
+        "laptop",
+        "camera",
+    ]
     assert column_of(tables, "Loans", "Due")["description"] == "return by"
     assert tables["Loans"]["table_name"] == "loans"
 
 
 def test_export_records_views_by_column_name_without_the_junction_columns():
-    views = schema(tool(fixture()).export(target()))["bases"]["equipment"]["tables"]["Loans"]["views"]
+    views = schema(tool(fixture()).export(target()))["bases"]["equipment"]["tables"]["Loans"][
+        "views"
+    ]
     assert set(views) == {"Loans", "Open loans", "New loan"}
     open_loans = views["Open loans"]
-    assert open_loans["type"] == "grids" and views["New loan"]["type"] == "forms"
-    assert open_loans["filters"] == [{"column": "Borrower", "comparison_op": "notblank", "logical_op": "and"}]
+    assert open_loans["type"] == "grids"
+    assert views["New loan"]["type"] == "forms"
+    assert open_loans["filters"] == [
+        {"column": "Borrower", "comparison_op": "notblank", "logical_op": "and"}
+    ]
     assert open_loans["sorts"] == [{"column": "Borrower", "direction": "asc"}]
     assert open_loans["columns"][1] == {"column": "Id", "show": False, "width": "90px"}
-    assert not [c for c in open_loans["columns"] if "m2m" in c["column"] or c["column"].endswith("_id")]
+    assert not [
+        c for c in open_loans["columns"] if "m2m" in c["column"] or c["column"].endswith("_id")
+    ]
 
 
 def test_export_is_the_same_on_an_instance_with_other_ids():
@@ -448,17 +582,27 @@ def test_a_saved_real_answer_maps_to_the_plain_columns_only():
         options = column.get("colOptions") or {}
         if options.get("type") in ("bt", "mm") and not column.get("system"):
             options["fk_related_model_id"] = items
-            mirrored = {**options, "fk_related_model_id": loans, "type": "hm" if options["type"] == "bt" else "mm"}
+            mirrored = {
+                **options,
+                "fk_related_model_id": loans,
+                "type": "hm" if options["type"] == "bt" else "mm",
+            }
             if options["type"] == "mm":
                 mirrored["fk_mm_child_column_id"] = options["fk_mm_parent_column_id"]
                 mirrored["fk_mm_parent_column_id"] = options["fk_mm_child_column_id"]
             fake.columns["x" + column["id"]] = {
-                "id": "x" + column["id"], "table": items, "title": "back" + column["title"], "uidt": "Links",
-                "system": 0, "colOptions": mirrored,
+                "id": "x" + column["id"],
+                "table": items,
+                "title": "back" + column["title"],
+                "uidt": "Links",
+                "system": 0,
+                "colOptions": mirrored,
             }
     for view in fake.views.values():
         view["columns"] = []
-    columns = schema(tool(fake).export(target()))["bases"]["equipment"]["tables"]["Loans"]["columns"]
+    columns = schema(tool(fake).export(target()))["bases"]["equipment"]["tables"]["Loans"][
+        "columns"
+    ]
     assert [c["title"] for c in columns] == ["Borrower", "Items", "Items1", "Due"]
 
 
@@ -470,7 +614,10 @@ def test_references_name_the_address_the_others_use_and_every_id():
     assert references["nocodb.url"] == "http://nocodb:8080"
     assert references["nocodb.base:equipment"] == base
     assert references["nocodb.table:equipment/Loans"] == fake.table("Loans")["id"]
-    assert references["nocodb.view:equipment/Loans/Open loans"] == fake.view("Loans", "Open loans")["id"]
+    assert (
+        references["nocodb.view:equipment/Loans/Open loans"]
+        == fake.view("Loans", "Open loans")["id"]
+    )
     assert not fake.writes
     assert tool(fake).references(target())["nocodb.url"] == "http://127.0.0.1:8081"
 
@@ -504,13 +651,16 @@ def test_load_adds_a_column_and_a_select_option_in_place():
 
     def change(tables):
         tables["Loans"]["columns"].append(text("Note"))
-        column_of(tables, "Items", "Category")["options"].append({"title": "phone", "color": "#fff", "order": 3})
+        column_of(tables, "Items", "Category")["options"].append(
+            {"title": "phone", "color": "#fff", "order": 3}
+        )
 
     wanted = edited(tool(fake).export(target()), change)
     kept = fake.column("Items", "Category")["colOptions"]["options"][0]["id"]
     apply(fake, wanted)
     options = fake.column("Items", "Category")["colOptions"]["options"]
-    assert [o["title"] for o in options] == ["laptop", "camera", "phone"] and options[0]["id"] == kept
+    assert [o["title"] for o in options] == ["laptop", "camera", "phone"]
+    assert options[0]["id"] == kept
     assert fake.column("Loans", "Note")
     assert not [w for w in fake.writes if w[0] == "DELETE"]
 
@@ -558,7 +708,12 @@ def text_as_link(tables):
     del column["options"]
     column.update(uidt="Links", link={"type": "hm", "to": "Loans", "other": "Lent"})
     tables["Loans"]["columns"].append(
-        {"title": "Lent", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Category"}})
+        {
+            "title": "Lent",
+            "uidt": "LinkToAnotherRecord",
+            "link": {"type": "bt", "to": "Items", "other": "Category"},
+        }
+    )
 
 
 def link_of_another_kind(tables):
@@ -569,7 +724,12 @@ def link_of_another_kind(tables):
 def link_to_another_table(tables):
     column_of(tables, "Items", "Loans")["link"].update(to="Items", other="Lent by")
     tables["Items"]["columns"].append(
-        {"title": "Lent by", "uidt": "LinkToAnotherRecord", "link": {"type": "bt", "to": "Items", "other": "Loans"}})
+        {
+            "title": "Lent by",
+            "uidt": "LinkToAnotherRecord",
+            "link": {"type": "bt", "to": "Items", "other": "Loans"},
+        }
+    )
     tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if c["title"] != "Items"]
 
 
@@ -615,10 +775,24 @@ def without_one_link(tables):
 @pytest.mark.parametrize(
     ("change", "named", "shown"),
     [
-        (without_items_table, {"table/equipment/Items", "field/equipment/Loans/Items", "field/equipment/Loans/Items1"},
-         ["the table equipment/Items", "the link equipment/Loans/Items", "the link equipment/Loans/Items1"]),
-        (without_one_link, {"field/equipment/Items/Loans", "field/equipment/Loans/Items"},
-         ["the link equipment/Items/Loans", "the link equipment/Loans/Items"]),
+        (
+            without_items_table,
+            {
+                "table/equipment/Items",
+                "field/equipment/Loans/Items",
+                "field/equipment/Loans/Items1",
+            },
+            [
+                "the table equipment/Items",
+                "the link equipment/Loans/Items",
+                "the link equipment/Loans/Items1",
+            ],
+        ),
+        (
+            without_one_link,
+            {"field/equipment/Items/Loans", "field/equipment/Loans/Items"},
+            ["the link equipment/Items/Loans", "the link equipment/Loans/Items"],
+        ),
         (None, {"base/equipment"}, ["the table equipment/Items", "the table equipment/Loans"]),
     ],
     ids=["table", "link", "base-with-tables"],
@@ -662,8 +836,11 @@ def test_a_removal_whose_name_holds_a_slash_is_refused_so_that_no_other_object_g
 
     with pytest.raises(models.Refused, match="on screen"):
         tool(fake).destructive(target(), wanted)
-    name = {"base": "equipment/old", "field": "equipment/Loans/Due/old",
-            "view": "equipment/Loans/New loan/old"}[gone]
+    name = {
+        "base": "equipment/old",
+        "field": "equipment/Loans/Due/old",
+        "view": "equipment/Loans/New loan/old",
+    }[gone]
     with pytest.raises(models.Refused, match="on screen"):
         apply(fake, wanted, {f"{gone}/{name}"})
     assert not fake.writes
@@ -702,7 +879,9 @@ def test_one_side_of_a_link_alone_is_refused():
     fake = fixture()
 
     def change(tables):
-        tables["Loans"]["columns"] = [c for c in tables["Loans"]["columns"] if c["title"] != "Items1"]
+        tables["Loans"]["columns"] = [
+            c for c in tables["Loans"]["columns"] if c["title"] != "Items1"
+        ]
 
     with pytest.raises(models.PlatformError, match="Also lent with"):
         apply(fake, edited(tool(fake).export(target()), change))
@@ -716,7 +895,9 @@ def test_a_link_column_that_says_no_link_is_refused():
         del column_of(tables, "Items", "Loans")["link"]
         del column_of(tables, "Loans", "Items")["link"]
 
-    with pytest.raises(models.PlatformError, match="the link column 'Loans' of 'Items' has no 'link'"):
+    with pytest.raises(
+        models.PlatformError, match="the link column 'Loans' of 'Items' has no 'link'"
+    ):
         apply(fake, edited(tool(fake).export(target()), change))
     assert not fake.writes
 
@@ -738,7 +919,12 @@ def test_insert_missing_adds_only_the_keys_not_there_over_every_page():
     fake = fixture()
     rows = [{"Name": name} for name in ("L-01", "L-02", "L-03")]
     assert tool(fake).insert_missing(target(), "Items", "Name", rows) == 3
-    assert tool(fake).insert_missing(target(), "Items", "Name", [*rows, {"Name": "L-04"}, {"Name": "L-04"}]) == 1
+    assert (
+        tool(fake).insert_missing(
+            target(), "Items", "Name", [*rows, {"Name": "L-04"}, {"Name": "L-04"}]
+        )
+        == 1
+    )
     assert [row["Name"] for row in fake.table("Items")["rows"]] == ["L-01", "L-02", "L-03", "L-04"]
 
 

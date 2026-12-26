@@ -4,6 +4,7 @@ The evaluator mirrors the matching rules stated in the policy file's header: eve
 an action gives a tier, the most restrictive wins (never > ask > do), and an unmatched action gets
 the default tier.
 """
+
 import fnmatch
 from pathlib import Path
 
@@ -11,8 +12,12 @@ import pytest
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]
-POLICY = yaml.safe_load((ROOT / "skills/sales-pipeline-custody/assets/write-policy.yaml").read_text(encoding="utf-8"))
-CASES = yaml.safe_load((ROOT / "tests/fixtures/sales/write_policy_cases.yaml").read_text(encoding="utf-8"))["cases"]
+POLICY = yaml.safe_load(
+    (ROOT / "skills/sales-pipeline-custody/assets/write-policy.yaml").read_text(encoding="utf-8")
+)
+CASES = yaml.safe_load(
+    (ROOT / "tests/fixtures/sales/write_policy_cases.yaml").read_text(encoding="utf-8")
+)["cases"]
 RANK = {"do": 0, "ask": 1, "never": 2}
 
 
@@ -26,8 +31,12 @@ def _matches(entry, action):
     if not any(fnmatch.fnmatchcase(action["tool"], p) for p in _list(entry.get("tool"))):
         return False
     model, method, fields = action.get("model"), action.get("method"), _list(action.get("fields"))
-    model_ok = model is not None and any(fnmatch.fnmatchcase(model, p) for p in entry.get("models", []))
-    method_ok = method is not None and any(fnmatch.fnmatchcase(method, p) for p in entry.get("methods", []))
+    model_ok = model is not None and any(
+        fnmatch.fnmatchcase(model, p) for p in entry.get("models", [])
+    )
+    method_ok = method is not None and any(
+        fnmatch.fnmatchcase(method, p) for p in entry.get("methods", [])
+    )
     if entry.get("match_any_of"):
         return ("models" in entry and model_ok) or ("methods" in entry and method_ok)
     if "models" in entry and not model_ok:
@@ -70,7 +79,9 @@ def classify(action, facts):
 @pytest.mark.parametrize("case", CASES, ids=[c["case"] for c in CASES])
 def test_action_gets_its_tier(case):
     got, hits = classify(case, case.get("facts", []))
-    assert got == case["tier"], f"expected {case['tier']}, got {got} (matching: {', '.join(hits) or 'none'})"
+    assert got == case["tier"], (
+        f"expected {case['tier']}, got {got} (matching: {', '.join(hits) or 'none'})"
+    )
 
 
 def test_policy_is_well_formed():

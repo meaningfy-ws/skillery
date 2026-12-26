@@ -18,8 +18,12 @@ import branch_state as bs  # noqa: E402
 
 def git(cwd: Path, *args: str) -> str:
     env = {
-        "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t",
-        "GIT_COMMITTER_EMAIL": "t@t", "PATH": "/usr/bin:/bin:/usr/local/bin", "HOME": str(cwd),
+        "GIT_AUTHOR_NAME": "t",
+        "GIT_AUTHOR_EMAIL": "t@t",
+        "GIT_COMMITTER_NAME": "t",
+        "GIT_COMMITTER_EMAIL": "t@t",
+        "PATH": "/usr/bin:/bin:/usr/local/bin",
+        "HOME": str(cwd),
     }
     return subprocess.run(
         ["git", "-C", str(cwd), *args], capture_output=True, text=True, check=True, env=env
@@ -55,7 +59,8 @@ def test_lists_worktrees_with_the_main_checkout_first(repo):
     git(repo, "worktree", "add", "-q", "-b", "feature/x", str(repo / ".worktrees" / "x"))
     state = bs.read(repo, no_prs)
     assert [w.branch for w in state.worktrees] == ["develop", "feature/x"]
-    assert state.worktrees[0].is_main and not state.worktrees[1].is_main
+    assert state.worktrees[0].is_main
+    assert not state.worktrees[1].is_main
     assert state.worktrees[1].name == "x"
 
 
@@ -67,7 +72,8 @@ def test_lists_local_and_remote_branches(repo):
     assert "feature/local-only" in state.local_branches
     assert "feature/local-only" not in state.remote_branches
     assert "feature/remote-only" in state.remote_branches
-    assert "HEAD" not in state.remote_branches and "origin" not in state.remote_branches
+    assert "HEAD" not in state.remote_branches
+    assert "origin" not in state.remote_branches
 
 
 def test_live_and_archived_ids_come_from_the_change_folders(repo):
@@ -82,12 +88,14 @@ def test_live_and_archived_ids_come_from_the_change_folders(repo):
 
 def test_no_change_folder_gives_empty_ids(repo):
     state = bs.read(repo, no_prs)
-    assert state.live_ids == set() and state.archived_ids == set()
+    assert state.live_ids == set()
+    assert state.archived_ids == set()
 
 
 def test_open_pr_heads_come_from_the_injected_reader(repo):
     state = bs.read(repo, lambda _r: ["feature/a", "feature/b"])
-    assert state.pr_heads == {"feature/a", "feature/b"} and state.prs_read
+    assert state.pr_heads == {"feature/a", "feature/b"}
+    assert state.prs_read
 
 
 def test_a_failing_pr_reader_fails_soft(repo):
@@ -95,7 +103,8 @@ def test_a_failing_pr_reader_fails_soft(repo):
         raise RuntimeError("gh: not logged in")
 
     state = bs.read(repo, boom)
-    assert state.pr_heads == set() and not state.prs_read
+    assert state.pr_heads == set()
+    assert not state.prs_read
 
 
 def test_unpushed_commits_are_counted_per_branch(repo):
@@ -192,4 +201,7 @@ def test_not_a_repository_raises(tmp_path):
 def test_parse_worktrees_handles_detached_heads():
     text = "worktree /a\nHEAD abc\nbranch refs/heads/develop\n\nworktree /b\nHEAD def\ndetached\n"
     wts = bs.parse_worktrees(text)
-    assert [(w.path, w.branch, w.is_main) for w in wts] == [("/a", "develop", True), ("/b", None, False)]
+    assert [(w.path, w.branch, w.is_main) for w in wts] == [
+        ("/a", "develop", True),
+        ("/b", None, False),
+    ]

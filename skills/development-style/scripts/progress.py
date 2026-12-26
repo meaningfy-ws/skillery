@@ -7,6 +7,7 @@
 Phases, paths, gate outcomes and the phases done inside another come from ../assets.
 Exit 0; 2 on an unknown phase or style, or an unreadable file, with the line to fix.
 """
+
 import argparse
 import sys
 import tomllib
@@ -170,8 +171,13 @@ def main(argv: list[str] | None = None) -> int:
     commands.add_parser("show", help="print the status block")
     setter = commands.add_parser("set", help="record the current phase")
     setter.add_argument("phase", metavar="<block>/<n>")
-    setter.add_argument("--skip", action="append", default=[], metavar="<block>/<n>",
-                        help="a phase that does not apply to this repository")
+    setter.add_argument(
+        "--skip",
+        action="append",
+        default=[],
+        metavar="<block>/<n>",
+        help="a phase that does not apply to this repository",
+    )
     args = parser.parse_args(argv)
     data = load_data()
     try:

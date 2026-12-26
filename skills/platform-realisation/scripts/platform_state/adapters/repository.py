@@ -29,16 +29,28 @@ class Repository:
     def uncommitted(self, paths: tuple[str, ...] = CAPTURED) -> list[str]:
         """The files under `paths` that git does not hold as they are now."""
         specs = [f"{FOLDER}/{path}" for path in paths]
-        status = self._git("status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", *specs)
-        return [entry[3:].split(f"{FOLDER}/", 1)[-1] for entry in status.decode().split("\0") if entry]
+        status = self._git(
+            "status", "--porcelain", "-z", "--untracked-files=all", "--no-renames", "--", *specs
+        )
+        return [
+            entry[3:].split(f"{FOLDER}/", 1)[-1] for entry in status.decode().split("\0") if entry
+        ]
 
     def committed_files(self) -> dict[str, bytes]:
         """The captured files at `HEAD`."""
         if not self.head():
             return {}
         specs = [f"{FOLDER}/{path}" for path in CAPTURED]
-        listed = self._git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *specs).decode().split("\0")
-        return {name.removeprefix(f"{FOLDER}/"): self._git("show", f"HEAD:./{name}") for name in listed if name}
+        listed = (
+            self._git("ls-tree", "-r", "-z", "--name-only", "HEAD", "--", *specs)
+            .decode()
+            .split("\0")
+        )
+        return {
+            name.removeprefix(f"{FOLDER}/"): self._git("show", f"HEAD:./{name}")
+            for name in listed
+            if name
+        }
 
     def working_files(self) -> dict[str, bytes]:
         """The captured files as they are on disk."""
@@ -53,7 +65,9 @@ class Repository:
 
     def demo_files(self) -> dict[str, bytes]:
         """The person's demo rows, by file name; `capture` never touches them."""
-        return {path.name: path.read_bytes() for path in (self.root / FOLDER / "demo").glob("*.json")}
+        return {
+            path.name: path.read_bytes() for path in (self.root / FOLDER / "demo").glob("*.json")
+        }
 
     def read(self, path: str) -> bytes | None:
         file = self.root / FOLDER / path
@@ -92,9 +106,13 @@ class Repository:
 
     def _git(self, *args: str, may_fail: bool = False) -> bytes:
         try:
-            done = subprocess.run(["git", "-C", str(self.root), *args], capture_output=True, check=False)
+            done = subprocess.run(
+                ["git", "-C", str(self.root), *args], capture_output=True, check=False
+            )
         except FileNotFoundError:
             raise PlatformError("git is not installed") from None
         if done.returncode and not may_fail:
-            raise PlatformError(f"git {args[0]} failed in {self.root}: {done.stderr.decode().strip()}")
+            raise PlatformError(
+                f"git {args[0]} failed in {self.root}: {done.stderr.decode().strip()}"
+            )
         return done.stdout

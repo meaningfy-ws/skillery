@@ -3,6 +3,7 @@
 Fixtures under tests/fixtures/devops/compose/: `met` meets every rule; in `missing` and `excepted` each
 service's name starts with the one rule it breaks (in `excepted` it also carries the exception comment).
 """
+
 import importlib.util
 import subprocess
 import sys
@@ -71,8 +72,11 @@ def test_unreadable_file():
 
 
 def _run(*names):
-    return subprocess.run([sys.executable, str(SCRIPT), *(str(COMPOSE / n / "compose.yml") for n in names)],
-                          capture_output=True, text=True)
+    return subprocess.run(
+        [sys.executable, str(SCRIPT), *(str(COMPOSE / n / "compose.yml") for n in names)],
+        capture_output=True,
+        text=True,
+    )
 
 
 def test_cli_exit_codes():
@@ -85,5 +89,9 @@ def test_cli_exit_codes():
 
 def test_cli_prints_a_table():
     out = _run("missing").stdout
-    assert "stack" in out.splitlines()[0] and "status" in out.splitlines()[0]
-    assert any("s7-no-bind-address" in line and "S7" in line and "missing" in line for line in out.splitlines())
+    assert "stack" in out.splitlines()[0]
+    assert "status" in out.splitlines()[0]
+    assert any(
+        "s7-no-bind-address" in line and "S7" in line and "missing" in line
+        for line in out.splitlines()
+    )

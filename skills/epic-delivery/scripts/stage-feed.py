@@ -56,7 +56,7 @@ def render(change: str, pr: int, note: str | None, problems: list[str], section)
     chars = MAX_CHARS - len("\n".join([*head, CUT, *tail]))
     text = "\n".join(body)
     if len(body) > room or len(text) > chars:
-        text = "\n".join([*"\n".join(body[:max(room - 1, 0)])[:max(chars, 0)].splitlines(), CUT])
+        text = "\n".join([*"\n".join(body[: max(room - 1, 0)])[: max(chars, 0)].splitlines(), CUT])
     return "\n".join([*head, *text.splitlines(), *tail])
 
 
@@ -65,11 +65,13 @@ def feed(prompt: str, repo: str, handover) -> str:
     pr = pr_number(prompt, repo)
     if pr is None:
         return ""
-    head, state = handover.pr_head(pr, repo)
-    if state != "MERGED":
+    view = handover.pr_view(pr, repo)
+    if view.state != "MERGED":
         return ""
-    found, problems = handover.check_pr(pr, repo, head)
-    return render(found.change, pr, found.note, problems, handover.section) if found.is_stage else ""
+    found, problems = handover.check_pr(pr, repo, view)
+    return (
+        render(found.change, pr, found.note, problems, handover.section) if found.is_stage else ""
+    )
 
 
 # The same function is in stop-gate.py: `python3 -I` leaves the script's folder out of `sys.path`, so a shared
@@ -94,7 +96,11 @@ def census_line() -> str:
         raise RuntimeError(f"census script not found: {script}")
     timeout = float(os.environ.get("STAGE_FEED_CENSUS_TIMEOUT", CENSUS_TIMEOUT))
     done = subprocess.run(
-        [sys.executable, str(script), "--summary"], capture_output=True, text=True, timeout=timeout, check=False
+        [sys.executable, str(script), "--summary"],
+        capture_output=True,
+        text=True,
+        timeout=timeout,
+        check=False,
     )
     if done.returncode != 0:
         raise RuntimeError(f"census failed with exit {done.returncode}")

@@ -1,6 +1,7 @@
 """The scenario session (tools/scenarios/session.py, scenario-runner D-4, DEC-2, DEC-14, INV-2).
 
 `claude` is a stub script on PATH that records its arguments; the real one never runs."""
+
 import json
 import stat
 import sys
@@ -15,13 +16,28 @@ LEAD = "claude-opus-5-5"
 
 
 def make_scenario(tmp_path, timeout_s=30):
-    return Scenario(path=tmp_path / "scn", id="demo", entry="demo", covers=("a",), bundles=("b",),
-                    prompt="shape this", allowed_tools=("Skill", "Read", "Bash(git *)"), max_turns=7,
-                    timeout_s=timeout_s, limits={"roles": {"lead": LEAD}})
+    return Scenario(
+        path=tmp_path / "scn",
+        id="demo",
+        entry="demo",
+        covers=("a",),
+        bundles=("b",),
+        prompt="shape this",
+        allowed_tools=("Skill", "Read", "Bash(git *)"),
+        max_turns=7,
+        timeout_s=timeout_s,
+        limits={"roles": {"lead": LEAD}},
+    )
 
 
 def result_event(**kw):
-    event = {"type": "result", "is_error": False, "total_cost_usd": 0.5, "num_turns": 3, "result": "done"}
+    event = {
+        "type": "result",
+        "is_error": False,
+        "total_cost_usd": 0.5,
+        "num_turns": 3,
+        "result": "done",
+    }
     event.update(kw)
     return json.dumps(event)
 
@@ -40,7 +56,8 @@ def stub(tmp_path, monkeypatch):
         script.write_text(
             f"#!{sys.executable}\nimport json, os, sys, time\n"
             f"json.dump({{'argv': sys.argv[1:], 'cwd': os.getcwd(), 'home': os.environ.get('HOME')}}, open({str(log)!r}, 'w'))\n"
-            f"time.sleep({sleep})\nsys.stdout.write({chr(10).join(lines)!r})\nsys.exit({code})\n")
+            f"time.sleep({sleep})\nsys.stdout.write({chr(10).join(lines)!r})\nsys.exit({code})\n"
+        )
         script.chmod(script.stat().st_mode | stat.S_IEXEC)
         return home
 
@@ -61,9 +78,13 @@ def test_flags_carry_model_tools_turns_and_cap(tmp_path, stub):
     assert flag("--max-turns") == "7"
     assert flag("--allowedTools") == "Skill Read Bash(git *)"
     assert flag("--max-budget-usd") == "1.25"
-    assert "--verbose" in argv and "--strict-mcp-config" in argv
-    assert seen["cwd"] == str(home / "work") and seen["home"] == str(home)
-    assert out.status == "ok" and out.cost == 0.5 and out.turns == 3
+    assert "--verbose" in argv
+    assert "--strict-mcp-config" in argv
+    assert seen["cwd"] == str(home / "work")
+    assert seen["home"] == str(home)
+    assert out.status == "ok"
+    assert out.cost == 0.5
+    assert out.turns == 3
 
 
 def test_error_result_is_error(tmp_path, stub):
@@ -72,9 +93,12 @@ def test_error_result_is_error(tmp_path, stub):
 
 
 def test_no_result_event_is_infra(tmp_path, stub):
-    home = stub(["not json", json.dumps({"type": "assistant", "message": {"content": []}})], code=137)
+    home = stub(
+        ["not json", json.dumps({"type": "assistant", "message": {"content": []}})], code=137
+    )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert out.status == "infra" and out.cost is None
+    assert out.status == "infra"
+    assert out.cost is None
 
 
 def test_timeout_is_infra(tmp_path, stub):
@@ -85,9 +109,18 @@ def test_timeout_is_infra(tmp_path, stub):
 
 def test_budget_stop_is_stopped(tmp_path, stub):
     # D-32: the spike's field is `subtype` `error_max_budget_usd`, with the cost and turns reported
-    home = stub([result_event(is_error=True, subtype="error_max_budget_usd", total_cost_usd=1.02, num_turns=9)])
+    home = stub(
+        [
+            result_event(
+                is_error=True, subtype="error_max_budget_usd", total_cost_usd=1.02, num_turns=9
+            )
+        ]
+    )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert out.status == "stopped" and out.cost == 1.02 and out.turns == 9 and out.auth_failed is False
+    assert out.status == "stopped"
+    assert out.cost == 1.02
+    assert out.turns == 9
+    assert out.auth_failed is False
 
 
 def test_other_error_subtype_stays_error(tmp_path, stub):
@@ -101,9 +134,16 @@ def test_success_subtype_stays_ok(tmp_path, stub):
 
 
 def test_authentication_error_is_flagged_to_stop_the_batch(tmp_path, stub):
-    home = stub([result_event(is_error=True, result="Invalid API key · Please run /login: authentication failed")])
+    home = stub(
+        [
+            result_event(
+                is_error=True, result="Invalid API key · Please run /login: authentication failed"
+            )
+        ]
+    )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert out.status == "error" and out.auth_failed is True
+    assert out.status == "error"
+    assert out.auth_failed is True
 
 
 def test_plain_error_is_not_an_auth_failure(tmp_path, stub):
@@ -130,5 +170,6 @@ def test_cap_is_the_smaller_of_remaining_ceiling_and_per_run_cap():
 
 def test_the_command_is_an_argument_list_and_the_login_never_enters_it(tmp_path):
     argv = S.build_command(make_scenario(tmp_path), 1.0)
-    assert isinstance(argv, list) and argv[0] == "claude"
+    assert isinstance(argv, list)
+    assert argv[0] == "claude"
     assert not any("credentials" in a.lower() for a in argv)

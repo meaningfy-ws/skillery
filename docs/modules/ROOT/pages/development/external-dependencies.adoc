@@ -2,7 +2,7 @@
 
 *Audience: skillery contributors* — checking or recording an external dependency before
 referencing it from a skill or bundle. Not install documentation: an installer following
-xref:environment/setup.adoc[`setup.md`] already gets the correct command; come here to double-check
+xref:environment/setup.adoc[`setup.adoc`] already gets the correct command; come here to double-check
 what a dependency is, or to add a new dependency's row.
 
 First-party artifacts (`skills/`, `agents/`, every bundle) ship from this repository, so they are
@@ -136,7 +136,7 @@ ____
 
 == Adopted skill-authoring methods
 
-The skill-development method (xref:development/index.adoc[`README.md`]) cites these instead of restating them.
+The skill-development method (xref:development/index.adoc[`index.adoc`]) cites these instead of restating them.
 Contributors read them; catalogue users need none of them.
 
 |===
@@ -166,7 +166,7 @@ Contributors read them; catalogue users need none of them.
 == MCP servers
 
 All MCP servers are *documented per-tool setup*, not generated (DEC-9). See
-xref:environment/mcp-setup.adoc[`mcp-setup.md`] for the per-tool templates.
+xref:environment/mcp-setup.adoc[`mcp-setup.adoc`] for the per-tool templates.
 
 // GENERATED:dependencies:mcp
 

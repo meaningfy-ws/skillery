@@ -7,6 +7,7 @@
 Without `--out` the page goes to its usual place in the repo. With `--out` it is written to that file
 and its links to the repo are rebased to where the file sits, or to `--base-url` when given.
 """
+
 from __future__ import annotations
 
 import argparse
@@ -20,17 +21,25 @@ from . import derive, queue
 
 
 def _parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="skillery-roadmap", description="Generate the roadmap from openspec/roadmap.yaml.")
+    p = argparse.ArgumentParser(
+        prog="skillery-roadmap", description="Generate the roadmap from openspec/roadmap.yaml."
+    )
     p.add_argument("--repo", type=Path, help="the repo to read (default: the current directory)")
     p.add_argument("--out", type=Path, help="write the page to this file")
-    p.add_argument("--base-url", help="prefix for links into the repo, e.g. https://github.com/o/r/blob/main/")
+    p.add_argument(
+        "--base-url", help="prefix for links into the repo, e.g. https://github.com/o/r/blob/main/"
+    )
     return p
 
 
 def _next_parser() -> argparse.ArgumentParser:
-    p = argparse.ArgumentParser(prog="skillery-roadmap next", description="Print the items the lead may start now.")
+    p = argparse.ArgumentParser(
+        prog="skillery-roadmap next", description="Print the items the lead may start now."
+    )
     p.add_argument("--repo", type=Path, help="the repo to read (default: the current directory)")
-    p.add_argument("--json", action="store_true", help='print {"startable": [...], "delivering": [ids]}')
+    p.add_argument(
+        "--json", action="store_true", help='print {"startable": [...], "delivering": [ids]}'
+    )
     return p
 
 
@@ -44,7 +53,9 @@ def _next(argv: Sequence[str]) -> int:
         return 1
     result = queue.startable(repo, doc, derive.changes(repo))
     if args.json:
-        items = [{"id": i.id, "stage": i.stage, "task": i.task, "kind": i.kind} for i in result.items]
+        items = [
+            {"id": i.id, "stage": i.stage, "task": i.task, "kind": i.kind} for i in result.items
+        ]
         print(json.dumps({"startable": items, "delivering": result.delivering}))
     else:
         for item in result.items:

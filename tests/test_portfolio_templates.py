@@ -3,6 +3,7 @@
 No merge, deferral or re-shape without a recorded owner decision: each template that records or
 briefs one asks for its date and the owner's own words.
 """
+
 import re
 from pathlib import Path
 
@@ -22,12 +23,25 @@ def test_deferral_note_requires_the_decision():
     text = _text("deferral-note.md")
     assert re.search(r"^DEFERRED <date> by owner decision: merged into <main>", text, re.M)
     decision = [line for line in text.splitlines() if line.startswith("decision:")]
-    assert decision and _asks_date_and_words(decision[0]), decision
-    assert "tasks.md" in text and "R-0012" in text
+    assert decision, decision
+    assert _asks_date_and_words(decision[0]), decision
+    assert "tasks.md" in text
+    assert "R-0012" in text
 
 
-BRIEF_FIELDS = ("Model", "Type", "Goal", "Decision", "Folders owned", "Forbidden", "Rules", "Opponents",
-                "Deferral notes and todos", "Checks", "Report")
+BRIEF_FIELDS = (
+    "Model",
+    "Type",
+    "Goal",
+    "Decision",
+    "Folders owned",
+    "Forbidden",
+    "Rules",
+    "Opponents",
+    "Deferral notes and todos",
+    "Checks",
+    "Report",
+)
 
 
 def _field(text, name):
@@ -45,7 +59,14 @@ def test_cluster_brief_quotes_the_decision():
 
 def test_cluster_brief_forbids_shared_files():
     forbidden = _field(_text("cluster-brief.md"), "Forbidden")
-    for item in ("`openspec/roadmap.yaml`", "`CHANGELOG.md`", "`skills/`", "`agents/`", "`tests/`", "commits"):
+    for item in (
+        "`openspec/roadmap.yaml`",
+        "`CHANGELOG.md`",
+        "`skills/`",
+        "`agents/`",
+        "`tests/`",
+        "commits",
+    ):
         assert item in forbidden, item
 
 
@@ -54,4 +75,5 @@ def test_cluster_record_quotes_the_decision():
     for name in ("Members", "Main", "Absorbed", "Deferred", "Overlaps by kind", "Facts rows cited"):
         _field(text, name)
     moves = [line for line in text.splitlines() if line.startswith("|") and "<move>" in line]
-    assert moves and all(_asks_date_and_words(line) for line in moves), moves
+    assert moves, moves
+    assert all(_asks_date_and_words(line) for line in moves), moves

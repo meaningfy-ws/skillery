@@ -16,7 +16,11 @@ class PlatformTool(ABC):
 
     @abstractmethod
     def apply(
-        self, target: Target, snapshot: Snapshot, destroy: AbstractSet[str], activate: AbstractSet[str]
+        self,
+        target: Target,
+        snapshot: Snapshot,
+        destroy: AbstractSet[str],
+        activate: AbstractSet[str],
     ) -> Report:
         """Make the target equal to the snapshot, matching objects by logical name.
 
@@ -55,5 +59,7 @@ class RowStore(ABC):
     """NocoDB only: demo rows."""
 
     @abstractmethod
-    def insert_missing(self, target: Target, table: str, key: str, rows: Sequence[Mapping[str, object]]) -> int:
+    def insert_missing(
+        self, target: Target, table: str, key: str, rows: Sequence[Mapping[str, object]]
+    ) -> int:
         """Insert the rows whose `key` value is not there yet; return how many."""

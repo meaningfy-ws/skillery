@@ -60,6 +60,18 @@ See [`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.
 without the tools (Semgrep, Ruff, ls-lint, checkmake, Vale), their tests skip. Vale is the release
 binary on `PATH`; its test fetches the pinned styles into a temporary folder.
 
+## The gate on our own Python
+
+`make validate` runs `make check-own-code`: `ruff check`, then `ruff format --check`, on `tools/`,
+`skills/` and `tests/`, then `mypy`, the type check of `tools/`, then the guard on the settings
+files. `make install` installs Ruff and mypy; `make format` reformats. Files with known findings are
+listed in `ruff.toml`, one key per file. When you clean a listed file, remove its key in the same
+change, and give a line that holds a decision id and `ruff.toml`, in a commit message or in the open
+change your branch edits. Modules of `tools/` with known type errors are listed in `mypy.ini`, one
+section per module: when you clean one, remove its section in the same change, and the decision line
+names `mypy.ini`. The detail is in
+[`docs/development/quality.md`](docs/modules/ROOT/pages/development/quality.adoc#how-a-file-leaves-the-list).
+
 ## Licence
 
 By contributing you agree that your contribution is licensed under the repository's licence

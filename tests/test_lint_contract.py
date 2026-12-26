@@ -1,4 +1,5 @@
 """The lint contract runner: registry loading, run order, crashes, exit code (INV-5)."""
+
 import subprocess
 import sys
 from pathlib import Path
@@ -64,8 +65,11 @@ def test_shipped_registry_loads_and_every_row_cites_a_requirement():
 def test_load_registry_reads_rows(tmp_path):
     rows = load_registry(registry(tmp_path, "checks:\n" + row("clean", "clean")))
     assert [r.id for r in rows] == ["clean"]
-    assert rows[0].requirement == "SK-2" and rows[0].level == "blocking"
-    assert rows[0].function.__name__ == "clean"  # pytest may load this file under another module name
+    assert rows[0].requirement == "SK-2"
+    assert rows[0].level == "blocking"
+    assert (
+        rows[0].function.__name__ == "clean"
+    )  # pytest may load this file under another module name
 
 
 def test_load_registry_unparseable(tmp_path):
@@ -86,19 +90,27 @@ def test_load_registry_duplicate_id(tmp_path):
 
 def test_load_registry_id_clashing_with_legacy_name(tmp_path):
     with pytest.raises(RegistryError, match="duplicate id: legacy_ok"):
-        load_registry(registry(tmp_path, "checks:\n" + row("legacy_ok", "clean")), reserved={"legacy_ok"})
+        load_registry(
+            registry(tmp_path, "checks:\n" + row("legacy_ok", "clean")), reserved={"legacy_ok"}
+        )
 
 
 @pytest.mark.parametrize("target", ["no_such_module_xyz:f", f"{THIS}:missing", "nocolon"])
 def test_load_registry_unimportable_function(tmp_path, target):
-    text = f"checks:\n  - id: x\n    function: {target}\n    requirement: SK-2\n    level: blocking\n"
+    text = (
+        f"checks:\n  - id: x\n    function: {target}\n    requirement: SK-2\n    level: blocking\n"
+    )
     with pytest.raises(RegistryError, match="registry error: .*function"):
         load_registry(registry(tmp_path, text))
 
 
 def test_run_order_legacy_then_advisory_then_rows(tmp_path):
-    reg = registry(tmp_path, "checks:\n" + row("clean", "clean") + row("finds", "finds", "advisory"))
-    report = run(tmp_path, registry=reg, legacy=(legacy_ok,), advisory=(("note label", legacy_note),))
+    reg = registry(
+        tmp_path, "checks:\n" + row("clean", "clean") + row("finds", "finds", "advisory")
+    )
+    report = run(
+        tmp_path, registry=reg, legacy=(legacy_ok,), advisory=(("note label", legacy_note),)
+    )
     assert [e.id for e in report.entries] == ["legacy_ok", "note label", "clean", "finds"]
     assert [e.legacy for e in report.entries] == [True, True, False, False]
     assert report.entries[3].result.findings[0].fix == "fix it"
@@ -107,11 +119,18 @@ def test_run_order_legacy_then_advisory_then_rows(tmp_path):
 
 # INV-5: exit 1 iff a blocking finding exists, one example per write path.
 def test_exit_zero_when_clean(tmp_path):
-    assert run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_ok,), advisory=()).exit_code == 0
+    assert (
+        run(
+            tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_ok,), advisory=()
+        ).exit_code
+        == 0
+    )
 
 
 def test_exit_one_for_blocking_legacy_finding(tmp_path):
-    report = run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_bad,), advisory=())
+    report = run(
+        tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_bad,), advisory=()
+    )
     assert report.exit_code == 1
     assert report.entries[0].result.findings[0].message == "broken"
 
@@ -127,7 +146,12 @@ def test_exit_zero_for_advisory_row_finding(tmp_path):
 
 
 def test_exit_zero_for_legacy_advisory_note(tmp_path):
-    report = run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(), advisory=(("n", legacy_note),))
+    report = run(
+        tmp_path,
+        registry=registry(tmp_path, "checks: []\n"),
+        legacy=(),
+        advisory=(("n", legacy_note),),
+    )
     assert report.exit_code == 0
 
 
@@ -145,7 +169,9 @@ def test_legacy_crash_is_a_blocking_finding(tmp_path):
     def legacy_boom(repo):
         raise RuntimeError("x")
 
-    report = run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_boom,), advisory=())
+    report = run(
+        tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_boom,), advisory=()
+    )
     assert report.exit_code == 1
     assert report.entries[0].result.findings[0].message == "check crashed: RuntimeError: x"
 
@@ -179,14 +205,12 @@ FAILING_SNAPSHOT = (
     "  - workflow_schema [SY-2]: skills/*/assets/workflows/*.workflow.json: no default workflow file matches this path"
     " — fix: restore the files, or correct DEFAULTS_GLOB when they moved\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
-    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
-    + SK1_NOTE
+    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n" + SK1_NOTE
 )
 CLEAN_SNAPSHOT = (
     "OK — repository self-consistent.\n"
     "\n(assist) 1 lean body target note(s) — non-blocking:\n"
-    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n"
-    + SK1_NOTE
+    "  ? alpha: SKILL.md body is 10701 bytes (lean body target 6144)\n" + SK1_NOTE
 )
 
 
@@ -195,13 +219,21 @@ def _synthetic_tree(tmp_path: Path) -> Path:
     skill.mkdir(parents=True)
     body = "".join(f"Line {i} of the lean body.\n" for i in range(1, 401))
     (skill / "SKILL.md").write_text(
-        f"---\nname: alpha\ndescription: x\nmetadata:\n  type: practice\n---\n# Alpha\n{body}", encoding="utf-8")
-    (tmp_path / "facets.yaml").write_text("skill_facets:\n  type:\n    practice: how to do one craft well\n", encoding="utf-8")
-    schema = tmp_path / "skills" / "guardrails" / "assets" / "schemas" / "workflow.schema.yaml"  # workflow_schema (SY-2) needs one
+        f"---\nname: alpha\ndescription: x\nmetadata:\n  type: practice\n---\n# Alpha\n{body}",
+        encoding="utf-8",
+    )
+    (tmp_path / "facets.yaml").write_text(
+        "skill_facets:\n  type:\n    practice: how to do one craft well\n", encoding="utf-8"
+    )
+    schema = (
+        tmp_path / "skills" / "guardrails" / "assets" / "schemas" / "workflow.schema.yaml"
+    )  # workflow_schema (SY-2) needs one
     schema.parent.mkdir(parents=True)
     schema.write_text("type: object\n$defs:\n  override: {type: object}\n", encoding="utf-8")
     (tmp_path / "tests").mkdir()
-    (tmp_path / "tests" / "trigger_probes.yaml").write_text("probes:\n  - {prompt: p, expect: alpha}\n", encoding="utf-8")
+    (tmp_path / "tests" / "trigger_probes.yaml").write_text(
+        "probes:\n  - {prompt: p, expect: alpha}\n", encoding="utf-8"
+    )
     return tmp_path
 
 
@@ -218,7 +250,9 @@ def test_main_text_on_a_clean_tree_is_unchanged(tmp_path, capsys, monkeypatch):
 
     monkeypatch.setattr(lint, "ALL_CHECKS", ())  # the clean tree: no blocking check applies
     repo = _synthetic_tree(tmp_path)
-    default = repo / "skills" / "guardrails" / "assets" / "workflows" / "w.workflow.json"  # SY-2 needs one
+    default = (
+        repo / "skills" / "guardrails" / "assets" / "workflows" / "w.workflow.json"
+    )  # SY-2 needs one
     default.parent.mkdir()
     default.write_text('{"decisions": {"escalate": []}}\n', encoding="utf-8")
     assert lint.main([str(repo)]) == 0
@@ -232,14 +266,23 @@ def legacy_two(repo: Path) -> list[str]:
 
 def unsorted_fn(repo: Path) -> CheckResult:
     return CheckResult(
-        findings=[Finding("b.md", 2, "m", "f"), Finding("a.md", 9, "z", "f"), Finding("a.md", 9, "a", "f"), Finding("a.md", 1, "q", "f")],
+        findings=[
+            Finding("b.md", 2, "m", "f"),
+            Finding("a.md", 9, "z", "f"),
+            Finding("a.md", 9, "a", "f"),
+            Finding("a.md", 1, "q", "f"),
+        ],
         exempt=[Exempt("x.md", "why")],
     )
 
 
 def _json_report(tmp_path: Path) -> contract.Report:
-    reg = registry(tmp_path, "checks:\n" + row("finds", "unsorted_fn", "advisory") + row("clean", "clean"))
-    return run(tmp_path, registry=reg, legacy=(legacy_two,), advisory=(("note label", legacy_note),))
+    reg = registry(
+        tmp_path, "checks:\n" + row("finds", "unsorted_fn", "advisory") + row("clean", "clean")
+    )
+    return run(
+        tmp_path, registry=reg, legacy=(legacy_two,), advisory=(("note label", legacy_note),)
+    )
 
 
 def _written(tmp_path: Path, monkeypatch, date: str = "2026-12-15") -> tuple[str, dict]:
@@ -259,15 +302,24 @@ def test_write_json_object_shape_and_status(tmp_path, monkeypatch):
     assert data["ok"] is False
     assert [c["id"] for c in data["checks"]] == ["legacy_two", "note label", "finds", "clean"]
     legacy, note, finds_, clean_ = data["checks"]
-    assert (legacy["status"], note["status"], finds_["status"], clean_["status"]) == ("fail", "note", "note", "pass")
-    assert legacy["legacy"] is True and legacy["requirement"] is None and legacy["level"] == "blocking"
+    assert (legacy["status"], note["status"], finds_["status"], clean_["status"]) == (
+        "fail",
+        "note",
+        "note",
+        "pass",
+    )
+    assert legacy["legacy"] is True
+    assert legacy["requirement"] is None
+    assert legacy["level"] == "blocking"
     assert legacy["findings"] == [
         {"file": "", "fix": None, "line": None, "message": "alpha"},
         {"file": "", "fix": None, "line": None, "message": "zeta"},
     ]
     assert finds_["exempt"] == [{"file": "x.md", "reason": "why"}]
-    assert finds_["owner"] == "lead" and finds_["due"] == "2027-01-01"
-    assert clean_["owner"] is None and clean_["due"] is None
+    assert finds_["owner"] == "lead"
+    assert finds_["due"] == "2027-01-01"
+    assert clean_["owner"] is None
+    assert clean_["due"] is None
 
 
 def test_write_json_sorts_findings_and_keys(tmp_path, monkeypatch):
@@ -288,7 +340,12 @@ def test_write_json_ok_true_when_nothing_blocks(tmp_path, monkeypatch):
 
     monkeypatch.setenv("REPO_LINT_DATE", "2026-12-15")
     out = tmp_path / "lint.json"
-    contract.write_json(run(tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_ok,), advisory=()), out)
+    contract.write_json(
+        run(
+            tmp_path, registry=registry(tmp_path, "checks: []\n"), legacy=(legacy_ok,), advisory=()
+        ),
+        out,
+    )
     assert json.loads(out.read_text(encoding="utf-8"))["ok"] is True
 
 
@@ -334,9 +391,13 @@ def test_main_json_unwritable_path_one_stderr_line_exit_one(tmp_path, capsys, mo
     monkeypatch.setattr(lint, "ALL_CHECKS", ())  # a clean run still fails on an unwritable path
     blocker = tmp_path / "file"
     blocker.write_text("x", encoding="utf-8")
-    assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(blocker / "lint.json")]) == 1
+    assert (
+        lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(blocker / "lint.json")])
+        == 1
+    )
     err = capsys.readouterr().err
-    assert len(err.strip().splitlines()) == 1 and "lint.json" in err
+    assert len(err.strip().splitlines()) == 1
+    assert "lint.json" in err
 
 
 def test_main_json_without_a_path_is_a_usage_error(tmp_path, capsys):
@@ -351,7 +412,9 @@ def test_main_registry_error_prints_it_exits_one_and_writes_no_json(tmp_path, ca
 
     broken = registry(tmp_path, "checks: [unclosed")
     real_run = contract.run
-    monkeypatch.setattr(contract, "run", lambda repo, **checks: real_run(repo, registry=broken, **checks))
+    monkeypatch.setattr(
+        contract, "run", lambda repo, **checks: real_run(repo, registry=broken, **checks)
+    )
     out = tmp_path / "gates" / "lint.json"
     out.parent.mkdir()
     assert lint.main([str(_synthetic_tree(tmp_path / "repo")), "--json", str(out)]) == 1
@@ -361,14 +424,23 @@ def test_main_registry_error_prints_it_exits_one_and_writes_no_json(tmp_path, ca
 
 def test_the_contract_runner_does_not_import_the_lint(tmp_path):
     """`lint` imports `contract`, so an import back would be a cycle (#961)."""
-    code = ("import sys, pathlib, tools.repo_lint.contract as c; c.run(pathlib.Path('.'), pathlib.Path(sys.argv[1])); "
-            "sys.exit('tools.repo_lint.lint' in sys.modules)")
-    assert subprocess.run([sys.executable, "-c", code, str(registry(tmp_path, "checks: []"))]).returncode == 0
+    code = (
+        "import sys, pathlib, tools.repo_lint.contract as c; c.run(pathlib.Path('.'), pathlib.Path(sys.argv[1])); "
+        "sys.exit('tools.repo_lint.lint' in sys.modules)"
+    )
+    assert (
+        subprocess.run(
+            [sys.executable, "-c", code, str(registry(tmp_path, "checks: []"))]
+        ).returncode
+        == 0
+    )
 
 
 def test_finding_text_line_names_id_requirement_file_line_message_and_fix():
     """Spec 'A finding names the file, the rule and the fix'; design Text row."""
-    report = contract.Report(entries=[contract.Entry("finds", "SK-2", "blocking", False, finds(Path(".")))])
+    report = contract.Report(
+        entries=[contract.Entry("finds", "SK-2", "blocking", False, finds(Path(".")))]
+    )
     assert "finds [SK-2]: a.md:3: bad — fix: fix it" in contract.render_text(report)
 
 
@@ -417,7 +489,9 @@ def test_legacy_ratchet_breaks_when_a_function_is_added():
     def brand_new_check(repo):
         return []
 
-    assert outside_legacy(lint.ALL_CHECKS + (brand_new_check,), lint.ADVISORY_CHECKS) == {"brand_new_check"}
+    assert outside_legacy(lint.ALL_CHECKS + (brand_new_check,), lint.ADVISORY_CHECKS) == {
+        "brand_new_check"
+    }
 
 
 def test_legacy_ratchet_breaks_when_a_function_is_renamed():
@@ -427,7 +501,9 @@ def test_legacy_ratchet_breaks_when_a_function_is_renamed():
         return []
 
     kept = tuple(f for f in lint.ALL_CHECKS if f.__name__ != "broken_links")
-    assert outside_legacy(kept + (broken_links_renamed,), lint.ADVISORY_CHECKS) == {"broken_links_renamed"}
+    assert outside_legacy(kept + (broken_links_renamed,), lint.ADVISORY_CHECKS) == {
+        "broken_links_renamed"
+    }
 
 
 def test_legacy_ratchet_allows_removal():
@@ -436,7 +512,9 @@ def test_legacy_ratchet_allows_removal():
     assert outside_legacy(lint.ALL_CHECKS[1:], ()) == set()
 
 
-def test_inv3_two_full_runs_give_byte_identical_json_with_the_network_blocked(tmp_path, monkeypatch):
+def test_inv3_two_full_runs_give_byte_identical_json_with_the_network_blocked(
+    tmp_path, monkeypatch
+):
     import socket
 
     from tools.repo_lint import lint
@@ -450,7 +528,8 @@ def test_inv3_two_full_runs_give_byte_identical_json_with_the_network_blocked(tm
     for name in ("one.json", "two.json"):
         lint.main(["--json", str(tmp_path / name)])  # no repo argument: the full repository
         outs.append((tmp_path / name).read_bytes())
-    assert outs[0] == outs[1] and outs[0]
+    assert outs[0] == outs[1]
+    assert outs[0]
 
 
 def test_inv5_a_level_change_flips_the_exit_code(tmp_path):

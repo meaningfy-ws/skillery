@@ -1,1 +1,5 @@
 id,title,status,realised_by,read_by,read_on,confirmation_strength,confirmation,environment
+DN-1,This repository runs the gate and the release.,draft,,,,reviewed,Read against the audit's section 1.,skillery
+DN-2,A scaffolded project runs the copied checks in its own gate.,draft,,,,reviewed,Read against the audit's section 1.,scaffolded project
+DN-3,A user's Claude Code session runs an installed bundle's scripts and mods.,draft,,,,reviewed,Read against the audit's section 1.,user session
+DN-4,The unattended lead claims worktrees and merges code with nobody watching.,draft,,,,reviewed,Read against the audit's section 1.,unattended delivery

@@ -11,7 +11,10 @@ jobs:
   validate:
     runs-on: ubuntu-latest
     steps:
+      # the full history: the guard of check-own-code needs the merge base with origin/develop
       - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
       - uses: actions/setup-python@v5
         with:
           python-version: "3.11"
@@ -38,6 +41,12 @@ jobs:
       - run: python -m pytest tests/ -q -n auto
       # the make target activates .venv: a venv that sees the packages installed above
       - run: python -m venv --system-site-packages .venv && make check-records check-specs
+      # our own Python against the scaffold's Ruff settings; advisory: a red step, a green job (ADR-0021)
+      # ruff, mypy and the YAML stubs (the type check of tools/): pinned as in requirements-quality.txt
+      - run: pip install ruff==0.17.5 mypy==1.20.2 types-PyYAML==6.0.12.20261223
+      - name: check-own-code (advisory)
+        run: make check-own-code
+        continue-on-error: true
       # the strict docs build the release runs: a broken link or anchor fails before it, not after
       - run: make build-docs
       - run: npm ci --no-audit --no-fund

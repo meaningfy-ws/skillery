@@ -3,6 +3,7 @@
 Cases in tests/fixtures/devops/action_cases.yaml; the policy is
 skills/service-reliability/assets/unattended-actions.yaml, read by scripts/decide_action.py.
 """
+
 import importlib.util
 import json
 import subprocess
@@ -16,7 +17,9 @@ ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/service-reliability"
 SCRIPT = SKILL / "scripts/decide_action.py"
 POLICY = yaml.safe_load((SKILL / "assets/unattended-actions.yaml").read_text(encoding="utf-8"))
-CASES = yaml.safe_load((ROOT / "tests/fixtures/devops/action_cases.yaml").read_text(encoding="utf-8"))["cases"]
+CASES = yaml.safe_load(
+    (ROOT / "tests/fixtures/devops/action_cases.yaml").read_text(encoding="utf-8")
+)["cases"]
 
 _spec = importlib.util.spec_from_file_location("decide_action", SCRIPT)
 decide_action = importlib.util.module_from_spec(_spec)
@@ -25,7 +28,10 @@ _spec.loader.exec_module(decide_action)
 
 @pytest.mark.parametrize("case", CASES, ids=[c["case"] for c in CASES])
 def test_case_gets_its_decision(case):
-    assert decide_action.decide(POLICY, case["action"], case.get("facts", {})) == (case["decision"], case["rule"])
+    assert decide_action.decide(POLICY, case["action"], case.get("facts", {})) == (
+        case["decision"],
+        case["rule"],
+    )
 
 
 def test_every_entry_and_trigger_and_output_is_exercised():

@@ -1,4 +1,5 @@
 """Contract checks over a repository's own registry (design D-4): each reads `<repo>/tools/repo_lint/registry.yaml`."""
+
 from __future__ import annotations
 
 from datetime import date
@@ -23,8 +24,12 @@ def requirement_ids(repo: Path) -> set[str]:
     except (OSError, yaml.YAMLError) as exc:
         raise CatalogueError(f"cannot read {CATALOGUE_REL}: {exc}") from exc
     entries = data.get("requirements") if isinstance(data, dict) else None
-    if not isinstance(entries, list) or not all(isinstance(e, dict) and isinstance(e.get("id"), str) for e in entries):
-        raise CatalogueError(f"{CATALOGUE_REL} needs a `requirements:` list of mappings with an `id`")
+    if not isinstance(entries, list) or not all(
+        isinstance(e, dict) and isinstance(e.get("id"), str) for e in entries
+    ):
+        raise CatalogueError(
+            f"{CATALOGUE_REL} needs a `requirements:` list of mappings with an `id`"
+        )
     return {e["id"] for e in entries}
 
 
@@ -56,7 +61,14 @@ def check_cites_requirement(repo: Path) -> CheckResult:
             findings.append(Finding(REGISTRY_REL, None, f"row {row_id} has no `requirement`", fix))
         elif req not in known:
             fix = f"cite an id of {CATALOGUE_REL}, or add {req} there first"
-            findings.append(Finding(REGISTRY_REL, None, f"row {row_id} cites {req}, which is not in the catalogue", fix))
+            findings.append(
+                Finding(
+                    REGISTRY_REL,
+                    None,
+                    f"row {row_id} cites {req}, which is not in the catalogue",
+                    fix,
+                )
+            )
     return CheckResult(findings)
 
 
@@ -77,10 +89,20 @@ def check_has_fixture(repo: Path) -> CheckResult:
         try:
             data = yaml.safe_load(path.read_text(encoding="utf-8"))
         except (OSError, yaml.YAMLError):
-            findings.append(Finding(rel, None, f"row {row_id}: fixture does not parse", f"make {rel} valid YAML"))
+            findings.append(
+                Finding(
+                    rel, None, f"row {row_id}: fixture does not parse", f"make {rel} valid YAML"
+                )
+            )
             continue
-        if not (isinstance(data, dict) and isinstance(data.get("pass"), dict) and isinstance(data.get("fail"), dict)):
-            findings.append(Finding(rel, None, f"row {row_id}: fixture lacks a `pass` or a `fail` tree", fix))
+        if not (
+            isinstance(data, dict)
+            and isinstance(data.get("pass"), dict)
+            and isinstance(data.get("fail"), dict)
+        ):
+            findings.append(
+                Finding(rel, None, f"row {row_id}: fixture lacks a `pass` or a `fail` tree", fix)
+            )
     return CheckResult(findings)
 
 
@@ -99,7 +121,11 @@ def check_declares_level(repo: Path) -> CheckResult:
     for row in _registry_rows(repo):
         row_id, level = row.get("id"), row.get("level")
         if level not in LEVELS:
-            msg = f"row {row_id} has level {level!r}" if level is not None else f"row {row_id} has no valid level"
+            msg = (
+                f"row {row_id} has level {level!r}"
+                if level is not None
+                else f"row {row_id} has no valid level"
+            )
             fix = f"set `level:` of row {row_id} to one of {', '.join(LEVELS)}"
             findings.append(Finding(REGISTRY_REL, None, msg, fix))
             continue
@@ -107,11 +133,22 @@ def check_declares_level(repo: Path) -> CheckResult:
             continue
         if not row.get("owner"):
             fix = f"add `owner: <name>` to row {row_id}"
-            findings.append(Finding(REGISTRY_REL, None, f"row {row_id} is advisory without `owner`", fix))
+            findings.append(
+                Finding(REGISTRY_REL, None, f"row {row_id} is advisory without `owner`", fix)
+            )
         if row.get("due") is None:
             fix = f"add `due: YYYY-MM-DD` to row {row_id}"
-            findings.append(Finding(REGISTRY_REL, None, f"row {row_id} is advisory without `due`", fix))
+            findings.append(
+                Finding(REGISTRY_REL, None, f"row {row_id} is advisory without `due`", fix)
+            )
         elif not _is_iso_date(row["due"]):
             fix = f"set `due:` of row {row_id} to YYYY-MM-DD"
-            findings.append(Finding(REGISTRY_REL, None, f"row {row_id} has `due` {str(row['due'])!r}, not an ISO date", fix))
+            findings.append(
+                Finding(
+                    REGISTRY_REL,
+                    None,
+                    f"row {row_id} has `due` {str(row['due'])!r}, not an ISO date",
+                    fix,
+                )
+            )
     return CheckResult(findings)

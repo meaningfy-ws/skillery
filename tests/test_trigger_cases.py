@@ -1,5 +1,6 @@
 """The trigger-set converter (tools/trigger_cases.py): one case per query, right bounds, only the skill
 under test in the plugin (evaluate-catalogue D-3, INV-4)."""
+
 import json
 import re
 from pathlib import Path
@@ -26,11 +27,16 @@ def test_one_case_per_query_with_should_and_near_miss_bounds(tmp_path):
     assert n == len(queries) == len(cases)
     for case, q in zip(cases, queries):
         grader = _front((case / "graders" / "fired.md").read_text())
-        assert grader["type"] == "tool_used" and grader["tool"] == "Skill"
+        assert grader["type"] == "tool_used"
+        assert grader["tool"] == "Skill"
         if q["should_trigger"]:
-            assert case.name.endswith("should") and grader["min"] == 1 and "max" not in grader
+            assert case.name.endswith("should")
+            assert grader["min"] == 1
+            assert "max" not in grader
         else:
-            assert case.name.endswith("nearmiss") and grader["min"] == 0 and grader["max"] == 0
+            assert case.name.endswith("nearmiss")
+            assert grader["min"] == 0
+            assert grader["max"] == 0
         assert q["query"] in (case / "prompt.md").read_text()
 
 

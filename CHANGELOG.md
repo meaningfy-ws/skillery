@@ -12,11 +12,71 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- Type check of `tools/`: `make check-own-code` now runs `mypy` with the strict settings of the root `mypy.ini`,
+  on `tools/` only; a module with known errors is listed there for the error codes it fails, so a pull request
+  that adds an error of another code to a module of `tools/` fails the target. Run it on one file with
+  `mypy <file>`; `make install` installs mypy.
+- Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
+  and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
+  change that has a file the branch changed, or by a change the branch archived; a line in another open
+  change does not lift it. Without the option the guard behaves as before. An existing project copies the
+  script from `skills/project-setup/assets/templates/quality/`.
+- Architecture page: the component and node records now cover the Python code under `tools/`, `skills/` and
+  `mods/` and say who runs each area. Sections 5 to 7 show a context diagram, a container diagram and the
+  components table, and `tests/test_code_records.py` fails the gate when a Python file under `tools/` or
+  `skills/` lies under no row or under two.
+
+### Changed
+
+- The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
+  unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
+  of `tools/` that reads it. Output and exit codes are unchanged.
+- The packaging and generator tools (`tools/skill_inventory.py`, `tools/bundle_gen/`, `tools/artefact_overview.py`,
+  `tools/docs_site/publish.py`, `tools/setup_manifest.py`) left the Ruff list and pass the type check unlisted.
+  The generated files are unchanged, byte for byte.
+- **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
+  `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
+  `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that
+  takes the new Makefile and holds unformatted files fails locally and in CI. Remedy: run `make format` once
+  and commit the result; the upgrade itself reformats no project code.
+- All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout
+  only, no behaviour changes. Of the files a scaffold copies into a project, these change: the 15 Python
+  scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
+  `scripts/gen_neo4j_constraints.py` and `scripts/gen_neomodel.py`. An existing project sees the new layout
+  at its next upgrade. `git blame --ignore-revs-file .git-blame-ignore-revs` skips the commit.
+- Tests: 836 of the 848 composite assertions (`assert a and b`, Ruff `PT018`) in 106 test files are split into
+  one `assert` per clause, and `PT018` leaves the list of `ruff.toml` for 100 of those files, so the gate now
+  holds them to that rule. Six files keep it, for 12 assertions in tests that no run here executes. No test is
+  removed and no asserted clause is dropped.
+
 ### Fixed
 
 - `proposal-writing`: before it drafts, the agent opens the citing rule, the package document and both
   templates, and says in one line what it read and which source line the draft will carry. A run had
   skipped these steps and cited its sources only as a key (#920).
+- Scenario runner (#571): the hash of a scenario's content no longer lets one file pass for two, and it
+  sees a skill's own `baseline.json`. The `shape-lint-size` score gives zero when a run leaves more than
+  one proposal, instead of judging the first by name. `tests/scenarios/README.md` lists the five
+  commands and says how the cost estimate is made.
+- Test integrity guard (#757): a gate command that ends in `echo`, `printf` or `/bin/true` after `||` or
+  `;` counts as one whose failure is ignored. An existing project copies `check_test_integrity.py` from
+  `skills/project-setup/assets/templates/quality/`.
+- Port contract check (#801): a dotted lowercase name after the first on a `Raises:` line, as in
+  `ValueError, struct.error:`, is read. The scaffolded `README.md` and `project-setup` name the target,
+  and the upgrade guide says to copy the script with it. An existing project copies
+  `check_port_contracts.py` from the same folder.
+- `epic-delivery` (#512): the reviewer row says once which runs use which model, and a stage *within* the
+  small-stage limit skips its review, as the limit itself counts as small.
+- `epic-delivery` (#1089): the hand-over check finds a PLAN decision written as the design template writes it,
+  `### D-n <title>`; it accepted only the bold form and reported the others as missing.
+- `epic-delivery` (#1090): the hand-over check reads the note of a merged pull request on its base branch, so a
+  note corrected after the merge passes and an archived change has no problem. The stop gate keeps its
+  once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
+- Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
+  260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
+  bar, and `artefacts.csv` lists only checks that this repository has.
 
 ## [5.4.0] - 2026-12-25
 

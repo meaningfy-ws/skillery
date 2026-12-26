@@ -66,7 +66,9 @@ def test_links_are_rebased_to_the_folder_of_the_output(tmp_path):
 def test_the_default_location_keeps_the_links_of_the_committed_page(tmp_path):
     repo = _source(tmp_path)
     cli.run(["--repo", str(repo)])
-    assert 'href="../../openspec/changes/alpha/proposal.md"' in (repo / roadmap.HTML_PAGE).read_text(encoding="utf-8")
+    assert 'href="../../openspec/changes/alpha/proposal.md"' in (
+        repo / roadmap.HTML_PAGE
+    ).read_text(encoding="utf-8")
 
 
 def test_base_url_makes_the_links_absolute(tmp_path):
@@ -83,14 +85,18 @@ def test_a_base_url_without_a_slash_gets_one(tmp_path):
     repo = _source(tmp_path / "repo")
     out = tmp_path / "roadmap.html"
     cli.run(["--repo", str(repo), "--out", str(out), "--base-url", "https://x.test/blob/main"])
-    assert 'href="https://x.test/blob/main/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
+    assert 'href="https://x.test/blob/main/openspec/changes/alpha/proposal.md"' in out.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_an_output_outside_the_repo_still_links_to_it(tmp_path):
     repo = _source(tmp_path / "work" / "repo")
     out = tmp_path / "site" / "roadmap.html"
     cli.run(["--repo", str(repo), "--out", str(out)])
-    assert 'href="../work/repo/openspec/changes/alpha/proposal.md"' in out.read_text(encoding="utf-8")
+    assert 'href="../work/repo/openspec/changes/alpha/proposal.md"' in out.read_text(
+        encoding="utf-8"
+    )
 
 
 def test_the_package_works_under_its_installed_name(tmp_path):
@@ -108,7 +114,9 @@ def test_the_package_works_under_its_installed_name(tmp_path):
         assert installed.run(["--repo", str(repo)]) == 0
         assert (repo / roadmap.HTML_PAGE).is_file()
     finally:
-        for name in [n for n in sys.modules if n == "skillery_roadmap" or n.startswith("skillery_roadmap.")]:
+        for name in [
+            n for n in sys.modules if n == "skillery_roadmap" or n.startswith("skillery_roadmap.")
+        ]:
             del sys.modules[name]
 
 
@@ -124,8 +132,11 @@ def test_the_package_declares_the_command_and_ships_its_assets():
     package = REPO / "tools" / "roadmap"
     for asset in ("page.css", "page.js"):
         assert (package / asset).is_file(), asset
-    assert meta["tool"]["setuptools"]["package-dir"]["skillery_roadmap.schemas"] == "openspec/schemas"
-    assert roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml" and roadmap.SCHEMA_PATH.is_file()
+    assert (
+        meta["tool"]["setuptools"]["package-dir"]["skillery_roadmap.schemas"] == "openspec/schemas"
+    )
+    assert roadmap.SCHEMA_PATH == REPO / "openspec" / "schemas" / "roadmap-schema.yaml"
+    assert roadmap.SCHEMA_PATH.is_file()
 
 
 def test_uv_run_does_not_install_the_repository():
@@ -159,7 +170,10 @@ def test_next_prints_one_line_per_item(tmp_path, capsys):
 def test_next_json_prints_startable_and_delivering(tmp_path, capsys):
     assert cli.run(["next", "--json", "--repo", str(_queue_repo(tmp_path))]) == 0
     got = json.loads(capsys.readouterr().out)
-    assert got == {"startable": [{"id": "alpha", "stage": 1, "task": "1.1", "kind": "ready"}], "delivering": []}
+    assert got == {
+        "startable": [{"id": "alpha", "stage": 1, "task": "1.1", "kind": "ready"}],
+        "delivering": [],
+    }
 
 
 def test_next_without_items_exits_0_and_prints_nothing(tmp_path, capsys):
