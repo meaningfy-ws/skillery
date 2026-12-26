@@ -16,6 +16,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 TPL = ROOT / "skills/project-setup/assets/templates"
 SCRIPT = TPL / "docs/stage_use_cases.py"
@@ -313,7 +315,7 @@ SCAFFOLD = ROOT / "skills/project-setup/scripts/scaffold.sh"
 EXAMPLES = Path("architecture/modules/architecture/examples")
 
 needs_antora = pytest.mark.skipif(
-    os.environ.get("RUN_ANTORA") != "1", reason="set RUN_ANTORA=1 to build the site"
+    environment().get("RUN_ANTORA") != "1", reason="set RUN_ANTORA=1 to build the site"
 )
 
 

@@ -47,6 +47,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   one `assert` per clause, and `PT018` leaves the list of `ruff.toml` for 100 of those files, so the gate now
   holds them to that rule. Six files keep it, for 12 assertions in tests that no run here executes. No test is
   removed and no asserted clause is dropped.
+- Tests: 72 of the 75 reads of `os.environ` in 26 test files go through `environment()` of the new
+  `tests/config_resolver.py`, called where the read was, and `TID251` leaves the list of `ruff.toml` for 23 of
+  those files, so the gate now holds them to that rule. Three files keep it, for one read each that no run
+  here executes. No test is removed and each child process receives the environment it received before.
 
 ### Fixed
 

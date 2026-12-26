@@ -30,6 +30,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 SCRIPT = ROOT / "skills/rulebook/scripts/rules.py"
 FIX = ROOT / "tests/fixtures/rulebook"
@@ -58,7 +60,9 @@ atexit.register(
 
 
 def run(*args, vault=VAULT, env=None, cwd=None, script=SCRIPT):
-    e = {k: v for k, v in os.environ.items() if not k.startswith(("LANGFUSE_", "MEANINGFY_VAULT"))}
+    e = {
+        k: v for k, v in environment().items() if not k.startswith(("LANGFUSE_", "MEANINGFY_VAULT"))
+    }
     e.update(HOME=_NO_CONFIG, CLAUDE_CONFIG_DIR=_NO_CONFIG, XDG_CONFIG_HOME=_NO_CONFIG)
     if vault is not None:
         e["MEANINGFY_VAULT"] = str(vault)

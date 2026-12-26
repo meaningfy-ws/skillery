@@ -1,7 +1,6 @@
 """The docs site: the strict build and the choice of `latest`."""
 
 import json
-import os
 import shutil
 import subprocess
 import sys
@@ -9,6 +8,7 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
 from tools.docs_site import publish
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -230,7 +230,7 @@ def publish_cli(cwd, *args):
         cwd=cwd,
         capture_output=True,
         text=True,
-        env={**os.environ, **identity},
+        env={**environment(), **identity},
     )
 
 
