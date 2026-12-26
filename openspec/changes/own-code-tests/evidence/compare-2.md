@@ -77,9 +77,13 @@ tests/test_quiet_gate.py -q -rs -n auto`: `56 passed, 3 skipped` (the three of `
 
 ## The suite, base and head (D-4)
 
-`python -m pytest tests/ -q -n auto`, to be run by the lead.
+The suite of `make validate` (`.gates/stage-2.log`) on the head, and the same figure of stage 1's gate
+on the base (the head of stage 1, `ed3dd100`, whose tree equals the base `a94f1241` but for the
+roadmap page and notes). The head holds the two new tests of task 2.1.
 
 | Commit | Collected | Passed | Skipped | Xfailed | Time |
 |---|---|---|---|---|---|
-| base | | | | | |
-| head | | | | | |
+| base | 6314 | 6252 | 39 | 23 | not kept |
+| head e4271357 | 6316 | 6254 | 39 | 23 | 332 s |
+
+Passed rose by 2 (the new tests), skipped did not rise: the row of D-4 holds.
