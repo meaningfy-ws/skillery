@@ -2496,7 +2496,7 @@ def _appetite_paragraph(proposal: str) -> str | None:
     return re.split(r"\n\s*\n|^## ", parts[1].strip(), maxsplit=1, flags=re.MULTILINE)[0]
 
 
-def _appetite_of(proposal: str, budgets: dict[str, object]) -> str | None:
+def _appetite_of(proposal: str, budgets: dict[str, int]) -> str | None:
     """The appetite declared in the appetite paragraph: the budget keys plus HUGE, whole words only,
     the earliest in the text (the declared size comes first; "Not VERY LARGE" after it is prose),
     the longest name at the same position."""

@@ -163,7 +163,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5; the date read becomes `optional("REPO_LINT_DATE") or date.today().isoformat()`.
   Reuses: `tools/config_resolver.py`.
   Keep: `contract.py` imports no lint code (`tests/test_lint_contract.py`); the JSON bytes. Done when: as 3.2.
-- [ ] 4.6 Clean `agents.py`, `plan_shape.py` and `skill_types.py` · D-5 · DEC-4
+- [x] 4.6 Clean `agents.py`, `plan_shape.py` and `skill_types.py` · D-5 · DEC-4
   Files: `tools/repo_lint/checks/agents.py`, `tools/repo_lint/checks/plan_shape.py`, `tools/repo_lint/checks/skill_types.py`
   Steps: apply D-5.
   Reuses: no new helper.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 from tools import spine_ids
@@ -11,10 +12,13 @@ from tools.repo_lint import lint
 from tools.repo_lint.contract import CheckResult, Finding
 
 CHANGE_BUDGETS_FILE = "skills/clarity-gate/assets/change-budgets.json"
-_SHAPED = ("proposal.md", "design.md", "tasks.md")
+_DESIGN = "design.md"
+_SHAPED = ("proposal.md", _DESIGN, "tasks.md")
+_ARCHIVE = "archive"  # the folder of the archived changes
+_HUGE = "HUGE"  # the appetite that has no PLAN and so no budget
 
 
-def _budgets(repo: Path) -> dict | None:
+def _budgets(repo: Path) -> dict[str, int] | None:
     path = repo / CHANGE_BUDGETS_FILE
     try:
         doc = json.loads(path.read_text(encoding="utf-8"))
@@ -58,7 +62,7 @@ def change_budget(repo: Path) -> CheckResult:
             )
         )
         return result
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != _ARCHIVE):
         cid, where = folder.name, f"openspec/changes/{folder.name}"
         if not any((folder / n).exists() for n in ("design.md", "tasks.md")):
             continue  # a change still being shaped has no PLAN to budget (issue #613)
@@ -75,7 +79,7 @@ def change_budget(repo: Path) -> CheckResult:
             continue
         text = proposal.read_text(encoding="utf-8")
         appetite = lint._appetite_of(text, budgets)
-        if appetite == "HUGE":
+        if appetite == _HUGE:
             if (folder / "design.md").exists() or (folder / "tasks.md").exists():
                 result.findings.append(
                     Finding(
@@ -106,14 +110,14 @@ def change_budget_note(repo: Path) -> CheckResult:
     budgets = _budgets(repo) if changes.exists() else None
     if budgets is None:
         return result
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != _ARCHIVE):
         proposal = folder / "proposal.md"
         if not proposal.exists() or not any(
             (folder / n).exists() for n in ("design.md", "tasks.md")
         ):
             continue
         appetite = lint._appetite_of(proposal.read_text(encoding="utf-8"), budgets)
-        if appetite == "HUGE" or appetite not in budgets:
+        if appetite == _HUGE or appetite not in budgets:
             continue
         size = sum((folder / n).stat().st_size for n in _SHAPED if (folder / n).exists())
         if size > budgets[appetite]:
@@ -191,7 +195,7 @@ def _logged_ids(folder: Path) -> set[str]:
 
 def _change_names(changes: Path) -> set[str]:
     """The names of the active and archived changes, the date prefix of an archived one dropped."""
-    names = {p.name for p in changes.iterdir() if p.is_dir() and p.name != "archive"}
+    names = {p.name for p in changes.iterdir() if p.is_dir() and p.name != _ARCHIVE}
     archive = changes / "archive"
     if archive.is_dir():
         names |= {
@@ -205,10 +209,12 @@ def _follows_name(original: str, pos: int, names: set[str]) -> bool:
     m = re.search(
         r"(?<![\w-])([\w-]+)[ \t`]*(?:design[ \t`]*)?\Z", original[max(0, pos - 120) : pos]
     )
-    return bool(m) and m.group(1) in names
+    return m is not None and m.group(1) in names
 
 
-def _unresolved(original: str, blanked: str, defined: set[str], names: set[str]):
+def _unresolved(
+    original: str, blanked: str, defined: set[str], names: set[str]
+) -> Iterator[tuple[int, str]]:
     """Yield (line, id) of each id defined nowhere and not foreign (an id chained by `, `, ` and `, ` to ` too)."""
     prev_end, prev_foreign = -1, False
     for m in _ID.finditer(blanked):
@@ -220,13 +226,13 @@ def _unresolved(original: str, blanked: str, defined: set[str], names: set[str])
             yield blanked.count("\n", 0, m.start()) + 1, m.group()
 
 
-def _marker_findings(name: str, text: str):
+def _marker_findings(name: str, text: str) -> Iterator[tuple[int, str, str, str]]:
     """Yield (line, rule, what, fix) of each history marker in the blanked text of one shaped file; the
     phrases may wrap over a line break and are reported at the line they start."""
     for number, line in enumerate(text.split("\n"), 1):
         if _BANNER.match(line):
             yield number, "Banner", "a STATUS banner", "delete it; history lives in the git log"
-        if name == "design.md" and line.startswith("## Delivery decisions"):
+        if name == _DESIGN and line.startswith("## Delivery decisions"):
             yield (
                 number,
                 "Log in design",
@@ -246,7 +252,7 @@ def plan_lint(repo: Path) -> CheckResult:
     if not changes.exists():
         return result
     all_names = _change_names(changes)
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != _ARCHIVE):
         names = all_names - {folder.name}  # the change's own name makes no id foreign
         files = {
             n: (folder / n).read_text(encoding="utf-8") for n in _SHAPED if (folder / n).exists()
@@ -276,6 +282,7 @@ def plan_lint(repo: Path) -> CheckResult:
 
 
 KINDS_FILE = "skills/epic-planning/references/plan-shapes.md"
+_KINDS_HEADING = "## Kinds"
 _COMMENT = re.compile(r"<!--.*?-->", re.DOTALL)
 _RULE_ROW = re.compile(r"^\|[\s:|-]+\|?\s*$")
 
@@ -289,7 +296,7 @@ def _kinds(repo: Path) -> list[str]:
     rows, inside = [], False
     for line in lines:
         if line.startswith("## "):
-            inside = line.strip() == "## Kinds"
+            inside = line.strip() == _KINDS_HEADING
         elif inside and line.startswith("|"):
             rows.append(line)
     kinds = []
@@ -335,7 +342,7 @@ def shape_kind(repo: Path) -> CheckResult:
             )
         )
         return result
-    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != "archive"):
+    for folder in sorted(p for p in changes.iterdir() if p.is_dir() and p.name != _ARCHIVE):
         proposal = folder / "proposal.md"
         if not proposal.exists():
             continue  # change_budget reports it
