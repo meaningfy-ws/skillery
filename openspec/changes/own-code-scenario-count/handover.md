@@ -2,7 +2,7 @@
 
 ## Done
 Stage 1, PR #1080 (merged by the merge command after this note). It is the only build stage: 63 files, 623 scenarios sorted, table tallied, second reading 28 of 28, the BDD question written with recommendation B.
-Merged PRs of this EPIC: none other.
+Merged PRs of this EPIC: none other. The close PR #1081 (acceptance report and acceptance.md) merged under the standing acceptance, 2026-12-26.
 
 ## Decided since the PLAN
 Delivery decisions of the log: base, the two applications of the sorting rule, review (evidence/decisions-log.md, Delivery decisions).
