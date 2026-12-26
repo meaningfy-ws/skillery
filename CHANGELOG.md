@@ -76,6 +76,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The three scripts of `session-retrospective` (`agent_audit.py`, `epic_report.py`, `session_digest.py`) left the
   Ruff list, the last but for one environment read; output, exit codes, written files, paths and options are
   unchanged. None of them is copied into a project.
+- The `portfolio` package of `epic-portfolio-review` and its command `portfolio_facts.py` left the Ruff list but
+  for two codes that stay (`TID251` in `adapters/git.py`, `BLE001` in `adapters/roadmap.py`); the report, exit
+  codes, paths and options are unchanged, and the exception `Unavailable` is now `UnavailableError` with the old
+  name still working. Each of its three ports has one contract suite that its adapter and its fake both pass
+  (`tests/portfolio_contracts.py`). None of the files is copied into a project.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,

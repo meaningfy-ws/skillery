@@ -74,7 +74,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 3. Stage 3: `portfolio`
 
-- [ ] 3.1 Write the contract suites of the three `portfolio` ports · D-6 · DEC-2 · INV-4
+- [x] 3.1 Write the contract suites of the three `portfolio` ports · D-6 · DEC-2 · INV-4
   Files: `tests/portfolio_contracts.py`, `tests/test_portfolio_contracts.py`
   Steps: 1. Write `SpineReaderContract`, `GitHistoryContract` and `RoadmapReaderContract` from the
   docstrings of `epic-portfolio-review/scripts/portfolio/ports.py`. 2. Write the six test classes
@@ -84,16 +84,16 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: no file under `skills/` and no existing test changes. Done when: the six classes pass, the
   three wrong-kind tests fail as expected (`xfail`, strict), and `ruff check` on the two files,
   which enter no list, reports nothing.
-- [ ] 3.2 Clean the three adapters · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 3.2 Clean the three adapters · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `epic-portfolio-review/scripts/portfolio/adapters/git.py`, `…/adapters/roadmap.py`, `…/adapters/spine.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_adapters.py`, the suites of 3.1.
   Keep: INV-1 to INV-4; `TID251` and `BLE001` stay. Done when: as every cleaning task.
-- [ ] 3.3 Clean the models and two services · D-2 · D-3 · D-5 · DEC-1 · small 20
+- [x] 3.3 Clean the models and two services · D-2 · D-3 · D-5 · DEC-1 · small 20
   Files: `epic-portfolio-review/scripts/portfolio/models.py`, `…/services/references.py`, `…/services/status.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_services.py`.
   Keep: INV-1 to INV-3; `Unavailable` keeps its name where a test or the report prints it
   (D-5's row `N818`). Done when: as every cleaning task.
-- [ ] 3.4 Clean `tickets.py` and the command · D-2 · D-3 · D-5 · DEC-1 · small 10
+- [x] 3.4 Clean `tickets.py` and the command · D-2 · D-3 · D-5 · DEC-1 · small 10
   Files: `epic-portfolio-review/scripts/portfolio/services/tickets.py`, `epic-portfolio-review/scripts/portfolio_facts.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_facts.py`.
   Keep: INV-1 to INV-3; `tests/test_portfolio_layers.py` passes unchanged. Done when: as every

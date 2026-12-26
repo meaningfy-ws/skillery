@@ -9,6 +9,7 @@ _WAITING = re.compile(r"not\s+(yet\s+)?gated|gate\s+(run\s+\d+\s+)?waits?", re.I
 _RUN = re.compile(rf"run\s+\d+,\s*{_DATE}")
 _SCORE = re.compile(r"\d+(?:\.\d+)?/10|\bunscored\b")  # `unscored`: the one pass of a TINY PLAN
 _VERDICT = re.compile(r"\b(pass|fail)\b")
+_PASS = "pass"  # the verdict of a passed gate run
 
 
 def _passed(text):
@@ -16,7 +17,7 @@ def _passed(text):
     run = _RUN.search(text)
     score = _SCORE.search(text, run.end()) if run else None
     verdict = _VERDICT.search(text, score.end()) if score else None
-    return bool(verdict and verdict.group(1) == "pass")
+    return bool(verdict and verdict.group(1) == _PASS)
 
 
 def _phrase_line(header):

@@ -11,11 +11,11 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from portfolio import render  # noqa: E402
-from portfolio.adapters.git import GitAdapter  # noqa: E402
-from portfolio.adapters.roadmap import RoadmapAdapter  # noqa: E402
-from portfolio.adapters.spine import SpineAdapter  # noqa: E402
-from portfolio.services.report import build_report  # noqa: E402
+from portfolio import render
+from portfolio.adapters.git import GitAdapter
+from portfolio.adapters.roadmap import RoadmapAdapter
+from portfolio.adapters.spine import SpineAdapter
+from portfolio.services.report import build_report
 
 
 def main(argv=None):

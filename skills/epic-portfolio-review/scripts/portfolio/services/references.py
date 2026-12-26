@@ -32,7 +32,7 @@ def _scan(check, spine, history):
         yield (
             change,
             [
-                (name, date, [l for l in text if _naming(name).search(l.text)])
+                (name, date, [line for line in text if _naming(name).search(line.text)])
                 for name, date in _siblings(spine, shaped)
             ],
         )

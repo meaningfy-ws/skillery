@@ -3,12 +3,15 @@
 from dataclasses import dataclass
 
 
-class Unavailable(Exception):
+class UnavailableError(Exception):
     """A capability the adapters need is missing; a service turns it into a Skip (D-8)."""
 
     def __init__(self, reason):
         super().__init__(reason)
         self.reason = reason
+
+
+Unavailable = UnavailableError  # the name the package and its tests import
 
 
 @dataclass(frozen=True, order=True)
