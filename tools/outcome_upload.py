@@ -16,29 +16,50 @@ and nothing is posted when a check of the input fails.
 
 import hashlib
 import json
-import os
 import re
 import sys
 import time
+from collections.abc import Callable, Mapping, Sequence
 from pathlib import Path
+from typing import TypedDict
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[1])
 )  # run as a script: the repo root on the path
 
-from tools.langfuse_route import attr, post  # noqa: E402
+from tools.config_resolver import environment
+from tools.langfuse_route import attr, post
 
 DATASET = "evidence-scope"
 KEY_NAMES = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
 PATH = re.compile(r"(?<![\w.])/(?:home|tmp|Users|root|var|opt|mnt|etc)\b[^\s`\"')]*")
 REPORT_MAX = 20000
+DATASET_COMMAND, DATASET_ARGS = "dataset", 2  # `dataset <cases-dir>`
+RUNS_COMMAND, RUNS_MIN_ARGS = "runs", 4  # `runs <cases-dir> <experiment> <results.jsonl> ...`
+_Post = Callable[[str, Mapping[str, object]], tuple[int, str]]
+_Out = Callable[[str], None]
+_Cases = dict[str, dict[str, str]]
 
 
-class Refused(Exception):
+class _Row(TypedDict, total=False):
+    """What the upload reads of one result row."""
+
+    case: str
+    run: int
+    skill_fired: bool
+    outcome: bool | None
+    cost: float | None
+    report: str | None
+
+
+class RefusedError(Exception):
     pass
 
 
-def _keys(env):
+Refused = RefusedError
+
+
+def _keys(env: Mapping[str, str]) -> None:
     for name in KEY_NAMES:
         if not env.get(name):
             raise Refused(f"missing Langfuse setting {name}")
@@ -52,8 +73,8 @@ def _pass_sentence(grader: Path) -> str:
     raise Refused(f"{grader.parent.parent.name}: no 'PASS if' sentence in graders/outcome.md")
 
 
-def _cases(cases_dir: Path) -> dict:
-    found = {}
+def _cases(cases_dir: Path) -> _Cases:
+    found: _Cases = {}
     for folder in sorted(
         p for p in cases_dir.iterdir() if p.is_dir() and re.fullmatch(r"c-\d+", p.name)
     ):
@@ -66,13 +87,13 @@ def _cases(cases_dir: Path) -> dict:
     return found
 
 
-def _clean(text, env) -> str:
+def _clean(text: str, env: Mapping[str, str]) -> str:
     for name in ("LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY"):
         text = text.replace(env[name], "[key]")
     return PATH.sub("[path]", text)[:REPORT_MAX]
 
 
-def _create_dataset(post_fn) -> str:
+def _create_dataset(post_fn: _Post) -> str:
     _, body = post_fn(
         "/api/public/datasets",
         {
@@ -80,10 +101,13 @@ def _create_dataset(post_fn) -> str:
             "description": "Five cases on the scope of a check (openspec/changes/evidence-scope, D-9).",
         },
     )
-    return json.loads(body)["id"]
+    dataset_id: str = json.loads(body)["id"]
+    return dataset_id
 
 
-def dataset_command(cases_dir, env, post_fn, out) -> int:
+def dataset_command(
+    cases_dir: str | Path, env: Mapping[str, str], post_fn: _Post, out: _Out
+) -> int:
     try:
         _keys(env)
         cases = _cases(Path(cases_dir))
@@ -106,8 +130,8 @@ def dataset_command(cases_dir, env, post_fn, out) -> int:
     return 0
 
 
-def _rows(files, cases):
-    rows = []
+def _rows(files: Sequence[str | Path], cases: _Cases) -> list[_Row]:
+    rows: list[_Row] = []
     for f in files:
         for line in Path(f).read_text().splitlines():
             if line.strip():
@@ -120,7 +144,14 @@ def _rows(files, cases):
     return rows
 
 
-def runs_command(cases_dir, experiment, results, env, post_fn, out) -> int:
+def runs_command(
+    cases_dir: str | Path,
+    experiment: str,
+    results: str | Path | list[str] | tuple[str, ...],
+    env: Mapping[str, str],
+    post_fn: _Post,
+    out: _Out,
+) -> int:
     files = results if isinstance(results, (list, tuple)) else [results]
     try:
         _keys(env)
@@ -195,11 +226,11 @@ def runs_command(cases_dir, experiment, results, env, post_fn, out) -> int:
     return 0
 
 
-def main(argv, env=None) -> int:
-    env = dict(os.environ) if env is None else env
-    if len(argv) == 2 and argv[0] == "dataset":
+def main(argv: list[str], env: Mapping[str, str] | None = None) -> int:
+    env = environment() if env is None else env
+    if len(argv) == DATASET_ARGS and argv[0] == DATASET_COMMAND:
         return dataset_command(argv[1], env, post, print)
-    if len(argv) >= 4 and argv[0] == "runs":
+    if len(argv) >= RUNS_MIN_ARGS and argv[0] == RUNS_COMMAND:
         return runs_command(argv[1], argv[2], argv[3:], env, post, print)
     print(__doc__)
     return 2

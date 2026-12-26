@@ -36,6 +36,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The packaging and generator tools (`tools/skill_inventory.py`, `tools/bundle_gen/`, `tools/artefact_overview.py`,
   `tools/docs_site/publish.py`, `tools/setup_manifest.py`) left the Ruff list and pass the type check unlisted.
   The generated files are unchanged, byte for byte.
+- The scenario tools (`tools/scenarios/`, `tools/scenario_run.py`, `tools/trigger_run.py`, `tools/trigger_upload.py`,
+  `tools/langfuse_route.py`, `tools/outcome_upload.py`) pass the type check unlisted and read the environment through
+  `tools/config_resolver.py`; five files stay on the Ruff list, for `PLR0913` or `BLE001` only. Record lines,
+  request bodies, output and exit codes are unchanged.
 - **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
   `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
   `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that

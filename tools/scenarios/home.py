@@ -11,9 +11,9 @@ import shutil
 import subprocess
 import tempfile
 import time
-from contextlib import contextmanager
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager, suppress
 from pathlib import Path
-from typing import Callable, Iterator, Sequence
 
 from tools.trigger_run import scratch_env
 
@@ -22,22 +22,26 @@ MARKETPLACE = "meaningfy-skillery"
 CREDENTIALS = ".credentials.json"
 _NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._-]*")
 
-Run = Callable[[list, Path, dict], None]
+Run = Callable[[list[str], Path, dict[str, str]], None]
 
 
 class HomeError(Exception):
     """A scratch home could not be made safely. Messages never carry login content."""
 
 
-class LoginMissing(HomeError):
+class LoginMissingError(HomeError):
     pass
 
 
-class LoginExpired(HomeError):
+class LoginExpiredError(HomeError):
     pass
 
 
-def run_command(args: list, cwd: Path, env: dict) -> None:
+LoginMissing = LoginMissingError
+LoginExpired = LoginExpiredError
+
+
+def run_command(args: list[str], cwd: Path, env: dict[str, str]) -> None:
     """The real runner: an argument list, no shell, output captured and not echoed."""
     try:
         subprocess.run(args, cwd=cwd, env=env, check=True, capture_output=True, timeout=600)
@@ -62,10 +66,8 @@ def sweep(tmp_root: Path | None = None) -> list[Path]:
         if p.is_symlink():
             p.unlink()
         elif p.is_dir():
-            try:
+            with suppress(OSError):
                 _remove_login(p)
-            except OSError:
-                pass
             shutil.rmtree(p, ignore_errors=True)
             if p.exists():
                 continue  # stuck: not reported as removed (D-21)
@@ -159,7 +161,7 @@ def _remove_login(home: Path) -> None:
         (claude / CREDENTIALS).unlink(missing_ok=True)
 
 
-def _git_log(work: Path, env: dict) -> str:
+def _git_log(work: Path, env: dict[str, str]) -> str:
     """`git log --stat` of the working copy as text; empty when git cannot say."""
     try:
         done = subprocess.run(
@@ -224,10 +226,10 @@ def keep(home: Path, dest: Path, tokens: str | Sequence[str]) -> Path | None:
 
     `tokens` is one token or every secret of the login (access and refresh); a hit on any of them
     deletes the copy. Returns `dest`, or None when the scan found one."""
-    needles = [tokens] if isinstance(tokens, str) else list(tokens)
-    if not needles or not all(isinstance(t, str) and t for t in needles):
+    given: Sequence[object] = [tokens] if isinstance(tokens, str) else list(tokens)
+    if not given or not all(isinstance(t, str) and t for t in given):
         raise HomeError("no token to scan for: nothing is kept")
-    needles = [t.encode() for t in needles]
+    needles = [t.encode() for t in given if isinstance(t, str)]
     if (home / ".claude" / CREDENTIALS).exists():
         raise HomeError("the login is still in the home: nothing is kept")
     dest = Path(dest)
