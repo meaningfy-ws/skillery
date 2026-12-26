@@ -1,8 +1,8 @@
 # Hand-over: own-code-architecture, after the acceptance report
 
 ## Done
-The acceptance report, `evidence/acceptance-report.md`, in the close PR. Merged PRs of this EPIC: #1067,
-#1077, #1083.
+The acceptance report, `evidence/acceptance-report.md`, and the owner's accept (D-13), merged as the
+close PR #1087. Merged PRs of this EPIC: #1067, #1077, #1083, #1087.
 
 ## Decided since the PLAN
 D-7 to D-12 (evidence/decisions-log.md, Delivery decisions).
