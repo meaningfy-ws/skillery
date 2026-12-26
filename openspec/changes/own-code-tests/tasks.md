@@ -66,7 +66,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   `import .*<old>`. 2. `QA` for those codes, by the rows of D-5 that name them.
   Reuses: `pytest.fixture(name=...)`.
   Keep: INV-1; no test function renamed. Done when: as 3.1, for these codes.
-- [ ] 3.3 Remove the remaining rules, one rule per commit · D-2 · D-5 · D-6 · DEC-1
+- [x] 3.3 Remove the remaining rules, one rule per commit · D-2 · D-5 · D-6 · DEC-1
   Files: the test files with any other code (47 at planning, 78 findings in 14 rules), `ruff.toml`
   Steps: per rule, `QA` by the row of D-5 that names it; a code no row names takes the row
   "Another code".

@@ -9,6 +9,7 @@ import socket
 import subprocess
 import sys
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import stubs
@@ -32,15 +33,25 @@ def wt(name: str, branch: str | None, main: bool = False) -> Worktree:
     )
 
 
-def state(branches=(), live=(), archived=(), prs=(), worktrees=(), merged=()) -> RepoState:
+@dataclass(frozen=True)
+class _Rest:
+    live: tuple = ()
+    archived: tuple = ()
+    prs: tuple = ()
+    worktrees: tuple = ()
+    merged: tuple = ()
+
+
+def state(branches=(), **rest) -> RepoState:
+    given = _Rest(**rest)
     main = wt("r", "develop", main=True)
     return RepoState(
-        worktrees=[main, *worktrees],
+        worktrees=[main, *given.worktrees],
         local_branches=set(branches) | {"develop"},
-        live_ids=set(live),
-        archived_ids=set(archived),
-        pr_heads=set(prs),
-        merged_into_main=set(merged),
+        live_ids=set(given.live),
+        archived_ids=set(given.archived),
+        pr_heads=set(given.prs),
+        merged_into_main=set(given.merged),
     )
 
 

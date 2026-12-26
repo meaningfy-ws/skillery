@@ -8,6 +8,7 @@ a subprocess with a recording fake `gh` alone on PATH; INV-3 (reads only) and IN
 import json
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 import gh_fake
@@ -60,21 +61,31 @@ def stub_census(tmp_path, body=f"print({CENSUS!r})") -> Path:
     return path
 
 
-def run(tmp_path, scn, prompt=None, stdin=None, args=None, census=None, extra_env=None):
+@dataclass(frozen=True)
+class _RunOptions:
+    prompt: str | None = None
+    stdin: str | None = None
+    args: list | None = None
+    census: object = None
+    extra_env: dict | None = None
+
+
+def run(tmp_path, scn, **options):
+    given = _RunOptions(**options)
     fake = gh_fake.install(tmp_path, scn)
     data = (
-        stdin
-        if stdin is not None
-        else json.dumps({"prompt": event() if prompt is None else prompt})
+        given.stdin
+        if given.stdin is not None
+        else json.dumps({"prompt": event() if given.prompt is None else given.prompt})
     )
-    stub = census if census is not None else stub_census(tmp_path)
+    stub = given.census if given.census is not None else stub_census(tmp_path)
     done = subprocess.run(
-        [sys.executable, "-I", str(SCRIPT), *(args or ["--repo", SLUG])],
+        [sys.executable, "-I", str(SCRIPT), *(given.args or ["--repo", SLUG])],
         input=data,
         capture_output=True,
         text=True,
         encoding="utf-8",
-        env={**fake.env(), "STAGE_FEED_CENSUS": str(stub), **(extra_env or {})},
+        env={**fake.env(), "STAGE_FEED_CENSUS": str(stub), **(given.extra_env or {})},
         timeout=60,
     )
     assert done.returncode == 0

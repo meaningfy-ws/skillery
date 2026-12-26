@@ -653,5 +653,5 @@ def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     assert result.returncode == 0, result.stderr
     args = log.read_text()
     assert '"--pytest-arg=--hypothesis-profile=gate"' in args
-    assert '"--diff-only", "%s"' % git(project, "merge-base", "HEAD", "develop") in args
+    assert '"--diff-only", "{}"'.format(git(project, "merge-base", "HEAD", "develop")) in args
     assert '"sample/domain", "--tests", "tests/unit/domain"' in args

@@ -9,6 +9,7 @@ import os
 import shutil
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -60,12 +61,21 @@ def _homes(tmp):
     return list(tmp.glob("skillery-scenario-*"))
 
 
-def _run(tmp_path, run=None, bundles=(), login=None, input_dir=None, repo=REPO):
+@dataclass(frozen=True)
+class _RunOptions:
+    bundles: tuple = ()
+    login: object = None
+    input_dir: object = None
+    repo: object = REPO
+
+
+def _run(tmp_path, run=None, **options):
+    given = _RunOptions(**options)
     return scenario_home.scratch_home(
-        repo,
-        login or _login(tmp_path),
-        input_dir or _input(tmp_path),
-        list(bundles),
+        given.repo,
+        given.login or _login(tmp_path),
+        given.input_dir or _input(tmp_path),
+        list(given.bundles),
         run=run or Stub(),
         tmp_root=_tmp(tmp_path),
     )
@@ -531,7 +541,7 @@ def test_commit_input_commands_are_lists_and_run_in_work_with_the_scratch_env(tm
     h = scenario_home.make_home(REPO, _tmp(tmp_path))
     rec = Stub()
     scenario_home.commit_input(h, _input(tmp_path), rec)
-    for args, cwd, env in rec.calls:
+    for _args, cwd, env in rec.calls:
         assert cwd == h / "work"
         assert env["HOME"] == str(h)
         assert "GIT_DIR" not in env

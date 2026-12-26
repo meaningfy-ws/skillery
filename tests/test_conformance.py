@@ -1,5 +1,6 @@
 """conformance-and-drift stage 1: the data files and the profile check (check_profile.py)."""
 
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -55,22 +56,23 @@ def _tier_checks(tier: str) -> list[str]:
     return [r[2] for r in _rows(ASSETS / "tiers.tsv") if r[1] == "make" and r[col] == "enforced"]
 
 
-def make_root(
-    tmp_path: Path,
-    tier: str = "standard",
-    *,
-    checks=None,
-    overrides=(),
-    run="$(CHECKS)",
-    mypy=MYPY,
-    coveragerc=COVERAGERC,
-    importlinter=IMPORTLINTER,
-    cov_flag="80",
-) -> Path:
+@dataclass(frozen=True)
+class _RootOptions:
+    checks: object = None
+    overrides: tuple = ()
+    run: str = "$(CHECKS)"
+    mypy: str | None = MYPY
+    coveragerc: str | None = COVERAGERC
+    importlinter: str | None = IMPORTLINTER
+    cov_flag: str = "80"
+
+
+def make_root(tmp_path: Path, tier: str = "standard", **options) -> Path:
     """A clean fixture project of one tier; each keyword breaks one thing."""
-    names = _tier_checks(tier) if checks is None else checks
+    given = _RootOptions(**options)
+    names = _tier_checks(tier) if given.checks is None else given.checks
     profile = f'archetype = "product"\ntier = "{tier}"\n'
-    for check, level, decision in overrides:
+    for check, level, decision in given.overrides:
         profile += f'\n[[override]]\ncheck = "{check}"\nlevel = "{level}"\nreason = "because"\n'
         profile += f'decision = "{decision}"\n' if decision else ""
     (tmp_path / "quality-profile.toml").write_text(profile, encoding="utf-8")
@@ -78,14 +80,14 @@ def make_root(
     quality.mkdir(parents=True)
     (quality / "assurance-tiers.tsv").write_bytes((ASSETS / "tiers.tsv").read_bytes())
     (quality / "assurance-limits.tsv").write_bytes((ASSETS / "limits.tsv").read_bytes())
-    makefile = MAKEFILE.format(checks=" ".join(names), run=run).replace(
-        "--cov-fail-under=80", f"--cov-fail-under={cov_flag}"
+    makefile = MAKEFILE.format(checks=" ".join(names), run=given.run).replace(
+        "--cov-fail-under=80", f"--cov-fail-under={given.cov_flag}"
     )
     (tmp_path / "Makefile").write_text(makefile, encoding="utf-8")
     for name, text in (
-        ("mypy.ini", mypy),
-        (".coveragerc", coveragerc),
-        (".importlinter", importlinter),
+        ("mypy.ini", given.mypy),
+        (".coveragerc", given.coveragerc),
+        (".importlinter", given.importlinter),
     ):
         if text is not None:
             (tmp_path / name).write_text(text, encoding="utf-8")
@@ -335,31 +337,33 @@ PROFILE_COPY = "scripts/quality/check_profile.py"
 CRITICAL_FILES = ["Makefile", "AGENTS.md", "extra.txt"]
 
 
-def make_setup(
-    tmp_path: Path,
-    *,
-    quality="v4.6.0",
-    template="3.1.0",
-    openspec="2.4.2",
-    profile=True,
-    script_bytes=None,
-) -> tuple[Path, Path]:
+@dataclass(frozen=True)
+class _SetupOptions:
+    quality: str = "v4.6.0"
+    template: str = "3.1.0"
+    openspec: str | None = "2.4.2"
+    profile: bool = True
+    script_bytes: bytes | None = None
+
+
+def make_setup(tmp_path: Path, **options) -> tuple[Path, Path]:
     """A current repository (the clean profile fixture plus pins, AGENTS.md and the profile script)
     and the manifest that describes it. Returns (root, manifest)."""
     import hashlib
     import json
 
+    given = _SetupOptions(**options)
     (tmp_path / "repo").mkdir()
     root = make_root(tmp_path / "repo")
     with (root / "Makefile").open("a", encoding="utf-8") as handle:
-        handle.write(f"QUALITY_VERSION   = {quality}\n")
-        if openspec is not None:
-            handle.write(f"OPENSPEC_VERSION = {openspec}\n")
+        handle.write(f"QUALITY_VERSION   = {given.quality}\n")
+        if given.openspec is not None:
+            handle.write(f"OPENSPEC_VERSION = {given.openspec}\n")
     (root / "AGENTS.md").write_text(
-        f"# Agents\n<!-- meaningfy-template-version: {template} -->\n", encoding="utf-8"
+        f"# Agents\n<!-- meaningfy-template-version: {given.template} -->\n", encoding="utf-8"
     )
     script = SCRIPT.read_bytes()
-    (root / PROFILE_COPY).write_bytes(script if script_bytes is None else script_bytes)
+    (root / PROFILE_COPY).write_bytes(script if given.script_bytes is None else given.script_bytes)
     files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())
     manifest = {
         "version": "4.6.0",
@@ -371,7 +375,7 @@ def make_setup(
     }
     path = tmp_path / "manifest.json"
     path.write_text(json.dumps(manifest), encoding="utf-8")
-    if not profile:
+    if not given.profile:
         (root / "quality-profile.toml").unlink()
     return root, path
 

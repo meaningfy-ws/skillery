@@ -2154,7 +2154,7 @@ def test_playbook_outline_starts_above_600_words(vault, words, outline):
         "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n" + "w " * words, encoding="utf-8"
     )
     out = run("load", "--activity", "bulk", vault=vault).stdout
-    assert ("(outline of %d words)" % words in out) is outline
+    assert (f"(outline of {words} words)" in out) is outline
 
 
 def test_outline_load_minus_playbook_equals_brief(vault):
@@ -2181,9 +2181,10 @@ NUDGE_TAIL = "; ask the owner to type /meaningfy-core:rule-steward"
 
 
 def _stamp(vault, days=None, text=None):
-    from datetime import date, timedelta
+    from datetime import datetime, timedelta
 
-    value = text if text is not None else (date.today() - timedelta(days=days)).isoformat()
+    today = datetime.now().astimezone().date()
+    value = text if text is not None else (today - timedelta(days=days)).isoformat()
     (vault / RULES / ".steward-last").write_text(value + "\n", encoding="utf-8")
 
 
@@ -2252,14 +2253,14 @@ def test_load_prints_no_nudge_without_its_conditions(vault, repo, env, args, wit
 
 
 def test_reported_writes_today_by_rename_and_replaces_an_old_stamp(vault):
-    from datetime import date
+    from datetime import datetime
 
     _stamp(vault, 30)
     r = run("reported", vault=vault)
     assert r.returncode == 0
     assert (vault / RULES / ".steward-last").read_text(
         encoding="utf-8"
-    ).strip() == date.today().isoformat()
+    ).strip() == datetime.now().astimezone().date().isoformat()
     assert sorted(p.name for p in (vault / RULES).glob(".steward*")) == [
         ".steward-last"
     ]  # no temp file left

@@ -10,6 +10,7 @@ import os
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
@@ -188,11 +189,18 @@ def world_fixture(tmp_path):
     return World(tmp_path)
 
 
-def pr(n, id_, body=None, head=None, draft=False, fork=False):
+@dataclass(frozen=True)
+class _PrFlags:
+    draft: bool = False
+    fork: bool = False
+
+
+def pr(n, id_, body=None, head=None, **flags):
+    given = _PrFlags(**flags)
     return {
         "number": n,
-        "isDraft": draft,
-        "isCrossRepository": fork,
+        "isDraft": given.draft,
+        "isCrossRepository": given.fork,
         "headRefName": head or f"feature/{id_}",
         "body": body if body is not None else f"Plan. openspec/changes/{id_}",
     }

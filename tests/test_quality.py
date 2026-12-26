@@ -13,7 +13,8 @@ import shutil
 import subprocess
 import tarfile
 from configparser import ConfigParser
-from datetime import date
+from dataclasses import dataclass
+from datetime import date, datetime
 from io import BytesIO
 from pathlib import Path
 
@@ -256,6 +257,34 @@ MANIFEST_FIELDS = ("id", "repo", "commit", "paths", "licence", "why", "mode")
 PLAIN_PATH = re.compile(r"[A-Za-z0-9_./-]+")
 
 
+def _value_problems(e, who, modes):
+    problems = []
+    if isinstance(e.get("id"), str) and e["id"] and not re.fullmatch(r"[a-z0-9-]+", e["id"]):
+        problems.append(f"{who}: id must match [a-z0-9-]+")
+    if isinstance(e.get("repo"), str) and e["repo"] and not e["repo"].startswith("https://"):
+        problems.append(f"{who}: repo must start with https://")
+    if "commit" in e and not (
+        isinstance(e["commit"], str) and re.fullmatch(r"[0-9a-f]{40}", e["commit"])
+    ):
+        problems.append(f"{who}: commit must be 40 lower-case hex characters")
+    if "mode" in e and e["mode"] not in modes:
+        problems.append(f"{who}: mode must be one of {', '.join(modes)}")
+    paths = e.get("paths", [])
+    if "paths" in e and not (
+        isinstance(paths, list)
+        and paths
+        and all(
+            isinstance(p, str)
+            and PLAIN_PATH.fullmatch(p)
+            and not p.startswith("/")
+            and ".." not in p.split("/")
+            for p in paths
+        )
+    ):
+        problems.append(f"{who}: paths must be a non-empty list of plain relative paths")
+    return problems
+
+
 def manifest_problems(entries):
     if not isinstance(entries, list):
         return ["manifest: must be a list of entries"]
@@ -273,29 +302,7 @@ def manifest_problems(entries):
             for f in ("id", "repo", "licence", "why")
             if f in e and not (e[f] and isinstance(e[f], str))
         ]
-        if isinstance(e.get("id"), str) and e["id"] and not re.fullmatch(r"[a-z0-9-]+", e["id"]):
-            problems.append(f"{who}: id must match [a-z0-9-]+")
-        if isinstance(e.get("repo"), str) and e["repo"] and not e["repo"].startswith("https://"):
-            problems.append(f"{who}: repo must start with https://")
-        if "commit" in e and not (
-            isinstance(e["commit"], str) and re.fullmatch(r"[0-9a-f]{40}", e["commit"])
-        ):
-            problems.append(f"{who}: commit must be 40 lower-case hex characters")
-        if "mode" in e and e["mode"] not in modes:
-            problems.append(f"{who}: mode must be one of {', '.join(modes)}")
-        paths = e.get("paths", [])
-        if "paths" in e and not (
-            isinstance(paths, list)
-            and paths
-            and all(
-                isinstance(p, str)
-                and PLAIN_PATH.fullmatch(p)
-                and not p.startswith("/")
-                and ".." not in p.split("/")
-                for p in paths
-            )
-        ):
-            problems.append(f"{who}: paths must be a non-empty list of plain relative paths")
+        problems += _value_problems(e, who, modes)
         if isinstance(e.get("id"), str):
             if e["id"] in seen:
                 problems.append(f"{who}: duplicate id")
@@ -436,7 +443,7 @@ def test_end_date_problems(tmp_path, end_date, expected):
 
 
 def test_report_only_rules_all_have_a_live_end_date():
-    assert end_date_problems(SEMGREP / "report-only", date.today()) == []
+    assert end_date_problems(SEMGREP / "report-only", datetime.now().astimezone().date()) == []
 
 
 # --- TC-04 the "Checked by" parser -------------------------------------------------------------
@@ -1272,13 +1279,21 @@ def test_a_missing_manifest_exits_2_with_a_message(tmp_path, monkeypatch, capsys
 # --- TC-09 the manifest at the project boundary and the failure paths (design D-40) -------------
 
 
-def run_main(tmp_path, monkeypatch, entries=None, raw=None, argv=("fetch",), download=None):
+@dataclass(frozen=True)
+class _MainOptions:
+    raw: str | None = None
+    argv: tuple = ("fetch",)
+    download: object = None
+
+
+def run_main(tmp_path, monkeypatch, entries=None, **options):
+    given = _MainOptions(**options)
     monkeypatch.chdir(tmp_path)
     (tmp_path / ".quality/semgrep").mkdir(parents=True)
     (tmp_path / ".quality/semgrep/external.json").write_text(
-        raw if raw is not None else json.dumps(entries)
+        given.raw if given.raw is not None else json.dumps(entries)
     )
-    return load_script().main(list(argv), download=download or FakeDownload())
+    return load_script().main(list(given.argv), download=given.download or FakeDownload())
 
 
 @pytest.mark.parametrize("raw", ["{not json", '{"id": "x"}', '["x"]', "[null]", '"text"'])

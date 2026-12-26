@@ -5,6 +5,7 @@ import http.server
 import json
 import sys
 import threading
+from dataclasses import dataclass
 from pathlib import Path
 from urllib.parse import parse_qs, urlsplit
 
@@ -104,13 +105,15 @@ class FakeN8n:
         elif args == ["--version"]:
             return "[license SDK] noise\n3.6.8\n"
         elif args[0] == "export:workflow":
-            folder = args[-1].removeprefix("--output=")
-            for ident, workflow in self.workflows.items():
-                if ident not in self.hidden_from_export:
-                    self.files[f"{folder}/{ident}.json"] = json.dumps(workflow)
+            self._export(args[-1].removeprefix("--output="))
         elif args[0] == "import:workflow":
             self._import(args[-1].removeprefix("--input="))
         return ""
+
+    def _export(self, folder):
+        for ident, workflow in self.workflows.items():
+            if ident not in self.hidden_from_export:
+                self.files[f"{folder}/{ident}.json"] = json.dumps(workflow)
 
     def _import(self, folder):
         self.writes.append("import")
@@ -399,8 +402,17 @@ def test_destructive_accepts_a_credential_no_workflow_of_the_target_uses_yet():
 # --- apply
 
 
-def apply(fake, snapshot, destroy=(), activate=(), nocodb=None, on=None):
-    return tool(fake, nocodb).apply(on or target(), snapshot, set(destroy), set(activate))
+@dataclass(frozen=True)
+class _Where:
+    nocodb: object = None
+    on: object = None
+
+
+def apply(fake, snapshot, destroy=(), activate=(), **where):
+    given = _Where(**where)
+    return tool(fake, given.nocodb).apply(
+        given.on or target(), snapshot, set(destroy), set(activate)
+    )
 
 
 def empty_instance(**changes):

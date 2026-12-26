@@ -194,7 +194,7 @@ def test_claim_file_with_invalid_utf8_reads_unknown(wt, live_pids):
 )
 @pytest.mark.parametrize("raw", ["1e999", "-1e999"])
 def test_pid_infinity_reads_unknown_not_a_crash(wt, live_pids, raw):
-    claim_path(wt).write_text('{"kind":"build","holder":"h","pid":%s,"host":"x","time":0}' % raw)
+    claim_path(wt).write_text(f'{{"kind":"build","holder":"h","pid":{raw},"host":"x","time":0}}')
     assert wc.read_claim(wt) is not None
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
     assert no_traceback(r)
@@ -238,7 +238,7 @@ def test_pid_zero_negative_or_init_never_lets_a_takeover_through_by_crash(wt, li
 )
 @pytest.mark.parametrize("raw", ["1e999", "-1e999", "NaN"])
 def test_show_survives_non_finite_time(wt, raw):
-    claim_path(wt).write_text('{"kind":"build","holder":"h","pid":null,"host":"x","time":%s}' % raw)
+    claim_path(wt).write_text(f'{{"kind":"build","holder":"h","pid":null,"host":"x","time":{raw}}}')
     r = claim_cli(wt, "show")
     assert r.returncode == 0
     assert no_traceback(r)

@@ -152,7 +152,12 @@ def apply_edit(root: Path, folder: Path, kind: str, text: str) -> None:
         (alpha / "notes.md").unlink()
     elif kind == "cover_rename":
         (alpha / "movable.md").rename(alpha / "renamed.md")
-    elif kind == "scenario_edit":
+    else:
+        _apply_other_edit(root, folder, kind, text)
+
+
+def _apply_other_edit(root: Path, folder: Path, kind: str, text: str) -> None:
+    if kind == "scenario_edit":
         (folder / "expected.md").write_text("e" + "+" + text)
     elif kind == "scenario_add":
         (folder / "extra.md").write_text(text)

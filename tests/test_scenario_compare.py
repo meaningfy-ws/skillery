@@ -2,6 +2,9 @@
 
 No model runs and no file but the policy: records and baselines are dicts built here."""
 
+import itertools
+from dataclasses import dataclass, field
+
 import pytest
 
 from tools.scenarios import compare
@@ -26,33 +29,35 @@ BASELINE = {
 }
 
 
-def rec(
-    score=1.0,
-    cost=0.80,
-    *,
-    h="H1",
-    status="ok",
-    models=MODELS,
-    cli=CLI,
-    sessions=1,
-    workers=0,
-    review_runs=0,
-    n=[0],
-):
-    n[0] += 1
+@dataclass(frozen=True)
+class _RunFields:
+    h: str = "H1"
+    status: str = "ok"
+    models: object = field(default_factory=lambda: MODELS)
+    cli: object = CLI
+    sessions: int = 1
+    workers: int = 0
+    review_runs: int = 0
+
+
+_RUN_NUMBERS = itertools.count(1)
+
+
+def rec(score=1.0, cost=0.80, **fields):
+    given = _RunFields(**fields)
     return {
         "kind": "final",
-        "run_id": f"r{n[0]}",
+        "run_id": f"r{next(_RUN_NUMBERS)}",
         "scenario": "shape-lint-size",
-        "covers_hash": h,
-        "status": status,
+        "covers_hash": given.h,
+        "status": given.status,
         "score": score,
         "cost_usd": cost,
-        "models": models,
-        "cli": cli,
-        "sessions": sessions,
-        "workers": workers,
-        "review_runs": review_runs,
+        "models": given.models,
+        "cli": given.cli,
+        "sessions": given.sessions,
+        "workers": given.workers,
+        "review_runs": given.review_runs,
     }
 
 
@@ -60,9 +65,25 @@ def three(**kw):
     return [rec(**kw) for _ in range(3)]
 
 
-def verdict(records, baseline=BASELINE, *, accept=None, texts=(), limits=LIMITS, h="H1"):
+@dataclass(frozen=True)
+class _VerdictOptions:
+    accept: object = None
+    texts: tuple = ()
+    limits: object = field(default_factory=lambda: LIMITS)
+    h: str = "H1"
+
+
+def verdict(records, baseline=BASELINE, **options):
+    given = _VerdictOptions(**options)
     return compare.compare(
-        "shape-lint-size", records, baseline, POLICY, h, limits, accept=accept, texts=texts
+        "shape-lint-size",
+        records,
+        baseline,
+        POLICY,
+        given.h,
+        given.limits,
+        accept=given.accept,
+        texts=given.texts,
     )
 
 

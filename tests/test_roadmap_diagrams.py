@@ -52,7 +52,7 @@ def test_dependency_graph_pinned(tmp_path):
 
 _BAR = re.compile(r"  (\S+) · (.*) :(?:(done|active), )?t\d+, (\d{4}-\d{2}-\d{2}), (\d+)d")
 _SIZES = [None, "TINY", "SMALL", "MEDIUM", "LARGE", "VERY LARGE", "HUGE"]
-_UNITS = dict(zip(_SIZES, [1, 1, 2, 3, 5, 8, 13]))
+_UNITS = dict(zip(_SIZES, [1, 1, 2, 3, 5, 8, 13], strict=False))
 
 
 def _tasks(*stages):

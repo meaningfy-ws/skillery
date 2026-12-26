@@ -5,6 +5,7 @@ INV-1 to INV-5 of openspec/changes/roadmap-spine/design.md.
 
 import ast
 import copy
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -334,19 +335,28 @@ def test_waves_one_plus_deepest_dependency():
 # ---------- 1.4 changes, position, appetite (INV-4, D-2 to D-4) ----------
 
 
-def _change(repo, id_, proposal="# P\n", design=False, tasks=None, gate=None, archived=None):
+@dataclass(frozen=True)
+class _Parts:
+    design: bool = False
+    tasks: str | None = None
+    gate: str | None = None
+    archived: str | None = None
+
+
+def _change(repo, id_, proposal="# P\n", **parts):
+    given = _Parts(**parts)
     base = Path(repo) / "openspec" / "changes"
-    folder = base / "archive" / f"{archived}-{id_}" if archived else base / id_
+    folder = base / "archive" / f"{given.archived}-{id_}" if given.archived else base / id_
     folder.mkdir(parents=True, exist_ok=True)
     if proposal is not None:
         (folder / "proposal.md").write_text(proposal)
-    if design:
+    if given.design:
         (folder / "design.md").write_text("# D\n")
-    if tasks is not None:
-        (folder / "tasks.md").write_text(tasks)
-    if gate is not None:
+    if given.tasks is not None:
+        (folder / "tasks.md").write_text(given.tasks)
+    if given.gate is not None:
         (folder / "evidence").mkdir(exist_ok=True)
-        (folder / "evidence" / "clarity-gate.md").write_text(gate)
+        (folder / "evidence" / "clarity-gate.md").write_text(given.gate)
     return folder
 
 

@@ -3,6 +3,7 @@
 A kept folder must never hold the login token. Every test names its attack and checks with a boolean:
 the token is never printed. Fakes only: no `claude`, no real credential."""
 
+import contextlib
 import os
 import subprocess
 import traceback
@@ -293,10 +294,8 @@ def test_attack_symlinked_work_directory_is_not_followed(tmp_path):
     shutil.rmtree(home / "work")
     (home / "work").symlink_to(outside, target_is_directory=True)
     dest = tmp_path / "out" / "r"
-    try:
+    with contextlib.suppress(scenario_home.HomeError):
         scenario_home.keep(home, dest, TOKEN)
-    except scenario_home.HomeError:
-        pass
     assert not dest.exists() or not _holds(dest)
 
 
@@ -341,10 +340,8 @@ def test_attack_dest_is_a_dangling_symlink_writes_nothing_outside(tmp_path):
     target = tmp_path / "not-yet"
     dest = tmp_path / "dangling"
     dest.symlink_to(target, target_is_directory=True)
-    try:
+    with contextlib.suppress(scenario_home.HomeError):
         scenario_home.keep(home, dest, TOKEN)
-    except scenario_home.HomeError:
-        pass
     assert not target.exists() or not _holds(target)
 
 

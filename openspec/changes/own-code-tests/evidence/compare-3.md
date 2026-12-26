@@ -146,3 +146,131 @@ case 3 does not arise.
 `make check-own-code`: exit 0 (`All checks passed!`, `628 files already formatted`, mypy `no issues
 found in 52 source files`, the guard `ruff.toml:121: gate config changed: lifted by D-2`). Log:
 `.gates/task-3.2-check-own-code.log`.
+
+## Task 3.3: the remaining rules
+
+Before: 82 findings in 15 rules in the test files with a key (the four files of D-6, case 2 apart;
+`PT018` and `TID251` are kept by stages 1 and 2 and not counted). Removed: 70. Kept: 12, listed
+below. `ruff.toml`: 38 test keys deleted, 4 shortened, none and no code added (56 test keys before,
+18 after). 42 test files edited.
+
+### Files per rule
+
+| Rule | Removed | Edit (row of D-5) | Files |
+|---|---|---|---|
+| `B905` | 21 | `strict=False` added to `zip` | `test_architecture_coverage_text` (2), `test_check_test_integrity`, `test_development_style`, `test_flip_records` (2), `test_lead_automation`, `test_progress`, `test_project_setup_templates`, `test_roadmap_diagrams`, `test_session_retrospective` (2), `test_test_strategy` (2), `test_test_suite_care`, `test_trigger_cases`, `test_ui_testing_rows` (3), `test_use_case_form`, `test_workflow_criteria_adversarial` |
+| `DTZ011` | 5 | `date.today()` to `datetime.now().astimezone().date()` (the same local date) | `test_check_page`, `test_quality`, `test_rulebook` (3) |
+| `UP031` | 5 | Ruff's fix (`--fix --unsafe-fixes --fixable UP031,UP032`), one by hand | `test_branch_tools_adversarial` (2), `test_mutate_changed`, `test_render_records`, `test_rulebook` (by hand) |
+| `SIM105` | 3 | Ruff's fix: `contextlib.suppress` | `test_scenario_home_attacks` (2), `test_quality_adversarial` |
+| `BLE001` | 1 | none of its own: gone with the `SIM105` fix, see the note | `test_quality_adversarial` |
+| `SIM109` | 1 | `body in (use_case, origin)` | `test_project_specs` |
+| `B007` | 1 | loop variable `args` to `_args` | `test_scenario_home_adversarial` |
+| `E402` | 2 | the path insert written as one expression before the two imports, `ROOT` after them | `test_platform_adapter_nocodb` |
+| `B006` | 1 | no mutable default; the call counter is a module-level `itertools.count` | `test_scenario_compare` |
+| `PLR0913` | 17 | helper only: the optional tail of the arguments is a private frozen dataclass in the same file, taken as `**name`; callers keep their keywords | `test_branch_census`, `test_conformance` (2), `test_lead_precheck`, `test_plan_shape`, `test_platform_adapter_n8n`, `test_quality` (`run_main`), `test_repo_lint_budget`, `test_roadmap`, `test_scenario_compare` (2), `test_scenario_home_adversarial`, `test_scenario_measure`, `test_scenario_scores`, `test_session_retrospective` (2), `test_stage_feed` |
+| `C901`, `PLR0912` | 9, 4 | helper only: private functions extracted in the same file, statements in their order | `test_code_records` (`problems`), `test_platform_adapter_appsmith` (`open`), `test_platform_adapter_n8n` (`run`), `test_platform_adapter_nocodb` (`route`), `test_quality` (`manifest_problems`), `test_requirements_catalogue` (`validate`), `test_sales_write_policy` (`_matches`), `test_scenario_affected` (`apply_edit`), `test_ui_testing_rows` (`check_rows`) |
+
+Two `PLR0913` helpers took positional arguments in their tail, so their callers changed to keywords
+with the same values: `_sub` in `test_session_retrospective` (11 calls, `brief=`) and `_agent` in
+`test_repo_lint_budget` (11 calls, `effort=`, `tools=`). In `test_scenario_compare` the two dataclass
+defaults `MODELS` and `LIMITS` are dicts, so they are given by `field(default_factory=lambda: ...)`:
+the same shared object as before.
+
+### For the lead to judge
+
+`test_quality_adversarial.py`: Ruff's `SIM105` fix turns `try: ... except Exception: pass` into
+`with contextlib.suppress(Exception):`. `BLE001` no longer reports it, because no `except` clause is
+left; the exception is as blind as before. No exception could be named in its place: a probe run
+showed the call (`fetch` with `id="../escaped"`) raises nothing today. The key is deleted. If this
+counts as hiding `BLE001`, undo the hunk and restore the key `["BLE001", "SIM105"]`.
+
+### Codes kept
+
+| File | Code | D-6 case | Reason |
+|---|---|---|---|
+| `tests/gh_fake.py` | `PLR0913` | 1 | `stage_scenario` has 6 arguments, each used by callers in three other files; a dataclass for one argument groups nothing |
+| `tests/test_branch_tools_adversarial.py` | `PLR0913` | 1 | `test_inv4_no_two_live_claims_and_strict_kinds_over_dirty`: the arguments are fixtures and parameters (D-5's trap) |
+| `tests/test_check_fit.py` | `PLR0913` | 1 | `test_fit_of_a_change`: the same |
+| `tests/test_check_handover_pr.py` | `PLR0913` | 1 | `test_only_a_stage_pr_is_checked`: the same |
+| `tests/test_check_records.py` | `PLR0913` | 1 | `test_new_relation_dangling_fails`: the same |
+| `tests/test_check_test_integrity.py` | `PLR0913` | 1 | two test functions (lines 737, 749): the same |
+| `tests/test_quality.py` | `PLR0913` | 1 | `test_an_invalid_entry_exits_2_naming_the_entry_and_the_field`: the same |
+| `tests/test_linkml_neo4j_integration.py` | `B017` | 3 | the test is skipped here also with `-m docker` (`7 skipped`, Docker daemon not reachable), so no run names the exception |
+| `tests/test_linkml_neo4j_integration.py` | `BLE001` | 1 | `_docker_available` (line 55): several exceptions possible (no `docker` module, no daemon) |
+| `tests/test_linkml_neo4j_integration.py` | `RUF100` | 3 | 5 findings without the key: four are the `# noqa: BLE001` of lines 100 to 140, reported only because the key lists `BLE001`; the fifth is the `noqa: PT011` of line 175. All five lines are inside the skipped test functions; the file is not edited |
+| `tests/test_stop_gate.py` | `SIM112` | 3 | `os.environ["SystemRoot"]` in a Windows-only test, skipped here |
+
+The `RUF100` of `test_linkml_neo4j_integration.py` that the task names is therefore not removed: it
+can go only together with `BLE001`, on a machine with Docker.
+
+### D-4 counts (before / after)
+
+All 42 edited test files: test functions 1715 / 1715, asserted clauses 3613 / 3613, `assert`
+statements 3558 / 3558; per file equal in every column, the sets of test function names equal, the
+skip and xfail marks equal, the comment tokens equal. Six files have assert statements whose text
+changed, each time the finding itself inside the assert: `test_architecture_coverage_text` (2, `zip`),
+`test_ui_testing_rows` (1, `zip`), `test_check_page` (1, the date), `test_quality` (1, the date),
+`test_rulebook` (2, the date and the f-string), `test_mutate_changed` (1, `.format`).
+
+| File | Tests | Clauses | Asserts |
+|---|---|---|---|
+| `test_architecture_coverage_text` | 9 / 9 | 15 / 15 | 15 / 15 |
+| `test_branch_census` | 39 / 39 | 65 / 65 | 65 / 65 |
+| `test_branch_tools_adversarial` | 50 / 50 | 130 / 130 | 127 / 127 |
+| `test_check_page` | 15 / 15 | 24 / 24 | 24 / 24 |
+| `test_check_test_integrity` | 125 / 125 | 166 / 166 | 166 / 166 |
+| `test_code_records` | 2 / 2 | 2 / 2 | 2 / 2 |
+| `test_conformance` | 48 / 48 | 109 / 109 | 108 / 108 |
+| `test_development_style` | 18 / 18 | 22 / 22 | 22 / 22 |
+| `test_flip_records` | 9 / 9 | 23 / 23 | 23 / 23 |
+| `test_lead_automation` | 19 / 19 | 62 / 62 | 62 / 62 |
+| `test_lead_precheck` | 67 / 67 | 104 / 104 | 103 / 103 |
+| `test_mutate_changed` | 25 / 25 | 60 / 60 | 60 / 60 |
+| `test_plan_shape` | 43 / 43 | 57 / 57 | 56 / 56 |
+| `test_platform_adapter_appsmith` | 33 / 33 | 43 / 43 | 43 / 43 |
+| `test_platform_adapter_n8n` | 40 / 40 | 56 / 56 | 53 / 53 |
+| `test_platform_adapter_nocodb` | 38 / 38 | 75 / 75 | 74 / 74 |
+| `test_progress` | 11 / 11 | 37 / 37 | 37 / 37 |
+| `test_project_setup_templates` | 200 / 200 | 669 / 669 | 663 / 663 |
+| `test_project_specs` | 29 / 29 | 61 / 61 | 61 / 61 |
+| `test_quality` | 91 / 91 | 176 / 176 | 166 / 166 |
+| `test_quality_adversarial` | 100 / 100 | 123 / 123 | 118 / 118 |
+| `test_render_records` | 9 / 9 | 24 / 24 | 24 / 24 |
+| `test_repo_lint_budget` | 36 / 36 | 80 / 80 | 77 / 77 |
+| `test_requirements_catalogue` | 29 / 29 | 63 / 63 | 62 / 62 |
+| `test_roadmap` | 91 / 91 | 162 / 162 | 160 / 160 |
+| `test_roadmap_diagrams` | 10 / 10 | 26 / 26 | 26 / 26 |
+| `test_rulebook` | 157 / 157 | 450 / 450 | 443 / 443 |
+| `test_sales_write_policy` | 5 / 5 | 7 / 7 | 7 / 7 |
+| `test_scenario_affected` | 11 / 11 | 16 / 16 | 16 / 16 |
+| `test_scenario_compare` | 30 / 30 | 60 / 60 | 60 / 60 |
+| `test_scenario_home_adversarial` | 39 / 39 | 67 / 67 | 63 / 63 |
+| `test_scenario_home_attacks` | 43 / 43 | 51 / 51 | 47 / 47 |
+| `test_scenario_measure` | 5 / 5 | 15 / 15 | 15 / 15 |
+| `test_scenario_scores` | 36 / 36 | 40 / 40 | 40 / 40 |
+| `test_session_retrospective` | 73 / 73 | 189 / 189 | 188 / 188 |
+| `test_stage_feed` | 28 / 28 | 70 / 70 | 69 / 69 |
+| `test_test_strategy` | 25 / 25 | 25 / 25 | 25 / 25 |
+| `test_test_suite_care` | 32 / 32 | 90 / 90 | 90 / 90 |
+| `test_trigger_cases` | 5 / 5 | 18 / 18 | 18 / 18 |
+| `test_ui_testing_rows` | 9 / 9 | 13 / 13 | 12 / 12 |
+| `test_use_case_form` | 10 / 10 | 45 / 45 | 45 / 45 |
+| `test_workflow_criteria_adversarial` | 21 / 21 | 23 / 23 | 23 / 23 |
+
+### Runs
+
+Task gate, once. `python -m pytest <54 files> -q -rs -n auto -p no:cacheprovider`: the 42 edited
+files, the files that import a helper from one of them, `test_own_code_gate.py`,
+`test_linkml_neo4j_integration.py` and `test_stop_gate.py`. Exit 0, `3400 passed, 13 skipped, 22
+xfailed`. Log: `.gates/task-3.3-pytest.log`. The 13 skips are tests for Windows
+(`test_lead_automation.py:188`, `test_lead_precheck.py:944`, `:965`, `:993`,
+`test_stop_gate.py:498`, `:507`, `:514`) and for tools not on the path (`test_quality.py:993`,
+`:999`, `:1021`, `:1027`, `:1037`, `:1612`). No hunk of the diff is inside one of these functions,
+so D-6, case 3 does not arise for an edit.
+
+`make check-own-code`: exit 0 (`All checks passed!`, `628 files already formatted`, mypy `no issues
+found in 52 source files`, the guard `ruff.toml:121: gate config changed: lifted by D-2`). Log:
+`.gates/task-3.3-check-own-code.log`.
+
+One run before the gate failed and was fixed: `test_scenario_compare.py` did not import (a dict as a
+dataclass default); the `default_factory` above is the fix.

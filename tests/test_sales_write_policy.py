@@ -45,6 +45,10 @@ def _matches(entry, action):
         return False
     if "methods_exclude" in entry and (method is None or method in entry["methods_exclude"]):
         return False
+    return _fields_match(entry, fields)
+
+
+def _fields_match(entry, fields):
     if set(fields) & set(entry.get("fields_unless_with", [])):
         return False
     if "fields" in entry:

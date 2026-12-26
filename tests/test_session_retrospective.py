@@ -13,6 +13,7 @@ import os
 import shutil
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -589,8 +590,17 @@ def _listing_rec(content, ts="2026-12-01T10:00:00Z", initial=True):
     }
 
 
-def _session(root, sid, records, mtime, sub=False, project="-p"):
-    path = root / project / (f"{sid}/subagents/agent-x.jsonl" if sub else f"{sid}.jsonl")
+@dataclass(frozen=True)
+class _Place:
+    sub: bool = False
+    project: str = "-p"
+
+
+def _session(root, sid, records, mtime, **place):
+    given = _Place(**place)
+    path = (
+        root / given.project / (f"{sid}/subagents/agent-x.jsonl" if given.sub else f"{sid}.jsonl")
+    )
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text("".join(json.dumps(r) + "\n" for r in records) + "not json\n")
     os.utime(path, (mtime, mtime))
@@ -674,17 +684,25 @@ def _start(text):
     return {"type": "hook_additional_context", "hookEvent": "SubagentStart", "content": [text]}
 
 
-def _sub(
-    root, sid, aid, atype, model, brief, calls=(), hooks=(), meta_model="inherit", project="-p"
-):
-    d = root / project / sid / "subagents"
+@dataclass(frozen=True)
+class _Transcript:
+    brief: str
+    calls: tuple = ()
+    hooks: tuple = ()
+    meta_model: str = "inherit"
+    project: str = "-p"
+
+
+def _sub(root, sid, aid, atype, model, **transcript):
+    given = _Transcript(**transcript)
+    d = root / given.project / sid / "subagents"
     d.mkdir(parents=True, exist_ok=True)
-    recs = [{"type": "user", "message": {"role": "user", "content": brief}}]
-    recs += [{"type": "attachment", "attachment": h} for h in hooks]
-    recs.append({"type": "assistant", "message": {"model": model, "content": list(calls)}})
+    recs = [{"type": "user", "message": {"role": "user", "content": given.brief}}]
+    recs += [{"type": "attachment", "attachment": h} for h in given.hooks]
+    recs.append({"type": "assistant", "message": {"model": model, "content": list(given.calls)}})
     (d / f"agent-{aid}.jsonl").write_text("".join(json.dumps(r) + "\n" for r in recs))
     (d / f"agent-{aid}.meta.json").write_text(
-        json.dumps({"agentType": atype, "model": meta_model, "description": aid})
+        json.dumps({"agentType": atype, "model": given.meta_model, "description": aid})
     )
 
 
@@ -703,7 +721,7 @@ def tree(tmp_path):
         "a1",
         "meaningfy-building:implementer",
         SONNET,
-        f"Goal {SECRET}",
+        brief=f"Goal {SECRET}",
         hooks=[_start("Rules (rules-first): coding")],
         calls=[
             bash("sed -i s/a/b/ f"),
@@ -717,23 +735,23 @@ def tree(tmp_path):
             _call("mcp__serena__find_symbol"),
         ],
     )
-    _sub(root, "s1", "a2", "meaningfy-building:implementer", SONNET, "Goal\n## Rules\n- one")
+    _sub(root, "s1", "a2", "meaningfy-building:implementer", SONNET, brief="Goal\n## Rules\n- one")
     _sub(
         root,
         "s1",
         "a3",
         "meaningfy-building:implementer",
         SONNET,
-        "Goal",
+        brief="Goal",
         hooks=[_warn("sandbox-bypass")],
         calls=[bash("ls | tee log.txt"), bash("echo hi >> /dev/null")],
     )
-    _sub(root, "s1", "c1", "meaningfy-building:checker", OPUS, "check")
-    _sub(root, "s1", "g1", "general-purpose", OPUS, "role: attack\nGo", meta_model=OPUS)
-    _sub(root, "s1", "g2", "general-purpose", OPUS, "Go")
-    _sub(root, "s1", "g3", "general-purpose", SONNET, "Go")
-    _sub(root, "s1", "e1", "Explore", HAIKU, "look")
-    _sub(root, "s1", "o1", "other:code-reviewer", SONNET, "review")
+    _sub(root, "s1", "c1", "meaningfy-building:checker", OPUS, brief="check")
+    _sub(root, "s1", "g1", "general-purpose", OPUS, brief="role: attack\nGo", meta_model=OPUS)
+    _sub(root, "s1", "g2", "general-purpose", OPUS, brief="Go")
+    _sub(root, "s1", "g3", "general-purpose", SONNET, brief="Go")
+    _sub(root, "s1", "e1", "Explore", HAIKU, brief="look")
+    _sub(root, "s1", "o1", "other:code-reviewer", SONNET, brief="review")
     inv = tmp_path / "inv.json"
     inv.write_text(json.dumps(INV))
     return root, inv
@@ -821,7 +839,7 @@ def test_agents_last_line_for_one_warning_in_forty_spawns(tmp_path):
             f"x{i}",
             "Explore",
             HAIKU,
-            "look",
+            brief="look",
             hooks=[_warn("spawn-model")] if i == 0 else [],
         )
     data = json.loads(_agents(root)[1])
@@ -832,7 +850,7 @@ def test_agents_last_line_counts_only_the_two_rules_the_switch_is_measured_on(tm
     root = tmp_path / "projects"
     _session(root, "s1", [], time.time())
     hooks = [_warn("inventory")] * 5 + [_warn("kill-by-pattern"), _warn("spawn-model")]
-    _sub(root, "s1", "x1", "meaningfy-building:implementer", SONNET, "Goal", hooks=hooks)
+    _sub(root, "s1", "x1", "meaningfy-building:implementer", SONNET, brief="Goal", hooks=hooks)
     data = json.loads(_agents(root)[1])
     assert data["line"].startswith("warnings 1 of 1 spawns")
     assert data["warnings"] == 1
@@ -880,7 +898,7 @@ def _cost(tmp_path, records, agents=None, evidence=()):
     report_mod.main(out, [str(p) for p in evidence])
     lines = (out / "review-cost.tsv").read_text().splitlines()
     return (
-        [dict(zip(lines[0].split("\t"), ln.split("\t"))) for ln in lines[1:]],
+        [dict(zip(lines[0].split("\t"), ln.split("\t"), strict=False)) for ln in lines[1:]],
         (out / "signals.txt").read_text(),
         out,
     )
@@ -1223,7 +1241,9 @@ def test_time_table_loses_no_second(tmp_path):
         ["a", "deliver", "2"],
         ["x", "deliver", "2"],
     ]
-    for column, seconds in zip((3, 4, 5, 6), (1234.5 + 777, 3333 + 1111 + 5555, 2222, 4321)):
+    for column, seconds in zip(
+        (3, 4, 5, 6), (1234.5 + 777, 3333 + 1111 + 5555, 2222, 4321), strict=False
+    ):
         assert sum(float(r[column]) for r in rows) * 3600 == pytest.approx(
             seconds, abs=18 * len(rows)
         )

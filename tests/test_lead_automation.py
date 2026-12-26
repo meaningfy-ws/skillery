@@ -82,7 +82,7 @@ def test_two_repos_get_distinct_names_and_prompts():
     """S-8: one bot serves several repos; each automation names its repo, so none collides."""
     a = commands(render(*BASE, "--github", "acme/alpha").stdout)
     b = commands(render("--repo-path", f"{ROOT_DIR}/beta", "--github", "acme/beta").stdout)
-    for first, second in zip(a, b):
+    for first, second in zip(a, b, strict=False):
         assert option(first, "--name") != option(second, "--name")
         assert option(first, "--prompt") != option(second, "--prompt")
     assert option(a[0], "--name") == "Roadmap lead alpha: merge"

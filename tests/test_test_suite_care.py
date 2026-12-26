@@ -134,7 +134,7 @@ def _coverage_db(path, contexts, arcs=False):
         db.execute("insert into context values (?, ?)", (cid, name))
         if arcs:
             chain = [-1, *sorted(lines), -1]
-            for a, b in zip(chain, chain[1:]):
+            for a, b in zip(chain, chain[1:], strict=False):
                 db.execute("insert into arc values (1, ?, ?, ?)", (cid, a, b))
         else:
             db.execute("insert into line_bits values (1, ?, ?)", (cid, _numbits(lines)))
