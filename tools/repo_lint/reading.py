@@ -176,3 +176,42 @@ def _iter_text_files(repo: Path) -> Iterator[Path]:
 def _is_frozen(repo: Path, path: Path) -> bool:
     rel = str(path.relative_to(repo))
     return any(rel.startswith(g) for g in FROZEN_GLOBS)
+
+
+# ------------------------------------- shared by two check modules (D-7), in the order of lint.py
+_INSTALLED_FOLDERS = ("node_modules",)  # npm ci (make install), git-ignored like .venv
+
+
+def _bundle_membership(repo: Path) -> dict[str, set[str]]:
+    """Bundle name -> set of skill names, read from bundles.yaml (the truth)."""
+    return {b["name"]: set(b["skills"]) for b in _bundle_list(repo) or []}
+
+
+def _primary_skill(fm: bundle_gen.AgentFrontmatter) -> str | None:
+    """An agent's primary skill: the first `skills:` entry that is neither namespaced nor external
+    (agent-authoring-standard D-4)."""
+    skills = fm.get("skills")
+    listed = skills if isinstance(skills, list) else []
+    return next(
+        (str(s) for s in listed if _NAMESPACE_MARK not in str(s) and str(s) not in EXTERNAL_SKILLS),
+        None,
+    )
+
+
+def _body(text: str) -> str:
+    """SKILL.md without its frontmatter: size budgets apply to the body (agentskills.io)."""
+    m = _FRONTMATTER.match(text)
+    return text[m.end() :] if m else text
+
+
+def _agent_skill_lists(repo: Path) -> dict[str, list[str]]:
+    out: dict[str, list[str]] = {}
+    agents_dir = repo / "agents"
+    if not agents_dir.exists():
+        return out
+    for p in sorted(agents_dir.glob("*.md")):
+        fm = _frontmatter(p.read_text(encoding="utf-8")) or {}
+        skills = fm.get("skills")
+        if isinstance(skills, list):
+            out[p.stem] = [str(s) for s in skills]
+    return out

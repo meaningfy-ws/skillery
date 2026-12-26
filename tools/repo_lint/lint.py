@@ -35,6 +35,7 @@ from tools.repo_lint.reading import _DELEGATES as _DELEGATES
 from tools.repo_lint.reading import _DOCS_DIR as _DOCS_DIR
 from tools.repo_lint.reading import _DOCS_SKIP_DIRS as _DOCS_SKIP_DIRS
 from tools.repo_lint.reading import _FRONTMATTER as _FRONTMATTER
+from tools.repo_lint.reading import _INSTALLED_FOLDERS as _INSTALLED_FOLDERS
 from tools.repo_lint.reading import _MD_LINK as _MD_LINK
 from tools.repo_lint.reading import _NAMESPACE_MARK as _NAMESPACE_MARK
 from tools.repo_lint.reading import _PAGES_DIR as _PAGES_DIR
@@ -54,11 +55,15 @@ from tools.repo_lint.reading import README as README
 from tools.repo_lint.reading import SKILL_BUDGET_FILE as SKILL_BUDGET_FILE
 from tools.repo_lint.reading import SKILLS_DIR as SKILLS_DIR
 from tools.repo_lint.reading import SPEC_SKILL_KEYS as SPEC_SKILL_KEYS
+from tools.repo_lint.reading import _agent_skill_lists as _agent_skill_lists
+from tools.repo_lint.reading import _body as _body
 from tools.repo_lint.reading import _bundle_list as _bundle_list
+from tools.repo_lint.reading import _bundle_membership as _bundle_membership
 from tools.repo_lint.reading import _frontmatter as _frontmatter
 from tools.repo_lint.reading import _is_frozen as _is_frozen
 from tools.repo_lint.reading import _iter_text_files as _iter_text_files
 from tools.repo_lint.reading import _marketplace_skills as _marketplace_skills
+from tools.repo_lint.reading import _primary_skill as _primary_skill
 from tools.repo_lint.reading import _read as _read
 from tools.repo_lint.reading import _skill_dirs as _skill_dirs
 from tools.repo_lint.reading import _skill_md as _skill_md
@@ -616,7 +621,6 @@ _GENERATED_FOLDERS = (
     "bundles",
     "build",
 )  # make bundles (committed symlinks), make records-rdf (ignored)
-_INSTALLED_FOLDERS = ("node_modules",)  # npm ci (make install), git-ignored like .venv
 
 
 def top_level_folders(repo: Path) -> list[str]:
@@ -861,11 +865,6 @@ def name_mismatch(repo: Path) -> list[str]:
     return out
 
 
-def _bundle_membership(repo: Path) -> dict[str, set[str]]:
-    """Bundle name -> set of skill names, read from bundles.yaml (the truth)."""
-    return {b["name"]: set(b["skills"]) for b in _bundle_list(repo) or []}
-
-
 def expected_bundle_membership(repo: Path) -> list[str]:
     """Placement check with bundles.yaml as the source of truth: every skill lives in at most
     one bundle (a skill dir in none is work in progress, see `wip_isolation`). Bundle names are not pinned
@@ -926,17 +925,6 @@ def _primary_skill_errors(repo: Path, agent: str, bundle: str, skills: set[str])
     if primary is not None and primary not in skills:
         return [f"agent '{agent}' is in bundle '{bundle}' but its primary skill '{primary}' is not"]
     return []
-
-
-def _primary_skill(fm: bundle_gen.AgentFrontmatter) -> str | None:
-    """An agent's primary skill: the first `skills:` entry that is neither namespaced nor external
-    (agent-authoring-standard D-4)."""
-    skills = fm.get("skills")
-    listed = skills if isinstance(skills, list) else []
-    return next(
-        (str(s) for s in listed if _NAMESPACE_MARK not in str(s) and str(s) not in EXTERNAL_SKILLS),
-        None,
-    )
 
 
 # Authoring/illustrative docs whose "links" are placeholder examples, not
@@ -1091,12 +1079,6 @@ def broken_links(repo: Path) -> list[str]:
             if not (md.parent / rel).exists():
                 out.append(f"{md.relative_to(repo)} -> {target}")
     return out
-
-
-def _body(text: str) -> str:
-    """SKILL.md without its frontmatter: size budgets apply to the body (agentskills.io)."""
-    m = _FRONTMATTER.match(text)
-    return text[m.end() :] if m else text
 
 
 def skill_too_long(repo: Path, limit: int = MAX_SKILL_LINES) -> list[str]:
@@ -1550,19 +1532,6 @@ def boundary_section_present(repo: Path) -> list[str]:
         for name in _skill_dirs(repo)
         if not _BOUNDARY_HEADING.search(_skill_md(repo, name))
     ]
-
-
-def _agent_skill_lists(repo: Path) -> dict[str, list[str]]:
-    out: dict[str, list[str]] = {}
-    agents_dir = repo / "agents"
-    if not agents_dir.exists():
-        return out
-    for p in sorted(agents_dir.glob("*.md")):
-        fm = _frontmatter(p.read_text(encoding="utf-8")) or {}
-        skills = fm.get("skills")
-        if isinstance(skills, list):
-            out[p.stem] = [str(s) for s in skills]
-    return out
 
 
 def agent_skill_alignment(repo: Path) -> list[str]:
