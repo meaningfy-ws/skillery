@@ -240,7 +240,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: `QA` for every code in its key. Reuses: the tests of 10.1.
   Keep: INV-1 to INV-3; a live claim is never read as dead (issue 741); the help text of `take`,
   `release` and `show`; `TID251` stays. Done when: as every cleaning task.
-- [ ] 10.3 Compare the claim with the installed release · D-9 · DEC-4 · small 0
+- [x] 10.3 Compare the claim with the installed release · D-9 · DEC-4 · small 0
   Files: `EV/compare-10.md`
   Steps: 1. Build the folder `NEW` of D-9. 2. Run D-9's first command for `OLD` and for `NEW`.
   3. Write the two results and each difference with its cause.

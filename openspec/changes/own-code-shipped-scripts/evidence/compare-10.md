@@ -1,3 +1,90 @@
+# Comparison: stage 10
+
+## The rows of D-4
+
+`<base>` is `git merge-base origin/develop HEAD` = 8f84c342; the head is 27b0529d with this commit
+on top. The base values were taken on 2026-12-26 before the first edit, on 8f84c342 itself. No pull
+request was open when the stage started, so the script is not held back (D-7). `develop` moved
+during the stage by one commit of other work (f23c9388, the hand-over check and the merge-ready
+script); it is not merged into the branch, so the base stays.
+
+| Row | Base | Head | Holds |
+|---|---|---|---|
+| Tests | 7,208 collected: 7,119 passed, 59 skipped, 30 xfailed | 7,244 collected: 7,155 passed, 59 skipped, 30 xfailed | yes: see below |
+| Existing tests | | prints nothing | yes |
+| Shipped paths | | 1 line, `M` for `worktree_claim.py` | yes |
+| Imports | | see below | yes |
+| Help text | 4 calls, each exit 0 | 4 calls, each exit 0, the same bytes | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing | yes |
+| List and silencers | 22 keys under `skills/` | 22 keys: one with fewer codes, six to two; the second command prints nothing | yes |
+| What stays | | two rows, below | yes |
+
+Tests: the 52 distinct skip lines of the base are the 52 of the head, so no test the base ran is
+skipped and there is no new skip. The head has 36 tests more, all passing, all in
+`tests/test_worktree_claim_present.py`. Both runs kept their temporary folder on the root
+filesystem. The head run was taken after `make bundles` and before `make roadmap`: two tests of the
+roadmap page failed on the page made stale by the ticks of `tasks.md`, and pass after
+`make roadmap`; they are counted as passed.
+
+Imports: `from typing import Callable, Optional` becomes `from collections.abc import Callable`, the
+standard library (`UP035`, `UP045`); `typing` is no longer imported. The line that raises the lock
+error gains `from error`, which the command also prints; it is no import.
+
+Help text: `python skills/meaningfy-git-workflow/scripts/worktree_claim.py --help` and the same
+with `take`, `release` and `show`, the three subcommands its parser defines. The base's outputs and
+exit codes were written to files before the first edit; `diff -r` of the two folders prints
+nothing.
+
+What stays:
+
+| File | Code | Reason (D-5) |
+|---|---|---|
+| `meaningfy-git-workflow/scripts/worktree_claim.py` | `PLR0913` | `decide` takes nine arguments and the tests call it, in `tests/test_worktree_claim.py` and `tests/test_branch_tools_adversarial.py`: its signature is kept |
+| `meaningfy-git-workflow/scripts/worktree_claim.py` | `TID251` | the two environment reads: a single-file script has no module to read the environment through |
+
+What changed, by code:
+
+- `PLR2004`: five named constants, values unchanged, each above its first use: `_NT = "nt"`
+  (the line that sets `WINDOWS`), `_ZOMBIE = "Z"` (`pid_alive`), `_CLAUDE = "claude"` (two sites of
+  `_is_claude`), `_TAKE = "take"` and `_RELEASE = "release"` (`main`). `_NT` stands after the
+  import block and right above `WINDOWS`; the conditional imports keep their order and condition.
+  The parser's own names of its subcommands are untouched.
+- `UP035`, `UP045`: `Callable` from `collections.abc`, `Optional[X]` as `X | None` on 23 places,
+  among them five annotations of `decide`, whose parameters, defaults and body are the same. The
+  script states no lowest Python, so 3.10 holds (A-4); no file under `skills/` or `tests/` takes
+  `Optional` or `Callable` through this module.
+- `B904`: the lock error in `locked` is raised `from error`. `locked` is called only by `take` and
+  `release`; `main` catches `ClaimError` and prints its text, and `census.py`, `closeout.py` and
+  `lead-precheck.py` call no function that takes the lock, so the exception leaves no script
+  uncaught and no traceback text changes.
+
+Files a scaffold copies: none; `quality/setup-manifest.json` does not name the script, so
+`CHANGELOG.md` gets no line.
+
+## The comparison with the installed release (D-9, task 10.3)
+
+By the lead on 27b0529d, after `make bundles`. `OLD` is the plugin cache, whose newest building and
+core folders are both `5.4.0`; `NEW` is `/tmp/ocss-10/scripts`, holding `meaningfy-building/0` and
+`meaningfy-core/0` as links to the checkout's `bundles/meaningfy-building` and
+`bundles/meaningfy-core`. The claim script under `NEW` is byte for byte the head's. D-9's first
+command, for each folder, with `--repo` this worktree:
+
+    .venv/bin/python -I <b>/skills/epic-delivery/scripts/lead-precheck.py --repo <checkout> --claim-script <c>/skills/meaningfy-git-workflow/scripts/worktree_claim.py --peek
+
+| Folder | Exit code | Printed line | Stderr |
+|---|---|---|---|
+| `OLD` | 1 | none | `own-code-shipped-scripts live: claim, delivering` |
+| `NEW` | 1 | none | `own-code-shipped-scripts live: claim, delivering` |
+
+The two results are equal. The base is not red: the precheck went on to read the items and held
+this change back because its worktree's claim is live, the claim the roadmap lead's session holds
+for this stage while the stage's workers run; the process that took it (pid 1466923) no longer
+runs. So the comparison ran the reading of a claim whose
+holder has handed off, the case of issue 741, and both scripts read it as live. Nothing was
+claimed, merged, released or installed. The installed `5.4.0` is older than `develop` in both
+scripts (the claim script and the precheck differ from the base's bytes by commits of other work);
+no difference in the result comes of it.
+
 ## Coverage and mutation (D-3)
 
 By the builder of 10.1 on the unedited script (b240f709), with `patch = subprocess` in coverage's
