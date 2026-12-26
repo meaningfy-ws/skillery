@@ -17,6 +17,7 @@ note rules are `check-handover.py`'s, imported by path (INV-2). The marker is th
 Standard library only.
 """
 
+import contextlib
 import importlib.util
 import json
 import os
@@ -26,6 +27,12 @@ import sys
 from pathlib import Path
 
 MAX_LINE = 1_000_000  # transcript lines longer than this are skipped, never held in memory
+SCRIPT_NAME = "merge-ready.sh"  # a transcript line without it holds no merge call
+TOOL_USE = "tool_use"
+BASH = "Bash"
+WINDOWS = "nt"  # the value of `os.name` there
+ARGUMENTS = 2  # `--repo` and its value
+REPO_FLAG = "--repo"
 # Any call counts, whatever wraps it, unless the command it stands in is one that only names the script: a missed
 # merge ends unchecked in silence, a false one holds the session once.
 MERGE_CALL = re.compile(
@@ -43,11 +50,11 @@ SAFE_SESSION = re.compile(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,127}")
 def bash_commands(lines):
     """Every Bash command of the assistant tool calls in the JSONL `lines` (malformed lines are skipped)."""
     for line in lines:
-        if "merge-ready.sh" not in line:
+        if SCRIPT_NAME not in line:
             continue
         try:
             content = json.loads(line)["message"]["content"]
-            items = [i for i in content if i["type"] == "tool_use" and i["name"] == "Bash"]
+            items = [i for i in content if i["type"] == TOOL_USE and i["name"] == BASH]
             yield from (str(i["input"]["command"]) for i in items)
         except (ValueError, KeyError, TypeError):
             continue
@@ -130,7 +137,7 @@ def _sid_text(psid) -> str:
 
 def owned_by_user(path: Path, info=None) -> bool:
     """Whether this user owns `path`: its uid, or on Windows its owner SID."""
-    if os.name != "nt":
+    if os.name != WINDOWS:
         return (info or path.lstat()).st_uid == os.getuid()
     import ctypes
     from ctypes import wintypes
@@ -163,12 +170,10 @@ def marker_path(session: str, create: bool) -> Path | None:
     try:
         folder = Path.home() / ".local" / "state" / "skillery-stage-gate"
         if create:
-            try:
+            with contextlib.suppress(FileExistsError):
                 folder.mkdir(
                     mode=0o700, parents=True
                 )  # on Windows, Python 3.13+ makes it private to the user too
-            except FileExistsError:
-                pass
         info = folder.lstat()
         # a junction or other reparse point is never trusted, as a symlink is not
         if (
@@ -256,7 +261,7 @@ def decide(event: dict, repo: str, handover) -> dict:
 
 def main(argv: list[str], stdin) -> int:
     try:
-        if len(argv) != 2 or argv[0] != "--repo":
+        if len(argv) != ARGUMENTS or argv[0] != REPO_FLAG:
             raise ValueError("usage: stop-gate.py --repo <owner/name>")
         event = json.load(stdin)
         if not isinstance(event, dict):
