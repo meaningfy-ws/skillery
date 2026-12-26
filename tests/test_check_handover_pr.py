@@ -283,6 +283,36 @@ def test_a_failed_read_whose_address_holds_404_is_not_a_missing_file(tmp_path, m
     assert not isinstance(error.value, script.NotFound)
 
 
+def _archive_renames(change: str) -> list[dict]:
+    """The files of an archive move as GitHub lists them when git detects every one as a rename."""
+    return [
+        {
+            "filename": f"openspec/changes/archive/2026-12-27-{change}/{name}",
+            "previous_filename": f"openspec/changes/{change}/{name}",
+            "status": "renamed",
+        }
+        for name in ("design.md", "handover.md", "tasks.md")
+    ]
+
+
+def test_an_archive_move_of_renames_only_is_not_a_stage(tmp_path):
+    """Scenario Outline: Only a stage pull request is checked, "moves a change to the archive" (#1134)."""
+    scenario = stage()
+    scenario["files"] = _archive_renames(CHANGE)
+    scenario["contents"] = {}
+    done, _ = run(tmp_path, scenario)
+    assert (done.returncode, done.stdout.strip()) == (0, "not a stage PR: #540"), done.stderr
+
+
+def test_a_stage_that_also_archives_another_change_is_still_checked(tmp_path):
+    """#1134: the old names of another change's archive move do not count as a second change folder."""
+    scenario = stage(note=note(decided="D-7"))
+    scenario["files"] += _archive_renames("other")
+    done, _ = run(tmp_path, scenario)
+    assert done.returncode == 1
+    assert "D-7 is in neither" in done.stdout
+
+
 @pytest.mark.parametrize(
     "files",
     [

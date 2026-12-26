@@ -142,6 +142,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   note corrected after the merge passes and an archived change has no problem. The last-commit rule skips merge
   commits, so a merge of the base branch after the hand-over commit passes. The stop gate keeps its
   once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
+- `epic-delivery` (#1134): on a pull request that archives a change, `merge-ready.sh local-gates` finds the
+  hand-over note in the archive: it refuses an open question there and accepts a note committed after the gates.
+  `check-handover.py --pr` answers `not a stage PR` also when git lists every file of the move as a rename; it
+  ended with a read error.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
   300 still ended in `.md`, 38 of them in the root Markdown files and `quality/README.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
