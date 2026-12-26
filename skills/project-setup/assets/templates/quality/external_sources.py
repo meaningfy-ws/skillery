@@ -25,10 +25,12 @@ EXTERNAL = Path(".quality/external")
 MODES = ("gate", "report-only")
 FIELDS = ("id", "repo", "commit", "paths", "mode")  # the others (licence, why) are for people
 DOWNLOAD_TIMEOUT_SECONDS = 60
+PARENT = ".."
+FETCH = "fetch"
 
 
 def download_archive(url):
-    with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:  # noqa: S310 -- https url from the pinned manifest
+    with urllib.request.urlopen(url, timeout=DOWNLOAD_TIMEOUT_SECONDS) as response:
         return response.read()
 
 
@@ -54,7 +56,7 @@ def entry_problems(entry):
                 isinstance(p, str)
                 and re.fullmatch(r"[A-Za-z0-9_./-]+", p)
                 and not p.startswith("/")
-                and ".." not in p.split("/")
+                and PARENT not in p.split("/")
                 for p in value("paths")
             ),
         ),
@@ -142,7 +144,7 @@ def main(argv=None, download=download_archive):
     if problems:
         print("\n".join(problems), file=sys.stderr)
         return 2
-    if args.command == "fetch":
+    if args.command == FETCH:
         return fetch(entries, download)
     print(config_arguments(entries, args.mode))
     return 0

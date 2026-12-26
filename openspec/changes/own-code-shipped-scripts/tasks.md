@@ -162,7 +162,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: INV-1 to INV-3; both profile and style checks still need Python 3.11 and say so; the
   date of `check_page.py` stays the local date (D-5's row `DTZ011`). Done when: as every
   cleaning task.
-- [ ] 6.2 Clean the setup check, the import-contract deriver and the sources check · D-2 · D-3 · D-5 · DEC-1
+- [x] 6.2 Clean the setup check, the import-contract deriver and the sources check · D-2 · D-3 · D-5 · DEC-1
   Files: `SC/check_setup.py`, `SC/derive_importlinter.py`, `SC/external_sources.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `check_setup.py` prints exception names (D-5's row `N818`). Done when:
