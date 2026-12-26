@@ -24,7 +24,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 1. Stage 1: the assumptions, and seven helper skills
 
-- [ ] 1.1 Confirm the assumptions · D-1 · DEC-6
+- [x] 1.1 Confirm the assumptions · D-1 · DEC-6
   Files: `EV/baseline.md`
   Steps: 1. For A-1 to A-5 write "holds" or "fails" with the command and its output; undo each
   trial edit in the working tree. 2. Search `skills/` (scripts and each skill's `references/` and

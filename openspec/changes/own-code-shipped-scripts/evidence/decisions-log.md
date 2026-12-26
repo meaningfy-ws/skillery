@@ -46,3 +46,10 @@
 2026-12-26 · INV-4 · narrowed to the 18 pairs of port and implementation D-6 names; its create path is `none` · gate gap 3; a test that finds new implementations is outside DEC-2
 2026-12-26 · closing round · answered by recommendation under the owner's word of 2026-12-25 · `inputs/closing-round.md`, nine questions, each recommendation taken
 2026-12-25 · impact · not run per task · the index was stale and D-3 keeps every imported name; task 1.1 runs it on the names shipped scripts import from each other
+
+## Delivery decisions
+
+D-11 is a delivery id; it follows `design.md`'s D-10.
+
+2026-12-26 · A-3 · fails as written, task 1.1 stopped and reported to the lead; A-1, A-2, A-4 and A-5 hold · `fermut` 0.10.0 refuses a repeated `--tests` (exit 2, "cannot be used multiple times"), so D-3's command does not run on `check_test_integrity.py` with its three test files; on `stop-gate.py` with one test file it ran in 21 min 37 s and killed 188 of 522 mutants; `evidence/baseline.md`
+2026-12-26 · D-11 · D-3 pin command for several test files: the first test file goes in `--tests`, each further one in `--pytest-arg`, and `--baseline-timeout 2400` is added, so the run is `fermut run --no-cache --no-history --no-coverage --no-fail --baseline-timeout 2400 --python .venv/bin/python <script> --tests <test file> [--pytest-arg <test file>] --json $TMPDIR/<script>.json`, then `rm -rf .fermut`; D-3's `[--tests <test file>]` is amended to this · the lead's decision by recommendation, no stop: a mechanical change of the command, the bet stands; tried on `check_test_integrity.py` with its three test files, the suite green in 214.5 s and 4 mutants killed in a run cut at `--max-time 60` (`evidence/baseline.md`); A-3 holds with the amended command. Not shown: a whole run of that script in 30 minutes (2,257 mutants). Undo: none needed

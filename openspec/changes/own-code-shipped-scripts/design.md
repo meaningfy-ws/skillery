@@ -76,11 +76,12 @@ Because: tests are added only where evidence says one is missing. So:
 - The test asserts what the script does today, right or wrong; a bug found becomes an issue.
 - A line that only names a constant in place of its value (`PLR2004`) needs no new test when a
   test runs it; a missed one gets a test like any other.
-- The mutation run is `fermut run --no-cache --no-history --no-coverage --no-fail --python
-  .venv/bin/python <script> --tests <test file> [--tests <test file>] --json
-  $TMPDIR/<script>.json`, then `rm -rf .fermut`. Each surviving mutant in a line the task will
+- The mutation run is `fermut run --no-cache --no-history --no-coverage --no-fail
+  --baseline-timeout 2400 --python .venv/bin/python <script> --tests <test file> [--pytest-arg
+  <test file>] --json $TMPDIR/<script>.json`, then `rm -rf .fermut`. Each surviving mutant in a line the task will
   change gets a test that kills it; the task writes the counts of mutants killed, survived and
   skipped to `evidence/compare-<n>.md`. A mutant in a line that will not change is left.
+  Several test files: delivery decision D-11 in `evidence/decisions-log.md` gives the reason for this form.
 - Coverage cannot see a script that its tests start as an isolated child process (`python -I`):
   tried at planning on `stop-gate.py`, 0 of 161 lines with 63 tests passing, also with
   coverage's `patch = subprocess`. Where the coverage run reports every line of a script as
