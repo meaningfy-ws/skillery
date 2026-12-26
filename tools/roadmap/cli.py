@@ -14,10 +14,12 @@ import argparse
 import json
 import os
 import sys
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Sequence
 
 from . import derive, queue
+
+_SAME_FOLDER = "."  # what `os.path.relpath` gives for the folder itself
 
 
 def _parser() -> argparse.ArgumentParser:
@@ -48,7 +50,7 @@ def _next(argv: Sequence[str]) -> int:
     args = _next_parser().parse_args(argv)
     repo = args.repo or Path.cwd()
     doc, errors = derive._source_errors(repo)
-    if errors:
+    if errors or doc is None:
         print("\n".join(errors), file=sys.stderr)
         return 1
     result = queue.startable(repo, doc, derive.changes(repo))
@@ -82,7 +84,7 @@ def run(argv: Sequence[str] | None = None) -> int:
             rel = os.path.relpath(repo.resolve(), args.out.resolve().parent)
         except ValueError:  # another drive on Windows: no relative path exists
             parser.error("--out is on another drive than the repo: pass --base-url")
-        base = "" if rel == "." else rel.replace(os.sep, "/") + "/"
+        base = "" if rel == _SAME_FOLDER else rel.replace(os.sep, "/") + "/"
     return derive.main(repo, args.out, base)
 
 
