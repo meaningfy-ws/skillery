@@ -2,7 +2,7 @@
 
 ## Done
 Stage 1 (tasks 1.1 to 1.7), PR #1100 (merged by the merge command after this note).
-Merged PRs of this EPIC: none before it.
+Merged PRs of this EPIC: none before it. Gate: make validate PASS on 2bc1af62.
 
 ## Decided since the PLAN
 D-12, D-13 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1101.
