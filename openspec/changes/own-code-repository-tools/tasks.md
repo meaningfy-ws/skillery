@@ -256,12 +256,12 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Steps: apply D-5.
   Reuses: `Item`, `Queue`.
   Keep: the queue's output. Done when: as 6.3.
-- [ ] 6.5 Confirm `roadmap` left the lists · D-9 · DEC-5 · small 0
+- [x] 6.5 Confirm `roadmap` left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-6.md` (and `LISTS`, beside)
   Steps: as 1.7.
   Reuses: as 1.7.
   Keep: as 1.7. Done when: as 1.7.
-- [ ] 6.6 Write the close · D-9 · D-10 · DEC-1 · small 0
+- [x] 6.6 Write the close · D-9 · D-10 · DEC-1 · small 0
   Files: `EV/close.md`
   Steps: 1. Measure the success table of `proposal.md` again: the keys of `ruff.toml` and the sections of `mypy.ini` that name a file of `tools/`, and `grep -c '^def ' tools/repo_lint/lint.py`. 2. List each file still listed, with code and reason, and each stage not reached. 3. Name the `draft` row of D-10 for the owner's reading, or, when task 1.5 wrote none, say that `own-code-architecture` writes it.
   Reuses: `EV/baseline.md`, the comparison reports.
