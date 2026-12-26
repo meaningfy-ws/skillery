@@ -246,12 +246,12 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Steps: apply D-5 with its `tools/roadmap` row (50 type errors at planning).
   Reuses: `Changes`, `Position`, `Stage`.
   Keep: every name `lead-precheck.py` and `portfolio/adapters/roadmap.py` use; `derive.RoadmapError`. Done when: `QA` is clean, its decision line is in the commit message, and `tests/test_lead_precheck.py` and the roadmap tests pass unchanged.
-- [ ] 6.3 Clean `cli.py`, `diagrams.py` and `page.py` · D-5 · DEC-4
+- [x] 6.3 Clean `cli.py`, `diagrams.py` and `page.py` · D-5 · DEC-4
   Files: `tools/roadmap/cli.py`, `tools/roadmap/diagrams.py`, `tools/roadmap/page.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the bytes of the roadmap page; the command line. Done when: `QA` is clean, its decision line is in the commit message, and `make roadmap` changes no file.
-- [ ] 6.4 Clean `queue.py` · D-5 · DEC-4
+- [x] 6.4 Clean `queue.py` · D-5 · DEC-4
   Files: `tools/roadmap/queue.py`
   Steps: apply D-5.
   Reuses: `Item`, `Queue`.

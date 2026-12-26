@@ -16,6 +16,8 @@ _DAY_ONE = date(
     2001, 1, 1
 )  # a Monday: Mermaid's Gantt knows calendar input only; one unit is one day
 _DAILY_TICKS_UP_TO = 28  # units; a longer chart ticks weekly
+_DELIVERED = "delivered"  # the position of an EPIC whose every task is ticked
+_BUILD = "build"  # the state of the chip of a stage being built
 
 
 def _lanes(view: View) -> list[tuple[str, list[EpicRow]]]:
@@ -45,13 +47,13 @@ def dependency_graph(view: View) -> str:
 
 def bar_length(row: EpicRow) -> int:
     """The units of the appetite plus one per stage, done or not."""
-    return UNITS.get(row.appetite, 1) + row.stages_total
+    return UNITS.get(row.appetite or "", 1) + row.stages_total
 
 
 def _tag(row: EpicRow) -> str:
     if row.implemented:
         return "done, "
-    if row.position == "delivered" or any(c.state == "build" for c in row.chips):
+    if row.position == _DELIVERED or any(c.state == _BUILD for c in row.chips):
         return "active, "
     return ""
 

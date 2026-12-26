@@ -13,6 +13,7 @@ from pathlib import Path
 from . import derive
 
 READY, NEXT, CLOSE = "ready", "next", "close"
+_DELIVERED = "delivered"  # the position of an EPIC whose every task is ticked
 _TASK_ID = re.compile(r"\b(\d+)\.(\d+)\b")
 _UNCHECKED = re.compile(r"^\s*-\s+\[ \]\s+(\d+\.\d+)\b", re.M)
 _OPEN_TASK = re.compile(r"^\s*-\s+\[ \]\s+(.*)$", re.M)
@@ -91,11 +92,11 @@ def _awaits_close(folder: Path) -> bool:
     )
 
 
-def startable(repo: Path, doc, found: derive.Changes) -> Queue:
+def startable(repo: Path, doc: derive.Doc, found: derive.Changes) -> Queue:
     """The items to start, started EPICs first, then in group and yaml order, and the EPICs being built."""
     positions = derive._positions(repo, doc, found)
     archived = set(found.archived)
-    order = {g["id"]: n for n, g in enumerate(doc["groups"])}
+    order: dict[str | None, int] = {g["id"]: n for n, g in enumerate(doc["groups"])}
     rows = [
         (order.get(group, len(order)), group, e)
         for init in doc["initiatives"]
@@ -107,18 +108,19 @@ def startable(repo: Path, doc, found: derive.Changes) -> Queue:
     for _, group, epic in rows:
         id_, pos = epic["id"], positions[epic["id"]]
         folder = found.open.get(id_)
-        if pos.kind == derive.DELIVERING:
+        if pos.kind == derive.DELIVERING and folder is not None:
             delivering.append(id_)
             if task := _next_task(folder):
                 items.append(Item(id_, int(task.split(".")[0]), task, NEXT))
             elif _awaits_close(folder):
                 items.append(Item(id_, "close", "-", CLOSE))
         elif (
-            pos.label == "delivered" and folder
+            pos.label == _DELIVERED and folder
         ):  # every step after the build, whatever the note's Next says (#750)
             items.append(Item(id_, "close", "-", CLOSE))
         elif (
             pos.label.startswith("gated")
+            and folder is not None
             and group != derive.DEFERRED_GROUP
             and set(epic["starts_after"]) <= archived
         ):
