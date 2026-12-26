@@ -21,7 +21,9 @@ back (D-7).
 Tests: the 52 distinct skip lines of the base are the 52 of the head, so no test the base ran is
 skipped and there is no new skip. The head has 82 tests more, all passing, all in
 `tests/test_check_test_integrity_present.py`. Both runs used their own `--basetemp`; the head run
-was taken after `make bundles` and `make roadmap`.
+was taken after `make bundles` and `make roadmap`. The tester's file,
+`tests/test_check_test_integrity_adversarial.py`, came after this row was taken and adds 142
+passing tests more (D-36); the full gates run them.
 
 The command line: the guard reads `sys.argv` itself (INV-3, covered by its tests under INV-1). The
 lead also ran the head's script and the base's, from the same folder, with six argument lists: none,
