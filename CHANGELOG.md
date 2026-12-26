@@ -12,8 +12,21 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Added
+
+- Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
+  and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
+  change that has a file the branch changed, or by a change the branch archived; a line in another open
+  change does not lift it. Without the option the guard behaves as before. An existing project copies the
+  script from `skills/project-setup/assets/templates/quality/`.
+
 ### Changed
 
+- **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
+  `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
+  `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that
+  takes the new Makefile and holds unformatted files fails locally and in CI. Remedy: run `make format` once
+  and commit the result; the upgrade itself reformats no project code.
 - All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout
   only, no behaviour changes. Of the files a scaffold copies into a project, these change: the 15 Python
   scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,

@@ -31,7 +31,7 @@ or CRITICAL result.
 
 ## 2. Stage 2: the gate on our own code (DEC-1 to DEC-4)
 
-- [ ] 2.1 Add `--settings` to the guard · D-3 · DEC-4 · small 15
+- [x] 2.1 Add `--settings` to the guard · D-3 · DEC-4 · small 15
   Files: guard, T, `CHANGELOG.md`
   Steps: 1. Write `test_settings_reads_only_the_settings_files` (a removed test and a changed
   `ruff.toml` in one tree: only the second is printed) and
@@ -41,7 +41,7 @@ or CRITICAL result.
   Keep: the trap of D-3; exit codes 0, 1 and 2; the output without the option; the names
   `check_fit.py` imports. Done when: both tests pass, the 146 tests of T still pass, and `make
   bundles` and `make validate` are green.
-- [ ] 2.2 Create `ruff.toml` with the list · D-1, D-2 · DEC-1, DEC-3
+- [x] 2.2 Create `ruff.toml` with the list · D-1, D-2 · DEC-1, DEC-3
   Files: `ruff.toml`, G
   Steps: 1. Check the id in `.git-blame-ignore-revs` (error matrix). 2. Write
   `test_settings_are_the_template` and `test_list_keys_are_tracked_files`. 3. Write the file as D-1
@@ -50,7 +50,7 @@ or CRITICAL result.
   Keep: no finding fixed, no `noqa` added, no wildcard key (RISK-8). Done when: both tests pass and
   `ruff check tools skills tests` exits 0 with at most 229 added keys (the files with a finding at
   planning).
-- [ ] 2.3 Run the gate in `make validate` · D-4 · DEC-1, DEC-2 · small 12
+- [x] 2.3 Run the gate in `make validate` · D-4 · DEC-1, DEC-2 · small 12
   Files: `Makefile`, G
   Steps: 1. Write `test_an_unlisted_finding_fails` (Ruff with the root settings on a clean file that
   gains a magic-value comparison: the output names file, line and `PLR2004`; skipped where Ruff is
@@ -58,7 +58,7 @@ or CRITICAL result.
   Reuses: the recipes of `lint` and `check-integrity` in `Makefile.tmpl`
   Keep: `make lint` and `make test` as they are; no test runs the whole gate again. Done when: the
   test passes and `make validate` is green.
-- [ ] 2.4 Run the gate in CI, advisory · D-4 · DEC-1 · small 8
+- [x] 2.4 Run the gate in CI, advisory · D-4 · DEC-1 · small 8
   Files: `.github/workflows/validate.yml`
   Steps: Add the full checkout, the pin of D-4 and the step with `continue-on-error: true`.
   Reuses: the `validate` job
@@ -67,7 +67,7 @@ or CRITICAL result.
 
 ## 3. Stage 3: the shipped lint, the pages, the measure (DEC-8)
 
-- [ ] 3.1 Check the format in the shipped `make lint` · D-6 · DEC-8 · small 3
+- [x] 3.1 Check the format in the shipped `make lint` · D-6 · DEC-8 · small 3
   Files: `skills/project-setup/assets/templates/root/Makefile.tmpl`, `tests/test_project_setup_templates.py`, `CHANGELOG.md`
   Steps: 1. Write `test_lint_fails_on_an_unformatted_file`: in a scaffolded project, with a stub `uv`
   on `PATH` that runs the command after `uv run`, `make lint` exits 0; with one unformatted file it
@@ -76,14 +76,14 @@ or CRITICAL result.
   Reuses: the shared scaffold run of `tests/test_project_setup_templates.py`
   Keep: the Ruff and mypy templates, the commit hook, the profile levels; the upgrade reformats no
   project code. Done when: the test passes; `make bundles` and `make validate` are green.
-- [ ] 3.2 Say how a file leaves the list · D-2, D-3 · DEC-3, DEC-4 · small 0
+- [x] 3.2 Say how a file leaves the list · D-2, D-3 · DEC-3, DEC-4 · small 0
   Files: `docs/modules/ROOT/pages/development/quality.adoc`, `CONTRIBUTING.md`
   Steps: Write 1. what the gate runs; 2. that `make install` installs Ruff; 3. that a cleaned file's
   key is removed in the same change; 4. that a change to the list needs a line holding a decision id
   and `ruff.toml`, in the commit message or an open change.
   Reuses: `quality.adoc`
   Keep: no skill prose changes. Done when: `make build-docs` is green.
-- [ ] 3.3 Measure the close · D-4 · DEC-2 · small 0
+- [x] 3.3 Measure the close · D-4 · DEC-2 · small 0
   Files: `openspec/changes/own-code-gate/evidence/acceptance.md`
   Steps: Record each row of the EPIC's success measure on the closing commit, and the seconds
   `check-own-code` takes with cold and with warm caches.

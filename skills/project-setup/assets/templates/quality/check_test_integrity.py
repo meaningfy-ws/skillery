@@ -1,8 +1,10 @@
 #!/usr/bin/env python3
 """Check that no test, scenario, contract, gate or source file changed without a decision. Stdlib only.
 
-    python3 scripts/quality/check_test_integrity.py [BASE]
+    python3 scripts/quality/check_test_integrity.py [--settings] [BASE]
 
+With --settings: only ruff.toml and mypy.ini are compared, no suppression count is printed, and of
+the open changes only those with a file the branch changed lift.
 Compares the working tree (untracked files included) with the merge base of HEAD and BASE
 (default develop). Prints `file:line: what: reason` per finding; a finding is lifted when a commit
 message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
@@ -44,6 +46,7 @@ K6_NAMES = (
     ".semgrepignore",
     "conftest.py",
 )
+SETTINGS = ("ruff.toml", "mypy.ini")
 K6_PREFIX = "scripts/quality/"
 K6_SHARED = ("pyproject.toml", "setup.cfg", "tox.ini")
 TOOLS = ("pytest", "coverage", "mypy", "ruff")
@@ -780,10 +783,10 @@ def base_tables(mb):
     return tables
 
 
-def decision_lines(top, mb):
+def decision_lines(top, mb, changes=None):
     """Return (own, all) lines that can lift. Own: the commit messages since the merge base, the lines
     the branch added to an open change's files, and both files of each change it archived. All: own
-    plus both files of every open change."""
+    plus both files of every open change, or of the open changes whose ids are given."""
     own = (
         git("log", "--reverse", "--format=%B", f"{mb}..HEAD")
         .stdout.decode(errors="replace")
@@ -798,7 +801,8 @@ def decision_lines(top, mb):
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
             shown = git("show", f"{mb}:{path}", check=False)
-            opened += text.splitlines()
+            if changes is None or p.relative_to(top).parts[2] in changes:
+                opened += text.splitlines()
             own += [line for _n, line in added(shown.stdout.decode(errors="replace"), text)]
         for p in sorted(top.glob(f"{ARCHIVE}/*/{name}")):
             if f"{ARCHIVE}/{p.relative_to(top).parts[3]}" not in old_archive:
@@ -806,9 +810,10 @@ def decision_lines(top, mb):
     return own, own + opened
 
 
-def read(base):
+def read(base, settings=False):
     """Return (found, own lines, all lines, suppressions); found is [(path, line, what)] sorted by
-    path, then line."""
+    path, then line. With settings, only the settings files are compared, and of the open changes
+    only those with a file the branch changed give lines."""
     if git("rev-parse", "--show-toplevel", check=False).returncode:
         raise Unreadable("cannot read: not a git repository")
     top = Path(git("rev-parse", "--show-toplevel").stdout.decode().strip())
@@ -831,7 +836,16 @@ def read(base):
     archived = {
         re.sub(r"^\d{4}-\d{2}-\d{2}-", "", p.name) for p in top.glob(f"{ARCHIVE}/*") if p.is_dir()
     }
-    for path in sorted({n.decode("utf-8", "surrogateescape") for n in names.split(b"\0") if n}):
+    paths = sorted({n.decode("utf-8", "surrogateescape") for n in names.split(b"\0") if n})
+    changes = None
+    if settings:
+        changes = {
+            parts[2]
+            for parts in (PurePosixPath(path).parts for path in paths)
+            if len(parts) > 3 and parts[:2] == ("openspec", "changes")
+        }
+        paths = [path for path in paths if PurePosixPath(path).name in SETTINGS]
+    for path in paths:
         shown = git("show", f"{mb}:{path}", check=False)
         old = None if shown.returncode else decode(shown.stdout)
         # A link, of the file or of a folder above it, does not stand for the file the base held.
@@ -853,13 +867,15 @@ def read(base):
         shown_path = path.encode("utf-8", "surrogateescape").decode("utf-8", "replace")
         found += [(shown_path, *item) for item in on_path]
         count += suppressions(old, new)
-    return (found, *decision_lines(top, mb), count)
+    return (found, *decision_lines(top, mb, changes), count)
 
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
+    settings = "--settings" in args
+    args = [arg for arg in args if arg != "--settings"]
     try:
-        found, own, lines, count = read(args[0] if args else DEFAULT_BASE)
+        found, own, lines, count = read(args[0] if args else DEFAULT_BASE, settings)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2
@@ -867,7 +883,7 @@ def main(argv=None):
     for (path, line, what, *_), ident in zip(found, lift(found, lines, own)):
         unlifted += ident is None
         print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else reason(what)))
-    if count:
+    if count and not settings:
         print(f"suppressions added: {count}")
     return 1 if unlifted else 0
 

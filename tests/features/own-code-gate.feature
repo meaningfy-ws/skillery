@@ -25,6 +25,11 @@ Feature: Skillery's own Python passes the lint and format checks it ships
     When a change deletes a test function and changes "ruff.toml", and the guard runs with "--settings"
     Then it prints the "ruff.toml" finding only
 
+  # Proved by: T::test_settings_an_unrelated_open_change_does_not_lift
+  Scenario: An unrelated open change's line
+    When a branch changes "ruff.toml", the only decision line naming it is in the "design.md" of an open change the branch changed no file of, and the guard runs with "--settings"
+    Then it prints the finding unlifted and exits 1
+
   # Proved by: T::test_the_guard_imports_the_standard_library_only
   Scenario: The guard keeps to the standard library
     When the guard's imports are read
