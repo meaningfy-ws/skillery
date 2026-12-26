@@ -23,3 +23,9 @@
 2026-12-25 · closing round · answered: the owner takes the recommended option of every question (Q1 A to Q5 A) · relayed by the coordinator; DEC-2 and DEC-3 stand as written, RISK-3 and RISK-5 are accepted
 2026-12-25 · roadmap · `develop` merged in after pull requests 1062 and 1067; the copied row of `own-code-gate` is dropped and develop's block kept, with this EPIC's row added last · the block of the initiative is on `develop` now
 2026-12-25 · gate · change check of the four parts reworded after the answers and the merge: sound, inline · `evidence/clarity-gate.md`
+
+## Delivery decisions
+
+2026-12-26 · D-1 · stage 1 · `AGENTS.md` names no task gate and no merge policy · the task gate is the commands each task of `tasks.md` names (`python -m pytest <its files> -q -rs`, `make check-own-code`), and `make validate` only where task 1.3 names it; the full gates are `make validate`, run once by the lead on the head; the merge policy is `merge-on: local-gates; ci-lanes: partial` · undo: none needed
+2026-12-26 · D-2 · stage 1 · tasks 1.2 and 1.3 edit the same files and 1.1 writes the baseline both read · one builder worker takes the three tasks one after another in the worktree `own-code-tests`, one brief and one commit per task; no task branch · undo: none needed
+2026-12-26 · D-3 · stage 1 · tester condition: the stage changes only test code, `ruff.toml` and the changelog, touches no security surface, and both `## Invariants` rows name the builder · no adversarial tester; the review is one run with the correctness and design lenses, then the verifier · undo: run the tester at Challenge
