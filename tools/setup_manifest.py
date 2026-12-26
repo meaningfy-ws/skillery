@@ -66,7 +66,7 @@ def _files(target: Path) -> list[str]:
     )
 
 
-def build(repo: Path) -> dict:
+def build(repo: Path) -> dict[str, object]:
     """The manifest as data: seven scaffold runs into temporary folders."""
     repo = Path(repo)
     makefile = (repo / MAKEFILE_TEMPLATE).read_text(encoding="utf-8")
