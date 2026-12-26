@@ -87,6 +87,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   codes, help text, paths and options are unchanged, and the exception `Refused` is now `RefusedError` with the
   old name still working. Each of its four ports has one contract suite that its adapters and its fakes all pass
   (`tests/platform_contracts.py`). None of the files is copied into a project.
+- Nine checks of `project-setup`'s scaffold left the Ruff list but for one code that stays (`TID251` in
+  `check_fit.py`); findings, output, exit codes, paths and arguments are unchanged, and the exception `Refused`
+  of `flip_records.py` is now `RefusedError` with the old name still working. All nine are copied into a
+  project, which sees them as changed at its next `make check-setup` and takes them at its next copy:
+  `scripts/quality/check_records.py`, `render_records.py`, `flip_records.py`, `project_specs.py`,
+  `artefact_checks.py`, `check_contracts.py`, `check_port_contracts.py` and `check_fit.py`, and
+  `docs/stage_use_cases.py`.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,

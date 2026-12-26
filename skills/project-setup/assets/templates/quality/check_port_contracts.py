@@ -66,6 +66,12 @@ ABC_BASES = {"ABC", "ABCMeta"}  # `metaclass=ABCMeta` is recorded among the base
 PORT_SUFFIX = "ABC"
 CONTRACT_SUFFIX = "Contract"
 ADAPTERS = "adapters"
+ABSTRACT_METHOD = "abstractmethod"  # the decorator's name
+METACLASS = "metaclass"  # the keyword of a class statement
+RAISES_SECTION = "Raises:"  # the heading of a docstring section
+RAISES_CALL = "raises"  # as in `pytest.raises`
+SECOND_LINE = 2  # the first line number that has a line above it
+ARGUMENTS = 2  # PACKAGE and TESTS
 
 
 class SourceError(Exception):
@@ -86,7 +92,7 @@ def last_name(node):
 def is_abstract(node):
     """DEC-1/D-1: the name ends `ABC` or a method carries `abstractmethod`."""
     return node.name.endswith(PORT_SUFFIX) or any(
-        last_name(decorator) == "abstractmethod"
+        last_name(decorator) == ABSTRACT_METHOD
         for item in node.body
         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
         for decorator in item.decorator_list
@@ -96,7 +102,7 @@ def is_abstract(node):
 def is_exempt(node, lines):
     """DEC-5: the line above `class`, or above its first decorator, is a comment naming a decision."""
     first = min([node.lineno] + [decorator.lineno for decorator in node.decorator_list])
-    above = lines[first - 2].strip() if first >= 2 else ""
+    above = lines[first - 2].strip() if first >= SECOND_LINE else ""
     return above.startswith("#") and bool(DECISION.search(above))
 
 
@@ -106,7 +112,7 @@ def documented_raises(docstring):
     for line in (docstring or "").splitlines():
         indent = len(line) - len(line.lstrip())
         if section is None:
-            section = indent if line.strip() == "Raises:" else None
+            section = indent if line.strip() == RAISES_SECTION else None
         elif not line.strip():
             continue
         elif indent <= section:
@@ -125,7 +131,7 @@ def port_raises(node):
         (item.lineno, name)
         for item in node.body
         if isinstance(item, (ast.FunctionDef, ast.AsyncFunctionDef))
-        and any(last_name(decorator) == "abstractmethod" for decorator in item.decorator_list)
+        and any(last_name(decorator) == ABSTRACT_METHOD for decorator in item.decorator_list)
         for name in documented_raises(ast.get_docstring(item))
     ]
 
@@ -134,7 +140,7 @@ def proven_raises(node):
     """Names given, alone or in a tuple, as first argument to a call of `raises` inside the class."""
     names = set()
     for call in ast.walk(node):
-        if isinstance(call, ast.Call) and last_name(call.func) == "raises" and call.args:
+        if isinstance(call, ast.Call) and last_name(call.func) == RAISES_CALL and call.args:
             first = call.args[0]
             names |= {
                 last_name(part)
@@ -145,7 +151,7 @@ def proven_raises(node):
 
 def class_entry(node, path, lines):
     bases = [last_name(base) for base in node.bases]
-    bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == "metaclass"]
+    bases += [last_name(keyword.value) for keyword in node.keywords if keyword.arg == METACLASS]
     return {
         "name": node.name,
         "file": path,
@@ -310,7 +316,7 @@ def main(argv=None):
     if args in (["--help"], ["-h"]):
         print(__doc__)
         return 0
-    if len(args) != 2:
+    if len(args) != ARGUMENTS:
         print("usage: check_port_contracts.py PACKAGE TESTS", file=sys.stderr)
         return 2
     try:
