@@ -278,7 +278,8 @@ def test_an_unwritable_attempts_log_prints_no_item_it_could_not_record(world):
     world.log.chmod(0o400)
     code, out, err = world.run()
     assert_safe(code, out, err)
-    assert code == 2 and out == ""
+    assert code == 2
+    assert out == ""
 
 
 def test_an_attempts_log_with_binary_garbage_does_not_traceback(world):
@@ -315,7 +316,8 @@ def test_a_claim_script_printing_garbage_exits_two_or_reads_the_claim_safely(
     proc = subprocess.run(cmd, capture_output=True, text=True, env=world.env)
     out, err = proc.stdout.strip(), proc.stderr.strip()
     assert "Traceback" not in err, err
-    assert len(err.splitlines()) <= 1 and len(out.splitlines()) <= 1
+    assert len(err.splitlines()) <= 1
+    assert len(out.splitlines()) <= 1
     assert proc.returncode in (0, 1, 2)
     if proc.returncode == 2:
         assert err.startswith("lead-precheck:")
@@ -338,7 +340,8 @@ def test_a_claim_script_that_exits_nonzero_exits_two(world, tmp_path):
         "--peek",
     ]
     proc = subprocess.run(cmd, capture_output=True, text=True, env=world.env)
-    assert proc.returncode == 2 and proc.stdout == ""
+    assert proc.returncode == 2
+    assert proc.stdout == ""
     assert len(proc.stderr.strip().splitlines()) == 1
 
 
@@ -362,4 +365,5 @@ def test_an_id_with_a_newline_or_odd_characters_cannot_split_the_printed_line(wo
     assert "Traceback" not in err, err
     assert len(out.splitlines()) <= 1
     if code == 0:
-        assert out.split(" ")[0] == bad_id and len(out.split(" ")) == 4, out
+        assert out.split(" ")[0] == bad_id, out
+        assert len(out.split(" ")) == 4, out

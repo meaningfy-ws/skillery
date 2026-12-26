@@ -73,15 +73,19 @@ def test_lane_is_printed_on_one_line(tmp_path):
 
 def test_unknown_id_exits_2(tmp_path):
     done = run(write_registry(tmp_path, ["records recrod"]), "check-records")
-    assert done.returncode == 2 and done.stdout == ""
-    assert "recrod" in done.stderr and len(done.stderr.splitlines()) == 1
+    assert done.returncode == 2
+    assert done.stdout == ""
+    assert "recrod" in done.stderr
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_folder_without_registry_exits_2(tmp_path):
     (tmp_path / "architecture").mkdir()
     done = run(tmp_path / REGISTRY, "check-records")
-    assert done.returncode == 2 and done.stdout == ""
-    assert "artefacts.csv" in done.stderr and len(done.stderr.splitlines()) == 1
+    assert done.returncode == 2
+    assert done.stdout == ""
+    assert "artefacts.csv" in done.stderr
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_no_folder_prints_nothing(tmp_path):

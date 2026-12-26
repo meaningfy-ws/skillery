@@ -102,7 +102,8 @@ def test_paths_with_a_space_are_refused_so_shell_word_splitting_cannot_split_the
     write_manifest([manifest_entry(paths=["my rules/a.yaml"])])
     assert ext.main(["paths", "gate"]) == 2
     captured = capsys.readouterr()
-    assert shlex.split(captured.out) == [] and "paths" in captured.err
+    assert shlex.split(captured.out) == []
+    assert "paths" in captured.err
 
 
 def test_paths_with_shell_metacharacters_are_not_executable_text(work, capsys):
@@ -162,7 +163,8 @@ def test_fetch_happy_path_moves_the_single_top_folder(work):
 def test_fetch_member_escaping_the_folder_is_refused_and_leaves_nothing(work):
     data = tar_bytes([("repo/ok", "file", "x"), ("../../evil.txt", "file", "x")])
     assert ext.fetch([manifest_entry()], lambda url: data) == 1
-    assert not (work / "evil.txt").exists() and not (work.parent / "evil.txt").exists()
+    assert not (work / "evil.txt").exists()
+    assert not (work.parent / "evil.txt").exists()
     assert not (work / ".quality/external/src").exists()
     assert [p.name for p in (work / ".quality/external").iterdir()] == []
 
@@ -307,7 +309,8 @@ def test_paths_for_other_mode_are_not_listed(work, capsys):
     )
     ext.main(["paths", "report-only"])
     out = capsys.readouterr().out
-    assert "external/b/q" in out and "external/a" not in out
+    assert "external/b/q" in out
+    assert "external/a" not in out
 
 
 def test_unknown_mode_is_rejected_by_the_parser(work):
@@ -504,7 +507,8 @@ def test_cross_check_one_entry_with_two_bad_refs_names_both(tmp_path):
     problems = tq.problems_for(
         tmp_path, {"AP-A": "Semgrep `mfy-a`", "AP-B": "Ruff `S113`; make `nope`"}
     )
-    assert any("S113" in p for p in problems) and any("nope" in p for p in problems), problems
+    assert any("S113" in p for p in problems), problems
+    assert any("nope" in p for p in problems), problems
 
 
 def test_cross_check_semgrep_dir_with_an_empty_rules_file_raises_cleanly(tmp_path):
@@ -567,7 +571,8 @@ def test_manifest_three_entries_two_duplicates_are_named_once_each():
 
 def test_manifest_two_entries_with_empty_id_name_distinct_entries():
     problems = tq.manifest_problems([manifest_entry(id=""), manifest_entry(id="")])
-    assert any("entry 0" in p for p in problems) and any("entry 1" in p for p in problems), problems
+    assert any("entry 0" in p for p in problems), problems
+    assert any("entry 1" in p for p in problems), problems
 
 
 def test_manifest_a_commit_with_a_trailing_newline_is_refused():
@@ -580,7 +585,8 @@ def test_manifest_a_commit_with_a_trailing_newline_is_refused():
 def test_fixture_with_the_mark_only_in_prose_is_not_accepted(tmp_path):
     tq.write_rule(tmp_path, "r", fixture="x = 'ruleid: mfy-x ok: mfy-x'\n")
     problems = tq.fixture_problems(tmp_path)
-    assert any("ruleid" in p for p in problems) and any("ok" in p for p in problems), problems
+    assert any("ruleid" in p for p in problems), problems
+    assert any("ok" in p for p in problems), problems
 
 
 def test_fixture_marks_with_no_space_after_the_hash_are_accepted(tmp_path):
@@ -703,9 +709,8 @@ def test_quality_py_beside_a_yml_is_not_a_fixture_and_the_yml_is_refused(tmp_pat
     put(tmp_path, "semgrep/rules/mfy-a.yml")
     put(tmp_path, "semgrep/rules/mfy-a.py")
     problems = lint.quality_files(tmp_path)
-    assert any("mfy-a.yml" in m for m in problems) and any("mfy-a.py" in m for m in problems), (
-        problems
-    )
+    assert any("mfy-a.yml" in m for m in problems), problems
+    assert any("mfy-a.py" in m for m in problems), problems
 
 
 def test_quality_py_with_no_rule_beside_it_is_named(tmp_path):
@@ -806,12 +811,14 @@ def sync(tmp_path, text, ver="9.9.9"):
 )
 def test_pin_odd_spacing_is_synced_and_checked(tmp_path, line):
     text, errors = sync(tmp_path, f"A = 1\n{line}\nB = 2\n")
-    assert "v9.9.9" in text and errors == [], (text, errors)
+    assert "v9.9.9" in text, (text, errors)
+    assert errors == [], (text, errors)
 
 
 def test_pin_two_lines_are_both_rewritten(tmp_path):
     text, errors = sync(tmp_path, "QUALITY_VERSION = v1\nX = 1\nQUALITY_VERSION = v2\n")
-    assert text.count("v9.9.9") == 2 and errors == []
+    assert text.count("v9.9.9") == 2
+    assert errors == []
 
 
 def test_pin_check_does_not_accept_a_value_that_merely_ends_with_the_version(tmp_path):
@@ -831,7 +838,8 @@ def test_pin_check_a_commented_pin_line_is_not_a_pin(tmp_path):
 
 def test_pin_check_a_prerelease_version_is_matched_whole(tmp_path):
     text, errors = sync(tmp_path, "QUALITY_VERSION = v1.0.0\n", ver="3.0.0-rc.1")
-    assert text == "QUALITY_VERSION = v3.0.0-rc.1\n" and errors == []
+    assert text == "QUALITY_VERSION = v3.0.0-rc.1\n"
+    assert errors == []
 
 
 def test_pin_sync_is_idempotent(tmp_path):

@@ -242,7 +242,9 @@ def test_a_note_with_an_open_question_is_refused_by_name(world):
     """INV-3: no stage PR merges while its note's `## Open` is not `none`."""
     code, merged, err = _run(world, "local-gates", dict(head="open_note", gate=world["moved"]))
     assert (code, merged) == (1, False)
-    assert err.startswith("not ready to merge:") and "## Open" in err and "Which option?" in err
+    assert err.startswith("not ready to merge:")
+    assert "## Open" in err
+    assert "Which option?" in err
 
 
 def test_a_trailing_space_or_crlf_on_the_open_heading_does_not_hide_the_question(world):
@@ -257,7 +259,8 @@ def test_a_trailing_space_or_crlf_on_the_open_heading_does_not_hide_the_question
         code, merged, err = _run(
             {**world, "tail": head}, "local-gates", dict(head="tail", gate=world["moved"])
         )
-        assert (code, merged) == (1, False) and "Which?" in err
+        assert (code, merged) == (1, False)
+        assert "Which?" in err
 
 
 def test_a_hold_on_the_next_stage_does_not_refuse_the_merge_of_this_one(world):
@@ -420,7 +423,8 @@ def test_a_note_with_a_stale_roadmap_page_is_refused(world, tmp_path):
     sandbox = _roadmap_sandbox(world, tmp_path, "new", "old")
     code, merged, err = _run(sandbox, "local-gates", {})
     assert (code, merged) == (1, False)
-    assert "roadmap page is stale" in err and "make roadmap" in err
+    assert "roadmap page is stale" in err
+    assert "make roadmap" in err
 
 
 def test_a_markdown_page_changed_after_the_gates_is_refused(world, tmp_path):

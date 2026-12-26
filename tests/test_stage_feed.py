@@ -87,36 +87,38 @@ def test_valid_handover_is_told(tmp_path):
     done, _ = run(tmp_path, scenario())
     lines = done.stdout.splitlines()
     assert lines[0] == f"Stage hand-over of {BASE} from PR #540:"
-    assert (
-        "OPEN-TEXT" in done.stdout
-        and "task 2.1" in done.stdout
-        and f"Deliver stage 2 of {BASE}" in done.stdout
-    )
+    assert "OPEN-TEXT" in done.stdout
+    assert "task 2.1" in done.stdout
+    assert f"Deliver stage 2 of {BASE}" in done.stdout
     assert "Held until" not in done.stdout
-    assert "STAGE-ONE-DONE-TEXT" not in done.stdout and "no stage may start" not in done.stdout
-    assert done.stderr == "" and len(lines) <= 61 and lines[-1] == CENSUS
+    assert "STAGE-ONE-DONE-TEXT" not in done.stdout
+    assert "no stage may start" not in done.stdout
+    assert done.stderr == ""
+    assert len(lines) <= 61
+    assert lines[-1] == CENSUS
 
 
 def test_a_hold_on_the_next_stage_is_told(tmp_path):
     """#971: the session learns that the next stage waits."""
     held = NOTE.replace("## Next\n", "## Held until\n- other archived\n\n## Next\n")
     done, _ = run(tmp_path, scenario(note=held))
-    assert (
-        "## Held until\n- other archived" in done.stdout and "No stage may start" not in done.stdout
-    )
+    assert "## Held until\n- other archived" in done.stdout
+    assert "No stage may start" not in done.stdout
 
 
 def test_invalid_handover_says_no_stage_may_start(tmp_path):
     """Scenario: merged stage PR with an invalid hand-over: the sections and that no stage may start."""
     done, _ = run(tmp_path, scenario(last_commit_files=["skills/x/SKILL.md"]))
     assert "OPEN-TEXT" in done.stdout
-    assert "head commit changes" in done.stdout and "No stage may start" in done.stdout
+    assert "head commit changes" in done.stdout
+    assert "No stage may start" in done.stdout
 
 
 def test_missing_handover_says_so(tmp_path):
     """Scenario: merged stage PR with no hand-over: it is missing and no stage may start."""
     done, _ = run(tmp_path, scenario(note=None))
-    assert "missing hand-over note" in done.stdout and "No stage may start" in done.stdout
+    assert "missing hand-over note" in done.stdout
+    assert "No stage may start" in done.stdout
 
 
 def test_long_note_is_capped_at_sixty_lines(tmp_path):
@@ -124,7 +126,9 @@ def test_long_note_is_capped_at_sixty_lines(tmp_path):
     long_note = NOTE.replace("OPEN-TEXT", "\n".join(f"line {i}" for i in range(200)))
     done, _ = run(tmp_path, scenario(note=long_note, last_commit_files=["x"]))
     lines = done.stdout.splitlines()
-    assert len(lines) == 61 and lines[-2].startswith("No stage may start") and lines[-1] == CENSUS
+    assert len(lines) == 61
+    assert lines[-2].startswith("No stage may start")
+    assert lines[-1] == CENSUS
 
 
 def test_plan_pr_prints_only_the_census_line(tmp_path):
@@ -152,8 +156,11 @@ def test_census_error_is_one_stderr_line_and_stdout_as_before(tmp_path):
     """A census that fails (exit 2) adds one stderr line and nothing on stdout."""
     stub = stub_census(tmp_path, "print('partial'); print('boom', file=sys.stderr); sys.exit(2)")
     done, _ = run(tmp_path, scenario(), census=stub)
-    assert "OPEN-TEXT" in done.stdout and CENSUS not in done.stdout and "partial" not in done.stdout
-    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+    assert "OPEN-TEXT" in done.stdout
+    assert CENSUS not in done.stdout
+    assert "partial" not in done.stdout
+    assert done.stderr.startswith("stage-feed: ")
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_census_timeout_is_one_stderr_line(tmp_path):
@@ -163,14 +170,17 @@ def test_census_timeout_is_one_stderr_line(tmp_path):
         tmp_path, scenario(plan=True), census=stub, extra_env={"STAGE_FEED_CENSUS_TIMEOUT": "1"}
     )
     assert done.stdout == ""
-    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+    assert done.stderr.startswith("stage-feed: ")
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_missing_census_script_is_one_stderr_line(tmp_path):
     """The census lives in another plugin bundle; when it is not there, the feed goes on without it."""
     done, _ = run(tmp_path, scenario(), census=tmp_path / "absent.py")
-    assert "OPEN-TEXT" in done.stdout and "branches:" not in done.stdout
-    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+    assert "OPEN-TEXT" in done.stdout
+    assert "branches:" not in done.stdout
+    assert done.stderr.startswith("stage-feed: ")
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_other_event_adds_nothing(tmp_path):
@@ -201,20 +211,24 @@ def test_github_unreachable_prints_one_stderr_line(tmp_path):
     """Scenario: while the code host cannot be reached: nothing on stdout, one stderr line, exit 0."""
     done, _ = run(tmp_path, {"fail": True})
     assert done.stdout == ""
-    assert done.stderr.startswith("stage-feed: ") and len(done.stderr.splitlines()) == 1
+    assert done.stderr.startswith("stage-feed: ")
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_bad_stdin_adds_nothing_and_exits_zero(tmp_path):
     """Bad stdin is no reason to fail a prompt (INV-5)."""
     done, fake = run(tmp_path, scenario(), stdin="not json")
-    assert done.stdout == "" and done.stderr.startswith("stage-feed: ") and fake.calls() == []
+    assert done.stdout == ""
+    assert done.stderr.startswith("stage-feed: ")
+    assert fake.calls() == []
 
 
 def test_only_a_link_after_the_marker_names_the_pull_request(tmp_path):
     """#599: a `Link:` quoted before the event is no part of it."""
     quoted = f"See Link: https://github.com/{SLUG}/pull/11\n"
     done, fake = run(tmp_path, scenario(), prompt=quoted + event())
-    assert "from PR #540:" in done.stdout and not [c for c in fake.calls() if "11" in c]
+    assert "from PR #540:" in done.stdout
+    assert not [c for c in fake.calls() if "11" in c]
 
 
 def test_a_link_only_before_the_marker_adds_nothing(tmp_path):
@@ -239,11 +253,9 @@ def test_a_pull_request_with_two_changes_is_one_stderr_line(tmp_path):
     scn = scenario()
     scn["files"].append({"filename": "openspec/changes/other/tasks.md", "status": "modified"})
     done, _ = run(tmp_path, scn)
-    assert (
-        done.stdout == ""
-        and "2 change folders" in done.stderr
-        and len(done.stderr.splitlines()) == 1
-    )
+    assert done.stdout == ""
+    assert "2 change folders" in done.stderr
+    assert len(done.stderr.splitlines()) == 1
 
 
 def test_a_file_list_of_several_pages_is_read_whole(tmp_path):
@@ -251,7 +263,8 @@ def test_a_file_list_of_several_pages_is_read_whole(tmp_path):
     scn = {**scenario(), "pages": True}
     scn["files"].insert(0, {"filename": "skills/x/SKILL.md", "status": "modified"})
     done, _ = run(tmp_path, scn)
-    assert "OPEN-TEXT" in done.stdout and done.stderr == ""
+    assert "OPEN-TEXT" in done.stdout
+    assert done.stderr == ""
 
 
 def test_a_very_long_line_is_cut_and_the_problems_stay(tmp_path):
@@ -259,7 +272,8 @@ def test_a_very_long_line_is_cut_and_the_problems_stay(tmp_path):
     note = NOTE.replace("OPEN-TEXT", "x" * 50_000)
     done, _ = run(tmp_path, scenario(note=note, last_commit_files=["a.py"]))
     assert len(done.stdout) < 9_000
-    assert "head commit changes" in done.stdout and "No stage may start" in done.stdout
+    assert "head commit changes" in done.stdout
+    assert "No stage may start" in done.stdout
 
 
 def test_a_cut_is_said_and_a_whole_note_has_no_such_line(tmp_path):
@@ -268,13 +282,15 @@ def test_a_cut_is_said_and_a_whole_note_has_no_such_line(tmp_path):
     long_note = NOTE.replace("Start on sonnet.", "x" * 9_000)
     cut, _ = run(tmp_path / "long", scenario(note=long_note))
     whole, _ = run(tmp_path, scenario())
-    assert "(cut: read the note for the rest)" in cut.stdout and "(cut" not in whole.stdout
+    assert "(cut: read the note for the rest)" in cut.stdout
+    assert "(cut" not in whole.stdout
 
 
 def test_many_long_problems_stay_within_the_bound(tmp_path):
     blockers = "\n".join(f"stage {i} is not merged " + "x" * 900 for i in range(40))
     done, _ = run(tmp_path, scenario(note=NOTE.replace("OPEN-TEXT", blockers)))
-    assert len(done.stdout) < 9_000 and done.stdout.count("Problem: ") == 40
+    assert len(done.stdout) < 9_000
+    assert done.stdout.count("Problem: ") == 40
 
 
 def test_a_very_long_problem_line_is_cut(tmp_path):
@@ -282,7 +298,8 @@ def test_a_very_long_problem_line_is_cut(tmp_path):
     note = NOTE.replace("OPEN-TEXT", "stage 1 is not merged " + "x" * 50_000)
     done, _ = run(tmp_path, scenario(note=note))
     assert len(done.stdout) < 9_000
-    assert "Problem: Open holds a line" in done.stdout and "No stage may start" in done.stdout
+    assert "Problem: Open holds a line" in done.stdout
+    assert "No stage may start" in done.stdout
 
 
 def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
@@ -299,4 +316,5 @@ def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
         env=env,
         timeout=60,
     )
-    assert done.returncode == 0 and done.stderr.decode().startswith("stage-feed: "), done.stderr
+    assert done.returncode == 0, done.stderr
+    assert done.stderr.decode().startswith("stage-feed: "), done.stderr

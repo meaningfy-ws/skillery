@@ -76,7 +76,8 @@ def test_the_openspec_register_and_install_commands_name_the_pinned_version():
     pages = (_page(f"meaningfy-{b}") for b in ("building", "devops", "navigator"))
     for path in ("dependencies.yaml", *pages):
         found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`+\n]", _text(path))
-        assert found and set(found) == {f"@{pin}"}, path
+        assert found, path
+        assert set(found) == {f"@{pin}"}, path
 
 
 def _page(bundle: str) -> str:
@@ -121,5 +122,6 @@ def test_the_architecture_install_says_decision_records_need_the_building_bundle
 def test_every_glossary_entry_links_its_source_and_the_readme_links_the_glossary():
     glossary = f"{skill_inventory.PAGES_DIR}/bundles/glossary.adoc"
     rows = [x for x in re.split(r"\n\n+", _text(glossary)) if x.startswith("| *")]
-    assert rows and all(re.search(r"(?:link:|xref:|https?://)\S*\[", x) for x in rows)
+    assert rows
+    assert all(re.search(r"(?:link:|xref:|https?://)\S*\[", x) for x in rows)
     assert f"]({glossary})" in _text("README.md")

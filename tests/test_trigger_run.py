@@ -19,9 +19,12 @@ def test_scratch_env_pins_the_environment_keys():
         "CLAUDE_CODE_SYNC_PLUGINS",
         "ENABLE_CLAUDEAI_MCP_SERVERS",
     }
-    assert env["HOME"] == "/tmp/h" and env["CLAUDE_CONFIG_DIR"] == "/tmp/h/.claude"
-    assert env["XDG_CONFIG_HOME"] == "/tmp/h/xdg" and env["TERM"] == "dumb"
-    assert env["CLAUDE_CODE_SYNC_PLUGINS"] == "0" and env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
+    assert env["HOME"] == "/tmp/h"
+    assert env["CLAUDE_CONFIG_DIR"] == "/tmp/h/.claude"
+    assert env["XDG_CONFIG_HOME"] == "/tmp/h/xdg"
+    assert env["TERM"] == "dumb"
+    assert env["CLAUDE_CODE_SYNC_PLUGINS"] == "0"
+    assert env["ENABLE_CLAUDEAI_MCP_SERVERS"] == "false"
 
 
 def _stream(*tool_uses, cost=0.07):
@@ -49,9 +52,10 @@ def test_fires_on_the_bundled_skill_name_after_another_skill():
         ),
         "sales-conversations",
     )
-    assert (
-        res["fired"] and res["first_tool"] == "Skill" and res["cost"] == 0.07 and res["turns"] == 2
-    )
+    assert res["fired"]
+    assert res["first_tool"] == "Skill"
+    assert res["cost"] == 0.07
+    assert res["turns"] == 2
 
 
 def test_does_not_fire_on_another_skill_or_a_prefix_match():
@@ -62,9 +66,12 @@ def test_does_not_fire_on_another_skill_or_a_prefix_match():
         ),
         "sales-conversations",
     )
-    assert not res["fired"] and res["first_tool"] == "Bash" and not res["error"]
+    assert not res["fired"]
+    assert res["first_tool"] == "Bash"
+    assert not res["error"]
 
 
 def test_a_run_with_no_result_event_is_an_error_not_a_miss():
     res = parse(_stream(("Bash", {"command": "ls"})).rsplit("\n", 1)[0], "sales-conversations")
-    assert res["error"] and not res["fired"]
+    assert res["error"]
+    assert not res["fired"]

@@ -282,7 +282,8 @@ def test_out_is_a_folder_inside_the_repository(tmp_path, out):
     done = run(repo, tmp_path / out)
 
     assert done.returncode == 1, done.stderr
-    assert (repo / spec("a")).is_file() and not list((tmp_path / "outside").iterdir())
+    assert (repo / spec("a")).is_file()
+    assert not list((tmp_path / "outside").iterdir())
 
 
 # ---- the templates state what the site cannot render (D-9) ---------------------

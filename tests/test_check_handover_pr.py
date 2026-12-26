@@ -63,7 +63,8 @@ def test_valid_stage_pr_is_clean_and_reads_only(tmp_path):
     done, fake = run(tmp_path, stage())
     assert (done.returncode, done.stdout) == (0, "")
     calls = fake.calls()
-    assert calls and all(c[0] in ("pr", "api") for c in calls)
+    assert calls
+    assert all(c[0] in ("pr", "api") for c in calls)
     forbidden = {"-X", "--method", "-f", "-F", "--field", "--raw-field", "--input"}
     assert not [c for c in calls if forbidden & set(c)]
     assert not [c for c in calls if c[0] == "pr" and c[1] != "view"]
@@ -99,7 +100,8 @@ def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
     done, _ = run(tmp_path, stage(last_commit_files=files))
     assert done.returncode == 1
     assert "head commit changes" in done.stdout
-    assert "and the roadmap page" in done.stdout and "roadmap pages" not in done.stdout
+    assert "and the roadmap page" in done.stdout
+    assert "roadmap pages" not in done.stdout
 
 
 def test_delivery_decision_in_the_log_holds_at_head(tmp_path):
@@ -130,7 +132,8 @@ def test_note_rules_are_the_folder_rules(tmp_path):
     (folder / "design.md").write_text(DESIGN)
     (folder / "handover.md").write_text(bad)
     expected = script.check_handover(folder)
-    assert expected and "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
+    assert expected
+    assert "D-7 is in neither design.md nor evidence/decisions-log.md" in expected
     done, _ = run(tmp_path, stage(note=bad))
     assert done.returncode == 1
     assert done.stdout.splitlines() == expected

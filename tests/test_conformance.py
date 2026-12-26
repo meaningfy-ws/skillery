@@ -23,7 +23,8 @@ def test_limits_rows_are_well_formed() -> None:
         assert id_ in ids, row
         assert file in ("mypy.ini", ".coveragerc", ".importlinter", "Makefile"), row
         assert (section == "-") == (file == "Makefile"), row
-        assert key and floor, row
+        assert key, row
+        assert floor, row
 
 
 def test_profile_row_enforced_everywhere() -> None:
@@ -316,7 +317,9 @@ def test_output_sorted_and_silent_when_clean(tmp_path) -> None:
         make_root(tmp_path / "d", checks=names, mypy="[mypy]\nstrict = False\n", run="x")
     )
     lines = done.stdout.splitlines()
-    assert done.returncode == 1 and len(lines) == 4 and lines == sorted(lines), lines
+    assert done.returncode == 1, lines
+    assert len(lines) == 4, lines
+    assert lines == sorted(lines), lines
 
 
 def test_unlogged_lowering_fails(tmp_path) -> None:
@@ -566,7 +569,8 @@ def test_an_unknown_flag_exits_2_with_the_usage(tmp_path) -> None:  # 814
     root, manifest = make_setup(tmp_path)
     done = run_setup(manifest, root, "--fam")
     assert (done.returncode, done.stdout) == (2, "")
-    assert "--fam" in done.stderr and "[--fan] [--rubric]" in done.stderr
+    assert "--fam" in done.stderr
+    assert "[--fan] [--rubric]" in done.stderr
 
 
 def test_a_crash_of_the_profile_check_is_not_a_finding(tmp_path) -> None:  # 814
@@ -639,7 +643,8 @@ def test_path_escape_exits_2(tmp_path, name) -> None:
     _edit_manifest(manifest, cases[name])
     done = run_setup(manifest, root)
     _exits_2_in_one_line(done)
-    assert done.stdout == "" and "outside" in done.stderr, done.stderr
+    assert done.stdout == "", done.stderr
+    assert "outside" in done.stderr, done.stderr
 
 
 def test_package_name_escape_exits_2(tmp_path) -> None:
@@ -687,11 +692,9 @@ def test_long_or_unicode_repo_pin_is_a_finding(tmp_path) -> None:
         (tmp_path / "x").mkdir(exist_ok=True)
         root, manifest = make_setup(tmp_path / "x", quality=pin)
         done = run_setup(manifest, root)
-        assert (
-            done.returncode == 1
-            and "QUALITY_VERSION" in done.stdout
-            and "is not a version" in done.stdout
-        )
+        assert done.returncode == 1
+        assert "QUALITY_VERSION" in done.stdout
+        assert "is not a version" in done.stdout
         assert "Traceback" not in done.stderr
         import shutil
 
@@ -704,7 +707,8 @@ def test_broken_profile_script_under_rubric_exits_2(tmp_path) -> None:
     done = run_setup(manifest, root, "--rubric")
     assert done.returncode == 2
     last = done.stderr.strip().splitlines()[-1]
-    assert "rubric" in last and "Traceback" not in last
+    assert "rubric" in last
+    assert "Traceback" not in last
 
 
 def test_unreadable_script_is_a_finding(tmp_path) -> None:
@@ -794,7 +798,8 @@ def test_bad_manifest_exits_2(tmp_path) -> None:
     root, manifest = make_setup(tmp_path)
     manifest.write_text("{not json", encoding="utf-8")
     done = run_setup(manifest, root)
-    assert done.returncode == 2 and done.stdout == ""
+    assert done.returncode == 2
+    assert done.stdout == ""
     assert "manifest" in done.stderr
     manifest.write_text('{"version": "1"}', encoding="utf-8")
     assert run_setup(manifest, root).returncode == 2
@@ -812,7 +817,8 @@ def test_profile_lines_repeated_once(tmp_path) -> None:
     _drop_target(root, "check-architecture")
     own = run_check(root).stdout
     done = run_setup(manifest, root)
-    assert own and done.returncode == 1
+    assert own
+    assert done.returncode == 1
     assert done.stdout == own
 
 
@@ -860,7 +866,8 @@ def test_fan_never_changes_exit(tmp_path) -> None:
     (root / ".importlinter").unlink()
     plain, fan = run_setup(manifest, root), run_setup(manifest, root, "--fan")
     assert plain.returncode == fan.returncode == 1
-    assert fan.stdout.startswith(plain.stdout) and "fan: pkg/a: in 0, out 2" in fan.stdout
+    assert fan.stdout.startswith(plain.stdout)
+    assert "fan: pkg/a: in 0, out 2" in fan.stdout
 
 
 def test_fan_without_subpackages(tmp_path) -> None:
@@ -870,10 +877,8 @@ def test_fan_without_subpackages(tmp_path) -> None:
     assert (done.returncode, done.stdout) == (0, "fan: no subpackages\n")
     (root / "Makefile").write_text("CHECKS =\ncheck-all:\n\t$(CHECKS)\n", encoding="utf-8")
     nameless = run_setup(manifest, root, "--fan")
-    assert (
-        nameless.stdout.splitlines()[-1].startswith("fan: ")
-        and "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
-    )
+    assert nameless.stdout.splitlines()[-1].startswith("fan: ")
+    assert "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
 
 
 RUBRIC = ASSETS / "setup-rubric.tsv"
@@ -886,11 +891,13 @@ PROFILE_RUBRIC = {
 
 def test_rubric_has_sixteen_known_rows() -> None:
     rows = _rows(RUBRIC)
-    assert len(rows) == 16 and all(len(r) == 3 and all(r) for r in rows), rows
+    assert len(rows) == 16, rows
+    assert all(len(r) == 3 and all(r) for r in rows), rows
     assert len({r[0] for r in rows}) == 16
     registry = {r[0] for r in _rows(ASSETS / "tiers.tsv")}
     profile = {r[0]: r[1].removeprefix("profile:") for r in rows if r[1].startswith("profile:")}
-    assert profile == PROFILE_RUBRIC and set(profile.values()) <= registry
+    assert profile == PROFILE_RUBRIC
+    assert set(profile.values()) <= registry
     assert [r[1] for r in rows].count("person") == 13
 
 

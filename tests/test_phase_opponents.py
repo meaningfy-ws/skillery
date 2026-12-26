@@ -137,7 +137,9 @@ def test_planted_proponent_opposes_itself(tmp_path):
     f = tmp_path / "w.workflow.json"
     f.write_text(json.dumps(_wf({"id": "bump", "proponent": "lead", "opponent": {"role": "lead"}})))
     hits = check_not_proponent(f.name, _load(f))
-    assert hits and "bump" in hits[0] and "lead" in hits[0]
+    assert hits
+    assert "bump" in hits[0]
+    assert "lead" in hits[0]
 
 
 def test_planted_opponent_that_can_write(tmp_path):
@@ -146,7 +148,9 @@ def test_planted_opponent_that_can_write(tmp_path):
         json.dumps(_wf({"id": "bump", "proponent": "lead", "opponent": {"role": "builder"}}))
     )
     hits = check_read_only(f.name, _load(f), ROLES)
-    assert hits and "builder" in hits[0] and "bump" in hits[0]
+    assert hits
+    assert "builder" in hits[0]
+    assert "bump" in hits[0]
 
 
 def test_planted_opponent_without_tools(tmp_path):
@@ -158,7 +162,8 @@ def test_planted_opponent_without_tools(tmp_path):
         )
     )
     hits = check_read_only(f.name, _load(f), roles)
-    assert hits and "reviewer-merged" in hits[0]
+    assert hits
+    assert "reviewer-merged" in hits[0]
 
 
 def test_planted_human_opponent_passes(tmp_path):
@@ -171,7 +176,8 @@ def test_planted_placeholder():
     hits = check_no_placeholder(
         "w", _wf({"id": "bump", "opponent": {"none_yet": "phase-opponents"}})
     )
-    assert hits and "bump" in hits[0]
+    assert hits
+    assert "bump" in hits[0]
     assert check_no_placeholder("w", _wf({"id": "bump", "opponent": {"role": READER}})) == []
 
 
@@ -184,17 +190,20 @@ _LINE = "The adversarial read (`adversarial-reader`, as x) runs once, at the exi
 
 def test_planted_read_no_line():
     hits = check_read_placed("w", _READ_DATA, "nothing here\n")
-    assert hits and "0" in hits[0]
+    assert hits
+    assert "0" in hits[0]
 
 
 def test_planted_read_two_lines():
     hits = check_read_placed("w", _READ_DATA, f"{_LINE}\n{_LINE}\n")
-    assert hits and "2" in hits[0]
+    assert hits
+    assert "2" in hits[0]
 
 
 def test_planted_read_line_at_wrong_phase():
     hits = check_read_placed("w", _READ_DATA, _LINE.replace("`write`", "`verify`") + "\n")
-    assert hits and "verify" in hits[0]
+    assert hits
+    assert "verify" in hits[0]
 
 
 def test_planted_read_sound_and_not_required():

@@ -159,7 +159,9 @@ class TestNeomodelSynthetic:
         gen = neomodel_gen_module.NeomodelGenerator(str(SYNTHETIC_SCHEMA))
         out = gen.serialize()
         loan_block = out.split("class Loan(StructuredNode):")[1].split("\n\n\nclass ")[0]
-        assert "Book" in loan_block and "DVD" in loan_block  # restriction named in a comment
+        # restriction named in a comment
+        assert "Book" in loan_block
+        assert "DVD" in loan_block
 
     def test_value_object_without_identifier_is_still_a_node(self, neomodel_gen_module):
         gen = neomodel_gen_module.NeomodelGenerator(str(SYNTHETIC_SCHEMA))

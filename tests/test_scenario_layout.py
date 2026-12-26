@@ -46,7 +46,9 @@ def make(tmp_path, scenario=None, limits=None, drop=()):
 
 def test_a_good_folder_loads_with_the_default_timeout(tmp_path):
     s = load_scenario(make(tmp_path))
-    assert s.id == "s1" and s.timeout_s == 1800 and s.limits["max_sessions"] == 1
+    assert s.id == "s1"
+    assert s.timeout_s == 1800
+    assert s.limits["max_sessions"] == 1
 
 
 @pytest.mark.parametrize("name", ["input", "expected.md", "limits.yaml", "scenario.yaml", "score"])

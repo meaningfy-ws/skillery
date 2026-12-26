@@ -215,7 +215,8 @@ def test_a_line_missing_from_the_home_fails_naming_the_home():
 
 def test_a_missing_home_fails():
     errors = ownership_errors({}, HOME, GUARDED_LINES)
-    assert len(errors) == len(GUARDED_LINES) and all(HOME in e for e in errors)
+    assert len(errors) == len(GUARDED_LINES)
+    assert all(HOME in e for e in errors)
 
 
 AGENT = "---\nname: adversarial-reader\ntools: [Read, Grep, Glob]\n---\nBody"

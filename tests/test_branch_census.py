@@ -76,7 +76,8 @@ def test_duplicate_worktree_folder_beside_the_canonical_one():
 
 def test_prefix_forbidden_branch():
     out = lines(state(["claude/foo", "feat/bar"]))
-    assert "PREFIX claude/foo forbidden prefix" in out and "PREFIX feat/bar forbidden prefix" in out
+    assert "PREFIX claude/foo forbidden prefix" in out
+    assert "PREFIX feat/bar forbidden prefix" in out
 
 
 def test_bases_and_allowed_prefixes_are_not_prefix_findings():
@@ -460,7 +461,8 @@ def test_stale_claim_dead_holder_over_a_dirty_tree():
     s, w = _claimed_state(dirty=True)
     got = _classify(s, {w.path: _claim()}, alive=lambda pid: False)
     assert got[0] == f"DIRTY {w.path} uncommitted changes"  # STALE-CLAIM follows DIRTY
-    assert len(got) == 2 and got[1].startswith(f"STALE-CLAIM {w.path} build ")
+    assert len(got) == 2
+    assert got[1].startswith(f"STALE-CLAIM {w.path} build ")
 
 
 def test_no_stale_claim_over_a_clean_tree():
@@ -512,7 +514,8 @@ def test_claimed_lines_only_with_the_claims_flag_and_never_counted(tmp_path):
     assert not any(ln.startswith("CLAIMED") for ln in plain.stdout.splitlines())
     shown = _census(work, env, "--claims")
     claimed = [ln for ln in shown.stdout.splitlines() if ln.startswith("CLAIMED")]
-    assert len(claimed) == 1 and claimed[0].startswith(f"CLAIMED {work.as_posix()} build 3")
+    assert len(claimed) == 1
+    assert claimed[0].startswith(f"CLAIMED {work.as_posix()} build 3")
     assert "branches: clean" in shown.stdout.splitlines()  # claims are information, not findings
     summary = _census(work, env, "--summary", "--claims")
     assert _no_stale(summary) == ["branches: clean"]

@@ -453,7 +453,8 @@ def test_unparsable_message(tmp_path):
 def test_help_shows_contract_example():
     """DEC-10: --help carries the contract example, the Raises: form and the exemption comment."""
     result = run(Path.cwd(), "--help")
-    assert result.returncode == 0 and result.stderr == ""
+    assert result.returncode == 0
+    assert result.stderr == ""
     for part in (
         "class OrderRepositoryContract:",
         "def repository(self)",
@@ -638,6 +639,7 @@ def test_quiet_iff_clean(tmp_path):
         build(root, files)
         result = run(root)
         if result.returncode == 2:
-            assert result.stdout == "" and result.stderr, name
+            assert result.stdout == "", name
+            assert result.stderr, name
         else:
             assert (result.returncode == 0) == (result.stdout == ""), name

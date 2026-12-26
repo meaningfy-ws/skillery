@@ -84,7 +84,8 @@ def test_reference_states_the_form():
     ):
         assert part in reference, part
     skill = skill_text("architecture/SKILL.md")
-    assert "use-case-template-white.md" in skill and "use-case-template-blue.md" in skill
+    assert "use-case-template-white.md" in skill
+    assert "use-case-template-blue.md" in skill
     for text in (reference, skill):
         assert ".adoc`" not in text.replace("index.adoc", "")
         assert "[#uc-" not in text
@@ -99,7 +100,9 @@ def test_bdd_tags_scenario_ids():
     check = " ".join(
         skill[skill.index("## Quality checks") : skill.index("## Scenario sign-off")].split()
     )
-    assert "scenario id" in check and "tag" in check and "@UC-W1.E2a" in check
+    assert "scenario id" in check
+    assert "tag" in check
+    assert "@UC-W1.E2a" in check
     assert "start of the scenario's name" in check  # D-6's fallback
 
 
@@ -148,7 +151,8 @@ def test_homes_name_the_use_cases():
         assert part in " ".join(use_cases), part
     (statements,) = [row for row in rows if row[1] == "`openspec/specs/`"]
     assert statements[2] == "`spec-stewardship`"
-    assert "SHALL" in statements[0] and "no row names as a use case" in statements[0]
+    assert "SHALL" in statements[0]
+    assert "no row names as a use case" in statements[0]
     assert [row for row in rows if "use cases" in row[0]] == [use_cases]
     for word in (
         "openspec/architecture",
@@ -198,7 +202,8 @@ def test_inv2_checker_finds_breaks(tmp_path):
     for case, (name, rows) in breaks.items():
         found = row_problems(inv2_tree(tmp_path / case, rows) / "architecture")
         assert len(found) == 1, (case, found)
-        assert found[0][0] == ROW_FILE and name in found[0][1], (case, found)
+        assert found[0][0] == ROW_FILE, (case, found)
+        assert name in found[0][1], (case, found)
 
 
 FORM_VALID = """\
@@ -294,7 +299,8 @@ def test_templates_hold_the_form():
     assert form_violations(text) == []
 
     both = white_with_blue()
-    assert "### Requirement: UC-B1.1 " in both and "UC-B1.1.MS" in both
+    assert "### Requirement: UC-B1.1 " in both
+    assert "UC-B1.1.MS" in both
     assert "**Supporting actors:**" in both
     assert "**Refines:**" not in both
     assert "restates nothing" in both

@@ -83,7 +83,8 @@ def test_create_writes_started_then_final_line(tmp_path):
         )
     lines = _lines(path)
     assert [l.get("kind", "final") for l in lines] == ["started", "final"]
-    assert lines[0]["cap"] == 2.0 and lines[0]["run_id"] == "r1"
+    assert lines[0]["cap"] == 2.0
+    assert lines[0]["run_id"] == "r1"
 
 
 def test_file_opens_append_only_and_existing_lines_survive(tmp_path):
@@ -125,7 +126,8 @@ TORN = '{"approval": "A-1", "cost_usd": 0.5, "kind": "fi'
 def test_a_torn_last_line_is_skipped_and_its_run_is_charged_its_cap(tmp_path):
     path = tmp_path / "e.jsonl"
     path.write_text(STARTED + TORN)
-    assert record.spent(path, "A-1") == 2.0 and record.runs_used(path, "A-1") == 1
+    assert record.spent(path, "A-1") == 2.0
+    assert record.runs_used(path, "A-1") == 1
 
 
 def test_a_record_after_a_torn_line_is_read(tmp_path):
@@ -134,7 +136,8 @@ def test_a_record_after_a_torn_line_is_read(tmp_path):
     with record.open_evidence(path) as f:
         record.append_started(f, run_id="r2", scenario="s", approval="A-1", cap=3.0)
     assert path.read_text().startswith(STARTED + TORN)  # append-only: the torn text stays
-    assert record.spent(path, "A-1") == 5.0 and record.runs_used(path, "A-1") == 2
+    assert record.spent(path, "A-1") == 5.0
+    assert record.runs_used(path, "A-1") == 2
 
 
 def test_a_broken_line_that_no_killed_write_explains_still_fails(tmp_path):
@@ -151,7 +154,8 @@ SPIKE_RECORD = Path(__file__).parent / "fixtures" / "scenarios" / "spike-record.
 def test_spike_record_parses_and_is_charged_as_spent():
     """The spike's real record (task 2.2): three started and three final lines, all `ok`."""
     finals = record.finals(SPIKE_RECORD, "shape-lint-size")
-    assert len(finals) == 3 and {l["status"] for l in finals} == {"ok"}
+    assert len(finals) == 3
+    assert {l["status"] for l in finals} == {"ok"}
     assert all(
         l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals
     )

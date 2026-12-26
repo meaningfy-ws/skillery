@@ -115,7 +115,8 @@ def test_view_delivering_epic_has_done_build_wait(tmp_path):
 def test_the_page_shows_an_unread_gate_log_and_the_diagrams_do_not(tmp_path):
     _change(tmp_path, "a", design=True, tasks="## 1. S\n- [ ] 1.1 x\n", gate="no verdict here\n")
     text = roadmap.render_html(tmp_path, _doc(_epic("a")))
-    assert text.count("gate log unread") == 1 and "<small>planned (gate log unread)" in text
+    assert text.count("gate log unread") == 1
+    assert "<small>planned (gate log unread)" in text
 
 
 def test_view_archived_epic_is_all_done(tmp_path):
@@ -189,7 +190,8 @@ def test_state_is_the_first_paragraph_of_done(tmp_path):
 def test_state_is_cut_at_a_word_with_an_ellipsis(tmp_path):
     _handover(_change(tmp_path, "alpha", tasks=_TASKS), "word " * 200)
     state = _view(tmp_path, _doc(_epic("alpha"))).epics[0].state
-    assert len(state) <= 281 and state.endswith("word…")
+    assert len(state) <= 281
+    assert state.endswith("word…")
 
 
 @pytest.mark.parametrize(
@@ -220,9 +222,8 @@ def test_log_is_the_archive_newest_first(tmp_path):
         ("2026-03-04", "newer"),
         ("2026-01-02", "older"),
     ]
-    assert (
-        log[0].summary == "S" and log[0].href == "../../openspec/changes/archive/2026-03-04-also/"
-    )
+    assert log[0].summary == "S"
+    assert log[0].href == "../../openspec/changes/archive/2026-03-04-also/"
 
 
 def test_log_lists_an_archived_change_the_roadmap_does_not(tmp_path):
@@ -258,7 +259,9 @@ def test_log_and_state_reach_the_page_escaped(tmp_path):
         _view(tmp_path, _doc(_epic("alpha"), _epic("old", summary="<i>y</i>")))
     )
     assert "&lt;b&gt;x&lt;/b&gt; <code>code</code>" in page
-    assert "2026-01-02" in page and "&lt;i&gt;y&lt;/i&gt;" in page and "<i>y</i>" not in page
+    assert "2026-01-02" in page
+    assert "&lt;i&gt;y&lt;/i&gt;" in page
+    assert "<i>y</i>" not in page
 
 
 def test_page_without_archive_has_no_log(tmp_path):
@@ -296,7 +299,8 @@ def test_page_escapes_what_the_yaml_carries(tmp_path):
     doc = _doc(_epic("alpha"), notes=["a <script>x</script> & `code`"])
     doc["initiatives"][0]["epics"][0]["summary"] = '<img src="x">'
     page = _html(tmp_path, doc)
-    assert "<script>x</script>" not in page and "<img" not in page
+    assert "<script>x</script>" not in page
+    assert "<img" not in page
     assert (
         'title="• a &lt;script&gt;x&lt;/script&gt; &amp; code"' in page
     )  # the notes are a tooltip: plain text
@@ -313,7 +317,8 @@ def test_page_escapes_stage_titles_ids_branches_and_appetites(tmp_path):
     doc["initiatives"][0]["title"] = "<u>T</u>"
     page = roadmap_page.render_html(_view(tmp_path, doc))
     assert "&lt;b&gt;bold&lt;/b&gt; &amp; more" in page
-    assert "&lt;i&gt;b&lt;/i&gt;" in page and "&lt;u&gt;T&lt;/u&gt;" in page
+    assert "&lt;i&gt;b&lt;/i&gt;" in page
+    assert "&lt;u&gt;T&lt;/u&gt;" in page
     for raw in ("<b>bold</b>", "<i>b</i>", "<u>T</u>"):
         assert raw not in page
 
@@ -333,8 +338,11 @@ def test_the_only_external_resource_is_the_pinned_mermaid_script_before_the_page
     ]
     assert page.count(tag) == 1
     assert page.index(tag) < page.index("<script>\n")
-    assert "http://" not in page and "https://" not in page.replace(_MERMAID_URL, "")
-    assert "<link" not in page and "@import" not in page and "url(" not in page
+    assert "http://" not in page
+    assert "https://" not in page.replace(_MERMAID_URL, "")
+    assert "<link" not in page
+    assert "@import" not in page
+    assert "url(" not in page
 
 
 def test_the_script_calls_mermaid_only_when_it_loaded_and_sets_the_options():
@@ -398,9 +406,11 @@ def test_a_section_holds_its_epics_and_issues_by_group_in_file_order(tmp_path):
     section = _section(_view(tmp_path, _grouped(tmp_path)), "init")
     by = {g.id: g for g in section.groups}
     assert list(by) == ["critical", "normal", "tickets", "deferred-epics", "deferred-issues"]
-    assert _ids(by["critical"].epics) == ["alpha"] and _ids(by["normal"].epics) == ["beta"]
+    assert _ids(by["critical"].epics) == ["alpha"]
+    assert _ids(by["normal"].epics) == ["beta"]
     assert _ids(by["deferred-epics"].epics) == ["later"]
-    assert _ids(by["tickets"].issues) == ["fix-it"] and by["deferred-issues"].issues == []
+    assert _ids(by["tickets"].issues) == ["fix-it"]
+    assert by["deferred-issues"].issues == []
 
 
 def test_an_initiative_never_shows_another_initiatives_rows(tmp_path):
@@ -452,9 +462,12 @@ def test_page_nests_a_fold_per_group_inside_a_fold_per_initiative(tmp_path):
 def test_page_hides_the_groups_that_are_empty_in_an_initiative(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
     other = page[page.index("<summary>Other") : page.index("<summary>General")]
-    assert "<summary>Normal" in other and "<summary>Deferred issues" in other
-    assert "<summary>Critical" not in other and "<summary>Tickets" not in other
-    assert "No EPICs in this group" not in page and "No issues in this group" not in page
+    assert "<summary>Normal" in other
+    assert "<summary>Deferred issues" in other
+    assert "<summary>Critical" not in other
+    assert "<summary>Tickets" not in other
+    assert "No EPICs in this group" not in page
+    assert "No issues in this group" not in page
 
 
 def test_the_implemented_group_of_an_initiative_is_collapsed(tmp_path):
@@ -470,7 +483,8 @@ def test_issues_render_as_a_list_with_a_link_and_escaped_text(tmp_path):
     doc["issues"][1]["title"] = "<b>x</b>"
     page = roadmap_page.render_html(_view(tmp_path, doc))
     assert '<a href="https://github.com/owner/name/issues/7">#7</a>' in page
-    assert "&lt;b&gt;x&lt;/b&gt;" in page and "<b>x</b>" not in page
+    assert "&lt;b&gt;x&lt;/b&gt;" in page
+    assert "<b>x</b>" not in page
 
 
 def test_initiative_notes_are_a_tooltip_on_its_heading_and_the_branch_sits_before_its_groups(
@@ -519,16 +533,22 @@ def test_the_branch_is_escaped(tmp_path):
 def test_a_narrow_window_keeps_the_summary():
     css = roadmap_page.CSS_PATH.read_text(encoding="utf-8")
     narrow = css[css.index("@media (max-width:700px)") :]
-    assert ".ep p" not in narrow and ".chip small{display:none}" in narrow
+    assert ".ep p" not in narrow
+    assert ".chip small{display:none}" in narrow
 
 
 def test_page_has_the_controls_at_the_top_and_again_at_the_bottom(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
-    assert page.count('class="tall"') == 2 and page.count('class="tnone"') == 2
-    assert page.count("Expand all groups") == 2 and page.count("Collapse all groups") == 2
-    assert 'id="tall"' not in page and 'id="tnone"' not in page  # an id may occur once
+    assert page.count('class="tall"') == 2
+    assert page.count('class="tnone"') == 2
+    assert page.count("Expand all groups") == 2
+    assert page.count("Collapse all groups") == 2
+    # an id may occur once
+    assert 'id="tall"' not in page
+    assert 'id="tnone"' not in page
     assert page.index('class="bar"') < page.index("<summary") < page.rindex('class="bar"')
-    assert "tpast" not in page and "hide-past" not in page
+    assert "tpast" not in page
+    assert "hide-past" not in page
 
 
 def test_page_puts_the_reading_key_above_the_groups(tmp_path):
@@ -552,8 +572,10 @@ def test_group_heading_shows_the_percentage_of_stages_done(tmp_path):
 def test_one_epic_and_one_issue_are_singular_and_many_are_plural(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _grouped(tmp_path)))
     other = page[page.index("<summary>Other") : page.index("<summary>General")]
-    assert "1 EPIC · " in other and "1 EPICs" not in page
-    assert "1 issue<" in other and "1 issues" not in page
+    assert "1 EPIC · " in other
+    assert "1 EPICs" not in page
+    assert "1 issue<" in other
+    assert "1 issues" not in page
     assert "4 EPICs · " in page  # init: alpha, beta, later and the archived old
 
 
@@ -584,7 +606,8 @@ def test_missing_page_is_named_as_missing(tmp_path):
     repo = _repo(tmp_path)
     (repo / roadmap.HTML_PAGE).unlink()
     (error,) = roadmap.drift_errors(repo)
-    assert f"{roadmap.HTML_PAGE} (missing)" in error and "make roadmap" in error
+    assert f"{roadmap.HTML_PAGE} (missing)" in error
+    assert "make roadmap" in error
 
 
 def test_stale_html_page_is_named(tmp_path):
@@ -688,10 +711,8 @@ def test_the_gantt_does_not_mark_deferred_or_waiting_epics_active(tmp_path):
         _epic("base"), _epic("park", group="deferred-epics"), _epic("next", ["base"])
     )
     gantt = epic_gantt(_view(tmp_path, doc))
-    assert (
-        "park · deferred, stage 2 of 2 :t" in gantt
-        and "next · waiting for base, stage 2 of 2 :t" in gantt
-    )
+    assert "park · deferred, stage 2 of 2 :t" in gantt
+    assert "next · waiting for base, stage 2 of 2 :t" in gantt
     assert "base · delivering stage 1 of 1 :active" in gantt
 
 
@@ -707,7 +728,8 @@ def _titled(tmp_path, **top):
 
 def test_title_and_heading_name_the_repository_after_the_slash(tmp_path):
     page = _titled(tmp_path, repository="acme/widget")
-    assert "<title>widget roadmap</title>" in page and "<h1>widget roadmap</h1>" in page
+    assert "<title>widget roadmap</title>" in page
+    assert "<h1>widget roadmap</h1>" in page
 
 
 @pytest.mark.parametrize(
@@ -715,12 +737,14 @@ def test_title_and_heading_name_the_repository_after_the_slash(tmp_path):
 )
 def test_title_without_a_slash_uses_the_whole_value_and_escapes(tmp_path, repository, name):
     page = _titled(tmp_path, repository=repository)
-    assert f"<title>{name} roadmap</title>" in page and f"<h1>{name} roadmap</h1>" in page
+    assert f"<title>{name} roadmap</title>" in page
+    assert f"<h1>{name} roadmap</h1>" in page
 
 
 def test_title_falls_back_to_roadmap_without_a_repository(tmp_path):
     page = _titled(tmp_path)
-    assert "<title>roadmap</title>" in page and "<h1>roadmap</h1>" in page
+    assert "<title>roadmap</title>" in page
+    assert "<h1>roadmap</h1>" in page
     assert "skillery" not in page
 
 
@@ -771,7 +795,8 @@ def test_the_diagrams_are_two_open_folds_between_the_last_section_and_the_log(tm
     assert page.index(last) < page.index("<summary>Dependencies") < page.index("<summary>Gantt")
     assert page.index("<summary>Gantt") < page.index("<summary>Archive log")
     graph, gantt = _diagram_texts(page)
-    assert graph.startswith("flowchart LR\n") and gantt.startswith("gantt\n")
+    assert graph.startswith("flowchart LR\n")
+    assert gantt.startswith("gantt\n")
 
 
 def test_each_diagram_says_above_its_text_what_it_shows(tmp_path):
@@ -788,17 +813,16 @@ def test_the_diagram_text_is_escaped(tmp_path):
     doc["initiatives"][0]["title"] = "</pre><u>T</u> & co"
     page = roadmap_page.render_html(_view(tmp_path, doc))
     graph, gantt = _diagram_texts(page)
-    assert "</pre><u>T</u> & co" in graph and "  section </pre><u>T</u> & co" in gantt
+    assert "</pre><u>T</u> & co" in graph
+    assert "  section </pre><u>T</u> & co" in gantt
     assert "<u>T</u>" not in page
 
 
 def test_page_without_epics_has_no_diagram(tmp_path):
     page = roadmap_page.render_html(_view(tmp_path, _doc(issues=[_issue("loose")])))
-    assert (
-        'class="mermaid"' not in page
-        and "Dependencies" not in page
-        and "<summary>Gantt" not in page
-    )
+    assert 'class="mermaid"' not in page
+    assert "Dependencies" not in page
+    assert "<summary>Gantt" not in page
 
 
 @pytest.mark.parametrize("path", ["create", "update", "replace", "delete", "bulk", "internal"])

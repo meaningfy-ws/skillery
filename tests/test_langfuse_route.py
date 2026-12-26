@@ -82,7 +82,8 @@ def test_post_http_error_exits_with_code_and_body(monkeypatch):
     monkeypatch.setattr(L.urllib.request, "urlopen", boom)
     with pytest.raises(SystemExit) as e:
         L.post("/api/p", {})
-    assert "401" in str(e.value) and "denied" in str(e.value)
+    assert "401" in str(e.value)
+    assert "denied" in str(e.value)
 
 
 def test_trigger_upload_imports_without_keys_and_uses_the_shared_helpers(monkeypatch):
@@ -90,7 +91,8 @@ def test_trigger_upload_imports_without_keys_and_uses_the_shared_helpers(monkeyp
         monkeypatch.delenv(k, raising=False)
     from tools import trigger_upload as T
 
-    assert T.post is L.post and T.attr is L.attr
+    assert T.post is L.post
+    assert T.attr is L.attr
     assert callable(T.main)
 
 

@@ -154,7 +154,8 @@ def test_archived_on_branch_lifts(tmp_path, name, path):
     )
     code, out, _ = run(tmp_path, "develop")
     assert code == 0
-    assert out[0].startswith(f"{path}:1: ") and out[0].endswith(": lifted by D-1")
+    assert out[0].startswith(f"{path}:1: ")
+    assert out[0].endswith(": lifted by D-1")
 
 
 T = "architecture/modules/architecture/examples"
@@ -1168,11 +1169,9 @@ def test_makefile_target_lowered(tmp_path, what):
     commit(tmp_path, "lower", {"Makefile": text})
     code, out, _ = run(tmp_path, "develop")
     assert code == 1
-    assert (
-        len(out) == 1
-        and out[0].startswith("Makefile:")
-        and out[0].endswith(f"gate lowered: {what}: {NO}")
-    )
+    assert len(out) == 1
+    assert out[0].startswith("Makefile:")
+    assert out[0].endswith(f"gate lowered: {what}: {NO}")
 
 
 def test_cov_fail_under_lowered(tmp_path):
@@ -1268,7 +1267,8 @@ def test_override_decision_lifts_its_row(tmp_path):
         {"quality-profile.toml": profile("standard", ("layers", "off", "DEC-4"), ("ruff", "off"))},
     )
     out = run(tmp_path, "develop")
-    assert out[0] == 1 and out[1][0].endswith(f"level lowered: ruff enforced -> off: {NO}")
+    assert out[0] == 1
+    assert out[1][0].endswith(f"level lowered: ruff enforced -> off: {NO}")
     assert out[1][1].endswith("layers enforced -> off: lifted by DEC-4")
 
 

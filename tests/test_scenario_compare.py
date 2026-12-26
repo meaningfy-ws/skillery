@@ -68,7 +68,8 @@ def verdict(records, baseline=BASELINE, *, accept=None, texts=(), limits=LIMITS,
 
 def test_example_2_cost_rise_beyond_the_margin_fails_with_both_figures_and_the_covers_line():
     v = verdict(three(cost=0.98))
-    assert v.code == "FAIL cost" and v.exit_code == 1
+    assert v.code == "FAIL cost"
+    assert v.exit_code == 1
     assert v.line == (
         "FAIL shape-lint-size score 1.00→1.00 cost $0.80→$0.98 (+22 %) limits ok non-ok 0 "
         "covers: lead=claude-opus-5-5, CLI 2.1.347; not other inputs"
@@ -78,14 +79,18 @@ def test_example_2_cost_rise_beyond_the_margin_fails_with_both_figures_and_the_c
 def test_example_2_with_a_decision_naming_the_scenario_passes():
     texts = ["- **DEC-4** The cost of shape-lint-size rises by a fifth: owner approves.\n"]
     v = verdict(three(cost=0.98), accept="skill-types:DEC-4", texts=texts)
-    assert v.code == "PASS" and v.exit_code == 0 and v.accepted == "skill-types:DEC-4"
+    assert v.code == "PASS"
+    assert v.exit_code == 0
+    assert v.accepted == "skill-types:DEC-4"
     assert v.line.startswith("PASS shape-lint-size score 1.00→1.00 cost $0.80→$0.98 (+22 %)")
 
 
 def test_a_decision_that_does_not_name_the_scenario_leaves_the_fail():
     texts = ["- **DEC-4** The cost of another-scenario rises: owner approves.\n"]
     v = verdict(three(cost=0.98), accept="skill-types:DEC-4", texts=texts)
-    assert v.code == "FAIL cost" and v.accepted is None and "DEC-4" in v.line
+    assert v.code == "FAIL cost"
+    assert v.accepted is None
+    assert "DEC-4" in v.line
 
 
 def test_a_decision_number_is_matched_whole_not_as_a_prefix():
@@ -116,8 +121,10 @@ def test_exactly_at_the_margin_passes():
 
 def test_stale_when_an_ok_record_among_the_latest_has_an_older_hash():
     v = verdict([rec(h="OLD"), rec(), rec()])
-    assert v.code == "STALE" and v.exit_code == 1
-    assert v.line.startswith("STALE shape-lint-size") and "rerun" in v.line
+    assert v.code == "STALE"
+    assert v.exit_code == 1
+    assert v.line.startswith("STALE shape-lint-size")
+    assert "rerun" in v.line
 
 
 def test_only_the_latest_runs_ok_records_count():
@@ -131,7 +138,9 @@ def test_stale_comes_before_insufficient():
 
 def test_insufficient_when_fewer_ok_records_than_the_policy_runs():
     v = verdict([rec(), rec()])
-    assert v.code == "INSUFFICIENT" and v.exit_code == 1 and "2 of 3" in v.line
+    assert v.code == "INSUFFICIENT"
+    assert v.exit_code == 1
+    assert "2 of 3" in v.line
 
 
 def test_insufficient_comes_before_no_baseline():
@@ -145,7 +154,8 @@ def test_non_ok_records_are_counted_and_never_scored():
         *three(),
     ]
     v = verdict(records)
-    assert v.code == "PASS" and "non-ok 2" in v.line
+    assert v.code == "PASS"
+    assert "non-ok 2" in v.line
     assert verdict([rec(status="error"), rec(), rec()]).code == "INSUFFICIENT"
 
 
@@ -155,14 +165,17 @@ def test_non_ok_records_of_an_older_hash_are_not_counted():
 
 def test_no_baseline_exits_zero_and_still_says_what_it_covers():
     v = verdict(three(), baseline=None)
-    assert v.code == "NO-BASELINE" and v.exit_code == 0
+    assert v.code == "NO-BASELINE"
+    assert v.exit_code == 0
     assert v.line.endswith("covers: lead=claude-opus-5-5, CLI 2.1.347; not other inputs")
 
 
 def test_incomparable_when_the_models_or_the_cli_differ():
     other = {"lead": "claude-sonnet-5-5"}
     v = verdict(three(models=other))
-    assert v.code == "INCOMPARABLE" and v.exit_code == 1 and "new baseline" in v.line
+    assert v.code == "INCOMPARABLE"
+    assert v.exit_code == 1
+    assert "new baseline" in v.line
     assert verdict(three(cli="2.2.0 (Claude Code)")).code == "INCOMPARABLE"
     assert verdict([rec(), rec(), rec(cli="2.2.0 (Claude Code)")]).code == "INCOMPARABLE"
 
@@ -174,7 +187,8 @@ def test_incomparable_comes_before_the_score_check():
 def test_score_uses_the_median_and_the_policy_tolerance():
     assert verdict([rec(score=0.0), rec(score=1.0), rec(score=1.0)]).code == "PASS"  # median 1.0
     v = verdict([rec(score=0.5), rec(score=0.5), rec(score=1.0)])
-    assert v.code == "FAIL score" and "1.00→0.50" in v.line
+    assert v.code == "FAIL score"
+    assert "1.00→0.50" in v.line
     tolerant = C.Policy(margin=0.15, runs=3, score_tolerance=0.1, max_reruns=2)
     ok = C.compare("shape-lint-size", three(score=0.95), BASELINE, tolerant, "H1", LIMITS)
     assert ok.code == "PASS"
@@ -199,7 +213,8 @@ def test_a_better_score_never_fails():
 )
 def test_a_broken_structural_limit_fails_and_names_it(field, value, name):
     v = verdict([rec(**{field: value}), rec(), rec()])  # one run is enough: the limit is structural
-    assert v.code == f"FAIL limit {name}" and v.exit_code == 1
+    assert v.code == f"FAIL limit {name}"
+    assert v.exit_code == 1
     assert f"limits FAIL {name}" in v.line
 
 
@@ -228,7 +243,8 @@ def test_every_verdict_line_names_models_and_cli():
         verdict(three(), baseline=None),
         verdict([rec(h="OLD")]),
     ):
-        assert "covers: " in v.line and "CLI 2.1.347; not other inputs" in v.line
+        assert "covers: " in v.line
+        assert "CLI 2.1.347; not other inputs" in v.line
 
 
 def test_the_verdict_carries_the_records_it_scored_for_accept():

@@ -93,7 +93,8 @@ def test_pointer_carries_routing_sentence():
 def test_wrapped_copy_with_curly_apostrophe_matches():
     sentence = rules.routing_sentence()
     copy = "\n  ".join(textwrap.wrap(sentence.replace("'", "’"), 100))
-    assert "\n" in copy and "’" in copy
+    assert "\n" in copy
+    assert "’" in copy
     assert rules._normalise_sentence(sentence) in rules._normalise_sentence(copy)
 
 

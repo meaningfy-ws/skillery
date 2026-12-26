@@ -178,7 +178,8 @@ def test_unresolvable_conflict():
     out = run(
         "load", "--activity", "testing", "--context", "client=public", "--context", "channel=tender"
     ).stdout
-    assert _lines(out, "R-0031 ") and _lines(out, "R-0032 ")
+    assert _lines(out, "R-0031 ")
+    assert _lines(out, "R-0032 ")
     assert "CONFLICT R-0031 vs R-0032 on pricing: ask the owner" in out
 
 
@@ -193,7 +194,8 @@ def test_exception_chain_of_three():
         "channel=tender",
     ).stdout
     assert _lines(out, "R-0003 [default] spelling=british")
-    assert not _lines(out, "R-0001 ") and not _lines(out, "R-0002 ")
+    assert not _lines(out, "R-0001 ")
+    assert not _lines(out, "R-0002 ")
 
 
 def test_beats_cycle_prints_no_winner():
@@ -220,13 +222,16 @@ def test_load_shape():
 def test_load_brief_prints_the_rules_without_the_playbook():
     full = run("load", "--activity", "writing")
     brief = run("load", "--brief", "--activity", "writing")
-    assert full.returncode == 0 and brief.returncode == 0
-    assert "PLAYBOOK" in full.stdout and "PLAYBOOK" not in brief.stdout
+    assert full.returncode == 0
+    assert brief.returncode == 0
+    assert "PLAYBOOK" in full.stdout
+    assert "PLAYBOOK" not in brief.stdout
     assert brief.stdout.rstrip().endswith("-- end --")
     rule_lines = lambda out: [
         ln for ln in out.splitlines() if ln.startswith(("R-", "P-", "CHECK", "CONFLICT"))
     ]
-    assert rule_lines(brief.stdout) and rule_lines(brief.stdout) == rule_lines(full.stdout)
+    assert rule_lines(brief.stdout)
+    assert rule_lines(brief.stdout) == rule_lines(full.stdout)
 
 
 # ---------------------------------------------------------------- check
@@ -512,7 +517,8 @@ def test_retire_keeps_the_note(vault):
         "the owner stopped using it",
     )
     again = run("retire", "R-0012", "--reason", "again", "--today", "2026-11-01", vault=vault)
-    assert again.returncode == 0 and "already" in again.stdout
+    assert again.returncode == 0
+    assert "already" in again.stdout
     assert _meta(_note(vault, "R-0012"))["retired"] == TODAY
 
 
@@ -528,7 +534,8 @@ def test_supersede_drops_the_old_rule(vault):
     assert r.returncode == 0, r.stdout + r.stderr
     assert _meta(_note(vault, "R-0051"))["supersedes"] == "R-0012"
     old = _meta(_note(vault, "R-0012"))
-    assert old["status"] == "dropped" and "R-0051" in old["retired_reason"]
+    assert old["status"] == "dropped"
+    assert "R-0051" in old["retired_reason"]
 
 
 def test_approve_moves_the_candidate(vault):
@@ -538,7 +545,8 @@ def test_approve_moves_the_candidate(vault):
     meta = _meta(_note(vault, "R-0050"))
     assert (meta["status"], meta["approved"]) == ("active", TODAY)
     again = run("approve", "R-0050", "--today", TODAY, vault=vault)
-    assert again.returncode == 0 and "already approved" in again.stdout
+    assert again.returncode == 0
+    assert "already approved" in again.stdout
 
 
 def test_approve_refuses_a_name_collision(vault):
@@ -554,7 +562,8 @@ def test_cite_and_override_write_nothing(vault):
     before = {p: p.read_bytes() for p in vault.rglob("*.md")}
     assert run("cite", "R-0001", "R-0010", vault=vault).returncode == 0
     r = run("override", "R-0012", "--reason", "US client", vault=vault)
-    assert r.returncode == 0 and "R-0012" in r.stdout
+    assert r.returncode == 0
+    assert "R-0012" in r.stdout
     assert {p: p.read_bytes() for p in vault.rglob("*.md")} == before
 
 
@@ -589,8 +598,10 @@ def test_stats_counts():
 def test_a_rule_overridden_twice():
     out = _stats().stdout
     flag = next(x for x in out.splitlines() if x.startswith("FLAG R-0012 overridden"))
-    assert "US client prefers a surname" in flag and "internal memo" in flag
-    assert "revise" in flag and "retire" in flag
+    assert "US client prefers a surname" in flag
+    assert "internal memo" in flag
+    assert "revise" in flag
+    assert "retire" in flag
 
 
 def test_stats_flags_age():
@@ -625,7 +636,8 @@ def test_stats_warns_when_the_format_changed(tmp_path):
         encoding="utf-8",
     )
     out = _stats(path=noise).stdout
-    assert "WARNING" in out and "format" in out
+    assert "WARNING" in out
+    assert "format" in out
     assert "never-loaded" not in out
 
 
@@ -808,7 +820,8 @@ def test_stats_reads_the_v2_api_page_by_cursor():
         srv.shutdown()
     assert r.returncode == 0, r.stderr
     assert [p for p, _ in seen] == ["/api/public/v2/observations"] * 2
-    assert "io" in seen[0][1]["fields"].split(",") and seen[1][1]["cursor"] == "c2"
+    assert "io" in seen[0][1]["fields"].split(",")
+    assert seen[1][1]["cursor"] == "c2"
     assert r.stdout == _stats().stdout
 
 
@@ -839,7 +852,8 @@ SKILLS = ("rulebook", "rule-learner", "rule-steward")
 def test_the_three_skills_share_one_bundle():
     bundles = yaml.safe_load((ROOT / "bundles.yaml").read_text(encoding="utf-8"))["bundles"]
     homes = {b["name"] for b in bundles for s in SKILLS if s in b.get("skills", [])}
-    assert len(homes) == 1 and all(any(s in b.get("skills", []) for b in bundles) for s in SKILLS)
+    assert len(homes) == 1
+    assert all(any(s in b.get("skills", []) for b in bundles) for s in SKILLS)
 
 
 # ---------------------------------------------------------------- rules in every session (step 1)
@@ -884,25 +898,30 @@ def test_t3_the_allow_rule_names_meaningfy_core_and_the_old_one_is_gone():
 
 def test_rulebook_text_covers_any_session():
     skill = _text("skills/rulebook/SKILL.md")
-    assert "say once" in skill and "MEANINGFY_VAULT" in skill and "never as `cd`" in skill
+    assert "say once" in skill
+    assert "MEANINGFY_VAULT" in skill
+    assert "never as `cd`" in skill
     scope = _text("skills/rulebook/references/rule-model.md").split("## Scope")[1].split("\n## ")[0]
     assert all(a in scope for a in ("coding", "code-review", "planning"))
 
 
 def test_learner_text_covers_any_session():
     skill = _text("skills/rule-learner/SKILL.md")
-    assert "wraps up" in skill and "final summary" in skill
+    assert "wraps up" in skill
+    assert "final summary" in skill
 
 
 @pytest.mark.parametrize("skill", ["rulebook", "rule-learner"])
 def test_descriptions_cover_any_session_and_stay_short(skill):
     d = _description(skill)
-    assert "any session" in d and len(d) < 700
+    assert "any session" in d
+    assert len(d) < 700
 
 
 def test_user_docs_name_the_move():
     rules = _text("docs/modules/ROOT/pages/bundles/meaningfy-core/rules.adoc")
-    assert "\n== Where your rules work" in rules and "\n== Quick Start" in rules
+    assert "\n== Where your rules work" in rules
+    assert "\n== Quick Start" in rules
     assert "vault-assistant" not in rules.split("All three skills are")[1].split("\n")[0]
     assert '"env"' in _text("docs/modules/ROOT/pages/environment/setup.adoc")
     rows = {
@@ -978,14 +997,16 @@ def test_approving_a_deferred_supersede_retires_the_old_rule(vault):
     r = run("approve", "R-0051", "--today", TODAY, vault=vault)
     assert r.returncode == 0, r.stdout + r.stderr
     old = _meta(_note(vault, "R-0026"))
-    assert old["status"] == "dropped" and "R-0051" in old["retired_reason"]
+    assert old["status"] == "dropped"
+    assert "R-0051" in old["retired_reason"]
 
 
 def test_no_usage_data_raises_no_usage_flags(tmp_path):
     empty = tmp_path / "empty.json"
     empty.write_text('{"data": [], "meta": {"page": 1, "totalPages": 0}}', encoding="utf-8")
     out = _stats(path=empty).stdout
-    assert "WARNING" in out and "no usage data" in out
+    assert "WARNING" in out
+    assert "no usage data" in out
     assert "never-loaded" not in out
     assert _lines(out, "FLAG R-0012 stale"), "age flags do not depend on usage"
 
@@ -1049,7 +1070,8 @@ def test_add_retries_when_the_id_is_taken_under_another_title(vault, monkeypatch
 
 def test_stats_missing_file_is_an_environment_error(tmp_path):
     r = _stats(path=tmp_path / "nope.json")
-    assert r.returncode == 3 and "nope.json" in r.stderr
+    assert r.returncode == 3
+    assert "nope.json" in r.stderr
 
 
 def test_update_of_do_renames_the_file(vault):
@@ -1089,7 +1111,8 @@ def test_dry_run_writes_nothing_and_prints_warnings(vault):
         vault=vault,
     )
     assert r.returncode == 0, r.stderr
-    assert "WARNING conflict" in r.stdout and "dry run" in r.stdout
+    assert "WARNING conflict" in r.stdout
+    assert "dry run" in r.stdout
     assert sorted((vault / RULES).iterdir()) == before
 
 
@@ -1163,7 +1186,8 @@ def repo(tmp_path):
 def test_t5_load_is_the_same_inside_and_outside_a_repository(tmp_path):
     inside = run("load", "--activity", "writing", cwd=ROOT)
     outside = run("load", "--activity", "writing", cwd=tmp_path)
-    assert inside.stdout == outside.stdout and inside.returncode == outside.returncode == 0
+    assert inside.stdout == outside.stdout
+    assert inside.returncode == outside.returncode == 0
 
 
 def test_t6_a_project_convention_goes_to_the_repository(tmp_path, vault):
@@ -1172,7 +1196,8 @@ def test_t6_a_project_convention_goes_to_the_repository(tmp_path, vault):
     r = run(*ADD_REPO, vault=vault, cwd=repo)
     assert r.returncode == 0, r.stderr
     note = repo / "docs/rules/P-0001 never force push.md"
-    assert _meta(note)["private"] == "false" and _meta(note)["id"] == "P-0001"
+    assert _meta(note)["private"] == "false"
+    assert _meta(note)["id"] == "P-0001"
     assert "wrote docs/rules/P-0001 never force push.md" in r.stdout
     assert "wrote AGENTS.md (pointer to docs/rules/)" in r.stdout
     assert POINTER in (repo / "AGENTS.md").read_text(encoding="utf-8")
@@ -1202,7 +1227,8 @@ def test_t9_a_dry_run_creates_no_store(tmp_path, vault):
     before = _tree(repo)
     r = run(*ADD_REPO, "--dry-run", vault=vault, cwd=repo)
     assert r.returncode == 0, r.stderr
-    assert _tree(repo) == before and not (repo / "docs").exists()
+    assert _tree(repo) == before
+    assert not (repo / "docs").exists()
 
 
 def test_t10_a_personal_preference_goes_to_the_vault(repo, vault):
@@ -1222,13 +1248,15 @@ def test_t10_a_personal_preference_goes_to_the_vault(repo, vault):
         vault=vault,
         cwd=repo,
     )
-    assert r.returncode == 0 and _tree(repo) == before
+    assert r.returncode == 0
+    assert _tree(repo) == before
 
 
 def test_t11_the_stores_disagree(repo, vault):
     out = run("load", "--activity", "writing", vault=vault, cwd=repo).stdout
     assert "CONFLICT R-0001 vs P-0002 on spelling: ask the owner" in out
-    assert _lines(out, "R-0001 ") and _lines(out, "P-0002 ")
+    assert _lines(out, "R-0001 ")
+    assert _lines(out, "P-0002 ")
 
 
 def test_t12_repository_rules_load_without_the_vault(repo):
@@ -1245,7 +1273,8 @@ def test_t12_repository_rules_load_without_the_vault(repo):
 
 def test_t13_no_store_at_all_is_an_environment_error(tmp_path):
     r = run("load", "--activity", "coding", vault=None, cwd=tmp_path, env=_home(tmp_path))
-    assert r.returncode == 3 and "vault not found" in r.stderr
+    assert r.returncode == 3
+    assert "vault not found" in r.stderr
 
 
 def test_t14_the_home_folder_and_the_vault_are_not_repositories(tmp_path, repo, vault):
@@ -1268,15 +1297,18 @@ def test_t15_lint_reports_each_store_by_its_own_rules(repo, vault):
 
 def test_t16_the_steward_lint_sees_no_repository_rule(repo, vault):
     r = run("lint", "--store", "vault", vault=vault, cwd=repo)
-    assert "P-" not in r.stdout and "R-0099" not in r.stdout
+    assert "P-" not in r.stdout
+    assert "R-0099" not in r.stdout
     assert r.stdout == run("lint", vault=vault, cwd=ROOT).stdout
 
 
 def test_t17_writer_refusals(repo, vault, tmp_path):
     r = run("add", "--candidate", "--store", "repo", "--do", "x", vault=vault, cwd=repo)
-    assert r.returncode == 2 and "the repository store takes no candidates" in r.stderr
+    assert r.returncode == 2
+    assert "the repository store takes no candidates" in r.stderr
     r = run("approve", "P-0001", vault=vault, cwd=repo)
-    assert r.returncode == 4 and "repository rules have no candidates" in r.stderr
+    assert r.returncode == 4
+    assert "repository rules have no candidates" in r.stderr
     r = run("retire", "P-0001", "--reason", "x", vault=vault, cwd=tmp_path)
     assert r.returncode == 3
 
@@ -1292,12 +1324,15 @@ def test_t18_stats_counts_vault_rules_only(repo, vault):
         cwd=repo,
     )
     assert r.returncode == 0, r.stderr
-    assert not re.search(r"^P-\d{4}", r.stdout, re.M) and "FLAG P-" not in r.stdout
+    assert not re.search(r"^P-\d{4}", r.stdout, re.M)
+    assert "FLAG P-" not in r.stdout
 
 
 def test_t19_a_readme_in_the_rules_folder_is_ignored(repo):
     r = run("lint", "--store", "repo", vault=None, cwd=repo, env=_home(repo.parent))
-    assert r.returncode in (0, 1) and "README" not in r.stdout and "parse" not in r.stdout
+    assert r.returncode in (0, 1)
+    assert "README" not in r.stdout
+    assert "parse" not in r.stdout
 
 
 def test_t20_where_describes_each_case(tmp_path, vault):
@@ -1340,7 +1375,8 @@ def plain_vault(vault):
 )
 def test_a_vault_without_folder_numbers_reads_like_a_numbered_one(plain_vault, args):
     numbered, plain = run(*args), run(*args, vault=plain_vault)
-    assert numbered.returncode != 3 and "R-0" in run("search", "the").stdout
+    assert numbered.returncode != 3
+    assert "R-0" in run("search", "the").stdout
     assert (plain.returncode, plain.stdout) == (numbered.returncode, numbered.stdout)
 
 
@@ -1378,7 +1414,8 @@ def test_a_repository_with_a_how_to_folder_is_not_a_vault(repo, vault):
         cwd=repo,
         env=home,
     )
-    assert r.returncode == 3 and not list((repo / "How to").iterdir())
+    assert r.returncode == 3
+    assert not list((repo / "How to").iterdir())
 
 
 def test_a_vault_without_folder_numbers_is_written_in_its_own_folders(plain_vault):
@@ -1404,12 +1441,14 @@ def test_a_vault_without_folder_numbers_is_written_in_its_own_folders(plain_vaul
     taken = {p.name[:6] for p in plain_vault.rglob("R-*.md")}
     r = run(*add, "--candidate", "--do", "number the plain note", vault=plain_vault)
     staged = re.search(r"wrote Inbox/proposed/(R-\d{4}) ", r.stdout)
-    assert staged and staged.group(1) not in taken, r.stdout + r.stderr
+    assert staged, r.stdout + r.stderr
+    assert staged.group(1) not in taken, r.stdout + r.stderr
     r = run("approve", staged.group(1), "--today", TODAY, vault=plain_vault)
     assert f"wrote How to/Rules/{staged.group(1)} " in r.stdout, r.stderr
     assert run("reported", vault=plain_vault).returncode == 0
     assert (plain_vault / "How to/Rules/.steward-last").is_file()
-    assert not (plain_vault / "08 How to").exists() and not (plain_vault / "00 Inbox").exists()
+    assert not (plain_vault / "08 How to").exists()
+    assert not (plain_vault / "00 Inbox").exists()
 
 
 MISSING_POLICY = (
@@ -1426,7 +1465,8 @@ def _sentence():
 def test_the_three_policy_statuses_share_one_label():
     m = _module()
     assert m.POLICY_LABEL == "routing policy:"
-    assert m.POLICY_MISSING == MISSING_POLICY and m.POLICY_MISSING.startswith(m.POLICY_LABEL)
+    assert m.POLICY_MISSING == MISSING_POLICY
+    assert m.POLICY_MISSING.startswith(m.POLICY_LABEL)
     assert m.routing_sentence() == ROUTING.read_text(encoding="utf-8").splitlines()[2]
 
 
@@ -1438,7 +1478,8 @@ def _policy(tmp_path, env, script=SCRIPT):
 
 def test_t2_routing_file_has_the_five_lines():
     lines = ROUTING.read_text(encoding="utf-8").splitlines()
-    assert len(lines) == 5 and lines[0].startswith("Rules: when an activity starts")
+    assert len(lines) == 5
+    assert lines[0].startswith("Rules: when an activity starts")
     assert lines[2].startswith("Preferences and corrections go to the rulebook")
 
 
@@ -1484,8 +1525,10 @@ def test_t2_policy_unknown_when_routing_md_is_missing(tmp_path):
 
 def test_t21_a_cross_store_link_is_cut_in_memory_only(repo):
     rules, active, skipped = _module()._merged_index(VAULT, repo)
-    assert "exception_of" not in rules["P-0003"] and "P-0003" in active
-    assert "R-0099" not in rules and skipped
+    assert "exception_of" not in rules["P-0003"]
+    assert "P-0003" in active
+    assert "R-0099" not in rules
+    assert skipped
     assert "exception_of: R-0001" in (
         repo / "docs/rules/P-0003 follow conventional commits.md"
     ).read_text(encoding="utf-8")
@@ -1510,7 +1553,8 @@ def test_t23_exit_codes_of_an_absent_store(tmp_path, vault):
     repo = _repo(tmp_path, rules=False)
     assert run("retire", "P-0001", "--reason", "x", vault=vault, cwd=repo).returncode == 4
     r = run("lint", "--store", "repo", vault=vault, cwd=repo)
-    assert r.returncode == 0 and r.stdout.strip() == "0 error(s), 0 warning(s)"
+    assert r.returncode == 0
+    assert r.stdout.strip() == "0 error(s), 0 warning(s)"
     assert (
         run("lint", "--store", "repo", vault=vault, cwd=tmp_path, env=_home(tmp_path)).returncode
         == 3
@@ -1530,15 +1574,18 @@ def test_t24_the_pointer_follows_every_real_write_to_a_hand_made_store(repo, vau
     ):
         r = run(*cmd, vault=vault, cwd=repo)
         assert r.returncode == 0, r.stderr
-        assert "AGENTS.md" not in r.stdout and agents() == after_add
+        assert "AGENTS.md" not in r.stdout
+        assert agents() == after_add
     r = run("confirm", "P-0001", "--today", "2026-11-01", vault=vault, cwd=repo)
-    assert "already confirmed today" in r.stdout and agents() == after_add
+    assert "already confirmed today" in r.stdout
+    assert agents() == after_add
 
 
 def test_t24b_a_write_to_a_store_without_the_pointer_adds_it(repo, vault):
     (repo / "AGENTS.md").write_text("# AGENTS.md\n", encoding="utf-8")
     r = run("confirm", "P-0001", "--today", "2026-11-01", vault=vault, cwd=repo)
-    assert r.returncode == 0 and "wrote AGENTS.md (pointer to docs/rules/)" in r.stdout
+    assert r.returncode == 0
+    assert "wrote AGENTS.md (pointer to docs/rules/)" in r.stdout
     assert (repo / "AGENTS.md").read_text(encoding="utf-8") == f"# AGENTS.md\n\n{POINTER}\n"
 
 
@@ -1549,7 +1596,8 @@ def test_a_pointer_that_cannot_be_written_is_a_warning(repo, vault):
     (repo / "AGENTS.md").chmod(0o644)
     if os.access(repo / "AGENTS.md", os.W_OK) and os.geteuid() == 0:
         pytest.skip("root can write read-only files")
-    assert r.returncode == 0 and "WARNING pointer: could not write AGENTS.md" in r.stdout
+    assert r.returncode == 0
+    assert "WARNING pointer: could not write AGENTS.md" in r.stdout
 
 
 def test_read_commands_use_the_union(repo, vault):
@@ -1561,7 +1609,8 @@ def test_read_commands_use_the_union(repo, vault):
     draft = repo / "draft.md"
     draft.write_text("hello\n", encoding="utf-8")
     r = run("check", "--activity", "coding", str(draft), vault=vault, cwd=repo)
-    assert r.returncode == 0 and r.stdout == "OK: 0 check rule(s) passed\n-- end --\n"
+    assert r.returncode == 0
+    assert r.stdout == "OK: 0 check rule(s) passed\n-- end --\n"
 
 
 NOTE = "NOTE personal rules not loaded: vault not found (set MEANINGFY_VAULT)"
@@ -1570,7 +1619,8 @@ NOTE = "NOTE personal rules not loaded: vault not found (set MEANINGFY_VAULT)"
 def test_search_and_check_without_the_vault_print_the_note(repo):
     env = _home(repo.parent)
     out = run("search", "conventional", vault=None, cwd=repo, env=env).stdout
-    assert out.splitlines()[-1] == NOTE and "P-0003" in out
+    assert out.splitlines()[-1] == NOTE
+    assert "P-0003" in out
     draft = repo / "draft.md"
     draft.write_text("hello\n", encoding="utf-8")
     out = run("check", "--activity", "coding", str(draft), vault=None, cwd=repo, env=env).stdout
@@ -1589,7 +1639,8 @@ def test_a_session_in_a_vault_subfolder_is_not_a_repository(tmp_path, vault):
     r = run("where", vault=None, cwd=sub, env=_home(tmp_path))
     assert "repository: none (this is the vault)" in r.stdout
     r = run(*ADD_REPO, vault=None, cwd=sub, env=_home(tmp_path))
-    assert r.returncode == 3 and _tree(vault) == before
+    assert r.returncode == 3
+    assert _tree(vault) == before
 
 
 def test_a_worktree_git_file_marks_the_repository(tmp_path):
@@ -1605,7 +1656,8 @@ def test_a_refused_repository_write_leaves_no_folder(tmp_path, vault):
     before = _tree(repo)
     r = run(*ADD_REPO, "--exception-of", "P-0009", vault=vault, cwd=repo)
     assert r.returncode == 4
-    assert not (repo / "docs").exists() and _tree(repo) == before
+    assert not (repo / "docs").exists()
+    assert _tree(repo) == before
 
 
 def test_a_non_utf8_agents_md_gets_the_pointer_as_bytes(tmp_path, vault):
@@ -1623,7 +1675,8 @@ def test_an_unreadable_agents_md_is_a_warning(tmp_path, vault):
     (repo / "AGENTS.md").unlink()
     (repo / "AGENTS.md").mkdir()
     r = run(*ADD_REPO, vault=vault, cwd=repo)
-    assert r.returncode == 0 and "WARNING pointer: could not write AGENTS.md" in r.stdout
+    assert r.returncode == 0
+    assert "WARNING pointer: could not write AGENTS.md" in r.stdout
     assert (repo / "docs/rules/P-0001 never force push.md").exists()
 
 
@@ -1633,7 +1686,9 @@ def test_a_no_op_update_writes_nothing(repo, vault):
     r = run(
         "update", "P-0001", "--because", "main is protected and reviewed", vault=vault, cwd=repo
     )
-    assert r.returncode == 0 and "wrote" not in r.stdout and _tree(repo) == before
+    assert r.returncode == 0
+    assert "wrote" not in r.stdout
+    assert _tree(repo) == before
 
 
 def test_a_vault_note_with_a_repository_id_is_skipped(vault):
@@ -1652,12 +1707,14 @@ def test_a_vault_note_with_a_repository_id_is_skipped(vault):
 def test_a_repository_id_is_a_valid_command_argument(repo, vault):
     assert run("cite", "P-0001", vault=vault, cwd=repo).returncode == 0
     r = run("cite", "X-1", vault=vault, cwd=repo)
-    assert r.returncode == 2 and "'X-1' is not a rule id R-NNNN or P-NNNN" in r.stderr
+    assert r.returncode == 2
+    assert "'X-1' is not a rule id R-NNNN or P-NNNN" in r.stderr
 
 
 def test_a_cross_store_link_in_a_write_is_refused(repo, vault):
     r = run(*ADD_REPO, "--exception-of", "R-0001", vault=vault, cwd=repo)
-    assert r.returncode == 4 and "dangling" in r.stderr
+    assert r.returncode == 4
+    assert "dangling" in r.stderr
 
 
 # ---------------------------------------------------------------- renumber a duplicate id (issue 388)
@@ -1706,7 +1763,8 @@ def test_renumber_gives_the_named_file_the_next_free_id(repo, vault, spelling):
     )
     assert r.returncode == 0, r.stderr
     new = repo / "docs/rules/P-0005 never skip the review.md"
-    assert not old.exists() and f"wrote docs/rules/{new.name}" in r.stdout
+    assert not old.exists()
+    assert f"wrote docs/rules/{new.name}" in r.stdout
     assert _meta(new) == {**before, "id": "P-0005", "renumbered_from": "P-0001"}
     assert new.read_text(encoding="utf-8").endswith("---\nThe body stays.\n")
     assert not _duplicates(repo, vault)
@@ -1726,13 +1784,16 @@ def test_renumber_by_id_takes_the_note_added_last(repo, vault):
     )  # sorts before the older note by file name
     r = run("renumber", "P-0001", vault=vault, cwd=repo)
     assert r.returncode == 0, r.stderr
-    assert first.exists() and not old.exists()
+    assert first.exists()
+    assert not old.exists()
 
 
 def test_renumber_refuses_a_path_outside_the_store(repo, vault, tmp_path):
     old = _twin(repo)
     r = run("renumber", str(tmp_path / "elsewhere" / old.name), vault=vault, cwd=repo)
-    assert r.returncode == 4 and "no rule" in r.stderr and old.exists()
+    assert r.returncode == 4
+    assert "no rule" in r.stderr
+    assert old.exists()
 
 
 def test_renumber_refused_for_a_link_names_the_way_out(repo, vault):
@@ -1740,8 +1801,10 @@ def test_renumber_refused_for_a_link_names_the_way_out(repo, vault):
     other = _twin(repo, scope=["activity:writing"])
     _twin(repo, "push a typo", "P-0006", exception_of="P-0001")
     r = run("renumber", first.name, vault=vault, cwd=repo)
-    assert r.returncode == 4 and "narrow-exception: P-0006" in r.stderr
-    assert "P-0006 has exception_of P-0001" in r.stderr and "renumber the other rule" in r.stderr
+    assert r.returncode == 4
+    assert "narrow-exception: P-0006" in r.stderr
+    assert "P-0006 has exception_of P-0001" in r.stderr
+    assert "renumber the other rule" in r.stderr
     assert run("renumber", other.name, vault=vault, cwd=repo).returncode == 0
 
 
@@ -1749,7 +1812,8 @@ def test_a_rename_of_a_rule_with_a_shared_id_stays_refused(repo, vault):
     _twin(repo)
     before = _tree(repo)
     r = run("update", "P-0001", "--do", "always ask first", vault=vault, cwd=repo)
-    assert r.returncode == 4 and "duplicate-id" in r.stderr
+    assert r.returncode == 4
+    assert "duplicate-id" in r.stderr
     assert _tree(repo) == before
 
 
@@ -1758,7 +1822,9 @@ def test_renumber_by_id_asks_for_the_file_when_both_were_added_on_one_day(repo, 
     old = _twin(repo, added=_meta(first)["added"])
     before = _tree(repo)
     r = run("renumber", "P-0001", vault=vault, cwd=repo)
-    assert r.returncode == 4 and first.name in r.stderr and old.name in r.stderr
+    assert r.returncode == 4
+    assert first.name in r.stderr
+    assert old.name in r.stderr
     assert _tree(repo) == before
 
 
@@ -1784,7 +1850,8 @@ def test_renumber_refuses_and_writes_nothing(repo, vault, args, code, needle):
     _twin(repo)
     before = _tree(repo)
     r = run("renumber", *args, vault=vault, cwd=repo)
-    assert r.returncode == code and needle in r.stderr, r.stderr
+    assert r.returncode == code, r.stderr
+    assert needle in r.stderr, r.stderr
     assert _tree(repo) == before
 
 
@@ -1792,7 +1859,8 @@ def test_renumber_dry_run_writes_nothing(repo, vault):
     old = _twin(repo)
     before = _tree(repo)
     r = run("renumber", old.name, "--dry-run", vault=vault, cwd=repo)
-    assert r.returncode == 0 and "dry run: nothing written" in r.stdout
+    assert r.returncode == 0
+    assert "dry run: nothing written" in r.stdout
     assert _tree(repo) == before
 
 
@@ -1801,7 +1869,8 @@ def test_renumber_names_the_rules_that_link_to_the_old_id(repo, vault):
     _twin(repo, "skip the review of a typo", "P-0006", exception_of="P-0001")
     r = run("renumber", old.name, vault=vault, cwd=repo)
     assert r.returncode == 0, r.stderr
-    assert "NOTE P-0006 has exception_of P-0001" in r.stdout and "P-0007" in r.stdout
+    assert "NOTE P-0006 has exception_of P-0001" in r.stdout
+    assert "P-0007" in r.stdout
 
 
 def test_renumber_settles_three_rules_with_one_id_one_at_a_time(repo, vault):
@@ -1829,21 +1898,22 @@ def test_rule_model_describes_the_repository_store():
         .split("## Repository store")[1]
         .split("\n## ")[0]
     )
-    assert POINTER in section and "P-NNNN" in section and "private: false" in section
+    assert POINTER in section
+    assert "P-NNNN" in section
+    assert "private: false" in section
 
 
 def test_commands_reference_lists_where_and_the_read_table():
     commands = _text("skills/rulebook/references/commands.md")
-    assert (
-        "| `where` |" in commands
-        and "| Vault | Repository store |" in commands
-        and "--store" in commands
-    )
+    assert "| `where` |" in commands
+    assert "| Vault | Repository store |" in commands
+    assert "--store" in commands
 
 
 def test_approval_card_has_a_store_column():
     card = _text("skills/rule-learner/references/approval-card.md")
-    assert "| Store |" in card and "| # | Mutation | Type | Strength | Scope | Store |" in card
+    assert "| Store |" in card
+    assert "| # | Mutation | Type | Strength | Scope | Store |" in card
     assert all(
         s in card
         for s in ("to vault", "Rows default to this repository", "next commit and pull request")
@@ -1853,12 +1923,11 @@ def test_approval_card_has_a_store_column():
 
 def test_steward_lints_the_vault_only_and_project_setup_only_cites():
     steward = _text("skills/rule-steward/SKILL.md")
-    assert (
-        "lint --store vault" in steward
-        and "Repository rules belong to that repository's team" in steward
-    )
+    assert "lint --store vault" in steward
+    assert "Repository rules belong to that repository's team" in steward
     setup = _text("skills/project-setup/references/agentic-setup.md")
-    assert "rulebook/references/rule-model.md" in setup and POINTER not in setup
+    assert "rulebook/references/rule-model.md" in setup
+    assert POINTER not in setup
 
 
 def test_user_docs_cover_the_repository_store():
@@ -1904,14 +1973,16 @@ def test_brief_keeps_the_no_winner_conflict_line():
 def test_brief_keeps_skipped_and_check_lines():
     """probe of D-14: SKIPPED and CHECK lines are not playbook text."""
     r = run("load", "--brief", "--activity", "writing")
-    assert "SKIPPED R-0046 broken.md" in r.stdout and _lines(r.stdout, "CHECK R-0010")
+    assert "SKIPPED R-0046 broken.md" in r.stdout
+    assert _lines(r.stdout, "CHECK R-0010")
 
 
 def test_brief_never_contains_playbook_for_any_activity():
     """probe of D-14."""
     for act in ("writing", "sales", "testing", "cycles", "loops", "nonexistent"):
         r = run("load", "--brief", "--activity", act)
-        assert r.returncode == 0 and "PLAYBOOK" not in r.stdout
+        assert r.returncode == 0
+        assert "PLAYBOOK" not in r.stdout
         assert r.stdout.rstrip().endswith("-- end --")
 
 
@@ -1933,7 +2004,8 @@ def test_brief_with_context_filters_matches_full_rule_lines():
     ]
     full, brief = run("load", *args), run("load", "--brief", *args)
     assert _lines(brief.stdout, "R-0003 [default] spelling=british")
-    assert not _lines(brief.stdout, "R-0001 ") and not _lines(brief.stdout, "R-0002 ")
+    assert not _lines(brief.stdout, "R-0001 ")
+    assert not _lines(brief.stdout, "R-0002 ")
     assert full.stdout.endswith(brief.stdout)
 
 
@@ -1945,7 +2017,8 @@ def test_brief_without_a_vault_behaves_like_load(tmp_path):
     if full.returncode == 3:
         assert brief.stderr == full.stderr
     else:
-        assert brief.stdout == full.stdout and "PLAYBOOK" not in brief.stdout
+        assert brief.stdout == full.stdout
+        assert "PLAYBOOK" not in brief.stdout
 
 
 def test_brief_with_a_missing_vault_path_exits_3_like_load(tmp_path):
@@ -2022,21 +2095,25 @@ def test_large_playbook_loads_as_an_outline(vault):
     _big_playbook(vault)
     out = run("load", "--activity", "bulk", vault=vault).stdout
     assert "PLAYBOOK Bulk (outline" in out
-    assert "## Step one" in out and "## Step two" in out
+    assert "## Step one" in out
+    assert "## Step two" in out
     assert "MIDDLE-SENTINEL" not in out
-    assert "Playbooks/Bulk.md" in out and "--full-playbook" in out
+    assert "Playbooks/Bulk.md" in out
+    assert "--full-playbook" in out
     assert out.rstrip().endswith("-- end --")
 
 
 def test_full_playbook_flag_prints_the_whole_body(vault):
     _big_playbook(vault)
     out = run("load", "--full-playbook", "--activity", "bulk", vault=vault).stdout
-    assert out.startswith("PLAYBOOK Bulk\n") and "MIDDLE-SENTINEL" in out
+    assert out.startswith("PLAYBOOK Bulk\n")
+    assert "MIDDLE-SENTINEL" in out
 
 
 def test_small_playbook_still_loads_in_full(vault):
     out = run("load", "--activity", "writing", vault=vault).stdout
-    assert out.startswith("PLAYBOOK Writing\n") and "(outline" not in out
+    assert out.startswith("PLAYBOOK Writing\n")
+    assert "(outline" not in out
 
 
 def test_outline_skips_headings_inside_code_fences(vault):
@@ -2046,7 +2123,8 @@ def test_outline_skips_headings_inside_code_fences(vault):
         encoding="utf-8",
     )
     out = run("load", "--activity", "bulk", vault=vault).stdout
-    assert "## Real" in out and "# not a heading" not in out
+    assert "## Real" in out
+    assert "# not a heading" not in out
 
 
 @pytest.mark.parametrize("words, outline", [(600, False), (601, True)])
@@ -2062,7 +2140,8 @@ def test_outline_load_minus_playbook_equals_brief(vault):
     _big_playbook(vault)
     full = run("load", "--activity", "bulk", vault=vault).stdout
     brief = run("load", "--brief", "--activity", "bulk", vault=vault).stdout
-    assert full.endswith(brief) and full.startswith("PLAYBOOK Bulk (outline")
+    assert full.endswith(brief)
+    assert full.startswith("PLAYBOOK Bulk (outline")
 
 
 def test_brief_still_omits_a_large_playbook(vault):

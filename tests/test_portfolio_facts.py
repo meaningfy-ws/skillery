@@ -65,7 +65,8 @@ def test_replay_refuses_an_existing_repo(tmp_path):
     done = subprocess.run(
         [sys.executable, str(tmp_path / "replay.py")], cwd=tmp_path, capture_output=True, text=True
     )
-    assert done.returncode == 1 and done.stderr
+    assert done.returncode == 1
+    assert done.stderr
     assert sorted(p.name for p in tmp_path.iterdir()) == ["history.json", "replay.py", "repo"]
     assert list((tmp_path / "repo").iterdir()) == []
 
@@ -95,7 +96,8 @@ def test_replay_run_from_another_cwd_writes_beside_the_script(tmp_path):
     elsewhere.mkdir()
     history_folder(folder, [COMMIT])
     assert run_replay(folder, elsewhere).returncode == 0
-    assert (folder / "repo/a.txt").is_file() and (folder / "repo.head").is_file()
+    assert (folder / "repo/a.txt").is_file()
+    assert (folder / "repo.head").is_file()
     assert list(elsewhere.iterdir()) == []
 
 
@@ -162,7 +164,8 @@ def test_an_escaping_path_exits_1_and_writes_nothing(tmp_path):
     for name, bad in (("rel", "../escaped.txt"), ("abs", "/tmp/escaped-by-replay.txt")):
         folder = history_folder(tmp_path / name, [COMMIT, {**COMMIT, "files": {bad: "x"}}])
         done = run_replay(folder, folder)
-        assert done.returncode == 1 and done.stderr
+        assert done.returncode == 1
+        assert done.stderr
         assert sorted(p.name for p in folder.iterdir()) == ["history.json", "replay.py"]
 
 
@@ -198,7 +201,9 @@ def fixture_repo(tmp_path_factory):
 
 def test_no_spine_exits_2(tmp_path):
     done = facts("--repo", str(tmp_path))
-    assert done.returncode == 2 and "openspec/changes" in done.stderr and done.stdout == ""
+    assert done.returncode == 2
+    assert "openspec/changes" in done.stderr
+    assert done.stdout == ""
     assert facts("--no-such-flag").returncode == 2
 
 
@@ -208,12 +213,15 @@ def test_two_runs_are_byte_equal(fixture_repo):
             facts("--repo", str(fixture_repo), *extra),
             facts("--repo", str(fixture_repo), *extra),
         )
-        assert one.returncode == 0 and one.stdout == two.stdout and one.stdout
+        assert one.returncode == 0
+        assert one.stdout == two.stdout
+        assert one.stdout
     assert "# Portfolio facts" in facts("--repo", str(fixture_repo)).stdout
     ids = [
         c["id"] for c in json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["changes"]
     ]
-    assert ids == sorted(ids) and "evidence-scope" in ids
+    assert ids == sorted(ids)
+    assert "evidence-scope" in ids
 
 
 def test_runs_are_read_only(fixture_repo):
@@ -278,7 +286,8 @@ def test_the_flags_on_the_fixture_are_the_pinned_set(fixture_repo):
 def test_every_flag_has_evidence(fixture_repo):
     flags = json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["flags"]
     place = re.compile(r"^(\S+:\d+|[0-9a-f]{8} \S+|openspec/changes/\S+)(; \S+:\d+)?$")
-    assert flags and all(place.match(f["evidence"]) for f in flags), [
+    assert flags, [f for f in flags if not place.match(f["evidence"])]
+    assert all(place.match(f["evidence"]) for f in flags), [
         f for f in flags if not place.match(f["evidence"])
     ]
 
@@ -296,10 +305,14 @@ def test_a_copy_without_git_lists_its_skips_and_stays_read_only(
     shutil.copytree(fixture_repo, copy, ignore=shutil.ignore_patterns(".git"))
     before = tree_digest(copy)
     done = facts("--repo", str(copy), env={"PYTHONPATH": str(roadmap_site)})
-    assert done.returncode == 0 and tree_digest(copy) == before
+    assert done.returncode == 0
+    assert tree_digest(copy) == before
     assert [s.split(":")[0] for s in skipped(done)] == ["PF-2", "PF-3", "PF-4", "PF-5"]
-    assert "no git repository" in skipped(done)[1] and str(tmp_path) not in done.stdout
-    assert "PF-1" in done.stdout and "PF-6" in done.stdout  # the checks that need no git still flag
+    assert "no git repository" in skipped(done)[1]
+    assert str(tmp_path) not in done.stdout
+    # the checks that need no git still flag
+    assert "PF-1" in done.stdout
+    assert "PF-6" in done.stdout
 
 
 def test_a_copy_without_a_roadmap_or_a_yaml_reader_lists_its_skips(fixture_repo, tmp_path):
@@ -309,13 +322,15 @@ def test_a_copy_without_a_roadmap_or_a_yaml_reader_lists_its_skips(fixture_repo,
     git(copy, "add", "-A")  # a tracked deletion is a change of the copy, not of the run
     before = tree_digest(copy)
     done = facts("--repo", str(copy))
-    assert done.returncode == 0 and tree_digest(copy) == before
+    assert done.returncode == 0
+    assert tree_digest(copy) == before
     assert "PF-5: no openspec/roadmap.yaml" in skipped(done)
     hidden = tmp_path / "hide"
     (hidden / "yaml").mkdir(parents=True)
     (hidden / "yaml/__init__.py").write_text("raise ImportError('hidden')\n")
     done = facts("--repo", str(fixture_repo), env={"PYTHONPATH": str(hidden)})
-    assert done.returncode == 0 and any(s.startswith("PF-5: no yaml reader") for s in skipped(done))
+    assert done.returncode == 0
+    assert any(s.startswith("PF-5: no yaml reader") for s in skipped(done))
 
 
 def test_a_hidden_roadmap_package_lists_the_position_skip(fixture_repo, tmp_path):
@@ -323,14 +338,15 @@ def test_a_hidden_roadmap_package_lists_the_position_skip(fixture_repo, tmp_path
     (hidden / "skillery_roadmap").mkdir(parents=True)
     (hidden / "skillery_roadmap/__init__.py").write_text("raise ImportError('hidden')\n")
     done = facts("--repo", str(fixture_repo), env={"PYTHONPATH": str(hidden)})
-    assert done.returncode == 0 and any(
-        s.startswith("position: skillery_roadmap") for s in skipped(done)
-    )
+    assert done.returncode == 0
+    assert any(s.startswith("position: skillery_roadmap") for s in skipped(done))
 
 
 def test_a_dangling_symlink_repo_exits_1_without_a_traceback(tmp_path):
     folder = history_folder(tmp_path / "f", [COMMIT])
     (folder / "repo").symlink_to(tmp_path / "nowhere")
     done = run_replay(folder, folder)
-    assert done.returncode == 1 and "Traceback" not in done.stderr and done.stderr
+    assert done.returncode == 1
+    assert "Traceback" not in done.stderr
+    assert done.stderr
     assert not (folder / "repo.head").exists()

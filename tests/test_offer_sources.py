@@ -20,13 +20,15 @@ def flat(path: str) -> str:
 def test_the_protocol_asks_for_one_source_per_block():
     text = flat(PROTOCOL)
     assert "Each block that states a stage, price, duration, term, perk or count" in text
-    assert "each sentence" not in text and "One short source per fact" not in text
+    assert "each sentence" not in text
+    assert "One short source per fact" not in text
 
 
 def test_no_other_text_states_the_unit():
     for path in (PROPOSALS, WRITER, "skills/decision-package/SKILL.md"):
         assert UNIT.findall(flat(path)) == [], path
-    assert "*Citing*" in flat(PROPOSALS) and "*Citing*" in flat(WRITER)
+    assert "*Citing*" in flat(PROPOSALS)
+    assert "*Citing*" in flat(WRITER)
 
 
 def test_a_missing_price_stops_a_proposal_only():
@@ -51,7 +53,8 @@ def test_the_template_and_the_scenario_leave_the_unit_to_the_protocol():
 
 def test_the_price_of_a_bespoke_offer_names_the_owner():
     citing = (REPO / PROTOCOL).read_text(encoding="utf-8").split("## Citing")[1].split("\n## ")[0]
-    assert "bespoke" in citing and "owner" in citing
+    assert "bespoke" in citing
+    assert "owner" in citing
 
 
 def test_a_proposal_states_what_it_read_before_the_draft():

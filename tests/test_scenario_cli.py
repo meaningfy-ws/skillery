@@ -130,37 +130,41 @@ def lines(world):
 def test_ok_run_records_started_then_final_and_cleans_up(world):
     assert scenario_run.main(world.argv, world.deps) == 0
     started, final = lines(world)
-    assert started["kind"] == "started" and started["cap"] == 2.0 and started["approval"] == "A-1"
-    assert (
-        final["kind"] == "final"
-        and final["status"] == "ok"
-        and final["run_id"] == started["run_id"]
-    )
-    assert final["score"] == 1.0 and final["decisions"] == 2 and final["cost_usd"] == 0.5
-    assert (
-        final["bundle_version"] == "9.9.9"
-        and final["cli"] == "9.9"
-        and len(final["covers_hash"]) == 64
-    )
-    assert final["start_tokens"] == 7 and final["models"]["lead"] == "claude-opus-5-5"
+    assert started["kind"] == "started"
+    assert started["cap"] == 2.0
+    assert started["approval"] == "A-1"
+    assert final["kind"] == "final"
+    assert final["status"] == "ok"
+    assert final["run_id"] == started["run_id"]
+    assert final["score"] == 1.0
+    assert final["decisions"] == 2
+    assert final["cost_usd"] == 0.5
+    assert final["bundle_version"] == "9.9.9"
+    assert final["cli"] == "9.9"
+    assert len(final["covers_hash"]) == 64
+    assert final["start_tokens"] == 7
+    assert final["models"]["lead"] == "claude-opus-5-5"
     assert list(world.tmp.iterdir()) == []  # home and login removed
 
 
 def test_refusal_without_a_row_runs_nothing_and_exits_2(world):
     world.approvals.write_text(HEADER)
     assert scenario_run.main(world.argv, world.deps) == 2
-    assert world.state["calls"] == [] and any("REFUSED" in o for o in world.out)
+    assert world.state["calls"] == []
+    assert any("REFUSED" in o for o in world.out)
 
 
 def test_ci_refuses_before_anything_is_written(world):
     world.deps.env = {"CI": "true"}
     assert scenario_run.main(world.argv, world.deps) == 2
-    assert world.state["calls"] == [] and not world.evidence.exists()
+    assert world.state["calls"] == []
+    assert not world.evidence.exists()
 
 
 def test_broken_scenario_folder_is_a_refusal(world):
     (world.scn / "limits.yaml").unlink()
-    assert scenario_run.main(world.argv, world.deps) == 2 and world.state["calls"] == []
+    assert scenario_run.main(world.argv, world.deps) == 2
+    assert world.state["calls"] == []
 
 
 def test_non_ok_session_exits_1_and_records_its_status(world):
@@ -185,7 +189,8 @@ def test_leaked_login_makes_the_run_invalid(world):
 def test_the_final_record_shows_the_scan_took_place_and_how_many_tokens(world):
     assert scenario_run.main(world.argv, world.deps) == 0
     final = lines(world)[-1]
-    assert final["scanned"] is True and final["scanned_tokens"] == 2  # access and refresh token
+    assert final["scanned"] is True
+    assert final["scanned_tokens"] == 2  # access and refresh token
 
 
 @pytest.mark.parametrize(
@@ -205,9 +210,9 @@ def test_no_token_read_fails_closed_as_invalid(world, login):
     world.deps.session = session
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
-    assert (
-        final["status"] == "invalid" and final["scanned"] is False and final["scanned_tokens"] == 0
-    )
+    assert final["status"] == "invalid"
+    assert final["scanned"] is False
+    assert final["scanned_tokens"] == 0
 
 
 def test_unreadable_credentials_file_fails_closed_as_invalid(world):
@@ -218,14 +223,16 @@ def test_unreadable_credentials_file_fails_closed_as_invalid(world):
     world.deps.session = session
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
-    assert final["status"] == "invalid" and final["scanned"] is False
+    assert final["status"] == "invalid"
+    assert final["scanned"] is False
 
 
 def test_a_run_with_no_session_measure_records_scanned_false(world):
     world.state["result"] = SessionResult("infra")
     scenario_run.main(world.argv, world.deps)
     final = lines(world)[-1]
-    assert final["scanned"] is False and final["scanned_tokens"] == 0
+    assert final["scanned"] is False
+    assert final["scanned_tokens"] == 0
 
 
 def test_score_failure_and_digest_failure_are_invalid(world):
@@ -242,7 +249,8 @@ def test_unreported_cost_is_charged_the_cap(world):
     world.state["result"] = SessionResult("infra")
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
-    assert final["status"] == "infra" and final["cost_usd"] == 2.0
+    assert final["status"] == "infra"
+    assert final["cost_usd"] == 2.0
 
 
 def test_auth_failure_stops_the_batch(world):
@@ -264,7 +272,8 @@ def test_an_unusable_login_is_a_refusal_that_uses_up_no_run(world, login):
     if login:
         world.deps.login.write_text(json.dumps(login))
     assert scenario_run.main(world.argv, world.deps) == 2
-    assert world.state["calls"] == [] and lines(world) == []
+    assert world.state["calls"] == []
+    assert lines(world) == []
     assert any(o.startswith("REFUSED") and "log in" in o for o in world.out)
     assert list(world.tmp.iterdir()) == []
 
@@ -286,7 +295,9 @@ def test_a_failed_home_command_is_infra_at_no_cost_and_stops_the_batch(world):
     world.deps.home_run = fail
     assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 1
     started, final = lines(world)
-    assert final["status"] == "infra" and final["cost_usd"] == 0.0 and world.state["calls"] == []
+    assert final["status"] == "infra"
+    assert final["cost_usd"] == 0.0
+    assert world.state["calls"] == []
 
 
 def test_an_error_after_the_paid_session_is_recorded_invalid_with_its_cost(world):
@@ -298,15 +309,20 @@ def test_an_error_after_the_paid_session_is_recorded_invalid_with_its_cost(world
     world.deps.digest = digest
     assert scenario_run.main(world.argv, world.deps) == 1
     final = lines(world)[-1]
-    assert final["status"] == "invalid" and final["cost_usd"] == 0.5
-    assert any("JSONDecodeError" in o for o in world.out) and list(world.tmp.iterdir()) == []
+    assert final["status"] == "invalid"
+    assert final["cost_usd"] == 0.5
+    assert any("JSONDecodeError" in o for o in world.out)
+    assert list(world.tmp.iterdir()) == []
 
 
 def test_an_unreadable_score_output_is_invalid_but_still_measured_and_kept(world, tmp_path):
     (world.scn / "score").write_text("#!/bin/sh\nprintf 'score: 1\\n\\377\\n'\n")
     assert scenario_run.main(world.argv + ["--keep", str(tmp_path / "kept")], world.deps) == 1
     final = lines(world)[-1]
-    assert final["status"] == "invalid" and final["scanned"] and final["models"] and final["kept"]
+    assert final["status"] == "invalid"
+    assert final["scanned"]
+    assert final["models"]
+    assert final["kept"]
 
 
 def test_fewer_than_one_run_and_a_missing_approvals_file_are_refused(world):
@@ -314,7 +330,8 @@ def test_fewer_than_one_run_and_a_missing_approvals_file_are_refused(world):
     world.approvals.unlink()
     assert scenario_run.main(world.argv, world.deps) == 2
     assert "no approvals file" in world.out[-1]
-    assert world.state["calls"] == [] and not world.evidence.exists()
+    assert world.state["calls"] == []
+    assert not world.evidence.exists()
 
 
 def test_a_leaked_refresh_token_makes_the_run_invalid(world):
@@ -410,19 +427,21 @@ def cmp(world):
 def test_compare_without_a_baseline_prints_no_baseline_and_exits_0(cmp):
     cmp.add()
     assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0
-    assert cmp.out[-1].startswith("NO-BASELINE demo") and "non-ok 0" in cmp.out[-1]
+    assert cmp.out[-1].startswith("NO-BASELINE demo")
+    assert "non-ok 0" in cmp.out[-1]
     assert not cmp.baseline.exists()  # compare never writes the baseline
 
 
 def test_accept_then_compare_passes_and_a_cost_rise_fails_with_exit_1(cmp):
     cmp.add()
-    assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 0 and cmp.baseline.exists()
-    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0 and cmp.out[-1].startswith(
-        "PASS demo"
-    )
+    assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 0
+    assert cmp.baseline.exists()
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 0
+    assert cmp.out[-1].startswith("PASS demo")
     cmp.add(cost=0.9)  # +80 %, the latest three
     assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1
-    assert cmp.out[-1].startswith("FAIL demo") and "$0.50→$0.90" in cmp.out[-1]
+    assert cmp.out[-1].startswith("FAIL demo")
+    assert "$0.50→$0.90" in cmp.out[-1]
 
 
 def test_accept_refuses_a_failed_verdict_exits_2_and_keeps_the_baseline(cmp):
@@ -431,7 +450,8 @@ def test_accept_refuses_a_failed_verdict_exits_2_and_keeps_the_baseline(cmp):
     before = cmp.baseline.read_bytes()
     cmp.add(score=0.2)
     assert scenario_run.main(cmp.cmp("accept"), cmp.deps) == 2
-    assert cmp.baseline.read_bytes() == before and "REFUSED" in cmp.out[-1]
+    assert cmp.baseline.read_bytes() == before
+    assert "REFUSED" in cmp.out[-1]
 
 
 def test_a_cost_rise_is_accepted_only_with_a_decision_naming_the_scenario(cmp):
@@ -460,16 +480,17 @@ def test_accept_takes_one_scenario_per_call(cmp):
     cmp.add()
     argv = ["accept", "--change", "chg", "--scenario", str(cmp.scn), "--scenario", str(cmp.scn)]
     assert scenario_run.main(argv, cmp.deps) == 2
-    assert not cmp.baseline.exists() and "one scenario" in cmp.out[-1]
+    assert not cmp.baseline.exists()
+    assert "one scenario" in cmp.out[-1]
 
 
 def test_stale_and_insufficient_are_reported_with_exit_1(cmp):
     cmp.add(2)
-    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith(
-        "INSUFFICIENT"
-    )
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1
+    assert cmp.out[-1].startswith("INSUFFICIENT")
     cmp.add(1, covers_hash="old")
-    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1 and cmp.out[-1].startswith("STALE")
+    assert scenario_run.main(cmp.cmp("compare"), cmp.deps) == 1
+    assert cmp.out[-1].startswith("STALE")
 
 
 def test_compare_and_accept_refuse_bad_input_with_exit_2(cmp):
@@ -514,7 +535,8 @@ def test_keep_copies_the_run_and_records_where(world, tmp_path):
     keep = tmp_path / "kept"
     assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 0
     final = lines(world)[-1]
-    assert final["kept"] == str(keep / final["run_id"]) and (keep / final["run_id"]).is_dir()
+    assert final["kept"] == str(keep / final["run_id"])
+    assert (keep / final["run_id"]).is_dir()
     assert not any(SECRET in p.read_text() for p in keep.rglob("*") if p.is_file())
     assert list(world.tmp.iterdir()) == []
 
@@ -529,7 +551,8 @@ def test_keep_with_a_leaked_login_keeps_nothing(world, tmp_path):
     keep = tmp_path / "kept"
     assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 1
     final = lines(world)[-1]
-    assert final["kept"] is None and not (keep / final["run_id"]).exists()
+    assert final["kept"] is None
+    assert not (keep / final["run_id"]).exists()
 
 
 def test_keep_with_a_leaked_refresh_token_keeps_nothing(world, tmp_path):
@@ -537,13 +560,16 @@ def test_keep_with_a_leaked_refresh_token_keeps_nothing(world, tmp_path):
     keep = tmp_path / "kept"
     assert scenario_run.main(world.argv + ["--keep", str(keep)], world.deps) == 1
     final = lines(world)[-1]
-    assert final["kept"] is None and not (keep / final["run_id"]).exists()
+    assert final["kept"] is None
+    assert not (keep / final["run_id"]).exists()
 
 
 def test_keep_inside_the_repository_is_refused_before_anything_runs(world):
     inside = world.repo / "kept"
     assert scenario_run.main(world.argv + ["--keep", str(inside)], world.deps) == 2
-    assert world.state["calls"] == [] and not world.evidence.exists() and not inside.exists()
+    assert world.state["calls"] == []
+    assert not world.evidence.exists()
+    assert not inside.exists()
     assert any("REFUSED" in o and "repository" in o for o in world.out)
 
 
@@ -551,20 +577,23 @@ def test_a_stopped_run_stops_the_batch(world):
     world.approvals.write_text(HEADER + ROW.replace("5.00", "7.00"))
     world.state["result"] = SessionResult("stopped", 2.0, 1)
     assert scenario_run.main(world.argv + ["--runs", "3"], world.deps) == 1
-    assert len(world.state["calls"]) == 1 and lines(world)[-1]["status"] == "stopped"
+    assert len(world.state["calls"]) == 1
+    assert lines(world)[-1]["status"] == "stopped"
 
 
 def test_help_lists_every_subcommand(capsys):
     with pytest.raises(SystemExit) as exc:
         scenario_run.main(["--help"])
     text = capsys.readouterr().out
-    assert exc.value.code == 0 and all(s in text for s in ("run", "compare", "accept", "affected"))
+    assert exc.value.code == 0
+    assert all(s in text for s in ("run", "compare", "accept", "affected"))
 
 
 def test_help_and_missing_flags(capsys):
     with pytest.raises(SystemExit) as exc:
         scenario_run.main(["run", "--help"])
-    assert exc.value.code == 0 and "--approval" in capsys.readouterr().out
+    assert exc.value.code == 0
+    assert "--approval" in capsys.readouterr().out
     with pytest.raises(SystemExit) as exc:
         scenario_run.main(["run", "--change", "x"])
     assert exc.value.code == 2

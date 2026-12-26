@@ -11,7 +11,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 1. Stage 1: the gate confirmed, the composite assertions split
 
-- [ ] 1.1 Confirm the assumptions and write the baseline · D-1 · DEC-1
+- [x] 1.1 Confirm the assumptions and write the baseline · D-1 · DEC-1
   Files: `EV/baseline.md`
   Steps: 1. Write for A-1 to A-6 "holds" or "fails" with the command and its output; for A-3 delete
   one code from one key in the working tree, run `make check-own-code`, then put the code back. 2. Write
@@ -19,7 +19,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   3. On a failed assumption: stop, log it in `EV/decisions-log.md`, return the PLAN to the planner.
   Reuses: the root `ruff.toml` and `make check-own-code` of `own-code-gate`; no script.
   Keep: no other file changes. Done when: each assumption has a verdict and each key a row.
-- [ ] 1.2 Split the composite assertions with Ruff's fix · D-2 · D-4 · D-5 · DEC-1 · DEC-4
+- [x] 1.2 Split the composite assertions with Ruff's fix · D-2 · D-4 · D-5 · DEC-1 · DEC-4
   Files: the test files with `PT018` (106 at planning), `ruff.toml`
   Steps: 1. Take the counts. 2. Delete `PT018` from the files' keys. 3. Run the command of D-5's
   row `PT018` until it fixes nothing. 4. Restore `PT018` in the key of each file that still has one (1.3
@@ -27,7 +27,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   Reuses: Ruff's own fix for `PT018`; the trial of `inputs/qa.md`.
   Keep: INV-1; no edit by hand; no other rule fixed. Done when: no file's clause count fell, the
   test counts are equal, the files' tests pass and `make check-own-code` is green.
-- [ ] 1.3 Split by hand the composite assertions Ruff left · D-2 · D-4 · D-5 · DEC-1 · DEC-4
+- [x] 1.3 Split by hand the composite assertions Ruff left · D-2 · D-4 · D-5 · DEC-1 · DEC-4
   Files: the test files that still list `PT018` (32 at planning), `ruff.toml`, `CHANGELOG.md`
   Steps: 1. `QA` for `PT018`, by hand as D-5's row `PT018` says. 2. Add one changelog line for the stage.
   Reuses: none.

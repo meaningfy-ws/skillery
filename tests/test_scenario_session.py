@@ -78,9 +78,13 @@ def test_flags_carry_model_tools_turns_and_cap(tmp_path, stub):
     assert flag("--max-turns") == "7"
     assert flag("--allowedTools") == "Skill Read Bash(git *)"
     assert flag("--max-budget-usd") == "1.25"
-    assert "--verbose" in argv and "--strict-mcp-config" in argv
-    assert seen["cwd"] == str(home / "work") and seen["home"] == str(home)
-    assert out.status == "ok" and out.cost == 0.5 and out.turns == 3
+    assert "--verbose" in argv
+    assert "--strict-mcp-config" in argv
+    assert seen["cwd"] == str(home / "work")
+    assert seen["home"] == str(home)
+    assert out.status == "ok"
+    assert out.cost == 0.5
+    assert out.turns == 3
 
 
 def test_error_result_is_error(tmp_path, stub):
@@ -93,7 +97,8 @@ def test_no_result_event_is_infra(tmp_path, stub):
         ["not json", json.dumps({"type": "assistant", "message": {"content": []}})], code=137
     )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert out.status == "infra" and out.cost is None
+    assert out.status == "infra"
+    assert out.cost is None
 
 
 def test_timeout_is_infra(tmp_path, stub):
@@ -112,9 +117,10 @@ def test_budget_stop_is_stopped(tmp_path, stub):
         ]
     )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert (
-        out.status == "stopped" and out.cost == 1.02 and out.turns == 9 and out.auth_failed is False
-    )
+    assert out.status == "stopped"
+    assert out.cost == 1.02
+    assert out.turns == 9
+    assert out.auth_failed is False
 
 
 def test_other_error_subtype_stays_error(tmp_path, stub):
@@ -136,7 +142,8 @@ def test_authentication_error_is_flagged_to_stop_the_batch(tmp_path, stub):
         ]
     )
     out = S.run_session(make_scenario(tmp_path), home, cap=1)
-    assert out.status == "error" and out.auth_failed is True
+    assert out.status == "error"
+    assert out.auth_failed is True
 
 
 def test_plain_error_is_not_an_auth_failure(tmp_path, stub):
@@ -163,5 +170,6 @@ def test_cap_is_the_smaller_of_remaining_ceiling_and_per_run_cap():
 
 def test_the_command_is_an_argument_list_and_the_login_never_enters_it(tmp_path):
     argv = S.build_command(make_scenario(tmp_path), 1.0)
-    assert isinstance(argv, list) and argv[0] == "claude"
+    assert isinstance(argv, list)
+    assert argv[0] == "claude"
     assert not any("credentials" in a.lower() for a in argv)

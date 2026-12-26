@@ -370,7 +370,8 @@ def test_no_readers_list_fails(tmp_path):
     result = run(arch)
     assert result.returncode == 1
     found = lines(result)
-    assert found and {field for _, _, field in found} == {"read_by"}
+    assert found
+    assert {field for _, _, field in found} == {"read_by"}
     rows_with_reader = sum(
         1
         for path in (arch / EXAMPLES).glob("*.csv")
@@ -395,13 +396,15 @@ def test_schema_without_class_is_setup_error(tmp_path):
     schema.write_text(yaml.safe_dump(data, sort_keys=False), encoding="utf-8")
     result = run(FIXTURE, schema=schema)
     assert result.returncode == 2
-    assert result.stdout == "" and len(result.stderr.strip().splitlines()) == 1
+    assert result.stdout == ""
+    assert len(result.stderr.strip().splitlines()) == 1
 
 
 def test_missing_schema_exits_2(tmp_path):
     result = run(FIXTURE, schema=tmp_path / "none.yaml")
     assert result.returncode == 2
-    assert result.stdout == "" and len(result.stderr.strip().splitlines()) == 1
+    assert result.stdout == ""
+    assert len(result.stderr.strip().splitlines()) == 1
 
 
 def test_non_utf8_table_exits_2(tmp_path):

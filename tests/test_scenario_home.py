@@ -79,7 +79,8 @@ def test_sweep_does_not_follow_a_symlink(tmp_path):
 
 def test_make_home_is_outside_the_repository_and_private(tmp_path):
     h = H.make_home(REPO, tmp_path)
-    assert h.parent == tmp_path.resolve() and h.name.startswith("skillery-scenario-")
+    assert h.parent == tmp_path.resolve()
+    assert h.name.startswith("skillery-scenario-")
     assert stat.S_IMODE(h.stat().st_mode) == 0o700
 
 
@@ -173,11 +174,13 @@ def test_install_bundles_uses_argument_lists_and_the_scratch_env(tmp_path):
     rec = Recorder()
     H.install_bundles(h, REPO, ["meaningfy-core", "meaningfy-building"], rec)
     cmds = [c[0] for c in rec.calls]
-    assert cmds[0][:4] == ["claude", "plugin", "marketplace", "add"] and str(REPO) in cmds[0]
+    assert cmds[0][:4] == ["claude", "plugin", "marketplace", "add"]
+    assert str(REPO) in cmds[0]
     assert ["claude", "plugin", "install", "meaningfy-core@meaningfy-skillery"] in cmds
     assert ["claude", "plugin", "install", "meaningfy-building@meaningfy-skillery"] in cmds
     for _, _, env in rec.calls:
-        assert env["HOME"] == str(h) and env["CLAUDE_CONFIG_DIR"] == f"{h}/.claude"
+        assert env["HOME"] == str(h)
+        assert env["CLAUDE_CONFIG_DIR"] == f"{h}/.claude"
 
 
 def test_install_bundles_refuses_a_bundle_name_that_is_not_a_plain_name(tmp_path):
@@ -190,10 +193,12 @@ def test_commit_input_copies_into_work_and_commits(tmp_path):
     h = H.make_home(REPO, tmp_path)
     rec = Recorder()
     work = H.commit_input(h, _input(tmp_path), rec)
-    assert work == h / "work" and (work / "a.txt").read_text() == "hello"
+    assert work == h / "work"
+    assert (work / "a.txt").read_text() == "hello"
     cmds = [c[0] for c in rec.calls]
     assert cmds[0][:2] == ["git", "init"]
-    assert any("commit" in c for c in cmds) and all(c[0] == "git" for c in cmds)
+    assert any("commit" in c for c in cmds)
+    assert all(c[0] == "git" for c in cmds)
     assert all(str(c[1]) == str(work) for c in rec.calls)
 
 
@@ -218,7 +223,8 @@ def test_scratch_home_sets_up_in_order_and_removes_everything(tmp_path):
         tmp_root=tmp,
     ) as h:
         assert (h / ".claude" / ".credentials.json").exists()
-        assert (h / ".claude" / "settings.json").exists() and (h / "work" / "a.txt").exists()
+        assert (h / ".claude" / "settings.json").exists()
+        assert (h / "work" / "a.txt").exists()
         seen = h
     assert not seen.exists()
     assert not list(tmp.glob("skillery-scenario-*"))
@@ -291,7 +297,8 @@ def test_the_secret_never_reaches_a_command_line_or_the_environment(tmp_path):
     ):
         pass
     blob = json.dumps([[c[0], c[2]] for c in rec.calls])
-    assert SECRET not in blob and "FAKE-SECRET" not in blob
+    assert SECRET not in blob
+    assert "FAKE-SECRET" not in blob
 
 
 def _kept_home(tmp_path, plant=None):
@@ -411,4 +418,5 @@ def test_keep_refuses_an_empty_token(tmp_path):
 
 def test_no_shell_is_used():
     src = (REPO / "tools" / "scenarios" / "home.py").read_text()
-    assert "shell=True" not in src and "os.system" not in src
+    assert "shell=True" not in src
+    assert "os.system" not in src

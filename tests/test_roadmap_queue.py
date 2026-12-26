@@ -189,12 +189,14 @@ def test_a_gated_epic_with_a_task_ticked_at_planning_is_ready_not_delivering(tmp
     delivering it held the live cap. Its item is its first open task."""
     tasks = "## Roadmap\n\n- [ ] 2.1 → 2.2\n\n" + _STARTED.replace("- [x] 1.2 b", "- [ ] 1.2 b")
     result = _with_tasks(tmp_path, tasks)
-    assert [i.line() for i in result.items] == ["a 1 1.2 ready"] and result.delivering == []
+    assert [i.line() for i in result.items] == ["a 1 1.2 ready"]
+    assert result.delivering == []
 
 
 def test_a_first_stage_done_at_planning_starts_at_the_next_one(tmp_path):
     result = _with_tasks(tmp_path, _STARTED)
-    assert [i.line() for i in result.items] == ["a 2 2.1 ready"] and result.delivering == []
+    assert [i.line() for i in result.items] == ["a 2 2.1 ready"]
+    assert result.delivering == []
 
 
 @pytest.mark.parametrize(
@@ -225,7 +227,8 @@ def test_a_built_epic_with_an_open_box_is_closed_when_its_next_names_a_close_ste
 ):
     """#765: the last task also names the archive, so it stays open; the note says that the build is done."""
     result = _with_tasks(tmp_path, _LAST_BOX, next_text)
-    assert [i.line() for i in result.items] == ["a close - close"] and result.delivering == ["a"]
+    assert [i.line() for i in result.items] == ["a close - close"]
+    assert result.delivering == ["a"]
 
 
 @pytest.mark.parametrize(
