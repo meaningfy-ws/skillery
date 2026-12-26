@@ -9,6 +9,9 @@ Where coverage sees none of a script's lines, the mutation run takes its place.
 | 1.3 | `product-discovery/assets/template/scripts/prepare_model.py` | D-3's (D-11), `--tests tests/test_prepare_model.py`, before the cleaning | 488 | 273 | 51 | 159 (`ty`) | 5 | 1,733 s |
 | 1.4 | `formal-reasoning/scripts/check_env.py` | D-3's (D-11), `--tests tests/test_formal_reasoning.py`, before the cleaning, `--python` a copy of the environment with `clingo` 5.8.3 | 110 | 38 | 58 | 14 (`ty`) | 0 | 26 s |
 | 1.4 | `formal-reasoning/scripts/run_rules.py` | the same | 1,190 | 569 | 256, and 7 timed out | 240 (`ty`) | 118 | 599 s |
+| 1.5 | `test-suite-care/scripts/overlap.py` | D-3's (D-11), `--tests tests/test_test_suite_care.py`, before the cleaning | 368 | 244 | 60 | 64 (`ty`) | 0 | 231 s |
+| 1.5 | `test-suite-care/scripts/phase_times.py` | the same | 121 | 80 | 25 | 16 (`ty`) | 0 | 71 s |
+| 1.5 | `test-suite-care/scripts/refresh_map.py` | the same | 256 | 129 | 72 | 55 (`ty`) | 0 | 322 s |
 
 Task 1.3: coverage with `tests/test_prepare_model.py` reported 171 of 171 lines missed with 47
 tests passing, since the tests start the script as a child process. Of the 51 surviving mutants
@@ -32,3 +35,18 @@ load, counted neither as killed nor as survived.
   findings, and what the script does with the version line, exit code and error stream of a
   stand-in `swipl`, so it needs no engine. A line that only names a constant or the renamed
   exception gets no test of its own where a test runs it (D-3).
+
+Task 1.5: coverage with `tests/test_test_suite_care.py` reported every line of the three scripts
+as missed (child process), with 53 tests passing.
+
+- `overlap.py`: the task changes lines 32, 53, 65, 106, 107 and 152; 2 mutants survived there
+  (the advice text of line 65, the `call` half of line 106). `tests/test_overlap_present.py`
+  states the whole error stream and that only a passed call counts.
+- `phase_times.py`: the task changes lines 41 to 49; 8 mutants survived there. Three of them
+  (lines 47 and 48) leave the files open or close nothing: `tests/test_phase_times_present.py`
+  states that both files are closed at unconfigure. The other five change nothing a test can
+  see and are left: `None` to `""` in line 41 (both are false to `_write`), and the encoding of
+  the two files (the lines are JSON with ASCII escapes).
+- `refresh_map.py`: the task changes lines 36, 45, 56, 57, 62, 64, 96 and 112; 7 mutants survived
+  there (the `ERROR` half of line 45, the two messages of lines 57 and 62).
+  `tests/test_refresh_map_present.py` states each.
