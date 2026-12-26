@@ -139,16 +139,16 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 5. Stage 5: the scaffold's records and conformance checks
 
-- [ ] 5.1 Clean the three records checks · D-2 · D-3 · D-5 · DEC-1
+- [x] 5.1 Clean the three records checks · D-2 · D-3 · D-5 · DEC-1
   Files: `SC/check_records.py`, `SC/render_records.py`, `SC/flip_records.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; each finding line's text; `make check-records` is green. Done when: as
   every cleaning task.
-- [ ] 5.2 Clean the specs projection and two small checks · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 5.2 Clean the specs projection and two small checks · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `SC/project_specs.py`, `project-setup/assets/templates/docs/stage_use_cases.py`, `SC/artefact_checks.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `make check-specs` is green. Done when: as every cleaning task.
-- [ ] 5.3 Clean the contract and fit checks · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 5.3 Clean the contract and fit checks · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `SC/check_contracts.py`, `SC/check_port_contracts.py`, `SC/check_fit.py`
   Steps: the cleaning task. Reuses: `tests/test_port_contracts.py` and the others that name them.
   Keep: INV-1 to INV-3; the exit codes of each check; `TID251` stays in `check_fit.py`. Done
