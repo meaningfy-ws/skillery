@@ -48,7 +48,7 @@ reaches them.
 
 | File | Rule | Case | Read kept | Why no run proves it |
 |---|---|---|---|---|
-| `tests/test_stop_gate.py` | `TID251` | D-6, case 3 | `os.environ["SystemRoot"]` in `test_windows_folder_of_another_owner_is_not_trusted` | skipped: `the Windows owner check`; no marker runs it here. Not edited |
+| `tests/test_stop_gate.py` | `TID251` | D-6, cases 1 and 3 | `os.environ["SystemRoot"]` in `test_windows_folder_of_another_owner_is_not_trusted` | skipped: `the Windows owner check`; no marker runs it here. Not edited. Also case 1: on Windows `os.environ` is case-insensitive and `dict(os.environ)` holds upper-case keys, so `environment()["SystemRoot"]` would raise `KeyError`; D-7's "a copy serves all three" does not hold for this read |
 | `tests/test_stage_use_cases.py` | `TID251` | D-6, case 3 | `os.environ.items()` in the helper `make` | only the three tests skipped by `set RUN_ANTORA=1 to build the site` call it. Edit undone; the read of `needs_antora`, at import time, is routed |
 | `tests/stubs.py` | `TID251` | D-6, case 3, by analogy | `os.environ["SYSTEMROOT"]` in `bare_env`, in the branch `if WINDOWS` | a helper, not a test function: the function runs, the branch does not on Linux. Edit undone; the two other reads of the file are routed. For the lead to confirm or route |
 
