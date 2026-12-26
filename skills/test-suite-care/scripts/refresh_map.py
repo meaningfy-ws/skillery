@@ -33,8 +33,17 @@ MAX_REMOVED_SHARE = 0.2
 _FAILED_OR_FILTERED = re.compile(r"^(ERROR|Interrupted:)|\b\d+ errors?\b|\bdeselected\b")
 
 
-class MalformedMap(ValueError):
+NODE_SEP = "::"  # between the parts of a node id
+TEST = "test"  # the map's column of function ids
+CRLF = "\r\n"
+STDIN = "-"  # the value of --collect that reads the standard input
+
+
+class MalformedMapError(ValueError):
     pass
+
+
+MalformedMap = MalformedMapError  # the name before the rename
 
 
 def read_collection(collect_output):
@@ -42,7 +51,7 @@ def read_collection(collect_output):
     ids, failed = set(), False
     for line in collect_output.splitlines():
         line = line.strip()
-        if "::" in line and not line.startswith("ERROR"):
+        if NODE_SEP in line and not line.startswith("ERROR"):
             ids.add(line.split("[", 1)[0])
         elif _FAILED_OR_FILTERED.search(line):
             failed = True
@@ -53,15 +62,15 @@ def refresh(map_text, collected):
     """The refreshed map text, the removed function ids, the new ones and the row count."""
     reader = csv.reader(io.StringIO(map_text, newline=""))
     header = next(reader, None)
-    if not header or "test" not in header:
-        raise MalformedMap("no `test` column in the header")
-    column = header.index("test")
+    if not header or TEST not in header:
+        raise MalformedMapError("no `test` column in the header")
+    column = header.index(TEST)
     rows = [row for row in reader if row]
     for number, row in enumerate(rows, start=2):
         if len(row) < len(header):
-            raise MalformedMap(f"row {number} has {len(row)} of {len(header)} columns")
+            raise MalformedMapError(f"row {number} has {len(row)} of {len(header)} columns")
     out = io.StringIO()
-    writer = csv.writer(out, lineterminator="\r\n" if "\r\n" in map_text else "\n")
+    writer = csv.writer(out, lineterminator=CRLF if CRLF in map_text else "\n")
     writer.writerow(header)
     writer.writerows(row for row in rows if row[column] in collected)
     removed = [row[column] for row in rows if row[column] not in collected]
@@ -93,7 +102,7 @@ def main(argv=None):
     try:
         output = (
             sys.stdin.read()
-            if args.collect == "-"
+            if args.collect == STDIN
             else Path(args.collect).read_text(encoding="utf-8")
         )
         map_text = args.map.read_bytes().decode("utf-8")
@@ -109,7 +118,7 @@ def main(argv=None):
         return 2
     try:
         text, removed, new, total = refresh(map_text, collected)
-    except MalformedMap as exc:
+    except MalformedMapError as exc:
         print(f"The map is malformed ({exc}): map kept", file=sys.stderr)
         return 4
     if len(removed) > MAX_REMOVED_SHARE * total:

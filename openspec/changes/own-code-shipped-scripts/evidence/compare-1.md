@@ -42,11 +42,11 @@ as missed (child process), with 53 tests passing.
 - `overlap.py`: the task changes lines 32, 53, 65, 106, 107 and 152; 2 mutants survived there
   (the advice text of line 65, the `call` half of line 106). `tests/test_overlap_present.py`
   states the whole error stream and that only a passed call counts.
-- `phase_times.py`: the task changes lines 41 to 49; 8 mutants survived there. Three of them
-  (lines 47 and 48) leave the files open or close nothing: `tests/test_phase_times_present.py`
-  states that both files are closed at unconfigure. The other five change nothing a test can
-  see and are left: `None` to `""` in line 41 (both are false to `_write`), and the encoding of
-  the two files (the lines are JSON with ASCII escapes).
+- `phase_times.py`: the task changes no line; `SIM115` stays in its key. The two files stay open
+  from `pytest_configure` to `pytest_unconfigure`, and Ruff accepts an `open` outside a `with`
+  only through an `ExitStack` that is itself in a `with`, so no form keeps the behaviour and
+  passes. `tests/test_phase_times_present.py`, written before this was found, states that both
+  files are closed at unconfigure (3 of the 8 survivors of lines 41 to 49) and is kept.
 - `refresh_map.py`: the task changes lines 36, 45, 56, 57, 62, 64, 96 and 112; 7 mutants survived
   there (the `ERROR` half of line 45, the two messages of lines 57 and 62).
   `tests/test_refresh_map_present.py` states each.

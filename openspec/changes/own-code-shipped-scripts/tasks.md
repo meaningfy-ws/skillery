@@ -49,7 +49,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: the cleaning task. Reuses: the test file that names them.
   Keep: INV-1 to INV-3; the import of `clingo` stays inside its function. Done when: as every
   cleaning task.
-- [ ] 1.5 Clean the `test-suite-care` scripts · D-2 · D-3 · D-5 · DEC-1 · small 25
+- [x] 1.5 Clean the `test-suite-care` scripts · D-2 · D-3 · D-5 · DEC-1 · small 25
   Files: `test-suite-care/scripts/overlap.py`, `test-suite-care/scripts/phase_times.py`, `test-suite-care/scripts/refresh_map.py`
   Steps: the cleaning task. Reuses: the test file that names them.
   Keep: INV-1 to INV-3. Done when: as every cleaning task.
