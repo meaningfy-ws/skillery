@@ -131,10 +131,20 @@ const builder = { agent_id: 'agent-b1', agent_type: 'implementer' }
 const context = (o: Record<string, any>): string => o['hookSpecificOutput']?.additionalContext ?? ''
 const reason = (o: Record<string, any>): string => o['hookSpecificOutput']?.permissionDecisionReason ?? ''
 
-test('a spawn of general-purpose with no model warns', async () => {
-  const out = await call(bare(), 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p' })
-  assert.equal(decision(out), undefined)
-  assert.match(context(out), /\[role-rule: spawn-model\]/)
+test('a spawn of general-purpose with no model is refused, and so is a fork without a reason', async () => {
+  for (const type of ['general-purpose', 'fork']) {
+    const out = await call(bare(), 'Agent', { subagent_type: type, description: 'd', prompt: 'p' })
+    assert.equal(decision(out), 'deny', type)
+    assert.match(reason(out), /\[role-rule: spawn-model\]/)
+  }
+})
+
+test('a catalogue agent with no model, and a fork with a reason, run', async () => {
+  for (const input of [{ subagent_type: 'meaningfy-building:implementer', prompt: 'p' }, { subagent_type: 'fork', prompt: 'p\nfork-reason: the plan' }]) {
+    const out = await call(bare(), 'Agent', { description: 'd', ...input })
+    assert.equal(decision(out), undefined, input.subagent_type)
+    assert.doesNotMatch(context(out), /spawn-model/)
+  }
 })
 
 test('a builder\'s pkill -f is denied', async () => {

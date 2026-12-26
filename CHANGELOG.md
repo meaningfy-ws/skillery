@@ -30,6 +30,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- The navigator refuses, in a strict repository, a subagent started without a model when its agent needs one
+  (such as `general-purpose` or `Explore`), and a fork whose prompt has no `fork-reason:` line. Before, it
+  only warned; a loose repository, the default, still only warns. Remedy: pass a model, or name a catalogue
+  agent (#446).
 - The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
   unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
   of `tools/` that reads it. Output and exit codes are unchanged.
