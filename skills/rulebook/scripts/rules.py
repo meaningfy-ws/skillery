@@ -454,43 +454,39 @@ def _applicable(ctx: frozenset, rules: dict, active: list[str]) -> tuple[list[st
 # ---------------------------------------------------------------- lint (D-4, D-5)
 
 
-def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tuple[str, str, str]]:
-    """Findings as (level, code, message); level is ERROR (refuses a write) or WARNING.
-    `pattern` is the id pattern of the store the notes live in."""
-    out: list[tuple[str, str, str]] = []
+def _note_lint(m: dict, who: str, pattern, err) -> None:
+    for k in REQUIRED:
+        if not m.get(k):
+            err("missing", f"{who}: no '{k}'")
+    if m.get("id") and not pattern.fullmatch(m["id"]):
+        err("invalid", f"{who}: id '{m['id']}' is not {pattern.pattern[0]}-NNNN")
+    for k, allowed in (("type", TYPES), ("strength", tuple(STRENGTHS)), ("status", STATUSES)):
+        if m.get(k) and m[k] not in allowed:
+            err("invalid", f"{who}: {k} '{m[k]}' (allowed: {', '.join(allowed)})")
+    for k in PATTERN_KEYS:
+        if m.get(k):
+            try:
+                re.compile(m[k])
+            except re.error as e:
+                err("regex", f"{who}: {k} does not compile ({e})")
 
-    def err(code, msg):
-        return out.append(("ERROR", code, msg))
 
-    def warn(code, msg):
-        return out.append(("WARNING", code, msg))
-
+def _notes_lint(notes: list[Note], pattern, err) -> None:
     by_id: dict[str, list[Note]] = {}
     for n in notes:
         if n.error:
             err("parse", f"{n.path.name}: {n.error}")
             continue
         m, who = n.meta, n.meta.get("id") or n.path.name
-        for k in REQUIRED:
-            if not m.get(k):
-                err("missing", f"{who}: no '{k}'")
-        if m.get("id") and not pattern.fullmatch(m["id"]):
-            err("invalid", f"{who}: id '{m['id']}' is not {pattern.pattern[0]}-NNNN")
-        for k, allowed in (("type", TYPES), ("strength", tuple(STRENGTHS)), ("status", STATUSES)):
-            if m.get(k) and m[k] not in allowed:
-                err("invalid", f"{who}: {k} '{m[k]}' (allowed: {', '.join(allowed)})")
-        for k in PATTERN_KEYS:
-            if m.get(k):
-                try:
-                    re.compile(m[k])
-                except re.error as e:
-                    err("regex", f"{who}: {k} does not compile ({e})")
+        _note_lint(m, who, pattern, err)
         if m.get("id"):
             by_id.setdefault(m["id"], []).append(n)
     for rid, ns in by_id.items():
         if len(ns) > 1:
             err("duplicate-id", f"{rid}: {', '.join(n.path.name for n in ns)}")
-    rules, active = _index(notes)
+
+
+def _links_lint(rules: dict, err) -> None:
     for rid, m in rules.items():
         for k in ("exception_of", "supersedes"):
             if m.get(k) and m[k] not in rules:
@@ -501,6 +497,9 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
                 "narrow-exception",
                 f"{rid}: its scope does not contain the scope of its base {m['exception_of']}",
             )
+
+
+def _cycles_lint(rules: dict, err) -> None:
     for k in ("exception_of", "supersedes"):
         seen = set()
         for rid in rules:
@@ -513,7 +512,9 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
                 if cycle not in seen:
                     seen.add(cycle)
                     err("cycle", f"{k}: {' '.join(sorted(cycle))}")
-    _precedence_lint(rules, active, warn)
+
+
+def _weak_exception_lint(rules: dict, active: list[str], warn) -> None:
     for rid in active:
         m, base = rules[rid], rules.get(rules[rid].get("exception_of") or "")
         if (
@@ -525,6 +526,9 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
                 "weak-exception",
                 f"{rid} is weaker than its base {m['exception_of']}: draft it at the base's strength",
             )
+
+
+def _activity_lint(rules: dict, active: list[str], playbooks: dict[str, Note], warn) -> None:
     counts: dict[str, int] = {}
     for rid in active:
         acts = [
@@ -549,6 +553,26 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
                 "oversized",
                 f"activity {act} has {n} active rules (more than {MAX_ACTIVE}): split or retire",
             )
+
+
+def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tuple[str, str, str]]:
+    """Findings as (level, code, message); level is ERROR (refuses a write) or WARNING.
+    `pattern` is the id pattern of the store the notes live in."""
+    out: list[tuple[str, str, str]] = []
+
+    def err(code, msg):
+        return out.append(("ERROR", code, msg))
+
+    def warn(code, msg):
+        return out.append(("WARNING", code, msg))
+
+    _notes_lint(notes, pattern, err)
+    rules, active = _index(notes)
+    _links_lint(rules, err)
+    _cycles_lint(rules, err)
+    _precedence_lint(rules, active, warn)
+    _weak_exception_lint(rules, active, warn)
+    _activity_lint(rules, active, playbooks, warn)
     return out
 
 
@@ -570,17 +594,7 @@ def _lint_all(
     return out + [f for f in lint(union, playbooks, ANY_ID) if f[0] == WARNING]
 
 
-def _precedence_lint(rules: dict, active: list[str], warn) -> None:
-    slotted = [i for i in active if rules[i].get("slot")]
-    groups: dict[tuple, list[str]] = {}
-    for i in slotted:
-        m = rules[i]
-        groups.setdefault((_norm(m), m["slot"], m.get("value"), m["strength"]), []).append(i)
-    dups = set()
-    for ids in groups.values():
-        if len(ids) > 1:
-            dups |= set(ids)
-            warn("duplicate", f"{' and '.join(ids)} duplicate each other: keep one")
+def _dead_lint(rules: dict, active: list[str], slotted: list[str], dups: set, warn) -> None:
     for i in slotted:
         m = rules[i]
         _, win = _winners(m["slot"], _norm(m), active, rules)
@@ -607,6 +621,20 @@ def _precedence_lint(rules: dict, active: list[str], warn) -> None:
                     "redundant",
                     f"{i}: without it, {', '.join(rest)} still sets {m['slot']}={m.get('value')}",
                 )
+
+
+def _precedence_lint(rules: dict, active: list[str], warn) -> None:
+    slotted = [i for i in active if rules[i].get("slot")]
+    groups: dict[tuple, list[str]] = {}
+    for i in slotted:
+        m = rules[i]
+        groups.setdefault((_norm(m), m["slot"], m.get("value"), m["strength"]), []).append(i)
+    dups = set()
+    for ids in groups.values():
+        if len(ids) > 1:
+            dups |= set(ids)
+            warn("duplicate", f"{' and '.join(ids)} duplicate each other: keep one")
+    _dead_lint(rules, active, slotted, dups, warn)
     for n, a in enumerate(slotted):
         for b in slotted[n + 1 :]:
             ma, mb = rules[a], rules[b]
@@ -860,6 +888,21 @@ def _fewer_duplicates(finding: tuple[str, str, str], before: set) -> bool:
     )
 
 
+def _write_note(path: Path, meta: dict, text: str, old: Path | None) -> None:
+    if old and old != path:
+        old.write_text(text, encoding="utf-8")
+        old.rename(path)
+    elif old:
+        path.write_text(text, encoding="utf-8")
+    else:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        with open(path, "x", encoding="utf-8") as f:
+            f.write(text)
+        if [p for p in path.parent.glob(f"{meta['id']} *.md") if p != path]:
+            path.unlink()  # another writer took this id under another title
+            raise FileExistsError(meta["id"])
+
+
 def _commit(
     root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_run: bool = False
 ) -> None:
@@ -898,18 +941,7 @@ def _commit(
         if label == REPOSITORY and old == path and path.read_text(encoding="utf-8") == text:
             continue  # nothing changes: no write, no pointer
         written = True
-        if old and old != path:
-            old.write_text(text, encoding="utf-8")
-            old.rename(path)
-        elif old:
-            path.write_text(text, encoding="utf-8")
-        else:
-            path.parent.mkdir(parents=True, exist_ok=True)
-            with open(path, "x", encoding="utf-8") as f:
-                f.write(text)
-            if [p for p in path.parent.glob(f"{meta['id']} *.md") if p != path]:
-                path.unlink()  # another writer took this id under another title
-                raise FileExistsError(meta["id"])
+        _write_note(path, meta, text, old)
         print(f"wrote {path.relative_to(root).as_posix()}")
     if label == REPOSITORY and written:
         _write_pointer(root)
@@ -1355,27 +1387,32 @@ def _fetch(since: date, until: date) -> list[dict]:
             return data
 
 
-def cmd_stats(args) -> int:
-    today = args.today
-    days = (
-        int(re.fullmatch(r"(\d+)d", args.since).group(1))
-        if re.fullmatch(r"\d+d", args.since)
-        else None
-    )
-    if days is None:
-        raise Usage("--since takes a number of days, such as 30d")
-    since = today - timedelta(days=days)
-    if args.from_file:
-        try:
-            observations = json.loads(Path(args.from_file).read_text(encoding="utf-8")).get(
-                "data", []
-            )
-        except (OSError, ValueError) as e:
-            raise EnvError(f"cannot read {args.from_file}: {e}") from e
-    else:
-        observations = _fetch(since, today)
-    root = find_vault()
-    rules, active = _index(read_dir(root, RULES_DIR))
+def _count_calls(calls: list, output: str, bump, reasons: dict[str, list[str]]) -> int:
+    """Count the rules.py calls of one observation; returns how many outputs were truncated."""
+    truncated = 0
+    for sub, args in calls:
+        if sub in ("load", "check") and END not in output:
+            truncated += 1
+        elif sub == SUB_LOAD:
+            for rid in re.findall(r"^(R-\d{4}) ", output, re.MULTILINE):
+                bump(rid, "loaded")
+        elif sub == SUB_CHECK:
+            for rid in re.findall(r"^VIOLATION (R-\d{4})", output, re.MULTILINE):
+                bump(rid, "violated")
+        elif sub in ("cite", "override"):
+            cut = args.index(REASON_FLAG) if REASON_FLAG in args else len(args)
+            reason = args[cut + 1] if cut + 1 < len(args) else None
+            for rid in ID.findall(" ".join(args[:cut])):
+                bump(rid, "cited" if sub == SUB_CITE else "overridden")
+                if sub == SUB_OVERRIDE and reason is not None:
+                    reasons.setdefault(rid, []).append(reason.strip("'\""))
+    return truncated
+
+
+def _usage(
+    observations: list, since: date, today: date
+) -> tuple[dict, dict[str, list[str]], tuple]:
+    """Counts per rule, override reasons per rule, and (events, truncated, scanned, written, denied)."""
     count = {}
     reasons: dict[str, list[str]] = {}
     events = truncated = scanned = written = denied = 0
@@ -1405,22 +1442,55 @@ def cmd_stats(args) -> int:
         inp, calls = found
         written += sum(_is_write(*c) for c in calls)
         output = "\n".join(s for s in strings if s is not inp)
-        for sub, args in calls:
-            if sub in ("load", "check") and END not in output:
-                truncated += 1
-            elif sub == SUB_LOAD:
-                for rid in re.findall(r"^(R-\d{4}) ", output, re.MULTILINE):
-                    bump(rid, "loaded")
-            elif sub == SUB_CHECK:
-                for rid in re.findall(r"^VIOLATION (R-\d{4})", output, re.MULTILINE):
-                    bump(rid, "violated")
-            elif sub in ("cite", "override"):
-                cut = args.index(REASON_FLAG) if REASON_FLAG in args else len(args)
-                reason = args[cut + 1] if cut + 1 < len(args) else None
-                for rid in ID.findall(" ".join(args[:cut])):
-                    bump(rid, "cited" if sub == SUB_CITE else "overridden")
-                    if sub == SUB_OVERRIDE and reason is not None:
-                        reasons.setdefault(rid, []).append(reason.strip("'\""))
+        truncated += _count_calls(calls, output, bump, reasons)
+    return count, reasons, (events, truncated, scanned, written, denied)
+
+
+def _usage_flags(
+    rid: str, m: dict, c: dict, reasons: dict[str, list[str]], today: date
+) -> list[str]:
+    out: list[str] = []
+    if m.get("added", "9999") <= (today - timedelta(days=30)).isoformat() and not c["loaded"]:
+        out.append(f"FLAG {rid} never-loaded: propose retire")
+    if c["loaded"] >= FLAG_LOADED_MIN and not c["cited"]:
+        out.append(
+            f"FLAG {rid} loaded-never-cited ({c['loaded']}): propose revise or narrow its scope"
+        )
+    if c["overridden"] >= FLAG_OVERRIDDEN_MIN:
+        quoted = "; ".join(f'"{r}"' for r in reasons.get(rid, []))
+        out.append(
+            f"FLAG {rid} overridden {c['overridden']}: propose revise, supersede or retire; reasons: {quoted}"
+        )
+    if c["violated"] >= FLAG_VIOLATED_MIN:
+        out.append(
+            f"FLAG {rid} violated {c['violated']}: propose strengthening the procedure, or ask if it still holds"
+        )
+    return out
+
+
+def cmd_stats(args) -> int:
+    today = args.today
+    days = (
+        int(re.fullmatch(r"(\d+)d", args.since).group(1))
+        if re.fullmatch(r"\d+d", args.since)
+        else None
+    )
+    if days is None:
+        raise Usage("--since takes a number of days, such as 30d")
+    since = today - timedelta(days=days)
+    if args.from_file:
+        try:
+            observations = json.loads(Path(args.from_file).read_text(encoding="utf-8")).get(
+                "data", []
+            )
+        except (OSError, ValueError) as e:
+            raise EnvError(f"cannot read {args.from_file}: {e}") from e
+    else:
+        observations = _fetch(since, today)
+    root = find_vault()
+    rules, active = _index(read_dir(root, RULES_DIR))
+    count, reasons, totals = _usage(observations, since, today)
+    events, truncated, scanned, written, denied = totals
     out = [
         f"window {since.isoformat()}..{today.isoformat()}: {scanned} observations, {events} rules.py events",
         f"rules written: {written}",
@@ -1446,24 +1516,7 @@ def cmd_stats(args) -> int:
     for rid in sorted(active):
         m, c = rules[rid], count.get(rid, zero)
         if events:
-            if (
-                m.get("added", "9999") <= (today - timedelta(days=30)).isoformat()
-                and not c["loaded"]
-            ):
-                out.append(f"FLAG {rid} never-loaded: propose retire")
-            if c["loaded"] >= FLAG_LOADED_MIN and not c["cited"]:
-                out.append(
-                    f"FLAG {rid} loaded-never-cited ({c['loaded']}): propose revise or narrow its scope"
-                )
-            if c["overridden"] >= FLAG_OVERRIDDEN_MIN:
-                quoted = "; ".join(f'"{r}"' for r in reasons.get(rid, []))
-                out.append(
-                    f"FLAG {rid} overridden {c['overridden']}: propose revise, supersede or retire; reasons: {quoted}"
-                )
-            if c["violated"] >= FLAG_VIOLATED_MIN:
-                out.append(
-                    f"FLAG {rid} violated {c['violated']}: propose strengthening the procedure, or ask if it still holds"
-                )
+            out += _usage_flags(rid, m, c, reasons, today)
         confirmed = m.get("last_confirmed") or m.get("approved") or m.get("added") or ""
         if confirmed and confirmed < (today - timedelta(days=90)).isoformat():
             out.append(f"FLAG {rid} stale (last confirmed {confirmed}): propose confirm or retire")
@@ -1478,6 +1531,58 @@ def _id(value: str) -> str:
     if not ANY_ID.fullmatch(value):
         raise argparse.ArgumentTypeError(f"{value!r} is not a rule id R-NNNN or P-NNNN")
     return value
+
+
+def _add_write_commands(
+    sub, clock: argparse.ArgumentParser, fields: argparse.ArgumentParser
+) -> None:
+    s = sub.add_parser(
+        "add", parents=[clock, fields], help="write a new rule, or a candidate with --candidate"
+    )
+    s.add_argument("--candidate", action="store_true")
+    s.add_argument(
+        "--store", choices=("vault", "repo"), default="vault", help="where the rule is written"
+    )
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the warnings the write would add; write nothing",
+    )
+    s.set_defaults(func=cmd_add)
+    s = sub.add_parser(
+        "update", parents=[clock, fields], help="change fields of a rule, keeping its id"
+    )
+    s.add_argument("id", type=_id)
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the warnings the write would add; write nothing",
+    )
+    s.set_defaults(func=cmd_update)
+    for name, func, text in (
+        ("confirm", cmd_confirm, "set last_confirmed to today"),
+        ("approve", cmd_approve, "move a candidate into the rules, active"),
+    ):
+        s = sub.add_parser(name, parents=[clock], help=text)
+        s.add_argument("id", type=_id)
+        s.set_defaults(func=func)
+    s = sub.add_parser(
+        "retire", parents=[clock], help="set a rule to dropped, with a reason (never deletes)"
+    )
+    s.add_argument("id", type=_id)
+    s.add_argument("--reason", required=True)
+    s.set_defaults(func=cmd_retire)
+    s = sub.add_parser(
+        "renumber", help="give one of the repository rules that share an id a free one"
+    )
+    s.add_argument("rule", help="the file of the rule, or the shared id for the rule added last")
+    s.add_argument("--to", type=_id, help="the new id; default the next free one")
+    s.add_argument(
+        "--dry-run",
+        action="store_true",
+        help="print the warnings the write would add; write nothing",
+    )
+    s.set_defaults(func=cmd_renumber)
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -1537,53 +1642,7 @@ def build_parser() -> argparse.ArgumentParser:
     s.add_argument("id", type=_id)
     s.add_argument("--reason", required=True)
     s.set_defaults(func=cmd_override)
-    s = sub.add_parser(
-        "add", parents=[clock, fields], help="write a new rule, or a candidate with --candidate"
-    )
-    s.add_argument("--candidate", action="store_true")
-    s.add_argument(
-        "--store", choices=("vault", "repo"), default="vault", help="where the rule is written"
-    )
-    s.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="print the warnings the write would add; write nothing",
-    )
-    s.set_defaults(func=cmd_add)
-    s = sub.add_parser(
-        "update", parents=[clock, fields], help="change fields of a rule, keeping its id"
-    )
-    s.add_argument("id", type=_id)
-    s.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="print the warnings the write would add; write nothing",
-    )
-    s.set_defaults(func=cmd_update)
-    for name, func, text in (
-        ("confirm", cmd_confirm, "set last_confirmed to today"),
-        ("approve", cmd_approve, "move a candidate into the rules, active"),
-    ):
-        s = sub.add_parser(name, parents=[clock], help=text)
-        s.add_argument("id", type=_id)
-        s.set_defaults(func=func)
-    s = sub.add_parser(
-        "retire", parents=[clock], help="set a rule to dropped, with a reason (never deletes)"
-    )
-    s.add_argument("id", type=_id)
-    s.add_argument("--reason", required=True)
-    s.set_defaults(func=cmd_retire)
-    s = sub.add_parser(
-        "renumber", help="give one of the repository rules that share an id a free one"
-    )
-    s.add_argument("rule", help="the file of the rule, or the shared id for the rule added last")
-    s.add_argument("--to", type=_id, help="the new id; default the next free one")
-    s.add_argument(
-        "--dry-run",
-        action="store_true",
-        help="print the warnings the write would add; write nothing",
-    )
-    s.set_defaults(func=cmd_renumber)
+    _add_write_commands(sub, clock, fields)
     s = sub.add_parser(
         "stats", parents=[clock], help="usage per rule from Langfuse, and the steward's flags"
     )
