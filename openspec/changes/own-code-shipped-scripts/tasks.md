@@ -215,7 +215,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 9. Stage 9: the git scripts and the two hook scripts
 
-- [ ] 9.1 Clean the branch scripts · D-2 · D-3 · D-5 · DEC-1
+- [x] 9.1 Clean the branch scripts · D-2 · D-3 · D-5 · DEC-1
   Files: `meaningfy-git-workflow/scripts/branch_state.py`, `…/census.py`, `…/closeout.py`
   Steps: the cleaning task. Reuses: `tests/test_branch_state.py`, `tests/test_branch_census.py`,
   the two `tests/test_branch_closeout*.py`.
