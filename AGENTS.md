@@ -33,7 +33,7 @@ The method is [`docs/development/README.md`](docs/modules/ROOT/pages/development
 - **Bundle:** each skill and agent sits in one bundle; run `make bundles`. **Never hand-write `bundles/` or generated files.**
 - **Mod:** declared under `mods:`; `make mods`. **Hooks:** intent in [`hooks.yaml`](hooks.yaml) ([doc](docs/modules/ROOT/pages/development/hooks.adoc)).
 - **Versioning:** [`VERSION`](VERSION) is the one source.
-- **Validate:** `make lint` while editing; `make validate` before every PR (CI too, plus `make validate-spine`).
+- **Validate:** `make lint` while editing; `make validate` before every PR, plus `make validate-spine` when `openspec/` changes (the CI workflow `validate` is off).
 
 ## Working conventions
 

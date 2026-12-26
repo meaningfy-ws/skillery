@@ -43,7 +43,8 @@ Then read the method, [`docs/development/README.md`](docs/modules/ROOT/pages/dev
 3. **Branch from `develop`** (fork first if you are external) and follow the authoring guide,
    [`docs/development/creating-skills.md`](docs/modules/ROOT/pages/development/creating-skills.adoc). Agents follow
    [`docs/development/agent-template.md`](docs/modules/ROOT/pages/development/agent-template.adoc).
-4. **Run `make validate`** until it is green. CI runs it again on the PR.
+4. **Run `make validate`** until it is green. This local run is the gate: the CI workflow `validate`
+   is switched off.
 5. **Open a pull request into `develop`** with a conventional-commit title, what changed and why,
    the linked issue, and the before/after on the failure case. Branch naming and PR mechanics are
    in [`meaningfy-git-workflow`](skills/meaningfy-git-workflow).

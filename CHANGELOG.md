@@ -91,6 +91,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
   260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
+- `epic-planning` (#384): it says when a bug fix opens an OpenSpec change: only when the fix changes
+  specified behaviour; any other fix is a direct pull request. `epic-delivery` points to it.
+- Documentation (#844): `AGENTS.md`, `CONTRIBUTING.md` and `README.md` no longer say that CI runs
+  `make validate`, as that workflow is switched off; the local run is the gate.
 
 ## [5.4.0] - 2026-12-25
 
