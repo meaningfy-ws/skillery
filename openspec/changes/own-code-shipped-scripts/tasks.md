@@ -74,7 +74,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 3. Stage 3: `portfolio`
 
-- [ ] 3.1 Write the contract suites of the three `portfolio` ports · D-6 · DEC-2 · INV-4
+- [x] 3.1 Write the contract suites of the three `portfolio` ports · D-6 · DEC-2 · INV-4
   Files: `tests/portfolio_contracts.py`, `tests/test_portfolio_contracts.py`
   Steps: 1. Write `SpineReaderContract`, `GitHistoryContract` and `RoadmapReaderContract` from the
   docstrings of `epic-portfolio-review/scripts/portfolio/ports.py`. 2. Write the six test classes
