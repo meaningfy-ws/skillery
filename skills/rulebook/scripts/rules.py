@@ -22,7 +22,7 @@ import urllib.error
 import urllib.parse
 import urllib.request
 from dataclasses import dataclass, field
-from datetime import date, timedelta
+from datetime import date, datetime, timedelta
 from pathlib import Path
 
 RULES_DIR = "08 How to/Rules"
@@ -110,18 +110,37 @@ STEWARD_STAMP = ".steward-last"
 LANGFUSE_VARS = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
 NUDGE_AFTER_DAYS = 7
 MAX_ACTIVE = 30
+VAULT = "vault"  # the vault's store label, and the `--store` choice
+REPOSITORY = "repository"  # the repository's store label
+STORE_REPO = "repo"  # the `--store` choice for the repository
+ACTIVE = "active"
+DROPPED = "dropped"
+ERROR = "ERROR"
+WARNING = "WARNING"
+DUPLICATE_ID = "duplicate-id"  # a lint code
+ANY_ACTIVITY = "activity:*"
+CONTEXT_SEP = "="  # KEY=VALUE in --context and in a golden example's tags
+DO_FIELD = "do"
+SCOPE_FIELD = "scope"
+LAST_ATTEMPT = 2  # `add` takes the next free id at most twice
 
 
 class EnvError(Exception):
     """Exit 3: the vault or Langfuse is not found or not reachable."""
 
 
-class Usage(Exception):
+class UsageError(Exception):
     """Exit 2: a usage error argparse cannot catch."""
 
 
-class Refused(Exception):
+Usage = UsageError
+
+
+class RefusedError(Exception):
     """Exit 4: a write would add a lint error, or is a duplicate."""
+
+
+Refused = RefusedError
 
 
 # ---------------------------------------------------------------- note format (D-3)
@@ -129,13 +148,20 @@ class Refused(Exception):
 _KEY = re.compile(r"^([A-Za-z_][\w-]*):(?:[ \t]+(.*))?$")
 _ITEM = re.compile(r"^\s*-(?:[ \t]+(.*))?$")
 _QUOTE = re.compile(r": |#|:$|^[\[\]{}>|*&!%@'\"]|^[-?:](\s|$)|^\s|\s$")
+FENCE = "---"  # opens and closes the frontmatter
+DOUBLE_QUOTE = '"'
+SINGLE_QUOTE = "'"
+QUOTES = "'\""
+ESCAPE = "\\"
+LIST_SEP = ","
+QUOTED_MIN = 2  # the shortest quoted scalar: its two quotes
 
 
 def _scalar(raw: str) -> str:
     raw = raw.strip()
-    if len(raw) >= 2 and raw[0] == raw[-1] == '"':
+    if len(raw) >= QUOTED_MIN and raw[0] == raw[-1] == DOUBLE_QUOTE:
         return re.sub(r"\\(.)", r"\1", raw[1:-1])
-    if len(raw) >= 2 and raw[0] == raw[-1] == "'":
+    if len(raw) >= QUOTED_MIN and raw[0] == raw[-1] == SINGLE_QUOTE:
         return raw[1:-1].replace("''", "'")
     if raw[:1] in ("'", '"'):
         raise ValueError(f"unterminated quote: {raw}")
@@ -149,13 +175,13 @@ def _inline_list(raw: str) -> list[str]:
             buf += ch
             if esc:
                 esc = False
-            elif ch == "\\" and quote == '"':
+            elif ch == ESCAPE and quote == DOUBLE_QUOTE:
                 esc = True
             elif ch == quote:
                 quote = None
-        elif ch in "'\"":
+        elif ch in QUOTES:
             quote, buf = ch, buf + ch
-        elif ch == ",":
+        elif ch == LIST_SEP:
             items.append(buf)
             buf = ""
         else:
@@ -167,9 +193,9 @@ def _inline_list(raw: str) -> list[str]:
 def parse_note(text: str) -> tuple[dict, str]:
     """The D-3 subset: `key: scalar`, `key:` + `  - item` lists, inline `[a, b]` lists. Raises ValueError."""
     lines = text.split("\n")
-    if lines[0].strip() != "---":
+    if lines[0].strip() != FENCE:
         raise ValueError("no frontmatter")
-    end = next((i for i in range(1, len(lines)) if lines[i].strip() == "---"), None)
+    end = next((i for i in range(1, len(lines)) if lines[i].strip() == FENCE), None)
     if end is None:
         raise ValueError("frontmatter not closed")
     meta: dict = {}
@@ -316,7 +342,7 @@ def _read_stores(vault: Path | None, repo: Path | None) -> list[tuple[str, list[
 def _belongs(label: str, n: Note) -> bool:
     """False for a note whose id has the other store's prefix (D-15 step 1)."""
     rid = "" if n.error else n.meta.get("id", "")
-    return not rid.startswith("P-") if label == "vault" else not rid or bool(REPO_ID.fullmatch(rid))
+    return not rid.startswith("P-") if label == VAULT else not rid or bool(REPO_ID.fullmatch(rid))
 
 
 def _cut(meta: dict, ids: set) -> dict:
@@ -363,7 +389,7 @@ def _vocab(pb: Note) -> dict[str, set[str]]:
 
 
 def _norm(m: dict) -> frozenset[str]:
-    return frozenset(t for t in _list(m.get("scope")) if t != "activity:*")
+    return frozenset(t for t in _list(m.get("scope")) if t != ANY_ACTIVITY)
 
 
 def _excepts(a: str, b: str, rules: dict) -> bool:
@@ -406,9 +432,7 @@ def _index(notes: list[Note]) -> tuple[dict, list[str]]:
         if not n.error and n.meta.get("id"):
             rules.setdefault(n.meta["id"], n.meta)
     active = [
-        i
-        for i, m in rules.items()
-        if m.get("status") == "active" and m.get("strength") in STRENGTHS
+        i for i, m in rules.items() if m.get("status") == ACTIVE and m.get("strength") in STRENGTHS
     ]
     return rules, active
 
@@ -434,8 +458,13 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
     """Findings as (level, code, message); level is ERROR (refuses a write) or WARNING.
     `pattern` is the id pattern of the store the notes live in."""
     out: list[tuple[str, str, str]] = []
-    err = lambda code, msg: out.append(("ERROR", code, msg))
-    warn = lambda code, msg: out.append(("WARNING", code, msg))
+
+    def err(code, msg):
+        return out.append(("ERROR", code, msg))
+
+    def warn(code, msg):
+        return out.append(("WARNING", code, msg))
+
     by_id: dict[str, list[Note]] = {}
     for n in notes:
         if n.error:
@@ -501,7 +530,7 @@ def lint(notes: list[Note], playbooks: dict[str, Note], pattern=ID) -> list[tupl
         acts = [
             t.split(":", 1)[1]
             for t in _list(rules[rid].get("scope"))
-            if t.startswith("activity:") and t != "activity:*"
+            if t.startswith("activity:") and t != ANY_ACTIVITY
         ]
         for act in acts:
             counts[act] = counts.get(act, 0) + 1
@@ -530,15 +559,15 @@ def _lint_all(
     out = [
         f
         for label, notes in stores
-        for f in lint(notes, playbooks, REPO_ID if label == "repository" else ID)
-        if f[0] == "ERROR"
+        for f in lint(notes, playbooks, REPO_ID if label == REPOSITORY else ID)
+        if f[0] == ERROR
     ]
     union: list[Note] = []
     for label, notes in stores:
         ok = [n for n in notes if _belongs(label, n)]
         ids = {n.meta.get("id") for n in ok if not n.error}
         union += [Note(n.path, _cut(n.meta, ids), n.body, n.error) for n in ok]
-    return out + [f for f in lint(union, playbooks, ANY_ID) if f[0] == "WARNING"]
+    return out + [f for f in lint(union, playbooks, ANY_ID) if f[0] == WARNING]
 
 
 def _precedence_lint(rules: dict, active: list[str], warn) -> None:
@@ -620,7 +649,7 @@ def _days_since_report(vault: Path) -> int | None:
     """Whole days since the stamp, or None when it is missing, unreadable, not a date or in the future."""
     try:
         days = (
-            date.today()
+            datetime.now().astimezone().date()
             - date.fromisoformat(_stamp_path(vault).read_text(encoding="utf-8").strip())
         ).days
     except (OSError, ValueError):  # UnicodeDecodeError is a ValueError
@@ -644,7 +673,7 @@ def cmd_reported(args) -> int:
     stamp = _stamp_path(find_vault())
     tmp = stamp.with_name(stamp.name + ".tmp")
     try:
-        tmp.write_text(date.today().isoformat() + "\n", encoding="utf-8")
+        tmp.write_text(datetime.now().astimezone().date().isoformat() + "\n", encoding="utf-8")
         tmp.replace(stamp)
     except OSError as e:
         tmp.unlink(missing_ok=True)
@@ -716,9 +745,14 @@ def cmd_check(args) -> int:
         rules, active = _index(read_dir(root, RULES_DIR))
     else:
         rules, active, _ = _merged_index(*find_stores())
-    with_checks = lambda ctx: [
-        i for i in _applicable(ctx, rules, active)[0] if any(rules[i].get(k) for k in PATTERN_KEYS)
-    ]
+
+    def with_checks(ctx):
+        return [
+            i
+            for i in _applicable(ctx, rules, active)[0]
+            if any(rules[i].get(k) for k in PATTERN_KEYS)
+        ]
+
     out, failed = [], False
     if args.golden:
         for act, pb in sorted(read_playbooks(root).items()):
@@ -727,7 +761,7 @@ def cmd_check(args) -> int:
             for item in _list(pb.meta.get("golden")):
                 rel, _, tags = (x.strip() for x in item.partition("|"))
                 ctx = {f"activity:{act}"} | {
-                    t.replace("=", ":", 1) for t in tags.split() if "=" in t
+                    t.replace(CONTEXT_SEP, ":", 1) for t in tags.split() if CONTEXT_SEP in t
                 }
                 path = root / rel
                 if not path.is_file():
@@ -752,13 +786,13 @@ def cmd_check(args) -> int:
 
 def cmd_lint(args) -> int:
     vault, repo = find_stores()
-    if args.store == "repo":
+    if args.store == STORE_REPO:
         repo = _repo_root()
     stores = _read_stores(
-        vault if args.store != "repo" else None, repo if args.store != "vault" else None
+        vault if args.store != STORE_REPO else None, repo if args.store != VAULT else None
     )
     if (
-        not stores and args.store == "repo"
+        not stores and args.store == STORE_REPO
     ):  # possible, but docs/rules/ is not there: an empty store
         stores = [("repository", [])]
     if not stores:
@@ -766,7 +800,7 @@ def cmd_lint(args) -> int:
     findings = _lint_all(stores, read_playbooks(vault) if vault else {})
     for level, code, msg in findings:
         print(f"{level} {code}: {msg}")
-    errors = sum(1 for f in findings if f[0] == "ERROR")
+    errors = sum(1 for f in findings if f[0] == ERROR)
     print(f"{errors} error(s), {len(findings) - errors} warning(s)")
     return 1 if errors else 0
 
@@ -782,7 +816,7 @@ def cmd_search(args) -> int:
         for label, ns in stores
         for n in (
             [n for n in ns if _belongs(label, n)]
-            + (read_dir(vault, PROPOSED_DIR) if label == "vault" else [])
+            + (read_dir(vault, PROPOSED_DIR) if label == VAULT else [])
         )
     ]
     for n in notes:
@@ -820,8 +854,8 @@ def _title(do: str) -> str:
 def _fewer_duplicates(finding: tuple[str, str, str], before: set) -> bool:
     """True for a duplicate id that some of its files left: `P-0001: a.md, b.md` after `P-0001: a.md, b.md, c.md`."""
     rid, _, files = finding[2].partition(": ")
-    old = (m.partition(": ") for _, code, m in before if code == "duplicate-id")
-    return finding[1] == "duplicate-id" and any(
+    old = (m.partition(": ") for _, code, m in before if code == DUPLICATE_ID)
+    return finding[1] == DUPLICATE_ID and any(
         i == rid and set(files.split(", ")) < set(names.split(", ")) for i, _, names in old
     )
 
@@ -840,25 +874,28 @@ def _commit(
     others = [s for s in _read_stores(vault, repo) if s[0] != label]
     notes = read_dir(root, sub)
     playbooks = (
-        read_playbooks(root if label == "vault" else vault) if (label == "vault" or vault) else {}
+        read_playbooks(root if label == VAULT else vault) if (label == VAULT or vault) else {}
     )
     after = list(notes)
     for path, meta, body, old in changes:
         after = [n for n in after if n.path not in (path, old)] + [Note(path, meta, body)]
-    both = lambda ns: sorted([(label, ns)] + others, key=lambda s: s[0] != "vault")
+
+    def both(ns):
+        return sorted([(label, ns)] + others, key=lambda s: s[0] != VAULT)
+
     before = set(_lint_all(both(notes), playbooks))
     new = [
         f
         for f in _lint_all(both(after), playbooks)
         if f not in before and not _fewer_duplicates(f, before)
     ]
-    errors = [f"ERROR {c}: {m}" for lvl, c, m in new if lvl == "ERROR"]
+    errors = [f"ERROR {c}: {m}" for lvl, c, m in new if lvl == ERROR]
     if errors:
         raise Refused("the write would add lint errors; nothing written\n" + "\n".join(errors))
     written = False
     for path, meta, body, old in [] if dry_run else changes:
         text = dump_note(meta, body)
-        if label == "repository" and old == path and path.read_text(encoding="utf-8") == text:
+        if label == REPOSITORY and old == path and path.read_text(encoding="utf-8") == text:
             continue  # nothing changes: no write, no pointer
         written = True
         if old and old != path:
@@ -874,10 +911,10 @@ def _commit(
                 path.unlink()  # another writer took this id under another title
                 raise FileExistsError(meta["id"])
         print(f"wrote {path.relative_to(root).as_posix()}")
-    if label == "repository" and written:
+    if label == REPOSITORY and written:
         _write_pointer(root)
     for lvl, c, m in new:
-        if lvl == "WARNING":
+        if lvl == WARNING:
             print(f"WARNING {c}: {m}")
     if dry_run:
         print("dry run: nothing written")
@@ -926,7 +963,7 @@ def _fields(args) -> dict:
 
 def _superseded(root: Path, meta: dict, today: str, sub: str = RULES_DIR) -> list:
     old = _find(root, meta["supersedes"], sub) if meta.get("supersedes") else None
-    if not old or old.meta.get("status") == "dropped":
+    if not old or old.meta.get("status") == DROPPED:
         return []
     return [
         (
@@ -944,7 +981,7 @@ def _superseded(root: Path, meta: dict, today: str, sub: str = RULES_DIR) -> lis
 
 
 def cmd_add(args) -> int:
-    repo = args.store == "repo"
+    repo = args.store == STORE_REPO
     if repo and args.candidate:
         raise Usage(
             "the repository store takes no candidates: approve the row, or move it to the vault and defer it"
@@ -952,13 +989,14 @@ def cmd_add(args) -> int:
     root, today = _repo_root() if repo else find_vault(), args.today.isoformat()
     sub, pattern, prefix = (REPO_DIR, REPO_ID, "P") if repo else (RULES_DIR, ID, "R")
     f = _fields(args)
-    same = lambda a, b: (
-        " ".join(str(a or "").lower().split()) == " ".join(str(b or "").lower().split())
-    )
+
+    def same(a, b):
+        return " ".join(str(a or "").lower().split()) == " ".join(str(b or "").lower().split())
+
     for n in read_dir(root, sub):
         m = n.meta
         if (
-            m.get("status") == "active"
+            m.get("status") == ACTIVE
             and same(m.get("when"), f.get("when"))
             and same(m.get("do"), f.get("do"))
         ):
@@ -987,9 +1025,9 @@ def cmd_add(args) -> int:
         try:
             _commit(root, changes, args.dry_run)
             return 0
-        except FileExistsError:
-            if attempt == 2:
-                raise Refused(f"id {rid} was taken twice while writing; try again")
+        except FileExistsError as e:
+            if attempt == LAST_ATTEMPT:
+                raise Refused(f"id {rid} was taken twice while writing; try again") from e
     return 0
 
 
@@ -1021,7 +1059,7 @@ def cmd_update(args) -> int:
             + ("" if sub == REPO_DIR else f" or {_folder(root, PROPOSED_DIR)}/")
         )
     path = note.path
-    if "do" in change:  # the title follows `do` (D-3); a rename follows the move procedure
+    if DO_FIELD in change:  # the title follows `do` (D-3); a rename follows the move procedure
         path = note.path.with_name(f"{args.id} {_title(change['do'])}.md")
         clash = [
             p for p in (root / sub if sub == REPO_DIR else root).rglob(path.name) if p != note.path
@@ -1037,7 +1075,7 @@ def cmd_update(args) -> int:
 def cmd_confirm(args) -> int:
     root, sub = _target(args.id)
     note = _find(root, args.id, sub)
-    if not note or note.meta.get("status") != "active":
+    if not note or note.meta.get("status") != ACTIVE:
         raise Refused(f"{args.id} is not an active rule")
     if note.meta.get("last_confirmed") == args.today.isoformat():
         print(f"{args.id} already confirmed today")
@@ -1049,7 +1087,7 @@ def cmd_confirm(args) -> int:
 def cmd_retire(args) -> int:
     root, sub = _target(args.id)
     note = _find(root, args.id, sub)
-    if note and note.meta.get("status") == "dropped":
+    if note and note.meta.get("status") == DROPPED:
         print(f"{args.id} already retired")
         return 0
     _rewrite(
@@ -1118,7 +1156,7 @@ def cmd_renumber(args) -> int:
             "\n".join(
                 [str(e), *(f"{ln}: if it means this rule, renumber the other rule" for ln in links)]
             )
-        )
+        ) from e
     for ln in links:
         print(f"{ln}: if it means the renumbered rule, update it to {new}")
     return 0
@@ -1211,6 +1249,18 @@ NOT_A_WRITE = (
     "--candidate",
 )  # whole tokens: the same words inside a quoted value do not count
 _OPERATOR = re.compile(r"[;&|]+")
+SCRIPT = "rules.py"
+JSON_OPENERS = "{["
+GENERATION = "GENERATION"  # an observation type that holds no tool call
+INPUT_KEY = "input"
+SUB_LOAD = "load"
+SUB_CHECK = "check"
+SUB_CITE = "cite"
+SUB_OVERRIDE = "override"
+REASON_FLAG = "--reason"
+FLAG_LOADED_MIN = 5  # loads without a cite before the loaded-never-cited flag
+FLAG_OVERRIDDEN_MIN = 2
+FLAG_VIOLATED_MIN = 3
 
 
 def _tokens(line: str) -> list[str]:
@@ -1227,12 +1277,12 @@ def _rules_calls(text: str) -> list[tuple[str, list[str]]]:
     """Every `rules.py <sub> <args>` call in a command text: (sub, its args up to the next operator)."""
     calls = []
     for line in text.split("\n"):
-        if "rules.py" not in line:
+        if SCRIPT not in line:
             continue
         words = _tokens(line)
         for i, word in enumerate(words):
             if (
-                word.strip("'\"").rsplit("/", 1)[-1] == "rules.py"
+                word.strip("'\"").rsplit("/", 1)[-1] == SCRIPT
                 and i + 1 < len(words)
                 and re.fullmatch(r"[a-z]+", words[i + 1])
             ):
@@ -1255,7 +1305,7 @@ def _was_denied(strings: list[str]) -> bool:
 
 def _strings(obj):
     if isinstance(obj, str):
-        if obj[:1] in "{[":
+        if obj[:1] in JSON_OPENERS:
             try:
                 yield from _strings(json.loads(obj))
                 return
@@ -1298,7 +1348,7 @@ def _fetch(since: date, until: date) -> list[dict]:
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.load(resp)
         except (urllib.error.URLError, OSError, ValueError) as e:
-            raise EnvError(f"Langfuse unreachable at {base}: {e}")
+            raise EnvError(f"Langfuse unreachable at {base}: {e}") from e
         data += body.get("data", [])
         cursor = (body.get("meta") or {}).get("cursor")
         if not cursor:
@@ -1321,7 +1371,7 @@ def cmd_stats(args) -> int:
                 "data", []
             )
         except (OSError, ValueError) as e:
-            raise EnvError(f"cannot read {args.from_file}: {e}")
+            raise EnvError(f"cannot read {args.from_file}: {e}") from e
     else:
         observations = _fetch(since, today)
     root = find_vault()
@@ -1329,18 +1379,21 @@ def cmd_stats(args) -> int:
     count = {}
     reasons: dict[str, list[str]] = {}
     events = truncated = scanned = written = denied = 0
-    bump = lambda rid, k: count.setdefault(
-        rid, {"loaded": 0, "cited": 0, "overridden": 0, "violated": 0}
-    ).__setitem__(k, count[rid][k] + 1)
+
+    def bump(rid, k):
+        return count.setdefault(
+            rid, {"loaded": 0, "cited": 0, "overridden": 0, "violated": 0}
+        ).__setitem__(k, count[rid][k] + 1)
+
     for obs in observations:
         if (
-            obs.get("type") == "GENERATION"
+            obs.get("type") == GENERATION
             or not since.isoformat() <= str(obs.get("startTime", ""))[:10] <= today.isoformat()
         ):
             continue
         scanned += 1
         strings = list(_strings(obs.get("input"))) + list(
-            _strings({k: v for k, v in obs.items() if k != "input"})
+            _strings({k: v for k, v in obs.items() if k != INPUT_KEY})
         )
         denied += _was_denied(
             strings
@@ -1355,18 +1408,18 @@ def cmd_stats(args) -> int:
         for sub, args in calls:
             if sub in ("load", "check") and END not in output:
                 truncated += 1
-            elif sub == "load":
+            elif sub == SUB_LOAD:
                 for rid in re.findall(r"^(R-\d{4}) ", output, re.MULTILINE):
                     bump(rid, "loaded")
-            elif sub == "check":
+            elif sub == SUB_CHECK:
                 for rid in re.findall(r"^VIOLATION (R-\d{4})", output, re.MULTILINE):
                     bump(rid, "violated")
             elif sub in ("cite", "override"):
-                cut = args.index("--reason") if "--reason" in args else len(args)
+                cut = args.index(REASON_FLAG) if REASON_FLAG in args else len(args)
                 reason = args[cut + 1] if cut + 1 < len(args) else None
                 for rid in ID.findall(" ".join(args[:cut])):
-                    bump(rid, "cited" if sub == "cite" else "overridden")
-                    if sub == "override" and reason is not None:
+                    bump(rid, "cited" if sub == SUB_CITE else "overridden")
+                    if sub == SUB_OVERRIDE and reason is not None:
                         reasons.setdefault(rid, []).append(reason.strip("'\""))
     out = [
         f"window {since.isoformat()}..{today.isoformat()}: {scanned} observations, {events} rules.py events",
@@ -1398,16 +1451,16 @@ def cmd_stats(args) -> int:
                 and not c["loaded"]
             ):
                 out.append(f"FLAG {rid} never-loaded: propose retire")
-            if c["loaded"] >= 5 and not c["cited"]:
+            if c["loaded"] >= FLAG_LOADED_MIN and not c["cited"]:
                 out.append(
                     f"FLAG {rid} loaded-never-cited ({c['loaded']}): propose revise or narrow its scope"
                 )
-            if c["overridden"] >= 2:
+            if c["overridden"] >= FLAG_OVERRIDDEN_MIN:
                 quoted = "; ".join(f'"{r}"' for r in reasons.get(rid, []))
                 out.append(
                     f"FLAG {rid} overridden {c['overridden']}: propose revise, supersede or retire; reasons: {quoted}"
                 )
-            if c["violated"] >= 3:
+            if c["violated"] >= FLAG_VIOLATED_MIN:
                 out.append(
                     f"FLAG {rid} violated {c['violated']}: propose strengthening the procedure, or ask if it still holds"
                 )
@@ -1432,7 +1485,10 @@ def build_parser() -> argparse.ArgumentParser:
     sub = p.add_subparsers(dest="cmd", required=True)
     clock = argparse.ArgumentParser(add_help=False)
     clock.add_argument(
-        "--today", type=date.fromisoformat, default=date.today(), help="fix the clock (YYYY-MM-DD)"
+        "--today",
+        type=date.fromisoformat,
+        default=datetime.now().astimezone().date(),
+        help="fix the clock (YYYY-MM-DD)",
     )
     ctx = argparse.ArgumentParser(add_help=False)
     ctx.add_argument("--context", action="append", metavar="KEY=VALUE")
@@ -1441,7 +1497,7 @@ def build_parser() -> argparse.ArgumentParser:
         fields.add_argument(
             "--" + k.replace("_", "-"),
             dest=k,
-            action="append" if k == "scope" else "store",
+            action="append" if k == SCOPE_FIELD else "store",
             type=_id if k in ("exception_of", "supersedes") else str,
         )
 

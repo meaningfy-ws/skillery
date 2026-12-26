@@ -202,7 +202,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: the test files that name `rules.py`.
   Keep: the script and the existing tests unchanged. Done when: the new tests pass on the
   unchanged script.
-- [ ] 8.2 Name the constants of `rules.py` and fix its small findings · D-2 · D-5 · DEC-1
+- [x] 8.2 Name the constants of `rules.py` and fix its small findings · D-2 · D-5 · DEC-1
   Files: `rulebook/scripts/rules.py`
   Steps: `QA` for `PLR2004`, `B904`, `DTZ011`, `E731` and `N818`. Reuses: the tests of 8.1.
   Keep: INV-1 to INV-3; exit codes 3 and 4 and every printed line; it runs on Python 3.11 with
