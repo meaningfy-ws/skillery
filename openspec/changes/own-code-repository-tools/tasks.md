@@ -168,7 +168,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: each finding's file, message and fix. Done when: `QA` is clean, its decision line is in the commit message, and `tests/test_lint_fixtures.py` passes.
-- [ ] 4.7 Clean `workflow_contract.py` · D-5 · DEC-4
+- [x] 4.7 Clean `workflow_contract.py` · D-5 · DEC-4
   Files: `tools/repo_lint/checks/workflow_contract.py`
   Steps: apply D-5; `workflow_schema` is split.
   Reuses: no new helper.
