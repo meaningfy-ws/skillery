@@ -271,4 +271,4 @@ dependencies are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Support
 
-Open an issue, or contact the maintainers at info@meaningfy.ws.
+Open an issue, or contact the maintainers at plumber@meaningfy.ws.

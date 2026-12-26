@@ -492,6 +492,8 @@ def _doc_only(tmp_path: Path) -> Path:
             "Order Processing",
             "-a",
             "doc-only",
+            "--conduct-contact",
+            "a@orders.example",
             "--no-lock",
             "--target",
             str(root),
