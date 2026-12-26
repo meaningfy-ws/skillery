@@ -54,6 +54,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `tests/config_resolver.py`, called where the read was, and `TID251` leaves the list of `ruff.toml` for 23 of
   those files, so the gate now holds them to that rule. Three files keep it, for one read each that no run
   here executes. No test is removed and each child process receives the environment it received before.
+- Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
+  `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
+  and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
+  each named with its reason in `evidence/close.md` of the change `own-code-tests`. No test is removed or
+  renamed and no asserted clause is dropped.
 
 ### Fixed
 

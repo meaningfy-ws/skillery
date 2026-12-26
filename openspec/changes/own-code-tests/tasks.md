@@ -72,7 +72,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   "Another code".
   Reuses: none.
   Keep: INV-1; RISK-6: no edit beyond the finding. Done when: as 3.1, for these codes.
-- [ ] 3.4 Confirm the list and write the close · D-6 · DEC-1 · DEC-4 · small 0
+- [x] 3.4 Confirm the list and write the close · D-6 · DEC-1 · DEC-4 · small 0
   Files: `ruff.toml`, `CHANGELOG.md`, `EV/close.md`
   Steps: 1. List the keys of `ruff.toml` that name a file under `tests/`; delete a key a task left
   with no code. 2. Write `EV/close.md`: each row of the success measure of `proposal.md` with its
