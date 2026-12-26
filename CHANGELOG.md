@@ -70,6 +70,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   options are unchanged. Of the files copied into a project, two change: `scripts/gen_neo4j_constraints.py`
   (`project-setup`'s scaffold) and `scripts/prepare_model.py` (the prototype of `product-discovery`), where the
   exception `Stop` is now `StopError` and the old name still works. A project sees them at its next copy.
+- The three scripts of `session-retrospective` (`agent_audit.py`, `epic_report.py`, `session_digest.py`) left the
+  Ruff list, the last but for one environment read; output, exit codes, written files, paths and options are
+  unchanged. None of them is copied into a project.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
