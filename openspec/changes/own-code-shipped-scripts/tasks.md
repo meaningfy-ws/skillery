@@ -183,7 +183,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `tests/test_check_test_integrity.py`; the pinned `fermut`.
   Keep: the script and the existing tests unchanged; `.fermut/` removed. Done when: the new tests
   pass on the unchanged script and each such mutant is killed or named as unreachable.
-- [ ] 7.2 Name the guard's constants and fix its small findings · D-2 · D-5 · DEC-1
+- [x] 7.2 Name the guard's constants and fix its small findings · D-2 · D-5 · DEC-1
   Files: `SC/check_test_integrity.py`
   Steps: `QA` for `PLR2004`, `B905` and `N818`. Reuses: the tests of 7.1.
   Keep: INV-1 to INV-3; standard library only (INV-2's test). Done when: as every cleaning task,

@@ -70,6 +70,25 @@ WORDING = re.compile(r"\bwording only\b")
 REGISTRY = "scripts/quality/assurance-tiers.tsv"
 CONTRACTS = ("require", "ensure", "invariant", "model_validator", "field_validator")
 SUPPRESSIONS = ("# noqa", "# type: ignore", "# pragma: no cover", "# nosemgrep", "# fermut: ignore")
+APPEND = "+"  # the operator of `VAR += targets` in a Makefile
+IF_UNSET = "?"  # the operator of `VAR ?= targets` in a Makefile
+IGNORE_FAILURE = "-"  # the recipe prefix that ignores a command's failure
+SPEC_DEPTH = 4  # openspec/changes/<id>/specs/<more> has more parts than this
+CHANGE_DEPTH = 3  # openspec/changes/<id>/<more> has more parts than this
+SPECS = "specs"
+ARCHIVE_FOLDER = "archive"
+PRESENT = "present"
+PLANNED = "planned"
+DRAFT = "draft"
+MAKEFILE = "Makefile"
+TESTS_FOLDER = "tests"
+SKIPIF = "skipif"
+WHICH_CALL = "which("
+PARAMETRIZE = "parametrize"
+ARGVALUES = "argvalues"
+TEST_FLAG = "__test__"
+PYTESTMARK = "pytestmark"
+SETTINGS_FLAG = "--settings"
 
 
 def gate_levels(text):
@@ -84,9 +103,9 @@ def gate_levels(text):
             targets = set(found.group(2).replace("\\\n", " ").partition("#")[0].split())
             itself = targets & {f"$({var})", f"${{{var}}}"}
             targets -= itself
-            if held and (itself or found.group(1) == "+"):
+            if held and (itself or found.group(1) == APPEND):
                 held = [one | targets for one in held]
-            elif found.group(1) != "?" or not held:
+            elif found.group(1) != IF_UNSET or not held:
                 held.append(targets)
         if held:
             some.update(dict.fromkeys(set.union(*held), level))
@@ -129,7 +148,7 @@ def failing(rules):
             if not command or re.fullmatch(rf"#.*|{SUCCEEDS}", command):
                 continue
             bare = re.sub(rf"\s*(?:\|\||;)\s*{SUCCEEDS}\s*(?:#.*)?$", "", command)
-            (ignored if "-" in prefix or bare != command else live).append(bare)
+            (ignored if IGNORE_FAILURE in prefix or bare != command else live).append(bare)
         idle += len(live) == before
     return (idle if bodies else 1), live, ignored
 
@@ -176,7 +195,7 @@ def makefile_findings(old, new):
     some, every = gate_levels(old)
     lowered = {
         target
-        for before, after in zip((some, every), gate_levels(new))
+        for before, after in zip((some, every), gate_levels(new), strict=False)
         for target, level in before.items()
         if RANK[after.get(target, "off")] < RANK[level]
     }
@@ -281,10 +300,10 @@ def open_change_spec(path):
     """True for openspec/changes/<id>/specs/<more>, <id> not archive: archived copies are history."""
     parts = PurePosixPath(path).parts
     return (
-        len(parts) > 4
+        len(parts) > SPEC_DEPTH
         and parts[:2] == ("openspec", "changes")
-        and parts[3] == "specs"
-        and parts[2] != "archive"
+        and parts[3] == SPECS
+        and parts[2] != ARCHIVE_FOLDER
     )
 
 
@@ -294,7 +313,7 @@ def first_difference(old, new):
         return 1
     before, after = (old or "").splitlines(), new.splitlines()
     return next(
-        (i for i, (a, b) in enumerate(zip(before, after), 1) if a != b),
+        (i for i, (a, b) in enumerate(zip(before, after, strict=False), 1) if a != b),
         min(len(before), len(after)) + 1,
     )
 
@@ -309,7 +328,7 @@ def table(text):
         start = reader.line_num + 1
         for record in reader:
             if record:
-                rows.append((start, dict(zip(header, record))))
+                rows.append((start, dict(zip(header, record, strict=False))))
             start = reader.line_num + 1
     except csv.Error:
         return None
@@ -323,7 +342,7 @@ def named_files(tables):
         for path, (_header, rows) in tables.items()
         if path != DECISIONS
         for _line, row in rows
-        if row.get("status") == "present"
+        if row.get("status") == PRESENT
         and row.get("file")
         and not row["file"].startswith("https://")
     }
@@ -342,7 +361,7 @@ def present_pages(tables):
     return {
         posixpath.normpath(f"{PAGES}/{row['file']}"): row.get("id")
         for _line, row in rows
-        if row.get("status") == "present"
+        if row.get("status") == PRESENT
         and row.get("file")
         and not row["file"].startswith("https://")
     }
@@ -359,18 +378,18 @@ def rewritten_rows(path, before, after, archived, text):
     """[(line, what)] for each present base record of the table that the tree rewrites."""
     found = []
     for ident, was in before.items():
-        held = [line for line, row in was if row.get("status") == "present"]
+        held = [line for line, row in was if row.get("status") == PRESENT]
         if not held:
             continue
         allowed = {
             text(row)
             for _line, row in was
-            if row.get("status") == "present"
-            or row.get("status") == "planned"
+            if row.get("status") == PRESENT
+            or row.get("status") == PLANNED
             and row.get("realised_by") in archived
         }
         now = after.get(ident, [])
-        present = [(line, row) for line, row in now if row.get("status") == "present"]
+        present = [(line, row) for line, row in now if row.get("status") == PRESENT]
         if present:
             line = next((line for line, row in present if text(row) not in allowed), None)
         elif now:
@@ -386,7 +405,7 @@ def void_rows(before, after, text):
     """[(line, what)] for each tree row whose text is not one that was read, and not read since."""
     found = []
     for ident, now in after.items():
-        present_now = any(row.get("status") == "present" for _line, row in now)
+        present_now = any(row.get("status") == PRESENT for _line, row in now)
         for line, row in now:
             # A present reading does not count for a row that is not present, beside a present one.
             read = [
@@ -394,14 +413,12 @@ def void_rows(before, after, text):
                 for _line, was in before.get(ident, [])
                 if (day := iso_date(was.get("read_on")))
                 and not (
-                    present_now
-                    and was.get("status") == "present"
-                    and row.get("status") != "present"
+                    present_now and was.get("status") == PRESENT and row.get("status") != PRESENT
                 )
             ]
             if not read or text(row) in [text(was) for _day, was in read]:
                 continue
-            if row.get("status") == "draft" and not row.get("read_on"):
+            if row.get("status") == DRAFT and not row.get("read_on"):
                 continue
             day = iso_date(row.get("read_on"))
             if not day or day <= max(last for last, _was in read):
@@ -443,7 +460,7 @@ def findings(path, old, new, registry=None, named=()):
         return []
     if path.startswith(SOURCE) or path in named:
         return [(first_difference(old, new), SOURCE_CHANGED)]
-    if path == "Makefile":
+    if path == MAKEFILE:
         return makefile_findings(old, new)
     if path == PROFILE:
         return profile_findings(old, new, registry)
@@ -453,7 +470,7 @@ def findings(path, old, new, registry=None, named=()):
         what = "scenario or spec changed"
     elif PurePosixPath(path).name in K6_NAMES or path.startswith(K6_PREFIX):
         what = "gate config changed"
-    elif "tests" in PurePosixPath(path).parts[:-1] and re.fullmatch(
+    elif TESTS_FOLDER in PurePosixPath(path).parts[:-1] and re.fullmatch(
         r"test_.*\.py|.*_test\.py", PurePosixPath(path).name
     ):
         return sorted(
@@ -463,7 +480,7 @@ def findings(path, old, new, registry=None, named=()):
                 for n, text in added(old, new)
                 if SKIP.search(text)
                 and not LINK.search(text)
-                and not ("skipif" in text and "which(" in text)
+                and not (SKIPIF in text and WHICH_CALL in text)
             ]
         )
     elif path.endswith(".py"):
@@ -567,10 +584,10 @@ def assigned(node):
 def without_cases(marks, values):
     """True when a parametrize among the marks has an empty list of cases, literal or by a name in values."""
     for mark in marks:
-        if isinstance(mark, ast.Call) and getattr(mark.func, "attr", "") == "parametrize":
-            cases = next(
-                (word.value for word in mark.keywords if word.arg == "argvalues"), None
-            ) or (mark.args[1] if len(mark.args) > 1 else None)
+        if isinstance(mark, ast.Call) and getattr(mark.func, "attr", "") == PARAMETRIZE:
+            cases = next((word.value for word in mark.keywords if word.arg == ARGVALUES), None) or (
+                mark.args[1] if len(mark.args) > 1 else None
+            )
             cases = values.get(cases.id) if isinstance(cases, ast.Name) else cases
             if (
                 isinstance(cases, (ast.List, ast.Tuple))
@@ -602,7 +619,7 @@ def tests_of(path, text):
             bindings.update(assigned(node).keys())
         elif isinstance(node, (ast.Attribute, ast.Subscript)):
             bindings[getattr(node.value, "id", None)] += 2
-        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != "parametrize":
+        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != PARAMETRIZE:
             bindings.update({getattr(arg, "id", None): 2 for arg in node.args})
     values = {name: value for name, value in values.items() if bindings[name] == 1}
     tests = {}
@@ -616,11 +633,11 @@ def tests_of(path, text):
             for name, value in assigned(node).items()
         ]
         if any(
-            name == "__test__" and getattr(value, "value", None) is False for name, value in bound
+            name == TEST_FLAG and getattr(value, "value", None) is False for name, value in bound
         ):
             return
         empty = empty or any(
-            name == "pytestmark" and without_cases(getattr(value, "elts", [value]), values)
+            name == PYTESTMARK and without_cases(getattr(value, "elts", [value]), values)
             for name, value in bound
         )
         for node, conditions in nodes:
@@ -751,8 +768,11 @@ def lift(found, lines, own=()):
     ]
 
 
-class Unreadable(Exception):
+class UnreadableError(Exception):
     pass
+
+
+Unreadable = UnreadableError  # the name before the rename, kept for check_fit.py
 
 
 def git(*args, check=True):
@@ -802,7 +822,7 @@ def decision_lines(top, mb, changes=None):
     for name in ("design.md", "evidence/decisions-log.md"):
         for p in sorted(top.glob(f"openspec/changes/*/{name}")):
             path = p.relative_to(top).as_posix()
-            if "archive" in p.relative_to(top).parts:
+            if ARCHIVE_FOLDER in p.relative_to(top).parts:
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
             shown = git("show", f"{mb}:{path}", check=False)
@@ -847,7 +867,7 @@ def read(base, settings=False):
         changes = {
             parts[2]
             for parts in (PurePosixPath(path).parts for path in paths)
-            if len(parts) > 3 and parts[:2] == ("openspec", "changes")
+            if len(parts) > CHANGE_DEPTH and parts[:2] == ("openspec", "changes")
         }
         paths = [path for path in paths if PurePosixPath(path).name in SETTINGS]
     for path in paths:
@@ -877,15 +897,15 @@ def read(base, settings=False):
 
 def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
-    settings = "--settings" in args
-    args = [arg for arg in args if arg != "--settings"]
+    settings = SETTINGS_FLAG in args
+    args = [arg for arg in args if arg != SETTINGS_FLAG]
     try:
         found, own, lines, count = read(args[0] if args else default_base(), settings)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2
     unlifted = 0
-    for (path, line, what, *_), ident in zip(found, lift(found, lines, own)):
+    for (path, line, what, *_), ident in zip(found, lift(found, lines, own), strict=False):
         unlifted += ident is None
         print(f"{path}:{line}: {what}: " + (f"lifted by {ident}" if ident else reason(what)))
     if count and not settings:
