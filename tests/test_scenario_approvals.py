@@ -167,7 +167,8 @@ def test_no_workflow_names_scenario_run():
 
 # ---- INV-1 property ----
 try:
-    from hypothesis import example, given, settings, strategies as st
+    from hypothesis import example, given, settings
+    from hypothesis import strategies as st
 except ImportError:  # CI has no Hypothesis
     st = None
 

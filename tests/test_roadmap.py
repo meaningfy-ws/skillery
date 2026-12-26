@@ -566,7 +566,7 @@ _TEMPLATE_COMMENT = (
         ("**`HUGE`** both", "HUGE"),
         ("VERY LARGE: many", "VERY LARGE"),
         (f"{_TEMPLATE_COMMENT}\n\nTINY, one line", "TINY"),
-        (f"<!--\n**HUGE** in a comment\n-->\n**SMALL**", "SMALL"),
+        ("<!--\n**HUGE** in a comment\n-->\n**SMALL**", "SMALL"),
         ("This is **MEDIUM**.", "MEDIUM"),
         ("Size: **LARGE**", "LARGE"),
         ("This is MEDIUM.", None),

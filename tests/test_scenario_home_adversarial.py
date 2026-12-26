@@ -75,18 +75,17 @@ def _run(tmp_path, run=None, bundles=(), login=None, input_dir=None, repo=REPO):
 
 
 def test_keyboard_interrupt_in_the_body_removes_the_home(tmp_path):
-    with pytest.raises(KeyboardInterrupt):
-        with _run(tmp_path):
-            raise KeyboardInterrupt
+    with pytest.raises(KeyboardInterrupt), _run(tmp_path):
+        raise KeyboardInterrupt
     assert not _homes(_tmp(tmp_path))
 
 
 def test_keyboard_interrupt_during_setup_command_removes_the_home(tmp_path):
-    with pytest.raises(KeyboardInterrupt):
-        with _run(
-            tmp_path, run=Stub(exc=KeyboardInterrupt(), on="install"), bundles=["meaningfy-core"]
-        ):
-            pass
+    with (
+        pytest.raises(KeyboardInterrupt),
+        _run(tmp_path, run=Stub(exc=KeyboardInterrupt(), on="install"), bundles=["meaningfy-core"]),
+    ):
+        pass
     assert not _homes(_tmp(tmp_path))
 
 
@@ -96,16 +95,14 @@ def test_error_during_the_login_copy_removes_a_partial_credential(tmp_path, monk
         raise OSError("disk full")
 
     monkeypatch.setattr(H.shutil, "copyfile", torn)
-    with pytest.raises(OSError):
-        with _run(tmp_path):
-            pass
+    with pytest.raises(OSError), _run(tmp_path):
+        pass
     assert not _homes(_tmp(tmp_path))
 
 
 def test_missing_input_dir_after_the_login_copy_removes_everything(tmp_path):
-    with pytest.raises(FileNotFoundError):
-        with _run(tmp_path, input_dir=tmp_path / "no-such-input"):
-            pass
+    with pytest.raises(FileNotFoundError), _run(tmp_path, input_dir=tmp_path / "no-such-input"):
+        pass
     assert not _homes(_tmp(tmp_path))
 
 
@@ -248,11 +245,11 @@ def test_nothing_is_printed_or_logged_on_success_or_failure(tmp_path, capsys, ca
     caplog.set_level(0)
     with _run(tmp_path, bundles=["meaningfy-core"]):
         pass
-    with pytest.raises(H.HomeError):
-        with _run(
-            tmp_path, run=Stub(exc=H.HomeError("stub"), on="install"), bundles=["meaningfy-core"]
-        ):
-            pass
+    with (
+        pytest.raises(H.HomeError),
+        _run(tmp_path, run=Stub(exc=H.HomeError("stub"), on="install"), bundles=["meaningfy-core"]),
+    ):
+        pass
     out = capsys.readouterr()
     assert SECRET not in out.out + out.err + caplog.text
 
@@ -352,11 +349,13 @@ def test_a_sibling_directory_sharing_the_repository_name_prefix_is_allowed(tmp_p
 def test_scratch_home_with_a_refused_root_creates_nothing_and_no_login(tmp_path):
     repo = tmp_path / "repo"
     (repo / "t").mkdir(parents=True)
-    with pytest.raises(H.HomeError):
-        with H.scratch_home(
+    with (
+        pytest.raises(H.HomeError),
+        H.scratch_home(
             repo, _login(tmp_path), _input(tmp_path), [], run=Stub(), tmp_root=repo / "t"
-        ):
-            pass
+        ),
+    ):
+        pass
     assert not list(repo.rglob("*credentials*"))
     assert not list(repo.rglob("skillery-scenario-*"))
 

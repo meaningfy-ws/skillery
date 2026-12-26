@@ -11,10 +11,10 @@ import sys
 import time
 from pathlib import Path
 
+import stubs
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-import stubs
 from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent

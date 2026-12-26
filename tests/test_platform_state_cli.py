@@ -7,7 +7,6 @@ from pathlib import Path
 
 import pytest
 from platform_fake import FakeGate, commit, files_of
-
 from platform_state import cli, models
 from test_platform_state_capture import WORKFLOW, World
 

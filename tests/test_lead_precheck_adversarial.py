@@ -11,8 +11,17 @@ import sys
 
 import pytest
 import stubs
-from test_lead_precheck import CLAIM, SCRIPT, World, epic_files, git, plan_files, pr, write  # noqa: F401
-from test_lead_precheck import world  # noqa: F401  (the fixture)
+from test_lead_precheck import (  # noqa: F401
+    CLAIM,
+    SCRIPT,
+    World,
+    epic_files,
+    git,
+    plan_files,
+    pr,
+    world,  # the fixture
+    write,
+)
 
 
 def assert_safe(code, out, err, *, printed_ok=False):

@@ -11,9 +11,8 @@ import subprocess
 import sys
 from pathlib import Path
 
-import pytest
-
 import gh_fake
+import pytest
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPT = REPO / "skills/epic-delivery/scripts/check-handover.py"

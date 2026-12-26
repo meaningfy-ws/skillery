@@ -6,7 +6,8 @@ from datetime import date
 import pytest
 
 from tests.test_roadmap import _change, _doc, _epic, _issue
-from tools.roadmap import derive as roadmap, diagrams
+from tools.roadmap import derive as roadmap
+from tools.roadmap import diagrams
 
 
 def test_dependency_graph_pinned(tmp_path):

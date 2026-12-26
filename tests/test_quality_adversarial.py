@@ -13,8 +13,8 @@ import urllib.error
 from pathlib import Path
 
 import pytest
-
 import test_quality as tq
+
 from tools.bundle_gen import gen
 from tools.repo_lint import lint
 

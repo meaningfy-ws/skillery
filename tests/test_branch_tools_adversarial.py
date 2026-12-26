@@ -13,10 +13,10 @@ import time
 from pathlib import Path
 
 import pytest
+import stubs
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-import stubs
 from tests.config_resolver import environment
 
 # A `claim` that is a symlink to a file: on Windows only a privileged account or Developer Mode makes one.
@@ -512,10 +512,8 @@ def test_take_and_release_race_never_leaves_a_corrupt_file(wt, live_pids):
 def test_lock_not_granted_raises_claim_error_and_leaves_the_claim(wt, live_pids):
     claim_cli(wt, "take", "build", "--holder", "h", pid=live_pids[0])
     gdir = claim_path(wt).parent
-    with wc.locked(gdir):
-        with pytest.raises(wc.ClaimError):
-            with wc.locked(gdir, timeout=0.2):
-                pass  # pragma: no cover
+    with wc.locked(gdir), pytest.raises(wc.ClaimError), wc.locked(gdir, timeout=0.2):
+        pass  # pragma: no cover
     assert wc.read_claim(wt).holder == "h"
 
 

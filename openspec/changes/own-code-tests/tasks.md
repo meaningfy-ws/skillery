@@ -53,7 +53,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
 
 ## 3. Stage 3: the other rules, and the close
 
-- [ ] 3.1 Apply Ruff's safe fixes · D-2 · D-5 · DEC-1
+- [x] 3.1 Apply Ruff's safe fixes · D-2 · D-5 · DEC-1
   Files: the test files with one of D-5's safe codes (43 at planning), `ruff.toml`
   Steps: `QA` for those codes, by D-5's row "The safe codes".
   Reuses: Ruff's own fixes.

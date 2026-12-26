@@ -6,10 +6,10 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).parent.parent / "skills/epic-portfolio-review/scripts"))
 
-from portfolio import render  # noqa: E402
-from portfolio.models import Change, Commit, Deletion, Flag, Issue, Line, Report, Skip, Unavailable  # noqa: E402
-from portfolio.services import references, status, tickets  # noqa: E402
-from portfolio.services.report import build_report  # noqa: E402
+from portfolio import render
+from portfolio.models import Change, Commit, Deletion, Flag, Issue, Line, Report, Skip, Unavailable
+from portfolio.services import references, status, tickets
+from portfolio.services.report import build_report
 
 
 class FakeSpine:

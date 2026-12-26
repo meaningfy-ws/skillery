@@ -12,13 +12,13 @@ import re
 import shutil
 import subprocess
 import tarfile
-import tomllib
 from configparser import ConfigParser
 from datetime import date
 from io import BytesIO
 from pathlib import Path
 
 import pytest
+import tomllib
 import yaml
 
 ROOT = Path(__file__).resolve().parents[1]

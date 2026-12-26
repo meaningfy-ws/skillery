@@ -11,7 +11,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "skills/project-setup/assets/templates/quality")
 )
 
-from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems  # noqa: E402
+from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems
 
 TABLE = "architecture/modules/architecture/examples/use-cases.csv"
 

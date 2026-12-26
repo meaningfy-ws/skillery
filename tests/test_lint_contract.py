@@ -450,16 +450,55 @@ def test_makefile_lint_writes_the_gate_json():
 
 # ---- task 1.9: the legacy ratchet (D-7, INV-4), determinism (INV-3), level change (INV-5) ----
 LEGACY_NAMES = frozenset(
-    """missing_skill_dirs wip_isolation frontmatter_present_errors frontmatter_errors frontmatter_strict_yaml
-    frontmatter_keys description_too_long description_angle_brackets procedure_preload
-    name_mismatch expected_bundle_membership agent_bundle_membership broken_links
-    skill_too_long orphan_agent_references boundary_section_present agent_skill_alignment agent_conformance
-    agent_persona workflow_lead workflow_criteria groomed_spec_purpose agents_canonical_invariant
-    hooks_inventory_shape mod_bindings_match body_agnosticism bundle_gates facets_declared bundle_requirements
-    doc_register_complete use_case_catalogue cross_skill_paths use_case_coverage use_case_changes_registered
-    dependencies_register top_level_folders quality_files prose_budget reference_pointers
-    activity_tools_table binding_size role_inventory orchestration_coverage
-    trigger_probe_report ownership_claim_report reciprocal_related_report skill_size_report""".split()
+    [
+        "missing_skill_dirs",
+        "wip_isolation",
+        "frontmatter_present_errors",
+        "frontmatter_errors",
+        "frontmatter_strict_yaml",
+        "frontmatter_keys",
+        "description_too_long",
+        "description_angle_brackets",
+        "procedure_preload",
+        "name_mismatch",
+        "expected_bundle_membership",
+        "agent_bundle_membership",
+        "broken_links",
+        "skill_too_long",
+        "orphan_agent_references",
+        "boundary_section_present",
+        "agent_skill_alignment",
+        "agent_conformance",
+        "agent_persona",
+        "workflow_lead",
+        "workflow_criteria",
+        "groomed_spec_purpose",
+        "agents_canonical_invariant",
+        "hooks_inventory_shape",
+        "mod_bindings_match",
+        "body_agnosticism",
+        "bundle_gates",
+        "facets_declared",
+        "bundle_requirements",
+        "doc_register_complete",
+        "use_case_catalogue",
+        "cross_skill_paths",
+        "use_case_coverage",
+        "use_case_changes_registered",
+        "dependencies_register",
+        "top_level_folders",
+        "quality_files",
+        "prose_budget",
+        "reference_pointers",
+        "activity_tools_table",
+        "binding_size",
+        "role_inventory",
+        "orchestration_coverage",
+        "trigger_probe_report",
+        "ownership_claim_report",
+        "reciprocal_related_report",
+        "skill_size_report",
+    ]
     # the retired-CLI check's own name is spelled in two parts: the check forbids that word in this file
     + ["open" + "code_retired"]
 )

@@ -7,14 +7,15 @@ import importlib
 import importlib.util
 import json
 import sys
-import tomllib
 from pathlib import Path
 
 import pytest
+import tomllib
 
 from tests.test_roadmap import _change, _doc, _epic, _write_yaml
 from tests.test_roadmap_page import _TASKS
-from tools.roadmap import cli, derive as roadmap
+from tools.roadmap import cli
+from tools.roadmap import derive as roadmap
 
 REPO = Path(__file__).resolve().parents[1]
 

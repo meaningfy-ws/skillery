@@ -784,7 +784,9 @@ def test_langfuse_unreachable():
 
 def test_stats_reads_the_v2_api_page_by_cursor():
     # Langfuse v4 events_only deployments answer 404 on /api/public/observations; v2 pages by meta.cursor
-    import http.server, threading, urllib.parse as up
+    import http.server
+    import threading
+    import urllib.parse as up
 
     pages = json.loads((FIX / "langfuse-observations.json").read_text(encoding="utf-8"))["data"]
     seen = []

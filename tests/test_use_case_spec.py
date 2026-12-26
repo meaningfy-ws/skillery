@@ -14,12 +14,14 @@ import pytest
 from tests.config_resolver import environment
 from tests.test_use_case_form import (
     FIXTURE,
-    ROW_FILE as USE_CASE,
     TABLE,
     form_violations,
     row_problems,
     scenario_problems,
     white_with_blue,
+)
+from tests.test_use_case_form import (
+    ROW_FILE as USE_CASE,
 )
 
 ROOT = Path(__file__).resolve().parent.parent

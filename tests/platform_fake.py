@@ -8,7 +8,7 @@ from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/platform-realisation/scripts"))
 
-from platform_state import models, port, secrets  # noqa: E402
+from platform_state import models, port, secrets
 
 KINDS = {"appsmith": "application", "n8n": "workflow", "nocodb": "table"}
 

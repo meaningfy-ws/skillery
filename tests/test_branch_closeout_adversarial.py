@@ -11,8 +11,8 @@ import sys
 from pathlib import Path
 
 import pytest
-
 import stubs
+
 from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent

@@ -13,7 +13,6 @@ from platform_fake import (
     git,
     make_repository,
 )
-
 from platform_state import models, services
 from platform_state.adapters.repository import Repository
 

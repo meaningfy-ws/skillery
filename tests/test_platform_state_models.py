@@ -7,7 +7,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "skills/platform-realisation/scripts"))
 
-from platform_state import models, port  # noqa: E402
+from platform_state import models, port
 
 VALUES = {
     "nocodb.url": "http://nocodb-a:8080",

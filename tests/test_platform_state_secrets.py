@@ -6,7 +6,6 @@ import shutil
 
 import pytest
 from platform_fake import FakeGate, commit, files_of, make_repository
-
 from platform_state import models, secrets, services
 from test_platform_state_capture import WORKFLOW, World
 

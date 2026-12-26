@@ -3,7 +3,6 @@
 Every external command is stubbed and every login is a fake file: no `claude`, no real credential."""
 
 import json
-import os
 import stat
 import time
 from pathlib import Path
@@ -234,12 +233,14 @@ def test_scratch_home_removes_the_login_after_an_error_in_the_body(tmp_path):
     tmp = tmp_path / "t"
     tmp.mkdir()
     holder = {}
-    with pytest.raises(RuntimeError, match="boom"):
-        with H.scratch_home(
+    with (
+        pytest.raises(RuntimeError, match="boom"),
+        H.scratch_home(
             REPO, _login(tmp_path, _future()), _input(tmp_path), [], run=Recorder(), tmp_root=tmp
-        ) as h:
-            holder["h"] = h
-            raise RuntimeError("boom")
+        ) as h,
+    ):
+        holder["h"] = h
+        raise RuntimeError("boom")
     assert not (holder["h"] / ".claude" / ".credentials.json").exists()
     assert not holder["h"].exists()
 
@@ -247,27 +248,31 @@ def test_scratch_home_removes_the_login_after_an_error_in_the_body(tmp_path):
 def test_scratch_home_removes_the_login_when_setup_fails(tmp_path):
     tmp = tmp_path / "t"
     tmp.mkdir()
-    with pytest.raises(H.HomeError):
-        with H.scratch_home(
+    with (
+        pytest.raises(H.HomeError),
+        H.scratch_home(
             REPO,
             _login(tmp_path, _future()),
             _input(tmp_path),
             ["meaningfy-core"],
             run=Recorder(fail_on="install"),
             tmp_root=tmp,
-        ):
-            pass
+        ),
+    ):
+        pass
     assert not list(tmp.glob("skillery-scenario-*"))
 
 
 def test_scratch_home_refusal_leaves_no_home(tmp_path):
     tmp = tmp_path / "t"
     tmp.mkdir()
-    with pytest.raises(H.LoginExpired):
-        with H.scratch_home(
+    with (
+        pytest.raises(H.LoginExpired),
+        H.scratch_home(
             REPO, _login(tmp_path, _past()), _input(tmp_path), [], run=Recorder(), tmp_root=tmp
-        ):
-            pass
+        ),
+    ):
+        pass
     assert not list(tmp.glob("skillery-scenario-*"))
 
 

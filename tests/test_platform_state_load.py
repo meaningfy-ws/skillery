@@ -2,7 +2,6 @@
 
 import pytest
 from platform_fake import FakeGate, commit, connections_table, files_of
-
 from platform_state import models, services
 from test_platform_state_capture import WORKFLOW, World
 

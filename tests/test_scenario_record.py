@@ -98,10 +98,12 @@ def test_file_opens_append_only_and_existing_lines_survive(tmp_path):
 
 def test_second_call_is_refused_while_the_lock_is_held(tmp_path):
     path = tmp_path / "e.jsonl"
-    with record.open_evidence(path):
-        with pytest.raises(Refused, match="locked"):
-            with record.open_evidence(path):
-                pass
+    with (
+        record.open_evidence(path),
+        pytest.raises(Refused, match="locked"),
+        record.open_evidence(path),
+    ):
+        pass
     with record.open_evidence(path):
         pass
 

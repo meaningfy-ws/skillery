@@ -5,8 +5,6 @@ No model runs: the session, the digest and every external command are stubs; the
 import datetime as dt
 import json
 import stat
-import sys
-from pathlib import Path
 
 import pytest
 

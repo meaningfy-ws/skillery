@@ -12,7 +12,8 @@ from pathlib import Path
 import pytest
 
 from tests.test_roadmap import _change, _doc, _epic, _issue, _pos, _repo, _write_yaml
-from tools.roadmap import derive as roadmap, page as roadmap_page
+from tools.roadmap import derive as roadmap
+from tools.roadmap import page as roadmap_page
 from tools.roadmap.diagrams import epic_gantt
 
 REPO = Path(__file__).resolve().parents[1]

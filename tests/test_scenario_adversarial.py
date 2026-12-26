@@ -3,7 +3,6 @@
 No model, no network, no real Langfuse call: LANGFUSE_* is cleared and urlopen is stubbed to fail."""
 
 import json
-import stat
 from pathlib import Path
 
 import pytest

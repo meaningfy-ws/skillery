@@ -9,8 +9,8 @@ from pathlib import Path
 import pytest
 
 pytest.importorskip("hypothesis")  # CI installs only pyyaml, pytest, jsonschema
-from hypothesis import given, settings  # noqa: E402
-from hypothesis import strategies as st  # noqa: E402
+from hypothesis import given, settings
+from hypothesis import strategies as st
 
 from tools.scenarios import affected as A
 from tools.scenarios import baseline, compare, record
