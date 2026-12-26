@@ -24,7 +24,7 @@ FINAL = "final"  # the kind of the line written when a run ends
 BYTECODE_DIR = "__pycache__"  # never part of a covers hash
 
 
-class _Line(Record, total=False):
+class Line(Record, total=False):
     """One line of the evidence file: a final record, or a `started` or `torn` line."""
 
     kind: str
@@ -32,6 +32,9 @@ class _Line(Record, total=False):
     scenario: str
     approval: str
     cap: float
+    started: str
+    bundle_version: str
+    tokens: dict[str, int]
 
 
 def _files(base: Path) -> list[Path]:
@@ -117,7 +120,7 @@ def append_final(handle: TextIO, rec: Mapping[str, object]) -> None:
     _append(handle, {**rec, "kind": FINAL})
 
 
-def _read(path: str | Path) -> list[_Line]:
+def _read(path: str | Path) -> list[Line]:
     """The records of the file. A line cut short by a killed write is skipped: a cut `started` line had no
     session, a cut final line leaves its run charged at its cap. Any other unreadable line raises."""
     path = Path(path)
@@ -125,7 +128,7 @@ def _read(path: str | Path) -> list[_Line]:
         return []
     text = path.read_text()
     lines = [x for x in text.splitlines() if x.strip()]
-    records: list[_Line] = []
+    records: list[Line] = []
     for i, line in enumerate(lines):
         try:
             records.append(json.loads(line))
@@ -137,7 +140,7 @@ def _read(path: str | Path) -> list[_Line]:
     return records
 
 
-def finals(path: str | Path, scenario: str) -> list[_Line]:
+def finals(path: str | Path, scenario: str) -> list[Line]:
     """The final records of one scenario, in file order (the order the runs finished)."""
     return [
         line

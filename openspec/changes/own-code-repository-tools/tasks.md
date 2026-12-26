@@ -115,7 +115,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the written record lines. Done when: as 3.2.
-- [ ] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
+- [x] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
   Files: `tools/scenarios/upload.py`, `tools/scenarios/affected.py`, `tools/scenario_run.py`
   Steps: apply D-5.
   Reuses: no new helper.
