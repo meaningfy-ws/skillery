@@ -196,18 +196,18 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 8. Stage 8: `rulebook`
 
-- [ ] 8.1 Test the lines of `rules.py` that will change · D-3 · DEC-3
+- [x] 8.1 Test the lines of `rules.py` that will change · D-3 · DEC-3
   Files: `tests/test_rules_present.py`
   Steps: `PIN` for `rulebook/scripts/rules.py`, for the lines 8.2 and 8.3 will change.
   Reuses: the test files that name `rules.py`.
   Keep: the script and the existing tests unchanged. Done when: the new tests pass on the
   unchanged script.
-- [ ] 8.2 Name the constants of `rules.py` and fix its small findings · D-2 · D-5 · DEC-1
+- [x] 8.2 Name the constants of `rules.py` and fix its small findings · D-2 · D-5 · DEC-1
   Files: `rulebook/scripts/rules.py`
   Steps: `QA` for `PLR2004`, `B904`, `DTZ011`, `E731` and `N818`. Reuses: the tests of 8.1.
   Keep: INV-1 to INV-3; exit codes 3 and 4 and every printed line; it runs on Python 3.11 with
   nothing else; `TID251` stays. Done when: as every cleaning task, for these codes.
-- [ ] 8.3 Split the long functions of `rules.py` · D-2 · D-5 · DEC-1
+- [x] 8.3 Split the long functions of `rules.py` · D-2 · D-5 · DEC-1
   Files: `rulebook/scripts/rules.py`
   Steps: `QA` for `C901`, `PLR0912` and `PLR0915`, by D-5's structure row. Reuses: the tests of 8.1.
   Keep: INV-1 to INV-3; the help text of every subcommand (D-4's row); a structure code stays
