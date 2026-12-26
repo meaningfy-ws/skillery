@@ -29,174 +29,42 @@ from tools import skill_inventory
 from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint import contract
 from tools.repo_lint.contract import CheckResult, Finding
+from tools.repo_lint.reading import _ADOC_SUFFIX as _ADOC_SUFFIX
+from tools.repo_lint.reading import _ARCHIVE_PREFIX as _ARCHIVE_PREFIX
+from tools.repo_lint.reading import _DELEGATES as _DELEGATES
+from tools.repo_lint.reading import _DOCS_DIR as _DOCS_DIR
+from tools.repo_lint.reading import _DOCS_SKIP_DIRS as _DOCS_SKIP_DIRS
+from tools.repo_lint.reading import _FRONTMATTER as _FRONTMATTER
+from tools.repo_lint.reading import _MD_LINK as _MD_LINK
+from tools.repo_lint.reading import _NAMESPACE_MARK as _NAMESPACE_MARK
+from tools.repo_lint.reading import _PAGES_DIR as _PAGES_DIR
+from tools.repo_lint.reading import _PYCACHE as _PYCACHE
+from tools.repo_lint.reading import _SKIP_DIRS as _SKIP_DIRS
+from tools.repo_lint.reading import _TEMPLATE_SUFFIX as _TEMPLATE_SUFFIX
+from tools.repo_lint.reading import ALL_AGENT_NAMES as ALL_AGENT_NAMES
+from tools.repo_lint.reading import CLAUDE_ONLY_SKILL_KEYS as CLAUDE_ONLY_SKILL_KEYS
+from tools.repo_lint.reading import EXTERNAL_SKILLS as EXTERNAL_SKILLS
+from tools.repo_lint.reading import FROZEN_GLOBS as FROZEN_GLOBS
+from tools.repo_lint.reading import HIDE_KEY as HIDE_KEY
+from tools.repo_lint.reading import LEAN_BODY_TARGET as LEAN_BODY_TARGET
+from tools.repo_lint.reading import MAX_DESCRIPTION_CHARS as MAX_DESCRIPTION_CHARS
+from tools.repo_lint.reading import MAX_SKILL_LINES as MAX_SKILL_LINES
+from tools.repo_lint.reading import PROSE_BUDGET as PROSE_BUDGET
+from tools.repo_lint.reading import README as README
+from tools.repo_lint.reading import SKILL_BUDGET_FILE as SKILL_BUDGET_FILE
+from tools.repo_lint.reading import SKILLS_DIR as SKILLS_DIR
+from tools.repo_lint.reading import SPEC_SKILL_KEYS as SPEC_SKILL_KEYS
+from tools.repo_lint.reading import _bundle_list as _bundle_list
+from tools.repo_lint.reading import _frontmatter as _frontmatter
+from tools.repo_lint.reading import _is_frozen as _is_frozen
+from tools.repo_lint.reading import _iter_text_files as _iter_text_files
+from tools.repo_lint.reading import _marketplace_skills as _marketplace_skills
+from tools.repo_lint.reading import _read as _read
+from tools.repo_lint.reading import _skill_dirs as _skill_dirs
+from tools.repo_lint.reading import _skill_md as _skill_md
+from tools.repo_lint.reading import _skill_paths as _skill_paths
 from tools.roadmap import derive as roadmap_derive
 from tools.skill_inventory import USE_CASE_STATUSES, USE_CASES_DIR
-
-SKILLS_DIR = "skills"
-README = "README.md"
-# Hard ceiling that flags genuinely bloated files; ~500 stays the soft target
-# in CONTRIBUTING. The established `architecture` skill is ~618 lines and fine.
-MAX_SKILL_LINES = 650
-# The Agent Skills specification's top-level frontmatter keys (agentskills.io/specification), and
-# the Claude-only keys skillery accepts on top of them.
-SPEC_SKILL_KEYS = ("name", "description", "license", "compatibility", "metadata", "allowed-tools")
-CLAUDE_ONLY_SKILL_KEYS = ("argument-hint", "disable-model-invocation")
-MAX_DESCRIPTION_CHARS = 1024  # the specification's hard limit
-HIDE_KEY = "disable-model-invocation"
-# The lean standard (docs/modules/ROOT/pages/development/creating-skills.adoc#the-lean-standard):
-# body plus references at most 24 KB (failing), body target 6 KB (advisory).
-PROSE_BUDGET = 24576
-LEAN_BODY_TARGET = 6144
-SKILL_BUDGET_FILE = "skill-budget.yaml"
-
-# gherkin-writer: a DEC-7 backlog candidate
-# (docs/modules/ROOT/pages/development/agent-template.adoc), not a retired name
-ALL_AGENT_NAMES = {
-    "implementer",
-    "code-reviewer",
-    "epic-planner",
-    "system-architect",
-    "conceptual-modeller",
-    "proposal-writer",
-    "sales-agent",
-    "team-lead",
-    "release-manager",
-    "technical-writer",
-    "lawyer",
-}
-# Non-namespaced skills that legitimately live in OTHER plugins (so an agent may load them
-# without a local skills/<name>/ dir). Namespaced skills (e.g. `superpowers:tdd`) are external by form.
-EXTERNAL_SKILLS = {"stream-coding"}
-_NAMESPACE_MARK = ":"  # `plugin:skill`: a skill of another plugin
-_PYCACHE = "__pycache__"
-_DOCS_DIR = "docs"
-_ADOC_SUFFIX, _TEMPLATE_SUFFIX = ".adoc", ".template"
-# Files/dirs whose content must never be edited (frozen) — excluded from prose checks.
-# `docs/practice/ai-coding/` was the only entry and is no longer frozen as of the
-# `define-meaningfy-lifecycle` change: its premise ("content must never be edited") became
-# false the moment that change rewrote `build-lifecycle.md` in place. Left empty (not deleted)
-# so the mechanism stays available for a future freeze without speculative re-engineering.
-FROZEN_GLOBS: tuple[str, ...] = ()
-
-_FRONTMATTER = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
-# A link target may hold one level of balanced parentheses (filenames like
-# "Handbook (2026).pdf"); targets are percent-decoded before the existence check.
-_MD_LINK = re.compile(r"\[[^\]]*\]\(((?:[^()]|\([^()]*\))+)\)")
-# A line that points to the owner rather than restating it — used by the ownership
-# tripwire to skip legitimate delegation/pointers (not re-specifications).
-_DELEGATES = re.compile(
-    r"→\s*follow|\bfollow\b|\bsee\b|\bowned by\b|\bdelegate|\bdefer|\bvia\b|\bper\b\s+`?\w",
-    re.IGNORECASE,
-)
-# `.claude/` is agent/tool working-state — planning docs (EPIC/PLAN/RESEARCH) and
-# tool-installed skills (e.g. GitNexus's own) — not the published catalogue, so prose
-# checks skip it. (`.claude-plugin/` is a distinct part and is NOT skipped.)
-# `bundles/` holds symlinks into skills/ and agents/ (rendered from bundles.yaml); walking it
-# would report every skill twice. Prose/link checks skip it.
-_SKIP_DIRS = {
-    ".git",
-    ".venv",
-    "node_modules",
-    ".idea",
-    "__pycache__",
-    ".claude",
-    "bundles",
-    ".worktrees",
-}
-# Under docs/ the name `bundles` is a documentation folder, not the rendered one.
-_DOCS_SKIP_DIRS = _SKIP_DIRS - {"bundles"}
-
-
-# ---------------------------------------------------------------- read layer
-def _read(repo: Path, rel: str) -> str:
-    return (repo / rel).read_text(encoding="utf-8")
-
-
-def _bundle_list(repo: Path) -> list[bundle_gen.Bundle] | None:
-    """bundles.yaml via its one validator; None when it is invalid. The membership checks then
-    skip, and `bundle_gates` reports the validation error once."""
-    try:
-        return bundle_gen.load(repo)["bundles"]
-    except ValueError:
-        return None
-
-
-def _marketplace_skills(repo: Path) -> list[str]:
-    return [s for b in _bundle_list(repo) or [] for s in b["skills"]]
-
-
-def _skill_paths(repo: Path) -> dict[str, Path]:
-    """Map skill-name → its SKILL.md, tolerating BOTH the flat layout
-    (``skills/<name>/SKILL.md``) and the phase-nested layout
-    (``skills/<phase>/<name>/SKILL.md``). The skill name is always the basename
-    of the directory holding SKILL.md — independent of the phase folder."""
-    root = repo / SKILLS_DIR
-    out: dict[str, Path] = {}
-    if not root.exists():
-        return out
-    for p in sorted(root.iterdir()):
-        if not p.is_dir():
-            continue
-        if (p / "SKILL.md").exists():  # flat: skills/<name>/
-            out[p.name] = p / "SKILL.md"
-            continue
-        for q in sorted(p.iterdir()):  # nested: skills/<phase>/<name>/
-            if q.is_dir() and (q / "SKILL.md").exists():
-                out[q.name] = q / "SKILL.md"
-    return out
-
-
-def _skill_dirs(repo: Path) -> list[str]:
-    return sorted(_skill_paths(repo))
-
-
-def _skill_md(repo: Path, name: str) -> str:
-    return _skill_paths(repo)[name].read_text(encoding="utf-8")
-
-
-def _frontmatter(text: str) -> dict[str, object] | None:
-    """Parse the YAML frontmatter tolerantly — the platform's loader is lenient
-    (e.g. unquoted colons in descriptions), so the validator must not be stricter."""
-    m = _FRONTMATTER.match(text)
-    if not m:
-        return None
-    block = m.group(1)
-    try:
-        data = yaml.safe_load(block)
-        if isinstance(data, dict):
-            return data
-    except yaml.YAMLError:
-        pass
-    out: dict[str, object] = {}
-    for line in block.splitlines():
-        mm = re.match(r"^([A-Za-z][\w-]*):\s?(.*)$", line)
-        if mm:
-            out.setdefault(mm.group(1), mm.group(2).strip())
-    return out
-
-
-# Archived OpenSpec changes are a frozen historical record (e.g. the migrated
-# `.claude/` planning docs) — preserved as-is, not held to live-link standards.
-_ARCHIVE_PREFIX = "openspec/changes/archive/"
-
-
-_PAGES_DIR = "docs/modules/ROOT/pages"
-
-
-def _iter_text_files(repo: Path) -> Iterator[Path]:
-    for path in repo.rglob("*"):
-        if path.suffix not in (".md", ".adoc", ".template"):
-            continue
-        if any(part in _SKIP_DIRS for part in path.relative_to(repo).parts):
-            continue
-        if str(path.relative_to(repo)).startswith(_ARCHIVE_PREFIX):
-            continue
-        yield path
-
-
-def _is_frozen(repo: Path, path: Path) -> bool:
-    rel = str(path.relative_to(repo))
-    return any(rel.startswith(g) for g in FROZEN_GLOBS)
 
 
 # ------------------------------------------------------------------- checks
