@@ -158,8 +158,10 @@ writes the files you lack and changes none you have, so complete the `Makefile`,
 `.gitignore` by hand from the
 link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/project-setup/assets/templates/root[templates]:
  ** both parts of the `Makefile` headed "Shared checks", the settings and the targets, and whatever a
-copied target calls. If you have an older copy, replace both parts and keep your own values of
-`+EXTRA_PACKAGES+` and `+SPARQL_BUILDER_PATHS+`;
+copied target calls. If you have an older copy, first compare its recipes with the template's: replacing
+them drops your local changes, and a scan of the tests that you made report-only becomes a gate. Then
+replace both parts, keep your own values of `+EXTRA_PACKAGES+` and `+SPARQL_BUILDER_PATHS+`, and put
+back the recipe changes you decided on;
  ** the `install-lint` and `check-setup` targets;
  ** the `lint` dependency group, and `linkml==1.12.1` in `dev`, then `make lock`;
  ** `.quality/` and `build/` in `.gitignore`.
@@ -203,8 +205,9 @@ also states.
 Passed when `+skillery-roadmap --repo .+` exits 0 and writes `roadmap.html`.
 . *If your domain model is in `model/`,* move it to `architecture/model/`, or set
 `+MODEL_DIR=model+` in the `Makefile`. Passed when `make check-models` succeeds.
-. *Bring the pins up:* `+QUALITY_VERSION = v5.0.0+` or later and `+OPENSPEC_VERSION = 2.4.2+` in the
-`Makefile`, then <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>. Compare `AGENTS.md` with the
+. *Bring the pins up:* in the `Makefile`, set `+QUALITY_VERSION+` to the newest skillery release, as the
+template's `Makefile.tmpl` has it in that release, and `+OPENSPEC_VERSION = 2.4.2+`, then
+<<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>. Compare `AGENTS.md` with the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[template], then give it the
 line `+<!-- meaningfy-template-version: 3.1.0 -->+`
 (<<what-changed-in-the-agents-md-template,what changed>>). Passed when `make check-setup` is silent.
@@ -315,7 +318,8 @@ here too.
 . If you have `openspec/roadmap.yaml`, do <<from-4-x,4.x step 7>>.
 . If you have `docs/supplemental-ui/css/site.css`, do <<from-4-x,4.x step 10>> with `-a doc-only`.
 . In your CI workflow, set up Node 22 before `make validate-spine`, as in <<from-4-x,4.x step 11>>.
-. Set `+QUALITY_VERSION = v5.0.0+` and `+OPENSPEC_VERSION = 2.4.2+` in the `Makefile`,
+. In the `Makefile`, set `+QUALITY_VERSION+` to the newest skillery release, as the template's
+`Makefile.tmpl` has it in that release, and `+OPENSPEC_VERSION = 2.4.2+`,
 <<move-to-openspec-2-4-2,move to OpenSpec 2.4.2>>, and bring `AGENTS.md` up to the template.
 . Passed when `make check-bindings`, `make validate-spine`, `make check-specs` and
 `make build-docs` each succeed.

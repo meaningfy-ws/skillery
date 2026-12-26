@@ -6,8 +6,8 @@
 The change is CHANGE, else the one the branch name gives (`feature/<id>`, `feature/<id>-t<n>-<m>`);
 a detached checkout, as of a pull request in CI, takes the branch from GITHUB_HEAD_REF. With none, or no open `openspec/changes/<id>/proposal.md`, the check is silent. For a change of kind
 development, each changed path under `architecture/` since the merge base of HEAD and BASE (default
-develop) is a failure, except the use cases, their table, the generated model and, in a TINY or SMALL
-change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
+origin/develop, else develop) is a failure, except the use cases, their table, the generated model
+and, in a TINY or SMALL change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
 each), 2 no known kind, or git cannot be read.
 """
 
@@ -16,7 +16,7 @@ import re
 import sys
 from pathlib import Path
 
-from check_test_integrity import DEFAULT_BASE, Unreadable, git
+from check_test_integrity import Unreadable, default_base, git
 
 PREFIX = "check-fit"
 SOURCE = "architecture/"
@@ -109,7 +109,7 @@ def run(base: str, change: str | None) -> int:
 
 def main(argv: list[str]) -> int:
     try:
-        return run(argv[0] if argv else DEFAULT_BASE, argv[1] if len(argv) > 1 else None)
+        return run(argv[0] if argv else default_base(), argv[1] if len(argv) > 1 else None)
     except Unreadable as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
