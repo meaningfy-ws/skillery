@@ -1,8 +1,8 @@
 # Hand-over: own-code-shipped-scripts, after stage 3
 
 ## Done
-Stage 3 (tasks 3.1 to 3.4), the stage PR (merged by the merge command after this note).
-Merged PRs of this EPIC: #1118 (stage 1), #1121 (stage 2). Gate: make validate PASS on 6457f32. `TID251` stays in the key of `adapters/git.py` and `BLE001` in that of `adapters/roadmap.py` (D-5). `Unavailable` stays importable as an alias of `UnavailableError`.
+Stage 3 (tasks 3.1 to 3.4), PR #1124.
+Merged PRs of this EPIC: #1118 (stage 1), #1121 (stage 2), #1124 (stage 3). Gate: make validate PASS on f764134. `TID251` stays in the key of `adapters/git.py` and `BLE001` in that of `adapters/roadmap.py`. `Unavailable` stays importable as an alias of `UnavailableError`.
 
 ## Decided since the PLAN
 D-18, D-19 (evidence/decisions-log.md, Delivery decisions).
