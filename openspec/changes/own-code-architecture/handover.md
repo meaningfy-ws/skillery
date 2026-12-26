@@ -1,17 +1,18 @@
-# Hand-over: own-code-architecture, after stage 1
+# Hand-over: own-code-architecture, after stage 2
 
 ## Done
-Stage 1 (tasks 1.1 to 1.4), PR #1077 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1067.
+Stage 2 (tasks 2.1 and 2.2), PR #1083 (merged by the merge command after this note). The owner's
+reading of the page, once task 2.3, is OT-1: the owner makes it after the merge.
+Merged PRs of this EPIC: #1067, #1077.
 
 ## Decided since the PLAN
-D-7, D-8, D-9 (evidence/decisions-log.md, Delivery decisions).
+D-7, D-8, D-9, D-10, D-11 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-Stage 2, task 2.1. Read first: tasks.md §2, design.md, the six Minor lines of D-7. Task 2.3 stops for the owner to read the page.
+The close: the acceptance report. Read first: tasks.md (Verification, OT-1), proposal.md (the demo and the success measure), the follow-up lines of D-7 and D-10.
 
 ## Prompt
-On feature/own-code-architecture: Start on sonnet. Act as the team lead. Deliver stage 2 of openspec/changes/own-code-architecture from handover.md.
+On feature/own-code-architecture: Start on sonnet. Act as the team lead. Run the close of openspec/changes/own-code-architecture from handover.md.

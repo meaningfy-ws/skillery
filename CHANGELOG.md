@@ -19,6 +19,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   change that has a file the branch changed, or by a change the branch archived; a line in another open
   change does not lift it. Without the option the guard behaves as before. An existing project copies the
   script from `skills/project-setup/assets/templates/quality/`.
+- Architecture page: the component and node records now cover the Python code under `tools/`, `skills/` and
+  `mods/` and say who runs each area. Sections 5 to 7 show a context diagram, a container diagram and the
+  components table, and `tests/test_code_records.py` fails the gate when a Python file under `tools/` or
+  `skills/` lies under no row or under two.
 
 ### Changed
 
