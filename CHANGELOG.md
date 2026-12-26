@@ -81,7 +81,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery` (#1089): the hand-over check finds a PLAN decision written as the design template writes it,
   `### D-n <title>`; it accepted only the bold form and reported the others as missing.
 - `epic-delivery` (#1090): the hand-over check reads the note of a merged pull request on its base branch, so a
-  note corrected after the merge passes and an archived change has no problem. The stop gate keeps its
+  note corrected after the merge passes and an archived change has no problem. The last-commit rule skips merge
+  commits, so a merge of the base branch after the hand-over commit passes. The stop gate keeps its
   once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
   260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table

@@ -98,7 +98,7 @@ def test_note_with_the_regenerated_roadmap_page_is_clean(tmp_path):
 def test_the_roadmap_page_does_not_let_other_commits_through(tmp_path, files):
     done, _ = run(tmp_path, stage(last_commit_files=files))
     assert done.returncode == 1
-    assert "head commit changes" in done.stdout
+    assert "last non-merge commit changes" in done.stdout
     assert "and the roadmap page" in done.stdout
     assert "roadmap pages" not in done.stdout
 
@@ -141,7 +141,7 @@ def test_a_merged_pr_with_the_problem_still_on_the_base_branch_fails(tmp_path):
         [
             (merged(note(decided="D-7"), note=note(decided="D-7")), "D-7 is in neither"),
             (merged(note(decided="D-8")), "D-8 is in neither"),
-            (merged(note(), last_commit_files=["a.py"]), "head commit changes ['a.py']"),
+            (merged(note(), last_commit_files=["a.py"]), "last non-merge commit changes ['a.py']"),
         ]
     ):
         folder = tmp_path / str(i)
@@ -149,6 +149,23 @@ def test_a_merged_pr_with_the_problem_still_on_the_base_branch_fails(tmp_path):
         done, _ = run(folder, scenario)
         assert done.returncode == 1
         assert fragment in done.stdout
+
+
+@pytest.mark.parametrize("state", ["OPEN", "MERGED"])
+@pytest.mark.parametrize(
+    ("last_non_merge", "code"),
+    [([f"{BASE}/handover.md", ROADMAP], 0), (["skills/x/SKILL.md"], 1)],
+    ids=["hand-over", "other files"],
+)
+def test_a_merge_of_the_base_after_the_hand_over_is_skipped(tmp_path, state, last_non_merge, code):
+    """#1090: the head merges the base branch; the last commit that is not a merge is judged."""
+    scenario = stage()
+    scenario["pr"]["state"] = state
+    scenario["commits"] = {"c0de": ["a.py"], "1a57": last_non_merge, SHA: ["from-develop.py"]}
+    scenario["merges"] = [SHA]
+    done, _ = run(tmp_path, scenario)
+    assert done.returncode == code, done.stdout
+    assert ("last non-merge commit changes ['skills/x/SKILL.md']" in done.stdout) == bool(code)
 
 
 def test_note_missing_at_head(tmp_path):
