@@ -65,22 +65,22 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: run D-4 on each file of the area; write a test per missed line that has a Ruff finding or a type error, or sits in a function flagged as too complex.
   Reuses: the fixtures of `tests/test_skill_inventory.py`, `tests/test_bundle_gen.py`, `tests/test_artefact_overview.py`, `tests/test_docs_site.py`.
   Keep: no product file. Done when: each such line is run by a test, or is reported to the lead as left unchanged, for the stage's comparison report.
-- [ ] 2.2 Clean `skill_inventory.py` · D-5 · DEC-1 · DEC-4
+- [x] 2.2 Clean `skill_inventory.py` · D-5 · DEC-1 · DEC-4
   Files: `tools/skill_inventory.py`
   Steps: apply D-5 (18 Ruff findings, 63 type errors at planning).
   Reuses: its dataclasses and constants as they are.
   Keep: the bytes of the catalogue map; the names `lint.py` imports (`_UC_BODY`, `GITHUB`, `USE_CASE_STATUSES`, `USE_CASES_DIR`). Done when: `QA` is clean, its decision line is in the commit message, and `make skill-inventory` changes no file.
-- [ ] 2.3 Clean `bundle_gen` · D-5 · DEC-1 · DEC-4
+- [x] 2.3 Clean `bundle_gen` · D-5 · DEC-1 · DEC-4
   Files: `tools/bundle_gen/gen.py`, `tools/bundle_gen/__main__.py`
   Steps: apply D-5; `_link_errors` is split into private functions.
   Reuses: `gen.load` and `CORE_BUNDLE` as they are.
   Keep: the bytes of `bundles/`, the marketplace file and the setup manifest. Done when: `QA` is clean, its decision line is in the commit message, and `make bundles` changes no file.
-- [ ] 2.4 Clean the other generators · D-5 · DEC-1 · DEC-4
+- [x] 2.4 Clean the other generators · D-5 · DEC-1 · DEC-4
   Files: `tools/artefact_overview.py`, `tools/docs_site/publish.py`, `tools/setup_manifest.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the bytes of the artefact overview and the manifest. Done when: `QA` is clean, its decision line is in the commit message, and `make artefact-overview bundles` changes no file.
-- [ ] 2.5 Confirm area 2 left the lists · D-9 · DEC-5 · small 0
+- [x] 2.5 Confirm area 2 left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-2.md` (and `LISTS`, beside)
   Steps: as 1.7.
   Reuses: as 1.7.
