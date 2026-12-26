@@ -22,37 +22,37 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 ## 1. Stage 1: baseline, the type check, and the method on the single-file tools
 
-- [ ] 1.1 Measure the baseline and confirm the assumptions against the delivered gate · D-1 · DEC-5
+- [x] 1.1 Measure the baseline and confirm the assumptions against the delivered gate · D-1 · DEC-5
   Files: `EV/baseline.md`, and `EV/decisions-log.md` only when the task stops
   Steps: 1. Count the keys of `ruff.toml` that name a file of `tools/`, per area of design.md's Context table, and write the table with them. 2. Write for A-1 to A-7 "holds" or "fails" with the evidence (A-5 reads "not delivered" when `tests/test_code_records.py` does not exist, and that stops nothing); for A-2, on a scratch branch remove one key of `ruff.toml` and run the guard as the gate runs it, once with the decision line in the commit message (it passes) and once without (it fails); a pass without the line means a file of an open change lifts it (RISK-12): A-2 fails, and the verdict names the file and the line. 3. Run `npx gitnexus analyze --skip-agents-md`, then `impact` upstream on `_bundle_list`, `_frontmatter`, `_skill_paths`, `lint.main` and each name `lead-precheck.py` uses from `tools.roadmap.derive`; write at most ten lines per task. 4. On a failed assumption or a HIGH or CRITICAL result: stop, log it, and return the PLAN to the planner.
   Reuses: the gate's pinned Ruff and its guard; no script.
   Keep: no file outside `EV/` changes. Done when: every row has a number and every assumption a verdict with its evidence.
-- [ ] 1.2 Create `mypy.ini` with the type list · D-11 · INV-5 · DEC-8
+- [x] 1.2 Create `mypy.ini` with the type list · D-11 · INV-5 · DEC-8
   Files: `mypy.ini`, `requirements-quality.txt`, `tests/test_own_code_gate.py`
   Steps: 1. Add `test_type_settings_are_the_planned_ones` as D-11 states it; it fails, since no file exists. 2. Add the two pins of D-11 to `requirements-quality.txt` and install them. 3. Write `mypy.ini` with D-11's settings. 4. Run `mypy`; for each file with an error add one section naming its codes; repeat until `mypy` reports nothing. 5. Commit with the decision line `Refs: own-code-repository-tools D-11 mypy.ini`.
   Reuses: the scaffold's `mypy.ini.tmpl` and its pin; the helpers of `tests/test_own_code_gate.py` that read the tracked files.
   Keep: no file of `tools/` changes; no code in the `[mypy]` section, no `ignore_errors`, no wildcard section; `files = tools` only. Done when: `mypy` exits 0 and the test passes; the test fails, tried by hand one at a time, with a section for a module that does not exist, with `disable_error_code` added to `[mypy]`, and with `files = tools tests`.
-- [ ] 1.3 Run the type check in the gate and in CI · D-11 · DEC-8 · small 4
+- [x] 1.3 Run the type check in the gate and in CI · D-11 · DEC-8 · small 4
   Files: `Makefile`, `.github/workflows/validate.yml`, `EV/baseline.md`
   Steps: 1. Add `mypy` to the recipe of `check-own-code`, after `ruff format --check` and before the guard, run the way the recipe runs Ruff. 2. Add the two pins to the install line of the CI step that runs the target. 3. Write into `EV/baseline.md` the number of sections of `mypy.ini` per area, as the type baseline, and the seconds of a cold and of a warm `make check-own-code`.
   Reuses: the target and the CI step of `own-code-gate` D-4.
   Keep: the Ruff commands, the guard and `continue-on-error: true` as they are; no new target, no new job. Done when: `make check-own-code` passes; with a function without annotations added by hand to `tools/spine_ids.py` it fails naming the file, the line and `no-untyped-def`; the CI step runs mypy on the stage's pull request.
-- [ ] 1.4 Say that `tools/` is type-checked · D-11 · DEC-8 · small 0
+- [x] 1.4 Say that `tools/` is type-checked · D-11 · DEC-8 · small 0
   Files: `docs/modules/ROOT/pages/development/quality.adoc`, `CONTRIBUTING.md`, `CHANGELOG.md`
   Steps: 1. In the two pages, where `own-code-gate` says what the gate runs, add the type check of `tools/`, that `make install` installs mypy, that a cleaned module's section is removed in the same change, and that the decision line names `mypy.ini` for the type list. 2. Add one changelog line: the check, its scope, and `mypy <file>` to run it on one file.
   Reuses: the sentences of `own-code-gate` task 3.2.
   Keep: no skill prose changes; no sentence about `tests/` or `skills/` being type-checked. Done when: `quality.adoc` and `CONTRIBUTING.md` each name `mypy.ini`, `CHANGELOG.md` names `mypy`, and `make build-docs` passes.
-- [ ] 1.5 Add `tools/config_resolver.py` · D-6 · D-10 · DEC-1 · small 15
+- [x] 1.5 Add `tools/config_resolver.py` · D-6 · D-10 · DEC-1 · small 15
   Files: `tools/config_resolver.py`, `tests/test_tools_config_resolver.py`, and `architecture/modules/architecture/examples/components.csv` or `EV/baseline.md`
   Steps: 1. Write tests for `environment`, `require` (same `KeyError` as `os.environ[name]`) and `optional`. 2. Write the three functions. 3. When `tests/test_code_records.py` exists, add one `draft` row to `components.csv` as D-10 states it; when it does not, add no row and write in `EV/baseline.md` that `own-code-architecture` writes it.
   Reuses: new, because the settings exempt this file name from `TID251` (A-3) and no module reads the environment for others; the cells of row C-26 (`own-code-architecture` D-2, D-4).
   Keep: no class, no caching, no default but `None`; row C-26 itself unchanged, no `read_by` written; the file enters no list. Done when: `ruff check` and `mypy` on the file report nothing, and the tests and `make check-records` pass.
-- [ ] 1.6 Clean `pr_trace.py` and `spine_ids.py` · D-4 · D-5 · D-6 · DEC-1 · DEC-4 · small 10
+- [x] 1.6 Clean `pr_trace.py` and `spine_ids.py` · D-4 · D-5 · D-6 · DEC-1 · DEC-4 · small 10
   Files: `tools/pr_trace.py`, `tools/spine_ids.py`, `tests/test_single_tools_present.py`
   Steps: 1. Apply D-4. 2. Apply D-5; the environment read becomes `require("GITHUB_EVENT_PATH")`.
   Reuses: `tools/config_resolver.py`; skills `refactoring`, `working-effectively-with-legacy-code`.
   Keep: output and exit codes; no existing test edited (D-3). Done when: `QA` is clean, its decision line is in the commit message, and the files' tests pass.
-- [ ] 1.7 Confirm area 1 left the lists · D-9 · DEC-5 · small 0
+- [x] 1.7 Confirm area 1 left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-1.md` (and `LISTS`, beside)
   Steps: 1. Search `LISTS` for each file of the area and of the areas before it. Delete each section of `mypy.ini` found, run `mypy`, and restore only the codes that fail (D-5); delete a Ruff key a task left by mistake; commit with `QA`'s decision line. 2. Write each entry kept, with code and reason (D-9, or a call into a later stage), and each code D-5 added to a listed caller. 3. Run `git diff <base> -- ruff.toml mypy.ini` and check that no key and no section was added; `<base>` is the stage's base, and in stage 1 for `mypy.ini` the commit of task 1.2. 4. Add one changelog line.
   Reuses: the Ruff list of `own-code-gate`, the type list of 1.2.
@@ -271,3 +271,7 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
 
 `make validate` on each stage's head, which runs the type check of `tools/` from stage 1 on; D-2's
 comparison equal per stage; and the success table of `proposal.md` measured again in `EV/close.md`.
+
+## Open todos
+
+- Task 1.3, third clause: the CI step that runs mypy on Python 3.11 (`.github/workflows/validate.yml:46`) is unproved, because the validate workflow is disabled manually; prove it when the workflow first runs (D-13, issue #1101).
