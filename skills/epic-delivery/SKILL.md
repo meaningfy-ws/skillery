@@ -218,7 +218,7 @@ checklist → `cosmic-python` (`references/testing-checklist.md`); the definitio
 validation, the questions and the matrix → `test-strategy`.
 
 **Related:** `epic-planning` (shapes the EPIC and derives the PLAN this skill delivers;
-its *Not an EPIC* says which bug fixes need one),
+its *Not an EPIC* names the rule for bug fixes),
 `clarity-gate` (the PLAN gate), `meaningfy-git-workflow` (commit body and PR mechanics).
 
 Answers `VAL, VER, ADQ, ROB, RSK` in `test-strategy`'s matrix (`references/software.md`, `references/shaping.md`, `references/cross-cutting.md`).

@@ -8,7 +8,7 @@ import type { Command } from './shell.ts'
 type Inventory = { roles?: Record<string, { agents?: unknown } | null>; bundles?: unknown }
 
 // Structurally equal to `guard.ts`'s role types; not imported (DEC-4).
-export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string }
+export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string; callerUnranked?: boolean }
 export type RoleVerdict = { verdict: 'allow' } | { verdict: 'warn'; text: string } | { verdict: 'deny'; text: string }
 
 /** A file as the hook read it: its parsed value, the reason it could not be read, or `null` when there is no file. */
@@ -150,7 +150,8 @@ export function deniedCommands(call: RoleCall, input: RoleInput): RoleVerdict {
  * Pure (D-5, third rule; agent-runtime D-10, T-6): an `Agent` or `Task` spawn, of any caller. A missing `subagent_type` is
  * `general-purpose`; a missing or `inherit` model is no model. It is told when it passes no model and the agent's row says
  * `spawn: model` or no row names the agent, and when it is a fork (a row with `spawn: reason`) whose prompt has no
- * `fork-reason:` line. The mode `deny` of `modes["spawn-model"]` refuses it; absent or unknown is a warn. Never throws.
+ * `fork-reason:` line. The mode `deny` of `modes["spawn-model"]` refuses it; absent or unknown is a warn. With
+ * `callerUnranked` an explicit model is refused elsewhere (DD-32), so no model is only a warn. Never throws.
  */
 export function spawnModel(call: RoleCall, input: RoleInput): RoleVerdict {
   if (call.tool !== 'Agent' && call.tool !== 'Task') return { verdict: 'allow' }
@@ -164,7 +165,10 @@ export function spawnModel(call: RoleCall, input: RoleInput): RoleVerdict {
   const spawn = isObject(row) ? row['spawn'] : undefined
   const prompt = call.input['prompt']
   const problems: string[] = []
-  if (!hasModel && (role === 'unlisted' || spawn === 'model')) problems.push('Pass a model, or spawn a catalogue agent by name.')
+  if (!hasModel && (role === 'unlisted' || spawn === 'model')) {
+    if (call.callerUnranked) return { verdict: 'warn', text: "This agent runs on the caller's model, which cannot be ranked; a catalogue agent by name brings its own. [role-rule: spawn-model]" }
+    problems.push('Pass a model, or spawn a catalogue agent by name.')
+  }
   if (spawn === 'reason' && !(typeof prompt === 'string' && /^[ \t]*fork-reason:[ \t]*\S/m.test(prompt))) {
     problems.push('A fork needs a `fork-reason:` line in its prompt naming the nuance it needs.')
   }

@@ -533,13 +533,13 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.deepEqual(modelAboveCaller(s, 'opus', 'claude-sonnet-4-5'), { asked: 'opus', allowed: 'claude-sonnet-4-5' })
   assert.equal(modelAboveCaller(s, 'haiku', 'claude-sonnet-4-5'), null)
   // DD-32 fails closed: a model it cannot rank, or no thresholds to rank by, is refused; no model asked inherits the caller's
-  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
-  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: true })
+  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: 'asked' })
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: 'caller' })
   const bare = run(workflows(), read(change(3, 9)))
-  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: 'caller' })
   assert.equal(modelAboveCaller(bare, undefined, 'claude-sonnet-4-5'), null)
   assert.equal(modelAboveCaller(bare, 'claude-sonnet-4-5', 'claude-sonnet-4-5'), null)
-  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
+  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: 'asked' })
   assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn a catalogue agent by name, without a model/.test(d.deny), JSON.stringify(d))
 })
 

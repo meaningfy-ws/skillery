@@ -33,6 +33,16 @@ own `--basetemp`.
 After these values were taken the tester added `tests/test_platform_state_adversarial.py`, 57
 cases that all pass (D-24), so the suite of the pull request's head holds 6,745 tests.
 
+The base moved before the merge: `develop` went to 2247fb1f, with a fix of other work, and was
+merged into the branch (D-26). The Tests row taken again on both sides: the base, in a checkout of
+2247fb1f without the docs toolchain, has 6,590 tests (6,503 passed, 61 skipped, 26 xfailed); the
+head, with that merge, has 6,745 (6,656 passed, 59 skipped, 30 xfailed). The 155 more are the 96,
+the 2 and the 57 named above. The base's skip lines are all among the head's but four of
+`tests/test_docs_site.py`, which the checkout skips for the missing toolchain and the head runs;
+the head's four new ones are those of `tests/platform_contracts.py`. The other rows are diffs
+against the merge base and read the same after the merge: 8 shipped paths, each `M`; no existing
+test changed; 42 keys under `skills/`.
+
 Imports: the other two lines the command prints are no imports: the docstring of the dataclass
 `_Import` in `adapters/appsmith.py` holds the word `import`, and one comparison in
 `adapters/nocodb.py` has a comment that holds the word `from`.
