@@ -83,8 +83,9 @@ reached and does not change.
 
 ### Tests added
 
-`tests/test_rules_present.py`: 14 test functions, 37 cases, all passing on the unedited script,
-all through `main` in the test's process.
+`tests/test_rules_present.py`: 15 test functions, 37 cases, all passing on the unedited script,
+all through `main` in the test's process. The tester's file, `tests/test_rules_adversarial.py`,
+came after the Tests row was taken (D-39); the full gates run it.
 
 | Test | Pins | By |
 |---|---|---|
