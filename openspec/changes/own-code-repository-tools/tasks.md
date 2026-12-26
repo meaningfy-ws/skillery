@@ -125,7 +125,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
   Keep: the `KeyError` on a missing variable; the request bodies. Done when: as 3.2.
-- [ ] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
+- [x] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
   Files: `tools/outcome_upload.py`
   Steps: apply D-5, with its `N818` row for `Refused`; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
   Reuses: `tools/config_resolver.py`.
