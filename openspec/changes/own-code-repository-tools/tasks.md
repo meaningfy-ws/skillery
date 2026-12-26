@@ -143,7 +143,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: 1. As 2.1. 2. For each check function that 4.2 to 4.7 will edit, in `lint.py` and in the modules of `checks/`, first the nine flagged as too complex, write a test that asserts the whole returned list, equal, on a tree where the check fires (D-4).
   Reuses: the tree builders of `tests/test_repo_lint_negative.py`.
   Keep: no product file. Done when: as 2.1, and each such function has a whole-message test that passes on the base.
-- [ ] 4.2 Split the too-complex functions of `lint.py` · D-5 · DEC-4
+- [x] 4.2 Split the too-complex functions of `lint.py` · D-5 · DEC-4
   Files: `tools/repo_lint/lint.py`
   Steps: extract private functions from each function Ruff reports under `C901` or `PLR0912`.
   Reuses: the helpers of the read layer.
