@@ -67,6 +67,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
   each named with its reason in `evidence/close.md` of the change `own-code-tests`. No test is removed or
   renamed and no asserted clause is dropped.
+- The contact address of skillery, in `README.md` and as the owner in the marketplace, is `plumber@meaningfy.ws`;
+  it was `info@meaningfy.ws`.
 
 ### Fixed
 
