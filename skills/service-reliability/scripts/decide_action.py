@@ -16,6 +16,17 @@ import yaml
 
 DEFAULT_POLICY = Path(__file__).resolve().parents[1] / "assets/unattended-actions.yaml"
 TIERS = {"act", "park", "never"}
+ATTEMPTS = "attempts"  # the threshold that escalates; the others park
+
+
+def _over_threshold(thresholds, facts):
+    """Return (decision, rule) for the first threshold the facts pass, or None."""
+    if facts.get(ATTEMPTS, 0) >= thresholds[ATTEMPTS]:
+        return "escalate", f"attempts >= {thresholds[ATTEMPTS]}"
+    for fact, limit in thresholds.items():
+        if fact != ATTEMPTS and facts.get(fact, 0) > limit:
+            return "park", f"{fact} > {limit}"
+    return None
 
 
 def decide(policy, action, facts):
@@ -28,11 +39,9 @@ def decide(policy, action, facts):
     for fact in policy["never_if"]:
         if facts.get(fact):
             return "never", fact
-    if facts.get("attempts", 0) >= thresholds["attempts"]:
-        return "escalate", f"attempts >= {thresholds['attempts']}"
-    for fact, limit in thresholds.items():
-        if fact != "attempts" and facts.get(fact, 0) > limit:
-            return "park", f"{fact} > {limit}"
+    over = _over_threshold(thresholds, facts)
+    if over is not None:
+        return over
     for fact in policy["park_if"]:
         if facts.get(fact):
             return "park", fact

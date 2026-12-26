@@ -28,9 +28,16 @@ import sqlite3
 import sys
 from collections import defaultdict
 
+HAS_ARCS = "1"  # the value of the meta key `has_arcs` when the file measured branches
+CALL, PASSED = "call", "passed"  # the phase and outcome of a test that passed its call
+TEST = "test"  # the key of a phase line that holds the node id
 
-class NoContexts(Exception):
+
+class NoContextsError(Exception):
     pass
+
+
+NoContexts = NoContextsError  # the name before the rename
 
 
 def _numbits_lines(blob):
@@ -50,7 +57,7 @@ def read_tests(path):
             if name.endswith("|run")
         }
         lines = defaultdict(set)
-        if meta.get("has_arcs") == "1":
+        if meta.get("has_arcs") == HAS_ARCS:
             rows = db.execute("select file_id, context_id, fromno, tono from arc")
             for fid, cid, a, b in rows:
                 if cid in contexts:
@@ -62,7 +69,7 @@ def read_tests(path):
     finally:
         db.close()
     if not contexts:
-        raise NoContexts("no per-test contexts: run with --cov-context=test")
+        raise NoContextsError("no per-test contexts: run with --cov-context=test")
     return {test: frozenset(lines.get(test, ())) for test in contexts.values()}
 
 
@@ -103,8 +110,8 @@ def no_lines(tests, phases_path):
             row = json.loads(line) if line.strip() else {}
             if not isinstance(row, dict):
                 raise ValueError(f"{phases_path}: a line is not a JSON object")
-            if row.get("phase") == "call" and row.get("outcome") == "passed":
-                if "test" not in row:
+            if row.get("phase") == CALL and row.get("outcome") == PASSED:
+                if TEST not in row:
                     raise ValueError(f"{phases_path}: a phase line has no test")
                 passed.add(row["test"])
     return sorted(passed - set(tests))
@@ -149,7 +156,7 @@ def main(argv=None):
                 "identical_cases": identical_cases(tests),
                 "no_lines": no_lines(tests, args.phases) if args.phases else [],
             }
-    except NoContexts as exc:
+    except NoContextsError as exc:
         print(exc, file=sys.stderr)
         return 2
     except (OSError, sqlite3.DatabaseError, ValueError) as exc:  # JSONDecodeError is a ValueError

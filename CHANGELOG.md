@@ -66,6 +66,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `tests/config_resolver.py`, called where the read was, and `TID251` leaves the list of `ruff.toml` for 23 of
   those files, so the gate now holds them to that rule. Three files keep it, for one read each that no run
   here executes. No test is removed and each child process receives the environment it received before.
+- Ten helper scripts of seven skills left the Ruff list or keep fewer codes in it; output, exit codes, paths and
+  options are unchanged. Of the files copied into a project, two change: `scripts/gen_neo4j_constraints.py`
+  (`project-setup`'s scaffold) and `scripts/prepare_model.py` (the prototype of `product-discovery`), where the
+  exception `Stop` is now `StopError` and the old name still works. A project sees them at its next copy.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,

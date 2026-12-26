@@ -25,6 +25,19 @@ PLAIN_REF = re.compile(
 )  # ${VAR} or ${VAR:?msg}, no default
 BARE_MAJOR = re.compile(r"^v?\d+([-_][^.]*)?$")  # 16, 16-alpine; not 17-0.107.0
 PROXY_PORTS = {"80", "443"}
+DIGEST = "@sha256:"  # an image pinned by digest
+TAG_SEP = ":"  # between an image's name and its tag
+LATEST = "latest"
+ENV_REF = "${"  # the start of a value taken from .env
+LOG_MAX_SIZE = "max-size"
+LOG_MAX_FILE = "max-file"
+RESTART_POLICY = "unless-stopped"
+NO_NEW_PRIVILEGES = "no-new-privileges:true"
+ADDR_PUBLISHED_TARGET = 3  # the parts of a port written address:published:target
+SOURCE_TARGET = 2  # the parts of a volume written source:target, before its options
+READ_ONLY = "ro"
+ASSIGN = "="  # between a name and its value in an environment list
+SERVICES = "services"
 
 
 @dataclass
@@ -42,15 +55,15 @@ def _s1(svc):
         return "built on the VM, not pulled pinned"  # images are built once, off the VM
     if not image:
         return "no image"
-    if "@sha256:" in image:
+    if DIGEST in image:
         return None
     name_tag = image.rsplit("/", 1)[-1]
-    if ":" not in name_tag:
+    if TAG_SEP not in name_tag:
         return f"{image}: no tag"
     tag = name_tag.split(":", 1)[1]
-    if "latest" in tag:
+    if LATEST in tag:
         return f"{image}: latest"
-    if "${" in tag:
+    if ENV_REF in tag:
         return f"{image}: tag from .env, not pinned in git"
     if BARE_MAJOR.match(tag):
         return f"{image}: bare major"
@@ -69,16 +82,16 @@ def _s3(svc):
 
 def _s4(svc):
     options = (svc.get("logging") or {}).get("options") or {}
-    return None if "max-size" in options and "max-file" in options else "no log rotation"
+    return None if LOG_MAX_SIZE in options and LOG_MAX_FILE in options else "no log rotation"
 
 
 def _s5(svc):
-    return None if svc.get("restart") == "unless-stopped" else f"restart: {svc.get('restart')}"
+    return None if svc.get("restart") == RESTART_POLICY else f"restart: {svc.get('restart')}"
 
 
 def _s6(svc):
     opts = [str(o).replace("=", ":") for o in svc.get("security_opt") or []]
-    return None if "no-new-privileges:true" in opts else "no no-new-privileges"
+    return None if NO_NEW_PRIVILEGES in opts else "no no-new-privileges"
 
 
 def _private(addr):
@@ -98,7 +111,9 @@ def _s7(svc):
             addr, published = port.get("host_ip", ""), str(port.get("published", ""))
         else:
             parts = str(port).split("/")[0].rsplit(":", 2)
-            addr, published = (parts[0], parts[1]) if len(parts) == 3 else ("", parts[0])
+            addr, published = (
+                (parts[0], parts[1]) if len(parts) == ADDR_PUBLISHED_TARGET else ("", parts[0])
+            )
         if published in PROXY_PORTS and not addr:
             continue
         if not addr or not _private(addr):
@@ -113,7 +128,10 @@ def _s8(svc):
             source, read_only = str(vol.get("source", "")), vol.get("read_only", False)
         else:
             parts = str(vol).split(":")
-            source, read_only = parts[0], len(parts) > 2 and "ro" in parts[2].split(",")
+            source, read_only = (
+                parts[0],
+                len(parts) > SOURCE_TARGET and READ_ONLY in parts[2].split(","),
+            )
         if read_only or source.startswith((".", "${")):
             continue  # config from the repo or a path from .env
         if not source.startswith("/opt/data/"):
@@ -124,7 +142,7 @@ def _s8(svc):
 def _s9(svc):
     env = svc.get("environment") or {}
     if isinstance(env, list):
-        env = dict(item.split("=", 1) if "=" in item else (item, None) for item in map(str, env))
+        env = dict(item.split("=", 1) if ASSIGN in item else (item, None) for item in map(str, env))
     bad = [
         k
         for k, v in env.items()
@@ -149,7 +167,7 @@ CHECKS = {
 def _exceptions(text):
     """Map service name -> rules excepted by comments inside its block."""
     root = yaml.compose(text)
-    services = next((v for k, v in root.value if k.value == "services"), None)
+    services = next((v for k, v in root.value if k.value == SERVICES), None)
     lines = text.splitlines()
     out = {}
     for key, node in services.value:

@@ -19,17 +19,70 @@ import tempfile
 from pathlib import Path
 from typing import ClassVar
 
-
 # Names that `export const <name>` cannot take in a module, and `mode`, which domains.ts uses itself.
 RESERVED = frozenset(
-    "arguments await break case catch class const continue debugger default delete do else enum eval "
-    "export extends false finally for function if implements import in instanceof interface let mode "
-    "new null package private protected public return static super switch this throw true try typeof "
-    "undefined var void while with yield".split()
+    [
+        "arguments",
+        "await",
+        "break",
+        "case",
+        "catch",
+        "class",
+        "const",
+        "continue",
+        "debugger",
+        "default",
+        "delete",
+        "do",
+        "else",
+        "enum",
+        "eval",
+        "export",
+        "extends",
+        "false",
+        "finally",
+        "for",
+        "function",
+        "if",
+        "implements",
+        "import",
+        "in",
+        "instanceof",
+        "interface",
+        "let",
+        "mode",
+        "new",
+        "null",
+        "package",
+        "private",
+        "protected",
+        "public",
+        "return",
+        "static",
+        "super",
+        "switch",
+        "this",
+        "throw",
+        "true",
+        "try",
+        "typeof",
+        "undefined",
+        "var",
+        "void",
+        "while",
+        "with",
+        "yield",
+    ]
 )
 
 
-class Stop(Exception):
+TIMESTAMP_TAG = "tag:yaml.org,2002:timestamp"  # the YAML form that reads a date as an object
+PATHS = 2  # the settings file and the target
+STATIC_NAME = "data.js"
+FOLDER_NAME = "generated"
+
+
+class StopError(Exception):
     """The step stops: an exit code and the lines to print."""
 
     def __init__(self, code: int, *lines: str) -> None:
@@ -38,8 +91,11 @@ class Stop(Exception):
         self.lines = lines
 
 
-def cannot_read(name: object) -> Stop:
-    return Stop(2, f"prepare-model: cannot read {name}")
+Stop = StopError  # the name before the rename
+
+
+def cannot_read(name: object) -> StopError:
+    return StopError(2, f"prepare-model: cannot read {name}")
 
 
 def read_instances(path: Path, name: str) -> object:
@@ -48,7 +104,7 @@ def read_instances(path: Path, name: str) -> object:
 
     class Loader(yaml.SafeLoader):
         yaml_implicit_resolvers: ClassVar = {
-            first: [(tag, form) for tag, form in resolvers if tag != "tag:yaml.org,2002:timestamp"]
+            first: [(tag, form) for tag, form in resolvers if tag != TIMESTAMP_TAG]
             for first, resolvers in yaml.SafeLoader.yaml_implicit_resolvers.items()
         }
 
@@ -97,14 +153,14 @@ def validate(validator: str, schema: Path, instances: list[tuple[str, str, str]]
             if result.returncode:
                 lines = result.stdout.splitlines() or result.stderr.strip().splitlines()[-1:]
                 if not lines:
-                    raise Stop(
+                    raise StopError(
                         2,
                         f"prepare-model: {name}: linkml-validate failed with exit "
                         f"{result.returncode} and no output",
                     )
                 failures += [f"{name}: {line.replace(f'{folder}/', '')}" for line in lines]
     if failures:
-        raise Stop(1, *failures)
+        raise StopError(1, *failures)
 
 
 def domain_switch(folder: Path) -> str:
@@ -117,7 +173,7 @@ def domain_switch(folder: Path) -> str:
     }
     for name in names:
         if name in taken or not re.fullmatch(r"[a-z][a-zA-Z0-9]*", name):
-            raise Stop(2, f"prepare-model: {name}: not a domain name")
+            raise StopError(2, f"prepare-model: {name}: not a domain name")
     if not names:
         return "export {}\n"
     imports = "".join(
@@ -144,10 +200,10 @@ def find_validator() -> str:
         import linkml.generators  # noqa: F401
         import linkml_runtime  # noqa: F401
     except ImportError as error:
-        raise Stop(2, "prepare-model: LinkML missing; run through uv run") from error
+        raise StopError(2, "prepare-model: LinkML missing; run through uv run") from error
     validator = shutil.which("linkml-validate")
     if validator is None:
-        raise Stop(2, "prepare-model: LinkML missing; run through uv run")
+        raise StopError(2, "prepare-model: LinkML missing; run through uv run")
     return validator
 
 
@@ -182,7 +238,7 @@ def read_model(
     for target, name in entries:
         stem = Path(name).stem
         if stem in rows:
-            raise Stop(2, f"prepare-model: {stem}: duplicate")
+            raise StopError(2, f"prepare-model: {stem}: duplicate")
         data = read_instances(source.parent / name, name)
         try:  # YAML can hold what a JSON file cannot: a binary, `.nan`, an alias to its own parent
             rows[stem] = drop_blanks(view, target, data)
@@ -190,7 +246,7 @@ def read_model(
             text.encode("utf-8")
             instances.append((target, name, text))
         except (RecursionError, TypeError, ValueError) as error:
-            raise Stop(2, f"prepare-model: cannot read {name}: {error}") from error
+            raise StopError(2, f"prepare-model: cannot read {name}: {error}") from error
     validate(validator, schema, instances)
     return rows
 
@@ -238,7 +294,7 @@ def write(out: Path, files: dict[str, str]) -> None:
 def main(argv: list[str]) -> int:
     static = argv[:1] == ["--static"]
     paths = argv[1:] if static else argv
-    if len(paths) != 2:
+    if len(paths) != PATHS:
         print(
             "usage: prepare_model.py <prototype.json> <output folder>\n"
             "       prepare_model.py --static <prototype.json> <path>/data.js",
@@ -246,10 +302,10 @@ def main(argv: list[str]) -> int:
         )
         return 2
     source, out = Path(paths[0]), Path(paths[1])
-    if static and (out.name != "data.js" or out.is_dir() or out.is_symlink()):
+    if static and (out.name != STATIC_NAME or out.is_dir() or out.is_symlink()):
         print(f"prepare-model: {out}: the target must be a data.js file", file=sys.stderr)
         return 2
-    if not static and (out.name != "generated" or out.is_symlink()):
+    if not static and (out.name != FOLDER_NAME or out.is_symlink()):
         print(f"prepare-model: {out}: the target must be a folder named generated", file=sys.stderr)
         return 2
 
@@ -264,7 +320,7 @@ def main(argv: list[str]) -> int:
             write_static(source, out)
         else:
             write(out, build(source, out.parent / "domains"))
-    except Stop as stop:
+    except StopError as stop:
         discard()
         print(*stop.lines, sep="\n", file=sys.stderr)
         return stop.code

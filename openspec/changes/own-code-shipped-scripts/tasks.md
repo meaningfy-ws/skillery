@@ -24,7 +24,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 1. Stage 1: the assumptions, and seven helper skills
 
-- [ ] 1.1 Confirm the assumptions · D-1 · DEC-6
+- [x] 1.1 Confirm the assumptions · D-1 · DEC-6
   Files: `EV/baseline.md`
   Steps: 1. For A-1 to A-5 write "holds" or "fails" with the command and its output; undo each
   trial edit in the working tree. 2. Search `skills/` (scripts and each skill's `references/` and
@@ -33,23 +33,23 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `make check-own-code`, `make bundles`, the pinned `fermut`; no script.
   Keep: no other file changes. Done when: each assumption has a verdict and the working tree is
   clean but for `EV/baseline.md`.
-- [ ] 1.2 Clean three single helpers · D-2 · D-3 · D-5 · DEC-1 · small 25
+- [x] 1.2 Clean three single helpers · D-2 · D-3 · D-5 · DEC-1 · small 25
   Files: `service-reliability/scripts/decide_action.py`, `development-style/scripts/progress.py`, `stack-operations/scripts/check_stack.py`
   Steps: the cleaning task. Reuses: `tests/test_devops_action_policy.py` and the other test files
   that name them.
   Keep: INV-1 to INV-3; `check_stack.py` runs on Python 3.8 (D-5's row on annotations); `BLE001`
   stays in two keys. Done when: as every cleaning task.
-- [ ] 1.3 Clean the model and trace helpers · D-2 · D-3 · D-5 · DEC-1 · small 40
+- [x] 1.3 Clean the model and trace helpers · D-2 · D-3 · D-5 · DEC-1 · small 40
   Files: `linkml-engineering/scripts/linkml_neo4j/gen_neo4j_constraints.py`, `product-discovery/assets/template/scripts/prepare_model.py`, `product-discovery/scripts/check_draft_trace.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `prepare_model.py` is copied into prototypes: the changelog line names it.
   Done when: as every cleaning task.
-- [ ] 1.4 Clean the `formal-reasoning` scripts · D-2 · D-3 · D-5 · DEC-1
+- [x] 1.4 Clean the `formal-reasoning` scripts · D-2 · D-3 · D-5 · DEC-1
   Files: `formal-reasoning/scripts/check_env.py`, `formal-reasoning/scripts/run_rules.py`
   Steps: the cleaning task. Reuses: the test file that names them.
   Keep: INV-1 to INV-3; the import of `clingo` stays inside its function. Done when: as every
   cleaning task.
-- [ ] 1.5 Clean the `test-suite-care` scripts · D-2 · D-3 · D-5 · DEC-1 · small 25
+- [x] 1.5 Clean the `test-suite-care` scripts · D-2 · D-3 · D-5 · DEC-1 · small 25
   Files: `test-suite-care/scripts/overlap.py`, `test-suite-care/scripts/phase_times.py`, `test-suite-care/scripts/refresh_map.py`
   Steps: the cleaning task. Reuses: the test file that names them.
   Keep: INV-1 to INV-3. Done when: as every cleaning task.
