@@ -18,9 +18,17 @@ from typing import NamedTuple
 
 import yaml
 
+PREFIX_SEP = ":"  # an import holding it is no local file
+IDENTIFIER = "id"  # the attribute or slot that needs no source when it is the identifier
+MIN_WORDS = 2  # a quote of fewer words is too short
+NO_SOURCE = "no source"
 
-class Unreadable(Exception):
+
+class UnreadableError(Exception):
     """A schema, base, words file or import that cannot be read."""
+
+
+Unreadable = UnreadableError  # the name before the rename
 
 
 class Element(NamedTuple):
@@ -34,7 +42,7 @@ def mapping(value, path: Path) -> dict:
     if value is None:
         return {}
     if not isinstance(value, dict):
-        raise Unreadable(f"{path}: expected a mapping, got {type(value).__name__}")
+        raise UnreadableError(f"{path}: expected a mapping, got {type(value).__name__}")
     return value
 
 
@@ -42,7 +50,7 @@ def names(value, path: Path) -> list[str]:
     if value is None:
         return []
     if not isinstance(value, list) or not all(isinstance(name, str) for name in value):
-        raise Unreadable(f"{path}: expected a list of names, got {value!r}")
+        raise UnreadableError(f"{path}: expected a list of names, got {value!r}")
     return value
 
 
@@ -50,7 +58,7 @@ def read(path: Path) -> str:
     try:
         return path.read_text(encoding="utf-8")
     except (OSError, UnicodeError) as error:
-        raise Unreadable(f"{path}: {error}") from error
+        raise UnreadableError(f"{path}: {error}") from error
 
 
 def documents(schema: Path) -> Iterator[tuple[Path, dict]]:
@@ -64,12 +72,12 @@ def documents(schema: Path) -> Iterator[tuple[Path, dict]]:
         try:
             document = mapping(yaml.safe_load(read(path)), path)
         except (yaml.YAMLError, ValueError) as error:  # ValueError: an impossible date
-            raise Unreadable(f"{path}: {' '.join(str(error).split())}") from error
+            raise UnreadableError(f"{path}: {' '.join(str(error).split())}") from error
         yield path, document
         pending += [
             path.parent / f"{name}.yaml"
             for name in names(document.get("imports"), path)
-            if ":" not in name
+            if PREFIX_SEP not in name
         ]
 
 
@@ -79,7 +87,48 @@ def source(definition: dict, path: Path):
 
 
 def is_identifier(name: str, definition: dict) -> bool:
-    return name == "id" and definition.get("identifier") is True
+    return name == IDENTIFIER and definition.get("identifier") is True
+
+
+def _definitions(holder: dict, key: str, path: Path) -> Iterator[tuple[str, dict]]:
+    for name, definition in mapping(holder.get(key), path).items():
+        yield name, mapping(definition, path)
+
+
+def _add(found: list, path: Path, kind: str, name: str, definition: dict) -> None:
+    found.append(Element(path, kind, name, (source(definition, path),)))
+
+
+def _class_elements(path: Path, document: dict, found: list, uses: list) -> None:
+    """Add the classes and attributes of one file to ``found``, its slot uses to ``uses``."""
+    for name, cls in _definitions(document, "classes", path):
+        _add(found, path, "class", name, cls)
+        for attribute, definition in _definitions(cls, "attributes", path):
+            if not is_identifier(attribute, definition):
+                _add(found, path, "attribute", f"{name}.{attribute}", definition)
+        usage = dict(_definitions(cls, "slot_usage", path))
+        for slot in names(cls.get("slots"), path):
+            uses.append((path, name, slot, source(usage.get(slot, {}), path)))
+
+
+def _slot_elements(
+    path: Path, document: dict, found: list, slot_quotes: dict, identifiers: set
+) -> None:
+    """Add the slots of one file to ``found``, with their quotes; identifiers aside."""
+    for name, definition in _definitions(document, "slots", path):
+        if is_identifier(name, definition):
+            identifiers.add(name)
+        else:
+            _add(found, path, "slot", name, definition)
+            slot_quotes.setdefault(name, []).append(source(definition, path))
+
+
+def _enum_elements(path: Path, document: dict, found: list) -> None:
+    """Add the enumerations and permissible values of one file to ``found``."""
+    for name, enum in _definitions(document, "enums", path):
+        _add(found, path, "enum", name, enum)
+        for value, definition in _definitions(enum, "permissible_values", path):
+            _add(found, path, "value", f"{name}.{value}", definition)
 
 
 def elements(schema: Path, held: frozenset = frozenset()) -> list[Element]:
@@ -89,32 +138,10 @@ def elements(schema: Path, held: frozenset = frozenset()) -> list[Element]:
     """
     found, uses, slot_quotes, identifiers = [], [], {}, set()
 
-    def definitions(holder: dict, key: str, path: Path) -> Iterator[tuple[str, dict]]:
-        for name, definition in mapping(holder.get(key), path).items():
-            yield name, mapping(definition, path)
-
-    def add(path: Path, kind: str, name: str, definition: dict) -> None:
-        found.append(Element(path, kind, name, (source(definition, path),)))
-
     for path, document in documents(schema):
-        for name, cls in definitions(document, "classes", path):
-            add(path, "class", name, cls)
-            for attribute, definition in definitions(cls, "attributes", path):
-                if not is_identifier(attribute, definition):
-                    add(path, "attribute", f"{name}.{attribute}", definition)
-            usage = dict(definitions(cls, "slot_usage", path))
-            for slot in names(cls.get("slots"), path):
-                uses.append((path, name, slot, source(usage.get(slot, {}), path)))
-        for name, definition in definitions(document, "slots", path):
-            if is_identifier(name, definition):
-                identifiers.add(name)
-            else:
-                add(path, "slot", name, definition)
-                slot_quotes.setdefault(name, []).append(source(definition, path))
-        for name, enum in definitions(document, "enums", path):
-            add(path, "enum", name, enum)
-            for value, definition in definitions(enum, "permissible_values", path):
-                add(path, "value", f"{name}.{value}", definition)
+        _class_elements(path, document, found, uses)
+        _slot_elements(path, document, found, slot_quotes, identifiers)
+        _enum_elements(path, document, found)
 
     # A use is sourced by its own slot_usage or by the slot it uses.
     for path, cls, slot, own in uses:
@@ -131,9 +158,9 @@ def normalise(text: str) -> str:
 def fault(quote, words: list[str]) -> str | None:
     """Why this quote does not source an element, or None when it does."""
     if not isinstance(quote, str) or not quote.strip():
-        return "no source"
+        return NO_SOURCE
     quote = normalise(quote)
-    if len(quote.split()) < 2:
+    if len(quote.split()) < MIN_WORDS:
         return "quote too short"
     return None if any(quote in text for text in words) else "quote not found"
 
@@ -147,7 +174,7 @@ def findings(schema: Path, words_files: list[Path], base: Path | None) -> Iterat
         faults = [fault(quote, words) for quote in element.quotes]
         if all(faults):
             # Report the first quote that was given; "no source" only when there is none.
-            reason = next((f for f in faults if f != "no source"), "no source")
+            reason = next((f for f in faults if f != NO_SOURCE), NO_SOURCE)
             yield f"{element.file}: {element.kind} {element.name}: {reason}"
 
 
@@ -159,7 +186,7 @@ def main(argv: list[str] | None = None) -> int:
     args = parser.parse_args(argv)
     try:
         lines = list(findings(args.schema, args.words, args.base))
-    except Unreadable as error:
+    except UnreadableError as error:
         print(error, file=sys.stderr)
         return 2
     for line in lines:

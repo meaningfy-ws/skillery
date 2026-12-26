@@ -39,7 +39,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   that name them.
   Keep: INV-1 to INV-3; `check_stack.py` runs on Python 3.8 (D-5's row on annotations); `BLE001`
   stays in two keys. Done when: as every cleaning task.
-- [ ] 1.3 Clean the model and trace helpers · D-2 · D-3 · D-5 · DEC-1 · small 40
+- [x] 1.3 Clean the model and trace helpers · D-2 · D-3 · D-5 · DEC-1 · small 40
   Files: `linkml-engineering/scripts/linkml_neo4j/gen_neo4j_constraints.py`, `product-discovery/assets/template/scripts/prepare_model.py`, `product-discovery/scripts/check_draft_trace.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `prepare_model.py` is copied into prototypes: the changelog line names it.
