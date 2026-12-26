@@ -1,3 +1,50 @@
+# Comparison: stage 7
+
+## The rows of D-4
+
+`<base>` is `git merge-base origin/develop HEAD` = b9ec2375, which is `origin/develop`; the head is
+834db80f with this commit on top. The base values were taken on 2026-12-26 before the first edit,
+on b9ec2375 itself. No pull request was open when the stage started, so the script is not held
+back (D-7).
+
+| Row | Base | Head | Holds |
+|---|---|---|---|
+| Tests | 6,767 collected: 6,678 passed, 59 skipped, 30 xfailed | 6,849 collected: 6,760 passed, 59 skipped, 30 xfailed | yes: see below |
+| Existing tests | | prints nothing | yes |
+| Shipped paths | | 1 line, `M` for `check_test_integrity.py` | yes |
+| Imports | | none changed: the command prints the `+++` line only | yes |
+| Help text | | the script builds no argument parser; six calls compared, see below | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names `quality/setup-manifest.json` only | yes |
+| List and silencers | 25 keys under `skills/` | 24 keys: 1 removed; the second command prints nothing | yes |
+| What stays | | nothing: the key of the stage's one file is gone | yes |
+
+Tests: the 52 distinct skip lines of the base are the 52 of the head, so no test the base ran is
+skipped and there is no new skip. The head has 82 tests more, all passing, all in
+`tests/test_check_test_integrity_present.py`. Both runs used their own `--basetemp`; the head run
+was taken after `make bundles` and `make roadmap`.
+
+The command line: the guard reads `sys.argv` itself (INV-3, covered by its tests under INV-1). The
+lead also ran the head's script and the base's, from the same folder, with six argument lists: none,
+`--help`, `--settings`, `--settings origin/develop`, `origin/develop` and `nosuchref`. Each pair
+gives the same exit code (1, 2, 0, 0, 1, 2) and the same bytes.
+
+What changed, by code:
+
+- `PLR2004`: 19 named constants in the file, in its constants block above every use, over 29
+  comparisons, values unchanged (`PRESENT` at 8 sites, `ARCHIVE_FOLDER`, `PARAMETRIZE` and
+  `SETTINGS_FLAG` at 2 each, 15 at one). This repository's settings also count compared strings.
+- `B905`: `strict=False` at the four `zip` calls (`makefile_findings`, `first_difference`, `table`,
+  `main`).
+- `N818`: `Unreadable` is `UnreadableError`, with the old name as an alias and every raise site
+  left (D-32). No path prints the name: the script holds no `type(x).__name__`, every raise is
+  reached inside `main`'s `try`, which prints the message only, and `check_fit.py`, which imports
+  `Unreadable`, catches it in its own `try`.
+- `C901`: `tests_of` hands the loop that counts bindings, text unchanged, to `_bindings` right
+  above it, called where the loop stood; no early return was added. `tests_of` goes from 14 to 9.
+
+Files a scaffold copies: the one file, as `scripts/quality/check_test_integrity.py` in
+`quality/setup-manifest.json`. The `CHANGELOG.md` line names it.
+
 ## Coverage and mutation runs (D-3)
 
 All runs were made by the builder of 7.1 on the unedited script (`b9ec2375`), with
@@ -92,6 +139,35 @@ so 59 ran: the 25 survivors and 34 others.
 
 The fourth survivor of run 3, line 570 `""` → `"fermut"`, was not started in run 2; it is
 equivalent for the reason of the line 570 row above.
+
+### Run 4, after the split (task 7.3)
+
+By the lead on 834db80f, the head's script with both test files, since the builder's one run
+stopped before any mutant (`fermut` refuses a run when one selector matches nothing, and its list
+held the `def` line). Run 2's command with `--pytest-arg tests/test_check_test_integrity_present.py`
+and 37 selectors, one per line of `_bindings` and `tests_of` that `fermut list` gives a mutant
+(lines 609 to 677 of the head), in 10 min 38 s:
+
+`2290 mutants — killed: 136, survived: 19, timeout: 0, skipped: 2135 (unselected 2106, ty 29), equivalent: 0, errored: 0  | score: 87.7%`
+
+All 155 mutants of the two functions were decided, so the 144 that run 2 never started are now
+run. The three lines the split adds (the `def` line, `return bindings`, and the call
+`bindings = _bindings(tree)`) have no surviving mutant. The 19 survivors are in lines whose
+text the stage does not change, 11 in the loop that moved to `_bindings` and 8 in lines of
+`tests_of` that did not move; D-3 leaves a mutant in a line that does not change (D-35):
+
+| Line (head) | Survivors |
+|---|---|
+| 614 | `+=` → `-=`; `None` → `""`; `2` → `3`, `1`, `-2` |
+| 615 | `""` → `None`, `"fermut"` |
+| 616 | `None` → `""`; `2` → `3`, `1`, `-2` |
+| 642 | `None` → `""` |
+| 646 | `values` → `None` |
+| 651 | `""` → `None`, `"fermut"` |
+| 652 | `continue` → `break` |
+| 657 | `1` → `-1` |
+| 673 | `values` → `None` |
+| 676 | `False` → `None` |
 
 ### Tests added
 
