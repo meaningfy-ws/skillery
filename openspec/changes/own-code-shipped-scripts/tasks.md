@@ -117,16 +117,16 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   they are.
   Keep: `_Tool` inherits nothing; the `Gitleaks` class skips where the tool is absent. Done when:
   the eight classes pass or skip as D-6 says, and the three wrong-kind tests fail as expected.
-- [ ] 4.3 Clean the Appsmith and n8n adapters · D-2 · D-3 · D-5 · DEC-1
+- [x] 4.3 Clean the Appsmith and n8n adapters · D-2 · D-3 · D-5 · DEC-1
   Files: `platform-realisation/scripts/platform_state/adapters/appsmith.py`, `…/adapters/n8n.py`
   Steps: the cleaning task. Reuses: their adapter tests, the suites of 4.1.
   Keep: INV-1 to INV-4; `TID251` stays. Done when: as every cleaning task.
-- [ ] 4.4 Clean the NocoDB adapter · D-2 · D-3 · D-5 · DEC-1
+- [x] 4.4 Clean the NocoDB adapter · D-2 · D-3 · D-5 · DEC-1
   Files: `platform-realisation/scripts/platform_state/adapters/nocodb.py`
   Steps: the cleaning task. Reuses: `tests/test_platform_adapter_nocodb.py`, the suites.
   Keep: INV-1 to INV-4; `load --destroy` still refuses to remove a table; `TID251` stays. Done
   when: as every cleaning task.
-- [ ] 4.5 Clean the command, the demo and the models · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 4.5 Clean the command, the demo and the models · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `platform-realisation/scripts/platform_state/cli.py`, `…/demo.py`, `…/models.py`
   Steps: the cleaning task. Reuses: `tests/test_platform_state_cli.py`, `…_demo.py`, `…_models.py`.
   Keep: INV-1 to INV-3; `cli.py` prints exception names: `N818` stays for a class it can print;
