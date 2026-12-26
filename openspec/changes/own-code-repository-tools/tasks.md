@@ -90,47 +90,47 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 "As 3.2" in a Done-when line includes the decision line in the commit message.
 
-- [ ] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
+- [x] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
   Files: `tests/test_scenarios_present.py`, `tests/test_triggers_present.py`, `tests/test_uploads_present.py`
   Steps: as 2.1; a line that needs a paid model or the network gets no test and is reported as left unchanged.
   Reuses: the fakes of the existing scenario, trigger and Langfuse tests.
   Keep: no product file; no model or network call. Done when: as 2.1.
-- [ ] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
+- [x] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
   Files: `tools/scenarios/home.py`, `tools/scenarios/layout.py`
   Steps: apply D-5; an exception class with an `N818` finding is renamed where it is, with its old name as an alias.
   Reuses: no new helper.
   Keep: each exception class in its module, with its base class and messages. Done when: `QA` is clean, its decision line is in the commit message, and the tests pass.
-- [ ] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
+- [x] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
   Files: `tools/scenarios/approvals.py`, `tools/scenarios/compare.py`
   Steps: apply D-5.
   Reuses: `Policy` for `compare`'s grouped arguments.
   Keep: no caller outside the module changes its call. Done when: as 3.2.
-- [ ] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
+- [x] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
   Files: `tools/scenarios/run.py`, `tools/scenarios/session.py`, `tools/scenarios/commands.py`
   Steps: apply D-5; the default of `Deps.env` becomes `environment`.
   Reuses: `Deps`; `tools/config_resolver.py`.
   Keep: as 3.3. Done when: as 3.2.
-- [ ] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
+- [x] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
   Files: `tools/scenarios/record.py`, `tools/scenarios/measure.py`, `tools/scenarios/baseline.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the written record lines. Done when: as 3.2.
-- [ ] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
+- [x] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
   Files: `tools/scenarios/upload.py`, `tools/scenarios/affected.py`, `tools/scenario_run.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the request bodies and the command line. Done when: as 3.2.
-- [ ] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
+- [x] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
   Files: `tools/trigger_run.py`, `tools/trigger_upload.py`, `tools/langfuse_route.py`
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
   Keep: the `KeyError` on a missing variable; the request bodies. Done when: as 3.2.
-- [ ] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
+- [x] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
   Files: `tools/outcome_upload.py`
   Steps: apply D-5, with its `N818` row for `Refused`; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
   Reuses: `tools/config_resolver.py`.
   Keep: `outcome_upload.Refused` importable and defined in this file; `langfuse_route.PostRefused` still extends `SystemExit` (3.7). Done when: as 3.2.
-- [ ] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
+- [x] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-3.md` (and `LISTS`, beside)
   Steps: as 1.7.
   Reuses: as 1.7.
@@ -138,42 +138,42 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 ## 4. Stage 4: `repo_lint` cleaned in place
 
-- [ ] 4.1 Test the untested lines that carry a finding in `repo_lint` · D-4 · DEC-4
+- [x] 4.1 Test the untested lines that carry a finding in `repo_lint` · D-4 · DEC-4
   Files: `tests/test_repo_lint_present.py`
   Steps: 1. As 2.1. 2. For each check function that 4.2 to 4.7 will edit, in `lint.py` and in the modules of `checks/`, first the nine flagged as too complex, write a test that asserts the whole returned list, equal, on a tree where the check fires (D-4).
   Reuses: the tree builders of `tests/test_repo_lint_negative.py`.
   Keep: no product file. Done when: as 2.1, and each such function has a whole-message test that passes on the base.
-- [ ] 4.2 Split the too-complex functions of `lint.py` · D-5 · DEC-4
+- [x] 4.2 Split the too-complex functions of `lint.py` · D-5 · DEC-4
   Files: `tools/repo_lint/lint.py`
   Steps: extract private functions from each function Ruff reports under `C901` or `PLR0912`.
   Reuses: the helpers of the read layer.
   Keep: every message and its order; `ALL_CHECKS`. Done when: `QA` for those rules is clean, its decision line is in the commit message, and the lint's tests, 4.1's included, pass unchanged.
-- [ ] 4.3 Remove the other Ruff findings of `lint.py` · D-5 · DEC-1
+- [x] 4.3 Remove the other Ruff findings of `lint.py` · D-5 · DEC-1
   Files: `tools/repo_lint/lint.py`
   Steps: apply D-5 to the rest (magic values, `B905`, `E741`, imports).
   Reuses: the constants at the top of the file.
   Keep: as 4.2. Done when: `QA` for every Ruff rule of the file is clean, or D-9 names the rest; its decision line is in the commit message.
-- [ ] 4.4 Type `lint.py` · D-5 · DEC-1
+- [x] 4.4 Type `lint.py` · D-5 · DEC-1
   Files: `tools/repo_lint/lint.py`
   Steps: apply D-5's annotation row (33 type errors at planning); delete the file's section in `mypy.ini`.
   Reuses: `CheckResult`, `Finding`.
   Keep: no runtime change. Done when: `QA` of the file is clean and its decision line is in the commit message.
-- [ ] 4.5 Clean `contract.py` and `contract_checks.py` · D-5 · D-6 · DEC-1
+- [x] 4.5 Clean `contract.py` and `contract_checks.py` · D-5 · D-6 · DEC-1
   Files: `tools/repo_lint/contract.py`, `tools/repo_lint/checks/contract_checks.py`
   Steps: apply D-5; the date read becomes `optional("REPO_LINT_DATE") or date.today().isoformat()`.
   Reuses: `tools/config_resolver.py`.
   Keep: `contract.py` imports no lint code (`tests/test_lint_contract.py`); the JSON bytes. Done when: as 3.2.
-- [ ] 4.6 Clean `agents.py`, `plan_shape.py` and `skill_types.py` · D-5 · DEC-4
+- [x] 4.6 Clean `agents.py`, `plan_shape.py` and `skill_types.py` · D-5 · DEC-4
   Files: `tools/repo_lint/checks/agents.py`, `tools/repo_lint/checks/plan_shape.py`, `tools/repo_lint/checks/skill_types.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: each finding's file, message and fix. Done when: `QA` is clean, its decision line is in the commit message, and `tests/test_lint_fixtures.py` passes.
-- [ ] 4.7 Clean `workflow_contract.py` · D-5 · DEC-4
+- [x] 4.7 Clean `workflow_contract.py` · D-5 · DEC-4
   Files: `tools/repo_lint/checks/workflow_contract.py`
   Steps: apply D-5; `workflow_schema` is split.
   Reuses: no new helper.
   Keep: as 4.6. Done when: as 4.6.
-- [ ] 4.8 Confirm `repo_lint` left the lists · D-9 · DEC-5 · small 0
+- [x] 4.8 Confirm `repo_lint` left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-4.md` (and `LISTS`, beside)
   Steps: as 1.7; also name each function of `lint.py` that kept a listed finding.
   Reuses: as 1.7.

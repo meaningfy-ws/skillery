@@ -486,6 +486,13 @@ def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
     )
 
 
+def test_the_makefile_base_is_origin_develop_where_it_exists(project):  # 1094
+    assert "check_test_integrity.py develop\n" in make(project, "-n", "check-integrity").stdout
+    git(project, "update-ref", "refs/remotes/origin/develop", "develop")
+    result = make(project, "-n", "check-integrity")
+    assert "check_test_integrity.py origin/develop\n" in result.stdout, result.stderr
+
+
 @pytest.mark.mutation  # on demand, not in `make validate`: `pytest -m mutation tests/test_mutate_changed.py`
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-6
@@ -653,5 +660,5 @@ def test_passes_the_gate_profile_and_the_merge_base(project, tmp_path):  # M-11
     assert result.returncode == 0, result.stderr
     args = log.read_text()
     assert '"--pytest-arg=--hypothesis-profile=gate"' in args
-    assert '"--diff-only", "%s"' % git(project, "merge-base", "HEAD", "develop") in args
+    assert '"--diff-only", "{}"'.format(git(project, "merge-base", "HEAD", "develop")) in args
     assert '"sample/domain", "--tests", "tests/unit/domain"' in args

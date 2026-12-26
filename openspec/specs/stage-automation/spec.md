@@ -56,14 +56,19 @@ own (DEC-9, D-1, D-12, INV-2).
 - **THEN** it uses `check-handover.py` and defines no rule of its own
 
 ### Requirement: The hand-over check reads a pull request
-Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the
-rule that the head commit changes only the note. Only a stage pull request is checked: one change folder
+Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub (the texts of a
+merged one: next requirement) and add the rule that the last commit that is not a merge changes only the
+note and the roadmap page. Only a stage pull request is checked: one change folder
 outside `archive/`, whose `tasks.md` exists at the head and which adds neither `tasks.md` nor
 `design.md`. Exit codes: 0 clean or not a stage, 1 problems, 2 usage or read error (D-1, D-12).
 
 #### Scenario: A note that is not the last commit
 - **WHEN** `--pr` names a stage pull request whose head commit changes `skills/x/SKILL.md` after the note
 - **THEN** the script names the last-commit problem and exits 1
+
+#### Scenario: The base branch merged in after the note
+- **WHEN** the head of an open or merged stage pull request is a merge of the base branch and the commit before it is a valid hand-over
+- **THEN** the script prints nothing and exits 0
 
 #### Scenario: A plan pull request is not a stage
 - **WHEN** `--pr` names a pull request that adds `tasks.md` and `design.md` of a change

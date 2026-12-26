@@ -8,8 +8,8 @@ import re
 import subprocess
 
 import pytest
-
 import stubs
+
 from tests.config_resolver import environment
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent

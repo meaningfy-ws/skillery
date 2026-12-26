@@ -115,8 +115,8 @@ def test_how_to_orders_the_move():
         "four sections",
     )
     at = [step.find(mark) for mark in marks]
-    assert -1 not in at, dict(zip(marks, at))
-    assert at == sorted(at), dict(zip(marks, at))
+    assert -1 not in at, dict(zip(marks, at, strict=False))
+    assert at == sorted(at), dict(zip(marks, at, strict=False))
 
 
 def test_changelog_names_the_new_tables():

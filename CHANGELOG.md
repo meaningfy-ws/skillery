@@ -30,12 +30,24 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- The navigator refuses, in a strict repository, a subagent started without a model when its agent needs one
+  (such as `general-purpose` or `Explore`), and a fork whose prompt has no `fork-reason:` line. Before, it
+  only warned; a loose repository, the default, still only warns. Remedy: pass a model, or name a catalogue
+  agent (#446).
 - The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
   unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
   of `tools/` that reads it. Output and exit codes are unchanged.
 - The packaging and generator tools (`tools/skill_inventory.py`, `tools/bundle_gen/`, `tools/artefact_overview.py`,
   `tools/docs_site/publish.py`, `tools/setup_manifest.py`) left the Ruff list and pass the type check unlisted.
   The generated files are unchanged, byte for byte.
+- The scenario tools (`tools/scenarios/`, `tools/scenario_run.py`, `tools/trigger_run.py`, `tools/trigger_upload.py`,
+  `tools/langfuse_route.py`, `tools/outcome_upload.py`) pass the type check unlisted and read the environment through
+  `tools/config_resolver.py`; five files stay on the Ruff list, for `PLR0913` or `BLE001` only. Record lines,
+  request bodies, output and exit codes are unchanged.
+- The repository lint (`tools/repo_lint/`) left the type list and passes the type check unlisted; one file,
+  `tools/repo_lint/contract.py`, stays on the Ruff list, for `DTZ011` only, and reads `REPO_LINT_DATE` through
+  `tools/config_resolver.py`. The lint's text, its JSON and its exit code are unchanged on every tree of
+  the repository.
 - **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
   `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
   `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that
@@ -58,6 +70,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   options are unchanged. Of the files copied into a project, two change: `scripts/gen_neo4j_constraints.py`
   (`project-setup`'s scaffold) and `scripts/prepare_model.py` (the prototype of `product-discovery`), where the
   exception `Stop` is now `StopError` and the old name still works. A project sees them at its next copy.
+- Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
+  `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
+  and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
+  each named with its reason in `evidence/close.md` of the change `own-code-tests`. No test is removed or
+  renamed and no asserted clause is dropped.
+- The contact address of skillery, in `README.md` and as the owner in the marketplace, is `plumber@meaningfy.ws`;
+  it was `info@meaningfy.ws`.
 
 ### Fixed
 
@@ -80,11 +99,26 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `epic-delivery` (#1089): the hand-over check finds a PLAN decision written as the design template writes it,
   `### D-n <title>`; it accepted only the bold form and reported the others as missing.
 - `epic-delivery` (#1090): the hand-over check reads the note of a merged pull request on its base branch, so a
-  note corrected after the merge passes and an archived change has no problem. The stop gate keeps its
+  note corrected after the merge passes and an archived change has no problem. The last-commit rule skips merge
+  commits, so a merge of the base branch after the hand-over commit passes. The stop gate keeps its
   once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
-  260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
+  300 still ended in `.md`, 38 of them in the root Markdown files and `quality/README.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
+- `epic-planning` (#384): it says when a bug fix opens an OpenSpec change: only when the fix changes
+  specified behaviour; any other fix is a direct pull request. `epic-delivery` points to it.
+- Documentation (#844): `AGENTS.md`, `CONTRIBUTING.md` and `README.md` no longer say that CI runs
+  `make validate`, as that workflow is switched off; the local run is the gate.
+- Scaffolded `Makefile` (#1094): `BASE` is `origin/develop` where it exists, else `develop`, so a local `develop`
+  that is behind no longer fails `make check-integrity` for changes others merged. `check-fit`, `test-changed` and
+  `mutate-changed` take the same `BASE`. An existing project copies the `BASE` line of `Makefile.tmpl`, and
+  `check_test_integrity.py` together with `check_fit.py`.
+- `project-setup` (#1093): the scaffolded `CODE_OF_CONDUCT.md` no longer builds its contact from the GitHub
+  organisation, which gave an address that cannot work. `scaffold.sh` takes the project's own with
+  `--conduct-contact ADDRESS`; there is no default, and without it the file holds `CONDUCT-CONTACT-NOT-SET`,
+  which `make check-setup` reports. An existing project replaces `conduct@<organisation>` by hand.
+- Upgrade guide: it warns that replacing the "Shared checks" parts of a `Makefile` drops local recipe changes, as
+  does step 4 of 5.4.0 below (#1091), and it pins `QUALITY_VERSION` to the newest release, not to `v5.0.0` (#1092).
 
 ## [5.4.0] - 2026-12-25
 
@@ -125,9 +159,11 @@ release, so after this one it lists files that differ. It is a report, not a gat
    links from outside need changing.
 3. **CI:** copy the step that sets up Node 22 into your workflow, before `make validate-spine`. OpenSpec
    2.4.2 needs Node 22.20 or later.
-4. **`Makefile`:** replace both parts headed "Shared checks", the settings and the targets, with those of
-   the template. Copy them together: the new `check-semgrep` target scans nothing but the tests without
-   the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
+4. **`Makefile`:** first compare your recipes with the template's: replacing them drops your local changes,
+   and a scan of the tests that you made report-only becomes a gate. Then replace both parts headed
+   "Shared checks", the settings and the targets, with those of the template, and put back the recipe
+   changes you decided on. Copy them together: the new `check-semgrep` target scans nothing but the
+   tests without the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
    rules. Then copy the `check-setup` and `mutate-changed` recipes.
 5. **Check scripts:** copy the ones `make check-setup` names, and `tests/changed.py` with
    `tests/mutate_changed.py`. Then expect new findings:

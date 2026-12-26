@@ -230,6 +230,21 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     )
 
 
+def _last_commit_files(pr: int, repo: str, head: str) -> list[str]:
+    """The files of the pull request's last commit that is not a merge: the base branch may be merged in
+    after the note (#1090)."""
+    try:
+        commit = json.loads(_gh("api", f"repos/{repo}/commits/{head}"))
+        if len(commit["parents"]) > 1:
+            pages = _json_values(_gh("api", "--paginate", f"repos/{repo}/pulls/{pr}/commits"))
+            own = [c["sha"] for page in pages for c in page if len(c["parents"]) < 2]
+            if own:
+                commit = json.loads(_gh("api", f"repos/{repo}/commits/{own[-1]}"))
+        return sorted(f["filename"] for f in commit["files"])
+    except (ValueError, KeyError, TypeError) as err:
+        raise OSError(f"unexpected GitHub answer: {err}") from err
+
+
 def check_pr(pr: int, repo: str, view: PrView | None = None) -> tuple[PrChange, list[str]]:
     """The PrChange and the problems of its hand-over; empty problems on a non-stage PR.
 
@@ -260,14 +275,10 @@ def check_pr(pr: int, repo: str, view: PrView | None = None) -> tuple[PrChange, 
     )
     if corrected:  # the note is newer than the head commit
         return found, problems
-    try:
-        commit = json.loads(_gh("api", f"repos/{repo}/commits/{found.head}"))
-        changed = sorted(f["filename"] for f in commit["files"])
-    except (ValueError, KeyError, TypeError) as err:
-        raise OSError(f"unexpected GitHub answer: {err}") from err
+    changed = _last_commit_files(pr, repo, found.head)
     if [f for f in changed if f != ROADMAP_PAGE] != [f"{base}/handover.md"]:
         problems.append(
-            f"head commit changes {changed}, not only {base}/handover.md and the roadmap page"
+            f"last non-merge commit changes {changed}, not only {base}/handover.md and the roadmap page"
         )
     return found, problems
 

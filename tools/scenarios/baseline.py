@@ -8,14 +8,20 @@ are allowed; everything else refuses and leaves the file as it was. `run` and `c
 import json
 import os
 import statistics
+from collections.abc import Sequence
 from pathlib import Path
-from typing import Optional
+from typing import Literal
 
-from tools.scenarios.refusal import Refused
-from tools.scenarios.compare import NO_BASELINE_ACCEPTS, Verdict
+from tools.scenarios.compare import NO_BASELINE_ACCEPTS, Baseline, Record, Verdict
 from tools.scenarios.record import BASELINE
+from tools.scenarios.refusal import Refused
 
-MEDIAN_FIELDS = (
+NO_BASELINE = "NO-BASELINE"  # the verdict of a scenario with no baseline yet
+
+_MedianField = Literal[
+    "score", "cost_usd", "decisions", "sessions", "workers", "review_runs", "start_tokens"
+]
+MEDIAN_FIELDS: tuple[_MedianField, ...] = (
     "score",
     "cost_usd",
     "decisions",
@@ -26,40 +32,48 @@ MEDIAN_FIELDS = (
 )
 
 
-def baseline_path(scenario_dir) -> Path:
+def baseline_path(scenario_dir: str | Path) -> Path:
     return Path(scenario_dir) / BASELINE
 
 
-def load(scenario_dir) -> Optional[dict]:
+def _check_baseline(path: Path, data: object) -> None:
+    if not isinstance(data, dict) or not isinstance(data.get("medians"), dict):
+        raise Refused(f"REFUSED {path.parent.name}/{BASELINE} is not a baseline")
+
+
+def load(scenario_dir: str | Path) -> Baseline | None:
     """The baseline, or None when the scenario has none; a file that cannot be read refuses."""
     path = baseline_path(scenario_dir)
     if not path.exists():
         return None
     try:
-        data = json.loads(path.read_text())
+        data: Baseline = json.loads(path.read_text())
     except (OSError, ValueError) as exc:
         raise Refused(f"REFUSED {path.parent.name}/{BASELINE} is unreadable") from exc
-    if not isinstance(data, dict) or not isinstance(data.get("medians"), dict):
-        raise Refused(f"REFUSED {path.parent.name}/{BASELINE} is not a baseline")
+    _check_baseline(path, data)
     return data
 
 
-def _medians(records) -> dict:
-    out = {}
+def _medians(records: Sequence[Record]) -> dict[str, float | None]:
+    out: dict[str, float | None] = {}
     for field in MEDIAN_FIELDS:
-        values = [r[field] for r in records if r.get(field) is not None]
+        values = [value for r in records if (value := r.get(field)) is not None]
         out[field] = statistics.median(values) if values else None
     return out
 
 
 def accept(
-    scenario_dir, scenario: str, verdict: Verdict, covers_hash: str, runs: Optional[int] = None
+    scenario_dir: str | Path,
+    scenario: str,
+    verdict: Verdict,
+    covers_hash: str,
+    runs: int | None = None,
 ) -> Path:
     """Write the baseline from `verdict`'s records; refuse any verdict not allowed. Returns the path."""
     if verdict.code not in NO_BASELINE_ACCEPTS:
         raise Refused(f"REFUSED {scenario}: the verdict is {verdict.code}, not PASS or NO-BASELINE")
     path = baseline_path(scenario_dir)
-    if verdict.code == "NO-BASELINE" and path.exists():
+    if verdict.code == NO_BASELINE and path.exists():
         raise Refused(
             f"REFUSED {scenario}: the verdict says no baseline, but one exists; compare again"
         )

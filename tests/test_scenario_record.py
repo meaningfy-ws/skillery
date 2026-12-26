@@ -82,7 +82,7 @@ def test_create_writes_started_then_final_line(tmp_path):
             f, {"run_id": "r1", "scenario": "s", "approval": "A-1", "cost_usd": 0.5}
         )
     lines = _lines(path)
-    assert [l.get("kind", "final") for l in lines] == ["started", "final"]
+    assert [ln.get("kind", "final") for ln in lines] == ["started", "final"]
     assert lines[0]["cap"] == 2.0
     assert lines[0]["run_id"] == "r1"
 
@@ -93,15 +93,17 @@ def test_file_opens_append_only_and_existing_lines_survive(tmp_path):
     with record.open_evidence(path) as f:
         assert f.mode == "a"
         record.append_started(f, run_id="new", scenario="s", approval="A-1", cap=1.0)
-    assert [l["run_id"] for l in _lines(path)] == ["old", "new"]
+    assert [ln["run_id"] for ln in _lines(path)] == ["old", "new"]
 
 
 def test_second_call_is_refused_while_the_lock_is_held(tmp_path):
     path = tmp_path / "e.jsonl"
-    with record.open_evidence(path):
-        with pytest.raises(Refused, match="locked"):
-            with record.open_evidence(path):
-                pass
+    with (
+        record.open_evidence(path),
+        pytest.raises(Refused, match="locked"),
+        record.open_evidence(path),
+    ):
+        pass
     with record.open_evidence(path):
         pass
 
@@ -155,12 +157,12 @@ def test_spike_record_parses_and_is_charged_as_spent():
     """The spike's real record (task 2.2): three started and three final lines, all `ok`."""
     finals = record.finals(SPIKE_RECORD, "shape-lint-size")
     assert len(finals) == 3
-    assert {l["status"] for l in finals} == {"ok"}
+    assert {ln["status"] for ln in finals} == {"ok"}
     assert all(
-        l["models"] == {"lead": "claude-sonnet-5-5"} and l["start_tokens"] > 0 for l in finals
+        ln["models"] == {"lead": "claude-sonnet-5-5"} and ln["start_tokens"] > 0 for ln in finals
     )
     assert record.runs_used(SPIKE_RECORD, "A-1") == 3
-    assert record.spent(SPIKE_RECORD, "A-1") == pytest.approx(sum(l["cost_usd"] for l in finals))
+    assert record.spent(SPIKE_RECORD, "A-1") == pytest.approx(sum(ln["cost_usd"] for ln in finals))
     assert record.spent(SPIKE_RECORD, "A-1") < 8.0  # every run held its cap
 
 

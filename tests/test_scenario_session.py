@@ -5,11 +5,10 @@
 import json
 import stat
 import sys
-from pathlib import Path
 
 import pytest
 
-from tools.scenarios import session as S
+from tools.scenarios import session
 from tools.scenarios.layout import Scenario
 
 LEAD = "claude-opus-5-5"
@@ -68,11 +67,14 @@ def stub(tmp_path, monkeypatch):
 
 def test_flags_carry_model_tools_turns_and_cap(tmp_path, stub):
     home = stub([result_event()])
-    out = S.run_session(make_scenario(tmp_path), home, cap=1.25)
+    out = session.run_session(make_scenario(tmp_path), home, cap=1.25)
     seen = stub.log()
     argv = seen["argv"]
     assert argv[:2] == ["-p", "shape this"]
-    flag = lambda name: argv[argv.index(name) + 1]
+
+    def flag(name):
+        return argv[argv.index(name) + 1]
+
     assert flag("--model") == LEAD
     assert flag("--output-format") == "stream-json"
     assert flag("--max-turns") == "7"
@@ -89,21 +91,21 @@ def test_flags_carry_model_tools_turns_and_cap(tmp_path, stub):
 
 def test_error_result_is_error(tmp_path, stub):
     home = stub([result_event(is_error=True, result="boom")])
-    assert S.run_session(make_scenario(tmp_path), home, cap=1).status == "error"
+    assert session.run_session(make_scenario(tmp_path), home, cap=1).status == "error"
 
 
 def test_no_result_event_is_infra(tmp_path, stub):
     home = stub(
         ["not json", json.dumps({"type": "assistant", "message": {"content": []}})], code=137
     )
-    out = S.run_session(make_scenario(tmp_path), home, cap=1)
+    out = session.run_session(make_scenario(tmp_path), home, cap=1)
     assert out.status == "infra"
     assert out.cost is None
 
 
 def test_timeout_is_infra(tmp_path, stub):
     home = stub([result_event()], sleep=5)
-    out = S.run_session(make_scenario(tmp_path, timeout_s=1), home, cap=1)
+    out = session.run_session(make_scenario(tmp_path, timeout_s=1), home, cap=1)
     assert out.status == "infra"
 
 
@@ -116,7 +118,7 @@ def test_budget_stop_is_stopped(tmp_path, stub):
             )
         ]
     )
-    out = S.run_session(make_scenario(tmp_path), home, cap=1)
+    out = session.run_session(make_scenario(tmp_path), home, cap=1)
     assert out.status == "stopped"
     assert out.cost == 1.02
     assert out.turns == 9
@@ -125,12 +127,12 @@ def test_budget_stop_is_stopped(tmp_path, stub):
 
 def test_other_error_subtype_stays_error(tmp_path, stub):
     home = stub([result_event(is_error=True, subtype="error_max_turns")])
-    assert S.run_session(make_scenario(tmp_path), home, cap=1).status == "error"
+    assert session.run_session(make_scenario(tmp_path), home, cap=1).status == "error"
 
 
 def test_success_subtype_stays_ok(tmp_path, stub):
     home = stub([result_event(subtype="success")])
-    assert S.run_session(make_scenario(tmp_path), home, cap=1).status == "ok"
+    assert session.run_session(make_scenario(tmp_path), home, cap=1).status == "ok"
 
 
 def test_authentication_error_is_flagged_to_stop_the_batch(tmp_path, stub):
@@ -141,35 +143,35 @@ def test_authentication_error_is_flagged_to_stop_the_batch(tmp_path, stub):
             )
         ]
     )
-    out = S.run_session(make_scenario(tmp_path), home, cap=1)
+    out = session.run_session(make_scenario(tmp_path), home, cap=1)
     assert out.status == "error"
     assert out.auth_failed is True
 
 
 def test_plain_error_is_not_an_auth_failure(tmp_path, stub):
     home = stub([result_event(is_error=True, result="max turns")])
-    assert S.run_session(make_scenario(tmp_path), home, cap=1).auth_failed is False
+    assert session.run_session(make_scenario(tmp_path), home, cap=1).auth_failed is False
 
 
 def test_five_statuses():
-    assert S.STATUSES == ("ok", "error", "infra", "stopped", "invalid")
+    assert session.STATUSES == ("ok", "error", "infra", "stopped", "invalid")
 
 
 def test_non_positive_cap_is_invalid_and_runs_nothing(tmp_path, stub):
     home = stub([result_event()])
-    out = S.run_session(make_scenario(tmp_path), home, cap=0)
+    out = session.run_session(make_scenario(tmp_path), home, cap=0)
     assert out.status == "invalid"
     assert not (tmp_path / "args.json").exists()
 
 
 def test_cap_is_the_smaller_of_remaining_ceiling_and_per_run_cap():
-    assert S.run_cap(ceiling=10.0, spent=9.0, cap=3.0) == 1.0
-    assert S.run_cap(ceiling=10.0, spent=1.0, cap=3.0) == 3.0
-    assert S.run_cap(ceiling=10.0, spent=10.5, cap=3.0) == 0.0
+    assert session.run_cap(ceiling=10.0, spent=9.0, cap=3.0) == 1.0
+    assert session.run_cap(ceiling=10.0, spent=1.0, cap=3.0) == 3.0
+    assert session.run_cap(ceiling=10.0, spent=10.5, cap=3.0) == 0.0
 
 
 def test_the_command_is_an_argument_list_and_the_login_never_enters_it(tmp_path):
-    argv = S.build_command(make_scenario(tmp_path), 1.0)
+    argv = session.build_command(make_scenario(tmp_path), 1.0)
     assert isinstance(argv, list)
     assert argv[0] == "claude"
     assert not any("credentials" in a.lower() for a in argv)

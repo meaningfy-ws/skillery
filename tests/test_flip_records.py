@@ -216,7 +216,7 @@ def tables(draw) -> tuple[bytes, bytes, list[str]]:
 
     replacing = {cells[0]: cells for cells, _, kind in records if kind == "replace"}
     after, reported = [], []
-    for (cells, quoted, kind), end in zip(records, ends):
+    for (cells, quoted, kind), end in zip(records, ends, strict=False):
         text = render(cells, quoted)
         if kind in ("new", "replace"):
             reported.append(cells[0])
@@ -228,7 +228,9 @@ def tables(draw) -> tuple[bytes, bytes, list[str]]:
             planned = replacing[cells[0]]
             text = render([*planned[:2], "present", planned[3]])
         after.append(text + end)
-    before = [render(cells, quoted) + end for (cells, quoted, _), end in zip(records, ends)]
+    before = [
+        render(cells, quoted) + end for (cells, quoted, _), end in zip(records, ends, strict=False)
+    ]
     return (mark + "".join(before)).encode(), (mark + "".join(after)).encode(), reported
 
 

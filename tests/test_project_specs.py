@@ -451,7 +451,7 @@ def assert_nothing_lost(before: dict, after: dict, name: str, case: tuple, absor
     if after.get(source(name)) != before.get(source(name)):
         assert absorbable, (name, case)
         assert after[source(name)] == body.encode(), (name, case)
-    accounted = body == use_case or body == origin
+    accounted = body in (use_case, origin)
     if body is not None and not accounted and after.get(copy(name)) != before[copy(name)]:
         assert after.get(source(name)) == body.encode(), (name, case)
 

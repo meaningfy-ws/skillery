@@ -2,6 +2,7 @@
 <phase>/<stage> and the token scan, read from a digest folder the test writes."""
 
 import json
+from dataclasses import dataclass
 
 from tools.scenarios.measure import measure, scan_for_token
 
@@ -10,16 +11,25 @@ def _write(path, rows):
     path.write_text("".join(json.dumps(r) + "\n" for r in rows))
 
 
-def _llm(ts, model, agent="", tin=1, cw=2, cr=3, out=4):
+@dataclass(frozen=True)
+class _Tokens:
+    tin: int = 1
+    cw: int = 2
+    cr: int = 3
+    out: int = 4
+
+
+def _llm(ts, model, agent="", **tokens):
+    given = _Tokens(**tokens)
     return {
         "ts": ts,
         "agent": agent,
         "kind": "llm",
         "name": model,
-        "tin": tin,
-        "cw": cw,
-        "cr": cr,
-        "out": out,
+        "tin": given.tin,
+        "cw": given.cw,
+        "cr": given.cr,
+        "out": given.out,
     }
 
 

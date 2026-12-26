@@ -16,12 +16,11 @@ import sys
 import tempfile
 from pathlib import Path
 
+import gh_fake
 import pytest
+import stubs
 from hypothesis import HealthCheck, given, settings
 from hypothesis import strategies as st
-
-import gh_fake
-import stubs
 
 REPO_ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = REPO_ROOT / "skills/epic-delivery/scripts/stop-gate.py"

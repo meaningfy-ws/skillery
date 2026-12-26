@@ -2,7 +2,7 @@
 # After any membership change, or any agent-frontmatter change, run `make bundles`.
 # Never edit .claude-plugin/marketplace.json, or bundles/ by hand.
 name: meaningfy-skillery
-owner: {name: Meaningfy, email: info@meaningfy.ws}
+owner: {name: Meaningfy, email: plumber@meaningfy.ws}
 description: Meaningfy company-wide skills, agents, methodologies, and engineering standards for working with LLM agents consistently
 bundles:
   - name: meaningfy-core

@@ -1,7 +1,7 @@
 """Print the tests to run for the files changed against a base branch (``make test-changed``).
 
 Run from the repository root: ``python -m tests.changed <base>``; the target passes ``$(BASE)``,
-default ``develop``.
+default ``origin/develop``, else ``develop``.
 
 Input: the files of ``git diff --name-only --no-renames <merge base of HEAD and base>`` plus the
 untracked files of ``git ls-files --others --exclude-standard``. A deleted file is matched like a

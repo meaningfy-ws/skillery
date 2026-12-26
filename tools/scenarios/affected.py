@@ -18,12 +18,12 @@ class Affected:
     reason: str
 
 
-def find_scenarios(root) -> list:
+def find_scenarios(root: str | Path) -> list[Path]:
     """Scenario folders under `root` (those with a `scenario.yaml`), in path order; `input/` is not searched."""
     root = Path(root)
     if not root.is_dir():
         return []
-    found = []
+    found: list[Path] = []
     for marker in sorted(
         root.rglob("scenario.yaml"), key=lambda p: (len(p.parts), p)
     ):  # outer folders first
@@ -33,9 +33,9 @@ def find_scenarios(root) -> list:
     return sorted(found)
 
 
-def affected(repo, root) -> list:
+def affected(repo: str | Path, root: str | Path) -> list[Affected]:
     """The scenarios under `root` whose covered content differs from their baseline, or that have none."""
-    out = []
+    out: list[Affected] = []
     for folder in find_scenarios(root):
         try:
             scenario = layout.load_scenario(folder)

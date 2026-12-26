@@ -234,8 +234,8 @@ def publish_cli(cwd, *args):
     )
 
 
-@pytest.fixture
-def published(tmp_path):
+@pytest.fixture(name="published")
+def published_fixture(tmp_path):
     """A repository whose `gh-pages` has spike 3's layout, with 5.1.0 as the only version."""
     repo = tmp_path / "repo"
     repo.mkdir()

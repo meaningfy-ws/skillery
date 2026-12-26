@@ -8,15 +8,16 @@ Exit codes: 0 all runs `ok`, 1 a run not `ok`, 2 a refusal (nothing ran, or the 
 
 import datetime as dt
 import json
-import os
 import re
 import subprocess
 import sys
 import uuid
+from collections.abc import Callable, Mapping
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Mapping
+from typing import TextIO
 
+from tools.config_resolver import environment
 from tools.scenarios import approvals, home, layout, measure, record, session
 from tools.scenarios.refusal import Refused
 from tools.trigger_run import scratch_env
@@ -24,8 +25,13 @@ from tools.trigger_run import scratch_env
 REPO = Path(__file__).resolve().parents[2]
 DIGEST_SCRIPT = REPO / "skills" / "session-retrospective" / "scripts" / "session_digest.py"
 DEFAULT_LOGIN = Path.home() / ".claude" / ".credentials.json"
+OK = "ok"
+INFRA = "infra"
+STOPPED = "stopped"
+CI_VARIABLE = "CI"
 _SCORE = re.compile(r"^score:\s*(\d+(?:\.\d+)?)\s*$", re.M)
 _DECISIONS = re.compile(r"^decisions:\s*(\d+)\s*$", re.M)
+_Session = Callable[[layout.Scenario, Path, float], session.SessionResult]
 
 
 def run_digest(root: Path, out: Path) -> bool:
@@ -61,14 +67,27 @@ class Deps:
     repo: Path = REPO
     login: Path = DEFAULT_LOGIN
     tmp_root: Path | None = None
-    home_run: Callable = home.run_command
-    session: Callable = session.run_session
-    digest: Callable = run_digest
-    cli_version: Callable = cli_version
-    today: Callable = dt.date.today
-    env: Mapping = field(default_factory=lambda: dict(os.environ))
-    out: Callable = print
+    home_run: home.Run = home.run_command
+    session: _Session = session.run_session
+    digest: Callable[[Path, Path], bool] = run_digest
+    cli_version: Callable[[], str] = cli_version
+    today: Callable[[], dt.date] = dt.date.today
+    env: Mapping[str, str] = field(default_factory=environment)
+    out: Callable[[str], None] = print
     keep: Path | None = None
+
+
+@dataclass(frozen=True)
+class _Batch:
+    """What the runs of one call share."""
+
+    scenario: layout.Scenario
+    decision: approvals.Decision
+    approval: str
+    covers: str
+    version: str
+    handle: TextIO
+    ev_path: Path
 
 
 def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None, int | None]:
@@ -92,7 +111,7 @@ def score_run(scenario: layout.Scenario, work_home: Path) -> tuple[float | None,
     return float(found.group(1)), int(decisions.group(1)) if decisions else None
 
 
-def _login_tokens(home_dir: Path) -> list:
+def _login_tokens(home_dir: Path) -> list[str]:
     """The copied login's secrets, held in memory only to scan the transcripts for them."""
     try:
         oauth = json.loads((home_dir / ".claude" / home.CREDENTIALS).read_text()).get(
@@ -107,7 +126,7 @@ def _login_tokens(home_dir: Path) -> list:
     ]
 
 
-def measure_run(home_dir: Path, deps: Deps) -> dict | None:
+def measure_run(home_dir: Path, deps: Deps) -> dict[str, object] | None:
     """Digest and measure this run's transcripts; None when the digest failed (the run is `invalid`)."""
     out, root = home_dir / "digest", home_dir / ".claude" / "projects"
     if not deps.digest(root, out):
@@ -122,12 +141,14 @@ def measure_run(home_dir: Path, deps: Deps) -> dict | None:
     return result
 
 
-def final_status(result: session.SessionResult, score, measured) -> str:
+def final_status(
+    result: session.SessionResult, score: float | None, measured: Mapping[str, object] | None
+) -> str:
     """`ok` stays `ok` only when the score contract held and the measure found no leaked login;
     a leaked login wins over every other status."""
     if measured is not None and measured["invalid"]:
         return "invalid"
-    if result.status != "ok":
+    if result.status != OK:
         return result.status
     if score is None or measured is None or measured["invalid"]:
         return "invalid"
@@ -145,10 +166,14 @@ def _keep_run(work_home: Path, dest: Path, deps: Deps) -> Path | None:
         return None
 
 
-def _scenario_run(
-    scenario, decision, approval, covers, version, handle, ev_path, deps
-) -> tuple[str, bool]:
+def _scenario_run(batch: _Batch, deps: Deps) -> tuple[str, bool]:
     """One run; returns its status and whether the batch must stop."""
+    scenario, decision, approval, handle = (
+        batch.scenario,
+        batch.decision,
+        batch.approval,
+        batch.handle,
+    )
     try:
         home.check_login(
             deps.login, deps.repo
@@ -156,21 +181,25 @@ def _scenario_run(
     except home.HomeError as exc:
         raise Refused(f"REFUSED {exc}") from None
     run_id = uuid.uuid4().hex[:12]
-    spent = record.spent(ev_path, approval)
+    spent = record.spent(batch.ev_path, approval)
     cap = session.run_cap(decision.row.ceiling, spent, decision.row.cap)
     started = dt.datetime.now(dt.timezone.utc).isoformat(timespec="seconds")
     record.append_started(handle, run_id=run_id, scenario=scenario.id, approval=approval, cap=cap)
     base = {
         "run_id": run_id,
         "scenario": scenario.id,
-        "covers_hash": covers,
-        "bundle_version": version,
+        "covers_hash": batch.covers,
+        "bundle_version": batch.version,
         "cli": deps.cli_version(),
         "approval": approval,
         "started": started,
     }
-    result, score, decisions, measured = session.SessionResult("infra"), None, None, None
-    stop, kept = False, None
+    result = session.SessionResult(INFRA)
+    score: float | None = None
+    decisions: int | None = None
+    measured: dict[str, object] | None = None
+    stop = False
+    kept: Path | None = None
     try:
         with home.scratch_home(
             deps.repo,
@@ -182,9 +211,9 @@ def _scenario_run(
         ) as work_home:
             result = deps.session(scenario, work_home, cap)
             try:
-                if result.status == "ok":
+                if result.status == OK:
                     score, decisions = score_run(scenario, work_home)
-                measured = measure_run(work_home, deps) if result.status != "infra" else None
+                measured = measure_run(work_home, deps) if result.status != INFRA else None
                 if deps.keep is not None:
                     kept = _keep_run(work_home, deps.keep / run_id, deps)
             except (
@@ -198,11 +227,9 @@ def _scenario_run(
         deps.out(f"INFRA {exc}")
         cost, stop = 0.0, True
     status = (
-        final_status(result, score, measured)
-        if not (stop and result.status == "infra")
-        else "infra"
+        final_status(result, score, measured) if not (stop and result.status == INFRA) else "infra"
     )
-    stop = stop or result.auth_failed or result.status == "stopped"
+    stop = stop or result.auth_failed or result.status == STOPPED
     m = measured or {}
     record.append_final(
         handle,
@@ -228,10 +255,10 @@ def _scenario_run(
     return status, stop
 
 
-def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps) -> int:
+def run_command(change: str, approval: str, scenario_dir: str | Path, runs: int, deps: Deps) -> int:
     """Execute the `run` subcommand; returns the exit code."""
     try:
-        if "CI" in deps.env:
+        if CI_VARIABLE in deps.env:
             raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
         try:
             scenario = layout.load_scenario(scenario_dir)
@@ -261,15 +288,14 @@ def run_command(change: str, approval: str, scenario_dir, runs: int, deps: Deps)
                 today=deps.today(),
                 env=deps.env,
             )
+            batch = _Batch(scenario, decision, approval, covers, version, handle, ev_path)
             statuses = []
             for _ in range(runs):
-                status, stop = _scenario_run(
-                    scenario, decision, approval, covers, version, handle, ev_path, deps
-                )
+                status, stop = _scenario_run(batch, deps)
                 statuses.append(status)
                 if stop:
                     break
     except Refused as exc:
         deps.out(str(exc))
         return 2
-    return 0 if statuses and all(s == "ok" for s in statuses) and len(statuses) == runs else 1
+    return 0 if statuses and all(s == OK for s in statuses) and len(statuses) == runs else 1

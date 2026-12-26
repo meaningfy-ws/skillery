@@ -4,6 +4,7 @@ import os
 import shutil
 import subprocess
 import sys
+from dataclasses import dataclass
 from pathlib import Path
 
 from tests.config_resolver import environment
@@ -118,21 +119,31 @@ GOODBYE_TEST = (
 )
 
 
-def delivery_work(tmp_path, *, green=True, ticked=True, handover=True, built=True, tested=True):
+@dataclass(frozen=True)
+class _Delivery:
+    green: bool = True
+    ticked: bool = True
+    handover: bool = True
+    built: bool = True
+    tested: bool = True
+
+
+def delivery_work(tmp_path, **delivery):
     """The input plus a last commit that delivers the task, with or without handover.md."""
+    given = _Delivery(**delivery)
     work = input_repo(tmp_path)
-    if built:
+    if given.built:
         with (work / "src/tiny/__init__.py").open("a") as code:
             code.write(GOODBYE)
-    if tested:
+    if given.tested:
         with (work / "tests/test_tiny.py").open("a") as tests:
             tests.write(GOODBYE_TEST)
-    if not green:
+    if not given.green:
         (work / "tests/test_tiny.py").write_text("def test_red():\n    assert False\n")
-    if ticked:
+    if given.ticked:
         path = work / TASKS
         path.write_text(path.read_text().replace("- [ ] 1.1", "- [x] 1.1"))
-    if handover:
+    if given.handover:
         (work / "openspec/changes/one-task/handover.md").write_text("# Hand-over\n")
     commit(work, "feat: add goodbye")
     return work

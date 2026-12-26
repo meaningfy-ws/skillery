@@ -98,7 +98,11 @@ def test_the_three_questions_their_wording_styles_and_ranks() -> None:
 def _resolve(answers: tuple[bool, ...]) -> str:
     """The style of the yes with the lowest rank; engineered when all are no."""
     rows = _rows(ASSETS / "questions.tsv")
-    yes = [(int(rank), style) for (_, _, style, rank), answer in zip(rows, answers) if answer]
+    yes = [
+        (int(rank), style)
+        for (_, _, style, rank), answer in zip(rows, answers, strict=False)
+        if answer
+    ]
     return min(yes)[1] if yes else "engineered"
 
 

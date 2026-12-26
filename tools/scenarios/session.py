@@ -16,6 +16,7 @@ STATUSES = ("ok", "error", "infra", "stopped", "invalid")
 # D-32: the result event of a budget stop carries this `subtype`; the run is `stopped`.
 _BUDGET_STOP = "error_max_budget_usd"
 _AUTH_WORDS = ("authentication", "/login", "invalid api key", "oauth", "unauthorized")
+_RESULT = "result"
 
 
 @dataclass(frozen=True)
@@ -32,7 +33,7 @@ def run_cap(ceiling: float, spent: float, cap: float) -> float:
     return max(0.0, min(ceiling - spent, cap))
 
 
-def build_command(scenario: Scenario, cap: float) -> list:
+def build_command(scenario: Scenario, cap: float) -> list[str]:
     return [
         "claude",
         "-p",
@@ -52,14 +53,14 @@ def build_command(scenario: Scenario, cap: float) -> list:
     ]
 
 
-def _result_event(stream: str) -> dict | None:
+def _result_event(stream: str) -> dict[str, object] | None:
     found = None
     for line in stream.splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if isinstance(event, dict) and event.get("type") == "result":
+        if isinstance(event, dict) and event.get("type") == _RESULT:
             found = event
     return found
 

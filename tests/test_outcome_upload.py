@@ -6,7 +6,7 @@ import json
 
 import pytest
 
-from tools import outcome_upload as U
+from tools import outcome_upload
 
 KEYS = {
     "LANGFUSE_BASE_URL": "http://lf.invalid",
@@ -75,11 +75,13 @@ def row(case="c-1", run=1, **extra):
 
 
 def dataset(w):
-    return U.dataset_command(w["cases"], w["env"], w["post"], w["out"].append)
+    return outcome_upload.dataset_command(w["cases"], w["env"], w["post"], w["out"].append)
 
 
 def runs(w, f, experiment="evidence-scope calibration"):
-    return U.runs_command(w["cases"], experiment, f, w["env"], w["post"], w["out"].append)
+    return outcome_upload.runs_command(
+        w["cases"], experiment, f, w["env"], w["post"], w["out"].append
+    )
 
 
 def spans(w):
@@ -192,11 +194,13 @@ def test_a_case_with_no_pass_sentence_is_refused(world):
 
 
 def test_the_command_line_routes_both_commands(world, monkeypatch):
-    monkeypatch.setattr(U, "post", world["post"])
-    assert U.main(["dataset", str(world["cases"])], env=world["env"]) == 0
+    monkeypatch.setattr(outcome_upload, "post", world["post"])
+    assert outcome_upload.main(["dataset", str(world["cases"])], env=world["env"]) == 0
     f = world["write"](row())
     assert (
-        U.main(["runs", str(world["cases"]), "evidence-scope before", str(f)], env=world["env"])
+        outcome_upload.main(
+            ["runs", str(world["cases"]), "evidence-scope before", str(f)], env=world["env"]
+        )
         == 0
     )
     assert len(spans(world)) == 1

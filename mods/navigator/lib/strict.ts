@@ -79,7 +79,7 @@ export function decideArchive(s: NavState, o: DenyOpts = {}): Decision {
  *  the person is asked nothing (`person` is empty). `lean.ts` decides both facts. */
 export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string; unranked?: true } | null): Decision {
   if (overspawn) return { deny: `navigator (navigator-strict-spawn): ${overspawn.message}. Spawn no more than that.`, person: '' }
-  if (above?.unranked) return { deny: `navigator (navigator-strict-spawn): navigator cannot rank ${above.asked} against the caller's ${above.allowed}. Spawn without a model, to run on the caller's.`, person: '' }
+  if (above?.unranked) return { deny: `navigator (navigator-strict-spawn): navigator cannot rank ${above.asked} against the caller's ${above.allowed}. Spawn a catalogue agent by name, without a model.`, person: '' }
   if (above) return { deny: `navigator (navigator-strict-spawn): the spawn asks for ${above.asked}, above the caller's model. Use ${above.allowed}, or a lower model.`, person: '' }
   return ALLOW
 }
