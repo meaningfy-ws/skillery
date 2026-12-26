@@ -7,7 +7,7 @@ from pathlib import Path
 
 import yaml
 
-from tools.repo_lint.contract import LEVELS, CheckResult, Finding
+from tools.repo_lint.contract import ADVISORY, LEVELS, CheckResult, Finding
 
 REGISTRY_REL = "tools/repo_lint/registry.yaml"
 CATALOGUE_REL = "skills/guardrails/assets/requirements.yaml"
@@ -33,7 +33,7 @@ def requirement_ids(repo: Path) -> set[str]:
     return {e["id"] for e in entries}
 
 
-def _registry_rows(repo: Path) -> list[dict]:
+def _registry_rows(repo: Path) -> list[dict[str, object]]:
     """Raw rows of the tree's registry; none when it is absent or unusable (the runner reports that)."""
     try:
         data = yaml.safe_load((Path(repo) / REGISTRY_REL).read_text(encoding="utf-8"))
@@ -129,7 +129,7 @@ def check_declares_level(repo: Path) -> CheckResult:
             fix = f"set `level:` of row {row_id} to one of {', '.join(LEVELS)}"
             findings.append(Finding(REGISTRY_REL, None, msg, fix))
             continue
-        if level != "advisory":
+        if level != ADVISORY:
             continue
         if not row.get("owner"):
             fix = f"add `owner: <name>` to row {row_id}"

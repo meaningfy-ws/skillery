@@ -158,7 +158,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5's annotation row (33 type errors at planning); delete the file's section in `mypy.ini`.
   Reuses: `CheckResult`, `Finding`.
   Keep: no runtime change. Done when: `QA` of the file is clean and its decision line is in the commit message.
-- [ ] 4.5 Clean `contract.py` and `contract_checks.py` · D-5 · D-6 · DEC-1
+- [x] 4.5 Clean `contract.py` and `contract_checks.py` · D-5 · D-6 · DEC-1
   Files: `tools/repo_lint/contract.py`, `tools/repo_lint/checks/contract_checks.py`
   Steps: apply D-5; the date read becomes `optional("REPO_LINT_DATE") or date.today().isoformat()`.
   Reuses: `tools/config_resolver.py`.
