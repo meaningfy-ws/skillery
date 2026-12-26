@@ -60,7 +60,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 ## 2. Stage 2: packaging and generators
 
-- [ ] 2.1 Test the untested lines that carry a finding in area 2 · D-4 · DEC-4
+- [x] 2.1 Test the untested lines that carry a finding in area 2 · D-4 · DEC-4
   Files: `tests/test_skill_inventory_present.py`, `tests/test_bundle_gen_present.py`, `tests/test_generators_present.py`
   Steps: run D-4 on each file of the area; write a test per missed line that has a Ruff finding or a type error, or sits in a function flagged as too complex.
   Reuses: the fixtures of `tests/test_skill_inventory.py`, `tests/test_bundle_gen.py`, `tests/test_artefact_overview.py`, `tests/test_docs_site.py`.
