@@ -4,7 +4,7 @@
 Stage 3 merged (PR #1108), the last build stage. The close PR `docs: own-code-tests acceptance report`
 holds `evidence/acceptance-report.md` (every criterion of sections 5 and 6 reads pass) and
 `evidence/acceptance.md`, the acceptance under the owner's standing instruction of 2026-12-20
-("accept all"). Gate: make validate PASS on the close head. Merged PRs: #1102, #1106, #1108.
+("accept all"). Gate: make validate PASS on the close head. Merged PRs: #1102, #1106, #1108, and the close PR #1110.
 
 ## Decided since the PLAN
 D-1 to D-17 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1103.
