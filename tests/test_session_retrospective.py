@@ -54,7 +54,8 @@ def test_epic_re_finds_live_and_archived_epics():
 
 def test_parse_stream_counts_a_response_once_and_times_the_command():
     st, events = digest_mod.parse_stream(PROJECTS / "-home-u-work-repos-demo/sess-1.jsonl", "s")
-    assert st["calls"] == 2 and st["first_ctx"] == 120
+    assert st["calls"] == 2
+    assert st["first_ctx"] == 120
     bash = [e for e in events if e["kind"] == "bash"][0]
     assert (bash["name"], bash["dur_s"], bash["err"], bash["epic"]) == (
         "make validate",
@@ -67,16 +68,15 @@ def test_parse_stream_counts_a_response_once_and_times_the_command():
 
 def test_digest_then_report_writes_the_three_outputs(digest_dir):
     sessions = [json.loads(line) for line in (digest_dir / "sessions.jsonl").open()]
-    assert (
-        len(sessions) == 1
-        and sessions[0]["repo"] == "demo"
-        and sessions[0]["subagents"]["count"] == 1
-    )
+    assert len(sessions) == 1
+    assert sessions[0]["repo"] == "demo"
+    assert sessions[0]["subagents"]["count"] == 1
     report_mod.main(digest_dir)
     for name in ("epics.tsv", "phases.tsv", "rounds.tsv", "signals.txt"):
         assert (digest_dir / name).is_file()
     row = (digest_dir / "epics.tsv").read_text().splitlines()[1].split("\t")
-    assert row[:2] == ["demo", "demo-epic"] and row[4] == "1"
+    assert row[:2] == ["demo", "demo-epic"]
+    assert row[4] == "1"
 
 
 def test_repo_of_is_the_git_root_of_the_cwd(tmp_path):
@@ -158,7 +158,8 @@ def test_two_percent_unknown_records_warn_with_counts_and_types(tmp_path, capsys
     _run(root, tmp_path)
     err = capsys.readouterr().err
     assert "warning: unknown records 2 of 100 lines (2.0%, threshold 1%): " in err
-    assert "mystery=1" in err and "(unparseable)=1" in err
+    assert "mystery=1" in err
+    assert "(unparseable)=1" in err
 
 
 def test_known_records_and_skipped_blobs_do_not_warn(tmp_path, capsys):
@@ -214,7 +215,8 @@ def test_git_variables_in_the_environment_do_not_hide_a_tree(tmp_path, monkeypat
     monkeypatch.setenv("GIT_DIR", str(tmp_path / "nowhere"))
     with pytest.raises(SystemExit) as exc:
         digest_mod.main(_args(root, "--out", str(repo / "out")))
-    assert exc.value.code == 2 and not (repo / "out").exists()
+    assert exc.value.code == 2
+    assert not (repo / "out").exists()
 
 
 def test_a_folder_inside_the_git_directory_is_refused(tmp_path):
@@ -223,7 +225,8 @@ def test_a_folder_inside_the_git_directory_is_refused(tmp_path):
     _git_init(repo)
     with pytest.raises(SystemExit) as exc:
         digest_mod.main(_args(root, "--out", str(repo / ".git/retro")))
-    assert exc.value.code == 2 and not (repo / ".git/retro").exists()
+    assert exc.value.code == 2
+    assert not (repo / ".git/retro").exists()
 
 
 def test_the_default_under_a_home_kept_in_git_is_refused(tmp_path, monkeypatch):
@@ -273,7 +276,8 @@ def test_a_symlinked_output_file_is_replaced_not_followed(tmp_path):
     digest_mod.digest(root, out, 36500)
     report_mod.main(out)
     assert target.read_text() == "keep"
-    assert not (out / "sessions.jsonl").is_symlink() and not (out / "phases.tsv").is_symlink()
+    assert not (out / "sessions.jsonl").is_symlink()
+    assert not (out / "phases.tsv").is_symlink()
 
 
 def test_the_report_refuses_a_digest_folder_inside_a_git_tree(tmp_path, capsys):
@@ -284,7 +288,8 @@ def test_the_report_refuses_a_digest_folder_inside_a_git_tree(tmp_path, capsys):
     shutil.move(str(tmp_path / "out"), str(repo / "out"))
     with pytest.raises(SystemExit) as exc:
         report_mod.main(repo / "out")
-    assert exc.value.code == 2 and "inside a git working tree" in capsys.readouterr().err
+    assert exc.value.code == 2
+    assert "inside a git working tree" in capsys.readouterr().err
     assert not (repo / "out/epics.tsv").exists()
 
 
@@ -438,7 +443,8 @@ def test_a_commit_skill_keeps_the_mark_and_a_release_skill_ends_it(tmp_path):
 def test_a_session_with_no_mark_files_its_events_as_guessed(digest_dir):
     report_mod.main(digest_dir)  # the demo fixture has a Skill call and no mark
     signals = (digest_dir / "signals.txt").read_text()
-    assert "guessed share of cost: 100%" in signals and "guessed:deliver" in signals
+    assert "guessed share of cost: 100%" in signals
+    assert "guessed:deliver" in signals
 
 
 def test_worker_line_and_lead_line_in_a_body_file_make_one_round(tmp_path):
@@ -614,10 +620,16 @@ def test_listing_reports_the_counts_and_marks_our_skills(tmp_path, capsys):
     bundles.write_text("bundles:\n  - name: ns\n    skills: []\n  - name: mine\n")
     assert audit_mod.main(["listing", "--root", str(tmp_path), "--bundles", str(bundles)]) == 0
     out = capsys.readouterr().out
-    assert "session: s1" in out and "model: m-1" in out and "date: 2026-12-01" in out
-    assert "with description: 2" in out and "name only: 3" in out and "total: 5" in out
+    assert "session: s1" in out
+    assert "model: m-1" in out
+    assert "date: 2026-12-01" in out
+    assert "with description: 2" in out
+    assert "name only: 3" in out
+    assert "total: 5" in out
     assert f"characters: {len(LISTING)}" in out
-    assert "  ns:plain-two (ours)" in out and "  plain-one\n" in out and "Does a thing" not in out
+    assert "  ns:plain-two (ours)" in out
+    assert "  plain-one\n" in out
+    assert "Does a thing" not in out
 
 
 def test_listing_exits_1_without_a_transcript_or_a_listing(tmp_path, capsys):
@@ -736,17 +748,18 @@ def test_agents_counts_every_column_per_agent_type(tree):
     data = json.loads(out)
     assert code == 0
     imp = data["rows"]["implementer"]
-    assert imp["runs"] == 3 and imp["models"] == {SONNET: 3}
+    assert imp["runs"] == 3
+    assert imp["models"] == {SONNET: 3}
     assert imp["writes"] == {"bash": 3, "edit_write": 2, "serena": 1}
     assert imp["bypasses"] == 1
     assert imp["rules"] == {"start": 1, "brief": 1, "none": 1}
     assert imp["warnings"] == {"sandbox-bypass": 1}
     assert data["rows"]["lead"]["warnings"] == {"spawn-model": 1}
-    assert data["rows"]["general-purpose"]["runs"] == 3 and data["rows"]["general-purpose"][
-        "models"
-    ] == {OPUS: 2, SONNET: 1}
+    assert data["rows"]["general-purpose"]["runs"] == 3
+    assert data["rows"]["general-purpose"]["models"] == {OPUS: 2, SONNET: 1}
     assert data["rows"]["other:code-reviewer"]["runs"] == 1
-    assert data["total"]["runs"] == 9 and data["total"]["rules"] == {
+    assert data["total"]["runs"] == 9
+    assert data["total"]["rules"] == {
         "start": 1,
         "brief": 1,
         "none": 7,
@@ -770,16 +783,15 @@ def test_agents_names_each_opus_run_outside_its_role(tree):
 def test_agents_without_an_inventory_prints_n_a_and_the_reason(tree, capsys):
     root, inv = tree
     data = json.loads(_agents(root)[1])
-    assert (
-        data["rows"]["meaningfy-building:checker"]["opus_outside"] == "n/a"
-        and "no --inventory" in data["opus_note"]
-    )
+    assert data["rows"]["meaningfy-building:checker"]["opus_outside"] == "n/a"
+    assert "no --inventory" in data["opus_note"]
     assert (
         audit_mod.main(["agents", "--root", str(root), "--inventory", str(root / "missing.json")])
         == 0
     )
     out = capsys.readouterr().out
-    assert "n/a" in out and "missing.json" in out
+    assert "n/a" in out
+    assert "missing.json" in out
 
 
 def test_agents_text_output_has_the_last_line_and_no_prompt_text(tree, capsys):
@@ -787,8 +799,10 @@ def test_agents_text_output_has_the_last_line_and_no_prompt_text(tree, capsys):
     assert audit_mod.main(["agents", "--root", str(root), "--inventory", str(inv)]) == 0
     out = capsys.readouterr()
     assert out.out.rstrip().splitlines()[-1] == "warnings 2 of 9 spawns (22.2 %)"
-    assert "implementer" in out.out and SECRET not in out.out + out.err
-    assert "sed -i" not in out.out and "out.txt" not in out.out
+    assert "implementer" in out.out
+    assert SECRET not in out.out + out.err
+    assert "sed -i" not in out.out
+    assert "out.txt" not in out.out
 
 
 def test_agents_last_line_for_one_warning_in_forty_spawns(tmp_path):
@@ -887,11 +901,9 @@ def test_a_grouped_run_with_a_line_per_lens_shares_its_tokens_and_cost(tmp_path)
     assert set(by) == {"correctness", "design"}
     assert [(by[l]["units"], by[l]["cost"], by[l]["runs"]) for l in by] == [("6", "2.00", "1")] * 2
     assert (by["correctness"]["accepted"], by["design"]["accepted"]) == ("2", "1")
-    assert (
-        by["correctness"]["epic"] == "x"
-        and by["correctness"]["stage"] == "2"
-        and by["correctness"]["role"] == "reviewer"
-    )
+    assert by["correctness"]["epic"] == "x"
+    assert by["correctness"]["stage"] == "2"
+    assert by["correctness"]["role"] == "reviewer"
 
 
 def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
@@ -900,9 +912,8 @@ def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"security", "correctness"}
     assert [(by[l]["units"], by[l]["cost"]) for l in by] == [("3", "1.67")] * 2
-    assert (
-        sum(int(r["findings"]) for r in rows) == 3 and sum(int(r["accepted"]) for r in rows) == 1
-    )  # counts are not doubled
+    assert sum(int(r["findings"]) for r in rows) == 3
+    assert sum(int(r["accepted"]) for r in rows) == 1
     assert "L1+L2" in (out / "rounds.tsv").read_text()  # rounds.tsv keeps the raw line
 
 
@@ -978,7 +989,8 @@ def test_recall_per_lens_and_a_recall_miss_for_a_covered_lens(tmp_path):
     assert "MISS: x stage=2 lens=security" not in signals
     assert "recall epic=x lens=correctness 0.75 (3/4)" in signals
     assert "recall epic=x lens=security 0.00 (0/1)" in signals
-    assert "recall epic=x lens=design -" in signals and "SKIP MISS" not in signals
+    assert "recall epic=x lens=design -" in signals
+    assert "SKIP MISS" not in signals
 
 
 def test_a_late_critical_in_a_stage_with_no_review_is_a_skip_miss(tmp_path):
@@ -1052,8 +1064,10 @@ def test_a_missing_evidence_file_exits_2_and_writes_nothing(tmp_path, capsys):
     digest_mod.digest(root, out, 36500)
     with pytest.raises(SystemExit) as exc:
         report_mod.main(out, [str(tmp_path / "nope.md")])
-    assert exc.value.code == 2 and "nope.md" in capsys.readouterr().err
-    assert not (out / "review-cost.tsv").exists() and not (out / "signals.txt").exists()
+    assert exc.value.code == 2
+    assert "nope.md" in capsys.readouterr().err
+    assert not (out / "review-cost.tsv").exists()
+    assert not (out / "signals.txt").exists()
 
 
 def test_the_command_line_takes_evidence_files(tmp_path):

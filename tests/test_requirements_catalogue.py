@@ -188,7 +188,8 @@ def test_real_assigned_notes_use_the_d1_form():
 
 def test_real_r1_statement_names_the_escalated_model_spend():
     statement = _real()["R1"]["statement"].lower()
-    assert "model spend" in statement and "escalat" in statement
+    assert "model spend" in statement
+    assert "escalat" in statement
 
 
 def test_real_catalogue_holds_exactly_the_d2_id_set():
@@ -267,7 +268,8 @@ def test_session_hygiene_clause_is_gone_from_rule_learner_and_guardrails():
 def test_guardrails_idle_bullet_says_reset_point_and_ends_the_turn():
     text = GUARDRAILS.read_text(encoding="utf-8")
     bullet = text[text.index("**A gap past the cache") :].split("\n  - **")[0]
-    assert "reset point" in bullet and "ends its turn" in bullet
+    assert "reset point" in bullet
+    assert "ends its turn" in bullet
     assert "`idle_reset_minutes`" in bullet
     assert not re.search(r"\d", bullet)
 

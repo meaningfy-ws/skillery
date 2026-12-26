@@ -76,5 +76,6 @@ def test_run_note_opens_with_decisions(path):  # TC-05
     headings = re.findall(r"^## (.+)$", text, flags=re.M)
     assert headings[0] == "Decisions needed", f"first section is {headings[0]!r}"
     section = text.split("## Decisions needed", 1)[1].split("\n## ", 1)[0]
-    assert "decision request" in section and "executive-communication" in section
+    assert "decision request" in section
+    assert "executive-communication" in section
     assert headings[-1].startswith("Log"), "the machine log must be the last section"

@@ -210,7 +210,8 @@ def test_fit_errors(tmp_path, text):
 def test_fit_errors_on_an_unknown_base(tmp_path):
     code, out, err = run(project(tmp_path), "nosuchbase")
     assert (code, out) == (2, [])
-    assert err.startswith("check-fit: cannot read: ") and "nosuchbase" in err
+    assert err.startswith("check-fit: cannot read: ")
+    assert "nosuchbase" in err
 
 
 @pytest.mark.parametrize("base", ["--independent", "--octopus"])

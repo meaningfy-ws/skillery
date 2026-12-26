@@ -102,7 +102,8 @@ def test_paths_with_a_space_are_refused_so_shell_word_splitting_cannot_split_the
     write_manifest([manifest_entry(paths=["my rules/a.yaml"])])
     assert ext.main(["paths", "gate"]) == 2
     captured = capsys.readouterr()
-    assert shlex.split(captured.out) == [] and "paths" in captured.err
+    assert shlex.split(captured.out) == []
+    assert "paths" in captured.err
 
 
 def test_paths_with_shell_metacharacters_are_not_executable_text(work, capsys):
@@ -162,7 +163,8 @@ def test_fetch_happy_path_moves_the_single_top_folder(work):
 def test_fetch_member_escaping_the_folder_is_refused_and_leaves_nothing(work):
     data = tar_bytes([("repo/ok", "file", "x"), ("../../evil.txt", "file", "x")])
     assert ext.fetch([manifest_entry()], lambda url: data) == 1
-    assert not (work / "evil.txt").exists() and not (work.parent / "evil.txt").exists()
+    assert not (work / "evil.txt").exists()
+    assert not (work.parent / "evil.txt").exists()
     assert not (work / ".quality/external/src").exists()
     assert [p.name for p in (work / ".quality/external").iterdir()] == []
 
@@ -307,7 +309,8 @@ def test_paths_for_other_mode_are_not_listed(work, capsys):
     )
     ext.main(["paths", "report-only"])
     out = capsys.readouterr().out
-    assert "external/b/q" in out and "external/a" not in out
+    assert "external/b/q" in out
+    assert "external/a" not in out
 
 
 def test_unknown_mode_is_rejected_by_the_parser(work):
@@ -811,7 +814,8 @@ def test_pin_odd_spacing_is_synced_and_checked(tmp_path, line):
 
 def test_pin_two_lines_are_both_rewritten(tmp_path):
     text, errors = sync(tmp_path, "QUALITY_VERSION = v1\nX = 1\nQUALITY_VERSION = v2\n")
-    assert text.count("v9.9.9") == 2 and errors == []
+    assert text.count("v9.9.9") == 2
+    assert errors == []
 
 
 def test_pin_check_does_not_accept_a_value_that_merely_ends_with_the_version(tmp_path):
@@ -831,7 +835,8 @@ def test_pin_check_a_commented_pin_line_is_not_a_pin(tmp_path):
 
 def test_pin_check_a_prerelease_version_is_matched_whole(tmp_path):
     text, errors = sync(tmp_path, "QUALITY_VERSION = v1.0.0\n", ver="3.0.0-rc.1")
-    assert text == "QUALITY_VERSION = v3.0.0-rc.1\n" and errors == []
+    assert text == "QUALITY_VERSION = v3.0.0-rc.1\n"
+    assert errors == []
 
 
 def test_pin_sync_is_idempotent(tmp_path):

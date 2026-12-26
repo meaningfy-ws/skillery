@@ -58,7 +58,8 @@ def assert_finding(root: Path, file: str, word: str) -> None:
     result = run(root)
     assert result.returncode == 1, result.stderr
     (line,) = result.stdout.splitlines()
-    assert line.startswith(f"{file}: ") and len(line.split(": ", 2)) == 3
+    assert line.startswith(f"{file}: ")
+    assert len(line.split(": ", 2)) == 3
     assert word in line
 
 

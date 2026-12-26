@@ -51,7 +51,8 @@ def test_the_readme_marks_the_bot_rows_optional_and_lists_the_page():
     ]
     assert any("development/lead-without-orca.adoc" in r for r in rows)
     bot = [r for r in rows if "development/orca-bot" in r]
-    assert bot and all("optional" in r for r in bot)
+    assert bot
+    assert all("optional" in r for r in bot)
 
 
 def test_the_page_is_in_the_navigation_and_the_index():

@@ -1008,7 +1008,8 @@ def test_workflow_criteria_accepts_well_formed_criteria(tmp_path):
 def test_workflow_criteria_flags_malformed_criteria(tmp_path, criteria):
     _criteria_wf(tmp_path, {"id": "p", "criteria": criteria})
     out = lint.workflow_criteria(tmp_path)
-    assert len(out) == 1 and out[0].startswith(f"{_CRITERIA_WF}: phase 'p' needs criteria")
+    assert len(out) == 1
+    assert out[0].startswith(f"{_CRITERIA_WF}: phase 'p' needs criteria")
 
 
 @pytest.mark.parametrize("text", ["[]", "{nope", json.dumps({"phases": "x"})])
@@ -1021,7 +1022,8 @@ def test_workflow_criteria_skips_a_workflow_of_the_wrong_shape(tmp_path, text):
 def test_workflow_criteria_skips_non_object_phases_and_checks_the_rest(tmp_path):
     _raw_wf(tmp_path, json.dumps({"phases": ["x", None, {"id": "p", "criteria": {}}]}))
     out = lint.workflow_criteria(tmp_path)
-    assert len(out) == 1 and out[0].startswith(f"{_CRITERIA_WF}: phase 'p' needs criteria")
+    assert len(out) == 1
+    assert out[0].startswith(f"{_CRITERIA_WF}: phase 'p' needs criteria")
 
 
 @pytest.mark.parametrize(
@@ -1095,7 +1097,8 @@ def test_agent_unparsable_frontmatter_is_reported(tmp_path):
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "x.md").write_text("---\nname: [unclosed\n---\nbody\n", encoding="utf-8")
     errs = lint.agent_conformance(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("agents/x.md: frontmatter is rejected (")
+    assert len(errs) == 1
+    assert errs[0].startswith("agents/x.md: frontmatter is rejected (")
 
 
 def test_agent_pinned_model_is_left_to_bundle_gates(tmp_path):
@@ -1169,7 +1172,8 @@ def test_claude_only_and_metadata_version_pass(tmp_path):
 
 def test_description_over_1024_is_rejected(tmp_path):
     _skill_fm(tmp_path, "s", {"name": "s", "description": "x" * 1025})
-    assert lint.description_too_long(tmp_path) and lint.description_too_long(tmp_path, 1025) == []
+    assert lint.description_too_long(tmp_path)
+    assert lint.description_too_long(tmp_path, 1025) == []
 
 
 def test_description_with_angle_brackets_is_rejected(tmp_path):
@@ -1213,7 +1217,8 @@ def test_unknown_facet_value_is_flagged(tmp_path):
 def test_agent_without_facets_is_flagged(tmp_path):
     _facets_repo(tmp_path, {"purpose": "writing", "posture": "reusable"}, agent_meta={})
     errs = lint.facets_declared(tmp_path)
-    assert errs and all(e.startswith("agents/a") for e in errs)
+    assert errs
+    assert all(e.startswith("agents/a") for e in errs)
 
 
 def _req_repo(tmp_path, bundles, delegations):
@@ -1476,7 +1481,8 @@ def test_use_case_unreadable_catalogue_is_flagged(tmp_path, text):
 def test_use_case_unknown_served_by_name_is_flagged(tmp_path):
     _uc_repo(tmp_path, {**_UC, "served_by": {"agents": ["ghost"], "skills": ["nope"]}})
     errs = lint.use_case_catalogue(tmp_path)
-    assert any("agent 'ghost'" in e for e in errs) and any("skill 'nope'" in e for e in errs)
+    assert any("agent 'ghost'" in e for e in errs)
+    assert any("skill 'nope'" in e for e in errs)
 
 
 def test_use_case_bad_status_is_flagged(tmp_path):
@@ -1600,7 +1606,9 @@ def test_link_into_another_skill_is_flagged(tmp_path):
         tmp_path, "a", {"name": "a", "description": "x"}, body="See [r](../b/references/r.md#top)."
     )
     errs = lint.cross_skill_paths(tmp_path)
-    assert len(errs) == 1 and "skills/a/SKILL.md" in errs[0] and "'b'" in errs[0]
+    assert len(errs) == 1
+    assert "skills/a/SKILL.md" in errs[0]
+    assert "'b'" in errs[0]
 
 
 def test_link_inside_own_skill_and_web_links_pass(tmp_path):
@@ -1661,9 +1669,8 @@ def test_valid_dependency_passes(tmp_path):
 
 def test_dependency_unknown_kind_is_flagged(tmp_path):
     errs = _deps(tmp_path, {**_DEP, "kind": "library"})
-    assert errs and errs[0].startswith(
-        "dependencies.yaml: 'obsidian-skills' kind 'library'; allowed: "
-    )
+    assert errs
+    assert errs[0].startswith("dependencies.yaml: 'obsidian-skills' kind 'library'; allowed: ")
 
 
 def test_dependency_missing_pin_is_flagged(tmp_path):
@@ -2048,7 +2055,8 @@ def test_a_malformed_budget_file_gives_one_error_and_silences_both_checks(tmp_pa
     _lean(tmp_path, "s", "b" * 30000 + "\n- `references/x.md`\n", {"x.md": "r"})
     _budget_file(tmp_path, text)
     errors = lint.prose_budget(tmp_path)
-    assert len(errors) == 1 and errors[0].startswith("skill-budget.yaml: ")
+    assert len(errors) == 1
+    assert errors[0].startswith("skill-budget.yaml: ")
     assert lint.reference_pointers(tmp_path) == []
 
 
@@ -2065,7 +2073,8 @@ def test_budget_keys_set_to_empty_or_null_mean_empty(tmp_path):
     _lean(tmp_path, "s", "\n" + _GOOD + "\n", {"x.md": "r"})
     for text in ("pending: {}\nover_budget: {}\n", "pending:\nover_budget:\n", ""):
         _budget_file(tmp_path, text)
-        assert lint.prose_budget(tmp_path) == [] and lint.reference_pointers(tmp_path) == []
+        assert lint.prose_budget(tmp_path) == []
+        assert lint.reference_pointers(tmp_path) == []
 
 
 @pytest.mark.parametrize(
@@ -2176,9 +2185,8 @@ def test_activity_tools_fails_on_a_tool_the_agent_lacks(tmp_path):
         {"implementer": ["Read", "mcp__serena__*"]},
     )
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and all(
-        s in errs[0] for s in ("Code search", "implementer", "mcp__context7__query")
-    )
+    assert len(errs) == 1
+    assert all(s in errs[0] for s in ("Code search", "implementer", "mcp__context7__query"))
 
 
 def test_activity_tools_glob_entry_matches(tmp_path):
@@ -2193,7 +2201,9 @@ def test_activity_tools_glob_entry_matches(tmp_path):
 def test_activity_tools_unknown_agent_is_named(tmp_path):
     _tools_repo(tmp_path, [_row(["ghost"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "ghost" in errs[0] and "Code" in errs[0]
+    assert len(errs) == 1
+    assert "ghost" in errs[0]
+    assert "Code" in errs[0]
 
 
 def test_activity_tools_lead_is_team_lead(tmp_path):
@@ -2203,7 +2213,9 @@ def test_activity_tools_lead_is_team_lead(tmp_path):
         {"team-lead": ["Read", "Bash"]},
     )
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "team-lead" in errs[0] and "Agent" in errs[0]
+    assert len(errs) == 1
+    assert "team-lead" in errs[0]
+    assert "Agent" in errs[0]
 
 
 def test_activity_tools_fallback_is_not_checked(tmp_path):
@@ -2221,7 +2233,8 @@ def test_activity_tools_extra_spaces_still_checked(tmp_path):
         tmp_path, [_row(["implementer"], "   `Read`  ,  `Bash`   ")], {"implementer": ["Read"]}
     )
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "Bash" in errs[0]
+    assert len(errs) == 1
+    assert "Bash" in errs[0]
 
 
 def test_activity_tools_one_of_two_agents_lacking_gives_one_error(tmp_path):
@@ -2232,7 +2245,8 @@ def test_activity_tools_one_of_two_agents_lacking_gives_one_error(tmp_path):
         {"implementer": ["Read"], "code-reviewer": ["Grep"]},
     )
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "code-reviewer" in errs[0]
+    assert len(errs) == 1
+    assert "code-reviewer" in errs[0]
 
 
 def test_activity_tools_both_agents_lacking_gives_two_errors(tmp_path):
@@ -2271,7 +2285,8 @@ def test_activity_tools_tool_case_differs_fails(tmp_path):
 def test_activity_tools_agent_name_case_differs_is_unknown(tmp_path):
     _tools_repo(tmp_path, [_row(["Implementer"], "`Read`")], {"implementer": ["Read"]})
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "Implementer" in errs[0]
+    assert len(errs) == 1
+    assert "Implementer" in errs[0]
 
 
 def test_activity_tools_uppercase_lead_is_not_the_lead_mapping(tmp_path):
@@ -2282,7 +2297,8 @@ def test_activity_tools_uppercase_lead_is_not_the_lead_mapping(tmp_path):
 def test_activity_tools_lead_without_team_lead_agent_is_named(tmp_path):
     _tools_repo(tmp_path, [_row(["lead"], "`Bash`", activity="Plan")], {"implementer": ["Bash"]})
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "lead" in errs[0]
+    assert len(errs) == 1
+    assert "lead" in errs[0]
 
 
 def test_activity_tools_agent_named_lead_is_not_used_for_lead(tmp_path):
@@ -2292,7 +2308,8 @@ def test_activity_tools_agent_named_lead_is_not_used_for_lead(tmp_path):
         {"lead": ["Bash"], "team-lead": ["Read"]},
     )
     errs = lint.activity_tools_table(tmp_path)
-    assert len(errs) == 1 and "team-lead" in errs[0]
+    assert len(errs) == 1
+    assert "team-lead" in errs[0]
 
 
 def test_activity_tools_agent_without_tools_key_carries_nothing(tmp_path):
@@ -2414,7 +2431,8 @@ def test_dependency_bundle_valid_passes(tmp_path):
 @pytest.mark.parametrize("value, problems", [(True, 0), ("yes", 1)])
 def test_dependency_flags_are_known_boolean_keys(tmp_path, key, value, problems):
     found = _bundle_repo(tmp_path, {**_BUNDLE_DEP, key: value})
-    assert len(found) == problems and all(f"'{key}'" in m for m in found)
+    assert len(found) == problems
+    assert all(f"'{key}'" in m for m in found)
 
 
 def test_tc1_dependency_bundle_not_in_bundles_yaml_is_flagged(tmp_path):
@@ -2517,13 +2535,15 @@ def test_binding_size_one_over_fails_for_both_files(tmp_path):
     errs = lint.binding_size(tmp_path)
     assert len(errs) == 2
     assert all("12001" in e and "12000" in e for e in errs)
-    assert any("AGENTS.md.tmpl" in e for e in errs) and any(e.startswith("AGENTS.md") for e in errs)
+    assert any("AGENTS.md.tmpl" in e for e in errs)
+    assert any(e.startswith("AGENTS.md") for e in errs)
 
 
 def test_binding_size_only_agents_over_fails_once(tmp_path):
     _binding_repo(tmp_path, "a" * 100, agents="a" * 12001)
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("AGENTS.md")
+    assert len(errs) == 1
+    assert errs[0].startswith("AGENTS.md")
 
 
 def test_binding_size_counts_characters_not_bytes(tmp_path):
@@ -2554,7 +2574,9 @@ def test_binding_size_excludes_a_budget_comment_in_agents_md(tmp_path):
 def test_binding_size_fails_when_the_comment_is_missing(tmp_path):
     _binding_repo(tmp_path, "a" * 10, None)
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and "AGENTS.md.tmpl" in errs[0] and "size budget" in errs[0]
+    assert len(errs) == 1
+    assert "AGENTS.md.tmpl" in errs[0]
+    assert "size budget" in errs[0]
 
 
 @pytest.mark.parametrize(
@@ -2569,7 +2591,8 @@ def test_binding_size_fails_when_the_comment_is_missing(tmp_path):
 def test_binding_size_fails_when_the_comment_is_malformed(tmp_path, line):
     _binding_repo(tmp_path, "a" * 10, line)
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and "size budget" in errs[0]
+    assert len(errs) == 1
+    assert "size budget" in errs[0]
 
 
 # ---- binding_size adversarial (stage 3 tester)
@@ -2623,7 +2646,8 @@ def test_binding_size_leading_zeros_read_as_the_decimal_figure(tmp_path):
     _write(tmp_path, _TMPL_REL, (line + "\n" + "a" * 51).encode())
     _write(tmp_path, "AGENTS.md", b"a" * 50)
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and "AGENTS.md.tmpl" in errs[0]
+    assert len(errs) == 1
+    assert "AGENTS.md.tmpl" in errs[0]
 
 
 def test_binding_size_huge_figure_passes_without_overflow(tmp_path):
@@ -2638,7 +2662,8 @@ def test_binding_size_zero_budget_fails_any_content_and_passes_empty(tmp_path):
     _write(tmp_path, _TMPL_REL, (line + "\n" + "a").encode())
     _write(tmp_path, "AGENTS.md", b"")
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and "AGENTS.md.tmpl" in errs[0]
+    assert len(errs) == 1
+    assert "AGENTS.md.tmpl" in errs[0]
 
 
 def test_binding_size_repeated_comment_in_agents_md_counts_the_second(tmp_path):
@@ -2646,7 +2671,8 @@ def test_binding_size_repeated_comment_in_agents_md_counts_the_second(tmp_path):
     _write(tmp_path, _TMPL_REL, (_BUDGET + "\n" + "a").encode())
     _write(tmp_path, "AGENTS.md", (_BUDGET + "\n" + _BUDGET + "\n" + "a" * 15).encode())
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("AGENTS.md")
+    assert len(errs) == 1
+    assert errs[0].startswith("AGENTS.md")
 
 
 def test_binding_size_agents_comment_with_other_figure_is_still_excluded(tmp_path):
@@ -2660,7 +2686,8 @@ def test_binding_size_template_other_first_comment_is_counted_in_the_body(tmp_pa
     _write(tmp_path, _TMPL_REL, (_BUDGET + "\n" + ver + "\n" + "a" * 8).encode())  # body 51
     _write(tmp_path, "AGENTS.md", b"a")
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and "AGENTS.md.tmpl" in errs[0]
+    assert len(errs) == 1
+    assert "AGENTS.md.tmpl" in errs[0]
 
 
 def test_binding_size_template_with_version_comment_first_has_no_budget(tmp_path):
@@ -2677,7 +2704,8 @@ def test_binding_size_symlinked_agents_md_is_measured(tmp_path):
     _write(tmp_path, "real.md", b"a" * 51)
     (tmp_path / "AGENTS.md").symlink_to(tmp_path / "real.md")
     errs = lint.binding_size(tmp_path)
-    assert len(errs) == 1 and errs[0].startswith("AGENTS.md")
+    assert len(errs) == 1
+    assert errs[0].startswith("AGENTS.md")
 
 
 def test_binding_size_missing_agents_md_with_template_is_reported_or_tolerated(tmp_path):
@@ -2838,7 +2866,9 @@ def test_agent_preloading_a_procedure_names_both(tmp_path):
         {"name": "ag", "description": "x", "skills": ["ok", "session-retrospective"]},
     )
     errs = lint.procedure_preload(tmp_path)
-    assert len(errs) == 1 and "ag" in errs[0] and "session-retrospective" in errs[0]
+    assert len(errs) == 1
+    assert "ag" in errs[0]
+    assert "session-retrospective" in errs[0]
 
 
 def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
@@ -2849,7 +2879,9 @@ def test_agent_preloading_a_prefixed_procedure_is_flagged(tmp_path):
         {"name": "ag", "description": "x", "skills": ["meaningfy-core:rule-steward"]},
     )
     errs = lint.procedure_preload(tmp_path)
-    assert len(errs) == 1 and "ag" in errs[0] and "rule-steward" in errs[0]
+    assert len(errs) == 1
+    assert "ag" in errs[0]
+    assert "rule-steward" in errs[0]
 
 
 def test_agent_without_procedure_passes(tmp_path):

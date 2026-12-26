@@ -37,7 +37,8 @@ def test_items_twelve_and_ten_tightened():
     item12 = re.search(r"^12\. .+$", text, re.MULTILINE).group(0)
     assert "`D-n` or `DEC-n`" in item12
     item10 = re.search(r"^10\. .+$", text, re.MULTILINE).group(0)
-    assert "`none`" in item10 and "no reason" in item10
+    assert "`none`" in item10
+    assert "no reason" in item10
 
 
 def test_rows_by_appetite_replace_the_minimums():

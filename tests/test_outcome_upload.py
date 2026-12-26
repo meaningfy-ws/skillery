@@ -102,18 +102,15 @@ def test_dataset_has_one_item_per_case_with_prompt_in_and_pass_sentence_out(worl
     items = {b["id"]: b for p, b in world["calls"] if p.endswith("/dataset-items")}
     assert set(items) == {"evidence-scope-c-1", "evidence-scope-c-2"}
     item = items["evidence-scope-c-1"]
-    assert item["datasetName"] == "evidence-scope" and item["input"] == {
-        "prompt": "Prompt of case 1.\n"
-    }
+    assert item["datasetName"] == "evidence-scope"
+    assert item["input"] == {"prompt": "Prompt of case 1.\n"}
     assert item["expectedOutput"] == {"pass": PASS_SENTENCE + "\nA second line."}
 
 
 def test_dataset_creates_the_dataset_first(world):
     dataset(world)
-    assert (
-        world["calls"][0][0].endswith("/datasets")
-        and world["calls"][0][1]["name"] == "evidence-scope"
-    )
+    assert world["calls"][0][0].endswith("/datasets")
+    assert world["calls"][0][1]["name"] == "evidence-scope"
 
 
 def test_each_run_is_one_span_in_the_named_experiment(world):
@@ -167,25 +164,31 @@ def test_no_path_or_key_outside_the_case_reaches_the_stub(world):
     dataset(world)
     runs(world, f)
     sent = json.dumps(world["calls"])
-    assert "/home/someone/secret-dir" not in sent and "sk-ant-FAKE" not in sent
-    assert "sk-FAKE" not in sent and "pk-FAKE" not in sent
+    assert "/home/someone/secret-dir" not in sent
+    assert "sk-ant-FAKE" not in sent
+    assert "sk-FAKE" not in sent
+    assert "pk-FAKE" not in sent
     assert str(world["cases"]) not in sent
 
 
 def test_no_keys_no_upload(world):
     world["env"].pop("LANGFUSE_SECRET_KEY")
-    assert dataset(world) == 2 and runs(world, world["write"](row())) == 2
-    assert world["calls"] == [] and "LANGFUSE_SECRET_KEY" in world["out"][-1]
+    assert dataset(world) == 2
+    assert runs(world, world["write"](row())) == 2
+    assert world["calls"] == []
+    assert "LANGFUSE_SECRET_KEY" in world["out"][-1]
 
 
 def test_a_result_for_an_unknown_case_posts_nothing(world):
     assert runs(world, world["write"](row(), row("c-9"))) == 2
-    assert world["calls"] == [] and "c-9" in world["out"][-1]
+    assert world["calls"] == []
+    assert "c-9" in world["out"][-1]
 
 
 def test_a_case_with_no_pass_sentence_is_refused(world):
     (world["cases"] / "c-2" / "graders" / "outcome.md").write_text("---\ntype: llm\n---\nnothing\n")
-    assert dataset(world) == 2 and world["calls"] == []
+    assert dataset(world) == 2
+    assert world["calls"] == []
 
 
 def test_the_command_line_routes_both_commands(world, monkeypatch):

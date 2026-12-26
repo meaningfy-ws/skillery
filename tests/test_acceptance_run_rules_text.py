@@ -63,7 +63,8 @@ def test_reject_keeps_an_open_stage_pr_as_a_draft():
     close = _part(STAGE_LOOP, "- **`reject <id>: …`**", "- **Docs stage.**")
     prompt = _part(ROADMAP_LEAD, "- `reject <id>: <text>`", "The bot's own prompt")
     for text in (close, prompt):
-        assert "draft" in text and "builds the fix on it" in text
+        assert "draft" in text
+        assert "builds the fix on it" in text
     for phrase in (
         "before the acceptance report",
         "`gh pr ready --undo`",

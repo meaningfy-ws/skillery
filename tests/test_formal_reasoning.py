@@ -50,7 +50,8 @@ def rules(*args):
 def test_missing_swipl_prints_hint_and_exits_nonzero():
     r = run("check_env.py", "--need", "prolog", env={**os.environ, "PATH": ""})
     assert r.returncode == 3, r.stdout + r.stderr
-    assert "swipl" in r.stdout and "missing" in r.stdout
+    assert "swipl" in r.stdout
+    assert "missing" in r.stdout
     assert "dependencies.yaml" in r.stdout  # the hint names the entry, not an install procedure
 
 
@@ -58,7 +59,8 @@ def test_missing_swipl_prints_hint_and_exits_nonzero():
 def test_present_swipl_is_reported_with_version():
     r = run("check_env.py", "--need", "prolog")
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "SWI-Prolog" in r.stdout and "present" in r.stdout
+    assert "SWI-Prolog" in r.stdout
+    assert "present" in r.stdout
 
 
 def test_run_on_prolog_without_swipl_exits_3():
@@ -113,14 +115,17 @@ def test_unsat_expectation():
 def test_rule_without_paraphrase_is_refused_with_its_line():
     r = rules(FIX / "no-paraphrase")
     assert r.returncode == 2, r.stdout + r.stderr
-    assert "rules.lp:3" in r.stderr and "paraphrase" in r.stderr
+    assert "rules.lp:3" in r.stderr
+    assert "paraphrase" in r.stderr
 
 
 def test_impure_prolog_is_refused_naming_construct_and_line():
     r = rules(FIX / "impure")
     assert r.returncode == 2, r.stdout + r.stderr
-    assert "rules.pl:2" in r.stderr and "!" in r.stderr
-    assert "rules.pl:4" in r.stderr and "assertz" in r.stderr
+    assert "rules.pl:2" in r.stderr
+    assert "!" in r.stderr
+    assert "rules.pl:4" in r.stderr
+    assert "assertz" in r.stderr
     assert r.stderr.count("rules.pl:") == 2  # the quoted '!' and the comment are not findings
 
 
@@ -158,7 +163,8 @@ def test_row_scale_facts_warn_but_run(tmp_path):
 def test_json_output_and_repeatability():
     first = rules(FIX / "clingo-conflict", "--json")
     data = json.loads(first.stdout)
-    assert data["engine"] == "clingo" and data["summary"] == {"passed": 2, "failed": 0}
+    assert data["engine"] == "clingo"
+    assert data["summary"] == {"passed": 2, "failed": 0}
     assert data["grounding"]["rules"] == 5
     second = json.loads(rules(FIX / "clingo-conflict", "--json").stdout)
     assert [t["actual"] for t in second["tests"]] == [t["actual"] for t in data["tests"]]
@@ -184,7 +190,8 @@ def test_json_output_and_repeatability():
 def test_lint_cannot_be_bypassed(fixture, where, needle):
     r = rules(FIX / fixture)
     assert r.returncode == 2, r.stdout + r.stderr
-    assert where in r.stderr and needle in r.stderr
+    assert where in r.stderr
+    assert needle in r.stderr
 
 
 def test_missing_explicit_facts_or_tests_file_is_refused():
@@ -268,7 +275,8 @@ def test_conjunction_query_prints_the_conjunction():
 def test_competency_questions_pass_on_the_closure():
     r = rules(FIX / "prolog-closure")
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "PASS CQ-1:" in r.stdout and "part_of(item3,t1)" in r.stdout
+    assert "PASS CQ-1:" in r.stdout
+    assert "part_of(item3,t1)" in r.stdout
     assert "A part of a part is a part of the whole." in r.stdout
 
 

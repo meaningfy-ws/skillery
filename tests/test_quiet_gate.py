@@ -59,7 +59,8 @@ def test_fail_mirrors_exit_code_and_lists_failure_lines(repo):
     r = _run(repo, log, "bash", "-c", script)
     assert r.returncode == 3
     lines = r.stdout.decode().splitlines()
-    assert lines[0].startswith("FAIL bash -c ") and lines[0].endswith(f"@{_sha(repo)} log:{log}")
+    assert lines[0].startswith("FAIL bash -c ")
+    assert lines[0].endswith(f"@{_sha(repo)} log:{log}")
     assert lines[1:] == ["FAILED test_x", "AssertionError: no"]
 
 
@@ -94,7 +95,8 @@ def test_timeout_is_a_fail_verdict(repo):
     r = _run(repo, repo / "g.log", "sleep", "30", timeout=1)
     assert r.returncode == 124
     first = r.stdout.decode().splitlines()[0]
-    assert first.startswith("FAIL sleep 30 @") and first.endswith("timeout")
+    assert first.startswith("FAIL sleep 30 @")
+    assert first.endswith("timeout")
 
 
 def test_timeout_that_ignores_term_is_still_a_timeout(repo):
@@ -113,7 +115,8 @@ def test_log_is_overwritten(repo):
 def test_missing_log_dir_is_created_and_verdict_prints(repo):
     log = repo / "deep" / "er" / "g.log"
     r = _run(repo, log, "true")
-    assert r.stdout.decode().startswith("PASS true @") and log.exists()
+    assert r.stdout.decode().startswith("PASS true @")
+    assert log.exists()
 
 
 def test_usage_error(repo):

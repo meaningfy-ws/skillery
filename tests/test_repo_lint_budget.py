@@ -124,7 +124,9 @@ def test_model_that_differs_from_the_inventory_names_agent_and_role(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer", "opus", "builder", "medium", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "implementer" in errors[0] and "builder" in errors[0]
+    assert len(errors) == 1
+    assert "implementer" in errors[0]
+    assert "builder" in errors[0]
 
 
 def test_unknown_role_is_an_error(tmp_path):
@@ -143,9 +145,8 @@ def test_missing_role_is_an_error(tmp_path):
 
 def test_the_inventory_check_is_registered_and_the_matrix_check_is_gone():
     assert lint.role_inventory in lint.ALL_CHECKS
-    assert not hasattr(lint, "agent_model_matrix") and not hasattr(
-        lint, "agent_model_matrix_report"
-    )
+    assert not hasattr(lint, "agent_model_matrix")
+    assert not hasattr(lint, "agent_model_matrix_report")
 
 
 def test_role_as_a_list_is_an_error_not_a_crash(tmp_path):
@@ -160,7 +161,8 @@ def test_inventory_file_missing_is_one_error(tmp_path):
     _fleet(tmp_path)
     (tmp_path / INVENTORY_FILE).unlink()
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "role-inventory.json" in errors[0]
+    assert len(errors) == 1
+    assert "role-inventory.json" in errors[0]
 
 
 @pytest.mark.parametrize("raw", ["{not json", "[]", '{"roles": []}', '{"roles": "x"}'])
@@ -169,7 +171,8 @@ def test_malformed_inventory_is_one_error_not_a_crash(tmp_path, raw):
     _fleet(tmp_path)
     _inventory(tmp_path, raw=raw)
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "role-inventory.json" in errors[0]
+    assert len(errors) == 1
+    assert "role-inventory.json" in errors[0]
 
 
 def test_inventory_without_its_required_keys_names_each(tmp_path):
@@ -187,7 +190,9 @@ def test_inventory_value_that_is_not_an_alias_names_role_and_value(tmp_path):
     inv["roles"]["attack"] = _row("gpt-5", [], spawn="model")
     _inventory(tmp_path, inv)
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "attack" in errors[0] and "gpt-5" in errors[0]
+    assert len(errors) == 1
+    assert "attack" in errors[0]
+    assert "gpt-5" in errors[0]
 
 
 def test_a_null_model_is_allowed(tmp_path):
@@ -218,7 +223,9 @@ def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
     _fleet(tmp_path)
     _inventory(tmp_path, _changed(explorer={"no_agent_reason": value}))
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "explorer" in errors[0] and "no_agent_reason" in errors[0]
+    assert len(errors) == 1
+    assert "explorer" in errors[0]
+    assert "no_agent_reason" in errors[0]
 
 
 def test_shipped_inventory_gives_the_eight_reasons_of_d7():
@@ -243,7 +250,8 @@ def test_agent_in_no_row_is_an_error(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "stranger", "sonnet", "builder", "medium")
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "stranger" in errors[0]
+    assert len(errors) == 1
+    assert "stranger" in errors[0]
 
 
 # ---------------------------------------------------- schema of the file (T-1 keys)
@@ -318,12 +326,10 @@ def test_name_in_two_agents_lists_is_an_error_naming_both_rows(tmp_path):
     inv = _changed(lead={"agents": ["team-lead", "implementer"]})
     _inventory(tmp_path, inv)
     errors = [e for e in lint.role_inventory(tmp_path) if "INV-1" in e]
-    assert (
-        len(errors) == 1
-        and "implementer" in errors[0]
-        and "builder" in errors[0]
-        and "lead" in errors[0]
-    )
+    assert len(errors) == 1
+    assert "implementer" in errors[0]
+    assert "builder" in errors[0]
+    assert "lead" in errors[0]
 
 
 def test_played_by_does_not_count_for_inv_1(tmp_path):
@@ -362,12 +368,10 @@ def test_agent_whose_role_is_not_its_row_names_both(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer", "sonnet", "lead", "medium", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert (
-        len(errors) == 1
-        and "implementer" in errors[0]
-        and "lead" in errors[0]
-        and "builder" in errors[0]
-    )
+    assert len(errors) == 1
+    assert "implementer" in errors[0]
+    assert "lead" in errors[0]
+    assert "builder" in errors[0]
 
 
 def test_tool_outside_the_row_names_agent_role_and_tool(tmp_path):
@@ -380,7 +384,9 @@ def test_tool_outside_the_row_names_agent_role_and_tool(tmp_path):
     _agent(tmp_path, "checker", "sonnet", "checker", "low", ["Read", "Write"])
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1
-    assert "checker" in errors[0] and "Write" in errors[0] and "role 'checker'" in errors[0]
+    assert "checker" in errors[0]
+    assert "Write" in errors[0]
+    assert "role 'checker'" in errors[0]
 
 
 def test_agent_without_a_tools_list_breaks_the_row_ceiling(tmp_path):
@@ -394,11 +400,9 @@ def test_agent_without_a_tools_list_breaks_the_row_ceiling(tmp_path):
     _agent(tmp_path, "checker", "sonnet", "checker", "low")
     errors = lint.role_inventory(tmp_path)
     assert len(errors) == 1
-    assert (
-        "agents/checker.md" in errors[0]
-        and "'checker'" in errors[0]
-        and "role 'checker'" in errors[0]
-    )
+    assert "agents/checker.md" in errors[0]
+    assert "'checker'" in errors[0]
+    assert "role 'checker'" in errors[0]
     assert "no `tools` list" in errors[0]
 
 
@@ -411,19 +415,19 @@ def test_effort_that_differs_names_agent_and_expected_effort(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "implementer", "sonnet", "builder", "low", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert (
-        len(errors) == 1
-        and "implementer" in errors[0]
-        and "medium" in errors[0]
-        and "low" in errors[0]
-    )
+    assert len(errors) == 1
+    assert "implementer" in errors[0]
+    assert "medium" in errors[0]
+    assert "low" in errors[0]
 
 
 def test_effort_on_the_agent_only_is_a_difference(tmp_path):
     _fleet(tmp_path)
     _agent(tmp_path, "scout", "haiku", "explorer", "high", ["Read"])
     errors = lint.role_inventory(tmp_path)
-    assert len(errors) == 1 and "scout" in errors[0] and "high" in errors[0]
+    assert len(errors) == 1
+    assert "scout" in errors[0]
+    assert "high" in errors[0]
 
 
 def test_effort_absent_on_both_sides_agrees(tmp_path):

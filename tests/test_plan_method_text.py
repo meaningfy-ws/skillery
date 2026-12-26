@@ -67,7 +67,8 @@ def test_the_gate_states_the_gap_check_and_its_log_line():
 def test_no_plan_before_the_predecessor_is_archived():
     text = _flat(SKILL)
     rule = "No PLAN before the EPIC it starts after is archived."
-    assert "skip_specs: true" in text and text.index(rule) < text.index("**Derive the PLAN**")
+    assert "skip_specs: true" in text
+    assert text.index(rule) < text.index("**Derive the PLAN**")
     assert "once every PLAN is gated, except those that wait for an archive" in _flat(INITIATIVE)
     assert "waits until the EPIC it starts after is archived" in _flat(PLANNER)
     phases = {
@@ -82,7 +83,8 @@ def test_the_skill_does_not_contradict_itself():
         "never a proposal alone"
     )
     assert "Shaping end: commit" not in skill, "the owner commits, not the planner"
-    assert "#anchor" not in checklist and "deep links only" not in checklist
+    assert "#anchor" not in checklist
+    assert "deep links only" not in checklist
     assert "usual count" not in checklist
     effects = planner[planner.index("**Side effects:**") : planner.index("**Refuses:**")]
     assert "at LARGE and above, or when asked, dispatches the plan attack" in effects
@@ -90,16 +92,16 @@ def test_the_skill_does_not_contradict_itself():
 
 def test_the_writing_rules_ask_for_readable_plans():
     shapes, skill = _flat("skills/epic-planning/references/plan-shapes.md"), _flat(SKILL)
-    assert "## Five writing rules" in shapes and "five writing rules" in skill
+    assert "## Five writing rules" in shapes
+    assert "five writing rules" in skill
     order = "first the problem (what we solve and why it matters), then the choice, stated alone, then its reasons"
     assert order in shapes, "one order: the problem comes first (the owner, 2026-12-25)"
-    assert (
-        "State the choice alone in the first sentence." not in shapes
-        and "problem, decision, consequence" not in shapes
-    )
+    assert "State the choice alone in the first sentence." not in shapes
+    assert "problem, decision, consequence" not in shapes
     proposal = _flat("skills/project-setup/assets/openspec-schema/meaningfy/templates/proposal.md")
     assert "why it matters (how relevant or significant it is)" in proposal
-    assert "5. Name the thing." in shapes and "say what it proves" in shapes
+    assert "5. Name the thing." in shapes
+    assert "say what it proves" in shapes
     template = "skills/project-setup/assets/openspec-schema/meaningfy/templates/tasks.md"
     for text in (shapes, _flat(template)):
         assert "numbered when there is more than one, each starting with a verb" in text
@@ -114,9 +116,12 @@ def test_four_sections_left_the_plan():
     )
     for heading in ("## Roadmap", "## Goals / Non-Goals", "### Anti-patterns", "## Rabbit-holes"):
         assert heading not in plan, heading
-    assert "## No-gos" in plan and "## Risks / Trade-offs" in plan
-    assert "**Traps placed**" in _flat(CHECKLIST) and "anti-pattern" not in _flat(CHECKLIST).lower()
-    assert "Rabbit-holes" not in _flat(SKILL) and "roadmap)" not in _flat(SKILL)
+    assert "## No-gos" in plan
+    assert "## Risks / Trade-offs" in plan
+    assert "**Traps placed**" in _flat(CHECKLIST)
+    assert "anti-pattern" not in _flat(CHECKLIST).lower()
+    assert "Rabbit-holes" not in _flat(SKILL)
+    assert "roadmap)" not in _flat(SKILL)
 
 
 def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
@@ -132,20 +137,23 @@ def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
         "smallest change",
     ):
         assert question in living, question
-    assert "`need: " in living and "from the repository itself" in living
+    assert "`need: " in living
+    assert "from the repository itself" in living
     assert "`need:` and `fit:` lines" in _flat("skills/epic-planning/references/seed-intake.md")
     assert "**Extends:**" in _flat(templates + "proposal.md")
     for text in (
         _flat("skills/epic-planning/references/plan-shapes.md"),
         _flat(templates + "tasks.md"),
     ):
-        assert "Reuses:" in text and "new, because" in text
+        assert "Reuses:" in text
+        assert "new, because" in text
     assert "an existing implementation or abstraction it missed" in _flat(SKILL)
     assert "a missing `need:` (`inputs/qa.md`) or `Reuses:` line" in _flat(CHECKLIST)
     assert "or a missing `need:` or `Reuses:` line" in _flat(SKILL)
     assert "or a missing `need:` or `Reuses:` line" in _flat("agents/plan-attacker.md")
     brief = _flat("skills/epic-delivery/assets/templates/builder-brief.md")
-    assert "**Reuse:**" in brief and "new code only where none fits" in brief
+    assert "**Reuse:**" in brief
+    assert "new code only where none fits" in brief
     assert "new code only where none fits" in _flat("agents/implementer.md")
     assert "an existing implementation or abstraction the PLAN missed" in _flat(
         "agents/plan-attacker.md"
@@ -160,10 +168,8 @@ def test_the_senior_developer_questions_are_required_with_a_recorded_answer():
 def test_a_tiny_plan_gets_one_unscored_pass():
     skill, gate = _flat(SKILL), _flat("skills/clarity-gate/SKILL.md")
     assert "At `TINY`, skip this check" in skill
-    assert (
-        "one unscored pass over the checklist" in skill
-        and "one unscored pass over the checklist" in gate
-    )
+    assert "one unscored pass over the checklist" in skill
+    assert "one unscored pass over the checklist" in gate
     assert "`run 1, <date>, unscored: <held> of 14 items hold, pass|fail`" in gate
 
 

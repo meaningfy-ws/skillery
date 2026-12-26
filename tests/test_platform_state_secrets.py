@@ -163,7 +163,8 @@ def test_a_url_without_a_password_is_allowed(url):
 def test_every_finding_is_named_at_once():
     message = refusal({"token": SECRET, "password": SECRET})
 
-    assert "token" in message and "password" in message
+    assert "token" in message
+    assert "password" in message
 
 
 def test_data_carried_inside_a_workflow_is_dropped():

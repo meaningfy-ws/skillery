@@ -121,5 +121,6 @@ def test_the_architecture_install_says_decision_records_need_the_building_bundle
 def test_every_glossary_entry_links_its_source_and_the_readme_links_the_glossary():
     glossary = f"{skill_inventory.PAGES_DIR}/bundles/glossary.adoc"
     rows = [x for x in re.split(r"\n\n+", _text(glossary)) if x.startswith("| *")]
-    assert rows and all(re.search(r"(?:link:|xref:|https?://)\S*\[", x) for x in rows)
+    assert rows
+    assert all(re.search(r"(?:link:|xref:|https?://)\S*\[", x) for x in rows)
     assert f"]({glossary})" in _text("README.md")

@@ -468,7 +468,8 @@ def test_review_only_with_three_word_reason_parses():
 
 def test_partial_is_kept_on_its_tool():
     parsed = parse_checked_by("Semgrep `mfy-free-string-key` (partial: report-only)")
-    assert parsed[0]["tool"] == "semgrep" and parsed[0]["partial"] == "report-only"
+    assert parsed[0]["tool"] == "semgrep"
+    assert parsed[0]["partial"] == "report-only"
 
 
 def test_values_joined_by_semicolon_parse_each():
@@ -478,12 +479,14 @@ def test_values_joined_by_semicolon_parse_each():
     )
     parsed = parse_checked_by(value)
     assert [p["tool"] for p in parsed] == ["ruff", "semgrep"]
-    assert parsed[0]["partial"] is None and "subscripts" in parsed[1]["partial"]
+    assert parsed[0]["partial"] is None
+    assert "subscripts" in parsed[1]["partial"]
 
 
 def test_a_semicolon_inside_a_partial_does_not_split():
     parsed = parse_checked_by("ls-lint (partial: names; the rest is read)")
-    assert len(parsed) == 1 and parsed[0]["partial"] == "names; the rest is read"
+    assert len(parsed) == 1
+    assert parsed[0]["partial"] == "names; the rest is read"
 
 
 @pytest.mark.parametrize(
@@ -991,7 +994,8 @@ def test_lslint_names_both_banned_files_in_the_bad_tree():
     result = run_lslint(FIX / "ls-lint/bad")
     assert result.returncode != 0
     output = result.stdout + result.stderr
-    assert "pkg/utils.py" in output and "tests/helpers.py" in output
+    assert "pkg/utils.py" in output
+    assert "tests/helpers.py" in output
 
 
 # --- IT-03 checkmake on the rendered template (needs checkmake) --------------------------------
@@ -1191,7 +1195,8 @@ def test_fetch_with_everything_present_downloads_nothing(tmp_path, monkeypatch, 
     (tmp_path / ".quality/external/there/fetched.txt").write_text("x")
     download = FakeDownload()
     assert load_script().main(["fetch"], download=download) == 0
-    assert download.urls == [] and capsys.readouterr().out == ""
+    assert download.urls == []
+    assert capsys.readouterr().out == ""
 
 
 def test_fetch_on_an_empty_manifest_succeeds_quietly(tmp_path, monkeypatch, capsys):
@@ -1204,7 +1209,8 @@ def test_a_failed_download_exits_1_and_leaves_nothing_behind(tmp_path, monkeypat
     project(tmp_path, monkeypatch, [entry(id="one")])
     assert load_script().main(["fetch"], download=FakeDownload(fail=True)) == 1
     captured = capsys.readouterr()
-    assert "one" in captured.err and captured.out == ""
+    assert "one" in captured.err
+    assert captured.out == ""
     external = tmp_path / ".quality/external"
     assert not external.exists() or list(external.iterdir()) == []
 
@@ -1276,7 +1282,8 @@ def run_main(tmp_path, monkeypatch, entries=None, raw=None, argv=("fetch",), dow
 def test_a_manifest_of_the_wrong_shape_exits_2_with_a_message(tmp_path, monkeypatch, capsys, raw):
     assert run_main(tmp_path, monkeypatch, raw=raw) == 2
     err = capsys.readouterr().err
-    assert "external.json" in err and "Traceback" not in err
+    assert "external.json" in err
+    assert "Traceback" not in err
 
 
 @pytest.mark.parametrize(
@@ -1309,7 +1316,8 @@ def test_an_invalid_entry_exits_2_naming_the_entry_and_the_field(
     assert run_main(tmp_path, monkeypatch, [entry(**changes)], argv=command, download=download) == 2
     captured = capsys.readouterr()
     assert "entry 0" in captured.err and f"{field}:" in captured.err, captured.err
-    assert download.urls == [] and captured.out == ""
+    assert download.urls == []
+    assert captured.out == ""
 
 
 def test_an_entry_missing_a_field_exits_2_naming_it(tmp_path, monkeypatch, capsys):

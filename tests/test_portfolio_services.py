@@ -136,7 +136,8 @@ def test_report_columns():
         position="wave 1",
         header="# EPIC: a not yet gated",
     )
-    assert report.trace_lines == (4, 26) and report.skips == ()
+    assert report.trace_lines == (4, 26)
+    assert report.skips == ()
     assert [(f.check, f.change) for f in report.flags] == [
         ("PF-1", "a")
     ]  # "not yet gated" over a passed gate
@@ -167,10 +168,11 @@ def test_markdown_and_json_carry_the_same_keys():
     )  # JSON keys are sorted (D-2)
     assert sorted(tables(markdown)["Flags"]) == sorted(data["flags"][0])
     assert set(data) == {"changes", "flags", "skips", "trace_lines"}
-    assert "PF-5" in markdown and "no roadmap file" in markdown and "4 of 26" in markdown
-    assert render.as_json(report) == render.as_json(report) and render.as_json(report).endswith(
-        "}\n"
-    )
+    assert "PF-5" in markdown
+    assert "no roadmap file" in markdown
+    assert "4 of 26" in markdown
+    assert render.as_json(report) == render.as_json(report)
+    assert render.as_json(report).endswith("}\n")
 
 
 def test_markdown_cut_keeps_evidence():
@@ -181,7 +183,8 @@ def test_markdown_cut_keeps_evidence():
     report = Report(changes=a_report().changes, flags=flags)
     markdown = render.markdown(report)
     shown = [line for line in markdown.splitlines() if line.startswith("| PF-4")]
-    assert len(shown) == 10 and all("archive/2026-12-" in line for line in shown)
+    assert len(shown) == 10
+    assert all("archive/2026-12-" in line for line in shown)
     assert "and 2 more (--json)" in markdown
     assert len(json.loads(render.as_json(report))["flags"]) == 12
     assert all(f["evidence"] for f in json.loads(render.as_json(report))["flags"])
@@ -227,14 +230,10 @@ def test_pf1_flags_a_header_behind_a_passed_gate():
         ("PF-1", "dependency-lint"),
         ("PF-1", "evaluate-catalogue"),
     ]
-    assert (
-        flags[0].evidence == "dl/proposal.md:2; gate.md:3"
-        and flags[1].evidence == "ec/proposal.md:3; gate.md:3"
-    )
-    assert (
-        "gate run 1 wait" in flags[0].detail
-        and "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
-    )
+    assert flags[0].evidence == "dl/proposal.md:2; gate.md:3"
+    assert flags[1].evidence == "ec/proposal.md:3; gate.md:3"
+    assert "gate run 1 wait" in flags[0].detail
+    assert "run 2, 2026-12-15, 9.0/10, pass" in flags[0].detail
 
 
 def test_pf1_reads_the_verdict_of_a_gap_check():
@@ -282,7 +281,8 @@ def test_pf2_flags_work_landed_in_an_open_folder():
         ("all-ticked", "at/tasks.md:3"),
         ("roadmap-status-label", "a1b2c3d4 tools/roadmap/derive.py"),
     ]
-    assert "all 2 tasks ticked" in flags[0].detail and "a1b2c3d4" in flags[1].detail
+    assert "all 2 tasks ticked" in flags[0].detail
+    assert "a1b2c3d4" in flags[1].detail
 
 
 def skip_spine():
@@ -333,9 +333,8 @@ def test_skips_are_listed():
         ("PF-5", "no openspec/roadmap.yaml"),
         ("position", "skillery_roadmap gave no position"),
     }
-    assert {c.position for c in no_roadmap.changes} == {""} and "PF-3" not in {
-        s.check for s in no_roadmap.skips
-    }
+    assert {c.position for c in no_roadmap.changes} == {""}
+    assert "PF-3" not in {s.check for s in no_roadmap.skips}
     assert not build_report(skip_spine(), FakeHistory(), FakeRoadmap()).skips
 
 
@@ -541,16 +540,15 @@ def test_markdown_shows_the_first_line_of_a_pf3_sibling_and_the_count():
         for n in (1, 2, 3)
     )
     markdown = render.markdown(Report(flags=flags))
-    assert (
-        "c/design.md:1" in markdown
-        and "c/design.md:2" not in markdown
-        and "and 2 more (--json)" in markdown
-    )
+    assert "c/design.md:1" in markdown
+    assert "c/design.md:2" not in markdown
+    assert "and 2 more (--json)" in markdown
     assert len(json.loads(render.as_json(Report(flags=flags)))["flags"]) == 3
 
 
 def test_markdown_cuts_the_header_at_120_characters_and_json_does_not():
     change = Change(id="a", header="x" * 200)
     report = Report(changes=(change,))
-    assert "x" * 120 + "…" in render.markdown(report) and "x" * 121 not in render.markdown(report)
+    assert "x" * 120 + "…" in render.markdown(report)
+    assert "x" * 121 not in render.markdown(report)
     assert json.loads(render.as_json(report))["changes"][0]["header"] == "x" * 200

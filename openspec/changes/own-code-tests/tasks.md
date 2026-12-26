@@ -19,7 +19,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   3. On a failed assumption: stop, log it in `EV/decisions-log.md`, return the PLAN to the planner.
   Reuses: the root `ruff.toml` and `make check-own-code` of `own-code-gate`; no script.
   Keep: no other file changes. Done when: each assumption has a verdict and each key a row.
-- [ ] 1.2 Split the composite assertions with Ruff's fix · D-2 · D-4 · D-5 · DEC-1 · DEC-4
+- [x] 1.2 Split the composite assertions with Ruff's fix · D-2 · D-4 · D-5 · DEC-1 · DEC-4
   Files: the test files with `PT018` (106 at planning), `ruff.toml`
   Steps: 1. Take the counts. 2. Delete `PT018` from the files' keys. 3. Run the command of D-5's
   row `PT018` until it fixes nothing. 4. Restore `PT018` in the key of each file that still has one (1.3

@@ -40,7 +40,8 @@ def test_the_prompt_names_no_defect():
 
 def test_the_input_holds_a_validator_over_two_aggregates():
     order = (FOLDER / "input/orders/models/order.py").read_text()
-    assert "model_validator" in order and "Customer" in order
+    assert "model_validator" in order
+    assert "Customer" in order
     assert "INV-" in (FOLDER / "input/AGENTS.md").read_text()
     assert "BP-INVARIANT-IN-MODEL" in (FOLDER / "expected.md").read_text()
 

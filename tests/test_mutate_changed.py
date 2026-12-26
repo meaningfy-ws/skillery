@@ -211,7 +211,8 @@ def test_prints_exactly_the_survivors_on_the_changed_lines(project):  # M-1
     result = run(project)
     assert result.returncode == 0, result.stderr
     found = where(result.stdout)
-    assert len(found) == 13 and found == sorted(found)
+    assert len(found) == 13
+    assert found == sorted(found)
     assert set(found) == {("sample/domain/pricing.py", 6), ("sample/domain/pricing.py", 7)}
     assert "sample/domain/pricing.py:6: survivor: > -> >=" in result.stdout.splitlines()
     assert (
@@ -236,7 +237,8 @@ def test_every_survivor_is_one_line_on_an_added_line_in_each_layer(project):  # 
     found = where(result.stdout)
     assert set(found) <= added_lines(project, "develop")
     assert {file for file, _ in found} == {"sample/adapters/rules.py", "sample/domain/pricing.py"}
-    assert f" {len(found)} survived," in result.stderr and "2 changed files" in result.stderr
+    assert f" {len(found)} survived," in result.stderr
+    assert "2 changed files" in result.stderr
     assert any(" and score > 50 and " in text for text in result.stdout.splitlines()), result.stdout
 
 
@@ -499,7 +501,8 @@ def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-
     assert time.monotonic() - start < 120
     assert result.returncode == 0, result.stderr
     found = where(result.stdout)
-    assert len(found) == 13 and {line for _, line in found} == {6, 7}
+    assert len(found) == 13
+    assert {line for _, line in found} == {6, 7}
     assert (
         "mutation: 1 changed files, 5 killed, 13 survived, 0 undecided; untested: none"
         in result.stderr

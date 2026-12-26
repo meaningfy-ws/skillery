@@ -310,7 +310,8 @@ def test_export_keeps_what_recreates_the_screen():
 def test_export_writes_ids_as_placeholders():
     content = exported(FakeAppsmith(saved())).files[FILE].decode()
 
-    assert TABLE not in content and VIEW not in content
+    assert TABLE not in content
+    assert VIEW not in content
     assert "/api/v2/tables/${nocodb.table:equipment/Loans}/records" in content
     assert "${nocodb.view:equipment/Loans/Open loans}" in content
 
@@ -417,11 +418,9 @@ def test_apply_imports_into_the_named_workspace_with_the_targets_ids_and_publish
         ("POST", "/api/v1/applications/publish/app1"),
     ]
     sent = json.dumps(fake.apps["app1"][1])
-    assert (
-        "/api/v2/tables/tblOnB000000001/records" in sent
-        and "vwOnB0000000001" in sent
-        and "${" not in sent
-    )
+    assert "/api/v2/tables/tblOnB000000001/records" in sent
+    assert "vwOnB0000000001" in sent
+    assert "${" not in sent
     assert report.applied == ("application/equipment",)
 
 
@@ -457,7 +456,9 @@ def test_apply_says_which_data_sources_the_person_must_set():
 
     notes = apply(fake, snapshot_of_a()).notes
 
-    assert len(notes) == 1 and "'nocodb'" in notes[0] and "URL" in notes[0]
+    assert len(notes) == 1
+    assert "'nocodb'" in notes[0]
+    assert "URL" in notes[0]
 
 
 def test_apply_reads_only_its_own_files():

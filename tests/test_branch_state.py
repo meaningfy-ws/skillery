@@ -59,7 +59,8 @@ def test_lists_worktrees_with_the_main_checkout_first(repo):
     git(repo, "worktree", "add", "-q", "-b", "feature/x", str(repo / ".worktrees" / "x"))
     state = bs.read(repo, no_prs)
     assert [w.branch for w in state.worktrees] == ["develop", "feature/x"]
-    assert state.worktrees[0].is_main and not state.worktrees[1].is_main
+    assert state.worktrees[0].is_main
+    assert not state.worktrees[1].is_main
     assert state.worktrees[1].name == "x"
 
 
@@ -71,7 +72,8 @@ def test_lists_local_and_remote_branches(repo):
     assert "feature/local-only" in state.local_branches
     assert "feature/local-only" not in state.remote_branches
     assert "feature/remote-only" in state.remote_branches
-    assert "HEAD" not in state.remote_branches and "origin" not in state.remote_branches
+    assert "HEAD" not in state.remote_branches
+    assert "origin" not in state.remote_branches
 
 
 def test_live_and_archived_ids_come_from_the_change_folders(repo):
@@ -86,12 +88,14 @@ def test_live_and_archived_ids_come_from_the_change_folders(repo):
 
 def test_no_change_folder_gives_empty_ids(repo):
     state = bs.read(repo, no_prs)
-    assert state.live_ids == set() and state.archived_ids == set()
+    assert state.live_ids == set()
+    assert state.archived_ids == set()
 
 
 def test_open_pr_heads_come_from_the_injected_reader(repo):
     state = bs.read(repo, lambda _r: ["feature/a", "feature/b"])
-    assert state.pr_heads == {"feature/a", "feature/b"} and state.prs_read
+    assert state.pr_heads == {"feature/a", "feature/b"}
+    assert state.prs_read
 
 
 def test_a_failing_pr_reader_fails_soft(repo):
@@ -99,7 +103,8 @@ def test_a_failing_pr_reader_fails_soft(repo):
         raise RuntimeError("gh: not logged in")
 
     state = bs.read(repo, boom)
-    assert state.pr_heads == set() and not state.prs_read
+    assert state.pr_heads == set()
+    assert not state.prs_read
 
 
 def test_unpushed_commits_are_counted_per_branch(repo):

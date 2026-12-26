@@ -244,7 +244,8 @@ def test_attack_symlink_to_an_outside_file_is_not_followed(tmp_path):
     dest = tmp_path / "out" / "r"
     assert H.keep(home, dest, TOKEN) == dest
     assert (dest / "work" / "lnk").is_symlink()
-    assert not _holds(dest) and not any(
+    assert not _holds(dest)
+    assert not any(
         p.is_file() and not p.is_symlink() and "secret" in p.read_text()
         for p in dest.rglob("*")
         if p.is_file()
@@ -446,7 +447,8 @@ def test_attack_unreadable_directory_fails_closed_and_leaves_nothing(tmp_path):
         locked.chmod(0o700)
         if (dest / "work" / "locked").exists():
             (dest / "work" / "locked").chmod(0o700)
-    assert result is None and not left
+    assert result is None
+    assert not left
 
 
 @pytest.mark.skipif(IS_ROOT, reason="root ignores directory modes")
@@ -463,11 +465,13 @@ def test_attack_read_only_transcript_directory_holding_the_token_ends_with_no_co
         p.chmod(0o700)
         if (dest / "transcript" / "p").exists():
             (dest / "transcript" / "p").chmod(0o700)
-    assert result is None and not left
+    assert result is None
+    assert not left
 
 
 def test_keep_without_work_and_without_transcript_returns_an_empty_dest(tmp_path):
     (tmp_path / "t").mkdir()
     home = H.make_home(REPO, tmp_path / "t")
     dest = tmp_path / "out" / "r"
-    assert H.keep(home, dest, TOKEN) == dest and not _holds(dest)
+    assert H.keep(home, dest, TOKEN) == dest
+    assert not _holds(dest)

@@ -178,7 +178,8 @@ def test_lookalike_branches_and_worktrees_of_other_epics_survive(repo):
     before = set(refs(repo).split()) - {"refs/heads/feature/x", "refs/remotes/origin/feature/x"}
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
-    assert not (repo / ".worktrees/x").exists() and (repo / ".worktrees/x-bar").is_dir()
+    assert not (repo / ".worktrees/x").exists()
+    assert (repo / ".worktrees/x-bar").is_dir()
     assert (repo / ".worktrees/xx").is_dir()
     after = set(refs(repo).split())
     assert before <= after
@@ -200,9 +201,8 @@ def test_a_task_branch_that_is_its_own_live_epic_survives(repo):
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
     assert (repo / ".worktrees/x-t1-2").is_dir()
-    assert "refs/heads/feature/x-t1-2" in refs(repo) and "feature/x-t1-2" in git(
-        repo, "ls-remote", "origin"
-    )
+    assert "refs/heads/feature/x-t1-2" in refs(repo)
+    assert "feature/x-t1-2" in git(repo, "ls-remote", "origin")
 
 
 def test_a_worktree_named_like_a_task_on_a_live_epics_branch_is_kept(repo):
@@ -238,21 +238,24 @@ def test_a_dirty_worktree_named_like_a_target_on_an_unrelated_branch_is_left_alo
     (repo / ".worktrees/x--t1-1/wip").write_text("wip")
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
-    assert (repo / ".worktrees/x--t1-1/wip").exists() and "refs/heads/feature/y" in refs(repo)
+    assert (repo / ".worktrees/x--t1-1/wip").exists()
+    assert "refs/heads/feature/y" in refs(repo)
 
 
 def test_a_worktree_on_the_branch_under_another_name_is_removed_with_it(repo):
     git(repo, "worktree", "move", str(repo / ".worktrees/x"), str(repo / ".worktrees/renamed"))
     r = closeout(repo, "x")
     assert r.returncode == 0, r.stderr
-    assert not (repo / ".worktrees/renamed").exists() and "refs/heads/feature/x" not in refs(repo)
+    assert not (repo / ".worktrees/renamed").exists()
+    assert "refs/heads/feature/x" not in refs(repo)
 
 
 def test_a_dirty_worktree_on_the_branch_under_another_name_is_refused(repo):
     git(repo, "worktree", "move", str(repo / ".worktrees/x"), str(repo / ".worktrees/renamed"))
     (repo / ".worktrees/renamed/stage1").write_text("edit")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "DIRTY" in r.stderr
+    assert r.returncode == 1
+    assert "DIRTY" in r.stderr
     assert "refs/heads/feature/x" in refs(repo)
 
 
@@ -310,7 +313,8 @@ def test_a_symlinked_cwd_into_a_target_is_refused(repo, tmp_path):
     link = tmp_path / "link"
     stubs.link_folder(link, repo / ".worktrees/x")
     r = closeout(repo, "x", cwd=link)
-    assert r.returncode == 1 and "CWD" in r.stderr
+    assert r.returncode == 1
+    assert "CWD" in r.stderr
     assert untouched(repo)
 
 
@@ -330,7 +334,8 @@ def test_a_worktree_registered_through_a_symlink_is_still_guarded_by_cwd(repo, t
         "develop",
     )
     r = closeout(repo, "x", cwd=real / "x--t1-1")
-    assert r.returncode == 1 and "CWD" in r.stderr
+    assert r.returncode == 1
+    assert "CWD" in r.stderr
     assert (real / "x--t1-1").is_dir()
 
 
@@ -338,7 +343,8 @@ def test_a_symlinked_repo_argument_works_and_guards_cwd(repo, tmp_path):
     alias = tmp_path / "repo-alias"
     stubs.link_folder(alias, repo)
     r = closeout(alias, "x", cwd=repo / ".worktrees/x")
-    assert r.returncode == 1 and "CWD" in r.stderr
+    assert r.returncode == 1
+    assert "CWD" in r.stderr
     assert untouched(repo)
 
 
@@ -353,14 +359,16 @@ def test_a_sibling_folder_sharing_the_prefix_is_not_inside_the_target():
 def test_a_claim_with_no_pid_blocks(repo):
     write_claim(repo, "x", pid=None)
     r = closeout(repo, "x", pid=os.getpid())
-    assert r.returncode == 1 and "CLAIMED" in r.stderr
+    assert r.returncode == 1
+    assert "CLAIMED" in r.stderr
     assert untouched(repo)
 
 
 def test_a_claim_from_another_host_blocks(repo):
     write_claim(repo, "x", pid=1234567, host="elsewhere")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "CLAIMED" in r.stderr
+    assert r.returncode == 1
+    assert "CLAIMED" in r.stderr
     assert untouched(repo)
 
 
@@ -386,7 +394,8 @@ def test_an_unreadable_claim_path_blocks(repo):
 def test_a_live_claim_of_a_running_process_on_this_host_blocks(repo):
     write_claim(repo, "x", pid=os.getpid())
     r = closeout(repo, "x", pid=os.getpid() + 7)
-    assert r.returncode == 1 and "CLAIMED" in r.stderr
+    assert r.returncode == 1
+    assert "CLAIMED" in r.stderr
 
 
 def test_the_callers_own_claim_does_not_block(repo):
@@ -438,7 +447,8 @@ def test_a_claim_of_another_host_with_the_callers_pid_number_blocks():
         alive=lambda pid: True,
         fetched=True,
     )
-    assert p.refusals and not p.actions
+    assert p.refusals
+    assert not p.actions
 
 
 def test_a_claim_of_this_host_with_the_callers_pid_is_own():
@@ -454,7 +464,8 @@ def test_a_claim_of_this_host_with_the_callers_pid_is_own():
         alive=lambda pid: True,
         fetched=True,
     )
-    assert not p.refusals and p.actions
+    assert not p.refusals
+    assert p.actions
 
 
 def test_without_a_caller_pid_no_claim_is_own():
@@ -470,7 +481,8 @@ def test_without_a_caller_pid_no_claim_is_own():
         alive=lambda pid: True,
         fetched=True,
     )
-    assert p.refusals and not p.actions
+    assert p.refusals
+    assert not p.actions
 
 
 # --- remote and unique work -----------------------------------------------------------------------
@@ -493,7 +505,8 @@ def _drop_remote_develop(repo: Path) -> None:
 def test_without_origin_develop_a_pushed_branch_is_refused(repo):
     _drop_remote_develop(repo)
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNMERGED" in r.stderr
+    assert r.returncode == 1
+    assert "UNMERGED" in r.stderr
     assert untouched(repo)
 
 
@@ -501,7 +514,8 @@ def test_without_origin_develop_an_unpushed_branch_is_refused(repo):
     _drop_remote_develop(repo)
     git(repo, "push", "-q", "origin", "--delete", "feature/x")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNIQUE-WORK" in r.stderr
+    assert r.returncode == 1
+    assert "UNIQUE-WORK" in r.stderr
     assert (repo / ".worktrees/x").is_dir()
 
 
@@ -514,7 +528,8 @@ def test_a_squash_merged_branch_is_refused_not_deleted(repo):
     git(repo, "commit", "-q", "-m", "squash")
     git(repo, "push", "-q", "origin", "develop")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNMERGED" in r.stderr
+    assert r.returncode == 1
+    assert "UNMERGED" in r.stderr
     assert untouched(repo)
 
 
@@ -527,7 +542,8 @@ def test_a_branch_only_local_with_commits_and_no_worktree_is_refused(repo):
     git(repo, "checkout", "-q", "develop")
     git(repo, "branch", "-D", "tmp")
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "UNIQUE-WORK" in r.stderr
+    assert r.returncode == 1
+    assert "UNIQUE-WORK" in r.stderr
     assert "refs/heads/feature/x" in refs(repo)
 
 
@@ -564,8 +580,10 @@ def test_a_remote_that_rejects_the_delete_stops_cleanly_and_a_rerun_finishes(rep
     hook.write_text(REJECT_DELETE)
     hook.chmod(0o755)
     r = closeout(repo, "x")
-    assert r.returncode == 2 and r.stderr.count("\n") == 1
-    assert not (repo / ".worktrees/x").exists() and "refs/heads/feature/x" not in refs(repo)
+    assert r.returncode == 2
+    assert r.stderr.count("\n") == 1
+    assert not (repo / ".worktrees/x").exists()
+    assert "refs/heads/feature/x" not in refs(repo)
     assert "feature/x" in git(repo, "ls-remote", "origin")
     assert "refs/heads/develop" in refs(repo)
     hook.unlink()
@@ -589,9 +607,8 @@ def test_a_failed_worktree_removal_after_a_first_delete_leaves_the_branches(repo
     git(repo, "worktree", "lock", str(repo / ".worktrees/x--t1-1"))
     r = closeout(repo, "x")
     assert r.returncode == 2
-    assert (
-        "refs/heads/feature/x-t1-1" in refs(repo) and "refs/heads/feature/x\n" in refs(repo) + "\n"
-    )
+    assert "refs/heads/feature/x-t1-1" in refs(repo)
+    assert "refs/heads/feature/x\n" in refs(repo) + "\n"
     assert "feature/x" in git(repo, "ls-remote", "origin")
 
 
@@ -606,13 +623,15 @@ def test_race_a_dirty_edit_after_the_plan_stops_the_run(repo, monkeypatch, capsy
     code = _race(
         repo, monkeypatch, capsys, lambda _p: (repo / ".worktrees/x/stage1").write_text("late edit")
     )
-    assert code == 1 and "DIRTY" in capsys.readouterr().err
+    assert code == 1
+    assert "DIRTY" in capsys.readouterr().err
     assert untouched(repo)
 
 
 def test_race_a_claim_taken_after_the_plan_stops_the_run(repo, monkeypatch, capsys):
     code = _race(repo, monkeypatch, capsys, lambda _p: write_claim(repo, "x", pid=None))
-    assert code == 1 and "CLAIMED" in capsys.readouterr().err
+    assert code == 1
+    assert "CLAIMED" in capsys.readouterr().err
     assert untouched(repo)
 
 

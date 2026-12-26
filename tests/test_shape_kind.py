@@ -63,7 +63,8 @@ def test_missing_kind_fails(tmp_path):
     _change(repo, "c1", None)
     findings = plan_shape.shape_kind(repo).findings
     assert [f.message for f in findings] == ["c1: no `## Kind` section"]
-    assert findings[0].file == "openspec/changes/c1/proposal.md" and findings[0].line is None
+    assert findings[0].file == "openspec/changes/c1/proposal.md"
+    assert findings[0].line is None
 
 
 def test_empty_kind_fails(tmp_path):
@@ -137,7 +138,8 @@ def test_templates_list_no_kind():
     kinds = plan_shape._kinds(REPO)
     text = TEMPLATE.read_text(encoding="utf-8")
     section = re.search(r"^## Kind[ \t]*\n(.*?)(?=^## |\Z)", text, re.S | re.M).group(1)
-    assert kinds and not [k for k in kinds if re.search(rf"\b{k}\b", section, re.I)]
+    assert kinds
+    assert not [k for k in kinds if re.search(rf"\b{k}\b", section, re.I)]
 
 
 def test_kind_rows_cite_their_skill():

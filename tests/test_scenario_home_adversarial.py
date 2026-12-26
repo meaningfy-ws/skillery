@@ -161,8 +161,10 @@ def test_malformed_login_never_raises_a_foreign_error_or_leaks(tmp_path, raw):
     try:
         H.copy_login(_login(tmp_path, raw=raw), h, REPO)
     except H.HomeError as e:
-        assert SECRET not in str(e) and SECRET not in repr(e)
-        assert e.__cause__ is None and e.__suppress_context__
+        assert SECRET not in str(e)
+        assert SECRET not in repr(e)
+        assert e.__cause__ is None
+        assert e.__suppress_context__
     except Exception as e:  # noqa: BLE001
         pytest.fail(f"foreign {type(e).__name__} escaped for {raw[:12]!r}")
 
@@ -261,7 +263,8 @@ def test_the_secret_lands_nowhere_in_the_repository_or_in_the_settings(tmp_path)
     with _run(tmp_path, repo=repo, bundles=["meaningfy-core"]) as h:
         assert SECRET not in (h / ".claude" / "settings.json").read_text()
         assert not any(repo.rglob("*"))
-        assert (h / "work" / "a.txt").exists() and not list((h / "work").rglob(".credentials.json"))
+        assert (h / "work" / "a.txt").exists()
+        assert not list((h / "work").rglob(".credentials.json"))
 
 
 def test_the_environment_of_every_command_is_an_allowlist_without_credentials(
@@ -354,7 +357,8 @@ def test_scratch_home_with_a_refused_root_creates_nothing_and_no_login(tmp_path)
             repo, _login(tmp_path), _input(tmp_path), [], run=Stub(), tmp_root=repo / "t"
         ):
             pass
-    assert not list(repo.rglob("*credentials*")) and not list(repo.rglob("skillery-scenario-*"))
+    assert not list(repo.rglob("*credentials*"))
+    assert not list(repo.rglob("skillery-scenario-*"))
 
 
 # ---- sweep reach ------------------------------------------------------------------------------
@@ -372,7 +376,8 @@ def test_sweep_leaves_a_plain_file_with_the_prefix_and_look_alikes(tmp_path):
     ):
         (tmp / name).mkdir()
     removed = H.sweep(tmp)
-    assert f.exists() and removed == []
+    assert f.exists()
+    assert removed == []
     assert len(list(tmp.iterdir())) == 5
 
 
@@ -382,7 +387,8 @@ def test_sweep_unlinks_a_symlink_to_a_file_and_keeps_the_target(tmp_path):
     target.write_text("x")
     (tmp / "skillery-scenario-ln").symlink_to(target)
     H.sweep(tmp)
-    assert target.exists() and not _homes(tmp)
+    assert target.exists()
+    assert not _homes(tmp)
 
 
 def test_sweep_does_not_follow_a_symlink_inside_a_leftover_home(tmp_path):
@@ -394,7 +400,8 @@ def test_sweep_does_not_follow_a_symlink_inside_a_leftover_home(tmp_path):
     old.mkdir()
     (old / "inner").symlink_to(precious, target_is_directory=True)
     H.sweep(tmp)
-    assert (precious / "f").exists() and not old.exists()
+    assert (precious / "f").exists()
+    assert not old.exists()
 
 
 def test_sweep_of_a_missing_root_is_empty_and_does_not_touch_anything(tmp_path):
@@ -442,8 +449,11 @@ def test_run_command_passes_a_list_without_shell_and_captures_output(monkeypatch
 
     monkeypatch.setattr(H.subprocess, "run", fake)
     H.run_command(["claude", "x; rm -rf /"], tmp_path, {"A": "b"})
-    assert isinstance(seen["args"], list) and not seen.get("shell")
-    assert seen["capture_output"] is True and seen["check"] is True and seen["timeout"] > 0
+    assert isinstance(seen["args"], list)
+    assert not seen.get("shell")
+    assert seen["capture_output"] is True
+    assert seen["check"] is True
+    assert seen["timeout"] > 0
 
 
 @pytest.mark.parametrize(
@@ -464,8 +474,10 @@ def test_run_command_turns_failures_into_a_quiet_home_error(monkeypatch, tmp_pat
     monkeypatch.setattr(H.subprocess, "run", boom)
     with pytest.raises(H.HomeError) as e:
         H.run_command(["claude", "plugin", "install", "x"], tmp_path, {})
-    assert SECRET not in str(e.value) and SECRET not in repr(e.value)
-    assert e.value.__cause__ is None and e.value.__suppress_context__
+    assert SECRET not in str(e.value)
+    assert SECRET not in repr(e.value)
+    assert e.value.__cause__ is None
+    assert e.value.__suppress_context__
 
 
 def test_every_subprocess_call_in_home_py_is_a_list_without_shell():
@@ -508,7 +520,8 @@ def test_no_command_runs_through_a_shell_even_with_hostile_paths(tmp_path):
     h = H.make_home(REPO, _tmp(tmp_path))
     rec = Stub()
     H.install_bundles(h, repo, ["meaningfy-core"], rec)
-    assert rec.calls[0][0][-1] == str(repo.resolve()) and not (tmp_path / "pwned").exists()
+    assert rec.calls[0][0][-1] == str(repo.resolve())
+    assert not (tmp_path / "pwned").exists()
 
 
 def test_commit_input_commands_are_lists_and_run_in_work_with_the_scratch_env(tmp_path):
@@ -516,4 +529,6 @@ def test_commit_input_commands_are_lists_and_run_in_work_with_the_scratch_env(tm
     rec = Stub()
     H.commit_input(h, _input(tmp_path), rec)
     for args, cwd, env in rec.calls:
-        assert cwd == h / "work" and env["HOME"] == str(h) and "GIT_DIR" not in env
+        assert cwd == h / "work"
+        assert env["HOME"] == str(h)
+        assert "GIT_DIR" not in env

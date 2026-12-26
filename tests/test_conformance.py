@@ -566,7 +566,8 @@ def test_an_unknown_flag_exits_2_with_the_usage(tmp_path) -> None:  # 814
     root, manifest = make_setup(tmp_path)
     done = run_setup(manifest, root, "--fam")
     assert (done.returncode, done.stdout) == (2, "")
-    assert "--fam" in done.stderr and "[--fan] [--rubric]" in done.stderr
+    assert "--fam" in done.stderr
+    assert "[--fan] [--rubric]" in done.stderr
 
 
 def test_a_crash_of_the_profile_check_is_not_a_finding(tmp_path) -> None:  # 814
@@ -687,11 +688,9 @@ def test_long_or_unicode_repo_pin_is_a_finding(tmp_path) -> None:
         (tmp_path / "x").mkdir(exist_ok=True)
         root, manifest = make_setup(tmp_path / "x", quality=pin)
         done = run_setup(manifest, root)
-        assert (
-            done.returncode == 1
-            and "QUALITY_VERSION" in done.stdout
-            and "is not a version" in done.stdout
-        )
+        assert done.returncode == 1
+        assert "QUALITY_VERSION" in done.stdout
+        assert "is not a version" in done.stdout
         assert "Traceback" not in done.stderr
         import shutil
 
@@ -704,7 +703,8 @@ def test_broken_profile_script_under_rubric_exits_2(tmp_path) -> None:
     done = run_setup(manifest, root, "--rubric")
     assert done.returncode == 2
     last = done.stderr.strip().splitlines()[-1]
-    assert "rubric" in last and "Traceback" not in last
+    assert "rubric" in last
+    assert "Traceback" not in last
 
 
 def test_unreadable_script_is_a_finding(tmp_path) -> None:
@@ -794,7 +794,8 @@ def test_bad_manifest_exits_2(tmp_path) -> None:
     root, manifest = make_setup(tmp_path)
     manifest.write_text("{not json", encoding="utf-8")
     done = run_setup(manifest, root)
-    assert done.returncode == 2 and done.stdout == ""
+    assert done.returncode == 2
+    assert done.stdout == ""
     assert "manifest" in done.stderr
     manifest.write_text('{"version": "1"}', encoding="utf-8")
     assert run_setup(manifest, root).returncode == 2
@@ -812,7 +813,8 @@ def test_profile_lines_repeated_once(tmp_path) -> None:
     _drop_target(root, "check-architecture")
     own = run_check(root).stdout
     done = run_setup(manifest, root)
-    assert own and done.returncode == 1
+    assert own
+    assert done.returncode == 1
     assert done.stdout == own
 
 
@@ -860,7 +862,8 @@ def test_fan_never_changes_exit(tmp_path) -> None:
     (root / ".importlinter").unlink()
     plain, fan = run_setup(manifest, root), run_setup(manifest, root, "--fan")
     assert plain.returncode == fan.returncode == 1
-    assert fan.stdout.startswith(plain.stdout) and "fan: pkg/a: in 0, out 2" in fan.stdout
+    assert fan.stdout.startswith(plain.stdout)
+    assert "fan: pkg/a: in 0, out 2" in fan.stdout
 
 
 def test_fan_without_subpackages(tmp_path) -> None:
@@ -870,10 +873,8 @@ def test_fan_without_subpackages(tmp_path) -> None:
     assert (done.returncode, done.stdout) == (0, "fan: no subpackages\n")
     (root / "Makefile").write_text("CHECKS =\ncheck-all:\n\t$(CHECKS)\n", encoding="utf-8")
     nameless = run_setup(manifest, root, "--fan")
-    assert (
-        nameless.stdout.splitlines()[-1].startswith("fan: ")
-        and "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
-    )
+    assert nameless.stdout.splitlines()[-1].startswith("fan: ")
+    assert "PACKAGE_NAME" in nameless.stdout.splitlines()[-1]
 
 
 RUBRIC = ASSETS / "setup-rubric.tsv"
@@ -890,7 +891,8 @@ def test_rubric_has_sixteen_known_rows() -> None:
     assert len({r[0] for r in rows}) == 16
     registry = {r[0] for r in _rows(ASSETS / "tiers.tsv")}
     profile = {r[0]: r[1].removeprefix("profile:") for r in rows if r[1].startswith("profile:")}
-    assert profile == PROFILE_RUBRIC and set(profile.values()) <= registry
+    assert profile == PROFILE_RUBRIC
+    assert set(profile.values()) <= registry
     assert [r[1] for r in rows].count("person") == 13
 
 

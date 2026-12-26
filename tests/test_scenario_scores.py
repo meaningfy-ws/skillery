@@ -82,7 +82,8 @@ def test_the_prompt_names_the_seed_where_the_input_is_copied():
     import yaml
 
     prompt = yaml.safe_load((SCORE.parent / "scenario.yaml").read_text())["prompt"]
-    assert "input/seed.md" not in prompt and "seed.md" in prompt
+    assert "input/seed.md" not in prompt
+    assert "seed.md" in prompt
     assert (SCORE.parent / "input" / "seed.md").is_file()
 
 

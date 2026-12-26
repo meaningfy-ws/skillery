@@ -129,7 +129,8 @@ def test_a_planned_phase_says_so_and_offers_no_continue(tmp_path, capsys) -> Non
     parts = _parts(block)
     assert "no skill owns this phase" in parts["Where you are"].lower()
     assert "continue" not in parts["Options"]
-    assert "go back" in parts["Options"] and "stop here" in parts["Options"]
+    assert "go back" in parts["Options"]
+    assert "stop here" in parts["Options"]
 
 
 def test_set_writes_the_file_and_keeps_earlier_skips(tmp_path, capsys) -> None:

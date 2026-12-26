@@ -77,10 +77,15 @@ def test_free_worktree_is_taken_and_shown(wt, live_pids):
     assert r.returncode == 0, r.stderr
     show = run(wt, "show", "--json")
     data = json.loads(show.stdout)
-    assert data["kind"] == "shape" and data["holder"] == "h1" and data["task"] == "t1"
-    assert data["pid"] == live_pids[0] and data["host"]
+    assert data["kind"] == "shape"
+    assert data["holder"] == "h1"
+    assert data["task"] == "t1"
+    assert data["pid"] == live_pids[0]
+    assert data["host"]
     claim = wc.read_claim(wt)
-    assert claim is not None and claim.holder == "h1" and claim.task == "t1"
+    assert claim is not None
+    assert claim.holder == "h1"
+    assert claim.task == "t1"
 
 
 def test_read_claim_of_free_worktree_is_none(wt):
@@ -91,7 +96,8 @@ def test_planner_meets_shaping_session(wt, live_pids):
     assert run(wt, "take", "shape", "--holder", "shaper", pid=live_pids[0]).returncode == 0
     r = run(wt, "take", "plan", "--holder", "bot", pid=live_pids[1])
     assert r.returncode == 1
-    assert "shaper" in r.stderr and len(r.stderr.strip().splitlines()) == 1
+    assert "shaper" in r.stderr
+    assert len(r.stderr.strip().splitlines()) == 1
     assert wc.read_claim(wt).holder == "shaper"
 
 
@@ -105,7 +111,8 @@ def test_dead_claim_over_dirty_tree_is_refused(wt, dead_pid, live_pids):
     assert run(wt, "take", "build", "--holder", "old", pid=dead_pid).returncode == 0
     dirty(wt)
     r = run(wt, "take", "build", "--holder", "new", pid=live_pids[0])
-    assert r.returncode == 1 and "old" in r.stderr
+    assert r.returncode == 1
+    assert "old" in r.stderr
     assert wc.read_claim(wt).holder == "old"
 
 
@@ -190,7 +197,8 @@ def test_unreadable_claim_reads_as_live_unknown(wt, live_pids):
     )
     path.write_text("{not json")
     r = run(wt, "take", "build", "--holder", "b", pid=live_pids[1])
-    assert r.returncode == 1 and "unknown" in r.stderr
+    assert r.returncode == 1
+    assert "unknown" in r.stderr
     assert run(wt, "release", "--force").returncode == 0
     assert wc.read_claim(wt) is None
 
@@ -205,7 +213,8 @@ def test_release_by_holder_frees_the_worktree(wt, live_pids):
 def test_release_by_non_holder_is_refused_naming_holder(wt, live_pids):
     run(wt, "take", "build", "--holder", "owner", pid=live_pids[0])
     r = run(wt, "release", "--holder", "other", pid=live_pids[1])
-    assert r.returncode == 1 and "owner" in r.stderr
+    assert r.returncode == 1
+    assert "owner" in r.stderr
     assert wc.read_claim(wt).holder == "owner"
 
 
@@ -217,7 +226,8 @@ def test_release_force_by_a_person(wt, live_pids):
 
 def test_not_a_git_repository_exits_2(tmp_path):
     r = run(tmp_path, "take", "build")
-    assert r.returncode == 2 and r.stdout == ""
+    assert r.returncode == 2
+    assert r.stdout == ""
 
 
 def test_linked_worktree_has_its_own_claim(wt, live_pids, tmp_path_factory):
@@ -227,7 +237,8 @@ def test_linked_worktree_has_its_own_claim(wt, live_pids, tmp_path_factory):
     )
     assert run(wt, "take", "build", "--holder", "a", pid=live_pids[0]).returncode == 0
     assert run(other, "take", "build", "--holder", "b", pid=live_pids[1]).returncode == 0
-    assert wc.read_claim(other).holder == "b" and wc.read_claim(wt).holder == "a"
+    assert wc.read_claim(other).holder == "b"
+    assert wc.read_claim(wt).holder == "a"
 
 
 def test_two_processes_take_at_once_exactly_one_wins(wt, live_pids):
@@ -363,7 +374,8 @@ def test_a_claim_lives_while_a_worker_runs_in_its_worktree(wt, dead_pid, live_pi
     worker = agent(wt / "sub")
     assert wc.claim_live(wc.read_claim(wt), wt)
     r = session_run(wt, "take", "stage", pid=live_pids[0], session="other")
-    assert r.returncode == 1 and "held by" in r.stderr
+    assert r.returncode == 1
+    assert "held by" in r.stderr
     worker.kill()
     worker.wait()
     assert not wc.claim_live(wc.read_claim(wt), wt)
@@ -485,7 +497,8 @@ def test_a_worktree_under_a_non_ascii_path_is_claimed(tmp_path, live_pids):
 def test_windows_pid_check_tells_a_live_a_dead_and_a_reused_pid(dead_pid, live_pids):
     started = wc.pid_started(live_pids[0])
     assert started is not None
-    assert wc.pid_alive(live_pids[0]) and wc.pid_alive(live_pids[0], started)
+    assert wc.pid_alive(live_pids[0])
+    assert wc.pid_alive(live_pids[0], started)
     assert not wc.pid_alive(dead_pid)
     assert not wc.pid_alive(live_pids[0], started + 1)  # the same pid, another process
 
@@ -511,9 +524,8 @@ def test_a_reused_pid_is_neither_the_holder_nor_live(wt, live_pids):
     (gdir / "claim").write_text(json.dumps(earlier))
     (wt / "dirty.txt").write_text("x")
     r = run(wt, "take", "plan", pid=live_pids[0])
-    assert (
-        r.returncode == 1 and "stale claim of old" in r.stderr
-    )  # not "own": the pid is another process's now
+    assert r.returncode == 1
+    assert "stale claim of old" in r.stderr
     (wt / "dirty.txt").unlink()
     r = run(wt, "take", "plan", pid=live_pids[0])
     assert r.returncode == 0, r.stderr

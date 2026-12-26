@@ -274,7 +274,8 @@ def test_overlap_missing_input_exits_2_with_its_name(tmp_path, args):
     db = _coverage_db(tmp_path / ".coverage", CONTEXTS)
     result = _overlap(*[db if a == "DB" else tmp_path / a for a in args])
     assert result.returncode == 2
-    assert "missing" in result.stderr and "Traceback" not in result.stderr
+    assert "missing" in result.stderr
+    assert "Traceback" not in result.stderr
 
 
 @pytest.mark.parametrize("line", ["[1, 2]", '{"phase": "call", "outcome": "passed"}', "not json"])
@@ -317,9 +318,11 @@ def test_refresh_map_drops_a_vanished_test_and_lists_new_ids(tmp_path):
     )
     run, text = _refresh(tmp_path, collected)
     assert run.returncode == 1, run.stdout + run.stderr
-    assert "t.py::test_b" not in text and text.startswith("test,level,confidence\r\n")
+    assert "t.py::test_b" not in text
+    assert text.startswith("test,level,confidence\r\n")
     assert text.count("\r\n") == 6  # CRLF kept
-    assert "t.py::test_g" in run.stdout and "[" not in run.stdout.split("New", 1)[1]
+    assert "t.py::test_g" in run.stdout
+    assert "[" not in run.stdout.split("New", 1)[1]
 
 
 @pytest.mark.parametrize("collected", ["", "no tests ran\n", "ERROR collecting t.py\n"])
@@ -357,9 +360,8 @@ def test_refresh_map_keeps_lf_ids_with_spaces_and_errors_inside_a_case(tmp_path)
     run, text = _refresh(tmp_path, "t.py::test_a[2 errors]\ndir x/t.py::test_s[a::b]\n", lf_map)
     assert run.returncode == 0, run.stderr
     assert text == lf_map
-    assert not list(tmp_path.glob("*.tmp")) and [p.name for p in tmp_path.iterdir()] == [
-        "scenario-map.csv"
-    ]
+    assert not list(tmp_path.glob("*.tmp"))
+    assert [p.name for p in tmp_path.iterdir()] == ["scenario-map.csv"]
 
 
 @pytest.mark.parametrize("map_text", ["level,confidence\nx,y\n", "test,level\nt.py::test_a\n"])
@@ -377,7 +379,8 @@ def test_refresh_map_unreadable_input_exits_2_with_its_name(tmp_path):
         text=True,
     )
     assert run.returncode == 2
-    assert "nomap.csv" in run.stderr and "Traceback" not in run.stderr
+    assert "nomap.csv" in run.stderr
+    assert "Traceback" not in run.stderr
 
 
 # T-20: the refresher on real collect output, as scenario-map.md documents the command
@@ -538,7 +541,8 @@ def test_scaffold_has_the_lanes(tmp_path):
         text=True,
     )
     changed = (tmp_path / "tests/changed.py").read_text()
-    assert "<<PACKAGE>>" not in changed and "demo_pkg" in changed
+    assert "<<PACKAGE>>" not in changed
+    assert "demo_pkg" in changed
     assert re.search(r"^\s+slow: ", (tmp_path / "pytest.ini").read_text(), re.M)
     makefile = (tmp_path / "Makefile").read_text()
     phony = " ".join(re.findall(r"^\.PHONY:(.*)$", makefile, re.M)).split()
@@ -590,8 +594,11 @@ def test_waste_rows_checklist_rules_and_cited_numbers():
 def test_tester_maps_invariants_in_epic_delivery():
     briefs = (DELIVERY / "references/team-and-briefs.md").read_text()
     tester = briefs.split("## Adversarial tester", 1)[1].split("\n## ", 1)[0]
-    assert "what it attacks" in tester and "failed on its first run" in tester
-    assert "a row per invariant" in tester and "`INV-` id" in tester and "proving test" in tester
+    assert "what it attacks" in tester
+    assert "failed on its first run" in tester
+    assert "a row per invariant" in tester
+    assert "`INV-` id" in tester
+    assert "proving test" in tester
     ledger = (DELIVERY / "references/stage-loop.md").read_text()
     row = next(line for line in ledger.splitlines() if line.startswith("| Adversarial tester |"))
     assert row.rstrip(" |").endswith("Mapped per invariant in its report")

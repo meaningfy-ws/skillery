@@ -34,7 +34,8 @@ def test_living_specification_points_to_the_registry():
     text = _text(SKILLS / "living-specification/SKILL.md")
     (pointer,) = [line for line in text.split("\n\n") if "artefacts.csv" in line]
     assert "`project-setup` scaffolds" in " ".join(pointer.split())
-    assert "modules/architecture" not in text and "assets/templates" not in text
+    assert "modules/architecture" not in text
+    assert "assets/templates" not in text
     assert "accepted ADR" not in " ".join(text.split())
     (mistake,) = [line for line in text.splitlines() if line.startswith("| Recording a read-back")]
     assert "a row's `read_by` and the page's record do not replace" in mistake

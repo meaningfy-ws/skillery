@@ -314,7 +314,8 @@ def test_a_key_no_header_can_hold_is_refused_without_showing_it(monkeypatch, key
     with pytest.raises(models.PlatformError, match="N8N_API_KEY") as refused:
         n8n.N8nTool(NocoDB()).version(target(url="http://127.0.0.1:1"))
 
-    assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+    assert "SECRET" not in str(refused.value)
+    assert "’" not in str(refused.value)
 
 
 def test_a_redirect_is_not_followed_so_the_key_stays_with_its_host():

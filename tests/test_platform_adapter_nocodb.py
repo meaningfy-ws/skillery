@@ -412,7 +412,8 @@ def apply(fake, snapshot, destroy=frozenset()):
 # -- version and access ------------------------------------------------------------------------
 def test_the_tool_is_a_platform_tool_a_reference_source_and_a_row_store():
     built = tool(FakeNocoDB())
-    assert isinstance(built, port.PlatformTool) and isinstance(built, port.ReferenceSource)
+    assert isinstance(built, port.PlatformTool)
+    assert isinstance(built, port.ReferenceSource)
     assert isinstance(built, port.RowStore)
 
 
@@ -423,7 +424,8 @@ def test_version_is_the_one_the_instance_reports():
 def test_a_bad_token_is_a_platform_error_that_shows_no_value():
     with pytest.raises(models.PlatformError) as refused:
         tool(FakeNocoDB(), {"NOCODB_TOKEN": "wrong"}).version(target())
-    assert "wrong" not in str(refused.value) and "s3cret" not in str(refused.value)
+    assert "wrong" not in str(refused.value)
+    assert "s3cret" not in str(refused.value)
 
 
 @pytest.mark.parametrize("key", ["SECRETKEY\r", "SECRET\nKEY", "SECRETKEY’"])
@@ -431,7 +433,8 @@ def test_a_token_no_header_can_hold_is_refused_without_showing_it(key):
     # The real opener: its own error quotes the header's value.
     with pytest.raises(models.PlatformError, match="NOCODB_TOKEN") as refused:
         NocodbTool({"NOCODB_TOKEN": key}).version(target())
-    assert "SECRET" not in str(refused.value) and "’" not in str(refused.value)
+    assert "SECRET" not in str(refused.value)
+    assert "’" not in str(refused.value)
 
 
 def test_an_unset_variable_and_a_missing_platform_are_named():
@@ -528,7 +531,8 @@ def test_export_records_views_by_column_name_without_the_junction_columns():
     ]
     assert set(views) == {"Loans", "Open loans", "New loan"}
     open_loans = views["Open loans"]
-    assert open_loans["type"] == "grids" and views["New loan"]["type"] == "forms"
+    assert open_loans["type"] == "grids"
+    assert views["New loan"]["type"] == "forms"
     assert open_loans["filters"] == [
         {"column": "Borrower", "comparison_op": "notblank", "logical_op": "and"}
     ]
@@ -655,9 +659,8 @@ def test_load_adds_a_column_and_a_select_option_in_place():
     kept = fake.column("Items", "Category")["colOptions"]["options"][0]["id"]
     apply(fake, wanted)
     options = fake.column("Items", "Category")["colOptions"]["options"]
-    assert [o["title"] for o in options] == ["laptop", "camera", "phone"] and options[0][
-        "id"
-    ] == kept
+    assert [o["title"] for o in options] == ["laptop", "camera", "phone"]
+    assert options[0]["id"] == kept
     assert fake.column("Loans", "Note")
     assert not [w for w in fake.writes if w[0] == "DELETE"]
 

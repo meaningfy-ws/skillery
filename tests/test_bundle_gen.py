@@ -388,7 +388,8 @@ def test_releases_workflow_publishes_real_files_not_symlinks():
     )
     deref = wf.index("Replace the bundle symlinks with real files")
     assert deref < wf.index("git add -A -f bundles"), "the copy must run before the tree is staged"
-    assert 'readlink -f "$link"' in wf and 'cp -R "$target" "$link"' in wf
+    assert 'readlink -f "$link"' in wf
+    assert 'cp -R "$target" "$link"' in wf
     assert "grep -q '^120000'" in wf, (
         "the publish step must refuse a tree with symlinks under bundles/"
     )
@@ -402,7 +403,8 @@ def test_schema_copy_is_written_and_gated(tmp_path):
     (repo / "openspec/schemas").mkdir(parents=True)
     gen.write(repo)
     copy = repo / "openspec/schemas/meaningfy"
-    assert not copy.is_symlink() and (copy / "schema.yaml").read_text() == "name: meaningfy\n"
+    assert not copy.is_symlink()
+    assert (copy / "schema.yaml").read_text() == "name: meaningfy\n"
     (copy / "schema.yaml").write_text("edited", encoding="utf-8")
     assert any(
         e.startswith("stale copy") and "openspec/schemas/meaningfy" in e
@@ -455,7 +457,8 @@ def test_mod_links_data_links_and_manifest(tmp_path):
     repo = _mod_repo(tmp_path)
     gen.write(repo)
     b = repo / "bundles/b-mod"
-    assert not (b / "mods/nav").is_symlink() and (b / "mods/nav/types.d.ts").read_text() == "{}\n"
+    assert not (b / "mods/nav").is_symlink()
+    assert (b / "mods/nav/types.d.ts").read_text() == "{}\n"
     assert (
         os.readlink(b / "data/workflows/build.workflow.json")
         == "../../../../skills/s1/assets/workflows/build.workflow.json"
@@ -600,7 +603,8 @@ def test_two_plain_mods_in_one_bundle_render_both_hooks_files_in_bundles_yaml_or
     gen.write(repo)
     manifest = json.loads((repo / "bundles/b-mod/.claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/zeta/hooks.json", "./mods/alpha/hooks.json"]
-    assert "types" not in manifest and "userConfig" not in manifest
+    assert "types" not in manifest
+    assert "userConfig" not in manifest
     assert gen.gate_errors(repo) == []
 
 
@@ -619,7 +623,8 @@ def test_a_modules_mod_beside_plain_mods_keeps_types_and_user_config(tmp_path):
     _set_mods(repo, ["plain", "nav"])
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
     assert manifest["hooks"] == ["./mods/plain/hooks.json", "./mods/nav/hooks.json"]
-    assert manifest["types"] == "./mods/nav/types.d.ts" and manifest["userConfig"]
+    assert manifest["types"] == "./mods/nav/types.d.ts"
+    assert manifest["userConfig"]
 
 
 def test_a_plain_mod_with_a_config_json_does_not_override_the_modules_mods_settings(tmp_path):
@@ -651,7 +656,8 @@ def test_hooks_only_mod_needs_only_hooks_json(tmp_path):
     b = repo / "bundles/b-mod"
     manifest = json.loads((b / ".claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/plain/hooks.json"]
-    assert "types" not in manifest and "userConfig" not in manifest
+    assert "types" not in manifest
+    assert "userConfig" not in manifest
     assert not (b / "data").exists()  # data is a modules mod's, not a hooks-only mod's
     assert (b / "mods/plain/plain.mjs").is_file()
     assert not (b / "mods/plain/plain.test.mjs").exists()  # a test does not ship
@@ -668,12 +674,12 @@ def test_real_core_plugin_names_the_hooks_file_and_no_types_and_navigator_keeps_
         "./mods/rules-first/hooks.json",
         "./mods/trace-tag/hooks.json",
     ]
-    assert "types" not in core and "userConfig" not in core
+    assert "types" not in core
+    assert "userConfig" not in core
     nav = json.loads(manifests["bundles/meaningfy-navigator/.claude-plugin/plugin.json"])
     assert nav["hooks"] == ["./mods/navigator/hooks.json"]
-    assert (
-        nav["types"] == "./mods/navigator/types.d.ts" and "userConfig" not in nav
-    )  # no settings left once the band went (D-13)
+    assert nav["types"] == "./mods/navigator/types.d.ts"
+    assert "userConfig" not in nav
 
 
 def test_rules_first_routing_file_resolves_from_the_rendered_core_bundle(tmp_path):
@@ -892,7 +898,8 @@ def test_a_mod_with_modules_and_command_hooks_loads_renders_and_keeps_its_manife
     assert any("/data/" in k for k in links)  # still a modules mod
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
     assert manifest["hooks"] == ["./mods/nav/hooks.json"]
-    assert manifest["types"] == "./mods/nav/types.d.ts" and "userConfig" in manifest
+    assert manifest["types"] == "./mods/nav/types.d.ts"
+    assert "userConfig" in manifest
     gen.write(repo)
     assert gen.gate_errors(repo) == []
 
@@ -901,7 +908,8 @@ def test_a_modules_mod_with_an_empty_config_json_declares_no_user_config(tmp_pat
     repo = _mod_repo(tmp_path)
     (repo / "mods/nav/config.json").write_text("{}\n", encoding="utf-8")
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
-    assert "userConfig" not in manifest and manifest["types"] == "./mods/nav/types.d.ts"
+    assert "userConfig" not in manifest
+    assert manifest["types"] == "./mods/nav/types.d.ts"
 
 
 def test_fixtures_inside_a_mod_are_not_copied_nor_compared(tmp_path):
