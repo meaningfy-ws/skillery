@@ -16,7 +16,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/facets.yaml[`facets.y
 own version is the root link:https://github.com/meaningfy-ws/skillery/blob/develop/VERSION[`VERSION`] file.
 * *Claude-only keys.* `argument-hint` and `disable-model-invocation` are allowed although the
 specification does not define them; they are Claude Code features. The list lives once, in
-`+tools/repo_lint/lint.py+` as `+CLAUDE_ONLY_SKILL_KEYS+`, because the validator reads it. Any other
+`+tools/repo_lint/reading.py+` as `+CLAUDE_ONLY_SKILL_KEYS+`, because the validator reads it. Any other
 top-level key outside the specification fails validation.
 * *Strict YAML.* Quote a `description` that contains ``pass:c[: ]``.
 * *`+## Boundary & Related Skills+`* is a required body section, not a frontmatter key (see

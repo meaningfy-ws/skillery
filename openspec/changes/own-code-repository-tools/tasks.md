@@ -183,52 +183,52 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they run in order. A new module enters no list and passes `ruff check` and `mypy`; no entry is removed, so no decision line is needed. `MOVED` in a Done-when line means: for each function the task moves, `python -c "import tools.repo_lint.lint as l; print(l.<name>.__module__)"` prints the new module, and the function is no longer defined in `lint.py`. A helper or constant that two new modules share and 5.2 missed moves to `reading.py` in the task that finds it (D-7); `reading.py` then comes beside that task's files. After 5.8 the lead runs D-7's body command on base and head into `EV/compare-5.md`.
 
-- [ ] 5.1 Add the name test · D-7 · INV-2 · DEC-4 · small 0
+- [x] 5.1 Add the name test · D-7 · INV-2 · DEC-4 · small 0
   Files: `tests/test_repo_lint_names.py`
   Steps: write a test holding every name of `vars(tools.repo_lint.lint)` that is no dunder and no imported module, taken from the stage's base; it asserts each is an attribute and each of `ALL_CHECKS` and `ADVISORY_CHECKS` keeps its `__name__` and order. A name holding the retired word is written split in two.
   Reuses: the form of `LEGACY_NAMES` and the split name in `tests/test_lint_contract.py`.
   Keep: no product file. Done when: it passes on the base.
-- [ ] 5.2 Move the read layer to `reading.py` · D-7 · DEC-1 · DEC-4
+- [x] 5.2 Move the read layer to `reading.py` · D-7 · DEC-1 · DEC-4
   Files: `tools/repo_lint/reading.py`, `tools/repo_lint/lint.py`
   Steps: 1. Move the constants and the functions of the section "read layer". 2. Move each helper and constant that functions of two of D-7's new modules use: `_body`, `_agent_skill_lists`, `_bundle_membership`, `_primary_skill`, `_INSTALLED_FOLDERS`, and any other the builder finds by searching each private name's users. 3. Re-export each from `lint.py`.
   Reuses: the six modules of `checks/` keep `lint.<name>`.
   Keep: `reading.py` imports neither `lint` nor `checks`; no test edited. Done when: `MOVED`; 5.1's test, the lint's tests, `make lint` and `mypy` pass.
-- [ ] 5.3 Move the skill-file and catalogue checks · D-7 · DEC-1
+- [x] 5.3 Move the skill-file and catalogue checks · D-7 · DEC-1
   Files: `tools/repo_lint/checks/skill_files.py`, `tools/repo_lint/checks/catalogue.py`, `tools/repo_lint/lint.py`
   Steps: move the functions D-7 names for the two modules; re-export.
   Reuses: `reading.py`.
   Keep: bodies and order; a new module imports from `reading.py`, never from `lint` or another new module. Done when: as 5.2 (`MOVED` for this task's functions), and each new module imports first in a fresh interpreter.
-- [ ] 5.4 Move the bundle and link checks · D-7 · DEC-1
+- [x] 5.4 Move the bundle and link checks · D-7 · DEC-1
   Files: `tools/repo_lint/checks/bundles.py`, `tools/repo_lint/checks/links.py`, `tools/repo_lint/lint.py`
   Steps: as 5.3; `normalize_spec_links` moves with the link checks and `main` still calls it.
   Reuses: `reading.py`.
   Keep: as 5.3. Done when: as 5.3, and `make fix-spec-links` changes no file.
-- [ ] 5.5 Move the lean-standard and ownership checks · D-7 · DEC-1
+- [x] 5.5 Move the lean-standard and ownership checks · D-7 · DEC-1
   Files: `tools/repo_lint/checks/lean.py`, `tools/repo_lint/checks/ownership.py`, `tools/repo_lint/lint.py`
   Steps: as 5.3.
   Reuses: `reading.py`.
   Keep: as 5.3; `_prose_size` importable from `lint`. Done when: as 5.3.
-- [ ] 5.6 Move the foundation and agent-standard checks · D-7 · DEC-1
+- [x] 5.6 Move the foundation and agent-standard checks · D-7 · DEC-1
   Files: `tools/repo_lint/checks/foundation.py`, `tools/repo_lint/checks/agent_standard.py`, `tools/repo_lint/lint.py`
   Steps: as 5.3.
   Reuses: `reading.py`.
   Keep: as 5.3; the names `checks/agents.py` reads through `lint`. Done when: as 5.3.
-- [ ] 5.7 Move the role-inventory checks · D-7 · DEC-1
+- [x] 5.7 Move the role-inventory checks · D-7 · DEC-1
   Files: `tools/repo_lint/checks/role_inventory.py`, `tools/repo_lint/lint.py`, `tests/test_repo_lint_budget.py`
   Steps: 1. As 5.3. 2. Retarget the three patches of `_bundle_list` to `checks.role_inventory`.
   Reuses: `reading.py`.
   Keep: as 5.3; nothing else in the test changes. Done when: as 5.3.
-- [ ] 5.8 Move the retired-name checks and leave `lint.py` as the entry point · D-7 · DEC-1
+- [x] 5.8 Move the retired-name checks and leave `lint.py` as the entry point · D-7 · DEC-1
   Files: `tools/repo_lint/checks/retired.py`, `tools/repo_lint/lint.py`, `tools/repo_lint/checks/__init__.py`
   Steps: 1. As 5.3; add `tools/repo_lint/checks/retired.py` to the allowed paths of the retired-name check. 2. Check that `lint.py` defines only `main`, the three tuples and any function D-9 kept listed. 3. State both result shapes in the docstring of `checks/__init__.py`.
   Reuses: `reading.py`.
   Keep: `python -m tools.repo_lint` and `tools.repo_lint.lint.main`; no other allowed path changes. Done when: `grep -c '^def ' tools/repo_lint/lint.py` prints 1 plus the functions `EV/compare-4.md` names, and `make validate` passes.
-- [ ] 5.9 Correct the pages that say where a check lives · D-7 · small 0
+- [x] 5.9 Correct the pages that say where a check lives · D-7 · small 0
   Files: `docs/modules/ROOT/pages/development/governance.adoc`, `docs/modules/ROOT/pages/development/agent-template.adoc`, `docs/modules/ROOT/pages/development/agent-skills-spec.adoc`
   Steps: search the three pages for `lint.py`; change only a sentence the split made false.
   Reuses: none.
   Keep: every other sentence. Done when: the commit message lists each line of the three pages that names `lint.py` with "true" or "changed", none is left false, and `make build-docs` passes.
-- [ ] 5.10 Correct the two other texts that name `lint.py` · D-7 · small 0
+- [x] 5.10 Correct the two other texts that name `lint.py` · D-7 · small 0
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc`, `skills/test-strategy/references/inventory.md`, `CHANGELOG.md`
   Steps: as 5.9; add one changelog line; then `gh pr list` and merge only when no other open pull request edits `lint.py`.
   Reuses: none.

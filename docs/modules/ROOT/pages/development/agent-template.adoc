@@ -3,7 +3,8 @@
 The one canonical standard for an `+agents/<name>.md+` file in this repository. An agent is a *thin
 wrapper*: role, job, dispatch contract and glue. Every reusable method lives in a skill (see
 xref:development/governance.adoc[`governance.adoc`] placement rule 2). The validator checks this
-standard (`+agent_conformance+` and `+agent_bundle_membership+` in `+tools/repo_lint/lint.py+`); the living
+standard (`+agent_conformance+` in `+tools/repo_lint/checks/agent_standard.py+` and
+`+agent_bundle_membership+` in `+tools/repo_lint/checks/bundles.py+`); the living
 requirement is "Agents conform to the agent authoring standard" in
 `openspec/specs/catalogue-governance/spec.md`. The skill counterpart is
 xref:development/skill-template.adoc[`skill-template.adoc`].
@@ -150,7 +151,7 @@ fields of its purpose, and what matters most in its report. It cites the base, n
 its primary skill (see _Workers_).
 
 The body is the text after the frontmatter, leading and trailing blank lines stripped. Its length cap
-is `+MAX_AGENT_BODY_LINES+` in `+tools/repo_lint/lint.py+`. The body is CLI-agnostic: no slash-command or
+is `+MAX_AGENT_BODY_LINES+` in `+tools/repo_lint/checks/agent_standard.py+`. The body is CLI-agnostic: no slash-command or
 CLI config-directory paths (the same guard as skill bodies).
 
 == Which bundle

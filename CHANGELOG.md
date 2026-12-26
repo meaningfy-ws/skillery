@@ -77,6 +77,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   renamed and no asserted clause is dropped.
 - The contact address of skillery, in `README.md` and as the owner in the marketplace, is `plumber@meaningfy.ws`;
   it was `info@meaningfy.ws`.
+- The repository lint is split: `tools/repo_lint/lint.py` keeps `main` and the three lists of checks, the read
+  layer is `tools/repo_lint/reading.py` and each check lives in one of ten modules under
+  `tools/repo_lint/checks/`. Every name is still importable from `tools.repo_lint.lint`; the checks, their
+  output and the exit codes are unchanged.
 
 ### Fixed
 
