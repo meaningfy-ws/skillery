@@ -9,21 +9,31 @@ owner's decision. It returns a `Verdict`. Order of the checks: `STALE`, `INSUFFI
 
 import re
 import statistics
+from collections.abc import Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Optional, Sequence
+from typing import Literal, TypedDict
 
 import yaml
 
+from tools.scenarios.layout import Limits
 from tools.scenarios.refusal import Refused
 
 POLICY_KEYS = ("margin", "runs", "score_tolerance", "max_reruns")
-LIMIT_FIELDS = (
+LIMIT_FIELDS: tuple[
+    tuple[
+        Literal["sessions", "workers", "review_runs"],
+        Literal["max_sessions", "max_workers", "max_review_runs"],
+    ],
+    ...,
+] = (
     ("sessions", "max_sessions"),
     ("workers", "max_workers"),
     ("review_runs", "max_review_runs"),
 )
 NO_BASELINE_ACCEPTS = ("PASS", "NO-BASELINE")
+OK = "ok"
+ARCHIVE = "archive"
 _CHANGE = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 _DEC = re.compile(r"DEC-[0-9]+\Z")
 _DEC_LINE = re.compile(r"^\s*(?:[-*]\s+)?(?:<a [^>]*></a>)?\**DEC-(\d+)\b")
@@ -38,19 +48,47 @@ class Policy:
     max_reruns: int
 
 
+class Record(TypedDict, total=False):
+    """What `compare` reads of a final record; `score` and `cost_usd` are numbers in an `ok` one."""
+
+    covers_hash: str
+    status: str
+    score: float
+    cost_usd: float
+    models: dict[str, str]
+    cli: str
+    sessions: int | None
+    workers: int | None
+    review_runs: int | None
+
+
+class Medians(TypedDict):
+    score: float
+    cost_usd: float
+
+
+class Baseline(TypedDict):
+    """What is read of a scenario's `baseline.json`."""
+
+    covers_hash: str
+    models: dict[str, str]
+    cli: str
+    medians: Medians
+
+
 @dataclass(frozen=True)
 class Verdict:
     code: str
     line: str
-    records: tuple = ()
-    accepted: Optional[str] = None
+    records: tuple[Record, ...] = ()
+    accepted: str | None = None
 
     @property
     def exit_code(self) -> int:
         return 0 if self.code in NO_BASELINE_ACCEPTS else 1
 
 
-def load_policy(path) -> Policy:
+def load_policy(path: str | Path) -> Policy:
     """Read `tests/scenarios/policy.yaml`; a missing or non-numeric key refuses (fail closed)."""
     try:
         data = yaml.safe_load(Path(path).read_text())
@@ -70,7 +108,7 @@ def load_policy(path) -> Policy:
     )
 
 
-def parse_accept(text: str) -> tuple:
+def parse_accept(text: str) -> tuple[str, str]:
     """`<change>:DEC-n` into (change, `DEC-n`); anything else refuses."""
     change, _, dec = (text or "").partition(":")
     if not _CHANGE.match(change) or not _DEC.match(dec):
@@ -78,7 +116,7 @@ def parse_accept(text: str) -> tuple:
     return change, dec
 
 
-def decision_texts(repo, change: str) -> list:
+def decision_texts(repo: str | Path, change: str) -> list[str]:
     """`proposal.md` and `design.md` of the change and of its archived copies, as text."""
     changes = Path(repo) / "openspec" / "changes"
     folders = [changes / change]
@@ -86,7 +124,7 @@ def decision_texts(repo, change: str) -> list:
     pattern = re.compile(rf"^\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(change)}$")
     texts = []
     for folder in folders:
-        if folder.parent.name == "archive" and not pattern.match(folder.name):
+        if folder.parent.name == ARCHIVE and not pattern.match(folder.name):
             continue
         for name in ("proposal.md", "design.md"):
             if (folder / name).is_file():
@@ -114,7 +152,7 @@ def decision_names_scenario(texts: Sequence[str], dec: str, scenario: str) -> bo
     return False
 
 
-def _covers(record: Optional[dict]) -> str:
+def _covers(record: Record | None) -> str:
     if not record:
         return "covers: no ok run, CLI -; not other inputs"
     models = record.get("models") or {}
@@ -123,7 +161,7 @@ def _covers(record: Optional[dict]) -> str:
     return f"covers: {names}, CLI {cli}; not other inputs"
 
 
-def _line(word, scenario, detail, non_ok, latest) -> str:
+def _line(word: str, scenario: str, detail: str, non_ok: int, latest: Record | None) -> str:
     return f"{word} {scenario} {detail} non-ok {non_ok} {_covers(latest)}"
 
 
@@ -131,7 +169,7 @@ def _percent(base: float, now: float) -> str:
     return f"{round((now - base) / base * 100):+d} %" if base > 0 else "n/a"
 
 
-def _broken_limit(records, limits) -> Optional[str]:
+def _broken_limit(records: Sequence[Record], limits: Limits) -> str | None:
     for field, name in LIMIT_FIELDS:
         if max((r.get(field) or 0) for r in records) > limits[name]:
             return name
@@ -140,18 +178,18 @@ def _broken_limit(records, limits) -> Optional[str]:
 
 def compare(
     scenario: str,
-    records: Sequence[dict],
-    baseline: Optional[dict],
+    records: Sequence[Record],
+    baseline: Baseline | None,
     policy: Policy,
     covers_hash: str,
-    limits: dict,
-    accept: Optional[str] = None,
+    limits: Limits,
+    accept: str | None = None,
     texts: Sequence[str] = (),
 ) -> Verdict:
     """The verdict for one scenario over `records` (its final records, oldest first)."""
     current = [r for r in records if r.get("covers_hash") == covers_hash]
-    non_ok = sum(1 for r in current if r.get("status") != "ok")
-    ok = [r for r in records if r.get("status") == "ok"]
+    non_ok = sum(1 for r in current if r.get("status") != OK)
+    ok = [r for r in records if r.get("status") == OK]
     latest = ok[-policy.runs :]
     last = latest[-1] if latest else None
     if any(r.get("covers_hash") != covers_hash for r in latest):
@@ -203,8 +241,7 @@ def compare(
             tuple(latest),
         )
     if round(cost, 9) > round(base_cost * (1 + policy.margin), 9):
-        dec = accept.split(":", 1)[1] if accept else None
-        if accept and decision_names_scenario(texts, dec, scenario):
+        if accept and decision_names_scenario(texts, accept.split(":", 1)[1], scenario):
             return Verdict(
                 "PASS",
                 _line("PASS", scenario, f"{figures} {held}", non_ok, last),

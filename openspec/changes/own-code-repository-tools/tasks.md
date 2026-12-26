@@ -100,7 +100,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5; an exception class with an `N818` finding is renamed where it is, with its old name as an alias.
   Reuses: no new helper.
   Keep: each exception class in its module, with its base class and messages. Done when: `QA` is clean, its decision line is in the commit message, and the tests pass.
-- [ ] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
+- [x] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
   Files: `tools/scenarios/approvals.py`, `tools/scenarios/compare.py`
   Steps: apply D-5.
   Reuses: `Policy` for `compare`'s grouped arguments.
