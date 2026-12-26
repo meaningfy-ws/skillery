@@ -14,6 +14,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- Type check of `tools/`: `make check-own-code` now runs `mypy` with the strict settings of the root `mypy.ini`,
+  on `tools/` only; a module with known errors is listed there for the error codes it fails, so a pull request
+  that adds an error of another code to a module of `tools/` fails the target. Run it on one file with
+  `mypy <file>`; `make install` installs mypy.
 - Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
   and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
   change that has a file the branch changed, or by a change the branch archived; a line in another open
@@ -26,6 +30,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
+  unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
+  of `tools/` that reads it. Output and exit codes are unchanged.
 - **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
   `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
   `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that

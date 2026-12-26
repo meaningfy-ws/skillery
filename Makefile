@@ -64,12 +64,14 @@ lint:
 	. .venv/bin/activate && python -m tools.repo_lint --json .gates/lint.json
 
 # check-own-code = our own Python held to the scaffold's Ruff settings (ruff.toml), with the shipped
-# commands of `lint` and `check-integrity`; the guard compares the settings files with origin/develop.
+# commands of `lint` and `check-integrity`; mypy type-checks tools/ (mypy.ini); the guard compares the
+# settings files with origin/develop.
 OWN_CODE = tools skills tests
 
 check-own-code:
 	. .venv/bin/activate && ruff check $(OWN_CODE)
 	. .venv/bin/activate && { ruff format --check $(OWN_CODE) || { echo "unformatted files: run make format"; exit 1; }; }
+	. .venv/bin/activate && mypy
 	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_test_integrity.py --settings origin/develop
 
 format:
