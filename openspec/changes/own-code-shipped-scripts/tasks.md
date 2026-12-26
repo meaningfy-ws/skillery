@@ -229,7 +229,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 10. Stage 10: the worktree claim, alone
 
-- [ ] 10.1 Test the claim's lines that will change · D-3 · DEC-3
+- [x] 10.1 Test the claim's lines that will change · D-3 · DEC-3
   Files: `tests/test_worktree_claim_present.py`, `EV/compare-10.md`
   Steps: as 7.1, for `meaningfy-git-workflow/scripts/worktree_claim.py` with the seven test
   files that name it.
