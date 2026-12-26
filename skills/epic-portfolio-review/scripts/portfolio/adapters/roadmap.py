@@ -5,6 +5,8 @@ from pathlib import Path
 
 from portfolio.models import Issue, Unavailable
 
+_ID = "id"  # the key an issue entry must hold
+
 
 class RoadmapAdapter:
     def __init__(self, repo):
@@ -22,9 +24,9 @@ class RoadmapAdapter:
             "issues"
         ) or []
         return [
-            Issue(str(e["id"]), str(e.get("title", "")))
+            Issue(str(e[_ID]), str(e.get("title", "")))
             for e in entries
-            if isinstance(e, dict) and "id" in e
+            if isinstance(e, dict) and _ID in e
         ]
 
     def position(self, change):

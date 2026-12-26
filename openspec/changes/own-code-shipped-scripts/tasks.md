@@ -84,7 +84,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: no file under `skills/` and no existing test changes. Done when: the six classes pass, the
   three wrong-kind tests fail as expected (`xfail`, strict), and `ruff check` on the two files,
   which enter no list, reports nothing.
-- [ ] 3.2 Clean the three adapters · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 3.2 Clean the three adapters · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `epic-portfolio-review/scripts/portfolio/adapters/git.py`, `…/adapters/roadmap.py`, `…/adapters/spine.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_adapters.py`, the suites of 3.1.
   Keep: INV-1 to INV-4; `TID251` and `BLE001` stay. Done when: as every cleaning task.
