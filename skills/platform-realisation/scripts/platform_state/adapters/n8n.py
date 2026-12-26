@@ -45,6 +45,11 @@ _NODE_FIELDS = (
 )  # fmt: skip
 _CHUNK = 30_000  # characters; the system limits one command argument to 128 KiB
 _DELETE_TRIES = 30
+_FIRST_REFUSAL = 300  # the lowest status that is not an answer to read
+_STILL_UNPUBLISHING = 409
+_POST = "POST"
+_NOCODB = "nocodb"
+_N8N = "n8n"
 
 Request = Callable[[str, str, Mapping[str, str], bytes | None], tuple[int, bytes]]
 Run = Callable[[Sequence[str]], str]
@@ -206,13 +211,13 @@ class N8nTool(PlatformTool):
             "Content-Type": "application/json",
         }
         try:
-            status, raw = self._request(method, url, headers, b"{}" if method == "POST" else None)
+            status, raw = self._request(method, url, headers, b"{}" if method == _POST else None)
         except (OSError, ValueError) as error:
             raise PlatformError(f"n8n is not reachable at {platform.url}: {error}") from None
         if status in allowed:
             return status, None
         # The answer's body is not shown: it can quote a value.
-        if status >= 300:
+        if status >= _FIRST_REFUSAL:
             raise PlatformError(f"n8n answered {status} to {method} {path.split('?')[0]}")
         try:
             return status, json.loads(raw or b"null")
@@ -278,8 +283,10 @@ class N8nTool(PlatformTool):
         self._call(target, "POST", f"workflows/{ident}/archive")
         for _ in range(_DELETE_TRIES):
             # 409 while the workflow is still being unpublished.
-            status, _ = self._call(target, "DELETE", f"workflows/{ident}", allowed=(409,))
-            if status != 409:
+            status, _ = self._call(
+                target, "DELETE", f"workflows/{ident}", allowed=(_STILL_UNPUBLISHING,)
+            )
+            if status != _STILL_UNPUBLISHING:
                 return
             self._wait(1)
         raise PlatformError(
@@ -359,7 +366,7 @@ class N8nTool(PlatformTool):
 
     def _references(self, target: Target) -> dict[str, str]:
         platform = _platform(target)
-        references = dict(self._nocodb.references(target)) if "nocodb" in target.platforms else {}
+        references = dict(self._nocodb.references(target)) if _NOCODB in target.platforms else {}
         references["n8n.url"] = (platform.internal_url or platform.url).rstrip("/")
         return references
 
@@ -402,7 +409,7 @@ def _allowed(workflow: Mapping) -> dict:
 def _listed_connections(snapshot: Snapshot) -> set[tuple[str, str]]:
     """(type, name) of the n8n rows of `connections.md`; the other platforms' rows are not ours."""
     rows = read_connections(snapshot.files.get(_CONNECTIONS, b""))
-    return {(kind, name) for platform, name, kind in rows if platform == "n8n"}
+    return {(kind, name) for platform, name, kind in rows if platform == _N8N}
 
 
 def _file_of(name: str) -> str:
