@@ -6,8 +6,8 @@
 With --settings: only ruff.toml and mypy.ini are compared, no suppression count is printed, and of
 the open changes only those with a file the branch changed lift.
 Compares the working tree (untracked files included) with the merge base of HEAD and BASE
-(default develop). Prints `file:line: what: reason` per finding; a finding is lifted when a commit
-message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
+(default origin/develop, else develop). Prints `file:line: what: reason` per finding; a finding is
+lifted when a commit message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
 and the finding's path. A file replaced by a link counts as deleted.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
@@ -34,7 +34,6 @@ from collections import Counter
 from datetime import date
 from pathlib import Path, PurePosixPath
 
-DEFAULT_BASE = "develop"
 DECISION = re.compile(r"\b(?:DEC|D|ADR)-\d+\b")
 K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = (
@@ -766,6 +765,12 @@ def git(*args, check=True):
     return done
 
 
+def default_base():
+    """origin/develop where it exists, as nothing moves the local develop of a worktree; else develop."""
+    known = git("rev-parse", "--verify", "--quiet", "refs/remotes/origin/develop", check=False)
+    return "develop" if known.returncode else "origin/develop"
+
+
 def base_names(mb, folder, *args):
     """The paths directly under folder at the merge base, from the repository root."""
     shown = git("ls-tree", "--full-tree", "--name-only", "-z", *args, mb, "--", f"{folder}/")
@@ -875,7 +880,7 @@ def main(argv=None):
     settings = "--settings" in args
     args = [arg for arg in args if arg != "--settings"]
     try:
-        found, own, lines, count = read(args[0] if args else DEFAULT_BASE, settings)
+        found, own, lines, count = read(args[0] if args else default_base(), settings)
     except Unreadable as error:
         print(error, file=sys.stderr)
         return 2

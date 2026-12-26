@@ -99,6 +99,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   specified behaviour; any other fix is a direct pull request. `epic-delivery` points to it.
 - Documentation (#844): `AGENTS.md`, `CONTRIBUTING.md` and `README.md` no longer say that CI runs
   `make validate`, as that workflow is switched off; the local run is the gate.
+- Scaffolded `Makefile` (#1094): `BASE` is `origin/develop` where it exists, else `develop`, so a local `develop`
+  that is behind no longer fails `make check-integrity` for changes others merged. `check-fit`, `test-changed` and
+  `mutate-changed` take the same `BASE`. An existing project copies the `BASE` line of `Makefile.tmpl`, and
+  `check_test_integrity.py` together with `check_fit.py`.
+- Upgrade guide: it warns that replacing the "Shared checks" parts of a `Makefile` drops local recipe changes, as
+  does step 4 of 5.4.0 below (#1091), and it pins `QUALITY_VERSION` to the newest release, not to `v5.0.0` (#1092).
 
 ## [5.4.0] - 2026-12-25
 
@@ -139,9 +145,11 @@ release, so after this one it lists files that differ. It is a report, not a gat
    links from outside need changing.
 3. **CI:** copy the step that sets up Node 22 into your workflow, before `make validate-spine`. OpenSpec
    2.4.2 needs Node 22.20 or later.
-4. **`Makefile`:** replace both parts headed "Shared checks", the settings and the targets, with those of
-   the template. Copy them together: the new `check-semgrep` target scans nothing but the tests without
-   the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
+4. **`Makefile`:** first compare your recipes with the template's: replacing them drops your local changes,
+   and a scan of the tests that you made report-only becomes a gate. Then replace both parts headed
+   "Shared checks", the settings and the targets, with those of the template, and put back the recipe
+   changes you decided on. Copy them together: the new `check-semgrep` target scans nothing but the
+   tests without the new settings. They also raise `QUALITY_VERSION` to `v5.4.0`, which brings the corrected shared
    rules. Then copy the `check-setup` and `mutate-changed` recipes.
 5. **Check scripts:** copy the ones `make check-setup` names, and `tests/changed.py` with
    `tests/mutate_changed.py`. Then expect new findings:

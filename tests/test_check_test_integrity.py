@@ -81,6 +81,21 @@ def test_no_merge_base_exits_2_naming_base(tmp_path):
     assert "develop" in err
 
 
+def test_default_base_is_origin_develop_when_the_local_one_is_behind(tmp_path):  # 1094
+    make_repo(tmp_path, {"tests/test_x.py": "def test_a():\n    assert 1\n"})
+    commit(tmp_path, "merged by others", remove=["tests/test_x.py"])
+    git(tmp_path, "update-ref", "refs/remotes/origin/develop", "HEAD")
+    commit(tmp_path, "docs", {"README.md": "y\n"})
+    assert run(tmp_path, "develop")[0] == 1
+    assert run(tmp_path) == (0, [], "")
+
+
+def test_default_base_is_the_local_develop_without_a_remote_one(tmp_path):  # 1094
+    make_repo(tmp_path, {"tests/test_x.py": "def test_a():\n    assert 1\n"})
+    commit(tmp_path, "drop", remove=["tests/test_x.py"])
+    assert run(tmp_path)[0] == 1
+
+
 def test_clean_tree_prints_nothing(tmp_path):
     make_repo(tmp_path)
     commit(
