@@ -31,6 +31,8 @@ ROOT_SLOTS = {
     "stakeholders.csv": "stakeholders",
     "screens.csv": "screens",
 }
+PRESENT = "present"
+ARGUMENTS = 5  # the script's name and its four arguments
 
 
 def one_row_per_id(rows: list[tuple]) -> list[dict]:
@@ -38,7 +40,7 @@ def one_row_per_id(rows: list[tuple]) -> list[dict]:
     chosen = {}
     for _, cells, _ in rows:
         key = cells["id"]
-        if key not in chosen or cells.get("status") == "present":
+        if key not in chosen or cells.get("status") == PRESENT:
             chosen[key] = cells
     return list(chosen.values())
 
@@ -68,7 +70,7 @@ def turtle(data: dict, schema: Path, base: str) -> str:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 5:
+    if len(argv) != ARGUMENTS:
         print(
             f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR SCHEMA BASE_IRI OUT_TTL", file=sys.stderr
         )
