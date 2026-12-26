@@ -89,7 +89,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   commits, so a merge of the base branch after the hand-over commit passes. The stop gate keeps its
   once-per-session marker in `~/.local/state/skillery-stage-gate/`, where no temp cleaner removes it.
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
-  260 still ended in `.md`. The link check no longer reports a good address in italics or right before a table
+  300 still ended in `.md`, 38 of them in the root Markdown files and `quality/README.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
 
 ## [5.4.0] - 2026-12-25
