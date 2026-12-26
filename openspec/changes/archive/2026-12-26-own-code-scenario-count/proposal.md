@@ -95,10 +95,30 @@ question in `evidence/bdd-question.md`: executable code scenarios in a new EPIC,
 
 ---
 
+## Reconciliation
+
+As delivered, 2026-12-26.
+
+| Part | Delivered | PR |
+|---|---|---|
+| EPIC and PLAN | shaped, gated, closing round answered | [#1073](https://github.com/meaningfy-ws/skillery/pull/1073) |
+| Stage 1, the only build stage | 63 feature files and 623 scenarios on base `8eaaa586`, each sorted once: `code` 126 (92 proved), `agent` 308, `manual` 189; the table tallied from the list; second reading 28 of 28; the BDD question with recommendation B | [#1080](https://github.com/meaningfy-ws/skillery/pull/1080) |
+| Close | acceptance report and acceptance; the BDD question answered B by recommendation | [#1081](https://github.com/meaningfy-ws/skillery/pull/1081) |
+
+Against the success measure: 623 of 623 scenarios have a class; the sum of the table equals the count
+in the files; the second reading agrees on 28 of 28; 0 files changed under `tests/`. The count is 623
+in 63 files, not the 607 in 61 of planning, because `develop` was merged in before delivery
+(`evidence/decisions-log.md`, base).
+
+Shaped and not delivered: the owner's own answer to the BDD question (Demo, DEC-2). It was answered B
+by recommendation under the standing acceptance, and the owner can overturn it
+(`evidence/acceptance.md`). No EPIC for executable scenarios follows, since the answer is B.
+
 ## What Changes
 
-- `openspec/changes/own-code-scenario-count/evidence/`: the list of scenarios, the sorting table and
-  the question to the owner.
+- `openspec/changes/own-code-scenario-count/evidence/`: the list of scenarios (`scenarios.tsv`), the
+  second reading (`second-reading.tsv`), the sorting table (`feature-sorting.md`), the question to
+  the owner (`bdd-question.md`), and the records of delivery and the close.
 
 ## Capabilities
 
@@ -113,5 +133,5 @@ None. No requirement changes; no spec delta.
 ## Impact
 
 - No code, test, feature file or document outside this change is affected.
-- A feature file added on `develop` after the base commit is not in the table; the table names its
-  commit (RISK-2 of `design.md`).
+- A feature file added on `develop` after the base commit `8eaaa586` is not in the table; the table
+  names its commit (RISK-2 of `design.md`).
