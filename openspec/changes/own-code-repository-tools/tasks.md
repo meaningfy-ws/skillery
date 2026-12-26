@@ -90,47 +90,47 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 "As 3.2" in a Done-when line includes the decision line in the commit message.
 
-- [ ] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
+- [x] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
   Files: `tests/test_scenarios_present.py`, `tests/test_triggers_present.py`, `tests/test_uploads_present.py`
   Steps: as 2.1; a line that needs a paid model or the network gets no test and is reported as left unchanged.
   Reuses: the fakes of the existing scenario, trigger and Langfuse tests.
   Keep: no product file; no model or network call. Done when: as 2.1.
-- [ ] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
+- [x] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
   Files: `tools/scenarios/home.py`, `tools/scenarios/layout.py`
   Steps: apply D-5; an exception class with an `N818` finding is renamed where it is, with its old name as an alias.
   Reuses: no new helper.
   Keep: each exception class in its module, with its base class and messages. Done when: `QA` is clean, its decision line is in the commit message, and the tests pass.
-- [ ] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
+- [x] 3.3 Clean `approvals.py` and `compare.py` · D-5 · DEC-1 · DEC-4
   Files: `tools/scenarios/approvals.py`, `tools/scenarios/compare.py`
   Steps: apply D-5.
   Reuses: `Policy` for `compare`'s grouped arguments.
   Keep: no caller outside the module changes its call. Done when: as 3.2.
-- [ ] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
+- [x] 3.4 Clean `run.py`, `session.py` and `commands.py` · D-5 · D-6 · DEC-4
   Files: `tools/scenarios/run.py`, `tools/scenarios/session.py`, `tools/scenarios/commands.py`
   Steps: apply D-5; the default of `Deps.env` becomes `environment`.
   Reuses: `Deps`; `tools/config_resolver.py`.
   Keep: as 3.3. Done when: as 3.2.
-- [ ] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
+- [x] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
   Files: `tools/scenarios/record.py`, `tools/scenarios/measure.py`, `tools/scenarios/baseline.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the written record lines. Done when: as 3.2.
-- [ ] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
+- [x] 3.6 Clean `upload.py`, `affected.py` and `scenario_run.py` · D-5 · DEC-4
   Files: `tools/scenarios/upload.py`, `tools/scenarios/affected.py`, `tools/scenario_run.py`
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the request bodies and the command line. Done when: as 3.2.
-- [ ] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
+- [x] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
   Files: `tools/trigger_run.py`, `tools/trigger_upload.py`, `tools/langfuse_route.py`
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
   Keep: the `KeyError` on a missing variable; the request bodies. Done when: as 3.2.
-- [ ] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
+- [x] 3.8 Clean `outcome_upload.py` · D-5 · D-6 · DEC-1 · DEC-4
   Files: `tools/outcome_upload.py`
   Steps: apply D-5, with its `N818` row for `Refused`; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
   Reuses: `tools/config_resolver.py`.
   Keep: `outcome_upload.Refused` importable and defined in this file; `langfuse_route.PostRefused` still extends `SystemExit` (3.7). Done when: as 3.2.
-- [ ] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
+- [x] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-3.md` (and `LISTS`, beside)
   Steps: as 1.7.
   Reuses: as 1.7.

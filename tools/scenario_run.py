@@ -17,12 +17,15 @@ the scenarios whose covered content differs from the baseline; exit 0) and `uplo
 
 import argparse
 import sys
+from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
-from tools.scenarios import commands, upload  # noqa: E402
-from tools.scenarios.run import DEFAULT_LOGIN, Deps, run_command  # noqa: E402
+from tools.scenarios import commands, upload
+from tools.scenarios.run import DEFAULT_LOGIN, Deps, run_command
+
+RUN, COMPARE, ACCEPT, UPLOAD, AFFECTED = "run", "compare", "accept", "upload", "affected"
 
 
 def build_parser() -> argparse.ArgumentParser:
@@ -52,8 +55,8 @@ def build_parser() -> argparse.ArgumentParser:
             "--scenario",
             required=True,
             type=Path,
-            action="append" if name == "accept" else "store",
-            help="the scenario folder" + ("; exactly one per call" if name == "accept" else ""),
+            action="append" if name == ACCEPT else "store",
+            help="the scenario folder" + ("; exactly one per call" if name == ACCEPT else ""),
         )
         step.add_argument(
             "--accept",
@@ -76,18 +79,18 @@ def build_parser() -> argparse.ArgumentParser:
     return parser
 
 
-def main(argv=None, deps: Deps | None = None) -> int:
+def main(argv: Sequence[str] | None = None, deps: Deps | None = None) -> int:
     args = build_parser().parse_args(argv)
     deps = deps or Deps(login=getattr(args, "login", DEFAULT_LOGIN))
-    if args.command == "run" and getattr(args, "keep", None) is not None:
+    if args.command == RUN and getattr(args, "keep", None) is not None:
         deps.keep = args.keep
-    if args.command == "compare":
+    if args.command == COMPARE:
         return commands.compare_command(args.change, args.scenario, args.accept, deps)
-    if args.command == "accept":
+    if args.command == ACCEPT:
         return commands.accept_command(args.change, args.scenario, args.accept, deps)
-    if args.command == "upload":
+    if args.command == UPLOAD:
         return upload.upload_command(args.change, args.scenario, deps)
-    if args.command == "affected":
+    if args.command == AFFECTED:
         return commands.affected_command(args.root, deps)
     return run_command(args.change, args.approval, args.scenario, args.runs, deps)
 

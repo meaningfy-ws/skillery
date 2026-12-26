@@ -11,7 +11,8 @@ record, so nothing else (a token, a stray field) reaches Langfuse. Refuses witho
 import hashlib
 import json
 import time
-from typing import Callable, Optional
+from collections.abc import Callable, Mapping, Sequence
+from pathlib import Path
 
 from tools.langfuse_route import PostRefused, attr, post
 from tools.scenarios import approvals, layout, record
@@ -20,6 +21,9 @@ from tools.scenarios.run import Deps
 
 KEYS = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
 DATASET = "scenarios"
+INVALID = "invalid"  # the status of a record whose run cannot be trusted
+SCORE = "score"
+_Post = Callable[[str, Mapping[str, object]], tuple[int, str]]
 METADATA = (
     "run_id",
     "approval",
@@ -37,13 +41,13 @@ METADATA = (
 )
 
 
-def trace_id(rec: dict, index: int) -> str:
+def trace_id(rec: record.Line, index: int) -> str:
     """32 hex characters from the run's scenario, start, position and `run_id`."""
     seed = f"{rec['scenario']}|{rec.get('started')}|{index}|{rec['run_id']}"
     return hashlib.sha256(seed.encode()).hexdigest()[:32]
 
 
-def tags(scenario, rec: dict) -> list:
+def tags(scenario: layout.Scenario, rec: record.Line) -> list[str]:
     return (
         [f"skill:{name}" for name in scenario.covers]
         + [f"bundle:{name}" for name in scenario.bundles]
@@ -52,7 +56,9 @@ def tags(scenario, rec: dict) -> list:
     )
 
 
-def span(scenario, rec: dict, index: int, dataset_id: str, start: int) -> dict:
+def span(
+    scenario: layout.Scenario, rec: record.Line, index: int, dataset_id: str, start: int
+) -> dict[str, object]:
     tid, experiment = trace_id(rec, index), f"{scenario.id} {rec['bundle_version']}"
     output = {"status": rec["status"], "score": rec.get("score"), "cost_usd": rec.get("cost_usd")}
     expected = {"scenario": scenario.id}
@@ -73,9 +79,9 @@ def span(scenario, rec: dict, index: int, dataset_id: str, start: int) -> dict:
         attr("langfuse.observation.output", output),
     ]
     attributes += [
-        attr(f"langfuse.trace.metadata.{key}", rec[key])
+        attr(f"langfuse.trace.metadata.{key}", value)
         for key in METADATA
-        if rec.get(key) is not None
+        if (value := rec.get(key)) is not None
     ]
     return {
         "traceId": tid,
@@ -88,26 +94,26 @@ def span(scenario, rec: dict, index: int, dataset_id: str, start: int) -> dict:
     }
 
 
-def refusal(env, records) -> Optional[str]:
+def refusal(env: Mapping[str, str], records: Sequence[record.Line]) -> str | None:
     missing = [key for key in KEYS if not env.get(key)]
     if missing:
         return f"REFUSED missing Langfuse setting {missing[0]}"
     if not records:
         return "REFUSED no final record to upload"
-    if any(r.get("status") == "invalid" for r in records):
+    if any(r.get("status") == INVALID for r in records):
         return (
             "REFUSED an invalid record blocks upload (the login may have leaked into a transcript)"
         )
     return None
 
 
-def upload(scenario, records, post_fn: Callable) -> int:
+def upload(scenario: layout.Scenario, records: Sequence[record.Line], post_fn: _Post) -> int:
     """Post the dataset, one trace per record and its scores; returns the number of traces."""
     _, body = post_fn(
         "/api/public/datasets",
         {"name": DATASET, "description": "Skill scenario runs (tools/scenario_run.py)."},
     )
-    dataset_id = json.loads(body)["id"]
+    dataset_id: str = json.loads(body)["id"]
     post_fn(
         "/api/public/dataset-items",
         {
@@ -132,8 +138,8 @@ def upload(scenario, records, post_fn: Callable) -> int:
                 ]
             },
         )
-        for name in ("score", "cost_usd"):
-            value = rec.get("score") if name == "score" else rec.get("cost_usd")
+        for name in (SCORE, "cost_usd"):
+            value = rec.get("score") if name == SCORE else rec.get("cost_usd")
             if value is not None:  # a fixed score id: a re-upload overwrites, never duplicates
                 post_fn(
                     "/api/public/scores",
@@ -150,7 +156,7 @@ def upload(scenario, records, post_fn: Callable) -> int:
 
 
 def upload_command(
-    change: str, scenario_dir, deps: Deps, post_fn: Optional[Callable] = None
+    change: str, scenario_dir: str | Path, deps: Deps, post_fn: _Post | None = None
 ) -> int:
     post_fn = post_fn or post  # looked up at call time, so a test can replace the module's `post`
     try:

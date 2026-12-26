@@ -8,13 +8,15 @@ environment) and returns the decision or raises `Refused`. Any row it cannot rea
 
 import datetime as dt
 import re
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Mapping, Optional, Sequence
 
 from tools.scenarios.refusal import Refused
 
 COLUMNS = ("Date", "Id", "Scope", "Models", "Runs", "Cap USD", "Ceiling USD")
+CI_VARIABLE = "CI"
+WILDCARD = "*"
 _CHANGE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 
 
@@ -22,8 +24,8 @@ _CHANGE_ID = re.compile(r"[A-Za-z0-9][A-Za-z0-9_-]*\Z")
 class Row:
     date: dt.date
     id: str
-    scope: tuple
-    models: tuple
+    scope: tuple[str, ...]
+    models: tuple[str, ...]
     runs: int
     cap: float
     ceiling: float
@@ -50,7 +52,7 @@ def evidence_path(change: str, root: Path) -> Path:
     return _change_dir(change, root) / "evidence" / "scenario-runs.jsonl"
 
 
-def _cells(line: str) -> list:
+def _cells(line: str) -> list[str]:
     return [c.strip() for c in line.strip().strip("|").split("|")]
 
 
@@ -61,14 +63,14 @@ def _money(text: str) -> float:
     return value
 
 
-def _list(text: str) -> tuple:
+def _list(text: str) -> tuple[str, ...]:
     items = tuple(i.strip() for i in text.split(",") if i.strip())
     if not items:
         raise ValueError(text)
     return items
 
 
-def parse_rows(text: str) -> list:
+def parse_rows(text: str) -> list[Row]:
     """Rows of the approvals table; the header and separator lines are skipped, a bad row refuses."""
     rows = []
     for line in text.splitlines():
@@ -106,7 +108,7 @@ def decide(
     scenario: str,
     models: Sequence[str],
     runs: int,
-    baseline_cost: Optional[float],
+    baseline_cost: float | None,
     spent: float,
     runs_used: int,
     today: dt.date,
@@ -114,7 +116,7 @@ def decide(
 ) -> Decision:
     """Allow the request or raise `Refused`. Estimate = runs x (baseline median cost, else Cap)."""
     need = f"approval {approval_id} for {scenario} with {', '.join(models)}"
-    if "CI" in env:
+    if CI_VARIABLE in env:
         raise Refused("REFUSED CI is set: scenarios run locally, never in CI")
     matches = [r for r in parse_rows(text) if r.id == approval_id]
     unpriced = (
@@ -136,11 +138,11 @@ def decide(
         raise Refused(
             f"REFUSED {approval_id} is dated {row.date}, in the future; estimate {est:.2f} USD"
         )
-    if "*" in row.scope or scenario not in row.scope:
+    if WILDCARD in row.scope or scenario not in row.scope:
         raise Refused(
             f"REFUSED {approval_id} scope does not list {scenario}; estimate {est:.2f} USD"
         )
-    if "*" in row.models or not set(models) <= set(row.models):
+    if WILDCARD in row.models or not set(models) <= set(row.models):
         raise Refused(
             f"REFUSED {approval_id} models do not list {', '.join(models)}; estimate {est:.2f} USD"
         )
@@ -156,6 +158,6 @@ def decide(
     return Decision(row, est, min(row.ceiling - spent, row.cap))
 
 
-def _estimate(row: Optional[Row], runs: int, baseline_cost: Optional[float]) -> float:
+def _estimate(row: Row | None, runs: int, baseline_cost: float | None) -> float:
     unit = baseline_cost if baseline_cost is not None else (row.cap if row else 0.0)
     return runs * unit

@@ -9,30 +9,58 @@ skips). A query fires when a Skill call names the set's skill (`<skill>` or `<bu
 """
 
 import json
-import os
 import subprocess
 import sys
 from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
+from typing import TypedDict
+
+from tools.config_resolver import optional, require
 
 REPO = Path(__file__).resolve().parents[1]
+ASSISTANT = "assistant"  # the type of a transcript event that holds the model's blocks
+TOOL_USE = "tool_use"  # the type of a block that calls a tool
+SKILL_TOOL = "Skill"  # the tool whose call loads a skill
+RESULT = "result"  # the type of the transcript's last event
 
 
-def parse(stream: str, skill: str) -> dict:
+class _Item(TypedDict):
+    """One query of a trigger set."""
+
+    query: str
+    should_trigger: bool
+
+
+class Parsed(TypedDict):
+    """What `parse` reads of one transcript."""
+
+    skills: list[str]
+    first_tool: str | None
+    fired: bool
+    cost: float | None
+    turns: int | None
+    error: bool
+
+
+def parse(stream: str, skill: str) -> Parsed:
     """Read a `--output-format stream-json` transcript: Skill calls, first tool, cost, turns, fired."""
-    skills, first, cost, turns, error = [], None, None, None, True
+    skills: list[str] = []
+    first: str | None = None
+    cost: float | None = None
+    turns: int | None = None
+    error = True
     for line in stream.splitlines():
         try:
             event = json.loads(line)
         except json.JSONDecodeError:
             continue
-        if event.get("type") == "assistant":
+        if event.get("type") == ASSISTANT:
             for block in event["message"].get("content", []):
-                if block.get("type") == "tool_use":
+                if block.get("type") == TOOL_USE:
                     first = first or block["name"]
-                    if block["name"] == "Skill":
+                    if block["name"] == SKILL_TOOL:
                         skills.append(block["input"].get("skill", ""))
-        elif event.get("type") == "result":
+        elif event.get("type") == RESULT:
             cost, turns = event.get("total_cost_usd"), event.get("num_turns")
             error = bool(event.get("is_error"))
     fired = any(name == skill or name.endswith(":" + skill) for name in skills)
@@ -47,12 +75,12 @@ def parse(stream: str, skill: str) -> dict:
     }
 
 
-def scratch_env(home: str) -> dict:
+def scratch_env(home: str) -> dict[str, str]:
     """The environment of a `claude -p` run under the isolated configuration `home`."""
     return {
-        "PATH": os.environ["PATH"],
+        "PATH": require("PATH"),
         "TERM": "dumb",
-        "USER": os.environ.get("USER", ""),
+        "USER": optional("USER") or "",
         "HOME": home,
         "CLAUDE_CONFIG_DIR": f"{home}/.claude",
         "XDG_CONFIG_HOME": f"{home}/xdg",
@@ -62,7 +90,7 @@ def scratch_env(home: str) -> dict:
     }
 
 
-def run_one(home: str, max_turns: int, skill: str, query: str) -> dict:
+def run_one(home: str, max_turns: int, skill: str, query: str) -> Parsed:
     env = scratch_env(home)
     try:
         proc = subprocess.run(
@@ -95,14 +123,16 @@ def run_one(home: str, max_turns: int, skill: str, query: str) -> dict:
 
 def main(argv: list[str]) -> None:
     home, side, out, runs, max_turns, workers = argv[:6]
-    jobs = []
+    jobs: list[tuple[str, int, _Item, int]] = []
     for arg in argv[6:]:
         skill, _, n = arg.partition(":")
-        items = json.loads((REPO / "tests/evals/triggers" / f"{skill}.json").read_text())
+        items: list[_Item] = json.loads(
+            (REPO / "tests/evals/triggers" / f"{skill}.json").read_text()
+        )
         for i, item in enumerate(items[: int(n)] if n else items):
             jobs += [(skill, i, item, r) for r in range(int(runs))]
 
-    def job(j):
+    def job(j: tuple[str, int, _Item, int]) -> dict[str, object]:
         skill, i, item, r = j
         res = run_one(home, int(max_turns), skill, item["query"])
         return {
