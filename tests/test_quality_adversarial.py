@@ -3,6 +3,7 @@
 A failing test here is a finding about the code under test; none is fixed in this file.
 """
 
+import contextlib
 import http.client
 import importlib.util
 import io
@@ -13,8 +14,8 @@ import urllib.error
 from pathlib import Path
 
 import pytest
-
 import test_quality as tq
+
 from tools.bundle_gen import gen
 from tools.repo_lint import lint
 
@@ -278,10 +279,8 @@ def test_fetch_refetches_an_empty_leftover_folder(work):
 
 def test_fetch_id_with_parent_segment_cannot_write_outside_external(work):
     data = good_archive()
-    try:
+    with contextlib.suppress(Exception):
         ext.fetch([manifest_entry(id="../escaped")], lambda url: data)
-    except Exception:
-        pass
     assert not (work / ".quality/escaped").exists()
 
 

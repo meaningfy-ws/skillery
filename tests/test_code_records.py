@@ -28,6 +28,31 @@ def read(root: Path, table: str) -> list[dict]:
         return list(csv.DictReader(handle))
 
 
+def _held(root: Path, row: dict, paths: list[str], lines: list[str]) -> list[Path]:
+    held = []
+    for path in paths:
+        parts = Path(path).parts
+        if len(parts) < 2 or parts[0] not in PATH_ROOTS:
+            lines.append(f"{row['id']}: package: {path} is not inside tools/, skills/ or mods/")
+        elif not (root / path).exists():
+            lines.append(f"{row['id']}: package: {path} does not exist")
+        else:
+            held.append(Path(path))
+    return held
+
+
+def _unheld(root: Path, holders: list, lines: list[str]) -> None:
+    for code_root in CODE_ROOTS:
+        for found in (root / code_root).rglob("*.py"):
+            file = found.relative_to(root)
+            above = (file, *file.parents)
+            ids = [row_id for row_id, held in holders if any(path in above for path in held)]
+            if not ids:
+                lines.append(f"{file.as_posix()}: no component row names it")
+            elif len(ids) > 1:
+                lines.append(f"{file.as_posix()}: named by {' and '.join(ids)}")
+
+
 def problems(root: Path) -> list[str]:
     """One line per fault of design.md D-1, sorted; an empty list when the rows cover the code."""
     lines = []
@@ -41,25 +66,8 @@ def problems(root: Path) -> list[str]:
             continue
         if not nodes:
             lines.append(f"{row['id']}: runs_on: names no node")
-        held = []
-        for path in paths:
-            parts = Path(path).parts
-            if len(parts) < 2 or parts[0] not in PATH_ROOTS:
-                lines.append(f"{row['id']}: package: {path} is not inside tools/, skills/ or mods/")
-            elif not (root / path).exists():
-                lines.append(f"{row['id']}: package: {path} does not exist")
-            else:
-                held.append(Path(path))
-        holders.append((row["id"], held))
-    for code_root in CODE_ROOTS:
-        for found in (root / code_root).rglob("*.py"):
-            file = found.relative_to(root)
-            above = (file, *file.parents)
-            ids = [row_id for row_id, held in holders if any(path in above for path in held)]
-            if not ids:
-                lines.append(f"{file.as_posix()}: no component row names it")
-            elif len(ids) > 1:
-                lines.append(f"{file.as_posix()}: named by {' and '.join(ids)}")
+        holders.append((row["id"], _held(root, row, paths, lines)))
+    _unheld(root, holders, lines)
     for node in read(root, "nodes.csv"):
         if node["id"] not in named:
             lines.append(f"{node['id']}: no component runs on it")

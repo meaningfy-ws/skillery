@@ -16,10 +16,10 @@ from tests.test_docs_site import (
     git,
     object_id,
     publish_cli,
-    published,
+    published_fixture,  # noqa: F401  (published is a fixture)
     show,
     write,
-)  # noqa: F401  (published is a fixture)
+)
 from tools.docs_site import publish
 
 HOSTILE = [

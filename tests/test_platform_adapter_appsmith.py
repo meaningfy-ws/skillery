@@ -90,6 +90,10 @@ class FakeAppsmith:
         if path == "/api/v1/users/me":
             return self.data({})
         assert self.signed_in, f"{method} {path} before signing in"
+        return self._signed_in(request, parsed, query)
+
+    def _signed_in(self, request, parsed, query):
+        method, path = request.get_method(), parsed.path
         if path == "/info":
             return Answer(json.dumps({"version": "v2.8.3"}).encode())
         if path == "/api/v1/workspaces/home":
@@ -109,6 +113,10 @@ class FakeAppsmith:
         if path == "/api/v1/datasources":
             return self.data(self.datasources)
         self.writes.append((method, path + (f"?{parsed.query}" if parsed.query else "")))
+        return self._write(request, parsed, query)
+
+    def _write(self, request, parsed, query):
+        method, path = request.get_method(), parsed.path
         if path.startswith("/api/v1/applications/import/"):
             workspace = path.rsplit("/", 1)[1]
             body = request.data

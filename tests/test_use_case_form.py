@@ -11,7 +11,7 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "skills/project-setup/assets/templates/quality")
 )
 
-from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems  # noqa: E402
+from project_specs import SCENARIO, first_word, requirements, row_problems, scenario_problems
 
 TABLE = "architecture/modules/architecture/examples/use-cases.csv"
 
@@ -34,7 +34,7 @@ def form_violations(text: str) -> list[str]:
             for uc in ids
             if uc.startswith("UC-B") and uc.removeprefix("UC-B").split(".")[0] != whites[0]
         ]
-    for uc, (_, body, _) in zip(ids, blocks):
+    for uc, (_, body, _) in zip(ids, blocks, strict=False):
         prose = "\n".join(body).strip()
         if "SHALL" not in prose.split("\n")[0]:
             violations.append(f"{uc}: no SHALL in the first line")

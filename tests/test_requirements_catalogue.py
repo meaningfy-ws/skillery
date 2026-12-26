@@ -36,6 +36,26 @@ TYPE_NAMES = {"Methodology", "Practice", "Policy", "Template"}
 MAX_STATEMENT = 160
 
 
+def _field_errors(entry, rid, errors):
+    for field in FIELDS:
+        if entry.get(field) in (None, "", []):
+            errors.append(f"{rid}: missing {field}")
+    if entry.get("family") not in list(FAMILIES):  # a list, so an unhashable value is reported
+        errors.append(f"{rid}: family outside the set")
+    statement = entry.get("statement") or ""
+    if "\n" in statement.strip() or len(statement) > MAX_STATEMENT:
+        errors.append(f"{rid}: statement must be one line of at most {MAX_STATEMENT}")
+    if entry.get("level") not in list(LEVELS):
+        errors.append(f"{rid}: level outside the set")
+    enforcement = entry.get("enforcement")
+    if not isinstance(enforcement, list) or not set(enforcement) <= ENFORCEMENT:
+        errors.append(f"{rid}: enforcement outside the set")
+    if entry.get("source") not in list(SOURCES):
+        errors.append(f"{rid}: source outside the set")
+    if entry.get("source") in list(NOTE_SOURCES) and not str(entry.get("note") or "").strip():
+        errors.append(f"{rid}: note required for source {entry.get('source')}")
+
+
 def validate(data):
     """Return the list of structural errors of a loaded catalogue."""
     errors = []
@@ -55,23 +75,7 @@ def validate(data):
         if rid in seen:
             errors.append(f"{rid}: duplicate id")
         seen.add(rid)
-        for field in FIELDS:
-            if entry.get(field) in (None, "", []):
-                errors.append(f"{rid}: missing {field}")
-        if entry.get("family") not in list(FAMILIES):  # a list, so an unhashable value is reported
-            errors.append(f"{rid}: family outside the set")
-        statement = entry.get("statement") or ""
-        if "\n" in statement.strip() or len(statement) > MAX_STATEMENT:
-            errors.append(f"{rid}: statement must be one line of at most {MAX_STATEMENT}")
-        if entry.get("level") not in list(LEVELS):
-            errors.append(f"{rid}: level outside the set")
-        enforcement = entry.get("enforcement")
-        if not isinstance(enforcement, list) or not set(enforcement) <= ENFORCEMENT:
-            errors.append(f"{rid}: enforcement outside the set")
-        if entry.get("source") not in list(SOURCES):
-            errors.append(f"{rid}: source outside the set")
-        if entry.get("source") in list(NOTE_SOURCES) and not str(entry.get("note") or "").strip():
-            errors.append(f"{rid}: note required for source {entry.get('source')}")
+        _field_errors(entry, rid, errors)
     return errors
 
 

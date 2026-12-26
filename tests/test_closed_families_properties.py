@@ -10,9 +10,10 @@ import pytest
 
 pytest.importorskip("hypothesis")
 
-from hypothesis import example, given, settings, strategies as st  # noqa: E402
+from hypothesis import example, given, settings
+from hypothesis import strategies as st
 
-from tests.test_test_strategy import HEADER, closed_family_errors  # noqa: E402
+from tests.test_test_strategy import HEADER, closed_family_errors
 
 NAME = "fam.md"
 QUESTIONS = ["VAL", "VER", "ADQ", "ROB", "CLR", "RSK"]

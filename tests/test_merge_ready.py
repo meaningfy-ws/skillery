@@ -6,7 +6,6 @@ checks the exit code and whether the stub recorded a merge.
 """
 
 import json
-import os
 import pathlib
 import re
 import shutil
@@ -14,7 +13,6 @@ import subprocess
 import sys
 
 import pytest
-
 import stubs
 
 ROOT = pathlib.Path(__file__).resolve().parent.parent

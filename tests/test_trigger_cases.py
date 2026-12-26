@@ -25,7 +25,7 @@ def test_one_case_per_query_with_should_and_near_miss_bounds(tmp_path):
 
     cases = sorted((tmp_path / "p" / "evals").iterdir())
     assert n == len(queries) == len(cases)
-    for case, q in zip(cases, queries):
+    for case, q in zip(cases, queries, strict=False):
         grader = _front((case / "graders" / "fired.md").read_text())
         assert grader["type"] == "tool_used"
         assert grader["tool"] == "Skill"

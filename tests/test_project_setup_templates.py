@@ -15,10 +15,10 @@ import stat
 import subprocess
 import sys
 import time
-import tomllib
 from pathlib import Path
 
 import pytest
+import tomllib
 import yaml
 
 from tests.config_resolver import environment
@@ -105,7 +105,7 @@ def test_agents_template_has_the_gate_shape_table():
     rows = [ln.strip() for ln in block.splitlines() if ln.strip().startswith("|")]
     body = [r for r in rows if not set(r) <= set("|-: ")][1:]  # drop the header row
     assert len(body) == 5, rows
-    for name, row in zip(GATE_ROWS, body):
+    for name, row in zip(GATE_ROWS, body, strict=False):
         assert name in row, (name, row)
     assert "`no-poll-loops`" in block
     assert "`quiet-tools`" in block

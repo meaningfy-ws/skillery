@@ -46,10 +46,11 @@ def rows(text: str) -> list[list[str]]:
     is_row = [line.lstrip().startswith("|") for line in lines]
     cells_of = [
         [cell.strip() for cell in line.strip().strip("|").split("|")] if row else []
-        for line, row in zip(lines, is_row)
+        for line, row in zip(lines, is_row, strict=False)
     ]
     is_separator = [
-        row and all(SEPARATOR_CELL.match(c) for c in cells) for row, cells in zip(is_row, cells_of)
+        row and all(SEPARATOR_CELL.match(c) for c in cells)
+        for row, cells in zip(is_row, cells_of, strict=False)
     ]
     return [
         cells_of[i]

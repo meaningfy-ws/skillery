@@ -571,7 +571,7 @@ def test_lift_is_per_path(paths, lines):
     module = load()
     texts = [f"{ident} {path}" for ident, path in lines]
     found = [(path, 1, "w") for path in paths]
-    for (path, _line, _what), lifted in zip(found, module.lift(found, texts)):
+    for (path, _line, _what), lifted in zip(found, module.lift(found, texts), strict=False):
         expected = next((ident for ident, p in lines if ident != "none" and p == path), None)
         assert lifted == expected
 

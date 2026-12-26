@@ -277,7 +277,7 @@ def test_navigator_and_lint_give_the_same_verdict_on_every_case(tmp_path):
     navigator = json.loads(run.stdout)
     disagree = [
         (label, f"navigator={nav}", f"lint={_verdict(tmp_path, crit)}")
-        for (label, crit), nav in zip(cases, navigator)
+        for (label, crit), nav in zip(cases, navigator, strict=False)
         if (label, crit) not in D18_REJECTED and nav != _verdict(tmp_path, crit)
     ]
     assert disagree == []

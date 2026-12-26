@@ -2,12 +2,15 @@
 
 No model runs and no file but the policy: records and baselines are dicts built here."""
 
+import itertools
+from dataclasses import dataclass, field
+
 import pytest
 
-from tools.scenarios import compare as C
+from tools.scenarios import compare
 from tools.scenarios.refusal import Refused
 
-POLICY = C.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
+POLICY = compare.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
 LIMITS = {
     "roles": {"lead": "claude-opus-5-5"},
     "max_sessions": 1,
@@ -26,33 +29,35 @@ BASELINE = {
 }
 
 
-def rec(
-    score=1.0,
-    cost=0.80,
-    *,
-    h="H1",
-    status="ok",
-    models=MODELS,
-    cli=CLI,
-    sessions=1,
-    workers=0,
-    review_runs=0,
-    n=[0],
-):
-    n[0] += 1
+@dataclass(frozen=True)
+class _RunFields:
+    h: str = "H1"
+    status: str = "ok"
+    models: object = field(default_factory=lambda: MODELS)
+    cli: object = CLI
+    sessions: int = 1
+    workers: int = 0
+    review_runs: int = 0
+
+
+_RUN_NUMBERS = itertools.count(1)
+
+
+def rec(score=1.0, cost=0.80, **fields):
+    given = _RunFields(**fields)
     return {
         "kind": "final",
-        "run_id": f"r{n[0]}",
+        "run_id": f"r{next(_RUN_NUMBERS)}",
         "scenario": "shape-lint-size",
-        "covers_hash": h,
-        "status": status,
+        "covers_hash": given.h,
+        "status": given.status,
         "score": score,
         "cost_usd": cost,
-        "models": models,
-        "cli": cli,
-        "sessions": sessions,
-        "workers": workers,
-        "review_runs": review_runs,
+        "models": given.models,
+        "cli": given.cli,
+        "sessions": given.sessions,
+        "workers": given.workers,
+        "review_runs": given.review_runs,
     }
 
 
@@ -60,9 +65,25 @@ def three(**kw):
     return [rec(**kw) for _ in range(3)]
 
 
-def verdict(records, baseline=BASELINE, *, accept=None, texts=(), limits=LIMITS, h="H1"):
-    return C.compare(
-        "shape-lint-size", records, baseline, POLICY, h, limits, accept=accept, texts=texts
+@dataclass(frozen=True)
+class _VerdictOptions:
+    accept: object = None
+    texts: tuple = ()
+    limits: object = field(default_factory=lambda: LIMITS)
+    h: str = "H1"
+
+
+def verdict(records, baseline=BASELINE, **options):
+    given = _VerdictOptions(**options)
+    return compare.compare(
+        "shape-lint-size",
+        records,
+        baseline,
+        POLICY,
+        given.h,
+        given.limits,
+        accept=given.accept,
+        texts=given.texts,
     )
 
 
@@ -189,11 +210,11 @@ def test_score_uses_the_median_and_the_policy_tolerance():
     v = verdict([rec(score=0.5), rec(score=0.5), rec(score=1.0)])
     assert v.code == "FAIL score"
     assert "1.00→0.50" in v.line
-    tolerant = C.Policy(margin=0.15, runs=3, score_tolerance=0.1, max_reruns=2)
-    ok = C.compare("shape-lint-size", three(score=0.95), BASELINE, tolerant, "H1", LIMITS)
+    tolerant = compare.Policy(margin=0.15, runs=3, score_tolerance=0.1, max_reruns=2)
+    ok = compare.compare("shape-lint-size", three(score=0.95), BASELINE, tolerant, "H1", LIMITS)
     assert ok.code == "PASS"
     assert (
-        C.compare("shape-lint-size", three(score=0.85), BASELINE, tolerant, "H1", LIMITS).code
+        compare.compare("shape-lint-size", three(score=0.85), BASELINE, tolerant, "H1", LIMITS).code
         == "FAIL score"
     )
 
@@ -253,10 +274,10 @@ def test_the_verdict_carries_the_records_it_scored_for_accept():
 
 
 def test_parse_accept_needs_change_and_dec():
-    assert C.parse_accept("skill-types:DEC-4") == ("skill-types", "DEC-4")
+    assert compare.parse_accept("skill-types:DEC-4") == ("skill-types", "DEC-4")
     for bad in ("DEC-4", "skill-types:4", "../x:DEC-4", "a:b:DEC-4", "", "chg:DEC-٤"):
         with pytest.raises(Refused):
-            C.parse_accept(bad)
+            compare.parse_accept(bad)
 
 
 def test_decision_texts_read_the_change_and_its_archived_copy(tmp_path):
@@ -267,17 +288,17 @@ def test_decision_texts_read_the_change_and_its_archived_copy(tmp_path):
     (base / "archive" / "2026-01-01-chg" / "design.md").write_text("archived design")
     (base / "archive" / "2026-01-01-other").mkdir()
     (base / "archive" / "2026-01-01-other" / "design.md").write_text("not mine")
-    assert sorted(C.decision_texts(tmp_path, "chg")) == ["archived design", "live proposal"]
+    assert sorted(compare.decision_texts(tmp_path, "chg")) == ["archived design", "live proposal"]
 
 
 def test_decision_texts_of_an_unknown_change_is_empty(tmp_path):
-    assert C.decision_texts(tmp_path, "ghost") == []
+    assert compare.decision_texts(tmp_path, "ghost") == []
 
 
 def test_load_policy_reads_the_four_keys(tmp_path):
     path = tmp_path / "policy.yaml"
     path.write_text("margin: 0.15\nruns: 3\nscore_tolerance: 0\nmax_reruns: 2\n")
-    assert C.load_policy(path) == POLICY
+    assert compare.load_policy(path) == POLICY
     path.write_text("margin: 0.15\nruns: 3\n")
     with pytest.raises(Refused):
-        C.load_policy(path)
+        compare.load_policy(path)

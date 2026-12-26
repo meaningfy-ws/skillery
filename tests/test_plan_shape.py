@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass
 from pathlib import Path
 
 import pytest
@@ -20,22 +21,22 @@ def _repo(tmp_path: Path) -> Path:
     return tmp_path
 
 
-def _change(
-    repo: Path,
-    cid: str,
-    appetite: str | None = "SMALL",
-    *,
-    proposal: bool = True,
-    design: int | str = 0,
-    tasks: int | str = 0,
-    pad: int = 0,
-) -> Path:
+@dataclass(frozen=True)
+class _Files:
+    proposal: bool = True
+    design: int | str = 0
+    tasks: int | str = 0
+    pad: int = 0
+
+
+def _change(repo: Path, cid: str, appetite: str | None = "SMALL", **files) -> Path:
+    given = _Files(**files)
     folder = repo / "openspec" / "changes" / cid
     folder.mkdir(parents=True)
-    if proposal:
-        body = "# P\n\n## Appetite\n\n" + (f"{appetite}.\n" if appetite else "") + "x" * pad
+    if given.proposal:
+        body = "# P\n\n## Appetite\n\n" + (f"{appetite}.\n" if appetite else "") + "x" * given.pad
         (folder / "proposal.md").write_text(body, encoding="utf-8")
-    for name, content in (("design.md", design), ("tasks.md", tasks)):
+    for name, content in (("design.md", given.design), ("tasks.md", given.tasks)):
         if content:
             (folder / name).write_text(
                 "y" * content if isinstance(content, int) else content, encoding="utf-8"

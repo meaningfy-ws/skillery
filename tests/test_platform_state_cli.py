@@ -6,8 +6,7 @@ import types
 from pathlib import Path
 
 import pytest
-from platform_fake import FakeGate, commit, files_of
-
+from platform_fake import commit, fake_gate, files_of
 from platform_state import cli, models
 from test_platform_state_capture import WORKFLOW, World
 
@@ -53,7 +52,7 @@ class Shell(World):
             self.built_for.append(target)
             return self.tools
 
-        code = cli.main(list(argv), build=build, gate=gate or FakeGate())
+        code = cli.main(list(argv), build=build, gate=gate or fake_gate())
         out, err = self.capsys.readouterr()
         return code, out, err
 
@@ -205,7 +204,7 @@ def test_load_prints_the_notes_of_an_adapter(shell, monkeypatch):
 
 def test_a_missing_gitleaks_exits_2(shell):
     code, *_ = shell.run(
-        "capture", "--target", "main", gate=FakeGate(models.PlatformError("install gitleaks"))
+        "capture", "--target", "main", gate=fake_gate(models.PlatformError("install gitleaks"))
     )
 
     assert code == 2

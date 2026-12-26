@@ -231,9 +231,10 @@ def test_load_brief_prints_the_rules_without_the_playbook():
     assert "PLAYBOOK" in full.stdout
     assert "PLAYBOOK" not in brief.stdout
     assert brief.stdout.rstrip().endswith("-- end --")
-    rule_lines = lambda out: [
-        ln for ln in out.splitlines() if ln.startswith(("R-", "P-", "CHECK", "CONFLICT"))
-    ]
+
+    def rule_lines(out):
+        return [ln for ln in out.splitlines() if ln.startswith(("R-", "P-", "CHECK", "CONFLICT"))]
+
     assert rule_lines(brief.stdout)
     assert rule_lines(brief.stdout) == rule_lines(full.stdout)
 
@@ -419,7 +420,10 @@ def test_adding_an_approved_rule(vault):
     meta = _meta(path)
     assert (meta["id"], meta["status"], meta["private"]) == ("R-0051", "active", "true")
     assert meta["added"] == meta["approved"] == meta["last_confirmed"] == TODAY
-    errors = lambda out: {x for x in out.splitlines() if x.startswith("ERROR")}
+
+    def errors(out):
+        return {x for x in out.splitlines() if x.startswith("ERROR")}
+
     assert errors(run("lint", vault=vault).stdout) == errors(before)
 
 
@@ -647,13 +651,16 @@ def test_stats_warns_when_the_format_changed(tmp_path):
 
 def test_stats_counts_rules_written_and_memory_writes_denied(tmp_path):
     marker = "[rules-first: memory write denied] use rules.py instead"
-    cmd = lambda c: {
-        "type": "SPAN",
-        "name": "Bash",
-        "startTime": "2026-10-20T09:00:00.000Z",
-        "input": {"command": f'python3 "<skills>/rulebook/scripts/rules.py" {c}'},
-        "output": {"stdout": ""},
-    }
+
+    def cmd(c):
+        return {
+            "type": "SPAN",
+            "name": "Bash",
+            "startTime": "2026-10-20T09:00:00.000Z",
+            "input": {"command": f'python3 "<skills>/rulebook/scripts/rules.py" {c}'},
+            "output": {"stdout": ""},
+        }
+
     other = {
         "type": "SPAN",
         "name": "Write",
@@ -682,13 +689,15 @@ def test_stats_counts_rules_written_and_memory_writes_denied(tmp_path):
 
 
 def test_stats_counts_every_call_in_a_command_and_reads_flags_as_tokens(tmp_path):
-    cmd = lambda c: {
-        "type": "SPAN",
-        "name": "Bash",
-        "startTime": "2026-10-20T09:00:00.000Z",
-        "input": {"command": c},
-        "output": {"stdout": ""},
-    }
+    def cmd(c):
+        return {
+            "type": "SPAN",
+            "name": "Bash",
+            "startTime": "2026-10-20T09:00:00.000Z",
+            "input": {"command": c},
+            "output": {"stdout": ""},
+        }
+
     rp = 'python3 "<skills>/rulebook/scripts/rules.py"'
     data = [
         cmd(f"{rp} add --dry-run && {rp} add --type tone"),  # one written
@@ -784,7 +793,9 @@ def test_langfuse_unreachable():
 
 def test_stats_reads_the_v2_api_page_by_cursor():
     # Langfuse v4 events_only deployments answer 404 on /api/public/observations; v2 pages by meta.cursor
-    import http.server, threading, urllib.parse as up
+    import http.server
+    import threading
+    import urllib.parse as up
 
     pages = json.loads((FIX / "langfuse-observations.json").read_text(encoding="utf-8"))["data"]
     seen = []
@@ -1567,7 +1578,10 @@ def test_t23_exit_codes_of_an_absent_store(tmp_path, vault):
 
 def test_t24_the_pointer_follows_every_real_write_to_a_hand_made_store(repo, vault):
     (repo / "AGENTS.md").write_text("# AGENTS.md\n", encoding="utf-8")
-    agents = lambda: (repo / "AGENTS.md").read_text(encoding="utf-8")
+
+    def agents():
+        return (repo / "AGENTS.md").read_text(encoding="utf-8")
+
     assert run(*ADD_REPO, vault=vault, cwd=repo).returncode == 0
     assert agents().count("docs/rules/") == 1
     after_add = agents()
@@ -1777,7 +1791,10 @@ def test_renumber_gives_the_named_file_the_next_free_id(repo, vault, spelling):
         f"docs/rules/{old.name}",
         f"docs/rules/{new.name}",
     }  # AGENTS.md gets the pointer
-    others = lambda files: {k: v for k, v in files.items() if k not in changed}
+
+    def others(files):
+        return {k: v for k, v in files.items() if k not in changed}
+
     assert others(_tree(repo)) == others(tree)
 
 
@@ -2137,7 +2154,7 @@ def test_playbook_outline_starts_above_600_words(vault, words, outline):
         "---\nkind: playbook\nactivity: bulk\nprivate: true\n---\n" + "w " * words, encoding="utf-8"
     )
     out = run("load", "--activity", "bulk", vault=vault).stdout
-    assert ("(outline of %d words)" % words in out) is outline
+    assert (f"(outline of {words} words)" in out) is outline
 
 
 def test_outline_load_minus_playbook_equals_brief(vault):
@@ -2164,9 +2181,10 @@ NUDGE_TAIL = "; ask the owner to type /meaningfy-core:rule-steward"
 
 
 def _stamp(vault, days=None, text=None):
-    from datetime import date, timedelta
+    from datetime import datetime, timedelta
 
-    value = text if text is not None else (date.today() - timedelta(days=days)).isoformat()
+    today = datetime.now().astimezone().date()
+    value = text if text is not None else (today - timedelta(days=days)).isoformat()
     (vault / RULES / ".steward-last").write_text(value + "\n", encoding="utf-8")
 
 
@@ -2235,14 +2253,14 @@ def test_load_prints_no_nudge_without_its_conditions(vault, repo, env, args, wit
 
 
 def test_reported_writes_today_by_rename_and_replaces_an_old_stamp(vault):
-    from datetime import date
+    from datetime import datetime
 
     _stamp(vault, 30)
     r = run("reported", vault=vault)
     assert r.returncode == 0
     assert (vault / RULES / ".steward-last").read_text(
         encoding="utf-8"
-    ).strip() == date.today().isoformat()
+    ).strip() == datetime.now().astimezone().date().isoformat()
     assert sorted(p.name for p in (vault / RULES).glob(".steward*")) == [
         ".steward-last"
     ]  # no temp file left

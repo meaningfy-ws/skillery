@@ -24,7 +24,9 @@ def _parts(block: str) -> dict[str, str]:
     """The block's text by heading; fails unless the four headings appear once, in order."""
     assert re.findall(r"^\*\*.+\*\*$", block, re.MULTILINE) == HEADINGS
     bodies = re.split(r"^\*\*.+\*\*$", block, flags=re.MULTILINE)[1:]
-    return {heading.strip("*"): body.strip() for heading, body in zip(HEADINGS, bodies)}
+    return {
+        heading.strip("*"): body.strip() for heading, body in zip(HEADINGS, bodies, strict=False)
+    }
 
 
 def _repo(root: Path, style: str | None, progress: str | None = None) -> Path:
