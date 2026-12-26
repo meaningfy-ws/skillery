@@ -40,6 +40,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `tools/langfuse_route.py`, `tools/outcome_upload.py`) pass the type check unlisted and read the environment through
   `tools/config_resolver.py`; five files stay on the Ruff list, for `PLR0913` or `BLE001` only. Record lines,
   request bodies, output and exit codes are unchanged.
+- The repository lint (`tools/repo_lint/`) left the type list and passes the type check unlisted; one file,
+  `tools/repo_lint/contract.py`, stays on the Ruff list, for `DTZ011` only, and reads `REPO_LINT_DATE` through
+  `tools/config_resolver.py`. The lint's text, its JSON and its exit code are unchanged.
 - **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
   `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
   `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that

@@ -173,7 +173,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5; `workflow_schema` is split.
   Reuses: no new helper.
   Keep: as 4.6. Done when: as 4.6.
-- [ ] 4.8 Confirm `repo_lint` left the lists · D-9 · DEC-5 · small 0
+- [x] 4.8 Confirm `repo_lint` left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-4.md` (and `LISTS`, beside)
   Steps: as 1.7; also name each function of `lint.py` that kept a listed finding.
   Reuses: as 1.7.
