@@ -1,4 +1,20 @@
-# Acceptance measurements: own-code-gate
+# Acceptance: own-code-gate
+
+## Verdict
+
+Accepted on 2026-12-26 by the owner, in these words: `accept own-code-gate` (Orca item 275), on close
+pull request 1084.
+
+What was shown: `evidence/acceptance-report.md`, with the lead's run of the three demo steps (a magic
+value in a clean file stops `make check-own-code` with `PLR2004`; listing that file with no decision
+line is refused by the guard; an unformatted file fails `make lint` in a scaffolded project), the seven
+automated scenarios, and the six measures of the success measure, all pass. The owner did not repeat
+the demo.
+
+Accepted with one criterion failed and known: the manual scenario "The gate in CI is advisory" was
+never run, because the `validate` workflow is disabled in the repository's settings (issue 1076).
+
+## Measurements
 
 Measured 2026-12-26 on `feature/own-code-gate` at 8db8a3bb, the last commit that changes a shipped file
 or a page; this file is the only later change. Tool: Ruff 0.17.5 from `.venv`, the pin of
