@@ -42,8 +42,8 @@ jobs:
       # the make target activates .venv: a venv that sees the packages installed above
       - run: python -m venv --system-site-packages .venv && make check-records check-specs
       # our own Python against the scaffold's Ruff settings; advisory: a red step, a green job (ADR-0021)
-      # ruff: pinned as in requirements-quality.txt
-      - run: pip install ruff==0.17.5
+      # ruff, mypy and the YAML stubs (the type check of tools/): pinned as in requirements-quality.txt
+      - run: pip install ruff==0.17.5 mypy==1.20.2 types-PyYAML==6.0.12.20261223
       - name: check-own-code (advisory)
         run: make check-own-code
         continue-on-error: true

@@ -33,7 +33,24 @@ exits 0 with the list in place.
 - Area 3 has 20 files, one more than the Context table; `tools/` has 51.
 - `lint.py` holds 11 codes: `B007`, `B023`, `B905`, `C901`, `E741`, `I001`, `PLR0912`, `PLR2004`,
   `SIM102`, `SIM109`, `SIM113`.
-- No type baseline yet: `mypy.ini` does not exist; task 1.2 writes it and task 1.3 counts it.
+
+## The type baseline
+
+Task 1.3, on f6222825, 2026-12-26, with mypy 1.20.2 and Python 3.14.3: the sections
+`[mypy-tools.<module>]` of the root `mypy.ini`, one per module that fails, each holding the error
+codes it fails. Before the list mypy reported 409 errors in 32 files; with it, none in 51 files.
+
+| Area (D-5) | Files | Sections | Codes | Context table: type errors |
+|---|---|---|---|---|
+| 1 Single-file tools | 2 | 0 | 0 | 0 |
+| 2 Packaging and generators | 8 | 5 | 16 | 112 in 5 files |
+| 3 Scenario tools | 20 | 17 | 45 | 173 in 17 files |
+| 4 `repo_lint/` | 13 | 7 | 23 | 66 in 7 files |
+| 5 `roadmap/` | 8 | 3 | 13 | 53 in 3 files |
+| `tools/` | 51 | 32 | 97 | 404 in 32 files |
+
+`make check-own-code` with the type check, on a machine of 20 cores, the guard included: 2.2
+seconds cold (no `.mypy_cache`, no `.ruff_cache`), 0.3 seconds warm (RISK-10).
 
 ## The assumptions
 
