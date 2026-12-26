@@ -7,7 +7,7 @@ need: not implemented: `tools/` has 286 Ruff findings and 413 strict type errors
 fit: 4 · development shape · consulted: `own-code-gate` DEC-3, DEC-6, DEC-7, DEC-8; ADR-0021; rule P-0013
 
 Seeds: `seeds/owner-seed.md`, `seeds/issue-691.md`; the audit of 2026-12-25 is
-`openspec/changes/own-code-gate/inputs/seeds/python-audit-report.md`. The questions in full, with the
+`openspec/changes/archive/2026-12-26-own-code-gate/inputs/seeds/python-audit-report.md`. The questions in full, with the
 measurements, are in `round1.md`.
 
 ## Round 1 (answered, 2026-12-25)

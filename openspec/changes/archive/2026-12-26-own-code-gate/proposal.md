@@ -132,6 +132,29 @@ refuse it. In a freshly scaffolded project they leave one file unformatted and s
 
 ---
 
+## Reconciliation
+
+As delivered, 2026-12-26.
+
+| Part | Delivered | PR |
+|---|---|---|
+| EPIC and PLAN | shaped, gated, closing round answered | [#1062](https://github.com/meaningfy-ws/skillery/pull/1062) |
+| Stage 1, the reformatting | all Python in scope reformatted once, alone; 6196 tests passed before and after; the commit listed in `.git-blame-ignore-revs` | [#1075](https://github.com/meaningfy-ws/skillery/pull/1075) |
+| The decision on the guard's lift | how stage 2 narrows the lift and runs (`evidence/decisions-log.md`) | [#1078](https://github.com/meaningfy-ws/skillery/pull/1078) |
+| Stage 2, the gate | `ruff.toml` with the list, the guard's `--settings`, `make check-own-code` inside `make validate`, the advisory CI step | [#1079](https://github.com/meaningfy-ws/skillery/pull/1079) |
+| Stage 3, the shipped `make lint` and the pages | the format check in the scaffold's `make lint`; `quality.adoc`, `CONTRIBUTING.md`, `CHANGELOG.md`; the playwright conftest template formatted (D-10) | [#1082](https://github.com/meaningfy-ws/skillery/pull/1082) |
+| Close | acceptance report and acceptance | [#1084](https://github.com/meaningfy-ws/skillery/pull/1084) |
+
+Against the success measure (`evidence/acceptance.md`): the formatter would change 0 files; 0 files
+outside the list have a Ruff finding, and the gate fails on one; 227 files are on the list (at most
+229); 6196 tests passed before and after the reformatting; an unformatted file fails `make lint` in
+a scaffolded project; the new checks add 0.19 s cold and 0.13 s warm.
+
+Shaped and not delivered: the advisory step in CI was never seen to run, because the `validate`
+workflow is disabled in the repository's settings; the owner accepted with that criterion failed
+and known. It and the review findings rejected under the floor (D-1, D-8, D-10) are in issue
+[#1076](https://github.com/meaningfy-ws/skillery/issues/1076).
+
 ## What Changes
 
 - `Makefile`: the new step inside `validate`; `.github/workflows/validate.yml`: the same, advisory.

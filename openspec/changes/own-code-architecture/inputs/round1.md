@@ -5,7 +5,7 @@ each question are in `qa.md`. Appetite SMALL allows two rounds; this is the firs
 
 ## What I read
 
-- The seed and the first EPIC: `openspec/changes/own-code-gate/` (`proposal.md`, `inputs/`,
+- The seed and the first EPIC: `openspec/changes/archive/2026-12-26-own-code-gate/` (`proposal.md`, `inputs/`,
   `evidence/decisions-log.md`); DEC-6 gives this EPIC its outcome, DEC-7 leaves the feature files
   to `own-code-repository-tools`.
 - `openspec/roadmap.yaml`, initiative `own-code-standard`: this row, SMALL, starts after

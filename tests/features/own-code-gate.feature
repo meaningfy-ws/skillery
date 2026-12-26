@@ -1,5 +1,5 @@
-# Traces to: openspec/changes/own-code-gate/specs/quality-checks/spec.md and
-# openspec/changes/own-code-gate/specs/test-integrity-guard/spec.md (DEC-1 to DEC-5, DEC-8).
+# Traces to: openspec/changes/archive/2026-12-26-own-code-gate/specs/quality-checks/spec.md and
+# openspec/changes/archive/2026-12-26-own-code-gate/specs/test-integrity-guard/spec.md (DEC-1 to DEC-5, DEC-8).
 # Each scenario's header names the automated test that proves it; G = tests/test_own_code_gate.py,
 # T = tests/test_check_test_integrity.py, P = tests/test_project_setup_templates.py.
 Feature: Skillery's own Python passes the lint and format checks it ships
