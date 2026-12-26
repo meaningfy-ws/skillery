@@ -198,10 +198,25 @@ def _primary_skill(fm: bundle_gen.AgentFrontmatter) -> str | None:
     )
 
 
+# A verbatim or comment block, up to the same delimiter; or one comment line.
+_ADOC_VERBATIM = re.compile(
+    r"^(-{4,}|\.{4,}|\+{4,}|/{4,}|`{3})[^\n]*?$.*?^\1[ \t]*$|^//[^\n]*$", re.MULTILINE | re.DOTALL
+)
+
+
+def _adoc_prose(text: str) -> str:
+    """An AsciiDoc page without its verbatim blocks and comments; the line numbers are kept."""
+    return _ADOC_VERBATIM.sub(lambda m: "\n" * m[0].count("\n"), text)
+
+
 def _body(text: str) -> str:
     """SKILL.md without its frontmatter: size budgets apply to the body (agentskills.io)."""
     m = _FRONTMATTER.match(text)
     return text[m.end() :] if m else text
+
+
+_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
+_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
 
 
 def _agent_skill_lists(repo: Path) -> dict[str, list[str]]:
@@ -215,3 +230,8 @@ def _agent_skill_lists(repo: Path) -> dict[str, list[str]]:
         if isinstance(skills, list):
             out[p.stem] = [str(s) for s in skills]
     return out
+
+
+# The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
+_CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
+ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"

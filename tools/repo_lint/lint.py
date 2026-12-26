@@ -30,11 +30,15 @@ from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint import contract
 from tools.repo_lint.contract import CheckResult, Finding
 from tools.repo_lint.reading import _ADOC_SUFFIX as _ADOC_SUFFIX
+from tools.repo_lint.reading import _ADOC_VERBATIM as _ADOC_VERBATIM
 from tools.repo_lint.reading import _ARCHIVE_PREFIX as _ARCHIVE_PREFIX
+from tools.repo_lint.reading import _CLI_ISM as _CLI_ISM
 from tools.repo_lint.reading import _DELEGATES as _DELEGATES
 from tools.repo_lint.reading import _DOCS_DIR as _DOCS_DIR
 from tools.repo_lint.reading import _DOCS_SKIP_DIRS as _DOCS_SKIP_DIRS
+from tools.repo_lint.reading import _FENCE as _FENCE
 from tools.repo_lint.reading import _FRONTMATTER as _FRONTMATTER
+from tools.repo_lint.reading import _HEADING as _HEADING
 from tools.repo_lint.reading import _INSTALLED_FOLDERS as _INSTALLED_FOLDERS
 from tools.repo_lint.reading import _MD_LINK as _MD_LINK
 from tools.repo_lint.reading import _NAMESPACE_MARK as _NAMESPACE_MARK
@@ -52,9 +56,11 @@ from tools.repo_lint.reading import MAX_DESCRIPTION_CHARS as MAX_DESCRIPTION_CHA
 from tools.repo_lint.reading import MAX_SKILL_LINES as MAX_SKILL_LINES
 from tools.repo_lint.reading import PROSE_BUDGET as PROSE_BUDGET
 from tools.repo_lint.reading import README as README
+from tools.repo_lint.reading import ROLE_INVENTORY as ROLE_INVENTORY
 from tools.repo_lint.reading import SKILL_BUDGET_FILE as SKILL_BUDGET_FILE
 from tools.repo_lint.reading import SKILLS_DIR as SKILLS_DIR
 from tools.repo_lint.reading import SPEC_SKILL_KEYS as SPEC_SKILL_KEYS
+from tools.repo_lint.reading import _adoc_prose as _adoc_prose
 from tools.repo_lint.reading import _agent_skill_lists as _agent_skill_lists
 from tools.repo_lint.reading import _body as _body
 from tools.repo_lint.reading import _bundle_list as _bundle_list
@@ -944,10 +950,6 @@ def _is_illustrative(rel_parts: tuple[str, ...]) -> bool:
 
 
 # ------------------------------------------------- AsciiDoc pages (architecture-as-docs D-13)
-# A verbatim or comment block, up to the same delimiter; or one comment line.
-_ADOC_VERBATIM = re.compile(
-    r"^(-{4,}|\.{4,}|\+{4,}|/{4,}|`{3})[^\n]*?$.*?^\1[ \t]*$|^//[^\n]*$", re.MULTILINE | re.DOTALL
-)
 _ADOC_CODE_SPAN = re.compile(r"(`+)(?:(?!\n\n).)+?\1", re.DOTALL)
 # `xref:target[`, `<<target>>`, `<<target,text>>`
 _ADOC_REF = re.compile(r"\bxref:([^\[\s]+)\[|<<([\w.:/#$@-]+)(?:>>|,)")
@@ -956,11 +958,6 @@ _ADOC_ID = re.compile(
     r"\[\[([\w.:-]+)|\[[\w]*#([\w.:-]+?)(?=[\]%,.])|\[id=\"?([\w.:-]+)|\banchor:([\w.:-]+)\["
 )
 _ADOC_HEADING = re.compile(r"^={2,6}[ \t]+(.+?)[ \t]*$")
-
-
-def _adoc_prose(text: str) -> str:
-    """An AsciiDoc page without its verbatim blocks and comments; the line numbers are kept."""
-    return _ADOC_VERBATIM.sub(lambda m: "\n" * m[0].count("\n"), text)
 
 
 def _adoc_section_id(title: str) -> str:
@@ -1095,9 +1092,7 @@ _BUDGET_CHECK, _POINTERS_CHECK = "budget", "pointers"
 _EXEMPTIONS = (_BUDGET_CHECK, _POINTERS_CHECK)
 _HEADING_BLOCK = "heading"  # a block's kind; every other block is "text"
 _URL_MARK = "://"
-_FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 _QUOTE = re.compile(r"^\s*>\s?")
-_HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
 _LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
 _TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}")
 # One pass in reading order: a link, else a code span, else a path-like word.
@@ -1579,8 +1574,6 @@ _VALID_PHASE = {"quality", "phase-gate"}
 # The ONLY skill bodies allowed to carry a CLI-specific (/opsx:, /openspec-* or .claude/) reference.
 # Source: the `distribution` spec, requirement "Skill bodies are CLI-agnostic" — any other body fails the guard.
 _BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
-# The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
-_CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
 _GITNEXUS_BLOCK_START = "<!-- gitnexus:start -->"
 _MOD_MECHANISM = "mod"
 _MOD_MODULES = "modules"  # the key of a mod's hooks.json that makes it a guard mod
@@ -2034,7 +2027,6 @@ def binding_size(repo: Path) -> list[str]:
     return out
 
 
-ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
 _INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
 _INV_ROLE_OPTIONAL = ("effort", "played_by", "activity", "tools", "no_agent_reason")
