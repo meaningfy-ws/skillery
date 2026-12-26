@@ -26,7 +26,7 @@ none of it.
 | hook `stage-feed` adds the merged stage's hand-over (Prompt, Next, Open) and names any problem the check finds, then the census line
 
 | The session ends after running `merge-ready.sh`
-| hook `stage-gate` blocks once when the stage pull request has no valid hand-over as its last commit
+| hook `stage-gate` blocks once when the stage pull request has no valid hand-over as its last commit, unless the note has since been corrected on the base branch
 
 | A check fails on a stage pull request
 | automation _Fix failed CI on a stage PR_

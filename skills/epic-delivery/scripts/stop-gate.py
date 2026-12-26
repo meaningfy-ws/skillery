@@ -12,7 +12,8 @@ hand-over has problems the first Stop of the session prints `{"decision": "block
 every problem and writes one marker file; any later Stop of the session, or one with `stop_hook_active`,
 prints a `systemMessage` with the remaining problems instead (INV-4). When GitHub or the input cannot be
 read it prints a `systemMessage` and never blocks (INV-5). Exit 0 always. `gh` reads only (INV-3); the
-note rules are `check-handover.py`'s, imported by path (INV-2). The marker is the only write.
+note rules are `check-handover.py`'s, imported by path (INV-2). The marker is the only write; it is in
+`~/.local/state/skillery-stage-gate/`, as a temporary directory may be cleaned while the session lives.
 Standard library only.
 """
 
@@ -22,7 +23,6 @@ import os
 import re
 import stat
 import sys
-import tempfile
 from pathlib import Path
 
 MAX_LINE = 1_000_000  # transcript lines longer than this are skipped, never held in memory
@@ -128,11 +128,6 @@ def _sid_text(psid) -> str:
         kernel.LocalFree(ctypes.cast(text, ctypes.c_void_p))
 
 
-def user_id():
-    """The folder's per-user part: the uid, or on Windows the user's SID."""
-    return _windows_sids()[0] if os.name == "nt" else os.getuid()
-
-
 def owned_by_user(path: Path, info=None) -> bool:
     """Whether this user owns `path`: its uid, or on Windows its owner SID."""
     if os.name != "nt":
@@ -162,15 +157,15 @@ def owned_by_user(path: Path, info=None) -> bool:
 
 
 def marker_path(session: str, create: bool) -> Path | None:
-    """The session's marker path under a private per-user folder; None when the folder cannot be trusted."""
+    """The session's marker path under a private folder of the user's state; None when the folder cannot be trusted."""
     if not SAFE_SESSION.fullmatch(session):
         return None
     try:
-        folder = Path(tempfile.gettempdir()) / f"stage-gate-{user_id()}"
+        folder = Path.home() / ".local" / "state" / "skillery-stage-gate"
         if create:
             try:
                 folder.mkdir(
-                    mode=0o700
+                    mode=0o700, parents=True
                 )  # on Windows, Python 3.13+ makes it private to the user too
             except FileExistsError:
                 pass
@@ -182,7 +177,7 @@ def marker_path(session: str, create: bool) -> Path | None:
             or not owned_by_user(folder, info)
         ):
             return None
-    except OSError:
+    except (OSError, RuntimeError):  # RuntimeError: no home folder
         return None
     return folder / session
 
@@ -254,7 +249,7 @@ def decide(event: dict, repo: str, handover) -> dict:
         "decision": "block",
         "reason": (
             f"The hand-over of the merged stage PR #{pr} is not valid. Fix it in one commit that changes only "
-            f"the hand-over note, push it, then end:\n{listed}"
+            f"the hand-over note, bring it to the base branch, then end:\n{listed}"
         ),
     }
 

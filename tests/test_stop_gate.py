@@ -1,7 +1,7 @@
 """`stop-gate.py`: the Stop hook that holds the session that merged a stage once (hook-driven-sessions).
 
 The script runs as a `python3 -I` subprocess with the recording fake `gh` (`tests/gh_fake.py`) alone on
-PATH and TMPDIR pointed at a test folder, so the marker is isolated. Scenario names are those of
+PATH and the home folder pointed at a test folder, so the marker is isolated. Scenario names are those of
 `tests/features/stage-automation.feature`: "The session that merges a stage is held once", "The gate never
 holds a session twice", "The gate decides nothing it cannot name", "No hook starts or changes a session".
 Proofs: INV-1 (what blocks), INV-3 (reads only), INV-4 (at most one block per marker), INV-5 (no decision
@@ -65,18 +65,18 @@ def write_transcript(path: Path, commands: list[str], junk: list[str] = ()) -> P
 
 
 class Gate:
-    """One session's gate runs against one fake `gh` and one isolated TMPDIR."""
+    """One session's gate runs against one fake `gh` and one isolated home folder."""
 
     def __init__(
         self, root: Path, scenario: dict, commands=(f"{MERGE} ci 540",), session="sess-1", junk=()
     ):
         self.root = root
-        self.tmp = root / "tmp"
-        self.tmp.mkdir()
+        self.home = root / "home"
+        self.state = self.home / ".local/state"  # not made: a new account has none
         self.fake = gh_fake.install(root, scenario)
         self.session = session
         self.transcript = write_transcript(root / "transcript.jsonl", list(commands), list(junk))
-        self.marker_dir = self.tmp / f"stage-gate-{load_gate().user_id()}"
+        self.marker_dir = self.state / "skillery-stage-gate"
 
     def marker(self, session=None) -> Path:
         return self.marker_dir / (session or self.session)
@@ -93,7 +93,7 @@ class Gate:
                 }
             )
         )
-        env = {**self.fake.env(), "TMPDIR": str(self.tmp)}
+        env = {**self.fake.env(), "HOME": str(self.home), "USERPROFILE": str(self.home)}
         done = subprocess.run(
             [sys.executable, "-I", str(SCRIPT), *args],
             input=payload,
@@ -370,11 +370,8 @@ def test_unsafe_session_id_writes_nothing_and_never_blocks(root, session):
     out = gate.stop(stdin=payload)
     assert "decision" not in out
     assert "could not decide" in out["systemMessage"]
-    assert sorted(p.name for p in gate.tmp.iterdir()) in ([], [gate.marker_dir.name])
-    assert not (gate.tmp / "escape").exists()
+    assert not gate.state.exists()
     assert not (root / "escape").exists()
-    if gate.marker_dir.exists():
-        assert list(gate.marker_dir.iterdir()) == []
 
 
 def test_symlinked_marker_dir_is_not_followed(root):
@@ -382,6 +379,7 @@ def test_symlinked_marker_dir_is_not_followed(root):
     gate = Gate(root, stage(last_commit_files=["a.py"]))
     target = root / "elsewhere"
     target.mkdir()
+    gate.state.mkdir(parents=True)
     stubs.link_folder(gate.marker_dir, target)
     out = gate.stop()
     assert "decision" not in out
@@ -392,7 +390,7 @@ def test_symlinked_marker_dir_is_not_followed(root):
 def test_symlinked_marker_is_not_followed(root):
     """Security: a marker that is a dangling symlink is not written through."""
     gate = Gate(root, stage(last_commit_files=["a.py"]))
-    gate.marker_dir.mkdir(mode=0o700)
+    gate.marker_dir.mkdir(mode=0o700, parents=True)
     victim = root / "victim"
     stubs.link_folder(gate.marker(), victim)
     gate.stop()
@@ -401,12 +399,21 @@ def test_symlinked_marker_is_not_followed(root):
 
 
 def test_the_marker_is_the_only_write(root):
-    """D-4: after a block, the only new file under TMPDIR is the marker; hooks start no session (INV-3)."""
+    """D-4: after a block, the only new file is the marker, in the user's state folder and not in the
+    temporary directory, where a cleaner ends "once per session" (#1090); hooks start no session (INV-3)."""
     gate = Gate(root, stage(last_commit_files=["a.py"]))
     gate.stop()
-    created = sorted(p.relative_to(gate.tmp).as_posix() for p in gate.tmp.rglob("*"))
+    created = sorted(p.relative_to(gate.state).as_posix() for p in gate.state.rglob("*"))
     assert created == [gate.marker_dir.name, f"{gate.marker_dir.name}/{gate.session}"]
     assert gate.reads_only()
+
+
+def test_a_note_fixed_after_the_merge_ends(root):
+    """#1090: the merged head never changes; the note corrected on the base branch clears the gate."""
+    scenario = stage(note=note(decided="D-7"))
+    scenario["pr"]["state"] = "MERGED"
+    scenario["base_contents"] = {**scenario["contents"], f"{BASE}/handover.md": note()}
+    assert Gate(root, scenario).stop() == {}
 
 
 # INV-1: one property over PR kind x note x content x last commit.
@@ -476,39 +483,40 @@ def test_inv4_blocks_at_most_one_plus_marker_deletions(events):
         assert gate.reads_only()
 
 
-# --- Windows: no getuid; the folder is named for the user's SID and must be owned by the user ----
+# --- Windows: no getuid; the folder must be owned by the user's SID ----
 
 windows = pytest.mark.skipif(os.name != "nt", reason="the Windows owner check")
 
 
 @pytest.fixture
-def private_tmp(tmp_path, monkeypatch):
-    monkeypatch.setenv("TMPDIR", str(tmp_path))
-    monkeypatch.setattr(tempfile, "tempdir", None)
-    return tmp_path
+def private_state(tmp_path, monkeypatch):
+    monkeypatch.setattr(Path, "home", lambda: tmp_path)
+    state = tmp_path / ".local/state"
+    state.mkdir(parents=True)
+    return state
 
 
 @windows
-def test_windows_marker_folder_is_named_for_and_owned_by_the_user(private_tmp):
+def test_windows_marker_folder_is_owned_by_the_user(private_state):
     gate = load_gate()
     path = gate.marker_path("s1", create=True)
-    assert gate.user_id().startswith("S-1-")
-    assert path == private_tmp / f"stage-gate-{gate.user_id()}" / "s1" and path.parent.is_dir()
+    assert path == private_state / "skillery-stage-gate" / "s1"
+    assert path.parent.is_dir()
     assert gate.write_marker("s1") and gate.has_marker("s1")
 
 
 @windows
-def test_windows_folder_of_another_owner_is_not_trusted(private_tmp):
+def test_windows_folder_of_another_owner_is_not_trusted(private_state):
     gate = load_gate()
-    assert gate.owned_by_user(private_tmp)
+    assert gate.owned_by_user(private_state)
     assert not gate.owned_by_user(Path(os.environ["SystemRoot"]))  # TrustedInstaller's
 
 
 @windows
-def test_windows_junction_marker_folder_is_not_followed(private_tmp):
+def test_windows_junction_marker_folder_is_not_followed(private_state):
     gate = load_gate()
-    target = private_tmp / "elsewhere"
+    target = private_state / "elsewhere"
     target.mkdir()
-    stubs.link_folder(private_tmp / f"stage-gate-{gate.user_id()}", target)
+    stubs.link_folder(private_state / "skillery-stage-gate", target)
     assert gate.marker_path("s1", create=True) is None
     assert not gate.write_marker("s1") and list(target.iterdir()) == []
