@@ -93,7 +93,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: the cleaning task. Reuses: `tests/test_portfolio_services.py`.
   Keep: INV-1 to INV-3; `Unavailable` keeps its name where a test or the report prints it
   (D-5's row `N818`). Done when: as every cleaning task.
-- [ ] 3.4 Clean `tickets.py` and the command · D-2 · D-3 · D-5 · DEC-1 · small 10
+- [x] 3.4 Clean `tickets.py` and the command · D-2 · D-3 · D-5 · DEC-1 · small 10
   Files: `epic-portfolio-review/scripts/portfolio/services/tickets.py`, `epic-portfolio-review/scripts/portfolio_facts.py`
   Steps: the cleaning task. Reuses: `tests/test_portfolio_facts.py`.
   Keep: INV-1 to INV-3; `tests/test_portfolio_layers.py` passes unchanged. Done when: as every

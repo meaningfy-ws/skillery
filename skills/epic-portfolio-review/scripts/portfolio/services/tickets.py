@@ -4,10 +4,14 @@ import re
 
 from portfolio.models import Flag
 
+_SEPARATOR = "/"  # a token that holds one is a path
+
 
 def _paths(title):
     """Backticked tokens that look like a path: a slash or a file extension."""
-    return [p for p in re.findall(r"`([^`\s]+)`", title) if "/" in p or re.search(r"\.\w+$", p)]
+    return [
+        p for p in re.findall(r"`([^`\s]+)`", title) if _SEPARATOR in p or re.search(r"\.\w+$", p)
+    ]
 
 
 def _trigrams(text):
