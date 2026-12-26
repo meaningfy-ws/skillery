@@ -134,6 +134,9 @@ new test:
 ### Tests added
 
 All pass on the unedited scripts and were committed before the cleaning (33d2ed7d, 6b6a74a6).
+The tester's two files, `tests/test_closeout_stage9_adversarial.py` and
+`tests/test_hooks_stage9_adversarial.py`, came after the Tests row was taken (D-42); the full gates
+run them.
 
 | File | Tests | Pins | By |
 |---|---|---|---|
