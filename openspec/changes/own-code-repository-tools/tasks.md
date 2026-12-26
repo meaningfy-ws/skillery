@@ -241,7 +241,7 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Steps: as 2.1.
   Reuses: the fixtures of `tests/test_roadmap.py`.
   Keep: no product file. Done when: as 2.1.
-- [ ] 6.2 Clean `derive.py` · D-5 · DEC-1 · DEC-4
+- [x] 6.2 Clean `derive.py` · D-5 · DEC-1 · DEC-4
   Files: `tools/roadmap/derive.py`
   Steps: apply D-5 with its `tools/roadmap` row (50 type errors at planning).
   Reuses: `Changes`, `Position`, `Stage`.
