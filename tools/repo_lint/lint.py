@@ -22,11 +22,31 @@ from pathlib import Path
 from typing import TypedDict
 from urllib.parse import unquote as unquote
 
-import yaml
-
-from tools import skill_inventory
 from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint import contract
+from tools.repo_lint.checks.agent_standard import _AGENT_FEATURES as _AGENT_FEATURES
+from tools.repo_lint.checks.agent_standard import _CONTRACT_LABELS as _CONTRACT_LABELS
+from tools.repo_lint.checks.agent_standard import _FENCED as _FENCED
+from tools.repo_lint.checks.agent_standard import _INPUT_BULLET as _INPUT_BULLET
+from tools.repo_lint.checks.agent_standard import _MODEL_ALIAS_ERROR as _MODEL_ALIAS_ERROR
+from tools.repo_lint.checks.agent_standard import _PERSONA as _PERSONA
+from tools.repo_lint.checks.agent_standard import _ROLE_LINE as _ROLE_LINE
+from tools.repo_lint.checks.agent_standard import _SKILLS_STEP as _SKILLS_STEP
+from tools.repo_lint.checks.agent_standard import AGENT_TOOL as AGENT_TOOL
+from tools.repo_lint.checks.agent_standard import CRITERIA_KEYS as CRITERIA_KEYS
+from tools.repo_lint.checks.agent_standard import HUMAN_SESSION as HUMAN_SESSION
+from tools.repo_lint.checks.agent_standard import LEAD_TYPE as LEAD_TYPE
+from tools.repo_lint.checks.agent_standard import MAX_AGENT_BODY_LINES as MAX_AGENT_BODY_LINES
+from tools.repo_lint.checks.agent_standard import SCHEDULED_TYPE as SCHEDULED_TYPE
+from tools.repo_lint.checks.agent_standard import _agent_body_errors as _agent_body_errors
+from tools.repo_lint.checks.agent_standard import _agent_feature_errors as _agent_feature_errors
+from tools.repo_lint.checks.agent_standard import _criteria_ok as _criteria_ok
+from tools.repo_lint.checks.agent_standard import _grants_agent as _grants_agent
+from tools.repo_lint.checks.agent_standard import _lead_workers as _lead_workers
+from tools.repo_lint.checks.agent_standard import agent_conformance as agent_conformance
+from tools.repo_lint.checks.agent_standard import agent_persona as agent_persona
+from tools.repo_lint.checks.agent_standard import workflow_criteria as workflow_criteria
+from tools.repo_lint.checks.agent_standard import workflow_lead as workflow_lead
 from tools.repo_lint.checks.bundles import _ON_TRAIL as _ON_TRAIL
 from tools.repo_lint.checks.bundles import _VISITED as _VISITED
 from tools.repo_lint.checks.bundles import CORE_BUNDLE as CORE_BUNDLE
@@ -88,6 +108,36 @@ from tools.repo_lint.checks.catalogue import (
     use_case_changes_registered as use_case_changes_registered,
 )
 from tools.repo_lint.checks.catalogue import use_case_coverage as use_case_coverage
+from tools.repo_lint.checks.foundation import _BACKTICKED as _BACKTICKED
+from tools.repo_lint.checks.foundation import _BEFORE_COLON as _BEFORE_COLON
+from tools.repo_lint.checks.foundation import _BODY_AGNOSTIC_ALLOWLIST as _BODY_AGNOSTIC_ALLOWLIST
+from tools.repo_lint.checks.foundation import _BUDGET_LINE as _BUDGET_LINE
+from tools.repo_lint.checks.foundation import _GITNEXUS_BLOCK_START as _GITNEXUS_BLOCK_START
+from tools.repo_lint.checks.foundation import _INVENTORY_LEAD as _INVENTORY_LEAD
+from tools.repo_lint.checks.foundation import _LEAD_AGENT as _LEAD_AGENT
+from tools.repo_lint.checks.foundation import _MOD_MECHANISM as _MOD_MECHANISM
+from tools.repo_lint.checks.foundation import _MOD_MODULES as _MOD_MODULES
+from tools.repo_lint.checks.foundation import _ORCH_SKILL as _ORCH_SKILL
+from tools.repo_lint.checks.foundation import _VALID_MECHANISM as _VALID_MECHANISM
+from tools.repo_lint.checks.foundation import _VALID_PHASE as _VALID_PHASE
+from tools.repo_lint.checks.foundation import BINDING_TEMPLATE as BINDING_TEMPLATE
+from tools.repo_lint.checks.foundation import HOOKS_INVENTORY as HOOKS_INVENTORY
+from tools.repo_lint.checks.foundation import VERSION_FILE as VERSION_FILE
+from tools.repo_lint.checks.foundation import _Hook as _Hook
+from tools.repo_lint.checks.foundation import _hook_errors as _hook_errors
+from tools.repo_lint.checks.foundation import _orchestration_rows as _orchestration_rows
+from tools.repo_lint.checks.foundation import _procedures as _procedures
+from tools.repo_lint.checks.foundation import activity_tools_table as activity_tools_table
+from tools.repo_lint.checks.foundation import (
+    agents_canonical_invariant as agents_canonical_invariant,
+)
+from tools.repo_lint.checks.foundation import binding_size as binding_size
+from tools.repo_lint.checks.foundation import body_agnosticism as body_agnosticism
+from tools.repo_lint.checks.foundation import hooks_inventory_shape as hooks_inventory_shape
+from tools.repo_lint.checks.foundation import mod_bindings_match as mod_bindings_match
+from tools.repo_lint.checks.foundation import orchestration_coverage as orchestration_coverage
+from tools.repo_lint.checks.foundation import procedure_preload as procedure_preload
+from tools.repo_lint.checks.foundation import wip_isolation as wip_isolation
 from tools.repo_lint.checks.lean import _BUDGET_CHECK as _BUDGET_CHECK
 from tools.repo_lint.checks.lean import _CLOSING_LIST as _CLOSING_LIST
 from tools.repo_lint.checks.lean import _EXEMPTIONS as _EXEMPTIONS
@@ -215,515 +265,6 @@ from tools.repo_lint.reading import _skill_paths as _skill_paths
 from tools.roadmap import derive as roadmap_derive
 from tools.skill_inventory import USE_CASE_STATUSES as USE_CASE_STATUSES
 from tools.skill_inventory import USE_CASES_DIR as USE_CASES_DIR
-
-
-def wip_isolation(repo: Path) -> list[str]:
-    """A skill or agent listed in no bundle is work in progress and never released
-    (rebundle-by-activity D-14); nothing released may depend on it."""
-    bundles = _bundle_list(repo)
-    if bundles is None:
-        return []  # reported by bundle_gates
-    paths = _skill_paths(repo)
-    released = {s for b in bundles for s in b["skills"]}
-    wip = set(paths) - released
-    out: list[str] = []
-    for s in sorted(released & set(paths)):
-        deps = skill_inventory._depends_on(paths[s].read_text(encoding="utf-8"), set(paths), s)
-        out += [
-            f"skills/{s} is released but delegates to WIP skill '{d}' (in no bundle); "
-            f"release '{d}' or drop the hand-off"
-            for d in deps
-            if d in wip
-        ]
-    for a in sorted({a for b in bundles for a in b["agents"]}):
-        fm = (
-            _frontmatter(_read(repo, f"agents/{a}.md"))
-            if (repo / "agents" / f"{a}.md").exists()
-            else None
-        )
-        skills = (fm or {}).get("skills") or []
-        out += [
-            f"agents/{a} is released but loads WIP skill '{s}' (in no bundle); release '{s}' or drop it"
-            for s in (skills if isinstance(skills, Iterable) else [])
-            if isinstance(s, str) and s in wip
-        ]
-    return out
-
-
-def _procedures(repo: Path) -> set[str]:
-    """The hidden skills: those whose frontmatter has `disable-model-invocation: true` (skill-types D-3)."""
-    return {
-        n
-        for n in _skill_dirs(repo)
-        if (_frontmatter(_skill_md(repo, n)) or {}).get(HIDE_KEY) is True
-    }
-
-
-def procedure_preload(repo: Path) -> list[str]:
-    """No agent preloads a `procedure` under `skills:`: it is never listed, only typed."""
-    procedures = _procedures(repo)
-    return [
-        f"agent '{agent}' preloads procedure '{s}' under skills:"
-        for agent, skills in _agent_skill_lists(repo).items()
-        for s in skills
-        if s.split(":", 1)[-1] in procedures
-    ]
-
-
-# ------------------------------------------- foundation invariants (DEC-12/13)
-VERSION_FILE = "VERSION"
-HOOKS_INVENTORY = "hooks.yaml"
-_VALID_MECHANISM = {"git", "ci", "agent", "mod"}
-_VALID_PHASE = {"quality", "phase-gate"}
-# The ONLY skill bodies allowed to carry a CLI-specific (/opsx:, /openspec-* or .claude/) reference.
-# Source: the `distribution` spec, requirement "Skill bodies are CLI-agnostic" — any other body fails the guard.
-_BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
-_GITNEXUS_BLOCK_START = "<!-- gitnexus:start -->"
-_MOD_MECHANISM = "mod"
-_MOD_MODULES = "modules"  # the key of a mod's hooks.json that makes it a guard mod
-
-
-def agents_canonical_invariant(repo: Path) -> list[str]:
-    """DEC-12: AGENTS.md is the canonical root binding, CLAUDE.md a thin pointer, neither a
-    symlink to the other. Asserts the crisp structural facts (form, not prose)."""
-    out: list[str] = []
-    agents, claude = repo / "AGENTS.md", repo / "CLAUDE.md"
-    for f in (agents, claude):
-        if not f.exists():
-            out.append(f"{f.name} is missing")
-        elif f.is_symlink():
-            out.append(f"{f.name} is a symlink (DEC-12 forbids the AGENTS/CLAUDE symlink)")
-    if claude.exists() and not claude.is_symlink():
-        if agents.name not in claude.read_text(encoding="utf-8"):
-            out.append("CLAUDE.md does not point to AGENTS.md (it must be a thin pointer)")
-        if _GITNEXUS_BLOCK_START in claude.read_text(encoding="utf-8"):
-            out.append("CLAUDE.md contains a gitnexus block (it lives in AGENTS.md only)")
-    return out
-
-
-def hooks_inventory_shape(repo: Path) -> list[str]:
-    """DEC-13: the hook intent inventory is well-formed — every hook has id/intent/provenance and
-    at least one binding; every binding's mechanism/phase is valid; the inventory version tracks
-    the root VERSION."""
-    path = repo / HOOKS_INVENTORY
-    if not path.exists():
-        return [f"{HOOKS_INVENTORY} is missing"]
-    try:
-        data = yaml.safe_load(path.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        return [f"{HOOKS_INVENTORY} failed to parse: {exc}"]
-    out: list[str] = []
-    version = str(data.get("version", "")).strip()
-    if (repo / VERSION_FILE).exists():
-        root_version = _read(repo, VERSION_FILE).strip()
-        if version != root_version:
-            out.append(f"inventory version '{version}' != VERSION '{root_version}'")
-    seen: set[str] = set()
-    for hook in data.get("hooks", []) or []:
-        hid = (hook or {}).get("id")
-        if not hid:
-            out.append("a hook has no 'id'")
-            continue
-        if hid in seen:
-            out.append(f"duplicate hook id '{hid}'")
-        seen.add(hid)
-        out += _hook_errors(hid, hook)
-    return out
-
-
-class _Hook(TypedDict, total=False):
-    """One hook of hooks.yaml, as `_hook_errors` reads it."""
-
-    intent: str
-    provenance: str
-    bindings: list[dict[str, str] | None]
-
-
-def _hook_errors(hid: str, hook: _Hook) -> list[str]:
-    """The faults of one hook that has an id: its intent, its provenance and each binding."""
-    out: list[str] = []
-    if not hook.get("intent"):
-        out.append(f"hook '{hid}' has no 'intent'")
-    if not hook.get("provenance"):
-        out.append(f"hook '{hid}' has no 'provenance'")
-    bindings = hook.get("bindings") or []
-    if not bindings:
-        out.append(f"hook '{hid}' has no bindings")
-    for b in bindings:
-        if (b or {}).get("mechanism") not in _VALID_MECHANISM:
-            out.append(f"hook '{hid}': bad mechanism '{(b or {}).get('mechanism')}'")
-        if (b or {}).get("phase") not in _VALID_PHASE:
-            out.append(f"hook '{hid}': bad phase '{(b or {}).get('phase')}'")
-    return out
-
-
-def mod_bindings_match(repo: Path) -> list[str]:
-    """navigator DD-10: the hook ids with a `mod` binding in hooks.yaml are exactly the rule ids
-    (`id: '<hook id>'`) declared in mods/*/lib/strict.ts — no intent without its rule, no rule
-    without its intent. A plain mod (a mods/ folder whose hooks.json has no `modules`) needs no rule
-    but must have a mod intent of its own name, and the other way round. Silent without hooks.yaml."""
-    path = repo / HOOKS_INVENTORY
-    if not path.exists():
-        return []
-    try:
-        hooks = (yaml.safe_load(path.read_text(encoding="utf-8")) or {}).get("hooks") or []
-    except yaml.YAMLError:
-        return []  # hooks_inventory_shape reports it
-    declared = {
-        h.get("id")
-        for h in hooks
-        if isinstance(h, dict)
-        and any((b or {}).get("mechanism") == _MOD_MECHANISM for b in h.get("bindings") or [])
-    }
-    coded = {
-        m
-        for f in sorted(repo.glob("mods/*/lib/strict.ts"))
-        for m in re.findall(
-            r"\bid:\s*'([^']+)'", re.sub(r"//[^\n]*", "", f.read_text(encoding="utf-8"))
-        )
-    }
-    plain = set()
-    for f in repo.glob("mods/*/hooks.json"):
-        try:
-            if _MOD_MODULES not in json.loads(f.read_text(encoding="utf-8")):
-                plain.add(f.parent.name)
-        except (OSError, ValueError, TypeError):
-            pass  # unreadable: bundle_gates reports a malformed hooks.json
-    return (
-        [
-            f"{HOOKS_INVENTORY}: mod hook '{h}' has no rule in mods/*/lib/strict.ts"
-            for h in sorted(declared - coded - plain, key=str)
-        ]
-        + [
-            f"mods/*/lib/strict.ts: rule '{h}' has no mod hook in {HOOKS_INVENTORY}"
-            for h in sorted(coded - declared)
-        ]
-        + [
-            f"mods/{m}: plain mod has no mod hook '{m}' in {HOOKS_INVENTORY}"
-            for m in sorted(plain - declared)
-        ]
-    )
-
-
-def body_agnosticism(repo: Path) -> list[str]:
-    """Skill bodies are CLI-agnostic except the recorded allowlist (delegated spine / scaffolder /
-    per-CLI permission file). Any OTHER SKILL.md body introducing a /opsx:, /openspec-* or .claude/ reference is
-    a new Claude-ism and fails — so the recorded cosmetic gaps cannot silently spread."""
-    out: list[str] = []
-    for name, path in _skill_paths(repo).items():
-        if name in _BODY_AGNOSTIC_ALLOWLIST:
-            continue
-        if _CLI_ISM.search(path.read_text(encoding="utf-8")):
-            out.append(
-                f"{name}: SKILL.md body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference "
-                f"not in the body-agnosticism allowlist"
-            )
-    return out
-
-
-# ------------------------- agent authoring standard (docs/modules/ROOT/pages/development/agent-template.adoc)
-MAX_AGENT_BODY_LINES = 40
-_CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
-_AGENT_FEATURES = "tests/features/agents"
-_SKILLS_STEP = "installed with skills"  # the Background step that names an agent's skills
-_MODEL_ALIAS_ERROR = "unknown model alias"
-AGENT_TOOL = "Agent"
-LEAD_TYPE = "lead"
-SCHEDULED_TYPE = "scheduled"
-HUMAN_SESSION = "human session"  # the **Input** trigger that lets a scheduled agent lead (D-3)
-_FENCED = re.compile(r"^```.*?^```[^\n]*$", re.MULTILINE | re.DOTALL)
-
-
-def _grants_agent(fm: bundle_gen.AgentFrontmatter) -> bool:
-    """Whether the agent may spawn subagents (named-workers-and-legal D-2)."""
-    if AGENT_TOOL in (fm.get("disallowedTools") or []):
-        return False
-    tools = fm.get("tools")
-    if not isinstance(
-        tools, list
-    ):  # absent: inherits the session's tools; a non-list fails its own check
-        return True
-    return any(t == AGENT_TOOL or str(t).startswith(f"{AGENT_TOOL}(") for t in tools)
-
-
-def _agent_body_errors(rel: str, body: str) -> list[str]:
-    out: list[str] = []
-    n = len(body.strip("\n").splitlines())
-    if n > MAX_AGENT_BODY_LINES:
-        out.append(f"{rel}: body is {n} lines (> {MAX_AGENT_BODY_LINES})")
-    unfenced = _FENCED.sub("", body)  # a `## ` line inside a fenced block is not a heading
-    m = re.search(
-        r"^## Dispatch contract[ \t]*$(.*?)(?=^## |\Z)", unfenced, re.MULTILINE | re.DOTALL
-    )
-    if not m:
-        out.append(f"{rel}: no '## Dispatch contract' section")
-    else:
-        found = [m.group(1).find(f"**{label}:**") for label in _CONTRACT_LABELS]
-        out += [
-            f"{rel}: dispatch contract has no '**{label}:**'"
-            for label, at in zip(_CONTRACT_LABELS, found, strict=False)
-            if at < 0
-        ]
-        if min(found) >= 0 and found != sorted(found):
-            out.append(
-                f"{rel}: dispatch contract labels are not in the order {', '.join(_CONTRACT_LABELS)}"
-            )
-    if not re.search(r"^## Report[ \t]*$", unfenced, re.MULTILINE):
-        out.append(f"{rel}: no '## Report' section")
-    if _CLI_ISM.search(body):
-        out.append(f"{rel}: body has a CLI-specific (/opsx:, /openspec-* or .claude/) reference")
-    return out
-
-
-def _agent_feature_errors(repo: Path, rel: str, stem: str, skills: object) -> list[str]:
-    feature = f"{_AGENT_FEATURES}/{stem}.feature"
-    if not (repo / feature).exists():
-        return [f"{rel}: no {feature}"]
-    lines = [
-        line.strip()
-        for line in _read(repo, feature).splitlines()
-        if not line.strip().startswith("#")
-    ]
-    out: list[str] = []
-    if not any(line.startswith("Scenario Outline:") for line in lines) or not any(
-        line.startswith("Examples:") for line in lines
-    ):
-        out.append(f"{feature} has no Scenario Outline with Examples")
-    start = next((i for i, line in enumerate(lines) if line.startswith("Background:")), len(lines))
-    end = next(
-        (i for i, line in enumerate(lines) if i > start and line.startswith(("Scenario", "Rule:"))),
-        len(lines),
-    )
-    background = " ".join(line for line in lines[start:end] if _SKILLS_STEP in line)
-    out += [
-        f"{feature} Background does not name skill '{s}'"
-        for s in (skills if isinstance(skills, list) else [])
-        if f"`{s}`" not in background
-    ]
-    return out
-
-
-def agent_conformance(repo: Path) -> list[str]:
-    """Every agents/*.md conforms to docs/modules/ROOT/pages/development/agent-template.adoc: closed frontmatter
-    contract, body cap, dispatch contract, CLI-agnostic body, Gherkin feature file (agent-authoring-standard)."""
-    agents_dir = repo / "agents"
-    if not agents_dir.exists():
-        return []
-    out: list[str] = []
-    for p in sorted(agents_dir.glob("*.md")):
-        rel = f"agents/{p.name}"
-        try:
-            fm, body = bundle_gen.agent_frontmatter(repo, p.stem)
-        except ValueError as exc:
-            if _MODEL_ALIAS_ERROR not in str(exc):  # the alias error is bundle_gates' to report
-                out.append(f"{rel}: frontmatter is rejected ({exc})")
-            continue
-        out += _agent_body_errors(rel, body)
-        out += _agent_feature_errors(repo, rel, p.stem, fm.get("skills"))
-    return out
-
-
-_ROLE_LINE = re.compile(r"You are \*\*(?P<persona>\S+) the (?P<role>[^*]+)\*\*\.")
-_PERSONA = re.compile(r"[A-Z][a-z]+")
-
-
-def agent_persona(repo: Path) -> list[str]:
-    """Every agent's role line reads `You are **<Persona> the <role>**.` with an ASCII persona, and its
-    description starts with `<Persona> the <role>` (named-workers-and-legal D-1)."""
-    out: list[str] = []
-    for p in sorted((repo / "agents").glob("*.md")) if (repo / "agents").exists() else []:
-        rel = f"agents/{p.name}"
-        try:
-            fm, body = bundle_gen.agent_frontmatter(repo, p.stem)
-        except ValueError:
-            continue  # agent_conformance reports a rejected frontmatter
-        m = _ROLE_LINE.match(
-            body.strip().split("\n", 1)[0]
-        )  # the role line is the body's first line
-        if not m:
-            out.append(
-                f"{rel}: role line must read 'You are **<Persona> the <role>**.' "
-                f"(docs/modules/ROOT/pages/development/agent-template.adoc)"
-            )
-            continue
-        persona, role = m["persona"], m["role"]
-        if not _PERSONA.fullmatch(persona):
-            out.append(f"{rel}: persona '{persona}' must be one capitalised ASCII word")
-        elif not re.match(
-            rf"{re.escape(persona)} the {re.escape(role)}(?=[\s,.;:]|$)",
-            str(fm.get("description", "")).strip(),
-        ):
-            out.append(f"{rel}: description must start with '{persona} the {role}'")
-    return out
-
-
-# The **Input** bullet, up to the next bullet, heading or blank line (a wrapped line is indented).
-_INPUT_BULLET = re.compile(r"^- \*\*Input:\*\*(.*?)(?=^- |^#|^\s*$|\Z)", re.MULTILINE | re.DOTALL)
-
-
-def _lead_workers(repo: Path) -> dict[str, tuple[str, str]]:
-    """Agents that can lead a workflow, as {name: (type, primary skill)}: type `lead`, or `scheduled`
-    whose **Input** offers a `human session` (named-workers-and-legal D-3)."""
-    out: dict[str, tuple[str, str]] = {}
-    for p in sorted((repo / "agents").glob("*.md")) if (repo / "agents").exists() else []:
-        try:
-            fm, body = bundle_gen.agent_frontmatter(repo, p.stem)
-        except ValueError:
-            continue  # agent_conformance reports a rejected frontmatter
-        primary = _primary_skill(fm)
-        m = _INPUT_BULLET.search(body)
-        human = m is not None and HUMAN_SESSION in " ".join(m.group(1).split())
-        if primary and (
-            fm.get("type") == LEAD_TYPE or (fm.get("type") == SCHEDULED_TYPE and human)
-        ):
-            out[p.stem] = (fm["type"], primary)
-    return out
-
-
-def workflow_lead(repo: Path) -> list[str]:
-    """Each default workflow has exactly one lead worker, named in its top-level `activate.agents`, and
-    every `lead` agent's primary skill hosts a workflow (named-workers-and-legal D-3)."""
-    workers = _lead_workers(repo)
-    hosts: set[str] = set()
-    out: list[str] = []
-    for wf in sorted(repo.glob("skills/*/assets/workflows/*.workflow.json")):
-        rel = wf.relative_to(repo)
-        hosts.add(rel.parts[1])  # skills/<host>/…: an unreadable file still has its host
-        try:
-            data = json.loads(wf.read_text(encoding="utf-8"))
-        except ValueError:
-            continue  # navigator's TC-16 reports an unreadable workflow file
-        if not isinstance(data, dict):
-            continue  # TC-16 reports a workflow that is not an object
-        leads = sorted(a for a, (_, primary) in workers.items() if primary == data.get("owner"))
-        if len(leads) != 1:
-            out.append(
-                f"{rel.as_posix()}: has {len(leads)} lead agents ({', '.join(leads)}); exactly one "
-                f"is required (docs/modules/ROOT/pages/development/workflows.adoc)"
-            )
-            continue
-        activate = data.get("activate")
-        listed = activate.get("agents") if isinstance(activate, dict) else None
-        if not isinstance(listed, list) or leads[0] not in listed:
-            out.append(
-                f"{rel.as_posix()}: lead '{leads[0]}' is not in its top-level activate.agents"
-            )
-    out += [
-        f"agents/{a}.md: a lead agent's primary skill '{primary}' hosts no workflow "
-        f"(docs/modules/ROOT/pages/development/agent-template.adoc)"
-        for a, (type_, primary) in workers.items()
-        if type_ == LEAD_TYPE and primary not in hosts
-    ]
-    return out
-
-
-CRITERIA_KEYS = {"succeeds", "fails"}
-
-
-def _criteria_ok(criteria: object) -> bool:
-    return (
-        isinstance(criteria, dict)
-        and set(criteria) == CRITERIA_KEYS
-        and all(isinstance(v, str) and v.strip() for v in criteria.values())
-    )
-
-
-def workflow_criteria(repo: Path) -> list[str]:
-    """Every phase of every default workflow carries `criteria`: an object with exactly the keys
-    `succeeds` and `fails`, each a non-empty string (test-strategy D-5). Repo override files are the
-    navigator's business, not this check's."""
-    out: list[str] = []
-    for wf in sorted(repo.glob("skills/*/assets/workflows/*.workflow.json")):
-        try:
-            data = json.loads(wf.read_text(encoding="utf-8"))
-        except (ValueError, RecursionError):
-            continue  # navigator's TC-16 reports an unreadable workflow file
-        phases = data.get("phases") if isinstance(data, dict) else None
-        if not isinstance(phases, list):
-            continue  # TC-16 reports a workflow of the wrong shape
-        out += [
-            f"{wf.relative_to(repo).as_posix()}: phase '{p.get('id')}' needs criteria, an object with "
-            f"exactly the keys 'succeeds' and 'fails', each a non-empty string"
-            for p in phases
-            if isinstance(p, dict) and not _criteria_ok(p.get("criteria"))
-        ]
-    return out
-
-
-_LEAD_AGENT = "team-lead"  # the inventory's `lead` is the lead's agent
-_INVENTORY_LEAD = "lead"
-
-
-def activity_tools_table(repo: Path) -> list[str]:
-    """The activity table must never name a tool an agent cannot call: every backticked token of an
-    inventory activity's `use` must match (fnmatch, globs included) a `tools:` entry of each agent in
-    its `agents`, and every such agent must exist. `fallback` is not checked (G-6). Silent when the
-    inventory is absent or unreadable (`role_inventory` reports that)."""
-    inventory = repo / ROLE_INVENTORY
-    if not inventory.exists():
-        return []
-    try:
-        activities = json.loads(inventory.read_text(encoding="utf-8")).get("activities") or []
-    except (ValueError, AttributeError):
-        return []
-    carried = {
-        p.stem: (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("tools") or []
-        for p in sorted((repo / "agents").glob("*.md"))
-    }
-    tools = {
-        stem: [str(t) for t in (listed if isinstance(listed, Iterable) else [])]
-        for stem, listed in carried.items()
-    }
-    out: list[str] = []
-    for row in (r for r in activities if isinstance(r, dict)):
-        label = row.get("activity")
-        for name in row.get("agents") or []:
-            agent = _LEAD_AGENT if name == _INVENTORY_LEAD else name
-            if agent not in tools:
-                out.append(f"activity-tools row '{label}': unknown agent '{name}'")
-                continue
-            out += [
-                f"activity-tools row '{label}': agent '{agent}' does not carry tool '{t}'"
-                for t in re.findall(r"`([^`]+)`", str(row.get("use") or ""))
-                if not any(fnmatch.fnmatchcase(t, e) for e in tools[agent])
-            ]
-    return out
-
-
-BINDING_TEMPLATE = "skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl"
-_BUDGET_LINE = re.compile(r"<!-- size budget: (\d+) characters -->")
-
-
-def binding_size(repo: Path) -> list[str]:
-    """The binding stays small (delivery-process-and-tools D-13, INV-2): AGENTS.md and its template,
-    each measured in characters without a leading budget-comment line, must not exceed the figure in
-    that comment on the template's first line. A template without a well-formed comment fails.
-    Silent when the template is absent."""
-    tmpl = repo / BINDING_TEMPLATE
-    if not tmpl.exists():
-        return []
-    text = tmpl.read_text(encoding="utf-8")
-    m = _BUDGET_LINE.fullmatch(text.split("\n", 1)[0].rstrip("\r"))
-    if not m:
-        return [
-            f"{BINDING_TEMPLATE}: first line must be the comment '<!-- size budget: N characters -->'"
-        ]
-    budget = int(m.group(1))
-    out: list[str] = []
-    for path in (repo / "AGENTS.md", tmpl):
-        if not path.exists():
-            continue
-        body = path.read_text(encoding="utf-8")
-        first, _, rest = body.partition("\n")
-        if _BUDGET_LINE.fullmatch(first.rstrip("\r")):
-            body = rest
-        if len(body) > budget:
-            out.append(
-                f"{path.relative_to(repo).as_posix()}: {len(body)} characters, over the budget of {budget}; "
-                f"cut prose, do not raise the figure"
-            )
-    return out
-
 
 _INV_TOP = ("bundles", "modes", "command_families", "every_subagent", "roles", "activities")
 _INV_ROLE_REQUIRED = ("model", "agents", "spawn", "bypass", "deny_commands")
@@ -1234,95 +775,6 @@ def record_single_source(repo: Path) -> CheckResult:
                     )
                 )
     return CheckResult(findings)
-
-
-_ORCH_SKILL = "skill-orchestration"
-_BACKTICKED = re.compile(r"`([^`]+)`")
-_BEFORE_COLON = re.compile(r"(?:`[^`]*`|[^`:])*")  # up to the first colon outside backticks
-
-
-def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
-    """The data rows of a reference table as (row number from 1, column-2 names, column-3 external
-    names): the header and `|---|` lines are skipped; column 3 is read before each item's first colon."""
-    rows: list[tuple[int, list[str], list[str]]] = []
-    in_table = False
-    for line in path.read_text(encoding="utf-8").splitlines():
-        if not line.startswith("|"):
-            in_table = False
-            continue
-        cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if not in_table:  # the header line of a table
-            in_table = True
-            continue
-        if all(re.fullmatch(r":?-+:?", c) for c in cells):
-            continue
-        cells += [""] * (3 - len(cells))
-        external = [
-            n
-            for item in cells[2].split(";")
-            if (before := _BEFORE_COLON.match(item))  # matches every string, the empty one too
-            for n in _BACKTICKED.findall(before.group())
-        ]
-        rows.append((len(rows) + 1, _BACKTICKED.findall(cells[1]), external))
-    return rows
-
-
-def orchestration_coverage(repo: Path) -> list[str]:
-    """Every skill and every `bundle` register name is in a row of skills/skill-orchestration, every
-    external name in a row is registered, and a `bundle` name sits in its bundle's reference
-    (orchestrate-external-skills D-11). Silent without the skill, or with an invalid bundles.yaml."""
-    root = repo / SKILLS_DIR / _ORCH_SKILL
-    listed = _bundle_list(repo)
-    if not root.is_dir() or listed is None:
-        return []
-    bundles = {b["name"] for b in listed}
-    entries = []
-    path = repo / skill_inventory.DEPENDENCIES_FILE
-    if path.exists():
-        entries = [
-            d for d in yaml.safe_load(path.read_text(encoding="utf-8")) or [] if isinstance(d, dict)
-        ]
-    registered = {n for d in entries if isinstance(d.get("skills"), list) for n in d["skills"]}
-    owner = {
-        n: d["bundle"]
-        for d in entries
-        if d.get("bundle") and isinstance(d.get("skills"), list)
-        for n in d["skills"]
-    }
-    skills = set(_skill_dirs(repo))
-    prefix, out = _ORCH_SKILL + ":", []
-    mine: set[str] = set()
-    external: set[str] = set()
-    for ref in sorted((root / "references").glob("*.md")):
-        rel = f"references/{ref.name}"
-        if ref.stem not in bundles:
-            out.append(f"{prefix} {rel} is not a bundle")
-        for n, names, outside in _orchestration_rows(ref):
-            mine.update(names)
-            external.update(
-                x.rsplit(":", 1)[-1] for x in outside
-            )  # `plugin:skill` is the register's `skill`
-            out += [
-                f"{prefix} {rel} row {n} names '{x}', which is not a skill or agent"
-                for x in names
-                if x not in skills and not (repo / "agents" / f"{x}.md").is_file()
-            ]
-            for x in outside:
-                bare = x.rsplit(":", 1)[-1]
-                if bare not in registered:
-                    out.append(f"{prefix} {rel} row {n} names '{x}', which is not registered")
-                elif bare in owner and owner[bare] != ref.stem:
-                    out.append(
-                        f"{prefix} {rel} row {n} names '{x}', which belongs to bundle '{owner[bare]}'"
-                    )
-    home = {s: b for b, members in _bundle_membership(repo).items() for s in members}
-    for s in sorted(skills - mine - {_ORCH_SKILL}):
-        file = (
-            f"; add it to {SKILLS_DIR}/{_ORCH_SKILL}/references/{home[s]}.md" if s in home else ""
-        )
-        out.append(f"{prefix} skills/{s} is in no row{file}")
-    out += [f"{prefix} '{x}' is registered and in no row" for x in sorted(set(owner) - external)]
-    return out
 
 
 ALL_CHECKS = (
