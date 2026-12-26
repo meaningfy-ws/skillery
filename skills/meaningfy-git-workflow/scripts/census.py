@@ -12,15 +12,16 @@ import re
 import socket
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from branch_state import GitError, RepoState, Worktree, fetch_prune, read  # noqa: E402
-from worktree_claim import Claim, ClaimError, agent_at_work, is_live, pid_alive, read_claim  # noqa: E402
+from branch_state import GitError, RepoState, Worktree, fetch_prune, read
+from worktree_claim import Claim, ClaimError, agent_at_work, is_live, pid_alive, read_claim
 
+_WINDOWS = "nt"
 BASES = ("develop", "main", "master", "releases")
 PREFIXES = ("feature/", "release/", "hotfix/")
 # The order of the table; STALE-CLAIM follows DIRTY.
@@ -172,7 +173,7 @@ def _stale_claims(
         if w.path in claims
         and state.dirty.get(w.path)
         and not is_live(
-            claims[w.path], host, lambda p: alive(p) or agent_at_work(claims[w.path], w.path)
+            claims[w.path], host, lambda p, w=w: alive(p) or agent_at_work(claims[w.path], w.path)
         )
     ]
 
@@ -249,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    if os.name == "nt":  # a path may hold a character the Windows code page lacks
+    if os.name == _WINDOWS:  # a path may hold a character the Windows code page lacks
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

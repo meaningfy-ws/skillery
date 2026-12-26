@@ -215,13 +215,13 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 9. Stage 9: the git scripts and the two hook scripts
 
-- [ ] 9.1 Clean the branch scripts · D-2 · D-3 · D-5 · DEC-1
+- [x] 9.1 Clean the branch scripts · D-2 · D-3 · D-5 · DEC-1
   Files: `meaningfy-git-workflow/scripts/branch_state.py`, `…/census.py`, `…/closeout.py`
   Steps: the cleaning task. Reuses: `tests/test_branch_state.py`, `tests/test_branch_census.py`,
   the two `tests/test_branch_closeout*.py`.
   Keep: INV-1 to INV-3; `closeout.py` deletes only what it deleted. Done when: as every cleaning
   task.
-- [ ] 9.2 Clean the stage feed and the stop gate · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 9.2 Clean the stage feed and the stop gate · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `epic-delivery/scripts/stage-feed.py`, `epic-delivery/scripts/stop-gate.py`
   Steps: the cleaning task. Reuses: `tests/test_stage_feed.py`, `tests/test_stop_gate.py`.
   Keep: INV-1 to INV-3; `BLE001` and `TID251` stay; a hook's exit code and output decide what a

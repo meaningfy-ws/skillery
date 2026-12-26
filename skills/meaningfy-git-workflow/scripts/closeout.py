@@ -16,15 +16,15 @@ import os
 import re
 import socket
 import sys
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from branch_state import GitError, RepoState, _git, _ref_exists, fetch_prune, read  # noqa: E402
-from census import read_claims  # noqa: E402
-from worktree_claim import (  # noqa: E402
+from branch_state import GitError, RepoState, Worktree, _git, _ref_exists, fetch_prune, read
+from census import read_claims
+from worktree_claim import (
     Claim,
     agent_at_work,
     caller_pid,
@@ -35,7 +35,9 @@ from worktree_claim import (  # noqa: E402
 )
 
 _ID = re.compile(r"^[a-z0-9][a-z0-9-]*$")
-ORDER = ("worktree", "local", "remote")
+_WORKTREE, _LOCAL, _REMOTE = "worktree", "local", "remote"
+ORDER = (_WORKTREE, _LOCAL, _REMOTE)
+_WINDOWS = "nt"
 
 
 @dataclass(frozen=True)
@@ -44,9 +46,9 @@ class Action:
     ref: str  # a worktree path or a branch name
 
     def line(self) -> str:
-        if self.kind == "worktree":
+        if self.kind == _WORKTREE:
             return f"remove worktree {self.ref}"
-        if self.kind == "local":
+        if self.kind == _LOCAL:
             return f"delete branch {self.ref}"
         return f"delete remote branch origin/{self.ref}"
 
@@ -77,6 +79,69 @@ def _inside(cwd: str, path: str) -> bool:
     return cwd == path or cwd.startswith(path.rstrip(os.sep) + os.sep)
 
 
+@dataclass(frozen=True)
+class _Facts:
+    """The facts of `plan` that the checks of one worktree read."""
+
+    claims: dict[str, Claim]
+    cwd: str
+    caller_pid: int | None
+    host: str
+    alive: Callable[[int], bool]
+    head_unmerged: dict[str, int]
+    session: str | None
+
+
+def _is_own(claim: Claim | None, facts: _Facts) -> bool:
+    """Whether `claim` is the caller's: its process on this host, or its session."""
+    caller_pid, session = facts.caller_pid, facts.session
+    own = (
+        caller_pid is not None
+        and claim is not None
+        and claim.pid == caller_pid
+        and claim.host == facts.host  # a pid number is identity on this host only (F-3)
+        and claim.started in (None, pid_started(caller_pid))
+    )  # and for one process only (Windows)
+    return own or (session is not None and claim is not None and claim.session == session)
+
+
+def _tree_refusals(w: Worktree, dirty: bool | None, facts: _Facts) -> list[str]:
+    """Why the target worktree `w` stops the close-out, in the order the checks run."""
+    refusals: list[str] = []
+    if dirty:
+        refusals.append(f"DIRTY {w.path} has uncommitted changes")
+    claim = facts.claims.get(w.path)
+    own = _is_own(claim, facts)
+    if (
+        claim
+        and not own
+        and is_live(claim, facts.host, lambda p: facts.alive(p) or agent_at_work(claim, w.path))
+    ):
+        refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
+    n = facts.head_unmerged.get(w.path, 0)
+    if w.branch is None and n:
+        refusals.append(
+            f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop"
+        )
+    if _inside(facts.cwd, w.path):
+        refusals.append(f"CWD {w.path} contains the current directory")
+    return refusals
+
+
+def _branch_refusals(state: RepoState, branches: set[str], remote_unmerged: set[str]) -> list[str]:
+    """Why a target branch stops the close-out: local ones first, then those on `origin`."""
+    refusals: list[str] = []
+    for b in sorted(branches & state.local_branches):
+        n = state.unique.get(b, 0)
+        if n:
+            refusals.append(
+                f"UNIQUE-WORK {b} {n} commit{'s' if n > 1 else ''} on neither origin/{b} nor origin/develop"
+            )
+    for b in sorted(branches & state.remote_branches & remote_unmerged):
+        refusals.append(f"UNMERGED origin/{b} is not contained in origin/develop")
+    return refusals
+
+
 def plan(
     cid: str,
     state: RepoState,
@@ -84,12 +149,12 @@ def plan(
     claims: dict[str, Claim],
     remote_unmerged: set[str],
     cwd: str,
-    caller_pid: Optional[int],
+    caller_pid: int | None,
     host: str,
     alive: Callable[[int], bool] = pid_alive,
     fetched: bool = True,
-    head_unmerged: Optional[dict[str, int]] = None,
-    session: Optional[str] = None,
+    head_unmerged: dict[str, int] | None = None,
+    session: str | None = None,
 ) -> Plan:
     """What the close-out of `cid` deletes, or why it deletes nothing. Pure: the facts are arguments.
 
@@ -103,7 +168,7 @@ def plan(
         if not w.is_main
         and (w.branch in branches or (w.branch is None and is_target_worktree(cid, w.name)))
     ]
-    head_unmerged = head_unmerged or {}
+    facts = _Facts(claims, cwd, caller_pid, host, alive, head_unmerged or {}, session)
     refusals: list[str] = []
     if not fetched:
         refusals.append("REMOTE-UNREAD origin could not be fetched")
@@ -113,43 +178,13 @@ def plan(
         if w.is_main and w.branch in branches:
             refusals.append(f"CHECKED-OUT {w.path} {w.branch} is the main checkout's branch")
     for w in sorted(trees, key=lambda w: w.path):
-        if state.dirty.get(w.path):
-            refusals.append(f"DIRTY {w.path} has uncommitted changes")
-        claim = claims.get(w.path)
-        own = (
-            caller_pid is not None
-            and claim is not None
-            and claim.pid == caller_pid
-            and claim.host == host  # a pid number is identity on this host only (F-3)
-            and claim.started in (None, pid_started(caller_pid))
-        )  # and for one process only (Windows)
-        own = own or (session is not None and claim is not None and claim.session == session)
-        if (
-            claim
-            and not own
-            and is_live(claim, host, lambda p: alive(p) or agent_at_work(claim, w.path))
-        ):
-            refusals.append(f"CLAIMED {w.path} held by {claim.holder} ({claim.kind})")
-        n = head_unmerged.get(w.path, 0)
-        if w.branch is None and n:
-            refusals.append(
-                f"UNIQUE-WORK {w.path} detached HEAD has {n} commit{'s' if n > 1 else ''} not in origin/develop"
-            )
-        if _inside(cwd, w.path):
-            refusals.append(f"CWD {w.path} contains the current directory")
-    for b in sorted(branches & state.local_branches):
-        n = state.unique.get(b, 0)
-        if n:
-            refusals.append(
-                f"UNIQUE-WORK {b} {n} commit{'s' if n > 1 else ''} on neither origin/{b} nor origin/develop"
-            )
-    for b in sorted(branches & state.remote_branches & remote_unmerged):
-        refusals.append(f"UNMERGED origin/{b} is not contained in origin/develop")
+        refusals += _tree_refusals(w, state.dirty.get(w.path), facts)
+    refusals += _branch_refusals(state, branches, remote_unmerged)
     if refusals:
         return Plan(refusals=refusals)
-    actions = [Action("worktree", w.path) for w in sorted(trees, key=lambda w: w.path)]
-    actions += [Action("local", b) for b in sorted(branches & state.local_branches)]
-    actions += [Action("remote", b) for b in sorted(branches & state.remote_branches)]
+    actions = [Action(_WORKTREE, w.path) for w in sorted(trees, key=lambda w: w.path)]
+    actions += [Action(_LOCAL, b) for b in sorted(branches & state.local_branches)]
+    actions += [Action(_REMOTE, b) for b in sorted(branches & state.remote_branches)]
     return Plan(actions=actions)
 
 
@@ -203,7 +238,7 @@ def head_unmerged(repo: Path, heads: dict[str, str]) -> dict[str, int]:
     return out
 
 
-def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional[int]) -> Plan:
+def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: int | None) -> Plan:
     state = read(repo, _no_prs)
     remote = {b for b in state.remote_branches if is_target_branch(cid, b, state.live_ids)}
     heads = {
@@ -226,9 +261,9 @@ def current_plan(repo: Path, cid: str, *, fetched: bool, cwd: str, pid: Optional
 
 
 def execute(repo: Path, action: Action) -> None:
-    if action.kind == "worktree":
+    if action.kind == _WORKTREE:
         _git(repo, "worktree", "remove", action.ref)
-    elif action.kind == "local":
+    elif action.kind == _LOCAL:
         _git(
             repo, "branch", "-D", action.ref
         )  # -D after plan's own check: a lagging develop makes -d refuse
@@ -249,7 +284,39 @@ def _between(_first: Plan) -> None:
     """A seam for the race test: runs after the first plan, before the first delete."""
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def _show(first: Plan) -> int:
+    """Print the first plan without deleting: its refusals on stderr, its actions on stdout."""
+    for line in first.refusals:
+        print(f"refused: {line}", file=sys.stderr)
+    for a in first.actions:
+        print(a.line())
+    if first.actions:
+        print("prune worktrees")
+    return 1 if first.refusals else 0
+
+
+def _delete(repo: Path, cid: str, *, cwd: str, pid: int | None) -> int:
+    """Delete one planned thing at a time, then prune; a refusal on the way stops the run."""
+    done = 0
+    while True:  # re-read and re-plan before each delete (INV-3, the race)
+        now = current_plan(repo, cid, fetched=True, cwd=cwd, pid=pid)
+        if now.refusals:
+            for line in now.refusals:
+                print(f"refused: {line}", file=sys.stderr)
+            print(f"close-out {cid}: stopped after {done} deletions", file=sys.stderr)
+            return 1
+        if not now.actions:
+            break
+        action = min(now.actions, key=lambda a: ORDER.index(a.kind))
+        execute(repo, action)
+        print(action.line())
+        done += 1
+    _git(repo, "worktree", "prune")
+    print("prune worktrees")
+    return 0
+
+
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         description="Remove an archived EPIC's worktrees and branches."
     )
@@ -269,31 +336,9 @@ def main(argv: Optional[list[str]] = None) -> int:
             print(f"close-out {args.id}: nothing to do")
             return 0
         if args.dry_run or first.refusals:
-            for line in first.refusals:
-                print(f"refused: {line}", file=sys.stderr)
-            for a in first.actions:
-                print(a.line())
-            if first.actions:
-                print("prune worktrees")
-            return 1 if first.refusals else 0
+            return _show(first)
         _between(first)
-        done = 0
-        while True:  # re-read and re-plan before each delete (INV-3, the race)
-            now = current_plan(repo, args.id, fetched=True, cwd=cwd, pid=pid)
-            if now.refusals:
-                for line in now.refusals:
-                    print(f"refused: {line}", file=sys.stderr)
-                print(f"close-out {args.id}: stopped after {done} deletions", file=sys.stderr)
-                return 1
-            if not now.actions:
-                break
-            action = min(now.actions, key=lambda a: ORDER.index(a.kind))
-            execute(repo, action)
-            print(action.line())
-            done += 1
-        _git(repo, "worktree", "prune")
-        print("prune worktrees")
-        return 0
+        return _delete(repo, args.id, cwd=cwd, pid=pid)
     except (GitError, OSError) as exc:
         print(
             f"close-out: git failed: {str(exc).splitlines()[0] if str(exc) else exc}",
@@ -303,7 +348,7 @@ def main(argv: Optional[list[str]] = None) -> int:
 
 
 if __name__ == "__main__":
-    if os.name == "nt":  # a path may hold a character the Windows code page lacks
+    if os.name == _WINDOWS:  # a path may hold a character the Windows code page lacks
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

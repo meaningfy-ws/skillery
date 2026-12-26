@@ -28,6 +28,10 @@ MAX_PROBLEM = 500  # characters of one problem line, which may quote the note
 MAX_PROBLEMS = 6000  # characters of all problem lines together
 CUT = "(cut: read the note for the rest)"
 SECTIONS = ("Prompt", "Next", "Open", "Held until")
+OPTIONAL_SECTION = "Held until"
+MERGED = "MERGED"  # the state of a merged pull request
+ARGUMENTS = 2  # `--repo` and its value
+REPO_FLAG = "--repo"
 
 
 def pr_number(prompt: str, repo: str) -> int | None:
@@ -50,7 +54,7 @@ def render(change: str, pr: int, note: str | None, problems: list[str], section)
     body: list[str] = []
     for name in SECTIONS if note is not None else ():
         text = section(note, name).strip()
-        if text or name != "Held until":  # the one optional section
+        if text or name != OPTIONAL_SECTION:  # the one optional section
             body += [f"## {name}", *text.splitlines()]
     room = max(MAX_LINES - len(head) - len(tail), 0)
     chars = MAX_CHARS - len("\n".join([*head, CUT, *tail]))
@@ -66,7 +70,7 @@ def feed(prompt: str, repo: str, handover) -> str:
     if pr is None:
         return ""
     view = handover.pr_view(pr, repo)
-    if view.state != "MERGED":
+    if view.state != MERGED:
         return ""
     found, problems = handover.check_pr(pr, repo, view)
     return (
@@ -109,7 +113,7 @@ def census_line() -> str:
 
 def main(argv: list[str], stdin) -> int:
     try:
-        if len(argv) != 2 or argv[0] != "--repo":
+        if len(argv) != ARGUMENTS or argv[0] != REPO_FLAG:
             raise ValueError("usage: stage-feed.py --repo <owner/name>")
         prompt = json.load(stdin).get("prompt", "")
         if not isinstance(prompt, str) or MARKER not in prompt:

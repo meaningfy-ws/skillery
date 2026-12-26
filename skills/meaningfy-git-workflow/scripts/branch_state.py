@@ -9,9 +9,9 @@ Standard library only.
 import json
 import re
 import subprocess
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from pathlib import Path
-from typing import Callable, Optional
 
 ARCHIVE_DIR = "archive"
 _TASK_BRANCH = re.compile(r"^feature/(?P<id>.+)-t\d+-\d+$")
@@ -25,7 +25,7 @@ class GitError(RuntimeError):
 @dataclass(frozen=True)
 class Worktree:
     path: str
-    branch: Optional[str]  # None when detached or bare
+    branch: str | None  # None when detached or bare
     is_main: bool = False
 
     @property
@@ -86,8 +86,8 @@ def _ref_exists(repo: Path, ref: str) -> bool:
 def parse_worktrees(porcelain: str) -> list[Worktree]:
     """Parse `git worktree list --porcelain`; the first entry is the main checkout."""
     found: list[Worktree] = []
-    path: Optional[str] = None
-    branch: Optional[str] = None
+    path: str | None = None
+    branch: str | None = None
     for line in porcelain.splitlines() + [""]:
         if line.startswith("worktree "):
             path, branch = line[len("worktree ") :], None
@@ -187,7 +187,7 @@ def _branch_names(repo: Path, prefix: str) -> set[str]:
     return {n for n in names if n}
 
 
-def read(repo: Path, pr_reader: Optional[PrReader] = None) -> RepoState:
+def read(repo: Path, pr_reader: PrReader | None = None) -> RepoState:
     """Read the state of `repo` (any worktree of it). `pr_reader` is injectable; it fails soft."""
     repo = Path(repo)
     worktrees = parse_worktrees(_git(repo, "worktree", "list", "--porcelain").stdout)
