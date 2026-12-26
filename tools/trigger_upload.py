@@ -8,21 +8,28 @@ Langfuse v4 experiment attributes, so each side becomes the experiment "<prefix>
 (fired == should_trigger, 1/0). Keys from LANGFUSE_BASE_URL, LANGFUSE_PUBLIC_KEY, LANGFUSE_SECRET_KEY.
 """
 
-import hashlib, json, sys, time
+import hashlib
+import json
+import sys
+import time
+from collections.abc import Sequence
 from pathlib import Path
 
 sys.path.insert(
     0, str(Path(__file__).resolve().parents[1])
 )  # run as a script: the repo root on the path
 
-from tools.langfuse_route import attr, post  # noqa: E402
+from tools.langfuse_route import attr, post
+
+FULL_SIDE = "full"  # the side whose experiment is named "after"
 
 
-def main(argv):
+def main(argv: Sequence[str]) -> None:
     dataset, prefix, files = argv[0], argv[1], argv[2:]
-    rows = [
-        r for f in files for l in open(f) if not (r := json.loads(l)).get("error")
-    ]  # failed runs are not scored
+    rows = []
+    for name in files:
+        with open(name) as handle:  # failed runs are not scored
+            rows += [r for line in handle if not (r := json.loads(line)).get("error")]
     _, ds = post(
         "/api/public/datasets",
         {
@@ -32,7 +39,7 @@ def main(argv):
         },
     )
     ds_id = json.loads(ds)["id"]
-    items = {}
+    items: dict[str, int] = {}
     for r in rows:
         iid = f"{r['set']}-{r['idx']:02d}"
         if iid not in items:
@@ -49,7 +56,7 @@ def main(argv):
             )
     now = time.time_ns()
     for n, r in enumerate(rows):
-        run = f"{prefix} {'after' if r['side'] == 'full' else r['side']}"
+        run = f"{prefix} {'after' if r['side'] == FULL_SIDE else r['side']}"
         tid = hashlib.md5(f"{run}|{r['set']}|{r['idx']}|{r['run']}".encode()).hexdigest()
         correct = r["fired"] == r["should_trigger"]
         span = {

@@ -120,7 +120,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5.
   Reuses: no new helper.
   Keep: the request bodies and the command line. Done when: as 3.2.
-- [ ] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
+- [x] 3.7 Clean the trigger tools and `langfuse_route.py` · D-5 · D-6 · DEC-4
   Files: `tools/trigger_run.py`, `tools/trigger_upload.py`, `tools/langfuse_route.py`
   Steps: apply D-5; each environment read goes through `require` or `optional`.
   Reuses: `tools/config_resolver.py`.
