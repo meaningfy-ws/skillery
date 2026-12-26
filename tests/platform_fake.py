@@ -27,7 +27,7 @@ class _NoScanner:
         self.require()
 
 
-def FakeGate(error=None):
+def fake_gate(error=None):
     """The real name and URL rules, with the scanner stood in."""
     return secrets.Gate(_NoScanner(error))
 

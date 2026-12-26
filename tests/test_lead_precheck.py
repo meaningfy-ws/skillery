@@ -183,8 +183,8 @@ class World:
         return proc.returncode, proc.stdout.strip(), proc.stderr.strip()
 
 
-@pytest.fixture
-def world(tmp_path):
+@pytest.fixture(name="world")
+def world_fixture(tmp_path):
     return World(tmp_path)
 
 

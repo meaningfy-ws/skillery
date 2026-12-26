@@ -12,8 +12,7 @@ pytest.importorskip("hypothesis")  # CI installs only pyyaml, pytest, jsonschema
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
-from tools.scenarios import affected as A
-from tools.scenarios import baseline, compare, record
+from tools.scenarios import affected, baseline, compare, record
 
 LIMITS = "roles:\n  lead: claude-opus-5-5\nmax_sessions: 1\nmax_workers: 0\nmax_review_runs: 0\n"
 
@@ -46,7 +45,7 @@ def accept_baseline(root: Path, folder: Path) -> None:
 
 
 def ids(root: Path) -> list:
-    return [a.id for a in A.affected(root, root / "tests" / "scenarios")]
+    return [a.id for a in affected.affected(root, root / "tests" / "scenarios")]
 
 
 def snapshot(root: Path) -> dict:
@@ -59,7 +58,7 @@ def snapshot(root: Path) -> dict:
 
 def test_a_scenario_with_no_baseline_is_affected_and_says_why(tmp_path):
     make_repo(tmp_path)
-    found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    found = affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
     assert [(a.id, a.reason) for a in found] == [("demo", "no baseline")]
 
 
@@ -71,9 +70,9 @@ def test_a_scenario_whose_hash_matches_its_baseline_is_not_affected(tmp_path):
 def test_an_edit_in_a_covered_skill_affects_it_and_names_the_reason(tmp_path):
     accept_baseline(tmp_path, make_repo(tmp_path))
     (tmp_path / "skills" / "alpha" / "SKILL.md").write_text("changed")
-    assert [(a.id, a.reason) for a in A.affected(tmp_path, tmp_path / "tests" / "scenarios")] == [
-        ("demo", "content differs from the baseline")
-    ]
+    assert [
+        (a.id, a.reason) for a in affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    ] == [("demo", "content differs from the baseline")]
 
 
 def test_an_edit_in_an_uncovered_skill_or_in_bundles_does_not(tmp_path):
@@ -93,11 +92,11 @@ def test_two_scenarios_are_judged_separately_and_listed_in_path_order(tmp_path):
 def test_a_broken_layout_or_unknown_cover_is_listed_not_skipped(tmp_path):
     folder = make_repo(tmp_path, covers=("ghost",))
     (folder / "baseline.json").write_text(json.dumps({"covers_hash": "x", "medians": {}}))
-    found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    found = affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
     assert [a.id for a in found] == ["demo"]
     assert "ghost" in found[0].reason
     (folder / "limits.yaml").unlink()
-    found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    found = affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
     assert found[0].id == "demo"
     assert found[0].reason.startswith("layout")
 
@@ -105,7 +104,7 @@ def test_a_broken_layout_or_unknown_cover_is_listed_not_skipped(tmp_path):
 def test_an_unreadable_baseline_counts_as_affected(tmp_path):
     folder = make_repo(tmp_path)
     (folder / "baseline.json").write_text("{nope")
-    assert [a.reason for a in A.affected(tmp_path, tmp_path / "tests" / "scenarios")] == [
+    assert [a.reason for a in affected.affected(tmp_path, tmp_path / "tests" / "scenarios")] == [
         "baseline unreadable"
     ]
 
@@ -117,7 +116,7 @@ def test_the_input_folder_is_not_searched_for_scenarios(tmp_path):
 
 
 def test_a_missing_scenarios_folder_lists_nothing(tmp_path):
-    assert A.affected(tmp_path, tmp_path / "tests" / "scenarios") == []
+    assert affected.affected(tmp_path, tmp_path / "tests" / "scenarios") == []
 
 
 EDITS = [

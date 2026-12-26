@@ -19,7 +19,7 @@ from test_lead_precheck import (  # noqa: F401
     git,
     plan_files,
     pr,
-    world,  # the fixture
+    world_fixture,  # the fixture
     write,
 )
 

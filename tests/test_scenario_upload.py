@@ -10,7 +10,7 @@ import urllib.error
 import pytest
 
 from tools import scenario_run
-from tools.scenarios import upload as U
+from tools.scenarios import upload
 from tools.scenarios.run import Deps
 
 SECRET = "sk-ant-FAKE-ACCESS"
@@ -91,7 +91,7 @@ def world(tmp_path):
 
 
 def go(w, change="chg"):
-    return U.upload_command(change, w["scn"], w["deps"], post_fn=w["post"])
+    return upload.upload_command(change, w["scn"], w["deps"], post_fn=w["post"])
 
 
 def spans(w):
@@ -203,14 +203,14 @@ def test_an_upload_langfuse_refuses_is_a_refusal(world, monkeypatch):
     for name, value in KEYS.items():
         monkeypatch.setenv(name, value)
     world["write"](final("r1"))
-    assert U.upload_command("chg", world["scn"], world["deps"]) == 2
+    assert upload.upload_command("chg", world["scn"], world["deps"]) == 2
     assert world["out"][-1].startswith("REFUSED")
     assert "401" in world["out"][-1]
 
 
 def test_the_command_line_routes_to_upload(world, monkeypatch):
     world["write"](final("r1"))
-    monkeypatch.setattr(U, "post", world["post"])
+    monkeypatch.setattr(upload, "post", world["post"])
     code = scenario_run.main(
         ["upload", "--change", "chg", "--scenario", str(world["scn"])], world["deps"]
     )

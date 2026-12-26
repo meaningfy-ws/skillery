@@ -341,8 +341,11 @@ def _review(tmp_path, records, agents=None):
     out = tmp_path / "out"
     digest_mod.digest(root, out, 36500)
     report_mod.main(out)
-    table = lambda name: [l.split("\t") for l in (out / name).read_text().splitlines()[1:]]
-    events = [json.loads(l) for l in (out / "events.jsonl").open()]
+
+    def table(name):
+        return [ln.split("\t") for ln in (out / name).read_text().splitlines()[1:]]
+
+    events = [json.loads(ln) for ln in (out / "events.jsonl").open()]
     return table("phases.tsv"), table("rounds.tsv"), (out / "signals.txt").read_text(), events
 
 
@@ -690,7 +693,10 @@ def tree(tmp_path):
     root = tmp_path / "projects"
     main = [{"type": "weird", "x": 1}, {"type": "attachment", "attachment": _warn("spawn-model")}]
     _session(root, "s1", main, time.time())
-    bash = lambda c, **k: _call("Bash", command=c, **k)
+
+    def bash(c, **k):
+        return _call("Bash", command=c, **k)
+
     _sub(
         root,
         "s1",
@@ -874,7 +880,7 @@ def _cost(tmp_path, records, agents=None, evidence=()):
     report_mod.main(out, [str(p) for p in evidence])
     lines = (out / "review-cost.tsv").read_text().splitlines()
     return (
-        [dict(zip(lines[0].split("\t"), l.split("\t"))) for l in lines[1:]],
+        [dict(zip(lines[0].split("\t"), ln.split("\t"))) for ln in lines[1:]],
         (out / "signals.txt").read_text(),
         out,
     )
@@ -883,7 +889,7 @@ def _cost(tmp_path, records, agents=None, evidence=()):
 def _lens_run(lens_lines):
     """A lead and one reviewer agent: worker lines, then lead lines; (lead records, agents)."""
     worker = [_brief(2)] + [_a(3 + i, _text(w)) for i, (w, _) in enumerate(lens_lines)]
-    lead = [_a(1, _text(MARK_X2))] + [_a(10 + i, _text(l)) for i, (_, l) in enumerate(lens_lines)]
+    lead = [_a(1, _text(MARK_X2))] + [_a(10 + i, _text(ln)) for i, (_, ln) in enumerate(lens_lines)]
     return lead, {"r": worker}
 
 
@@ -899,7 +905,9 @@ def test_a_grouped_run_with_a_line_per_lens_shares_its_tokens_and_cost(tmp_path)
     rows, _, _ = _cost(tmp_path, lead, agents)
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"correctness", "design"}
-    assert [(by[l]["units"], by[l]["cost"], by[l]["runs"]) for l in by] == [("6", "2.00", "1")] * 2
+    assert [(by[ln]["units"], by[ln]["cost"], by[ln]["runs"]) for ln in by] == [
+        ("6", "2.00", "1")
+    ] * 2
     assert (by["correctness"]["accepted"], by["design"]["accepted"]) == ("2", "1")
     assert by["correctness"]["epic"] == "x"
     assert by["correctness"]["stage"] == "2"
@@ -911,7 +919,7 @@ def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
     rows, _, out = _cost(tmp_path, lead, agents)
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"security", "correctness"}
-    assert [(by[l]["units"], by[l]["cost"]) for l in by] == [("3", "1.67")] * 2
+    assert [(by[ln]["units"], by[ln]["cost"]) for ln in by] == [("3", "1.67")] * 2
     # counts are not doubled
     assert sum(int(r["findings"]) for r in rows) == 3
     assert sum(int(r["accepted"]) for r in rows) == 1
@@ -919,8 +927,8 @@ def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
 
 
 def test_the_three_old_design_lenses_are_one_row(tmp_path):
-    w, l = (WORKER_LINE.replace("L1+L2", "L3+L4+L5"), LEAD_LINE.replace("L1+L2", "L3+L4+L5"))
-    rows, _, _ = _cost(tmp_path, *_lens_run([(w, l)]))
+    w, ln = (WORKER_LINE.replace("L1+L2", "L3+L4+L5"), LEAD_LINE.replace("L1+L2", "L3+L4+L5"))
+    rows, _, _ = _cost(tmp_path, *_lens_run([(w, ln)]))
     assert [(r["lens"], r["runs"], r["units"]) for r in rows] == [("design", "1", "6")]
 
 
@@ -1041,7 +1049,10 @@ def test_evidence_lines_count_without_a_twin_and_drop_with_one(tmp_path):
         "acceptance.md",
     )
     rows, signals, out = _cost(tmp_path, lead, agents, [twin, arch])
-    key = lambda r: (r["epic"], r["role"], r["lens"], r["runs"], r["critical"])
+
+    def key(r):
+        return (r["epic"], r["role"], r["lens"], r["runs"], r["critical"])
+
     assert sorted(map(key, rows)) == [
         ("review-restructure", "late", "design", "1", "2"),
         ("x", "late", "correctness", "1", "1"),
@@ -1137,7 +1148,7 @@ def _time(tmp_path, events, agents=()):
     for name, records in (("sessions", sessions), ("agents", subs), ("events", events)):
         (tmp_path / f"{name}.jsonl").write_text(_jsonl(records) if records else "")
     report_mod.main(tmp_path)
-    lines = [l.split("\t") for l in (tmp_path / "time.tsv").read_text().splitlines()]
+    lines = [ln.split("\t") for ln in (tmp_path / "time.tsv").read_text().splitlines()]
     assert lines[0] == ["epic", "phase", "stage", "model_h", "tool_h", "ask_h", "idle_h"]
     return lines[1:], tmp_path / "time.tsv"
 

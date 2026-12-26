@@ -72,3 +72,77 @@ and run at import. So D-6, case 3 does not arise.
 `make check-own-code`: exit 0 (`All checks passed!`, `628 files already formatted`, mypy `no issues
 found in 52 source files`, the guard `ruff.toml:121: gate config changed: lifted by D-2`). Log:
 `.gates/task-3.1-check-own-code.log`.
+
+## Task 3.2: the naming and redefinition findings removed
+
+Base `1066e158`, `ruff 0.17.5`. Its files: the 18 test files whose key holds one of `F811`, `N812`,
+`N802`, `E741`, `E731` (none is one of the four of D-6, case 2), with the `F401` and `RUF100` task
+3.1 left in `tests/test_docs_site_adversarial.py`. Six more files change because a renamed name is
+defined or imported there: `tests/test_docs_site.py` and `tests/test_lead_precheck.py` (the
+fixtures' own files) and the four importers of `fake_gate`, `tests/test_platform_state_capture.py`,
+`_cli.py`, `_load.py` and `_secrets.py`. The codes were deleted from the keys first (D-2).
+
+| Count (D-4) | The 18 files, before | after | The 24 files, before | after |
+|---|---|---|---|---|
+| Test functions | 582 | 582 | 767 | 767 |
+| Asserted clauses | 1,347 | 1,347 | 1,609 | 1,609 |
+| `assert` statements | 1,325 | 1,325 | 1,582 | 1,582 |
+| Findings of the task's codes, keys emptied of them | 75 | 0 | | |
+
+Per file: the number of test functions, their names, and the number of asserted clauses are equal
+in all 24. No test function is renamed and no file was put back by the error matrix. The comment
+tokens of each file are equal to the base.
+
+Findings before, per code: `F811` 27, `N812` 18, `E741` 15, `E731` 11, `N802` 1, `F401` 1,
+`RUF100` 1. The edits, by D-5's rows:
+
+- `F811`, `F401`, `RUF100`, the two imported fixtures. A text search of `tests/` for `import
+  .*<old>` and for the import blocks of the two modules finds one importer each. `published` of
+  `tests/test_docs_site.py` and `world` of `tests/test_lead_precheck.py` become
+  `@pytest.fixture(name="<old>")` on `published_fixture` and `world_fixture`;
+  `tests/test_docs_site_adversarial.py` and `tests/test_lead_precheck_adversarial.py` import those
+  names. Tests still ask for `published` and `world`. In `tests/test_docs_site_adversarial.py` the
+  directive `# noqa: F401  (published is a fixture)` moves from the closing line of the import
+  block, where it suppressed nothing, to the line of `published_fixture`, where the import needs
+  it; that removes its `F401` and `RUF100`. The `noqa` of the other importer stays as it was.
+- `N802`: the helper `FakeGate` of `tests/platform_fake.py` becomes `fake_gate`, in its file and
+  in the four test files that import it (4 imports, 7 calls). It is no test function.
+- `N812`, 18 imports in 13 files: where the module's own name is free in the file the alias is
+  dropped (`from tools.scenarios import compare as C` becomes `from tools.scenarios import
+  compare`; so `langfuse_route`, `trigger_upload`, `outcome_upload`, `affected`, `baseline`,
+  `compare`, `upload`, `run`, `session`). In the three files of `home`, where two use `home` as a
+  variable, the alias `H` becomes `scenario_home`. Each new name was checked against the names
+  bound in its file before the edit; none clashes.
+- `E741`, 15 in 3 files: the variable `l` becomes `ln`, in the comprehension or the two lines
+  that hold it.
+- `E731`, 11 in 4 files: `ruff check --fix --unsafe-fixes --fixable E731`; each lambda becomes a
+  `def` of the same name, in place.
+
+Then `ruff check --fix --fixable I001` on the 24 files (7 import blocks sorted again after the
+renames) and `make format` (`12 files reformatted`, all among the 24). The renames of the fixtures
+and of `FakeGate` were made with the symbol rename of the language server; the aliases and `l` by
+hand.
+
+`ruff.toml`: the task's codes left the key of 18 files, and 12 of those keys, left with no code,
+are deleted; no key and no code is added, and the settings outside `[lint.per-file-ignores]` are
+equal (compared with the base by `tomllib`).
+
+### Codes kept
+
+None: no key under `tests/` holds `F811`, `N812`, `N802`, `E741` or `E731`, and
+`tests/test_docs_site_adversarial.py` has no key. `tests/test_linkml_neo4j_integration.py` keeps
+`RUF100` as task 3.1 left it, for task 3.3.
+
+### The runs
+
+`python -m pytest <23 files> -q -rs -n auto`: the 24 files less the helper `tests/platform_fake.py`,
+whose four importers are among them. Exit 0: `1205 passed, 3 skipped, 1 xfailed in 20.07s`; none
+deselected. Log: `.gates/task-3.2-pytest.log`.
+
+The `-rs` summary: `the Windows paths` (3), in `tests/test_lead_precheck.py`, as in task 3.1; no
+line of those three functions changed. Every function edited in its body ran and passed, so D-6,
+case 3 does not arise.
+
+`make check-own-code`: exit 0 (`All checks passed!`, `628 files already formatted`, mypy `no issues
+found in 52 source files`, the guard `ruff.toml:121: gate config changed: lifted by D-2`). Log:
+`.gates/task-3.2-check-own-code.log`.

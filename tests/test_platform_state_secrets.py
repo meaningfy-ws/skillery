@@ -5,7 +5,7 @@ import json
 import shutil
 
 import pytest
-from platform_fake import FakeGate, commit, files_of, make_repository
+from platform_fake import commit, fake_gate, files_of, make_repository
 from platform_state import models, secrets, services
 from test_platform_state_capture import WORKFLOW, World
 
@@ -331,7 +331,7 @@ def test_capture_stops_before_the_platforms_when_the_gate_cannot_run(tmp_path):
     world.n8n.export_error = AssertionError("the platform was called")
 
     with pytest.raises(models.PlatformError, match="gitleaks"):
-        world.capture(gate=FakeGate(models.PlatformError("gitleaks is not installed")))
+        world.capture(gate=fake_gate(models.PlatformError("gitleaks is not installed")))
 
 
 def test_an_empty_repository_has_nothing_to_scan(tmp_path):

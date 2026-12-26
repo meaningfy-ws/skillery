@@ -9,7 +9,7 @@ import stat
 import pytest
 
 from tools import scenario_run
-from tools.scenarios import run as R
+from tools.scenarios import run
 from tools.scenarios.session import SessionResult
 
 SECRET = "sk-ant-FAKE-ACCESS"
@@ -91,7 +91,7 @@ def world(tmp_path):
         )
         return state["digest_ok"]
 
-    deps = R.Deps(
+    deps = run.Deps(
         repo=repo,
         login=login,
         tmp_root=tmp,
@@ -283,12 +283,12 @@ def test_a_login_that_expires_between_runs_stops_the_batch_and_keeps_the_first_r
 
     world.deps.session = session
     assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 2
-    assert [l["kind"] for l in lines(world)] == ["started", "final"]
+    assert [ln["kind"] for ln in lines(world)] == ["started", "final"]
 
 
 def test_a_failed_home_command_is_infra_at_no_cost_and_stops_the_batch(world):
     def fail(args, cwd, env):
-        raise R.home.HomeError("command failed: claude")
+        raise run.home.HomeError("command failed: claude")
 
     world.deps.home_run = fail
     assert scenario_run.main(world.argv + ["--runs", "2"], world.deps) == 1
@@ -346,7 +346,9 @@ def test_login_removed_when_the_session_raises(world):
     with pytest.raises(RuntimeError):
         scenario_run.main(world.argv, world.deps)
     assert list(world.tmp.iterdir()) == []
-    assert [l["kind"] for l in lines(world)] == ["started"]  # killed: charged at its cap by `spent`
+    assert [ln["kind"] for ln in lines(world)] == [
+        "started"
+    ]  # killed: charged at its cap by `spent`
 
 
 def test_second_call_is_refused_by_the_lock(world):
@@ -370,12 +372,12 @@ def test_digest_is_a_command_with_an_argument_list(tmp_path, monkeypatch):
         "import sys, json\nopen(sys.argv[sys.argv.index('--out') + 1] + '.args', 'w')"
         ".write(json.dumps(sys.argv[1:]))\n"
     )
-    monkeypatch.setattr(R, "DIGEST_SCRIPT", stub)
-    assert R.run_digest(tmp_path / "root", tmp_path / "out") is True
+    monkeypatch.setattr(run, "DIGEST_SCRIPT", stub)
+    assert run.run_digest(tmp_path / "root", tmp_path / "out") is True
     args = json.loads((tmp_path / "out.args").read_text())
     assert args == ["--days", "1", "--root", str(tmp_path / "root"), "--out", str(tmp_path / "out")]
     stub.write_text("import sys\nsys.exit(1)\n")
-    assert R.run_digest(tmp_path / "root", tmp_path / "out") is False
+    assert run.run_digest(tmp_path / "root", tmp_path / "out") is False
 
 
 # ---- compare, accept, affected (scenario-runner D-8, D-9, D-10, INV-3) ----

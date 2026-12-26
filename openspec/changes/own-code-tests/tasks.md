@@ -60,7 +60,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   Keep: INV-1; a fixture import stays (3.2). Done when: no key of a file of this task holds one of
   those codes but those `EV/compare-3.md` names, the files' tests pass and `make check-own-code`
   is green.
-- [ ] 3.2 Remove the naming and redefinition findings · D-2 · D-5 · DEC-1
+- [x] 3.2 Remove the naming and redefinition findings · D-2 · D-5 · DEC-1
   Files: the test files with `F811`, `N812`, `N802`, `E741` or `E731` (18 at planning), `ruff.toml`
   Steps: 1. For each renamed fixture, find its importers with a text search of `tests/` for
   `import .*<old>`. 2. `QA` for those codes, by the rows of D-5 that name them.

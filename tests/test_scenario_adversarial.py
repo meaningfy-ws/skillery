@@ -8,11 +8,7 @@ from pathlib import Path
 import pytest
 
 from tests.config_resolver import environment
-from tools.scenarios import affected as A
-from tools.scenarios import baseline as B
-from tools.scenarios import compare as C
-from tools.scenarios import record, run, session
-from tools.scenarios import upload as U
+from tools.scenarios import affected, baseline, compare, record, run, session, upload
 from tools.scenarios.refusal import Refused
 from tools.scenarios.run import Deps
 
@@ -208,7 +204,7 @@ def uworld(tmp_path):
 def go(w, env=None, records=()):
     w["write"](*records)
     deps = Deps(repo=w["repo"], env=dict(KEYS) if env is None else env, out=w["out"].append)
-    return U.upload_command("chg", w["scn"], deps, post_fn=w["post"])
+    return upload.upload_command("chg", w["scn"], deps, post_fn=w["post"])
 
 
 def test_a_stray_secret_field_in_a_record_never_reaches_a_span(uworld):
@@ -224,7 +220,7 @@ def test_langfuse_secret_key_never_reaches_a_posted_body(uworld):
     assert "VERYSECRET" not in json.dumps(uworld["calls"])
 
 
-@pytest.mark.parametrize("missing", list(U.KEYS))
+@pytest.mark.parametrize("missing", list(upload.KEYS))
 @pytest.mark.parametrize("value", [None, ""])
 def test_each_missing_or_empty_key_refuses_before_any_post(uworld, missing, value):
     env = (
@@ -257,11 +253,11 @@ def test_a_record_of_another_scenario_that_is_invalid_does_not_block_this_one(uw
 def test_trace_ids_are_distinct_across_runs_positions_and_scenarios():
     base = final()
     ids = {
-        U.trace_id(base, 0),
-        U.trace_id(final("r2"), 0),
-        U.trace_id(base, 1),
-        U.trace_id(final(started="2026-12-15T10:00:01+00:00"), 0),
-        U.trace_id(final(scenario="other"), 0),
+        upload.trace_id(base, 0),
+        upload.trace_id(final("r2"), 0),
+        upload.trace_id(base, 1),
+        upload.trace_id(final(started="2026-12-15T10:00:01+00:00"), 0),
+        upload.trace_id(final(scenario="other"), 0),
     }
     assert len(ids) == 5
     assert all(len(i) == 32 for i in ids)
@@ -273,7 +269,10 @@ def test_a_re_upload_of_the_same_record_gives_the_same_ids(uworld):
     uworld["calls"].clear()
     go(uworld, records=[final()])
     again = [c for c in uworld["calls"] if "otel" in c[0]]
-    key = lambda c: c[1]["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["traceId"]
+
+    def key(c):
+        return c[1]["resourceSpans"][0]["scopeSpans"][0]["spans"][0]["traceId"]
+
     assert key(first[0]) == key(again[0])
 
 
@@ -303,7 +302,7 @@ def test_identical_run_id_and_start_in_two_positions_still_get_distinct_traces(u
 
 # ---- (3) accept --------------------------------------------------------------------------------
 
-POLICY = C.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
+POLICY = compare.Policy(margin=0.15, runs=3, score_tolerance=0.0, max_reruns=2)
 LIMITS = {"max_sessions": 1, "max_workers": 2, "max_review_runs": 1}
 MODELS, CLI = {"lead": "m"}, "2.1 (Claude Code)"
 
@@ -331,7 +330,7 @@ def rec(score=1.0, cost=0.8, **kw):
 
 
 def judge(records, existing=None, **kw):
-    return C.compare("demo", records, existing, POLICY, "H1", LIMITS, **kw)
+    return compare.compare("demo", records, existing, POLICY, "H1", LIMITS, **kw)
 
 
 BASE = {
@@ -360,9 +359,9 @@ BASE = {
     ],
 )
 def test_accept_refuses_every_verdict_not_pass_or_no_baseline_and_writes_nothing(tmp_path, code):
-    verdict = C.Verdict(code, "x", (rec(), rec(), rec()))
+    verdict = compare.Verdict(code, "x", (rec(), rec(), rec()))
     with pytest.raises(Refused):
-        B.accept(tmp_path, "demo", verdict, "H1")
+        baseline.accept(tmp_path, "demo", verdict, "H1")
     assert list(tmp_path.iterdir()) == []
 
 
@@ -375,7 +374,7 @@ def test_a_refused_accept_leaves_an_existing_baseline_byte_identical(tmp_path):
         judge([rec(cost=9.0)] * 3, BASE),
     ):
         with pytest.raises(Refused):
-            B.accept(tmp_path, "demo", verdict, "H1")
+            baseline.accept(tmp_path, "demo", verdict, "H1")
     assert (tmp_path / "baseline.json").read_bytes() == before
     assert [p.name for p in tmp_path.iterdir()] == ["baseline.json"]
 
@@ -384,22 +383,22 @@ def test_no_baseline_verdict_cannot_overwrite_an_existing_baseline(tmp_path):
     (tmp_path / "baseline.json").write_text(json.dumps(BASE))
     before = (tmp_path / "baseline.json").read_bytes()
     with pytest.raises(Refused):
-        B.accept(tmp_path, "demo", judge([rec()] * 3, None), "H1")
+        baseline.accept(tmp_path, "demo", judge([rec()] * 3, None), "H1")
     assert (tmp_path / "baseline.json").read_bytes() == before
 
 
 def test_empty_records_and_a_wrong_run_count_refuse_even_under_pass(tmp_path):
     for verdict, runs in (
-        (C.Verdict("PASS", "x", ()), None),
-        (C.Verdict("PASS", "x", (rec(),)), 3),
+        (compare.Verdict("PASS", "x", ()), None),
+        (compare.Verdict("PASS", "x", (rec(),)), 3),
     ):
         with pytest.raises(Refused):
-            B.accept(tmp_path, "demo", verdict, "H1", runs)
+            baseline.accept(tmp_path, "demo", verdict, "H1", runs)
     assert list(tmp_path.iterdir()) == []
 
 
 def test_accept_writes_only_baseline_json_and_leaves_no_temp_file(tmp_path):
-    B.accept(tmp_path, "demo", judge([rec()] * 3), "H1")
+    baseline.accept(tmp_path, "demo", judge([rec()] * 3), "H1")
     assert [p.name for p in tmp_path.iterdir()] == ["baseline.json"]
 
 
@@ -409,13 +408,13 @@ def test_a_cost_rise_with_an_unrelated_decision_is_refused_by_accept(tmp_path):
     )
     assert verdict.code == "FAIL cost"
     with pytest.raises(Refused):
-        B.accept(tmp_path, "demo", verdict, "H1")
+        baseline.accept(tmp_path, "demo", verdict, "H1")
 
 
 def test_compare_and_a_lookup_of_the_baseline_never_write_it(tmp_path):
     (tmp_path / "baseline.json").write_text(json.dumps(BASE))
     snap = {p.name: p.read_bytes() for p in tmp_path.iterdir()}
-    judge([rec(cost=2.0)] * 3, B.load(tmp_path))
+    judge([rec(cost=2.0)] * 3, baseline.load(tmp_path))
     assert {p.name: p.read_bytes() for p in tmp_path.iterdir()} == snap
 
 
@@ -436,7 +435,7 @@ def test_compare_and_a_lookup_of_the_baseline_never_write_it(tmp_path):
 )
 def test_parse_accept_refuses_anything_but_change_colon_dec(text):
     with pytest.raises(Refused):
-        C.parse_accept(text)
+        compare.parse_accept(text)
 
 
 # ---- (4) affected hashes -----------------------------------------------------------------------
@@ -510,7 +509,7 @@ def test_a_scenario_edit_in_its_input_or_score_affects_it(tmp_path):
 
 def test_a_covered_name_that_does_not_exist_is_listed_not_skipped(tmp_path):
     make_repo(tmp_path, covers=("ghost",))
-    found = A.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    found = affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
     assert [(a.id, a.reason.split(":")[0]) for a in found] == [("demo", "cannot hash")]
 
 
@@ -520,7 +519,7 @@ def test_a_covered_name_that_does_not_exist_is_listed_not_skipped(tmp_path):
 def test_an_unreadable_or_odd_baseline_means_affected_never_clean(tmp_path, raw):
     folder = make_repo(tmp_path)
     (folder / "baseline.json").write_text(raw)
-    assert [a.id for a in A.affected(tmp_path, tmp_path / "tests" / "scenarios")] == ["demo"]
+    assert [a.id for a in affected.affected(tmp_path, tmp_path / "tests" / "scenarios")] == ["demo"]
 
 
 def test_a_baseline_with_the_hash_of_other_content_is_affected(tmp_path):
@@ -528,16 +527,16 @@ def test_a_baseline_with_the_hash_of_other_content_is_affected(tmp_path):
     (folder / "baseline.json").write_text(
         json.dumps({"covers_hash": hash_of(tmp_path, folder), "medians": {}})
     )
-    assert A.affected(tmp_path, tmp_path / "tests" / "scenarios") == []
+    assert affected.affected(tmp_path, tmp_path / "tests" / "scenarios") == []
     (tmp_path / "skills/alpha/SKILL.md").write_text("edited")
-    assert [a.id for a in A.affected(tmp_path, tmp_path / "tests" / "scenarios")] == ["demo"]
+    assert [a.id for a in affected.affected(tmp_path, tmp_path / "tests" / "scenarios")] == ["demo"]
 
 
 def test_affected_writes_nothing(tmp_path):
     folder = make_repo(tmp_path)
     (folder / "baseline.json").write_text("garbage")
     snap = {p.as_posix(): p.read_bytes() for p in sorted(tmp_path.rglob("*")) if p.is_file()}
-    A.affected(tmp_path, tmp_path / "tests" / "scenarios")
+    affected.affected(tmp_path, tmp_path / "tests" / "scenarios")
     assert {
         p.as_posix(): p.read_bytes() for p in sorted(tmp_path.rglob("*")) if p.is_file()
     } == snap
@@ -617,8 +616,8 @@ def test_limit_fail_beats_an_accepted_cost_rise():
     ],
 )
 def test_score_tolerance_edges_including_float_noise(tolerance, score, code):
-    policy = C.Policy(0.15, 3, tolerance, 2)
-    verdict = C.compare("demo", [rec(score=score)] * 3, BASE, policy, "H1", LIMITS)
+    policy = compare.Policy(0.15, 3, tolerance, 2)
+    verdict = compare.compare("demo", [rec(score=score)] * 3, BASE, policy, "H1", LIMITS)
     assert verdict.code == code
 
 
@@ -669,4 +668,4 @@ def test_a_policy_with_a_bool_negative_or_missing_key_refuses(tmp_path):
         path = tmp_path / "policy.yaml"
         path.write_text(body)
         with pytest.raises(Refused):
-            C.load_policy(path)
+            compare.load_policy(path)
