@@ -10,6 +10,7 @@ import pytest
 import yaml
 
 from tools.repo_lint import lint
+from tools.repo_lint.checks import role_inventory
 
 ROOT = Path(__file__).resolve().parents[1]
 BUDGETS_ASSET = "skills/clarity-gate/assets/change-budgets.json"
@@ -289,7 +290,7 @@ def test_agent_in_no_row_is_an_error(tmp_path):
     ],
 )
 def test_schema_error_names_the_offending_key_or_value(tmp_path, monkeypatch, edit, needle):
-    monkeypatch.setattr(lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
+    monkeypatch.setattr(role_inventory, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
     _fleet(tmp_path)
     inv = copy.deepcopy(INVENTORY)
     edit(inv)
@@ -301,7 +302,9 @@ def test_schema_error_names_the_offending_key_or_value(tmp_path, monkeypatch, ed
 
 def test_bundles_missing_from_the_file_are_an_error(tmp_path, monkeypatch):
     monkeypatch.setattr(
-        lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}, {"name": "meaningfy-more"}]
+        role_inventory,
+        "_bundle_list",
+        lambda repo: [{"name": "meaningfy-core"}, {"name": "meaningfy-more"}],
     )
     _fleet(tmp_path)
     assert any("meaningfy-more" in e for e in lint.role_inventory(tmp_path))
@@ -309,7 +312,7 @@ def test_bundles_missing_from_the_file_are_an_error(tmp_path, monkeypatch):
 
 def test_another_change_adding_a_deny_entry_passes(tmp_path, monkeypatch):
     """spec scenario: a deny entry is data; no lint change is needed."""
-    monkeypatch.setattr(lint, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
+    monkeypatch.setattr(role_inventory, "_bundle_list", lambda repo: [{"name": "meaningfy-core"}])
     _fleet(tmp_path)
     inv = _changed()
     inv["every_subagent"]["deny_commands"].append(
