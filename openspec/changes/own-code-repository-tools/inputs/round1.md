@@ -13,7 +13,7 @@ counts the feature scenarios so that the BDD decision rests on a number.
 
 ## What I read
 
-`openspec/changes/own-code-gate/` (proposal, inputs, decisions log; DEC-6, DEC-7), the roadmap row,
+`openspec/changes/archive/2026-12-26-own-code-gate/` (proposal, inputs, decisions log; DEC-6, DEC-7), the roadmap row,
 the audit of 2026-12-25, issues 690 and 691, rules P-0013, P-0017, P-0018, P-0019, P-0020, the
 scaffold's `ruff.toml.tmpl` and `mypy.ini.tmpl`, and `tools/` itself.
 
