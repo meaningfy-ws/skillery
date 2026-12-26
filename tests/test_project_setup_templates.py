@@ -2541,7 +2541,7 @@ def test_script_no_docs_scaffold_check_records_is_silent(tmp_path):
 
 SIX_BRANCHES = (
     "def branchy(x):\n"
-    + "".join(f"    if x['{n}']:\n        return x\n" for n in "abcdef")
+    + "".join(f'    if x["{n}"]:\n        return x\n' for n in "abcdef")
     + "    return None\n"
 )
 
@@ -2583,6 +2583,43 @@ def test_complexity_six_fails_in_adapters(tmp_path):
 def test_complexity_six_passes_in_services(tmp_path):
     out = _make_lint(tmp_path, "services")
     assert out.returncode == 0, out.stdout + out.stderr
+
+
+RUFF = shutil.which(
+    "ruff", path=f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', os.defpath)}"
+)
+needs_ruff = pytest.mark.skipif(RUFF is None, reason="ruff not installed")
+
+
+@needs_ruff
+def test_the_playwright_scaffold_is_formatted(tmp_path):
+    """own-code-gate D-10: `--ui-tool playwright` renders a Python file from a template."""
+    _scaffold(tmp_path, "--ui-tool", "playwright")
+    assert (tmp_path / "tests/e2e/conftest.py").is_file()
+    out = subprocess.run(
+        [RUFF, "format", "--check", "orders", "tests"], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+@needs_make
+@needs_ruff
+def test_lint_fails_on_an_unformatted_file(tmp_path):
+    """own-code-gate D-6: the shipped `make lint` checks the format after Ruff."""
+    repo = tmp_path / "repo"
+    _scaffold(repo)
+    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}"}
+
+    def lint() -> subprocess.CompletedProcess:
+        return subprocess.run(["make", "lint"], cwd=repo, capture_output=True, text=True, env=env)
+
+    clean = lint()
+    assert clean.returncode == 0, clean.stdout + clean.stderr
+    (repo / "orders" / "unformatted.py").write_text("x  =  1\n", encoding="utf-8")
+    out = lint()
+    assert out.returncode != 0, out.stdout + out.stderr
+    assert "unformatted files: run make format" in out.stdout
+    assert "Error 1" in out.stderr  # the recipe line exits 1; make itself exits 2
 
 
 UNBOUND = (

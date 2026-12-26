@@ -22,6 +22,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
+  `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
+  `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that
+  takes the new Makefile and holds unformatted files fails locally and in CI. Remedy: run `make format` once
+  and commit the result; the upgrade itself reformats no project code.
 - All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout
   only, no behaviour changes. Of the files a scaffold copies into a project, these change: the 15 Python
   scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
