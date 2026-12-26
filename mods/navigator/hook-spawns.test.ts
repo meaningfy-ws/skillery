@@ -131,13 +131,43 @@ const builder = { agent_id: 'agent-b1', agent_type: 'implementer' }
 const context = (o: Record<string, any>): string => o['hookSpecificOutput']?.additionalContext ?? ''
 const reason = (o: Record<string, any>): string => o['hookSpecificOutput']?.permissionDecisionReason ?? ''
 
+const THRESHOLDS = join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 'assets', 'session-thresholds.json')
+
+/** `bare`, with the shipped model ranking unless `ranking` is false, and a last assistant entry of `caller` unless it is null. */
+function called(caller: string | null, ranking = true) {
+  const r = bare()
+  if (ranking) copyFileSync(THRESHOLDS, join(r.plugin, 'data', 'session-thresholds.json'))
+  if (caller) appendFileSync(r.transcript, `${JSON.stringify({ type: 'assistant', uuid: '00000000-0000-4000-8000-000000000002', parentUuid: null,
+    timestamp: new Date(T0 + 1000).toISOString(), sessionId: SID, isSidechain: false, entrypoint: 'cli', message: { role: 'assistant', model: caller, content: [] } })}\n`)
+  return r
+}
+const GENERAL = { subagent_type: 'general-purpose', description: 'd', prompt: 'p' }
+
 test('a spawn of general-purpose with no model is refused, and so is a fork without a reason', async () => {
   for (const type of ['general-purpose', 'fork']) {
-    const out = await call(bare(), 'Agent', { subagent_type: type, description: 'd', prompt: 'p' })
+    const out = await call(called('claude-sonnet-5-6'), 'Agent', { subagent_type: type, description: 'd', prompt: 'p' })
     assert.equal(decision(out), 'deny', type)
     assert.match(reason(out), /\[role-rule: spawn-model\]/)
   }
+  assert.equal(decision(await call(called('claude-sonnet-5-6'), 'Agent', { ...GENERAL, model: 'sonnet' })), undefined)
 })
+
+// A caller always has one way that is accepted: an explicit model is refused when the caller's cannot be ranked (DD-32), so none must run.
+for (const [name, r] of [['the thresholds file is missing', () => called('claude-sonnet-5-6', false)], ['no assistant entry is written yet', () => called(null)],
+  ['the last assistant entry is synthetic', () => called('<synthetic>')]] as const) {
+  test(`${name}: general-purpose is refused with a model, told to pass none, and runs without one`, async () => {
+    for (const model of ['sonnet', 'inherit']) {
+      const refused = await call(r(), 'Agent', { ...GENERAL, model })
+      assert.equal(decision(refused), 'deny', model)
+      assert.match(reason(refused), /Spawn it without a model/)
+      assert.doesNotMatch(reason(refused), /Pass a model/)
+    }
+    const out = await call(r(), 'Agent', GENERAL)
+    assert.equal(decision(out), undefined)
+    assert.match(context(out), /runs on the caller's model.*\[role-rule: spawn-model\]/)
+    assert.equal(decision(await call(r(), 'Agent', { ...GENERAL, subagent_type: 'fork' })), 'deny', 'a fork still needs its reason')
+  })
+}
 
 test('a catalogue agent with no model, and a fork with a reason, run', async () => {
   for (const input of [{ subagent_type: 'meaningfy-building:implementer', prompt: 'p' }, { subagent_type: 'fork', prompt: 'p\nfork-reason: the plan' }]) {

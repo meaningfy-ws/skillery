@@ -14,7 +14,7 @@ import { fillPlaceholders, readResult, resultDir, resultPath, type Reading } fro
 import { treeKey } from './tree-key.ts'
 import { askRoleRules, consentAction, decideCall, gatesGuarding, needs, orcaTail, recognise, roleCall, type Action, type Call, type Facts,
   type RepoFacts, type RoleRule, type TreeSpec } from './lib/guard.ts'
-import { modelAboveCaller, overspawnNow } from './lib/lean.ts'
+import { callerUnranked, modelAboveCaller, overspawnNow } from './lib/lean.ts'
 import { ROLE_RULES } from './lib/role-rules.ts'
 import { phaseLimit } from './lib/limits.ts'
 import { progressKey, progressReport, progressText } from './lib/progress.ts'
@@ -135,7 +135,8 @@ async function preToolUse(input: HookInput, ctx: Ctx): Promise<HookOutput> {
   if (barred) return answer(input, ctx, session, barred, null, callId, orca)
 
   // DD-11: the role rules run with or without an active workflow; loose turns a deny into a warn (closes F-3)
-  const role = askRoleRules(ctx.rules, roleCall(call, { agentId: input.agentId, agentType: input.agentType }), await readRoleInput(ctx.pluginRoot, session.root.path), isStrict(s))
+  const asking = { ...roleCall(call, { agentId: input.agentId, agentType: input.agentType }), callerUnranked: callerUnranked(s, session.model || input.model || '') }
+  const role = askRoleRules(ctx.rules, asking, await readRoleInput(ctx.pluginRoot, session.root.path), isStrict(s))
 
   const cwd = input.cwd || process.cwd()
   const actions: Action[] = await guardedActions(call, cwd)
