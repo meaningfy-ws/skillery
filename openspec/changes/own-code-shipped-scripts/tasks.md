@@ -60,7 +60,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Files: `session-retrospective/scripts/agent_audit.py`
   Steps: the cleaning task. Reuses: the test file that names it.
   Keep: INV-1 to INV-3; the printed text of every report line. Done when: as every cleaning task.
-- [ ] 2.2 Clean `epic_report.py` · D-2 · D-3 · D-5 · DEC-1
+- [x] 2.2 Clean `epic_report.py` · D-2 · D-3 · D-5 · DEC-1
   Files: `session-retrospective/scripts/epic_report.py`
   Steps: the cleaning task; `aggregate`, `write_tables` and `write_signals` are split by D-5's
   structure row. Reuses: the test file that names it.
