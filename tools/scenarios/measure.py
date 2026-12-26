@@ -8,37 +8,73 @@ scans every transcript for that token: a hit makes the run `invalid`.
 import json
 from collections import Counter
 from pathlib import Path
+from typing import TypedDict
 
 UNMARKED = "-/-"
 REVIEWER = "code-reviewer"
+LLM = "llm"  # the kind of a model call event
+MARK = "mark"  # the kind of a phase and stage mark event
 
 
-def _rows(path: Path) -> list[dict]:
+class _Event(TypedDict, total=False):
+    """What `measure` reads of one row of `events.jsonl`."""
+
+    kind: str
+    name: str
+    agent: str
+    ts: str | None
+    phase: str
+    stage: str
+    tin: int
+    cw: int
+    cr: int
+    out: int
+
+
+class _Agent(TypedDict, total=False):
+    """What `measure` reads of one row of `agents.jsonl`."""
+
+    type: str
+    model: str
+
+
+class _Main(TypedDict, total=False):
+    first_ctx: int
+
+
+class _Session(TypedDict, total=False):
+    """What `measure` reads of one row of `sessions.jsonl`."""
+
+    main: _Main
+
+
+def _lines(path: Path) -> list[str]:
     if not path.exists():
         return []
-    return [json.loads(line) for line in path.read_text().splitlines() if line.strip()]
+    return [line for line in path.read_text().splitlines() if line.strip()]
 
 
-def _agent_type(row: dict) -> str:
+def _agent_type(row: _Agent) -> str:
     return row.get("type", "").rsplit(":", 1)[-1]
 
 
-def _models(events: list[dict], agents: list[dict]) -> dict:
-    main = Counter(e["name"] for e in events if e["kind"] == "llm" and not e["agent"])
+def _models(events: list[_Event], agents: list[_Agent]) -> dict[str, str]:
+    main = Counter(e["name"] for e in events if e["kind"] == LLM and not e["agent"])
     models = {"lead": main.most_common(1)[0][0] if main else ""}
-    per_type: dict[str, Counter] = {}
+    per_type: dict[str, Counter[str]] = {}
     for a in agents:
         per_type.setdefault(_agent_type(a), Counter())[a.get("model", "")] += 1
     return {**models, **{t: c.most_common(1)[0][0] for t, c in sorted(per_type.items())}}
 
 
-def _tokens(events: list[dict]) -> tuple[dict, int]:
+def _tokens(events: list[_Event]) -> tuple[dict[str, int], int]:
     """Tokens per `<phase>/<stage>` under the latest main-session mark, and the count of those marks."""
-    key, marks, tokens = UNMARKED, 0, Counter()
+    key, marks = UNMARKED, 0
+    tokens: Counter[str] = Counter()
     for e in sorted(events, key=lambda e: e["ts"] or ""):
-        if e["kind"] == "mark" and not e["agent"]:
+        if e["kind"] == MARK and not e["agent"]:
             key, marks = f"{e['phase']}/{e['stage']}", marks + 1
-        elif e["kind"] == "llm":
+        elif e["kind"] == LLM:
             tokens[key] += e["tin"] + e["cw"] + e["cr"] + e["out"]
     return dict(tokens), marks
 
@@ -50,9 +86,10 @@ def scan_for_token(root: Path, token: str) -> bool:
     return any(token.encode() in p.read_bytes() for p in root.rglob("*") if p.is_file())
 
 
-def measure(digest: Path, root: Path | None = None, token: str = "") -> dict:
-    sessions, agents = _rows(digest / "sessions.jsonl"), _rows(digest / "agents.jsonl")
-    events = _rows(digest / "events.jsonl")
+def measure(digest: Path, root: Path | None = None, token: str = "") -> dict[str, object]:
+    sessions: list[_Session] = [json.loads(x) for x in _lines(digest / "sessions.jsonl")]
+    agents: list[_Agent] = [json.loads(x) for x in _lines(digest / "agents.jsonl")]
+    events: list[_Event] = [json.loads(x) for x in _lines(digest / "events.jsonl")]
     tokens, marks = _tokens(events)
     return {
         "sessions": len(sessions),

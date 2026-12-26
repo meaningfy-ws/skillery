@@ -49,7 +49,7 @@ class Policy:
 
 
 class Record(TypedDict, total=False):
-    """What `compare` reads of a final record; `score` and `cost_usd` are numbers in an `ok` one."""
+    """What `compare` and `accept` read of a final record; `score` and `cost_usd` are numbers in an `ok` one."""
 
     covers_hash: str
     status: str
@@ -57,9 +57,11 @@ class Record(TypedDict, total=False):
     cost_usd: float
     models: dict[str, str]
     cli: str
+    decisions: int | None
     sessions: int | None
     workers: int | None
     review_runs: int | None
+    start_tokens: int | None
 
 
 class Medians(TypedDict):

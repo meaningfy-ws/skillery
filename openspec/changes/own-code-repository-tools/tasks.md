@@ -110,7 +110,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5; the default of `Deps.env` becomes `environment`.
   Reuses: `Deps`; `tools/config_resolver.py`.
   Keep: as 3.3. Done when: as 3.2.
-- [ ] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
+- [x] 3.5 Clean `record.py`, `measure.py` and `baseline.py` · D-5 · DEC-4
   Files: `tools/scenarios/record.py`, `tools/scenarios/measure.py`, `tools/scenarios/baseline.py`
   Steps: apply D-5.
   Reuses: no new helper.
