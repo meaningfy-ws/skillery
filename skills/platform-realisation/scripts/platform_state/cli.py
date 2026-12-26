@@ -17,8 +17,9 @@ if not __package__:  # run by its path
 import argparse
 import importlib
 import shlex
-import tomllib
 from collections.abc import Callable, Sequence
+
+import tomllib
 
 from . import services
 from .adapters.appsmith import AppsmithTool
@@ -30,20 +31,23 @@ from .port import PlatformTool
 from .secrets import Gate, Gitleaks
 
 _CONFIG = "platform.toml"
-_PLATFORMS = ("nocodb", "n8n", "appsmith")
+_NOCODB = "nocodb"
+_N8N = "n8n"
+_APPSMITH = "appsmith"
+_PLATFORMS = (_NOCODB, _N8N, _APPSMITH)
 
 
 def build_tools(target: Target) -> services.Tools:
     """The adapters of the platforms the target names."""
-    nocodb = _nocodb() if "nocodb" in target.platforms else None
+    nocodb = _nocodb() if _NOCODB in target.platforms else None
     tools: dict[str, PlatformTool] = {}
     if nocodb:
-        tools["nocodb"] = nocodb
+        tools[_NOCODB] = nocodb
     # Both ask NocoDB for its ids only on a target that has it.
-    if "n8n" in target.platforms:
-        tools["n8n"] = N8nTool(nocodb)
-    if "appsmith" in target.platforms:
-        tools["appsmith"] = AppsmithTool(nocodb)
+    if _N8N in target.platforms:
+        tools[_N8N] = N8nTool(nocodb)
+    if _APPSMITH in target.platforms:
+        tools[_APPSMITH] = AppsmithTool(nocodb)
     return tools
 
 

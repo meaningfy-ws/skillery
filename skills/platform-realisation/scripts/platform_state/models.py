@@ -14,10 +14,14 @@ _PLACEHOLDER = re.compile(
 _CONNECTIONS_COLUMNS = ("platform", "name", "type")
 _CONNECTIONS_HEADER = "# Connections\n\n| platform | name | type |\n| --- | --- | --- |\n"
 _CELL_BORDER = re.compile(r"(?<!\\)\|")
+_BACKSLASH = "\\"
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     """The tool refuses to go on; the message says what to do (exit 1)."""
+
+
+Refused = RefusedError
 
 
 class PlatformError(Exception):
@@ -59,7 +63,7 @@ class Snapshot:
     def __post_init__(self) -> None:
         for path in self.files:
             # A path comes from a name typed on a platform: it must not leave the folder.
-            if "\\" in path or any(part in ("", ".", "..") for part in path.split("/")):
+            if _BACKSLASH in path or any(part in ("", ".", "..") for part in path.split("/")):
                 raise PlatformError(f"not a plain relative path: {path!r}")
 
     @property
