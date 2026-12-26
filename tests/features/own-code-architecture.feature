@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/own-code-architecture/specs/architecture-records, DEC-2, DEC-3, DEC-4.
+# Traces to: openspec/changes/archive/2026-12-26-own-code-architecture/specs/architecture-records, DEC-2, DEC-3, DEC-4.
 # A scenario's header names the test that proves it. A `@manual` scenario is checked by a person.
 Feature: The architecture records describe skillery's code and who runs it
   Each area of the code has one component row, each row names its runners, and a test holds the rows to the code.
