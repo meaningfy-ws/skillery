@@ -364,6 +364,54 @@ def test_inv1_a_plain_note_change_still_merges(world, tmp_path):
     assert _run(sandbox, "local-gates", {})[:2] == (0, True)
 
 
+ARCHIVED = "openspec/changes/archive/2026-12-27-{}/handover.md"
+
+
+@pytest.mark.parametrize(
+    ("files", "refusal"),
+    [
+        ({ARCHIVED.format("x"): "## Open\nnone\n"}, None),
+        ({ARCHIVED.format("x"): "## Open\nWhich option?\n"}, "open question under ## Open: Which"),
+        ({ARCHIVED.format("x") + "/x.sh": "evil"}, "handover.md is not a regular file"),
+        ({ARCHIVED.format("x"): "## Open\nnone\n", "src.py": "1"}, "files changed since"),
+        ({ARCHIVED.format("other-x"): "## Open\nnone\n"}, "files changed since"),
+        (
+            {ARCHIVED.format("x"): "n", "openspec/changes/x/tasks.md": "t"},
+            "files changed since",
+        ),
+        (
+            {
+                ARCHIVED.format("x"): "## Open\nnone\n",
+                "openspec/changes/x/handover.md": "## Open\nWhich option?\n",
+            },
+            "open question under ## Open: Which",
+        ),
+        (
+            {
+                ARCHIVED.format("x").replace("12-27", "01-02"): "## Open\nnone\n",
+                ARCHIVED.format("x"): "## Open\nWhich option?\n",
+            },
+            "open question under ## Open: Which",
+        ),
+    ],
+    ids=[
+        "note only",
+        "open question",
+        "directory",
+        "code too",
+        "other change",
+        "still open",
+        "open folder first",
+        "newest archive",
+    ],
+)
+def test_the_note_of_an_archived_change_is_found(world, tmp_path, files, refusal):
+    """#1134: the note rules (INV-1, INV-3) follow the note into the archive."""
+    code, merged, err = _run(_sandbox(world, tmp_path, files), "local-gates", {})
+    assert (code, merged) == ((0, True) if refusal is None else (1, False)), err
+    assert refusal is None or refusal in err
+
+
 def test_local_gates_unfetchable_head_is_a_named_refusal(world):
     sandbox = {**world, "noted": "0" * 40}
     code, merged, err = _run(sandbox, "local-gates", {})

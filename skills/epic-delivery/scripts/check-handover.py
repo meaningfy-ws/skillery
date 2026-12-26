@@ -212,7 +212,10 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
             for page in _json_values(_gh("api", "--paginate", f"repos/{repo}/pulls/{pr}/files"))
             for f in page
         ]
-        changes = {m.group(1) for f in files if (m := _CHANGE_FILE.match(f["filename"]))}
+        names = [f["filename"] for f in files]
+        if not any(map(_CHANGE_FILE.match, names)):  # an archive move may be renames only (#1134)
+            names = [f.get("previous_filename", "") for f in files]
+        changes = {m.group(1) for name in names if (m := _CHANGE_FILE.match(name))}
         if len(changes) != 1:
             raise OSError(f"{len(changes)} change folders outside archive/: {sorted(changes)}")
         (change,) = changes
