@@ -13,10 +13,12 @@ from .adapters.repository import Repository
 from .models import PlatformError, Refused, Report, Target
 from .port import PlatformTool, RowStore
 
+_TEST_KIND = "test"
+
 
 def demo(repo: Repository, tools: Mapping[str, PlatformTool], target: Target) -> Report:
     """Insert what is missing; every file is read before the first row is written."""
-    if target.kind != "test":
+    if target.kind != _TEST_KIND:
         raise Refused(f"demo rows go to a test target only, and {target.name} is live")
     store = tools.get("nocodb")
     if not isinstance(store, RowStore):
