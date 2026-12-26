@@ -101,3 +101,16 @@ of the stage now equal those at `8ba70664`, the base of task 1.2.
 | `tests/test_scenario_cli.py` | `# access and refresh token` | trails `assert final["scanned_tokens"] == 2` |
 | `tests/test_session_retrospective.py` | `# counts are not doubled` | above the two sum assertions |
 | `tests/test_worktree_claim.py` | `# not "own": the pid is another process's now` | trails `assert "stale claim of old" in r.stderr` |
+
+## The suite, base and head (D-4)
+
+`python -m pytest tests/ -q -n auto`, run by the lead on 2026-12-26.
+
+| Commit | Collected | Passed | Skipped | Xfailed | Time |
+|---|---|---|---|---|---|
+| base `aa679509` | 6309 | 6241 | 45 | 23 | 282 s |
+| head `0ebe62ff` | 6309 | 6241 | 45 | 23 | 266 s |
+
+Equal: collected and passed are not lower, skipped is not higher.
+
+`git diff --name-only aa679509 0ebe62ff` names only files under `tests/`, `ruff.toml`, `CHANGELOG.md`, this change's folder, and `docs/development/roadmap.html`, the page regenerated with each ticked box (delivery D-5).
