@@ -12,13 +12,12 @@ from __future__ import annotations
 import csv
 import fnmatch
 import json
-import os
 import re
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
-from functools import partial
+from functools import partial as partial
 from pathlib import Path
 from typing import TypedDict
 from urllib.parse import unquote
@@ -28,6 +27,17 @@ import yaml
 from tools import skill_inventory
 from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint import contract
+from tools.repo_lint.checks.bundles import _ON_TRAIL as _ON_TRAIL
+from tools.repo_lint.checks.bundles import _VISITED as _VISITED
+from tools.repo_lint.checks.bundles import CORE_BUNDLE as CORE_BUNDLE
+from tools.repo_lint.checks.bundles import _delegation_errors as _delegation_errors
+from tools.repo_lint.checks.bundles import _primary_skill_errors as _primary_skill_errors
+from tools.repo_lint.checks.bundles import _requirement_cycles as _requirement_cycles
+from tools.repo_lint.checks.bundles import _requirement_name_errors as _requirement_name_errors
+from tools.repo_lint.checks.bundles import agent_bundle_membership as agent_bundle_membership
+from tools.repo_lint.checks.bundles import bundle_gates as bundle_gates
+from tools.repo_lint.checks.bundles import bundle_requirements as bundle_requirements
+from tools.repo_lint.checks.bundles import expected_bundle_membership as expected_bundle_membership
 from tools.repo_lint.checks.catalogue import _COMMIT as _COMMIT
 from tools.repo_lint.checks.catalogue import _DEP_BUNDLE as _DEP_BUNDLE
 from tools.repo_lint.checks.catalogue import _DEP_OPTIONAL as _DEP_OPTIONAL
@@ -78,6 +88,29 @@ from tools.repo_lint.checks.catalogue import (
     use_case_changes_registered as use_case_changes_registered,
 )
 from tools.repo_lint.checks.catalogue import use_case_coverage as use_case_coverage
+from tools.repo_lint.checks.links import _ADOC_CODE_SPAN as _ADOC_CODE_SPAN
+from tools.repo_lint.checks.links import _ADOC_FILE_LINK as _ADOC_FILE_LINK
+from tools.repo_lint.checks.links import _ADOC_HEADING as _ADOC_HEADING
+from tools.repo_lint.checks.links import _ADOC_ID as _ADOC_ID
+from tools.repo_lint.checks.links import _ADOC_REF as _ADOC_REF
+from tools.repo_lint.checks.links import _ANTORA_MODULES as _ANTORA_MODULES
+from tools.repo_lint.checks.links import _ARCHIVE_PLACEHOLDER as _ARCHIVE_PLACEHOLDER
+from tools.repo_lint.checks.links import _FILE_ADDRESS as _FILE_ADDRESS
+from tools.repo_lint.checks.links import _LINKABLE_TOPDIRS as _LINKABLE_TOPDIRS
+from tools.repo_lint.checks.links import _REFERENCES_DIR as _REFERENCES_DIR
+from tools.repo_lint.checks.links import _REL_LINK as _REL_LINK
+from tools.repo_lint.checks.links import _REPO_LINK as _REPO_LINK
+from tools.repo_lint.checks.links import _TEMPLATE_DIR as _TEMPLATE_DIR
+from tools.repo_lint.checks.links import _XREF_UNRESOLVED_MARKS as _XREF_UNRESOLVED_MARKS
+from tools.repo_lint.checks.links import _adoc_anchors as _adoc_anchors
+from tools.repo_lint.checks.links import _adoc_section_id as _adoc_section_id
+from tools.repo_lint.checks.links import _broken_adoc_refs as _broken_adoc_refs
+from tools.repo_lint.checks.links import _broken_repo_links as _broken_repo_links
+from tools.repo_lint.checks.links import _is_illustrative as _is_illustrative
+from tools.repo_lint.checks.links import _xref_pages as _xref_pages
+from tools.repo_lint.checks.links import broken_links as broken_links
+from tools.repo_lint.checks.links import groomed_spec_purpose as groomed_spec_purpose
+from tools.repo_lint.checks.links import normalize_spec_links as normalize_spec_links
 from tools.repo_lint.checks.skill_files import _ANGLE_BRACKETS as _ANGLE_BRACKETS
 from tools.repo_lint.checks.skill_files import (
     description_angle_brackets as description_angle_brackets,
@@ -197,9 +230,6 @@ def procedure_preload(repo: Path) -> list[str]:
     ]
 
 
-CORE_BUNDLE = "meaningfy-core"
-
-
 def cross_skill_paths(repo: Path) -> list[str]:
     """No link from a skill's files resolves outside that skill's folder (restructure D-15,
     widened by rebundle-by-activity D-13): an installed skill has only its own folder, so it names
@@ -223,298 +253,6 @@ def cross_skill_paths(repo: Path) -> list[str]:
                     else f"{rel}: links outside its skill folder ({target}); "
                     f"state the fact or name the owning skill"
                 )
-    return out
-
-
-def bundle_requirements(repo: Path) -> list[str]:
-    """Cross-bundle "depends on" edges point into core or a required bundle; core requires
-    nothing; required bundles exist; the requirement graph is acyclic (define-catalogue-model D-8).
-    Edges come from the inventory's own parser, so there is one reading of the Delegates lines."""
-    try:
-        bundles = (
-            yaml.safe_load((repo / bundle_gen.BUNDLES_FILE).read_text(encoding="utf-8")) or {}
-        ).get("bundles", [])
-    except (OSError, yaml.YAMLError):
-        return []  # bundle_gates reports an unreadable bundles.yaml
-    names = {b["name"] for b in bundles}
-    requires = {b["name"]: list(b.get("requires") or []) for b in bundles}
-    out = _requirement_name_errors(requires, names)
-    out += _requirement_cycles(requires, names)
-    bundle_of = {s: b["name"] for b in bundles for s in b.get("skills", [])}
-    return out + _delegation_errors(repo, bundle_of, requires)
-
-
-def _requirement_name_errors(requires: dict[str, list[str]], names: set[str]) -> list[str]:
-    out: list[str] = []
-    for b, reqs in requires.items():
-        for req in reqs:
-            if req not in names:
-                out.append(f"bundle '{b}' requires unknown bundle '{req}'")
-            if req == CORE_BUNDLE:
-                out.append(f"bundle '{b}' lists '{CORE_BUNDLE}', which is implicit")
-    if requires.get(CORE_BUNDLE):
-        out.append(f"'{CORE_BUNDLE}' must require nothing")
-    return out
-
-
-_ON_TRAIL, _VISITED = 1, 2  # a bundle's state in the depth-first walk of the requirement graph
-
-
-def _requirement_cycles(requires: dict[str, list[str]], names: set[str]) -> list[str]:
-    """One message per cycle of the requirement graph, found depth-first from each bundle in name order."""
-    out: list[str] = []
-    state: dict[str, int] = {}
-
-    def visit(node: str, trail: list[str]) -> None:
-        if state.get(node) == _ON_TRAIL:
-            out.append(
-                "bundle requirement cycle: " + " -> ".join(trail[trail.index(node) :] + [node])
-            )
-            return
-        if state.get(node) == _VISITED:
-            return
-        state[node] = _ON_TRAIL
-        for nxt in requires.get(node, []):
-            if nxt in names:
-                visit(nxt, trail + [node])
-        state[node] = _VISITED
-
-    for b in sorted(names):
-        visit(b, [])
-    return out
-
-
-def _delegation_errors(
-    repo: Path, bundle_of: dict[str, str], requires: dict[str, list[str]]
-) -> list[str]:
-    """One message per "depends on" edge that leaves its bundle for one it does not require."""
-    out: list[str] = []
-    skill_names = set(bundle_of)
-    for name in _skill_dirs(repo):
-        src = bundle_of.get(name)
-        if src is None:
-            continue
-        for dep in skill_inventory._depends_on(_skill_md(repo, name), skill_names, name):
-            dst = bundle_of[dep]
-            if dst in (src, CORE_BUNDLE):
-                continue
-            if src == CORE_BUNDLE:
-                out.append(
-                    f"'{name}' ({CORE_BUNDLE}) delegates to '{dep}' ({dst}); {CORE_BUNDLE} "
-                    "requires nothing: reword the hand-off as Related"
-                )
-            elif dst not in requires.get(src, []):
-                out.append(
-                    f"'{name}' ({src}) delegates to '{dep}' ({dst}), but '{src}' does not "
-                    f"require '{dst}': add it to requires or reword the hand-off as Related"
-                )
-    return out
-
-
-def expected_bundle_membership(repo: Path) -> list[str]:
-    """Placement check with bundles.yaml as the source of truth: every skill lives in at most
-    one bundle (a skill dir in none is work in progress, see `wip_isolation`). Bundle names are not pinned
-    (a second bundle definition would drift)."""
-    if _bundle_list(repo) is None:
-        return []  # reported by bundle_gates
-    skill_to_bundles: dict[str, list[str]] = {}
-    for bundle, skills in _bundle_membership(repo).items():
-        for s in skills:
-            skill_to_bundles.setdefault(s, []).append(bundle)
-    return [
-        f"skill '{s}' is in multiple bundles: {', '.join(bundles)}"
-        for s, bundles in sorted(skill_to_bundles.items())
-        if len(bundles) > 1
-    ]
-
-
-def agent_bundle_membership(repo: Path) -> list[str]:
-    """Every agents/*.md is in at most one bundle of bundles.yaml (none = work in progress,
-    rebundle-by-activity D-14), and every listed agent exists
-    (single-source-distribution DEC-3), and its one bundle lists its primary skill
-    (agent-authoring-standard D-4)."""
-    bundles = _bundle_list(repo)
-    if bundles is None:
-        return []  # reported by bundle_gates
-    agent_to_bundles: dict[str, list[str]] = {}
-    bundle_skills = {b["name"]: set(b["skills"]) for b in bundles}
-    for b in bundles:
-        for a in b["agents"]:
-            agent_to_bundles.setdefault(a, []).append(b["name"])
-    files = (
-        {p.stem for p in (repo / "agents").glob("*.md")} if (repo / "agents").exists() else set()
-    )
-    out: list[str] = []
-    for a, homes in sorted(agent_to_bundles.items()):
-        if len(homes) > 1:
-            out.append(f"agent '{a}' is in multiple bundles: {', '.join(homes)}")
-        if a not in files:
-            out.append(f"bundles.yaml lists agent '{a}' but agents/{a}.md does not exist")
-        elif len(homes) == 1:
-            out += _primary_skill_errors(repo, a, homes[0], bundle_skills[homes[0]])
-    return out
-
-
-def _primary_skill_errors(repo: Path, agent: str, bundle: str, skills: set[str]) -> list[str]:
-    """agent-authoring-standard D-4: the agent's one bundle lists its primary skill — the first
-    `skills:` entry that is neither namespaced nor external. A missing or non-list `skills:` is
-    agent_conformance's to report; unparsable frontmatter is bundle_gates'. An agent whose
-    `skills:` holds no local skill has no primary skill to place and passes
-    (delivery-process-and-tools D-25)."""
-    try:
-        fm = bundle_gen.agent_frontmatter(repo, agent)[0]
-    except ValueError:
-        return []
-    if not isinstance(fm.get("skills"), list):
-        return []
-    primary = _primary_skill(fm)
-    if primary is not None and primary not in skills:
-        return [f"agent '{agent}' is in bundle '{bundle}' but its primary skill '{primary}' is not"]
-    return []
-
-
-# Authoring/illustrative docs whose "links" are placeholder examples, not
-# navigation: the skill template, the authoring guides, and skill reference
-# files. Navigational docs (README, docs/, SKILL.md, plan files) are still
-# checked — that is where a moved file leaves a real dangling link.
-_TEMPLATE_DIR, _REFERENCES_DIR = "template", "references"
-
-
-def _is_illustrative(rel_parts: tuple[str, ...]) -> bool:
-    # templates carry placeholder links (`references/<question-it-answers>.md`)
-    return (
-        rel_parts[0] == _TEMPLATE_DIR
-        or rel_parts[-1].endswith("-template.md")
-        or _REFERENCES_DIR in rel_parts
-    )
-
-
-# ------------------------------------------------- AsciiDoc pages (architecture-as-docs D-13)
-_ADOC_CODE_SPAN = re.compile(r"(`+)(?:(?!\n\n).)+?\1", re.DOTALL)
-# `xref:target[`, `<<target>>`, `<<target,text>>`
-_ADOC_REF = re.compile(r"\bxref:([^\[\s]+)\[|<<([\w.:/#$@-]+)(?:>>|,)")
-_ADOC_FILE_LINK = re.compile(r"\blink:(?!:)([^\[\s]+)\[")
-_ADOC_ID = re.compile(
-    r"\[\[([\w.:-]+)|\[[\w]*#([\w.:-]+?)(?=[\]%,.])|\[id=\"?([\w.:-]+)|\banchor:([\w.:-]+)\["
-)
-_ADOC_HEADING = re.compile(r"^={2,6}[ \t]+(.+?)[ \t]*$")
-
-
-def _adoc_section_id(title: str) -> str:
-    """The id Asciidoctor gives a heading with `idprefix: ''` and `idseparator: '-'` (the playbooks)."""
-    title = re.sub(r"(?:\b(?:xref|link|pass):|\bhttps?://)[^\s\[]*\[([^\]]*)\]", r"\1", title)
-    title = re.sub(r"\{(?:vbar|plus)\}|(?<!\w)_+|_+(?!\w)|&#?\w+;", "", title.lower())
-    title = re.sub(r"[^ \w\-.]+", "", title)
-    return re.sub(r"[ .\-]+", "-", title).strip("-")
-
-
-def _adoc_anchors(text: str) -> set[str]:
-    """Every id a page offers: the ones it writes, and one per section heading that has none."""
-    prose = _adoc_prose(text)
-    ids = {next(filter(None, m.groups())) for m in _ADOC_ID.finditer(prose)}
-    previous = ""
-    seen: dict[str, int] = {}
-    for line in prose.splitlines():
-        heading = _ADOC_HEADING.match(line)
-        if heading and not _ADOC_ID.match(previous):
-            slug = _adoc_section_id(heading[1])
-            seen[slug] = seen.get(slug, 0) + 1
-            ids.add(slug if seen[slug] == 1 else f"{slug}-{seen[slug]}")
-        if line.strip():
-            previous = line
-    return ids
-
-
-_XREF_UNRESOLVED_MARKS = ("$", "@")  # a resource family (`attachment$`), a version (`2.0@`)
-_ANTORA_MODULES = "modules"
-
-
-def _xref_pages(page: Path, target: str) -> list[Path] | None:
-    """The files an xref target may name; None for a resource this check does not resolve (another
-    component, a version, an attachment). A module's pages may sit in several components' folders."""
-    *prefix, path = target.split(":")
-    if len(prefix) > 1 or any(mark in target for mark in _XREF_UNRESOLVED_MARKS):
-        return None
-    parts = page.parts
-    if _ANTORA_MODULES not in parts or path.startswith("./"):
-        return [page.parent / path]
-    at = len(parts) - 1 - parts[::-1].index(_ANTORA_MODULES)
-    component = Path(*parts[:at])
-    module = prefix[0] if prefix else parts[at + 1]
-    return [p / path for p in sorted(component.parent.glob(f"*/modules/{module}/pages"))]
-
-
-# A link to a file or a folder of this repository, by its address on GitHub; the punctuation of a
-# sentence around a bare address is not part of it.
-_REPO_LINK = re.compile(
-    rf"{re.escape(skill_inventory.GITHUB)}/(blob|tree)/develop/"
-    r"""([^\s\[\]()<>"'*|#?]*[^\s\[\]()<>"'*|#?.,;:!_])(?:[#?][^\s\[\]()<>"'*|]*)?"""
-)
-_FILE_ADDRESS = "blob"  # GitHub's address of a file; `tree` is a folder's
-
-
-def _broken_repo_links(repo: Path, text: str) -> list[str]:
-    """The addresses on GitHub in `text` that name no file (`blob`) or no folder (`tree`) of this repository."""
-    return [
-        m[0]
-        for m in _REPO_LINK.finditer(text)
-        if not (
-            (repo / unquote(m[2])).is_file()
-            if m[1] == _FILE_ADDRESS
-            else (repo / unquote(m[2])).is_dir()
-        )
-    ]
-
-
-def _broken_adoc_refs(repo: Path, page: Path, anchors: dict[Path, set[str]]) -> list[str]:
-    """The targets of a page that name no file, or an anchor the file lacks. Antora's strict build
-    checks neither an anchor nor a page outside the site."""
-    prose = _ADOC_CODE_SPAN.sub("", _adoc_prose(page.read_text(encoding="utf-8")))
-    out = _broken_repo_links(repo, prose)
-    out += [
-        t
-        for t in _ADOC_FILE_LINK.findall(prose)
-        if not re.match(r"[a-z]+:|\{", t) and not (page.parent / unquote(t.split("#")[0])).exists()
-    ]
-    for m in _ADOC_REF.finditer(prose):
-        target = m[1] or m[2]
-        if m[2] and re.fullmatch(r"[A-Z][A-Z0-9_]*", target):
-            continue  # `<<PROJECT_NAME>>`: a template's placeholder
-        path, mark, fragment = target.partition("#")
-        if not mark and not path.endswith(".adoc"):
-            path, fragment = "", path  # `<<id>>`, `xref:id[]`: an anchor of this page
-        files = _xref_pages(page, path) if path else [page]
-        if files is None:
-            continue
-        found = next((f for f in files if f.is_file()), None)
-        if found is not None and fragment and found not in anchors:
-            anchors[found] = _adoc_anchors(found.read_text(encoding="utf-8"))
-        if found is None or (fragment and fragment not in anchors[found]):
-            out.append(target if path else f"#{fragment}")
-    return out
-
-
-def broken_links(repo: Path) -> list[str]:
-    """A link to a file of this repository that does not exist: Markdown links, and in AsciiDoc pages
-    `xref:`, `<<…>>` and `link:`, whose anchors are checked too (D-13). An address on GitHub counts
-    when it names `develop`."""
-    out: list[str] = []
-    anchors: dict[Path, set[str]] = {}
-    for md in _iter_text_files(repo):
-        if _is_illustrative(md.relative_to(repo).parts):
-            continue
-        if md.suffix == _ADOC_SUFFIX:
-            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(repo, md, anchors)]
-            continue
-        for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
-            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_repo_links(repo, target)]
-            if target.startswith(("http://", "https://", "#", "mailto:")):
-                continue
-            rel = unquote(target.split("#")[0])
-            if not rel:
-                continue
-            if not (md.parent / rel).exists():
-                out.append(f"{md.relative_to(repo)} -> {target}")
     return out
 
 
@@ -824,60 +562,6 @@ def orphan_path_mentions(repo: Path, banned: list[str]) -> list[str]:
             if name in text:
                 out.append(f"{f.relative_to(repo)} mentions removed '{name}'")
     return out
-
-
-# Top-level repo dirs a spec may link into; bounds the auto-fixer so it never
-# rewrites an incidental same-named sibling file.
-_LINKABLE_TOPDIRS = {"skills", "docs", "openspec", "agents", "tools", "tests", "architecture"}
-_ARCHIVE_PLACEHOLDER = "TBD - created by archiving"  # the Purpose `openspec archive` writes
-
-
-def groomed_spec_purpose(repo: Path) -> list[str]:
-    """Archived specs must have their Purpose groomed, not left as the archive
-    placeholder. The `openspec archive` step writes a `TBD - created by archiving`
-    Purpose that `validate --strict` does not catch; this does."""
-    specs = repo / "openspec" / "specs"
-    if not specs.exists():
-        return []
-    return [
-        f"{s.relative_to(repo)}: Purpose still holds the archive placeholder"
-        for s in sorted(specs.glob("**/spec.md"))
-        if _ARCHIVE_PLACEHOLDER in s.read_text(encoding="utf-8")
-    ]
-
-
-_REL_LINK = re.compile(r"\]\(((?:\.\./)+)([^)#]+?)(#[^)]*)?\)")
-
-
-def normalize_spec_links(repo: Path) -> list[str]:
-    """Auto-fix: rewrite `(../)+<topdir>/...` links under openspec/specs/ to the
-    correct depth for the file's location. `openspec archive` copies a delta's
-    relative links verbatim, so a delta two levels deeper than its merged home
-    leaves over-deep links; this recomputes them. Returns the fixes applied and
-    writes them in place."""
-    specs = repo / "openspec" / "specs"
-    if not specs.exists():
-        return []
-    fixes: list[str] = []
-
-    def repl(spec: Path, m: re.Match[str]) -> str:
-        up, rest, anchor = m.group(1), m.group(2), m.group(3) or ""
-        if rest.split("/")[0] not in _LINKABLE_TOPDIRS:
-            return m.group(0)
-        target = repo / rest
-        if not target.exists():
-            return m.group(0)
-        correct = os.path.relpath(target, spec.parent)
-        if correct != up + rest:
-            fixes.append(f"{spec.relative_to(repo)}: {up}{rest} -> {correct}")
-        return f"]({correct}{anchor})"
-
-    for spec in sorted(specs.glob("**/spec.md")):
-        text = spec.read_text(encoding="utf-8")
-        new = _REL_LINK.sub(partial(repl, spec), text)
-        if new != text:
-            spec.write_text(new, encoding="utf-8")
-    return fixes
 
 
 def duplicate_fact_candidates(repo: Path) -> list[str]:
@@ -1366,12 +1050,6 @@ def workflow_criteria(repo: Path) -> list[str]:
             if isinstance(p, dict) and not _criteria_ok(p.get("criteria"))
         ]
     return out
-
-
-def bundle_gates(repo: Path) -> list[str]:
-    """Delegate to tools.bundle_gen: bundles.yaml validates, the renderings
-    (marketplace.json, bundles/ links) match it, and versions agree."""
-    return bundle_gen.gate_errors(repo)
 
 
 _LEAD_AGENT = "team-lead"  # the inventory's `lead` is the lead's agent
