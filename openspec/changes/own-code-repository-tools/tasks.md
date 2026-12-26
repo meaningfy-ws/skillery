@@ -148,7 +148,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: extract private functions from each function Ruff reports under `C901` or `PLR0912`.
   Reuses: the helpers of the read layer.
   Keep: every message and its order; `ALL_CHECKS`. Done when: `QA` for those rules is clean, its decision line is in the commit message, and the lint's tests, 4.1's included, pass unchanged.
-- [ ] 4.3 Remove the other Ruff findings of `lint.py` · D-5 · DEC-1
+- [x] 4.3 Remove the other Ruff findings of `lint.py` · D-5 · DEC-1
   Files: `tools/repo_lint/lint.py`
   Steps: apply D-5 to the rest (magic values, `B905`, `E741`, imports).
   Reuses: the constants at the top of the file.

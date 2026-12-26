@@ -17,13 +17,14 @@ import re
 import subprocess
 import sys
 from dataclasses import dataclass
+from functools import partial
 from pathlib import Path
 from urllib.parse import unquote
 
 import yaml
 
-from tools.bundle_gen import gen as bundle_gen
 from tools import skill_inventory
+from tools.bundle_gen import gen as bundle_gen
 from tools.repo_lint import contract
 from tools.repo_lint.contract import CheckResult, Finding
 from tools.roadmap import derive as roadmap_derive
@@ -64,6 +65,10 @@ ALL_AGENT_NAMES = {
 # Non-namespaced skills that legitimately live in OTHER plugins (so an agent may load them
 # without a local skills/<name>/ dir). Namespaced skills (e.g. `superpowers:tdd`) are external by form.
 EXTERNAL_SKILLS = {"stream-coding"}
+_NAMESPACE_MARK = ":"  # `plugin:skill`: a skill of another plugin
+_PYCACHE = "__pycache__"
+_DOCS_DIR = "docs"
+_ADOC_SUFFIX, _TEMPLATE_SUFFIX = ".adoc", ".template"
 # Files/dirs whose content must never be edited (frozen) — excluded from prose checks.
 # `docs/practice/ai-coding/` was the only entry and is no longer frozen as of the
 # `define-meaningfy-lifecycle` change: its premise ("content must never be edited") became
@@ -288,12 +293,15 @@ def description_too_long(repo: Path, limit: int = MAX_DESCRIPTION_CHARS) -> list
     return out
 
 
+_ANGLE_BRACKETS = ("<", ">")
+
+
 def description_angle_brackets(repo: Path) -> list[str]:
     """Claude Desktop rejects a skill description that contains `<` or `>` (it reads them as XML tags)."""
     out: list[str] = []
     for name in _skill_dirs(repo):
         desc = str((_frontmatter(_skill_md(repo, name)) or {}).get("description", ""))
-        if "<" in desc or ">" in desc:
+        if any(bracket in desc for bracket in _ANGLE_BRACKETS):
             out.append(
                 f"{name}: description contains '<' or '>'; Claude Desktop drops it as an XML tag"
             )
@@ -373,7 +381,9 @@ USE_CASE_SECTIONS = (
 )
 # Each fact has one home: spec.md (by the pattern the generator reads it with) or catalogue.yaml (D-6).
 _UC_SPEC_FIELDS = skill_inventory._UC_BODY
-_UC_CATALOGUE_FIELDS = ("area", "served_by", "status")
+_SERVED_BY = "served_by"
+_UC_CATALOGUE_FIELDS = ("area", _SERVED_BY, "status")
+_UC_THEN, _UC_AND = "\n- **THEN** ", "\n- **AND** "  # an extension's outcome and its guarantee
 # The sections the form carries as parts of its scenarios.
 _UC_SCENARIO_PARTS = {
     "Preconditions (GIVEN)": r"^- \*\*GIVEN\*\* ",
@@ -422,7 +432,7 @@ def _use_case_body(rel: str, text: str) -> list[str]:
     return out + [
         f"{rel}: no Minimal Guarantees (AND under an extension's THEN) in {b.split()[0]}"
         for b in extensions
-        if "\n- **AND** " not in b.partition("\n- **THEN** ")[2]
+        if _UC_AND not in b.partition(_UC_THEN)[2]
     ]
 
 
@@ -455,7 +465,7 @@ def _use_case_fact_errors(rel: str, fm: dict, areas: dict) -> list[str]:
     out += [
         f"{rel}: missing '{k}'"
         for k in _UC_CATALOGUE_FIELDS
-        if (k not in fm if k == "served_by" else not fm.get(k))
+        if (k not in fm if k == _SERVED_BY else not fm.get(k))
     ]
     if fm.get("area") and fm["area"] not in areas:
         out.append(f"{rel}: area '{fm['area']}' is not in {FACETS_FILE}")
@@ -466,7 +476,7 @@ def _use_case_fact_errors(rel: str, fm: dict, areas: dict) -> list[str]:
 
 def _served_by_errors(rel: str, fm: dict, agents: set[str], skills: set[str]) -> list[str]:
     out: list[str] = []
-    served = fm.get("served_by") or {}
+    served = fm.get(_SERVED_BY) or {}
     if not isinstance(served, dict):
         out.append(f"{rel}: served_by must be {{agents: [...], skills: [...]}}")
         served = {}
@@ -557,6 +567,9 @@ _DEP_OPTIONAL = (
     "per_project",
 )
 _KEBAB = re.compile(r"^[a-z0-9]+(-[a-z0-9]+)*$")
+_SKILLS_CLI = "skills-cli"  # the entry whose pin the install commands repeat
+_MCP_SERVER_KIND, _SKILL_KIND = "mcp-server", "skill"
+_DEP_BUNDLE, _DEP_SKILLS = "bundle", "skills"  # the optional keys of an entry
 
 
 def dependencies_register(repo: Path) -> list[str]:
@@ -578,7 +591,7 @@ def dependencies_register(repo: Path) -> list[str]:
         (
             str(d.get("pin"))
             for d in entries
-            if isinstance(d, dict) and d.get("name") == "skills-cli"
+            if isinstance(d, dict) and d.get("name") == _SKILLS_CLI
         ),
         None,
     )
@@ -598,7 +611,7 @@ def dependencies_register(repo: Path) -> list[str]:
             out.append(
                 f"{who} kind '{d['kind']}'; allowed: {', '.join(skill_inventory.DEPENDENCY_KINDS)}"
             )
-        if d.get("kind") == "mcp-server" and not d.get("transport"):
+        if d.get("kind") == _MCP_SERVER_KIND and not d.get("transport"):
             out.append(f"{who} missing 'transport' (required for an mcp-server)")
         out += _dep_skills(repo, d, who, owners)
         out += _dep_bundle(d, who, bundle_names, cli_pin)
@@ -620,14 +633,14 @@ def _dep_bundle(d: dict, who: str, bundle_names: set[str] | None, cli_pin: str |
     """The optional `bundle:` key (orchestrate-external-skills D-8, D-17, D-18): a bundle of
     bundles.yaml (skipped when that file is invalid), on a `skill` entry that lists its skills,
     whose pin, install commands and skill list agree."""
-    if "bundle" not in d:
+    if _DEP_BUNDLE not in d:
         return []
     out: list[str] = []
     if not isinstance(d["bundle"], str):
         out.append(f"{who} 'bundle' must be a bundle name")
     elif bundle_names is not None and d["bundle"] not in bundle_names:
         out.append(f"{who} bundle '{d['bundle']}' is not a bundle of bundles.yaml")
-    if d.get("kind") != "skill":
+    if d.get("kind") != _SKILL_KIND:
         out.append(f"{who} 'bundle' needs kind 'skill'")
     skills = d.get("skills")
     if not (isinstance(skills, list) and skills):
@@ -661,7 +674,7 @@ def _dep_commands(d: dict, who: str, skills: list | None, cli_pin: str | None) -
 def _dep_skills(repo: Path, d: dict, who: str, owners: dict[str, str]) -> list[str]:
     """The optional `skills:` list (navigator DD-28): kebab names, each in one entry, none shadowing
     a `skills/` directory."""
-    if "skills" not in d:
+    if _DEP_SKILLS not in d:
         return []
     names = d["skills"]
     if not isinstance(names, list):
@@ -745,7 +758,8 @@ def top_level_folders(repo: Path) -> list[str]:
 
 
 _QUALITY_DIR = "quality"
-_QUALITY_RULE_SUFFIXES = (".yaml", ".yml", ".json", ".ini")
+_YML_SUFFIX, _FIXTURE_SUFFIX = ".yml", ".py"
+_QUALITY_RULE_SUFFIXES = (".yaml", _YML_SUFFIX, ".json", ".ini")
 
 
 def quality_files(repo: Path) -> list[str]:
@@ -763,7 +777,7 @@ def quality_files(repo: Path) -> list[str]:
     except (OSError, UnicodeDecodeError) as error:
         out.append(f"{_QUALITY_DIR}/README.md: cannot be read ({type(error).__name__})")
         readme_text = None  # one finding for the README; the named check cannot run
-    for p in sorted(f for f in root.rglob("*") if f.is_file() and "__pycache__" not in f.parts):
+    for p in sorted(f for f in root.rglob("*") if f.is_file() and _PYCACHE not in f.parts):
         out += _quality_file_errors(p, p.relative_to(root).as_posix(), readme_text)
     return out
 
@@ -771,10 +785,10 @@ def quality_files(repo: Path) -> list[str]:
 def _quality_file_errors(p: Path, rel: str, readme_text: str | None) -> list[str]:
     """The one message of a file under quality/ that is no check; `rel` is its path under quality/."""
     shown, out = f"{_QUALITY_DIR}/{rel}", []
-    if p.name == "README.md":
-        if rel != "README.md":
+    if p.name == README:
+        if rel != README:
             out.append(f"{shown}: a nested README.md is prose; only quality/README.md is allowed")
-    elif p.suffix == ".py":
+    elif p.suffix == _FIXTURE_SUFFIX:
         if not p.with_suffix(".yaml").exists():
             out.append(
                 f"{shown}: a .py is allowed only as the fixture of a rule .yaml of the same name"
@@ -784,7 +798,7 @@ def _quality_file_errors(p: Path, rel: str, readme_text: str | None) -> list[str
             f"{shown}: not a check; allowed are {', '.join(_QUALITY_RULE_SUFFIXES)}, "
             "a Semgrep fixture .py and the root README.md"
         )
-    elif p.suffix == ".yml" and rel.startswith("semgrep/"):
+    elif p.suffix == _YML_SUFFIX and rel.startswith("semgrep/"):
         out.append(f"{shown}: a Semgrep rule is a .yaml file")
     elif readme_text is not None and f"`{rel}`" not in readme_text:
         out.append(f"{shown}: not named in quality/README.md (write `{rel}` in backticks)")
@@ -797,7 +811,7 @@ def cross_skill_paths(repo: Path) -> list[str]:
     another skill and states any other fact itself."""
     dirs = {p.parent.resolve(): name for name, p in _skill_paths(repo).items()}
     out: list[str] = []
-    for src_dir, src in dirs.items():
+    for src_dir in dirs:
         for f in sorted(src_dir.rglob("*.md")):
             for target in _MD_LINK.findall(f.read_text(encoding="utf-8")):
                 target = unquote(target.split("#")[0].strip())
@@ -848,24 +862,27 @@ def _requirement_name_errors(requires: dict[str, list[str]], names: set[str]) ->
     return out
 
 
+_ON_TRAIL, _VISITED = 1, 2  # a bundle's state in the depth-first walk of the requirement graph
+
+
 def _requirement_cycles(requires: dict[str, list[str]], names: set[str]) -> list[str]:
     """One message per cycle of the requirement graph, found depth-first from each bundle in name order."""
     out: list[str] = []
     state: dict[str, int] = {}
 
     def visit(node: str, trail: list[str]) -> None:
-        if state.get(node) == 1:
+        if state.get(node) == _ON_TRAIL:
             out.append(
                 "bundle requirement cycle: " + " -> ".join(trail[trail.index(node) :] + [node])
             )
             return
-        if state.get(node) == 2:
+        if state.get(node) == _VISITED:
             return
-        state[node] = 1
+        state[node] = _ON_TRAIL
         for nxt in requires.get(node, []):
             if nxt in names:
                 visit(nxt, trail + [node])
-        state[node] = 2
+        state[node] = _VISITED
 
     for b in sorted(names):
         visit(b, [])
@@ -884,7 +901,7 @@ def _delegation_errors(
             continue
         for dep in skill_inventory._depends_on(_skill_md(repo, name), skill_names, name):
             dst = bundle_of[dep]
-            if dst == src or dst == CORE_BUNDLE:
+            if dst in (src, CORE_BUNDLE):
                 continue
             if src == CORE_BUNDLE:
                 out.append(
@@ -1040,7 +1057,8 @@ def _primary_skill(fm: dict) -> str | None:
     (agent-authoring-standard D-4)."""
     listed = fm.get("skills") if isinstance(fm.get("skills"), list) else []
     return next(
-        (str(s) for s in listed if ":" not in str(s) and str(s) not in EXTERNAL_SKILLS), None
+        (str(s) for s in listed if _NAMESPACE_MARK not in str(s) and str(s) not in EXTERNAL_SKILLS),
+        None,
     )
 
 
@@ -1048,12 +1066,15 @@ def _primary_skill(fm: dict) -> str | None:
 # navigation: the skill template, the authoring guides, and skill reference
 # files. Navigational docs (README, docs/, SKILL.md, plan files) are still
 # checked — that is where a moved file leaves a real dangling link.
+_TEMPLATE_DIR, _REFERENCES_DIR = "template", "references"
+
+
 def _is_illustrative(rel_parts: tuple[str, ...]) -> bool:
     # templates carry placeholder links (`references/<question-it-answers>.md`)
     return (
-        rel_parts[0] == "template"
+        rel_parts[0] == _TEMPLATE_DIR
         or rel_parts[-1].endswith("-template.md")
-        or "references" in rel_parts
+        or _REFERENCES_DIR in rel_parts
     )
 
 
@@ -1101,16 +1122,20 @@ def _adoc_anchors(text: str) -> set[str]:
     return ids
 
 
+_XREF_UNRESOLVED_MARKS = ("$", "@")  # a resource family (`attachment$`), a version (`2.0@`)
+_ANTORA_MODULES = "modules"
+
+
 def _xref_pages(page: Path, target: str) -> list[Path] | None:
     """The files an xref target may name; None for a resource this check does not resolve (another
     component, a version, an attachment). A module's pages may sit in several components' folders."""
     *prefix, path = target.split(":")
-    if len(prefix) > 1 or "$" in target or "@" in target:
+    if len(prefix) > 1 or any(mark in target for mark in _XREF_UNRESOLVED_MARKS):
         return None
     parts = page.parts
-    if "modules" not in parts or path.startswith("./"):
+    if _ANTORA_MODULES not in parts or path.startswith("./"):
         return [page.parent / path]
-    at = len(parts) - 1 - parts[::-1].index("modules")
+    at = len(parts) - 1 - parts[::-1].index(_ANTORA_MODULES)
     component = Path(*parts[:at])
     module = prefix[0] if prefix else parts[at + 1]
     return [p / path for p in sorted(component.parent.glob(f"*/modules/{module}/pages"))]
@@ -1122,6 +1147,7 @@ _REPO_LINK = re.compile(
     rf"{re.escape(skill_inventory.GITHUB)}/(blob|tree)/develop/"
     r"""([^\s\[\]()<>"'*|#?]*[^\s\[\]()<>"'*|#?.,;:!_])(?:[#?][^\s\[\]()<>"'*|]*)?"""
 )
+_FILE_ADDRESS = "blob"  # GitHub's address of a file; `tree` is a folder's
 
 
 def _broken_repo_links(repo: Path, text: str) -> list[str]:
@@ -1130,7 +1156,9 @@ def _broken_repo_links(repo: Path, text: str) -> list[str]:
         m[0]
         for m in _REPO_LINK.finditer(text)
         if not (
-            (repo / unquote(m[2])).is_file() if m[1] == "blob" else (repo / unquote(m[2])).is_dir()
+            (repo / unquote(m[2])).is_file()
+            if m[1] == _FILE_ADDRESS
+            else (repo / unquote(m[2])).is_dir()
         )
     ]
 
@@ -1156,9 +1184,8 @@ def _broken_adoc_refs(repo: Path, page: Path, anchors: dict[Path, set[str]]) -> 
         if files is None:
             continue
         found = next((f for f in files if f.is_file()), None)
-        if found is not None and fragment:
-            if found not in anchors:
-                anchors[found] = _adoc_anchors(found.read_text(encoding="utf-8"))
+        if found is not None and fragment and found not in anchors:
+            anchors[found] = _adoc_anchors(found.read_text(encoding="utf-8"))
         if found is None or (fragment and fragment not in anchors[found]):
             out.append(target if path else f"#{fragment}")
     return out
@@ -1173,7 +1200,7 @@ def broken_links(repo: Path) -> list[str]:
     for md in _iter_text_files(repo):
         if _is_illustrative(md.relative_to(repo).parts):
             continue
-        if md.suffix == ".adoc":
+        if md.suffix == _ADOC_SUFFIX:
             out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(repo, md, anchors)]
             continue
         for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
@@ -1204,7 +1231,10 @@ def skill_too_long(repo: Path, limit: int = MAX_SKILL_LINES) -> list[str]:
 
 
 # ------------------------------------------------- the lean standard (lean-skills D-3 to D-5)
-_EXEMPTIONS = ("budget", "pointers")
+_BUDGET_CHECK, _POINTERS_CHECK = "budget", "pointers"
+_EXEMPTIONS = (_BUDGET_CHECK, _POINTERS_CHECK)
+_HEADING_BLOCK = "heading"  # a block's kind; every other block is "text"
+_URL_MARK = "://"
 _FENCE = re.compile(r"^\s*(`{3,}|~{3,})")
 _QUOTE = re.compile(r"^\s*>\s?")
 _HEADING = re.compile(r"^\s{0,3}#{1,6}\s+(.*?)\s*#*\s*$")
@@ -1329,7 +1359,7 @@ def _body_blocks(text: str) -> list[_Block]:
         if f:
             fence = f.group(1)
         elif h:
-            blocks.append(("heading", [(n, h.group(1))]))
+            blocks.append((_HEADING_BLOCK, [(n, h.group(1))]))
         elif line.lstrip().startswith("|"):
             blocks += _cell_blocks(n, line)
         elif li:
@@ -1359,7 +1389,7 @@ class _OwnReferences:
 
     def holds(self, target: str) -> bool:
         rel = unquote(target.split("#")[0]).strip()
-        return bool(rel) and "://" not in rel and (self.skill_dir / rel).resolve() in self.own
+        return bool(rel) and _URL_MARK not in rel and (self.skill_dir / rel).resolve() in self.own
 
 
 def _marked_line(n: int, line: str, found: list[tuple[int, str]], refs: _OwnReferences) -> str:
@@ -1396,7 +1426,7 @@ def _pointer_errors(repo: Path, skill: str) -> list[str]:
     for kind, lines in _body_blocks(skill_md.read_text(encoding="utf-8")):
         found: list[tuple[int, str]] = []  # (line, path as written), in reading order
         marked = [_marked_line(n, line, found, refs) for n, line in lines]
-        if kind == "heading":
+        if kind == _HEADING_BLOCK:
             heading = lines[0][1]
             out += [f"{skill}: line {n}: pointer to {p} is not {_POINTER_RULE}" for n, p in found]
             if _CLOSING_LIST.search(marked[0]):  # its words, not a path it names
@@ -1429,7 +1459,7 @@ def prose_budget(repo: Path) -> list[str]:
     out += [
         f"{SKILL_BUDGET_FILE}: {n} is exempt from the budget twice (pending and over_budget)"
         for n in sorted(set(pending) & set(over))
-        if "budget" in pending[n]
+        if _BUDGET_CHECK in pending[n]
     ]
     for name, md in paths.items():
         body, refs = _prose_size(md)
@@ -1445,13 +1475,13 @@ def prose_budget(repo: Path) -> list[str]:
             c
             for c in _EXEMPTIONS
             if c in exempt
-            and (total <= PROSE_BUDGET if c == "budget" else not _pointer_errors(repo, name))
+            and (total <= PROSE_BUDGET if c == _BUDGET_CHECK else not _pointer_errors(repo, name))
         ]
         if stale:
             out.append(
                 f"{SKILL_BUDGET_FILE}: {name} passes {', '.join(stale)}; remove it from pending"
             )
-        if total > PROSE_BUDGET and "budget" not in exempt and name not in over:
+        if total > PROSE_BUDGET and _BUDGET_CHECK not in exempt and name not in over:
             out.append(
                 f"{name}: prose is {total} bytes (body {body}, references {refs}); budget {PROSE_BUDGET}"
             )
@@ -1467,7 +1497,7 @@ def reference_pointers(repo: Path) -> list[str]:
     return [
         e
         for name in _skill_dirs(repo)
-        if "pointers" not in pending.get(name, [])
+        if _POINTERS_CHECK not in pending.get(name, [])
         for e in _pointer_errors(repo, name)
     ]
 
@@ -1513,6 +1543,7 @@ def orphan_path_mentions(repo: Path, banned: list[str]) -> list[str]:
 # Top-level repo dirs a spec may link into; bounds the auto-fixer so it never
 # rewrites an incidental same-named sibling file.
 _LINKABLE_TOPDIRS = {"skills", "docs", "openspec", "agents", "tools", "tests", "architecture"}
+_ARCHIVE_PLACEHOLDER = "TBD - created by archiving"  # the Purpose `openspec archive` writes
 
 
 def groomed_spec_purpose(repo: Path) -> list[str]:
@@ -1525,7 +1556,7 @@ def groomed_spec_purpose(repo: Path) -> list[str]:
     return [
         f"{s.relative_to(repo)}: Purpose still holds the archive placeholder"
         for s in sorted(specs.glob("**/spec.md"))
-        if "TBD - created by archiving" in s.read_text(encoding="utf-8")
+        if _ARCHIVE_PLACEHOLDER in s.read_text(encoding="utf-8")
     ]
 
 
@@ -1542,22 +1573,22 @@ def normalize_spec_links(repo: Path) -> list[str]:
     if not specs.exists():
         return []
     fixes: list[str] = []
+
+    def repl(spec: Path, m: re.Match) -> str:
+        up, rest, anchor = m.group(1), m.group(2), m.group(3) or ""
+        if rest.split("/")[0] not in _LINKABLE_TOPDIRS:
+            return m.group(0)
+        target = repo / rest
+        if not target.exists():
+            return m.group(0)
+        correct = os.path.relpath(target, spec.parent)
+        if correct != up + rest:
+            fixes.append(f"{spec.relative_to(repo)}: {up}{rest} -> {correct}")
+        return f"]({correct}{anchor})"
+
     for spec in sorted(specs.glob("**/spec.md")):
         text = spec.read_text(encoding="utf-8")
-
-        def repl(m: re.Match) -> str:
-            up, rest, anchor = m.group(1), m.group(2), m.group(3) or ""
-            if rest.split("/")[0] not in _LINKABLE_TOPDIRS:
-                return m.group(0)
-            target = repo / rest
-            if not target.exists():
-                return m.group(0)
-            correct = os.path.relpath(target, spec.parent)
-            if correct != up + rest:
-                fixes.append(f"{spec.relative_to(repo)}: {up}{rest} -> {correct}")
-            return f"]({correct}{anchor})"
-
-        new = _REL_LINK.sub(repl, text)
+        new = _REL_LINK.sub(partial(repl, spec), text)
         if new != text:
             spec.write_text(new, encoding="utf-8")
     return fixes
@@ -1663,7 +1694,7 @@ def agent_skill_alignment(repo: Path) -> list[str]:
     out: list[str] = []
     for agent, skills in _agent_skill_lists(repo).items():
         for s in skills:
-            if ":" in s or s in EXTERNAL_SKILLS or s in local:
+            if _NAMESPACE_MARK in s or s in EXTERNAL_SKILLS or s in local:
                 continue
             out.append(f"agent '{agent}' lists unknown skill '{s}'")
     return out
@@ -1703,6 +1734,9 @@ _VALID_PHASE = {"quality", "phase-gate"}
 _BODY_AGNOSTIC_ALLOWLIST = {"epic-planning", "spec-stewardship", "guardrails", "project-setup"}
 # The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
 _CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
+_GITNEXUS_BLOCK_START = "<!-- gitnexus:start -->"
+_MOD_MECHANISM = "mod"
+_MOD_MODULES = "modules"  # the key of a mod's hooks.json that makes it a guard mod
 
 
 def agents_canonical_invariant(repo: Path) -> list[str]:
@@ -1716,9 +1750,9 @@ def agents_canonical_invariant(repo: Path) -> list[str]:
         elif f.is_symlink():
             out.append(f"{f.name} is a symlink (DEC-12 forbids the AGENTS/CLAUDE symlink)")
     if claude.exists() and not claude.is_symlink():
-        if "AGENTS.md" not in claude.read_text(encoding="utf-8"):
+        if agents.name not in claude.read_text(encoding="utf-8"):
             out.append("CLAUDE.md does not point to AGENTS.md (it must be a thin pointer)")
-        if "<!-- gitnexus:start -->" in claude.read_text(encoding="utf-8"):
+        if _GITNEXUS_BLOCK_START in claude.read_text(encoding="utf-8"):
             out.append("CLAUDE.md contains a gitnexus block (it lives in AGENTS.md only)")
     return out
 
@@ -1787,7 +1821,7 @@ def mod_bindings_match(repo: Path) -> list[str]:
         h.get("id")
         for h in hooks
         if isinstance(h, dict)
-        and any((b or {}).get("mechanism") == "mod" for b in h.get("bindings") or [])
+        and any((b or {}).get("mechanism") == _MOD_MECHANISM for b in h.get("bindings") or [])
     }
     coded = {
         m
@@ -1799,7 +1833,7 @@ def mod_bindings_match(repo: Path) -> list[str]:
     plain = set()
     for f in repo.glob("mods/*/hooks.json"):
         try:
-            if "modules" not in json.loads(f.read_text(encoding="utf-8")):
+            if _MOD_MODULES not in json.loads(f.read_text(encoding="utf-8")):
                 plain.add(f.parent.name)
         except (OSError, ValueError, TypeError):
             pass  # unreadable: bundle_gates reports a malformed hooks.json
@@ -1839,6 +1873,8 @@ def body_agnosticism(repo: Path) -> list[str]:
 MAX_AGENT_BODY_LINES = 40
 _CONTRACT_LABELS = ("Input", "Output", "Side effects", "Refuses")
 _AGENT_FEATURES = "tests/features/agents"
+_SKILLS_STEP = "installed with skills"  # the Background step that names an agent's skills
+_MODEL_ALIAS_ERROR = "unknown model alias"
 AGENT_TOOL = "Agent"
 LEAD_TYPE = "lead"
 SCHEDULED_TYPE = "scheduled"
@@ -1873,7 +1909,7 @@ def _agent_body_errors(rel: str, body: str) -> list[str]:
         found = [m.group(1).find(f"**{label}:**") for label in _CONTRACT_LABELS]
         out += [
             f"{rel}: dispatch contract has no '**{label}:**'"
-            for label, at in zip(_CONTRACT_LABELS, found)
+            for label, at in zip(_CONTRACT_LABELS, found, strict=False)
             if at < 0
         ]
         if min(found) >= 0 and found != sorted(found):
@@ -1891,18 +1927,22 @@ def _agent_feature_errors(repo: Path, rel: str, stem: str, skills) -> list[str]:
     feature = f"{_AGENT_FEATURES}/{stem}.feature"
     if not (repo / feature).exists():
         return [f"{rel}: no {feature}"]
-    lines = [l.strip() for l in _read(repo, feature).splitlines() if not l.strip().startswith("#")]
+    lines = [
+        line.strip()
+        for line in _read(repo, feature).splitlines()
+        if not line.strip().startswith("#")
+    ]
     out: list[str] = []
-    if not any(l.startswith("Scenario Outline:") for l in lines) or not any(
-        l.startswith("Examples:") for l in lines
+    if not any(line.startswith("Scenario Outline:") for line in lines) or not any(
+        line.startswith("Examples:") for line in lines
     ):
         out.append(f"{feature} has no Scenario Outline with Examples")
-    start = next((i for i, l in enumerate(lines) if l.startswith("Background:")), len(lines))
+    start = next((i for i, line in enumerate(lines) if line.startswith("Background:")), len(lines))
     end = next(
-        (i for i, l in enumerate(lines) if i > start and l.startswith(("Scenario", "Rule:"))),
+        (i for i, line in enumerate(lines) if i > start and line.startswith(("Scenario", "Rule:"))),
         len(lines),
     )
-    background = " ".join(l for l in lines[start:end] if "installed with skills" in l)
+    background = " ".join(line for line in lines[start:end] if _SKILLS_STEP in line)
     out += [
         f"{feature} Background does not name skill '{s}'"
         for s in (skills if isinstance(skills, list) else [])
@@ -1923,7 +1963,7 @@ def agent_conformance(repo: Path) -> list[str]:
         try:
             fm, body = bundle_gen.agent_frontmatter(repo, p.stem)
         except ValueError as exc:
-            if "unknown model alias" not in str(exc):  # the alias error is bundle_gates' to report
+            if _MODEL_ALIAS_ERROR not in str(exc):  # the alias error is bundle_gates' to report
                 out.append(f"{rel}: frontmatter is rejected ({exc})")
             continue
         out += _agent_body_errors(rel, body)
@@ -2065,6 +2105,7 @@ def bundle_gates(repo: Path) -> list[str]:
 
 
 _LEAD_AGENT = "team-lead"  # the inventory's `lead` is the lead's agent
+_INVENTORY_LEAD = "lead"
 
 
 def activity_tools_table(repo: Path) -> list[str]:
@@ -2089,7 +2130,7 @@ def activity_tools_table(repo: Path) -> list[str]:
     for row in (r for r in activities if isinstance(r, dict)):
         label = row.get("activity")
         for name in row.get("agents") or []:
-            agent = _LEAD_AGENT if name == "lead" else name
+            agent = _LEAD_AGENT if name == _INVENTORY_LEAD else name
             if agent not in tools:
                 out.append(f"activity-tools row '{label}': unknown agent '{name}'")
                 continue
@@ -2145,6 +2186,12 @@ _INV_DENY = ("id", "match", "message")
 _EFFORTS = ("low", "medium", "high", "xhigh", "max")
 _SPAWNS = ("named", "model", "reason")
 _MODES = ("warn", "deny")
+# The inventory keys whose values the schema checks beyond their presence.
+_BUNDLES_KEY, _MODES_KEY, _FAMILIES_KEY = "bundles", "modes", "command_families"
+_EVERY_KEY, _ROLES_KEY, _ACTIVITIES_KEY = "every_subagent", "roles", "activities"
+_MODEL_KEY, _EFFORT_KEY, _SPAWN_KEY = "model", "effort", "spawn"
+_DENY_KEY, _MATCH_KEY, _TOOLS_KEY = "deny_commands", "match", "tools"
+_NO_AGENT_KEY = "no_agent_reason"
 
 
 def _str_list(value: object) -> bool:
@@ -2169,7 +2216,7 @@ def _deny_errors(where: str, entries: object, ids: list[str]) -> list[str]:
             for k in _INV_DENY
             if k not in e
         ]
-        if "match" in e and not _str_list(e["match"]):
+        if _MATCH_KEY in e and not _str_list(e["match"]):
             out.append(
                 f"{ROLE_INVENTORY}: {where} deny entry {e.get('id', '?')!r}: `match` must be a list of strings"
             )
@@ -2190,15 +2237,19 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
         if k not in _INV_ROLE_REQUIRED + _INV_ROLE_OPTIONAL
     ]
     out += [f"{p} lacks required key `{k}`" for k in _INV_ROLE_REQUIRED if k not in row]
-    if "model" in row and row["model"] is not None and row["model"] not in bundle_gen.MODEL_ALIASES:
+    if (
+        _MODEL_KEY in row
+        and row["model"] is not None
+        and row["model"] not in bundle_gen.MODEL_ALIASES
+    ):
         out.append(
             f"{p} takes '{row['model']}', which is not a model alias ({', '.join(bundle_gen.MODEL_ALIASES)})"
         )
-    if "effort" in row and row["effort"] not in _EFFORTS:
+    if _EFFORT_KEY in row and row["effort"] not in _EFFORTS:
         out.append(f"{p} has effort '{row['effort']}', not one of {', '.join(_EFFORTS)}")
-    if "spawn" in row and row["spawn"] not in _SPAWNS:
+    if _SPAWN_KEY in row and row["spawn"] not in _SPAWNS:
         out.append(f"{p} has spawn '{row['spawn']}', not one of {', '.join(_SPAWNS)}")
-    if "no_agent_reason" in row and not isinstance(row["no_agent_reason"], str):
+    if _NO_AGENT_KEY in row and not isinstance(row["no_agent_reason"], str):
         out.append(f"{p}: `no_agent_reason` must be a string")
     for k in ("agents", "played_by", "bypass"):
         if k in row and not _str_list(row[k]):
@@ -2210,7 +2261,7 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
             if b not in families
         ]
     tools = row.get("tools")
-    if "tools" in row and not (
+    if _TOOLS_KEY in row and not (
         isinstance(tools, dict) and _str_list(tools.get("allow")) and set(tools) == {"allow"}
     ):
         out.append(f"{p}: `tools` must be an object with one key `allow`, a list of strings")
@@ -2223,14 +2274,14 @@ def _inventory_schema_errors(repo: Path, doc: dict) -> list[str]:
     out = [f"{p} has unknown key '{k}'" for k in doc if k not in _INV_TOP]
     out += [f"{p} lacks required key `{k}`" for k in _INV_TOP if k not in doc]
     roles, families = doc.get("roles"), doc.get("command_families")
-    if "roles" in doc and not isinstance(roles, dict):
+    if _ROLES_KEY in doc and not isinstance(roles, dict):
         out.append(f"{p}: `roles` must be an object of role id to row")
-    if "command_families" in doc and not (
+    if _FAMILIES_KEY in doc and not (
         isinstance(families, dict) and all(map(_str_list, families.values()))
     ):
         out.append(f"{p}: `command_families` must map a family id to a list of patterns")
     modes = doc.get("modes")
-    if "modes" in doc and not isinstance(modes, dict):
+    if _MODES_KEY in doc and not isinstance(modes, dict):
         out.append(f"{p}: `modes` must be an object of rule to mode")
     out += [
         f"{p}: mode '{r}' is '{v}', not one of {', '.join(_MODES)}"
@@ -2239,14 +2290,14 @@ def _inventory_schema_errors(repo: Path, doc: dict) -> list[str]:
     ]
     ids: list[str] = []
     every = doc.get("every_subagent")
-    if "every_subagent" in doc:
-        if isinstance(every, dict) and "deny_commands" in every:
+    if _EVERY_KEY in doc:
+        if isinstance(every, dict) and _DENY_KEY in every:
             out += _deny_errors("every_subagent", every["deny_commands"], ids)
         else:
             out.append(f"{p}: `every_subagent` must be an object with `deny_commands`")
     for rid, row in roles.items() if isinstance(roles, dict) else []:
         out += _role_errors(rid, row, families)
-        if isinstance(row, dict) and "deny_commands" in row:
+        if isinstance(row, dict) and _DENY_KEY in row:
             out += _deny_errors(f"role '{rid}'", row["deny_commands"], ids)
     return out + _activity_errors(doc) + _inventory_bundle_errors(repo, doc)
 
@@ -2256,7 +2307,7 @@ def _activity_errors(doc: dict) -> list[str]:
     p = ROLE_INVENTORY
     out: list[str] = []
     acts = doc.get("activities")
-    if "activities" in doc and not isinstance(acts, list):
+    if _ACTIVITIES_KEY in doc and not isinstance(acts, list):
         out.append(f"{p}: `activities` must be a list")
     for a in acts if isinstance(acts, list) else []:
         if not isinstance(a, dict):
@@ -2274,7 +2325,7 @@ def _inventory_bundle_errors(repo: Path, doc: dict) -> list[str]:
     """The `bundles` key of the inventory names the bundles of bundles.yaml, no more and no fewer."""
     p = ROLE_INVENTORY
     names = [b["name"] for b in _bundle_list(repo) or []]
-    if "bundles" in doc and names and sorted(map(str, doc["bundles"])) != sorted(names):
+    if _BUNDLES_KEY in doc and names and sorted(map(str, doc["bundles"])) != sorted(names):
         extra = sorted(set(map(str, doc["bundles"])) - set(names))
         absent = sorted(set(names) - set(map(str, doc["bundles"])))
         return [
@@ -2393,12 +2444,15 @@ def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
 
 # The appetite readers below serve `change_budget` (tools/repo_lint/checks/plan_shape.py), whose budgets
 # live in skills/clarity-gate/assets/change-budgets.json. HUGE has no PLAN, so it has no entry there.
+_BEFORE_AND_AFTER = 2  # the parts a split at the heading gives when the heading is there
+
+
 def _appetite_paragraph(proposal: str) -> str | None:
     """The first paragraph under `## Appetite` (the way the navigator's `appetiteOf` reads it), or None."""
     parts = re.split(
         r"^## Appetite\s*$", proposal.replace("\r\n", "\n"), maxsplit=1, flags=re.MULTILINE
     )
-    if len(parts) < 2:
+    if len(parts) < _BEFORE_AND_AFTER:
         return None
     return re.split(r"\n\s*\n|^## ", parts[1].strip(), maxsplit=1, flags=re.MULTILINE)[0]
 
@@ -2489,7 +2543,7 @@ def no_opsx_commands(repo: Path) -> CheckResult:
         root = repo / top
         for path in [root] if root.is_file() else sorted(root.rglob("*")):
             rel = path.relative_to(repo).as_posix()
-            skipped = _DOCS_SKIP_DIRS if top == "docs" else {"__pycache__", *_INSTALLED_FOLDERS}
+            skipped = _DOCS_SKIP_DIRS if top == _DOCS_DIR else {_PYCACHE, *_INSTALLED_FOLDERS}
             if (
                 not path.is_file()
                 or skipped & set(path.relative_to(repo).parts)
@@ -2537,11 +2591,15 @@ def _cells(line: str) -> list[str]:
     return re.split(r"(?<!\\)\|", line)[1:]
 
 
+_COLS_COMMA = ","
+_CELL_MARK = "|"
+
+
 def _column_count(cols: str) -> int:
     """The columns a `cols` attribute declares: a bare number, else one per item, times its `<n>*`."""
     if cols.strip().isdigit():
         return int(cols)
-    items = re.split("," if "," in cols else ";", cols)
+    items = re.split(_COLS_COMMA if _COLS_COMMA in cols else ";", cols)
     return sum(int(m[1]) if (m := re.match(r"\s*(\d+)\*", item)) else 1 for item in items)
 
 
@@ -2556,13 +2614,13 @@ def _adoc_entries(text: str):
         elif line.startswith("|==="):
             in_table, index, columns = not in_table, 0, declared if not in_table else 0
             declared = 0
-        elif in_table and "|" in line:
+        elif in_table and _CELL_MARK in line:
             cells = _cells(line)
             columns = columns or len(cells)
-            for cell in cells:
-                if index % columns == 0:
+            for position, cell in enumerate(cells, index):
+                if position % columns == 0:
                     yield number, cell
-                index += 1
+            index += len(cells)
         elif not in_table and (heading := re.match(r"^=+[ \t]+(.*)", line)):
             yield number, heading[1]
 
@@ -2593,12 +2651,12 @@ def record_single_source(repo: Path) -> CheckResult:
     findings: list[Finding] = []
     for page in sorted(_iter_text_files(repo)):
         rel = page.relative_to(repo)
-        if rel.parts[0] != "docs" or page.suffix == ".template":
+        if rel.parts[0] != _DOCS_DIR or page.suffix == _TEMPLATE_SUFFIX:
             continue
         text = page.read_text(encoding="utf-8")
         if _GENERATED_PAGE.search(text):
             continue
-        entries = _adoc_entries(text) if page.suffix == ".adoc" else _markdown_entries(text)
+        entries = _adoc_entries(text) if page.suffix == _ADOC_SUFFIX else _markdown_entries(text)
         for number, entry in entries:
             if found := defines.match(_LEADING_MARKUP.sub("", entry)):
                 findings.append(
@@ -2774,13 +2832,16 @@ ADVISORY_CHECKS = (
 
 
 # -------------------------------------------------------------- entrypoint
+_FIX_FLAG, _JSON_FLAG = "--fix", "--json"
+
+
 def main(argv: list[str] | None = None) -> int:
     args = list(argv or [])
-    fix = "--fix" in args
-    args = [a for a in args if a != "--fix"]
+    fix = _FIX_FLAG in args
+    args = [a for a in args if a != _FIX_FLAG]
     json_path = None
-    if "--json" in args:
-        i = args.index("--json")
+    if _JSON_FLAG in args:
+        i = args.index(_JSON_FLAG)
         if i + 1 >= len(args):
             print("--json needs a path", file=sys.stderr)
             return 1
