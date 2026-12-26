@@ -1,17 +1,17 @@
-# Hand-over: own-code-repository-tools, after stage 5
+# Hand-over: own-code-repository-tools, after stage 6
 
 ## Done
-Stage 5 (tasks 5.1 to 5.10), PR #1120 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1100 (stage 1), #1104 (stage 2), #1107 (stage 3), #1116 (stage 4). Gate: make validate PASS on 1864432.
+Stage 6 (tasks 6.1 to 6.6), PR #1122 (merged by the merge command after this note), the last build stage.
+Merged PRs of this EPIC: #1100 (stage 1), #1104 (stage 2), #1107 (stage 3), #1116 (stage 4), #1120 (stage 5). Gate: make validate PASS on 136b6d5.
 
 ## Decided since the PLAN
-D-21, D-22 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1101.
+D-23 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1101.
 
 ## Open
 none
 
 ## Next
-Stage 6, task 6.1. Read first: tasks.md §6, design.md D-4, D-5, D-9, D-10, evidence/baseline.md, evidence/compare-5.md. Task 6.6 writes the close figures; stage 6 is the last build stage, so its review is the epic-end set.
+The close, first step: write evidence/acceptance-report.md on feature/own-code-repository-tools and open the close PR `docs: own-code-repository-tools acceptance report`. Read first: evidence/close.md (the success table, the files still listed, row C-27 for the owner's reading), evidence/compare-6.md, tasks.md Open todos (task 1.3, third clause, issue #1101).
 
 ## Prompt
-On feature/own-code-repository-tools: Start on opus. Act as the roadmap lead: deliver stage 6 of openspec/changes/own-code-repository-tools from handover.md.
+On feature/own-code-repository-tools: Start on opus. Act as the roadmap lead: take the close of own-code-repository-tools from handover.md, the acceptance report.
