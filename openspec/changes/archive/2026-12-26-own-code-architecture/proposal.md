@@ -8,7 +8,7 @@
 
 The architecture records describe the nine bundles and say nothing about the code. Nobody can read
 from the repository which code runs only in our own gate, which is copied into every scaffolded
-project, and which runs unattended and merges code. On 2026-12-25 the 120 product Python files had no
+project, and which runs unattended and merges code. On 2026-12-25 the 121 product Python files had no
 row in any of the ten tables, the node table was empty, and four views of the architecture page said
 "not written yet" (`inputs/round1.md`, counted again in `design.md`). The only place that says what
 each tool is and who runs it is an audit report outside the repository's documentation, and it goes
@@ -46,7 +46,7 @@ Counted on the commit that closes the EPIC, over the Python files under `tools/`
 
 | Measure | Baseline | At the close |
 |---|---|---|
-| Product Python files that fall under exactly one component row | 0 of 120 | all, counted again at the close |
+| Product Python files that fall under exactly one component row | 0 of 121 | all, counted again at the close |
 | Component rows about code | 0 | one per area, about 17 |
 | Node rows | 0 | 4, each named by a component |
 | Code components that name no node | no code component | 0 |
