@@ -11,6 +11,8 @@ from tools.repo_lint.contract import CheckResult, Exempt, Finding
 
 FACETS_REL = "facets.yaml"
 RETIRED = ("invocation", "posture")
+_TYPE_KEY = "type"
+_METHODOLOGY = "methodology"  # the one type whose skill may own a workflow
 
 
 def _vocabulary(repo: Path) -> list[str]:
@@ -23,13 +25,13 @@ def _vocabulary(repo: Path) -> list[str]:
     return list(types) if isinstance(types, dict) else []
 
 
-def _metadata(path: Path) -> dict:
+def _metadata(path: Path) -> dict[str, object]:
     fm = lint._frontmatter(path.read_text(encoding="utf-8")) or {}
     meta = fm.get("metadata")
     return meta if isinstance(meta, dict) else {}
 
 
-def _retired(rel: str, meta: dict, result: CheckResult) -> None:
+def _retired(rel: str, meta: dict[str, object], result: CheckResult) -> None:
     for key in RETIRED:
         if key in meta:
             result.findings.append(
@@ -49,11 +51,11 @@ def skill_type_declared(repo: Path) -> CheckResult:
         )
         return result
     shown = ", ".join(allowed)
-    for name, path in sorted(lint._skill_paths(repo).items()):
+    for _name, path in sorted(lint._skill_paths(repo).items()):
         rel = path.relative_to(repo).as_posix()
         meta = _metadata(path)
         _retired(rel, meta, result)
-        if "type" not in meta:
+        if _TYPE_KEY not in meta:
             result.findings.append(
                 Finding(rel, None, "missing metadata.type", f"add type: one of {shown}")
             )
@@ -67,7 +69,7 @@ def skill_type_declared(repo: Path) -> CheckResult:
                 Finding(rel, None, f"type is {value}; allowed: {shown}", "set one value")
             )
             continue
-        if value != "methodology":
+        if value != _METHODOLOGY:
             for wf in sorted((path.parent / "assets" / "workflows").glob("*.workflow.json")):
                 result.findings.append(
                     Finding(
@@ -81,7 +83,7 @@ def skill_type_declared(repo: Path) -> CheckResult:
         rel = path.relative_to(repo).as_posix()
         meta = _metadata(path)
         _retired(rel, meta, result)
-        if "type" in meta:
+        if _TYPE_KEY in meta:
             result.findings.append(
                 Finding(
                     rel,

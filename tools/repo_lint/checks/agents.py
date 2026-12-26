@@ -14,13 +14,19 @@ from tools.repo_lint.contract import CheckResult, Finding
 
 SCHEMA_REL = "skills/guardrails/assets/schemas/agent.schema.yaml"
 _DOC = "docs/modules/ROOT/pages/development/agent-template.adoc"
+_TOOLS, _NAME, _DESCRIPTION, _OMIT_BINDING = "tools", "name", "description", "omitClaudeMd"
+_DELEGATED_TYPE = "delegated"
+_EXAMPLE_TAG = "<example>"
+_NOT_FOR_DELEGATION = "not for delegation"
+_TOOL_SEARCH = "ToolSearch"
+_DONE_WHEN = "done when"
 
 
 def _finding(rel: str, message: str, fix: str) -> Finding:
     return Finding(rel, None, message, fix)
 
 
-def _schema_errors(schema: dict, fm: dict) -> list[str]:
+def _schema_errors(schema: dict[str, object], fm: bundle_gen.AgentFrontmatter) -> list[str]:
     from jsonschema import (
         Draft202012Validator,
     )  # inside the check: a missing package is one finding
@@ -31,29 +37,29 @@ def _schema_errors(schema: dict, fm: dict) -> list[str]:
     )
 
 
-def _cross_field(rel: str, stem: str, fm: dict) -> list[str]:
+def _cross_field(rel: str, stem: str, fm: bundle_gen.AgentFrontmatter) -> list[str]:
     out: list[str] = []
-    if "tools" not in fm and lint.AGENT_TOOL not in (fm.get("disallowedTools") or []):
+    if _TOOLS not in fm and lint.AGENT_TOOL not in (fm.get("disallowedTools") or []):
         out.append("no 'tools' list and 'disallowedTools' does not deny 'Agent'")
     if fm.get("type") == lint.LEAD_TYPE and not lint._grants_agent(fm):
         out.append("a lead agent's tools must include 'Agent'")
-    if "omitClaudeMd" in fm and fm.get("type") != "delegated":
+    if _OMIT_BINDING in fm and fm.get("type") != _DELEGATED_TYPE:
         out.append(
             "'omitClaudeMd' is only for delegated agents (a lead keeps the project instructions)"
         )
-    if "name" in fm and fm["name"] != stem:
+    if _NAME in fm and fm["name"] != stem:
         out.append(f"name '{fm['name']}' does not match the filename")
-    if "description" in fm:
+    if _DESCRIPTION in fm:
         desc = str(fm["description"]).lower()
         if not re.search(r"\buse when\b", desc):
             out.append("description must say when to use the agent ('Use when …')")
-        if "<example>" in desc:
+        if _EXAMPLE_TAG in desc:
             out.append(
                 f"description carries <example> blocks; examples belong in {lint._AGENT_FEATURES}/{stem}.feature"
             )
         if (
             fm.get("type") in (lint.LEAD_TYPE, lint.SCHEDULED_TYPE)
-            and "not for delegation" not in desc
+            and _NOT_FOR_DELEGATION not in desc
         ):
             out.append(f"a {fm['type']} agent's description must say 'Not for delegation'")
     return out
@@ -133,7 +139,7 @@ def agent_mcp_deferred(repo: Path) -> CheckResult:
         if not isinstance(tools, list):
             continue
         names = [str(t) for t in tools]
-        if any(t.startswith("mcp__") for t in names) and "ToolSearch" not in names:
+        if any(t.startswith("mcp__") for t in names) and _TOOL_SEARCH not in names:
             result.findings.append(
                 _finding(
                     rel,
@@ -166,9 +172,9 @@ def _label_text(section: str, label: str) -> str | None:
     return m.group(1) if m else None
 
 
-def _workflow_phases(repo: Path, fm: dict) -> tuple[str, list[str]] | None:
+def _workflow_phases(repo: Path, fm: bundle_gen.AgentFrontmatter) -> tuple[str, list[str]] | None:
     """(workflow name, phase ids) of the primary skill (first `skills:` entry without ':'); None when none."""
-    primary = next((s for s in fm.get("skills") or [] if ":" not in str(s)), None)
+    primary = next((s for s in fm.get("skills") or [] if lint._NAMESPACE_MARK not in str(s)), None)
     if primary is None:
         return None
     for wf in sorted(
@@ -211,7 +217,7 @@ def agent_iteration_contract(repo: Path) -> CheckResult:
             messages.append(
                 "dispatch contract has no '**Goal:**' (add a Goal naming what one session covers)"
             )
-        elif "done when" not in goal.lower():
+        elif _DONE_WHEN not in goal.lower():
             messages.append("goal has no 'done when' (say when the goal is reached)")
         if _label_text(section, "Stop") is None:
             messages.append(
