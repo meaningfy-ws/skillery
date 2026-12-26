@@ -111,7 +111,7 @@ def test_invalid_handover_says_no_stage_may_start(tmp_path):
     """Scenario: merged stage PR with an invalid hand-over: the sections and that no stage may start."""
     done, _ = run(tmp_path, scenario(last_commit_files=["skills/x/SKILL.md"]))
     assert "OPEN-TEXT" in done.stdout
-    assert "head commit changes" in done.stdout
+    assert "last non-merge commit changes" in done.stdout
     assert "No stage may start" in done.stdout
 
 
@@ -274,7 +274,7 @@ def test_a_very_long_line_is_cut_and_the_problems_stay(tmp_path):
     note = NOTE.replace("OPEN-TEXT", "x" * 50_000)
     done, _ = run(tmp_path, scenario(note=note, last_commit_files=["a.py"]))
     assert len(done.stdout) < 9_000
-    assert "head commit changes" in done.stdout
+    assert "last non-merge commit changes" in done.stdout
     assert "No stage may start" in done.stdout
 
 

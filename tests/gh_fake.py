@@ -2,15 +2,17 @@
 
 `install(tmp_path, scenario)` writes an executable `gh` into `tmp_path/bin` and returns a `GhFake`:
 its `env()` puts that folder alone on PATH, its `calls()` lists every argv the fake was run with, so a
-test can assert that only reads happened. The fake answers the four calls of `check-handover.py --pr`:
+test can assert that only reads happened. The fake answers the five calls of `check-handover.py --pr`:
 
   gh pr view <n> --repo R --json baseRefName,headRefOid,state   -> scenario["pr"]
   gh api --paginate repos/R/pulls/<n>/files          -> scenario["files"] (filename, status)
   gh api -H 'Accept: ...raw' repos/R/contents/<path>?ref=<sha>
                                                      -> scenario["contents"][path], else HTTP 404; on the
                                                         base branch scenario["base_contents"], when given
-  gh api repos/R/commits/<sha>                       -> {"files": [{"filename": f}, ...]} from
-                                                        scenario["commits"][sha]
+  gh api repos/R/commits/<sha>                       -> {"parents": [...], "files": [{"filename": f}, ...]}
+                                                        from scenario["commits"][sha]; two parents when
+                                                        scenario["merges"] lists the sha
+  gh api --paginate repos/R/pulls/<n>/commits        -> scenario["commits"] in order (sha, parents)
 
 `scenario["fail"]` true makes every call fail with exit 1 (GitHub unreachable); a text is the error printed.
 `scenario["pages"]` true prints the files as `gh --paginate` does, one array per page, one file a page.
@@ -51,10 +53,14 @@ if args[:1] == ["api"]:
             sys.exit(0)
         print("gh: Not Found (HTTP 404)", file=sys.stderr)
         sys.exit(1)
+    parents = lambda sha: [{}, {}] if sha in scenario.get("merges", []) else [{}]
+    if "/pulls/" in endpoint and endpoint.endswith("/commits"):
+        print(json.dumps([{"sha": sha, "parents": parents(sha)} for sha in scenario["commits"]]))
+        sys.exit(0)
     if "/commits/" in endpoint:
         sha = endpoint.rsplit("/", 1)[1]
         files = scenario["commits"][sha]
-        print(json.dumps({"files": [{"filename": f} for f in files]}))
+        print(json.dumps({"parents": parents(sha), "files": [{"filename": f} for f in files]}))
         sys.exit(0)
 print("gh: unexpected call " + " ".join(args), file=sys.stderr)
 sys.exit(1)
