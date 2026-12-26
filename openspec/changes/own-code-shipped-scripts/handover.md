@@ -2,10 +2,10 @@
 
 ## Done
 Stage 4 (tasks 4.1 to 4.6), PR #1125 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1118 (stage 1), #1121 (stage 2), #1124 (stage 3), #1125 (stage 4). Gate: make validate and make validate-spine PASS on 0e815f4. Six codes stay in the keys of `platform_state`: `TID251` in the three adapters and `secrets.py`, `BLE001` in `cli.py`, `PLR0913` in `services.py`. `Refused` stays importable as an alias of `RefusedError`. Builders in one shared worktree stop when the lead's commit moves the head: the brief should allow the lead's commits outside the builder's files (D-22).
+Merged PRs of this EPIC: #1118 (stage 1), #1121 (stage 2), #1124 (stage 3), #1125 (stage 4). Gate: make validate and make validate-spine PASS on a6936c2, the merge of `develop` (D-26). Six codes stay in the keys of `platform_state`: `TID251` in the three adapters and `secrets.py`, `BLE001` in `cli.py`, `PLR0913` in `services.py`. `Refused` stays importable as an alias of `RefusedError`. Builders in one shared worktree stop when the lead's commit moves the head: the brief should allow the lead's commits outside the builder's files (D-22).
 
 ## Decided since the PLAN
-D-20, D-21, D-22, D-23, D-24, D-25 (evidence/decisions-log.md, Delivery decisions).
+D-20, D-21, D-22, D-23, D-24, D-25, D-26 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
