@@ -101,7 +101,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 4. Stage 4: `platform_state`
 
-- [ ] 4.1 Write the contract suite of `PlatformTool` · D-6 · DEC-2 · INV-4
+- [x] 4.1 Write the contract suite of `PlatformTool` · D-6 · DEC-2 · INV-4
   Files: `tests/platform_contracts.py`, `tests/test_platform_contracts.py`
   Steps: 1. Write `PlatformToolContract` from the docstrings of
   `platform-realisation/scripts/platform_state/port.py`. 2. Write the four test classes of D-6's
