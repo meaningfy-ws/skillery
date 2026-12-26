@@ -6,8 +6,8 @@
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
 lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template
-version) behind the manifest, and scripts under scripts/quality/ whose bytes differ from the
-manifest's. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
+version) behind the manifest, scripts under scripts/quality/ whose bytes differ from the
+manifest's, and a CODE_OF_CONDUCT.md whose address for reports was never set. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
 repeated once. Silent when current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per
 direct subpackage (how many other components import it, and it imports); it never changes the exit
 code. `--rubric` prints the gap rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per
@@ -29,6 +29,7 @@ FLAGS = ("--fan", "--rubric")
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
 DOC_ONLY = "doc-only"
+NO_CONTACT = "CONDUCT-CONTACT-NOT-SET"  # what scaffold.sh writes without --conduct-contact
 
 
 class Unreadable(Exception):
@@ -136,6 +137,16 @@ def profile_key(root):
     return f"{archetype.group(1)}/{tier.group(1)}" if archetype and tier else None
 
 
+def unset_contact(root):
+    """One finding per line of CODE_OF_CONDUCT.md that still holds the scaffold's marker."""
+    text = read_text(root / "CODE_OF_CONDUCT.md") or ""
+    return [
+        f"CODE_OF_CONDUCT.md:{number}: conduct: no address for reports: replace {NO_CONTACT}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if NO_CONTACT in line
+    ]
+
+
 def problems(manifest, root):
     root = Path(root)
     found = []
@@ -161,6 +172,7 @@ def problems(manifest, root):
             agents.splitlines(), r".*?<!--\s*meaningfy-template-version:\s*(\S+?)\s*-->"
         )
         found += behind("template", "AGENTS.md", line, have, manifest["template_version"])
+    found += unset_contact(root)
     for path, digest in sorted(manifest["scripts"].items()):
         target = root / path
         if not target.is_file():

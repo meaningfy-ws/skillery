@@ -2251,10 +2251,58 @@ def test_check_setup_download_is_bounded_and_runs_nothing_from_the_url(tmp_path)
         assert f"cannot download {url.replace('$$', '$')}" in done.stdout
 
 
+def _check_setup(target: Path) -> subprocess.CompletedProcess:
+    script, manifest = "scripts/quality/check_setup.py", ROOT / "quality/setup-manifest.json"
+    return subprocess.run(
+        [sys.executable, script, str(manifest)],
+        cwd=target,
+        capture_output=True,
+        text=True,
+        timeout=60,
+    )
+
+
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "doc-only"])
+def test_check_setup_reports_a_code_of_conduct_without_an_address(tmp_path, archetype):  # 1093
+    scaffolded = _assure(tmp_path, archetype=archetype)
+    assert scaffolded.returncode == 0, scaffolded.stderr
+    assert "--conduct-contact" in scaffolded.stdout
+    text = _text(tmp_path / "CODE_OF_CONDUCT.md")
+    assert "**CONDUCT-CONTACT-NOT-SET**" in text
+    assert "@" not in text
+    line = 1 + next(i for i, row in enumerate(text.splitlines()) if "NOT-SET" in row)
+    done = _check_setup(tmp_path)
+    assert done.returncode == 1
+    assert done.stdout.startswith(f"CODE_OF_CONDUCT.md:{line}: conduct: ")
+    assert len(done.stdout.splitlines()) == 1
+
+
+@needs_bash
+def test_the_code_of_conduct_takes_the_address_of_the_project(tmp_path):  # 1093
+    scaffolded = _assure(tmp_path, "--conduct-contact", "a&b|c@orders.example")
+    assert scaffolded.returncode == 0, scaffolded.stderr
+    assert "--conduct-contact" not in scaffolded.stdout
+    assert "team at **<a&b|c@orders.example>**." in _text(tmp_path / "CODE_OF_CONDUCT.md")
+    done = _check_setup(tmp_path)
+    assert (done.returncode, done.stdout) == (0, "")
+
+
+@needs_bash
+@pytest.mark.parametrize(
+    "address", ["", "conduct", "conduct@meaningfy-ws", "a b@orders.example", "<a@b.example>"]
+)
+def test_an_address_that_cannot_work_is_refused(tmp_path, address):  # 1093
+    done = _assure(tmp_path, "--conduct-contact", address)
+    assert done.returncode == 2
+    assert "ERROR: --conduct-contact" in done.stderr
+    assert not (tmp_path / "CODE_OF_CONDUCT.md").exists()
+
+
 @needs_bash
 @needs_make
 def test_check_setup_flags_pass_through(tmp_path):
-    assert _assure(tmp_path).returncode == 0
+    assert _assure(tmp_path, "--conduct-contact", "a@orders.example").returncode == 0
     manifest = ROOT / "quality/setup-manifest.json"
     done = subprocess.run(
         ["make", "check-setup", f"SETUP_MANIFEST_URL=file://{manifest}", "FAN=1", "RUBRIC=1"],

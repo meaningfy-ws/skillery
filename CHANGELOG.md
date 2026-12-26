@@ -99,6 +99,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   that is behind no longer fails `make check-integrity` for changes others merged. `check-fit`, `test-changed` and
   `mutate-changed` take the same `BASE`. An existing project copies the `BASE` line of `Makefile.tmpl`, and
   `check_test_integrity.py` together with `check_fit.py`.
+- `project-setup` (#1093): the scaffolded `CODE_OF_CONDUCT.md` no longer builds its contact from the GitHub
+  organisation, which gave an address that cannot work. `scaffold.sh` takes the project's own with
+  `--conduct-contact ADDRESS`; there is no default, and without it the file holds `CONDUCT-CONTACT-NOT-SET`,
+  which `make check-setup` reports. An existing project replaces `conduct@<organisation>` by hand.
 - Upgrade guide: it warns that replacing the "Shared checks" parts of a `Makefile` drops local recipe changes, as
   does step 4 of 5.4.0 below (#1091), and it pins `QUALITY_VERSION` to the newest release, not to `v5.0.0` (#1092).
 

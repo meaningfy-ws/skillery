@@ -499,7 +499,7 @@
     "scripts/quality/check_port_contracts.py": "a6365479706cfe5a572875073c7fd8faf6910635fa9e21fb9c72e057eb138270",
     "scripts/quality/check_profile.py": "4f6890d68ccf35993ce9dac48b1a98d8ba4d91868510fda45906057bbe210d32",
     "scripts/quality/check_records.py": "117fda029dbb19296b0968cc7503ad64517246da2c4c37618199b183420ef5ea",
-    "scripts/quality/check_setup.py": "3d3d8c70ec06c2cc5775aa1395ec18fd5036f5c118b8b893b2eee6a55eeec054",
+    "scripts/quality/check_setup.py": "5af40006eda01f7ea9a97d3c5aa0864e74df3a58c70fe30e6313719989f4832d",
     "scripts/quality/check_style.py": "7977258fd5a7e8cb425062e8cf29f538326b16b45fefbf0ba9d0bc48be412235",
     "scripts/quality/check_test_integrity.py": "de3961f4cad83b4912a83f499abdb59ad6888ea2ed2284e161e614692bc4bbb1",
     "scripts/quality/derive_importlinter.py": "b8b803e9ff76c8818fc39f7d86c6afbaa7c86e08cd1b664b3947ec1aca4d4ca5",
