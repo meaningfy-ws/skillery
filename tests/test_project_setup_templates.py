@@ -2585,12 +2585,25 @@ def test_complexity_six_passes_in_services(tmp_path):
     assert out.returncode == 0, out.stdout + out.stderr
 
 
-@needs_make
-@pytest.mark.skipif(
-    shutil.which("ruff", path=f"{Path(sys.executable).parent}{os.pathsep}{os.defpath}") is None
-    and shutil.which("ruff") is None,
-    reason="ruff not installed",
+RUFF = shutil.which(
+    "ruff", path=f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', os.defpath)}"
 )
+needs_ruff = pytest.mark.skipif(RUFF is None, reason="ruff not installed")
+
+
+@needs_ruff
+def test_the_playwright_scaffold_is_formatted(tmp_path):
+    """own-code-gate D-10: `--ui-tool playwright` renders a Python file from a template."""
+    _scaffold(tmp_path, "--ui-tool", "playwright")
+    assert (tmp_path / "tests/e2e/conftest.py").is_file()
+    out = subprocess.run(
+        [RUFF, "format", "--check", "orders", "tests"], cwd=tmp_path, capture_output=True, text=True
+    )
+    assert out.returncode == 0, out.stdout + out.stderr
+
+
+@needs_make
+@needs_ruff
 def test_lint_fails_on_an_unformatted_file(tmp_path):
     """own-code-gate D-6: the shipped `make lint` checks the format after Ruff."""
     repo = tmp_path / "repo"
