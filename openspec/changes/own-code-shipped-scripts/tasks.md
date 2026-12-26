@@ -33,7 +33,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `make check-own-code`, `make bundles`, the pinned `fermut`; no script.
   Keep: no other file changes. Done when: each assumption has a verdict and the working tree is
   clean but for `EV/baseline.md`.
-- [ ] 1.2 Clean three single helpers · D-2 · D-3 · D-5 · DEC-1 · small 25
+- [x] 1.2 Clean three single helpers · D-2 · D-3 · D-5 · DEC-1 · small 25
   Files: `service-reliability/scripts/decide_action.py`, `development-style/scripts/progress.py`, `stack-operations/scripts/check_stack.py`
   Steps: the cleaning task. Reuses: `tests/test_devops_action_policy.py` and the other test files
   that name them.
