@@ -95,7 +95,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: as 2.1; a line that needs a paid model or the network gets no test and is reported as left unchanged.
   Reuses: the fakes of the existing scenario, trigger and Langfuse tests.
   Keep: no product file; no model or network call. Done when: as 2.1.
-- [ ] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
+- [x] 3.2 Clean `home.py` and `layout.py` · D-5 · DEC-1
   Files: `tools/scenarios/home.py`, `tools/scenarios/layout.py`
   Steps: apply D-5; an exception class with an `N818` finding is renamed where it is, with its old name as an alias.
   Reuses: no new helper.
