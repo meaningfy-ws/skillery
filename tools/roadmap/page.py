@@ -20,6 +20,7 @@ JS_PATH = Path(__file__).with_name("page.js")
 MERMAID_URL = "https://cdn.jsdelivr.net/npm/mermaid@11.17.2/dist/mermaid.min.js"
 MERMAID_SRI = "sha384-EOXBFmc3gx5mb+vn0vPvvGqACToJD24hhacX5Yx+8NUUQrHIle/Qi5Bg9o3zKwW2"
 
+_ISSUES_KIND = "issues"  # the kind of a group that holds issues, not EPICs
 STATES = ("done", "build", "ready", "wait")
 _STATE_LABEL = {
     "done": "done",
@@ -111,7 +112,7 @@ def _issue(issue: IssueRow) -> str:
 def _group(group: Group, waves: int) -> str:
     """One priority group of an initiative: a table of its EPICs or a list of its issues, open without the
     script. The caller leaves out an empty group."""
-    if group.kind == "issues":
+    if group.kind == _ISSUES_KIND:
         summary = _count(len(group.issues), "issue")
         body = f"<ul class=notes>{''.join(_issue(i) for i in group.issues)}</ul>"
     else:
