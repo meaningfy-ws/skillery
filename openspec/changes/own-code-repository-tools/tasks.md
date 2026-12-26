@@ -223,12 +223,12 @@ Tasks 5.2 to 5.8 move bodies unchanged and edit `tools/repo_lint/lint.py`; they 
   Steps: 1. As 5.3; add `tools/repo_lint/checks/retired.py` to the allowed paths of the retired-name check. 2. Check that `lint.py` defines only `main`, the three tuples and any function D-9 kept listed. 3. State both result shapes in the docstring of `checks/__init__.py`.
   Reuses: `reading.py`.
   Keep: `python -m tools.repo_lint` and `tools.repo_lint.lint.main`; no other allowed path changes. Done when: `grep -c '^def ' tools/repo_lint/lint.py` prints 1 plus the functions `EV/compare-4.md` names, and `make validate` passes.
-- [ ] 5.9 Correct the pages that say where a check lives · D-7 · small 0
+- [x] 5.9 Correct the pages that say where a check lives · D-7 · small 0
   Files: `docs/modules/ROOT/pages/development/governance.adoc`, `docs/modules/ROOT/pages/development/agent-template.adoc`, `docs/modules/ROOT/pages/development/agent-skills-spec.adoc`
   Steps: search the three pages for `lint.py`; change only a sentence the split made false.
   Reuses: none.
   Keep: every other sentence. Done when: the commit message lists each line of the three pages that names `lint.py` with "true" or "changed", none is left false, and `make build-docs` passes.
-- [ ] 5.10 Correct the two other texts that name `lint.py` · D-7 · small 0
+- [x] 5.10 Correct the two other texts that name `lint.py` · D-7 · small 0
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-navigator/navigator.adoc`, `skills/test-strategy/references/inventory.md`, `CHANGELOG.md`
   Steps: as 5.9; add one changelog line; then `gh pr list` and merge only when no other open pull request edits `lint.py`.
   Reuses: none.
