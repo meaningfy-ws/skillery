@@ -161,11 +161,18 @@ export function overspawnNow(s: NavState): Warning | null {
   return (reviews && overspawn(reviews, s.change?.appetite ?? null, s.turnId || 'start', s.turnRoles, riskRecorded(s))[0]) || null
 }
 
+/** No ranking, or a caller's model outside it (not known yet, `<synthetic>`): no explicit model can be judged against it. */
+export function callerUnranked(s: NavState, parentModel: string): boolean {
+  const t = thresholdsFrom(s.thresholds)
+  return !t.ok || rankOf(t.thresholds, parentModel) < 0
+}
+
 /** Strict: the model asked and the caller's, when the spawn asks one ranked above it (PD-7); the guard denies it. */
-export function modelAboveCaller(s: NavState, asked: string | undefined, parentModel: string): { asked: string; allowed: string; unranked?: true } | null {
+export function modelAboveCaller(s: NavState, asked: string | undefined, parentModel: string): { asked: string; allowed: string; unranked?: 'asked' | 'caller' } | null {
   if (!asked || asked === parentModel) return null // no model asked: the spawn runs on the caller's
   const t = thresholdsFrom(s.thresholds)
-  // DD-32 fails closed: with no ranking, or a model outside it, the spawn is refused and retried without a model
-  if (!t.ok || rankOf(t.thresholds, asked) < 0 || rankOf(t.thresholds, parentModel) < 0) return { asked, allowed: parentModel, unranked: true }
+  // DD-32 fails closed: a model that cannot be ranked is refused; when it is the caller's, the spawn-model rule lets a spawn without one run
+  if (!t.ok || callerUnranked(s, parentModel)) return { asked, allowed: parentModel, unranked: 'caller' }
+  if (rankOf(t.thresholds, asked) < 0) return { asked, allowed: parentModel, unranked: 'asked' }
   return modelAbove(t.thresholds, { agentId: 'next', model: asked, declared: false }, parentModel).length ? { asked, allowed: parentModel } : null
 }

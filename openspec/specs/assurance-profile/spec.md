@@ -132,6 +132,14 @@ SHALL be in no `CHECKS` or `ADVISORY` list. `FAN=1` SHALL add fan figures and ne
 - **WHEN** the manifest cannot be downloaded
 - **THEN** the check exits 2 with one line
 
+### Requirement: The setup check reports a missing conduct address
+`make check-setup` SHALL also count as drift, with one line each, every line of `CODE_OF_CONDUCT.md`
+that still holds the scaffold's marker `CONDUCT-CONTACT-NOT-SET`.
+
+#### Scenario: A code of conduct without a report address
+- **WHEN** a repository scaffolded without `--conduct-contact` still holds the marker in `CODE_OF_CONDUCT.md`
+- **THEN** the check exits 1 with one line that names the file, the line number and the marker to replace
+
 ### Requirement: The gap rubric is data
 The skill SHALL keep the gap-assessment rubric in `assets/setup-rubric.tsv`, sixteen dimensions,
 type strictness, contracts in code and test integrity among them, each with how it is decided.

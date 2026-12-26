@@ -438,9 +438,13 @@ criterion for the merge policy.
 One rule holds in every mode, loose included: a subagent spawn over the appetite's review set, or
 one asking a model above yours, is refused. The refusal names the number or the model that is
 allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused
-spawn does not count towards the review set. If Navigator cannot rank the model asked for, it
-refuses the spawn and Claude retries without a model, on the caller's. This happens with a model
-missing from the thresholds file's `+model_rank+`, or when the file is missing.
+spawn does not count towards the review set. A model that Navigator cannot rank is refused too:
+
+* The model asked for is missing from the thresholds file's `+model_rank+`: Claude retries with a
+ranked model, or spawns a catalogue agent by name.
+* The caller's model cannot be ranked, because the thresholds file is missing or the session has not
+recorded the model yet: Claude retries without a model, on the caller's. The _Spawn model_ rule
+below then only warns, in strict mode too.
 
 `+/navigator mode loose|strict+` switches this session either way: drop a strict repo
 to loose, or try strict in a loose one (the default). The next session follows the repository again.

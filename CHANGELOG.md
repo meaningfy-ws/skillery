@@ -33,7 +33,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - The navigator refuses, in a strict repository, a subagent started without a model when its agent needs one
   (such as `general-purpose` or `Explore`), and a fork whose prompt has no `fork-reason:` line. Before, it
   only warned; a loose repository, the default, still only warns. Remedy: pass a model, or name a catalogue
-  agent (#446).
+  agent (#446). When the caller's model cannot be ranked (no thresholds file, or the model is not known yet),
+  an explicit model is refused, so a spawn without one runs with a warning, and the refusal says so.
 - The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
   unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
   of `tools/` that reads it. Output and exit codes are unchanged.
@@ -120,8 +121,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - Documentation (#961): the label of a link to another page names that page by its present `.adoc` name; about
   300 still ended in `.md`, 38 of them in the root Markdown files and `quality/README.md`. The link check no longer reports a good address in italics or right before a table
   bar, and `artefacts.csv` lists only checks that this repository has.
-- `epic-planning` (#384): it says when a bug fix opens an OpenSpec change: only when the fix changes
-  specified behaviour; any other fix is a direct pull request. `epic-delivery` points to it.
+- `epic-planning` (#384): whether a bug fix opens an OpenSpec change is decided by the *Change path* in the
+  repository's `AGENTS.md`, here a direct pull request when no boundary moves. `epic-delivery` points to it.
 - Documentation (#844): `AGENTS.md`, `CONTRIBUTING.md` and `README.md` no longer say that CI runs
   `make validate`, as that workflow is switched off; the local run is the gate.
 - Scaffolded `Makefile` (#1094): `BASE` is `origin/develop` where it exists, else `develop`, so a local `develop`

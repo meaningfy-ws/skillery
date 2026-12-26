@@ -147,6 +147,14 @@ mode of the guard engine turns the refusal into a warning. Each message SHALL en
 - **WHEN** the lead forks itself in a strict repository and the prompt has no `fork-reason:` line
 - **THEN** the fork is refused and the lead reads that a fork needs a stated reason
 
+### Requirement: A caller always has one spawn that is accepted
+When the caller's model cannot be ranked, so that every explicit model is refused, the spawn rule SHALL
+let a spawn without a model run with a warning, in the mode `deny` too.
+
+#### Scenario: A caller whose model cannot be ranked
+- **WHEN** the lead spawns `general-purpose` in a strict repository while the thresholds file is missing or the caller's model is not known yet
+- **THEN** the spawn with a model is refused and the lead reads to pass none, and the spawn without a model runs with a warning
+
 ### Requirement: The spawn mode changes to deny only on audit evidence
 The mode SHALL change to `deny` only with the audit of one delivered EPIC of
 at least 20 spawns in which the warnings of the spawn and bypass rules stayed under 5 % of the spawns

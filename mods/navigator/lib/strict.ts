@@ -77,8 +77,9 @@ export function decideArchive(s: NavState, o: DenyOpts = {}): Decision {
 /** navigator-strict-spawn (DD-32): an over-spawn (PD-8) or an explicit model above the caller's (PD-7, DEC-13) is denied in
  *  every mode, never rewritten and never accepted: the text names what is allowed, so the model retries on its own, and
  *  the person is asked nothing (`person` is empty). `lean.ts` decides both facts. */
-export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string; unranked?: true } | null): Decision {
+export function decideSpawn(overspawn: Warning | null, above: { asked: string; allowed: string; unranked?: 'asked' | 'caller' } | null): Decision {
   if (overspawn) return { deny: `navigator (navigator-strict-spawn): ${overspawn.message}. Spawn no more than that.`, person: '' }
+  if (above?.unranked === 'caller') return { deny: `navigator (navigator-strict-spawn): navigator cannot rank the caller's model (${above.allowed || 'not known yet'}), so it cannot judge ${above.asked}. Spawn it without a model: it runs on the caller's.`, person: '' }
   if (above?.unranked) return { deny: `navigator (navigator-strict-spawn): navigator cannot rank ${above.asked} against the caller's ${above.allowed}. Spawn a catalogue agent by name, without a model.`, person: '' }
   if (above) return { deny: `navigator (navigator-strict-spawn): the spawn asks for ${above.asked}, above the caller's model. Use ${above.allowed}, or a lower model.`, person: '' }
   return ALLOW
