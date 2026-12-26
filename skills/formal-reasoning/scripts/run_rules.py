@@ -17,10 +17,10 @@ import shutil
 import subprocess
 import sys
 import time
-import tomllib
 from dataclasses import dataclass
 from pathlib import Path
 
+import tomllib
 from check_env import MISSING, missing_message
 
 FAILED, REFUSED = 1, 2
@@ -31,14 +31,29 @@ IMPURE = re.compile(
 )
 ABSENT = re.compile(r"no atoms over signature occur in program:\s*(\S+)")
 SIGNATURE = re.compile(r"^[a-z_][A-Za-z0-9_]*/\d+$")
+CLINGO, PROLOG = "clingo", "prolog"  # the engine names of ENGINES
+PL = ".pl"  # the suffix of a Prolog rules file
+COMMENT = "%"
+ESCAPE = "\\"
+NECK = ":-"  # between a rule's head and its body
+BLOCK_OPEN = "/*"
+UNSAT = "UNSAT"
+MODE = "mode"  # the key of a test that only clingo reads
+DARWIN = "darwin"  # the platform whose peak memory is in bytes
+VERSION_AT = 2  # the index of the version in the words of `swipl --version`
+SWIPL_ERROR, SWIPL_WARNING = "ERROR:", "Warning:"
+ANSWERS = "answers"  # the key of the report that is not printed as JSON
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     """Input the run will not reason over (exit 2)."""
 
 
-class EngineMissing(Exception):
+class EngineMissingError(Exception):
     """The engine for this rules file is not installed (exit 3)."""
+
+
+Refused, EngineMissing = RefusedError, EngineMissingError  # the names before the rename
 
 
 @dataclass
@@ -57,17 +72,17 @@ def norm(text):
 def code_of(line, ext):
     """The line's code, as long as the original up to the comment: quoted text becomes `_`, so lints
     see only code and positions still match the original line."""
-    quotes = "'\"" if ext == ".pl" else '"'  # in clingo `'` is part of a name (`a'`), not a quote
+    quotes = "'\"" if ext == PL else '"'  # in clingo `'` is part of a name (`a'`), not a quote
     out, quote, i = [], None, 0
     while i < len(line):
         ch = line[i]
         if quote:
             out.append(ch if ch == quote else "_")
             quote = None if ch == quote else quote
-        elif ch == "%":
+        elif ch == COMMENT:
             break
-        elif ext == ".pl" and line.startswith("0'", i) and i + 2 < len(line):
-            width = 4 if line[i + 2] == "\\" else 3  # a character code such as 0'a or 0'\n
+        elif ext == PL and line.startswith("0'", i) and i + 2 < len(line):
+            width = 4 if line[i + 2] == ESCAPE else 3  # a character code such as 0'a or 0'\n
             out.append("0" + "_" * (width - 1))
             i += width
             continue
@@ -102,9 +117,19 @@ def statements(lines, ext):
 
 
 def is_rule(code, ext):
-    if ext == ".pl":
-        return ":-" in code and not code.startswith(":-")
+    if ext == PL:
+        return NECK in code and not code.startswith(":-")
     return not code.startswith("#") and any(t in code for t in (":-", ":~", "{"))
+
+
+def _impure(path, lines, ext):
+    """One finding per construct outside the pure subset; none for a clingo file."""
+    findings = []
+    if ext == PL:
+        for no, line in enumerate(lines, 1):
+            for m in IMPURE.finditer(code_of(line, ext)):
+                findings.append(f"{path.name}:{no}: `{m.group(0)}` is outside the pure subset")
+    return findings
 
 
 def lint(path):
@@ -113,7 +138,7 @@ def lint(path):
     ext, rows, findings = path.suffix, [], []
     for no, line in enumerate(lines, 1):
         rest = line[len(code_of(line, ext)) :]
-        if rest.startswith("%*") or (ext == ".pl" and "/*" in code_of(line, ext)):
+        if rest.startswith("%*") or (ext == PL and BLOCK_OPEN in code_of(line, ext)):
             findings.append(
                 f"{path.name}:{no}: block comments are not supported; use `%` line comments"
             )
@@ -130,23 +155,32 @@ def lint(path):
             findings.append(
                 f"{path.name}:{start}: rule has no `%%` paraphrase comment above it: {text}"
             )
-    if ext == ".pl":
-        for no, line in enumerate(lines, 1):
-            for m in IMPURE.finditer(code_of(line, ext)):
-                findings.append(f"{path.name}:{no}: `{m.group(0)}` is outside the pure subset")
+    findings += _impure(path, lines, ext)
     if findings:
-        raise Refused("\n".join(findings))
+        raise RefusedError("\n".join(findings))
     return rows
+
+
+def _engine_errors(where, t, engine, mode):
+    """The faults of one test that depend on the engine, in the order they are reported."""
+    errors = []
+    if engine == CLINGO and mode not in ("cautious", "brave"):
+        errors.append(f"{where}: mode must be cautious or brave")
+    if engine == PROLOG and MODE in t:
+        errors.append(f"{where}: mode applies to clingo only")
+    if engine == CLINGO and not SIGNATURE.match(norm(t["query"])):
+        errors.append(f"{where}: a clingo query is a signature name/arity")
+    return errors
 
 
 def load_tests(path, engine):
     try:
         data = tomllib.loads(path.read_text(encoding="utf-8"))
     except (OSError, tomllib.TOMLDecodeError) as e:
-        raise Refused(f"{path.name}: {e}") from e
+        raise RefusedError(f"{path.name}: {e}") from e
     raw = data.get("test")
     if not isinstance(raw, list) or not raw:
-        raise Refused(f"{path.name}: no [[test]] entries")
+        raise RefusedError(f"{path.name}: no [[test]] entries")
     tests, errors = [], []
     for i, t in enumerate(raw, 1):
         where = f"{path.name}: test {i}"
@@ -155,31 +189,26 @@ def load_tests(path, engine):
             errors.append(f"{where}: missing {', '.join(missing)}")
             continue
         expect = t["expect"]
-        if expect != "UNSAT" and not (
+        if expect != UNSAT and not (
             isinstance(expect, list) and all(isinstance(x, str) for x in expect)
         ):
             errors.append(f'{where}: expect must be "UNSAT" or a list of strings')
             continue
         mode = t.get("mode", "cautious")
-        if engine == "clingo" and mode not in ("cautious", "brave"):
-            errors.append(f"{where}: mode must be cautious or brave")
-        if engine == "prolog" and "mode" in t:
-            errors.append(f"{where}: mode applies to clingo only")
-        if engine == "clingo" and not SIGNATURE.match(norm(t["query"])):
-            errors.append(f"{where}: a clingo query is a signature name/arity")
-        if engine == "prolog" and expect == "UNSAT":
+        errors += _engine_errors(where, t, engine, mode)
+        if engine == PROLOG and expect == UNSAT:
             expect = []  # for Prolog, UNSAT and [] both mean: no solution
         tests.append(
             Test(
                 str(t["id"]),
                 t["query"],
-                expect if expect == "UNSAT" else frozenset(map(norm, expect)),
+                expect if expect == UNSAT else frozenset(map(norm, expect)),
                 t.get("question", ""),
                 mode,
             )
         )
     if errors:
-        raise Refused("\n".join(errors))
+        raise RefusedError("\n".join(errors))
     return tests
 
 
@@ -189,14 +218,14 @@ def peak_mib(who):
     except ImportError:  # Windows has no getrusage
         return None
     rss = resource.getrusage(who(resource)).ru_maxrss
-    return round(rss / (1024 * 1024 if sys.platform == "darwin" else 1024), 1)
+    return round(rss / (1024 * 1024 if sys.platform == DARWIN else 1024), 1)
 
 
 def run_clingo(rules, facts, tests):
     try:
         import clingo  # lazy: Prolog-only users need no clingo
     except ImportError as e:
-        raise EngineMissing(missing_message("clingo")) from e
+        raise EngineMissingError(missing_message("clingo")) from e
     report = {
         "engine": "clingo",
         "version": clingo.__version__,
@@ -212,7 +241,7 @@ def run_clingo(rules, facts, tests):
         # optN: with #minimize, consequences range over the optimal answer sets only
         ctl = clingo.Control(
             ["0", f"--enum-mode={mode}", "--opt-mode=optN"],
-            logger=lambda _code, msg: messages.append(msg),
+            logger=lambda _code, msg, messages=messages: messages.append(msg),
         )
         last = []
         try:
@@ -221,16 +250,16 @@ def run_clingo(rules, facts, tests):
             ctl.add("base", [], shows)
             ctl.ground([("base", [])])
             result = ctl.solve(
-                on_model=lambda m: last.__setitem__(slice(None), m.symbols(atoms=True))
+                on_model=lambda m, last=last: last.__setitem__(slice(None), m.symbols(atoms=True))
             )
         except RuntimeError as e:
-            raise Refused("clingo: " + ("".join(messages).strip() or str(e))) from e
+            raise RefusedError("clingo: " + ("".join(messages).strip() or str(e))) from e
         queried = {norm(t.query) for t in tests}
         absent = sorted(
             m.group(1) for m in map(ABSENT.search, messages) if m and m.group(1) in queried
         )
         if absent:
-            raise Refused(
+            raise RefusedError(
                 f"clingo: no atoms over {', '.join(absent)} occur in the program; "
                 "a query must name a predicate the rules or facts use"
             )
@@ -259,13 +288,13 @@ def quoted(path):
 def run_prolog(rules, facts, tests, timeout):
     exe = shutil.which("swipl")
     if exe is None:
-        raise EngineMissing(missing_message("prolog"))
+        raise EngineMissingError(missing_message("prolog"))
     version = subprocess.run(
         [exe, "--version"], capture_output=True, text=True, timeout=30
     ).stdout.split()
     report = {
         "engine": "prolog",
-        "version": version[2] if len(version) > 2 else "unknown",
+        "version": version[VERSION_AT] if len(version) > VERSION_AT else "unknown",
         "time_s": 0.0,
         "grounding": None,
         "warnings": [],
@@ -289,8 +318,10 @@ def run_prolog(rules, facts, tests, timeout):
         finally:
             report["time_s"] += time.perf_counter() - began
         # an unknown procedure or a syntax error must never read as "no solutions"
-        if out.returncode != 0 or "ERROR:" in out.stderr or "Warning:" in out.stderr:
-            raise Refused(f"swipl, test {t.id}: {out.stderr.strip() or f'exit {out.returncode}'}")
+        if out.returncode != 0 or SWIPL_ERROR in out.stderr or SWIPL_WARNING in out.stderr:
+            raise RefusedError(
+                f"swipl, test {t.id}: {out.stderr.strip() or f'exit {out.returncode}'}"
+            )
         report["answers"][t.id] = frozenset(
             norm(line) for line in out.stdout.splitlines() if line.strip()
         )
@@ -347,14 +378,14 @@ def print_text(report, paraphrases, rows, rules):
 def locate(project, facts, tests):
     found = [p for p in sorted(project.glob("rules.*")) if p.is_file()]
     if len(found) != 1 or found[0].suffix not in ENGINES:
-        raise Refused(
+        raise RefusedError(
             f"{project}: need exactly one rules.lp or rules.pl, found "
             f"{', '.join(p.name for p in found) or 'none'}"
         )
     rules = found[0]
     for given in (facts, tests):
         if given and not Path(given).is_file():
-            raise Refused(f"{given}: no such file")
+            raise RefusedError(f"{given}: no such file")
     facts = Path(facts).resolve() if facts else project / f"facts{rules.suffix}"
     return (
         rules,
@@ -379,7 +410,7 @@ def main(argv=None):
         paraphrases = lint(rules)
         tests = load_tests(tests_path, engine)
         warnings = []
-        if facts and engine == "clingo":
+        if facts and engine == CLINGO:
             n = len(statements(facts.read_text(encoding="utf-8").splitlines(), ".lp"))
             if n > ROW_SCALE:
                 warnings.append(
@@ -388,20 +419,20 @@ def main(argv=None):
                 )
         report = (
             run_clingo(rules, facts, tests)
-            if engine == "clingo"
+            if engine == CLINGO
             else run_prolog(rules, facts, tests, args.timeout)
         )
         report["warnings"] = warnings + report["warnings"]
-    except Refused as e:
+    except RefusedError as e:
         print(f"refused:\n{e}", file=sys.stderr)
         return REFUSED
-    except EngineMissing as e:
+    except EngineMissingError as e:
         print(e, file=sys.stderr)
         return MISSING
     rows = evaluate(tests, report)
     if args.json:
         passed = sum(r["passed"] for r in rows)
-        out = {k: v for k, v in report.items() if k != "answers"}
+        out = {k: v for k, v in report.items() if k != ANSWERS}
         out.update(
             paraphrases=paraphrases,
             tests=rows,

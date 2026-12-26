@@ -44,7 +44,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `prepare_model.py` is copied into prototypes: the changelog line names it.
   Done when: as every cleaning task.
-- [ ] 1.4 Clean the `formal-reasoning` scripts · D-2 · D-3 · D-5 · DEC-1
+- [x] 1.4 Clean the `formal-reasoning` scripts · D-2 · D-3 · D-5 · DEC-1
   Files: `formal-reasoning/scripts/check_env.py`, `formal-reasoning/scripts/run_rules.py`
   Steps: the cleaning task. Reuses: the test file that names them.
   Keep: INV-1 to INV-3; the import of `clingo` stays inside its function. Done when: as every
