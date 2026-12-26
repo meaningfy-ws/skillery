@@ -130,7 +130,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5, with its `N818` row for `Refused`; the environment reads go through `tools/config_resolver.py`, imported after the path insert.
   Reuses: `tools/config_resolver.py`.
   Keep: `outcome_upload.Refused` importable and defined in this file; `langfuse_route.PostRefused` still extends `SystemExit` (3.7). Done when: as 3.2.
-- [ ] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
+- [x] 3.9 Confirm area 3 left the lists · D-9 · DEC-5 · small 0
   Files: `CHANGELOG.md`, `EV/compare-3.md` (and `LISTS`, beside)
   Steps: as 1.7.
   Reuses: as 1.7.
