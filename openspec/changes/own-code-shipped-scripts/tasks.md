@@ -235,7 +235,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   files that name it.
   Reuses: `tests/test_worktree_claim.py` and the six others; the pinned `fermut`.
   Keep: the script and the existing tests unchanged. Done when: as 7.1.
-- [ ] 10.2 Clean the claim · D-2 · D-5 · DEC-1
+- [x] 10.2 Clean the claim · D-2 · D-5 · DEC-1
   Files: `meaningfy-git-workflow/scripts/worktree_claim.py`
   Steps: `QA` for every code in its key. Reuses: the tests of 10.1.
   Keep: INV-1 to INV-3; a live claim is never read as dead (issue 741); the help text of `take`,
