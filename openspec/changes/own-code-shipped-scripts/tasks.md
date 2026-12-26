@@ -167,7 +167,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `check_setup.py` prints exception names (D-5's row `N818`). Done when:
   as every cleaning task.
-- [ ] 6.3 Clean the test templates · D-2 · D-3 · D-5 · DEC-1 · small 20
+- [x] 6.3 Clean the test templates · D-2 · D-3 · D-5 · DEC-1 · small 20
   Files: `project-setup/assets/templates/test-queue/test_lanes.py`, `project-setup/assets/templates/tests/changed.py`, `project-setup/assets/templates/tests/mutate_changed.py`
   Steps: the cleaning task. Reuses: `tests/test_test_suite_care.py` and the others that name them.
   Keep: INV-1 to INV-3; a placeholder such as `<<PACKAGE>>` is not touched. Done when: as every
