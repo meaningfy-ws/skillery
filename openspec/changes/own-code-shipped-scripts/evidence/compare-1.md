@@ -7,9 +7,28 @@ Where coverage sees none of a script's lines, the mutation run takes its place.
 | Task | Script under `skills/` | Command | Mutants | Killed | Survived | Skipped | Errored | Time |
 |---|---|---|---|---|---|---|---|---|
 | 1.3 | `product-discovery/assets/template/scripts/prepare_model.py` | D-3's (D-11), `--tests tests/test_prepare_model.py`, before the cleaning | 488 | 273 | 51 | 159 (`ty`) | 5 | 1,733 s |
+| 1.4 | `formal-reasoning/scripts/check_env.py` | D-3's (D-11), `--tests tests/test_formal_reasoning.py`, before the cleaning, `--python` a copy of the environment with `clingo` 5.8.3 | 110 | 38 | 58 | 14 (`ty`) | 0 | 26 s |
+| 1.4 | `formal-reasoning/scripts/run_rules.py` | the same | 1,190 | 569 | 256, and 7 timed out | 240 (`ty`) | 118 | 599 s |
 
 Task 1.3: coverage with `tests/test_prepare_model.py` reported 171 of 171 lines missed with 47
 tests passing, since the tests start the script as a child process. Of the 51 surviving mutants
 one is in a line the task changes: line 25, the text of the reserved domain names, changed at its
 two ends. `tests/test_prepare_model_present.py` kills it. The other 50 are in lines 56 to 269 that
 the task does not change, and are left.
+
+Task 1.4: coverage with `tests/test_formal_reasoning.py` reported every line of both scripts as
+missed (child process). The environment of this checkout has neither `clingo` nor `swipl`: 12 of
+the 31 tests pass and 19 skip. The mutation runs used a copy of the environment with `clingo`
+added (23 pass, the 8 that need `swipl` skip). "Errored" is the tool's "too slow to decide" under
+load, counted neither as killed nor as survived.
+
+- `check_env.py`: the task changes lines 50 and 61; 7 mutants survived there.
+  `tests/test_check_env_present.py` states the label of each missing engine and what `--need`
+  returns.
+- `run_rules.py`: the task restructures the checks of `load_tests` (lines 164 to 169, 16 survived,
+  3 undecided) and the Prolog findings of `lint` (lines 133 to 138, 2 undecided), and renames or
+  names a constant in lines that only `swipl` reaches (268, 292, 293; 30 survived).
+  `tests/test_run_rules_present.py` states the refusal text of each check, the order of the
+  findings, and what the script does with the version line, exit code and error stream of a
+  stand-in `swipl`, so it needs no engine. A line that only names a constant or the renamed
+  exception gets no test of its own where a test runs it (D-3).
