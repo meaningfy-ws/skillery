@@ -8,13 +8,20 @@ the changelog line, the tick of 4.8 and the roadmap page regenerated from the ti
 | Row | Base | Head | Equal |
 |---|---|---|---|
 | Lint on the repository | exit 0; text sha256 `89bbb45c…1abae6fb`; JSON sha256 `2b599c7c…80fc9c8e` | exit 0; the same two sums | yes |
-| Generators | not run by the builder | exit 0; `git status --porcelain` the same before and after (nothing) | head only |
-| Tests | not run by the builder (the lead's value) | not run by the builder (the lead's full gates); the lint tests alone: 1263 passed at the base, 1331 at the head | open: the lead's run |
+| Generators | exit 0; `git status --porcelain` the same before and after (nothing) | exit 0; `git status --porcelain` the same before and after (nothing) | yes |
+| Tests | the suite was not run at the base; the lint tests alone: 1263 passed | 6348 passed, 39 skipped, 23 xfailed (the lead's `make validate`, PASS on 06f2f60, `.gates/stage-4.log`); the lint tests alone: 1331 passed | yes: 68 tests added, none lost among the lint tests |
 | Existing tests changed | none | none | yes |
+
+The base value of the Generators row comes from the fix pass: `make bundles skill-inventory
+artefact-overview roadmap` in a temporary worktree of e6116b21, with the environment of the head,
+removed after the run.
 
 The 68 added tests are in the one new file of task 4.1, `tests/test_repo_lint_present.py`: whole
 lists of messages, on small trees where each check fires, written and passing on the base before
 any product change. It reuses the tree builders of `tests/test_repo_lint_negative.py` by import.
+The fix pass after the stage check added one more there, for `role_agent_or_reason`
+(`checks/roles.py`), which no test made fire: 69 pass on the base (the file copied into a
+temporary worktree of e6116b21) and at the head. The counts of the table are from before it.
 The lint tests are the test files that name `repo_lint`, plus `tests/test_workflow_schema.py`.
 
 ## The lists after area 4
@@ -80,8 +87,11 @@ For INV-6. Each is inside `tools/`; none crosses into another package.
   loose frontmatter only when it is iterable (a number gives no entries now); the `bundles` key
   of the role inventory is compared with the bundle list only when it is iterable;
   `mod_bindings_match` sorts the mod hook ids by their text, so a hook without an id beside
-  others is reported as `'None'`. Every input that gave a list of messages before gives the same
-  list.
+  others is reported as `'None'`, and ids that are all numbers, which sorted by value before,
+  now sort as strings (`10` before `9`): for that input the same messages come in another
+  order. Every other input that gave a list of messages before gives the same list. No tree of
+  the repository has such inputs; D-19 accepts these changes and the dropped test of the row's
+  type in `checks/roles.py` as recorded behaviour changes.
 - `contract.Row.level` and `contract.Entry.level` are `str | None`: a registry row without a
   level loads, as before, and `check_declares_level` reports it. The JSON bytes are the same.
 - `contract._run_date` reads `REPO_LINT_DATE` through `tools.config_resolver.optional`; an empty

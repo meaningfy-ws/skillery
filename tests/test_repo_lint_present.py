@@ -26,6 +26,7 @@ from tools.repo_lint.checks import (
     agents,
     contract_checks,
     plan_shape,
+    roles,
     skill_types,
     workflow_contract,
 )
@@ -817,6 +818,35 @@ def test_role_inventory_reports_each_agent_against_its_row(tmp_path):
         "agents/dup.md: agent 'dup' has no `tools` list, so it inherits every tool and "
         "`tools.allow` is no ceiling for role 'lead'",
         f"agents/zed.md: agent 'zed' stands in no row's `agents` of {INVENTORY}",
+    ]
+
+
+def test_role_agent_or_reason_names_each_role_without_an_agent_or_a_reason(tmp_path):
+    _skill(tmp_path, "s1")
+    _bundles(tmp_path, [{"name": "b", "skills": ["s1"]}])
+    doc = {
+        "bundles": ["b"],
+        "modes": {},
+        "command_families": {},
+        "every_subagent": {"deny_commands": []},
+        "roles": {
+            "lead": _role("opus", ["a1"]),
+            "idle": _role("sonnet", []),
+            "blank": _role("sonnet", [], no_agent_reason="  "),
+            "spare": _role("sonnet", [], no_agent_reason="played by the session"),
+        },
+        "activities": [],
+    }
+    _write(tmp_path, INVENTORY, json.dumps(doc))
+    _agent(tmp_path, "a1", {"name": "a1", "model": "opus", "metadata": {"role": "lead"}})
+    assert roles.role_agent_or_reason(tmp_path).findings == [
+        Finding(
+            INVENTORY,
+            None,
+            f"role '{rid}' is declared by no catalogue agent and has no `no_agent_reason`",
+            f"add a non-empty `no_agent_reason` to row '{rid}', or give an agent `metadata.role: {rid}`",
+        )
+        for rid in ("idle", "blank")
     ]
 
 
