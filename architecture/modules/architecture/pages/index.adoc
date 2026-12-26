@@ -35,15 +35,78 @@ include::example$drivers.csv[]
 
 == 5. Context (C4 level 1)
 
-This view is not written yet.
+The three stakeholders (rounded) use skillery and its code runs on the four nodes (boxes); no row says which stakeholder meets which node, so the view draws no arrow.
+
+[mermaid]
+....
+flowchart LR
+  sh_1(["SH-1 Technical reader"])
+  sh_2(["SH-2 Business reader"])
+  sh_3(["SH-3 Maintainer"])
+  dn_1["DN-1 skillery"]
+  dn_2["DN-2 scaffolded project"]
+  dn_3["DN-3 user session"]
+  dn_4["DN-4 unattended delivery"]
+....
 
 == 6. Containers (C4 level 2)
 
-This view is not written yet.
+Each box is a node and holds the components whose `runs_on` names it, so a component that runs on several nodes shows in each; the nine bundle rows name no node and are not drawn.
+
+[mermaid]
+....
+flowchart LR
+  subgraph dn_1["DN-1 skillery"]
+    direction TB
+    dn_1_c_10["C-10 Scaffold checks and templates"]
+    dn_1_c_11["C-11 Repo lint"]
+    dn_1_c_16["C-16 Roadmap"]
+    dn_1_c_19["C-19 Scenario runner, triggers, Langfuse"]
+    dn_1_c_20["C-20 Catalogue map, artefact overview"]
+    dn_1_c_22["C-22 Packaging"]
+    dn_1_c_26["C-26 PR trace, spine ids"]
+    dn_1_c_10 ~~~ dn_1_c_11 ~~~ dn_1_c_16 ~~~ dn_1_c_19 ~~~ dn_1_c_20 ~~~ dn_1_c_22 ~~~ dn_1_c_26
+  end
+  subgraph dn_2["DN-2 scaffolded project"]
+    direction TB
+    dn_2_c_10["C-10 Scaffold checks and templates"]
+  end
+  subgraph dn_3["DN-3 user session"]
+    direction TB
+    dn_3_c_10["C-10 Scaffold checks and templates"]
+    dn_3_c_12["C-12 Navigator mod"]
+    dn_3_c_13["C-13 Other mods"]
+    dn_3_c_14["C-14 Lead and stage scripts"]
+    dn_3_c_15["C-15 Git scripts"]
+    dn_3_c_16["C-16 Roadmap"]
+    dn_3_c_17["C-17 Rulebook"]
+    dn_3_c_18["C-18 Platform tool"]
+    dn_3_c_21["C-21 Retrospective scripts"]
+    dn_3_c_23["C-23 Portfolio facts"]
+    dn_3_c_24["C-24 Test mapper"]
+    dn_3_c_25["C-25 Small skill helpers"]
+    dn_3_c_10 ~~~ dn_3_c_12 ~~~ dn_3_c_13 ~~~ dn_3_c_14 ~~~ dn_3_c_15 ~~~ dn_3_c_16 ~~~ dn_3_c_17 ~~~ dn_3_c_18 ~~~ dn_3_c_21 ~~~ dn_3_c_23 ~~~ dn_3_c_24 ~~~ dn_3_c_25
+  end
+  subgraph dn_4["DN-4 unattended delivery"]
+    direction TB
+    dn_4_c_12["C-12 Navigator mod"]
+    dn_4_c_13["C-13 Other mods"]
+    dn_4_c_14["C-14 Lead and stage scripts"]
+    dn_4_c_15["C-15 Git scripts"]
+    dn_4_c_16["C-16 Roadmap"]
+    dn_4_c_17["C-17 Rulebook"]
+    dn_4_c_12 ~~~ dn_4_c_13 ~~~ dn_4_c_14 ~~~ dn_4_c_15 ~~~ dn_4_c_16 ~~~ dn_4_c_17
+  end
+....
 
 == 7. Components (C4 level 3)
 
-This view is not written yet.
+Each row is one component: an installed bundle, or an area of the code with its paths in `package` and the nodes that run it in `runs_on`.
+
+[%header,format=csv]
+|===
+include::example$components.csv[]
+|===
 
 == 8. Key flows
 
