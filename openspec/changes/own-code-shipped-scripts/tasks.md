@@ -156,7 +156,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 6. Stage 6: the scaffold's other checks and templates
 
-- [ ] 6.1 Clean the page, profile and style checks · D-2 · D-3 · D-5 · DEC-1 · small 40
+- [x] 6.1 Clean the page, profile and style checks · D-2 · D-3 · D-5 · DEC-1 · small 40
   Files: `SC/check_page.py`, `SC/check_profile.py`, `SC/check_style.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; both profile and style checks still need Python 3.11 and say so; the
