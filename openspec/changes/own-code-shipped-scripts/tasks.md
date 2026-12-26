@@ -188,7 +188,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: `QA` for `PLR2004`, `B905` and `N818`. Reuses: the tests of 7.1.
   Keep: INV-1 to INV-3; standard library only (INV-2's test). Done when: as every cleaning task,
   for these codes.
-- [ ] 7.3 Split the guard's complex functions · D-2 · D-5 · DEC-1
+- [x] 7.3 Split the guard's complex functions · D-2 · D-5 · DEC-1
   Files: `SC/check_test_integrity.py`
   Steps: `QA` for `C901`, by D-5's structure row. Reuses: the tests of 7.1.
   Keep: INV-1 to INV-3; the order of the printed findings. Done when: as every cleaning task, and

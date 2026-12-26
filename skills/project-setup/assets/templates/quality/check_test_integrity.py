@@ -600,15 +600,8 @@ def without_cases(marks, values):
     return False
 
 
-def tests_of(path, text):
-    """Return {(qualname, conditions): (line, assertion count, without cases)} of the test functions of
-    one parsed file; a name that is bound to something else later is no test."""
-    tree = parse(path, text)
-    values = {
-        name: value
-        for node, _under in statements(tree.body)
-        for name, value in assigned(node).items()
-    }
+def _bindings(tree):
+    """Return how often each name of one parsed file is bound or may be changed."""
     bindings = Counter()
     for node in ast.walk(
         tree
@@ -621,6 +614,19 @@ def tests_of(path, text):
             bindings[getattr(node.value, "id", None)] += 2
         elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != PARAMETRIZE:
             bindings.update({getattr(arg, "id", None): 2 for arg in node.args})
+    return bindings
+
+
+def tests_of(path, text):
+    """Return {(qualname, conditions): (line, assertion count, without cases)} of the test functions of
+    one parsed file; a name that is bound to something else later is no test."""
+    tree = parse(path, text)
+    values = {
+        name: value
+        for node, _under in statements(tree.body)
+        for name, value in assigned(node).items()
+    }
+    bindings = _bindings(tree)
     values = {name: value for name, value in values.items() if bindings[name] == 1}
     tests = {}
 
