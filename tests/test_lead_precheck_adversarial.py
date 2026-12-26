@@ -365,4 +365,5 @@ def test_an_id_with_a_newline_or_odd_characters_cannot_split_the_printed_line(wo
     assert "Traceback" not in err, err
     assert len(out.splitlines()) <= 1
     if code == 0:
-        assert out.split(" ")[0] == bad_id and len(out.split(" ")) == 4, out
+        assert out.split(" ")[0] == bad_id, out
+        assert len(out.split(" ")) == 4, out

@@ -30,12 +30,14 @@ _spec.loader.exec_module(check_stack)
 
 def test_every_skill_ships_templates():
     for t in TEMPLATES:
-        assert t.is_dir() and any(t.iterdir()), f"{t.relative_to(ROOT)} missing or empty"
+        assert t.is_dir(), f"{t.relative_to(ROOT)} missing or empty"
+        assert any(t.iterdir()), f"{t.relative_to(ROOT)} missing or empty"
 
 
 def test_stack_template_passes_the_check():
     rows = check_stack.check_file(STACK)
-    assert rows and all(r.status == "met" for r in rows), [
+    assert rows, [(r.service, r.rule, r.status, r.detail) for r in rows if r.status != "met"]
+    assert all(r.status == "met" for r in rows), [
         (r.service, r.rule, r.status, r.detail) for r in rows if r.status != "met"
     ]
 

@@ -203,7 +203,8 @@ def test_real_install_commands_carry_pin_skills_and_agent():
     for d in (x for x in _real() if "bundle" in x):
         cmd = d["claude_install"]
         sha = re.match(r"[0-9a-f]{40}", d["pin"]).group(0)
-        assert "DO_NOT_TRACK=1 npx skills@1.8.1 add" in cmd and f"#{sha}" in cmd, d["name"]
+        assert "DO_NOT_TRACK=1 npx skills@1.8.1 add" in cmd, d["name"]
+        assert f"#{sha}" in cmd, d["name"]
         assert "--agent claude-code --global --yes" in cmd, d["name"]
         listed = re.search(r"--skill (.*?) --agent", cmd).group(1).split()
         assert listed == d["skills"], d["name"]

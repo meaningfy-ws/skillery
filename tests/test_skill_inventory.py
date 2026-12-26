@@ -792,7 +792,8 @@ def _groups(text, technical, business):
     """The parts of `text` under the technical and the business heading."""
     head, _, rest = text.partition(technical)
     first, _, second = rest.partition(business)
-    assert rest and second, text
+    assert rest, text
+    assert second, text
     return first, second
 
 

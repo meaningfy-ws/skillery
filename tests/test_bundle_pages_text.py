@@ -76,7 +76,8 @@ def test_the_openspec_register_and_install_commands_name_the_pinned_version():
     pages = (_page(f"meaningfy-{b}") for b in ("building", "devops", "navigator"))
     for path in ("dependencies.yaml", *pages):
         found = re.findall(r"npm i -g @fission-ai/openspec(\S*?)[`+\n]", _text(path))
-        assert found and set(found) == {f"@{pin}"}, path
+        assert found, path
+        assert set(found) == {f"@{pin}"}, path
 
 
 def _page(bundle: str) -> str:

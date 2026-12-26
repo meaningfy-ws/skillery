@@ -244,9 +244,8 @@ def test_every_survivor_is_one_line_on_an_added_line_in_each_layer(project):  # 
 
 def assert_failed(result, reason: str) -> None:
     assert (result.returncode, result.stdout) == (2, ""), result.stderr
-    assert result.stderr.startswith("mutation not run: ") and result.stderr.count("\n") == 1, (
-        result.stderr
-    )
+    assert result.stderr.startswith("mutation not run: "), result.stderr
+    assert result.stderr.count("\n") == 1, result.stderr
     assert reason in result.stderr
 
 
@@ -465,7 +464,8 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
         # The first line is the run without a mutant; the second is the first mutant.
         deadline = time.monotonic() + 60
         while not log.exists() or len(log.read_text().splitlines()) < 2:
-            assert process.poll() is None and time.monotonic() < deadline, "no mutant ran"
+            assert process.poll() is None, "no mutant ran"
+            assert time.monotonic() < deadline, "no mutant ran"
             time.sleep(0.05)
         os.killpg(process.pid, sig)
         assert process.wait(timeout=60) != 0
@@ -621,16 +621,16 @@ def test_the_beartype_target_fails_on_a_wrong_return_type(project):  # M-10
         },
     )
     result = make(project, "beartype-tests")
-    assert result.returncode != 0 and "BeartypeCallHintReturnViolation" in result.stdout, (
-        result.stdout
-    )
+    assert result.returncode != 0, result.stdout
+    assert "BeartypeCallHintReturnViolation" in result.stdout, result.stdout
 
 
 def test_the_tester_brief_offers_the_beartype_step():  # M-10
     text = (ROOT / "skills/epic-delivery/references/team-and-briefs.md").read_text()
     section = text.split("\n## Adversarial tester\n")[1].split("\n## ")[0]
     lines = [line for line in section.splitlines() if "make beartype-tests" in line]
-    assert len(lines) == 1 and len(lines[0]) <= 200, lines
+    assert len(lines) == 1, lines
+    assert len(lines[0]) <= 200, lines
     for rule in ("Optional", "Critical", "violation", "test", "one report line", "never blocks"):
         assert rule in lines[0], rule
 

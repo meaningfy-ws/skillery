@@ -40,7 +40,8 @@ def test_each_orca_page_says_under_its_title_that_it_is_optional():
         lead = (
             (DOCS / f"pages/development/{name}.adoc").read_text(encoding="utf-8").split("\n\n")[1]
         )
-        assert "optional" in lead and "xref:development/lead-without-orca.adoc[" in lead, name
+        assert "optional" in lead, name
+        assert "xref:development/lead-without-orca.adoc[" in lead, name
 
 
 def test_the_readme_marks_the_bot_rows_optional_and_lists_the_page():

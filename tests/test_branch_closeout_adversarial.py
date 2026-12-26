@@ -379,7 +379,8 @@ def test_an_unreadable_claim_file_blocks(repo, junk):
     gdir = Path(git(repo / ".worktrees/x", "rev-parse", "--absolute-git-dir").strip())
     (gdir / "claim").write_text(junk)
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "CLAIMED" in r.stderr, (r.returncode, r.stderr)
+    assert r.returncode == 1, (r.returncode, r.stderr)
+    assert "CLAIMED" in r.stderr, (r.returncode, r.stderr)
     assert untouched(repo)
 
 
@@ -387,7 +388,8 @@ def test_an_unreadable_claim_path_blocks(repo):
     gdir = Path(git(repo / ".worktrees/x", "rev-parse", "--absolute-git-dir").strip())
     (gdir / "claim").mkdir()  # a directory where the file should be: OSError, not FileNotFound
     r = closeout(repo, "x")
-    assert r.returncode == 1 and "CLAIMED" in r.stderr, (r.returncode, r.stderr)
+    assert r.returncode == 1, (r.returncode, r.stderr)
+    assert "CLAIMED" in r.stderr, (r.returncode, r.stderr)
     assert untouched(repo)
 
 

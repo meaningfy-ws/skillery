@@ -190,7 +190,7 @@ def test_the_final_record_shows_the_scan_took_place_and_how_many_tokens(world):
     assert scenario_run.main(world.argv, world.deps) == 0
     final = lines(world)[-1]
     assert final["scanned"] is True
-    assert final["scanned_tokens"] == 2
+    assert final["scanned_tokens"] == 2  # access and refresh token
 
 
 @pytest.mark.parametrize(

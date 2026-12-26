@@ -202,7 +202,8 @@ def test_inv2_checker_finds_breaks(tmp_path):
     for case, (name, rows) in breaks.items():
         found = row_problems(inv2_tree(tmp_path / case, rows) / "architecture")
         assert len(found) == 1, (case, found)
-        assert found[0][0] == ROW_FILE and name in found[0][1], (case, found)
+        assert found[0][0] == ROW_FILE, (case, found)
+        assert name in found[0][1], (case, found)
 
 
 FORM_VALID = """\

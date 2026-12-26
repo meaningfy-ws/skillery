@@ -159,6 +159,7 @@ class TestNeomodelSynthetic:
         gen = neomodel_gen_module.NeomodelGenerator(str(SYNTHETIC_SCHEMA))
         out = gen.serialize()
         loan_block = out.split("class Loan(StructuredNode):")[1].split("\n\n\nclass ")[0]
+        # restriction named in a comment
         assert "Book" in loan_block
         assert "DVD" in loan_block
 

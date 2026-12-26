@@ -316,4 +316,5 @@ def test_the_merge_event_is_recognised_in_utf8_stdin(tmp_path):
         env=env,
         timeout=60,
     )
-    assert done.returncode == 0 and done.stderr.decode().startswith("stage-feed: "), done.stderr
+    assert done.returncode == 0, done.stderr
+    assert done.stderr.decode().startswith("stage-feed: "), done.stderr

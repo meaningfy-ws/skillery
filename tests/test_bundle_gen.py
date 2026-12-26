@@ -679,7 +679,7 @@ def test_real_core_plugin_names_the_hooks_file_and_no_types_and_navigator_keeps_
     nav = json.loads(manifests["bundles/meaningfy-navigator/.claude-plugin/plugin.json"])
     assert nav["hooks"] == ["./mods/navigator/hooks.json"]
     assert nav["types"] == "./mods/navigator/types.d.ts"
-    assert "userConfig" not in nav
+    assert "userConfig" not in nav  # no settings left once the band went (D-13)
 
 
 def test_rules_first_routing_file_resolves_from_the_rendered_core_bundle(tmp_path):

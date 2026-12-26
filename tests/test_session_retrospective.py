@@ -912,6 +912,7 @@ def test_an_old_grouped_line_is_reported_in_the_new_ids(tmp_path):
     by = {r["lens"]: r for r in rows}
     assert set(by) == {"security", "correctness"}
     assert [(by[l]["units"], by[l]["cost"]) for l in by] == [("3", "1.67")] * 2
+    # counts are not doubled
     assert sum(int(r["findings"]) for r in rows) == 3
     assert sum(int(r["accepted"]) for r in rows) == 1
     assert "L1+L2" in (out / "rounds.tsv").read_text()  # rounds.tsv keeps the raw line

@@ -96,7 +96,8 @@ def test_check_records_fails_unknown_relation(repo):
     run = make(repo, "check-records")
 
     # make reports the script's status 1 as "Error 1"
-    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert run.returncode != 0, output(run)
+    assert "Error 1" in run.stderr, output(run)
     assert "cites ADR-9999" in run.stdout
 
 
@@ -106,7 +107,8 @@ def test_present_row_needs_listed_reader(repo):
 
     run = make(repo, "check-records")
 
-    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert run.returncode != 0, output(run)
+    assert "Error 1" in run.stderr, output(run)
     assert "Nobody is not on readers.txt" in run.stdout
 
 
@@ -118,7 +120,8 @@ def test_check_specs_fails_stale_projection(repo):
 
     run = make(repo, "check-specs")
 
-    assert run.returncode != 0 and "Error 1" in run.stderr, output(run)
+    assert run.returncode != 0, output(run)
+    assert "Error 1" in run.stderr, output(run)
     assert "stale" in run.stdout
 
 

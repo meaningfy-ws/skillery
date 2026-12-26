@@ -246,7 +246,8 @@ def test_phase_times_without_xdist_keeps_fixture_lines_out_of_the_phase_file(pyt
     _run_phase_times(pytester, monkeypatch)
     out = pytester.path / "out"
     phases = _jsonl([out / "phases.jsonl"])
-    assert phases and all("phase" in x for x in phases), phases
+    assert phases, phases
+    assert all("phase" in x for x in phases), phases
     fixtures = _jsonl([out / "phases.jsonl.fixtures"])
     assert [x["fixture"] for x in fixtures] == ["slow", "slow"]
 
@@ -283,7 +284,8 @@ def test_overlap_malformed_phases_line_exits_2(tmp_path, line):
     db = _coverage_db(tmp_path / ".coverage", CONTEXTS)
     (tmp_path / "p.jsonl").write_text(line + "\n")
     result = _overlap(db, "--phases", tmp_path / "p.jsonl")
-    assert result.returncode == 2 and "Traceback" not in result.stderr, result.stderr
+    assert result.returncode == 2, result.stderr
+    assert "Traceback" not in result.stderr, result.stderr
 
 
 # T-19 (#314): the map refresher
@@ -614,7 +616,8 @@ def test_strategy_rows_rule_count_and_gherkin_box():
     chk2 = [line for line in software.splitlines() if "| CHK-2 Testing checklist" in line]
     assert len(chk2) == 2
     for line in chk2:
-        assert "`make test-fast`" in line and "`make test-changed`" in line, line
+        assert "`make test-fast`" in line, line
+        assert "`make test-changed`" in line, line
     assert software.count("rules 1-22") == 2
     assert "rules 1-22" in (STRATEGY / "inventory.md").read_text()
     for path in (ROOT / "skills").rglob("*.md"):

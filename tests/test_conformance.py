@@ -23,7 +23,8 @@ def test_limits_rows_are_well_formed() -> None:
         assert id_ in ids, row
         assert file in ("mypy.ini", ".coveragerc", ".importlinter", "Makefile"), row
         assert (section == "-") == (file == "Makefile"), row
-        assert key and floor, row
+        assert key, row
+        assert floor, row
 
 
 def test_profile_row_enforced_everywhere() -> None:
@@ -316,7 +317,9 @@ def test_output_sorted_and_silent_when_clean(tmp_path) -> None:
         make_root(tmp_path / "d", checks=names, mypy="[mypy]\nstrict = False\n", run="x")
     )
     lines = done.stdout.splitlines()
-    assert done.returncode == 1 and len(lines) == 4 and lines == sorted(lines), lines
+    assert done.returncode == 1, lines
+    assert len(lines) == 4, lines
+    assert lines == sorted(lines), lines
 
 
 def test_unlogged_lowering_fails(tmp_path) -> None:
@@ -640,7 +643,8 @@ def test_path_escape_exits_2(tmp_path, name) -> None:
     _edit_manifest(manifest, cases[name])
     done = run_setup(manifest, root)
     _exits_2_in_one_line(done)
-    assert done.stdout == "" and "outside" in done.stderr, done.stderr
+    assert done.stdout == "", done.stderr
+    assert "outside" in done.stderr, done.stderr
 
 
 def test_package_name_escape_exits_2(tmp_path) -> None:
@@ -887,7 +891,8 @@ PROFILE_RUBRIC = {
 
 def test_rubric_has_sixteen_known_rows() -> None:
     rows = _rows(RUBRIC)
-    assert len(rows) == 16 and all(len(r) == 3 and all(r) for r in rows), rows
+    assert len(rows) == 16, rows
+    assert all(len(r) == 3 and all(r) for r in rows), rows
     assert len({r[0] for r in rows}) == 16
     registry = {r[0] for r in _rows(ASSETS / "tiers.tsv")}
     profile = {r[0]: r[1].removeprefix("profile:") for r in rows if r[1].startswith("profile:")}

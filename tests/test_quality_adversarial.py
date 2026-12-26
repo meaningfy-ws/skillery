@@ -507,7 +507,8 @@ def test_cross_check_one_entry_with_two_bad_refs_names_both(tmp_path):
     problems = tq.problems_for(
         tmp_path, {"AP-A": "Semgrep `mfy-a`", "AP-B": "Ruff `S113`; make `nope`"}
     )
-    assert any("S113" in p for p in problems) and any("nope" in p for p in problems), problems
+    assert any("S113" in p for p in problems), problems
+    assert any("nope" in p for p in problems), problems
 
 
 def test_cross_check_semgrep_dir_with_an_empty_rules_file_raises_cleanly(tmp_path):
@@ -570,7 +571,8 @@ def test_manifest_three_entries_two_duplicates_are_named_once_each():
 
 def test_manifest_two_entries_with_empty_id_name_distinct_entries():
     problems = tq.manifest_problems([manifest_entry(id=""), manifest_entry(id="")])
-    assert any("entry 0" in p for p in problems) and any("entry 1" in p for p in problems), problems
+    assert any("entry 0" in p for p in problems), problems
+    assert any("entry 1" in p for p in problems), problems
 
 
 def test_manifest_a_commit_with_a_trailing_newline_is_refused():
@@ -583,7 +585,8 @@ def test_manifest_a_commit_with_a_trailing_newline_is_refused():
 def test_fixture_with_the_mark_only_in_prose_is_not_accepted(tmp_path):
     tq.write_rule(tmp_path, "r", fixture="x = 'ruleid: mfy-x ok: mfy-x'\n")
     problems = tq.fixture_problems(tmp_path)
-    assert any("ruleid" in p for p in problems) and any("ok" in p for p in problems), problems
+    assert any("ruleid" in p for p in problems), problems
+    assert any("ok" in p for p in problems), problems
 
 
 def test_fixture_marks_with_no_space_after_the_hash_are_accepted(tmp_path):
@@ -706,9 +709,8 @@ def test_quality_py_beside_a_yml_is_not_a_fixture_and_the_yml_is_refused(tmp_pat
     put(tmp_path, "semgrep/rules/mfy-a.yml")
     put(tmp_path, "semgrep/rules/mfy-a.py")
     problems = lint.quality_files(tmp_path)
-    assert any("mfy-a.yml" in m for m in problems) and any("mfy-a.py" in m for m in problems), (
-        problems
-    )
+    assert any("mfy-a.yml" in m for m in problems), problems
+    assert any("mfy-a.py" in m for m in problems), problems
 
 
 def test_quality_py_with_no_rule_beside_it_is_named(tmp_path):
@@ -809,7 +811,8 @@ def sync(tmp_path, text, ver="9.9.9"):
 )
 def test_pin_odd_spacing_is_synced_and_checked(tmp_path, line):
     text, errors = sync(tmp_path, f"A = 1\n{line}\nB = 2\n")
-    assert "v9.9.9" in text and errors == [], (text, errors)
+    assert "v9.9.9" in text, (text, errors)
+    assert errors == [], (text, errors)
 
 
 def test_pin_two_lines_are_both_rewritten(tmp_path):

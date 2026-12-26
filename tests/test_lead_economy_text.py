@@ -31,7 +31,10 @@ def _frontmatter(path: Path) -> dict:
 def test_threshold_number_lives_in_data():
     data = json.loads(THRESHOLDS.read_text(encoding="utf-8"))
     value = data.get("compact_offer_tokens")
-    assert isinstance(value, int) and value == 100000, (
+    assert isinstance(value, int), (
+        f"{THRESHOLDS}: compact_offer_tokens must be the int 100000, found {value!r}"
+    )
+    assert value == 100000, (
         f"{THRESHOLDS}: compact_offer_tokens must be the int 100000, found {value!r}"
     )
     hits = []
@@ -95,7 +98,8 @@ def test_shaping_workflow_phases_run_on_the_planner_model():
     phases = json.loads(path.read_text(encoding="utf-8"))["phases"]
     planned = [p for p in phases if p.get("proponent") == "planner"]
     wrong = [p["id"] for p in planned if p.get("model") != roles["planner"]["model"]]
-    assert planned and not wrong, f"planner phases not on the planner's model: {wrong}"
+    assert planned, f"planner phases not on the planner's model: {wrong}"
+    assert not wrong, f"planner phases not on the planner's model: {wrong}"
 
 
 def test_handover_prompt_names_model():

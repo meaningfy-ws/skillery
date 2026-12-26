@@ -525,7 +525,7 @@ def test_a_reused_pid_is_neither_the_holder_nor_live(wt, live_pids):
     (wt / "dirty.txt").write_text("x")
     r = run(wt, "take", "plan", pid=live_pids[0])
     assert r.returncode == 1
-    assert "stale claim of old" in r.stderr
+    assert "stale claim of old" in r.stderr  # not "own": the pid is another process's now
     (wt / "dirty.txt").unlink()
     r = run(wt, "take", "plan", pid=live_pids[0])
     assert r.returncode == 0, r.stderr

@@ -1441,7 +1441,8 @@ def test_a_vault_without_folder_numbers_is_written_in_its_own_folders(plain_vaul
     taken = {p.name[:6] for p in plain_vault.rglob("R-*.md")}
     r = run(*add, "--candidate", "--do", "number the plain note", vault=plain_vault)
     staged = re.search(r"wrote Inbox/proposed/(R-\d{4}) ", r.stdout)
-    assert staged and staged.group(1) not in taken, r.stdout + r.stderr
+    assert staged, r.stdout + r.stderr
+    assert staged.group(1) not in taken, r.stdout + r.stderr
     r = run("approve", staged.group(1), "--today", TODAY, vault=plain_vault)
     assert f"wrote How to/Rules/{staged.group(1)} " in r.stdout, r.stderr
     assert run("reported", vault=plain_vault).returncode == 0
@@ -1849,7 +1850,8 @@ def test_renumber_refuses_and_writes_nothing(repo, vault, args, code, needle):
     _twin(repo)
     before = _tree(repo)
     r = run("renumber", *args, vault=vault, cwd=repo)
-    assert r.returncode == code and needle in r.stderr, r.stderr
+    assert r.returncode == code, r.stderr
+    assert needle in r.stderr, r.stderr
     assert _tree(repo) == before
 
 

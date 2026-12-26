@@ -543,6 +543,7 @@ def test_page_has_the_controls_at_the_top_and_again_at_the_bottom(tmp_path):
     assert page.count('class="tnone"') == 2
     assert page.count("Expand all groups") == 2
     assert page.count("Collapse all groups") == 2
+    # an id may occur once
     assert 'id="tall"' not in page
     assert 'id="tnone"' not in page
     assert page.index('class="bar"') < page.index("<summary") < page.rindex('class="bar"')

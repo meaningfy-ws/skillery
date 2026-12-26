@@ -27,7 +27,7 @@ run at planning (RISK-7); only test code changes. The riskiest task is 2.2.
   Reuses: Ruff's own fix for `PT018`; the trial of `inputs/qa.md`.
   Keep: INV-1; no edit by hand; no other rule fixed. Done when: no file's clause count fell, the
   test counts are equal, the files' tests pass and `make check-own-code` is green.
-- [ ] 1.3 Split by hand the composite assertions Ruff left · D-2 · D-4 · D-5 · DEC-1 · DEC-4
+- [x] 1.3 Split by hand the composite assertions Ruff left · D-2 · D-4 · D-5 · DEC-1 · DEC-4
   Files: the test files that still list `PT018` (32 at planning), `ruff.toml`, `CHANGELOG.md`
   Steps: 1. `QA` for `PT018`, by hand as D-5's row `PT018` says. 2. Add one changelog line for the stage.
   Reuses: none.

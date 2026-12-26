@@ -36,6 +36,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
   `scripts/gen_neo4j_constraints.py` and `scripts/gen_neomodel.py`. An existing project sees the new layout
   at its next upgrade. `git blame --ignore-revs-file .git-blame-ignore-revs` skips the commit.
+- Tests: the 848 composite assertions (`assert a and b`, Ruff `PT018`) in 106 test files are split into one
+  `assert` per clause, and `PT018` leaves the list of `ruff.toml` for every test file, so the gate now holds
+  the tests to that rule. No test is removed and no asserted clause is dropped.
 
 ### Fixed
 

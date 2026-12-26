@@ -462,12 +462,14 @@ def test_contracts_on_a_scaffold(shop, tmp_path, case):
 
     broken = [line for line in output.splitlines() if line.endswith("BROKEN")]
     if expected is PASSES:
-        assert done.returncode == 0 and not broken, output
+        assert done.returncode == 0, output
+        assert not broken, output
     elif expected in PRINTED:
         assert done.returncode != 0, output
         assert any(line.startswith(PRINTED[expected]) for line in broken), output
     else:
-        assert done.returncode != 0 and expected.lower() in output.lower(), output
+        assert done.returncode != 0, output
+        assert expected.lower() in output.lower(), output
 
 
 # ---- D-4: modes and exit codes ---------------------------------------------

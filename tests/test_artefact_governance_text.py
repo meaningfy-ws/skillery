@@ -67,7 +67,8 @@ def test_ci_statements_name_the_lane(name, start):
 def test_the_artefacts_job_is_only_for_product_and_library(name, start):
     (statement,) = [p for p in _text(SKILLS / "project-setup" / name).split("\n\n") if start in p]
     words = " ".join(statement.split())
-    assert "product or library" in words and "doc-only" in words, words
+    assert "product or library" in words, words
+    assert "doc-only" in words, words
 
 
 def test_generated_folder_is_named():

@@ -294,7 +294,8 @@ def test_schema_error_names_the_offending_key_or_value(tmp_path, monkeypatch, ed
     edit(inv)
     _inventory(tmp_path, inv)
     errors = lint.role_inventory(tmp_path)
-    assert errors and any(needle in e for e in errors), errors
+    assert errors, errors
+    assert any(needle in e for e in errors), errors
 
 
 def test_bundles_missing_from_the_file_are_an_error(tmp_path, monkeypatch):

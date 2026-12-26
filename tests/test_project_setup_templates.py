@@ -2448,14 +2448,12 @@ def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
     # the records are checked first: a broken row hides the page's line
     drivers.write_text(draft + row.format("x"), encoding="utf-8")
     done = make("check-records")
-    assert "drivers.csv: DR-x:" in done.stdout and "read-back" not in done.stdout, (
-        done.stdout + done.stderr
-    )
+    assert "drivers.csv: DR-x:" in done.stdout, done.stdout + done.stderr
+    assert "read-back" not in done.stdout, done.stdout + done.stderr
     drivers.write_text(draft + row.format(2), encoding="utf-8")
     done = make("check-records")
-    assert done.returncode != 0 and "architecture page: read-back:" in done.stdout, (
-        done.stdout + done.stderr
-    )
+    assert done.returncode != 0, done.stdout + done.stderr
+    assert "architecture page: read-back:" in done.stdout, done.stdout + done.stderr
     passes("page-read", "READER=Ana Pop")
     passes("check-records")
     change.rmdir()  # an empty change is not a spine
@@ -2716,7 +2714,8 @@ def test_check_features_fails_with_one_line_per_finding(tmp_path, finding):
 @needs_make
 def test_check_features_passes_silent_on_the_example(tmp_path):
     out = _check_features(tmp_path, "generated step code")
-    assert out.returncode == 0 and out.stdout.strip() == "", out.stdout + out.stderr
+    assert out.returncode == 0, out.stdout + out.stderr
+    assert out.stdout.strip() == "", out.stdout + out.stderr
 
 
 @needs_make
@@ -2797,7 +2796,8 @@ def test_check_architecture_reads_the_table(tmp_path):
     derived = _make_in(repo, env, "architecture-derive", "OVERWRITE=1")
     assert derived.returncode == 0, derived.stdout + derived.stderr
     good = _make_in(repo, env, "check-architecture")
-    assert good.returncode == 0 and "uv run lint-imports" in good.stdout, good.stdout + good.stderr
+    assert good.returncode == 0, good.stdout + good.stderr
+    assert "uv run lint-imports" in good.stdout, good.stdout + good.stderr
 
     def assert_stale():
         bad = _make_in(repo, env, "check-architecture")
@@ -2828,7 +2828,8 @@ def test_only_overwrite_1_replaces_a_hand_written_file(tmp_path, args, from_env)
     _add_component(repo, "C-1,Billing,present,,,,,,orders.billing,,")
     before = (repo / ".importlinter").read_bytes()
     done = _make_in(repo, {**env, **from_env}, "architecture-derive", *args)
-    assert done.returncode != 0 and "hand-written" in done.stderr, done.stdout + done.stderr
+    assert done.returncode != 0, done.stdout + done.stderr
+    assert "hand-written" in done.stderr, done.stdout + done.stderr
     assert (repo / ".importlinter").read_bytes() == before
 
 
@@ -3320,7 +3321,8 @@ def test_kept_doc_only_makefile_names_what_to_set(
 ):  # 934, 935: a Makefile from before the fix
     assert _assure(tmp_path, archetype="doc-only").returncode == 0
     again = _assure(tmp_path, "--skip-existing", archetype="doc-only")
-    assert again.returncode == 0 and "WARNING" not in again.stdout, again.stdout + again.stderr
+    assert again.returncode == 0, again.stdout + again.stderr
+    assert "WARNING" not in again.stdout, again.stdout + again.stderr
     makefile = tmp_path / "Makefile"
     trimmed = _text(makefile).replace("ADVISORY = \n", "ADVISORY =\n")  # as an editor saves it
     makefile.write_text(trimmed, encoding="utf-8")

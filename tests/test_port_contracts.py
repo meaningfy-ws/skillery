@@ -639,6 +639,7 @@ def test_quiet_iff_clean(tmp_path):
         build(root, files)
         result = run(root)
         if result.returncode == 2:
-            assert result.stdout == "" and result.stderr, name
+            assert result.stdout == "", name
+            assert result.stderr, name
         else:
             assert (result.returncode == 0) == (result.stdout == ""), name

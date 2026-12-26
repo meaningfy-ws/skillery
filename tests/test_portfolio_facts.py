@@ -286,7 +286,8 @@ def test_the_flags_on_the_fixture_are_the_pinned_set(fixture_repo):
 def test_every_flag_has_evidence(fixture_repo):
     flags = json.loads(facts("--repo", str(fixture_repo), "--json").stdout)["flags"]
     place = re.compile(r"^(\S+:\d+|[0-9a-f]{8} \S+|openspec/changes/\S+)(; \S+:\d+)?$")
-    assert flags and all(place.match(f["evidence"]) for f in flags), [
+    assert flags, [f for f in flags if not place.match(f["evidence"])]
+    assert all(place.match(f["evidence"]) for f in flags), [
         f for f in flags if not place.match(f["evidence"])
     ]
 
@@ -309,6 +310,7 @@ def test_a_copy_without_git_lists_its_skips_and_stays_read_only(
     assert [s.split(":")[0] for s in skipped(done)] == ["PF-2", "PF-3", "PF-4", "PF-5"]
     assert "no git repository" in skipped(done)[1]
     assert str(tmp_path) not in done.stdout
+    # the checks that need no git still flag
     assert "PF-1" in done.stdout
     assert "PF-6" in done.stdout
 

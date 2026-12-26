@@ -662,7 +662,8 @@ def test_census_with_hostile_branch_and_worktree_names_runs_nothing(wt, tmp_path
         timeout=120,
         cwd=tmp_path,
     )
-    assert r.returncode == 0 and no_traceback(r), r.stderr
+    assert r.returncode == 0, r.stderr
+    assert no_traceback(r), r.stderr
     assert not (tmp_path / "PWN").exists()
     assert not (wt / "PWN").exists()
     assert "PREFIX fix/q" in r.stdout
@@ -809,12 +810,11 @@ def test_feed_census_line_failure_paths_keep_stdout_and_exit_0(tmp_path):
         sub = tmp_path / f"run{len(str(extra))}{abs(hash(str(extra)))}"
         sub.mkdir()
         done, _ = tsf.run(sub, tsf.scenario(), extra_env=extra)
-        assert done.returncode == 0 and "OPEN-TEXT" in done.stdout, extra
+        assert done.returncode == 0, extra
+        assert "OPEN-TEXT" in done.stdout, extra
         assert tsf.CENSUS not in done.stdout
-        assert len(done.stderr.strip().splitlines()) == 1 and "Traceback" not in done.stderr, (
-            extra,
-            done.stderr,
-        )
+        assert len(done.stderr.strip().splitlines()) == 1, (extra, done.stderr)
+        assert "Traceback" not in done.stderr, (extra, done.stderr)
 
 
 def test_feed_census_exit_0_with_empty_or_ansi_stdout_prints_it_unchanged(tmp_path):

@@ -1088,7 +1088,8 @@ def test_every_semgrep_pass_scans_every_package(tmp_path, variables, scanned):
     command = semgrep_project(tmp_path, files, SEMGREP="echo SCAN", **variables)
     result = subprocess.run(command, cwd=tmp_path, capture_output=True, text=True, timeout=60)
     scans = [line for line in result.stdout.splitlines() if line.startswith("SCAN")]
-    assert result.returncode == 0 and len(scans) == 3, result.stdout + result.stderr
+    assert result.returncode == 0, result.stdout + result.stderr
+    assert len(scans) == 3, result.stdout + result.stderr
     assert all(line.endswith(f" {scanned} {tmp_path}/tests") for line in scans), scans
 
 
@@ -1098,7 +1099,9 @@ def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
     code, output = run_check_semgrep(
         tmp_path, {"pkg/store/q.py": BUILDS_SPARQL}, SPARQL_BUILDER_PATHS="pkg/store"
     )
-    assert code == 0 and "pkg/store/q.py" in output and SPARQL_RULE in output, output
+    assert code == 0, output
+    assert "pkg/store/q.py" in output, output
+    assert SPARQL_RULE in output, output
 
 
 @needs_semgrep
@@ -1122,7 +1125,8 @@ def test_the_sparql_rule_only_reports_in_the_builder_paths(tmp_path):
 )
 def test_check_semgrep_still_gates(tmp_path, files, variables, named):
     code, output = run_check_semgrep(tmp_path, files, **variables)
-    assert code != 0 and named in output, output
+    assert code != 0, output
+    assert named in output, output
 
 
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
@@ -1315,7 +1319,8 @@ def test_an_invalid_entry_exits_2_naming_the_entry_and_the_field(
     download = FakeDownload()
     assert run_main(tmp_path, monkeypatch, [entry(**changes)], argv=command, download=download) == 2
     captured = capsys.readouterr()
-    assert "entry 0" in captured.err and f"{field}:" in captured.err, captured.err
+    assert "entry 0" in captured.err, captured.err
+    assert f"{field}:" in captured.err, captured.err
     assert download.urls == []
     assert captured.out == ""
 

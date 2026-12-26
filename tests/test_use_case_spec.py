@@ -63,10 +63,8 @@ def said(result: subprocess.CompletedProcess) -> str:
 
 def edit(path: Path, old: str, new: str) -> None:
     text = path.read_text(encoding="utf-8")
-    assert old and old in text, (
-        old,
-        path,
-    )  # an empty `old` would insert `new` between all characters
+    assert old, (old, path)  # an empty `old` would insert `new` between all characters
+    assert old in text, (old, path)
     path.write_text(text.replace(old, new), encoding="utf-8", newline="\n")
 
 
@@ -182,7 +180,8 @@ def test_archive_creates_new_use_case(project):
     edit(project / TABLE, ",planned,add-cancel,", ",present,add-cancel,")
 
     broken = form_violations(read(project, NEW_FILE))
-    assert len(broken) == 1 and broken[0].startswith("title:"), broken
+    assert len(broken) == 1, broken
+    assert broken[0].startswith("title:"), broken
     text = read(project, NEW_FILE)
     title = text.split("\n", 1)[0]
     purpose = (
@@ -234,7 +233,8 @@ def test_removed_use_case_leaves_file(project):
     assert "UC-B1.1" not in read(project)
     assert scenario_problems(read(project)) == []
     broken = row_problems(project / "architecture")
-    assert len(broken) == 1 and broken[0][1].startswith("UC-B1.1: present"), broken
+    assert len(broken) == 1, broken
+    assert broken[0][1].startswith("UC-B1.1: present"), broken
     row = next(
         line
         for line in read(project, TABLE).splitlines(keepends=True)
