@@ -16,11 +16,11 @@ import re
 import subprocess
 import sys
 from collections.abc import Iterable, Iterator
-from dataclasses import dataclass
+from dataclasses import dataclass as dataclass
 from functools import partial as partial
 from pathlib import Path
 from typing import TypedDict
-from urllib.parse import unquote
+from urllib.parse import unquote as unquote
 
 import yaml
 
@@ -88,6 +88,35 @@ from tools.repo_lint.checks.catalogue import (
     use_case_changes_registered as use_case_changes_registered,
 )
 from tools.repo_lint.checks.catalogue import use_case_coverage as use_case_coverage
+from tools.repo_lint.checks.lean import _BUDGET_CHECK as _BUDGET_CHECK
+from tools.repo_lint.checks.lean import _CLOSING_LIST as _CLOSING_LIST
+from tools.repo_lint.checks.lean import _EXEMPTIONS as _EXEMPTIONS
+from tools.repo_lint.checks.lean import _HEADING_BLOCK as _HEADING_BLOCK
+from tools.repo_lint.checks.lean import _LIST_ITEM as _LIST_ITEM
+from tools.repo_lint.checks.lean import _MENTION as _MENTION
+from tools.repo_lint.checks.lean import _OTHER as _OTHER
+from tools.repo_lint.checks.lean import _POINTER_FORM as _POINTER_FORM
+from tools.repo_lint.checks.lean import _POINTER_RULE as _POINTER_RULE
+from tools.repo_lint.checks.lean import _POINTERS_CHECK as _POINTERS_CHECK
+from tools.repo_lint.checks.lean import _PTR as _PTR
+from tools.repo_lint.checks.lean import _QUOTE as _QUOTE
+from tools.repo_lint.checks.lean import _SENTENCE_END as _SENTENCE_END
+from tools.repo_lint.checks.lean import _TABLE_SEP as _TABLE_SEP
+from tools.repo_lint.checks.lean import _URL_MARK as _URL_MARK
+from tools.repo_lint.checks.lean import _Block as _Block
+from tools.repo_lint.checks.lean import _body_blocks as _body_blocks
+from tools.repo_lint.checks.lean import _budget_entry_error as _budget_entry_error
+from tools.repo_lint.checks.lean import _cell_blocks as _cell_blocks
+from tools.repo_lint.checks.lean import _closed as _closed
+from tools.repo_lint.checks.lean import _marked_line as _marked_line
+from tools.repo_lint.checks.lean import _OwnReferences as _OwnReferences
+from tools.repo_lint.checks.lean import _pointer_errors as _pointer_errors
+from tools.repo_lint.checks.lean import _prose_size as _prose_size
+from tools.repo_lint.checks.lean import _sentences as _sentences
+from tools.repo_lint.checks.lean import _skill_budget as _skill_budget
+from tools.repo_lint.checks.lean import _unquoted as _unquoted
+from tools.repo_lint.checks.lean import prose_budget as prose_budget
+from tools.repo_lint.checks.lean import reference_pointers as reference_pointers
 from tools.repo_lint.checks.links import _ADOC_CODE_SPAN as _ADOC_CODE_SPAN
 from tools.repo_lint.checks.links import _ADOC_FILE_LINK as _ADOC_FILE_LINK
 from tools.repo_lint.checks.links import _ADOC_HEADING as _ADOC_HEADING
@@ -111,6 +140,17 @@ from tools.repo_lint.checks.links import _xref_pages as _xref_pages
 from tools.repo_lint.checks.links import broken_links as broken_links
 from tools.repo_lint.checks.links import groomed_spec_purpose as groomed_spec_purpose
 from tools.repo_lint.checks.links import normalize_spec_links as normalize_spec_links
+from tools.repo_lint.checks.ownership import _BOUNDARY_HEADING as _BOUNDARY_HEADING
+from tools.repo_lint.checks.ownership import _RELATED_PARA as _RELATED_PARA
+from tools.repo_lint.checks.ownership import _related_map as _related_map
+from tools.repo_lint.checks.ownership import agent_skill_alignment as agent_skill_alignment
+from tools.repo_lint.checks.ownership import boundary_section_present as boundary_section_present
+from tools.repo_lint.checks.ownership import cross_skill_paths as cross_skill_paths
+from tools.repo_lint.checks.ownership import duplicate_fact_candidates as duplicate_fact_candidates
+from tools.repo_lint.checks.ownership import orphan_agent_references as orphan_agent_references
+from tools.repo_lint.checks.ownership import orphan_path_mentions as orphan_path_mentions
+from tools.repo_lint.checks.ownership import ownership_claim_report as ownership_claim_report
+from tools.repo_lint.checks.ownership import reciprocal_related_report as reciprocal_related_report
 from tools.repo_lint.checks.skill_files import _ANGLE_BRACKETS as _ANGLE_BRACKETS
 from tools.repo_lint.checks.skill_files import (
     description_angle_brackets as description_angle_brackets,
@@ -227,448 +267,6 @@ def procedure_preload(repo: Path) -> list[str]:
         for agent, skills in _agent_skill_lists(repo).items()
         for s in skills
         if s.split(":", 1)[-1] in procedures
-    ]
-
-
-def cross_skill_paths(repo: Path) -> list[str]:
-    """No link from a skill's files resolves outside that skill's folder (restructure D-15,
-    widened by rebundle-by-activity D-13): an installed skill has only its own folder, so it names
-    another skill and states any other fact itself."""
-    dirs = {p.parent.resolve(): name for name, p in _skill_paths(repo).items()}
-    out: list[str] = []
-    for src_dir in dirs:
-        for f in sorted(src_dir.rglob("*.md")):
-            for target in _MD_LINK.findall(f.read_text(encoding="utf-8")):
-                target = unquote(target.split("#")[0].strip())
-                if not target or re.match(r"^[a-z]+:", target):
-                    continue
-                resolved = (f.parent / target).resolve()
-                if resolved.is_relative_to(src_dir):
-                    continue
-                rel = f.relative_to(repo.resolve()).as_posix()
-                owner = next((n for d, n in dirs.items() if resolved.is_relative_to(d)), None)
-                out.append(
-                    f"{rel}: links into skill '{owner}' ({target}); name the skill instead"
-                    if owner
-                    else f"{rel}: links outside its skill folder ({target}); "
-                    f"state the fact or name the owning skill"
-                )
-    return out
-
-
-# ------------------------------------------------- the lean standard (lean-skills D-3 to D-5)
-_BUDGET_CHECK, _POINTERS_CHECK = "budget", "pointers"
-_EXEMPTIONS = (_BUDGET_CHECK, _POINTERS_CHECK)
-_HEADING_BLOCK = "heading"  # a block's kind; every other block is "text"
-_URL_MARK = "://"
-_QUOTE = re.compile(r"^\s*>\s?")
-_LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
-_TABLE_SEP = re.compile(r"^\s*\|?\s*:?-{3,}")
-# One pass in reading order: a link, else a code span, else a path-like word.
-_MENTION = re.compile(
-    r"\[[^\]]*\]\((?P<link><[^>]*>|(?:[^()]|\([^()]*\))+)\)"
-    r"|(?P<tick>`+)(?P<code>.+?)(?P=tick)|(?P<bare>[\w./-]+)"
-)
-_SENTENCE_END = re.compile(r"[.!?](?=\s|$)")
-_CLOSING_LIST = re.compile(
-    r"\b(references|see also|further reading|resources|supporting materials?)\b", re.I
-)
-_PTR, _OTHER = "\x01", "\x02"  # placeholders: a pointer; any other link or code span
-_POINTER_FORM = re.compile(
-    rf"^(read|open) {_PTR}(, {_PTR})*( and {_PTR})? (when|if|before|after|while|once|whenever|until|unless) "
-    r".+?: it (adds|gives|holds) .+$",
-    re.I,
-)
-_POINTER_RULE = '"Read <file> when <situation>: it adds <what>."'
-
-
-def _skill_budget(repo: Path) -> tuple[dict[str, list[str]], dict[str, str], str | None]:
-    """skill-budget.yaml as (pending, over_budget, the malformed-file error); empty when absent."""
-    path = repo / SKILL_BUDGET_FILE
-    if not path.exists():
-        return {}, {}, None
-    try:
-        doc = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (yaml.YAMLError, UnicodeDecodeError) as e:
-        return {}, {}, f"not valid YAML ({str(e).splitlines()[0]})"
-    doc = {} if doc is None else doc
-    if not isinstance(doc, dict):
-        return {}, {}, "the top level is not a mapping of pending and over_budget"
-    extra = sorted(str(k) for k in doc if k not in ("pending", "over_budget"))
-    if extra:
-        return {}, {}, f"unknown top-level key {extra[0]}"
-    pending, over = doc.get("pending") or {}, doc.get("over_budget") or {}
-    if not isinstance(pending, dict) or not isinstance(over, dict):
-        return {}, {}, "pending and over_budget must be mappings"
-    bad = _budget_entry_error(pending, over)
-    if bad:
-        return {}, {}, bad
-    return (
-        {str(k): v for k, v in pending.items()},
-        {str(k): (v or "").strip() for k, v in over.items()},
-        None,
-    )
-
-
-def _budget_entry_error(pending: dict[str, object], over: dict[str, object]) -> str | None:
-    """The first malformed entry of skill-budget.yaml, the pending ones before the over_budget ones."""
-    for name, checks in pending.items():
-        if not isinstance(checks, list) or not checks:
-            return f"{name}: pending needs a non-empty list of checks"
-        unknown = [c for c in checks if c not in _EXEMPTIONS]
-        if unknown:
-            return f"{name}: {unknown[0]} is not a check (budget, pointers)"
-        if len(set(checks)) != len(checks):
-            return f"{name}: a check is named twice"
-    for name, reason in over.items():
-        if reason is not None and not isinstance(reason, str):
-            return f"{name}: the reason for its exception is not text"
-    return None
-
-
-def _prose_size(skill_md: Path) -> tuple[int, int]:
-    """(body bytes, bytes of every file under references/): D-1, sized by bytes, never decoded."""
-    refs = skill_md.parent / "references"
-    ref_bytes = (
-        sum(p.stat().st_size for p in refs.rglob("*") if p.is_file()) if refs.is_dir() else 0
-    )
-    return len(_body(skill_md.read_text(encoding="utf-8")).encode()), ref_bytes
-
-
-_Block = tuple[str, list[tuple[int, str]]]  # (kind, [(file line, text)])
-
-
-def _unquoted(line: str) -> str:
-    """The line without its blockquote markers."""
-    while q := _QUOTE.match(line):
-        line = line[q.end() :]
-    return line
-
-
-def _closed(cur: list[tuple[int, str]]) -> list[_Block]:
-    """The text block of the lines gathered so far; none when there are none."""
-    return [("text", cur)] if cur else []
-
-
-def _cell_blocks(n: int, line: str) -> list[_Block]:
-    """One text block per cell of a table line; none for the separator line."""
-    if _TABLE_SEP.match(line):
-        return []
-    return [("text", [(n, cell)]) for cell in re.split(r"(?<!\\)\|", line.strip().strip("|"))]
-
-
-def _body_blocks(text: str) -> list[_Block]:
-    """The body's blocks (D-5) as (kind, [(file line, text)]): a heading, a paragraph, a list item with
-    its continuation lines, or a table cell. Fenced code is skipped, blockquote markers stripped."""
-    m = _FRONTMATTER.match(text)
-    base = text[: m.end()].count("\n") + 1 if m else 1  # file line of the body's first line
-    body = text[m.end() :] if m else text
-    blocks: list[_Block] = []
-    cur: list[tuple[int, str]] = []
-    fence = None
-    for i, raw in enumerate(body.split("\n")):
-        n = base + i
-        line = _unquoted(raw)
-        if fence:  # closed only by a run of the same character, at least as long
-            fence = (
-                None
-                if re.fullmatch(rf"\s*{re.escape(fence[0])}{{{len(fence)},}}\s*", line)
-                else fence
-            )
-            continue
-        f, h, li = _FENCE.match(line), _HEADING.match(line), _LIST_ITEM.match(line)
-        if f or h or li or not line.strip() or line.lstrip().startswith("|"):
-            blocks += _closed(cur)
-            cur = []
-        if f:
-            fence = f.group(1)
-        elif h:
-            blocks.append((_HEADING_BLOCK, [(n, h.group(1))]))
-        elif line.lstrip().startswith("|"):
-            blocks += _cell_blocks(n, line)
-        elif li:
-            cur = [(n, line[li.end() :])]
-        elif line.strip():
-            cur.append((n, line))
-    return blocks + _closed(cur)
-
-
-def _sentences(text: str) -> list[str]:
-    """Split on `.`, `!`, `?` followed by whitespace or the end, never after `e.g` or `i.e`."""
-    out, pos = [], 0
-    for m in _SENTENCE_END.finditer(text):
-        if not re.search(r"\b(e\.g|i\.e)$", text[: m.start()], re.I):
-            out.append(text[pos : m.end()])
-            pos = m.end()
-    return out + [text[pos:]]
-
-
-@dataclass(frozen=True)
-class _OwnReferences:
-    """The files under one skill's references/ folder, as resolved paths and as bare names."""
-
-    skill_dir: Path
-    own: frozenset[Path]
-    names: frozenset[str]
-
-    def holds(self, target: str) -> bool:
-        rel = unquote(target.split("#")[0]).strip()
-        return bool(rel) and _URL_MARK not in rel and (self.skill_dir / rel).resolve() in self.own
-
-
-def _marked_line(n: int, line: str, found: list[tuple[int, str]], refs: _OwnReferences) -> str:
-    """The line with each pointer replaced by `_PTR` and noted in `found` as (line, path as written),
-    and every other link or code span replaced by `_OTHER`."""
-
-    def ptr(path: str) -> str:
-        found.append((n, path))
-        return _PTR
-
-    def mention(m: re.Match[str]) -> str:
-        if m["link"] is not None:
-            raw = m["link"]
-            target = raw[1:-1] if raw.startswith("<") else (raw.split() or [""])[0]
-            return ptr(target.split("#")[0]) if refs.holds(target) else _OTHER
-        if m["code"] is not None:
-            c = m["code"].strip()
-            return ptr(c) if c in refs.names or refs.holds(c) else _OTHER
-        tok = m["bare"]
-        core = tok.rstrip(".")
-        return ptr(core) + tok[len(core) :] if core in refs.names or refs.holds(core) else tok
-
-    return _MENTION.sub(mention, line)
-
-
-def _pointer_errors(repo: Path, skill: str) -> list[str]:
-    """D-5: every mention of a file in the skill's own references/ sits in a sentence "Read P when
-    <situation>: it adds <what>."; no heading closes the body with a list of references."""
-    skill_md = _skill_paths(repo)[skill]
-    folder = skill_md.parent / "references"
-    own = frozenset(p.resolve() for p in folder.rglob("*")) if folder.is_dir() else frozenset()
-    refs = _OwnReferences(skill_md.parent, own, frozenset(p.name for p in own if p.is_file()))
-    out: list[str] = []
-    for kind, lines in _body_blocks(skill_md.read_text(encoding="utf-8")):
-        found: list[tuple[int, str]] = []  # (line, path as written), in reading order
-        marked = [_marked_line(n, line, found, refs) for n, line in lines]
-        if kind == _HEADING_BLOCK:
-            heading = lines[0][1]
-            out += [f"{skill}: line {n}: pointer to {p} is not {_POINTER_RULE}" for n, p in found]
-            if _CLOSING_LIST.search(marked[0]):  # its words, not a path it names
-                out.append(
-                    f'{skill}: line {lines[0][0]}: heading "{heading}" closes the body with a list '
-                    "of references"
-                )
-            continue
-        text = re.sub(r"\s+", " ", re.sub(r"\*+|(?<!\w)_+|_+(?!\w)", "", " ".join(marked))).strip()
-        for sentence in _sentences(text):
-            k = sentence.count(_PTR)
-            here, found = found[:k], found[k:]
-            if k and not _POINTER_FORM.match(sentence.strip()):
-                out += [
-                    f"{skill}: line {n}: pointer to {p} is not {_POINTER_RULE}" for n, p in here
-                ]
-    return out
-
-
-def prose_budget(repo: Path) -> list[str]:
-    """D-3/D-4: body plus references within PROSE_BUDGET unless exempt in skill-budget.yaml; this
-    check owns every error about that file, so a stale or unknown entry cannot stay."""
-    pending, over, bad = _skill_budget(repo)
-    if bad:
-        return [f"{SKILL_BUDGET_FILE}: {bad}"]
-    paths = _skill_paths(repo)
-    out = [
-        f"{SKILL_BUDGET_FILE}: {n} is not a skill" for n in sorted({*pending, *over} - set(paths))
-    ]
-    out += [
-        f"{SKILL_BUDGET_FILE}: {n} is exempt from the budget twice (pending and over_budget)"
-        for n in sorted(set(pending) & set(over))
-        if _BUDGET_CHECK in pending[n]
-    ]
-    for name, md in paths.items():
-        body, refs = _prose_size(md)
-        total, exempt = body + refs, pending.get(name, [])
-        if name in over:
-            if not over[name]:
-                out.append(f"{SKILL_BUDGET_FILE}: {name} has no reason for its exception")
-            elif total <= PROSE_BUDGET:
-                out.append(
-                    f"{SKILL_BUDGET_FILE}: {name} is within budget ({total} bytes); remove its exception"
-                )
-        stale = [
-            c
-            for c in _EXEMPTIONS
-            if c in exempt
-            and (total <= PROSE_BUDGET if c == _BUDGET_CHECK else not _pointer_errors(repo, name))
-        ]
-        if stale:
-            out.append(
-                f"{SKILL_BUDGET_FILE}: {name} passes {', '.join(stale)}; remove it from pending"
-            )
-        if total > PROSE_BUDGET and _BUDGET_CHECK not in exempt and name not in over:
-            out.append(
-                f"{name}: prose is {total} bytes (body {body}, references {refs}); budget {PROSE_BUDGET}"
-            )
-    return out
-
-
-def reference_pointers(repo: Path) -> list[str]:
-    """D-5 on every skill not pending for `pointers`; silent while skill-budget.yaml is malformed
-    (prose_budget reports that once)."""
-    pending, _, bad = _skill_budget(repo)
-    if bad:
-        return []
-    return [
-        e
-        for name in _skill_dirs(repo)
-        if _POINTERS_CHECK not in pending.get(name, [])
-        for e in _pointer_errors(repo, name)
-    ]
-
-
-def orphan_agent_references(repo: Path) -> list[str]:
-    """For any agent whose file no longer exists, ensure no non-frozen text
-    file still references it. Incremental-safe: silent while the file exists."""
-    agents_dir = repo / "agents"
-    out: list[str] = []
-    for agent in sorted(ALL_AGENT_NAMES):
-        if (agents_dir / f"{agent}.md").exists():
-            continue
-        for f in _iter_text_files(repo):
-            # frozen docs predate the change; EPIC + the migration note name agents on purpose;
-            # active openspec/changes/ trees legitimately name retired/added agents in their
-            # proposal.md and preserved seeds (archived changes are already skipped upstream
-            # at _iter_text_files via _ARCHIVE_PREFIX).
-            if (
-                _is_frozen(repo, f)
-                or f.name.startswith("EPIC-setup")
-                or str(f.relative_to(repo)) == f"{_PAGES_DIR}/environment/setup.adoc"
-                or str(f.relative_to(repo)).startswith("openspec/changes/")
-            ):
-                continue
-            if re.search(rf"\b{re.escape(agent)}\b", f.read_text(encoding="utf-8")):
-                out.append(f"{f.relative_to(repo)} references dropped agent '{agent}'")
-    return out
-
-
-def orphan_path_mentions(repo: Path, banned: list[str]) -> list[str]:
-    """Any non-frozen text file mentioning a moved/removed basename."""
-    out: list[str] = []
-    for f in _iter_text_files(repo):
-        if _is_frozen(repo, f) or f.parts[-1].startswith("EPIC-setup"):
-            continue
-        text = f.read_text(encoding="utf-8")
-        for name in banned:
-            if name in text:
-                out.append(f"{f.relative_to(repo)} mentions removed '{name}'")
-    return out
-
-
-def duplicate_fact_candidates(repo: Path) -> list[str]:
-    """Non-failing ASSIST for G-DUP: flags files that *authoritatively* state a
-    canonical fact (vs. pointing by name) for human review."""
-    signatures = {
-        "layer rules": r"models/.*adapters/.*services/.*entrypoints",
-        "red-green-refactor": r"red.?green.?refactor",
-        "branch naming pattern": r"feature/.{0,120}release/.{0,120}hotfix/",
-        "80% coverage": r"\b80%\s+(test\s+)?coverage",
-    }
-    out: list[str] = []
-    for f in _iter_text_files(repo):
-        if f.parts[-1].startswith("EPIC-setup"):
-            continue
-        text = f.read_text(encoding="utf-8")
-        for label, pat in signatures.items():
-            if re.search(pat, text, re.IGNORECASE | re.DOTALL):
-                out.append(f"[{label}] {f.relative_to(repo)}")
-    return out
-
-
-def ownership_claim_report(repo: Path) -> list[str]:
-    """Non-blocking single-owner tripwire (Q5.2=B). Flags when a NON-owner skill's
-    SKILL.md contains a defining claim pattern for a capability owned elsewhere
-    (RISK-4, no double-spec). Owners marked ``external:<name>`` are not local, so
-    any local skill claiming them is flagged. Advisory only — never fails CI."""
-    fixtures = repo / "tests" / "ownership.yaml"
-    if not fixtures.exists():
-        return []
-    try:
-        data = yaml.safe_load(fixtures.read_text(encoding="utf-8")) or {}
-    except yaml.YAMLError as exc:
-        return [f"ownership.yaml failed to parse: {exc}"]
-    caps = data.get("capabilities", []) if isinstance(data, dict) else []
-    paths = _skill_paths(repo)
-    out: list[str] = []
-    for cap in caps:
-        owner = (cap or {}).get("owner", "")
-        tag = cap.get("tag", "?")
-        owner_local = owner if owner in paths else None
-        patterns = cap.get("claim_patterns", [])
-        for name, path in paths.items():
-            if name == owner_local:
-                continue
-            for line in path.read_text(encoding="utf-8").splitlines():
-                # A line that explicitly DELEGATES (points to the owner) is not a
-                # re-specification — skip it so the tripwire flags only genuine claims.
-                if _DELEGATES.search(line):
-                    continue
-                if any(re.search(pat, line, re.IGNORECASE) for pat in patterns):
-                    out.append(
-                        f"[{tag}] skill '{name}' may re-specify a capability owned by '{owner}'"
-                    )
-                    break
-    return out
-
-
-# ------------------------------------------- single-source-of-authority checks (DEC-12)
-_BOUNDARY_HEADING = re.compile(r"^##\s+.*\bboundary\b", re.IGNORECASE | re.MULTILINE)
-_RELATED_PARA = re.compile(r"\*\*Related:?\*\*(.*?)(?:\n\n|\Z)", re.IGNORECASE | re.DOTALL)
-
-
-def boundary_section_present(repo: Path) -> list[str]:
-    """Every SKILL.md MUST declare a Boundary section so its Owns/Delegates/Related graph is
-    explicit (the single-source-of-authority graph is only auditable if every skill states it)."""
-    return [
-        f"{name}: SKILL.md has no '## Boundary ...' section"
-        for name in _skill_dirs(repo)
-        if not _BOUNDARY_HEADING.search(_skill_md(repo, name))
-    ]
-
-
-def agent_skill_alignment(repo: Path) -> list[str]:
-    """Every skill named in an agents/*.md `skills:` list must exist locally, be plugin-namespaced
-    (contains ':'), or be a known external skill — catches dropped/renamed/typo'd skill references."""
-    local = set(_skill_dirs(repo))
-    out: list[str] = []
-    for agent, skills in _agent_skill_lists(repo).items():
-        for s in skills:
-            if _NAMESPACE_MARK in s or s in EXTERNAL_SKILLS or s in local:
-                continue
-            out.append(f"agent '{agent}' lists unknown skill '{s}'")
-    return out
-
-
-def _related_map(repo: Path) -> dict[str, set[str]]:
-    paths = _skill_paths(repo)
-    names = set(paths)
-    related: dict[str, set[str]] = {}
-    for name, path in paths.items():
-        m = _RELATED_PARA.search(path.read_text(encoding="utf-8"))
-        cited = {t for t in re.findall(r"`([a-z0-9-]+)`", m.group(1))} if m else set()
-        related[name] = {t for t in cited if t in names and t != name}
-    return related
-
-
-def reciprocal_related_report(repo: Path) -> list[str]:
-    """ADVISORY (DEC-12, refined): peer `**Related:**` links should be mutual. Surfaced for triage —
-    NOT blocking, because cross-cluster relatedness is a judgment call and a core reference is cited
-    by more skills than it lists back. Fix the genuine asymmetries; ignore the deliberate ones."""
-    related = _related_map(repo)
-    return [
-        f"'{a}' lists '{b}' as Related, but '{b}' does not reciprocate"
-        for a, cites in related.items()
-        for b in sorted(cites)
-        if a not in related.get(b, set())
     ]
 
 
