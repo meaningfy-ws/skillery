@@ -31,6 +31,16 @@ from collections import Counter
 from pathlib import Path
 
 BUNDLE_RE = re.compile(r"^  - name: (\S+)", re.M)
+SKILL_LISTING = "skill_listing"  # the attachment type of the injected listing
+ASSISTANT = "assistant"  # record types
+USER = "user"
+TEXT = "text"  # content block types
+TOOL_USE = "tool_use"
+BASH = "Bash"
+SUBAGENT_START = "SubagentStart"
+OPUS = "opus"
+LEAD = "lead"  # the row of the warnings in main sessions
+PREFIX_SEP = ":"  # between a plugin's name and a skill's
 
 
 def newest_main_session(root):
@@ -66,11 +76,11 @@ def read_session(path):
             if (
                 found["listing"] is None
                 and isinstance(att, dict)
-                and att.get("type") == "skill_listing"
+                and att.get("type") == SKILL_LISTING
             ):
                 found["listing"] = att.get("content") or ""
                 found["date"] = (r.get("timestamp") or "")[:10]
-            if not found["model"] and r.get("type") == "assistant" and isinstance(msg, dict):
+            if not found["model"] and r.get("type") == ASSISTANT and isinstance(msg, dict):
                 found["model"] = msg.get("model") or ""
     return found
 
@@ -96,7 +106,9 @@ def listing(args):
     def show(title, names):
         print(f"{title}: {len(names)}")
         for n in names:
-            print(f"  {n}" + (" (ours)" if ":" in n and n.split(":")[0] in ours else ""))
+            print(
+                f"  {n}" + (" (ours)" if PREFIX_SEP in n and n.split(PREFIX_SEP)[0] in ours else "")
+            )
 
     print(f"session: {path.stem}\ndate: {s['date']}\nmodel: {s['model']}")
     show("with description", described)
@@ -173,7 +185,7 @@ def text_of(content):
         return content
     if isinstance(content, list):
         return "\n".join(
-            b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == "text"
+            b.get("text", "") for b in content if isinstance(b, dict) and b.get("type") == TEXT
         )
     return ""
 
@@ -203,23 +215,25 @@ def read_run(path):
             if typ not in KNOWN_TYPES:
                 run["unknown"][str(typ)] += 1
             if isinstance(att, dict):
-                run["warnings"].update(MARKER_RE.findall(json.dumps(att.get("content"))))
-                if att.get("hookEvent") == "SubagentStart" and RULES_BLOCK in json.dumps(
-                    att.get("content")
-                ):
-                    run["rules_start"] = True
-            if typ == "user" and run["brief"] is None and isinstance(msg, dict):
+                count_attachment(run, att)
+            if typ == USER and run["brief"] is None and isinstance(msg, dict):
                 run["brief"] = text_of(msg.get("content"))
-            if typ == "assistant" and isinstance(msg, dict):
+            if typ == ASSISTANT and isinstance(msg, dict):
                 run["model"] = run["model"] or msg.get("model") or ""
                 for block in msg.get("content") or []:
-                    if isinstance(block, dict) and block.get("type") == "tool_use":
+                    if isinstance(block, dict) and block.get("type") == TOOL_USE:
                         count_call(run, block.get("name") or "", block.get("input") or {})
     return run
 
 
+def count_attachment(run, att):
+    run["warnings"].update(MARKER_RE.findall(json.dumps(att.get("content"))))
+    if att.get("hookEvent") == SUBAGENT_START and RULES_BLOCK in json.dumps(att.get("content")):
+        run["rules_start"] = True
+
+
 def count_call(run, name, inp):
-    if name == "Bash" and isinstance(inp, dict):
+    if name == BASH and isinstance(inp, dict):
         run["writes"]["bash"] += is_bash_write(str(inp.get("command", "")))
         run["bypasses"] += inp.get("dangerouslyDisableSandbox") is True
     elif name in EDIT_TOOLS:
@@ -238,14 +252,14 @@ def role_of(agent_type, bundles):
 
 def opus_outside(run, agent, brief, roles):
     """True when an Opus run is not covered by the row of its agent or by a `role:` line of its brief."""
-    if "opus" not in run["model"].lower():
+    if OPUS not in run["model"].lower():
         return False
     if agent is not None:
-        if any(r.get("model") == "opus" and agent in r.get("agents", []) for r in roles.values()):
+        if any(r.get("model") == OPUS and agent in r.get("agents", []) for r in roles.values()):
             return False
         first = ROLE_LINE_RE.match((brief or "").lstrip())
         row = roles.get(first.group(1)) if first else None
-        if row and row.get("model") == "opus" and agent in row.get("played_by", []):
+        if row and row.get("model") == OPUS and agent in row.get("played_by", []):
             return False
     return True
 
@@ -295,7 +309,10 @@ def merge_rows(rows):
 def select_files(root, days, sessions, now=None):
     """-> (main sessions, subagent transcripts) in the window, or of the named sessions."""
     cutoff = (now or time.time()) - days * 86400
-    keep = lambda p, sid: (sid in sessions) if sessions else p.stat().st_mtime >= cutoff
+
+    def keep(p, sid):
+        return (sid in sessions) if sessions else p.stat().st_mtime >= cutoff
+
     mains = [p for p in Path(root).glob("*/*.jsonl") if keep(p, p.stem)]
     subs = [
         p for p in Path(root).glob("*/*/subagents/agent-*.jsonl") if keep(p, p.parent.parent.name)
@@ -345,9 +362,9 @@ def audit_agents(mains, subs, inv):
             rows[shown]["opus_outside"] += 1
             outside.append({"agent": shown, "id": path.stem.removeprefix("agent-")})
     if lead["warnings"]:
-        rows["lead"] = lead
+        rows[LEAD] = lead
     total = merge_rows(rows.values())
-    spawns = sum(r["runs"] for name, r in rows.items() if name != "lead")
+    spawns = sum(r["runs"] for name, r in rows.items() if name != LEAD)
     warnings = sum(total["warnings"][rule] for rule in COUNTED_RULES)
     line = f"warnings {warnings} of {spawns} spawns ({(100 * warnings / spawns if spawns else 0):.1f} %)"
     return {
@@ -400,7 +417,9 @@ def render_agents(rep, note):
         + [cells("total", rep["total"])]
     )
     widths = [max(len(row[i]) for row in table) for i in range(len(head))]
-    lines = ["  ".join(c.ljust(w) for c, w in zip(row, widths)).rstrip() for row in table]
+    lines = [
+        "  ".join(c.ljust(w) for c, w in zip(row, widths, strict=False)).rstrip() for row in table
+    ]
     if note:
         lines.append(f"opus outside role: n/a ({note})")
     lines += [f"opus outside role: {o['agent']} {o['id']}" for o in rep["opus_outside"]]
