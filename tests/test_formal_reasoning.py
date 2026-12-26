@@ -59,8 +59,7 @@ def test_missing_swipl_prints_hint_and_exits_nonzero():
 def test_present_swipl_is_reported_with_version():
     r = run("check_env.py", "--need", "prolog")
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "SWI-Prolog" in r.stdout
-    assert "present" in r.stdout
+    assert "SWI-Prolog" in r.stdout and "present" in r.stdout
 
 
 def test_run_on_prolog_without_swipl_exits_3():
@@ -163,8 +162,7 @@ def test_row_scale_facts_warn_but_run(tmp_path):
 def test_json_output_and_repeatability():
     first = rules(FIX / "clingo-conflict", "--json")
     data = json.loads(first.stdout)
-    assert data["engine"] == "clingo"
-    assert data["summary"] == {"passed": 2, "failed": 0}
+    assert data["engine"] == "clingo" and data["summary"] == {"passed": 2, "failed": 0}
     assert data["grounding"]["rules"] == 5
     second = json.loads(rules(FIX / "clingo-conflict", "--json").stdout)
     assert [t["actual"] for t in second["tests"]] == [t["actual"] for t in data["tests"]]
@@ -275,8 +273,7 @@ def test_conjunction_query_prints_the_conjunction():
 def test_competency_questions_pass_on_the_closure():
     r = rules(FIX / "prolog-closure")
     assert r.returncode == 0, r.stdout + r.stderr
-    assert "PASS CQ-1:" in r.stdout
-    assert "part_of(item3,t1)" in r.stdout
+    assert "PASS CQ-1:" in r.stdout and "part_of(item3,t1)" in r.stdout
     assert "A part of a part is a part of the whole." in r.stdout
 
 

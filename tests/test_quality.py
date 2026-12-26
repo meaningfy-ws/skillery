@@ -994,8 +994,7 @@ def test_lslint_names_both_banned_files_in_the_bad_tree():
     result = run_lslint(FIX / "ls-lint/bad")
     assert result.returncode != 0
     output = result.stdout + result.stderr
-    assert "pkg/utils.py" in output
-    assert "tests/helpers.py" in output
+    assert "pkg/utils.py" in output and "tests/helpers.py" in output
 
 
 # --- IT-03 checkmake on the rendered template (needs checkmake) --------------------------------

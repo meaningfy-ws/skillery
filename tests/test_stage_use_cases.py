@@ -424,13 +424,11 @@ def test_site_shows_each_use_case(project):
 
     assert done.returncode == 0, done.stdout + done.stderr
     built = use_case_pages(project)
-    assert built
-    assert set(built) == set(titles)
+    assert built and set(built) == set(titles)
     for name, page in built.items():
         assert texts(page, r"<h1[^>]*>(.*?)</h1>") == [titles[name]]
         links = texts(page, r'<a class="nav-link"[^>]*>(.*?)</a>')
-        assert set(titles.values()) <= set(links)
-        assert "Getting Started" in links
+        assert set(titles.values()) <= set(links) and "Getting Started" in links
 
     table = project / EXAMPLES / "use-cases.csv"
     table.write_text(table.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")

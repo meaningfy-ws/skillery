@@ -493,10 +493,8 @@ def test_windows_marker_folder_is_named_for_and_owned_by_the_user(private_tmp):
     gate = load_gate()
     path = gate.marker_path("s1", create=True)
     assert gate.user_id().startswith("S-1-")
-    assert path == private_tmp / f"stage-gate-{gate.user_id()}" / "s1"
-    assert path.parent.is_dir()
-    assert gate.write_marker("s1")
-    assert gate.has_marker("s1")
+    assert path == private_tmp / f"stage-gate-{gate.user_id()}" / "s1" and path.parent.is_dir()
+    assert gate.write_marker("s1") and gate.has_marker("s1")
 
 
 @windows
@@ -513,5 +511,4 @@ def test_windows_junction_marker_folder_is_not_followed(private_tmp):
     target.mkdir()
     stubs.link_folder(private_tmp / f"stage-gate-{gate.user_id()}", target)
     assert gate.marker_path("s1", create=True) is None
-    assert not gate.write_marker("s1")
-    assert list(target.iterdir()) == []
+    assert not gate.write_marker("s1") and list(target.iterdir()) == []

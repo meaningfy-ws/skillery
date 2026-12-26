@@ -497,8 +497,7 @@ def test_a_worktree_under_a_non_ascii_path_is_claimed(tmp_path, live_pids):
 def test_windows_pid_check_tells_a_live_a_dead_and_a_reused_pid(dead_pid, live_pids):
     started = wc.pid_started(live_pids[0])
     assert started is not None
-    assert wc.pid_alive(live_pids[0])
-    assert wc.pid_alive(live_pids[0], started)
+    assert wc.pid_alive(live_pids[0]) and wc.pid_alive(live_pids[0], started)
     assert not wc.pid_alive(dead_pid)
     assert not wc.pid_alive(live_pids[0], started + 1)  # the same pid, another process
 
@@ -524,8 +523,9 @@ def test_a_reused_pid_is_neither_the_holder_nor_live(wt, live_pids):
     (gdir / "claim").write_text(json.dumps(earlier))
     (wt / "dirty.txt").write_text("x")
     r = run(wt, "take", "plan", pid=live_pids[0])
-    assert r.returncode == 1
-    assert "stale claim of old" in r.stderr  # not "own": the pid is another process's now
+    assert (
+        r.returncode == 1 and "stale claim of old" in r.stderr
+    )  # not "own": the pid is another process's now
     (wt / "dirty.txt").unlink()
     r = run(wt, "take", "plan", pid=live_pids[0])
     assert r.returncode == 0, r.stderr

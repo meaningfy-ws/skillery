@@ -946,8 +946,7 @@ def test_the_windows_log_lock_holds_a_writer_back_and_no_reader(tmp_path):
         msvcrt.locking(fh.fileno(), msvcrt.LK_NBLCK, 1)
         writer.start()
         writer.join(0.5)
-        assert writer.is_alive()
-        assert log.read_text() == "first\n"
+        assert writer.is_alive() and log.read_text() == "first\n"
         os.lseek(fh.fileno(), pc._LOCK_AT, os.SEEK_SET)
         msvcrt.locking(fh.fileno(), msvcrt.LK_UNLCK, 1)
     writer.join(10)
