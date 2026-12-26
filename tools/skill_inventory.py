@@ -25,7 +25,7 @@ from __future__ import annotations
 import json
 import posixpath
 import re
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from pathlib import Path
 from typing import Literal, TypedDict
 
@@ -240,7 +240,7 @@ def _depends_on(body: str, all_names: set[str], self_name: str) -> list[str]:
     return [n for n in found if n in all_names and n != self_name]
 
 
-def _metadata(fm: dict[str, object]) -> dict[str, object]:
+def _metadata(fm: Mapping[str, object]) -> dict[str, object]:
     meta = fm.get("metadata")
     return meta if isinstance(meta, dict) else {}
 
