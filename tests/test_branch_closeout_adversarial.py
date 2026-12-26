@@ -13,6 +13,7 @@ from pathlib import Path
 import pytest
 
 import stubs
+from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
@@ -73,7 +74,7 @@ def repo(tmp_path) -> Path:
 
 def closeout(repo: Path, *args: str, cwd: Path | None = None, pid: int | None = None):
     env = {
-        **os.environ,
+        **environment(),
         **ENV,
         "HOME": str(repo),
         "WORKTREE_CLAIM_PID": str(pid) if pid else "none",

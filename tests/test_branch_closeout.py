@@ -15,6 +15,7 @@ from hypothesis import given, settings
 from hypothesis import strategies as st
 
 import stubs
+from tests.config_resolver import environment
 
 REPO = Path(__file__).resolve().parent.parent
 SCRIPTS = REPO / "skills/meaningfy-git-workflow/scripts"
@@ -265,7 +266,7 @@ def repo(tmp_path) -> Path:
 
 def closeout(repo: Path, *args: str, cwd: Path | None = None, pid: int | None = None):
     env = {
-        **os.environ,
+        **environment(),
         **ENV,
         "HOME": str(repo),
         "WORKTREE_CLAIM_PID": str(pid) if pid else "none",
@@ -333,7 +334,7 @@ def test_a_dirty_tree_deletes_nothing(repo):
 def test_close_out_over_a_live_claim_deletes_nothing_and_names_the_holder(repo):
     holder = subprocess.Popen([sys.executable, "-c", "import time; time.sleep(30)"])
     try:
-        env = {**os.environ, "WORKTREE_CLAIM_PID": str(holder.pid)}
+        env = {**environment(), "WORKTREE_CLAIM_PID": str(holder.pid)}
         subprocess.run(
             [
                 sys.executable,

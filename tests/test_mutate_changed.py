@@ -14,6 +14,8 @@ from pathlib import Path
 
 import pytest
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 SCAFFOLD = ROOT / "skills/project-setup/scripts/scaffold.sh"
 
@@ -165,11 +167,11 @@ def head(repo: Path) -> None:
 
 def run(repo: Path, base: str = "develop", to: str = "HEAD", first_on_path: Path | None = None):
     folders = [str(first_on_path)] if first_on_path else []
-    folders += [str(Path(sys.executable).parent), os.environ["PATH"]]
+    folders += [str(Path(sys.executable).parent), environment()["PATH"]]
     return subprocess.run(
         [sys.executable, "-m", "tests.mutate_changed", base, to],
         cwd=repo,
-        env={**os.environ, "PATH": os.pathsep.join(folders)},
+        env={**environment(), "PATH": os.pathsep.join(folders)},
         capture_output=True,
         text=True,
         timeout=300,
@@ -304,7 +306,7 @@ def test_without_fermut_is_a_failure(project, tmp_path):  # M-8
     result = subprocess.run(
         [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"],
         cwd=project,
-        env={**os.environ, "PATH": str(folder)},
+        env={**environment(), "PATH": str(folder)},
         capture_output=True,
         text=True,
         timeout=300,
@@ -452,11 +454,11 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
         result = run(project)
         assert result.returncode == 0, result.stderr
     else:
-        folders = os.pathsep.join([str(Path(sys.executable).parent), os.environ["PATH"]])
+        folders = os.pathsep.join([str(Path(sys.executable).parent), environment()["PATH"]])
         process = subprocess.Popen(
             [sys.executable, "-m", "tests.mutate_changed", "develop", "HEAD"],
             cwd=project,
-            env={**os.environ, "PATH": folders},
+            env={**environment(), "PATH": folders},
             start_new_session=True,
             stdout=subprocess.DEVNULL,
             stderr=subprocess.DEVNULL,
@@ -475,7 +477,7 @@ def test_a_run_leaves_the_tree_as_found(project, tmp_path, sig):  # M-5
 def clean_env() -> dict[str, str]:
     """The environment without this run's own make flags and virtual environment."""
     drop = {"MAKEFLAGS", "MFLAGS", "MAKELEVEL", "VIRTUAL_ENV"}
-    return {name: value for name, value in os.environ.items() if name not in drop}
+    return {name: value for name, value in environment().items() if name not in drop}
 
 
 def make(repo: Path, *args: str) -> subprocess.CompletedProcess:
@@ -556,7 +558,7 @@ def gated(repo: Path) -> list[str]:
 
 
 def critical_tier(repo: Path, tier: str, tiers: Path | None = None) -> Path:
-    env = {**os.environ, "ASSURANCE_TIERS": str(tiers)} if tiers else None
+    env = {**environment(), "ASSURANCE_TIERS": str(tiers)} if tiers else None
     for again in ("--skip-existing", "--force"):
         subprocess.run(
             [

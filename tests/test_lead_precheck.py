@@ -17,6 +17,7 @@ import pytest
 import yaml
 
 import stubs
+from tests.config_resolver import environment
 
 ROOT = Path(__file__).resolve().parent.parent
 SCRIPT = ROOT / "skills" / "epic-delivery" / "scripts" / "lead-precheck.py"
@@ -302,7 +303,7 @@ def test_a_handed_off_claim_stays_live_while_a_worker_runs_there(world, tmp_path
         [sys.executable, str(CLAIM), "--worktree", str(wt), "take", "stage"],
         check=True,
         capture_output=True,
-        env={**os.environ, "WORKTREE_CLAIM_PID": str(lead.pid)},
+        env={**environment(), "WORKTREE_CLAIM_PID": str(lead.pid)},
     )
     assert world.run("--peek")[:2] == (0, "a 1 1.1 ready")
     (tmp_path / "claude").symlink_to(Path(sys.executable).resolve())
@@ -778,7 +779,7 @@ def push(world, branch: str, files: dict[str, str], day: int) -> None:
             "x",
         ],
         check=True,
-        env={**os.environ, "GIT_COMMITTER_DATE": f"2030-01-{day:02}T00:00:00Z"},
+        env={**environment(), "GIT_COMMITTER_DATE": f"2030-01-{day:02}T00:00:00Z"},
     )
     git(world.repo, "push", "-q", "origin", branch)
     git(world.repo, "checkout", "-q", "develop")

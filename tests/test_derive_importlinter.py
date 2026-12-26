@@ -20,6 +20,8 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parent.parent
 TPL = ROOT / "skills/project-setup/assets/templates"
 SCRIPT = TPL / "quality/derive_importlinter.py"
@@ -405,7 +407,7 @@ def shop(tmp_path_factory) -> tuple[Path, dict[str, str]]:
     stub.chmod(0o755)
     env = {
         k: v
-        for k, v in os.environ.items()
+        for k, v in environment().items()
         if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}
     }
     return repo, {**env, "PATH": f"{stub.parent}{os.pathsep}{env['PATH']}"}

@@ -21,6 +21,8 @@ from pathlib import Path
 import pytest
 import yaml
 
+from tests.config_resolver import environment
+
 ROOT = Path(__file__).resolve().parents[1]
 SKILL = ROOT / "skills/project-setup"
 TPL = SKILL / "assets/templates"
@@ -279,7 +281,7 @@ def _run_shared(argv: list[str], **kwargs) -> subprocess.CompletedProcess:
     whose files name its target is not kept. A caller edits its own copy: the kept one is never handed out.
     """
     target = Path(argv[argv.index("--target") + 1])
-    env = kwargs.get("env") or os.environ
+    env = kwargs.get("env") or environment()
     if (
         _SHARED is None
         or argv[1] != str(SCAFFOLD)
@@ -773,7 +775,7 @@ def test_check_all_runs_separate_targets_in_parallel(tmp_path):
 def _stub_check_all(tmp_path: Path, checks: str, advisory: str) -> subprocess.CompletedProcess:
     _scaffold(tmp_path)
     (tmp_path / "stub.mk").write_text("ok:\n\t@true\nbad:\n\t@false\n", encoding="utf-8")
-    env = {**os.environ, "MAKEFILES": "stub.mk"}
+    env = {**environment(), "MAKEFILES": "stub.mk"}
     return subprocess.run(
         ["make", "check-all", "JOBS=1", f"CHECKS={checks}", f"ADVISORY={advisory}"],
         cwd=tmp_path,
@@ -858,8 +860,8 @@ def _lane_outputs(repo: Path, stub_dir: Path) -> dict[str, str]:
     stub.chmod(0o755)
     # Drop an outer make's flags (as under `make validate`): they add "Entering directory" lines.
     outer = {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}
-    base_env = {k: v for k, v in os.environ.items() if k not in outer}
-    base_env["PATH"] = f"{stub_dir}{os.pathsep}{os.environ['PATH']}"
+    base_env = {k: v for k, v in environment().items() if k not in outer}
+    base_env["PATH"] = f"{stub_dir}{os.pathsep}{environment()['PATH']}"
 
     def run(lane: str, **env: str) -> str:
         out = subprocess.run(
@@ -922,7 +924,7 @@ def _queued_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
     stubs.mkdir()
     (stubs / "uv").write_text(UV_STUB, encoding="utf-8")
     (stubs / "uv").chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k != "CI"}
+    env = {k: v for k, v in environment().items() if k != "CI"}
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
 
 
@@ -1135,7 +1137,9 @@ def test_make_test_runs_the_same_100_examples_twice(tmp_path):
         cwd=repo,
         capture_output=True,
         text=True,
-        env={k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}},
+        env={
+            k: v for k, v in environment().items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}
+        },
     )
     flags = re.findall(r"--hypothesis-profile=\S+", dry.stdout)
     assert flags == ["--hypothesis-profile=gate"], dry.stdout + dry.stderr
@@ -1692,7 +1696,7 @@ def _assure(target: Path, *extra: str, archetype: str = "product", env: dict | N
         text=True,
         stdin=subprocess.DEVNULL,
         timeout=120,
-        env={**os.environ, **(env or {})},
+        env={**environment(), **(env or {})},
     )
 
 
@@ -2423,8 +2427,8 @@ def test_page_read_back_is_wired(tmp_path):  # artefact-governance 3.3, D-6
         ROOT / "quality/architecture-records/records.yaml", repo / ".quality/architecture-records"
     )
     env = {
-        **os.environ,
-        "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}",
+        **environment(),
+        "PATH": f"{_uv_stub(tmp_path)}:{environment()['PATH']}",
         "DO_NOT_TRACK": "1",
         "OPENSPEC_TELEMETRY": "0",
     }
@@ -2622,7 +2626,7 @@ def _make_lint(tmp_path: Path, layer: str) -> subprocess.CompletedProcess:
     _scaffold(tmp_path)
     (tmp_path / "orders" / layer).mkdir(parents=True, exist_ok=True)
     (tmp_path / "orders" / layer / "branchy.py").write_text(SIX_BRANCHES, encoding="utf-8")
-    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}"}
+    env = {**environment(), "PATH": f"{_uv_stub(tmp_path)}:{environment()['PATH']}"}
     return subprocess.run(["make", "lint"], cwd=tmp_path, capture_output=True, text=True, env=env)
 
 
@@ -2646,7 +2650,7 @@ def test_complexity_six_passes_in_services(tmp_path):
 
 
 RUFF = shutil.which(
-    "ruff", path=f"{Path(sys.executable).parent}{os.pathsep}{os.environ.get('PATH', os.defpath)}"
+    "ruff", path=f"{Path(sys.executable).parent}{os.pathsep}{environment().get('PATH', os.defpath)}"
 )
 needs_ruff = pytest.mark.skipif(RUFF is None, reason="ruff not installed")
 
@@ -2668,7 +2672,7 @@ def test_lint_fails_on_an_unformatted_file(tmp_path):
     """own-code-gate D-6: the shipped `make lint` checks the format after Ruff."""
     repo = tmp_path / "repo"
     _scaffold(repo)
-    env = {**os.environ, "PATH": f"{_uv_stub(tmp_path)}:{os.environ['PATH']}"}
+    env = {**environment(), "PATH": f"{_uv_stub(tmp_path)}:{environment()['PATH']}"}
 
     def lint() -> subprocess.CompletedProcess:
         return subprocess.run(["make", "lint"], cwd=repo, capture_output=True, text=True, env=env)
@@ -2693,7 +2697,7 @@ def _check_features(tmp_path: Path, body: str, rc: int = 0) -> subprocess.Comple
     stub = tmp_path / "pytest_stub.sh"
     stub.write_text(f"#!/bin/sh\ncat <<'END'\n{body}\nEND\nexit {rc}\n", encoding="utf-8")
     stub.chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k not in ("MAKELEVEL", "MAKEFLAGS", "MFLAGS")}
+    env = {k: v for k, v in environment().items() if k not in ("MAKELEVEL", "MAKEFLAGS", "MFLAGS")}
     return subprocess.run(
         ["make", "check-features", f"PYTEST={stub}"],
         cwd=tmp_path,
@@ -2774,7 +2778,7 @@ def _product_with_printing_uv(tmp_path: Path, *extra: str) -> tuple[Path, dict[s
     _scaffold(repo, *extra)
     env = {
         k: v
-        for k, v in os.environ.items()
+        for k, v in environment().items()
         if k not in {"OVERWRITE", "MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}
     }
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
@@ -2976,7 +2980,11 @@ def test_build_docs_fails_on_a_warning(tmp_path):
     )
     (stubs / "npx").chmod(0o755)
     log = tmp_path / "npx.log"
-    env = {**os.environ, "PATH": f"{stubs}{os.pathsep}{os.environ['PATH']}", "NPX_LOG": str(log)}
+    env = {
+        **environment(),
+        "PATH": f"{stubs}{os.pathsep}{environment()['PATH']}",
+        "NPX_LOG": str(log),
+    }
 
     for exit_code, fails in (("0", False), ("1", True)):
         done = subprocess.run(
@@ -3023,7 +3031,7 @@ def _lane_repo(tmp_path: Path) -> tuple[Path, dict[str, str]]:
         encoding="utf-8",
     )
     (stubs / "uv").chmod(0o755)
-    env = {k: v for k, v in os.environ.items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
+    env = {k: v for k, v in environment().items() if k not in {"MAKEFLAGS", "MFLAGS", "MAKELEVEL"}}
     return repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}
 
 
@@ -3287,7 +3295,7 @@ def test_style_check_installed(tmp_path, extra):  # D-5
 @needs_make
 def test_doc_only_scaffold_runs_the_ci_style_step(tmp_path):  # development-styles 2.4, D-5
     assert _assure(tmp_path, "-a", "doc-only").returncode == 0
-    done = _make_in(tmp_path, dict(os.environ), "check-style")
+    done = _make_in(tmp_path, dict(environment()), "check-style")
     assert done.returncode == 0, done.stdout + done.stderr
 
 
@@ -3306,7 +3314,7 @@ def test_doc_only_check_all_runs_to_the_end(tmp_path):  # 934
         (stubs / name).chmod(0o755)
     env = {
         k: v
-        for k, v in os.environ.items()
+        for k, v in environment().items()
         if k not in {"MAKEFLAGS", "MAKEFILES", "MFLAGS", "MAKELEVEL"}
     }
     done = _make_in(repo, {**env, "PATH": f"{stubs}{os.pathsep}{env['PATH']}"}, "check-all")
@@ -3423,7 +3431,7 @@ def test_check_all_fails_on_a_style_finding_at_every_tier(
 ):  # development-styles 2.3, D-5
     assert _assure(tmp_path, "--assurance", tier).returncode == 0
     (tmp_path / "stub.mk").write_text("ok:\n\t@true\n", encoding="utf-8")
-    env = {**os.environ, "MAKEFILES": "stub.mk"}
+    env = {**environment(), "MAKEFILES": "stub.mk"}
     args = ("check-all", "JOBS=1", "CHECKS=ok", "ADVISORY=")
     clean = _make_in(tmp_path, env, *args)
     assert clean.returncode == 0, clean.stdout + clean.stderr
