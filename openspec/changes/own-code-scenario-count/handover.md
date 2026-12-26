@@ -11,7 +11,7 @@ Delivery decisions of the log: base, the two applications of the sorting rule, r
 none
 
 ## Next
-Accept: on `accept own-code-scenario-count` (or the standing acceptance), add evidence/acceptance.md to the close PR, merge it after the local gates, then the docs stage (evidence/docs-owed.md), the archive and the close-out.
+Archive: accepted under the standing acceptance (evidence/acceptance.md); no docs owed (evidence/docs-owed.md). Archive the change per spec-stewardship, merge the archive PR after the local gates, then the close-out.
 
 ## Prompt
 On feature/own-code-scenario-count: Start on opus. Act as the roadmap lead. Run the accept step of openspec/changes/own-code-scenario-count from handover.md.
