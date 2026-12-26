@@ -175,7 +175,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 7. Stage 7: the integrity guard, alone
 
-- [ ] 7.1 Test the guard's lines that will change · D-3 · DEC-3
+- [x] 7.1 Test the guard's lines that will change · D-3 · DEC-3
   Files: `tests/test_check_test_integrity_present.py`, `EV/compare-7.md`
   Steps: 1. `PIN` for `SC/check_test_integrity.py`. 2. Run the mutation command of D-3 with its
   test files that name it; write the counts. 3. Write a test for each surviving mutant in a line that
