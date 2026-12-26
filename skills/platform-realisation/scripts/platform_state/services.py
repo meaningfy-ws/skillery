@@ -11,11 +11,12 @@ Two files are shared (D-12 of the delivery):
 from __future__ import annotations
 
 import json
-import tomllib
 from collections.abc import Mapping
 from collections.abc import Set as AbstractSet
 from dataclasses import dataclass
 from urllib.parse import unquote
+
+import tomllib
 
 from .adapters.repository import Repository
 from .models import (
@@ -39,6 +40,10 @@ _WORKFLOWS = "n8n/workflows/"
 _OBJECTS = ("appsmith/", "nocodb/", _WORKFLOWS)
 # NocoDB gives the ids the others refer to; Appsmith's screens call both (D-4a).
 _LOAD_ORDER = ("nocodb", "n8n", "appsmith")
+_BEHIND = 3
+_SEPARATOR = "/"
+_TEST_KIND = "test"
+_SPACE = " "
 
 
 @dataclass(frozen=True)
@@ -58,6 +63,16 @@ class Drift:
     code: int
     paths: tuple[str, ...] = ()
     notes: tuple[str, ...] = ()
+
+
+@dataclass(frozen=True)
+class _Request:
+    """What one `load` is asked to apply: the committed files and the person's flags."""
+
+    committed: Mapping[str, bytes]
+    yes_live: str | None
+    destroy: AbstractSet[str]
+    activate: AbstractSet[str]
 
 
 def drift(repo: Repository, tools: Tools, target: Target) -> Drift:
@@ -87,7 +102,7 @@ def capture(
     notes = _version_notes(tools, target)
     export = _export(tools, target)
     # Before the first capture `HEAD` holds nothing a target could be behind, or a load could apply.
-    if _compare(repo, target, export)[0] == 3 and repo.committed_files():
+    if _compare(repo, target, export)[0] == _BEHIND and repo.committed_files():
         raise Refused(
             f"the target {target.name} is only behind HEAD; run load, there is nothing to capture"
         )
@@ -123,8 +138,9 @@ def load(
         raise Refused(f"{'; '.join(versions)}; load needs the declared version")
     export = _export(tools, target)
     committed = repo.committed_files()
-    _refuse_load(repo, tools, target, export, committed, yes_live, destroy, activate)
-    reports = _apply(repo, tools, target, committed, destroy, activate, head)
+    request = _Request(committed, yes_live, destroy, activate)
+    _refuse_load(repo, tools, target, export, request)
+    reports = _apply(repo, tools, target, request, head)
 
     applied = tuple(item for report in reports for item in report.applied)
     notes = [note for report in reports for note in report.notes]
@@ -171,13 +187,13 @@ def _refuse_load(
     tools: Tools,
     target: Target,
     export: Mapping[str, bytes],
-    committed: Mapping[str, bytes],
-    yes_live: str | None,
-    destroy: AbstractSet[str],
-    activate: AbstractSet[str],
+    request: _Request,
 ) -> None:
     """A setup the load cannot work with, then the refusals of D-7 in its order."""
-    unmanaged = sorted({path.split("/")[0] for path in committed if "/" in path} - set(tools))
+    committed = request.committed
+    unmanaged = sorted(
+        {path.split("/")[0] for path in committed if _SEPARATOR in path} - set(tools)
+    )
     if unmanaged:
         raise PlatformError(f"platform.toml names no {', '.join(unmanaged)} for {target.name}")
     seen = _seen(repo).get(target.name)
@@ -188,24 +204,24 @@ def _refuse_load(
     dirty = [path for path in repo.uncommitted((".",)) if path != _SEEN]
     if dirty:
         raise Refused(f"uncommitted changes in platform/: {', '.join(dirty)}; commit first")
-    if target.kind != "test" and yes_live != target.name:
+    if target.kind != _TEST_KIND and request.yes_live != target.name:
         raise Refused(
             f"{target.name} is live; after the person's yes, repeat with --yes-live {target.name}"
         )
     gone = set()
     for name, tool in tools.items():
         gone |= tool.destructive(target, _part(committed, name))
-    unnamed = sorted(gone - destroy)
+    unnamed = sorted(gone - request.destroy)
     if unnamed:
         flags = " ".join(
-            f"--destroy {item!r}" if " " in item else f"--destroy {item}" for item in unnamed
+            f"--destroy {item!r}" if _SPACE in item else f"--destroy {item}" for item in unnamed
         )
         raise Refused(f"the load removes structure; after the person confirms, name each: {flags}")
     absent = _absent_connections(export, committed)
     if absent:
         raise Refused(f"create these connections on {target.name} first: {', '.join(absent)}")
     # Here and not only in n8n's `apply`, which runs after NocoDB was written.
-    if unknown := sorted(activate - _workflows(committed)):
+    if unknown := sorted(request.activate - _workflows(committed)):
         raise Refused(f"--activate names no workflow of platform/: {', '.join(unknown)}")
 
 
@@ -213,16 +229,18 @@ def _apply(
     repo: Repository,
     tools: Tools,
     target: Target,
-    committed: Mapping[str, bytes],
-    destroy: AbstractSet[str],
-    activate: AbstractSet[str],
+    request: _Request,
     head: str,
 ) -> list[Report]:
     """Apply each platform's files; on a failure record the target as it now is and say what was done."""
     reports: list[Report] = []
     for name in sorted(tools, key=_LOAD_ORDER.index):
         try:
-            reports.append(tools[name].apply(target, _part(committed, name), destroy, activate))
+            reports.append(
+                tools[name].apply(
+                    target, _part(request.committed, name), request.destroy, request.activate
+                )
+            )
         except (Refused, PlatformError) as error:
             applied = tuple(item for report in reports for item in report.applied)
             applied += getattr(error, "applied", ())
@@ -335,10 +353,7 @@ def _compare(
     if not paths:
         return 0, ()
     seen = _seen(repo).get(target.name)
-    if seen is None:
-        behind = _is_empty(export)
-    else:
-        behind = seen["digest"] == Snapshot(export).digest
+    behind = _is_empty(export) if seen is None else seen["digest"] == Snapshot(export).digest
     return (3 if behind else 1), paths
 
 

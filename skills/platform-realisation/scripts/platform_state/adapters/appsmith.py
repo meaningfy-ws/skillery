@@ -15,6 +15,7 @@ import urllib.parse
 import urllib.request
 from collections.abc import Callable, Mapping
 from collections.abc import Set as AbstractSet
+from dataclasses import dataclass
 
 from ..models import (
     PlatformError,
@@ -33,6 +34,12 @@ from ..port import PlatformTool, ReferenceSource
 _FOLDER = "appsmith/"
 _TIMEOUT = 120
 _BOUNDARY = "platform-state-application"
+_FOUND = 302  # the redirect a sign-in answers with
+_SIGN_IN_ERROR = "error"  # in the query of the address a refused sign-in points to
+_XSRF_COOKIE = "XSRF-TOKEN"
+_SLASH = "/"
+_BACKSLASH = "\\"
+_NOCODB = "nocodb"
 
 _APPLICATION = (
     "name",
@@ -66,6 +73,16 @@ _ACTION = (
 )
 _COLLECTION = ("name", "pageId", "pluginId", "pluginType", "body", "variables")
 _SOURCE_REFERENCE = ("id", "name", "pluginId")
+
+
+@dataclass(frozen=True)
+class _Import:
+    """One application to import: its name, its document and where it goes."""
+
+    name: str
+    document: object
+    existing: Mapping | None
+    new_workspace: str | None
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -112,7 +129,7 @@ class _Session:
         location = self._send(
             "POST", "/api/v1/login", form, "application/x-www-form-urlencoded", redirect=True
         )
-        if not location or "error" in urllib.parse.urlsplit(location).query:
+        if not location or _SIGN_IN_ERROR in urllib.parse.urlsplit(location).query:
             raise PlatformError(f"Appsmith refused the sign-in: check {user_env} and {key_env}")
 
     def _send(
@@ -127,7 +144,7 @@ class _Session:
         """The answer's bytes; with `redirect`, the address the expected 302 points to."""
         headers = {"X-Requested-By": "Appsmith", "Origin": self.url}
         for cookie in self._jar:
-            if cookie.name == "XSRF-TOKEN":
+            if cookie.name == _XSRF_COOKIE:
                 headers["X-XSRF-TOKEN"] = cookie.value
         if content_type:
             headers["Content-Type"] = content_type
@@ -136,7 +153,7 @@ class _Session:
             with self._opener.open(request, timeout=_TIMEOUT) as answer:
                 raw = answer.read()
         except urllib.error.HTTPError as error:
-            if redirect and error.code == 302:
+            if redirect and error.code == _FOUND:
                 return error.headers.get("Location")
             # The answer's text is left out: it may repeat what was sent.
             raise PlatformError(f"Appsmith {method} {path}: HTTP {error.code}") from None
@@ -327,7 +344,7 @@ class AppsmithTool(PlatformTool):
         files: dict[str, bytes] = {}
         connections: set[tuple[str, str]] = set()  # (name, type)
         for name, application in applications.items():
-            if "/" in name or "\\" in name:
+            if _SLASH in name or _BACKSLASH in name:
                 raise PlatformError(
                     f"the application name {name!r} cannot be a file name: rename it in Appsmith"
                 )
@@ -374,7 +391,8 @@ class AppsmithTool(PlatformTool):
         applied: list[str] = []
         try:
             for name, document in filled.items():
-                self._import(session, name, document, current.get(name), new_workspace, applied)
+                wanted_one = _Import(name, document, current.get(name), new_workspace)
+                self._import(session, wanted_one, applied)
             for name in sorted(current.keys() - wanted.keys()):
                 session.data("DELETE", f"/api/v1/applications/{current[name]['id']}")
                 applied.append(f"removed application/{name}")
@@ -388,20 +406,19 @@ class AppsmithTool(PlatformTool):
         return _Session(target, self._environ, self._opener_factory)
 
     def _values(self, target: Target) -> dict[str, str]:
-        values = dict(self._references.references(target)) if "nocodb" in target.platforms else {}
+        values = dict(self._references.references(target)) if _NOCODB in target.platforms else {}
         if n8n := target.platforms.get("n8n"):
             values["n8n.url"] = (n8n.internal_url or n8n.url).rstrip("/")
         return values
 
     @staticmethod
-    def _import(
-        session: _Session,
-        name: str,
-        document: object,
-        existing: Mapping | None,
-        new_workspace: str | None,
-        applied: list[str],
-    ) -> None:
+    def _import(session: _Session, wanted: _Import, applied: list[str]) -> None:
+        name, document, existing, new_workspace = (
+            wanted.name,
+            wanted.document,
+            wanted.existing,
+            wanted.new_workspace,
+        )
         workspace = existing["workspaceId"] if existing else new_workspace
         # Without the id, an application of the same name is imported beside the old one.
         query = f"?applicationId={existing['id']}" if existing else ""

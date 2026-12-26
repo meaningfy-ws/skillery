@@ -42,6 +42,19 @@ _VIEW_TYPES = {3: "grids", 1: "forms"}
 _PLAIN = ("column_name", "uidt", "pv", "rqd", "unique", "cdf", "description")
 _FLAGS = ("pv", "rqd", "unique")
 _FILTER = ("comparison_op", "comparison_sub_op", "logical_op", "value")
+# Keys of a column or of a view's entry in the schema file.
+_LINK_KEY = "link"
+_OPTIONS_KEY = "options"
+_COLUMN_KEY = "column"
+_WIDTH_KEY = "width"
+# Link types.
+_MANY_TO_MANY = "mm"
+_BELONGS_TO = "bt"
+# Kinds of a removal's logical name, and what parts its path.
+_BASE_KIND = "base"
+_VIEW_KIND = "view"
+_PATH_SEPARATOR = "/"
+_PLACEHOLDER_END = "}"
 
 
 class _NoRedirect(urllib.request.HTTPRedirectHandler):
@@ -153,7 +166,7 @@ def _partner(column: Mapping, related: Sequence[Mapping]) -> Mapping:
         theirs = other.get("colOptions") or {}
         if other["id"] == column["id"] or not _carried(other) or other["uidt"] not in _LINKS:
             continue
-        if mine["type"] == "mm":
+        if mine["type"] == _MANY_TO_MANY:
             if (
                 theirs.get("fk_mm_model_id") == mine["fk_mm_model_id"]
                 and theirs.get("fk_mm_child_column_id") == mine["fk_mm_parent_column_id"]
@@ -351,7 +364,7 @@ def _by_title(columns: Sequence[dict], title: str) -> dict | None:
 
 def _retyped(old: Mapping, new: Mapping) -> bool:
     return old["uidt"] != new["uidt"] or (
-        "link" in old
+        _LINK_KEY in old
         and (old["link"]["type"], old["link"]["to"]) != (new["link"]["type"], new["link"]["to"])
     )
 
@@ -374,7 +387,7 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
         for name in tables.keys() & files.keys():
             for column in tables[name]["columns"]:
                 new = _by_title(files[name]["columns"], column["title"])
-                if new is None and "link" in column:
+                if new is None and _LINK_KEY in column:
                     unproven.append(f"the link {base}/{name}/{column['title']}")
                 elif new is None:
                     found.append(("field", base, name, column["title"]))
@@ -384,6 +397,14 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
                 new = files[name]["views"].get(title)
                 if new is None or new["type"] != view["doc"]["type"]:
                     found.append(("view", base, name, title))
+    _refuse_removals(retyped, unproven, found)
+    return {"/".join(item) for item in found}
+
+
+def _refuse_removals(
+    retyped: Sequence[str], unproven: Sequence[str], found: Sequence[tuple]
+) -> None:
+    """Refuse a removal whose effect on the data is not proven, or whose path cannot be told apart."""
     if retyped:
         raise Refused(
             f"the tool cannot change the type of the column {', '.join(sorted(retyped))}, it could lose the "
@@ -396,13 +417,14 @@ def _removals(state: Mapping, wanted: Mapping) -> set[str]:
         )
     # The text is split on "/" again to remove: with one in a name it would reach another object.
     if unclear := sorted(
-        f"the {item[0]} {item[-1]!r}" for item in found if any("/" in part for part in item[1:])
+        f"the {item[0]} {item[-1]!r}"
+        for item in found
+        if any(_PATH_SEPARATOR in part for part in item[1:])
     ):
         raise Refused(
             f"the tool cannot remove or replace {', '.join(unclear)}, a name on its path holds '/': "
             "change it on screen, then capture"
         )
-    return {"/".join(item) for item in found}
 
 
 def _refuse_unproven(state: Mapping, wanted: Mapping) -> None:
@@ -415,7 +437,7 @@ def _refuse_unproven(state: Mapping, wanted: Mapping) -> None:
                 unproven.append(f"the table name of {base}/{name}")
             for old in old_table["columns"]:
                 new = _by_title(new_table["columns"], old["title"])
-                if new is None or "link" in old:
+                if new is None or _LINK_KEY in old:
                     continue
                 if any(old.get(key) != new.get(key) for key in _PLAIN):
                     unproven.append(f"a setting of the column {base}/{name}/{old['title']}")
@@ -439,7 +461,7 @@ def _column_body(column: Mapping) -> dict:
     body.update(
         {key: column[key] for key in ("pv", "rqd", "unique", "cdf", "description") if key in column}
     )
-    if "options" in column:
+    if _OPTIONS_KEY in column:
         body["colOptions"] = {"options": [dict(option) for option in column["options"]]}
     return body
 
@@ -456,11 +478,11 @@ class _Load:
     def remove(self, removals: AbstractSet[str]) -> None:
         for item in sorted(removals, reverse=True):  # a view goes before the columns it shows
             kind, base, *rest = item.split("/")
-            if kind == "base":
+            if kind == _BASE_KIND:
                 self.client.meta("DELETE", f"bases/{self.state[base]['id']}")
             else:
                 table = self.state[base]["tables"][rest[0]]
-                if kind == "view":
+                if kind == _VIEW_KIND:
                     self.client.meta("DELETE", f"views/{table['views'][rest[1]]['id']}")
                 else:
                     self.client.meta("DELETE", f"columns/{table['ids'][rest[1]]}")
@@ -508,7 +530,7 @@ class _Load:
                 queues[name] = [c for c in columns if _by_title(old["columns"], c["title"]) is None]
                 continue
             first_link = next(
-                (i for i, column in enumerate(columns) if "link" in column), len(columns)
+                (i for i, column in enumerate(columns) if _LINK_KEY in column), len(columns)
             )
             body = {
                 "title": name,
@@ -524,7 +546,7 @@ class _Load:
             for name, queue in queues.items():
                 while queue:
                     column = queue[0]
-                    if "link" not in column:
+                    if _LINK_KEY not in column:
                         self.client.meta(
                             "POST", f"tables/{ids[name]}/columns", _column_body(column)
                         )
@@ -550,9 +572,9 @@ class _Load:
         """One call makes both columns; the platform names the back one, which is then renamed."""
         link = column["link"]
         table, title, to, other = name, column["title"], link["to"], link["other"]
-        if link["type"] == "bt":  # made from the has-many side
+        if link["type"] == _BELONGS_TO:  # made from the has-many side
             table, title, to, other = to, other, table, title
-        kind = "mm" if link["type"] == "mm" else "hm"
+        kind = "mm" if link["type"] == _MANY_TO_MANY else "hm"
         present = {c["id"] for c in self._columns(ids[to])}
         self.client.meta(
             "POST",
@@ -624,7 +646,7 @@ class _Load:
                 continue
             bodies = [
                 {
-                    **{k: v for k, v in item.items() if k != "column"},
+                    **{k: v for k, v in item.items() if k != _COLUMN_KEY},
                     "fk_column_id": column_id(item["column"]),
                 }
                 for item in wanted[part]
@@ -641,7 +663,7 @@ class _Load:
             }
             for order, item in enumerate(wanted["columns"], 1):
                 body = {"show": item["show"], "order": order}
-                if "width" in item:
+                if _WIDTH_KEY in item:
                     body["width"] = item["width"]
                 self.client.meta(
                     "PATCH", f"views/{ident}/columns/{placed[column_id(item['column'])]}", body
@@ -678,7 +700,7 @@ class NocodbTool(PlatformTool, ReferenceSource, RowStore):
 
         def add(reference: str, names: Sequence[str], ident: str) -> None:
             for name in names:
-                if "/" in name or "}" in name:
+                if _PATH_SEPARATOR in name or _PLACEHOLDER_END in name:
                     raise PlatformError(f"the name {name!r} holds '/' or '}}': rename it in NocoDB")
             found[f"{reference}:{'/'.join(names)}"] = ident
 

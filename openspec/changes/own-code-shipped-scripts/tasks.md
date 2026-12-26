@@ -101,7 +101,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 4. Stage 4: `platform_state`
 
-- [ ] 4.1 Write the contract suite of `PlatformTool` · D-6 · DEC-2 · INV-4
+- [x] 4.1 Write the contract suite of `PlatformTool` · D-6 · DEC-2 · INV-4
   Files: `tests/platform_contracts.py`, `tests/test_platform_contracts.py`
   Steps: 1. Write `PlatformToolContract` from the docstrings of
   `platform-realisation/scripts/platform_state/port.py`. 2. Write the four test classes of D-6's
@@ -109,7 +109,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `tests/platform_fake.py` and the fake servers of the three `tests/test_platform_adapter_*.py`.
   Keep: no file under `skills/` and no existing test changes; no live system is called. Done
   when: the four classes pass and the wrong-kind test fails as expected.
-- [ ] 4.2 Write the suites of `ReferenceSource`, `RowStore` and `Scanner` · D-6 · DEC-2 · INV-4
+- [x] 4.2 Write the suites of `ReferenceSource`, `RowStore` and `Scanner` · D-6 · DEC-2 · INV-4
   Files: `tests/platform_contracts.py`, `tests/test_platform_contracts.py`
   Steps: 1. Add the three contract classes. 2. Add the eight test classes of D-6's last three rows
   and the three wrong-kind tests.
@@ -117,21 +117,21 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   they are.
   Keep: `_Tool` inherits nothing; the `Gitleaks` class skips where the tool is absent. Done when:
   the eight classes pass or skip as D-6 says, and the three wrong-kind tests fail as expected.
-- [ ] 4.3 Clean the Appsmith and n8n adapters · D-2 · D-3 · D-5 · DEC-1
+- [x] 4.3 Clean the Appsmith and n8n adapters · D-2 · D-3 · D-5 · DEC-1
   Files: `platform-realisation/scripts/platform_state/adapters/appsmith.py`, `…/adapters/n8n.py`
   Steps: the cleaning task. Reuses: their adapter tests, the suites of 4.1.
   Keep: INV-1 to INV-4; `TID251` stays. Done when: as every cleaning task.
-- [ ] 4.4 Clean the NocoDB adapter · D-2 · D-3 · D-5 · DEC-1
+- [x] 4.4 Clean the NocoDB adapter · D-2 · D-3 · D-5 · DEC-1
   Files: `platform-realisation/scripts/platform_state/adapters/nocodb.py`
   Steps: the cleaning task. Reuses: `tests/test_platform_adapter_nocodb.py`, the suites.
   Keep: INV-1 to INV-4; `load --destroy` still refuses to remove a table; `TID251` stays. Done
   when: as every cleaning task.
-- [ ] 4.5 Clean the command, the demo and the models · D-2 · D-3 · D-5 · DEC-1 · small 30
+- [x] 4.5 Clean the command, the demo and the models · D-2 · D-3 · D-5 · DEC-1 · small 30
   Files: `platform-realisation/scripts/platform_state/cli.py`, `…/demo.py`, `…/models.py`
   Steps: the cleaning task. Reuses: `tests/test_platform_state_cli.py`, `…_demo.py`, `…_models.py`.
   Keep: INV-1 to INV-3; `cli.py` prints exception names: `N818` stays for a class it can print;
   `BLE001` stays. Done when: as every cleaning task.
-- [ ] 4.6 Clean the secret gate and the services · D-2 · D-3 · D-5 · DEC-1
+- [x] 4.6 Clean the secret gate and the services · D-2 · D-3 · D-5 · DEC-1
   Files: `platform-realisation/scripts/platform_state/secrets.py`, `…/services.py`
   Steps: the cleaning task. Reuses: `tests/test_platform_state_secrets.py`, `…_load.py`, `…_capture.py`.
   Keep: INV-1 to INV-4; the gate refuses what it refused; `TID251` stays. Done when: as every

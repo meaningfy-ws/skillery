@@ -11,10 +11,11 @@ import re
 import shutil
 import subprocess
 import tempfile
-import tomllib
 from collections.abc import Iterator, Mapping
 from pathlib import Path
 from typing import Protocol
+
+import tomllib
 
 from .models import PlatformError, Refused, normalise
 
@@ -31,6 +32,12 @@ _BESIDE = re.compile(r"(?:\b(?:bearer|basic|token)\b|[\s:])*", re.IGNORECASE)
 _WORKFLOWS = "n8n/workflows/"
 _CARRIED_DATA = ("pinData", "staticData")
 _LEAKS = 3
+_ROOT_SCHEMA = "__root_schema__"
+_CHILDREN = "children"
+_DSL = "dsl"
+_COLUMN_NAME_MAP = "columnNameMap"
+_VALUE = "value"
+_OPEN = "{{"
 
 
 class Scanner(Protocol):
@@ -190,9 +197,9 @@ def _keyed_by_name(keys: tuple[str, ...], path: str) -> bool:
     if path.startswith("nocodb/"):
         return keys[-1:] in (("bases",), ("tables",), ("views",))
     # In a widget: a form's fields; a table's columns (`column…Map` in the older one); a list's widgets.
-    if "__root_schema__" in keys and keys[-1] == "children":
+    if _ROOT_SCHEMA in keys and keys[-1] == _CHILDREN:
         return True
-    return "dsl" in keys and keys[-1] in (
+    return _DSL in keys and keys[-1] in (
         "primaryColumns",
         "columnNameMap",
         "columnTypeMap",
@@ -213,11 +220,11 @@ def _named_literals(
         named = _keyed_by_name(keys, path)
         for key, item in data.items():
             # Only `columnNameMap` holds text by name; the other maps hold objects, so nothing else is a name's.
-            by_name = named and (isinstance(item, dict) or keys[-1] == "columnNameMap")
+            by_name = named and (isinstance(item, dict) or keys[-1] == _COLUMN_NAME_MAP)
             under = (
                 secret
                 or (not by_name and bool(_SECRET_NAME.search(key)))
-                or (pair and key == "value")
+                or (pair and key == _VALUE)
             )
             # A node's `credentials` are keyed by type (`…Token`) and hold a reference, not the secret.
             if (
@@ -237,10 +244,10 @@ def _named_literals(
 
 def _is_expression(value: str, n8n: bool) -> bool:
     if n8n and value.startswith("="):
-        if "{{" not in value:
+        if _OPEN not in value:
             return True
         value = value[1:]
-    if "{{" in value:
+    if _OPEN in value:
         rest, found = _EXPRESSION.subn(" ", value)
         return bool(found) and bool(_BESIDE.fullmatch(rest))
     return bool(_PLACEHOLDER.fullmatch(value))
