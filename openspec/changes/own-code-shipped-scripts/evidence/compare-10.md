@@ -40,7 +40,7 @@ What stays:
 | File | Code | Reason (D-5) |
 |---|---|---|
 | `meaningfy-git-workflow/scripts/worktree_claim.py` | `PLR0913` | `decide` takes nine arguments and the tests call it, in `tests/test_worktree_claim.py` and `tests/test_branch_tools_adversarial.py`: its signature is kept |
-| `meaningfy-git-workflow/scripts/worktree_claim.py` | `TID251` | the two environment reads: a single-file script has no module to read the environment through |
+| `meaningfy-git-workflow/scripts/worktree_claim.py` | `TID251` | the three environment reads on two lines: a single-file script has no module to read the environment through |
 
 What changed, by code:
 
@@ -50,8 +50,10 @@ What changed, by code:
   import block and right above `WINDOWS`; the conditional imports keep their order and condition.
   The parser's own names of its subcommands are untouched.
 - `UP035`, `UP045`: `Callable` from `collections.abc`, `Optional[X]` as `X | None` on 23 places,
-  among them five annotations of `decide`, whose parameters, defaults and body are the same. The
-  script states no lowest Python, so 3.10 holds (A-4); no file under `skills/` or `tests/` takes
+  among them four annotations of `decide`, whose parameters, defaults and body are the same. The
+  script states no lowest Python, so 3.10 holds (A-4), by reading: the gates run on Python 3.14,
+  which does not evaluate annotations when a function is defined; the reviewer loaded the head's
+  script under Python 3.11.15, which evaluates them as 3.10 does, and `Claim` builds; no file under `skills/` or `tests/` takes
   `Optional` or `Callable` through this module.
 - `B904`: the lock error in `locked` is raised `from error`. `locked` is called only by `take` and
   `release`; `main` catches `ClaimError` and prints its text, and `census.py`, `closeout.py` and
@@ -91,7 +93,7 @@ By the builder of 10.1 on the unedited script (b240f709), with `patch = subproce
 settings file (D-27). The line numbers are the base's.
 
 The lines that 10.2 changes are the lines of Ruff's 35 findings with the file's key lifted (D-43):
-30 (`UP035`); 32, 123, 137, 143, 552, 554 (`PLR2004`); 23 annotation places on 19 lines
+30 (`UP035`); 32, 123, 137, 143, 552, 554 (`PLR2004`); 23 annotation places on 21 lines
 (`UP045`); 437 (`B904`); 300 (`PLR0913`, on `decide`); 206 and 231 (`TID251`, which stay and do
 not change). `decide` is called by `tests/test_worktree_claim.py:444` and
 `tests/test_branch_tools_adversarial.py:539`, beside `take` in the script itself: by D-5
@@ -152,7 +154,7 @@ survivors is in a line that changes, and run 4 reads `killed` for each:
 | 123, `"Z"` as `""` and as `"XXZXX"` | `test_a_running_pid_is_alive_unless_its_state_is_exactly_z` (case `Z`) |
 | 137, `not` inserted; `==` as `!=`; `or` as `and`; `"claude"` as `""` and as `"XXclaudeXX"` | `test_a_process_is_claude_by_its_name_or_by_its_commands_file_name` (case `claude`, `/usr/bin/node`) |
 | 143, `==` as `!=`; `"claude"` as `""` and as `"XXclaudeXX"` | the same test (case `node`, `/home/u/.local/bin/claude`) |
-| 310, the default of `caller_started` as `""` | `test_the_decision_takes_no_start_and_no_session_unless_given` |
+| 310, the default of `caller_session` as `""` | `test_the_decision_takes_no_start_and_no_session_unless_given` |
 | 437, the message as `None`, as `""` and as `"XX…XX"` | `test_a_held_lock_is_refused_at_the_deadline_with_one_line` |
 
 The one survivor of run 4, line 137 `""` as `"fermut"`, is equivalent: `(name or "fermut") ==
