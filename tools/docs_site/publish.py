@@ -19,32 +19,34 @@ from pathlib import Path
 
 _VERSION = re.compile(r"\d+\.\d+\.\d+", re.ASCII)
 _BRANCH = "gh-pages"
+_LATEST = "latest"
+_SOURCE_REF = "source-ref"
 
 
-def _key(version):
+def _key(version: str) -> tuple[int, ...]:
     if not _VERSION.fullmatch(version):
         raise ValueError(f"not a release version (X.Y.Z): {version!r}")
     return tuple(int(part) for part in version.split("."))
 
 
-def is_newest(version, tags):
+def is_newest(version: str, tags: list[str]) -> bool:
     mine = _key(version)
     released = [tag[1:] for tag in tags if tag.startswith("v") and _VERSION.fullmatch(tag[1:])]
     return all(mine >= _key(other) for other in released)
 
 
-def source_ref(tag, subject):
+def source_ref(tag: str, subject: str) -> str:
     """A release commit on `releases` names the main commit it was made from; else the tag itself."""
     named = re.search(r"\(main ([0-9a-f]{7,40})\)$", subject)
     return named[1] if named else tag
 
 
-def _replace(folder, site):
+def _replace(folder: Path, site: Path) -> None:
     shutil.rmtree(folder, ignore_errors=True)
     shutil.copytree(site, folder)
 
 
-def place(version, site, pages, newest):
+def place(version: str, site: Path, pages: Path, newest: bool) -> None:
     """Copy the built `site` into the `pages` folder as `version` and record it."""
     index = pages / "versions.json"
     versions = {entry["version"]: entry for entry in json.loads(index.read_text())}
@@ -52,24 +54,24 @@ def place(version, site, pages, newest):
     _replace(pages / version, site)
     if newest:
         for other in versions.values():
-            other["aliases"] = [alias for alias in other["aliases"] if alias != "latest"]
-        entry["aliases"].append("latest")
-        _replace(pages / "latest", site)
+            other["aliases"] = [alias for alias in other["aliases"] if alias != _LATEST]
+        entry["aliases"].append(_LATEST)
+        _replace(pages / _LATEST, site)
     ordered = sorted(versions.values(), key=lambda item: _key(item["version"]), reverse=True)
     index.write_text(json.dumps(ordered, indent=2) + "\n")
 
 
-def _git(*args, cwd=None):
+def _git(*args: str, cwd: Path | None = None) -> str:
     return subprocess.run(
         ["git", *args], cwd=cwd, check=True, capture_output=True, text=True
     ).stdout
 
 
-def _has(ref):
+def _has(ref: str) -> bool:
     return subprocess.run(["git", "cat-file", "-e", ref], capture_output=True).returncode == 0
 
 
-def deploy(version, site, push):
+def deploy(version: str, site: Path, push: bool) -> None:
     """Commit the version on the local `gh-pages` branch, through a temporary worktree."""
     newest = is_newest(version, _git("tag", "--list", "v*").split())
     start = [_BRANCH] if _has(f"refs/heads/{_BRANCH}") else ["-b", _BRANCH, f"origin/{_BRANCH}"]
@@ -87,7 +89,7 @@ def deploy(version, site, push):
             _git("worktree", "remove", "--force", str(pages))
 
 
-def main():
+def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     actions = parser.add_subparsers(dest="action", required=True)
     actions.add_parser("source-ref").add_argument("version")
@@ -97,7 +99,7 @@ def main():
     deploying.add_argument("--push", action="store_true", help="push gh-pages to origin")
     args = parser.parse_args()
     _key(args.version)
-    if args.action == "source-ref":
+    if args.action == _SOURCE_REF:
         tag = f"v{args.version}"
         ref = source_ref(tag, _git("log", "-1", "--format=%s", f"refs/tags/{tag}").strip())
         if not _has(f"{ref}:docs/antora.yml"):
