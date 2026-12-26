@@ -14,4 +14,4 @@ none
 Stage 2, task 2.1 (`session-retrospective`). Read first: tasks.md preamble and §2, design.md D-2, D-3 (with D-11), D-4, D-5, evidence/compare-1.md.
 
 ## Prompt
-On feature/own-code-shipped-scripts: Start on sonnet (guardrails §5). Act as the team lead. Deliver stage 2 of openspec/changes/own-code-shipped-scripts from handover.md.
+On feature/own-code-shipped-scripts: Start on the Fable model, claude-fable-5-2 (the owner's rule for the own-code EPICs). Act as the team lead. Deliver stage 2 of openspec/changes/own-code-shipped-scripts from handover.md.
