@@ -16,9 +16,11 @@ import os
 import re
 import subprocess
 import sys
+from collections.abc import Iterable, Iterator
 from dataclasses import dataclass
 from functools import partial
 from pathlib import Path
+from typing import TypedDict
 from urllib.parse import unquote
 
 import yaml
@@ -74,7 +76,7 @@ _ADOC_SUFFIX, _TEMPLATE_SUFFIX = ".adoc", ".template"
 # `define-meaningfy-lifecycle` change: its premise ("content must never be edited") became
 # false the moment that change rewrote `build-lifecycle.md` in place. Left empty (not deleted)
 # so the mechanism stays available for a future freeze without speculative re-engineering.
-FROZEN_GLOBS = ()
+FROZEN_GLOBS: tuple[str, ...] = ()
 
 _FRONTMATTER = re.compile(r"^---\n(.*?)\n---", re.DOTALL)
 # A link target may hold one level of balanced parentheses (filenames like
@@ -110,7 +112,7 @@ def _read(repo: Path, rel: str) -> str:
     return (repo / rel).read_text(encoding="utf-8")
 
 
-def _bundle_list(repo: Path) -> list[dict] | None:
+def _bundle_list(repo: Path) -> list[bundle_gen.Bundle] | None:
     """bundles.yaml via its one validator; None when it is invalid. The membership checks then
     skip, and `bundle_gates` reports the validation error once."""
     try:
@@ -152,7 +154,7 @@ def _skill_md(repo: Path, name: str) -> str:
     return _skill_paths(repo)[name].read_text(encoding="utf-8")
 
 
-def _frontmatter(text: str) -> dict | None:
+def _frontmatter(text: str) -> dict[str, object] | None:
     """Parse the YAML frontmatter tolerantly — the platform's loader is lenient
     (e.g. unquoted colons in descriptions), so the validator must not be stricter."""
     m = _FRONTMATTER.match(text)
@@ -165,7 +167,7 @@ def _frontmatter(text: str) -> dict | None:
             return data
     except yaml.YAMLError:
         pass
-    out: dict = {}
+    out: dict[str, object] = {}
     for line in block.splitlines():
         mm = re.match(r"^([A-Za-z][\w-]*):\s?(.*)$", line)
         if mm:
@@ -181,7 +183,7 @@ _ARCHIVE_PREFIX = "openspec/changes/archive/"
 _PAGES_DIR = "docs/modules/ROOT/pages"
 
 
-def _iter_text_files(repo: Path):
+def _iter_text_files(repo: Path) -> Iterator[Path]:
     for path in repo.rglob("*"):
         if path.suffix not in (".md", ".adoc", ".template"):
             continue
@@ -236,7 +238,7 @@ def wip_isolation(repo: Path) -> list[str]:
         skills = (fm or {}).get("skills") or []
         out += [
             f"agents/{a} is released but loads WIP skill '{s}' (in no bundle); release '{s}' or drop it"
-            for s in skills
+            for s in (skills if isinstance(skills, Iterable) else [])
             if isinstance(s, str) and s in wip
         ]
     return out
@@ -397,7 +399,7 @@ def _use_case_folders(repo: Path) -> list[Path]:
     return sorted(d for d in root.iterdir() if d.is_dir()) if root.exists() else []
 
 
-def _use_case_facts(folder: Path) -> dict | None:
+def _use_case_facts(folder: Path) -> dict[str, object] | None:
     """catalogue.yaml as a mapping; None where it is absent or not one."""
     path = folder / "catalogue.yaml"
     try:
@@ -455,7 +457,7 @@ def _use_case_title_errors(repo: Path, folder: Path, text: str, seen: dict[str, 
     return out
 
 
-def _use_case_fact_errors(rel: str, fm: dict, areas: dict) -> list[str]:
+def _use_case_fact_errors(rel: str, fm: dict[str, object], areas: dict[str, object]) -> list[str]:
     """catalogue.yaml's keys: none of spec.md's, each of its own, a known area and status."""
     out = [
         f"{rel}: '{k}' belongs in spec.md only"
@@ -474,7 +476,9 @@ def _use_case_fact_errors(rel: str, fm: dict, areas: dict) -> list[str]:
     return out
 
 
-def _served_by_errors(rel: str, fm: dict, agents: set[str], skills: set[str]) -> list[str]:
+def _served_by_errors(
+    rel: str, fm: dict[str, object], agents: set[str], skills: set[str]
+) -> list[str]:
     out: list[str] = []
     served = fm.get(_SERVED_BY) or {}
     if not isinstance(served, dict):
@@ -629,7 +633,9 @@ def dependencies_register(repo: Path) -> list[str]:
 _COMMIT = re.compile(r"[0-9a-f]{40}(?![0-9a-f])")
 
 
-def _dep_bundle(d: dict, who: str, bundle_names: set[str] | None, cli_pin: str | None) -> list[str]:
+def _dep_bundle(
+    d: dict[str, object], who: str, bundle_names: set[str] | None, cli_pin: str | None
+) -> list[str]:
     """The optional `bundle:` key (orchestrate-external-skills D-8, D-17, D-18): a bundle of
     bundles.yaml (skipped when that file is invalid), on a `skill` entry that lists its skills,
     whose pin, install commands and skill list agree."""
@@ -649,7 +655,9 @@ def _dep_bundle(d: dict, who: str, bundle_names: set[str] | None, cli_pin: str |
     return out + _dep_commands(d, who, skills, cli_pin)
 
 
-def _dep_commands(d: dict, who: str, skills: list | None, cli_pin: str | None) -> list[str]:
+def _dep_commands(
+    d: dict[str, object], who: str, skills: list[object] | None, cli_pin: str | None
+) -> list[str]:
     """D-18: the pin starts with a 40-character commit, and each install command carries it,
     names exactly `skills` after `--skill`, and runs the `skills-cli` pin."""
     commit = _COMMIT.match(str(d.get("pin") or ""))
@@ -671,7 +679,7 @@ def _dep_commands(d: dict, who: str, skills: list | None, cli_pin: str | None) -
     return out
 
 
-def _dep_skills(repo: Path, d: dict, who: str, owners: dict[str, str]) -> list[str]:
+def _dep_skills(repo: Path, d: dict[str, object], who: str, owners: dict[str, str]) -> list[str]:
     """The optional `skills:` list (navigator DD-28): kebab names, each in one entry, none shadowing
     a `skills/` directory."""
     if _DEP_SKILLS not in d:
@@ -1024,13 +1032,13 @@ def agent_bundle_membership(repo: Path) -> list[str]:
         {p.stem for p in (repo / "agents").glob("*.md")} if (repo / "agents").exists() else set()
     )
     out: list[str] = []
-    for a, bundles in sorted(agent_to_bundles.items()):
-        if len(bundles) > 1:
-            out.append(f"agent '{a}' is in multiple bundles: {', '.join(bundles)}")
+    for a, homes in sorted(agent_to_bundles.items()):
+        if len(homes) > 1:
+            out.append(f"agent '{a}' is in multiple bundles: {', '.join(homes)}")
         if a not in files:
             out.append(f"bundles.yaml lists agent '{a}' but agents/{a}.md does not exist")
-        elif len(bundles) == 1:
-            out += _primary_skill_errors(repo, a, bundles[0], bundle_skills[bundles[0]])
+        elif len(homes) == 1:
+            out += _primary_skill_errors(repo, a, homes[0], bundle_skills[homes[0]])
     return out
 
 
@@ -1052,10 +1060,11 @@ def _primary_skill_errors(repo: Path, agent: str, bundle: str, skills: set[str])
     return []
 
 
-def _primary_skill(fm: dict) -> str | None:
+def _primary_skill(fm: bundle_gen.AgentFrontmatter) -> str | None:
     """An agent's primary skill: the first `skills:` entry that is neither namespaced nor external
     (agent-authoring-standard D-4)."""
-    listed = fm.get("skills") if isinstance(fm.get("skills"), list) else []
+    skills = fm.get("skills")
+    listed = skills if isinstance(skills, list) else []
     return next(
         (str(s) for s in listed if _NAMESPACE_MARK not in str(s) and str(s) not in EXTERNAL_SKILLS),
         None,
@@ -1110,7 +1119,8 @@ def _adoc_anchors(text: str) -> set[str]:
     """Every id a page offers: the ones it writes, and one per section heading that has none."""
     prose = _adoc_prose(text)
     ids = {next(filter(None, m.groups())) for m in _ADOC_ID.finditer(prose)}
-    previous, seen = "", {}
+    previous = ""
+    seen: dict[str, int] = {}
     for line in prose.splitlines():
         heading = _ADOC_HEADING.match(line)
         if heading and not _ADOC_ID.match(previous):
@@ -1286,7 +1296,7 @@ def _skill_budget(repo: Path) -> tuple[dict[str, list[str]], dict[str, str], str
     )
 
 
-def _budget_entry_error(pending: dict, over: dict) -> str | None:
+def _budget_entry_error(pending: dict[str, object], over: dict[str, object]) -> str | None:
     """The first malformed entry of skill-budget.yaml, the pending ones before the over_budget ones."""
     for name, checks in pending.items():
         if not isinstance(checks, list) or not checks:
@@ -1400,7 +1410,7 @@ def _marked_line(n: int, line: str, found: list[tuple[int, str]], refs: _OwnRefe
         found.append((n, path))
         return _PTR
 
-    def mention(m: re.Match) -> str:
+    def mention(m: re.Match[str]) -> str:
         if m["link"] is not None:
             raw = m["link"]
             target = raw[1:-1] if raw.startswith("<") else (raw.split() or [""])[0]
@@ -1574,7 +1584,7 @@ def normalize_spec_links(repo: Path) -> list[str]:
         return []
     fixes: list[str] = []
 
-    def repl(spec: Path, m: re.Match) -> str:
+    def repl(spec: Path, m: re.Match[str]) -> str:
         up, rest, anchor = m.group(1), m.group(2), m.group(3) or ""
         if rest.split("/")[0] not in _LINKABLE_TOPDIRS:
             return m.group(0)
@@ -1787,7 +1797,15 @@ def hooks_inventory_shape(repo: Path) -> list[str]:
     return out
 
 
-def _hook_errors(hid: str, hook: dict) -> list[str]:
+class _Hook(TypedDict, total=False):
+    """One hook of hooks.yaml, as `_hook_errors` reads it."""
+
+    intent: str
+    provenance: str
+    bindings: list[dict[str, str] | None]
+
+
+def _hook_errors(hid: str, hook: _Hook) -> list[str]:
     """The faults of one hook that has an id: its intent, its provenance and each binding."""
     out: list[str] = []
     if not hook.get("intent"):
@@ -1840,7 +1858,7 @@ def mod_bindings_match(repo: Path) -> list[str]:
     return (
         [
             f"{HOOKS_INVENTORY}: mod hook '{h}' has no rule in mods/*/lib/strict.ts"
-            for h in sorted(declared - coded - plain)
+            for h in sorted(declared - coded - plain, key=str)
         ]
         + [
             f"mods/*/lib/strict.ts: rule '{h}' has no mod hook in {HOOKS_INVENTORY}"
@@ -1882,7 +1900,7 @@ HUMAN_SESSION = "human session"  # the **Input** trigger that lets a scheduled a
 _FENCED = re.compile(r"^```.*?^```[^\n]*$", re.MULTILINE | re.DOTALL)
 
 
-def _grants_agent(fm: dict) -> bool:
+def _grants_agent(fm: bundle_gen.AgentFrontmatter) -> bool:
     """Whether the agent may spawn subagents (named-workers-and-legal D-2)."""
     if AGENT_TOOL in (fm.get("disallowedTools") or []):
         return False
@@ -1923,7 +1941,7 @@ def _agent_body_errors(rel: str, body: str) -> list[str]:
     return out
 
 
-def _agent_feature_errors(repo: Path, rel: str, stem: str, skills) -> list[str]:
+def _agent_feature_errors(repo: Path, rel: str, stem: str, skills: object) -> list[str]:
     feature = f"{_AGENT_FEATURES}/{stem}.feature"
     if not (repo / feature).exists():
         return [f"{rel}: no {feature}"]
@@ -2020,7 +2038,7 @@ def _lead_workers(repo: Path) -> dict[str, tuple[str, str]]:
             continue  # agent_conformance reports a rejected frontmatter
         primary = _primary_skill(fm)
         m = _INPUT_BULLET.search(body)
-        human = bool(m) and HUMAN_SESSION in " ".join(m.group(1).split())
+        human = m is not None and HUMAN_SESSION in " ".join(m.group(1).split())
         if primary and (
             fm.get("type") == LEAD_TYPE or (fm.get("type") == SCHEDULED_TYPE and human)
         ):
@@ -2120,11 +2138,13 @@ def activity_tools_table(repo: Path) -> list[str]:
         activities = json.loads(inventory.read_text(encoding="utf-8")).get("activities") or []
     except (ValueError, AttributeError):
         return []
-    tools = {
-        p.stem: [
-            str(t) for t in (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("tools") or []
-        ]
+    carried = {
+        p.stem: (_frontmatter(p.read_text(encoding="utf-8")) or {}).get("tools") or []
         for p in sorted((repo / "agents").glob("*.md"))
+    }
+    tools = {
+        stem: [str(t) for t in (listed if isinstance(listed, Iterable) else [])]
+        for stem, listed in carried.items()
     }
     out: list[str] = []
     for row in (r for r in activities if isinstance(r, dict)):
@@ -2268,7 +2288,23 @@ def _role_errors(rid: str, row: object, families: object) -> list[str]:
     return out
 
 
-def _inventory_schema_errors(repo: Path, doc: dict) -> list[str]:
+class _RoleRow(TypedDict, total=False):
+    """One role of the inventory, as the checks read it once its schema holds."""
+
+    model: str | None
+    agents: list[str]
+    effort: str
+    tools: dict[str, list[str]]
+    no_agent_reason: str
+
+
+class _Inventory(TypedDict, total=False):
+    """The role inventory, as the checks read it once its schema holds."""
+
+    roles: dict[str, _RoleRow]
+
+
+def _inventory_schema_errors(repo: Path, doc: dict[str, object]) -> list[str]:
     """The T-1 *Keys* table as checks; every message names the key or value at fault."""
     p = ROLE_INVENTORY
     out = [f"{p} has unknown key '{k}'" for k in doc if k not in _INV_TOP]
@@ -2302,7 +2338,7 @@ def _inventory_schema_errors(repo: Path, doc: dict) -> list[str]:
     return out + _activity_errors(doc) + _inventory_bundle_errors(repo, doc)
 
 
-def _activity_errors(doc: dict) -> list[str]:
+def _activity_errors(doc: dict[str, object]) -> list[str]:
     """The `activities` key of the inventory: a list of objects with the keys of an activity row."""
     p = ROLE_INVENTORY
     out: list[str] = []
@@ -2321,33 +2357,35 @@ def _activity_errors(doc: dict) -> list[str]:
     return out
 
 
-def _inventory_bundle_errors(repo: Path, doc: dict) -> list[str]:
+def _inventory_bundle_errors(repo: Path, doc: dict[str, object]) -> list[str]:
     """The `bundles` key of the inventory names the bundles of bundles.yaml, no more and no fewer."""
     p = ROLE_INVENTORY
     names = [b["name"] for b in _bundle_list(repo) or []]
-    if _BUNDLES_KEY in doc and names and sorted(map(str, doc["bundles"])) != sorted(names):
-        extra = sorted(set(map(str, doc["bundles"])) - set(names))
-        absent = sorted(set(names) - set(map(str, doc["bundles"])))
+    listed = doc.get(_BUNDLES_KEY)
+    if isinstance(listed, Iterable) and names and sorted(map(str, listed)) != sorted(names):
+        extra = sorted(set(map(str, listed)) - set(names))
+        absent = sorted(set(names) - set(map(str, listed)))
         return [
             f"{p}: `bundles` differs from bundles.yaml (not in bundles.yaml: {extra}; missing: {absent})"
         ]
     return []
 
 
-def _role_inventory(repo: Path) -> tuple[dict | None, list[str]]:
+def _role_inventory(repo: Path) -> tuple[_Inventory | None, list[str]]:
     """The inventory document and the errors of its schema, or None and one error line when the file is
     missing, is not JSON or is not an object. Never raises."""
     if not (repo / ROLE_INVENTORY).exists():
         return None, [f"{ROLE_INVENTORY} does not exist"]
     try:
-        doc = json.loads(_read(repo, ROLE_INVENTORY))
+        raw = json.loads(_read(repo, ROLE_INVENTORY))
     except ValueError as exc:
         return None, [f"{ROLE_INVENTORY} is not valid JSON ({exc})"]
-    if not isinstance(doc, dict):
+    doc: _Inventory = raw  # the same object, read as the inventory once the two checks below pass
+    if not isinstance(raw, dict):
         return None, [f"{ROLE_INVENTORY}: the top level must be an object"]
-    if not isinstance(doc.get("roles", {}), dict):
+    if not isinstance(raw.get("roles", {}), dict):
         return None, [f"{ROLE_INVENTORY}: `roles` must be an object of role id to row"]
-    return doc, _inventory_schema_errors(repo, doc)
+    return doc, _inventory_schema_errors(repo, raw)
 
 
 def _tool_allowed(tool: str, patterns: list[str]) -> bool:
@@ -2378,17 +2416,18 @@ def role_inventory(repo: Path) -> list[str]:
     for agent in _agent_roles(repo):
         who = agent[0]
         name = Path(who).stem
-        rid = row_of.get(name)
-        if rid is None:
+        own = row_of.get(name)
+        if own is None:
             out.append(f"{who}: agent '{name}' stands in no row's `agents` of {ROLE_INVENTORY}")
             continue
-        out += _agent_row_errors(agent, rid, roles[rid])
+        out += _agent_row_errors(agent, own, roles[own])
     return out
 
 
-def _agent_row_errors(
-    agent: tuple[str, str | None, str | None, dict], rid: str, row: dict
-) -> list[str]:
+_AgentRole = tuple[str, object, str | None, bundle_gen.AgentFrontmatter]
+
+
+def _agent_row_errors(agent: _AgentRole, rid: str, row: _RoleRow) -> list[str]:
     """One agent of `_agent_roles` against its row: the role id, the model, the effort and the tools."""
     who, role, model, fm = agent
     name = Path(who).stem
@@ -2422,9 +2461,9 @@ def _agent_row_errors(
     return out
 
 
-def _agent_roles(repo: Path) -> list[tuple[str, str | None, str | None, dict]]:
+def _agent_roles(repo: Path) -> list[_AgentRole]:
     """(agents/<file>, metadata.role, model, frontmatter) per agent whose frontmatter reads."""
-    found = []
+    found: list[_AgentRole] = []
     for p in sorted((repo / "agents").glob("*.md")):
         try:
             fm, _ = bundle_gen.agent_frontmatter(repo, p.stem)
@@ -2457,7 +2496,7 @@ def _appetite_paragraph(proposal: str) -> str | None:
     return re.split(r"\n\s*\n|^## ", parts[1].strip(), maxsplit=1, flags=re.MULTILINE)[0]
 
 
-def _appetite_of(proposal: str, budgets: dict) -> str | None:
+def _appetite_of(proposal: str, budgets: dict[str, object]) -> str | None:
     """The appetite declared in the appetite paragraph: the budget keys plus HUGE, whole words only,
     the earliest in the text (the declared size comes first; "Not VERY LARGE" after it is prose),
     the longest name at the same position."""
@@ -2603,7 +2642,7 @@ def _column_count(cols: str) -> int:
     return sum(int(m[1]) if (m := re.match(r"\s*(\d+)\*", item)) else 1 for item in items)
 
 
-def _adoc_entries(text: str):
+def _adoc_entries(text: str) -> Iterator[tuple[int, str]]:
     """(line number, text) of each heading and each table row's first cell. A cell's row follows from
     the column count: the `cols` attribute, else the cells of the table's first line."""
     columns, in_table, index, declared = 0, False, 0, 0
@@ -2625,7 +2664,7 @@ def _adoc_entries(text: str):
             yield number, heading[1]
 
 
-def _markdown_entries(text: str):
+def _markdown_entries(text: str) -> Iterator[tuple[int, str]]:
     """(line number, text) of each heading and each table row's first cell, outside fenced code."""
     fence = None
     for number, line in enumerate(text.splitlines(), 1):
@@ -2694,7 +2733,8 @@ def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
         external = [
             n
             for item in cells[2].split(";")
-            for n in _BACKTICKED.findall(_BEFORE_COLON.match(item).group())
+            if (before := _BEFORE_COLON.match(item))  # matches every string, the empty one too
+            for n in _BACKTICKED.findall(before.group())
         ]
         rows.append((len(rows) + 1, _BACKTICKED.findall(cells[1]), external))
     return rows

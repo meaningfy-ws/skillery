@@ -153,7 +153,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
   Steps: apply D-5 to the rest (magic values, `B905`, `E741`, imports).
   Reuses: the constants at the top of the file.
   Keep: as 4.2. Done when: `QA` for every Ruff rule of the file is clean, or D-9 names the rest; its decision line is in the commit message.
-- [ ] 4.4 Type `lint.py` · D-5 · DEC-1
+- [x] 4.4 Type `lint.py` · D-5 · DEC-1
   Files: `tools/repo_lint/lint.py`
   Steps: apply D-5's annotation row (33 type errors at planning); delete the file's section in `mypy.ini`.
   Reuses: `CheckResult`, `Finding`.
