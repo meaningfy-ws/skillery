@@ -13,7 +13,7 @@ import hashlib
 import json
 import re
 import sys
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 from check_records import EXAMPLES, PAGES, TABLES, SetupError, load_rows, unlisted_readers
@@ -23,6 +23,10 @@ PREFIX = "check-page"
 UNREAD = ("status", "realised_by", "read_by", "read_on")
 HEAD = re.compile(r"read-back: (.+) · \d{4}-\d{2}-\d{2}")
 ENTRY = re.compile(r"(\S+) sha256:([0-9a-f]{64})")
+CHECK_ARGS = 3  # the script, ARCHITECTURE_DIR, RECORD
+RECORD_ARGS = 5  # the same, then --record READER
+RECORD_FLAG = "--record"
+PLANNED = "planned"
 
 
 def states(architecture: Path) -> dict[str, str]:
@@ -35,7 +39,7 @@ def states(architecture: Path) -> dict[str, str]:
         rows = {}
         # "present" sorts before "planned" here, so the planned row of an id wins
         for _, cells, _ in sorted(
-            load_rows(path, cls)[1], key=lambda row: row[1].get("status") == "planned"
+            load_rows(path, cls)[1], key=lambda row: row[1].get("status") == PLANNED
         ):
             if cells.get("status") in ("present", "planned"):
                 rows[cells.get("id", "")] = {
@@ -100,7 +104,7 @@ def record_reading(architecture: Path, record: Path, reader: str) -> str | None:
         return f'architecture page: read-back: READER "{reader}" is not on architecture/readers.txt'
     if not (architecture / PAGES / "index.adoc").is_file():
         return "architecture page: read-back: the page is missing"
-    lines = [f"read-back: {reader} · {date.today().isoformat()}"]
+    lines = [f"read-back: {reader} · {datetime.now().astimezone().date().isoformat()}"]
     lines += [f"{name} sha256:{state}" for name, state in sorted(states(architecture).items())]
     try:
         record.parent.mkdir(parents=True, exist_ok=True)
@@ -111,7 +115,7 @@ def record_reading(architecture: Path, record: Path, reader: str) -> str | None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3 and not (len(argv) == 5 and argv[3] == "--record"):
+    if len(argv) != CHECK_ARGS and not (len(argv) == RECORD_ARGS and argv[3] == RECORD_FLAG):
         print(
             f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR RECORD [--record READER]",
             file=sys.stderr,
@@ -121,7 +125,7 @@ def main(argv: list[str]) -> int:
         architecture, record = Path(argv[1]), Path(argv[2])
         failure = (
             record_reading(architecture, record, argv[4])
-            if len(argv) == 5
+            if len(argv) == RECORD_ARGS
             else check(architecture, record)
         )
     except SetupError as error:

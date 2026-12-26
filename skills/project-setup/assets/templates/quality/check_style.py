@@ -36,17 +36,27 @@ PY_IMPORT = re.compile(
 JS_IMPORT = re.compile(r"""(?:\bfrom|\bimport\s*\(?|\brequire\s*\()\s*['"]([^'"\n]+)['"]""")
 JS_COMMENT = re.compile(r"^\s*(?://|/\*|\*).*$", re.MULTILINE)
 JS_SUFFIXES = (".js", ".ts", ".tsx")
+GATE_FIELDS = 3
+SETUP = "setup"
+PROMOTE = "promote"
+CRITICAL = "critical"
+NODE_MODULES = "node_modules"
+PYTHON_SUFFIX = ".py"
+PROTOTYPE_FIRST = "prototype-first"
 
 
-class Unreadable(Exception):
+class UnreadableError(Exception):
     """An input cannot be read; the message is one line naming the file."""
+
+
+Unreadable = UnreadableError  # the name before the rename
 
 
 def read_text(path, errors="strict"):
     try:
         return Path(path).read_text(encoding="utf-8", errors=errors)
     except (OSError, ValueError) as error:
-        raise Unreadable(f"{path}: cannot read: {error}") from error
+        raise UnreadableError(f"{path}: cannot read: {error}") from error
 
 
 def read_optional(path):
@@ -62,7 +72,7 @@ def read_toml(path):
     try:
         return tomllib.loads(text)
     except tomllib.TOMLDecodeError as error:
-        raise Unreadable(f"{path}: cannot read: {error}") from error
+        raise UnreadableError(f"{path}: cannot read: {error}") from error
 
 
 def gate_table(path):
@@ -71,8 +81,8 @@ def gate_table(path):
     for number, line in enumerate(read_text(path).splitlines(), start=1):
         if line.strip() and not line.startswith("#"):
             fields = tuple(line.split("\t"))
-            if len(fields) != 3:
-                raise Unreadable(
+            if len(fields) != GATE_FIELDS:
+                raise UnreadableError(
                     f"{path}: cannot read: line {number} has {len(fields)} fields, not 3"
                 )
             rows.append(fields)
@@ -82,7 +92,7 @@ def gate_table(path):
 def entries_of(record, path):
     entries = record.get("gate", [])
     if not isinstance(entries, list) or not all(isinstance(item, dict) for item in entries):
-        raise Unreadable(f"{path}: cannot read: gate must be a list of [[gate]] tables")
+        raise UnreadableError(f"{path}: cannot read: gate must be a list of [[gate]] tables")
     return entries
 
 
@@ -93,16 +103,16 @@ def filled(entry, key):
 
 def entry_findings(entries, table):
     """Findings (b), (c) and (d): the history of the record."""
-    if not entries or entries[0].get("outcome") != "setup":
+    if not entries or entries[0].get("outcome") != SETUP:
         yield f"{RECORD}: gate: the first entry is not setup"
-    for number, (before, entry) in enumerate(zip(entries, entries[1:]), start=2):
+    for number, (before, entry) in enumerate(zip(entries, entries[1:], strict=False), start=2):
         what = f"{RECORD}: gate entry {number}"
         step = (before.get("to"), entry.get("outcome"), entry.get("to"))
         if not filled(entry, "decision"):
             yield f"{what}: no decision id"
         if step not in table:
             yield f"{what}: {step[1]!r} from {step[0]!r} to {step[2]!r} is not in the gate table"
-        if entry.get("outcome") == "promote":
+        if entry.get("outcome") == PROMOTE:
             for key in APPROVALS:
                 if not filled(entry, key):
                     yield f"{what}: promotion without {key}"
@@ -118,7 +128,7 @@ def record_findings(record, entries, table, tier):
         yield f"{RECORD}: style: {style!r} is not what the last gate entry gives ({entries[-1].get('to')!r})"
     yield from entry_findings(entries, table)
     lighter = style in tuple(known) and style != DEFAULT_STYLE
-    if tier == "critical" and lighter and not (entries and filled(entries[-1], "decision")):
+    if tier == CRITICAL and lighter and not (entries and filled(entries[-1], "decision")):
         yield f"{RECORD}: style: {style!r} on a critical tier needs a decision id on the last entry"
 
 
@@ -164,7 +174,7 @@ def js_targets(text, folder, root):
 
 
 def walk_error(error):
-    raise Unreadable(f"{error.filename}: cannot read: {error.strerror}")
+    raise UnreadableError(f"{error.filename}: cannot read: {error.strerror}")
 
 
 def import_findings(root):
@@ -178,13 +188,13 @@ def import_findings(root):
         folders[:] = [
             name
             for name in folders
-            if not name.startswith(".") and name != "node_modules" and folder / name != prototype
+            if not name.startswith(".") and name != NODE_MODULES and folder / name != prototype
         ]
         for name in files:
             path = folder / name
             targets_of = (
                 python_targets
-                if path.suffix == ".py"
+                if path.suffix == PYTHON_SUFFIX
                 else js_targets
                 if path.suffix in JS_SUFFIXES
                 else None
@@ -207,7 +217,7 @@ def problems(root):
             record, entries_of(record, root / RECORD), gate_table(root / GATE), profile.get("tier")
         )
     found += agents_findings(read_optional(root / "AGENTS.md") or "", style)
-    if style == "prototype-first":
+    if style == PROTOTYPE_FIRST:
         found += plan_findings(root)
     found += import_findings(root)
     return sorted(found)
@@ -217,7 +227,7 @@ def main(argv=None):
     args = sys.argv[1:] if argv is None else argv
     try:
         found = problems(args[0] if args else ".")
-    except Unreadable as error:
+    except UnreadableError as error:
         print(" ".join(str(error).split()), file=sys.stderr)
         return 2
     if found:

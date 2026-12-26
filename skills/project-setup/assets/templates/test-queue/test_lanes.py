@@ -26,6 +26,10 @@ TARGET = re.compile(r"^([\w-]+):.*\n((?:\t.*\n)+)", re.M)
 SELECTION = re.compile(r"""-m\s+(?:"([^"]*)"|'([^']*)'|(\S+))""")
 WORKERS = re.compile(r"\s-n\s")
 SUFFIX = " and not quarantine"
+OR = " or "
+PYTEST_VARIABLE, SEED_RUN_VARIABLE = "$(PYTEST)", "$(SEED_RUN)"
+PYTEST = "pytest"
+LOADGROUP = "--dist loadgroup"
 
 
 def _lanes() -> list[str]:
@@ -39,7 +43,7 @@ def _lanes() -> list[str]:
         {
             name
             for name, recipe in TARGET.findall(text)
-            if "$(PYTEST)" in recipe or "$(SEED_RUN)" in recipe
+            if PYTEST_VARIABLE in recipe or SEED_RUN_VARIABLE in recipe
         }
     )
 
@@ -52,13 +56,13 @@ def _selections(cmd: str) -> list[str]:
 
 
 def _leaves_quarantine_out(selection: str) -> bool:
-    return selection.endswith(SUFFIX) and (" or " not in selection or selection.startswith("("))
+    return selection.endswith(SUFFIX) and (OR not in selection or selection.startswith("("))
 
 
 def _commands(lane: str) -> list[str]:
     dry = subprocess.run(["make", "-n", lane], cwd=ROOT, capture_output=True, text=True, check=True)
     return [
-        line for line in dry.stdout.splitlines() if "pytest" in line and not line.startswith("echo")
+        line for line in dry.stdout.splitlines() if PYTEST in line and not line.startswith("echo")
     ]
 
 
@@ -68,7 +72,7 @@ def test_every_parallel_lane_distributes_by_loadgroup() -> None:
             lane
             for lane in _lanes()
             for cmd in _commands(lane)
-            if WORKERS.search(cmd) and "--dist loadgroup" not in cmd
+            if WORKERS.search(cmd) and LOADGROUP not in cmd
         }
     )
     assert not bad, f"lane {', lane '.join(bad)}: parallel (-n) without --dist loadgroup"

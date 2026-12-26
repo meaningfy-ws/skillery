@@ -25,15 +25,23 @@ from itertools import zip_longest
 from pathlib import Path
 
 USAGE = "usage: check_setup.py MANIFEST [root] [--fan] [--rubric]"
-FLAGS = ("--fan", "--rubric")
+FAN = "--fan"
+RUBRIC = "--rubric"
+FLAGS = (FAN, RUBRIC)
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
 DOC_ONLY = "doc-only"
 NO_CONTACT = "CONDUCT-CONTACT-NOT-SET"  # what scaffold.sh writes without --conduct-contact
+PARENT = ".."
+RUBRIC_FIELDS = 3
+PERSON = "person"
 
 
-class Unreadable(Exception):
+class UnreadableError(Exception):
     """An input cannot be read; the message is one line naming the file."""
+
+
+Unreadable = UnreadableError
 
 
 def read_manifest(path):
@@ -64,7 +72,7 @@ def inside(root, relative):
     try:
         escapes = (
             Path(relative).is_absolute()
-            or ".." in parts
+            or PARENT in parts
             or not target.resolve().is_relative_to(Path(root).resolve())
         )
     except (OSError, RuntimeError, ValueError):
@@ -147,17 +155,9 @@ def unset_contact(root):
     ]
 
 
-def problems(manifest, root):
-    root = Path(root)
+def _pin_findings(manifest, root):
+    """The pins of the Makefile and of AGENTS.md that are behind the manifest."""
     found = []
-    for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
-        inside(root, path)
-    key = profile_key(root)
-    if key is None:
-        found.append("quality-profile.toml:1: files: missing")
-    for path in sorted(expected_files(manifest, key)):
-        if not (root / path).exists() and not (root / path).is_symlink():
-            found.append(f"{path}:1: files: missing")
     makefile = read_text(root / "Makefile")
     if makefile is not None:
         for name, key in (
@@ -172,7 +172,12 @@ def problems(manifest, root):
             agents.splitlines(), r".*?<!--\s*meaningfy-template-version:\s*(\S+?)\s*-->"
         )
         found += behind("template", "AGENTS.md", line, have, manifest["template_version"])
-    found += unset_contact(root)
+    return found
+
+
+def _script_findings(manifest, root):
+    """The scripts of the manifest whose bytes differ from it or cannot be read."""
+    found = []
     for path, digest in sorted(manifest["scripts"].items()):
         target = root / path
         if not target.is_file():
@@ -184,6 +189,23 @@ def problems(manifest, root):
             continue
         if not same:
             found.append(f"{path}:1: versions: differs from {manifest['version']}")
+    return found
+
+
+def problems(manifest, root):
+    root = Path(root)
+    found = []
+    for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
+        inside(root, path)
+    key = profile_key(root)
+    if key is None:
+        found.append("quality-profile.toml:1: files: missing")
+    for path in sorted(expected_files(manifest, key)):
+        if not (root / path).exists() and not (root / path).is_symlink():
+            found.append(f"{path}:1: files: missing")
+    found += _pin_findings(manifest, root)
+    found += unset_contact(root)
+    found += _script_findings(manifest, root)
     return sorted(found)
 
 
@@ -269,7 +291,7 @@ def rubric_rows(root):
     for number, line in enumerate(text.splitlines(), start=1):
         if line.strip() and not line.startswith("#"):
             fields = line.split("\t")
-            if len(fields) != 3:
+            if len(fields) != RUBRIC_FIELDS:
                 raise Unreadable(f"{path}:{number}: rubric: expected 3 fields, got {len(fields)}")
             rows.append(fields)
     return rows
@@ -314,7 +336,7 @@ def rubric_lines(root, profile_output):
     lines = []
     for id_, source, conformant in rubric_rows(root):
         registry_id = source.removeprefix("profile:")
-        if source == "person" or registry_id not in levels:
+        if source == PERSON or registry_id not in levels:
             lines.append(f"rubric: {id_}: rate by hand: {conformant}")
         else:
             count = sum(f": {registry_id}: " in line for line in profile_output)
@@ -341,9 +363,9 @@ def main(argv=None):
     if found:
         print("\n".join(found))
     try:
-        if "--fan" in flags:
+        if FAN in flags:
             print("\n".join(fan_lines(root)))
-        if "--rubric" in flags:
+        if RUBRIC in flags:
             print("\n".join(rubric_lines(root, lines)))
     except Unreadable as error:
         print(error, file=sys.stderr)

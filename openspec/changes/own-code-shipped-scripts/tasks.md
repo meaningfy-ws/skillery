@@ -156,18 +156,18 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 6. Stage 6: the scaffold's other checks and templates
 
-- [ ] 6.1 Clean the page, profile and style checks · D-2 · D-3 · D-5 · DEC-1 · small 40
+- [x] 6.1 Clean the page, profile and style checks · D-2 · D-3 · D-5 · DEC-1 · small 40
   Files: `SC/check_page.py`, `SC/check_profile.py`, `SC/check_style.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; both profile and style checks still need Python 3.11 and say so; the
   date of `check_page.py` stays the local date (D-5's row `DTZ011`). Done when: as every
   cleaning task.
-- [ ] 6.2 Clean the setup check, the import-contract deriver and the sources check · D-2 · D-3 · D-5 · DEC-1
+- [x] 6.2 Clean the setup check, the import-contract deriver and the sources check · D-2 · D-3 · D-5 · DEC-1
   Files: `SC/check_setup.py`, `SC/derive_importlinter.py`, `SC/external_sources.py`
   Steps: the cleaning task. Reuses: the test files that name them.
   Keep: INV-1 to INV-3; `check_setup.py` prints exception names (D-5's row `N818`). Done when:
   as every cleaning task.
-- [ ] 6.3 Clean the test templates · D-2 · D-3 · D-5 · DEC-1 · small 20
+- [x] 6.3 Clean the test templates · D-2 · D-3 · D-5 · DEC-1 · small 20
   Files: `project-setup/assets/templates/test-queue/test_lanes.py`, `project-setup/assets/templates/tests/changed.py`, `project-setup/assets/templates/tests/mutate_changed.py`
   Steps: the cleaning task. Reuses: `tests/test_test_suite_care.py` and the others that name them.
   Keep: INV-1 to INV-3; a placeholder such as `<<PACKAGE>>` is not touched. Done when: as every
