@@ -1,8 +1,8 @@
 # Hand-over: own-code-tests, after stage 2
 
 ## Done
-Stage 2 (tasks 2.1 and 2.2), PR #1106 (merged by the merge command after this note).
-Merged PRs of this EPIC: #1102 (stage 1). Gate: make validate PASS on e4271357.
+Stage 2 (tasks 2.1 and 2.2), PR #1106, merged.
+Merged PRs of this EPIC: #1102 (stage 1), #1106 (stage 2). Gate: make validate PASS on af43f001, after the merge of develop (e4271357 before it).
 
 ## Decided since the PLAN
 D-1 to D-13 (evidence/decisions-log.md, Delivery decisions). Floor-rejected findings: issue #1103 (stages 1 and 2).
