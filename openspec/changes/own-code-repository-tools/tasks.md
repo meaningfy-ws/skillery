@@ -90,7 +90,7 @@ cleaning task. No task edits an existing test but 1.2 and 5.7 (D-3).
 
 "As 3.2" in a Done-when line includes the decision line in the commit message.
 
-- [ ] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
+- [x] 3.1 Test the untested lines that carry a finding in area 3 · D-4 · DEC-3 · DEC-4
   Files: `tests/test_scenarios_present.py`, `tests/test_triggers_present.py`, `tests/test_uploads_present.py`
   Steps: as 2.1; a line that needs a paid model or the network gets no test and is reported as left unchanged.
   Reuses: the fakes of the existing scenario, trigger and Langfuse tests.
