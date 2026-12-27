@@ -33,7 +33,7 @@ read, edited in Obsidian and retired.
 You are in `+~/work/app+`, a code repository, with `+MEANINGFY_VAULT+` set to your vault.
 
 . You ask for a pull request description. Your global instructions
-(xref:environment/global-prompt.adoc[`global-prompt.md`]) send the agent to `rulebook`, which runs
+(xref:environment/global-prompt.adoc[`global-prompt.adoc`]) send the agent to `rulebook`, which runs
 `+rules.py load --activity code-review+` and gets back your rules for that activity, then `+-- end --+`.
 . You say "from now on, keep PR descriptions under ten lines".
 . Before its final summary of the task, `rule-learner` shows one approval card with that statement as
@@ -51,7 +51,7 @@ If no vault is reachable, `load` says so once and the session carries on without
 | yes, on your machine
 
 | Claude Desktop, Code tab (local)
-| yes; set `+MEANINGFY_VAULT+` in the `env` key of `+~/.claude/settings.json+` (xref:environment/setup.adoc[`setup.md`])
+| yes; set `+MEANINGFY_VAULT+` in the `env` key of `+~/.claude/settings.json+` (xref:environment/setup.adoc[`setup.adoc`])
 
 | Claude Desktop, Cowork
 | not yet verified
@@ -162,15 +162,15 @@ If Langfuse cannot be reached, the steward stops rather than guess which rules a
 
 | using and learning rules
 | `meaningfy-core` installed, and a vault of the Meaningfy shape (see `vault-setup`)
-| xref:bundles/vault-assistant/vault-assistant.adoc[`vault-assistant.md`], `vault-setup`
+| xref:bundles/vault-assistant/vault-assistant.adoc[`vault-assistant.adoc`], `vault-setup`
 
 | rules in a code repository's session
 | `+MEANINGFY_VAULT+` set to your vault, on your machine only
-| xref:environment/setup.adoc[`setup.md`]
+| xref:environment/setup.adoc[`setup.adoc`]
 
 | the weekly review
 | Langfuse, its Claude Code plugin, and `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+`, `+LANGFUSE_SECRET_KEY+`
-| xref:environment/langfuse-setup.adoc[`langfuse-setup.md`]; the deployment: xref:development/langfuse-deployment-spec.adoc[`langfuse-deployment-spec.md`]
+| xref:environment/langfuse-setup.adoc[`langfuse-setup.adoc`]; the deployment: xref:development/langfuse-deployment-spec.adoc[`langfuse-deployment-spec.adoc`]
 |===
 
 == Rules in a repository

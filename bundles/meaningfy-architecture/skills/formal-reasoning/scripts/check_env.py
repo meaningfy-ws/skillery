@@ -7,6 +7,7 @@ Prints one line per engine: present with its version, or missing with a hint tha
 dependencies.yaml entry. Exits 3 when an engine named by --need is missing, else 0.
 Needs Python >= 3.11 and the standard library only.
 """
+
 import argparse
 import importlib.util
 import shutil
@@ -14,12 +15,14 @@ import subprocess
 import sys
 
 MISSING = 3
+CLINGO = "clingo"
+ANY = "any"  # --need any: one engine is enough
 # One line per engine (design D-9): name the register entry, never copy the install procedure.
 HINTS = {
     "clingo": "install it as the `clingo` entry of skillery's dependencies.yaml says "
-              "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
+    "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
     "prolog": "install it as the `SWI-Prolog` entry of skillery's dependencies.yaml says "
-              "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
+    "(see docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)",
 }
 
 
@@ -28,6 +31,7 @@ def clingo_version():
     if importlib.util.find_spec("clingo") is None:
         return None
     import clingo  # lazy: Prolog-only users need no clingo
+
     return clingo.__version__
 
 
@@ -45,7 +49,7 @@ def status():
 
 
 def missing_message(engine):
-    label = "clingo" if engine == "clingo" else "SWI-Prolog (swipl)"
+    label = "clingo" if engine == CLINGO else "SWI-Prolog (swipl)"
     return f"{label}: missing; {HINTS[engine]}"
 
 
@@ -56,7 +60,7 @@ def main(argv=None):
     found = status()
     for engine, version in found.items():
         print(f"{engine}: present, {version}" if version else missing_message(engine))
-    if args.need == "any":
+    if args.need == ANY:
         return 0 if any(found.values()) else MISSING
     if args.need:
         return 0 if found[args.need] else MISSING

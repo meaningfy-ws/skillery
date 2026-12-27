@@ -6,16 +6,17 @@
 The change is CHANGE, else the one the branch name gives (`feature/<id>`, `feature/<id>-t<n>-<m>`);
 a detached checkout, as of a pull request in CI, takes the branch from GITHUB_HEAD_REF. With none, or no open `openspec/changes/<id>/proposal.md`, the check is silent. For a change of kind
 development, each changed path under `architecture/` since the merge base of HEAD and BASE (default
-develop) is a failure, except the use cases, their table, the generated model and, in a TINY or SMALL
-change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
+origin/develop, else develop) is a failure, except the use cases, their table, the generated model
+and, in a TINY or SMALL change, a model or other file declared as a ride-along. Exit codes: 0 passes, 1 failures (one line
 each), 2 no known kind, or git cannot be read.
 """
+
 import os
 import re
 import sys
 from pathlib import Path
 
-from check_test_integrity import DEFAULT_BASE, Unreadable, git
+from check_test_integrity import Unreadable, default_base, git
 
 PREFIX = "check-fit"
 SOURCE = "architecture/"
@@ -25,6 +26,8 @@ PAGES = MODULE + "pages/"
 MODEL = "architecture/model/"
 PASSES = (TABLES + "use-cases.csv", "architecture/use-cases/", MODEL + "generated/")
 KINDS = ("architecture", "modelling", "development", "general")
+DEVELOPMENT = "development"  # the one kind this check holds to its paths
+FOLDER_SEPARATOR = "/"
 BRANCH = re.compile(r"feature/([a-z0-9-]+?)(-t\d+-\d+)?")
 SIZE = re.compile(r"\b(TINY|SMALL|MEDIUM|VERY LARGE|LARGE|HUGE)\b")
 
@@ -42,8 +45,14 @@ def ride_along(path: str, proposal: str) -> bool:
         return False
     names = {path, path.removeprefix(MODEL)}
     declared = "|".join(re.escape(name) for name in names)
-    return re.search(rf"^(?:- )?`(?:{declared})`: ride-along(?![\w-])",
-                     section(proposal, "What Changes"), re.MULTILINE) is not None
+    return (
+        re.search(
+            rf"^(?:- )?`(?:{declared})`: ride-along(?![\w-])",
+            section(proposal, "What Changes"),
+            re.MULTILINE,
+        )
+        is not None
+    )
 
 
 def failure(path: str, proposal: str) -> str | None:
@@ -51,7 +60,9 @@ def failure(path: str, proposal: str) -> str | None:
     if path.startswith(PASSES):
         return None
     # a records table or a page is never a ride-along
-    in_records = path.startswith(PAGES) or (path.startswith(TABLES) and "/" not in path.removeprefix(TABLES))
+    in_records = path.startswith(PAGES) or (
+        path.startswith(TABLES) and FOLDER_SEPARATOR not in path.removeprefix(TABLES)
+    )
     if not in_records and ride_along(path, proposal):
         return None
     return "a modelling shape" if path.startswith(MODEL) else "an architecture shape"
@@ -60,8 +71,11 @@ def failure(path: str, proposal: str) -> str | None:
 def changed_paths(top: Path, base: str) -> list[str]:
     """The guard's: the diff since the merge base, untracked files included."""
     merge_base = git("-C", str(top), "merge-base", "HEAD", base).stdout.decode().strip()
-    names = git("-C", str(top), "diff", "--name-only", "--no-renames", "-z", merge_base).stdout + b"\0" + \
-        git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
+    names = (
+        git("-C", str(top), "diff", "--name-only", "--no-renames", "-z", merge_base).stdout
+        + b"\0"
+        + git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
+    )
     return sorted({name.decode() for name in names.split(b"\0") if name})
 
 
@@ -76,13 +90,15 @@ def run(base: str, change: str | None) -> int:
     path = top / "openspec/changes" / (change or "") / "proposal.md"
     if not change or not path.is_file():
         return 0
-    proposal = re.sub(r"<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.DOTALL)
+    proposal = re.sub(
+        r"<!--.*?-->", "", path.read_text(encoding="utf-8", errors="replace"), flags=re.DOTALL
+    )
     word = re.search(r"[A-Za-z]+", section(proposal, "Kind"))
     kind = word.group(0).lower() if word else None
     if kind not in KINDS:
         print(f"{PREFIX}: {change}: no known kind in proposal.md", file=sys.stderr)
         return 2
-    if kind != "development":
+    if kind != DEVELOPMENT:
         return 0
     failed = 0
     for name in changed_paths(top, base):
@@ -95,7 +111,7 @@ def run(base: str, change: str | None) -> int:
 
 def main(argv: list[str]) -> int:
     try:
-        return run(argv[0] if argv else DEFAULT_BASE, argv[1] if len(argv) > 1 else None)
+        return run(argv[0] if argv else default_base(), argv[1] if len(argv) > 1 else None)
     except Unreadable as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2

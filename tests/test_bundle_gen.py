@@ -2,6 +2,7 @@
 
 TC ids refer to design.md "Test case specifications".
 """
+
 import json
 import os
 import shutil
@@ -15,14 +16,27 @@ from tools.bundle_gen import gen
 
 REPO = Path(__file__).resolve().parents[1]
 
+
 def _doc(**over):
     doc = {
         "name": "mkt",
         "owner": {"name": "Meaningfy", "email": "info@meaningfy.ws"},
         "description": "Catalogue",
         "bundles": [
-            {"name": "b-one", "description": "First — café", "audience": "all", "skills": ["s1"], "agents": ["ag"]},
-            {"name": "b-two", "description": "Second", "audience": "business", "skills": ["s2"], "agents": []},
+            {
+                "name": "b-one",
+                "description": "First — café",
+                "audience": "all",
+                "skills": ["s1"],
+                "agents": ["ag"],
+            },
+            {
+                "name": "b-two",
+                "description": "Second",
+                "audience": "business",
+                "skills": ["s2"],
+                "agents": [],
+            },
         ],
     }
     doc.update(over)
@@ -32,17 +46,21 @@ def _doc(**over):
 def _repo(tmp_path: Path, doc: dict | None = None, version: str = "1.2.3") -> Path:
     (tmp_path / "VERSION").write_text(version + "\n", encoding="utf-8")
     (tmp_path / "bundles.yaml").write_text(
-        yaml.safe_dump(doc or _doc(), sort_keys=False, allow_unicode=True), encoding="utf-8")
+        yaml.safe_dump(doc or _doc(), sort_keys=False, allow_unicode=True), encoding="utf-8"
+    )
     for s in ("s1", "s2"):
         (tmp_path / "skills" / s).mkdir(parents=True)
-        (tmp_path / "skills" / s / "SKILL.md").write_text(f"---\nname: {s}\ndescription: x\n---\n",
-                                                         encoding="utf-8")
+        (tmp_path / "skills" / s / "SKILL.md").write_text(
+            f"---\nname: {s}\ndescription: x\n---\n", encoding="utf-8"
+        )
     (tmp_path / "agents").mkdir()
     (tmp_path / "agents" / "ag.md").write_text(
         "---\nname: ag\ndescription: Agent\nmodel: opus\ncolor: blue\ntools: [Read]\n---\nBody\n",
-        encoding="utf-8")
-    (tmp_path / "package.json").write_text(json.dumps({"name": "p", "version": "0.0.0"}) + "\n",
-                                           encoding="utf-8")
+        encoding="utf-8",
+    )
+    (tmp_path / "package.json").write_text(
+        json.dumps({"name": "p", "version": "0.0.0"}) + "\n", encoding="utf-8"
+    )
     return tmp_path
 
 
@@ -73,22 +91,38 @@ def test_tc02_links(tmp_path):
 def test_plugin_manifests(tmp_path):
     # fix-desktop-marketplace-install: claude.ai's sync needs a plugin.json in every bundle.
     manifests = gen.plugin_manifests(_repo(tmp_path))
-    assert set(manifests) == {"bundles/b-one/.claude-plugin/plugin.json",
-                              "bundles/b-two/.claude-plugin/plugin.json"}
+    assert set(manifests) == {
+        "bundles/b-one/.claude-plugin/plugin.json",
+        "bundles/b-two/.claude-plugin/plugin.json",
+    }
     assert json.loads(manifests["bundles/b-one/.claude-plugin/plugin.json"]) == {
-        "name": "b-one", "version": "1.2.3", "description": "First — café",
-        "author": {"name": "Meaningfy"}}
+        "name": "b-one",
+        "version": "1.2.3",
+        "description": "First — café",
+        "author": {"name": "Meaningfy"},
+    }
 
 
 def _bundle(name: str, **over) -> dict:
-    return {"name": name, "description": name, "audience": "technical", "skills": [], "agents": [], **over}
+    return {
+        "name": name,
+        "description": name,
+        "audience": "technical",
+        "skills": [],
+        "agents": [],
+        **over,
+    }
 
 
 def _deps(tmp_path: Path, bundles: list[dict]) -> dict:
     """bundle name -> its manifest `dependencies` (None when the key is absent)."""
     repo = _repo(tmp_path, _doc(bundles=bundles))
-    return {b["name"]: json.loads(gen.plugin_manifests(repo)[f"bundles/{b['name']}/.claude-plugin/plugin.json"])
-            .get("dependencies") for b in bundles}
+    return {
+        b["name"]: json.loads(
+            gen.plugin_manifests(repo)[f"bundles/{b['name']}/.claude-plugin/plugin.json"]
+        ).get("dependencies")
+        for b in bundles
+    }
 
 
 CORE = "meaningfy-core"
@@ -106,13 +140,17 @@ def test_dependencies_create_bundle_with_core_only(tmp_path):
 
 
 def test_dependencies_update_core_then_requires_in_order(tmp_path):
-    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-b"),
-                            _bundle("b-x", requires=["b-b", "b-a"])])
+    deps = _deps(
+        tmp_path,
+        [_bundle(CORE), _bundle("b-a"), _bundle("b-b"), _bundle("b-x", requires=["b-b", "b-a"])],
+    )
     assert deps["b-x"] == [f"{CORE}@mkt", "b-b@mkt", "b-a@mkt"]
 
 
 def test_dependencies_replace_unknown_requires_name_skipped(tmp_path):
-    deps = _deps(tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-x", requires=["gone", "b-a"])])
+    deps = _deps(
+        tmp_path, [_bundle(CORE), _bundle("b-a"), _bundle("b-x", requires=["gone", "b-a"])]
+    )
     assert deps["b-x"] == [f"{CORE}@mkt", "b-a@mkt"]
 
 
@@ -158,7 +196,9 @@ def test_dependencies_internal_stale_manifest_caught(tmp_path):
     manifest = json.loads(path.read_text(encoding="utf-8"))
     del manifest["dependencies"]  # a hand edit
     path.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf-8")
-    assert any("bundles/b-x/.claude-plugin/plugin.json is stale" in e for e in gen.gate_errors(repo))
+    assert any(
+        "bundles/b-x/.claude-plugin/plugin.json is stale" in e for e in gen.gate_errors(repo)
+    )
 
 
 def _snapshot(repo: Path) -> dict:
@@ -198,14 +238,14 @@ def test_tc05_link_gate(tmp_path):
     repo = _repo(tmp_path)
     gen.write(repo)
     assert os.readlink(repo / "bundles/b-two/skills/s2") == "../../../skills/s2"
-    (repo / "bundles/b-one/agents/ag.md").unlink()                      # missing
+    (repo / "bundles/b-one/agents/ag.md").unlink()  # missing
     link = repo / "bundles/b-two/skills/s2"
     link.unlink()
-    shutil.copytree(repo / "skills/s2", link)                           # copy instead of symlink
-    (repo / "bundles/b-one/stray.txt").write_text("x")                  # orphan
+    shutil.copytree(repo / "skills/s2", link)  # copy instead of symlink
+    (repo / "bundles/b-one/stray.txt").write_text("x")  # orphan
     s1 = repo / "bundles/b-one/skills/s1"
     s1.unlink()
-    s1.symlink_to("../../../skills/s2")                                 # wrong target
+    s1.symlink_to("../../../skills/s2")  # wrong target
     (repo / "bundles/b-one/.claude-plugin/plugin.json").write_text("{}")  # hand edit
     errs = gen.gate_errors(repo)
     assert any(e.startswith("missing link") and "b-one/agents/ag.md" in e for e in errs)
@@ -241,19 +281,22 @@ def test_vocabularies_are_two_constants():
 
 
 # ------------------------------------------------------------------ load
-@pytest.mark.parametrize("mutate, needle", [
-    (lambda d: d["bundles"][0].update(provides=["x"]), "provides"),
-    (lambda d: d["bundles"][0].update(requires=["Not_Kebab"]), "Not_Kebab"),
-    (lambda d: d["bundles"][0].pop("description"), "description"),
-    (lambda d: d["bundles"][1].update(name="b-one"), "duplicate"),
-    (lambda d: d["bundles"][1].pop("agents"), "agents"),
-    (lambda d: d["bundles"][1].update(name="B-Two"), "B-Two"),
-    (lambda d: d.update(extra=1), "extra"),
-    (lambda d: d["bundles"][0]["skills"].append("../../../../escape-me"), "escape-me"),
-    (lambda d: d["bundles"][0]["agents"].append("Bad_Agent"), "Bad_Agent"),
-    (lambda d: d["bundles"][0].pop("audience"), "audience"),
-    (lambda d: d["bundles"][0].update(audience="operations"), "audience 'operations'"),
-])
+@pytest.mark.parametrize(
+    "mutate, needle",
+    [
+        (lambda d: d["bundles"][0].update(provides=["x"]), "provides"),
+        (lambda d: d["bundles"][0].update(requires=["Not_Kebab"]), "Not_Kebab"),
+        (lambda d: d["bundles"][0].pop("description"), "description"),
+        (lambda d: d["bundles"][1].update(name="b-one"), "duplicate"),
+        (lambda d: d["bundles"][1].pop("agents"), "agents"),
+        (lambda d: d["bundles"][1].update(name="B-Two"), "B-Two"),
+        (lambda d: d.update(extra=1), "extra"),
+        (lambda d: d["bundles"][0]["skills"].append("../../../../escape-me"), "escape-me"),
+        (lambda d: d["bundles"][0]["agents"].append("Bad_Agent"), "Bad_Agent"),
+        (lambda d: d["bundles"][0].pop("audience"), "audience"),
+        (lambda d: d["bundles"][0].update(audience="operations"), "audience 'operations'"),
+    ],
+)
 def test_tc07_load_rejects(tmp_path, mutate, needle):
     doc = _doc()
     mutate(doc)
@@ -304,7 +347,9 @@ def test_tc23_agent_unknown_model(tmp_path):
 
 def test_tc23_folded_description_parses(tmp_path):
     repo = _repo(tmp_path)
-    (repo / "agents" / "ag.md").write_text("---\nname: ag\ndescription: >\n  a: b\n  c\n---\nBody\n")
+    (repo / "agents" / "ag.md").write_text(
+        "---\nname: ag\ndescription: >\n  a: b\n  c\n---\nBody\n"
+    )
     fm, body = gen.agent_frontmatter(repo, "ag")
     assert fm["description"].strip() == "a: b c"
     assert body == "Body\n"
@@ -327,18 +372,27 @@ def test_unreleased_lists_the_wip_paths(tmp_path):
     # rebundle-by-activity D-14: what releases.yml drops from the published tree.
     repo = _repo(tmp_path)
     (repo / "skills" / "s3").mkdir()
-    (repo / "skills" / "s3" / "SKILL.md").write_text("---\nname: s3\ndescription: x\n---\n", encoding="utf-8")
-    (repo / "agents" / "ag2.md").write_text("---\nname: ag2\ndescription: x\n---\n", encoding="utf-8")
+    (repo / "skills" / "s3" / "SKILL.md").write_text(
+        "---\nname: s3\ndescription: x\n---\n", encoding="utf-8"
+    )
+    (repo / "agents" / "ag2.md").write_text(
+        "---\nname: ag2\ndescription: x\n---\n", encoding="utf-8"
+    )
     assert gen.unreleased(repo) == ["agents/ag2.md", "skills/s3"]
 
 
 def test_releases_workflow_publishes_real_files_not_symlinks():
     # #176: a symlink on `releases` checks out as a text file on Windows, and the bundle loads no skill.
-    wf = (Path(__file__).resolve().parents[1] / ".github/workflows/releases.yml").read_text(encoding="utf-8")
+    wf = (Path(__file__).resolve().parents[1] / ".github/workflows/releases.yml").read_text(
+        encoding="utf-8"
+    )
     deref = wf.index("Replace the bundle symlinks with real files")
     assert deref < wf.index("git add -A -f bundles"), "the copy must run before the tree is staged"
-    assert 'readlink -f "$link"' in wf and 'cp -R "$target" "$link"' in wf
-    assert "grep -q '^120000'" in wf, "the publish step must refuse a tree with symlinks under bundles/"
+    assert 'readlink -f "$link"' in wf
+    assert 'cp -R "$target" "$link"' in wf
+    assert "grep -q '^120000'" in wf, (
+        "the publish step must refuse a tree with symlinks under bundles/"
+    )
 
 
 def test_schema_copy_is_written_and_gated(tmp_path):
@@ -349,9 +403,13 @@ def test_schema_copy_is_written_and_gated(tmp_path):
     (repo / "openspec/schemas").mkdir(parents=True)
     gen.write(repo)
     copy = repo / "openspec/schemas/meaningfy"
-    assert not copy.is_symlink() and (copy / "schema.yaml").read_text() == "name: meaningfy\n"
+    assert not copy.is_symlink()
+    assert (copy / "schema.yaml").read_text() == "name: meaningfy\n"
     (copy / "schema.yaml").write_text("edited", encoding="utf-8")
-    assert any(e.startswith("stale copy") and "openspec/schemas/meaningfy" in e for e in gen.gate_errors(repo))
+    assert any(
+        e.startswith("stale copy") and "openspec/schemas/meaningfy" in e
+        for e in gen.gate_errors(repo)
+    )
 
 
 def test_python_cache_is_neither_copied_nor_compared(tmp_path):
@@ -365,16 +423,28 @@ def test_python_cache_is_neither_copied_nor_compared(tmp_path):
 # ------------------------------------------------------------------ mods (navigator DD-4..DD-6)
 def _mod_repo(tmp_path: Path, mods=("nav",)) -> Path:
     doc = _doc()
-    doc["bundles"].append({"name": "b-mod", "description": "Mod", "audience": "technical", "skills": [], "agents": [],
-                           "mods": list(mods)})
+    doc["bundles"].append(
+        {
+            "name": "b-mod",
+            "description": "Mod",
+            "audience": "technical",
+            "skills": [],
+            "agents": [],
+            "mods": list(mods),
+        }
+    )
     repo = _repo(tmp_path, doc)
     for m in mods:
         d = repo / "mods" / m
         d.mkdir(parents=True)
         for f in gen.MOD_FILES:
             (d / f).write_text("{}\n", encoding="utf-8")
-        (d / "hooks.json").write_text('{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8")
-        (d / "config.json").write_text('{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8")
+        (d / "hooks.json").write_text(
+            '{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8"
+        )
+        (d / "config.json").write_text(
+            '{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8"
+        )
     (repo / "skills/s1/assets/workflows").mkdir(parents=True)
     (repo / "skills/s1/assets/workflows/build.workflow.json").write_text("{}\n", encoding="utf-8")
     (repo / "skills/guardrails/assets").mkdir(parents=True)
@@ -387,22 +457,33 @@ def test_mod_links_data_links_and_manifest(tmp_path):
     repo = _mod_repo(tmp_path)
     gen.write(repo)
     b = repo / "bundles/b-mod"
-    assert not (b / "mods/nav").is_symlink() and (b / "mods/nav/types.d.ts").read_text() == "{}\n"
-    assert os.readlink(b / "data/workflows/build.workflow.json") == \
-        "../../../../skills/s1/assets/workflows/build.workflow.json"
-    assert os.readlink(b / "data/session-thresholds.json") == \
-        "../../../skills/guardrails/assets/session-thresholds.json"
-    assert os.readlink(b / "data/role-inventory.json") == \
-        "../../../skills/guardrails/assets/role-inventory.json"  # bundles/meaningfy-navigator/data/role-inventory.json
+    assert not (b / "mods/nav").is_symlink()
+    assert (b / "mods/nav/types.d.ts").read_text() == "{}\n"
+    assert (
+        os.readlink(b / "data/workflows/build.workflow.json")
+        == "../../../../skills/s1/assets/workflows/build.workflow.json"
+    )
+    assert (
+        os.readlink(b / "data/session-thresholds.json")
+        == "../../../skills/guardrails/assets/session-thresholds.json"
+    )
+    assert (
+        os.readlink(b / "data/role-inventory.json")
+        == "../../../skills/guardrails/assets/role-inventory.json"
+    )  # bundles/meaningfy-navigator/data/role-inventory.json
     assert (b / "data/workflows/build.workflow.json").read_text() == "{}\n"  # resolves
     manifest = json.loads((b / ".claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/nav/hooks.json"]
     assert manifest["types"] == "./mods/nav/types.d.ts"
     assert manifest["userConfig"] == {"band": {"type": "boolean", "default": True}}
-    assert "hooks" not in json.loads((repo / "bundles/b-one/.claude-plugin/plugin.json").read_text())
+    assert "hooks" not in json.loads(
+        (repo / "bundles/b-one/.claude-plugin/plugin.json").read_text()
+    )
     assert gen.gate_errors(repo) == []
     (repo / "mods/nav/register.tsx").write_text("edited", encoding="utf-8")
-    assert any(e.startswith("stale copy") and "bundles/b-mod/mods/nav" in e for e in gen.gate_errors(repo))
+    assert any(
+        e.startswith("stale copy") and "bundles/b-mod/mods/nav" in e for e in gen.gate_errors(repo)
+    )
 
 
 def test_mod_only_bundle_is_in_marketplace_and_has_a_manifest(tmp_path):
@@ -415,12 +496,16 @@ def test_mod_only_bundle_is_in_marketplace_and_has_a_manifest(tmp_path):
 def test_mod_missing_files_is_rejected(tmp_path):
     repo = _mod_repo(tmp_path)
     (repo / "mods/nav/types.d.ts").unlink()
-    with pytest.raises(ValueError, match=r"mod 'nav' of bundle 'b-mod' is missing mods/nav/types.d.ts"):
+    with pytest.raises(
+        ValueError, match=r"mod 'nav' of bundle 'b-mod' is missing mods/nav/types.d.ts"
+    ):
         gen.load(repo)
 
 
 def test_two_modules_mods_in_one_bundle_are_rejected(tmp_path):
-    with pytest.raises(ValueError, match=r"bundle 'b-mod'.*'nav'.*'other'|bundle 'b-mod'.*'other'.*'nav'"):
+    with pytest.raises(
+        ValueError, match=r"bundle 'b-mod'.*'nav'.*'other'|bundle 'b-mod'.*'other'.*'nav'"
+    ):
         gen.load(_mod_repo(tmp_path, mods=("nav", "other")))
 
 
@@ -459,7 +544,9 @@ def _set_mods(repo: Path, value) -> None:
     (repo / "bundles.yaml").write_text(yaml.safe_dump(doc), encoding="utf-8")
 
 
-@pytest.mark.parametrize("value", ["nav", {"a": 1}, None, 7, [1], [None], ["Nav"], ["a/b"], ["../x"], [""], ["a_b"]])
+@pytest.mark.parametrize(
+    "value", ["nav", {"a": 1}, None, 7, [1], [None], ["Nav"], ["a/b"], ["../x"], [""], ["a_b"]]
+)
 def test_malformed_mods_value_is_rejected(tmp_path, value):
     repo = _mod_repo(tmp_path)
     _set_mods(repo, value)
@@ -470,7 +557,9 @@ def test_malformed_mods_value_is_rejected(tmp_path, value):
 def test_empty_mods_list_is_accepted_and_adds_no_hooks(tmp_path):
     repo = _mod_repo(tmp_path)
     _set_mods(repo, [])
-    assert "hooks" not in json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
+    assert "hooks" not in json.loads(
+        gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"]
+    )
 
 
 def test_same_mod_twice_in_one_bundle_is_rejected(tmp_path):
@@ -514,7 +603,8 @@ def test_two_plain_mods_in_one_bundle_render_both_hooks_files_in_bundles_yaml_or
     gen.write(repo)
     manifest = json.loads((repo / "bundles/b-mod/.claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/zeta/hooks.json", "./mods/alpha/hooks.json"]
-    assert "types" not in manifest and "userConfig" not in manifest
+    assert "types" not in manifest
+    assert "userConfig" not in manifest
     assert gen.gate_errors(repo) == []
 
 
@@ -524,24 +614,35 @@ def test_a_modules_mod_beside_plain_mods_keeps_types_and_user_config(tmp_path):
     nav.mkdir()
     for f in gen.MOD_FILES:
         (nav / f).write_text("{}\n", encoding="utf-8")
-    (nav / "hooks.json").write_text('{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8")
-    (nav / "config.json").write_text('{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8")
+    (nav / "hooks.json").write_text(
+        '{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8"
+    )
+    (nav / "config.json").write_text(
+        '{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8"
+    )
     _set_mods(repo, ["plain", "nav"])
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
     assert manifest["hooks"] == ["./mods/plain/hooks.json", "./mods/nav/hooks.json"]
-    assert manifest["types"] == "./mods/nav/types.d.ts" and manifest["userConfig"]
+    assert manifest["types"] == "./mods/nav/types.d.ts"
+    assert manifest["userConfig"]
 
 
 def test_a_plain_mod_with_a_config_json_does_not_override_the_modules_mods_settings(tmp_path):
     repo = _plain_repo(tmp_path, mods=("plain",))
-    (repo / "mods/plain/config.json").write_text('{"other": {"type": "string"}}\n', encoding="utf-8")
+    (repo / "mods/plain/config.json").write_text(
+        '{"other": {"type": "string"}}\n', encoding="utf-8"
+    )
     (repo / "mods/plain/types.d.ts").write_text("{}\n", encoding="utf-8")
     nav = repo / "mods/nav"
     nav.mkdir()
     for f in gen.MOD_FILES:
         (nav / f).write_text("{}\n", encoding="utf-8")
-    (nav / "hooks.json").write_text('{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8")
-    (nav / "config.json").write_text('{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8")
+    (nav / "hooks.json").write_text(
+        '{"hooks": {}, "modules": ["./register.tsx"]}\n', encoding="utf-8"
+    )
+    (nav / "config.json").write_text(
+        '{"band": {"type": "boolean", "default": true}}\n', encoding="utf-8"
+    )
     _set_mods(repo, ["nav", "plain"])
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
     assert manifest["userConfig"] == {"band": {"type": "boolean", "default": True}}
@@ -555,7 +656,8 @@ def test_hooks_only_mod_needs_only_hooks_json(tmp_path):
     b = repo / "bundles/b-mod"
     manifest = json.loads((b / ".claude-plugin/plugin.json").read_text())
     assert manifest["hooks"] == ["./mods/plain/hooks.json"]
-    assert "types" not in manifest and "userConfig" not in manifest
+    assert "types" not in manifest
+    assert "userConfig" not in manifest
     assert not (b / "data").exists()  # data is a modules mod's, not a hooks-only mod's
     assert (b / "mods/plain/plain.mjs").is_file()
     assert not (b / "mods/plain/plain.test.mjs").exists()  # a test does not ship
@@ -572,10 +674,12 @@ def test_real_core_plugin_names_the_hooks_file_and_no_types_and_navigator_keeps_
         "./mods/rules-first/hooks.json",
         "./mods/trace-tag/hooks.json",
     ]
-    assert "types" not in core and "userConfig" not in core
+    assert "types" not in core
+    assert "userConfig" not in core
     nav = json.loads(manifests["bundles/meaningfy-navigator/.claude-plugin/plugin.json"])
     assert nav["hooks"] == ["./mods/navigator/hooks.json"]
-    assert nav["types"] == "./mods/navigator/types.d.ts" and "userConfig" not in nav  # no settings left once the band went (D-13)
+    assert nav["types"] == "./mods/navigator/types.d.ts"
+    assert "userConfig" not in nav  # no settings left once the band went (D-13)
 
 
 def test_rules_first_routing_file_resolves_from_the_rendered_core_bundle(tmp_path):
@@ -585,15 +689,24 @@ def test_rules_first_routing_file_resolves_from_the_rendered_core_bundle(tmp_pat
     assert mod.is_file()
     assert (REPO / "bundles/meaningfy-core/skills/rulebook/assets/routing.md").is_file()
     script = f'import("{mod}").then(m => process.stdout.write(m.sessionBlock(process.argv[1], undefined, {{}})))'
-    out = subprocess.run(["node", "-e", script, str(tmp_path)], capture_output=True, text=True, check=True).stdout
-    routing = (REPO / "skills/rulebook/assets/routing.md").read_text(encoding="utf-8").strip().splitlines()[0]
+    out = subprocess.run(
+        ["node", "-e", script, str(tmp_path)], capture_output=True, text=True, check=True
+    ).stdout
+    routing = (
+        (REPO / "skills/rulebook/assets/routing.md")
+        .read_text(encoding="utf-8")
+        .strip()
+        .splitlines()[0]
+    )
     assert routing in out
 
 
 def test_hooks_only_mod_missing_hooks_json_is_rejected(tmp_path):
     repo = _plain_repo(tmp_path)
     (repo / "mods/plain/hooks.json").unlink()
-    with pytest.raises(ValueError, match=r"mod 'plain' of bundle 'b-mod' is missing mods/plain/hooks.json"):
+    with pytest.raises(
+        ValueError, match=r"mod 'plain' of bundle 'b-mod' is missing mods/plain/hooks.json"
+    ):
         gen.load(repo)
 
 
@@ -702,7 +815,9 @@ def test_mod_copy_without_the_data_assets_has_no_data_links_and_no_error(tmp_pat
 def test_two_skills_with_the_same_workflow_file_name_are_not_silently_merged(tmp_path):
     repo = _mod_repo(tmp_path)
     (repo / "skills/s2/assets/workflows").mkdir(parents=True)
-    (repo / "skills/s2/assets/workflows/build.workflow.json").write_text('{"b": 1}\n', encoding="utf-8")
+    (repo / "skills/s2/assets/workflows/build.workflow.json").write_text(
+        '{"b": 1}\n', encoding="utf-8"
+    )
     with pytest.raises(ValueError, match="build.workflow.json"):
         gen.render(repo)
 
@@ -728,8 +843,9 @@ def test_bundle_with_skills_and_a_mod_is_in_the_marketplace_and_bundles_tree(tmp
     market, links = gen.render(repo)
     assert "b-two" in [p["name"] for p in json.loads(market)["plugins"]]
     assert "bundles/b-two/skills/s2" in links
-    assert json.loads(gen.plugin_manifests(repo)["bundles/b-two/.claude-plugin/plugin.json"])["hooks"] == [
-        "./mods/nav/hooks.json"]
+    assert json.loads(gen.plugin_manifests(repo)["bundles/b-two/.claude-plugin/plugin.json"])[
+        "hooks"
+    ] == ["./mods/nav/hooks.json"]
 
 
 def test_unreleased_ignores_files_under_mods_and_works_without_a_mods_folder(tmp_path):
@@ -759,16 +875,31 @@ def test_unit_tests_inside_a_mod_folder_do_not_make_the_shipped_copy_stale_or_sh
 def test_a_mod_with_modules_and_command_hooks_loads_renders_and_keeps_its_manifest(tmp_path):
     """The navigator declares command hooks beside its modules (workflow-engine D-1)."""
     repo = _mod_repo(tmp_path)
-    hooks = {"hooks": {"PreToolUse": [{"matcher": "Bash", "hooks": [
-        {"type": "command", "command": "node ${CLAUDE_PLUGIN_ROOT}/mods/nav/hook.mjs", "timeout": 30}]}]},
-        "modules": ["./register.tsx"]}
+    hooks = {
+        "hooks": {
+            "PreToolUse": [
+                {
+                    "matcher": "Bash",
+                    "hooks": [
+                        {
+                            "type": "command",
+                            "command": "node ${CLAUDE_PLUGIN_ROOT}/mods/nav/hook.mjs",
+                            "timeout": 30,
+                        }
+                    ],
+                }
+            ]
+        },
+        "modules": ["./register.tsx"],
+    }
     (repo / "mods/nav/hooks.json").write_text(json.dumps(hooks), encoding="utf-8")
     assert gen.load(repo)["bundles"][-1]["mods"] == ["nav"]
     _, links = gen.render(repo)
     assert any("/data/" in k for k in links)  # still a modules mod
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
     assert manifest["hooks"] == ["./mods/nav/hooks.json"]
-    assert manifest["types"] == "./mods/nav/types.d.ts" and "userConfig" in manifest
+    assert manifest["types"] == "./mods/nav/types.d.ts"
+    assert "userConfig" in manifest
     gen.write(repo)
     assert gen.gate_errors(repo) == []
 
@@ -777,7 +908,8 @@ def test_a_modules_mod_with_an_empty_config_json_declares_no_user_config(tmp_pat
     repo = _mod_repo(tmp_path)
     (repo / "mods/nav/config.json").write_text("{}\n", encoding="utf-8")
     manifest = json.loads(gen.plugin_manifests(repo)["bundles/b-mod/.claude-plugin/plugin.json"])
-    assert "userConfig" not in manifest and manifest["types"] == "./mods/nav/types.d.ts"
+    assert "userConfig" not in manifest
+    assert manifest["types"] == "./mods/nav/types.d.ts"
 
 
 def test_fixtures_inside_a_mod_are_not_copied_nor_compared(tmp_path):
@@ -808,7 +940,9 @@ def _pin_repo(tmp_path: Path, pin: str = "v0.0.0") -> Path:
     repo = _repo(tmp_path)
     mk = repo / gen.PROJECT_MAKEFILE
     mk.parent.mkdir(parents=True)
-    mk.write_text(f"SHELL = /bin/bash\nQUALITY_VERSION   = {pin}\nQUALITY_DIR = x\n", encoding="utf-8")
+    mk.write_text(
+        f"SHELL = /bin/bash\nQUALITY_VERSION   = {pin}\nQUALITY_DIR = x\n", encoding="utf-8"
+    )
     return repo
 
 

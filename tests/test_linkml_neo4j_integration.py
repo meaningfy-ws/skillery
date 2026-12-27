@@ -30,7 +30,9 @@ import pytest
 pytest.importorskip("linkml")
 pytest.importorskip("neomodel")
 
-GENERATORS_DIR = Path(__file__).resolve().parents[1] / "skills/linkml-engineering/scripts/linkml_neo4j"
+GENERATORS_DIR = (
+    Path(__file__).resolve().parents[1] / "skills/linkml-engineering/scripts/linkml_neo4j"
+)
 SYNTHETIC_SCHEMA = Path(__file__).resolve().parent / "fixtures/linkml/synthetic/library.yaml"
 
 pytestmark = pytest.mark.docker
@@ -82,7 +84,9 @@ class TestCommunityEditionConstraintSupport:
                 "CREATE CONSTRAINT test_unique IF NOT EXISTS "
                 "FOR (n:TestNode) REQUIRE n.key IS UNIQUE"
             )
-            result = session.run("SHOW CONSTRAINTS YIELD name WHERE name = 'test_unique' RETURN name")
+            result = session.run(
+                "SHOW CONSTRAINTS YIELD name WHERE name = 'test_unique' RETURN name"
+            )
             assert result.single() is not None
 
     def test_property_existence_constraint(self, neo4j_driver):
@@ -95,7 +99,9 @@ class TestCommunityEditionConstraintSupport:
                 )
             except Exception as exc:  # noqa: BLE001 — recording the boundary, not hiding it
                 pytest.skip(f"Community rejected property existence constraint: {exc}")
-            result = session.run("SHOW CONSTRAINTS YIELD name WHERE name = 'test_exists' RETURN name")
+            result = session.run(
+                "SHOW CONSTRAINTS YIELD name WHERE name = 'test_exists' RETURN name"
+            )
             assert result.single() is not None
 
     def test_property_type_constraint(self, neo4j_driver):
@@ -146,14 +152,22 @@ class TestGeneratedCommunityProfileAppliesCleanly:
 
     def test_community_profile_applies_without_error(self, neo4j_driver, neo4j_gen_module):
         gen = neo4j_gen_module.Neo4jConstraintGenerator(str(SYNTHETIC_SCHEMA), profile="community")
-        statements = [s.strip() for s in gen.serialize().split(";") if s.strip() and "//" not in s.split("\n")[0]]
+        statements = [
+            s.strip()
+            for s in gen.serialize().split(";")
+            if s.strip() and "//" not in s.split("\n")[0]
+        ]
         with neo4j_driver.session() as session:
             for statement in statements:
                 session.run(statement)
 
     def test_uniqueness_is_actually_enforced(self, neo4j_driver, neo4j_gen_module):
         gen = neo4j_gen_module.Neo4jConstraintGenerator(str(SYNTHETIC_SCHEMA), profile="community")
-        statements = [s.strip() for s in gen.serialize().split(";") if s.strip() and "//" not in s.split("\n")[0]]
+        statements = [
+            s.strip()
+            for s in gen.serialize().split(";")
+            if s.strip() and "//" not in s.split("\n")[0]
+        ]
         with neo4j_driver.session() as session:
             for statement in statements:
                 session.run(statement)

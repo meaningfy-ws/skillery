@@ -57,7 +57,7 @@ Node 23.6 or later. Its archive check in delivery work runs `openspec validate`;
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 

@@ -20,7 +20,7 @@ the infrastructure owner.
 
 == Start
 
-. Install the bundle: xref:environment/setup.adoc[`setup.md`], Step 3.
+. Install the bundle: xref:environment/setup.adoc[`setup.adoc`], Step 3.
 . From your owner folder (`+obsidian/<you>/+`, not inside the vault), run
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-setup/SKILL.md[`vault-setup`] and follow it to its final check. It also writes
 the vault's `README.md` from its README asset (never over an existing one).
@@ -69,7 +69,7 @@ the vault's `README.md` from its README asset (never over an existing one).
 |===
 
 The three rule skills ship in `meaningfy-core` and work in any session; in the vault they run as
-here. How they work together: xref:bundles/meaningfy-core/rules.adoc[`rules.md`].
+here. How they work together: xref:bundles/meaningfy-core/rules.adoc[`rules.adoc`].
 
 `vault-conventions` is used by all of them whenever a note is written. Moving, renaming and deleting
 notes follow its one procedure: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/vault-conventions/SKILL.md#moving-and-deleting[Moving and deleting].

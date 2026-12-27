@@ -156,9 +156,7 @@ export type NavState = {
   /** The passed gates of a change the session left, with the design hash they were read against; returning to it restores them (#207). */
   gatesByChange: Record<string, { gates: Record<string, GateState>; planHash: string }>
   warnings: Warning[]
-  planTruncated: boolean // the last plan-drift read saw more than the diff cap
-  planAdded: number | null // added lines the last plan-drift read counted (D-12); null before a read and after a change switch (D-22)
-  smallAdded: number | null // the last read's uncapped `--numstat` count outside `small_stage.exclude` (D-2); null as `planAdded`
+  smallAdded: number | null // the last read's uncapped `--numstat` count outside `small_stage.exclude` (D-2); null before a read and after a change switch (D-22)
   accepted: string[] // warning keys recorded as deviations (deviations.md, or this session outside a change)
   // ---- subagent rules and hygiene (design §6.3, §6.5); thresholds are the guardrails file, unparsed
   thresholds: unknown

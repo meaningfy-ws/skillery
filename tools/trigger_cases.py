@@ -11,6 +11,7 @@ query. Each query becomes one case with a single `tool_used` grader on `Skill`:
 
 Then run `<out>` with the record command of evaluate-catalogue design D-2.
 """
+
 import argparse
 import json
 import re
@@ -36,8 +37,12 @@ input_match: '"skill"\\s*:\\s*"(?:[\\w-]+:)?{skill}"'
 
 def set_description(skill_md: str, description: str) -> str:
     """Replace the frontmatter `description:` line; the value is JSON-quoted, which is valid YAML."""
-    new, n = re.subn(r"(?m)^description:.*$", lambda _: "description: " + json.dumps(description),
-                     skill_md, count=1)
+    new, n = re.subn(
+        r"(?m)^description:.*$",
+        lambda _: "description: " + json.dumps(description),
+        skill_md,
+        count=1,
+    )
     if n != 1:
         raise ValueError("no description line in the frontmatter")
     return new
@@ -48,10 +53,14 @@ def build(skill_dir: Path, trigger_set: Path, out: Path, description: str | None
     queries = json.loads(trigger_set.read_text())
     if out.exists():
         if any(out.iterdir()) and not (out / ".claude-plugin" / "plugin.json").exists():
-            raise ValueError(f"{out} is not empty and not a converter output; refusing to delete it")
+            raise ValueError(
+                f"{out} is not empty and not a converter output; refusing to delete it"
+            )
         shutil.rmtree(out)
     (out / ".claude-plugin").mkdir(parents=True)
-    (out / ".claude-plugin" / "plugin.json").write_text(json.dumps({"name": "trigger-" + skill, "version": "0.0.0"}))
+    (out / ".claude-plugin" / "plugin.json").write_text(
+        json.dumps({"name": "trigger-" + skill, "version": "0.0.0"})
+    )
     shutil.copytree(skill_dir, out / "skills" / skill, symlinks=False)
     if description is not None:
         md = out / "skills" / skill / "SKILL.md"
@@ -66,7 +75,9 @@ def build(skill_dir: Path, trigger_set: Path, out: Path, description: str | None
 
 
 def main() -> None:
-    p = argparse.ArgumentParser(description="Turn a trigger set into a plugin for claude plugin eval.")
+    p = argparse.ArgumentParser(
+        description="Turn a trigger set into a plugin for claude plugin eval."
+    )
     p.add_argument("skill_dir", type=Path)
     p.add_argument("trigger_set", type=Path)
     p.add_argument("out", type=Path)

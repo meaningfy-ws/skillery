@@ -5,7 +5,7 @@ how far its tasks have got, which step of the Meaningfy workflow you are in, and
 subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
 repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
-xref:development/workflow-engine.adoc[`workflow-engine.md`].
+xref:development/workflow-engine.adoc[`workflow-engine.adoc`].
 
 == Install
 
@@ -114,7 +114,7 @@ _documentation_; loading `epic-delivery` or `openspec-apply-change` shows the bu
 shaping has the phases explore, variants, decide, propose, design and revise; EPIC delivery has
 ready, apply, accept and archive; its variant `brownfield` (tasks and no design) has apply, accept and
 archive. Each file lists its own phases, and each workflow has one lead agent
-(xref:development/workflows.adoc#workflow-files[`workflows.md`] names it).
+(xref:development/workflows.adoc#workflow-files[`workflows.adoc`] names it).
 It picks the workflow from the skills you load and the subagents you start; with an open change and nothing else loaded, it
 is EPIC delivery, starting at `ready`. The phase follows the skills you load and the state of the change's files: ticking
 the last task of `tasks.md` moves `apply` to `accept`, and `accept` passes its gate when
@@ -148,7 +148,7 @@ has a ticked task, loading `clarity-gate` or `openspec-update-change` no longer 
 shaping, so a re-gate in the middle of a build leaves the delivery where it is.
 
 A repository can change a workflow with its own file in `docs/navigator/`; see
-xref:development/workflows.adoc#workflow-files[`workflows.md`]. A file navigator cannot read shows as a
+xref:development/workflows.adoc#workflow-files[`workflows.adoc`]. A file navigator cannot read shows as a
 warning naming the file, and the default is used.
 
 == When a step is skipped
@@ -213,7 +213,7 @@ These are advice in a warning; there is no button, and you compact or start the 
 A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
 task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
 note. Where the Orca bot is installed, the next stage starts by itself on the merge
-(xref:development/orca-bot.adoc[`orca-bot.md`]); otherwise start it yourself from the note's Prompt.
+(xref:development/orca-bot.adoc[`orca-bot.adoc`]); otherwise start it yourself from the note's Prompt.
 The stage ends with a hand-over note committed as its pull request's last commit (`epic-delivery`).
 A merged PR after the archive still offers a fresh session.
 
@@ -408,7 +408,7 @@ logged. `navigator: accept` without a key and a quoted reason answers with its u
 === Known leaks
 
 Strict mode is a guard rail, not a security boundary (see
-xref:development/workflow-engine.adoc#what-it-does-not-guarantee-today[`workflow-engine.md`]). What it does not catch:
+xref:development/workflow-engine.adoc#what-it-does-not-guarantee-today[`workflow-engine.adoc`]). What it does not catch:
 
 * *Writes by a path it cannot see.* A script written elsewhere and then run, a path or command
 built at run time, and a symlink under a path a phase allows (the shaping limit does not resolve
@@ -438,9 +438,13 @@ criterion for the merge policy.
 One rule holds in every mode, loose included: a subagent spawn over the appetite's review set, or
 one asking a model above yours, is refused. The refusal names the number or the model that is
 allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused
-spawn does not count towards the review set. If Navigator cannot rank the model asked for, it
-refuses the spawn and Claude retries without a model, on the caller's. This happens with a model
-missing from the thresholds file's `+model_rank+`, or when the file is missing.
+spawn does not count towards the review set. A model that Navigator cannot rank is refused too:
+
+* The model asked for is missing from the thresholds file's `+model_rank+`: Claude retries with a
+ranked model, or spawns a catalogue agent by name.
+* The caller's model cannot be ranked, because the thresholds file is missing or the session has not
+recorded the model yet: Claude retries without a model, on the caller's. The _Spawn model_ rule
+below then only warns, in strict mode too.
 
 `+/navigator mode loose|strict+` switches this session either way: drop a strict repo
 to loose, or try strict in a loose one (the default). The next session follows the repository again.
@@ -454,12 +458,13 @@ only applies it. The rules run in this order on every tool call:
 . *Inventory notes* warns when the inventory, or a repository file over it, could not be used.
 . *Denied commands* refuses a subagent's `Bash` command that matches a denied entry. One entry
 holds for every subagent: killing by pattern (`pkill -f`, `killall`). A role's row may add more.
-. *Spawn model* warns when an `Agent` spawn passes no model for an agent that needs one, or a
-fork gives no reason.
+. *Spawn model* refuses an `Agent` spawn that passes no model for an agent that needs one, such as
+`general-purpose`, or a fork whose prompt has no `fork-reason:` line. A catalogue agent needs no model.
 . *Sandbox bypass* warns when a command run with the sandbox off is outside the command families
 of the caller's role.
 
-Only the second refuses; the others warn, as long as the inventory's `modes` say `warn`. Each text ends in `+[role-rule: <id>]+`, so you can tell which
+The second and the third refuse in strict mode and only warn in loose mode; the others warn. The
+inventory's `modes` set this for the last two rules. Each text ends in `+[role-rule: <id>]+`, so you can tell which
 rule spoke.
 
 === A refused kill
@@ -537,4 +542,4 @@ allows everything. You also need it when navigator itself breaks (a failed load,
 is denied with the error named, and every other call goes through. A repository known to be loose (a cached
 loose mode for the session, or, by default, no workflow file naming `+"mode": "strict"+`, none unreadable) is not denied.
 
-Developers changing navigator: see xref:development/mods.adoc[`docs/development/mods.md`].
+Developers changing navigator: see xref:development/mods.adoc[`mods.adoc`].

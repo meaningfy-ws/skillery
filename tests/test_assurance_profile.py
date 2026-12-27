@@ -1,10 +1,13 @@
 """The assurance-profile data files: the registry (D-1, INV-3) and the five questions (D-9)."""
+
 import re
 from pathlib import Path
 
 REPO = Path(__file__).resolve().parent.parent
 ASSETS = REPO / "skills" / "assurance-profile" / "assets"
-MAKEFILE_TMPL = REPO / "skills" / "project-setup" / "assets" / "templates" / "root" / "Makefile.tmpl"
+MAKEFILE_TMPL = (
+    REPO / "skills" / "project-setup" / "assets" / "templates" / "root" / "Makefile.tmpl"
+)
 
 LEVELS = ("off", "advisory", "enforced")
 BY = ("make", "tester", "method")
@@ -59,8 +62,15 @@ def test_fit_levels_by_tier() -> None:  # source-changes D-7, DEC-7
     rows = _rows(ASSETS / "tiers.tsv")
     ids = [r[0] for r in rows]
     fit = rows[ids.index("model") + 1]
-    assert fit == ["fit", "make", "check-fit", "off", "advisory", "enforced",
-                   "Fit of a development change to the source"]
+    assert fit == [
+        "fit",
+        "make",
+        "check-fit",
+        "off",
+        "advisory",
+        "enforced",
+        "Fit of a development change to the source",
+    ]
 
 
 def test_model_levels_by_tier() -> None:  # artefact-governance D-3, DEC-5
@@ -75,8 +85,10 @@ def test_records_targets() -> None:  # source-changes D-7, DEC-5
     declared = set(re.findall(r"^([A-Za-z][\w-]*):", template, flags=re.MULTILINE))
     assert {"check-fit", "records-flip"} <= declared
     assert "python3 scripts/quality/check_fit.py $(BASE) $(CHANGE)\n" in template
-    assert ('python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples'
-            " openspec/changes\n") in template
+    assert (
+        'python3 scripts/quality/flip_records.py "$(CHANGE)" architecture/modules/architecture/examples'
+        " openspec/changes\n"
+    ) in template
     assert "records.yaml openspec/changes\n" in template
 
 
@@ -91,7 +103,11 @@ def test_questions_derive_a_tier() -> None:
     assert [int(r[0]) for r in rows] == [1, 2, 3, 4, 5]
     assert all(len(r) == 3 and r[1].strip() for r in rows)
     assert {int(r[0]): r[2] for r in rows} == {
-        1: "standard", 2: "standard", 3: "critical", 4: "standard", 5: "critical",
+        1: "standard",
+        2: "standard",
+        3: "critical",
+        4: "standard",
+        5: "critical",
     }
     assert _tier(set()) == "script"
     assert _tier({1}) == "standard"

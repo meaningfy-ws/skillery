@@ -1,8 +1,9 @@
 """The values of the portfolio facts report. No I/O; imports nothing of the package."""
+
 from dataclasses import dataclass
 
 
-class Unavailable(Exception):
+class UnavailableError(Exception):
     """A capability the adapters need is missing; a service turns it into a Skip (D-8)."""
 
     def __init__(self, reason):
@@ -10,9 +11,13 @@ class Unavailable(Exception):
         self.reason = reason
 
 
+Unavailable = UnavailableError  # the name the package and its tests import
+
+
 @dataclass(frozen=True, order=True)
 class Line:
     """One line of a spine file, kept for evidence as `path:number`."""
+
     path: str
     number: int
     text: str
@@ -31,6 +36,7 @@ class Commit:
 @dataclass(frozen=True, order=True)
 class Deletion:
     """A line a commit deleted from a path."""
+
     hash: str
     line: str
 
@@ -44,6 +50,7 @@ class Issue:
 @dataclass(frozen=True, order=True)
 class Change:
     """One open change; sorts by id."""
+
     id: str
     shaped: str = ""
     last_touch: str = ""
@@ -58,6 +65,7 @@ class Change:
 @dataclass(frozen=True, order=True)
 class Flag:
     """A check's finding; sorts by check, change, evidence, detail."""
+
     check: str
     change: str
     evidence: str

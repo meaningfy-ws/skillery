@@ -7,8 +7,8 @@ layout on a project repo.
 runs on. This doc *describes*; the *mechanics* of scaffolding a repo are the
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/SKILL.md[`project-setup`] skill (EPIC-09) — this doc does
 not duplicate them. For the methodology see
-xref:practice/ai-coding/build-lifecycle.adoc[`docs/practice/ai-coding/build-lifecycle.md`]; for
-the spine conventions see xref:development/spine.adoc[`docs/development/spine.md`].
+xref:practice/ai-coding/build-lifecycle.adoc[`build-lifecycle.adoc`]; for
+the spine conventions see xref:development/spine.adoc[`spine.adoc`].
 
 '''
 
@@ -25,7 +25,7 @@ openspec/
 ----
 
 * *`schemas/meaningfy/`* — the thin Meaningfy fork of OpenSpec's schema (Shape-Up `proposal.md`
-template + native contract). See xref:development/spine.adoc#where-things-live[`docs/development/spine.md`].
+template + native contract). See xref:development/spine.adoc#where-things-live[`spine.adoc`].
 * *`specs/`* — the merged, machine-validated truth; deltas merge here on `archive`.
 * *`+changes/<id>/+`* — `proposal.md` (EPIC), `design.md` + `tasks.md` (PLAN), `specs/` deltas, and
 `inputs/` (preserved seeds).
@@ -45,7 +45,7 @@ If a generated digest is ever wanted, it is regenerated *deterministically* from
 changes *into `context:`* (like codegen, with a CI sync-check) — never a hand-curated parallel
 file. The full policy is owned by
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`] and defined in
-xref:development/epic-change-memory-mapping.adoc[`docs/development/epic-change-memory-mapping.md`].
+xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`].
 
 '''
 
@@ -61,7 +61,7 @@ the source:
 
 This is the migration away from the legacy `.claude/memory/epics/` pattern (frozen-but-local specs
 dying at implementation) towards the durable `openspec/` store — see
-xref:development/epic-change-memory-mapping.adoc#migration-claudememoryepics-spine-r10[`docs/development/epic-change-memory-mapping.md`].
+xref:development/epic-change-memory-mapping.adoc#migration-claudememoryepics-spine-r10[`epic-change-memory-mapping.adoc`].
 
 '''
 

@@ -9,6 +9,7 @@ cell is run. All tables are read before any is written. Prints one line per row;
 nothing. Exit codes: 0 done, 2 one line on stderr: refused or unreadable, nothing written; or a table
 that cannot be written, the tables printed before it done.
 """
+
 import csv
 import io
 import os
@@ -20,18 +21,27 @@ from pathlib import Path
 
 PREFIX = "records-flip"
 BOM = "\ufeff"
+PRESENT = "present"
+PLANNED = "planned"
+ARGUMENTS = 4  # the script's name and its three arguments
 
 
-class Refused(Exception):
+class RefusedError(Exception):
     """The step cannot run: the message is the one line printed."""
+
+
+Refused = RefusedError  # the name before the rename, kept for callers
 
 
 def archived(change: str, changes: Path) -> bool:
     """A change is archived when no open folder carries its id and a dated archive folder does."""
     name = re.compile(rf"\d{{4}}-\d{{2}}-\d{{2}}-{re.escape(change)}")
     archive = changes / "archive"
-    return (not (changes / change).exists() and archive.is_dir()
-            and any(folder.is_dir() and name.fullmatch(folder.name) for folder in archive.iterdir()))
+    return (
+        not (changes / change).exists()
+        and archive.is_dir()
+        and any(folder.is_dir() and name.fullmatch(folder.name) for folder in archive.iterdir())
+    )
 
 
 def read_records(path: Path) -> tuple[str, list[tuple[list[str], str]]]:
@@ -39,15 +49,15 @@ def read_records(path: Path) -> tuple[str, list[tuple[list[str], str]]]:
     try:
         text = path.read_bytes().decode("utf-8")
         mark = BOM if text.startswith(BOM) else ""
-        lines = io.StringIO(text[len(mark):], newline="").readlines()
+        lines = io.StringIO(text[len(mark) :], newline="").readlines()
         reader = csv.reader(lines)
         records = []
         start = 0
         for cells in reader:
-            records.append((cells, "".join(lines[start:reader.line_num])))
+            records.append((cells, "".join(lines[start : reader.line_num])))
             start = reader.line_num
     except (OSError, UnicodeDecodeError, csv.Error) as error:
-        raise Refused(f"{path}: cannot parse") from error
+        raise RefusedError(f"{path}: cannot parse") from error
     return mark, records
 
 
@@ -56,10 +66,12 @@ def render(cells: list[str], replaced: str) -> str:
     buffer = io.StringIO()
     # "\r\n" makes the writer quote a cell holding either character; it is then cut off
     csv.writer(buffer, lineterminator="\r\n").writerow(cells)
-    return buffer.getvalue()[:-2] + replaced[len(replaced.rstrip("\r\n")):]
+    return buffer.getvalue()[:-2] + replaced[len(replaced.rstrip("\r\n")) :]
 
 
-def flip(name: str, records: list[tuple[list[str], str]], change: str) -> tuple[list[str], list[str]]:
+def flip(
+    name: str, records: list[tuple[list[str], str]], change: str
+) -> tuple[list[str], list[str]]:
     """One table: (the text of each record to keep, the lines to print)."""
     texts = [text for _, text in records]
     header = records[0][0] if records else []
@@ -67,20 +79,20 @@ def flip(name: str, records: list[tuple[list[str], str]], change: str) -> tuple[
         return texts, []
     for number, cell in enumerate(header):
         if cell in header[:number]:
-            raise Refused(f"{name}: {cell}: repeated header cell")
-    rows = [dict(zip(header, cells)) for cells, _ in records]
+            raise RefusedError(f"{name}: {cell}: repeated header cell")
+    rows = [dict(zip(header, cells, strict=False)) for cells, _ in records]
     present, other = {}, {}  # id -> record number
     for number, row in enumerate(rows[1:], start=1):
         if not row.get("id"):
             continue
-        seen = present if row.get("status") == "present" else other
+        seen = present if row.get("status") == PRESENT else other
         if row["id"] in seen:
-            raise Refused(f"{name}: {row['id']}: duplicate id")
+            raise RefusedError(f"{name}: {row['id']}: duplicate id")
         seen[row["id"]] = number
     report = []
     for record, number in other.items():
         row = rows[number]
-        if row.get("status") != "planned" or row.get("realised_by") != change:
+        if row.get("status") != PLANNED or row.get("realised_by") != change:
             continue
         cells = list(records[number][0])
         cells[header.index("status")] = "present"
@@ -108,9 +120,9 @@ def write(path: Path, text: str) -> None:
 
 def run(change: str, tables: Path, changes: Path) -> None:
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", change):
-        raise Refused(f"{PREFIX}: CHANGE=<id> is required")
+        raise RefusedError(f"{PREFIX}: CHANGE=<id> is required")
     if not archived(change, changes):
-        raise Refused(f"{PREFIX}: {change} is not archived")
+        raise RefusedError(f"{PREFIX}: {change} is not archived")
     changed = []
     for path in sorted(tables.glob("*.csv")):
         mark, records = read_records(path)
@@ -121,17 +133,19 @@ def run(change: str, tables: Path, changes: Path) -> None:
         try:
             write(path, text)
         except OSError as error:
-            raise Refused(f"{path}: cannot write: {error.strerror}; running it again is safe") from error
+            raise RefusedError(
+                f"{path}: cannot write: {error.strerror}; running it again is safe"
+            ) from error
         print("\n".join(report))
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 4:
+    if len(argv) != ARGUMENTS:
         print(f"usage: {Path(argv[0]).name} CHANGE TABLES_DIR CHANGES_DIR", file=sys.stderr)
         return 2
     try:
         run(argv[1], Path(argv[2]), Path(argv[3]))
-    except Refused as error:
+    except RefusedError as error:
         print(error, file=sys.stderr)
         return 2
     return 0

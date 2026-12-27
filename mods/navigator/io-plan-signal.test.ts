@@ -97,9 +97,9 @@ test('an appetite without a small_stage excludes nothing: every numstat line cou
 })
 
 test('plan drift still reads the capped -U0 diff: added lines come from it, not from numstat', async () => {
-  const diff = '+++ b/src/a.py\n@@ -0,0 +1,2 @@\n+one\n+two\n'
+  const diff = '+++ b/src/a.py\n@@ -0,0 +1,2 @@\n+one\n+# shortcut: two\n'
   const { sig } = await run({ diff: { exitCode: 0, stdout: diff }, numstat: { exitCode: 0, stdout: '900\t0\tsrc/a.py\n' } })
-  assert.equal(sig.added, 2)
+  assert.ok(sig.warnings.some((w: { key: string }) => w.key === 'plan:decision:src/a.py:2'), JSON.stringify(sig.warnings))
   assert.equal(sig.smallAdded, 900)
 })
 

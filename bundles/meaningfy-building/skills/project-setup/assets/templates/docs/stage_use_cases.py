@@ -6,6 +6,7 @@ the table becomes one page under ``<out>``, listed in ``nav-use-cases.adoc``. ``
 Exit 0; 1 on a bad table, a linked use case file or an ``<out>`` that is linked or outside the repository;
 2 on an unreadable input or a failed write.
 """
+
 from __future__ import annotations
 
 import csv
@@ -19,6 +20,8 @@ MODULE = Path("modules/architecture")
 PAGES = MODULE / "pages/use-cases"
 NAV = MODULE / "nav-use-cases.adoc"
 FILE_FORM = re.compile(r"architecture/use-cases/([a-z0-9][a-z0-9-]*)/spec\.md")
+PRESENT = "present"  # the status of a row whose use case file must exist
+ARGUMENTS = 3  # the table, the repository root and the output folder
 
 
 def select(table: str, root: Path) -> tuple[dict[str, Path], list[str]]:
@@ -43,7 +46,7 @@ def select(table: str, root: Path) -> tuple[dict[str, Path], list[str]]:
                 files[form[1]] = root / file
             else:  # a link would publish another file, such as .env
                 problems.append(f"{where} {file} is or lies under a symbolic link")
-        elif record["status"] == "present":
+        elif record["status"] == PRESENT:
             problems.append(f"{where} no file {file}")
     return dict(sorted(files.items())), problems
 
@@ -60,7 +63,7 @@ def stage(files: dict[str, Path], out: Path) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
+    if len(argv) != ARGUMENTS:
         print("usage: stage_use_cases.py <use-cases.csv> <repo root> <out>", file=sys.stderr)
         return 2
     table, root, out = map(Path, argv)

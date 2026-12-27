@@ -29,14 +29,20 @@ if [ "$mode" = ci ]; then
 fi
 
 git fetch -q origin "$sha" 2>/dev/null || refuse "cannot fetch $sha"
+# The note moves with its change: when the head has no open folder, it is in the newest archived one (#1134).
+file=openspec/changes/$id/handover.md
+if ! git cat-file -e "$sha:openspec/changes/$id" 2>/dev/null; then
+  folder=$(git ls-tree --full-tree --name-only "$sha" openspec/changes/archive/ |
+    grep -E "/[0-9]{4}-[0-9]{2}-[0-9]{2}-$id\$" | tail -n 1) || folder=
+  file=${folder:-openspec/changes/$id}/handover.md
+fi
 # The exclude below also hides everything under a directory or symlink of the note's name (INV-1):
 # the note's entry in the head tree, when present, must be a regular file.
-note=$(git ls-tree --full-tree "$sha" -- "openspec/changes/$id/handover.md") || refuse "cannot read the head tree $sha"
-[ -z "$note" ] || [[ $note == "100644 blob "* ]] ||
-  refuse "openspec/changes/$id/handover.md is not a regular file in $sha"
+note=$(git ls-tree --full-tree "$sha" -- "$file") || refuse "cannot read the head tree $sha"
+[ -z "$note" ] || [[ $note == "100644 blob "* ]] || refuse "$file is not a regular file in $sha"
 # A note with a question still under `## Open` is no merge (INV-3); a note without that section is not a stage note.
 if [ -n "$note" ]; then
-  open=$(git show "$sha:openspec/changes/$id/handover.md" |
+  open=$(git show "$sha:$file" |
     awk '{sub(/[ \t\r]+$/, "")} /^## /{on = ($0 == "## Open"); next} on && NF {print}' | tr '\n' ' ')
   open=${open%% }
   shopt -s nocasematch
@@ -44,7 +50,7 @@ if [ -n "$note" ]; then
   shopt -u nocasematch
 fi
 git diff --quiet "$gate" "$sha" -- ':(top)' ":(top,exclude)openspec/changes/$id/handover.md" \
-  ":(top,exclude)docs/development/roadmap.html" ||
+  ":(top,exclude)$file" ":(top,exclude)docs/development/roadmap.html" ||
   refuse "files changed since the gates ran on $gate"
 # The note feeds the generated roadmap page, which the exclusion above lets through: it must be what the
 # generator makes from the head tree, else develop goes red (run `make roadmap`, commit it with the note).

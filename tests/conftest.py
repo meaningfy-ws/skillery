@@ -16,6 +16,10 @@ def roadmap_site(tmp_path_factory):
     """A folder with `skillery_roadmap` laid out as the wheel does (CI installs no wheel)."""
     root = Path(__file__).resolve().parents[1]
     site = tmp_path_factory.mktemp("site")
-    shutil.copytree(root / "tools" / "roadmap", site / "skillery_roadmap", ignore=shutil.ignore_patterns("__pycache__"))
+    shutil.copytree(
+        root / "tools" / "roadmap",
+        site / "skillery_roadmap",
+        ignore=shutil.ignore_patterns("__pycache__"),
+    )
     shutil.copytree(root / "openspec" / "schemas", site / "skillery_roadmap" / "schemas")
     return site

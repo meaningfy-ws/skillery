@@ -100,7 +100,7 @@ The `formal-reasoning` skill runs rules on two engines. It never installs them; 
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 

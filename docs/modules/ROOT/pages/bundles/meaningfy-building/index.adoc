@@ -183,7 +183,7 @@ npx -y @fission-ai/openspec@2.4.2 init --tools claude --profile core
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 

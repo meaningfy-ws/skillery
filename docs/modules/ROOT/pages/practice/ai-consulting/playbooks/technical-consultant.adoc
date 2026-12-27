@@ -2,20 +2,20 @@
 
 ____
 Role definition, mandate, and RACI cells:
-xref:practice/roles-and-raci.adoc#technical-consultant[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#technical-consultant[`roles-and-raci.adoc`].
 ____
 
 == Your stages
 
 * *Discovery & Onboarding, discovery workshop:* you do the assessment work (`R`);
 Sales/Presales stays accountable (`A`). See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 * *Discovery & Onboarding, Proof of Value:* you are accountable (`A/R`) for producing the
 Decision Package, where the package in hand names one. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid[`../../ai-sales/engagement-lifecycle.md`].
 * *Requirements & UC, shallow depth:* carried via the Proof of Value, you are accountable (`A/R`)
 for the White use cases feeding the Decision. See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 
 == Skills you invoke
 
@@ -24,13 +24,13 @@ in/out scope, roadmap, buy/build/defer, and the execution brief.
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/estimation/SKILL.md[`estimation`]: the PERT-weighted work breakdown and
 scoping discipline `decision-package` and `proposal-writing` draw on.
 
-Full list: xref:practice/roles-and-raci.adoc#technical-consultant[`roles-and-raci.md`].
+Full list: xref:practice/roles-and-raci.adoc#technical-consultant[`roles-and-raci.adoc`].
 
 == Handed to you by
 
 * *Sales/Presales* hands you the qualified Discovery & Onboarding engagement (either tier) while
 staying accountable (`A`) for its commercial lead. See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 
 == You hand off to
 
@@ -39,7 +39,7 @@ the parent of the first architecture/requirement artefacts (the golden thread). 
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../../ai-sales/engagement-lifecycle.md`].
 * Deep Requirements & UC (White + Blue) past this hand-off is the *Solution Architect*'s
 accountability, not yours. See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 
 == Your done
 

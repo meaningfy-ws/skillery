@@ -2,7 +2,7 @@
 
 ____
 Role definition, mandate, and RACI cells:
-xref:practice/roles-and-raci.adoc#salespresales[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#salespresales[`roles-and-raci.adoc`].
 ____
 
 == Your stages
@@ -12,7 +12,7 @@ yet. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#presale-free-no-deliverable[`../engagement-lifecycle.md`].
 * *Discovery & Onboarding, discovery workshop*: commercial lead; you are accountable (`A`), the
 Technical Consultant does the assessment work (`R`). See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 * *Discovery & Onboarding, Proof of Value*: commercial lead; you are accountable (`A`) while
 the Technical Consultant and Decision-Package skills produce the content. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid[`../engagement-lifecycle.md`].
@@ -29,9 +29,9 @@ from the package document, writes the proposal + SoW.
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`executive-communication`]: client-facing
 messaging and board-level framing.
 * The `sales-agent` and its five skills: daily pipeline grooming, accounts, qualification, meeting
-plans and drafts; setup in xref:bundles/meaningfy-sales/sales-agent.adoc[`sales-agent.md`].
+plans and drafts; setup in xref:bundles/meaningfy-sales/sales-agent.adoc[`sales-agent.adoc`].
 
-Full list: xref:practice/roles-and-raci.adoc#salespresales[`roles-and-raci.md`].
+Full list: xref:practice/roles-and-raci.adoc#salespresales[`roles-and-raci.adoc`].
 
 == Handed to you by
 
@@ -39,13 +39,13 @@ Full list: xref:practice/roles-and-raci.adoc#salespresales[`roles-and-raci.md`].
 arrives from the market.
 * *Partnership/account-nurture* is handed to you by the *Solution Shipper*, once the
 contract-conformance check closes a contract (Shipper `A/R`, you `I`). See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 
 == You hand off to
 
 * At every Discovery & Onboarding stage, you stay accountable (`A`) while the *Technical
 Consultant* does the assessment/Decision-Package work (`R`). See
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`].
 * The Proof of Value's own hand-off into a build contract is the Decision Package's execution brief;
 not yours to carry, that belongs to the Technical Consultant / `decision-package` skill. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`../engagement-lifecycle.md`].

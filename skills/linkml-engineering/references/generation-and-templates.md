@@ -45,8 +45,11 @@ class {{ name }}({{ bases }}):
 ```python
 class PydanticModel(BaseModel):
     model_config = ConfigDict(
-        extra="forbid", validate_assignment=True, validate_default=True,
-        use_enum_values=True, populate_by_name=True,
+        extra="forbid",
+        validate_assignment=True,
+        validate_default=True,
+        use_enum_values=True,
+        populate_by_name=True,
     )
 ```
 

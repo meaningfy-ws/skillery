@@ -3,19 +3,19 @@
 ____
 _Developer_ is not a seventh role. It is the seat in the agent team held by whichever role decides
 at that point: the Work Shaper while shaping, the Solution Builder in an epic session. See
-xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.md`].
+xref:practice/roles-and-raci.adoc#agent-wrappers-answered-for-the-build-plane[`roles-and-raci.adoc`].
 ____
 
 You work with one agent: the *lead*, your main session. It asks you the questions, briefs the
 other agents, checks their work and commits. The picture is in
-xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.md`]; the rules are in
+xref:practice/ai-coding/working-with-agents.adoc[`working-with-agents.adoc`]; the rules are in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`].
 
 == Your stages
 
 * *Shaping session*: you decide the why, the appetite and the success measure, and each key
 decision the lead puts to you. See
-xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.md`].
+xref:practice/ai-coding/build-lifecycle.adoc#epic-tier-one-epic-at-a-time-the-sdlc-loop[`build-lifecycle.adoc`].
 * *At the PLAN gate*: there is no scenario sign-off; the traceability check, the clarity gate and
 the acceptance demo validate the scenarios.
 * *During the stages*: you answer the questions the PLAN did not settle, and decide how to handle
@@ -46,4 +46,4 @@ authority, our libraries.
 == Your done
 
 The EPIC is accepted (at the acceptance demo when it delivers or changes a use case), its docs are current, and it is archived. See
-xref:practice/ai-coding/dod-quality-gates.adoc#delivery-release[`dod-quality-gates.md`].
+xref:practice/ai-coding/dod-quality-gates.adoc#delivery-release[`dod-quality-gates.adoc`].

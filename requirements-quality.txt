@@ -2,6 +2,8 @@
 # `make install` reads this file; no CI workflow does (CI installs only pyyaml and pytest).
 semgrep==1.185.0
 ruff==0.17.5
+mypy==1.20.2
+types-PyYAML==6.0.12.20261223
 hypothesis==6.170.15
 coverage==7.17.3
 pytest-cov==7.1.0

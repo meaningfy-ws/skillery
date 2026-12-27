@@ -28,24 +28,34 @@ def test_the_skill_and_the_demo_point_to_the_page_on_runs():
 
 def test_run_material_has_a_stable_place_until_the_verdict():
     part = _part(RUNS, "## Where the material is kept", "## ")
-    for phrase in ("${XDG_STATE_HOME:-~/.local/state}/skillery/acceptance/<repository>/<change-id>/",
-                   "never in a chat scratch folder or the system's temporary folder",
-                   "until the developer's verdict"):
+    for phrase in (
+        "${XDG_STATE_HOME:-~/.local/state}/skillery/acceptance/<repository>/<change-id>/",
+        "never in a chat scratch folder or the system's temporary folder",
+        "until the developer's verdict",
+    ):
         assert phrase in part, phrase
 
 
 def test_an_unreadable_installation_stops_the_runs():
     part = _part(RUNS, "## Before the first run", "## ")
-    for phrase in ("the same settings as the runs", "does not search", "no run starts",
-                   "without this check is not counted"):
+    for phrase in (
+        "the same settings as the runs",
+        "does not search",
+        "no run starts",
+        "without this check is not counted",
+    ):
         assert phrase in part, phrase
 
 
 def test_the_builder_of_a_fix_does_not_count_the_runs():
     part = _flat(RUNS).split("## Who counts", 1)[1]
-    for phrase in ("written in the folder before the first run", "fresh read-only subagent",
-                   "neither built what is tested, a fix included, nor ran the runs",
-                   "not the builder's result", "self-count, not counted"):
+    for phrase in (
+        "written in the folder before the first run",
+        "fresh read-only subagent",
+        "neither built what is tested, a fix included, nor ran the runs",
+        "not the builder's result",
+        "self-count, not counted",
+    ):
         assert phrase in part, phrase
 
 
@@ -53,14 +63,22 @@ def test_reject_keeps_an_open_stage_pr_as_a_draft():
     close = _part(STAGE_LOOP, "- **`reject <id>: …`**", "- **Docs stage.**")
     prompt = _part(ROADMAP_LEAD, "- `reject <id>: <text>`", "The bot's own prompt")
     for text in (close, prompt):
-        assert "draft" in text and "builds the fix on it" in text
-    for phrase in ("before the acceptance report", "`gh pr ready --undo`", "clears `## Open`", "no second PR",
-                   "marked ready just before the merge command"):
+        assert "draft" in text
+        assert "builds the fix on it" in text
+    for phrase in (
+        "before the acceptance report",
+        "`gh pr ready --undo`",
+        "clears `## Open`",
+        "no second PR",
+        "marked ready just before the merge command",
+    ):
         assert phrase in close, phrase
 
 
 def test_a_rejection_is_logged_in_one_place():
-    phases = {p["id"]: p for p in json.loads((ROOT / WORKFLOW).read_text(encoding="utf-8"))["phases"]}
+    phases = {
+        p["id"]: p for p in json.loads((ROOT / WORKFLOW).read_text(encoding="utf-8"))["phases"]
+    }
     assert "evidence/decisions-log.md" in phases["accept"]["criteria"]["fails"]
     lifecycle = _flat("docs/modules/ROOT/pages/practice/ai-coding/build-lifecycle.adoc")
     assert "rejected: a decision in design.md" not in lifecycle

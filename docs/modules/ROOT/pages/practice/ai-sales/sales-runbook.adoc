@@ -7,7 +7,7 @@ Install and first use: the xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sa
 *Purpose:* the day-to-day operational script for a client relationship, presale through
 repeat-client. For the commercial facts each stage rests on (safeguards, the
 free→paid boundary), see link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`engagement-lifecycle.md`]; for a package's own stages, durations and prices, the package document, read by the steps in link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/commercial-offerings.md[`commercial-offerings.md`] and shaped by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/assets/offering-template.md[`offering-template.md`]; for who is
-accountable at each stage, see xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`]. This
+accountable at each stage, see xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`]. This
 runbook points to both; it restates neither.
 
 A runbook is the one operational script for this domain, in order, regardless of who's doing which
@@ -21,9 +21,9 @@ role's view of it.
 Qualify the relationship and hold the free→paid boundary. No deliverable exists yet, and none is
 owed. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#presale-free-no-deliverable[`+engagement-lifecycle.md#presale-free-no-deliverable+`]
-for the boundary itself, and xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`] for who is
+for the boundary itself, and xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`] for who is
 accountable. Daily grooming, qualification and meeting preparation run through the `sales-agent`
-(xref:bundles/meaningfy-sales/sales-agent.adoc[`sales-agent.md`]).
+(xref:bundles/meaningfy-sales/sales-agent.adoc[`sales-agent.adoc`]).
 
 == 2. Discovery & Onboarding (discovery workshop or Proof of Value)
 
@@ -31,7 +31,7 @@ Move the qualified relationship into the paid package, at whichever stage the cl
 stages come from the package document. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#discovery--onboarding-paid[`+engagement-lifecycle.md#discovery--onboarding-paid+`]
 for the safeguards, and
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`] for the accountability split with the
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`] for the accountability split with the
 Technical Consultant.
 
 == 3. Contracting and hand-off
@@ -39,7 +39,7 @@ Technical Consultant.
 Once Discovery & Onboarding produces its outcome (the Decision Package, at the Proof of Value), the
 engagement either hands off into a build contract or closes without one. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#the-outcome-semantic-layer-adoption[`+engagement-lifecycle.md#the-outcome-semantic-layer-adoption+`]
-for what that hand-off carries, and xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`] for
+for what that hand-off carries, and xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`] for
 where your accountability ends and the Technical Consultant's or Solution Architect's begins.
 
 == 4. Repeat-client relationship
@@ -47,7 +47,7 @@ where your accountability ends and the Technical Consultant's or Solution Archit
 Once a contract closes, the relationship does not. See
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md#repeat-clients[`+engagement-lifecycle.md#repeat-clients+`] for what that
 relationship work is and why it has no closing condition, and
-xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.md`] for the Solution Shipper's hand-off into
+xref:practice/roles-and-raci.adoc#raci-matrix[`roles-and-raci.adoc`] for the Solution Shipper's hand-off into
 this stage. Account health and outcome reviews are `sales-accounts` (customer success).
 
 '''

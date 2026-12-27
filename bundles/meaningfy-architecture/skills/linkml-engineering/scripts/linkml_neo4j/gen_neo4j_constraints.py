@@ -51,6 +51,7 @@ for real and this comment is updated with its result.
 Usage:  python gen_neo4j_constraints.py schema.yaml [--profile community|full]
    or:  gen-neo4j-constraints schema.yaml --profile community   (once installed)
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -76,6 +77,7 @@ NEO4J_TYPES = {
 }
 
 PROFILES = ("community", "full")
+FULL = "full"  # the profile that adds the existence and type constraints
 
 
 def _index_annotation(slot) -> bool:
@@ -125,7 +127,7 @@ class Neo4jConstraintGenerator(Generator):
         label = class_name
         id_slot = sv.get_identifier_slot(class_name)  # may be None — value object, no natural key
         class_names = set(sv.all_classes())
-        full = self.profile == "full"
+        full = self.profile == FULL
 
         out = [f"// ---- {label} " + "-" * max(0, 68 - len(label))]
 
@@ -181,11 +183,11 @@ class Neo4jConstraintGenerator(Generator):
             f"// Profile: {self.profile}.",
             (
                 "// Uniqueness and indexes are Community-safe. Existence/type constraints are"
-                if self.profile == "full"
+                if self.profile == FULL
                 else "// Uniqueness and indexes only — the Community-safe subset."
             ),
         ]
-        if self.profile == "full":
+        if self.profile == FULL:
             header.append(
                 "// carried over unverified (see module docstring); omitted from --profile community."
             )

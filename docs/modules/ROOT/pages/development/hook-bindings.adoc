@@ -65,11 +65,11 @@ The agent-runtime hooks that do run ship with the catalogue, as a `mod` (next se
 
 `mod`-mechanism intents are enforced by a mod's own hooks, not by settings or a git hook. A mod is
 a hooks module in one of two forms: engine `modules` (navigator) or plain command hooks
-(`no-poll-loops`); xref:development/mods.adoc[`mods.md`] owns both. There are five `mod` intents: the four
+(`no-poll-loops`); xref:development/mods.adoc[`mods.adoc`] owns both. There are five `mod` intents: the four
 `+navigator-strict-*+` intents (navigator's strict mode, active in a repository whose workflow file
 declares `+"mode": "strict"+`, or in any session switched with `/navigator mode strict`) and
 `no-poll-loops`. Each `+navigator-strict-*+` id equals the `id` of one rule in
 `mods/navigator/lib/strict.ts`; `no-poll-loops` is the folder name of a plain mod. The lint check
 `+mod_bindings_match+` keeps each side equal to its intents. Nothing is projected at setup:
 installing the bundle is the binding. The plain mod is described in
-xref:development/mods.adoc#no-poll-loops[`mods.md`].
+xref:development/mods.adoc#no-poll-loops[`mods.adoc`].

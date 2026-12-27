@@ -20,7 +20,7 @@ repeat client.
 * *Skills drawn on:* link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`skills/semantic-consulting-coach/SKILL.md`],
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/proposal-writing/SKILL.md[`skills/proposal-writing/SKILL.md`],
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/executive-communication/SKILL.md[`skills/executive-communication/SKILL.md`], and the
-five sales skills behind the `sales-agent` (xref:bundles/meaningfy-sales/sales-agent.adoc[`bundles/meaningfy-sales/sales-agent.md`]).
+five sales skills behind the `sales-agent` (xref:bundles/meaningfy-sales/sales-agent.adoc[`bundles/meaningfy-sales/sales-agent.adoc`]).
 * *Artifacts produced:* qualified opportunity, commercial proposal/SoW co-ownership, account-nurture
 cadence.
 

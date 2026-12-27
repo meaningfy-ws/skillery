@@ -39,16 +39,16 @@ ____
 
 == Conventions (this directory)
 
-* xref:development/workflows.adoc[`workflows.md`] — the OpenSpec verb roster, the named Meaningfy
+* xref:development/workflows.adoc[`workflows.adoc`] — the OpenSpec verb roster, the named Meaningfy
 workflow patterns, the profile, and the command → driving-skill map.
-* xref:development/workflows.adoc#work-shaping-seed-gated-plan[`+workflows.md#work-shaping+`] — how an initiative's
+* xref:development/workflows.adoc#work-shaping-seed-gated-plan[`+workflows.adoc#work-shaping+`] — how an initiative's
 EPICs are shaped on one branch and each delivered on its own.
 * link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/references/golden-thread.md[`golden-thread.md`] — the traceability chain and the
 cite-your-parent rule (deliberately coarse / provisional).
-* xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.md`] — how the
+* xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`] — how the
 Meaningfy artifact vocabulary maps onto OpenSpec-native files, the seed-input
 convention, and the memory/orientation decision.
-* xref:development/lessons-loop.adoc[`lessons-loop.md`] — the lessons-learned → skill-evolution loop.
+* xref:development/lessons-loop.adoc[`lessons-loop.adoc`] — the lessons-learned → skill-evolution loop.
 * xref:bundles/meaningfy-building/index.adoc#the-spine-a-capability-not-a-bundle[the spine, a capability] — why the spine is a _capability_
 (`meaningfy-building` skills) + _projected assets_, not a marketplace bundle.
 

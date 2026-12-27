@@ -514,7 +514,7 @@ export function decideCall(s: NavState, actions: Action[], factsOf: (a: Action) 
 
 // ---------------------------------------------------------------- role rules (DD-11)
 
-export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string }
+export type RoleCall = { tool: string; input: Record<string, unknown>; commands: Command[]; agentId?: string; agentType?: string; callerUnranked?: boolean }
 export type RoleVerdict = { verdict: 'allow' } | { verdict: 'warn'; text: string } | { verdict: 'deny'; text: string }
 /** A role rule reads the call and an inventory it is given, and answers; it holds no state. */
 export type RoleRule<I> = (call: RoleCall, inventory: I) => RoleVerdict

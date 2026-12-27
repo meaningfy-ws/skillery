@@ -135,6 +135,33 @@ initiatives:
       - id: orca-optional-lead
         summary: "The unattended roadmap lead runs without Orca: a cron line beside the Orca automations, GitHub as the channel to the owner, and Orca named as one option."
         starts_after: []
+      - id: archived-handover-check
+        summary: "The hand-over check reads the note of an archived change on the pull request that archives it (issue 1134)."
+        starts_after: []
+  - id: own-code-standard
+    title: Skillery's own code to the house standard
+    group: normal
+    notes:
+      - "2026-12-25 (owner): four EPICs from the owner's seed and the Python audit of that day; `own-code-gate` is shaped and its PLAN gated; the other three are shaped on their own branches (pull requests 1067, 1066, 1065) and not merged. The slices and their order are its DEC-6."
+    epics:
+      - id: own-code-gate
+        summary: "The scaffold's Ruff and formatter checks run on skillery's own Python in `make validate`, with a guarded list of the files still to clean."
+        starts_after: []
+      - id: own-code-architecture
+        summary: "Architecture as docs for skillery's code: one component row per area with who runs it, the context and container views, and a test that every product Python file has a row."
+        starts_after: []
+      - id: own-code-repository-tools
+        summary: "`tools/` leaves the gate's Ruff list and a new type list, area by area, behaviour unchanged (issue 691, first half); the type check of `tools/` is built here (`own-code-gate` DEC-2); `lint.py` split into its checks."
+        starts_after: [own-code-gate]
+      - id: own-code-shipped-scripts
+        summary: "The Python scripts under `skills/` leave the gate's Ruff list with their changed lines tested first and behaviour unchanged, the unattended ones last; a contract suite on each port of the two packages (issue 691, second half). No type check of `skills/`."
+        starts_after: [own-code-gate]
+      - id: own-code-tests
+        summary: "The existing test files leave the Ruff list of `own-code-gate`, by rule family, with no test deleted, skipped or weakened; split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: [own-code-gate]
+      - id: own-code-scenario-count
+        summary: "The feature scenarios under `tests/` listed once each and counted as code, agent or manual in one table of evidence; then the owner decides whether the code scenarios become executable. Split off `own-code-repository-tools` on 2026-12-25."
+        starts_after: []
   - id: development-lifecycles
     title: A development style per project
     group: normal

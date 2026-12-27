@@ -10,6 +10,7 @@ Exit codes: 0 written, 1 the check failed (nothing written), 2 a setup error (on
 
 Only the standard library is imported before LinkML and rdflib, so a missing one is a setup error.
 """
+
 import sys
 from pathlib import Path
 
@@ -30,6 +31,8 @@ ROOT_SLOTS = {
     "stakeholders.csv": "stakeholders",
     "screens.csv": "screens",
 }
+PRESENT = "present"
+ARGUMENTS = 5  # the script's name and its four arguments
 
 
 def one_row_per_id(rows: list[tuple]) -> list[dict]:
@@ -37,7 +40,7 @@ def one_row_per_id(rows: list[tuple]) -> list[dict]:
     chosen = {}
     for _, cells, _ in rows:
         key = cells["id"]
-        if key not in chosen or cells.get("status") == "present":
+        if key not in chosen or cells.get("status") == PRESENT:
             chosen[key] = cells
     return list(chosen.values())
 
@@ -59,14 +62,18 @@ def turtle(data: dict, schema: Path, base: str) -> str:
     except ImportError as error:
         raise SetupError("LinkML missing; run uv sync") from error
     module = PythonGenerator(str(schema)).compile_module()
-    slots = {ROOT_SLOTS[name]: [with_iris(c, TABLES[name], base) for c in one_row_per_id(rows)]
-             for name, rows in data.items()}
+    slots = {
+        ROOT_SLOTS[name]: [with_iris(c, TABLES[name], base) for c in one_row_per_id(rows)]
+        for name, rows in data.items()
+    }
     return rdflib_dumper.dumps(module.Records(**slots), SchemaView(str(schema)), fmt="turtle")
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 5:
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR SCHEMA BASE_IRI OUT_TTL", file=sys.stderr)
+    if len(argv) != ARGUMENTS:
+        print(
+            f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR SCHEMA BASE_IRI OUT_TTL", file=sys.stderr
+        )
         return 2
     architecture, schema, base, out = Path(argv[1]), Path(argv[2]), argv[3], Path(argv[4])
     try:

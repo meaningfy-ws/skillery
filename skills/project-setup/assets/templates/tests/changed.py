@@ -1,7 +1,7 @@
 """Print the tests to run for the files changed against a base branch (``make test-changed``).
 
 Run from the repository root: ``python -m tests.changed <base>``; the target passes ``$(BASE)``,
-default ``develop``.
+default ``origin/develop``, else ``develop``.
 
 Input: the files of ``git diff --name-only --no-renames <merge base of HEAD and base>`` plus the
 untracked files of ``git ls-files --others --exclude-standard``. A deleted file is matched like a
@@ -38,6 +38,11 @@ from pathlib import Path
 PACKAGE = "<<PACKAGE>>"
 ROOT_FILES = {"pytest.ini", "pyproject.toml", "Makefile", ".coveragerc"}
 OK, ERROR, FALLBACK = 0, 2, 3
+TESTS, UNIT, FEATURE = "tests", "unit", "feature"
+LAYER_FILE_PARTS = 3  # package, layer and file: the shortest path of a file in a layer
+TIER_PARTS = 2  # ``tests`` and one name: a longer path has a tier
+UNIT_FILE_PARTS = 3  # ``tests``, ``unit`` and a file: a longer path is in a folder
+ARGV_LENGTH = 2  # the module and the base
 
 
 class FallbackError(Exception):
@@ -54,19 +59,19 @@ def git(*args: str) -> list[str]:
 def unit_folder(path: str) -> Path | None:
     """``tests/unit/<layer>`` of a file in a layer of the package; None without that folder."""
     parts = path.split("/")
-    if parts[0] != PACKAGE or len(parts) < 3:
+    if parts[0] != PACKAGE or len(parts) < LAYER_FILE_PARTS:
         return None
     folder = Path("tests/unit", parts[1])
     return folder if folder.is_dir() else None
 
 
 def _under_tests(parts: list[str], path: str) -> str | None:
-    tier = parts[1] if len(parts) > 2 else ""
-    if tier == "unit" and len(parts) > 3:
+    tier = parts[1] if len(parts) > TIER_PARTS else ""
+    if tier == UNIT and len(parts) > UNIT_FILE_PARTS:
         return f"tests/unit/{parts[2]}/"
-    if tier == "unit" and parts[2].startswith("test_") and parts[2].endswith(".py"):
+    if tier == UNIT and parts[2].startswith("test_") and parts[2].endswith(".py"):
         return path
-    if tier == "feature":
+    if tier == FEATURE:
         return "tests/feature/"
     if tier in ("integration", "e2e"):
         print(f"{path}: run make test-{tier}", file=sys.stderr)
@@ -79,7 +84,7 @@ def tests_for(path: str) -> str | None:
     parts = path.split("/")
     if len(parts) == 1 and (path in ROOT_FILES or path.endswith(".lock")):
         raise FallbackError(f"{path}: changes every run")
-    if parts[0] == "tests":
+    if parts[0] == TESTS:
         return _under_tests(parts, path)
     if parts[0] == PACKAGE:
         if folder := unit_folder(path):
@@ -89,7 +94,7 @@ def tests_for(path: str) -> str | None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 2:
+    if len(argv) != ARGV_LENGTH:
         print("usage: python -m tests.changed <base>", file=sys.stderr)
         return ERROR
     try:

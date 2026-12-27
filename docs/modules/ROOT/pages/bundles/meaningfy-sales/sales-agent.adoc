@@ -10,7 +10,7 @@ The `sales-agent` agent, in the `meaningfy-sales` bundle, uses five of the bundl
 `sales-conversations`). They need:
 
 . *Odoo CRM* with the five sales teams and their stages (the skills hold the expected stages),
-reached through the Odoo MCP server named *`odoo`* (xref:environment/mcp-setup.adoc[`mcp-setup.md`],
+reached through the Odoo MCP server named *`odoo`* (xref:environment/mcp-setup.adoc[`mcp-setup.adoc`],
 Step 3d). The agent acts as your Odoo user.
 . *Google Workspace* (mail and calendar) through the server named *`google-workspace`*
 (Step 3c), or the CLI's built-in connectors.
@@ -120,7 +120,7 @@ no package document is *ask first*.
 
 == Start
 
-. Install the bundle: xref:environment/setup.adoc[`setup.md`], Steps 1 to 6.
+. Install the bundle: xref:environment/setup.adoc[`setup.adoc`], Steps 1 to 6.
 . Write `sales-config.yaml` and your offer catalogue from the examples.
 . Run one close day by hand: in Claude Code, `+claude --agent meaningfy-sales:sales-agent+`
 and say "close day"; check that the run note opens with the decisions it needs from you. The run

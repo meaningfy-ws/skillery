@@ -6,14 +6,15 @@
 MANIFEST is skillery's quality/setup-manifest.json (`make check-setup` downloads it). Under `root`
 (default: the current folder) it reports, as `file:line: topic: reason`, sorted: files the scaffold
 lays down and the repository lacks, pins (QUALITY_VERSION, OPENSPEC_VERSION, the AGENTS.md template
-version) behind the manifest, and scripts under scripts/quality/ whose bytes differ from the
-manifest's. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
+version) behind the manifest, scripts under scripts/quality/ whose bytes differ from the
+manifest's, and a CODE_OF_CONDUCT.md whose address for reports was never set. A pin ahead is not a finding. Where check_profile.py and the profile exist, its lines are
 repeated once. Silent when current. `--fan` adds one `fan: <pkg>/<sub>: in <n>, out <n>` line per
 direct subpackage (how many other components import it, and it imports); it never changes the exit
 code. `--rubric` prints the gap rubric of scripts/quality/setup-rubric.tsv: `rubric: <id>: ...` per
 row (exit 2 when it cannot be read). Exit codes: 0 current, 1 a finding, 2 cannot read, an unknown
 flag or a crash of the profile check (the larger of its own and the profile check's).
 """
+
 import ast
 import hashlib
 import json
@@ -24,14 +25,23 @@ from itertools import zip_longest
 from pathlib import Path
 
 USAGE = "usage: check_setup.py MANIFEST [root] [--fan] [--rubric]"
-FLAGS = ("--fan", "--rubric")
+FAN = "--fan"
+RUBRIC = "--rubric"
+FLAGS = (FAN, RUBRIC)
 VERSION_KEYS = ("version", "quality_version", "template_version", "openspec_version")
 MANIFEST_KEYS = (*VERSION_KEYS, "files", "scripts")
 DOC_ONLY = "doc-only"
+NO_CONTACT = "CONDUCT-CONTACT-NOT-SET"  # what scaffold.sh writes without --conduct-contact
+PARENT = ".."
+RUBRIC_FIELDS = 3
+PERSON = "person"
 
 
-class Unreadable(Exception):
+class UnreadableError(Exception):
     """An input cannot be read; the message is one line naming the file."""
+
+
+Unreadable = UnreadableError
 
 
 def read_manifest(path):
@@ -46,7 +56,9 @@ def read_manifest(path):
             raise Unreadable(f"{path}:1: manifest: {key} is not a version string")
     files, scripts = data["files"], data["scripts"]
     if not isinstance(files, dict) or not all(
-            isinstance(paths, list) and all(isinstance(p, str) for p in paths) for paths in files.values()):
+        isinstance(paths, list) and all(isinstance(p, str) for p in paths)
+        for paths in files.values()
+    ):
         raise Unreadable(f"{path}:1: manifest: files must map each key to a list of paths")
     if not isinstance(scripts, dict) or not all(isinstance(h, str) for h in scripts.values()):
         raise Unreadable(f"{path}:1: manifest: scripts must map each path to a hash string")
@@ -58,8 +70,11 @@ def inside(root, relative):
     parts = Path(relative).parts
     target = Path(root) / relative
     try:
-        escapes = Path(relative).is_absolute() or ".." in parts or not target.resolve().is_relative_to(
-            Path(root).resolve())
+        escapes = (
+            Path(relative).is_absolute()
+            or PARENT in parts
+            or not target.resolve().is_relative_to(Path(root).resolve())
+        )
     except (OSError, RuntimeError, ValueError):
         escapes = True
     if escapes:
@@ -77,7 +92,11 @@ def read_text(path):
 def parse_version(text):
     """Integer tuple of `v1.2.3` or `1.2.3`; None when it does not parse."""
     parts = text.removeprefix("v").split(".")
-    return tuple(int(p) for p in parts) if all(re.fullmatch(r"[0-9]{1,9}", p, re.ASCII) for p in parts) else None
+    return (
+        tuple(int(p) for p in parts)
+        if all(re.fullmatch(r"[0-9]{1,9}", p, re.ASCII) for p in parts)
+        else None
+    )
 
 
 def pin_line(lines, pattern):
@@ -126,26 +145,39 @@ def profile_key(root):
     return f"{archetype.group(1)}/{tier.group(1)}" if archetype and tier else None
 
 
-def problems(manifest, root):
-    root = Path(root)
+def unset_contact(root):
+    """One finding per line of CODE_OF_CONDUCT.md that still holds the scaffold's marker."""
+    text = read_text(root / "CODE_OF_CONDUCT.md") or ""
+    return [
+        f"CODE_OF_CONDUCT.md:{number}: conduct: no address for reports: replace {NO_CONTACT}"
+        for number, line in enumerate(text.splitlines(), start=1)
+        if NO_CONTACT in line
+    ]
+
+
+def _pin_findings(manifest, root):
+    """The pins of the Makefile and of AGENTS.md that are behind the manifest."""
     found = []
-    for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
-        inside(root, path)
-    key = profile_key(root)
-    if key is None:
-        found.append("quality-profile.toml:1: files: missing")
-    for path in sorted(expected_files(manifest, key)):
-        if not (root / path).exists() and not (root / path).is_symlink():
-            found.append(f"{path}:1: files: missing")
     makefile = read_text(root / "Makefile")
     if makefile is not None:
-        for name, key in (("QUALITY_VERSION", "quality_version"), ("OPENSPEC_VERSION", "openspec_version")):
+        for name, key in (
+            ("QUALITY_VERSION", "quality_version"),
+            ("OPENSPEC_VERSION", "openspec_version"),
+        ):
             line, have = pin_line(makefile.splitlines(), rf"{name}\s*[:?]?=\s*(\S*)")
             found += behind(name, "Makefile", line, have or None, manifest[key])
     agents = read_text(root / "AGENTS.md")
     if agents is not None:
-        line, have = pin_line(agents.splitlines(), r".*?<!--\s*meaningfy-template-version:\s*(\S+?)\s*-->")
+        line, have = pin_line(
+            agents.splitlines(), r".*?<!--\s*meaningfy-template-version:\s*(\S+?)\s*-->"
+        )
         found += behind("template", "AGENTS.md", line, have, manifest["template_version"])
+    return found
+
+
+def _script_findings(manifest, root):
+    """The scripts of the manifest whose bytes differ from it or cannot be read."""
+    found = []
     for path, digest in sorted(manifest["scripts"].items()):
         target = root / path
         if not target.is_file():
@@ -157,6 +189,23 @@ def problems(manifest, root):
             continue
         if not same:
             found.append(f"{path}:1: versions: differs from {manifest['version']}")
+    return found
+
+
+def problems(manifest, root):
+    root = Path(root)
+    found = []
+    for path in (*(p for paths in manifest["files"].values() for p in paths), *manifest["scripts"]):
+        inside(root, path)
+    key = profile_key(root)
+    if key is None:
+        found.append("quality-profile.toml:1: files: missing")
+    for path in sorted(expected_files(manifest, key)):
+        if not (root / path).exists() and not (root / path).is_symlink():
+            found.append(f"{path}:1: files: missing")
+    found += _pin_findings(manifest, root)
+    found += unset_contact(root)
+    found += _script_findings(manifest, root)
     return sorted(found)
 
 
@@ -170,7 +219,9 @@ def profile_lines(root):
         print(done.stderr, end="", file=sys.stderr)
     # Python exits 1 on a crash too; a real finding always prints its line
     if done.returncode not in (0, 1, 2) or (done.returncode == 1 and not done.stdout):
-        print("scripts/quality/check_profile.py:1: profile: did not run to its end", file=sys.stderr)
+        print(
+            "scripts/quality/check_profile.py:1: profile: did not run to its end", file=sys.stderr
+        )
         return [], 2
     return done.stdout.splitlines(), done.returncode
 
@@ -196,8 +247,10 @@ def imported_components(path, package, parts, known):
             for alias in node.names:
                 add(alias.name.split("."))
         elif isinstance(node, ast.ImportFrom):
-            base = parts[:len(parts) - (node.level - 1)] if node.level else []
-            add(base + (node.module.split(".") if node.module else []), [a.name for a in node.names])
+            base = parts[: len(parts) - (node.level - 1)] if node.level else []
+            add(
+                base + (node.module.split(".") if node.module else []), [a.name for a in node.names]
+            )
     return found & known
 
 
@@ -209,7 +262,11 @@ def fan_lines(root):
         return ["fan: PACKAGE_NAME not found in the Makefile"]
     base = inside(root, package)
     try:
-        subs = sorted(p.name for p in base.glob("*") if (p / "__init__.py").is_file()) if base.is_dir() else []
+        subs = (
+            sorted(p.name for p in base.glob("*") if (p / "__init__.py").is_file())
+            if base.is_dir()
+            else []
+        )
         if not subs:
             return ["fan: no subpackages"]
         out = {sub: set() for sub in subs}
@@ -219,8 +276,10 @@ def fan_lines(root):
                 out[sub] |= imported_components(path, package, parts, set(subs)) - {sub}
     except OSError as error:
         raise Unreadable(f"{package}:1: fan: cannot read ({type(error).__name__})") from error
-    return [f"fan: {package}/{sub}: in {sum(sub in targets for targets in out.values())}, out {len(out[sub])}"
-            for sub in subs]
+    return [
+        f"fan: {package}/{sub}: in {sum(sub in targets for targets in out.values())}, out {len(out[sub])}"
+        for sub in subs
+    ]
 
 
 def rubric_rows(root):
@@ -232,7 +291,7 @@ def rubric_rows(root):
     for number, line in enumerate(text.splitlines(), start=1):
         if line.strip() and not line.startswith("#"):
             fields = line.split("\t")
-            if len(fields) != 3:
+            if len(fields) != RUBRIC_FIELDS:
                 raise Unreadable(f"{path}:{number}: rubric: expected 3 fields, got {len(fields)}")
             rows.append(fields)
     return rows
@@ -240,7 +299,10 @@ def rubric_rows(root):
 
 def effective_levels(root):
     """{registry id: level} from the profile and the registry, or {} when either is absent."""
-    if not (root / "quality-profile.toml").is_file() or not (root / "scripts/quality/check_profile.py").is_file():
+    if (
+        not (root / "quality-profile.toml").is_file()
+        or not (root / "scripts/quality/check_profile.py").is_file()
+    ):
         return {}
     sys.path.insert(0, str(root / "scripts/quality"))
     sys.dont_write_bytecode = True  # a report leaves no __pycache__ in the repository
@@ -248,13 +310,17 @@ def effective_levels(root):
         try:
             import check_profile
         except Exception as error:  # a broken copy: SyntaxError, a failing import
-            raise Unreadable(f"{root}/scripts/quality/check_profile.py:1: rubric: cannot load "
-                             f"({type(error).__name__})") from error
+            raise Unreadable(
+                f"{root}/scripts/quality/check_profile.py:1: rubric: cannot load "
+                f"({type(error).__name__})"
+            ) from error
         rows = check_profile.registry(root / "scripts/quality/assurance-tiers.tsv")
         data, _ = check_profile.profile(root / "quality-profile.toml")
         column = check_profile.TIER_COLUMN[data["tier"]]
         levels = {id_: row[column] for id_, row in rows.items()}
-        levels.update({o["check"]: o["level"] for o in data.get("override", []) if o.get("check") in rows})
+        levels.update(
+            {o["check"]: o["level"] for o in data.get("override", []) if o.get("check") in rows}
+        )
         return levels
     except Unreadable:
         raise
@@ -270,7 +336,7 @@ def rubric_lines(root, profile_output):
     lines = []
     for id_, source, conformant in rubric_rows(root):
         registry_id = source.removeprefix("profile:")
-        if source == "person" or registry_id not in levels:
+        if source == PERSON or registry_id not in levels:
             lines.append(f"rubric: {id_}: rate by hand: {conformant}")
         else:
             count = sum(f": {registry_id}: " in line for line in profile_output)
@@ -297,9 +363,9 @@ def main(argv=None):
     if found:
         print("\n".join(found))
     try:
-        if "--fan" in flags:
+        if FAN in flags:
             print("\n".join(fan_lines(root)))
-        if "--rubric" in flags:
+        if RUBRIC in flags:
             print("\n".join(rubric_lines(root, lines)))
     except Unreadable as error:
         print(error, file=sys.stderr)

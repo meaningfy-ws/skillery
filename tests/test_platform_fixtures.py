@@ -40,7 +40,8 @@ def test_the_state_file_replaces_what_was_there_with_mode_0600(monkeypatch, tmp_
 
     load_fixtures().write_state({"a": 1})
 
-    assert not state.is_symlink() and other.read_text() == "kept"
+    assert not state.is_symlink()
+    assert other.read_text() == "kept"
     assert state.stat().st_mode & 0o777 == 0o600
 
 

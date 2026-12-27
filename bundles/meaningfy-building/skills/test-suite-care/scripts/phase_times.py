@@ -13,6 +13,7 @@ Run:  PYTHONPATH=<this folder> PYTEST_ADDOPTS="-p phase_times --phase-times-out=
 
 Standard library and pytest's hooks only; writes nothing but those files.
 """
+
 import json
 import time
 
@@ -23,7 +24,11 @@ _CONFIG = {}  # pytest_runtest_logreport receives no config
 
 
 def pytest_addoption(parser):
-    parser.addoption("--phase-times-out", default=None, help="file for the phase lines; fixture lines go beside it")
+    parser.addoption(
+        "--phase-times-out",
+        default=None,
+        help="file for the phase lines; fixture lines go beside it",
+    )
 
 
 def pytest_configure(config):
@@ -57,13 +62,27 @@ def pytest_fixture_setup(fixturedef, request):
     entry = request.config.stash.get(_KEY, None)
     if entry:
         item = getattr(request, "_pyfuncitem", request.node)
-        _write(entry[1], {"fixture": fixturedef.argname, "scope": fixturedef.scope,
-                          "test": item.nodeid, "seconds": time.perf_counter() - start})
+        _write(
+            entry[1],
+            {
+                "fixture": fixturedef.argname,
+                "scope": fixturedef.scope,
+                "test": item.nodeid,
+                "seconds": time.perf_counter() - start,
+            },
+        )
 
 
 def pytest_runtest_logreport(report):
     config = _CONFIG.get("config")
     entry = config and config.stash.get(_KEY, None)
     if entry:  # a worker's reports reach the controller, which alone holds the phase file
-        _write(entry[0], {"test": report.nodeid, "phase": report.when,
-                          "outcome": report.outcome, "seconds": report.duration})
+        _write(
+            entry[0],
+            {
+                "test": report.nodeid,
+                "phase": report.when,
+                "outcome": report.outcome,
+                "seconds": report.duration,
+            },
+        )

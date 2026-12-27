@@ -27,6 +27,10 @@ the five headings of the template in order, with an optional `Held until` after 
 line starts with `Accept`, or every task box under a numbered stage of `tasks.md` is ticked (#750); `Prompt` names `openspec/changes/<id>`; every `D-n` it cites exists in
 `design.md`.
 
+#### Scenario: A decision written as a heading
+- **WHEN** the note cites `D-4` and `design.md` holds `### D-4 <title>`, the form of the design template (#1089)
+- **THEN** the script prints nothing and exits 0
+
 #### Scenario: A valid note passes
 - **WHEN** the note has the five headings in order, `Next` names task 1.2 of `tasks.md`, `Prompt` names the change folder and its cited `D-1` exists in `design.md`
 - **THEN** the script prints nothing and exits 0
@@ -52,14 +56,19 @@ own (DEC-9, D-1, D-12, INV-2).
 - **THEN** it uses `check-handover.py` and defines no rule of its own
 
 ### Requirement: The hand-over check reads a pull request
-Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub and add the
-rule that the head commit changes only the note. Only a stage pull request is checked: one change folder
+Given `--pr <n> --repo <owner/name>`, the check SHALL read the pull request's head on GitHub (the texts of a
+merged one: next requirement) and add the rule that the last commit that is not a merge changes only the
+note and the roadmap page. Only a stage pull request is checked: one change folder
 outside `archive/`, whose `tasks.md` exists at the head and which adds neither `tasks.md` nor
 `design.md`. Exit codes: 0 clean or not a stage, 1 problems, 2 usage or read error (D-1, D-12).
 
 #### Scenario: A note that is not the last commit
 - **WHEN** `--pr` names a stage pull request whose head commit changes `skills/x/SKILL.md` after the note
 - **THEN** the script names the last-commit problem and exits 1
+
+#### Scenario: The base branch merged in after the note
+- **WHEN** the head of an open or merged stage pull request is a merge of the base branch and the commit before it is a valid hand-over
+- **THEN** the script prints nothing and exits 0
 
 #### Scenario: A plan pull request is not a stage
 - **WHEN** `--pr` names a pull request that adds `tasks.md` and `design.md` of a change
@@ -68,6 +77,19 @@ outside `archive/`, whose `tasks.md` exists at the head and which adds neither `
 #### Scenario: Two changes in one pull request
 - **WHEN** `--pr` names a pull request touching two change folders outside `archive/`
 - **THEN** the script prints `cannot read PR #<n>: ...` and exits 2
+
+### Requirement: A merged pull request is judged on its base branch
+The head of a merged pull request is frozen, so the check SHALL read the note, `tasks.md`, `design.md` and
+the decisions log of a merged stage pull request on its base branch. A note that differs there from the
+head's SHALL lift the last-commit rule (#1090).
+
+#### Scenario: A note corrected after the merge
+- **WHEN** `--pr` names a merged stage pull request whose note is invalid at the head and valid on the base branch
+- **THEN** the script prints nothing and exits 0
+
+#### Scenario: A change archived after the merge
+- **WHEN** the change folder of the merged stage pull request is no longer open on the base branch
+- **THEN** the script prints nothing and exits 0
 
 ### Requirement: The coordinator is told its stage's hand-over at its first prompt
 The bot's `UserPromptSubmit` hook (`stage-feed.py`) SHALL act only on a prompt holding Orca's
@@ -114,7 +136,8 @@ amended by D-3, INV-1, INV-5).
 ### Requirement: The gate blocks at most once per session
 After a block, every later Stop of that session SHALL NOT block and SHALL show the remaining problems as
 a system message. Once per session SHALL hold across turns: a per-session marker records the block,
-because `stop_hook_active` resets at each new turn (D-3, INV-4).
+because `stop_hook_active` resets at each new turn (D-3, INV-4). The marker SHALL be in the user's state
+folder, not in the temporary directory, which may be cleaned while the session lives (#1090).
 
 #### Scenario: No second block in the same turn
 - **WHEN** the gate blocked and the next Stop arrives with `stop_hook_active` true and the note still invalid

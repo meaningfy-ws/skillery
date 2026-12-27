@@ -25,7 +25,7 @@ already names "data mapping & interoperability" as something Meaningfy sells (se
 link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/SKILL.md[`semantic-consulting-coach`]), but nothing in this
 catalogue yet codifies how that work gets scoped, built, or quality-checked. Until such a skill
 exists, the block is delivered as bespoke engineering, scoped case by case and following the general
-software-development practice (see xref:practice/ai-sales/services/software-development.adoc[software-development.md]) rather than
+software-development practice (see xref:practice/ai-sales/services/software-development.adoc[software-development.adoc]) rather than
 any purpose-built mapping method.
 
 == What you get (deliverable)

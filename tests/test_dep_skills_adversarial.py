@@ -40,11 +40,13 @@ def test_skills_text_inside_a_block_string_is_not_a_skills_key(tmp_path):
 
 def test_non_string_names_are_flagged(tmp_path):
     errs = _deps_text(tmp_path, _dep_yaml("a", "skills: [1, null]"))
-    assert len(errs) == 2 and all("is not kebab-case" in e for e in errs), errs
+    assert len(errs) == 2, errs
+    assert all("is not kebab-case" in e for e in errs), errs
 
 
 def test_name_shadowing_a_skills_dir_is_flagged_even_with_a_second_entry(tmp_path):
     (tmp_path / "skills" / "guardrails").mkdir(parents=True)
     text = _dep_yaml("a", "skills: [guardrails]") + _dep_yaml("b", "skills: [guardrails]")
     errs = _deps_text(tmp_path, text)
-    assert len(errs) == 2 and all("is a skills/ directory" in e for e in errs), errs
+    assert len(errs) == 2, errs
+    assert all("is a skills/ directory" in e for e in errs), errs

@@ -40,6 +40,7 @@ relationship rather than embedded. Noted in the generated header.
 Usage:  python gen_neomodel.py schema.yaml
    or:  gen-neomodel schema.yaml   (once installed)
 """
+
 from __future__ import annotations
 
 import re
@@ -204,7 +205,9 @@ class NeomodelGenerator(Generator):
         here would just redeclare what the parent class already provides.
         """
         sv = self.schemaview
-        return [sv.induced_slot(name, class_name) for name in sv.class_slots(class_name, direct=True)]
+        return [
+            sv.induced_slot(name, class_name) for name in sv.class_slots(class_name, direct=True)
+        ]
 
     def _class_dict(self, class_name: str) -> dict:
         sv = self.schemaview

@@ -44,7 +44,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 | *Overleaf* (optional)
 | —
-| a block in `.mcp.json` (xref:environment/mcp-setup.adoc[`mcp-setup.md`] Step 3)
+| a block in `.mcp.json` (xref:environment/mcp-setup.adoc[`mcp-setup.adoc`] Step 3)
 |===
 
 === External skills of the bundles it needs
@@ -67,7 +67,7 @@ It needs a checkout of your contract repository, and Node for its `lawyer-refusa
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 

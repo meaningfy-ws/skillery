@@ -255,18 +255,17 @@ test('in Orca the report asks for a card; a subagent call, no workflow and no re
 
 // ---------------------------------------------------------------- spawn
 
-test('a spawn asking a model above the caller\'s is denied; the retry without a model is allowed', async () => {
+test('a spawn asking a model above the caller\'s is denied; the retry with the caller\'s is allowed', async () => {
   const r = repo({ gates: {} })
+  copyFileSync(join(import.meta.dirname, '..', '..', 'skills', 'guardrails', 'assets', 'session-thresholds.json'), join(r.plugin, 'data', 'session-thresholds.json')) // the ranking of the models
   r.opts.now = () => T0 + 60_000
   appendFileSync(r.transcript, r.line('assistant', 5, { role: 'assistant', model: 'claude-sonnet-5', content: [{ type: 'text', text: 'ok' }],
     usage: { input_tokens: 1, output_tokens: 1 } }))
   const asked = call(r, 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p', model: 'opus' })
   const denied = await pre(r, asked)
   assert.equal(decision(denied), 'deny')
-  const retry = call(r, 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p' })
-  const allowed = await pre(r, retry) // allowed; the spawn-model role rule (task 1.10) only warns that no model was passed
-  assert.equal(decision(allowed), undefined)
-  assert.match(String((allowed['hookSpecificOutput'] as { additionalContext?: string }).additionalContext), /\[role-rule: spawn-model\]/)
+  const retry = call(r, 'Agent', { subagent_type: 'general-purpose', description: 'd', prompt: 'p', model: 'sonnet' })
+  assert.equal(decision(await pre(r, retry)), undefined)
 })
 
 // ---------------------------------------------------------------- role rules (DD-11, closes F-3)

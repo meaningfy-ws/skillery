@@ -8,11 +8,12 @@ with a planned or present row, sorted. No such row: silent. It judges no prose o
 line when the reading does not hold. Exit codes: 0 clean, 1 a failure, 2 a setup error (one line on
 stderr).
 """
+
 import hashlib
 import json
 import re
 import sys
-from datetime import date
+from datetime import datetime
 from pathlib import Path
 
 from check_records import EXAMPLES, PAGES, TABLES, SetupError, load_rows, unlisted_readers
@@ -22,6 +23,10 @@ PREFIX = "check-page"
 UNREAD = ("status", "realised_by", "read_by", "read_on")
 HEAD = re.compile(r"read-back: (.+) · \d{4}-\d{2}-\d{2}")
 ENTRY = re.compile(r"(\S+) sha256:([0-9a-f]{64})")
+CHECK_ARGS = 3  # the script, ARCHITECTURE_DIR, RECORD
+RECORD_ARGS = 5  # the same, then --record READER
+RECORD_FLAG = "--record"
+PLANNED = "planned"
 
 
 def states(architecture: Path) -> dict[str, str]:
@@ -33,9 +38,13 @@ def states(architecture: Path) -> dict[str, str]:
             continue
         rows = {}
         # "present" sorts before "planned" here, so the planned row of an id wins
-        for _, cells, _ in sorted(load_rows(path, cls)[1], key=lambda row: row[1].get("status") == "planned"):
+        for _, cells, _ in sorted(
+            load_rows(path, cls)[1], key=lambda row: row[1].get("status") == PLANNED
+        ):
             if cells.get("status") in ("present", "planned"):
-                rows[cells.get("id", "")] = {key: value for key, value in cells.items() if key not in UNREAD}
+                rows[cells.get("id", "")] = {
+                    key: value for key, value in cells.items() if key not in UNREAD
+                }
         if rows:
             canonical = json.dumps(rows, sort_keys=True, separators=(",", ":"), ensure_ascii=False)
             found[name] = hashlib.sha256(canonical.encode("utf-8")).hexdigest()
@@ -66,8 +75,10 @@ def check(architecture: Path, record: Path) -> str | None:
     differing = sorted(current)
 
     def failure(reason: str) -> str:
-        return (f"architecture page: read-back: {reason}; a person on architecture/readers.txt reads the page "
-                f'beside {", ".join(differing)}, then runs make page-read READER="<name>"')
+        return (
+            f"architecture page: read-back: {reason}; a person on architecture/readers.txt reads the page "
+            f'beside {", ".join(differing)}, then runs make page-read READER="<name>"'
+        )
 
     if not (architecture / PAGES / "index.adoc").is_file():
         return failure("the page is missing")
@@ -79,18 +90,21 @@ def check(architecture: Path, record: Path) -> str | None:
     reader, recorded = parsed
     if unlisted_readers({"": [(1, {"read_by": reader}, 0)]}, architecture / "readers.txt"):
         return failure(f"{reader} is not on readers.txt")
-    differing = sorted(name for name in current.keys() | recorded.keys()
-                       if current.get(name) != recorded.get(name))
+    differing = sorted(
+        name for name in current.keys() | recorded.keys() if current.get(name) != recorded.get(name)
+    )
     return failure("the records changed since the reading") if differing else None
 
 
 def record_reading(architecture: Path, record: Path, reader: str) -> str | None:
     """Write `reader`'s reading of the folder as it now is; or the one line that refuses it."""
-    if not reader or unlisted_readers({"": [(1, {"read_by": reader}, 0)]}, architecture / "readers.txt"):
+    if not reader or unlisted_readers(
+        {"": [(1, {"read_by": reader}, 0)]}, architecture / "readers.txt"
+    ):
         return f'architecture page: read-back: READER "{reader}" is not on architecture/readers.txt'
     if not (architecture / PAGES / "index.adoc").is_file():
         return "architecture page: read-back: the page is missing"
-    lines = [f"read-back: {reader} · {date.today().isoformat()}"]
+    lines = [f"read-back: {reader} · {datetime.now().astimezone().date().isoformat()}"]
     lines += [f"{name} sha256:{state}" for name, state in sorted(states(architecture).items())]
     try:
         record.parent.mkdir(parents=True, exist_ok=True)
@@ -101,12 +115,19 @@ def record_reading(architecture: Path, record: Path, reader: str) -> str | None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3 and not (len(argv) == 5 and argv[3] == "--record"):
-        print(f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR RECORD [--record READER]", file=sys.stderr)
+    if len(argv) != CHECK_ARGS and not (len(argv) == RECORD_ARGS and argv[3] == RECORD_FLAG):
+        print(
+            f"usage: {Path(argv[0]).name} ARCHITECTURE_DIR RECORD [--record READER]",
+            file=sys.stderr,
+        )
         return 2
     try:
         architecture, record = Path(argv[1]), Path(argv[2])
-        failure = record_reading(architecture, record, argv[4]) if len(argv) == 5 else check(architecture, record)
+        failure = (
+            record_reading(architecture, record, argv[4])
+            if len(argv) == RECORD_ARGS
+            else check(architecture, record)
+        )
     except SetupError as error:
         print(f"{PREFIX}: {error}", file=sys.stderr)
         return 2
