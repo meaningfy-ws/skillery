@@ -1,0 +1,91 @@
+# Comparison: stage 12
+
+## Coverage and mutation (D-3)
+
+By the builder of 12.1 on the unedited script (3daf8833), which has 195 lines. The repository has no
+coverage settings file, so `patch = subprocess` (D-27) was given in a scratch file outside the
+checkout, `--cov-config=/tmp/ocss-12.1/coveragerc`; no settings file changed.
+
+The lines that 12.2 changes are the lines of Ruff's four `PLR2004` findings with the file's key
+lifted (D-43): 69 (`os.name == "nt"`), 180 (`args.form == "cron"`), 188
+(`flag != "--harness-cmd"`), 190 (`args.form == "cron"`). The same command names a fifth finding,
+`TID251` at line 130 (`os.environ.get('PATH', '')`), which stays and is not changed (D-5).
+
+The test files that use the script, by reading, not by name; the two that `tasks.md` names:
+
+| Test file | How it uses the script |
+|---|---|
+| `tests/test_lead_automation.py` | starts it as a command (`sys.executable` and the script's path) and runs the printed shell text with `sh`; one test reads its source for the absence of `subprocess` and `os.system`; it never imports it |
+| `tests/test_lead_without_orca_page.py` | reads its source as text in one test (each flag of the page's command is in the source); it neither starts nor imports it |
+
+Neither holds a loader; the new file loads the script by path with `importlib.util`, the pattern of
+`tests/test_check_handover_present.py`.
+
+Coverage, the two files, 32 passed and 1 skipped (Windows only), 3 s:
+
+| Task | File | Lines missed | Of which in lines the task changes |
+|---|---|---|---|
+| 12.1 | `lead-automation.py` | 0 of 69 statements (100 %) with `patch = subprocess`; without it all 69 (0 %, lines 20-195), since every test starts the script as a command | none |
+
+Line 69 counts as run although its Windows branch never is on Linux: the two branches are one
+statement. The mutation run, due in every case for an unattended script, is the proof for it.
+
+Mutation, `fermut` 0.10.0, one run at a time, `.fermut/` removed after each. Each of the four lines
+holds a mutant: 33 in all (69: 14; 180: 4; 188: 9; 190: 6), of which the type check skips two. Two
+runs. `fermut`'s log reads `mutations generated count=702`; its report holds 374 outcomes.
+
+Run 1, the existing tests:
+`timeout 1700 .venv/bin/fermut run --no-cache --no-history --no-coverage --no-fail
+--baseline-timeout 2400 --max-time 1500 --timeout 600 --python .venv/bin/python
+skills/epic-delivery/scripts/lead-automation.py --tests tests/test_lead_automation.py --pytest-arg
+tests/test_lead_without_orca_page.py --mutant 'lead-automation.py:<line>@'` for each of the four
+lines, `--json /tmp/ocss-12.1/run1.json`.
+
+Run 2, the new file alone:
+`timeout 600 ... --timeout 600 --no-schemata --jobs 4 ... --tests
+tests/test_lead_automation_present.py --mutant 'lead-automation.py:<line>@'` for the same four
+lines, whole, so the 20 mutants that run 1 killed are taken again, `--json
+/tmp/ocss-12.1/run2.json`.
+
+| Run | Test files | Mutants selected | Killed | Survived | Skipped | Time |
+|---|---|---|---|---|---|---|
+| 1 | the two | the four lines, 31 | 20 | 11 | 343 of 374: 341 not selected, 2 by the type check | 8 s, the baseline 1.6 s |
+| 2 | `tests/test_lead_automation_present.py` alone, `--no-schemata --jobs 4` | the four lines, 31 | 31 | 0 | 343 of 374: 341 not selected, 2 by the type check | 5 s, the baseline 0.3 s |
+
+Run 1 killed every mutant of 180, 188 and 190, and three of 69 (the whole value as `None`,
+`"p=python3"` as `""` and as `"XXp=python3XX"`). Its eleven survivors are all in line 69, the
+Windows branch that no test reaches on Linux, and run 2 reads `killed` for each:
+
+| Line, mutant | Killed by |
+|---|---|
+| 69, `==` as `!=` | `test_on_windows_the_fallback_is_a_braced_group_that_looks_in_scripts`, `test_on_windows_the_whole_precheck_text_of_a_plain_path`, `test_anywhere_else_the_fallback_is_python3` |
+| 69, `"nt"` as `""` | the same three (case `os.name` as `""` of the third) |
+| 69, `"nt"` as `"XXntXX"` | the two Windows tests |
+| 69, `"{ "` as `""` | the two Windows tests |
+| 69, `"{ "` as `"XX{ XX"` | the two Windows tests |
+| 69, `"; }"` as `""` | the two Windows tests |
+| 69, `"; }"` as `"XX; }XX"` | the two Windows tests |
+| 69, the first `+` as `-` | the two Windows tests (a `TypeError`) |
+| 69, the second `+` as `-` | the two Windows tests (a `TypeError`) |
+| 69, `repo=quoted` dropped | the two Windows tests (a `KeyError`) |
+| 69, `quoted` as `None` | the two Windows tests |
+
+The two mutants the type check skips in both runs (188, the argument of `Path` as `None`; 190, the
+argument of `sys.stdout.write` as `None`) cannot be run; each of those lines has other mutants
+killed.
+
+### Tests added
+
+All 24 pass on the unedited script (3daf8833), none skipped on Linux; the file passes Ruff with no
+key and no `noqa`. The script is loaded by path and called in this process (`precheck`, `main`);
+it starts no command and no test starts one. `os.name` of the script's `os` and the `PATH` variable
+are set for the time of each call.
+
+| File | Tests | Pins | By |
+|---|---|---|---|
+| `tests/test_lead_automation_present.py` | 24 (8 functions) | line 69: where `os.name` is exactly `nt` the fallback is the braced group `{ p=<repo>/.venv/Scripts/python.exe; [ -x "$p" ] \|\| p=python3; "$p" -c "" >/dev/null 2>&1 \|\| p=python; }`, the repo quoted for the shell, and the whole `sh -c '...'` text of a plain path byte for byte; for any other name (`posix`, `java`, `NT`, empty) it is `p=python3`, the whole text pinned too; lines 180 and 190: the cron form prints the whole start script for one fixed set of arguments, byte for byte (a `PATH` with a space quoted, a `%` in the saved path written `\%` in the cron line only), and returns 0; the default form and `--form orca` print the two `orca automations create` blocks, the same bytes whatever the cron flags hold (empty or relative), and return 0; lines 180 to 188: the cron form ends with exit 2, nothing on stdout and the one line `lead-automation: --form cron needs <flag>` for the first flag that is absent or empty, in the order `--harness-cmd`, `--scripts-dir`, `--save-as`, or `lead-automation: <flag> must be an absolute path` for the first relative path, a relative `--scripts-dir` being refused before `--save-as` is looked at; line 188: `--harness-cmd` is never checked as a path (a relative path, a leading `NAME=value`, a single space) and is printed as given before the quoted prompt | mutation (3 functions kill the 11), reading (the rest) |
+
+Not pinned, on purpose: the text of the two `orca automations create` blocks beyond their count,
+which `tests/test_lead_automation.py` pins as argv and which 12.2 does not change; line 130 with
+`PATH` unset, since `TID251` stays; the check of `--repo-path` at line 179, which the existing
+tests hold.

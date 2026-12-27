@@ -264,7 +264,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 12. Stage 12: the lead's automations, alone
 
-- [ ] 12.1 Test the automation's lines that will change · D-3 · DEC-3
+- [x] 12.1 Test the automation's lines that will change · D-3 · DEC-3
   Files: `tests/test_lead_automation_present.py`, `EV/compare-12.md`
   Steps: as 7.1, for `epic-delivery/scripts/lead-automation.py` with the two test files that
   name it.
