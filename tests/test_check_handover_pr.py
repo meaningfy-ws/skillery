@@ -351,3 +351,89 @@ def test_folder_mode_unchanged(tmp_path):
     done, _ = run(tmp_path, stage(), extra=[str(tmp_path / "nope")])
     assert done.returncode == 2
     assert "not a change folder" in done.stderr
+
+
+ARCHIVE = f"openspec/changes/archive/2026-12-27-{CHANGE}"
+CLOSING = note().split("## Next")[0] + "## Next\nNone: the close-out.\n\n## Prompt\nnone\n"
+WRONG = CLOSING.replace("D-1, D-2", "D-7")
+D_7 = "D-7 is in neither design.md nor evidence/decisions-log.md"
+NOT_A_STAGE = "not a stage PR: #540"
+ALL_NEW = [
+    {"filename": f"{ARCHIVE}/{name}", "status": "added"}
+    for name in ("design.md", "handover.md", "tasks.md")
+]
+REWRITTEN_NOTE = [
+    *[f for f in _archive_renames(CHANGE) if "handover" not in f["filename"]],
+    {"filename": f"{BASE}/handover.md", "status": "removed"},
+    {"filename": f"{ARCHIVE}/handover.md", "status": "added"},
+]
+
+
+def archive(text: str | None, files: list[dict] | None = None) -> dict:
+    """A pull request that archives CHANGE, its build done, in one commit; `text` is the archived note."""
+    scenario = stage()
+    scenario["files"] = files or _archive_renames(CHANGE)
+    scenario["contents"] = {
+        f"{ARCHIVE}/tasks.md": "## 1. Build\n\n- [x] 1.1 first\n",
+        f"{ARCHIVE}/design.md": DESIGN,
+    }
+    if text is not None:
+        scenario["contents"][f"{ARCHIVE}/handover.md"] = text
+    scenario["commits"] = {SHA: [f["filename"] for f in scenario["files"]]}
+    return scenario
+
+
+def merged_archive(at_head: str, on_base: str) -> dict:
+    scenario = archive(at_head)
+    scenario["pr"]["state"] = "MERGED"
+    scenario["base_contents"] = archive(on_base)["contents"]
+    return scenario
+
+
+@pytest.mark.parametrize(
+    ("scenario", "code", "text"),
+    [
+        (archive(note(next_task="1.1")), 0, ""),
+        (archive(CLOSING), 0, ""),
+        (archive(WRONG), 1, D_7),
+        (archive(WRONG, REWRITTEN_NOTE), 1, D_7),
+        (archive(None), 0, NOT_A_STAGE),
+        (merged_archive(WRONG, CLOSING), 0, ""),
+        (merged_archive(CLOSING, WRONG), 1, D_7),
+        (archive(CLOSING, ALL_NEW), 0, ""),
+        (archive(WRONG, ALL_NEW), 1, D_7),
+    ],
+    ids=[
+        "valid",
+        "prompt none",
+        "unknown decision",
+        "unknown decision, note rewritten",
+        "no note",
+        "corrected after the merge",
+        "broken after the merge",
+        "new in the pull request",
+        "new and wrong",
+    ],
+)
+def test_the_note_of_an_archived_change_is_checked(tmp_path, scenario, code, text):
+    """Scenario Outline: The note of an archived change is checked (#1134)."""
+    done, _ = run(tmp_path, scenario)
+    assert (done.returncode, done.stdout.strip()) == (code, text), done.stderr
+
+
+def test_an_archived_note_without_a_design_cannot_be_read(tmp_path):
+    """#1134: a change without design.md is a read error, as for a stage."""
+    scenario = archive(CLOSING)
+    del scenario["contents"][f"{ARCHIVE}/design.md"]
+    done, _ = run(tmp_path, scenario)
+    assert done.returncode == 2
+    assert "design.md" in done.stderr
+
+
+def test_an_archive_pull_request_is_no_stage_for_the_hooks(tmp_path, monkeypatch):
+    """Scenario: The hooks see no stage: `check_pr`, which both hooks call, names no problem."""
+    fake = gh_fake.install(tmp_path, archive(WRONG))
+    for key, value in fake.env().items():
+        monkeypatch.setenv(key, value)
+    found, problems = script.check_pr(540, SLUG)
+    assert (found.is_stage, problems) == (False, [])
