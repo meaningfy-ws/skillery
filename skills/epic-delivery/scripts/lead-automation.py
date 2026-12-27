@@ -45,6 +45,9 @@ _WINDOWS_FALLBACK = (
     'p={repo}/.venv/Scripts/python.exe; [ -x "$p" ] || p=python3; '
     '"$p" -c "" >/dev/null 2>&1 || p=python'
 )
+_NT = "nt"  # `os.name` on Windows
+_CRON = "cron"  # the value of `--form` that needs no Orca
+_HARNESS_CMD = "--harness-cmd"  # the one cron flag that is no path
 
 
 class Usage(argparse.ArgumentParser):
@@ -66,7 +69,7 @@ def precheck(
     """`folder` holds the installed plugins, as shell text."""
     quoted = shlex.quote(repo)
     fallback = (
-        "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == "nt" else "p=python3"
+        "{ " + _WINDOWS_FALLBACK.format(repo=quoted) + "; }" if os.name == _NT else "p=python3"
     )
     inner = _PRECHECK.format(
         cache=folder, repo=quoted, per_day=per_day, live=live, fallback=fallback
@@ -177,7 +180,7 @@ def main(argv=None) -> int:
     args = p.parse_args(argv)
     if not Path(args.repo_path).is_absolute():
         p.error("--repo-path must be an absolute path")
-    if args.form == "cron":
+    if args.form == _CRON:
         for flag, value in (
             ("--harness-cmd", args.harness_cmd),
             ("--scripts-dir", args.scripts_dir),
@@ -185,9 +188,9 @@ def main(argv=None) -> int:
         ):
             if not value:
                 p.error(f"--form cron needs {flag}")
-            if flag != "--harness-cmd" and not Path(value).is_absolute():
+            if flag != _HARNESS_CMD and not Path(value).is_absolute():
                 p.error(f"{flag} must be an absolute path")
-    sys.stdout.write(render_cron(args) if args.form == "cron" else render(args))
+    sys.stdout.write(render_cron(args) if args.form == _CRON else render(args))
     return 0
 
 

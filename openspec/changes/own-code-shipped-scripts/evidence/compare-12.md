@@ -89,3 +89,21 @@ Not pinned, on purpose: the text of the two `orca automations create` blocks bey
 which `tests/test_lead_automation.py` pins as argv and which 12.2 does not change; line 130 with
 `PATH` unset, since `TID251` stays; the check of `--repo-path` at line 179, which the existing
 tests hold.
+
+## What changed, by code
+
+By the builder of 12.2. The line numbers are the head's: the three constants add three lines, so
+the base's 69, 130, 180, 188 and 190 are 72, 133, 183, 191 and 193.
+
+- `PLR2004`: three named constants, values unchanged, on lines 48 to 50, right under
+  `_WINDOWS_FALLBACK` and above their first uses: `_NT = "nt"`, compared with `os.name` in
+  `precheck`; `_CRON = "cron"`, one constant for both comparisons with `args.form` in `main`;
+  `_HARNESS_CMD = "--harness-cmd"`, compared with `flag` in `main`. The same strings where they
+  are not compared (`choices=("orca", "cron")`, the flag tuple, `add_argument`, the help text and
+  the error text) stay literal.
+
+## What stays
+
+| File | Code | Why it stays |
+|---|---|---|
+| `skills/epic-delivery/scripts/lead-automation.py` | `TID251` | D-5: line 133, `os.environ.get('PATH', '')`, is an environment read, and a single-file script has no module to read the environment through |

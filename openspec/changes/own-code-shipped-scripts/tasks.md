@@ -271,7 +271,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `tests/test_lead_automation.py`, `tests/test_lead_without_orca_page.py`; the pinned
   `fermut`.
   Keep: the script and the existing tests unchanged. Done when: as 7.1.
-- [ ] 12.2 Clean the automation · D-2 · D-5 · DEC-1 · small 15
+- [x] 12.2 Clean the automation · D-2 · D-5 · DEC-1 · small 15
   Files: `epic-delivery/scripts/lead-automation.py`
   Steps: `QA` for every code in its key. Reuses: the tests of 12.1.
   Keep: INV-1 to INV-3; the shell text it writes, byte for byte; `TID251` stays. Done when: as
