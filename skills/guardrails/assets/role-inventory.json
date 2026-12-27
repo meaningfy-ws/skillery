@@ -123,7 +123,7 @@
     {"activity": "Edit a file", "agents": ["lead", "implementer"], "use": "`Edit`, `Write`", "fallback": "none: never `Bash` (`sed -i`, an inline script, a heredoc), which the `no-shell-edits` mod denies; if `Edit` is refused, stop and report"},
     {"activity": "Search text", "agents": ["lead", "implementer", "code-reviewer", "adversarial-reader"], "use": "`Grep`, `Glob`", "fallback": "`Bash` with `grep` or `find`"},
     {"activity": "Run checks", "agents": ["lead", "implementer", "code-reviewer"], "use": "`Bash`", "fallback": "none"},
-    {"activity": "Wait for a long command", "agents": ["lead", "implementer"], "use": "`Bash` run in the background; its completion notice is the wait", "fallback": "one blocking wait; never a sleep loop"},
+    {"activity": "Wait for a long command", "agents": ["lead", "implementer"], "use": "`Bash` run in the background; end the turn, its completion notice wakes you", "fallback": "`Bash` in the foreground with the longest timeout; never a sleep or `tail` loop"},
     {"activity": "Watch and merge a PR", "agents": ["lead"], "use": "`Bash` run in the background", "fallback": "none"}
   ]
 }

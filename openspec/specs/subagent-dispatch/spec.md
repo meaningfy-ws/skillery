@@ -282,24 +282,29 @@ test counts (passed, failed, skipped) and the duration, and SHALL list the narro
 - **THEN** its report names the command, exit code, counts and duration of that run
 
 ### Requirement: Long commands are awaited without polling
-A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run in the
-background and be awaited by one completion notice or one blocking wait. A sleep loop SHALL NOT be
-used.
+A command that fits the tool's timeout SHALL run in the foreground; a longer one SHALL run once in the
+background, and an agent with nothing else to do SHALL end its turn, since the completion notice wakes
+it. A sleep loop or a `tail` loop SHALL NOT be used.
 
 #### Scenario: A long command runs in the background
 - **WHEN** a command does not fit the tool's timeout
-- **THEN** it runs in the background and is awaited by one completion notice or one blocking wait
+- **THEN** it runs in the background, the agent does other work or ends its turn, and the completion notice wakes it
 
 ### Requirement: A hook denies sleep loops and waits built from tail
 A hook shipped in the bundle every Meaningfy session installs SHALL deny sleep loops and the
 waits built from `tail` that the `test-control` spec names, and nothing else,
 SHALL allow a single sleep and any other blocking wait,
 SHALL fail open on its own error, and its message SHALL offer the foreground first
-(lean-delivery DEC-12; delivery-economy DEC-5).
+(lean-delivery DEC-12; delivery-economy DEC-5). The message for a sleep loop SHALL name the
+replacement for what the loop waits for: a job, GitHub or a server that is starting.
 
 #### Scenario: A polling loop is denied
 - **WHEN** an agent runs a shell loop that sleeps until a CI run completes
-- **THEN** the hook denies it with a message that offers the foreground first
+- **THEN** the hook denies it with a message that names the blocking `gh` commands
+
+#### Scenario: A loop that waits for a server
+- **WHEN** an agent runs `until curl -sf <url>; do sleep 1; done`
+- **THEN** the hook denies it with a message that names one retrying `curl` command
 
 #### Scenario: A blocking wait is allowed
 - **WHEN** an agent runs one blocking command that waits for CI checks

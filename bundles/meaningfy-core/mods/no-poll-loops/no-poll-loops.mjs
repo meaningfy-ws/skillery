@@ -3,14 +3,26 @@
 import { readFileSync, realpathSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 
-export const MESSAGE =
-  "Sleep loops are denied. Run the command in the foreground if it fits the tool timeout " +
-  "(a subagent may never get a completion notice); otherwise run it in the background once " +
-  "and wait for its notice or one blocking wait.";
+const LOOP = "Sleep loops are denied, in any form. ";
+const JOB =
+  "Run a command that fits the tool's timeout in the foreground; run a longer one once in the background, " +
+  "then do other work or end your turn: its notice wakes you, so nothing has to wait for it.";
 
-export const TAIL_MESSAGE =
-  "A wait built from tail is denied. Run the command once in the background " +
-  "and wait for its notice.";
+export const MESSAGE = LOOP + JOB;
+export const TAIL_MESSAGE = `A wait built from tail is denied. ${JOB}`;
+export const GITHUB_MESSAGE =
+  `${LOOP}For GitHub run one blocking command, in the foreground if it fits the tool's timeout, else in the background: ` +
+  "`gh pr checks <n> --watch` for a pull request, `gh run watch <id> --exit-status` for a run. Just after a push no check " +
+  "may be reported yet: `gh pr checks <n> --watch || { sleep 20; gh pr checks <n> --watch; }`.";
+export const SERVER_MESSAGE =
+  `${LOOP}For a server that is starting run one blocking command in the foreground: ` +
+  "`curl -sf -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors <url>`, or for a container with a healthcheck " +
+  "`docker compose up -d --wait`.";
+
+// What a denied loop waits for, read from its own text; anything else is a job.
+const GITHUB_WAIT = /\bgh (pr|run|api|workflow|release|issue|repo)\b/;
+const SERVER_WAIT = /\b(curl|wget|nc|pg_isready)\b|\/dev\/tcp\/|\bdocker (exec|inspect|ps)\b/;
+const loopMessage = (text) => (GITHUB_WAIT.test(text) ? GITHUB_MESSAGE : SERVER_WAIT.test(text) ? SERVER_MESSAGE : MESSAGE);
 
 // shortcut: input beyond 64 KB is allowed unchecked; raise it only if a real command is that long.
 const MAX_INPUT = 64 * 1024;
@@ -142,7 +154,14 @@ function scan(src, depth0, level, timed) {
   let depth = depth0; // loops whose body is open
   let followTail = false; // a following `tail` earlier in the current pipeline
   let prevPiped = false;
-  for (const words of tokenise(src)) {
+  let loopStart = 0; // the command that opened the outermost open loop (0 when it is open around this script)
+  const commands = tokenise(src);
+  /** The text of the open loop around command `at`: from its opener to the first `done` after `at`. */
+  const loopText = (at) => {
+    const end = commands.findIndex((c, n) => n > at && c[0] === "done");
+    return commands.slice(loopStart, end < 0 ? undefined : end).map((c) => c.raw.join(" ")).join("\n");
+  };
+  for (const [at, words] of commands.entries()) {
     if (!prevPiped) followTail = false;
     prevPiped = words.piped;
     let viaTimeout = timed;
@@ -157,6 +176,7 @@ function scan(src, depth0, level, timed) {
         depth = Math.max(0, depth - 1);
         break;
       } else if (LOOP_OPENERS.has(word)) {
+        if (depth + pending === 0) loopStart = at;
         pending++;
         break;
       } else if (word === "timeout" || word === "nice") {
@@ -174,7 +194,7 @@ function scan(src, depth0, level, timed) {
         if (SHELLS.has(word) && level < MAX_NESTING) {
           const script = shellScript(words, i + 1);
           const found = script && scan(script, depth, level + 1, viaTimeout);
-          if (found) return found;
+          if (found) return found !== TAIL_MESSAGE && depth > 0 ? loopMessage(loopText(at)) : found;
         }
         const args = words.slice(i + 1);
         if (word === "tail") {
@@ -184,8 +204,8 @@ function scan(src, depth0, level, timed) {
           if (follows) followTail = true;
         }
         if (word === "grep" && followTail && grepStops(args)) return TAIL_MESSAGE;
-        if (word === "sleep" && depth > 0) return MESSAGE;
-        if (word === "watch" && watchHasInterval(words.slice(i + 1))) return MESSAGE;
+        if (word === "sleep" && depth > 0) return loopMessage(loopText(at));
+        if (word === "watch" && watchHasInterval(words.slice(i + 1))) return loopMessage(words.raw.join(" "));
         break;
       }
     }

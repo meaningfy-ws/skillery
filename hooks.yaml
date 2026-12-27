@@ -259,7 +259,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: agent, phase: quality, trigger: PreToolUse(Bash) }]
   - id: no-poll-loops
-    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n) and a wait built from tail (tail --pid, a following tail piped to a grep that stops at a match, a following tail behind timeout), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); wait in the foreground or once in the background and wait for its notice
+    intent: Deny a Bash sleep loop (while/until/for with sleep, watch -n) and a wait built from tail (tail --pid, a following tail piped to a grep that stops at a match, a following tail behind timeout), bare or wrapped (bash -c, sh -c, zsh -c, env, nohup, sudo); name the replacement for the wait, a job once in the background whose notice wakes the agent, one blocking gh command or one retrying curl
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: lawyer-refusals
@@ -275,7 +275,7 @@ hooks:
     provenance: { skill: guardrails }
     bindings: [{ mechanism: mod, phase: quality, trigger: PreToolUse(Bash) }]
   - id: rules-first
-    intent: Print the rule routing at session start; give a subagent whose role has an activity its rules at its start; deny a memory write of a feedback or user note, a preference goes to the rulebook
+    intent: Print the rule routing at session start; give a subagent whose role has an activity its rules at its start; tell every session and subagent how to wait without a loop; deny a memory write of a feedback or user note, a preference goes to the rulebook
     provenance: { skill: rulebook }
     bindings:
       - { mechanism: mod, phase: quality, trigger: SessionStart }

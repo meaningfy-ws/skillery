@@ -6,7 +6,7 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { check, MESSAGE, TAIL_MESSAGE } from "./no-poll-loops.mjs";
+import { check, GITHUB_MESSAGE, MESSAGE, SERVER_MESSAGE, TAIL_MESSAGE } from "./no-poll-loops.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./no-poll-loops.mjs", import.meta.url));
 
@@ -32,20 +32,56 @@ const ALLOWED = [
   "ls",
 ];
 
+/** The message a denied loop of these lists gets: the first two wait for GitHub and for a server. */
+const messageFor = (command) =>
+  command === DENIED[0] ? GITHUB_MESSAGE : command === DENIED[1] ? SERVER_MESSAGE : MESSAGE;
+
 for (const command of DENIED) {
-  test(`denies: ${JSON.stringify(command)}`, () => assert.equal(check(command), MESSAGE));
+  test(`denies: ${JSON.stringify(command)}`, () => assert.equal(check(command), messageFor(command)));
 }
 for (const command of ALLOWED) {
   test(`allows: ${JSON.stringify(command)}`, () => assert.equal(check(command), null));
 }
 
-test("message is the D-5 text", () => {
-  assert.equal(
-    MESSAGE,
-    "Sleep loops are denied. Run the command in the foreground if it fits the tool timeout " +
-      "(a subagent may never get a completion notice); otherwise run it in the background once " +
-      "and wait for its notice or one blocking wait.",
-  );
+// ---- the message names the replacement for the wait it caught --------------------------------------
+
+test("the job messages offer the foreground first, then the background and the end of the turn", () => {
+  for (const message of [MESSAGE, TAIL_MESSAGE]) {
+    assert.match(message, /foreground.*in the background.*end your turn.*notice/);
+  }
+});
+
+const GITHUB_WAITS = [
+  "timeout 280 bash -c 'until gh pr checks 1118 --required 2>&1 | grep -q \"pr-trace.*pass\"; do sleep 20; done'",
+  "for i in 1 2 3; do s=$(gh pr checks 1088 2>&1); echo \"$s\" | grep -q pending || break; sleep 30; done; gh pr merge 1088",
+  'until [ "$(gh pr view 7 --json state -q .state)" != OPEN ]; do sleep 45; done',
+  "while true; do sleep 5; gh run list --limit 1; done",
+  "watch -n 5 gh pr checks 7",
+  "while true; do bash -c 'sleep 5; gh pr checks 7'; done",
+];
+const SERVER_WAITS = [
+  "docker run -d --name pg postgres:17 && for i in $(seq 30); do docker exec pg pg_isready && break; sleep 1; done",
+  "make up; until curl -sf http://localhost:8000/health; do sleep 1; done; make smoke",
+  "until (echo > /dev/tcp/127.0.0.1/5432) 2>/dev/null; do sleep 1; done",
+  "until nc -z localhost 5432; do sleep 1; done",
+];
+const JOB_WAITS = [
+  "until [ -f .gates/validate.exit ]; do sleep 15; done; cat .gates/validate.exit",
+  // GitHub or a server outside the loop does not change what the loop waits for
+  "for i in 1 2; do [ -f v.exit ] && break; sleep 1; done; gh pr checks 1004 | head",
+  "gh pr edit 7 --body x; while pgrep -f 'make validate' >/dev/null; do sleep 5; done; curl -s x",
+  "for f in a b; do gh pr view 7; done; until [ -f x ]; do sleep 1; done",
+];
+for (const [waits, message] of [[GITHUB_WAITS, () => GITHUB_MESSAGE], [SERVER_WAITS, () => SERVER_MESSAGE], [JOB_WAITS, () => MESSAGE]]) {
+  for (const command of waits) {
+    test(`names the replacement: ${JSON.stringify(command)}`, () => assert.equal(check(command), message()));
+  }
+}
+
+test("no command a message names is itself denied", () => {
+  const named = [MESSAGE, TAIL_MESSAGE, GITHUB_MESSAGE, SERVER_MESSAGE].flatMap((m) => [...m.matchAll(/`([^`]+)`/g)].map((x) => x[1]));
+  assert.ok(named.some((c) => c.startsWith("gh pr checks")) && named.some((c) => c.startsWith("curl")));
+  for (const command of named) assert.equal(check(command), null, command);
 });
 
 const run = (input) => spawnSync(process.execPath, [SCRIPT], { input, encoding: "utf8" });
@@ -196,7 +232,7 @@ const SHAPES = [...DENIED, ...MORE_DENIED];
 // Every shape the mod denies bare is denied inside every shell wrapper, alone or under a skipped wrapper.
 for (const shell of SHELLS) {
   for (const shape of SHAPES) {
-    test(`wrapped denies: ${shell} ${JSON.stringify(shape)}`, () => assert.equal(check(`${shell} ${sq(shape)}`), MESSAGE));
+    test(`wrapped denies: ${shell} ${JSON.stringify(shape)}`, () => assert.equal(check(`${shell} ${sq(shape)}`), messageFor(shape)));
   }
 }
 for (const skipper of SKIPPERS) {

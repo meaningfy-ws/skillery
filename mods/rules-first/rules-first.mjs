@@ -1,5 +1,6 @@
 // Rules-first routing (rules-first-memory D-5, D-6). SessionStart prints the stores and the routing
-// text; SubagentStart gives a role with an activity its rules (agent-runtime D-11); PreToolUse denies a
+// text; SubagentStart gives a role with an activity its rules (agent-runtime D-11); both end with the
+// waiting line; PreToolUse denies a
 // memory note whose type is `feedback` or `user`. Dependency-free; fails
 // open (no output, exit 0) everywhere except the deny itself, which exits 2.
 import { spawnSync } from "node:child_process";
@@ -45,7 +46,12 @@ export function sessionBlock(cwd, root = ROOT, env = process.env) {
   return parts.length ? `Rules (rules-first):\n${parts.join("\n")}\n` : "";
 }
 
-const MAX_CONTEXT = 10000;
+/** How to wait, for every session and subagent; what `no-poll-loops` refuses, said before it is tried. */
+export const WAIT_LINE =
+  "Waiting: never with a sleep or tail loop. Run a long command once in the background and end your turn: its notice " +
+  "wakes you. For GitHub checks run `gh pr checks <n> --watch`, which blocks until they finish.";
+
+const MAX_CONTEXT = 10000 - WAIT_LINE.length - 1; // the CLI's cap, less the waiting line that follows the rules
 const MORE_LINE = "more rules: ask the lead";
 
 /**
@@ -68,7 +74,7 @@ export function roleOf(agentId, agentType, inventory) {
   return "unlisted";
 }
 
-/** Pure: the JSON the hook prints for `activity` and the rule `lines`; whole lines up to the cap, then a pointer line. */
+/** Pure: the text the hook gives for `activity` and the rule `lines`; whole lines up to the cap, then a pointer line. */
 export function subagentContext(activity, lines) {
   const head = `Rules (rules-first): activity ${activity}`;
   const kept = [head];
@@ -84,10 +90,10 @@ export function subagentContext(activity, lines) {
     kept.push(lines[i]);
     size += 1 + lines[i].length;
   }
-  return JSON.stringify({ hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext: kept.join("\n") } });
+  return kept.join("\n");
 }
 
-/** The JSON printed at a subagent's start; "" (print nothing) when the role has no activity or anything fails. */
+/** The rules given at a subagent's start; "" when the role has no activity or anything fails. */
 export function subagentBlock(event, root = ROOT, env = process.env, timeoutMs = 10000) {
   try {
     const inventory = JSON.parse(readFileSync(join(root, "skills/guardrails/assets/role-inventory.json"), "utf8"));
@@ -223,11 +229,10 @@ function main() {
   try {
     const event = JSON.parse(readFileSync(0, "utf8"));
     if (event?.hook_event_name === "SessionStart") {
-      const block = sessionBlock(event.cwd || process.cwd());
-      if (block) process.stdout.write(block);
+      process.stdout.write(`${sessionBlock(event.cwd || process.cwd())}${WAIT_LINE}\n`);
     } else if (event?.hook_event_name === "SubagentStart") {
-      const out = subagentBlock(event);
-      if (out) process.stdout.write(`${out}\n`);
+      const additionalContext = [subagentBlock(event), WAIT_LINE].filter(Boolean).join("\n");
+      process.stdout.write(`${JSON.stringify({ hookSpecificOutput: { hookEventName: "SubagentStart", additionalContext } })}\n`);
     } else if (event?.hook_event_name === "PreToolUse") {
       const deny = loadDeny();
       if (shouldDeny(event.tool_name, event.tool_input, process.env, deny)) {

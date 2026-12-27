@@ -104,9 +104,9 @@ already exists; this skill is the map.
     fields per purpose and the upstream findings. Long material goes to a file; the report carries the path.
     A report longer than `subagent_report_max_lines` is oversized.
   - **Waiting.** A command that fits the tool's timeout runs in the foreground; a longer one, and
-    every gate, runs in the background and is awaited by one completion notice or one blocking wait,
-    never a sleep loop. Meanwhile start the steps that do not depend on it (checks with no queue
-    slot, another worktree, GitHub and spine work); hold only what writes the files it reads.
+    every gate, runs once in the background, never watched by a sleep or `tail` loop. Meanwhile start
+    the steps that do not depend on it (checks with no queue slot, another worktree, GitHub and spine
+    work); hold only what writes the files it reads. Nothing left: end the turn, its notice wakes you.
   - **Tools for each activity.** Read `references/activity-tools.md` when you pick a tool for a
     step or write one into a brief: it gives each activity's tool, its name on each CLI
     and its fallback.
