@@ -122,6 +122,20 @@ def test_a_waiting_message_says_what_comes_next():
         assert "stands, what comes next and the options" not in _collapsed(owner), owner
 
 
+def test_a_question_can_be_answered_from_itself():
+    """Issue 1149. One home, `live-conversation`; planning cites it for its rounds."""
+    conversation = _collapsed(CONVERSATION)
+    shaping = _collapsed(SHAPING)
+
+    assert "## A question that stands alone" in conversation
+    assert "what the choice changes, and what happens on each answer" in conversation
+    assert "blob/<commit>/<file>?plain=1#L<from>-L<to>" in conversation
+    assert "**Nothing to link to.**" in conversation
+    assert "**Relaying a round.**" in conversation
+    assert shaping.count("*A question that stands alone*") == 2
+    assert "permalink" not in shaping
+
+
 def test_every_module_and_http_server_has_a_row():
     text = _collapsed(INDEX_PAGE)
 
