@@ -12,17 +12,47 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.5.0] - 2026-12-27
+
+This release makes the checks more dependable: the lint of a scaffolded project also checks the format, its
+shared checks download and verify their tools more safely, and the hand-over check handles merged and
+archived work. Skillery now holds its own Python to the Ruff settings it gives to projects.
+
+**Action needed**
+
+Two stricter checks may ask something of you. No skill, agent or bundle was removed or renamed.
+
+- **Projects made with `project-setup`: `make lint` also checks the format.** It reaches your project only when
+  you take the new `Makefile`; updating the plugins changes no file in it. Unformatted files then fail
+  `make lint`, locally and in CI. Remedy: run `make format` once and commit the result.
+- **Repositories that run the navigator in strict mode: a subagent started without a model is refused** when
+  its agent needs one, such as `general-purpose`, `Explore` or an agent of your own that the catalogue does not
+  list, and so is a fork whose prompt gives no reason. This comes with the plugin update; loose mode, the
+  default, still only warns. Remedy: pass a model or name a catalogue agent, and give a fork a `fork-reason:`
+  line (#446). The one exception is under *Changed*; the refusal then says to pass no model.
+
+*To bring an existing project up to this release*
+
+`make check-setup` lists the scripts that differ. Most changed in layout only. To get the fixes below:
+
+1. copy `check_test_integrity.py`, `check_fit.py` and `check_port_contracts.py` from
+   `skills/project-setup/assets/templates/quality/` into `scripts/quality/`;
+2. take from the template's `Makefile` the `BASE` line and the `get-tool`, `quality-fetch` and `lint` recipes,
+   after you compare them with your own changes, and set `QUALITY_VERSION` to `v5.5.0`;
+3. if `CODE_OF_CONDUCT.md` names `conduct@<organisation>`, replace that address with one that works (#1093).
+
 ### Added
 
-- Type check of `tools/`: `make check-own-code` now runs `mypy` with the strict settings of the root `mypy.ini`,
-  on `tools/` only; a module with known errors is listed there for the error codes it fails, so a pull request
-  that adds an error of another code to a module of `tools/` fails the target. Run it on one file with
-  `mypy <file>`; `make install` installs mypy.
 - Test integrity guard: `check_test_integrity.py --settings [BASE]` compares only `ruff.toml` and `mypy.ini`
   and prints no suppression count. With the option, a finding is lifted by a commit message, or by an open
   change that has a file the branch changed, or by a change the branch archived; a line in another open
-  change does not lift it. Without the option the guard behaves as before. An existing project copies the
-  script from `skills/project-setup/assets/templates/quality/`.
+  change does not lift it. Without the option the guard compares the files it compared before.
+
+*For contributors to skillery*
+
+- `make validate` runs the new `make check-own-code`: Ruff's lint and format checks on `tools/`, `skills/` and
+  `tests/`, `mypy` with strict settings on `tools/`, and the integrity guard on the settings files. Run
+  `make install` once, because it installs mypy.
 - Architecture page: the component and node records now cover the Python code under `tools/`, `skills/` and
   `mods/` and say who runs each area. Sections 5 to 7 show a context diagram, a container diagram and the
   components table, and `tests/test_code_records.py` fails the gate when a Python file under `tools/` or
@@ -35,97 +65,32 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   only warned; a loose repository, the default, still only warns. Remedy: pass a model, or name a catalogue
   agent (#446). When the caller's model cannot be ranked (no thresholds file, or the model is not known yet),
   an explicit model is refused, so a spawn without one runs with a warning, and the refusal says so.
-- The single-file tools `tools/pr_trace.py` and `tools/spine_ids.py` left the Ruff list and pass the type check
-  unlisted; `tools/pr_trace.py` reads the environment through the new `tools/config_resolver.py`, the one module
-  of `tools/` that reads it. Output and exit codes are unchanged.
-- The packaging and generator tools (`tools/skill_inventory.py`, `tools/bundle_gen/`, `tools/artefact_overview.py`,
-  `tools/docs_site/publish.py`, `tools/setup_manifest.py`) left the Ruff list and pass the type check unlisted.
-  The generated files are unchanged, byte for byte.
-- The scenario tools (`tools/scenarios/`, `tools/scenario_run.py`, `tools/trigger_run.py`, `tools/trigger_upload.py`,
-  `tools/langfuse_route.py`, `tools/outcome_upload.py`) pass the type check unlisted and read the environment through
-  `tools/config_resolver.py`; five files stay on the Ruff list, for `PLR0913` or `BLE001` only. Record lines,
-  request bodies, output and exit codes are unchanged.
-- The repository lint (`tools/repo_lint/`) left the type list and passes the type check unlisted; one file,
-  `tools/repo_lint/contract.py`, stays on the Ruff list, for `DTZ011` only, and reads `REPO_LINT_DATE` through
-  `tools/config_resolver.py`. The lint's text, its JSON and its exit code are unchanged on every tree of
-  the repository.
-- The roadmap tools (`tools/roadmap/`) left the Ruff list and the type list and pass both checks unlisted, so no
-  module of `tools/` is on the type list any more. The roadmap page, the `next` queue and the command line are
-  unchanged, byte for byte.
 - **Breaking:** the `make lint` a scaffold ships (`project-setup`, `Makefile.tmpl`) also checks the format: after
   `ruff check` it runs `ruff format --check` on the package and the tests, and on an unformatted file it prints
   `unformatted files: run make format` and fails. A project's CI runs `make lint`, so an existing project that
   takes the new Makefile and holds unformatted files fails locally and in CI. Remedy: run `make format` once
   and commit the result; the upgrade itself reformats no project code.
-- All Python in `tools/`, `skills/` and `tests/` is reformatted once with the scaffold's Ruff settings; layout
-  only, no behaviour changes. Of the files a scaffold copies into a project, these change: the 15 Python
-  scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `tests/unit/test_lanes.py`,
-  `scripts/gen_neo4j_constraints.py` and `scripts/gen_neomodel.py`. An existing project sees the new layout
-  at its next upgrade. `git blame --ignore-revs-file .git-blame-ignore-revs` skips the commit.
-- Tests: 836 of the 848 composite assertions (`assert a and b`, Ruff `PT018`) in 106 test files are split into
-  one `assert` per clause, and `PT018` leaves the list of `ruff.toml` for 100 of those files, so the gate now
-  holds them to that rule. Six files keep it, for 12 assertions in tests that no run here executes. No test is
-  removed and no asserted clause is dropped.
-- Tests: 72 of the 75 reads of `os.environ` in 26 test files go through `environment()` of the new
-  `tests/config_resolver.py`, called where the read was, and `TID251` leaves the list of `ruff.toml` for 23 of
-  those files, so the gate now holds them to that rule. Three files keep it, for one read each that no run
-  here executes. No test is removed and each child process receives the environment it received before.
-- Ten helper scripts of seven skills left the Ruff list or keep fewer codes in it; output, exit codes, paths and
-  options are unchanged. Of the files copied into a project, two change: `scripts/gen_neo4j_constraints.py`
-  (`project-setup`'s scaffold) and `scripts/prepare_model.py` (the prototype of `product-discovery`), where the
-  exception `Stop` is now `StopError` and the old name still works. A project sees them at its next copy.
-- The three scripts of `session-retrospective` (`agent_audit.py`, `epic_report.py`, `session_digest.py`) left the
-  Ruff list, the last but for one environment read; output, exit codes, written files, paths and options are
-  unchanged. None of them is copied into a project.
-- The `portfolio` package of `epic-portfolio-review` and its command `portfolio_facts.py` left the Ruff list but
-  for two codes that stay (`TID251` in `adapters/git.py`, `BLE001` in `adapters/roadmap.py`); the report, exit
-  codes, paths and options are unchanged, and the exception `Unavailable` is now `UnavailableError` with the old
-  name still working. Each of its three ports has one contract suite that its adapter and its fake both pass
-  (`tests/portfolio_contracts.py`). None of the files is copied into a project.
-- The `platform_state` package of `platform-realisation` left the Ruff list but for six codes that stay (`TID251`
-  in the three adapters and in `secrets.py`, `BLE001` in `cli.py`, `PLR0913` in `services.py`); output, exit
-  codes, help text, paths and options are unchanged, and the exception `Refused` is now `RefusedError` with the
-  old name still working. Each of its four ports has one contract suite that its adapters and its fakes all pass
-  (`tests/platform_contracts.py`). None of the files is copied into a project.
-- Nine checks of `project-setup`'s scaffold left the Ruff list but for one code that stays (`TID251` in
-  `check_fit.py`); findings, output, exit codes, paths and arguments are unchanged, and the exception `Refused`
-  of `flip_records.py` is now `RefusedError` with the old name still working. All nine are copied into a
-  project, which sees them as changed at its next `make check-setup` and takes them at its next copy:
-  `scripts/quality/check_records.py`, `render_records.py`, `flip_records.py`, `project_specs.py`,
-  `artefact_checks.py`, `check_contracts.py`, `check_port_contracts.py` and `check_fit.py`, and
-  `docs/stage_use_cases.py`.
-- Nine more files of `project-setup`'s scaffold left the Ruff list, with no code that stays; findings, output,
-  exit codes, help text, paths and arguments are unchanged. Five exceptions took a name ending in `Error`, the
-  old name still working: `Unreadable` of `check_profile.py`, `check_style.py` and `check_setup.py`, and
-  `InputErrors` and `Refused` of `derive_importlinter.py`. All nine are copied into a project, which sees the
-  six checks as changed at its next `make check-setup` and takes them at its next copy:
-  `scripts/quality/check_page.py`, `check_profile.py`, `check_style.py`, `check_setup.py`,
-  `derive_importlinter.py` and `external_sources.py`, and the templates `tests/unit/test_lanes.py`,
-  `tests/changed.py` and `tests/mutate_changed.py`.
-- The integrity guard of `project-setup`'s scaffold left the Ruff list, with no code that stays; findings,
-  output, exit codes, path and arguments are unchanged, and its exception `Unreadable` is now `UnreadableError`
-  with the old name still working. It is copied into a project, which sees it as changed at its next
-  `make check-setup` and takes it at its next copy: `scripts/quality/check_test_integrity.py`.
-- The script of `rulebook` (`rules.py`) left the Ruff list but for one code that stays (`TID251`); output, exit
-  codes, written files, paths and options are unchanged, and the exceptions `Usage` and `Refused` are now
-  `UsageError` and `RefusedError` with the old names still working. It is not copied into a project.
-- The four scripts of `meaningfy-git-workflow` left the Ruff list or keep fewer codes in it: `branch_state.py`
-  and `census.py` with no code that stays, `closeout.py` but for `PLR0913` and `worktree_claim.py` but for
-  `PLR0913` and `TID251`; output, exit codes, the claim file, paths and options are unchanged, and no exception
-  is renamed. None of them is copied into a project.
-- The five scripts of `epic-delivery` left the Ruff list or keep fewer codes in it: `check-handover.py` with no
-  code that stays, `lead-automation.py` but for `TID251`, `stop-gate.py` but for `BLE001`, and `stage-feed.py`
-  and `lead-precheck.py` but for `BLE001` and `TID251`; output, exit codes, help text, paths and options are
-  unchanged. Two exceptions took a name ending in `Error`, the old name still working: `NotFound` of
-  `check-handover.py` is `NotFoundError` and `Failure` of `lead-precheck.py` is `FailureError`. None of them is
-  copied into a project.
-- Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
-  `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
-  and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
-  each named with its reason in `evidence/close.md` of the change `own-code-tests`. No test is removed or
-  renamed and no asserted clause is dropped.
+- The Python scripts that skills ship are reformatted and cleaned up with the scaffold's Ruff settings. Apart
+  from the entries under *Fixed* and the new `--settings` option, their output, exit codes, paths and options
+  are unchanged. Exceptions whose name did not end in `Error` now do, such as `RefusedError` for `Refused`; the
+  old names still work.
+- Of the Python files `project-setup` copies into a project, these changed and are taken at its next copy: the 15
+  scripts of `scripts/quality/`, `docs/stage_use_cases.py`, `scripts/gen_neo4j_constraints.py`,
+  `scripts/gen_neomodel.py`, `tests/unit/test_lanes.py`, `tests/changed.py` and `tests/mutate_changed.py`. In a
+  prototype made with `product-discovery`, `scripts/prepare_model.py` changed too.
 - The contact address of skillery, in `README.md` and as the owner in the marketplace, is `plumber@meaningfy.ws`;
   it was `info@meaningfy.ws`.
+
+*For contributors to skillery*
+
+- All Python in `tools/`, `skills/` and `tests/` is reformatted once; `git blame --ignore-revs-file
+  .git-blame-ignore-revs` skips the commit. Most exceptions listed in `ruff.toml` are gone, and no module of
+  `tools/` is on the type list of `mypy.ini` any more.
+- In `tools/`, the environment is read only through the new `tools/config_resolver.py`. The output of the tools
+  and the generated files are unchanged.
+- Tests: composite assertions are split into one `assert` per clause, and the ports of `epic-portfolio-review`
+  and `platform-realisation` have contract suites that adapters and fakes both pass. The clean-up removed no
+  test and dropped no asserted clause.
 - The repository lint is split: `tools/repo_lint/lint.py` keeps `main` and the three lists of checks, the read
   layer is `tools/repo_lint/reading.py` and each check lives in one of ten modules under
   `tools/repo_lint/checks/`. Every name is still importable from `tools.repo_lint.lint`; the checks, their
