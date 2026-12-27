@@ -24,12 +24,13 @@ import socket
 import subprocess
 import sys
 import time
+from collections.abc import Callable
 from contextlib import contextmanager
 from dataclasses import asdict, dataclass
 from pathlib import Path
-from typing import Callable, Optional
 
-WINDOWS = os.name == "nt"
+_NT = "nt"  # `os.name` on Windows
+WINDOWS = os.name == _NT
 if WINDOWS:
     import ctypes
     import msvcrt
@@ -51,12 +52,12 @@ class ClaimError(RuntimeError):
 class Claim:
     kind: str
     holder: str
-    pid: Optional[int]
+    pid: int | None
     host: str
     time: float
-    task: Optional[str] = None
-    started: Optional[int] = None  # Windows only: the process creation time, in 100 ns ticks
-    session: Optional[str] = None  # the runtime's session id, which outlives the pid
+    task: str | None = None
+    started: int | None = None  # Windows only: the process creation time, in 100 ns ticks
+    session: str | None = None  # the runtime's session id, which outlives the pid
 
 
 # --- pids ----------------------------------------------------------------------------------------
@@ -64,6 +65,8 @@ class Claim:
 _QUERY_LIMITED = 0x1000  # PROCESS_QUERY_LIMITED_INFORMATION
 _STILL_ACTIVE = 259
 _NO_SUCH_PROCESS = 87  # ERROR_INVALID_PARAMETER from OpenProcess
+_ZOMBIE = "Z"  # the state field of `/proc/<pid>/stat` for an ended process not yet reaped
+_CLAUDE = "claude"  # the process name of a session's runtime
 
 
 def _kernel32():
@@ -78,7 +81,7 @@ def _kernel32():
     return k
 
 
-def _win_process(pid: int) -> tuple[Optional[bool], Optional[int]]:
+def _win_process(pid: int) -> tuple[bool | None, int | None]:
     """(alive, start) of `pid` on Windows; None for what cannot be read."""
     k = _kernel32()
     handle = k.OpenProcess(_QUERY_LIMITED, False, pid)
@@ -98,12 +101,12 @@ def _win_process(pid: int) -> tuple[Optional[bool], Optional[int]]:
         k.CloseHandle(handle)
 
 
-def pid_started(pid: int) -> Optional[int]:
+def pid_started(pid: int) -> int | None:
     """The process start time on Windows; None elsewhere or when it cannot be read."""
     return _win_process(pid)[1] if WINDOWS else None
 
 
-def pid_alive(pid: int, started: Optional[int] = None) -> bool:
+def pid_alive(pid: int, started: int | None = None) -> bool:
     """Whether `pid` runs; on Windows, with `started`, whether it is still that process."""
     if WINDOWS:
         alive, start = _win_process(pid)
@@ -120,10 +123,10 @@ def pid_alive(pid: int, started: Optional[int] = None) -> bool:
         state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
     except (OSError, IndexError):
         return True
-    return state != "Z"
+    return state != _ZOMBIE
 
 
-def _proc_field(pid: int, name: str) -> Optional[str]:
+def _proc_field(pid: int, name: str) -> str | None:
     try:
         for line in Path(f"/proc/{pid}/status").read_text().splitlines():
             if line.startswith(name + ":"):
@@ -134,16 +137,16 @@ def _proc_field(pid: int, name: str) -> Optional[str]:
 
 
 def _is_claude(pid: int) -> bool:
-    if (_proc_field(pid, "Name") or "") == "claude":
+    if (_proc_field(pid, "Name") or "") == _CLAUDE:
         return True
     try:
         argv0 = Path(f"/proc/{pid}/cmdline").read_bytes().split(b"\0")[0].decode(errors="replace")
     except OSError:
         return False
-    return Path(argv0).name == "claude"
+    return Path(argv0).name == _CLAUDE
 
 
-def _claude_ancestor(pid: int, table: dict[int, tuple[int, str, int]]) -> Optional[int]:
+def _claude_ancestor(pid: int, table: dict[int, tuple[int, str, int]]) -> int | None:
     """The first `claude` ancestor of `pid` in `table` (pid: parent, image name, start); a parent that
     started after its child holds a reused pid, so the walk stops there."""
     for _ in range(64):
@@ -200,7 +203,7 @@ def _win_process_table() -> dict[int, tuple[int, str, int]]:
     return table
 
 
-def caller_pid() -> Optional[int]:
+def caller_pid() -> int | None:
     """`WORKTREE_CLAIM_PID` (a number, or `none`), else `ORCA_HOOK_AGENT_PID`, else the first `claude` ancestor."""
     for var in ("WORKTREE_CLAIM_PID", "ORCA_HOOK_AGENT_PID"):
         value = os.environ.get(var)
@@ -226,7 +229,7 @@ def caller_pid() -> Optional[int]:
 SESSION_VAR = "CLAUDE_CODE_SESSION_ID"  # a nested `claude` sets its own; it would inherit Orca's id
 
 
-def caller_session() -> Optional[str]:
+def caller_session() -> str | None:
     """The caller's session id; none under `WORKTREE_CLAIM_PID`, which replaces the whole identity."""
     return None if os.environ.get("WORKTREE_CLAIM_PID") else os.environ.get(SESSION_VAR) or None
 
@@ -242,7 +245,7 @@ def _of_session(proc: Path, session: str) -> bool:
     )
 
 
-def _checkout(path: Path) -> Optional[Path]:
+def _checkout(path: Path) -> Path | None:
     """The root of the git checkout around `path`; None when the folder is gone or in no checkout."""
     if not path.is_dir():
         return None
@@ -298,16 +301,16 @@ def is_live(claim: Claim, host: str, alive: Callable[[int], bool]) -> bool:
 
 
 def decide(
-    existing: Optional[Claim],
+    existing: Claim | None,
     *,
-    caller_pid: Optional[int],
+    caller_pid: int | None,
     holder: str,
     kind: str,
     host: str,
     dirty: bool,
     alive: Callable[[int], bool] = pid_alive,
-    caller_started: Optional[int] = None,
-    caller_session: Optional[str] = None,
+    caller_started: int | None = None,
+    caller_session: str | None = None,
 ) -> tuple[bool, str]:
     """Whether `take` succeeds, and why not. Pure: the facts are arguments.
 
@@ -359,7 +362,7 @@ def is_dirty(worktree: Path) -> bool:
     return bool(r.stdout.strip())
 
 
-def _parse(path: Path) -> Optional[Claim]:
+def _parse(path: Path) -> Claim | None:
     try:
         text = path.read_text()
     except FileNotFoundError:
@@ -389,7 +392,7 @@ def _parse(path: Path) -> Optional[Claim]:
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
 
 
-def read_claim(worktree) -> Optional[Claim]:
+def read_claim(worktree) -> Claim | None:
     """The worktree's claim, or None when free. Unreadable reads as live, holder "unknown". No lock."""
     return _parse(git_dir(Path(worktree)) / "claim")
 
@@ -432,9 +435,9 @@ def locked(gdir: Path, timeout: float = LOCK_TIMEOUT):
             try:
                 _try_lock(fh)
                 break
-            except OSError:
+            except OSError as error:
                 if time.monotonic() >= deadline:
-                    raise ClaimError("claim lock not granted in 10 s")
+                    raise ClaimError("claim lock not granted in 10 s") from error
                 time.sleep(0.02)
         try:
             yield
@@ -444,12 +447,15 @@ def locked(gdir: Path, timeout: float = LOCK_TIMEOUT):
 
 # --- commands -------------------------------------------------------------------------------------
 
+_TAKE = "take"  # the subcommand names `main` compares
+_RELEASE = "release"
+
 
 def default_holder(kind: str) -> str:
     return f"{getpass.getuser()}@{socket.gethostname()}:{kind}"
 
 
-def take(worktree: Path, kind: str, holder: Optional[str], task: Optional[str]) -> tuple[int, str]:
+def take(worktree: Path, kind: str, holder: str | None, task: str | None) -> tuple[int, str]:
     gdir = git_dir(worktree)
     holder = holder or default_holder(kind)
     host = socket.gethostname()
@@ -480,7 +486,7 @@ def take(worktree: Path, kind: str, holder: Optional[str], task: Optional[str]) 
     return 0, f"claimed {kind} as {holder}"
 
 
-def release(worktree: Path, holder: Optional[str], force: bool) -> tuple[int, str]:
+def release(worktree: Path, holder: str | None, force: bool) -> tuple[int, str]:
     gdir = git_dir(worktree)
     pid, session = caller_pid(), caller_session()
     with locked(gdir):
@@ -531,7 +537,7 @@ def show(worktree: Path, as_json: bool) -> str:
     return f"{claim.kind} {claim.holder} pid={claim.pid} host={claim.host} age={age}s{task}"
 
 
-def main(argv: Optional[list[str]] = None) -> int:
+def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="One writer per worktree.")
     parser.add_argument(
         "--worktree", default=".", help="the worktree (default: the current directory)"
@@ -549,9 +555,9 @@ def main(argv: Optional[list[str]] = None) -> int:
     args = parser.parse_args(argv)
     wt = Path(args.worktree)
     try:
-        if args.command == "take":
+        if args.command == _TAKE:
             code, line = take(wt, args.kind, args.holder, args.task)
-        elif args.command == "release":
+        elif args.command == _RELEASE:
             code, line = release(wt, args.holder, args.force)
         else:
             code, line = 0, show(wt, args.json)
