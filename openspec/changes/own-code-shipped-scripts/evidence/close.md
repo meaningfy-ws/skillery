@@ -13,7 +13,7 @@ the gate's pinned Ruff, against the baseline of 2026-12-26 in `baseline.md`.
 | Ports of the two packages with a contract suite that every adapter and fake inherits | 0 of 7 | 7 of 7: 7 classes `<Port>Contract` in `tests/portfolio_contracts.py` and `tests/platform_contracts.py`, inherited by 18 test classes (6 and 12) | `grep -cE '^class Test\w+\(\w+Contract\)' tests/test_portfolio_contracts.py tests/test_platform_contracts.py` |
 | Imports from outside the standard library, per script | today's set | the same set: the Imports row of each of the thirteen `compare-<n>.md` holds | D-4's Imports command, per stage |
 | Shipped files: path, name and command line | today's | the same: the rows Shipped paths and Help text of each `compare-<n>.md` hold | D-4's two commands, per stage |
-| Tests passed in the full suite | the count at each stage's base | the same or more at each stage's head (stage 13: 7,562 at the base, 7,608 at the head); no test removed, and none changed but the one line of DEC-7 (`assert listed`, task 13.2) | D-4's Tests and Existing tests commands, per stage |
+| Tests passed in the full suite | the count at each stage's base | the same or more at each stage's head (stage 13: 7,562 at the base; at the head 7,607 in the run and one more that failed for the temporary folder's disk and passes alone, `compare-13.md`); no test removed, and none changed but the one line of DEC-7 (`assert listed`, task 13.2) | D-4's Tests and Existing tests commands, per stage |
 
 With the keys as they are, `ruff check skills/` reports nothing. Not used to reach it: no `noqa`,
 `type: ignore` or `Any` was added under `skills/` (the row List and silencers of each stage), no

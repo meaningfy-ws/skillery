@@ -10,7 +10,7 @@ stage started, so the script is not held back (D-7).
 
 | Row | Base | Head | Holds |
 |---|---|---|---|
-| Tests | 7,651 collected: 7,562 passed, 59 skipped, 30 xfailed | 7,697 collected: 7,608 passed, 59 skipped, 30 xfailed | yes: see below |
+| Tests | 7,651 collected: 7,562 passed, 59 skipped, 30 xfailed | 7,697 collected: 7,607 passed and 1 failed in the run, that one passing when run alone, so 7,608 counted; 59 skipped, 30 xfailed | yes: see below |
 | Existing tests | | one line, `tests/test_own_code_gate.py`, 1 deletion: the line `assert listed` of D-10 | yes |
 | Shipped paths | | 1 line, `M` for `lead-precheck.py` | yes |
 | Imports | | the `+++` line of `lead-precheck.py` and `+from dataclasses import dataclass` | yes |
@@ -79,7 +79,7 @@ the script assigns to a field of `_Ask`.
 | File | Code | Why it stays |
 |---|---|---|
 | `skills/epic-delivery/scripts/lead-precheck.py` | `TID251` | D-5: lines 69 and 648, two environment reads; a single-file script has no module to read the environment through |
-| `skills/epic-delivery/scripts/lead-precheck.py` | `BLE001` | D-5: line 680, `except Exception` in `main`; a narrower clause lets through what is caught today |
+| `skills/epic-delivery/scripts/lead-precheck.py` | `BLE001` | D-5: line 679, `except Exception` in `main`; a narrower clause lets through what is caught today |
 
 ## The comparison with the installed release (D-9, task 13.4)
 
@@ -151,7 +151,8 @@ The test files that use the script, by reading, not by name; five name it (D-54 
 
 The runs take the first two. The new file imports the helpers of the first (`World`, `epic_files`,
 `note`, `held_note`, `plan_files`, `pr`, `push`, `tasks_at`, `load_precheck` and five constants) and
-copies none.
+copies none of them; its `gh` stub `RECORDING_GH` is the first file's `STUB` written again with
+one line that records each call.
 
 Coverage, the two files, 152 passed and 3 skipped (Windows only), 91 s:
 
