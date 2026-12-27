@@ -15,7 +15,7 @@ stage started, so the script is not held back (D-7).
 | Shipped paths | | 1 line, `M` for `lead-automation.py` | yes |
 | Imports | | the `+++` line of `lead-automation.py` and no import line | yes |
 | Help text | 1 call, exit 0, 1,663 bytes on stdout, none on stderr | 1 call, exit 0, the same bytes | yes |
-| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing but the roadmap page that `make roadmap` renewed | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing of its own: the one line it printed is the roadmap page, which `make roadmap`, run in the same step, renewed for the ticks of `tasks.md` | yes |
 | List and silencers | 21 keys under `skills/` | 21 keys: one with fewer codes, two to one; the second command prints nothing | yes |
 | What stays | | one row, under "What stays" below | yes |
 
