@@ -286,7 +286,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 13. Stage 13: the lead's precheck, alone, and the close
 
-- [ ] 13.1 Test the precheck's lines that will change · D-3 · DEC-3
+- [x] 13.1 Test the precheck's lines that will change · D-3 · DEC-3
   Files: `tests/test_lead_precheck_present.py`, `EV/compare-13.md`
   Steps: as 7.1, for `epic-delivery/scripts/lead-precheck.py` with the three test files that
   name it.
