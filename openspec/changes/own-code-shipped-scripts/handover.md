@@ -1,17 +1,16 @@
-# Hand-over: own-code-shipped-scripts, after stage 13
+# Hand-over: own-code-shipped-scripts, after the acceptance report
 
 ## Done
-Stage 13 (tasks 13.1 to 13.5), PR #1139 (open; merged by the roadmap lead's merge command after this note). It is the last build stage: every task of tasks.md is ticked.
-Merged PRs of this EPIC: #1118 (stage 1), #1121 (stage 2), #1124 (stage 3), #1125 (stage 4), #1129 (stage 5), #1130 (stage 6), #1131 (stage 7), #1132 (stage 8), #1133 (stage 9), #1136 (stage 10), #1137 (stage 11), #1138 (stage 12). Gate: make validate and make validate-spine PASS on 07ea1cc, run once, last (D-46). `lead-precheck.py` keeps `BLE001` and `TID251` only: five named constants, `FailureError` with `Failure` as its alias, `_plan_line` taken out of `choose`, and `choose` takes the private dataclass `_Ask`; 21 keys are left under `skills/`, none with `PLR2004`. The gate's own probe passes with no listed file. The comparison with the installed release 5.4.0 gave the same exit code, stderr line and cron script but for the folder (evidence/compare-13.md). The close figures are in evidence/close.md. The epic-end review (correctness, design) found 0 Critical and the tester no difference between head and base; three of thirteen findings were corrected in documents and ten are under the floor in #1119 (D-57); the check passed with no unmet item (D-58).
+The acceptance report, `evidence/acceptance-report.md`, in the close PR `docs: own-code-shipped-scripts acceptance report` (open, into `develop`, not merged). All thirteen build stages are merged: #1118, #1121, #1124, #1125, #1129, #1130, #1131, #1132, #1133, #1136, #1137, #1138, #1139. The figures were measured again on 10c1ed37: 21 of 70 files on the Ruff list, 34 findings hidden, no `PLR2004`, 7 contract suites inherited by 18 test classes, 7,747 tests passed and none failed. The demo's four steps pass. One criterion of section 6 reads fail by its letter: 2 of the 34 hidden findings (`SIM115` in `phase_times.py`, D-14) are of none of the three kinds the success measure allows. Gate: `make lint` and `make validate-spine`, run once.
 
 ## Decided since the PLAN
-D-54 to D-58 (evidence/decisions-log.md, Delivery decisions).
+D-54 to D-58 (evidence/decisions-log.md, Delivery decisions). None in the close.
 
 ## Open
-none
+The owner's answer on the close PR: `accept own-code-shipped-scripts` or `reject own-code-shipped-scripts: <what is wrong>`. No standing acceptance is logged for this EPIC, and one criterion reads fail, so the lead does not accept in the owner's place.
 
 ## Next
-The close: the acceptance report. A fresh session, after PR #1139 is merged, writes `evidence/acceptance-report.md` and opens the close PR `docs: own-code-shipped-scripts acceptance report`; then, on the developer's `accept` or their standing acceptance for this EPIC, the docs, the archive and the close-out (epic-delivery, stage loop, The close). Read first: proposal.md for the success measure; evidence/close.md and evidence/compare-13.md for the figures; evidence/decisions-log.md D-54 to D-58; issue #1119 for the findings under the floor of every stage, among them the missing CHANGELOG lines of stages 8 to 13.
+The owner's accept. Then the lead adds `evidence/acceptance.md` to the close PR and merges it after the local gates; then the docs stage (`evidence/docs-owed.md`; the report's section 4, item 7, proposes one CHANGELOG line for the scripts of stages 8 to 13), the archive and the close-out (epic-delivery, stage loop, The close). On a reject: log it in `evidence/decisions-log.md` and plan a fix stage; nothing is archived.
 
 ## Prompt
-On feature/own-code-shipped-scripts: Start on the Fable model, claude-fable-5-2 (the owner's rule for the own-code EPICs). Act as the team lead. Run the close of openspec/changes/own-code-shipped-scripts from handover.md: the acceptance report.
+On feature/own-code-shipped-scripts: Start on the Fable model, claude-fable-5-2 (the owner's rule for the own-code EPICs). Act as the team lead. Continue the close of openspec/changes/own-code-shipped-scripts from handover.md: read the owner's answer on the close PR, then the accept path (acceptance record, merge, docs, archive, close-out) or the reject path.
