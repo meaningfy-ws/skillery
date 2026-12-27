@@ -250,14 +250,14 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 11. Stage 11: the hand-over check, alone
 
-- [ ] 11.1 Test the hand-over check's lines that will change · D-3 · DEC-3
+- [x] 11.1 Test the hand-over check's lines that will change · D-3 · DEC-3
   Files: `tests/test_check_handover_present.py`, `EV/compare-11.md`
   Steps: as 7.1, for `epic-delivery/scripts/check-handover.py` with the two test files that
   name it.
   Reuses: `tests/test_handover.py`, `tests/test_check_handover_pr.py` (and their helper
   `tests/gh_fake.py`, which is no test file); the pinned `fermut`.
   Keep: the script and the existing tests unchanged. Done when: as 7.1.
-- [ ] 11.2 Clean the hand-over check · D-2 · D-5 · DEC-1 · small 25
+- [x] 11.2 Clean the hand-over check · D-2 · D-5 · DEC-1 · small 25
   Files: `epic-delivery/scripts/check-handover.py`
   Steps: `QA` for every code in its key. Reuses: the tests of 11.1.
   Keep: INV-1 to INV-3; the stage gate's verdicts. Done when: as every cleaning task.
