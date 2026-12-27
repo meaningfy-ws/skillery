@@ -23,6 +23,20 @@ DEC-11).
 - **WHEN** a session starts with the vault found, a repository store present and the routing sentence in the global instructions
 - **THEN** the block lists the vault and the repository store and says "routing policy: present"
 
+### Requirement: Every session and subagent is told how to wait
+The `rules-first` mod SHALL give every session and every subagent, at its start and after any rules, one
+line that says how to wait: never with a sleep or tail loop; a long command once in the background, then
+the end of the turn, since its notice wakes the agent; the blocking `gh` command for GitHub checks. The
+line SHALL NOT depend on the rules block.
+
+#### Scenario: A subagent without rules
+- **WHEN** a `general-purpose` subagent starts
+- **THEN** it receives the waiting line and no rules block
+
+#### Scenario: The rules block is empty
+- **WHEN** a session starts and neither `rules.py` nor the routing file can be read
+- **THEN** the session receives the waiting line alone
+
 ### Requirement: Memory writes of preferences are denied
 The mod SHALL deny a Write or Edit of a note whose frontmatter `type` is `feedback` or `user`,
 inside Claude Code's auto-memory folder (`<config root>/projects/<slug>/memory/**/*.md`, any depth, config root

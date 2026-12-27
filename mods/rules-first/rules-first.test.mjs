@@ -6,7 +6,8 @@ import { join } from "node:path";
 import test from "node:test";
 import { fileURLToPath } from "node:url";
 
-import { denies, loadDeny, roleOf, sessionBlock, shouldDeny, subagentBlock } from "./rules-first.mjs";
+import { check as checkWait } from "../no-poll-loops/no-poll-loops.mjs";
+import { denies, loadDeny, roleOf, sessionBlock, shouldDeny, subagentBlock, WAIT_LINE } from "./rules-first.mjs";
 
 const SCRIPT = fileURLToPath(new URL("./rules-first.mjs", import.meta.url));
 const ROOT = fileURLToPath(new URL("../..", import.meta.url));
@@ -387,24 +388,20 @@ function fakeRoot(stub, inventory = null) {
   return root;
 }
 const START = { hook_event_name: "SubagentStart", agent_id: "a1", agent_type: "meaningfy-building:implementer" };
-const parse = (out) => JSON.parse(out).hookSpecificOutput;
 
 test("T-7 role with an activity: the brief rules, no end line, the arguments", () => {
   const { repo, env } = fabricate();
   const root = fakeRoot("import sys\nprint(' '.join(sys.argv[1:]))\nprint('R-1 one')\nprint('-- end --')\n");
-  const out = parse(subagentBlock({ ...START, cwd: repo }, root, env));
-  assert.equal(out.hookEventName, "SubagentStart");
-  assert.equal(out.additionalContext, "Rules (rules-first): activity coding\nload --brief --activity coding\nR-1 one");
+  assert.equal(subagentBlock({ ...START, cwd: repo }, root, env), "Rules (rules-first): activity coding\nload --brief --activity coding\nR-1 one");
 });
 
 test("T-7 the spawn runs in the hook input's cwd", () => {
   const { repo, env } = fabricate();
   const root = fakeRoot("import os\nprint('cwd ' + os.getcwd())\n");
-  const out = parse(subagentBlock({ ...START, cwd: repo }, root, env));
-  assert.ok(out.additionalContext.includes(`cwd ${realpathSync(repo)}`));
+  assert.ok(subagentBlock({ ...START, cwd: repo }, root, env).includes(`cwd ${realpathSync(repo)}`));
 });
 
-test("T-7 role without an activity, unlisted, and the lead: no output", () => {
+test("T-7 role without an activity, unlisted, and the lead: no rules", () => {
   const { repo, env } = fabricate();
   const root = fakeRoot("print('R-1 one')\n");
   const none = (e) => subagentBlock({ hook_event_name: "SubagentStart", cwd: repo, ...e }, root, env);
@@ -414,7 +411,7 @@ test("T-7 role without an activity, unlisted, and the lead: no output", () => {
   assert.equal(none({}), "");
 });
 
-test("T-7 time-out, rules.py error, exit non-zero, broken inventory: no output, exit 0", () => {
+test("T-7 time-out, rules.py error, exit non-zero, broken inventory: no rules", () => {
   const { repo, env } = fabricate();
   const ev = { ...START, cwd: repo };
   assert.equal(subagentBlock(ev, fakeRoot("import time\ntime.sleep(5)\nprint('late')\n"), env, 200), "");
@@ -423,22 +420,47 @@ test("T-7 time-out, rules.py error, exit non-zero, broken inventory: no output, 
   assert.equal(subagentBlock(ev, fakeRoot("print('R-1 one')\n", "{not json"), env), "");
   assert.equal(subagentBlock(ev, fakeRoot("print('R-1 one')\n", '{"bundles": 1}'), env), "");
   assert.equal(subagentBlock(ev, join(env.HOME, "no-root"), env), "");
-  const r = run(JSON.stringify({ ...ev, agent_type: "x:y" }), env);
-  assert.equal(r.status, 0);
-  assert.equal(r.stdout, "");
 });
 
 test("T-6 rules over 10,000 characters: whole lines that fit, then the pointer line", () => {
   const { repo, env } = fabricate();
   const root = fakeRoot("for i in range(400):\n    print('R-%04d ' % i + 'x' * 40)\nprint('-- end --')\n");
-  const text = parse(subagentBlock({ ...START, cwd: repo }, root, env)).additionalContext;
-  assert.ok(text.length <= 10000, String(text.length));
+  const text = subagentBlock({ ...START, cwd: repo }, root, env);
+  assert.ok(`${text}\n${WAIT_LINE}`.length <= 10000, String(text.length));
   const lines = text.split("\n");
   assert.equal(lines.at(-1), "more rules: ask the lead");
   assert.ok(lines.slice(1, -1).every((l) => /^R-\d{4} x{40}$/.test(l)));
   assert.ok(lines.length > 100);
-  const short = parse(subagentBlock({ ...START, cwd: repo }, fakeRoot("print('R-1 one')\n"), env)).additionalContext;
+  const short = subagentBlock({ ...START, cwd: repo }, fakeRoot("print('R-1 one')\n"), env);
   assert.ok(!short.includes("more rules"));
+});
+
+test("the waiting line is one line, and the command it names is not denied", () => {
+  assert.doesNotMatch(WAIT_LINE, /\n/);
+  assert.match(WAIT_LINE, /never.*sleep or tail loop.*in the background.*end your turn.*notice.*`gh pr checks <n> --watch`/);
+  for (const [, command] of WAIT_LINE.matchAll(/`([^`]+)`/g)) assert.equal(checkWait(command), null);
+});
+
+test("a session gets the waiting line, also when the rules block is empty", () => {
+  const { repo, env } = fabricate();
+  const input = JSON.stringify({ hook_event_name: "SessionStart", cwd: repo });
+  const full = run(input, env, { cwd: repo }).stdout;
+  assert.match(full, /^Rules \(rules-first\):\n/);
+  assert.ok(full.endsWith(`\n${WAIT_LINE}\n`));
+  const root = join(env.HOME, "bare");
+  mkdirSync(join(root, "mods/rules-first"), { recursive: true });
+  const script = join(root, "mods/rules-first/rules-first.mjs");
+  writeFileSync(script, readFileSync(SCRIPT, "utf8"));
+  assert.equal(spawnSync(process.execPath, [script], { input, env, encoding: "utf8" }).stdout, `${WAIT_LINE}\n`);
+});
+
+test("every subagent gets the waiting line, one without rules only that line", () => {
+  const { repo, env } = fabricate();
+  for (const agent_type of ["general-purpose", "x:y"]) {
+    const r = run(JSON.stringify({ ...START, agent_type, cwd: repo }), env);
+    assert.equal(r.status, 0);
+    assert.deepEqual(JSON.parse(r.stdout).hookSpecificOutput, { hookEventName: "SubagentStart", additionalContext: WAIT_LINE });
+  }
 });
 
 test("T-7 end to end: the hook prints JSON for a SubagentStart on stdin", () => {
@@ -449,5 +471,7 @@ test("T-7 end to end: the hook prints JSON for a SubagentStart on stdin", () => 
   writeFileSync(script, readFileSync(SCRIPT, "utf8"));
   const r = spawnSync(process.execPath, [script], { input: JSON.stringify({ ...START, cwd: repo }), env, encoding: "utf8" });
   assert.equal(r.status, 0);
-  assert.equal(parse(r.stdout).additionalContext, "Rules (rules-first): activity coding\nR-1 one");
+  const out = JSON.parse(r.stdout).hookSpecificOutput;
+  assert.equal(out.hookEventName, "SubagentStart");
+  assert.equal(out.additionalContext, `Rules (rules-first): activity coding\nR-1 one\n${WAIT_LINE}`);
 });

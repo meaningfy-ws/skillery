@@ -12,7 +12,8 @@ lead seeds and guards test selection. The opt-in test queue for a scaffolded pro
 The `no-poll-loops` hook SHALL deny, in every session, three shapes besides a sleep loop: `tail`
 with a `--pid` option; a following `tail` (`-f`, `-F`, `--follow`) whose pipeline later holds a
 `grep` that stops at a match (`-m`, `--max-count`, `-q`, `--quiet`, `--silent`, also joined to other short options); and a following `tail` started by
-`timeout`. The message SHALL say to run the command once in the background and wait for its notice.
+`timeout`. The message SHALL say to run a long command once in the background and end the turn, as its
+notice wakes the agent.
 
 #### Scenario: Waiting for a process
 - **WHEN** an agent runs `timeout 590 tail --pid=4711 -f /dev/null`

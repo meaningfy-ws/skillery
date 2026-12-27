@@ -6,7 +6,7 @@ Feature: An agent waits for a notice, not with tail
   Scenario Outline: A wait built from tail is denied
     When an agent runs "<command>"
     Then the command is denied
-    And the message says to run the command once in the background and wait for its notice
+    And the message says to run a long command once in the background and end the turn, as its notice wakes the agent
 
     Examples:
       | command                                        |
@@ -15,6 +15,17 @@ Feature: An agent waits for a notice, not with tail
       | tail -F run.log \| tr a b \| grep -q exit        |
       | tail --follow run.log \| grep --max-count=1 exit |
       | timeout 590 tail -f run.log                    |
+
+  Scenario Outline: The message for a sleep loop names the replacement for its wait
+    When an agent runs "<command>"
+    Then the command is denied
+    And the message names <replacement>
+
+    Examples:
+      | command                                                   | replacement                         |
+      | until [ -f .gates/validate.exit ]; do sleep 15; done      | the background run and its notice   |
+      | while true; do sleep 5; gh run list --limit 1; done       | the blocking gh commands            |
+      | until nc -z localhost 5432; do sleep 1; done              | a healthcheck and compose --wait    |
 
   Scenario Outline: A near miss is allowed
     When an agent runs "<command>"

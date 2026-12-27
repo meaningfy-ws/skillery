@@ -12,6 +12,13 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- Agents are told how to wait before they try a loop: every session and every subagent gets one line at its
+  start (`rules-first`). When `no-poll-loops` refuses a sleep loop, its message now names the command to use
+  instead, for a job, for GitHub or for a server that is starting. It refuses the same commands as before.
+  `epic-delivery` names the command that waits for a required check before a merge.
+
 ## [5.5.1] - 2026-12-27
 
 This patch makes each decision question an agent asks you answerable on its own, and corrects the upgrade

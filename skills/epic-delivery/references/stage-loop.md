@@ -227,8 +227,9 @@ review set of each appetite is in
    file is never read while it runs. The lead starts the command at most three times; the
    third refusal is a stop (`SKILL.md`, *Questions to the developer*). The merge report says under `local-gates` that CI did
    not run or was not waited for. On a non-zero exit, `gh pr view <n> --json state,mergeStateStatus` and
-   `gh pr checks <n>` tell a red check (`ci`), a check not registered or still running (start the
-   command again), a refused merge, or only the local branch left. After a merge of a stage with
+   `gh pr checks <n>` tell a red check (`ci`), a check not registered or still running, a refused
+   merge, or only the local branch left. A check the branch requires holds back `--admin` too: wait with
+   `gh pr checks <n> --watch` (with `--required`, for those only; none reported yet: `sleep 20` once first), then start the command again. After a merge of a stage with
    more to build, the lead ends the session and the turn with one line, "stage n merged; start a
    fresh session: <Prompt>" (the note's Prompt), offers no compaction and starts no next Prepare.
    Where Prepare found a roadmap lead, the line is "stage n merged; the roadmap lead takes the next stage".
