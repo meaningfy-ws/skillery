@@ -12,6 +12,26 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-27
+
+This patch makes each decision question an agent asks you answerable on its own, and corrects the upgrade
+steps of 5.5.0. No shipped script changed since 5.5.0. An existing project follows the steps of 5.5.0 below, as
+corrected, and sets `QUALITY_VERSION` to `v5.5.1`; one that has done them all changes only that line.
+
+### Changed
+
+- `live-conversation` (#1149): a decision question can be answered from its own text: the decision in plain
+  words, what each answer leads to, a link to the exact lines to read first, and the recommendation with its
+  reason. It says what to do when there is nothing to link to, and holds also when a coordinator passes on
+  another agent's questions. `epic-planning` follows it in its question rounds and its closing decision round;
+  the PLAN is now pushed before the round on open gaps and the closing round, so that questions can link to it.
+
+### Fixed
+
+- The 5.5.0 notes below, and the published ones: an existing project copies all 15 scripts of
+  `scripts/quality/`, not three; with three, `make check-setup` still failed. If you copied three, copy
+  the other 12 as well.
+
 ## [5.5.0] - 2026-12-27
 
 This release makes the checks more dependable: the lint of a scaffolded project also checks the format, its
@@ -33,10 +53,12 @@ Two stricter checks may ask something of you. No skill, agent or bundle was remo
 
 *To bring an existing project up to this release*
 
-`make check-setup` lists the scripts that differ. Most changed in layout only. To get the fixes below:
+`make check-setup` lists the scripts that differ, and fails while any does. Four of the 15 changed what they
+do: `check_test_integrity.py`, `check_fit.py`, `check_port_contracts.py` and `check_setup.py`, which now reports
+a `CODE_OF_CONDUCT.md` whose contact was never set. The other 11 have a new layout and small refactorings, and
+give the same results as before. To get the fixes below:
 
-1. copy `check_test_integrity.py`, `check_fit.py` and `check_port_contracts.py` from
-   `skills/project-setup/assets/templates/quality/` into `scripts/quality/`;
+1. copy all 15 Python scripts from `skills/project-setup/assets/templates/quality/` into `scripts/quality/`;
 2. take from the template's `Makefile` the `BASE` line and the `get-tool`, `quality-fetch` and `lint` recipes,
    after you compare them with your own changes, and set `QUALITY_VERSION` to `v5.5.0`;
 3. if `CODE_OF_CONDUCT.md` names `conduct@<organisation>`, replace that address with one that works (#1093).
