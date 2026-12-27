@@ -134,7 +134,7 @@ def check_handover(change_dir: Path) -> list[str]:
 
 GH_TIMEOUT = 15
 _CHANGE_FILE = re.compile(r"^openspec/changes/(?!archive/)([^/]+)/")
-_ARCHIVED_FILE = re.compile(r"^(openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+))/.+")
+_ARCHIVED_TASKS = re.compile(r"^(openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+))/tasks\.md$")
 _HTTP_404 = "HTTP 404"
 _ADDED = "added"
 _MERGE_PARENTS = 2
@@ -162,7 +162,9 @@ class PrChange:
     head: str
     tasks: str | None
     note: str | None  # read for a stage only
-    archived: str | None = None  # the folder the pull request archives the change to
+    archived: str | None = (
+        None  # the one folder the pull request adds to the archive, of any change
+    )
 
 
 def _gh(*args: str) -> str:
@@ -216,6 +218,16 @@ def pr_view(pr: int, repo: str) -> PrView:
         raise OSError(f"unexpected GitHub answer: {err}") from err
 
 
+def _archived_folders(files: list[dict]) -> dict[str, str]:
+    """Each archive folder whose tasks.md the pull request adds, or moves from an open change, with its change id."""
+    return {
+        m[1]: m[2]
+        for f in files
+        if (m := _ARCHIVED_TASKS.match(f["filename"]))
+        and (f["status"] == _ADDED or _CHANGE_FILE.match(f.get("previous_filename", "")))
+    }
+
+
 def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     """Read the pull request's change folder and kind from GitHub, at `head` when the caller has read it;
     OSError when it cannot be read."""
@@ -230,11 +242,8 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
         if not any(map(_CHANGE_FILE.match, names)):  # an archive move may be renames only (#1134)
             names = [f.get("previous_filename", "") for f in files]
         changes = {m.group(1) for name in names if (m := _CHANGE_FILE.match(name))}
-        moved = [(m, f["status"]) for f in files if (m := _ARCHIVED_FILE.match(f["filename"]))]
-        if not changes:  # a change that is new in the pull request, straight in the archive
-            changes = {
-                m[2] for m, status in moved if m[0] == f"{m[1]}/tasks.md" and status == _ADDED
-            }
+        archived = _archived_folders(files)
+        changes = changes or set(archived.values())  # none open: a change new in the archive
         if len(changes) != 1:
             raise OSError(f"{len(changes)} change folders outside archive/: {sorted(changes)}")
         (change,) = changes
@@ -248,8 +257,8 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     tasks = _raw(repo, f"{base}/tasks.md", head)
     is_stage = tasks is not None and not adds_plan
     note = _raw(repo, f"{base}/handover.md", head) if is_stage else None
-    archived = max((m[1] for m, _ in moved if m[2] == change), default=None)  # the newest
-    return PrChange(change, is_stage, head, tasks, note, archived)
+    folder = next(iter(archived)) if len(archived) == 1 else None
+    return PrChange(change, is_stage, head, tasks, note, folder)
 
 
 def _last_commit_files(pr: int, repo: str, head: str) -> list[str]:

@@ -29,7 +29,8 @@ codes: 0 clean or not checked, 1 problems, 2 usage or read error (D-1, D-12).
 Given `--pr` and a pull request that moves one change to `openspec/changes/archive/<date>-<id>/`, or adds it
 there with its `tasks.md`, the check SHALL apply the rules of a valid hand-over to the archived note, except
 that Prompt need not name the change folder. It SHALL NOT apply the last-commit rule. It SHALL read a merged
-pull request on its base branch (#1134, `archived-handover-check` DEC-3 to DEC-6).
+pull request on its base branch (#1134, `archived-handover-check` DEC-3 to DEC-6). A pull request that is
+also a stage of another change SHALL be checked as that stage only.
 
 #### Scenario: A closing note passes
 - **WHEN** `--pr` names a pull request that archives a change whose build boxes are all ticked and whose note is valid but for a Prompt that reads "none"
@@ -38,6 +39,10 @@ pull request on its base branch (#1134, `archived-handover-check` DEC-3 to DEC-6
 #### Scenario: A wrong archived note is named
 - **WHEN** the archived note cites `D-7`, absent from the archived `design.md` and decisions log
 - **THEN** the script names `D-7` and exits 1
+
+#### Scenario: Another open change is touched too
+- **WHEN** the archive pull request with a wrong note also adds the proposal of another change
+- **THEN** the script names the problem of the archived note and exits 1
 
 #### Scenario: An archived note corrected after the merge
 - **WHEN** the archive pull request is merged, its note is wrong at the head and valid on the base branch

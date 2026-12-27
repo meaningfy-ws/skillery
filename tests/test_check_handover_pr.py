@@ -421,6 +421,32 @@ def test_the_note_of_an_archived_change_is_checked(tmp_path, scenario, code, tex
     assert (done.returncode, done.stdout.strip()) == (code, text), done.stderr
 
 
+@pytest.mark.parametrize(
+    ("name", "status"), [("proposal.md", "added"), ("proposal.md", "modified")]
+)
+def test_an_archived_note_is_checked_beside_another_open_change(tmp_path, name, status):
+    """#1134: a file of another open change does not hide the archived note."""
+    other = {"filename": f"openspec/changes/other/{name}", "status": status}
+    done, _ = run(tmp_path, archive(WRONG, [*_archive_renames(CHANGE), other]))
+    assert (done.returncode, done.stdout.strip()) == (1, D_7), done.stderr
+
+
+def test_an_archived_folder_the_pull_request_deletes_is_not_read(tmp_path):
+    """#1134: a corrected archive date removes the folder of the wrong one."""
+    wrong_date = f"openspec/changes/archive/2026-12-28-{CHANGE}/tasks.md"
+    files = [*ALL_NEW, {"filename": wrong_date, "status": "removed"}]
+    done, _ = run(tmp_path, archive(WRONG, files))
+    assert (done.returncode, done.stdout.strip()) == (1, D_7), done.stderr
+
+
+def test_a_decision_of_the_archived_log_holds(tmp_path):
+    """Scenario: A wrong archived note is named: a decision in the archived log is none."""
+    scenario = archive(WRONG)
+    scenario["contents"][f"{ARCHIVE}/evidence/decisions-log.md"] = "- 2026-12-17 · D-7 · x\n"
+    done, _ = run(tmp_path, scenario)
+    assert (done.returncode, done.stdout) == (0, ""), done.stderr
+
+
 def test_an_archived_note_without_a_design_cannot_be_read(tmp_path):
     """#1134: a change without design.md is a read error, as for a stage."""
     scenario = archive(CLOSING)
