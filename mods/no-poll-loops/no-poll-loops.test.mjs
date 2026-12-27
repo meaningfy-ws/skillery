@@ -57,6 +57,7 @@ const GITHUB_WAITS = [
   'until [ "$(gh pr view 7 --json state -q .state)" != OPEN ]; do sleep 45; done',
   "while true; do sleep 5; gh run list --limit 1; done",
   "watch -n 5 gh pr checks 7",
+  "until gh -R o/r pr checks 7; do sleep 9; done",
   "while true; do bash -c 'sleep 5; gh pr checks 7'; done",
 ];
 const SERVER_WAITS = [
@@ -71,12 +72,18 @@ const JOB_WAITS = [
   "for i in 1 2; do [ -f v.exit ] && break; sleep 1; done; gh pr checks 1004 | head",
   "gh pr edit 7 --body x; while pgrep -f 'make validate' >/dev/null; do sleep 5; done; curl -s x",
   "for f in a b; do gh pr view 7; done; until [ -f x ]; do sleep 1; done",
+  "while ! grep -q done curl.log; do sleep 1; done",
 ];
 for (const [waits, message] of [[GITHUB_WAITS, () => GITHUB_MESSAGE], [SERVER_WAITS, () => SERVER_MESSAGE], [JOB_WAITS, () => MESSAGE]]) {
   for (const command of waits) {
     test(`names the replacement: ${JSON.stringify(command)}`, () => assert.equal(check(command), message()));
   }
 }
+
+test("the server message keeps curl to HTTP, bounds each try, and names a healthcheck for any other port", () => {
+  assert.match(SERVER_MESSAGE, /For an HTTP server[^`]*`curl [^`]*--max-time 5 /);
+  assert.match(SERVER_MESSAGE, /database or another port[^`]*healthcheck.*`docker compose up -d --wait`/);
+});
 
 test("no command a message names is itself denied", () => {
   const named = [MESSAGE, TAIL_MESSAGE, GITHUB_MESSAGE, SERVER_MESSAGE].flatMap((m) => [...m.matchAll(/`([^`]+)`/g)].map((x) => x[1]));

@@ -25,7 +25,7 @@ Feature: An agent waits for a notice, not with tail
       | command                                                   | replacement                         |
       | until [ -f .gates/validate.exit ]; do sleep 15; done      | the background run and its notice   |
       | while true; do sleep 5; gh run list --limit 1; done       | the blocking gh commands            |
-      | until nc -z localhost 5432; do sleep 1; done              | one retrying curl or compose --wait |
+      | until nc -z localhost 5432; do sleep 1; done              | a healthcheck and compose --wait    |
 
   Scenario Outline: A near miss is allowed
     When an agent runs "<command>"

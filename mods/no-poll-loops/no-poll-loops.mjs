@@ -15,13 +15,13 @@ export const GITHUB_MESSAGE =
   "`gh pr checks <n> --watch` for a pull request, `gh run watch <id> --exit-status` for a run. Just after a push no check " +
   "may be reported yet: `gh pr checks <n> --watch || { sleep 20; gh pr checks <n> --watch; }`.";
 export const SERVER_MESSAGE =
-  `${LOOP}For a server that is starting run one blocking command in the foreground: ` +
-  "`curl -sf -o /dev/null --retry 30 --retry-delay 1 --retry-all-errors <url>`, or for a container with a healthcheck " +
-  "`docker compose up -d --wait`.";
+  `${LOOP}For a server that is starting run one blocking command in the foreground. For an HTTP server: ` +
+  "`curl -sf -o /dev/null --max-time 5 --retry 30 --retry-delay 1 --retry-all-errors <url>`. For a database or another port: " +
+  "give the container a healthcheck in its compose file (Postgres: `pg_isready -h 127.0.0.1`), then `docker compose up -d --wait`.";
 
 // What a denied loop waits for, read from its own text; anything else is a job.
-const GITHUB_WAIT = /\bgh (pr|run|api|workflow|release|issue|repo)\b/;
-const SERVER_WAIT = /\b(curl|wget|nc|pg_isready)\b|\/dev\/tcp\/|\bdocker (exec|inspect|ps)\b/;
+const GITHUB_WAIT = /\bgh( -\S+( [^-\s]\S*)?)* (pr|run|api|workflow|release|issue|repo)\b/;
+const SERVER_WAIT = /(?<![\w.-])(curl|wget|nc|pg_isready)(?![\w.-])|\/dev\/tcp\/|\bdocker (exec|inspect|ps)\b/;
 const loopMessage = (text) => (GITHUB_WAIT.test(text) ? GITHUB_MESSAGE : SERVER_WAIT.test(text) ? SERVER_MESSAGE : MESSAGE);
 
 // shortcut: input beyond 64 KB is allowed unchecked; raise it only if a real command is that long.

@@ -306,6 +306,10 @@ replacement for what the loop waits for: a job, GitHub or a server that is start
 - **WHEN** an agent runs `until curl -sf <url>; do sleep 1; done`
 - **THEN** the hook denies it with a message that names one retrying `curl` command
 
+#### Scenario: A loop that waits for a database or another port
+- **WHEN** an agent runs `until nc -z localhost 5432; do sleep 1; done`
+- **THEN** the hook denies it with a message that names a container healthcheck and `docker compose up -d --wait`
+
 #### Scenario: A blocking wait is allowed
 - **WHEN** an agent runs one blocking command that waits for CI checks
 - **THEN** the hook allows it
