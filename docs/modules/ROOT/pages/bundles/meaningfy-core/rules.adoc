@@ -222,7 +222,8 @@ Rules: when an activity starts, load your rules with `rulebook`.
 
 The first four lines come from `rules.py where`, which reports the stores and the routing policy at
 any time. The policy text is link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/rulebook/assets/routing.md[`routing.md`]; this page does
-not copy it. If a store is missing, the block says so, and the agent tells you once.
+not copy it. If a store is missing, the block says so, and the agent tells you once. After the block comes
+one line on another subject: how to wait for a long command or a GitHub check without a loop.
 
 *It denies a preference saved as a memory note.* A write of a `feedback` or `user` note into the
 auto-memory folder is refused. The message tells the agent to draft the preference as a `rule-learner`
