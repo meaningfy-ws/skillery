@@ -47,7 +47,7 @@ what is wrong or missing; how the picture is drawn SHALL follow the skill that o
 
 ### Requirement: Decision questions in one round
 A decision question SHALL give the context to decide and no more, two to four options, one marked
-recommended with its reason, a picture where one exists, and never a bare id; open
+recommended with its reason, a picture or its path where one exists, and never a bare id; open
 questions SHALL go together in one message, unless an answer changes the next question.
 
 #### Scenario: Two independent decisions
@@ -56,7 +56,7 @@ questions SHALL go together in one message, unless an answer changes the next qu
 
 ### Requirement: A decision question stands alone
 A decision question SHALL be answerable from its own text: the decision in plain words with no
-unexplained id; two or three lines of context saying what the choice changes and what happens on each
+unexplained id; two or three lines of context, more only when there is nothing to link to, saying what the choice changes and what happens on each
 answer; a permalink to the exact section to read first, file and lines at the committed head; and the
 recommendation with its reason. Where nothing pushed can be linked, it SHALL give the file, the lines
 and a quotation, or say that nothing is written. A coordinator that relays another agent's round SHALL

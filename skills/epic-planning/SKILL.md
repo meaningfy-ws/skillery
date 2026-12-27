@@ -52,13 +52,13 @@ never in a file (form: `epic-delivery`).
    in `inputs/qa.md`. **Include a risk question**: what could go wrong in the world around the EPIC,
    how likely, how bad, and what we do about it (mitigate, accept, or cut scope). Each risk, a scope
    trap included, gets a `RISK-` id and goes to the PLAN's Risks. Inside a subagent (it
-   cannot ask), return the open concerns as one question round to the caller.
+   cannot ask), return the open concerns as one round to the caller.
 3. **Archive the seeds.** Write the seeds and the Q&A record to `changes/<id>/inputs/`, marked
    **secondary** and **never deleted or groomed**; the EPIC is the primary truth.
 4. **Shape the EPIC** (`/openspec-propose` → `proposal.md`). Use the `meaningfy` schema's
    `proposal.md` template (`openspec/schemas/meaningfy/templates/proposal.md` in a spine-wired repo):
    why, appetite, **kind** (ask; the kinds table), outline, success measure,
-   demo, **key decisions** (each with a citeable `DEC-` id),
+   demo, **key decisions** (each with a `DEC-` id),
    **no-gos** (mandatory; one already recorded is cited by the change whose story file or No-gos lists it, not rewritten). Cite the **golden-thread parents** on one line. Read
    `references/golden-thread.md` when you cite a parent or mint an id: it adds the traceability chain,
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
@@ -109,13 +109,13 @@ never in a file (form: `epic-delivery`).
    until it passes. Below 9: list the gaps and **revise the PLAN**,
    never patch code to dodge a gap, then run one gap check. `clarity-gate`, *Scored once*, holds it, a
    later revision of a gated PLAN, and the lines for `evidence/clarity-gate.md`.
-   Gaps still open go to the developer as one question round, each with a
-   recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Scenarios get no sign-off (R-0033).
+   Gaps still open go to the developer in one round (fix, accept, re-shape); an accepted gap
+   is a `DEC-` in `design.md`. Before it and the closing round the owner pushes the PLAN, so questions can link to it. Scenarios get no sign-off (R-0033).
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
    in the form of `live-conversation`, *A question that stands alone*: (1) the gate's gaps still open; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
    (4) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
-   The owner commits and pushes; you release the claim (`branch-lifecycle.md`).
+   The owner pushes the answers; you release the claim (`branch-lifecycle.md`).
 
 The PLAN cuts its tasks into stages.
 
@@ -135,8 +135,8 @@ order, `Starts after:`, the shared branch and its checks.
 
 ### Appetite — how deep and extensive the solution may be
 
-An EPIC's appetite is one of six named sizes, never a duration: an agent can act only on how far
-the solution should go.
+An EPIC's appetite is one of six named sizes, never a duration: an agent acts only on how far
+the solution goes.
 
 | Size | How deep and how extensive the solution may be |
 |---|---|
@@ -147,7 +147,7 @@ the solution should go.
 | `VERY LARGE` | Cuts across the system or the method; many artifacts migrate; delivered in stages. |
 | `HUGE` | Reshapes the system or the method itself. Split into several EPICs before planning. |
 
-The size is a judgement. When the work outgrows its appetite, cut scope or
+When the work outgrows its appetite, cut scope or
 re-shape the EPIC (below), never let it grow silently.
 
 ### When the bet itself is wrong (freeze vs re-shape)

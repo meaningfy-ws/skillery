@@ -56,7 +56,7 @@ answers: take it and name its source. A draft row is no answer yet.
 |---|---|---|
 | Open question | you cannot yet name options | who, what, when, where, why, how; one concern each; the bare question, with no example answer and no list of choices after it; a method keeps its own question kinds |
 | Visual to correct | the subject has parts, steps or relations | a table or text diagram of your current picture, then "what is wrong or missing?"; draw it as `architecture`, `conceptual-modelling` or `technical-writing` say |
-| Decision question | options are known | the four parts of *A question that stands alone*; the real options you know, 2 to 4, never one invented to fill the count; one recommended with its reason; one such question per decision you can name, the rest stay open questions; a picture where one exists; independent questions in one message |
+| Decision question | options are known | the four parts of *A question that stands alone*; the real options you know, 2 to 4, never one invented to fill the count; one recommended with its reason; one such question per decision you can name, the rest stay open questions; a picture or its path where one exists; independent questions in one message |
 | Confirmation | before you write, or folded into the next round | numbered claims, each only what the person has said or what you can mark as your assumption; never a guess stated as a fact; the person names only what is wrong; an unsure claim shows its strongest other reading; write only on an explicit yes |
 
 The ways combine in one message (open questions with a picture); no row overrides another. Silence
@@ -68,7 +68,7 @@ The person answers from the question itself and never has to search for what it 
 decision question holds, in this order:
 
 1. **The decision**, in plain words. No unexplained id: say what it stands for, or leave it out.
-2. **Context**, two or three lines and no more: what the choice changes, and what happens on each answer.
+2. **Context**, two or three lines, more only when there is nothing to link to: what the choice changes, and what happens on each answer.
 3. **Read first:** a permalink to the exact section, file and lines at the committed and pushed head:
    `https://github.com/<owner>/<repo>/blob/<commit>/<file>?plain=1#L<from>-L<to>`. Never a branch
    name, a whole file or a whole pull request.
