@@ -5,6 +5,7 @@ their tool is not on PATH, as tests/test_formal_reasoning.py does. Hypothesis is
 (D-18); the property tests live in tests/test_quality_properties.py, from stage 3.
 """
 
+import hashlib
 import http.client
 import importlib.util
 import json
@@ -21,6 +22,8 @@ from pathlib import Path
 import pytest
 import tomllib
 import yaml
+
+from tests.config_resolver import environment
 
 ROOT = Path(__file__).resolve().parents[1]
 QUALITY = ROOT / "quality"
@@ -1390,6 +1393,174 @@ def test_a_trailing_slash_on_the_repo_is_dropped(tmp_path, monkeypatch):
         == 0
     )
     assert download.urls == [f"https://github.com/o/r/archive/{COMMIT}.tar.gz"]
+
+
+# --- quality-fetch and get-tool of the rendered template (#1095, #1098, #1099) ------------------
+
+FAKE_CURL = """#!/bin/sh
+echo "$@" >> "$CURL_LOG"
+out=/dev/stdout
+while [ $# -gt 0 ]; do [ "$1" = -o ] && out=$2; shift; done
+cat "$CURL_BODY" > "$out"
+exit "$CURL_EXIT"
+"""
+GOOD_TOOL = "#!/bin/sh\necho good\n"
+TOOLS = {"ls-lint": "LS_LINT_VERSION", "checkmake": "CHECKMAKE_VERSION"}
+
+
+@dataclass(frozen=True)
+class _ToolProject:
+    """A project with the rendered Makefile, its shared checks fetched and Semgrep installed, whose
+    downloads give `body` and end with `code`."""
+
+    root: Path
+
+    @property
+    def quality(self):
+        return self.root / ".quality"
+
+    @property
+    def downloads(self):
+        log = self.root / "curl.log"
+        return log.read_text().splitlines() if log.exists() else []
+
+    def version(self, name):
+        return _one(rf"^{name}\s*=\s*(\S+)", (self.root / "Makefile").read_text(encoding="utf-8"))
+
+    def tool(self, name):
+        return self.quality / f"bin/{name}-{self.version(TOOLS[name])}-linux-amd64"
+
+    def make(self, target, *variables, body=b"", code=0):
+        (self.root / "body").write_bytes(body)
+        env = {
+            **environment(),
+            "PATH": f"{self.root / 'stubs'}:{environment()['PATH']}",
+            "CURL_LOG": str(self.root / "curl.log"),
+            "CURL_BODY": str(self.root / "body"),
+            "CURL_EXIT": str(code),
+        }
+        done = subprocess.run(
+            ["make", target, "QUALITY_OS=linux", "QUALITY_ARCH=amd64", *variables],
+            cwd=self.root,
+            env=env,
+            capture_output=True,
+            text=True,
+            timeout=60,
+        )
+        return done.returncode, done.stdout + done.stderr
+
+
+def _write_program(path, text):
+    path.parent.mkdir(parents=True, exist_ok=True)
+    path.write_text(text)
+    path.chmod(0o755)
+
+
+@pytest.fixture
+def tool_project(tmp_path):
+    template = MAKEFILE_TMPL.read_text(encoding="utf-8").replace("<<ARCHETYPE_LINE>>\n", "")
+    (tmp_path / "Makefile").write_text(render_placeholders(template))
+    made = _ToolProject(tmp_path)
+    _write_program(tmp_path / "stubs/curl", FAKE_CURL)
+    _write_program(
+        made.quality / "venv/bin/semgrep", f"#!/bin/sh\necho {made.version('SEMGREP_VERSION')}\n"
+    )
+    (made.quality / ".version").write_text(f"{made.version('QUALITY_VERSION')}\n")
+    (made.quality / "semgrep").mkdir()
+    (made.quality / "semgrep/external.json").write_text("[]")
+    (tmp_path / "scripts/quality").mkdir(parents=True)
+    shutil.copy(SCRIPT, tmp_path / "scripts/quality")
+    digest = hashlib.sha256(GOOD_TOOL.encode()).hexdigest()
+    (tmp_path / "scripts/quality/tools.sha256").write_text(
+        "".join(f"{digest}  {made.tool(name).name}\n" for name in TOOLS)
+    )
+    return made
+
+
+def test_the_tools_are_downloaded_once(tool_project):
+    for _ in range(2):
+        code, output = tool_project.make("quality-tools", body=GOOD_TOOL.encode())
+        assert code == 0, output
+    assert len(tool_project.downloads) == len(TOOLS)
+    assert [tool_project.tool(name).read_text() for name in TOOLS] == [GOOD_TOOL] * len(TOOLS)
+    assert all(tool_project.tool(name).stat().st_mode & 0o111 for name in TOOLS)
+
+
+@pytest.mark.parametrize("name", TOOLS)
+def test_a_replaced_tool_fails_the_checksum_and_is_named(tool_project, name):
+    """#1095: a program already in .quality/bin is checked too, and a wrong one does not stay."""
+    for tool in TOOLS:
+        _write_program(tool_project.tool(tool), GOOD_TOOL)
+    _write_program(tool_project.tool(name), "#!/bin/sh\necho REPLACED\n")
+    code, output = tool_project.make("quality-tools")
+    assert code != 0, output
+    version = tool_project.version(TOOLS[name])
+    assert f"{name} {version} checksum mismatch on linux-amd64" in output
+    assert not tool_project.tool(name).exists()
+
+
+@pytest.mark.parametrize("body", [b"", b"half a pro"], ids=["404", "cut off"])
+def test_a_failed_tool_download_names_the_tool_and_leaves_no_file(tool_project, body):
+    """#1098"""
+    code, output = tool_project.make("quality-tools", body=body, code=22)
+    assert code != 0, output
+    version = tool_project.version(TOOLS["ls-lint"])
+    assert f"cannot download ls-lint {version} for linux-amd64" in output
+    assert list((tool_project.quality / "bin").iterdir()) == []
+
+
+@pytest.mark.parametrize("kind", ["folder", "file"])
+def test_quality_fetch_refuses_a_place_it_did_not_make(tool_project, kind):
+    """#1099"""
+    victim = tool_project.root / "victim"
+    note = victim / "note.txt" if kind == "folder" else victim
+    note.parent.mkdir(exist_ok=True)
+    note.write_text("precious")
+    code, output = tool_project.make(
+        "quality-fetch", "QUALITY_DIR=victim", body=archive({"quality/README.md": "new"})
+    )
+    assert note.is_file(), output
+    assert note.read_text() == "precious"
+    assert code != 0, output
+    assert "victim" in output
+    assert tool_project.downloads == []
+
+
+@pytest.mark.parametrize("before", ["absent", "empty", "older"])
+def test_quality_fetch_fills_a_place_that_is_free_or_its_own(tool_project, before):
+    place = tool_project.root / "shared"
+    if before != "absent":
+        place.mkdir()
+    if before == "older":
+        (place / ".version").write_text("v0.0.1\n")
+        (place / "old.txt").write_text("old")
+    code, output = tool_project.make(
+        "quality-fetch", "QUALITY_DIR=shared", body=archive({"quality/README.md": "new"})
+    )
+    assert code == 0, output
+    assert sorted(p.name for p in place.iterdir()) == [".version", "README.md"]
+    assert (place / ".version").read_text().strip() == tool_project.version("QUALITY_VERSION")
+
+
+@pytest.mark.parametrize("ending", ["exit 1", "kill -9 $PPID"], ids=["fails", "is killed"])
+def test_quality_fetch_repairs_a_folder_that_was_filled_in_part(tool_project, ending):
+    """Between two file systems the folder is copied file by file, so it can stop halfway."""
+    shutil.rmtree(tool_project.quality)
+    half = (
+        '#!/bin/sh\nfrom=$1\nfor to; do [ -d "$to" ] && from=$to && break; done\nfor to; do :; done\n'
+        'mkdir -p "$to"\necho half > "$to/README.md"\n'
+        '[ ! -f "$from/.version" ] || cat "$from/.version" > "$to/.version"\n'
+    )
+    for name in ("cp", "mv"):
+        _write_program(tool_project.root / "stubs" / name, f"{half}{ending}\n")
+    body = archive({"quality/README.md": "new"})
+    code, output = tool_project.make("quality-fetch", body=body)
+    assert code != 0, output
+    for name in ("cp", "mv"):
+        (tool_project.root / "stubs" / name).unlink()
+    code, output = tool_project.make("quality-fetch", body=body)
+    assert code == 0, output
+    assert (tool_project.quality / "README.md").read_text() == "new"
 
 
 # --- TC-14 each tool version agrees across the files that name it (design D-40) -----------------

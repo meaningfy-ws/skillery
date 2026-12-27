@@ -175,6 +175,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   organisation, which gave an address that cannot work. `scaffold.sh` takes the project's own with
   `--conduct-contact ADDRESS`; there is no default, and without it the file holds `CONDUCT-CONTACT-NOT-SET`,
   which `make check-setup` reports. An existing project replaces `conduct@<organisation>` by hand.
+- Scaffolded `Makefile`, the shared checks: `make quality-fetch` no longer deletes a folder it did not make; it
+  replaces only an absent or empty `QUALITY_DIR` or one with a `.version` file, and otherwise stops and names it
+  (#1099). `make quality-tools` checks the sum of ls-lint and checkmake on every run, not only after a download,
+  and removes a file that does not match (#1095). A failed download names the tool, its version and the platform,
+  and leaves no partial file (#1098). An existing project takes the `get-tool` and `quality-fetch` recipes from
+  the template.
 - Upgrade guide: it warns that replacing the "Shared checks" parts of a `Makefile` drops local recipe changes, as
   does step 4 of 5.4.0 below (#1091), and it pins `QUALITY_VERSION` to the newest release, not to `v5.0.0` (#1092).
 
