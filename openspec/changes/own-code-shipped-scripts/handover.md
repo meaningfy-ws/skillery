@@ -1,16 +1,16 @@
-# Hand-over: own-code-shipped-scripts, after the acceptance report
+# Hand-over: own-code-shipped-scripts, after the owner's accept
 
 ## Done
-The acceptance report, `evidence/acceptance-report.md`, in the close PR `docs: own-code-shipped-scripts acceptance report` (open, into `develop`, not merged). All thirteen build stages are merged: #1118, #1121, #1124, #1125, #1129, #1130, #1131, #1132, #1133, #1136, #1137, #1138, #1139. The figures were measured again on 10c1ed37: 21 of 70 files on the Ruff list, 34 findings hidden, no `PLR2004`, 7 contract suites inherited by 18 test classes, 7,747 tests passed and none failed. The demo's four steps pass. One criterion of section 6 reads fail by its letter: 2 of the 34 hidden findings (`SIM115` in `phase_times.py`, D-14) are of none of the three kinds the success measure allows. Gate: `make lint` and `make validate-spine`, run once.
+The owner accepted the EPIC on 2026-12-27 (`accept own-code-shipped-scripts`, on Orca item 309, the close PR #1140), knowing that one measurement of the acceptance report reads fail: 2 of the 34 findings the Ruff list still hides (`SIM115` in `phase_times.py`, D-14) are of none of the three kinds the success measure names. The record is `evidence/acceptance.md`, added to the close PR #1140 with the decision D-59; the PR is merged into `develop` by the lead's merge command after this note, once the full gates are green on its head. All thirteen build stages are merged: #1118, #1121, #1124, #1125, #1129, #1130, #1131, #1132, #1133, #1136, #1137, #1138, #1139.
 
 ## Decided since the PLAN
-D-54 to D-58 (evidence/decisions-log.md, Delivery decisions). None in the close.
+D-54 to D-59 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
-The owner's answer on the close PR: `accept own-code-shipped-scripts` or `reject own-code-shipped-scripts: <what is wrong>`. No standing acceptance is logged for this EPIC, and one criterion reads fail, so the lead does not accept in the owner's place.
+none
 
 ## Next
-The owner's accept. Then the lead adds `evidence/acceptance.md` to the close PR and merges it after the local gates; then the docs stage (`evidence/docs-owed.md`; the report's section 4, item 7, proposes one CHANGELOG line for the scripts of stages 8 to 13), the archive and the close-out (epic-delivery, stage loop, The close). On a reject: log it in `evidence/decisions-log.md` and plan a fix stage; nothing is archived.
+The docs stage. The EPIC changed no use case, architecture, installation or user-facing behaviour, so the lead writes `evidence/docs-owed.md`; what is owed is `CHANGELOG.md`: the lines for the scripts of stages 8 to 13 (`rules.py`, `branch_state.py`, `census.py`, `closeout.py`, `worktree_claim.py`, `stage-feed.py`, `stop-gate.py`, `check-handover.py`, `lead-automation.py`, `lead-precheck.py`), naming the renamed exceptions (issue #1119, the stage 13 comment, finding 5; D-57 (9)). Then the archive per spec-stewardship, with the review-cost record before it, and the close-out once the archive PR has merged (epic-delivery, stage loop, The close).
 
 ## Prompt
-On feature/own-code-shipped-scripts: Start on the Fable model, claude-fable-5-2 (the owner's rule for the own-code EPICs). Act as the team lead. Continue the close of openspec/changes/own-code-shipped-scripts from handover.md: read the owner's answer on the close PR, then the accept path (acceptance record, merge, docs, archive, close-out) or the reject path.
+On feature/own-code-shipped-scripts: Start on the Fable model, claude-fable-5-2 (the owner's rule for the own-code EPICs). Act as the team lead. Continue the close of openspec/changes/own-code-shipped-scripts from handover.md: the docs stage, then the archive, then the close-out.
