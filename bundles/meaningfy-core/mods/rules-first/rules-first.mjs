@@ -49,7 +49,8 @@ export function sessionBlock(cwd, root = ROOT, env = process.env) {
 /** How to wait, for every session and subagent; what `no-poll-loops` refuses, said before it is tried. */
 export const WAIT_LINE =
   "Waiting: never with a sleep or tail loop. Run a long command once in the background and end your turn: its notice " +
-  "wakes you. For GitHub checks run `gh pr checks <n> --watch`, which blocks until they finish.";
+  "wakes you. For GitHub checks run `gh pr checks <n> --watch`, which blocks until they finish; if none is reported yet, " +
+  "`sleep 20` once and run it again.";
 
 const MAX_CONTEXT = 10000 - WAIT_LINE.length - 1; // the CLI's cap, less the waiting line that follows the rules
 const MORE_LINE = "more rules: ask the lead";
