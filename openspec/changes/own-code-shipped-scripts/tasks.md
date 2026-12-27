@@ -307,7 +307,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   structure row. Reuses: the tests of 13.1.
   Keep: INV-1 to INV-3; the import of `skillery_roadmap` and its fallback; `BLE001` and `TID251`
   stay. Done when: as every cleaning task.
-- [ ] 13.4 Compare the unattended scripts with the installed release · D-9 · DEC-4 · small 0
+- [x] 13.4 Compare the unattended scripts with the installed release · D-9 · DEC-4 · small 0
   Files: `EV/compare-13.md`
   Steps: 1. Build the folder `NEW` of D-9. 2. Run D-9's two commands for `OLD` and for `NEW`.
   3. Write the four results and each difference with its cause.
@@ -315,7 +315,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: nothing is claimed, merged, released or installed. Done when: on a base that is not red,
   step 1's results are equal and step 2's differ only in the folder, or the error matrix's row
   was applied.
-- [ ] 13.5 Write the close · D-4 · D-5 · DEC-1 · small 0
+- [x] 13.5 Write the close · D-4 · D-5 · DEC-1 · small 0
   Files: `EV/close.md`
   Steps: 1. List the keys of `ruff.toml` under `skills/`. 2. Write each row of the success measure
   of `proposal.md` with its figure and command, each key that stays with code and reason from the

@@ -1,5 +1,131 @@
 # Comparison: stage 13
 
+## The rows of D-4
+
+`<base>` is `git merge-base origin/develop HEAD` = 821d3f0f, the tip of `develop` (the merge of
+stage 12); the branch starts at e56696e9, the merge of that tip into it, whose tree differs from
+the base's in `handover.md` alone. The head is 83edf3b7 with this commit on top. The base values
+were taken on 2026-12-27 on e56696e9, before the first edit. No pull request was open when the
+stage started, so the script is not held back (D-7).
+
+| Row | Base | Head | Holds |
+|---|---|---|---|
+| Tests | 7,651 collected: 7,562 passed, 59 skipped, 30 xfailed | 7,697 collected: 7,608 passed, 59 skipped, 30 xfailed | yes: see below |
+| Existing tests | | one line, `tests/test_own_code_gate.py`, 1 deletion: the line `assert listed` of D-10 | yes |
+| Shipped paths | | 1 line, `M` for `lead-precheck.py` | yes |
+| Imports | | the `+++` line of `lead-precheck.py` and `+from dataclasses import dataclass` | yes |
+| Help text | 1 call, exit 0, 795 bytes on stdout, none on stderr | 1 call, exit 0, the same bytes | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing of its own: the one line it printed is the roadmap page, which `make roadmap`, run in the same step, renewed for the ticks of `tasks.md` | yes |
+| List and silencers | 21 keys under `skills/` | 21 keys: one with fewer codes, six to two; the second command prints nothing | yes |
+| What stays | | two rows, under "What stays" below | yes |
+
+Tests: the 52 distinct skip lines of the base are the 52 of the head (`diff` of the two sorted
+lists prints nothing), so no test the base ran is skipped and there is no new skip. The head has
+46 tests more, all passing, all in `tests/test_lead_precheck_present.py`. The head run was taken
+after `make bundles` and `make roadmap`. It was taken twice. The first, with the temporary folder
+on the root disk as the base's, ended with 5 setup errors, each `No space left on device`: the
+disk was full while other sessions ran. The second kept its temporary folder on the home disk
+(`TMPDIR`), a mount of its own: 7,607 passed and one failed,
+`tests/test_branch_census.py`, whose test of a folder that is no repository counts the lines `git`
+prints, and `git` adds a line about the filesystem boundary there. That file, run alone with the
+temporary folder on the root disk, passes (39 passed), so the test is counted as passed; the full
+gates on the head are the proof.
+
+Imports: one import is added, `dataclass` of the standard library, for the private `_Ask`; none is
+removed. The import of `skillery_roadmap` and its fallback are untouched.
+
+Help text: `python skills/epic-delivery/scripts/lead-precheck.py --help`, the one call: the parser
+defines no subcommand. `cmp` of the base's output and the head's prints nothing. The base's
+output was taken again from the unedited script (sha256 `53fee31e…`, the bytes of e56696e9) after
+the first copy was lost from `/tmp`.
+
+Files a scaffold copies: none; `quality/setup-manifest.json` does not name the script, so
+`CHANGELOG.md` gets no line.
+
+## What changed, by code
+
+By the builder of 13.3. With the key lifted Ruff reported 13 findings at the base. The line
+numbers are the head's.
+
+- `PLR2004`, 7 findings: five private constants, values unchanged, each above its first use:
+  `_NT = "nt"` (32, compared on the line that sets `WINDOWS`; the conditional imports keep their
+  order and condition), `_NONE = "none"` (55, used at 181), `_CLOSE = "close"` (56, used at 410),
+  `_READY = "ready"` (57, one constant for 420, 543 and 617), `_CLAIM = "claim"` (58, used at
+  511). The same strings where they are not compared stay literal.
+- `N818`: `Failure` is `FailureError` (61) with `Failure` as its alias (65); every raise site and
+  `except` line is left (D-32). No path prints the name: every raise happens in a function that
+  `main` calls inside its `try`, whose `except Failure` prints the message only; the
+  `except Exception` clause that prints `type(exc).__name__` comes after it and never sees one;
+  `overlay_branches` catches it without printing; no test or other file prints or matches the
+  name.
+- `C901`: `choose` goes from 11 to 9. One private function is extracted, `_plan_line` (558,
+  complexity 4), holding the loop over the plan pull requests with its statements in order;
+  `choose` calls it where the loop stood. No message moved. Ruff names no other function, so
+  `overlay_branches` and `main` are not split (D-54 (2)).
+- `PLR0913`: `choose` took seven arguments; no test and no other file calls it, and `main` is its
+  one caller. A private frozen dataclass `_Ask` (547 to 555: `repo`, `claim_script`, `base`,
+  `max_live`, `roadmap_cmd`) is built in `main` (662), as stage 9 did for `plan` (D-40 (5));
+  `choose(ask, blocked=None, stuck=None)` keeps the two defaults and their tests for `None`.
+
+The mutation check of the edit, by the same builder: one run, the new test file alone,
+`--no-schemata --jobs 4`, the 29 changed lines that hold a mutant: 159 selected, 113 killed, 7
+survived, 39 skipped by the type check, 177 s. Five survivors are those the section below already
+names, moved with the code (543, was 534, the four of the sort key; 567, was 579). Two are new,
+both on line 547: `frozen=True` dropped, and `True` as `False`; both equivalent, since nothing in
+the script assigns to a field of `_Ask`.
+
+## What stays
+
+| File | Code | Why it stays |
+|---|---|---|
+| `skills/epic-delivery/scripts/lead-precheck.py` | `TID251` | D-5: lines 69 and 648, two environment reads; a single-file script has no module to read the environment through |
+| `skills/epic-delivery/scripts/lead-precheck.py` | `BLE001` | D-5: line 680, `except Exception` in `main`; a narrower clause lets through what is caught today |
+
+## The comparison with the installed release (D-9, task 13.4)
+
+By the lead, after `make bundles`, on 83edf3b7. `OLD` is the plugin cache
+`$HOME/.claude/plugins/cache/meaningfy-skillery`, whose newest building and core folders are both
+`5.4.0`; `NEW` is a scratch folder holding `meaningfy-building/0` and `meaningfy-core/0` as links
+to the checkout's `bundles/meaningfy-building` and `bundles/meaningfy-core`. The precheck under
+`NEW` is byte for byte the head's (`cmp`). Both commands of D-9, for each folder `F` with `b` and
+`c` its newest building and core folders, with `--repo` this worktree:
+
+1. `.venv/bin/python -I <b>/skills/epic-delivery/scripts/lead-precheck.py --repo <checkout>
+   --claim-script <c>/skills/meaningfy-git-workflow/scripts/worktree_claim.py --peek`
+2. `.venv/bin/python <b>/skills/epic-delivery/scripts/lead-automation.py --repo-path <checkout>
+   --form cron --harness-cmd true --scripts-dir <F> --save-as <scratch>/lead.sh`
+
+| Command | Folder | When | Exit | Printed | Stderr |
+|---|---|---|---|---|---|
+| 1 | `OLD` | before the first edit (e56696e9) | 1 | none | `own-code-shipped-scripts live: delivering, dirty` |
+| 1 | `NEW` | before the first edit (e56696e9) | 1 | none | `own-code-shipped-scripts live: delivering, dirty` |
+| 1 | `OLD` | at the head (83edf3b7) | 1 | none | `own-code-shipped-scripts live: claim, delivering, dirty` |
+| 1 | `NEW` | at the head (83edf3b7) | 1 | none | `own-code-shipped-scripts live: claim, delivering, dirty` |
+| 2 | `OLD` | at the head | 0 | 1,879 bytes | none |
+| 2 | `NEW` | at the head | 0 | 1,843 bytes | none |
+
+Step 1: at each moment the two results are equal. The base is not red: the precheck went on to
+read the items and held this change back because its worktree is live. `dirty` is the lead's own
+uncommitted file at each moment (the decisions log before the first edit, the roadmap page at the
+head). The reason `claim` is absent before the first edit and present at the head, for the
+release and the checkout alike, by the lead's reading and not traced: the claim the roadmap lead's session holds was taken by a process
+that has ended (pid 1942609), so it reads as live only while another agent process works in the
+worktree (issue 741); before the first edit the asking session was the only one, which does not
+count, and at the head a builder's session was still open. So the comparison ran both answers of
+that reading, and the cleaned script gave the release's answer in each. The precheck did not
+reach the choice of an item, since the stage cannot free its own worktree (D-45 (4)); what
+`choose` and `_plan_line` decide is proven by the 46 tests of 13.1, the mutation runs and the
+tester's comparison of head and base.
+
+Step 2: the two printed scripts differ in one line, the `sh -c '...'` line of the precheck, and
+there only in the folder `F` (36 bytes, the folder named twice); with each folder written as `F`
+the two are the same bytes (`cmp`). The command only prints: `<scratch>/lead.sh` does not exist
+afterwards.
+
+Nothing was claimed, merged, released or installed. The installed `5.4.0` differs from the base
+in the precheck's source by commits of other work (207 lines of `diff`); no difference in a
+result comes of it.
+
 ## Coverage and mutation (D-3)
 
 By the builder of 13.1 on the unedited script (11e92c68, sha256 `53fee31eae6795fe…`), which has 662
