@@ -52,8 +52,9 @@ as a follow-up.
 * *No output, exit 0:* the repository is current.
 * *Lines, exit 1:* `file:line: topic: reason`, sorted. They cover standard files the scaffold
 lays down and you lack, pins (quality version, OpenSpec version, the `AGENTS.md` template
-version) behind the manifest, and copies in `scripts/quality/` whose bytes differ from the
-manifest's (a stale copy counts as a pin behind). A pin ahead is not a finding. Lines from
+version) behind the manifest, copies in `scripts/quality/` whose bytes differ from the
+manifest's (a stale copy counts as a pin behind), and a `CODE_OF_CONDUCT.md` that still holds
+`CONDUCT-CONTACT-NOT-SET` in place of the project's address for conduct reports. A pin ahead is not a finding. Lines from
 `check-profile` are repeated once.
 * *Exit 2 and one line:* the manifest could not be downloaded (offline, or an HTTP error such
 as 404 when the release has not published it) or could not be read. To run without the

@@ -290,6 +290,11 @@ function lensGroups(v: unknown): string[][] | null {
   const flat = groups.flat()
   return groups.some(g => g.length === 0) || flat.some(l => !LENSES.includes(l)) || new Set(flat).size !== flat.length ? null : groups
 }
+const lensGroupsError = (at: string) =>
+  `${at} must be a list of lens groups: non-empty, each lens one of ${LENSES.join(', ')} and in one group only`
+
+/** The review set of the change in view: its appetite's entry in the first workflow that has `reviews`. */
+export const reviewOf = (s: NavState) => s.change?.appetite ? s.workflows.find(w => w.reviews)?.reviews?.[s.change.appetite] : undefined
 
 const SMALL_STAGE_KEYS = ['max_added_lines', 'reviewers', 'lenses', 'exclude']
 /** One folder name and its slash: no `./` or `../`, no leading dash or space, no control character. */
@@ -328,18 +333,15 @@ function reviewError(r: unknown, at: string): string | null {
     return `${at}.risk_reviewers must be a whole number`
   }
   if ('lenses' in r && retiredLens(r.lenses)) return retiredLensError(`${at}.lenses`)
-  if ('lenses' in r && !isStrs(r.lenses) && !(Array.isArray(r.lenses) && r.lenses.every(isStrs))) {
-    return `${at}.lenses must be a list of lenses or a list of lens groups`
-  }
   if ('epic_end' in r) {
     if (retiredLens(r.epic_end)) return retiredLensError(`${at}.epic_end`)
     if (!(Array.isArray(r.epic_end) && r.epic_end.length > 0 && r.epic_end.every(isStrs) && lensGroups(r.epic_end))) {
-      return `${at}.epic_end must be a list of lens groups: non-empty, each lens one of ${LENSES.join(', ')} and in one group only`
+      return lensGroupsError(`${at}.epic_end`)
     }
   }
   if ('lenses' in r) {
     const groups = lensGroups(r.lenses)
-    if (!groups) return `${at}.lenses must be a list of lens groups: non-empty, each lens one of ${LENSES.join(', ')} and in one group only`
+    if (!groups) return lensGroupsError(`${at}.lenses`)
     if (groups.length !== r.reviewers) return `${at}.reviewers must equal the number of lens groups (${groups.length}); a flat list is one group`
   }
   if ('risk_reviewers' in r) {

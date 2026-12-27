@@ -4,6 +4,7 @@ Real git in a temporary repository. The driver and the hook are installed by han
 setup script). The generator is a stub `tools/roadmap/__main__.py` in the temporary repository that
 renders the page from `inputs/*.txt`; the real generator needs the whole repository.
 """
+
 import shutil
 import subprocess
 from pathlib import Path
@@ -13,7 +14,7 @@ import pytest
 SCRIPTS = Path(__file__).resolve().parent.parent / "skills" / "meaningfy-git-workflow" / "scripts"
 HTML = "docs/development/roadmap.html"
 
-STUB = '''\
+STUB = """\
 import pathlib
 import sys
 
@@ -24,7 +25,7 @@ if any("FAIL" in t for t in texts):
 body = "".join(texts)
 pathlib.Path("docs/development").mkdir(parents=True, exist_ok=True)
 pathlib.Path("docs/development/roadmap.html").write_text("html:" + body)
-'''
+"""
 
 
 HOOK_SCRIPT = "skills/meaningfy-git-workflow/scripts/roadmap-merge-hook.sh"
@@ -80,7 +81,9 @@ def repo(tmp_path: Path) -> Path:
     git(root, "config", "user.name", "t")
     git(root, "config", "commit.gpgsign", "false")
     git(root, "config", "merge.roadmap.name", "keep the current roadmap pages")
-    git(root, "config", "merge.roadmap.driver", f"sh {SCRIPTS / 'roadmap-merge-driver.sh'} %O %A %B")
+    git(
+        root, "config", "merge.roadmap.driver", f"sh {SCRIPTS / 'roadmap-merge-driver.sh'} %O %A %B"
+    )
     write(root, ".gitattributes", f"{HTML} merge=roadmap\n")
     write(root, "tools/roadmap/__main__.py", STUB)
     script = root / HOOK_SCRIPT

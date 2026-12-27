@@ -6,17 +6,27 @@ from datetime import date
 import pytest
 
 from tests.test_roadmap import _change, _doc, _epic, _issue
-from tools.roadmap import derive as roadmap, diagrams
+from tools.roadmap import derive as roadmap
+from tools.roadmap import diagrams
 
 
 def test_dependency_graph_pinned(tmp_path):
     _change(tmp_path, "a", archived="2026-01-02")
     doc = _doc(issues=[_issue()])  # the issue names no initiative: a "General" section
     doc["initiatives"] = [
-        {"id": "one", "title": 'The "first"', "group": "normal",
-         "epics": [_epic("a"), _epic("b", after=["a"]), _epic("d", group="critical")]},
+        {
+            "id": "one",
+            "title": 'The "first"',
+            "group": "normal",
+            "epics": [_epic("a"), _epic("b", after=["a"]), _epic("d", group="critical")],
+        },
         {"id": "none", "title": "No EPICs", "group": "normal", "epics": []},
-        {"id": "two", "title": "Second", "group": "normal", "epics": [_epic("c", after=["a", "b"])]},
+        {
+            "id": "two",
+            "title": "Second",
+            "group": "normal",
+            "epics": [_epic("c", after=["a", "b"])],
+        },
     ]
     view = roadmap.view(tmp_path, doc, roadmap.changes(tmp_path))
 
@@ -42,7 +52,7 @@ def test_dependency_graph_pinned(tmp_path):
 
 _BAR = re.compile(r"  (\S+) · (.*) :(?:(done|active), )?t\d+, (\d{4}-\d{2}-\d{2}), (\d+)d")
 _SIZES = [None, "TINY", "SMALL", "MEDIUM", "LARGE", "VERY LARGE", "HUGE"]
-_UNITS = dict(zip(_SIZES, [1, 1, 2, 3, 5, 8, 13]))
+_UNITS = dict(zip(_SIZES, [1, 1, 2, 3, 5, 8, 13], strict=False))
 
 
 def _tasks(*stages):
@@ -57,7 +67,9 @@ def _gantt(repo, *lanes):
     """The Gantt of a tree; each lane is (title, EPICs)."""
     doc = _doc()
     doc["groups"].append({"id": "deferred-epics", "title": "Deferred", "kind": "epics"})
-    doc["initiatives"] = [{"id": t.lower(), "title": t, "group": "normal", "epics": list(e)} for t, e in lanes]
+    doc["initiatives"] = [
+        {"id": t.lower(), "title": t, "group": "normal", "epics": list(e)} for t, e in lanes
+    ]
     return diagrams.epic_gantt(roadmap.view(repo, doc, roadmap.changes(repo)))
 
 
@@ -77,7 +89,10 @@ def test_gantt_example_1_pinned(tmp_path):
     text = _gantt(
         tmp_path,
         ("One", [_epic("a", appetite="MEDIUM")]),
-        ("Two", [_epic("b", after=["a"], appetite="SMALL"), _epic("c", after=["b"], appetite="LARGE")]),
+        (
+            "Two",
+            [_epic("b", after=["a"], appetite="SMALL"), _epic("c", after=["b"], appetite="LARGE")],
+        ),
     )
 
     assert text == "\n".join(
@@ -99,7 +114,11 @@ def test_gantt_example_1_pinned(tmp_path):
 def test_gantt_example_2_waits_for_the_longest_dependency(tmp_path):
     _change(tmp_path, "a", tasks=_tasks("."))
     _change(tmp_path, "e", tasks=_tasks(".", ".", ".", ".", "."))
-    epics = [_epic("a", appetite="LARGE"), _epic("d", after=["a", "e"]), _epic("e", appetite="LARGE")]
+    epics = [
+        _epic("a", appetite="LARGE"),
+        _epic("d", after=["a", "e"]),
+        _epic("e", appetite="LARGE"),
+    ]
 
     bars = _bars(_gantt(tmp_path, ("One", epics)))
 
@@ -129,7 +148,10 @@ def test_length_follows_both(tmp_path, path):
     elif path == "delete":  # a stage removed
         assert (length("three", "LARGE", 3), length("two", "LARGE", 2)) == (8, 7)
     elif path == "bulk":  # an archived EPIC keeps its length
-        assert (length("open", "LARGE", 2), length("shut", "LARGE", 2, archived="2026-01-02")) == (7, 7)
+        assert (length("open", "LARGE", 2), length("shut", "LARGE", 2, archived="2026-01-02")) == (
+            7,
+            7,
+        )
     else:  # every size with 0 to 6 stages
         for size in _SIZES:
             for stages in range(7):
@@ -184,7 +206,11 @@ def test_tags_and_the_deferred_mark(tmp_path):
     ],
 )
 def test_tick_lines_follow_the_longest_chain(tmp_path, last, ticks):
-    epics = [_epic("a", appetite="HUGE"), _epic("b", after=["a"], appetite="HUGE"), _epic("c", after=["b"], appetite=last)]
+    epics = [
+        _epic("a", appetite="HUGE"),
+        _epic("b", after=["a"], appetite="HUGE"),
+        _epic("c", after=["b"], appetite=last),
+    ]
 
     lines = _gantt(tmp_path, ("One", epics)).splitlines()
 
@@ -194,7 +220,11 @@ def test_tick_lines_follow_the_longest_chain(tmp_path, last, ticks):
 @pytest.mark.parametrize("path", ["create", "update", "replace", "delete", "bulk", "internal"])
 def test_dependencies_respected(tmp_path, path):
     """INV-4. Each EPIC is listed before what it waits for."""
-    a, b, c = _epic("a", appetite="MEDIUM"), _epic("b", appetite="SMALL"), _epic("c", appetite="LARGE")
+    a, b, c = (
+        _epic("a", appetite="MEDIUM"),
+        _epic("b", appetite="SMALL"),
+        _epic("c", appetite="LARGE"),
+    )
 
     def starts():
         return {i: bar[2] for i, bar in _bars(_gantt(tmp_path, ("One", [c, b, a]))).items()}

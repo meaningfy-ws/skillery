@@ -1,4 +1,5 @@
 """The portfolio facts package keeps its layers (epic-portfolio-review D-11, rule P-0013)."""
+
 import ast
 import dataclasses
 import sys
@@ -23,8 +24,11 @@ def imported_layers(path):
     """The `portfolio.<layer>` names a module imports."""
     found = set()
     for node in ast.walk(ast.parse(path.read_text(encoding="utf-8"))):
-        names = [node.module or ""] if isinstance(node, ast.ImportFrom) else (
-            [a.name for a in node.names] if isinstance(node, ast.Import) else [])
+        names = (
+            [node.module or ""]
+            if isinstance(node, ast.ImportFrom)
+            else ([a.name for a in node.names] if isinstance(node, ast.Import) else [])
+        )
         for name in names:
             parts = name.split(".")
             if parts[0] == "portfolio" and len(parts) > 1:
@@ -52,6 +56,7 @@ def test_there_is_no_init_file():
 
 def test_models_are_frozen():
     from portfolio import models
+
     flag = models.Flag("PF-1", "a", "f:1", "d")
     with pytest.raises(dataclasses.FrozenInstanceError):
         flag.check = "PF-2"
@@ -59,23 +64,45 @@ def test_models_are_frozen():
 
 def test_flags_and_changes_sort_as_d2_says():
     from portfolio import models
-    flags = [models.Flag("PF-2", "a", "x", ""), models.Flag("PF-1", "b", "x", ""), models.Flag("PF-1", "a", "y", "")]
-    assert [(f.check, f.change) for f in sorted(flags)] == [("PF-1", "a"), ("PF-1", "b"), ("PF-2", "a")]
+
+    flags = [
+        models.Flag("PF-2", "a", "x", ""),
+        models.Flag("PF-1", "b", "x", ""),
+        models.Flag("PF-1", "a", "y", ""),
+    ]
+    assert [(f.check, f.change) for f in sorted(flags)] == [
+        ("PF-1", "a"),
+        ("PF-1", "b"),
+        ("PF-2", "a"),
+    ]
     changes = [models.Change(id="b"), models.Change(id="a")]
     assert [c.id for c in sorted(changes)] == ["a", "b"]
 
 
 def test_unavailable_carries_its_reason():
     from portfolio import models
+
     assert models.Unavailable("no git").reason == "no git"
 
 
 def test_ports_name_every_method_of_d11():
     from portfolio import ports
+
     expected = {
-        "SpineReader": {"changes", "header", "ticks", "last_run_line", "recommendation_lines", "scope_text",
-                        "handover_next", "folders_without_proposal", "archived", "skill_names", "agent_names",
-                        "mod_names"},  # mod_names: D-4 names mods among the siblings it subtracts
+        "SpineReader": {
+            "changes",
+            "header",
+            "ticks",
+            "last_run_line",
+            "recommendation_lines",
+            "scope_text",
+            "handover_next",
+            "folders_without_proposal",
+            "archived",
+            "skill_names",
+            "agent_names",
+            "mod_names",
+        },  # mod_names: D-4 names mods among the siblings it subtracts
         "GitHistory": {"shaped", "last_touch", "trace_commits", "trace_count", "deleted_lines"},
         "RoadmapReader": {"issues", "position"},
     }

@@ -3,6 +3,7 @@
 `tools/roadmap/derive.py` builds it from openspec/roadmap.yaml and the change folders; a presenter such as
 `tools/roadmap/page.py` renders it. Neither depends on the other: both depend on this module.
 """
+
 from __future__ import annotations
 
 from dataclasses import dataclass, field
@@ -34,7 +35,9 @@ class EpicRow:
     implemented: bool  # archived: its section lists it in the implemented group, not in its own
     state: str = ""  # what the change's hand-over says was done; empty without one
     branch: str | None = None  # `feature/<id>`; none once archived
-    branch_href: str | None = None  # the branch's pull requests on GitHub, when the file names the repository
+    branch_href: str | None = (
+        None  # the branch's pull requests on GitHub, when the file names the repository
+    )
     note: str | None = None  # a remark on the position, for the row only, not for the diagrams
 
 
@@ -100,7 +103,9 @@ class View:
     stages_ready: int
     epics_archived: int
     log: list[Entry] = field(default_factory=list)  # newest first
-    name: str = ""  # the repository's name (the part of `repository:` after the slash); empty without one
+    name: str = (
+        ""  # the repository's name (the part of `repository:` after the slash); empty without one
+    )
 
     @property
     def epics(self) -> list[EpicRow]:

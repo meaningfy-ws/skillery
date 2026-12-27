@@ -2,7 +2,7 @@
 
 The step-by-step authoring guide for this repository. It holds only what Meaningfy adds to the
 published methods; everything else is cited. The method it serves (principles, lifecycles, the
-Definition of Done) is xref:development/index.adoc[`docs/development/README.md`]; this guide does
+Definition of Done) is xref:development/index.adoc[`index.adoc`]; this guide does
 not restate it.
 
 == What we adopt, and from where
@@ -14,7 +14,7 @@ not restate it.
 | superpowers https://github.com/obra/superpowers/tree/v7.0.0/skills/writing-skills[`writing-skills`] (7.0.0)
 
 | `SKILL.md` format: frontmatter fields, name rules, description and size limits, directory layout
-| the https://agentskills.io/specification[Agent Skills specification] (read 2026-10-26); skillery's field notes are in xref:development/agent-skills-spec.adoc[`agent-skills-spec.md`]. Its size limits (body under 500 lines and 5,000 tokens, references one level deep) are the outer limit; skillery's own, smaller budget is <<the-lean-standard,the lean standard>>
+| the https://agentskills.io/specification[Agent Skills specification] (read 2026-10-26); skillery's field notes are in xref:development/agent-skills-spec.adoc[`agent-skills-spec.adoc`]. Its size limits (body under 500 lines and 5,000 tokens, references one level deep) are the outer limit; skillery's own, smaller budget is <<the-lean-standard,the lean standard>>
 
 | Body craft: progressive disclosure, gotchas, when to load each reference, defaults rather than menus
 | agentskills.io https://agentskills.io/skill-creation/best-practices[best practices]
@@ -34,7 +34,7 @@ Where a Meaningfy rule below differs from a source, the Meaningfy rule wins in t
 xref:development/index.adoc#3-lifecycle-skills[§3 of the method].
 . *Decide it is a skill*, not an agent, doc or binding, and that nothing in the catalogue or among
 the declared external skills already owns the job: check
-xref:development/governance.adoc[`governance.md`],
+xref:development/governance.adoc[`governance.adoc`],
 xref:architecture:catalogue-map.adoc[the catalogue map] and
 link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`].
 . *Record the failure case*: the prompt, what came out, what should have. It goes in the EPIC's
@@ -64,7 +64,7 @@ The fields and their limits are the specification's. On top of it:
 value is a string.
 * No top-level `version`; use `metadata.version` if you need one.
 * Claude-only keys are allowed only from the recorded list (see
-xref:development/agent-skills-spec.adoc[`agent-skills-spec.md`]).
+xref:development/agent-skills-spec.adoc[`agent-skills-spec.adoc`]).
 
 === Description
 
@@ -225,16 +225,16 @@ and epic delivery, which are the activities.
 Give a skill a workflow when its job has phases that a person walks through in order, each phase
 with something to check (a file written, a command run), and the same phases come back each time.
 A craft used inside other people's phases stays know-how. One activity skill hosts one workflow;
-which agent leads it is set in xref:development/agent-template.adoc#workers[`agent-template.md` § _Workers_].
+which agent leads it is set in xref:development/agent-template.adoc#workers[`agent-template.adoc` § _Workers_].
 
 Adding a workflow takes three edits:
 
 . The file `+skills/<skill>/assets/workflows/<name>.workflow.json+`, with `+"owner": "<skill>"+`
-(schema in xref:development/mods.adoc#workflow-files[`mods.md`]). Each phase states its `criteria`, how it
+(schema in xref:development/mods.adoc#workflow-files[`mods.adoc`]). Each phase states its `criteria`, how it
 succeeds and how it fails; `make validate` requires them in a default file.
 . Its file name in TC-16's list of default files in
 link:https://github.com/meaningfy-ws/skillery/blob/develop/mods/navigator/lib/workflow.test.ts[`mods/navigator/lib/workflow.test.ts`].
-. A row in the table of xref:development/workflows.adoc#workflow-files[`workflows.md` § _Workflow files_], naming
+. A row in the table of xref:development/workflows.adoc#workflow-files[`workflows.adoc` § _Workflow files_], naming
 its lead.
 
 Then `make bundles` copies it into navigator's data, and `make mods` and `make validate` check it.
@@ -288,7 +288,7 @@ bundle that declares it; `+orchestration_coverage+` checks it.
 Every later edit to a skill — content or membership — needs `make bundles`, whose copies you commit.
 
 An agent is registered the same way, in its bundle's `agents` list; how to write one is in
-xref:development/agent-template.adoc[`agent-template.md`].
+xref:development/agent-template.adoc[`agent-template.adoc`].
 
 == Facets and requirements
 

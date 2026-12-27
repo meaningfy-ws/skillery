@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-25
+# no requirement of a living spec changes (design.md, Records touched)
+skip_specs: true

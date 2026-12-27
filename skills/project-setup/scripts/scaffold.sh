@@ -18,6 +18,7 @@ ARCHETYPE="product" ; TARGET="$(pwd)"
 WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
+CONDUCT_CONTACT="CONDUCT-CONTACT-NOT-SET"   # no default address: check_setup.py reports this marker
 ASSURANCE="standard" ; ASSURANCE_SET=0
 TIERS_FILE="${ASSURANCE_TIERS:-$SCRIPT_DIR/../../assurance-profile/assets/tiers.tsv}"
 LIMITS_FILE="$SCRIPT_DIR/../../assurance-profile/assets/limits.tsv"
@@ -60,6 +61,8 @@ Options:
                          repository is refused (exit 2)
       --python VER       Python version           (default: 3.12)
       --org ORG          GitHub org               (default: meaningfy-ws)
+      --conduct-contact ADDRESS  the project's mail address for conduct reports, for CODE_OF_CONDUCT.md
+                         (no default: without it the file holds a marker that `make check-setup` reports)
       --branch BRANCH    default/PR branch        (default: develop)
       --desc "TEXT"      one-line description      (default: "")
       --target DIR       repo root to scaffold     (default: current directory)
@@ -95,6 +98,10 @@ while [[ $# -gt 0 ]]; do
     -a|--archetype) ARCHETYPE="$2"; shift 2;;
     --python)     PYVER="$2"; shift 2;;
     --org)        ORG="$2"; shift 2;;
+    --conduct-contact)
+                  [[ "${2:-}" =~ ^[^[:space:]@\<\>]+@[^[:space:]@\<\>]+\.[^[:space:]@\<\>]+$ ]] \
+                    || { echo "ERROR: --conduct-contact needs a mail address (name@domain.tld)." >&2; exit 2; }
+                  CONDUCT_CONTACT="<$2>"; shift 2;;
     --branch)     BRANCH="$2"; shift 2;;
     --desc)       DESC="$2"; shift 2;;
     --target)     TARGET="$2"; shift 2;;
@@ -338,6 +345,7 @@ render() {
            -e "s|<<PYTHON_VERSION_NODOT>>|$(esc "$PYVER_NODOT")|g" \
            -e "s|<<PYTHON_VERSION>>|$(esc "$PYVER")|g" \
            -e "s|<<GITHUB_ORG>>|$(esc "$ORG")|g" \
+           -e "s|<<CONDUCT_CONTACT>>|$(esc "$CONDUCT_CONTACT")|g" \
            -e "s|<<DEFAULT_BRANCH>>|$(esc "$BRANCH")|g" \
            -e "s|<<DESCRIPTION>>|$(esc "$DESC")|g" \
            -e "s|<<YEAR>>|$(esc "$YEAR")|g" \
@@ -538,6 +546,9 @@ render "$TPL/project/README.md.tmpl"          "$TARGET/README.md"
 render "$TPL/project/INSTALL.md.tmpl"         "$TARGET/INSTALL.md"
 render "$TPL/project/CONTRIBUTING.md.tmpl"    "$TARGET/CONTRIBUTING.md"
 render "$TPL/project/CODE_OF_CONDUCT.md.tmpl" "$TARGET/CODE_OF_CONDUCT.md"
+if grep -qs 'CONDUCT-CONTACT-NOT-SET' "$TARGET/CODE_OF_CONDUCT.md"; then
+  echo "  NOTE: CODE_OF_CONDUCT.md has no address for conduct reports: put the project's in place of CONDUCT-CONTACT-NOT-SET (--conduct-contact sets it in a new file)."
+fi
 render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 # SECURITY.md (coordinated disclosure) for code archetypes — content owned by meaningfy-release.
 [[ "$CODE" -eq 1 ]] && render "$TPL/root/SECURITY.md.tmpl" "$TARGET/SECURITY.md"

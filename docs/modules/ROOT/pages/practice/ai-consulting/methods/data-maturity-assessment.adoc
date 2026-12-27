@@ -27,8 +27,8 @@ Both name the activity; neither defines a rubric to score against.
 
 == Where it would fit
 
-If a scored rubric existed, xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.md`]'s step 2 (landscape
+If a scored rubric existed, xref:practice/ai-consulting/advisory-runbook.adoc[`advisory-runbook.adoc`]'s step 2 (landscape
 reading) would have a specific governance score to read instead of prose, and step 3 (method
-selection) would gain a named option for engagements that need one. xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.md`]
+selection) would gain a named option for engagements that need one. xref:practice/ai-consulting/consulting-dod.adoc[`consulting-dod.adoc`]
 would still need the rubric to exist before it could write a done-ness check for a scored
 engagement.

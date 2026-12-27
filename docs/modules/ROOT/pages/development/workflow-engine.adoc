@@ -1,8 +1,8 @@
 = Why skillery has its own workflow engine
 
 *Audience:* a Meaningfy developer who uses Claude Code, perhaps knows LangGraph, and wonders why we
-built our own. To install or use the engine, read xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.md`]; to change it, read
-xref:development/mods.adoc[`mods.md`].
+built our own. To install or use the engine, read xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.adoc`]; to change it, read
+xref:development/mods.adoc[`mods.adoc`].
 
 In a rally car, one person drives and another reads the route notes. Claude Code is our driver: it
 calls the model, picks the next action and runs the tools. The engine, called *navigator*, is a
@@ -71,7 +71,7 @@ decide that such a gate passed. A small runner, `gate.mjs`, runs the gate's comm
 and exit status through, and records the result against the _tree key_: the git tree of the tracked
 content, without a change's `handover.md`. One more edit and the result no longer applies, because the
 checks judged the content as it was before. The runner and the ways past a gate that has not passed
-are in xref:bundles/meaningfy-navigator/navigator.adoc#passing-a-check-gate[`navigator.md`].
+are in xref:bundles/meaningfy-navigator/navigator.adoc#passing-a-check-gate[`navigator.adoc`].
 
 *It moves on.* Claude ticks the last task and the phase becomes `accept`. If the full checks have
 not passed since the last edit, or the code review skill was never loaded, the engine says so at this
@@ -126,7 +126,7 @@ manages several agent sessions. The engine loads and refuses there; that was
 link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/changes/archive/2026-12-13-workflow-engine/evidence/spikes.md[tested]. But a prompt that an agent sends
 through Orca looks the same as one a person typed.
 
-xref:bundles/meaningfy-navigator/navigator.adoc#known-leaks[`navigator.md`] lists the known leaks in full.
+xref:bundles/meaningfy-navigator/navigator.adoc#known-leaks[`navigator.adoc`] lists the known leaks in full.
 
 This makes the engine a guard rail, not a security boundary. In loose mode it informs you; in strict
 mode it also helps a willing agent stay on the road, and a determined one can get round it. *CI and

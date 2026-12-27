@@ -3,6 +3,7 @@
 Tests assert the exit code, the file a finding names and a key word, on the gate table the skill
 development-style holds.
 """
+
 import shutil
 import subprocess
 import sys
@@ -57,16 +58,25 @@ def assert_finding(root: Path, file: str, word: str) -> None:
     result = run(root)
     assert result.returncode == 1, result.stderr
     (line,) = result.stdout.splitlines()
-    assert line.startswith(f"{file}: ") and len(line.split(": ", 2)) == 3
+    assert line.startswith(f"{file}: ")
+    assert len(line.split(": ", 2)) == 3
     assert word in line
 
 
-@pytest.mark.parametrize("text", [
-    record("engineered"),
-    record("low-code", entry("setup", "low-code"), entry("harden", "low-code", decision="DEC-2")),
-    record("engineered", entry("setup", "prototype-first"),
-           entry("promote", "engineered", **PROMOTION)),
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        record("engineered"),
+        record(
+            "low-code", entry("setup", "low-code"), entry("harden", "low-code", decision="DEC-2")
+        ),
+        record(
+            "engineered",
+            entry("setup", "prototype-first"),
+            entry("promote", "engineered", **PROMOTION),
+        ),
+    ],
+)
 def test_clean_record(repo, text):
     put(repo, RECORD, text)
     assert_clean(repo)
@@ -97,10 +107,13 @@ def test_two_style_keys(repo):
     assert RECORD in line
 
 
-@pytest.mark.parametrize("text", [
-    record("low-code", entry("harden", "low-code", decision="DEC-2")),
-    'style = "low-code"\n',
-])
+@pytest.mark.parametrize(
+    "text",
+    [
+        record("low-code", entry("harden", "low-code", decision="DEC-2")),
+        'style = "low-code"\n',
+    ],
+)
 def test_first_entry_is_not_setup(repo, text):
     put(repo, RECORD, text)
     assert_finding(repo, RECORD, "setup")
@@ -111,11 +124,14 @@ def test_entry_without_decision(repo):
     assert_finding(repo, RECORD, "decision")
 
 
-@pytest.mark.parametrize("first, outcome, after", [
-    ("low-code", "promote", "engineered"),
-    ("prototype-first", "discard", "engineered"),
-    ("engineered", "carry-on", "low-code"),
-])
+@pytest.mark.parametrize(
+    "first, outcome, after",
+    [
+        ("low-code", "promote", "engineered"),
+        ("prototype-first", "discard", "engineered"),
+        ("engineered", "carry-on", "low-code"),
+    ],
+)
 def test_transition_not_in_gate_table(repo, first, outcome, after):
     put(repo, RECORD, record(after, entry("setup", first), entry(outcome, after, **PROMOTION)))
     assert_finding(repo, RECORD, "gate table")
@@ -124,9 +140,18 @@ def test_transition_not_in_gate_table(repo, first, outcome, after):
 @pytest.mark.parametrize("approval", ["content_approved_by", "promotion_approved_by"])
 @pytest.mark.parametrize("value", [None, ""])
 def test_promotion_with_one_approval(repo, approval, value):
-    approvals = {key: name for key, name in {**PROMOTION, approval: value}.items() if name is not None}
-    put(repo, RECORD, record("engineered", entry("setup", "prototype-first"),
-                             entry("promote", "engineered", **approvals)))
+    approvals = {
+        key: name for key, name in {**PROMOTION, approval: value}.items() if name is not None
+    }
+    put(
+        repo,
+        RECORD,
+        record(
+            "engineered",
+            entry("setup", "prototype-first"),
+            entry("promote", "engineered", **approvals),
+        ),
+    )
     assert_finding(repo, RECORD, approval)
 
 
@@ -161,33 +186,39 @@ def test_plan_before_fate_decision(repo):
     assert_finding(repo, "openspec/changes/shop/tasks.md", "fate decision")
 
 
-@pytest.mark.parametrize("name, text", [
-    ("app.py", "import prototype\n"),
-    ("src/app.py", "import os, prototype.cart as cart\n"),
-    ("src/app.py", "def f():\n    from prototype.cart import total\n"),
-    ("src/app.py", "from ..prototype import cart\n"),
-    ("app.py", "from . import (\n    models,\n    prototype,\n)\n"),
-    ("web/app.ts", "import { total } from '../prototype/cart';\n"),
-    ("web/app.tsx", 'import "../prototype/style.css";\n'),
-    ("app.js", "const cart = require('./prototype/cart');\n"),
-    ("src/app.js", "const cart = await import('prototype/cart');\n"),
-    ("src/app.ts", "export * from\n  '../prototype';\n"),
-])
+@pytest.mark.parametrize(
+    "name, text",
+    [
+        ("app.py", "import prototype\n"),
+        ("src/app.py", "import os, prototype.cart as cart\n"),
+        ("src/app.py", "def f():\n    from prototype.cart import total\n"),
+        ("src/app.py", "from ..prototype import cart\n"),
+        ("app.py", "from . import (\n    models,\n    prototype,\n)\n"),
+        ("web/app.ts", "import { total } from '../prototype/cart';\n"),
+        ("web/app.tsx", 'import "../prototype/style.css";\n'),
+        ("app.js", "const cart = require('./prototype/cart');\n"),
+        ("src/app.js", "const cart = await import('prototype/cart');\n"),
+        ("src/app.ts", "export * from\n  '../prototype';\n"),
+    ],
+)
 def test_import_from_prototype(repo, name, text):
     put(repo, "prototype/cart.py", "")
     put(repo, name, text)
     assert_finding(repo, name, "prototype")
 
 
-@pytest.mark.parametrize("name, text", [
-    ("prototype/app.py", "from prototype import cart\n"),
-    (".venv/lib/app.py", "import prototype\n"),
-    ("node_modules/x/app.js", "require('../../prototype/cart')\n"),
-    ("app.py", "import prototypes\nfrom shop.prototype import x\n# import prototype\n"),
-    ("src/app.py", "from .prototype import cart\n"),
-    ("web/app.ts", "import a from './prototype/cart';\n// import b from '../prototype/b';\n"),
-    ("notes.md", "import prototype\n"),
-])
+@pytest.mark.parametrize(
+    "name, text",
+    [
+        ("prototype/app.py", "from prototype import cart\n"),
+        (".venv/lib/app.py", "import prototype\n"),
+        ("node_modules/x/app.js", "require('../../prototype/cart')\n"),
+        ("app.py", "import prototypes\nfrom shop.prototype import x\n# import prototype\n"),
+        ("src/app.py", "from .prototype import cart\n"),
+        ("web/app.ts", "import a from './prototype/cart';\n// import b from '../prototype/b';\n"),
+        ("notes.md", "import prototype\n"),
+    ],
+)
 def test_import_that_stays_out_of_prototype(repo, name, text):
     put(repo, "prototype/cart.py", "")
     put(repo, name, text)
@@ -199,14 +230,17 @@ def test_import_without_a_prototype_folder(repo):
     assert_clean(repo)
 
 
-@pytest.mark.parametrize("name, text", [
-    (RECORD, "style = \n"),
-    (RECORD, 'style = "engineered"\ngate = "setup"\n'),
-    ("quality-profile.toml", "tier = \n"),
-    ("scripts/quality/style-gate.tsv", "low-code\tharden\n"),
-    ("scripts/quality/style-gate.tsv", None),
-    ("AGENTS.md", None),
-])
+@pytest.mark.parametrize(
+    "name, text",
+    [
+        (RECORD, "style = \n"),
+        (RECORD, 'style = "engineered"\ngate = "setup"\n'),
+        ("quality-profile.toml", "tier = \n"),
+        ("scripts/quality/style-gate.tsv", "low-code\tharden\n"),
+        ("scripts/quality/style-gate.tsv", None),
+        ("AGENTS.md", None),
+    ],
+)
 def test_unreadable_input(repo, name, text):
     """None stands for a folder where the file should be, or the file missing for the gate table."""
     put(repo, RECORD, record("engineered"))
@@ -254,10 +288,13 @@ def test_non_string_or_blank_gate_value(repo, key, value):
     assert line.startswith(f"{RECORD}: ")
 
 
-@pytest.mark.parametrize("content", [
-    pytest.param(b'style = "low-code" # \xe9\n', id="non-utf8"),
-    pytest.param(None, id="symlink-loop"),
-])
+@pytest.mark.parametrize(
+    "content",
+    [
+        pytest.param(b'style = "low-code" # \xe9\n', id="non-utf8"),
+        pytest.param(None, id="symlink-loop"),
+    ],
+)
 def test_hostile_record(repo, content):
     path = repo / RECORD
     if content is None:

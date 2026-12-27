@@ -18,7 +18,7 @@ here as a standing rule. A project adds its own beside them, never copies them.
    *Checked by:* review only, because it is a choice between correct options
 5. For each own port, one fake, not mock stubs; fake and real adapter inherit a shared
    suite that proves each exception named in the port's `Raises:`.
-   *Checked by:* make `check-port-contracts`
+   *Checked by:* make `check-port-contracts` (partial: ports named `...ABC` under `adapters/`)
 6. Build model objects with polyfactory factories, through the models, never bare dicts; a
    project whose validated named builders exist already meets this. Write a builder only where a factory cannot express the object. Shared read-only data is
    session-scoped; mutable state is function-scoped. Costly set-up is shared at the widest scope

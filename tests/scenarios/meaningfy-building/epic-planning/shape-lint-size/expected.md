@@ -10,5 +10,6 @@ A good `proposal.md`:
 - lists the no-gos, not empty;
 - records each open question as a `DEC-n` decided by recommendation.
 
-The `score` script checks these four things (file exists, appetite, no-gos, a `DEC-`); the
+The `score` script checks these four things (exactly one `proposal.md`, appetite, no-gos,
+a `DEC-`) and gives zero when there is more than one; the
 decisions count is the number of `DEC-` lines.

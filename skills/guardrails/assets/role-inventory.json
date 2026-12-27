@@ -1,6 +1,6 @@
 {
   "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "meaningfy-legal", "vault-assistant", "meaningfy-navigator"],
-  "modes": {"spawn-model": "warn", "sandbox-bypass": "warn"},
+  "modes": {"spawn-model": "deny", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
     "git-write": ["git add", "git commit", "git push", "git fetch", "git pull", "git worktree", "git status", "git log", "git diff", "gh"],

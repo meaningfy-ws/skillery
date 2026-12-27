@@ -56,13 +56,13 @@ it adds the audit, the upgrade as an EPIC and PLAN, slice order and shared check
 ## Rules
 
 **Archetypes.** Each fixes its gates. CI runs the light ones and, for product or library (never
-doc-only), the job `artefacts`; `make check-all` runs the rest, except a doc-only
-repository's docs build and link check, which are `make build-docs`:
+doc-only), the job `artefacts`; `make check-all` runs the rest, except the
+doc-only docs build and link check (`make build-docs`):
 
 | Archetype | `architecture/model/` | Deploy | Gates, besides `openspec validate --strict` |
 |---|---|---|---|
-| product | yes | conditional | codegen in sync, `check-architecture`, coverage ≥ 80 %, code review |
-| library | no | no | `check-architecture` (domain, adapters), coverage ≥ 80 %, code review |
+| product | yes | conditional | codegen in sync, `check-architecture`, `check-port-contracts` (blocks at Critical), coverage ≥ 80 %, code review |
+| library | no | no | as product, no codegen; layers domain/adapters |
 | doc-only | no | no | docs build, link and structure checks |
 
 - `architecture/model/` holds `conceptual-modelling`'s model. Only with LinkML, scaffold `linkml-engineering`'s

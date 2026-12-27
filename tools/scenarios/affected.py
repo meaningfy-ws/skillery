@@ -3,11 +3,12 @@
 A scenario is affected when the D-7 hash of what it covers differs from its `baseline.json`, or it has
 no baseline. A scenario that cannot be loaded or hashed is listed too (fail closed). Writes nothing.
 """
+
 from dataclasses import dataclass
 from pathlib import Path
 
 from tools.scenarios import baseline, layout, record
-from tools.scenarios.approvals import Refused
+from tools.scenarios.refusal import Refused
 
 
 @dataclass(frozen=True)
@@ -17,22 +18,24 @@ class Affected:
     reason: str
 
 
-def find_scenarios(root) -> list:
+def find_scenarios(root: str | Path) -> list[Path]:
     """Scenario folders under `root` (those with a `scenario.yaml`), in path order; `input/` is not searched."""
     root = Path(root)
     if not root.is_dir():
         return []
-    found = []
-    for marker in sorted(root.rglob("scenario.yaml"), key=lambda p: (len(p.parts), p)):  # outer folders first
+    found: list[Path] = []
+    for marker in sorted(
+        root.rglob("scenario.yaml"), key=lambda p: (len(p.parts), p)
+    ):  # outer folders first
         folder = marker.parent
         if not any(parent in folder.parents for parent in found):
             found.append(folder)
     return sorted(found)
 
 
-def affected(repo, root) -> list:
+def affected(repo: str | Path, root: str | Path) -> list[Affected]:
     """The scenarios under `root` whose covered content differs from their baseline, or that have none."""
-    out = []
+    out: list[Affected] = []
     for folder in find_scenarios(root):
         try:
             scenario = layout.load_scenario(folder)

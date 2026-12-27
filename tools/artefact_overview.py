@@ -6,12 +6,14 @@ is resolved against that thing's own file, and every records table and `make` ch
 DO NOT hand-edit the generated page; regenerate it with `make artefact-overview`.
 `tests/test_artefact_overview.py` fails the build on drift.
 """
+
 from __future__ import annotations
 
 import ast
 import csv
 import json
 import re
+from collections.abc import Iterator
 from pathlib import Path
 
 import yaml
@@ -41,8 +43,26 @@ CONFIRMERS = {
 READ_BACKS = ("row", "page", "line", "expert", "pull-request")
 ALL_TABLES = "tables"  # in `derived_from`: every row whose file is a records table
 # The `make` rows of tiers.tsv that check no artefact of the registry.
-OTHER_CHECKS = ("ruff", "strict-types", "port-contract-tests", "bindings", "semgrep", "layout", "makefile",
-                "spine", "tests", "features", "profile")
+OTHER_CHECKS = (
+    "ruff",
+    "strict-types",
+    "port-contract-tests",
+    "bindings",
+    "semgrep",
+    "layout",
+    "makefile",
+    "spine",
+    "tests",
+    "features",
+    "profile",
+)
+_MAKE = "make"
+_TABLES = "TABLES"
+_EXPERT = "expert"
+_HUMAN = "human"
+_RECORD = "Record"
+_STAR = "*"
+_UNDERSCORE = "_"
 
 
 def _read(repo: Path, rel: str) -> str:
@@ -57,22 +77,26 @@ def _rows(repo: Path) -> list[dict[str, str]]:
 def _tiers(repo: Path) -> dict[str, dict[str, str]]:
     """The `make` rows of tiers.tsv: id -> its three levels."""
     fields = ("id", "by", "target", "script", "standard", "critical")
-    rows = (dict(zip(fields, line.split("\t"))) for line in _read(repo, TIERS).splitlines()
-            if line.strip() and not line.startswith("#"))
-    return {row["id"]: row for row in rows if row["by"] == "make"}
+    rows = (
+        dict(zip(fields, line.split("\t"), strict=False))
+        for line in _read(repo, TIERS).splitlines()
+        if line.strip() and not line.startswith("#")
+    )
+    return {row["id"]: row for row in rows if row["by"] == _MAKE}
 
 
 def _tables(repo: Path) -> dict[str, str]:
     """`check_records.TABLES`, read without running the script."""
     for node in ast.parse(_read(repo, CHECK_RECORDS)).body:
-        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == "TABLES":
-            return ast.literal_eval(node.value)
+        if isinstance(node, ast.Assign) and getattr(node.targets[0], "id", None) == _TABLES:
+            tables: dict[str, str] = ast.literal_eval(node.value)
+            return tables
     raise ValueError(f"no TABLES in {CHECK_RECORDS}")
 
 
-def _workflows(repo: Path) -> dict[str, dict[str, dict]]:
+def _workflows(repo: Path) -> dict[str, dict[str, dict[str, str]]]:
     """Workflow name -> phase id -> the phase's opponent, in the workflow's order."""
-    found = {}
+    found: dict[str, dict[str, dict[str, str]]] = {}
     for path in sorted((repo / "skills").glob("*/assets/workflows/*.workflow.json")):
         data = json.loads(path.read_text(encoding="utf-8"))
         found[data["name"]] = {phase["id"]: phase.get("opponent", {}) for phase in data["phases"]}
@@ -81,7 +105,7 @@ def _workflows(repo: Path) -> dict[str, dict[str, dict]]:
 
 def _project_files(repo: Path) -> list[str]:
     """Every path a scaffold lays down or the sample project holds."""
-    scaffold = json.loads(_read(repo, MANIFEST))["files"][SCAFFOLD_KEY]
+    scaffold: list[str] = json.loads(_read(repo, MANIFEST))["files"][SCAFFOLD_KEY]
     sample = repo / SAMPLE
     return scaffold + [p.relative_to(sample).as_posix() for p in sample.rglob("*") if p.is_file()]
 
@@ -99,15 +123,17 @@ class _Catalogue:
         self.ids = {row["id"] for row in rows}
         self.checks = _tiers(repo)
         self.workflows = _workflows(repo)
-        self.targets = set(re.findall(r"^([A-Za-z0-9_-]+):(?!=)", _read(repo, MAKEFILE), re.MULTILINE))
+        self.targets = set(
+            re.findall(r"^([A-Za-z0-9_-]+):(?!=)", _read(repo, MAKEFILE), re.MULTILINE)
+        )
         self.files = _project_files(repo)
 
-    def opponent(self, phase: str) -> dict | None:
+    def opponent(self, phase: str) -> dict[str, str] | None:
         workflow, _, name = phase.partition("/")
         return self.workflows.get(workflow, {}).get(name)
 
 
-def _source_problems(row: dict[str, str], catalogue: _Catalogue):
+def _source_problems(row: dict[str, str], catalogue: _Catalogue) -> Iterator[tuple[str, str]]:
     """(column, reason) for the cells only a source has."""
     if row["command"]:
         yield "command", "a source has no command"
@@ -117,13 +143,13 @@ def _source_problems(row: dict[str, str], catalogue: _Catalogue):
         yield "phase", f"no workflow has the phase {row['phase']}"
     if row["read_back"] not in READ_BACKS:
         yield "read_back", f"one of {', '.join(READ_BACKS)}"
-    elif row["read_back"] == "expert" and "human" not in (catalogue.opponent(row["phase"]) or {}):
+    elif row["read_back"] == _EXPERT and _HUMAN not in (catalogue.opponent(row["phase"]) or {}):
         yield "read_back", "the phase's opponent is no person"
     if not any(_matches(row["path"], path) for path in catalogue.files):
         yield "path", f"no scaffold or sample project holds {row['path']}"
 
 
-def _derived_problems(row: dict[str, str], catalogue: _Catalogue):
+def _derived_problems(row: dict[str, str], catalogue: _Catalogue) -> Iterator[tuple[str, str]]:
     """(column, reason) for the cells of a derived artefact."""
     for column in ("phase", "read_back"):
         if row[column]:
@@ -137,7 +163,7 @@ def _derived_problems(row: dict[str, str], catalogue: _Catalogue):
             yield "derived_from", f"no other row is {source}"
 
 
-def _row_problems(row: dict[str, str], catalogue: _Catalogue):
+def _row_problems(row: dict[str, str], catalogue: _Catalogue) -> Iterator[tuple[str, str]]:
     """(column, reason) for one row."""
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", row["id"]):
         yield "id", "not kebab-case"
@@ -153,7 +179,7 @@ def _row_problems(row: dict[str, str], catalogue: _Catalogue):
         yield "unchecked", "a checked row gives no reason"
 
 
-def _coverage_problems(rows: list[dict[str, str]], catalogue: _Catalogue):
+def _coverage_problems(rows: list[dict[str, str]], catalogue: _Catalogue) -> Iterator[str]:
     """The other way: each records table and class has a row, each make check one place."""
     paths = {row["path"] for row in rows}
     tables = _tables(catalogue.repo)
@@ -162,7 +188,7 @@ def _coverage_problems(rows: list[dict[str, str]], catalogue: _Catalogue):
             yield f"{table}: path: no registry row names this table"
     classes = yaml.safe_load(_read(catalogue.repo, SCHEMA))["classes"]
     for name, body in classes.items():
-        if (body or {}).get("is_a") == "Record" and name not in tables.values():
+        if (body or {}).get("is_a") == _RECORD and name not in tables.values():
             yield f"records.yaml: classes: {name} has no table in check_records.TABLES"
     cited = {check for row in rows for check in row["checks"].split()}
     for check in catalogue.checks:
@@ -183,19 +209,23 @@ def problems(repo: Path) -> list[str]:
         if row["id"] in seen:
             found.append(f"{row['id']}: id: repeated")
         seen.add(row["id"])
-        found += [f"{row['id']}: {column}: {reason}" for column, reason in _row_problems(row, catalogue)]
+        found += [
+            f"{row['id']}: {column}: {reason}" for column, reason in _row_problems(row, catalogue)
+        ]
     return found + list(_coverage_problems(rows, catalogue))
 
 
 def _code(text: str) -> str:
     """Monospace; passed through where AsciiDoc would read `*` or `_` as formatting."""
-    return f"`+{text}+`" if "*" in text or "_" in text else f"`{text}`"
+    return f"`+{text}+`" if _STAR in text or _UNDERSCORE in text else f"`{text}`"
 
 
 def _checked_by(row: dict[str, str], tiers: dict[str, dict[str, str]]) -> str:
     """Each check of a row with its levels at Script, Standard and Critical, or why there is none."""
-    levels = [f"{_code(c)}: {tiers[c]['script']}, {tiers[c]['standard']}, {tiers[c]['critical']}"
-              for c in row["checks"].split()]
+    levels = [
+        f"{_code(c)}: {tiers[c]['script']}, {tiers[c]['standard']}, {tiers[c]['critical']}"
+        for c in row["checks"].split()
+    ]
     return " +\n".join(levels) or f"none: {row['unchecked']}"
 
 
@@ -230,27 +260,48 @@ def render(repo: Path) -> str:
         "     tests/test_artefact_overview.py fails the build if this drifts.",
         "////",
         "",
-        (f"The artefacts of a scaffolded project, from its link:{SOURCE_URL}/{REGISTRY}[registry]. A source is "
-         "written by a person or with one, in the workflow phase of its heading; a derived file is made "
-         "by a command. *Checked by* names each `make` check of the tier registry that reads the "
-         "artefact, with its level at the Script, Standard and Critical tiers."),
+        (
+            f"The artefacts of a scaffolded project, from its link:{SOURCE_URL}/{REGISTRY}[registry]. A source is "
+            "written by a person or with one, in the workflow phase of its heading; a derived file is made "
+            "by a command. *Checked by* names each `make` check of the tier registry that reads the "
+            "artefact, with its level at the Script, Standard and Critical tiers."
+        ),
         "",
     ]
     for workflow, phases in workflows.items():
         for phase, opponent in phases.items():
-            found = [r for r in rows if not r["derived_from"] and r["phase"] == f"{workflow}/{phase}"]
+            found = [
+                r for r in rows if not r["derived_from"] and r["phase"] == f"{workflow}/{phase}"
+            ]
             if found:
                 out += [f"== {workflow}/{phase}", ""]
-                out += _table([*head, "Confirmed by", "Checked by"], [
-                    [*_artefact(r), CONFIRMERS.get(r["read_back"]) or f"the {opponent['human']}",
-                     _checked_by(r, tiers)] for r in found])
+                out += _table(
+                    [*head, "Confirmed by", "Checked by"],
+                    [
+                        [
+                            *_artefact(r),
+                            CONFIRMERS.get(r["read_back"]) or f"the {opponent['human']}",
+                            _checked_by(r, tiers),
+                        ]
+                        for r in found
+                    ],
+                )
     out += ["== Derived files", ""]
     derived = []
     for row in (r for r in rows if r["derived_from"]):
-        sources = [s for name in row["derived_from"].split()
-                   for s in (tables if name == ALL_TABLES else [name])]
-        derived.append([*_artefact(row), ", ".join(_code(s) for s in sources), _code(f"make {row['command']}"),
-                        _checked_by(row, tiers)])
+        sources = [
+            s
+            for name in row["derived_from"].split()
+            for s in (tables if name == ALL_TABLES else [name])
+        ]
+        derived.append(
+            [
+                *_artefact(row),
+                ", ".join(_code(s) for s in sources),
+                _code(f"make {row['command']}"),
+                _checked_by(row, tiers),
+            ]
+        )
     out += _table([*head, "Made from", "Command", "Checked by"], derived)
     return "\n".join(out)
 

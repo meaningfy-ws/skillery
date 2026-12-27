@@ -49,12 +49,15 @@ ROLES = (  # (pattern, owner directory)
 
 # --- the guarded lines (INV-1) ------------------------------------------------------------------
 
+
 def normalise(text: str) -> str:
     """Lower case, every run of whitespace one space."""
     return re.sub(r"\s+", " ", text).strip().lower()
 
 
-def ownership_errors(files: Mapping[str, str | None], home: str, lines: tuple[str, ...]) -> list[str]:
+def ownership_errors(
+    files: Mapping[str, str | None], home: str, lines: tuple[str, ...]
+) -> list[str]:
     """`files` maps a path to its text (None: missing). Each line is in `home` and in no other file."""
     errors = []
     home_text = files.get(home)
@@ -72,6 +75,7 @@ def ownership_errors(files: Mapping[str, str | None], home: str, lines: tuple[st
 
 
 # --- the reader's tools (INV-5) -----------------------------------------------------------------
+
 
 def frontmatter_tools(text: str | None) -> list[str] | None:
     """The `tools:` list of a markdown file's frontmatter, or None when there is none."""
@@ -93,9 +97,12 @@ def tools_errors(path: str, text: str | None, expected: list[str]) -> list[str]:
 
 # --- the profile section (D-2) ------------------------------------------------------------------
 
+
 def profile_section(text: str) -> str | None:
     """The text of the `## Review profile` section (to the next `## ` heading), or None."""
-    match = re.search(rf"^{re.escape(PROFILE_HEADING)}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL)
+    match = re.search(
+        rf"^{re.escape(PROFILE_HEADING)}[ \t]*$(.*?)(?=^## |\Z)", text, re.MULTILINE | re.DOTALL
+    )
     return match.group(1) if match else None
 
 
@@ -122,6 +129,7 @@ def profile_errors(path: str, text: str | None) -> list[str]:
 
 # --- the role names (INV-2) ---------------------------------------------------------------------
 
+
 def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], ...]) -> list[str]:
     """Each role pattern occurs only in files under its owner's directory."""
     errors = []
@@ -129,7 +137,9 @@ def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], .
         errors += [
             f"{path} holds the role '{pattern}', which belongs only under {owner}"
             for path, text in sorted(files.items())
-            if text is not None and not path.startswith(owner) and re.search(pattern, normalise(text))
+            if text is not None
+            and not path.startswith(owner)
+            and re.search(pattern, normalise(text))
         ]
     return errors
 
@@ -137,7 +147,12 @@ def role_errors(files: Mapping[str, str | None], roles: tuple[tuple[str, str], .
 # --- the matrix rows (stage 3, D-10) ------------------------------------------------------------
 
 MATRIX_FILE = "skills/test-strategy/references/generic-writing.md"
-OWNER_SKILLS = ("proposal-writing", "contract-practice", "meaningfy-voice", "executive-communication")
+OWNER_SKILLS = (
+    "proposal-writing",
+    "contract-practice",
+    "meaningfy-voice",
+    "executive-communication",
+)
 OWNER_CELL, STATUS_CELL = 2, 6
 
 
@@ -161,7 +176,10 @@ def matrix_errors(path: str, text: str | None, files: Mapping[str, str | None]) 
     for owner in OWNER_SKILLS:
         for question in ("VAL", "ROB"):
             if not any(
-                len(c) > STATUS_CELL and c[0] == question and _owner(c[OWNER_CELL]) == owner and c[STATUS_CELL] == "exists"
+                len(c) > STATUS_CELL
+                and c[0] == question
+                and _owner(c[OWNER_CELL]) == owner
+                and c[STATUS_CELL] == "exists"
                 for c in table
             ):
                 errors.append(f"{path}: no '{question}' row with status exists names {owner}")
@@ -181,7 +199,9 @@ def test_each_line_in_the_home_only_passes():
 def test_a_line_pasted_into_another_file_fails_naming_that_file():
     files = {HOME: BRIEF, "agents/pasted.md": "Do not\nrewrite and do not propose wording"}
     errors = ownership_errors(files, HOME, GUARDED_LINES)
-    assert errors == [f"agents/pasted.md holds 'do not rewrite and do not propose wording', which belongs only in {HOME}"]
+    assert errors == [
+        f"agents/pasted.md holds 'do not rewrite and do not propose wording', which belongs only in {HOME}"
+    ]
 
 
 def test_a_line_missing_from_the_home_fails_naming_the_home():
@@ -195,7 +215,8 @@ def test_a_line_missing_from_the_home_fails_naming_the_home():
 
 def test_a_missing_home_fails():
     errors = ownership_errors({}, HOME, GUARDED_LINES)
-    assert len(errors) == len(GUARDED_LINES) and all(HOME in e for e in errors)
+    assert len(errors) == len(GUARDED_LINES)
+    assert all(HOME in e for e in errors)
 
 
 AGENT = "---\nname: adversarial-reader\ntools: [Read, Grep, Glob]\n---\nBody"
@@ -228,22 +249,33 @@ def test_a_profile_of_fixed_shape_passes():
 
 
 def test_a_missing_profile_section_fails_naming_the_file():
-    assert profile_errors(HOME_PATH, "# Skill\n\n## Other\n") == [f"{HOME_PATH} has no '## Review profile' section"]
+    assert profile_errors(HOME_PATH, "# Skill\n\n## Other\n") == [
+        f"{HOME_PATH} has no '## Review profile' section"
+    ]
 
 
 def test_labels_out_of_order_fail_naming_the_file():
-    text = PROFILE.replace("**Fails** a buyer stalls.\n**Reader** a buyer.", "**Reader** a buyer.\n**Fails** a buyer stalls.")
-    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile label **Reader** is out of order or missing"]
+    text = PROFILE.replace(
+        "**Fails** a buyer stalls.\n**Reader** a buyer.",
+        "**Reader** a buyer.\n**Fails** a buyer stalls.",
+    )
+    assert profile_errors(HOME_PATH, text) == [
+        f"{HOME_PATH}: the profile label **Reader** is out of order or missing"
+    ]
 
 
 def test_a_label_outside_the_section_does_not_count():
     text = PROFILE.replace("**Attacks**", "Attacks") + "**Attacks** later\n"
-    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile label **Attacks** is missing"]
+    assert profile_errors(HOME_PATH, text) == [
+        f"{HOME_PATH}: the profile label **Attacks** is missing"
+    ]
 
 
 def test_a_profile_without_the_reference_name_fails():
     text = PROFILE.replace("adversarial-reader.md", "elsewhere.md")
-    assert profile_errors(HOME_PATH, text) == [f"{HOME_PATH}: the profile does not name adversarial-reader.md"]
+    assert profile_errors(HOME_PATH, text) == [
+        f"{HOME_PATH}: the profile does not name adversarial-reader.md"
+    ]
 
 
 def test_a_missing_profile_home_fails():
@@ -279,7 +311,11 @@ def _matrix(*lines: str) -> str:
 
 
 def _full_rows(owners=OWNER_SKILLS, status="exists") -> list[str]:
-    return [f"| {q} | CHK-1 x | `{o}` | none | now | the owner | {status} |" for o in owners for q in ("VAL", "ROB")]
+    return [
+        f"| {q} | CHK-1 x | `{o}` | none | now | the owner | {status} |"
+        for o in owners
+        for q in ("VAL", "ROB")
+    ]
 
 
 def test_a_matrix_with_both_rows_per_owner_passes():
@@ -330,7 +366,11 @@ def pointer_errors(path: str, text: str | None) -> list[str]:
     if text is None:
         return [f"{path} is missing"]
     after = section(text, "### After") or ""
-    return [f"{path}: the After section does not name '{name}'" for name in POINTER_NAMES if name not in after]
+    return [
+        f"{path}: the After section does not name '{name}'"
+        for name in POINTER_NAMES
+        if name not in after
+    ]
 
 
 def step_text(text: str, number: int) -> str:
@@ -358,6 +398,7 @@ def test_an_after_section_missing_a_name_fails_naming_the_file():
 
 
 # --- the real repository ------------------------------------------------------------------------
+
 
 def _read(path: Path) -> str | None:
     return path.read_text(encoding="utf-8") if path.is_file() else None

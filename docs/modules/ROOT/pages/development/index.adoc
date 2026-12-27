@@ -16,9 +16,9 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/AGENTS.md#method[`AGE
 the structural references it routes to are listed in <<8-where-things-live,§8>>.
 
 This folder is the method's one home; it is not a skill, is in no bundle and is never installed:
-xref:development/creating-skills.adoc[`creating-skills.md`] (the authoring guide), xref:development/skill-template.adoc[`skill-template.md`],
-xref:development/agent-template.adoc[`agent-template.md`], xref:development/agent-skills-spec.adoc[`agent-skills-spec.md`],
-xref:development/governance.adoc[`governance.md`], xref:architecture:index.adoc[the architecture page], and how
+xref:development/creating-skills.adoc[`creating-skills.adoc`] (the authoring guide), xref:development/skill-template.adoc[`skill-template.adoc`],
+xref:development/agent-template.adoc[`agent-template.adoc`], xref:development/agent-skills-spec.adoc[`agent-skills-spec.adoc`],
+xref:development/governance.adoc[`governance.adoc`], xref:architecture:index.adoc[the architecture page], and how
 this repo runs its own spine, hooks and releases.
 
 '''
@@ -62,7 +62,7 @@ the agent to fetch and follow live remote instructions; snapshot them into `refe
 An agent gets the fewest tools its job needs, and a tool denial survives rendering to every CLI or
 is recorded as a gap (AST03, AST10). An agent that needs the project's code-intelligence tools may
 omit its tool list and inherit the session's, only if it denies `Agent`
-(xref:development/agent-template.adoc[`agent-template.md`]). Ids from the
+(xref:development/agent-template.adoc[`agent-template.adoc`]). Ids from the
 https://owasp.org/www-project-agentic-skills-top-10/[OWASP Agentic Skills Top 10] (v1.0).
 . *Failure-first.* A skill or agent exists because an agent did something badly without it. That
 case is written down before the first line of the skill, and it becomes the acceptance test. The
@@ -100,7 +100,7 @@ link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/guardrails[`gu
 . *One session, one goal.* Each session is one iteration and states six fields before it starts:
 its goal, its inputs, its done condition, its stop condition, its output and its next trigger.
 State lives in files, so the next session starts from them. Why and which rules:
-xref:development/token-economy.adoc[`token-economy.md`].
+xref:development/token-economy.adoc[`token-economy.adoc`].
 
 == 3. Lifecycle — skills
 
@@ -153,7 +153,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 1
 | *Decide it is a skill* — not an agent (acts), doc (narrates) or binding (mandates); not already owned; not already external
 | A one-line job statement
-| xref:development/governance.adoc[`docs/development/governance.md`], xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`], link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
+| xref:development/governance.adoc[`governance.adoc`], xref:architecture:catalogue-map.adoc[`catalogue-map.adoc`], link:https://github.com/meaningfy-ws/skillery/blob/develop/tests/ownership.yaml[`tests/ownership.yaml`]
 
 | 2
 | *Write the failure case* — the prompt, what came out, what should have
@@ -163,12 +163,12 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 | 3
 | *Shape the boundary* — name, the `+## Boundary & Related Skills+` body section, owned facts, description-as-trigger
 | Frontmatter and boundary-section draft; `ownership.yaml` entries
-| xref:development/agent-skills-spec.adoc[`docs/development/agent-skills-spec.md`]
+| xref:development/agent-skills-spec.adoc[`agent-skills-spec.adoc`]
 
 | 4
 | *Write it lean* — template, Quick Start with one worked example, "when not to use", details in `references/`
 | `+skills/<name>/+`
-| xref:development/skill-template.adoc[`docs/development/skill-template.md`], xref:development/creating-skills.adoc[`docs/development/creating-skills.md`]
+| xref:development/skill-template.adoc[`skill-template.adoc`], xref:development/creating-skills.adoc[`creating-skills.adoc`]
 
 | 5
 | *Prove it* — one positive probe, one near-miss probe for the closest neighbour; baseline or before/after per principle 5; evals with `skill-creator` (used as is) or the hand-started workflow `.github/workflows/plugin-eval.yml`
@@ -194,7 +194,7 @@ policy fix a rule, its id and its enforcement home; a template fix the copied fi
 == 4. Lifecycle — agents
 
 Agents follow the same eight steps with four additions. The normative shape is
-xref:development/agent-template.adoc[docs/development/agent-template.md].
+xref:development/agent-template.adoc[agent-template.adoc].
 
 * *Type before body.* Declare whether the agent is _delegated_ (spawned for one job, returns a
 result), _lead_ (plans, delegates, synthesises) or _scheduled_ (runs unattended on a trigger,
@@ -256,7 +256,7 @@ released may depend on it (`+wip_isolation+`), and the `releases` branch leaves 
 moves only at a release and carries the release tags: the Claude marketplace
 (`+meaningfy-ws/skillery#releases+`) and
 `+npx skills add meaningfy-ws/skillery#releases+`. How a release is cut and published:
-xref:development/releasing.adoc[`releasing.md`].
+xref:development/releasing.adoc[`releasing.adoc`].
 * *Declared dependencies.* External skills, MCP servers and tools a bundle needs are listed where
 the user installs (`docs/modules/ROOT/pages/environment/setup.adoc`), with the exact command and the version that was
 tested.

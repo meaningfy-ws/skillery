@@ -66,22 +66,14 @@ test('PD-8: the allowance adds the UX reviewers; other roles do not count', () =
 
 const SMALL_STAGE = { max_added_lines: 150, reviewers: 0, lenses: [], exclude: ['tests/', 'docs/'] }
 const WS: Workflow = { ...W, reviews: { 'VERY LARGE': { ...review(5, true, 1), small_stage: SMALL_STAGE }, LARGE: review(5, true, 1) } }
-const navAt = (appetite: string, smallAdded: number | null, planTruncated = false) => ({
-  ...EMPTY, workflows: [WS], smallAdded, planTruncated,
+const navAt = (appetite: string, smallAdded: number | null) => ({
+  ...EMPTY, workflows: [WS], smallAdded,
   change: { id: 'x', appetite, done: 0, total: 1, groups: [], planHash: '', hasDesign: true, hasTasks: true, archived: false },
 })
 
-test('TC-15 (D-2): smallStageAllowance, VERY LARGE: smallAdded 150 / 151 → 0 / null, and planTruncated is ignored', () => {
+test('TC-15 (D-2): smallStageAllowance, VERY LARGE: smallAdded 150 / 151 → 0 / null', () => {
   assert.equal(smallStageAllowance(navAt('VERY LARGE', 150)), 0)
   assert.equal(smallStageAllowance(navAt('VERY LARGE', 151)), null)
-  assert.equal(smallStageAllowance(navAt('VERY LARGE', 10, true)), 0) // the capped diff no longer decides
-  assert.equal(smallStageAllowance(navAt('VERY LARGE', 151, true)), null)
-})
-
-test('D-2: the allowance reads smallAdded, not the capped planAdded', () => {
-  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', 2500), planAdded: 10 }), null)
-  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', 10), planAdded: 2000 }), 0)
-  assert.equal(smallStageAllowance({ ...navAt('VERY LARGE', null), planAdded: 10 }), null)
 })
 
 test('D-22: no plan read yet (smallAdded null) is not a small stage', () => {

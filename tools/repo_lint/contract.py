@@ -1,22 +1,25 @@
 """The lint contract runner (design D-1): legacy checks, legacy advisory reports, registry rows.
 
-Standard library and PyYAML only. `lint.py` imports this module and hands `run` its legacy checks;
-this module never imports `lint`.
+Standard library, PyYAML and the environment reader only. `lint.py` imports this module and hands
+`run` its legacy checks; this module never imports `lint`.
 """
+
 from __future__ import annotations
 
 import importlib
 import json
-import os
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from datetime import date
 from pathlib import Path
-from typing import Callable
 
 import yaml
 
+from tools.config_resolver import optional
+
 REGISTRY = Path(__file__).with_name("registry.yaml")
-LEVELS = ("blocking", "advisory")
+BLOCKING, ADVISORY = "blocking", "advisory"
+LEVELS = (BLOCKING, ADVISORY)
 
 
 class RegistryError(Exception):
@@ -51,7 +54,7 @@ class Row:
     id: str
     function: Callable[[Path], CheckResult]
     requirement: str | None
-    level: str
+    level: str | None  # a row without one loads; `check_declares_level` reports it
     owner: str | None = None
     due: str | None = None
 
@@ -62,7 +65,7 @@ class Entry:
 
     id: str
     requirement: str | None
-    level: str
+    level: str | None
     legacy: bool
     result: CheckResult
     owner: str | None = None
@@ -75,7 +78,9 @@ class Report:
 
     @property
     def blocking_findings(self) -> list[Finding]:
-        return [f for e in self.entries if e.level == "blocking" or _crashed(e) for f in e.result.findings]
+        return [
+            f for e in self.entries if e.level == BLOCKING or _crashed(e) for f in e.result.findings
+        ]
 
     @property
     def exit_code(self) -> int:
@@ -122,7 +127,7 @@ def _import_function(id_: str, target: object) -> Callable[[Path], CheckResult]:
         raise RegistryError(f"{id_}: function must be `module:name`, got {target!r}")
     module_name, name = target.split(":")
     try:
-        fn = getattr(importlib.import_module(module_name), name)
+        fn: object = getattr(importlib.import_module(module_name), name)
     except (ImportError, AttributeError) as exc:
         raise RegistryError(f"{id_}: cannot import function {target}: {exc}") from exc
     if not callable(fn):
@@ -132,11 +137,21 @@ def _import_function(id_: str, target: object) -> Callable[[Path], CheckResult]:
 
 def _crash(exc: Exception) -> CheckResult:
     return CheckResult(
-        findings=[Finding("", None, f"check crashed: {type(exc).__name__}: {exc}", "fix the check so it does not raise")]
+        findings=[
+            Finding(
+                "",
+                None,
+                f"check crashed: {type(exc).__name__}: {exc}",
+                "fix the check so it does not raise",
+            )
+        ]
     )
 
 
-def _legacy_result(fn: Callable[[Path], list[str]], repo: Path) -> CheckResult:
+LegacyCheck = Callable[[Path], list[str]]
+
+
+def _legacy_result(fn: LegacyCheck, repo: Path) -> CheckResult:
     try:
         return CheckResult(findings=[Finding("", None, m, None) for m in fn(repo)])
     except Exception as exc:  # noqa: BLE001 - a crash is a finding, the run goes on
@@ -146,7 +161,7 @@ def _legacy_result(fn: Callable[[Path], list[str]], repo: Path) -> CheckResult:
 def _line(entry: Entry, f: Finding) -> str:
     """The text line of a finding: legacy `<name>: <message>`, contract `<id> [<requirement>]: <file>:<line>: <message> — fix: <fix>`."""
     if entry.legacy:
-        return f"{entry.id}: {f.message}" if entry.level == "blocking" else f.message
+        return f"{entry.id}: {f.message}" if entry.level == BLOCKING else f.message
     where = f"{f.file}:{f.line}: " if f.line is not None else (f"{f.file}: " if f.file else "")
     rule = f"{entry.id} [{entry.requirement}]" if entry.requirement else entry.id
     return f"{rule}: {where}{f.message}" + (f" — fix: {f.fix}" if f.fix else "")
@@ -154,18 +169,25 @@ def _line(entry: Entry, f: Finding) -> str:
 
 def render_text(report: Report, candidates: list[str] | tuple[str, ...] = ()) -> str:
     """Design D-2. `candidates` are the legacy duplicate-fact lines, printed after a failing list only."""
-    blocking = [(e, f) for e in report.entries if e.level == "blocking" or _crashed(e) for f in e.result.findings]
+    blocking = [
+        (e, f)
+        for e in report.entries
+        if e.level == BLOCKING or _crashed(e)
+        for f in e.result.findings
+    ]
     out: list[str] = []
     if blocking:
         out.append(f"FAIL — {len(blocking)} problem(s):")
         out += [f"  - {_line(e, f)}" for e, f in blocking]
         if candidates:
-            out.append(f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:")
+            out.append(
+                f"\n(assist) {len(candidates)} duplicate-fact candidate(s) for manual G-DUP review:"
+            )
             out += [f"  ? {c}" for c in candidates]
     else:
         out.append("OK — repository self-consistent.")
     for e in report.entries:
-        if e.level == "advisory" and e.result.findings and not _crashed(e):
+        if e.level == ADVISORY and e.result.findings and not _crashed(e):
             out.append(f"\n(assist) {len(e.result.findings)} {e.id} note(s) — non-blocking:")
             out += [f"  ? {_line(e, f)}" for f in e.result.findings]
     for e in report.entries:
@@ -178,19 +200,21 @@ def render_text(report: Report, candidates: list[str] | tuple[str, ...] = ()) ->
 def _status(entry: Entry) -> str:
     if not entry.result.findings:
         return "pass"
-    return "fail" if entry.level == "blocking" or _crashed(entry) else "note"
+    return "fail" if entry.level == BLOCKING or _crashed(entry) else "note"
 
 
 def _run_date() -> str:
-    return os.environ.get("REPO_LINT_DATE") or date.today().isoformat()
+    return optional("REPO_LINT_DATE") or date.today().isoformat()
 
 
-def to_json_object(report: Report) -> dict:
+def to_json_object(report: Report) -> dict[str, object]:
     """Design D-3. `overdue` is set here, from the run date; a check reads no clock."""
     today = _run_date()
     checks = []
     for e in report.entries:
-        findings = sorted(e.result.findings, key=lambda f: (f.file, -1 if f.line is None else f.line, f.message))
+        findings = sorted(
+            e.result.findings, key=lambda f: (f.file, -1 if f.line is None else f.line, f.message)
+        )
         checks.append(
             {
                 "id": e.id,
@@ -201,8 +225,14 @@ def to_json_object(report: Report) -> dict:
                 "due": e.due,
                 "overdue": e.due is not None and e.due < today,
                 "status": _status(e),
-                "findings": [{"file": f.file, "line": f.line, "message": f.message, "fix": f.fix} for f in findings],
-                "exempt": [{"file": x.file, "reason": x.reason} for x in sorted(e.result.exempt, key=lambda x: (x.file, x.reason))],
+                "findings": [
+                    {"file": f.file, "line": f.line, "message": f.message, "fix": f.fix}
+                    for f in findings
+                ],
+                "exempt": [
+                    {"file": x.file, "reason": x.reason}
+                    for x in sorted(e.result.exempt, key=lambda x: (x.file, x.reason))
+                ],
             }
         )
     return {"schema": "repo-lint/1", "ok": report.exit_code == 0, "checks": checks}
@@ -217,16 +247,18 @@ def write_json(report: Report, path: Path) -> None:
 def run(
     repo: Path,
     registry: Path = REGISTRY,
-    legacy: tuple = (),
-    advisory: tuple = (),
+    legacy: tuple[LegacyCheck, ...] = (),
+    advisory: tuple[tuple[str, LegacyCheck], ...] = (),
 ) -> Report:
     """The legacy checks, the legacy advisory `(label, function)` pairs, then registry rows in file order."""
-    rows = load_registry(registry, reserved={fn.__name__ for fn in legacy} | {label for label, _ in advisory})
+    rows = load_registry(
+        registry, reserved={fn.__name__ for fn in legacy} | {label for label, _ in advisory}
+    )
     report = Report()
     for fn in legacy:
-        report.entries.append(Entry(fn.__name__, None, "blocking", True, _legacy_result(fn, repo)))
+        report.entries.append(Entry(fn.__name__, None, BLOCKING, True, _legacy_result(fn, repo)))
     for label, fn in advisory:
-        report.entries.append(Entry(label, None, "advisory", True, _legacy_result(fn, repo)))
+        report.entries.append(Entry(label, None, ADVISORY, True, _legacy_result(fn, repo)))
     for r in rows:
         try:
             result = r.function(repo)

@@ -77,7 +77,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 
 == Verify
 
-After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.md`, Step 6].
+After every command above, verify the install: xref:environment/setup.adoc#step-6-verify[`setup.adoc`, Step 6].
 
 // /GENERATED
 
@@ -85,8 +85,8 @@ After every command above, verify the install: xref:environment/setup.adoc#step-
 
 === Optional: have agents remember your rules
 
-. Your rules are kept in your vault, one note per rule, which you can read and edit in Obsidian. Set `+MEANINGFY_VAULT+` to the vault root in your shell profile and under `+"env"+` in `+~/.claude/settings.json+` (xref:environment/setup.adoc#meaningfy-core[`setup.md`]).
-. Add the bullet starting "Your own rules" of xref:environment/global-prompt.adoc[`global-prompt.md`] to `+~/.claude/CLAUDE.md+`, so that every session loads them.
+. Your rules are kept in your vault, one note per rule, which you can read and edit in Obsidian. Set `+MEANINGFY_VAULT+` to the vault root in your shell profile and under `+"env"+` in `+~/.claude/settings.json+` (xref:environment/setup.adoc#meaningfy-core[`setup.adoc`]).
+. Add the bullet starting "Your own rules" of xref:environment/global-prompt.adoc[`global-prompt.adoc`] to `+~/.claude/CLAUDE.md+`, so that every session loads them.
 . In any repository, work as usual and correct the agent when it does something its way, not yours ("from now on, keep PR descriptions under ten lines"). It drafts the rule for your approval; the xref:bundles/meaningfy-core/rules.adoc#quick-start[rules Quick Start] walks through it.
 
 Without a vault, `rulebook` says so once and the session carries on without your rules.

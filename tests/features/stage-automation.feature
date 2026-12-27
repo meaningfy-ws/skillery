@@ -20,6 +20,7 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
       | Next section               | naming a task the plan does not hold   | fails naming the Next section         |
       | Next section               | starting with Accept after the last stage | passes                             |
       | Prompt section             | not naming the change folder           | fails naming the Prompt section       |
+      | decisions cited            | naming a decision the design has as a heading | passes                         |
       | decisions cited            | naming a decision absent from the design | fails naming that decision          |
       | note                       | absent                                 | fails naming the missing note         |
 
@@ -35,6 +36,20 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
       | adds only a proposal                                  | does not count as a stage |
       | moves a change to the archive                         | does not count as a stage |
       | touches two open changes                              | cannot be read            |
+
+  Scenario Outline: The note of an archived change is checked
+    Given a pull request that archives a change whose note <state>
+    When its hand-over is looked up
+    Then it <verdict>
+
+    Examples:
+      | state                                      | verdict                    |
+      | is valid                                   | passes                     |
+      | has a Prompt that reads "none"             | passes                     |
+      | names a decision absent from the design    | fails naming that decision |
+      | is absent                                  | does not count as a stage  |
+      | was corrected after the merge              | passes                     |
+      | is new in the pull request with its change | passes                     |
 
   Scenario Outline: The coordinator is told the hand-over at its first prompt
     Given the bot receives a first prompt <prompt>
@@ -69,6 +84,7 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
       | is a code change after the hand-over         | is held once with the files named             |
       | holds no hand-over                           | is held once with the missing note named      |
       | is a hand-over that fails its check          | is held once with each problem named          |
+      | is an invalid hand-over since corrected on the base branch | ends                            |
 
   Scenario: A session that never merged a stage ends freely
     Given a session that waits for its workers and ran no merge check

@@ -393,7 +393,7 @@ test('INV-3: a subagent pattern kill is denied whatever the inventory holds', ()
 
 const spawn = (input: Record<string, unknown>, tool = 'Agent', who: { agentId?: string; agentType?: string } = {}): RoleCall =>
   ({ tool, input, commands: [], ...who })
-const MODEL: RoleInput = { shipped: SHIPPED, repo: null }
+const MODEL: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { ...INVENTORY.modes, 'spawn-model': 'warn' } } }, repo: null }
 const DENY_MODE: RoleInput = { shipped: { ok: true, value: { ...INVENTORY, modes: { ...INVENTORY.modes, 'spawn-model': 'deny' } } }, repo: null }
 const MARK = ' [role-rule: spawn-model]'
 

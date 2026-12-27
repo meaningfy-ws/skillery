@@ -26,7 +26,7 @@ governs the safety of Meaningfy's _own_ internal build-loop agents (decision bou
 validation, prompt-injection defence), not the design of an agentic product for a client. Until a
 skill exists for that, this block is delivered as bespoke engineering, borrowing ``guardrails``'
 safety practices and the general software-development skills (see
-xref:practice/ai-sales/services/software-development.adoc[software-development.md]) rather than any purpose-built method for agent
+xref:practice/ai-sales/services/software-development.adoc[software-development.adoc]) rather than any purpose-built method for agent
 products.
 
 == What you get (deliverable)

@@ -1,4 +1,5 @@
 """Standing self-consistency checks — green at every task boundary."""
+
 from pathlib import Path
 
 from tools.repo_lint import lint

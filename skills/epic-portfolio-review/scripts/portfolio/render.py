@@ -1,10 +1,20 @@
 """Markdown and JSON from a Report (D-2). No logic of the checks."""
+
 import json
 from dataclasses import asdict
 
 CUT = 10  # flags shown per (check, change) in Markdown
 HEADER_CUT = 120
-CHANGE_KEYS = ("id", "shaped", "last_touch", "ticks", "last_run", "recommended", "position", "header")
+CHANGE_KEYS = (
+    "id",
+    "shaped",
+    "last_touch",
+    "ticks",
+    "last_run",
+    "recommended",
+    "position",
+    "header",
+)
 FLAG_KEYS = ("check", "change", "evidence", "detail")
 
 
@@ -18,11 +28,15 @@ SHOWN = {"PF-3": 1}  # lines shown per archived sibling, not ten per change (D-4
 
 
 def _group(flag):
-    return (flag.check, flag.change, flag.detail) if flag.check in SHOWN else (flag.check, flag.change)
+    return (
+        (flag.check, flag.change, flag.detail) if flag.check in SHOWN else (flag.check, flag.change)
+    )
 
 
 def _sorted_flags(report):
-    return sorted(report.flags, key=lambda f: (f.check, f.change))  # stable: a service may order its own group
+    return sorted(
+        report.flags, key=lambda f: (f.check, f.change)
+    )  # stable: a service may order its own group
 
 
 def as_json(report):
@@ -53,7 +67,13 @@ def _cut_header(row):
 def markdown(report):
     out = ["# Portfolio facts", "", "## Skipped", ""]
     out += [f"- {s.check}: {s.reason}" for s in sorted(report.skips)] or ["- none"]
-    out += ["", f"Trace lines: {report.trace_lines[0]} of {report.trace_lines[1]} commits", "", "## Changes", ""]
+    out += [
+        "",
+        f"Trace lines: {report.trace_lines[0]} of {report.trace_lines[1]} commits",
+        "",
+        "## Changes",
+        "",
+    ]
     out += _table(CHANGE_KEYS, [_cut_header(_change(c)) for c in report.changes])
     shown, count, more = [], {}, {}
     for flag in _sorted_flags(report):

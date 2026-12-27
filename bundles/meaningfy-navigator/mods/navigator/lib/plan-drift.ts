@@ -57,7 +57,7 @@ export function planDrift(i: PlanInput): Warning[] {
   return [...pl1, ...pl2, ...pl3]
 }
 
-/** The added lines of `git diff -U0`, at most ADDED_CAP; `truncated` is the appetite row's `diff truncated` (and rules out `smallStageAllowance`). */
+/** The added lines of `git diff -U0`, at most ADDED_CAP; `truncated` says the diff had more. */
 export function parseDiffAdded(diff: string): { added: AddedLine[]; truncated: boolean } {
   const added: AddedLine[] = []
   let path: string | null = null
@@ -86,7 +86,7 @@ export function parseDiffAdded(diff: string): { added: AddedLine[]; truncated: b
  *  `tests/`); a binary file's `-` counts 0, a rename is judged by its new path, a path by
  *  its form without git's quotes and dot segments. An entry with no folder name excludes nothing. Absent or empty `exclude`: every line counts.
  *  Fails safe: a non-blank row that is not `added<TAB>deleted<TAB>path` gives `null` (unreadable, never a count of 0). */
-export function smallAddedOf(numstat: string, exclude: readonly string[] = []): number | null {
+export function addedOutside(numstat: string, exclude: readonly string[] = []): number | null {
   let total = 0
   for (const row of numstat.split('\n')) {
     if (!row.trim()) continue

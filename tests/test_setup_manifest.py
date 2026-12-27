@@ -1,4 +1,5 @@
 """conformance-and-drift 2.1: the setup manifest is generated, fresh and well-shaped."""
+
 import json
 from pathlib import Path
 
@@ -14,10 +15,18 @@ def test_manifest_is_fresh() -> None:  # INV-5
 
 def test_manifest_keys_and_exclusions() -> None:
     data = json.loads((ROOT / setup_manifest.MANIFEST).read_text(encoding="utf-8"))
-    assert set(data) == {"version", "quality_version", "template_version", "openspec_version", "files", "scripts"}
+    assert set(data) == {
+        "version",
+        "quality_version",
+        "template_version",
+        "openspec_version",
+        "files",
+        "scripts",
+    }
     assert data["version"] == (ROOT / "VERSION").read_text(encoding="utf-8").strip()
     assert set(data["files"]) == {"doc-only"} | {
-        f"{a}/{t}" for a in ("product", "library") for t in ("script", "standard", "critical")}
+        f"{a}/{t}" for a in ("product", "library") for t in ("script", "standard", "critical")
+    }
     for key, paths in data["files"].items():
         assert paths == sorted(paths)
         assert "Makefile" in paths

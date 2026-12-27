@@ -4,6 +4,7 @@ One owner of the grammar, read by `plan_lint` (lean-shaping-planning D-3, D-14).
 when it is a heading whose text starts with the id, a bold run that starts with the id (an `<a id=..></a>`
 anchor before it is only text), a table first cell, or the id field of a log line.
 """
+
 from __future__ import annotations
 
 import re

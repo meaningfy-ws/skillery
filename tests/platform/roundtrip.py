@@ -15,14 +15,21 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 CLI = HERE.parents[1] / "skills/platform-realisation/scripts/platform_state/cli.py"
-COMPOSE = shlex.split(os.environ.get("PLATFORM_COMPOSE", f"docker compose -f {HERE / 'compose.yaml'}"))
+COMPOSE = shlex.split(
+    os.environ.get("PLATFORM_COMPOSE", f"docker compose -f {HERE / 'compose.yaml'}")
+)
 PORTS = {"appsmith": 80, "nocodb": 8080, "n8n": 5678}  # inside the containers
 VERSIONS = {"appsmith": "v2.8.3", "nocodb": "2026.12.0", "n8n": "3.6.8"}
-DEMO = {"key": "Name", "rows": [{"Name": "L-01", "Category": "laptop"}, {"Name": "P-01", "Category": "projector"}]}
+DEMO = {
+    "key": "Name",
+    "rows": [{"Name": "L-01", "Category": "laptop"}, {"Name": "P-01", "Category": "projector"}],
+}
 
 
 def compose(*args: str) -> str:
-    return subprocess.run([*COMPOSE, *args], check=True, capture_output=True, text=True).stdout.strip()
+    return subprocess.run(
+        [*COMPOSE, *args], check=True, capture_output=True, text=True
+    ).stdout.strip()
 
 
 def published(service: str, platform: str) -> int:
@@ -55,7 +62,16 @@ class Repository:
         self.root, self.environment = root, environment
 
     def git(self, *args: str) -> str:
-        command = ["git", "-C", str(self.root), "-c", "user.name=roundtrip", "-c", "user.email=r@example.org", *args]
+        command = [
+            "git",
+            "-C",
+            str(self.root),
+            "-c",
+            "user.name=roundtrip",
+            "-c",
+            "user.email=r@example.org",
+            *args,
+        ]
         return subprocess.run(command, check=True, capture_output=True, text=True).stdout
 
     def commit(self, message: str) -> None:
@@ -64,9 +80,16 @@ class Repository:
 
     def run(self, *args: str) -> tuple[int, str]:
         done = subprocess.run(
-            [sys.executable, str(CLI), *args], cwd=self.root, env=self.environment, capture_output=True, text=True
+            [sys.executable, str(CLI), *args],
+            cwd=self.root,
+            env=self.environment,
+            capture_output=True,
+            text=True,
         )
-        print(f"$ platform_state {' '.join(args)}  -> {done.returncode}\n{done.stdout}{done.stderr}", end="")
+        print(
+            f"$ platform_state {' '.join(args)}  -> {done.returncode}\n{done.stdout}{done.stderr}",
+            end="",
+        )
         return done.returncode, done.stdout
 
 
@@ -75,9 +98,16 @@ def empty_appsmith(fixtures, instance: str) -> None:
     client = fixtures.Client(instance, "appsmith")
     client.headers.update({"X-Requested-By": "Appsmith", "Origin": client.url})
     client.call("GET", "/api/v1/users/me")  # sets the XSRF cookie the sign-in needs
-    client.call("POST", "/api/v1/login", {"username": fixtures.EMAIL, "password": fixtures.password()}, form=True)
+    client.call(
+        "POST",
+        "/api/v1/login",
+        {"username": fixtures.EMAIL, "password": fixtures.password()},
+        form=True,
+    )
     for workspace in client.call("GET", "/api/v1/workspaces/home")["data"]:
-        for application in client.call("GET", f"/api/v1/applications/home?workspaceId={workspace['id']}")["data"]:
+        for application in client.call(
+            "GET", f"/api/v1/applications/home?workspaceId={workspace['id']}"
+        )["data"]:
             client.call("DELETE", f"/api/v1/applications/{application['id']}")
 
 
@@ -97,8 +127,15 @@ def round_trip(fixtures, scratch: Path) -> list[str]:
     empty_appsmith(fixtures, "b")
     n8n = fixtures.Client("b", "n8n")
     n8n.headers["X-N8N-API-KEY"] = state["b"]["n8n_key"]
-    n8n.call("POST", "/api/v1/credentials", {"name": "nocodb", "type": "nocoDbApiToken",
-             "data": {"apiToken": state["b"]["nocodb_token"], "host": "http://nocodb-b:8080"}})
+    n8n.call(
+        "POST",
+        "/api/v1/credentials",
+        {
+            "name": "nocodb",
+            "type": "nocoDbApiToken",
+            "data": {"apiToken": state["b"]["nocodb_token"], "host": "http://nocodb-b:8080"},
+        },
+    )
 
     root = scratch / "repo"
     (root / "platform").mkdir(parents=True)
@@ -119,7 +156,9 @@ def round_trip(fixtures, scratch: Path) -> list[str]:
     loaded = repo.run("load", "--target", "b", "--activate", "record-loan")[0]
     changed = [line[3:] for line in repo.git("status", "--porcelain", "-uall").splitlines()]
     if loaded and not changed:
-        return ["load into B was refused or failed"]  # nothing was captured, so there is nothing to compare
+        return [
+            "load into B was refused or failed"
+        ]  # nothing was captured, so there is nothing to compare
     changed = [path for path in changed if path != "platform/seen.toml"]
     failures = []
     for platform in PORTS:
@@ -150,7 +189,9 @@ def main() -> int:
         import fixtures
 
         fixtures.PORTS = {
-            instance: {platform: published(f"{platform}-{instance}", platform) for platform in PORTS}
+            instance: {
+                platform: published(f"{platform}-{instance}", platform) for platform in PORTS
+            }
             for instance in ("a", "b")
         }
         failures = round_trip(fixtures, Path(scratch))

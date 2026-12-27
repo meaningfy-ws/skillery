@@ -1,4 +1,4 @@
-.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project platform-roundtrip
+.PHONY: build-docs install validate validate-quiet lint test mods validate-spine prototype-static prototype-e2e fix-spec-links bundles skill-inventory roadmap branches worktree-setup artefact-overview check-records page-read records-rdf check-specs specs-project platform-roundtrip check-own-code format
 
 install:
 	python3 -m venv .venv && . .venv/bin/activate && pip install -q -r requirements-dev.txt -r requirements-quality.txt
@@ -7,7 +7,7 @@ install:
 
 # validate = the guardrail (CLI report) + the test suite (incl. negative tests) + the strict docs build
 # + the architecture records + the projected use-case specs
-validate: lint test mods build-docs check-records check-specs
+validate: lint check-own-code test mods build-docs check-records check-specs
 
 # The architecture records in architecture/, checked by the scaffold's own scripts where they are
 # (no copy, no QUALITY_VERSION). check-records also checks that the architecture page was read;
@@ -62,6 +62,20 @@ validate-quiet:
 lint:
 	@mkdir -p .gates
 	. .venv/bin/activate && python -m tools.repo_lint --json .gates/lint.json
+
+# check-own-code = our own Python held to the scaffold's Ruff settings (ruff.toml), with the shipped
+# commands of `lint` and `check-integrity`; mypy type-checks tools/ (mypy.ini); the guard compares the
+# settings files with origin/develop.
+OWN_CODE = tools skills tests
+
+check-own-code:
+	. .venv/bin/activate && ruff check $(OWN_CODE)
+	. .venv/bin/activate && { ruff format --check $(OWN_CODE) || { echo "unformatted files: run make format"; exit 1; }; }
+	. .venv/bin/activate && mypy
+	. .venv/bin/activate && python $(ARCH_SCRIPTS)/check_test_integrity.py --settings origin/develop
+
+format:
+	. .venv/bin/activate && ruff format $(OWN_CODE)
 
 # fix-spec-links = auto-correct relative-link depth in openspec/specs after an
 # `openspec archive` (the archive copies a delta's links verbatim). Run it right

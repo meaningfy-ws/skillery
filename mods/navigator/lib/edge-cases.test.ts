@@ -334,7 +334,7 @@ const pkeys = (over: Partial<PlanInput>) => planDrift(plan(over)).map(w => w.key
 const hyg = (events: string[], contextPercent: number, openUnticked = true) =>
   offer({ ok: true, thresholds: T }, { events: events as never, contextPercent, idleMinutes: 0, cleanTree: true, openUnticked })
 const planWarn = (key: string) => ({ key, message: key, remedy: 'openspec-update-change navigator', owner: 'epic-planning' })
-const planRead = (...ks: string[]): Signal => ({ kind: 'PlanRead', id: id(), warnings: ks.map(planWarn), truncated: false, added: 0, smallAdded: 0 })
+const planRead = (...ks: string[]): Signal => ({ kind: 'PlanRead', id: id(), warnings: ks.map(planWarn), smallAdded: 0 })
 const setMode = (mode: 'loose' | 'strict'): Signal => ({ kind: 'SetMode', id: id(), mode })
 const turnEnd = (contextPercent: number): Signal => ({ kind: 'TurnEnded', id: id(), turnId: id(), contextPercent, cleanTree: true, at: 9 })
 // A spawn is counted when it is asked, before it runs (DD-41): what register.tsx sends first.
@@ -533,14 +533,14 @@ test('s3 PD-7: model ranks by substring; a declared or unranked model is never j
   assert.deepEqual(modelAboveCaller(s, 'opus', 'claude-sonnet-4-5'), { asked: 'opus', allowed: 'claude-sonnet-4-5' })
   assert.equal(modelAboveCaller(s, 'haiku', 'claude-sonnet-4-5'), null)
   // DD-32 fails closed: a model it cannot rank, or no thresholds to rank by, is refused; no model asked inherits the caller's
-  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
-  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: true })
+  assert.deepEqual(modelAboveCaller(s, 'mystery-2', 'claude-sonnet-4-5'), { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: 'asked' })
+  assert.deepEqual(modelAboveCaller(s, 'opus', 'mystery-1'), { asked: 'opus', allowed: 'mystery-1', unranked: 'caller' })
   const bare = run(workflows(), read(change(3, 9)))
-  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: true })
+  assert.deepEqual(modelAboveCaller(bare, 'haiku', 'claude-sonnet-4-5'), { asked: 'haiku', allowed: 'claude-sonnet-4-5', unranked: 'caller' })
   assert.equal(modelAboveCaller(bare, undefined, 'claude-sonnet-4-5'), null)
   assert.equal(modelAboveCaller(bare, 'claude-sonnet-4-5', 'claude-sonnet-4-5'), null)
-  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: true })
-  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn without a model/.test(d.deny), JSON.stringify(d))
+  const d = decideSpawn(null, { asked: 'mystery-2', allowed: 'claude-sonnet-4-5', unranked: 'asked' })
+  assert.ok('deny' in d && /cannot rank mystery-2 against the caller's claude-sonnet-4-5\. Spawn a catalogue agent by name, without a model/.test(d.deny), JSON.stringify(d))
 })
 
 test('s3 unused skill: a load with another load after it and no tool call; plugin prefix dropped', () => {

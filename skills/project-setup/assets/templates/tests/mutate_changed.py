@@ -24,6 +24,8 @@ from typing import Any
 from tests.changed import PACKAGE, git, unit_folder
 
 COUNTS = ("killed", "survived", "timed_out", "errored")
+SURVIVED = "survived"
+ARGV_LENGTH = 3  # the module, the base and the head
 Survivor = tuple[str, int, str]
 
 
@@ -85,7 +87,7 @@ def _mutate(layer: str, merge_base: str, report: Path) -> tuple[dict[str, int], 
         raise NotRunError(f"{layer}: {errors[0] if errors else f'fermut exit {run.returncode}'}")
     try:
         found = json.loads(report.read_text())
-        survivors = [_survivor(o["mutant"]) for o in found["outcomes"] if o["status"] == "survived"]
+        survivors = [_survivor(o["mutant"]) for o in found["outcomes"] if o["status"] == SURVIVED]
         return {name: int(found["summary"][name]) for name in COUNTS}, survivors
     except (OSError, ValueError, KeyError, TypeError) as exc:
         raise NotRunError(f"{layer}: no readable fermut report") from exc
@@ -117,7 +119,7 @@ def _run(base: str, head: str) -> None:
 
 
 def main(argv: list[str]) -> int:
-    if len(argv) != 3:
+    if len(argv) != ARGV_LENGTH:
         print("usage: python -m tests.mutate_changed <base> <head>", file=sys.stderr)
         return 2
     try:

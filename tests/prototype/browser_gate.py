@@ -85,8 +85,9 @@ def test_removed_element_fails(prototype: Prototype) -> None:
 
 
 def test_live_build_reads_live(prototype: Prototype) -> None:
-    command = ("npm run model && npx vite build --mode live && "
-               "npx vite preview --port 4174 --strictPort")
+    command = (
+        "npm run model && npx vite build --mode live && npx vite preview --port 4174 --strictPort"
+    )
 
     run_spec(prototype, "live", LIVE_SPEC, 4174, command)
 
@@ -150,8 +151,9 @@ LISTED = "the request list shows the requests of the data"
 NO_TYPED_ROWS = "the request list types no rows"
 
 # The fixture's titles, one holding markup, as rows typed into the page in place of the data's.
-TYPED_ROWS = ("[{ title: 'Replace the meeting room screen' },"
-              " { title: 'Renew the <b>domain</b> name' }]")
+TYPED_ROWS = (
+    "[{ title: 'Replace the meeting room screen' }, { title: 'Renew the <b>domain</b> name' }]"
+)
 
 
 @pytest.fixture
@@ -163,8 +165,9 @@ def static_list(static_template: Prototype) -> Prototype:
         '{"schema": "model/schema.yaml",'
         ' "instances": [{"class": "Request", "file": "model/instances/requests.yaml"}]}\n',
     )
-    static_template.replace("model/instances/requests.yaml",
-                            "Renew the domain name", "Renew the <b>domain</b> name")
+    static_template.replace(
+        "model/instances/requests.yaml", "Renew the domain name", "Renew the <b>domain</b> name"
+    )
     static_template.append("app.js", LIST_SCREEN)
     static_template.append("tests/app.spec.ts", LIST_TESTS)
     return static_template
@@ -195,9 +198,12 @@ def test_static_list_screen_passes(static_list: Prototype) -> None:
 
 
 def test_static_row_typed_beside_the_data_fails(static_list: Prototype) -> None:
-    static_list.replace("app.js", "main.replaceChildren(element('h1', 'Requests'), list)",
-                        "list.append(element('li', 'Typed row'))\n"
-                        "  main.replaceChildren(element('h1', 'Requests'), list)")
+    static_list.replace(
+        "app.js",
+        "main.replaceChildren(element('h1', 'Requests'), list)",
+        "list.append(element('li', 'Typed row'))\n"
+        "  main.replaceChildren(element('h1', 'Requests'), list)",
+    )
 
     assert failed_tests(static_list) == {LISTED, NO_TYPED_ROWS}
 
@@ -218,8 +224,10 @@ def test_static_removed_home_heading_fails(static_list: Prototype) -> None:
 def test_static_template_reaches_no_other_host() -> None:
     skipped = UNTRACKED(str(STATIC), [path.name for path in STATIC.rglob("*")])
     files = [
-        path for path in STATIC.rglob("*")
-        if path.is_file() and path.name != "package-lock.json"
+        path
+        for path in STATIC.rglob("*")
+        if path.is_file()
+        and path.name != "package-lock.json"
         and not skipped.intersection(path.relative_to(STATIC).parts)
     ]
     assert files

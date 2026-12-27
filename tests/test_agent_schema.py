@@ -1,4 +1,5 @@
 """The agent schema (agent-contract D-1, INV-2): valid JSON Schema, enums equal the Python constants."""
+
 from pathlib import Path
 
 import pytest
@@ -20,8 +21,10 @@ def test_schema_is_valid_draft_2020_12():
     Draft202012Validator.check_schema(yaml.safe_load(SCHEMA_PATH.read_text(encoding="utf-8")))
 
 
-@pytest.mark.parametrize("prop, constant", [("type", gen.AGENT_TYPES), ("model", gen.MODEL_ALIASES),
-                                            ("effort", lint._EFFORTS)])
+@pytest.mark.parametrize(
+    "prop, constant",
+    [("type", gen.AGENT_TYPES), ("model", gen.MODEL_ALIASES), ("effort", lint._EFFORTS)],
+)
 def test_schema_enum_equals_the_python_constant(prop, constant):
     assert _enum(prop) == set(constant)
 

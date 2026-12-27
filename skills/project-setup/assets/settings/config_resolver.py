@@ -16,7 +16,9 @@ class ConfigResolverABC(ABC):
         return self.concrete_config_resolve(config_name, default_value)
 
     @abstractmethod
-    def concrete_config_resolve(self, name: str, default_value: str | None = None) -> str | None: ...
+    def concrete_config_resolve(
+        self, name: str, default_value: str | None = None
+    ) -> str | None: ...
 
 
 class EnvConfigResolver(ConfigResolverABC):

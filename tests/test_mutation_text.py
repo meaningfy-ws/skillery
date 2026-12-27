@@ -20,7 +20,10 @@ def test_adq_mutation_row_keeps_its_reason_and_names_the_tester():
     cells = [cell.strip() for cell in row.strip("|").split("|")]
     assert cells[0] == "ADQ"
     assert cells[1].startswith("Not covered: weekly mutation runs dropped")
-    assert "the tester runs mutation on changed code in the Critical tier (`epic-delivery`)" in cells[1]
+    assert (
+        "the tester runs mutation on changed code in the Critical tier (`epic-delivery`)"
+        in cells[1]
+    )
     assert cells[2:] == ["none yet", "none yet", "none yet", "the developer", "accepted"]
 
 
@@ -44,7 +47,11 @@ def test_measuring_says_how_to_read_a_changed_code_run():
 
 
 def test_ledger_has_the_mutation_row_after_the_tester():
-    lines = (SKILLS / "epic-delivery" / "references" / "stage-loop.md").read_text(encoding="utf-8").splitlines()
+    lines = (
+        (SKILLS / "epic-delivery" / "references" / "stage-loop.md")
+        .read_text(encoding="utf-8")
+        .splitlines()
+    )
     tester = next(i for i, line in enumerate(lines) if line.startswith("| Adversarial tester "))
     row = lines[tester + 1]
     assert row.startswith("| Mutation on changed code")
@@ -61,7 +68,11 @@ def test_ledger_has_the_mutation_row_after_the_tester():
 def test_tester_brief_holds_the_mutation_step():
     section = _section(BRIEFS, "Adversarial tester")
     brief = [line for line in section.splitlines() if line.startswith(">")]
-    added = [line for line in brief if "mutat" in line.lower() or "beartype" in line or "survivor" in line]
+    added = [
+        line
+        for line in brief
+        if "mutat" in line.lower() or "beartype" in line or "survivor" in line
+    ]
     assert len(added) <= 4
     assert all(len(line) <= 200 for line in added), [len(line) for line in added]
     text = " ".join(line.removeprefix("> ") for line in added)
@@ -89,4 +100,7 @@ def test_tester_brief_holds_the_mutation_step():
         "`test-suite-care` `references/measuring.md`",
     ):
         assert rule in text, rule
-    assert "lead reads the rows file and returns a report with a missing row, ending or reason" in section
+    assert (
+        "lead reads the rows file and returns a report with a missing row, ending or reason"
+        in section
+    )

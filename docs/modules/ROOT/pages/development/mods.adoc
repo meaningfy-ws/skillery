@@ -1,6 +1,6 @@
 = Mods — the developer guide
 
-A *mod* is the fifth artifact type (see xref:development/governance.adoc[`governance.md`]): a Claude Code hooks
+A *mod* is the fifth artifact type (see xref:development/governance.adoc[`governance.adoc`]): a Claude Code hooks
 module that watches session events, runs commands a person could type, or denies a command. It carries no method. Every rule, threshold and
 phase list it uses is a data file in the skill that owns it, read at run time.
 
@@ -11,9 +11,9 @@ it runs.
 
 skillery has seven mods. `navigator` is the modules mod, and it also carries command hooks; people
 install it through the `meaningfy-navigator` bundle, and the user guide is
-xref:bundles/meaningfy-navigator/navigator.adoc[`docs/bundles/meaningfy-navigator/navigator.md`]. The other six are plain:
+xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.adoc`]. The other six are plain:
 <<no-poll-loops,`no-poll-loops`>>, <<no-shell-edits,`no-shell-edits`>>,
-<<quiet-tools,`quiet-tools`>>, `rules-first` and `trace-tag` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.md`]
+<<quiet-tools,`quiet-tools`>>, `rules-first` and `trace-tag` (all in `meaningfy-core`; xref:development/hooks.adoc[`hooks.adoc`]
 describes `rules-first`, and xref:environment/langfuse-setup.adoc#add-your-own-tags[_Add your own tags_] `trace-tag`), and <<lawyer-refusals,`lawyer-refusals`>> (`meaningfy-legal`). This page is for whoever changes
 them; the sections up to _Events and signals_ describe navigator. The design it follows is the PLAN
 of the `workflow-engine` change (`openspec/changes/archive/2026-12-13-workflow-engine/design.md`), which builds on the
@@ -187,7 +187,7 @@ The rules and their scenarios are the spec `workflow-definitions` (and, for inst
 A phase may carry a `criteria` key: `+{"succeeds": "...", "fails": "..."}+`, two non-empty strings that
 name the evidence of success and of failure. The validator accepts it, checks its shape when it is
 present and never requires it, so a repository's own file need not have it. The default files all have it
-(xref:development/workflows.adoc#workflow-files[`workflows.md`] names the lint that holds that). For example, the
+(xref:development/workflows.adoc#workflow-files[`workflows.adoc`] names the lint that holds that). For example, the
 `decide` phase of epic shaping:
 
 [,json]
@@ -199,7 +199,7 @@ present and never requires it, so a repository's own file need not have it. The 
 ----
 
 Repository overrides live in `+<repo>/docs/navigator/*.workflow.json+` and are resolved over the
-defaults at session start (see xref:development/workflows.adoc#workflow-files[`workflows.md`]). A malformed one is
+defaults at session start (see xref:development/workflows.adoc#workflow-files[`workflows.adoc`]). A malformed one is
 shown as a warning naming the file, and the default stays in force. Only a repository file may say
 `+"mode"+` or `+"extends"+`.
 
@@ -246,7 +246,7 @@ does not allow: in a spine repository `hook.mjs` denies a guarded action and nam
 
 === Adding a role rule
 
-The role rules (user view: xref:bundles/meaningfy-navigator/navigator.adoc#the-role-rules[`navigator.md`]) live in
+The role rules (user view: xref:bundles/meaningfy-navigator/navigator.adoc#the-role-rules[`navigator.adoc`]) live in
 `lib/role-rules.ts`: pure functions over a call and the two inventory files, exported as
 `+ROLE_RULES+` in the order of design D-5. Only `hook.ts` imports the file, and `boundary.test.ts`
 fails if an engine core file (`guard.ts` among them) does. The inventory is the owning skill's (`guardrails`); the rules apply it.
@@ -342,7 +342,7 @@ message, which also names the route for the CLI's own settings (`~/.claude.json`
 A plain mod that denies, for one agent. `mods/lawyer-refusals/hooks.json` runs
 `lawyer-refusals.mjs` before every `Bash` call and every `+mcp__odoo__*+` call, and `meaningfy-legal`
 carries it. A plugin agent cannot carry its own `hooks:` (the `hooks` row of the
-frontmatter table in xref:development/agent-template.adoc[`agent-template.md`]), so the mod scopes itself: `check(input)` takes the whole
+frontmatter table in xref:development/agent-template.adoc[`agent-template.adoc`]), so the mod scopes itself: `check(input)` takes the whole
 hook input and acts only when `+agent_type+` is `lawyer` or `+<plugin>:lawyer+`; any other agent, and a
 session with no agent type, passes. For the lawyer it denies a `make` target or a script named
 `send`, `sign` or `register` (`make send-contract`, `./scripts/sign.sh`, `python register.py`), an

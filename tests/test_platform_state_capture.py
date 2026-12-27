@@ -4,8 +4,15 @@ import json
 from pathlib import Path
 
 import pytest
-from platform_fake import FakeGate, FakeTool, commit, connections_table, files_of, git, make_repository
-
+from platform_fake import (
+    FakeTool,
+    commit,
+    connections_table,
+    fake_gate,
+    files_of,
+    git,
+    make_repository,
+)
 from platform_state import models, services
 from platform_state.adapters.repository import Repository
 
@@ -20,7 +27,10 @@ class World:
         self.repo = Repository(self.root)
         self.tools = {name: FakeTool(name) for name in ("nocodb", "n8n", "appsmith")}
         self.target = self.make_target("main")
-        self.n8n.on("main").objects["workflows/record-loan.json"] = {"name": "record-loan", "nodes": 1}
+        self.n8n.on("main").objects["workflows/record-loan.json"] = {
+            "name": "record-loan",
+            "nodes": 1,
+        }
         self.n8n.on("main").active = {"record-loan"}
         self.n8n.on("main").connections = {"nocodb": "nocoDbApiToken"}
         self.tools["nocodb"].on("main").objects["schema.json"] = {"tables": ["loans"]}
@@ -34,7 +44,7 @@ class World:
         return models.Target(name, kind, {tool: platform for tool in self.tools})
 
     def capture(self, target=None, **options):
-        options.setdefault("gate", FakeGate())
+        options.setdefault("gate", fake_gate())
         return services.capture(self.repo, self.tools, target or self.target, **options)
 
     def drift(self, target=None):
@@ -75,7 +85,9 @@ def test_the_connections_of_all_platforms_are_merged_into_one_table(world):
     world.capture()
 
     assert files_of(world.root)["connections.md"] == connections_table(
-        ("appsmith", "nocodb", "restapi"), ("appsmith", "smtp", "smtp"), ("n8n", "nocodb", "nocoDbApiToken")
+        ("appsmith", "nocodb", "restapi"),
+        ("appsmith", "smtp", "smtp"),
+        ("n8n", "nocodb", "nocoDbApiToken"),
     )
 
 
@@ -91,7 +103,9 @@ def test_a_bar_in_a_name_stays_escaped_and_in_its_cell(world):
 def test_a_table_with_no_rows_is_kept_so_the_last_connection_needs_no_removal(world):
     world.captured()
     export = world.n8n.export
-    world.n8n.export = lambda target: models.Snapshot({**export(target).files, "connections.md": connections_table()})
+    world.n8n.export = lambda target: models.Snapshot(
+        {**export(target).files, "connections.md": connections_table()}
+    )
     world.n8n.on("main").connections = {}
     world.tools["appsmith"].on("main").connections = {}
 
@@ -102,7 +116,9 @@ def test_a_table_with_no_rows_is_kept_so_the_last_connection_needs_no_removal(wo
 
 def test_a_connections_row_that_is_not_three_cells_is_a_setup_error(world):
     export = world.n8n.export
-    world.n8n.export = lambda target: models.Snapshot({**export(target).files, "connections.md": b"| n8n | x |\n"})
+    world.n8n.export = lambda target: models.Snapshot(
+        {**export(target).files, "connections.md": b"| n8n | x |\n"}
+    )
 
     with pytest.raises(models.PlatformError, match="connections.md"):
         world.capture()
@@ -120,7 +136,9 @@ def test_a_capture_of_an_unchanged_target_changes_no_object_file(world):
     world.capture()
 
     after = files_of(world.root)
-    assert {k: v for k, v in after.items() if k != "seen.toml"} == {k: v for k, v in before.items() if k != "seen.toml"}
+    assert {k: v for k, v in after.items() if k != "seen.toml"} == {
+        k: v for k, v in before.items() if k != "seen.toml"
+    }
 
 
 def test_capture_leaves_the_other_files_of_the_folder_alone(world):
@@ -148,7 +166,9 @@ def test_hand_change_is_drift(world):
 
 def test_a_target_that_only_lags_behind_head_is_to_be_loaded_not_captured(world):
     world.captured()
-    (world.root / "platform" / WORKFLOW).write_bytes(models.normalise({"name": "record-loan", "nodes": 3}))
+    (world.root / "platform" / WORKFLOW).write_bytes(
+        models.normalise({"name": "record-loan", "nodes": 3})
+    )
     commit(world.root)
 
     drift = world.drift()
@@ -260,7 +280,7 @@ def test_another_version_than_declared_warns_and_continues(world):
 
 def test_a_folder_that_is_not_a_git_repository_is_a_setup_error(tmp_path, world):
     with pytest.raises(models.PlatformError, match="git"):
-        services.capture(Repository(tmp_path), world.tools, world.target, FakeGate())
+        services.capture(Repository(tmp_path), world.tools, world.target, fake_gate())
 
 
 def test_an_interrupt_while_the_folders_are_swapped_keeps_platform(tmp_path, monkeypatch):

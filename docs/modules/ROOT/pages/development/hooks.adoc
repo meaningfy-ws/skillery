@@ -101,7 +101,7 @@ pastes its rules into the brief (`epic-delivery`, `team-and-briefs.md` item 5). 
 rules included, is counted by `+agent_audit.py agents+` in `session-retrospective`.
 * *The navigator's role rules* apply the same inventory to every tool call:
 `navigator-role-denied-commands` denies a subagent's denied command (the pattern kill always),
-`navigator-role-spawn-model` warns on a spawn with no model or a fork with no reason, and
+`navigator-role-spawn-model` denies a spawn with no model or a fork with no reason, and
 `navigator-role-sandbox-bypass` warns on a bypass outside the role's command families. What they
 do and what does not work: xref:bundles/meaningfy-navigator/navigator.adoc#the-role-rules[Navigator].
 

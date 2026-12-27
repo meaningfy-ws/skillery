@@ -12,19 +12,29 @@ import re
 import socket
 import sys
 import time
+from collections.abc import Callable
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Callable
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from branch_state import GitError, RepoState, Worktree, fetch_prune, read  # noqa: E402
-from worktree_claim import Claim, ClaimError, agent_at_work, is_live, pid_alive, read_claim  # noqa: E402
+from branch_state import GitError, RepoState, Worktree, fetch_prune, read
+from worktree_claim import Claim, ClaimError, agent_at_work, is_live, pid_alive, read_claim
 
+_WINDOWS = "nt"
 BASES = ("develop", "main", "master", "releases")
 PREFIXES = ("feature/", "release/", "hotfix/")
 # The order of the table; STALE-CLAIM follows DIRTY.
-CODE_ORDER = ("DUPLICATE", "PREFIX", "ARCHIVED", "TASK-MERGED", "ORPHAN", "UNPUSHED", "DIRTY", "STALE-CLAIM")
+CODE_ORDER = (
+    "DUPLICATE",
+    "PREFIX",
+    "ARCHIVED",
+    "TASK-MERGED",
+    "ORPHAN",
+    "UNPUSHED",
+    "DIRTY",
+    "STALE-CLAIM",
+)
 CLEAN = "branches: clean"
 STALE = "branches: remote not read, results may be stale"
 
@@ -46,7 +56,7 @@ def epic_of(branch: str, ids: set[str]) -> str | None:
     """
     if not branch.startswith("feature/"):
         return None
-    rest = branch[len("feature/"):]
+    rest = branch[len("feature/") :]
     for id_ in sorted(ids):
         if rest == id_ or re.fullmatch(re.escape(id_) + r"-t\d+-\d+", rest):
             return id_
@@ -72,7 +82,9 @@ def _duplicates(state: RepoState) -> list[Finding]:
             if b != epic and (b == id_ or b.endswith("/" + id_)):
                 found.append(Finding("DUPLICATE", id_, b))
         mine = [w for w in state.worktrees if w.branch == epic or (not w.is_main and w.name == id_)]
-        canonical = next((w for w in mine if w.branch == epic and w.name == id_), None) or (mine[0] if mine else None)
+        canonical = next((w for w in mine if w.branch == epic and w.name == id_), None) or (
+            mine[0] if mine else None
+        )
         for w in sorted(mine, key=lambda w: w.path):
             if w is not canonical:
                 found.append(Finding("DUPLICATE", id_, f"worktree {w.path}"))
@@ -122,7 +134,9 @@ def _task_merged(state: RepoState) -> list[Finding]:
 
 def _unpushed(state: RepoState) -> list[Finding]:
     branches = sorted({w.branch for w in state.worktrees if w.branch})
-    return [Finding("UNPUSHED", b, str(state.unique[b])) for b in branches if state.holds_unique_work(b)]
+    return [
+        Finding("UNPUSHED", b, str(state.unique[b])) for b in branches if state.holds_unique_work(b)
+    ]
 
 
 def _dirty(state: RepoState) -> list[Finding]:
@@ -146,19 +160,31 @@ def read_claims(state: RepoState) -> dict[str, Claim]:
     return claims
 
 
-def _stale_claims(state: RepoState, claims: dict[str, Claim], host: str, alive: Callable[[int], bool]) -> list[Finding]:
+def _stale_claims(
+    state: RepoState, claims: dict[str, Claim], host: str, alive: Callable[[int], bool]
+) -> list[Finding]:
     return [
-        Finding("STALE-CLAIM", w.path, f"{claims[w.path].kind} {claims[w.path].holder} is dead, tree is dirty")
+        Finding(
+            "STALE-CLAIM",
+            w.path,
+            f"{claims[w.path].kind} {claims[w.path].holder} is dead, tree is dirty",
+        )
         for w in sorted(state.worktrees, key=lambda w: w.path)
-        if w.path in claims and state.dirty.get(w.path)
-        and not is_live(claims[w.path], host, lambda p: alive(p) or agent_at_work(claims[w.path], w.path))
+        if w.path in claims
+        and state.dirty.get(w.path)
+        and not is_live(
+            claims[w.path], host, lambda p, w=w: alive(p) or agent_at_work(claims[w.path], w.path)
+        )
     ]
 
 
 def claimed_lines(claims: dict[str, Claim], now: float | None = None) -> list[str]:
     """`CLAIMED <worktree> <kind> <age>`: information for `--claims`, never a finding."""
     now = time.time() if now is None else now
-    return [f"CLAIMED {path} {c.kind} {max(0, int(now - c.time))}s" for path, c in sorted(claims.items())]
+    return [
+        f"CLAIMED {path} {c.kind} {max(0, int(now - c.time))}s"
+        for path, c in sorted(claims.items())
+    ]
 
 
 def classify(
@@ -170,7 +196,12 @@ def classify(
     """Findings in table order, then by ref. A branch already named by DUPLICATE, PREFIX, ARCHIVED or
     TASK-MERGED is not reported again as ORPHAN: one explanation per branch. `claims` (worktree path to
     its claim) adds STALE-CLAIM after DIRTY."""
-    dup, pre, arch, task = _duplicates(state), _prefixes(state), _archived(state), _task_merged(state)
+    dup, pre, arch, task = (
+        _duplicates(state),
+        _prefixes(state),
+        _archived(state),
+        _task_merged(state),
+    )
     reported = {f.ref for f in pre + arch + task} | {f.detail for f in dup}
     found = dup + pre + arch + task + _orphans(state, reported) + _unpushed(state) + _dirty(state)
     found += _stale_claims(state, claims or {}, host or socket.gethostname(), alive)
@@ -186,13 +217,21 @@ def summary(findings: list[Finding]) -> str:
 
 
 def main(argv: list[str] | None = None) -> int:
-    parser = argparse.ArgumentParser(description="Report branch and worktree strays; changes nothing.")
+    parser = argparse.ArgumentParser(
+        description="Report branch and worktree strays; changes nothing."
+    )
     parser.add_argument("--repo", default=".", help="a checkout of the repository (default: cwd)")
-    parser.add_argument("--summary", action="store_true", help="print one line: clean, or the findings count")
-    parser.add_argument("--claims", action="store_true", help="also print one CLAIMED line per claimed worktree")
+    parser.add_argument(
+        "--summary", action="store_true", help="print one line: clean, or the findings count"
+    )
+    parser.add_argument(
+        "--claims", action="store_true", help="also print one CLAIMED line per claimed worktree"
+    )
     args = parser.parse_args(argv)
     repo = Path(args.repo)
-    fetched = fetch_prune(repo)  # remote-tracking refs only; a failure only makes results stale (D-3)
+    fetched = fetch_prune(
+        repo
+    )  # remote-tracking refs only; a failure only makes results stale (D-3)
     try:
         state = read(repo)
     except GitError as exc:
@@ -211,7 +250,7 @@ def main(argv: list[str] | None = None) -> int:
 
 
 if __name__ == "__main__":
-    if os.name == "nt":  # a path may hold a character the Windows code page lacks
+    if os.name == _WINDOWS:  # a path may hold a character the Windows code page lacks
         sys.stdout.reconfigure(encoding="utf-8")
         sys.stderr.reconfigure(encoding="utf-8")
     sys.exit(main())

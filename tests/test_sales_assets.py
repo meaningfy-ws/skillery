@@ -1,4 +1,5 @@
 """Deterministic checks of the sales skills' assets (add-sales-bundle TC-03..TC-05)."""
+
 import re
 from pathlib import Path
 
@@ -58,7 +59,10 @@ def test_tables_render_and_stay_narrow(path):  # TC-04
     for start, rows in _tables(path.read_text(encoding="utf-8")):
         width = len(_cells(rows[0]))
         assert width <= MAX_COLUMNS, f"line {start}: {width} columns (max {MAX_COLUMNS})"
-        assert len(rows) > 1 and set(rows[1].replace("|", "").strip()) <= set("-: "), f"line {start}: no separator row"
+        assert len(rows) > 1, f"line {start}: no separator row"
+        assert set(rows[1].replace("|", "").strip()) <= set("-: "), (
+            f"line {start}: no separator row"
+        )
         assert all(len(_cells(r)) == width for r in rows), f"line {start}: rows of unequal width"
 
 
@@ -73,5 +77,6 @@ def test_run_note_opens_with_decisions(path):  # TC-05
     headings = re.findall(r"^## (.+)$", text, flags=re.M)
     assert headings[0] == "Decisions needed", f"first section is {headings[0]!r}"
     section = text.split("## Decisions needed", 1)[1].split("\n## ", 1)[0]
-    assert "decision request" in section and "executive-communication" in section
+    assert "decision request" in section
+    assert "executive-communication" in section
     assert headings[-1].startswith("Log"), "the machine log must be the last section"

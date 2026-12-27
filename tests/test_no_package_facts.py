@@ -56,7 +56,10 @@ def _near(window: str, words: tuple[str, ...]) -> bool:
 def package_fact_errors(text: str) -> list[str]:
     """INV-1: errors, each `line N: <the matched figure>`."""
     errors = []
-    for pattern, words, kind in ((DURATION, STAGE_WORDS, "duration"), (AMOUNT, PACKAGE_WORDS, "amount")):
+    for pattern, words, kind in (
+        (DURATION, STAGE_WORDS, "duration"),
+        (AMOUNT, PACKAGE_WORDS, "amount"),
+    ):
         for m in pattern.finditer(text):
             if _near(_window(text, m.start(), m.end()), words):
                 line = text.count("\n", 0, m.start()) + 1
@@ -67,7 +70,11 @@ def package_fact_errors(text: str) -> list[str]:
 def template_fields(template_text: str) -> list[str]:
     """The first cell of each row of the template's table, header and separator excluded."""
     cells = [re.match(r"\|\s*([^|]+?)\s*\|", line) for line in template_text.splitlines()]
-    return [m.group(1) for m in cells if m and m.group(1) not in ("Field",) and not set(m.group(1)) <= {"-", " "}]
+    return [
+        m.group(1)
+        for m in cells
+        if m and m.group(1) not in ("Field",) and not set(m.group(1)) <= {"-", " "}
+    ]
 
 
 def field_line_errors(path: str, text: str, fields: tuple[str, ...] = ()) -> list[str]:
@@ -75,12 +82,19 @@ def field_line_errors(path: str, text: str, fields: tuple[str, ...] = ()) -> lis
     restates three or more of the template's fields as rows."""
     if path == TEMPLATE:
         return []
-    errors = [f"line {n}: the template's field line outside {TEMPLATE}"
-              for n, line in enumerate(text.splitlines(), 1) if FIELD_LINE in line]
-    rows = {m.group(1) for line in text.splitlines() if (m := re.match(r"\|\s*([^|]+?)\s*\|", line))}
+    errors = [
+        f"line {n}: the template's field line outside {TEMPLATE}"
+        for n, line in enumerate(text.splitlines(), 1)
+        if FIELD_LINE in line
+    ]
+    rows = {
+        m.group(1) for line in text.splitlines() if (m := re.match(r"\|\s*([^|]+?)\s*\|", line))
+    }
     restated = sorted(rows & set(fields))
     if len(restated) >= 3:
-        errors.append(f"the template's field rows restated outside {TEMPLATE}: {', '.join(restated)}")
+        errors.append(
+            f"the template's field rows restated outside {TEMPLATE}: {', '.join(restated)}"
+        )
     return errors
 
 
@@ -137,6 +151,7 @@ def test_restated_field_rows_are_caught_outside_the_template_only():
 
 # --- the real tree -------------------------------------------------------------------------------
 
+
 def _skill_files() -> list[Path]:
     return sorted(p for p in SKILLS.rglob("*") if p.is_file() and p.suffix in TEXT_SUFFIXES)
 
@@ -144,18 +159,27 @@ def _skill_files() -> list[Path]:
 def test_inv2_field_line_only_in_the_template():
     template = (REPO / TEMPLATE).read_text(encoding="utf-8")
     fields = tuple(template_fields(template))
-    assert FIELD_LINE in template and len(fields) == 12, "the guard needs the template's twelve fields"
+    assert FIELD_LINE in template, "the guard needs the template's twelve fields"
+    assert len(fields) == 12, "the guard needs the template's twelve fields"
     assert _skill_files(), "no files scanned"
-    errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
-              for e in field_line_errors(p.relative_to(REPO).as_posix(), p.read_text(encoding="utf-8"), fields)]
+    errors = [
+        f"{p.relative_to(REPO)} {e}"
+        for p in _skill_files()
+        for e in field_line_errors(
+            p.relative_to(REPO).as_posix(), p.read_text(encoding="utf-8"), fields
+        )
+    ]
     assert not errors, "\n".join(errors)
 
 
 # Scope: .md, .yaml and .yml under skills/ (design INV-1 says every file; no other suffix holds a
 # hit today, and a wider set would scan templates and JSON whose numbers are not package facts).
 def test_inv1_no_skill_states_a_package_fact():
-    errors = [f"{p.relative_to(REPO)} {e}" for p in _skill_files()
-              for e in package_fact_errors(p.read_text(encoding="utf-8"))]
+    errors = [
+        f"{p.relative_to(REPO)} {e}"
+        for p in _skill_files()
+        for e in package_fact_errors(p.read_text(encoding="utf-8"))
+    ]
     assert not errors, "\n".join(errors)
 
 
@@ -179,17 +203,29 @@ def test_unsourced_price_is_caught():
 def test_estimation_never_sets_a_price():
     files = sorted((SKILLS / "estimation").rglob("*.md"))
     assert files, "no files scanned"
-    errors = [f"{p.relative_to(REPO)}: {e}" for p in files
-              for e in unsourced_price_errors(p.read_text(encoding="utf-8"))]
+    errors = [
+        f"{p.relative_to(REPO)}: {e}"
+        for p in files
+        for e in unsourced_price_errors(p.read_text(encoding="utf-8"))
+    ]
     assert not errors, "\n".join(errors)
 
 
 def test_no_skill_bases_a_price_on_effort():
-    errors = [f"{p.relative_to(REPO)}: {m.group(0)}" for p in _skill_files()
-              for m in re.finditer(r"effort-based|estimate and price", p.read_text(encoding="utf-8"), re.IGNORECASE)]
+    errors = [
+        f"{p.relative_to(REPO)}: {m.group(0)}"
+        for p in _skill_files()
+        for m in re.finditer(
+            r"effort-based|estimate and price", p.read_text(encoding="utf-8"), re.IGNORECASE
+        )
+    ]
     assert not errors, "\n".join(errors)
 
 
 def test_proposal_writer_sends_pricing_strategy_to_the_coach():
-    description = (REPO / "agents/proposal-writer.md").read_text(encoding="utf-8").split("\ntype:")[0]
-    assert "Not for pricing strategy alone (semantic-consulting-coach)" in " ".join(description.split())
+    description = (
+        (REPO / "agents/proposal-writer.md").read_text(encoding="utf-8").split("\ntype:")[0]
+    )
+    assert "Not for pricing strategy alone (semantic-consulting-coach)" in " ".join(
+        description.split()
+    )

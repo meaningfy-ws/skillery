@@ -16,8 +16,16 @@ CATALOGUE = REPO / "skills/guardrails/assets/requirements.yaml"
 ID_PATTERN = re.compile(r"^(MP-[1-9]|R[12]|SK-\d+|BU-\d+|CO-\d+|SY-\d+|C\d|LI-\d+)$")
 FAMILIES = {"MP", "R", "SK", "BU", "CO", "SY", "C", "LI"}
 LEVELS = {
-    "skillery", "core", "bundle", "skill", "methodology",
-    "practice", "policy", "template", "linter", "activity",
+    "skillery",
+    "core",
+    "bundle",
+    "skill",
+    "methodology",
+    "practice",
+    "policy",
+    "template",
+    "linter",
+    "activity",
 }
 ENFORCEMENT = {"hook", "lint", "reviewer", "scenario", "navigator"}
 SOURCES = {"handbook", "proposed", "assigned", "audit"}
@@ -26,6 +34,26 @@ FIELDS = ("id", "family", "statement", "level", "enforcement", "source")
 TYPE_FIELDS = ("name", "answers", "loaded", "holds")
 TYPE_NAMES = {"Methodology", "Practice", "Policy", "Template"}
 MAX_STATEMENT = 160
+
+
+def _field_errors(entry, rid, errors):
+    for field in FIELDS:
+        if entry.get(field) in (None, "", []):
+            errors.append(f"{rid}: missing {field}")
+    if entry.get("family") not in list(FAMILIES):  # a list, so an unhashable value is reported
+        errors.append(f"{rid}: family outside the set")
+    statement = entry.get("statement") or ""
+    if "\n" in statement.strip() or len(statement) > MAX_STATEMENT:
+        errors.append(f"{rid}: statement must be one line of at most {MAX_STATEMENT}")
+    if entry.get("level") not in list(LEVELS):
+        errors.append(f"{rid}: level outside the set")
+    enforcement = entry.get("enforcement")
+    if not isinstance(enforcement, list) or not set(enforcement) <= ENFORCEMENT:
+        errors.append(f"{rid}: enforcement outside the set")
+    if entry.get("source") not in list(SOURCES):
+        errors.append(f"{rid}: source outside the set")
+    if entry.get("source") in list(NOTE_SOURCES) and not str(entry.get("note") or "").strip():
+        errors.append(f"{rid}: note required for source {entry.get('source')}")
 
 
 def validate(data):
@@ -47,37 +75,22 @@ def validate(data):
         if rid in seen:
             errors.append(f"{rid}: duplicate id")
         seen.add(rid)
-        for field in FIELDS:
-            if entry.get(field) in (None, "", []):
-                errors.append(f"{rid}: missing {field}")
-        if entry.get("family") not in list(FAMILIES):  # a list, so an unhashable value is reported
-            errors.append(f"{rid}: family outside the set")
-        statement = entry.get("statement") or ""
-        if "\n" in statement.strip() or len(statement) > MAX_STATEMENT:
-            errors.append(f"{rid}: statement must be one line of at most {MAX_STATEMENT}")
-        if entry.get("level") not in list(LEVELS):
-            errors.append(f"{rid}: level outside the set")
-        enforcement = entry.get("enforcement")
-        if not isinstance(enforcement, list) or not set(enforcement) <= ENFORCEMENT:
-            errors.append(f"{rid}: enforcement outside the set")
-        if entry.get("source") not in list(SOURCES):
-            errors.append(f"{rid}: source outside the set")
-        if entry.get("source") in list(NOTE_SOURCES) and not str(entry.get("note") or "").strip():
-            errors.append(f"{rid}: note required for source {entry.get('source')}")
+        _field_errors(entry, rid, errors)
     return errors
 
 
 def _types():
-    return [
-        {"name": n, "answers": "a", "loaded": "l", "holds": "h"}
-        for n in sorted(TYPE_NAMES)
-    ]
+    return [{"name": n, "answers": "a", "loaded": "l", "holds": "h"} for n in sorted(TYPE_NAMES)]
 
 
 def _entry(**over):
     entry = {
-        "id": "SK-1", "family": "SK", "statement": "One line.", "level": "skill",
-        "enforcement": ["lint"], "source": "handbook",
+        "id": "SK-1",
+        "family": "SK",
+        "statement": "One line.",
+        "level": "skill",
+        "enforcement": ["lint"],
+        "source": "handbook",
     }
     entry.update(over)
     return entry
@@ -127,7 +140,9 @@ def test_level_enforcement_source_sets():
 def test_an_empty_file_and_a_list_valued_field_are_reported_not_raised():
     assert any("types" in e for e in validate(None))
     for field in ("family", "level", "source"):
-        assert any(f"{field} outside" in e for e in validate(_data(_entry(**{field: ["skill"]})))), field
+        assert any(
+            f"{field} outside" in e for e in validate(_data(_entry(**{field: ["skill"]})))
+        ), field
 
 
 def test_exactly_four_types():
@@ -177,15 +192,20 @@ def test_real_assigned_notes_use_the_d1_form():
 
 def test_real_r1_statement_names_the_escalated_model_spend():
     statement = _real()["R1"]["statement"].lower()
-    assert "model spend" in statement and "escalat" in statement
+    assert "model spend" in statement
+    assert "escalat" in statement
 
 
 def test_real_catalogue_holds_exactly_the_d2_id_set():
     expected = (
-        {f"MP-{n}" for n in range(1, 5)} | {"R1", "R2"}
-        | {f"SK-{n}" for n in range(1, 13)} | {f"BU-{n}" for n in range(1, 6)}
-        | {f"CO-{n}" for n in range(1, 7)} | {f"SY-{n}" for n in range(1, 7)}
-        | {f"C{n}" for n in range(1, 7)} | {f"LI-{n}" for n in range(1, 11)}
+        {f"MP-{n}" for n in range(1, 5)}
+        | {"R1", "R2"}
+        | {f"SK-{n}" for n in range(1, 13)}
+        | {f"BU-{n}" for n in range(1, 6)}
+        | {f"CO-{n}" for n in range(1, 7)}
+        | {f"SY-{n}" for n in range(1, 7)}
+        | {f"C{n}" for n in range(1, 7)}
+        | {f"LI-{n}" for n in range(1, 11)}
     )
     assert set(_real()) == expected
     assert len(_real()) == 51
@@ -251,8 +271,9 @@ def test_session_hygiene_clause_is_gone_from_rule_learner_and_guardrails():
 
 def test_guardrails_idle_bullet_says_reset_point_and_ends_the_turn():
     text = GUARDRAILS.read_text(encoding="utf-8")
-    bullet = text[text.index("**A gap past the cache"):].split("\n  - **")[0]
-    assert "reset point" in bullet and "ends its turn" in bullet
+    bullet = text[text.index("**A gap past the cache") :].split("\n  - **")[0]
+    assert "reset point" in bullet
+    assert "ends its turn" in bullet
     assert "`idle_reset_minutes`" in bullet
     assert not re.search(r"\d", bullet)
 
@@ -301,7 +322,9 @@ def test_token_economy_doc_holds_none_of_the_guardrails_rule_phrases():
 def test_the_r1_claim_is_caught_as_the_handbook_and_the_catalogue_write_it():
     caps = yaml.safe_load(OWNERSHIP.read_text(encoding="utf-8"))["capabilities"]
     (patterns,) = [c["claim_patterns"] for c in caps if c["tag"] == "decide-by-recommendation"]
-    assert any(re.search(p, _real()["R1"]["statement"], re.IGNORECASE) for p in patterns if "Decide" in p)
+    assert any(
+        re.search(p, _real()["R1"]["statement"], re.IGNORECASE) for p in patterns if "Decide" in p
+    )
 
 
 def test_note_required_for_proposed_and_assigned():

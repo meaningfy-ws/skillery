@@ -11,10 +11,20 @@ from pathlib import Path
 REPO = Path(__file__).resolve().parents[1]
 ROWS = REPO / "skills" / "ui-testing" / "references" / "per-tool.md"
 
-CHECKED = re.compile(r"^Checked against Cypress \S+ and Playwright \S+ on \d{4}-\d{2}-\d{2}\s*$", re.M)
+CHECKED = re.compile(
+    r"^Checked against Cypress \S+ and Playwright \S+ on \d{4}-\d{2}-\d{2}\s*$", re.M
+)
 LINK = re.compile(r"\[[^\]]+\]\(https?://[^)\s]+\)")
 BREAK = re.compile(r"<br\s*/?>", re.I)
 EMPTY = {"", "-", "no tool-specific step"}
+
+
+def _check_cells(rule: str, cells: list[str], errors: list[str]) -> None:
+    for name, cell in zip(("Cypress", "Playwright"), cells[1:], strict=False):
+        if BREAK.search(cell):
+            errors.append(f"row '{rule}', {name}: the cell spans more than one line")
+        if cell.lower() not in EMPTY and not LINK.search(cell):
+            errors.append(f"row '{rule}', {name}: the cell has no link to the tool's documentation")
 
 
 def check_rows(text: str) -> list[str]:
@@ -36,14 +46,15 @@ def check_rows(text: str) -> list[str]:
         if len(cells) != 3:
             errors.append(f"row '{rule}': {len(cells)} cells, expected 3")
             continue
-        for name, cell in zip(("Cypress", "Playwright"), cells[1:]):
-            if BREAK.search(cell):
-                errors.append(f"row '{rule}', {name}: the cell spans more than one line")
-            if cell.lower() not in EMPTY and not LINK.search(cell):
-                errors.append(f"row '{rule}', {name}: the cell has no link to the tool's documentation")
+        _check_cells(rule, cells, errors)
     # a table row that continues on the next line is a cell that spans two lines
-    for prev, nxt in zip(lines, lines[1:]):
-        if prev.lstrip().startswith("|") and nxt.strip() and not nxt.lstrip().startswith("|") and not prev.rstrip().endswith("|"):
+    for prev, nxt in zip(lines, lines[1:], strict=False):
+        if (
+            prev.lstrip().startswith("|")
+            and nxt.strip()
+            and not nxt.lstrip().startswith("|")
+            and not prev.rstrip().endswith("|")
+        ):
             errors.append(f"a table row continues on the next line: '{prev.strip()[:40]}'")
     return errors
 
@@ -90,7 +101,7 @@ def test_tooling_rows_come_after_the_rule_rows():
     ][2:]
     flags = [bool(RULE_ID.match(f)) for f in firsts]
     assert flags == sorted(flags, reverse=True), "a tooling row sits among the rule rows"
-    assert all(f.startswith("Tooling:") for f, rule in zip(firsts, flags) if not rule)
+    assert all(f.startswith("Tooling:") for f, rule in zip(firsts, flags, strict=False) if not rule)
 
 
 def test_row_ids_ignores_non_rule_rows_fixture():

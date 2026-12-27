@@ -1,4 +1,5 @@
 """Role inventory contract checks (agent-contract D-7)."""
+
 from __future__ import annotations
 
 from pathlib import Path
@@ -20,10 +21,14 @@ def role_agent_or_reason(repo: Path) -> CheckResult:
     for rid, row in doc.get("roles", {}).items():
         if rid in used:
             continue
-        reason = row.get("no_agent_reason") if isinstance(row, dict) else None
+        reason = row.get("no_agent_reason")  # a row is an object: the schema errors return above
         if not (isinstance(reason, str) and reason.strip()):
-            result.findings.append(Finding(
-                lint.ROLE_INVENTORY, None,
-                f"role '{rid}' is declared by no catalogue agent and has no `no_agent_reason`",
-                f"add a non-empty `no_agent_reason` to row '{rid}', or give an agent `metadata.role: {rid}`"))
+            result.findings.append(
+                Finding(
+                    lint.ROLE_INVENTORY,
+                    None,
+                    f"role '{rid}' is declared by no catalogue agent and has no `no_agent_reason`",
+                    f"add a non-empty `no_agent_reason` to row '{rid}', or give an agent `metadata.role: {rid}`",
+                )
+            )
     return result

@@ -25,7 +25,7 @@ def test_what_is_out_of_scope_is_not_offered_again():
     assert (
         "## Questions to ask Ask only what no story file, planned or present record row, or message "
         "answers. What the person put out of scope holds as they said it: never add a limit they did "
-        "not state (\"for the trial\"), ask it again or offer it as an option; what they postponed "
+        'not state ("for the trial"), ask it again or offer it as an option; what they postponed '
         "stays closed until then. Where it leaves a gap, state the gap and ask how to fill it within "
         "the scope. | Area |"
     ) in text
@@ -38,7 +38,7 @@ def test_a_told_topic_is_not_asked_in_the_round():
         "send one message, asked and worded as `live-conversation` says, with only what neither they "
         "nor the person's messages so far answer. Before you write the round, list for yourself the "
         "claims those messages give and strike every question, or part of one, that a claim answers; "
-        "the claim goes into the read-back. With \"what hurts\" told, ask how it is done today but "
+        'the claim goes into the read-back. With "what hurts" told, ask how it is done today but '
         "not where it goes wrong; the other open topics stay:"
     ) in text
     assert "how it is done today; what hurts;" in text
@@ -91,7 +91,10 @@ def test_shaping_does_not_ask_what_is_already_answered():
         "Ask nothing that a message, seed, story file or planned or present record row already "
         "answers: take it and name its source. A draft row is no answer yet."
     ) in _collapsed(CONVERSATION)
-    assert "Never ask what is already answered (`live-conversation`, *A message that waits*)." in _collapsed(SHAPING)
+    assert (
+        "Never ask what is already answered (`live-conversation`, *A message that waits*)."
+        in _collapsed(SHAPING)
+    )
 
 
 def test_a_recorded_no_go_is_cited():
@@ -107,9 +110,9 @@ def test_a_waiting_message_says_what_comes_next():
     rule = "says where the work stands, what comes next and the options"
 
     assert f"Every message that waits for the person {rule}" in _collapsed(CONVERSATION)
-    assert (
-        "in the form of `live-conversation`, *A message that waits* included."
-    ) in _collapsed(SHAPING)
+    assert ("in the form of `live-conversation`, *A message that waits* included.") in _collapsed(
+        SHAPING
+    )
     assert (
         "**Every message that waits for the person** follows `live-conversation`, *A message that "
         "waits*: the round, the read-back, a blocking question, a screen, the approval, the fate "
@@ -177,6 +180,6 @@ def test_shaping_states_a_known_check_and_does_not_ask_about_it():
 
     assert (
         "This holds for the interviews below too: list the known checks and invariants as taken, with "
-        "no question on them, never \"what is wrong or missing?\"; beside each list ask one open "
+        'no question on them, never "what is wrong or missing?"; beside each list ask one open '
         "question, in the same message, for what you do not know. Rounds"
     ) in text

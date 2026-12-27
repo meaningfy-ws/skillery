@@ -9,13 +9,12 @@ import { validatePlan } from './lib/actions.ts'
 import { acceptTarget, appendDeviation, archiveCheck, archivedRefusal, parseDeviations } from './lib/deviations.ts'
 import { contextTokens } from './lib/hygiene.ts'
 import { PR_TIMEOUT_MS, prSignal, prViewArgs, shouldAskGh, type PrOutcome } from './lib/pr.ts'
-import { reviewOf } from './lib/dispatch.ts'
-import { parseDiffAdded, parseStatus, planDrift, smallAddedOf } from './lib/plan-drift.ts'
+import { addedOutside, parseDiffAdded, parseStatus, planDrift } from './lib/plan-drift.ts'
 import { changeSignal, workflowsSignal, type FsPort } from './lib/repo-reads.ts'
 import { decideFallback, decideRoot, dirOf, editRoot, needsRoot, parseRevParse, rebranched, relativeTo, startRoot,
   type Tree } from './lib/root.ts'
 import { EMPTY, reduce, revive, type NavState, type Root, type Signal } from './lib/state.ts'
-import { isPrMerge } from './lib/workflow.ts'
+import { isPrMerge, reviewOf } from './lib/workflow.ts'
 
 export const nav = atom({ plugin: 'meaningfy-navigator', key: 'state' } as const, EMPTY)
 export const SESSION_MOVES = ['clear', 'resume', 'branch']
@@ -245,7 +244,7 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   const s = await state($)
   if (!s.change || !s.root) return null
   // An archived change has no PLAN folder left to drift from.
-  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], truncated: false, added: 0, smallAdded: 0 }
+  if (s.change.archived) return { kind: 'PlanRead', id, warnings: [], smallAdded: 0 }
   const root = s.root.path
   let base = 'HEAD'
   let baseFound = false
@@ -256,7 +255,7 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   }
   const names = (await git($, root, ['diff', '--name-only', `${base}...HEAD`])) ?? ''
   const status = (await git($, root, ['status', '--porcelain'])) ?? ''
-  const { added, truncated } = parseDiffAdded((await git($, root, ['diff', '-U0', `${base}...HEAD`])) ?? '')
+  const { added } = parseDiffAdded((await git($, root, ['diff', '-U0', `${base}...HEAD`])) ?? '')
   const dir = `${root}/openspec/changes/${s.change.id}`
   const text = async (f: string) => ((await $.fs.exists(`${dir}/${f}`)) ? $.fs.read(`${dir}/${f}`) : '')
   const changed = [...new Set([...names.split('\n').filter(Boolean), ...parseStatus(status)])]
@@ -266,8 +265,8 @@ export async function readPlanSignal($: EngineInterface, id: string): Promise<Si
   // D-2: the small-stage count, uncapped, on the same merge base, outside the folders the review set excludes.
   // Fail safe: no base, a failed numstat or unreadable output is `null` (not small), never 0.
   const numstat = await git($, root, ['diff', '--numstat', `${base}...HEAD`])
-  const smallAdded = numstat === null || !baseFound ? null : smallAddedOf(numstat, reviewOf(s)?.small_stage?.exclude)
-  return { kind: 'PlanRead', id, warnings, truncated, added: added.length, smallAdded }
+  const smallAdded = numstat === null || !baseFound ? null : addedOutside(numstat, reviewOf(s)?.small_stage?.exclude)
+  return { kind: 'PlanRead', id, warnings, smallAdded }
 }
 
 export async function turnEndedSignal($: EngineInterface, turnId: string, tokens: number): Promise<Signal> {

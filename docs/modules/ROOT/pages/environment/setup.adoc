@@ -74,7 +74,7 @@ In Claude Code:
 
 Keep the `+#releases+`: it is the only branch that holds released bundles. Without it the marketplace
 tracks `develop`, which carries unreleased work. To pin one release, use `+#vX.Y.Z+`.
-See xref:development/releasing.adoc[`releasing.md`].
+See xref:development/releasing.adoc[`releasing.adoc`].
 
 *Claude Desktop:* claude.ai, which Claude Desktop uses, has no branch field and reads the default
 branch, `develop`, which carries unreleased work. For released bundles, install in Claude Code with
@@ -160,7 +160,7 @@ With `meaningfy-building`, the `/openspec-…` skills work only after a reposito
 then, as xref:bundles/meaningfy-building/index.adoc#prerequisites[its prerequisites] describe.
 
 *Testing a branch* (maintainers): every branch carries the committed `bundles/` tree, so
-`+#releases+` moves only at releases (xref:development/releasing.adoc[`releasing.md`]). To test
+`+#releases+` moves only at releases (xref:development/releasing.adoc[`releasing.adoc`]). To test
 unreleased work, push a throwaway branch (after `make bundles`) and install that
 (`+/plugin marketplace add meaningfy-ws/skillery#<branch>+`); never install from a local path — a
 local-path marketplace does not load the bundles' agents.
@@ -191,7 +191,7 @@ reference — *what* each one is, *why* it's needed, and its pinned *source/vers
 
 | the hooks of `meaningfy-navigator`
 | its users
-| 23.6 (xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.md`])
+| 23.6 (xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.adoc`])
 |===
 
 === Needed by some bundles only
@@ -211,7 +211,7 @@ The install commands are on the page of xref:bundles/meaningfy-building/index.ad
 
 | `@fission-ai/openspec` (`meaningfy-building`, `meaningfy-devops`)
 | *The spec-spine engine.* OpenSpec is the artifact-lifecycle engine the Meaningfy spine is built on — it provides the `/openspec-…` skills (`/openspec-propose`, `/openspec-explore`, `/openspec-apply-change`, `/openspec-sync-specs`, `/openspec-archive-change` on the core profile) and the change → durable-spec store
-| https://github.com/Fission-AI/OpenSpec[`Fission-AI/OpenSpec`], npm `@fission-ai/openspec`. Pinned version: link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/openspec-version.txt[`openspec-version.txt`] (currently `2.4.2`). See xref:development/spine.adoc[`spine.md`] and xref:development/workflows.adoc[`workflows.md`]
+| https://github.com/Fission-AI/OpenSpec[`Fission-AI/OpenSpec`], npm `@fission-ai/openspec`. Pinned version: link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/openspec-version.txt[`openspec-version.txt`] (currently `2.4.2`). See xref:development/spine.adoc[`spine.adoc`] and xref:development/workflows.adoc[`workflows.adoc`]
 |===
 
 `superpowers` is not needed. `meaningfy-core` carries the three disciplines our skills point to, as
@@ -231,7 +231,7 @@ is installed, its same-named skills duplicate ours: switch it off unless you are
 
 | `code-review`
 | Read-only PR review _run_ (pairs with the `meaningfy-code-review` checklist skill)
-| Claude marketplace `claude-plugins-official` (see xref:development/external-dependencies.adoc[`external-dependencies.md`])
+| Claude marketplace `claude-plugins-official` (see xref:development/external-dependencies.adoc[`external-dependencies.adoc`])
 
 | `+gitnexus-*+`
 | Code intelligence; the impact check runs at planning, not at stage start or before the stage commit; the `implementer` and `code-reviewer` wrappers carry none
@@ -293,7 +293,7 @@ Claude Code shows the model a listing of every installed skill, each as `+- <bun
 context that is about a fifth of what the catalogue's descriptions need, so a skill past the budget
 shows its name only and its description cannot fire it. The setting that raises the budget is
 `skillListingBudgetFraction`. The catalogue keeps descriptions short instead (caps in
-xref:development/creating-skills.adoc[`creating-skills.md`]), so each installer need not raise it.
+xref:development/creating-skills.adoc[`creating-skills.adoc`]), so each installer need not raise it.
 
 To see which skills show a description and which show a name only, run in a terminal, from a clone of this repository:
 
@@ -323,15 +323,15 @@ For your own rules (`rulebook`, `rule-learner`, `rule-steward`):
 |===
 
 Rule monitoring also needs Langfuse: the plugin, the keys and the read variables are set up as
-xref:environment/langfuse-setup.adoc[`langfuse-setup.md`] says. The Langfuse
+xref:environment/langfuse-setup.adoc[`langfuse-setup.adoc`] says. The Langfuse
 deployment is specified for the infrastructure stacks repository in
-xref:development/langfuse-deployment-spec.adoc[`langfuse-deployment-spec.md`].
+xref:development/langfuse-deployment-spec.adoc[`langfuse-deployment-spec.adoc`].
 
 When a session says the *routing policy is missing*, your global instructions
 (`+~/.claude/CLAUDE.md+`) lack the routing sentence. Replace their rules
-bullet with the one in xref:environment/global-prompt.adoc[`global-prompt.md`] (the bullet starting "Your own rules");
+bullet with the one in xref:environment/global-prompt.adoc[`global-prompt.adoc`] (the bullet starting "Your own rules");
 `rules.py where` then reports `routing policy: present`. What the session block and the memory deny
-do is in xref:bundles/meaningfy-core/rules.adoc[`rules.md`].
+do is in xref:bundles/meaningfy-core/rules.adoc[`rules.adoc`].
 
 === The other bundles
 
@@ -364,7 +364,7 @@ https://code.claude.com/docs/en/discover-plugins[Claude Code, discover and insta
 2026-12-23.
 
 Before a major upgrade, read the link:https://github.com/meaningfy-ws/skillery/blob/develop/CHANGELOG.md[CHANGELOG]'s "Action required" notes; a project
-on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.md`].
+on the spine also has xref:development/upgrading-to-5.adoc[`upgrading-to-5.adoc`].
 
 *Upgrading from 2.11 or earlier?* Since 3.0.0 an agent comes only with its own bundle: to keep
 `epic-planner`, `implementer` and `code-reviewer`, also install `meaningfy-building`.
@@ -430,7 +430,7 @@ plugins.
 Section 2 is not the full MCP list — GitNexus and context7 are also MCP servers, but so are
 others this catalogue's skills and agents reference, among them *Atlassian* (Confluence/Jira),
 *Google Workspace* (Gmail/Drive/Calendar), *Odoo*, *Neo4j* and *MongoDB*. The full list and
-the literal per-server install steps are in one place: xref:environment/mcp-setup.adoc[`mcp-setup.md`].
+the literal per-server install steps are in one place: xref:environment/mcp-setup.adoc[`mcp-setup.adoc`].
 
 == 7. User level vs project level
 
@@ -459,7 +459,7 @@ ____
 Claude-specific addenda — there is no symlink between them (the `distribution` spec).
 The repo template is
 ``project-setup``'s link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl[`AGENTS.md.tmpl`];
-the personal one is xref:environment/global-prompt.adoc[`global-prompt.md`].
+the personal one is xref:environment/global-prompt.adoc[`global-prompt.adoc`].
 ____
 
 == 8. Project projection (bootstrap)

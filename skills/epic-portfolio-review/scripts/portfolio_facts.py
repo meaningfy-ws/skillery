@@ -4,23 +4,28 @@
 Read-only. The entrypoint only wires the layers of design.md D-11: arguments, adapters, service, render.
 Exit 0 when a report prints, 2 on no `openspec/changes/` or bad arguments.
 """
+
 import argparse
 import sys
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
-from portfolio import render  # noqa: E402
-from portfolio.adapters.git import GitAdapter  # noqa: E402
-from portfolio.adapters.roadmap import RoadmapAdapter  # noqa: E402
-from portfolio.adapters.spine import SpineAdapter  # noqa: E402
-from portfolio.services.report import build_report  # noqa: E402
+from portfolio import render
+from portfolio.adapters.git import GitAdapter
+from portfolio.adapters.roadmap import RoadmapAdapter
+from portfolio.adapters.spine import SpineAdapter
+from portfolio.services.report import build_report
 
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument("--repo", default=".", help="the repository to read (default: the current folder)")
-    parser.add_argument("--json", action="store_true", help="print JSON, with every flag and every column in full")
+    parser.add_argument(
+        "--repo", default=".", help="the repository to read (default: the current folder)"
+    )
+    parser.add_argument(
+        "--json", action="store_true", help="print JSON, with every flag and every column in full"
+    )
     args = parser.parse_args(argv)
     repo = Path(args.repo)
     if not (repo / "openspec" / "changes").is_dir():

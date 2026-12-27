@@ -9,6 +9,7 @@ directly above it that names a decision (DEC-n, D-n or ADR-n). Each entry needs 
 an inline comment does not count. Prints `file:line: entry: reason` per failure.
 Exit codes: 0 clean, 1 a failure, 2 the file cannot be read.
 """
+
 import re
 import sys
 from pathlib import Path
@@ -18,6 +19,7 @@ DECISION = re.compile(r"\b(DEC|D|ADR)-\d+\b")
 GUARDED_KEYS = ("ignore_imports", "exhaustive_ignores")
 SECTION = re.compile(r"\[([^\]]+)\]")
 KEY = re.compile(r"([A-Za-z_][\w.-]*)\s*[=:](.*)")
+SECOND_LINE = 2  # the first line number that has a line above it
 
 
 def is_comment(line):
@@ -64,12 +66,19 @@ def problems(path, lines):
         name.startswith("importlinter:contract:")
         and values(body, "type") == ["layers"]
         and [v.lower() for v in values(body, "exhaustive")] == ["true"]
-        and root and root in values(body, "containers")
-        for name, body in sections.items())
-    found = [] if exhaustive else [
-        f"{path}:1: {root or 'root_package'}: no layers contract is exhaustive over the root package"]
+        and root
+        and root in values(body, "containers")
+        for name, body in sections.items()
+    )
+    found = (
+        []
+        if exhaustive
+        else [
+            f"{path}:1: {root or 'root_package'}: no layers contract is exhaustive over the root package"
+        ]
+    )
     for number, _key, value in entries:
-        above = lines[number - 2] if number >= 2 else ""
+        above = lines[number - 2] if number >= SECOND_LINE else ""
         if not (is_comment(above) and DECISION.search(above)):
             found.append(f"{path}:{number}: {value}: no decision comment on the line above")
     return found
