@@ -293,7 +293,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Reuses: `tests/test_lead_precheck.py`, `tests/test_lead_precheck_adversarial.py`,
   `tests/test_lead_automation.py`; the pinned `fermut`.
   Keep: the script and the existing tests unchanged. Done when: as 7.1.
-- [ ] 13.2 Let the gate's probe pass with no listed file · D-10 · DEC-7 · small 0
+- [x] 13.2 Let the gate's probe pass with no listed file · D-10 · DEC-7 · small 0
   Files: `tests/test_own_code_gate.py`
   Steps: remove the line `assert listed` from
   `test_a_listed_file_is_held_to_the_rules_it_is_not_listed_for`.

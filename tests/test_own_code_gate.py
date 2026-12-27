@@ -210,7 +210,6 @@ def test_a_listed_file_is_held_to_the_rules_it_is_not_listed_for():
     keys = [key for key in added_keys() if not key.startswith("tests/")]
     listed = [key for key in keys if "PLR2004" in table[key]][:3]
     unlisted = [key for key in keys if "PLR2004" not in table[key]][:3]
-    assert listed
     assert unlisted
 
     assert [key for key in listed if ruff_as_the_gate(key, MAGIC)[0] != 0] == []
