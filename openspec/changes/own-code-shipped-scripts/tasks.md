@@ -276,7 +276,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Steps: `QA` for every code in its key. Reuses: the tests of 12.1.
   Keep: INV-1 to INV-3; the shell text it writes, byte for byte; `TID251` stays. Done when: as
   every cleaning task.
-- [ ] 12.3 Compare the automation with the installed release · D-9 · DEC-4 · small 0
+- [x] 12.3 Compare the automation with the installed release · D-9 · DEC-4 · small 0
   Files: `EV/compare-12.md`
   Steps: 1. Build the folder `NEW` of D-9. 2. Run D-9's second command for `OLD` and for `NEW`.
   3. Write the two scripts' difference.

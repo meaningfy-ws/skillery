@@ -1,5 +1,38 @@
 # Comparison: stage 12
 
+## The rows of D-4
+
+`<base>` is `git merge-base origin/develop HEAD` = f56896ee, the tip of `develop` (the merge of
+stage 11); the branch starts at 3daf8833, the merge of that tip into it, whose tree differs from
+the base's in `handover.md` alone. The head is 35db8281 with this commit on top. The base values
+were taken on 2026-12-27 on 3daf8833, before the first edit. No pull request was open when the
+stage started, so the script is not held back (D-7).
+
+| Row | Base | Head | Holds |
+|---|---|---|---|
+| Tests | 7,528 collected: 7,439 passed, 59 skipped, 30 xfailed | 7,552 collected: 7,463 passed, 59 skipped, 30 xfailed | yes: see below |
+| Existing tests | | prints nothing | yes |
+| Shipped paths | | 1 line, `M` for `lead-automation.py` | yes |
+| Imports | | the `+++` line of `lead-automation.py` and no import line | yes |
+| Help text | 1 call, exit 0, 1,663 bytes on stdout, none on stderr | 1 call, exit 0, the same bytes | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing but the roadmap page that `make roadmap` renewed | yes |
+| List and silencers | 21 keys under `skills/` | 21 keys: one with fewer codes, two to one; the second command prints nothing | yes |
+| What stays | | one row, under "What stays" below | yes |
+
+Tests: the 52 distinct skip lines of the base are the 52 of the head, so no test the base ran is
+skipped and there is no new skip. The head has 24 tests more, all passing, all in
+`tests/test_lead_automation_present.py`. The head run was taken after `make bundles` and
+`make roadmap`.
+
+Imports: no import line is added or removed; the script imports what it imported at the base.
+
+Help text: `python skills/epic-delivery/scripts/lead-automation.py --help`, the one call: the
+parser defines no subcommand. The base's output and exit code were written to a folder before the
+first edit; `diff -r` of the two folders prints nothing.
+
+Files a scaffold copies: none; `quality/setup-manifest.json` does not name the script, so
+`CHANGELOG.md` gets no line.
+
 ## Coverage and mutation (D-3)
 
 By the builder of 12.1 on the unedited script (3daf8833), which has 195 lines. The repository has no
@@ -107,3 +140,27 @@ the base's 69, 130, 180, 188 and 190 are 72, 133, 183, 191 and 193.
 | File | Code | Why it stays |
 |---|---|---|
 | `skills/epic-delivery/scripts/lead-automation.py` | `TID251` | D-5: line 133, `os.environ.get('PATH', '')`, is an environment read, and a single-file script has no module to read the environment through |
+
+## The comparison with the installed release (D-9, task 12.3)
+
+By the lead, after `make bundles`. `OLD` is the plugin cache
+`$HOME/.claude/plugins/cache/meaningfy-skillery`, whose newest building and core folders are both
+`5.4.0`; `NEW` is `/tmp/ocss-12/scripts`, holding `meaningfy-building/0` and `meaningfy-core/0` as
+links to the checkout's `bundles/meaningfy-building` and `bundles/meaningfy-core`. D-9's second
+command, for each folder `F` with `b` its newest building folder:
+
+`.venv/bin/python <b>/skills/epic-delivery/scripts/lead-automation.py --repo-path <checkout>
+--form cron --harness-cmd true --scripts-dir <F> --save-as /tmp/ocss-12/lead.sh`
+
+| Run | Script | Exit | Printed | stderr |
+|---|---|---|---|---|
+| `OLD` | the release 5.4.0 | 0 | 1,843 bytes | none |
+| `NEW`, before the first edit (3daf8833) | the checkout's | 0 | 1,783 bytes | none |
+| `NEW`, at the head (35db8281) | the checkout's | 0 | 1,783 bytes, the same bytes as before the edit (`cmp`) | none |
+
+The two printed scripts differ in one line, the `sh -c '...'` line of the precheck, and there only
+in the folder `F`, which it names twice (60 bytes); with each folder written as `F` the two are the
+same bytes (`cmp`). Nothing was written: the command only prints, and `/tmp/ocss-12/lead.sh` does
+not exist afterwards. Nothing was installed in cron or in Orca. The release's source of the script
+differs from the base's in line layout only (`diff` of the two files), so no behaviour change of
+other work stands between the release and the base.
