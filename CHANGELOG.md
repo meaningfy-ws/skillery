@@ -33,10 +33,12 @@ Two stricter checks may ask something of you. No skill, agent or bundle was remo
 
 *To bring an existing project up to this release*
 
-`make check-setup` lists the scripts that differ. Most changed in layout only. To get the fixes below:
+`make check-setup` lists the scripts that differ, and fails while any does. Four of the 15 changed what they
+do: `check_test_integrity.py`, `check_fit.py`, `check_port_contracts.py` and `check_setup.py`, which now reports
+a `CODE_OF_CONDUCT.md` whose contact was never set. The other 11 have a new layout and small refactorings, and
+give the same results as before. To get the fixes below:
 
-1. copy `check_test_integrity.py`, `check_fit.py` and `check_port_contracts.py` from
-   `skills/project-setup/assets/templates/quality/` into `scripts/quality/`;
+1. copy all 15 Python scripts from `skills/project-setup/assets/templates/quality/` into `scripts/quality/`;
 2. take from the template's `Makefile` the `BASE` line and the `get-tool`, `quality-fetch` and `lint` recipes,
    after you compare them with your own changes, and set `QUALITY_VERSION` to `v5.5.0`;
 3. if `CODE_OF_CONDUCT.md` names `conduct@<organisation>`, replace that address with one that works (#1093).
