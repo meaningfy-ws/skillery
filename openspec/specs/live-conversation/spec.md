@@ -47,12 +47,38 @@ what is wrong or missing; how the picture is drawn SHALL follow the skill that o
 
 ### Requirement: Decision questions in one round
 A decision question SHALL give the context to decide and no more, two to four options, one marked
-recommended with its reason, a picture or a path where one exists, and never a bare id; open
+recommended with its reason, a picture or its path where one exists, and never a bare id; open
 questions SHALL go together in one message, unless an answer changes the next question.
 
 #### Scenario: Two independent decisions
 - **WHEN** the agent holds two decisions, neither depending on the other
 - **THEN** it asks both in one message, each with options and one recommended with its reason
+
+### Requirement: A decision question stands alone
+A decision question SHALL be answerable from its own text: the decision in plain words with no
+unexplained id; two or three lines of context, more only when there is nothing to link to, saying what the choice changes and what happens on each
+answer; a permalink to the exact section to read first, file and lines at the committed head; and the
+recommendation with its reason (#1149).
+
+#### Scenario: A closing round about a pushed plan
+- **WHEN** a planner asks the owner to accept a risk that the pushed `design.md` describes
+- **THEN** the question says in plain words what could go wrong and what follows from each answer, and links to the lines of that risk at the head commit
+
+### Requirement: A relayed round is held to the same rule
+A coordinator that relays another agent's round to the person SHALL hold each question to the
+requirement *A decision question stands alone* (#1149).
+
+#### Scenario: A coordinator relays a short line
+- **WHEN** a worker returns "RISK-8: infra hands over the dump. Recommended: yes." for the owner
+- **THEN** the coordinator adds the missing parts from the plan or sends the question back, and the owner never sees that line alone
+
+### Requirement: A question with nothing to link to
+Where nothing pushed can be linked, a decision question SHALL give the file, the lines and a quotation
+of the lines that decide, or say that nothing is written (#1149).
+
+#### Scenario: Nothing is written yet
+- **WHEN** a decision question comes before any file exists
+- **THEN** its *Read first* line says that nothing is written, and its context holds all that is needed to answer
 
 ### Requirement: Confirmation in the fewest words
 Before it writes, the agent SHALL state its understanding as numbered claims for the person to mark
