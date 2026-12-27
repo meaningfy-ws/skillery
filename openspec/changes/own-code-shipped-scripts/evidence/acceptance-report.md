@@ -121,3 +121,6 @@ one more than the baseline file.
 
 Reply `accept own-code-shipped-scripts` or `reject own-code-shipped-scripts: <what is wrong>`.
 The lead recommends accept, with decision 1 of section 4 vetted.
+
+Answered on 2026-12-27: `accept own-code-shipped-scripts`, by the owner, with the one fail of
+section 6 known (`evidence/acceptance.md`).
