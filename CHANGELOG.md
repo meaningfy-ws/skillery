@@ -12,17 +12,25 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.5.1] - 2026-12-27
+
+This patch makes each decision question an agent asks you answerable on its own, and corrects the upgrade
+steps of 5.5.0. No shipped script changed since 5.5.0. An existing project follows the steps of 5.5.0 below, as
+corrected, and sets `QUALITY_VERSION` to `v5.5.1`; one that has done them all changes only that line.
+
 ### Changed
 
 - `live-conversation` (#1149): a decision question can be answered from its own text: the decision in plain
   words, what each answer leads to, a link to the exact lines to read first, and the recommendation with its
   reason. It says what to do when there is nothing to link to, and holds also when a coordinator passes on
-  another agent's questions. `epic-planning` follows it in its question rounds and its closing decision round.
+  another agent's questions. `epic-planning` follows it in its question rounds and its closing decision round;
+  the PLAN is now pushed before the round on open gaps and the closing round, so that questions can link to it.
 
 ### Fixed
 
 - The 5.5.0 notes below, and the published ones: an existing project copies all 15 scripts of
-  `scripts/quality/`, not three; with three, `make check-setup` still failed.
+  `scripts/quality/`, not three; with three, `make check-setup` still failed. If you copied three, copy
+  the other 12 as well.
 
 ## [5.5.0] - 2026-12-27
 
