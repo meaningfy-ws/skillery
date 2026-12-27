@@ -1,8 +1,9 @@
-# Hand-over: archived-handover-check, after the accept
+# Hand-over: archived-handover-check, archived
 
 ## Done
-Stage 1, the only build stage. The change is accepted: `evidence/acceptance.md`, merged with the acceptance report in the close PR #1145.
-Merged PRs of this EPIC: #1144, #1145.
+The EPIC is closed. It was accepted on 2026-12-27 under the owner's standing instruction (D-5, `evidence/acceptance.md`).
+Merged PRs of this EPIC: #1144 (stage 1, the only build stage), #1145 (acceptance report).
+No docs owed (`evidence/docs-owed.md`). Review cost: unmeasured (`evidence/review-cost.md`). The delta is merged into `openspec/specs/stage-automation/spec.md`. Archived as `2026-12-27-archived-handover-check`, in the archive PR `docs: archive archived-handover-check`. The full gates (`make validate`, `make validate-spine`) ran once, green, on bd937b50.
 
 ## Decided since the PLAN
 D-4, D-5 (evidence/decisions-log.md, Delivery decisions).
@@ -11,7 +12,7 @@ D-4, D-5 (evidence/decisions-log.md, Delivery decisions).
 none
 
 ## Next
-The docs decision (`evidence/docs-owed.md`: the pages owed, or "no docs owed"). With no docs owed, the archive follows in the same pull request, then the close-out. Read first: `evidence/acceptance-report.md`.
+None: the close-out (`closeout.py archived-handover-check`) follows the merge of the archive PR. No further stage.
 
 ## Prompt
-On feature/archived-handover-check: Start on opus. Act as the roadmap lead. Run the close step that Next names, for openspec/changes/archived-handover-check, from handover.md.
+none
