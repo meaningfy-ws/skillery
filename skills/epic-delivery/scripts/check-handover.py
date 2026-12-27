@@ -67,12 +67,15 @@ def _starts_with_accept(next_section: str) -> bool:
     return first.startswith("Accept")
 
 
+_UNTICKED = " "
+
+
 def _delivered(tasks: str) -> bool:
     """Every task box under a numbered `## <n>.` stage is ticked: Next names a step after the build (#750).
     Parsed as the roadmap's `delivered` position parses it (`tools/roadmap/derive.py`, `_sections`)."""
     stages = re.findall(r"^##\s+\d+\..*?(?=^##\s|\Z)", tasks, flags=re.M | re.S)
     boxes = [box for s in stages for box in re.findall(r"^\s*-\s+\[([ xX])\]", s, re.M)]
-    return bool(boxes) and " " not in boxes
+    return bool(boxes) and _UNTICKED not in boxes
 
 
 def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> list[str]:
@@ -129,10 +132,17 @@ def check_handover(change_dir: Path) -> list[str]:
 
 GH_TIMEOUT = 15
 _CHANGE_FILE = re.compile(r"^openspec/changes/(?!archive/)([^/]+)/")
+_HTTP_404 = "HTTP 404"
+_ADDED = "added"
+_MERGE_PARENTS = 2
+_MERGED = "MERGED"
 
 
-class NotFound(OSError):
+class NotFoundError(OSError):
     """GitHub answered 404 for a file."""
+
+
+NotFound = NotFoundError  # the name before the rename
 
 
 @dataclass(frozen=True)
@@ -163,7 +173,7 @@ def _gh(*args: str) -> str:
         raise OSError(f"the answer is not UTF-8: {err}") from err
     if done.returncode != 0:
         message = done.stderr.strip() or f"gh exited {done.returncode}"
-        raise (NotFound if "HTTP 404" in message else OSError)(message)
+        raise (NotFound if _HTTP_404 in message else OSError)(message)
     return done.stdout
 
 
@@ -221,7 +231,7 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
         (change,) = changes
         base = f"openspec/changes/{change}"
         adds_plan = any(
-            f["filename"] in (f"{base}/tasks.md", f"{base}/design.md") and f["status"] == "added"
+            f["filename"] in (f"{base}/tasks.md", f"{base}/design.md") and f["status"] == _ADDED
             for f in files
         )
     except (ValueError, KeyError, TypeError) as err:
@@ -240,7 +250,7 @@ def _last_commit_files(pr: int, repo: str, head: str) -> list[str]:
         commit = json.loads(_gh("api", f"repos/{repo}/commits/{head}"))
         if len(commit["parents"]) > 1:
             pages = _json_values(_gh("api", "--paginate", f"repos/{repo}/pulls/{pr}/commits"))
-            own = [c["sha"] for page in pages for c in page if len(c["parents"]) < 2]
+            own = [c["sha"] for page in pages for c in page if len(c["parents"]) < _MERGE_PARENTS]
             if own:
                 commit = json.loads(_gh("api", f"repos/{repo}/commits/{own[-1]}"))
         return sorted(f["filename"] for f in commit["files"])
@@ -260,7 +270,7 @@ def check_pr(pr: int, repo: str, view: PrView | None = None) -> tuple[PrChange, 
         return found, []
     base = f"openspec/changes/{found.change}"
     ref, corrected = found.head, False
-    if view.state == "MERGED":
+    if view.state == _MERGED:
         ref = view.base
         tasks = _raw(repo, f"{base}/tasks.md", ref)
         if tasks is None:

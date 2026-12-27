@@ -55,7 +55,6 @@ allow-magic-value-types = ["bytes"]
 "tests/**/*.py" = ["PLR2004"]         # literal expected values are the point of a test
 # The list (own-code-gate D-2): one key per tracked file, holding the rule codes that file fails.
 # A file leaves the list when it is clean; no wildcard and no folder key is added here.
-"skills/epic-delivery/scripts/check-handover.py" = ["N818", "PLR2004"]
 "skills/epic-delivery/scripts/lead-automation.py" = ["PLR2004", "TID251"]
 "skills/epic-delivery/scripts/lead-precheck.py" = ["BLE001", "C901", "N818", "PLR0913", "PLR2004", "TID251"]
 "skills/epic-delivery/scripts/stage-feed.py" = ["BLE001", "TID251"]
