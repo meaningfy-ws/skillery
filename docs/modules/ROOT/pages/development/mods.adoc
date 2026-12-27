@@ -316,8 +316,9 @@ command word inside a `while`, `until` or `for` loop body; `watch` whose own opt
 interval (`-n`, `+--interval+`); and a wait built from `tail` (`+tail --pid+`, a following `tail`
 piped to a `grep` that stops at a match, a following `tail` behind `timeout`). The intent is in
 `hooks.yaml`. A single `sleep N`, `+gh pr checks --watch+`, `grep watch -n` and
-`wait` run. The hook exits 2 with the message on stderr (the text is in the lean-delivery D-5);
-any error, a malformed input and a missing `node` let the command run. Input over 64 KB is not
+`wait` run. The hook exits 2 with the message on stderr. The message for a sleep loop names the
+replacement for what the loop waits for, read from the loop's own text: a job, GitHub or a server that
+is starting. Any error, a malformed input and a missing `node` let the command run. Input over 64 KB is not
 checked. Its id in `hooks.yaml` is the folder name, and
 `+mod_bindings_match+` requires the pair both ways.
 

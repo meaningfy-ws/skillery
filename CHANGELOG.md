@@ -12,6 +12,22 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.5.2] - 2026-12-27
+
+This patch tells agents how to wait for a long command, a GitHub check or a starting server, so that they stop
+trying sleep loops. The scripts that `project-setup` gives to a project have not changed since 5.5.0. A project
+that has followed the upgrade steps of the
+[5.5.0 release](https://github.com/meaningfy-ws/skillery/releases/tag/v5.5.0), as corrected on 2026-12-27 (all 15
+scripts, not three), only sets `QUALITY_VERSION` to `v5.5.2`; any other follows those steps first.
+
+### Changed
+
+- Waiting without loops (#1154): every session and every subagent gets one line at its start that says how to
+  wait (`rules-first`). When `no-poll-loops` refuses a sleep loop, its message now says what to do
+  instead: for a job, run it once in the background; for GitHub or a starting server, the command to use. It refuses the same commands as before.
+  `guardrails` tells an agent with nothing else to do to end its turn, because the notice of the background job
+  wakes it. `epic-delivery` names the command that waits for a required check before a merge.
+
 ## [5.5.1] - 2026-12-27
 
 This patch makes each decision question an agent asks you answerable on its own, and corrects the upgrade

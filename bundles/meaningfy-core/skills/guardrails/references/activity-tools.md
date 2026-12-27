@@ -28,7 +28,7 @@ output to a file (`SKILL.md` §6, tool output).
 | Edit a file | lead, implementer | `Edit`, `Write` | none: never `Bash` (`sed -i`, an inline script, a heredoc), which the `no-shell-edits` mod denies; if `Edit` is refused, stop and report |
 | Search text | lead, implementer, code-reviewer, adversarial-reader | `Grep`, `Glob` | `Bash` with `grep` or `find` |
 | Run checks | lead, implementer, code-reviewer | `Bash` | none |
-| Wait for a long command | lead, implementer | `Bash` run in the background; its completion notice is the wait | one blocking wait; never a sleep loop |
+| Wait for a long command | lead, implementer | `Bash` run in the background; end the turn, its completion notice wakes you | `Bash` in the foreground with the longest timeout; never a sleep or `tail` loop |
 | Watch and merge a PR | lead | `Bash` run in the background | none |
 <!-- /GENERATED -->
 
