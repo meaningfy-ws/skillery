@@ -106,6 +106,19 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   output, exit codes, path and arguments are unchanged, and its exception `Unreadable` is now `UnreadableError`
   with the old name still working. It is copied into a project, which sees it as changed at its next
   `make check-setup` and takes it at its next copy: `scripts/quality/check_test_integrity.py`.
+- The script of `rulebook` (`rules.py`) left the Ruff list but for one code that stays (`TID251`); output, exit
+  codes, written files, paths and options are unchanged, and the exceptions `Usage` and `Refused` are now
+  `UsageError` and `RefusedError` with the old names still working. It is not copied into a project.
+- The four scripts of `meaningfy-git-workflow` left the Ruff list or keep fewer codes in it: `branch_state.py`
+  and `census.py` with no code that stays, `closeout.py` but for `PLR0913` and `worktree_claim.py` but for
+  `PLR0913` and `TID251`; output, exit codes, the claim file, paths and options are unchanged, and no exception
+  is renamed. None of them is copied into a project.
+- The five scripts of `epic-delivery` left the Ruff list or keep fewer codes in it: `check-handover.py` with no
+  code that stays, `lead-automation.py` but for `TID251`, `stop-gate.py` but for `BLE001`, and `stage-feed.py`
+  and `lead-precheck.py` but for `BLE001` and `TID251`; output, exit codes, help text, paths and options are
+  unchanged. Two exceptions took a name ending in `Error`, the old name still working: `NotFound` of
+  `check-handover.py` is `NotFoundError` and `Failure` of `lead-precheck.py` is `FailureError`. None of them is
+  copied into a project.
 - Tests: the findings of the other Ruff rules are removed from the tests (import order, unused imports and
   `noqa`, names, redefinitions, `zip` without `strict`, long argument lists and complex helpers among them),
   and 69 more test files leave the list of `ruff.toml`: 18 keys under `tests/` remain of 132, in 8 rules,
