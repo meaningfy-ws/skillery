@@ -56,7 +56,7 @@ allow-magic-value-types = ["bytes"]
 # The list (own-code-gate D-2): one key per tracked file, holding the rule codes that file fails.
 # A file leaves the list when it is clean; no wildcard and no folder key is added here.
 "skills/epic-delivery/scripts/lead-automation.py" = ["TID251"]
-"skills/epic-delivery/scripts/lead-precheck.py" = ["BLE001", "C901", "N818", "PLR0913", "PLR2004", "TID251"]
+"skills/epic-delivery/scripts/lead-precheck.py" = ["BLE001", "TID251"]
 "skills/epic-delivery/scripts/stage-feed.py" = ["BLE001", "TID251"]
 "skills/epic-delivery/scripts/stop-gate.py" = ["BLE001"]
 "skills/epic-portfolio-review/scripts/portfolio/adapters/git.py" = ["TID251"]

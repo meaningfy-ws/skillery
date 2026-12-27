@@ -301,7 +301,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: every other line of the file; `assert unlisted` stays. Done when: the test passes with the
   keys as they are, and with every `PLR2004` removed from the keys in the working tree (then put
   back).
-- [ ] 13.3 Clean the precheck · D-2 · D-5 · DEC-1
+- [x] 13.3 Clean the precheck · D-2 · D-5 · DEC-1
   Files: `epic-delivery/scripts/lead-precheck.py`
   Steps: `QA` for every code in its key; `overlay_branches`, `choose` and `main` by D-5's
   structure row. Reuses: the tests of 13.1.
