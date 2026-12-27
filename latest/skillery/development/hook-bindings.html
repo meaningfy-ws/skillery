@@ -687,7 +687,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/hooks.yaml"><code>inventory.yaml</code></a> is the single source of hook <em>intent</em>. This page is the
 <strong>binding reference</strong>: how an intent&#8217;s <code>mechanism</code> becomes a concrete artifact, and which
 mechanisms are only declared. It points at templates; it does not duplicate the inventory.</p>
 </div>
@@ -710,7 +710,7 @@ agent CLI is in use, so there is <strong>no per-CLI copy</strong>.</p>
 <ul>
 <li>
 <p><strong>Manager:</strong> <code>pre-commit</code> (already the Meaningfy default). The shared config is
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml"><code>../skills/project-setup/assets/templates/root/dot-pre-commit-config.yaml</code></a>,
 rendered to <code>.pre-commit-config.yaml</code> and installed with <code>pre-commit install</code>.</p>
 </li>
 <li>
@@ -767,7 +767,7 @@ and a <code>ci</code> binding (server-side branch protection); the <code>ci</cod
 <p><code>ci</code>-mechanism intents (<code>reference-discipline</code>, <code>import-linter-contracts</code>'s PR half,
 the phase-gate reviews) are GitHub Actions jobs that call <code>make</code> targets. CI does not know or care which
 agent authored the branch. Templates live in
-<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
+<a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/ci"><code>../skills/project-setup/assets/templates/ci/</code></a>
 (<code>ci.yaml.tmpl</code> calls <code>make validate</code>).</p>
 </div>
 </div>
@@ -793,14 +793,14 @@ later binding has one place to start from.</p>
 <div class="paragraph">
 <p><code>mod</code>-mechanism intents are enforced by a mod&#8217;s own hooks, not by settings or a git hook. A mod is
 a hooks module in one of two forms: engine <code>modules</code> (navigator) or plain command hooks
-(<code>no-poll-loops</code>); <a href="mods.html" class="xref page"><code>mods.md</code></a> owns both. There are five <code>mod</code> intents: the four
+(<code>no-poll-loops</code>); <a href="mods.html" class="xref page"><code>mods.adoc</code></a> owns both. There are five <code>mod</code> intents: the four
 <code>navigator-strict-*</code> intents (navigator&#8217;s strict mode, active in a repository whose workflow file
 declares <code>"mode": "strict"</code>, or in any session switched with <code>/navigator mode strict</code>) and
 <code>no-poll-loops</code>. Each <code>navigator-strict-*</code> id equals the <code>id</code> of one rule in
 <code>mods/navigator/lib/strict.ts</code>; <code>no-poll-loops</code> is the folder name of a plain mod. The lint check
 <code>mod_bindings_match</code> keeps each side equal to its intents. Nothing is projected at setup:
 installing the bundle is the binding. The plain mod is described in
-<a href="mods.html#no-poll-loops" class="xref page"><code>mods.md</code></a>.</p>
+<a href="mods.html#no-poll-loops" class="xref page"><code>mods.adoc</code></a>.</p>
 </div>
 </div>
 </div>

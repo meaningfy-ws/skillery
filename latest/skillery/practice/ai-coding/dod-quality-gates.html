@@ -693,15 +693,15 @@
 <div class="paragraph">
 <p><strong>Purpose:</strong> the single authority for the <strong>build-tier</strong>, <strong>Builder&#8217;s-DoD-only</strong> quality-gate
 ladder: the Definition of Done for one Epic and its automated gates. Other docs summarise these
-definitions rather than restating them. See <a href="build-lifecycle.html" class="xref page">build-lifecycle.md</a> for the model
-and <a href="openspec-runbook.html" class="xref page">openspec-runbook.md</a> for the flow.</p>
+definitions rather than restating them. See <a href="build-lifecycle.html" class="xref page">build-lifecycle.adoc</a> for the model
+and <a href="openspec-runbook.html" class="xref page">openspec-runbook.adoc</a> for the flow.</p>
 </div>
 <div class="paragraph">
 <p>For the commercial-plane Shipper&#8217;s DoD (contract conformance), see
-<a href="../ai-sales/sales-dod.html" class="xref page"><code>docs/practice/ai-sales/sales-dod.md</code></a> (a different audience, cadence, and
+<a href="../ai-sales/sales-dod.html" class="xref page"><code>sales-dod.adoc</code></a> (a different audience, cadence, and
 accountable role, owned and defined there, not here). For the business-side (human/commercial)
 stage gates (the Discovery &amp; Onboarding safeguards, for example), see
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/semantic-consulting-coach/references/engagement-lifecycle.md"><code>skills/semantic-consulting-coach/references/engagement-lifecycle.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/semantic-consulting-coach/references/engagement-lifecycle.md"><code>skills/semantic-consulting-coach/references/engagement-lifecycle.md</code></a>.</p>
 </div>
 </div>
 </div>
@@ -727,19 +727,19 @@ stage gates (the Discovery &amp; Onboarding safeguards, for example), see
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Clarity gate</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">semantic</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">The PLAN (<code>design.md</code> + <code>tasks.md</code>) scores <strong>≥ 9/10</strong> on the rubric before implementation; a failed invariants row fails it at any score (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/references/clarity-gate-checklist.md">checklist item 10</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The PLAN (<code>design.md</code> + <code>tasks.md</code>) scores <strong>≥ 9/10</strong> on the rubric before implementation; a failed invariants row fails it at any score (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/clarity-gate/references/clarity-gate-checklist.md">checklist item 10</a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>openspec validate --strict</code></strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">structural</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">spine (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">spine (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Artifact shape + spec deltas are well-formed</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Tests green</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + <code>test-driven-development</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + <code>test-driven-development</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Full suite passes; design-failures fix the spec, not the code</p></td>
 </tr>
 <tr>
@@ -751,13 +751,13 @@ stage gates (the Discovery &amp; Onboarding safeguards, for example), see
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Architecture check</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">structural</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + import-linter</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + import-linter</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Layer direction respected (<code>entrypoints → services → models</code>, <code>adapters → models</code>); no forbidden imports</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Code review</strong></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">content</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">No unaddressed Critical findings (architecture, security, spec conformance)</p></td>
 </tr>
 </tbody>
@@ -765,14 +765,14 @@ stage gates (the Discovery &amp; Onboarding safeguards, for example), see
 <div class="paragraph">
 <p><strong>The gates scale with the EPIC&#8217;s appetite.</strong> Every task runs the project&#8217;s gates. How much review
 and checking a stage gets depends on the EPIC&#8217;s size. The review set of each appetite is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json"><code>epic-delivery.workflow.json</code></a>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Validation points, per EPIC.</strong> The gates above verify. People validate at a few fixed points (there is no
 scenario sign-off): the model review when the model changes, the acceptance
 demo after the last stage when the EPIC delivers or changes a use case, and the validation review at the end of an iteration. Who owns each is in
-the matrix of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/test-strategy/SKILL.md"><code>test-strategy</code></a>; where its evidence goes is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/verification-validation.md"><code>verification-validation.md</code></a>.</p>
+the matrix of <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/test-strategy/SKILL.md"><code>test-strategy</code></a>; where its evidence goes is in
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/references/verification-validation.md"><code>verification-validation.md</code></a>.</p>
 </div>
 </div>
 </div>
@@ -792,7 +792,7 @@ be reduced to a deterministic CI check. Do not assume CI enforces it.</p>
 </ul>
 </div>
 <div class="paragraph">
-<p>Guardrails (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a>) reuse these same gates for
+<p>Guardrails (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/guardrails/SKILL.md"><code>guardrails</code></a>) reuse these same gates for
 output validation; they do not add a parallel enforcement stack.</p>
 </div>
 </div>
@@ -821,14 +821,14 @@ the Epic, demonstrably pass; the delivered behaviour matches the shaped bet.</p>
 </div>
 <div class="paragraph">
 <p>Accountability: the <strong>Builder</strong> role, defined in
-<a href="../roles-and-raci.html#solution-builder" class="xref page"><code>docs/practice/roles-and-raci.md</code></a>, not
+<a href="../roles-and-raci.html#solution-builder" class="xref page"><code>roles-and-raci.adoc</code></a>, not
 restated here.</p>
 </div>
 <div class="paragraph">
 <p><strong>The Shipper&#8217;s DoD (contract conformance)</strong> is whether the shipped increment matches what was
 promised to the client. It closes together with the Builder&#8217;s DoD, on a different, commercial plane.
 Its definition, the document trail it checks against, and its human-sign-off nature are owned by
-<a href="../ai-sales/sales-dod.html" class="xref page"><code>docs/practice/ai-sales/sales-dod.md</code></a>, not restated here.</p>
+<a href="../ai-sales/sales-dod.html" class="xref page"><code>sales-dod.adoc</code></a>, not restated here.</p>
 </div>
 <div class="paragraph">
 <p>Neither DoD substitutes for the other.</p>
@@ -841,9 +841,9 @@ cites it rather than restating it.</p>
 </div>
 <div class="paragraph">
 <p><strong>Release mechanics</strong> (how, not what&#8217;s checked here):
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> (CD/deploy),
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a> (versioning/changelog/publish),
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a> (branch/commit/PR).</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a> (CD/deploy),
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a> (versioning/changelog/publish),
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a> (branch/commit/PR).</p>
 </div>
 </div>
 </div>
@@ -871,7 +871,7 @@ cites it rather than restating it.</p>
 <p><i class="fa fa-square-o"></i> Code review passed with no open Critical findings.</p>
 </li>
 <li>
-<p><i class="fa fa-square-o"></i> Committed only with the developer&#8217;s consent; a delivering lead holds it by default (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).</p>
+<p><i class="fa fa-square-o"></i> Committed only with the developer&#8217;s consent; a delivering lead holds it by default (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).</p>
 </li>
 </ul>
 </div>
@@ -909,7 +909,7 @@ cites it rather than restating it.</p>
 (verification)</strong> and <strong>right thing built (validation)</strong>, are defined in full under
 <a href="#delivery-release">Delivery &amp; Release</a> above and are not restated here. The third belongs to the
 Shipper: <strong>did we deliver what was promised (contract conformance)</strong>, answered by the document-trail
-sign-off defined in <a href="../ai-sales/sales-dod.html" class="xref page"><code>docs/practice/ai-sales/sales-dod.md</code></a>, not this doc.</p>
+sign-off defined in <a href="../ai-sales/sales-dod.html" class="xref page"><code>sales-dod.adoc</code></a>, not this doc.</p>
 </div>
 </div>
 </div>

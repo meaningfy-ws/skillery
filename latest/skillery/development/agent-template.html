@@ -689,11 +689,12 @@
 <div class="paragraph">
 <p>The one canonical standard for an <code>agents/&lt;name&gt;.md</code> file in this repository. An agent is a <strong>thin
 wrapper</strong>: role, job, dispatch contract and glue. Every reusable method lives in a skill (see
-<a href="governance.html" class="xref page"><code>governance.md</code></a> placement rule 2). The validator checks this
-standard (<code>agent_conformance</code> and <code>agent_bundle_membership</code> in <code>tools/repo_lint/lint.py</code>); the living
+<a href="governance.html" class="xref page"><code>governance.adoc</code></a> placement rule 2). The validator checks this
+standard (<code>agent_conformance</code> in <code>tools/repo_lint/checks/agent_standard.py</code> and
+<code>agent_bundle_membership</code> in <code>tools/repo_lint/checks/bundles.py</code>); the living
 requirement is "Agents conform to the agent authoring standard" in
 <code>openspec/specs/catalogue-governance/spec.md</code>. The skill counterpart is
-<a href="skill-template.html" class="xref page"><code>skill-template.md</code></a>.</p>
+<a href="skill-template.html" class="xref page"><code>skill-template.adoc</code></a>.</p>
 </div>
 </div>
 </div>
@@ -702,7 +703,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <div class="sectionbody">
 <div class="paragraph">
 <p>A closed allowlist. Any other field fails the validator. The machine-readable contract is
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/guardrails/assets/schemas/agent.schema.yaml"><code>agent.schema.yaml</code></a>; this table explains it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
 <colgroup>
@@ -766,7 +767,7 @@ requirement is "Agents conform to the agent authoring standard" in
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>metadata</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">in practice yes</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the six catalogue facets, as for skills (vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/facets.yaml"><code>../facets.yaml</code></a>). A change to <code>metadata</code> only is not behavioural and needs no new Gherkin scenario</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">anything else (<code>bundle</code>, <code>primary</code>, <code>permissionMode</code>, <code>memory</code>, <code>maxTurns</code>, &#8230;&#8203;)</p></td>
@@ -842,13 +843,13 @@ persona. The agents are listed in the roster of
 </li>
 <li>
 <p><strong>A lead&#8217;s primary skill is an activity skill</strong>
-(<a href="creating-skills.html#activity-skills" class="xref page"><code>creating-skills.md</code> § <em>Activity skills</em></a>).</p>
+(<a href="creating-skills.html#activity-skills" class="xref page"><code>creating-skills.adoc</code> § <em>Activity skills</em></a>).</p>
 </li>
 <li>
 <p><strong>Workflows.</strong> A workflow is an asset of its activity skill. A worker walks a workflow and never
 owns one: the workflow, the agent&#8217;s tools and refusals, and its skills' rules together constrain
 it. Each workflow has exactly one lead worker
-(<a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code> § <em>Workflow files</em></a>).</p>
+(<a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code> § <em>Workflow files</em></a>).</p>
 </li>
 <li>
 <p><strong>Leads delegate.</strong> Every agent of type <code>lead</code> may spawn subagents, so its <code>tools</code> include <code>Agent</code>
@@ -867,7 +868,7 @@ else, so the session&#8217;s workflow is shown."</p>
 <li>
 <p><strong>Material lives outside.</strong> Material a worker works from (contracts, infrastructure definitions)
 stays in its own repository, with its own rules in that repository&#8217;s <code>AGENTS.md</code> and docs; how a
-worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
+worker operates such a repository is the <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/corpus-repository/SKILL.md"><code>corpus-repository</code></a>
 skill. Neither the agent file nor its skills copy the repository&#8217;s rules. No configuration file
 names the repository: the agent&#8217;s <strong>Input</strong> does.</p>
 </li>
@@ -941,7 +942,7 @@ its primary skill (see <em>Workers</em>).</p>
 </div>
 <div class="paragraph">
 <p>The body is the text after the frontmatter, leading and trailing blank lines stripped. Its length cap
-is <code>MAX_AGENT_BODY_LINES</code> in <code>tools/repo_lint/lint.py</code>. The body is CLI-agnostic: no slash-command or
+is <code>MAX_AGENT_BODY_LINES</code> in <code>tools/repo_lint/checks/agent_standard.py</code>. The body is CLI-agnostic: no slash-command or
 CLI config-directory paths (the same guard as skill bodies).</p>
 </div>
 </div>
@@ -1071,7 +1072,7 @@ the field when the agent loads from a plugin, which is the only way this reposit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>effort</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">no</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Adopted</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>; the role inventory gives each agent&#8217;s value, with its model, role and tool ceiling (<code>skills/guardrails/assets/role-inventory.json</code>), and the lint <code>role_inventory</code> fails on a difference. The table is rendered in <a href="agent-roles.html" class="xref page"><code>agent-roles.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>low</code>, <code>medium</code>, <code>high</code>, <code>xhigh</code> or <code>max</code>; the role inventory gives each agent&#8217;s value, with its model, role and tool ceiling (<code>skills/guardrails/assets/role-inventory.json</code>), and the lint <code>role_inventory</code> fails on a difference. The table is rendered in <a href="agent-roles.html" class="xref page"><code>agent-roles.adoc</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>omitClaudeMd</code></p></td>

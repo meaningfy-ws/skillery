@@ -687,7 +687,7 @@
 <div id="preamble">
 <div class="sectionbody">
 <div class="paragraph">
-<p>A <strong>mod</strong> is the fifth artifact type (see <a href="governance.html" class="xref page"><code>governance.md</code></a>): a Claude Code hooks
+<p>A <strong>mod</strong> is the fifth artifact type (see <a href="governance.html" class="xref page"><code>governance.adoc</code></a>): a Claude Code hooks
 module that watches session events, runs commands a person could type, or denies a command. It carries no method. Every rule, threshold and
 phase list it uses is a data file in the skill that owns it, read at run time.</p>
 </div>
@@ -700,9 +700,9 @@ it runs.</p>
 <div class="paragraph">
 <p>skillery has seven mods. <code>navigator</code> is the modules mod, and it also carries command hooks; people
 install it through the <code>meaningfy-navigator</code> bundle, and the user guide is
-<a href="../bundles/meaningfy-navigator/navigator.html" class="xref page"><code>docs/bundles/meaningfy-navigator/navigator.md</code></a>. The other six are plain:
+<a href="../bundles/meaningfy-navigator/navigator.html" class="xref page"><code>navigator.adoc</code></a>. The other six are plain:
 <a href="#no-poll-loops"><code>no-poll-loops</code></a>, <a href="#no-shell-edits"><code>no-shell-edits</code></a>,
-<a href="#quiet-tools"><code>quiet-tools</code></a>, <code>rules-first</code> and <code>trace-tag</code> (all in <code>meaningfy-core</code>; <a href="hooks.html" class="xref page"><code>hooks.md</code></a>
+<a href="#quiet-tools"><code>quiet-tools</code></a>, <code>rules-first</code> and <code>trace-tag</code> (all in <code>meaningfy-core</code>; <a href="hooks.html" class="xref page"><code>hooks.adoc</code></a>
 describes <code>rules-first</code>, and <a href="../environment/langfuse-setup.html#add-your-own-tags" class="xref page"><em>Add your own tags</em></a> <code>trace-tag</code>), and <a href="#lawyer-refusals"><code>lawyer-refusals</code></a> (<code>meaningfy-legal</code>). This page is for whoever changes
 them; the sections up to <em>Events and signals</em> describe navigator. The design it follows is the PLAN
 of the <code>workflow-engine</code> change (<code>openspec/changes/archive/2026-12-13-workflow-engine/design.md</code>), which builds on the
@@ -889,7 +889,7 @@ carried. <code>root</code> changes only through <code>RootFollowed</code> (a lea
 <h2 id="bundling"><a class="anchor" href="#bundling"></a>Bundling</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
+<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
 several plain (hooks-only) mods and at most one modules mod per bundle. <code>make bundles</code> then
 renders, for that bundle:</p>
 </div>
@@ -931,15 +931,15 @@ another bundle, which may not be installed. Nothing checks this yet; a reviewer 
 <p>A workflow file is JSON: the phases of one activity, the skill that owns each phase, the skills
 expected to run (<code>by: "commit"</code> or <code>by: "exit"</code>), the gates, and, for epic-delivery, the review set
 per appetite. The schema is the <code>Workflow</code> type in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
 <code>resolveWorkflows</code>), which the TC-16 test runs on every
 <code>skills/*/assets/workflows/*.workflow.json</code>, so a misspelt skill name fails <code>make validate</code>. A name
 may be a <code>skills/</code> folder, an <code>agents/</code> file, or an external skill listed in the <code>skills: [a, b]</code>
-list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
+list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
-<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
+<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
 <code>validate_workflow</code> and the navigator validator are pinned to it by tests, so a key added to one
 must be added to the other. The keys beyond the phase list:</p>
 </div>
@@ -969,7 +969,7 @@ The rules and their scenarios are the spec <code>workflow-definitions</code> (an
 <p>A phase may carry a <code>criteria</code> key: <code>{"succeeds": "...", "fails": "..."}</code>, two non-empty strings that
 name the evidence of success and of failure. The validator accepts it, checks its shape when it is
 present and never requires it, so a repository&#8217;s own file need not have it. The default files all have it
-(<a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a> names the lint that holds that). For example, the
+(<a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code></a> names the lint that holds that). For example, the
 <code>decide</code> phase of epic shaping:</p>
 </div>
 <div class="listingblock">
@@ -982,7 +982,7 @@ present and never requires it, so a repository&#8217;s own file need not have it
 </div>
 <div class="paragraph">
 <p>Repository overrides live in <code>&lt;repo&gt;/docs/navigator/*.workflow.json</code> and are resolved over the
-defaults at session start (see <a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a>). A malformed one is
+defaults at session start (see <a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code></a>). A malformed one is
 shown as a warning naming the file, and the default stays in force. Only a repository file may say
 <code>"mode"</code> or <code>"extends"</code>.</p>
 </div>
@@ -1044,7 +1044,7 @@ the engine recognises and may refuse (DEC-6). To guard a new one:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
+<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
 <code>quality</code>) and the owning skill as provenance.</p>
 </li>
 <li>
@@ -1064,7 +1064,7 @@ does not allow: in a spine repository <code>hook.mjs</code> denies a guarded act
 <div class="sect2">
 <h3 id="adding-a-role-rule"><a class="anchor" href="#adding-a-role-rule"></a>Adding a role rule</h3>
 <div class="paragraph">
-<p>The role rules (user view: <a href="../bundles/meaningfy-navigator/navigator.html#the-role-rules" class="xref page"><code>navigator.md</code></a>) live in
+<p>The role rules (user view: <a href="../bundles/meaningfy-navigator/navigator.html#the-role-rules" class="xref page"><code>navigator.adoc</code></a>) live in
 <code>lib/role-rules.ts</code>: pure functions over a call and the two inventory files, exported as
 <code>ROLE_RULES</code> in the order of design D-5. Only <code>hook.ts</code> imports the file, and <code>boundary.test.ts</code>
 fails if an engine core file (<code>guard.ts</code> among them) does. The inventory is the owning skill&#8217;s (<code>guardrails</code>); the rules apply it.</p>
@@ -1072,7 +1072,7 @@ fails if an engine core file (<code>guard.ts</code> among them) does. The invent
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
+<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
 <code>lib/strict.ts</code>, as for a strict rule above.</p>
 </li>
 <li>
@@ -1209,7 +1209,7 @@ message, which also names the route for the CLI&#8217;s own settings (<code>~/.c
 <p>A plain mod that denies, for one agent. <code>mods/lawyer-refusals/hooks.json</code> runs
 <code>lawyer-refusals.mjs</code> before every <code>Bash</code> call and every <code>mcp__odoo__*</code> call, and <code>meaningfy-legal</code>
 carries it. A plugin agent cannot carry its own <code>hooks:</code> (the <code>hooks</code> row of the
-frontmatter table in <a href="agent-template.html" class="xref page"><code>agent-template.md</code></a>), so the mod scopes itself: <code>check(input)</code> takes the whole
+frontmatter table in <a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>), so the mod scopes itself: <code>check(input)</code> takes the whole
 hook input and acts only when <code>agent_type</code> is <code>lawyer</code> or <code>&lt;plugin&gt;:lawyer</code>; any other agent, and a
 session with no agent type, passes. For the lawyer it denies a <code>make</code> target or a script named
 <code>send</code>, <code>sign</code> or <code>register</code> (<code>make send-contract</code>, <code>./scripts/sign.sh</code>, <code>python register.py</code>), an

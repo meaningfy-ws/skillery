@@ -692,9 +692,9 @@
 </div>
 <div class="paragraph">
 <p><strong>Purpose:</strong> the day-to-day OpenSpec workflow: how a single Epic moves from seed to archived spec.
-For the <em>why</em> see <a href="build-lifecycle.html" class="xref page">build-lifecycle.md</a>; for the repo layout see
-<a href="../../environment/openspec-setup-guide.html" class="xref page">openspec-setup-guide.md</a>; for the gates see
-<a href="dod-quality-gates.html" class="xref page">dod-quality-gates.md</a>.</p>
+For the <em>why</em> see <a href="build-lifecycle.html" class="xref page">build-lifecycle.adoc</a>; for the repo layout see
+<a href="../../environment/openspec-setup-guide.html" class="xref page">openspec-setup-guide.adoc</a>; for the gates see
+<a href="dod-quality-gates.html" class="xref page">dod-quality-gates.adoc</a>.</p>
 </div>
 <div class="paragraph">
 <p>This runbook points; the authority for each step is the skill it names.</p>
@@ -714,7 +714,7 @@ role&#8217;s view of it.</p>
 <p>OpenSpec exposes the build loop as <code>/openspec-…</code> skills. skillery ships the <strong>core profile</strong>
 (<code>propose</code>, <code>explore</code>, <code>apply</code>, <code>update</code>, <code>sync</code>, <code>archive</code>); an expanded set (<code>new</code>, <code>continue</code>, <code>ff</code>,
 <code>verify</code>, <code>bulk-archive</code>, <code>onboard</code>) is opt-in per repo. The full table and the command→driving-skill
-map are the single source in <a href="../../development/workflows.html#verb-roster" class="xref page"><code>docs/development/workflows.md</code></a>; do not
+map are the single source in <a href="../../development/workflows.html#verb-roster" class="xref page"><code>workflows.adoc</code></a>; do not
 re-list verbs elsewhere.</p>
 </div>
 <hr>
@@ -724,7 +724,7 @@ re-list verbs elsewhere.</p>
 <h2 id="2-the-build-tier-command-sequence"><a class="anchor" href="#2-the-build-tier-command-sequence"></a>2. The build-tier command sequence</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The main per-Epic loop (see <a href="../../development/workflows.html#named-meaningfy-workflow-patterns" class="xref page"><code>docs/development/workflows.md</code></a>
+<p>The main per-Epic loop (see <a href="../../development/workflows.html#named-meaningfy-workflow-patterns" class="xref page"><code>workflows.adoc</code></a>
 for the canonical pattern):</p>
 </div>
 <div class="listingblock">
@@ -740,14 +740,14 @@ for the canonical pattern):</p>
 </div>
 <div class="paragraph">
 <p>Each verb has exactly one driving discipline; see the command→skill map in
-<a href="../../development/workflows.html#command-driving-meaningfy-discipline" class="xref page"><code>docs/development/workflows.md</code></a>.</p>
+<a href="../../development/workflows.html#command-driving-meaningfy-discipline" class="xref page"><code>workflows.adoc</code></a>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Where the delivery loop sits.</strong> <code>/openspec-apply-change</code> is where the team works. Between the gated PLAN and
 <code>/openspec-archive-change</code>, the lead runs the PLAN stage by stage: prepare, build, challenge, decide and fix,
 check, merge, each stage one PR. After the last stage come the acceptance demo (only when the EPIC delivers or changes a use case), the docs the EPIC owes, and the archive. The
-loop is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>; the people&#8217;s view is
-<a href="working-with-agents.html" class="xref page">working-with-agents.md</a>.</p>
+loop is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>; the people&#8217;s view is
+<a href="working-with-agents.html" class="xref page">working-with-agents.adoc</a>.</p>
 </div>
 <hr>
 </div>
@@ -756,7 +756,7 @@ loop is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22f
 <h2 id="3-the-seed-epic-plan-authoring-flow"><a class="anchor" href="#3-the-seed-epic-plan-authoring-flow"></a>3. The seed → EPIC → PLAN authoring flow</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>Authoring is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>:</p>
+<p>Authoring is owned by <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>:</p>
 </div>
 <div class="olist arabic">
 <ol class="arabic">
@@ -776,7 +776,7 @@ brownfield codebase analysis) and enumerate what was read.</p>
 </li>
 <li>
 <p><strong>Derive the PLAN</strong> (<code>design.md</code> + <code>tasks.md</code>) and <strong>gate it</strong> with
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a> at ≥9/10 before implementation.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a> at ≥9/10 before implementation.</p>
 </li>
 </ol>
 </div>
@@ -792,7 +792,7 @@ There is no single mandated input format; the shaped EPIC is the truth, the seed
 <div class="sectionbody">
 <div class="paragraph">
 <p>Once the change is implemented and verified, the living-spec lifecycle is owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>:</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -811,8 +811,8 @@ archived change.</p>
 </div>
 <div class="paragraph">
 <p>The full lifecycle (grooming the durable store, brownfield delta conventions, the orientation-index
-policy) lives in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>; the
-mapping of nouns to files in <a href="../../development/epic-change-memory-mapping.html" class="xref page"><code>docs/development/epic-change-memory-mapping.md</code></a>.</p>
+policy) lives in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>; the
+mapping of nouns to files in <a href="../../development/epic-change-memory-mapping.html" class="xref page"><code>epic-change-memory-mapping.adoc</code></a>.</p>
 </div>
 <hr>
 </div>

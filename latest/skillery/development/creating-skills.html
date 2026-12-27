@@ -689,7 +689,7 @@
 <div class="paragraph">
 <p>The step-by-step authoring guide for this repository. It holds only what Meaningfy adds to the
 published methods; everything else is cited. The method it serves (principles, lifecycles, the
-Definition of Done) is <a href="index.html" class="xref page"><code>docs/development/README.md</code></a>; this guide does
+Definition of Done) is <a href="index.html" class="xref page"><code>index.adoc</code></a>; this guide does
 not restate it.</p>
 </div>
 </div>
@@ -715,7 +715,7 @@ not restate it.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>SKILL.md</code> format: frontmatter fields, name rules, description and size limits, directory layout</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the <a href="https://agentskills.io/specification">Agent Skills specification</a> (read 2026-10-26); skillery&#8217;s field notes are in <a href="agent-skills-spec.html" class="xref page"><code>agent-skills-spec.md</code></a>. Its size limits (body under 500 lines and 5,000 tokens, references one level deep) are the outer limit; skillery&#8217;s own, smaller budget is <a href="#the-lean-standard">the lean standard</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the <a href="https://agentskills.io/specification">Agent Skills specification</a> (read 2026-10-26); skillery&#8217;s field notes are in <a href="agent-skills-spec.html" class="xref page"><code>agent-skills-spec.adoc</code></a>. Its size limits (body under 500 lines and 5,000 tokens, references one level deep) are the outer limit; skillery&#8217;s own, smaller budget is <a href="#the-lean-standard">the lean standard</a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Body craft: progressive disclosure, gotchas, when to load each reference, defaults rather than menus</p></td>
@@ -748,9 +748,9 @@ not restate it.</p>
 <li>
 <p><strong>Decide it is a skill</strong>, not an agent, doc or binding, and that nothing in the catalogue or among
 the declared external skills already owns the job: check
-<a href="governance.html" class="xref page"><code>governance.md</code></a>,
+<a href="governance.html" class="xref page"><code>governance.adoc</code></a>,
 <a href="../architecture/catalogue-map.html" class="xref page">the catalogue map</a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/tests/ownership.yaml"><code>tests/ownership.yaml</code></a>.</p>
 </li>
 <li>
 <p><strong>Record the failure case</strong>: the prompt, what came out, what should have. It goes in the EPIC&#8217;s
@@ -799,7 +799,7 @@ value is a string.</p>
 </li>
 <li>
 <p>Claude-only keys are allowed only from the recorded list (see
-<a href="agent-skills-spec.html" class="xref page"><code>agent-skills-spec.md</code></a>).</p>
+<a href="agent-skills-spec.html" class="xref page"><code>agent-skills-spec.adoc</code></a>).</p>
 </li>
 </ul>
 </div>
@@ -876,7 +876,7 @@ counted. Less is the default. The budget is a must, with minor exceptions: <code
 skill over budget (<code>prose_budget</code>) unless the list below names it.</p>
 </div>
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skill-budget.yaml"><code>skill-budget.yaml</code></a>, at the root, lists two kinds of entry:</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skill-budget.yaml"><code>skill-budget.yaml</code></a>, at the root, lists two kinds of entry:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1061,7 +1061,7 @@ and epic delivery, which are the activities.</p>
 <p>Give a skill a workflow when its job has phases that a person walks through in order, each phase
 with something to check (a file written, a command run), and the same phases come back each time.
 A craft used inside other people&#8217;s phases stays know-how. One activity skill hosts one workflow;
-which agent leads it is set in <a href="agent-template.html#workers" class="xref page"><code>agent-template.md</code> § <em>Workers</em></a>.</p>
+which agent leads it is set in <a href="agent-template.html#workers" class="xref page"><code>agent-template.adoc</code> § <em>Workers</em></a>.</p>
 </div>
 <div class="paragraph">
 <p>Adding a workflow takes three edits:</p>
@@ -1070,15 +1070,15 @@ which agent leads it is set in <a href="agent-template.html#workers" class="xref
 <ol class="arabic">
 <li>
 <p>The file <code>skills/&lt;skill&gt;/assets/workflows/&lt;name&gt;.workflow.json</code>, with <code>"owner": "&lt;skill&gt;"</code>
-(schema in <a href="mods.html#workflow-files" class="xref page"><code>mods.md</code></a>). Each phase states its <code>criteria</code>, how it
+(schema in <a href="mods.html#workflow-files" class="xref page"><code>mods.adoc</code></a>). Each phase states its <code>criteria</code>, how it
 succeeds and how it fails; <code>make validate</code> requires them in a default file.</p>
 </li>
 <li>
 <p>Its file name in TC-16&#8217;s list of default files in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/mods/navigator/lib/workflow.test.ts"><code>mods/navigator/lib/workflow.test.ts</code></a>.</p>
 </li>
 <li>
-<p>A row in the table of <a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code> § <em>Workflow files</em></a>, naming
+<p>A row in the table of <a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code> § <em>Workflow files</em></a>, naming
 its lead.</p>
 </li>
 </ol>
@@ -1092,7 +1092,7 @@ its lead.</p>
 <div class="paragraph">
 <p>Keep scripts small, deterministic and with their dependencies stated. Content taken from outside
 Meaningfy is declared as a dependency and linked, not copied; a vendored skill carries a provenance
-note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
+note and an entry in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/THIRD_PARTY_NOTICES.md"><code>THIRD_PARTY_NOTICES.md</code></a>
 (<a href="index.html#2-principles" class="xref page">principle 4 of the method</a>). A skill under another licence carries its
 own <code>LICENSE.txt</code>.</p>
 </div>
@@ -1110,7 +1110,7 @@ baseline and the evals, follow <code>writing-skills</code> and <em>Evaluating sk
 </div>
 <div class="paragraph">
 <p>Every description change ships with two probes in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>: one that should fire the skill, and one
 near miss that should fire its closest neighbour instead:</p>
 </div>
 <div class="listingblock">
@@ -1133,7 +1133,7 @@ near miss that should fire its closest neighbour instead:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
+<p>Add the skill to exactly one bundle in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/bundles.yaml"><code>bundles.yaml</code></a>, the one bundle
 definition. Bundles follow roles (<code>meaningfy-core</code> plus one per role); use the bundle whose role
 the skill serves rather than adding a bundle. Then run <code>make bundles</code>, which renders
 <code>.claude-plugin/marketplace.json</code> and <code>bundles/</code>. Never edit
@@ -1162,7 +1162,7 @@ bundle that declares it; <code>orchestration_coverage</code> checks it.</p>
 </div>
 <div class="paragraph">
 <p>An agent is registered the same way, in its bundle&#8217;s <code>agents</code> list; how to write one is in
-<a href="agent-template.html" class="xref page"><code>agent-template.md</code></a>.</p>
+<a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>.</p>
 </div>
 </div>
 </div>
@@ -1173,7 +1173,7 @@ bundle that declares it; <code>orchestration_coverage</code> checks it.</p>
 <ul>
 <li>
 <p><strong>Facets.</strong> Every skill and agent declares one value for each facet of
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/facets.yaml"><code>facets.yaml</code></a> (<code>purpose</code>, <code>area</code>, <code>subject</code>, <code>stage</code>, <code>maturity</code>) under
 <code>metadata</code>; a skill also declares its <code>type</code> (<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>,
 from <code>skill_facets.type</code>), which sets its description cap (320 characters for a methodology or
 practice, 200 for a policy or template). A value that is not in the file is a one-line PR to
@@ -1207,8 +1207,8 @@ name the skill on the Related line instead.</p>
 </li>
 <li>
 <p>Commit with a conventional commit and open a PR into <code>develop</code>
-(<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
-release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
+(<a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>). Versions change only through the
+release flow (<a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/meaningfy-release"><code>meaningfy-release</code></a>).</p>
 </li>
 </ul>
 </div>

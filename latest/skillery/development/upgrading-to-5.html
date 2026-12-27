@@ -859,7 +859,7 @@ Passed when this exits 0:</p>
 <li>
 <p><strong>If <code>.claude/memory/epics/</code> exists,</strong> move work in flight to <code>openspec/changes/</code> and kept
 requirements to <code>openspec/specs/</code>
-(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/modernizing-existing-projects.md#2-plan-least-risk-first">order of a modernisation</a>).
+(<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/references/modernizing-existing-projects.md#2-plan-least-risk-first">order of a modernisation</a>).
 Passed when the folder is gone.</p>
 </li>
 <li>
@@ -881,7 +881,7 @@ Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
 <ol class="arabic">
 <li>
 <p><strong>If the project uses Poetry,</strong> move it to uv
-(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/references/config-files.md#migrating-an-existing-repos-pyprojecttoml">full instructions</a>):</p>
+(<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/references/config-files.md#migrating-an-existing-repos-pyprojecttoml">full instructions</a>):</p>
 <div class="olist loweralpha">
 <ol class="loweralpha" type="a">
 <li>
@@ -896,7 +896,7 @@ Passed when <code>/plugin</code> shows a 5.x release for each bundle.</p>
 </li>
 <li>
 <p>switch your <code>Makefile</code>, CI and <code>Dockerfile</code> to uv, using the
-<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates">templates</a>; running the scaffold again does not
+<a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates">templates</a>; running the scaffold again does not
 change files you already have.</p>
 </li>
 </ol>
@@ -951,13 +951,15 @@ Keep those two lines.</p>
 <p><strong>Add what is missing.</strong> Run the same command with <code>--skip-existing</code> in place of <code>--dry-run</code>. It
 writes the files you lack and changes none you have, so complete the <code>Makefile</code>, <code>pyproject.toml</code> and
 <code>.gitignore</code> by hand from the
-<a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/root">templates</a>:</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/root">templates</a>:</p>
 <div class="ulist">
 <ul>
 <li>
 <p>both parts of the <code>Makefile</code> headed "Shared checks", the settings and the targets, and whatever a
-copied target calls. If you have an older copy, replace both parts and keep your own values of
-<code>EXTRA_PACKAGES</code> and <code>SPARQL_BUILDER_PATHS</code>;</p>
+copied target calls. If you have an older copy, first compare its recipes with the template&#8217;s: replacing
+them drops your local changes, and a scan of the tests that you made report-only becomes a gate. Then
+replace both parts, keep your own values of <code>EXTRA_PACKAGES</code> and <code>SPARQL_BUILDER_PATHS</code>, and put
+back the recipe changes you decided on;</p>
 </li>
 <li>
 <p>the <code>install-lint</code> and <code>check-setup</code> targets;</p>
@@ -1020,7 +1022,7 @@ although the 4.5.0 changelog entry can be read that way: that check belongs to s
 <ol class="loweralpha" type="a">
 <li>
 <p>Update the skills and the <code>skillery-roadmap</code> generator together (see its
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tools/roadmap/README.md">README</a>).</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/tools/roadmap/README.md">README</a>).</p>
 </li>
 <li>
 <p>Delete <code>docs/development/roadmap.md</code>, and stop passing <code>--format</code>.</p>
@@ -1044,9 +1046,10 @@ also states.</p>
 <code>MODEL_DIR=model</code> in the <code>Makefile</code>. Passed when <code>make check-models</code> succeeds.</p>
 </li>
 <li>
-<p><strong>Bring the pins up:</strong> <code>QUALITY_VERSION = v5.0.0</code> or later and <code>OPENSPEC_VERSION = 2.4.2</code> in the
-<code>Makefile</code>, then <a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>. Compare <code>AGENTS.md</code> with the
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">template</a>, then give it the
+<p><strong>Bring the pins up:</strong> in the <code>Makefile</code>, set <code>QUALITY_VERSION</code> to the newest skillery release, as the
+template&#8217;s <code>Makefile.tmpl</code> has it in that release, and <code>OPENSPEC_VERSION = 2.4.2</code>, then
+<a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>. Compare <code>AGENTS.md</code> with the
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">template</a>, then give it the
 line <code>&lt;!-- meaningfy-template-version: 3.1.0 --&gt;</code>
 (<a href="#what-changed-in-the-agents-md-template">what changed</a>). Passed when <code>make check-setup</code> is silent.</p>
 </li>
@@ -1064,7 +1067,7 @@ its menu and page layout.</p>
 <li>
 <p><strong>Set up Node 22 in your CI workflow,</strong> which running the scaffold again leaves as it was. Copy the
 step that does so, before <code>make validate-spine</code>, from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">template</a>.
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">template</a>.
 Passed when the spec check runs on your pull request.</p>
 </li>
 <li>
@@ -1231,7 +1234,8 @@ here too.</p>
 <p>In your CI workflow, set up Node 22 before <code>make validate-spine</code>, as in <a href="#from-4-x">4.x step 11</a>.</p>
 </li>
 <li>
-<p>Set <code>QUALITY_VERSION = v5.0.0</code> and <code>OPENSPEC_VERSION = 2.4.2</code> in the <code>Makefile</code>,
+<p>In the <code>Makefile</code>, set <code>QUALITY_VERSION</code> to the newest skillery release, as the template&#8217;s
+<code>Makefile.tmpl</code> has it in that release, and <code>OPENSPEC_VERSION = 2.4.2</code>,
 <a href="#move-to-openspec-2-4-2">move to OpenSpec 2.4.2</a>, and bring <code>AGENTS.md</code> up to the template.</p>
 </li>
 <li>
@@ -1495,7 +1499,7 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Port contract check (copy the <code>check-port-contracts</code> target)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Port contract check (copy the <code>check-port-contracts</code> target, and <code>check_port_contracts.py</code> from <code>templates/quality/</code> into <code>scripts/quality/</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional; necessary at Critical</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">a connection to the outside world whose stand-in and real version are not held to the same tests fails</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Can we trust the stand-ins our tests use?</p></td>
@@ -1509,7 +1513,7 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-fit</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Critical tier (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Critical tier (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/assurance-profile/SKILL.md"><code>assurance-profile</code></a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">the two checks above block, and surviving mutants must be dealt with</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Is this held to the standard a critical system needs?</p></td>
@@ -1558,21 +1562,21 @@ your project. They are fixed after 5.3.0: run <code>scaffold.sh</code> again wit
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make check-artefacts</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Use case pages on the docs site (copy the docs and docs-workflow <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates">templates</a>; copy all of them, or the site build fails)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Use case pages on the docs site (copy the docs and docs-workflow <a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates">templates</a>; copy all of them, or the site build fails)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">one readable page per use case</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">What can the system do, for readers outside the code?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make build-docs</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Current <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/openspec-schema/meaningfy">proposal templates</a> (copy over <code>openspec/schemas/meaningfy/</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Current <a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/openspec-schema/meaningfy">proposal templates</a> (copy over <code>openspec/schemas/meaningfy/</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">new proposals ask for the kind of change, the success measure and the demo</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Why this change, and how will we know it worked?</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Light CI job <code>lint</code> (from the <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">CI template</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Light CI job <code>lint</code> (from the <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/ci/ci.yaml.tmpl">CI template</a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">optional</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">about a minute of checks on every pull request</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Is anything obviously broken?</p></td>

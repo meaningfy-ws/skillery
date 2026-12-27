@@ -689,7 +689,7 @@
 <div class="paragraph">
 <p>How to add and test the <strong>Quality check</strong> type: the executable rules and configurations in
 <code>quality/</code> that a project runs through <code>make check-quality</code>. The type itself is defined in
-<a href="governance.html" class="xref page"><code>governance.md</code></a>. The list of checks is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/quality/README.md"><code>quality/README.md</code></a>.</p>
+<a href="governance.html" class="xref page"><code>governance.adoc</code></a>. The list of checks is <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/quality/README.md"><code>quality/README.md</code></a>.</p>
 </div>
 </div>
 </div>
@@ -800,6 +800,69 @@ are single binaries from their GitHub releases; put them on <code>PATH</code> at
 from <code>errata-ai/vale</code>. Its test syncs the styles into a temporary folder, never into <code>quality/</code>.</p>
 </li>
 </ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="the-gate-on-skillerys-own-python"><a class="anchor" href="#the-gate-on-skillerys-own-python"></a>The gate on skillery&#8217;s own Python</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>make check-own-code</code>, a prerequisite of <code>make validate</code>, holds the Python under <code>tools/</code>, <code>skills/</code>
+and <code>tests/</code> to the Ruff settings a scaffolded project gets. The root <code>ruff.toml</code> is the rendered
+template plus the test data folders left out and the list below. The target runs, in order:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><code>ruff check tools skills tests</code>.</p>
+</li>
+<li>
+<p><code>ruff format --check tools skills tests</code>; on failure it prints <code>unformatted files: run make format</code>.
+<code>make format</code> reformats the same paths.</p>
+</li>
+<li>
+<p><code>mypy</code>, the type check of <code>tools/</code> with the strict settings of the root <code>mypy.ini</code>; <code>mypy &lt;file&gt;</code>
+runs it on one file.</p>
+</li>
+<li>
+<p><code>check_test_integrity.py --settings origin/develop</code>, which compares only <code>ruff.toml</code> and
+<code>mypy.ini</code> with the merge base.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p><code>make install</code> installs Ruff and mypy into <code>.venv</code>, at the versions <code>requirements-quality.txt</code> pins.
+CI runs the target as an advisory step.</p>
+</div>
+<div class="sect2">
+<h3 id="how-a-file-leaves-the-list"><a class="anchor" href="#how-a-file-leaves-the-list"></a>How a file leaves the list</h3>
+<div class="paragraph">
+<p>The list is the added keys of <code>[lint.per-file-ignores]</code> in <code>ruff.toml</code>: one key per file, with the
+rule codes that file fails. A listed file is held to every other rule. No key names a folder or
+holds <code>*</code>.</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>Fix the findings of a listed file, for one code or for all.</p>
+</li>
+<li>
+<p>In the same change, remove the fixed codes from the file&#8217;s key; remove the key when no code is
+left. A test fails on a key whose file is gone.</p>
+</li>
+<li>
+<p>Give the decision line. Any change to the list makes the guard print <code>gate config changed</code>. It is
+lifted by one line that holds a decision id (<code>DEC-n</code>, <code>D-n</code> or <code>ADR-n</code>) and <code>ruff.toml</code>. The line
+stands in a commit message of the branch, or in <code>design.md</code> or <code>evidence/decisions-log.md</code> of an
+open change the branch also edits. A line in another open change does not lift it.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>The type list is the sections <code>[mypy-tools.&lt;module&gt;]</code> of <code>mypy.ini</code>: one section per module of
+<code>tools/</code>, with the error codes that module fails. When a module is clean, remove its section in the
+same change; for the type list the decision line names <code>mypy.ini</code>.</p>
+</div>
 </div>
 </div>
 </div>

@@ -692,7 +692,7 @@
 <div class="paragraph">
 <p><strong>Audience:</strong> the owner of an Orca installation who wants a bot to deliver the EPICs of another
 repository, as <code>skillery-lead</code> does for skillery. Using it once it runs:
-<a href="orca-bot-guide.html" class="xref page"><code>orca-bot-guide.md</code></a>. The settings this page copies: <a href="orca-bot.html" class="xref page"><code>orca-bot.md</code></a>.</p>
+<a href="orca-bot-guide.html" class="xref page"><code>orca-bot-guide.adoc</code></a>. The settings this page copies: <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>The method comes with the plugins. You supply three things: the bot, its automations and the
@@ -721,7 +721,7 @@ skill scaffolds it).</p>
 <li>
 <p>The user who runs Orca has <code>gh</code> signed in with merge rights on the project, the Orca GitHub app
 installed on it, and the <code>meaningfy-building</code> and <code>meaningfy-core</code> plugins
-(<a href="../environment/setup.html" class="xref page"><code>setup.md</code></a>).</p>
+(<a href="../environment/setup.html" class="xref page"><code>setup.adoc</code></a>).</p>
 </li>
 </ul>
 </div>
@@ -768,7 +768,7 @@ The precheck still reads the roadmap&#8217;s rules from the installed package.</
 <div class="sectionbody">
 <div class="paragraph">
 <p>Create it in the Orca app with agent <code>claude</code>. Then, in <code>~/.orca/bots/&lt;bot&gt;/</code>, take the two blocks
-of <a href="orca-bot.html" class="xref page"><code>orca-bot.md</code></a>:</p>
+of <a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -797,7 +797,7 @@ python3 skills/epic-delivery/scripts/lead-automation.py --repo-path &lt;project&
 <div class="paragraph">
 <p>It prints two <code>orca automations create</code> commands. In each <code>--prompt</code>, make the same path
 replacement as in <code>SOUL.md</code>, then run them. Add <em>Fix failed CI on a stage PR</em> from
-<a href="orca-bot.html" class="xref page"><code>orca-bot.md</code></a>, with <code>&lt;bot&gt;</code> and <code>&lt;owner&gt;/&lt;repo&gt;</code> in place of skillery&#8217;s.</p>
+<a href="orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>, with <code>&lt;bot&gt;</code> and <code>&lt;owner&gt;/&lt;repo&gt;</code> in place of skillery&#8217;s.</p>
 </div>
 <div class="sect2">
 <h3 id="one-bot-for-several-repos"><a class="anchor" href="#one-bot-for-several-repos"></a>One bot for several repos</h3>
@@ -820,7 +820,7 @@ it that the prompt&#8217;s repository is the one a session works in.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>In <code>&lt;project&gt;</code>, run the precheck with <code>--peek</code>, as
-<a href="orca-bot-guide.html#when-nothing-happens" class="xref page"><code>orca-bot-guide.md</code></a> shows. Exit 0 or 1 means it can read
+<a href="orca-bot-guide.html#when-nothing-happens" class="xref page"><code>orca-bot-guide.adoc</code></a> shows. Exit 0 or 1 means it can read
 the project; exit 2 names what is missing. After the next merge or full hour,
 <code>orca automations runs --id &lt;id&gt;</code> lists the run.</p>
 </div>

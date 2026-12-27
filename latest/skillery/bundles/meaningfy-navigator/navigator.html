@@ -694,7 +694,7 @@ how far its tasks have got, which step of the Meaningfy workflow you are in, and
 subagents are running. When a step of the workflow is skipped, it says so, and in strict mode (a
 repository opts in to it) it refuses the actions that need a passed check. It works through command hooks, and it
 works in the terminal (CLI) and in the desktop app. Why it exists, and how it compares with LangGraph and other tools, is in
-<a href="../../development/workflow-engine.html" class="xref page"><code>workflow-engine.md</code></a>.</p>
+<a href="../../development/workflow-engine.html" class="xref page"><code>workflow-engine.adoc</code></a>.</p>
 </div>
 </div>
 </div>
@@ -847,7 +847,7 @@ contract repository adds its own). Loading <code>technical-writing</code> in the
 shaping has the phases explore, variants, decide, propose, design and revise; EPIC delivery has
 ready, apply, accept and archive; its variant <code>brownfield</code> (tasks and no design) has apply, accept and
 archive. Each file lists its own phases, and each workflow has one lead agent
-(<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a> names it).
+(<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code></a> names it).
 It picks the workflow from the skills you load and the subagents you start; with an open change and nothing else loaded, it
 is EPIC delivery, starting at <code>ready</code>. The phase follows the skills you load and the state of the change&#8217;s files: ticking
 the last task of <code>tasks.md</code> moves <code>apply</code> to <code>accept</code>, and <code>accept</code> passes its gate when
@@ -885,7 +885,7 @@ shaping, so a re-gate in the middle of a build leaves the delivery where it is.<
 </div>
 <div class="paragraph">
 <p>A repository can change a workflow with its own file in <code>docs/navigator/</code>; see
-<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a>. A file navigator cannot read shows as a
+<a href="../../development/workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code></a>. A file navigator cannot read shows as a
 warning naming the file, and the default is used.</p>
 </div>
 </div>
@@ -1006,7 +1006,7 @@ compact (<code>guardrails</code>).</p>
 <p>A stage merge inside an open EPIC (a followed change that is not archived and still has an unticked
 task) offers a fresh session: the stage ends at its merge, and the next starts from the hand-over
 note. Where the Orca bot is installed, the next stage starts by itself on the merge
-(<a href="../../development/orca-bot.html" class="xref page"><code>orca-bot.md</code></a>); otherwise start it yourself from the note&#8217;s Prompt.
+(<a href="../../development/orca-bot.html" class="xref page"><code>orca-bot.adoc</code></a>); otherwise start it yourself from the note&#8217;s Prompt.
 The stage ends with a hand-over note committed as its pull request&#8217;s last commit (<code>epic-delivery</code>).
 A merged PR after the archive still offers a fresh session.</p>
 </div>
@@ -1049,7 +1049,7 @@ that disagree on the mode, keep the repository strict: the safe side stays.</p>
 <p>A repository whose files live elsewhere changes a glob with <code>extends</code>. The merge is shallow: a field
 you give replaces the whole field of the default. To move the use-case glob, give the full <code>gates</code>
 object, not only the one glob (copy <code>gates</code> from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/architecture/assets/workflows/architecting.workflow.json">default file</a> and change the one glob):</p>
 </div>
 <div class="listingblock">
 <div class="content">
@@ -1279,7 +1279,7 @@ logged. <code>navigator: accept</code> without a key and a quoted reason answers
 <h3 id="known-leaks"><a class="anchor" href="#known-leaks"></a>Known leaks</h3>
 <div class="paragraph">
 <p>Strict mode is a guard rail, not a security boundary (see
-<a href="../../development/workflow-engine.html#what-it-does-not-guarantee-today" class="xref page"><code>workflow-engine.md</code></a>). What it does not catch:</p>
+<a href="../../development/workflow-engine.html#what-it-does-not-guarantee-today" class="xref page"><code>workflow-engine.adoc</code></a>). What it does not catch:</p>
 </div>
 <div class="ulist">
 <ul>
@@ -1314,7 +1314,7 @@ exists and is not empty; nobody reads what it says.</p>
 </div>
 <div class="paragraph">
 <p>Navigator does not read the repository&#8217;s merge policy, the <code>merge-on:</code> and <code>ci-lanes:</code> line in
-<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
+<code>AGENTS.md</code> or a rule (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/SKILL.md#authority"><code>epic-delivery</code> → Authority</a>).
 It sees a <code>gh pr merge</code> and moves the phase; it neither waits for CI nor checks the pasted gate
 result. Those checks belong to the merge command of the stage loop and its script,
 <code>merge-ready.sh</code>. One gap remains: the <code>apply</code> phase&#8217;s criterion still names green CI before the
@@ -1325,9 +1325,20 @@ criterion for the merge policy.</p>
 <p>One rule holds in every mode, loose included: a subagent spawn over the appetite&#8217;s review set, or
 one asking a model above yours, is refused. The refusal names the number or the model that is
 allowed, so Claude retries within it. It shows no accept line and asks you nothing. A refused
-spawn does not count towards the review set. If Navigator cannot rank the model asked for, it
-refuses the spawn and Claude retries without a model, on the caller&#8217;s. This happens with a model
-missing from the thresholds file&#8217;s <code>model_rank</code>, or when the file is missing.</p>
+spawn does not count towards the review set. A model that Navigator cannot rank is refused too:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The model asked for is missing from the thresholds file&#8217;s <code>model_rank</code>: Claude retries with a
+ranked model, or spawns a catalogue agent by name.</p>
+</li>
+<li>
+<p>The caller&#8217;s model cannot be ranked, because the thresholds file is missing or the session has not
+recorded the model yet: Claude retries without a model, on the caller&#8217;s. The <em>Spawn model</em> rule
+below then only warns, in strict mode too.</p>
+</li>
+</ul>
 </div>
 <div class="paragraph">
 <p><code>/navigator mode loose|strict</code> switches this session either way: drop a strict repo
@@ -1341,7 +1352,7 @@ to loose, or try strict in a loose one (the default). The next session follows t
 <div class="sectionbody">
 <div class="paragraph">
 <p>Four rules hold a session&#8217;s agents to their role. What a role is, and which agent plays it, is the
-inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
+inventory of <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/guardrails/SKILL.md"><code>guardrails</code></a> (<code>assets/role-inventory.json</code>); Navigator
 only applies it. The rules run in this order on every tool call:</p>
 </div>
 <div class="olist arabic">
@@ -1354,8 +1365,8 @@ only applies it. The rules run in this order on every tool call:</p>
 holds for every subagent: killing by pattern (<code>pkill -f</code>, <code>killall</code>). A role&#8217;s row may add more.</p>
 </li>
 <li>
-<p><strong>Spawn model</strong> warns when an <code>Agent</code> spawn passes no model for an agent that needs one, or a
-fork gives no reason.</p>
+<p><strong>Spawn model</strong> refuses an <code>Agent</code> spawn that passes no model for an agent that needs one, such as
+<code>general-purpose</code>, or a fork whose prompt has no <code>fork-reason:</code> line. A catalogue agent needs no model.</p>
 </li>
 <li>
 <p><strong>Sandbox bypass</strong> warns when a command run with the sandbox off is outside the command families
@@ -1364,7 +1375,8 @@ of the caller&#8217;s role.</p>
 </ol>
 </div>
 <div class="paragraph">
-<p>Only the second refuses; the others warn, as long as the inventory&#8217;s <code>modes</code> say <code>warn</code>. Each text ends in <code>[role-rule: &lt;id&gt;]</code>, so you can tell which
+<p>The second and the third refuse in strict mode and only warn in loose mode; the others warn. The
+inventory&#8217;s <code>modes</code> set this for the last two rules. Each text ends in <code>[role-rule: &lt;id&gt;]</code>, so you can tell which
 rule spoke.</p>
 </div>
 <div class="sect2">
@@ -1486,7 +1498,7 @@ is denied with the error named, and every other call goes through. A repository 
 loose mode for the session, or, by default, no workflow file naming <code>"mode": "strict"</code>, none unreadable) is not denied.</p>
 </div>
 <div class="paragraph">
-<p>Developers changing navigator: see <a href="../../development/mods.html" class="xref page"><code>docs/development/mods.md</code></a>.</p>
+<p>Developers changing navigator: see <a href="../../development/mods.html" class="xref page"><code>mods.adoc</code></a>.</p>
 </div>
 </div>
 </div>

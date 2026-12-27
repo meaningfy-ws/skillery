@@ -692,7 +692,7 @@
 <div class="paragraph">
 <p><strong>Audience:</strong> the owner of the Orca installation that runs skillery&#8217;s EPIC stages. This page is the
 record of the bot&#8217;s binding: what to set up, so that it can be re-created. It restates no method:
-the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
+the stage loop is <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, the hand-over rules live in
 its <code>scripts/check-handover.py</code>.</p>
 </div>
 </div>
@@ -705,7 +705,7 @@ its <code>scripts/check-handover.py</code>.</p>
 pull request, a stage or a close) and ends. Orca starts each session by an automation; a precheck
 decides whether anything may start, and two hooks of the catalogue&#8217;s <code>meaningfy-building</code> plugin feed
 and gate it, reading GitHub with <code>gh</code> only. No hook starts, resumes or stops a session. The lead&#8217;s
-loop is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
+loop is <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-delivery/references/roadmap-lead.md"><code>roadmap-lead.md</code></a>; this page holds
 none of it.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -730,7 +730,7 @@ none of it.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">The session ends after running <code>merge-ready.sh</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">hook <code>stage-gate</code> blocks once when the stage pull request has no valid hand-over as its last commit</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hook <code>stage-gate</code> blocks once when the stage pull request has no valid hand-over as its last commit, unless the note has since been corrected on the base branch</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">A check fails on a stage pull request</p></td>
@@ -739,7 +739,7 @@ none of it.</p>
 </tbody>
 </table>
 <div class="paragraph">
-<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
+<p>The hooks are declared in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/hooks.yaml"><code>hooks.yaml</code></a> as <code>stage-feed</code> and <code>stage-gate</code>.</p>
 </div>
 </div>
 </div>
@@ -889,7 +889,7 @@ version at each run, so a plugin update needs no edit of the commands, only of t
 </div>
 <div class="paragraph">
 <p>Of the trace tags, only <code>bot:skillery-lead</code> is the bot&#8217;s own. The plugin, the keys, the user id, the
-check and what a trace carries are in <a href="../environment/langfuse-setup.html" class="xref page"><code>langfuse-setup.md</code></a>, and
+check and what a trace carries are in <a href="../environment/langfuse-setup.html" class="xref page"><code>langfuse-setup.adoc</code></a>, and
 what <code>CC_LANGFUSE_TRACE_TAGS</code> does is under
 <a href="../environment/langfuse-setup.html#add-your-own-tags" class="xref page"><em>Add your own tags</em></a>.</p>
 </div>
@@ -927,7 +927,7 @@ the precheck, set when you render the commands. The prompt names the skill page 
 <div class="paragraph">
 <p>The automations are named <code>Roadmap lead skillery: merge</code> and <code>: tick</code>; the renderer takes the repo
 name from <code>--github</code>, so a second repository gets its own pair (see
-<a href="orca-bot-new-project.html#one-bot-for-several-repos" class="xref page"><code>orca-bot-new-project.md</code></a>).</p>
+<a href="orca-bot-new-project.html#one-bot-for-several-repos" class="xref page"><code>orca-bot-new-project.adoc</code></a>).</p>
 </div>
 <div class="paragraph">
 <p>Print the two <code>orca automations create</code> commands, then read them before you run them. The renderer
@@ -971,7 +971,7 @@ EOF
 </div>
 <div class="paragraph">
 <p>A shaping session ends with a draft pull request, opened by its owner
-(<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
+(<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, step 4); the owner marks it ready when the
 closing round is answered, and the lead merges it when its checks hold (<code>roadmap-lead.md</code>). A proposal
 whose plan waits for another EPIC&#8217;s archive is merged by its owner, as the lead takes only a gated plan.</p>
 </div>

@@ -1091,24 +1091,457 @@ by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
 <h2 id="5-context-c4-level-1"><a class="anchor" href="#5-context-c4-level-1"></a>5. Context (C4 level 1)</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This view is not written yet.</p>
+<p>The three stakeholders (rounded) use skillery and its code runs on the four nodes (boxes); no row says which stakeholder meets which node, so the view draws no arrow.</p>
 </div>
+<div class="imageblock"><div class="mermaid content" style=" ">flowchart LR
+  sh_1(["SH-1 Technical reader"])
+  sh_2(["SH-2 Business reader"])
+  sh_3(["SH-3 Maintainer"])
+  dn_1["DN-1 skillery"]
+  dn_2["DN-2 scaffolded project"]
+  dn_3["DN-3 user session"]
+  dn_4["DN-4 unattended delivery"]</div></div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="6-containers-c4-level-2"><a class="anchor" href="#6-containers-c4-level-2"></a>6. Containers (C4 level 2)</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This view is not written yet.</p>
+<p>Each box is a node and holds the components whose <code>runs_on</code> names it, so a component that runs on several nodes shows in each; the nine bundle rows name no node and are not drawn.</p>
 </div>
+<div class="imageblock"><div class="mermaid content" style=" ">flowchart LR
+  subgraph dn_1["DN-1 skillery"]
+    direction TB
+    dn_1_c_10["C-10 Scaffold checks and templates"]
+    dn_1_c_11["C-11 Repo lint"]
+    dn_1_c_16["C-16 Roadmap"]
+    dn_1_c_19["C-19 Scenario runner, triggers, Langfuse"]
+    dn_1_c_20["C-20 Catalogue map, artefact overview"]
+    dn_1_c_22["C-22 Packaging"]
+    dn_1_c_26["C-26 PR trace, spine ids"]
+    dn_1_c_10 ~~~ dn_1_c_11 ~~~ dn_1_c_16 ~~~ dn_1_c_19 ~~~ dn_1_c_20 ~~~ dn_1_c_22 ~~~ dn_1_c_26
+  end
+  subgraph dn_2["DN-2 scaffolded project"]
+    direction TB
+    dn_2_c_10["C-10 Scaffold checks and templates"]
+  end
+  subgraph dn_3["DN-3 user session"]
+    direction TB
+    dn_3_c_10["C-10 Scaffold checks and templates"]
+    dn_3_c_12["C-12 Navigator mod"]
+    dn_3_c_13["C-13 Other mods"]
+    dn_3_c_14["C-14 Lead and stage scripts"]
+    dn_3_c_15["C-15 Git scripts"]
+    dn_3_c_16["C-16 Roadmap"]
+    dn_3_c_17["C-17 Rulebook"]
+    dn_3_c_18["C-18 Platform tool"]
+    dn_3_c_21["C-21 Retrospective scripts"]
+    dn_3_c_23["C-23 Portfolio facts"]
+    dn_3_c_24["C-24 Test mapper"]
+    dn_3_c_25["C-25 Small skill helpers"]
+    dn_3_c_10 ~~~ dn_3_c_12 ~~~ dn_3_c_13 ~~~ dn_3_c_14 ~~~ dn_3_c_15 ~~~ dn_3_c_16 ~~~ dn_3_c_17 ~~~ dn_3_c_18 ~~~ dn_3_c_21 ~~~ dn_3_c_23 ~~~ dn_3_c_24 ~~~ dn_3_c_25
+  end
+  subgraph dn_4["DN-4 unattended delivery"]
+    direction TB
+    dn_4_c_12["C-12 Navigator mod"]
+    dn_4_c_13["C-13 Other mods"]
+    dn_4_c_14["C-14 Lead and stage scripts"]
+    dn_4_c_15["C-15 Git scripts"]
+    dn_4_c_16["C-16 Roadmap"]
+    dn_4_c_17["C-17 Rulebook"]
+    dn_4_c_12 ~~~ dn_4_c_13 ~~~ dn_4_c_14 ~~~ dn_4_c_15 ~~~ dn_4_c_16 ~~~ dn_4_c_17
+  end</div></div>
 </div>
 </div>
 <div class="sect1">
 <h2 id="7-components-c4-level-3"><a class="anchor" href="#7-components-c4-level-3"></a>7. Components (C4 level 3)</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>This view is not written yet.</p>
+<p>Each row is one component: an installed bundle, or an area of the code with its paths in <code>package</code> and the nodes that run it in <code>runs_on</code>.</p>
 </div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.0909%;">
+<col style="width: 9.091%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">id</th>
+<th class="tableblock halign-left valign-top">title</th>
+<th class="tableblock halign-left valign-top">status</th>
+<th class="tableblock halign-left valign-top">realised_by</th>
+<th class="tableblock halign-left valign-top">read_by</th>
+<th class="tableblock halign-left valign-top">read_on</th>
+<th class="tableblock halign-left valign-top">confirmation_strength</th>
+<th class="tableblock halign-left valign-top">confirmation</th>
+<th class="tableblock halign-left valign-top">package</th>
+<th class="tableblock halign-left valign-top">depends_on</th>
+<th class="tableblock halign-left valign-top">runs_on</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-core holds the cross-cutting basics everyone installs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-consulting holds the advisory role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-sales holds the commercial role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-architecture holds the design and modelling role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-5</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-building holds the delivery and developer role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-4</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-6</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-devops holds the operations role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-2</p></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-7</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-legal holds the legal role.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-8</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">vault-assistant holds the workflow for people who keep a personal Obsidian vault.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-9</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">meaningfy-navigator holds the hooks that keep Claude Code on the workflow.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">present</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Eugeniu Costetchi</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">2026-12-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against bundles.yaml; no check compares this row with it.</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The scaffold creates a repository and copies its check scripts, templates and settings into it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/project-setup</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1 DN-2 DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Repo lint checks the catalogue&#8217;s skills, bundles, links, budgets, workflows and plans.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/repo_lint</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-12</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The navigator mod&#8217;s hooks hold a Claude Code session to its workflow and show its progress.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mods/navigator</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The other mods deny shell edits, poll loops, noisy reads and the lawyer agent&#8217;s refused actions, load the rules and tag traces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mods/lawyer-refusals mods/no-poll-loops mods/no-shell-edits mods/quiet-tools mods/rules-first mods/trace-tag</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The lead and stage scripts run the lead&#8217;s precheck, check a hand-over note, feed and hold a stage session and print the lead&#8217;s automations.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/epic-delivery</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-15</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The git scripts keep one writer per worktree, take the branch census and close out a change at its archive.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/meaningfy-git-workflow</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The roadmap tool reads the roadmap file and derives each EPIC&#8217;s position, the queue the lead starts from and the roadmap page.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/roadmap</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1 DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-17</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rulebook script reads, checks and writes the owner&#8217;s rule notes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/rulebook</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The platform tool captures, compares and loads the state of NocoDB, n8n and Appsmith behind a secret gate.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/platform-realisation</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The scenario and trigger runners run paid model sessions against the skills and upload the results to Langfuse.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/scenarios tools/scenario_run.py tools/trigger_cases.py tools/trigger_run.py tools/trigger_upload.py tools/langfuse_route.py tools/outcome_upload.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The page generators write the catalogue map and the overview of the architecture artefacts and lint the artefact registry.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/skill_inventory.py tools/artefact_overview.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-21</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The retrospective scripts digest Claude Code transcripts into tables of cost and waste.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/session-retrospective</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-22</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Packaging renders the bundles, the marketplace file and the scaffold manifest and publishes the docs of a release.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/bundle_gen tools/docs_site tools/setup_manifest.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-23</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The portfolio facts script reports the facts and the flags of a repository&#8217;s open EPICs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/epic-portfolio-review</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The test mapper times the test phases, prints the overlap between tests and keeps a scenario map in step with the tests.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/test-suite-care</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-25</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The small skill helpers serve one skill each: the Neo4j generators of LinkML, the reasoning runner, the prototype&#8217;s model data and draft trace, the stack check, the unattended action decision and the style progress.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/linkml-engineering skills/formal-reasoning skills/product-discovery skills/stack-operations skills/service-reliability skills/development-style</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-26</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pull request trace checks that a pull request names the change it touches, and the spine ids module owns the id grammar of a change.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/pr_trace.py tools/spine_ids.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-27</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Configuration reader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/config_resolver.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+</tbody>
+</table>
 </div>
 </div>
 <div class="sect1">
@@ -1148,6 +1581,52 @@ by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
 <th class="tableblock halign-left valign-top">environment</th>
 </tr>
 </thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">This repository runs the gate and the release.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against the audit&#8217;s section 1.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skillery</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-2</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A scaffolded project runs the copied checks in its own gate.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against the audit&#8217;s section 1.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">scaffolded project</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A user&#8217;s Claude Code session runs an installed bundle&#8217;s scripts and mods.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against the audit&#8217;s section 1.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">user session</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-4</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The unattended lead claims worktrees and merges code with nobody watching.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">reviewed</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Read against the audit&#8217;s section 1.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">unattended delivery</p></td>
+</tr>
+</tbody>
 </table>
 <table class="tableblock frame-all grid-all stretch">
 <caption class="title">Table 2. Components and the nodes they run on</caption>
@@ -1296,6 +1775,240 @@ by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
 <td class="tableblock halign-left valign-top"></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-10</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The scaffold creates a repository and copies its check scripts, templates and settings into it.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/project-setup</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1 DN-2 DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-11</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Repo lint checks the catalogue&#8217;s skills, bundles, links, budgets, workflows and plans.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/repo_lint</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-12</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The navigator mod&#8217;s hooks hold a Claude Code session to its workflow and show its progress.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mods/navigator</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-13</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The other mods deny shell edits, poll loops, noisy reads and the lawyer agent&#8217;s refused actions, load the rules and tag traces.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">mods/lawyer-refusals mods/no-poll-loops mods/no-shell-edits mods/quiet-tools mods/rules-first mods/trace-tag</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-14</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The lead and stage scripts run the lead&#8217;s precheck, check a hand-over note, feed and hold a stage session and print the lead&#8217;s automations.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/epic-delivery</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-15</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The git scripts keep one writer per worktree, take the branch census and close out a change at its archive.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/meaningfy-git-workflow</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-16</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The roadmap tool reads the roadmap file and derives each EPIC&#8217;s position, the queue the lead starts from and the roadmap page.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/roadmap</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1 DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-17</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The rulebook script reads, checks and writes the owner&#8217;s rule notes.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/rulebook</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3 DN-4</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-18</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The platform tool captures, compares and loads the state of NocoDB, n8n and Appsmith behind a secret gate.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/platform-realisation</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-19</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The scenario and trigger runners run paid model sessions against the skills and upload the results to Langfuse.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/scenarios tools/scenario_run.py tools/trigger_cases.py tools/trigger_run.py tools/trigger_upload.py tools/langfuse_route.py tools/outcome_upload.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-20</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The page generators write the catalogue map and the overview of the architecture artefacts and lint the artefact registry.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/skill_inventory.py tools/artefact_overview.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-21</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The retrospective scripts digest Claude Code transcripts into tables of cost and waste.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/session-retrospective</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-22</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Packaging renders the bundles, the marketplace file and the scaffold manifest and publishes the docs of a release.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/bundle_gen tools/docs_site tools/setup_manifest.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-23</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The portfolio facts script reports the facts and the flags of a repository&#8217;s open EPICs.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/epic-portfolio-review</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-24</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The test mapper times the test phases, prints the overlap between tests and keeps a scenario map in step with the tests.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/test-suite-care</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-25</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The small skill helpers serve one skill each: the Neo4j generators of LinkML, the reasoning runner, the prototype&#8217;s model data and draft trace, the stack check, the unattended action decision and the style progress.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">skills/linkml-engineering skills/formal-reasoning skills/product-discovery skills/stack-operations skills/service-reliability skills/development-style</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-3</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-26</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The pull request trace checks that a pull request names the change it touches, and the spine ids module owns the id grammar of a change.</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/pr_trace.py tools/spine_ids.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">C-27</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Configuration reader</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">draft</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">checked</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">pytest tests/test_code_records.py</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tools/config_resolver.py</p></td>
+<td class="tableblock halign-left valign-top"></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">DN-1</p></td>
 </tr>
 </tbody>
 </table>
@@ -1952,7 +2665,7 @@ by role: <code>meaningfy-core</code> plus the reader&#8217;s own.</p>
 <div class="paragraph">
 <p>What the catalogue is made of, where each part lives, and where it is going. The model is the
 owner&#8217;s revision 2 (2026-10-27) from the
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md"><code>restructure-and-evaluate-catalogue</code></a>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/openspec/changes/archive/2026-10-26-restructure-and-evaluate-catalogue/proposal.md"><code>restructure-and-evaluate-catalogue</code></a>
 EPIC. The live gap map is <a href="../development/use-case-gap-map.html" class="xref page">the use case gap map</a>, and what each bundle holds is in the <a href="catalogue-map.html" class="xref page">catalogue map</a>; this page explains the parts behind them.</p>
 </div>
 </div>
@@ -1961,7 +2674,7 @@ EPIC. The live gap map is <a href="../development/use-case-gap-map.html" class="
 <h2 id="the-model"><a class="anchor" href="#the-model"></a>The model</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The class view&#8217;s source is <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/docs/modules/ROOT/images/development/catalogue-architecture.class.puml"><code>catalogue-architecture.class.puml</code></a>
+<p>The class view&#8217;s source is <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/docs/modules/ROOT/images/development/catalogue-architecture.class.puml"><code>catalogue-architecture.class.puml</code></a>
 (PlantUML; GitHub does not render it, so a rendered SVG is committed to
 <code>docs/modules/ROOT/images/development/</code> by hand whenever the source changes). It has six lanes: <strong>distribution</strong> (what gets installed), <strong>knowledge</strong> (what agents
 know), <strong>action</strong> (what agents do and where), <strong>external</strong> (what it relies on), <strong>intent</strong> (why it
@@ -1996,31 +2709,31 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Catalogue</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/VERSION"><code>VERSION</code></a>, rendered into <code>.claude-plugin/marketplace.json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/VERSION"><code>VERSION</code></a>, rendered into <code>.claude-plugin/marketplace.json</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code> (version sync)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Bundle</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a>, rendered by <code>make bundles</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/bundles.yaml"><code>bundles.yaml</code></a>, rendered by <code>make bundles</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>bundle_gates</code>, <code>bundle_requirements</code>, <code>expected_bundle_membership</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Binding</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/AGENTS.md"><code>AGENTS.md</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/CLAUDE.md"><code>CLAUDE.md</code></a>, <code>project-setup&#8217;s agentic templates (<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">`AGENTS.md.tmpl</code></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/AGENTS.md"><code>AGENTS.md</code></a>, <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/CLAUDE.md"><code>CLAUDE.md</code></a>, <code>project-setup&#8217;s agentic templates (<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/project-setup/assets/templates/agentic/AGENTS.md.tmpl">`AGENTS.md.tmpl</code></a>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents_canonical_invariant</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">distribution</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ConfigItem</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">hooks only: <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/hooks.yaml"><code>hooks.yaml</code></a>; commands, rules and settings are planned (change <code>add-config-items</code>, later)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">hooks only: <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/hooks.yaml"><code>hooks.yaml</code></a>; commands, rules and settings are planned (change <code>add-config-items</code>, later)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>hooks_inventory_shape</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">knowledge</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Skill</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills/&lt;name&gt;/SKILL.md</code>, its <code>type</code> and five facets from <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a>; <code>kind</code> stays conceptual</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>skills/&lt;name&gt;/SKILL.md</code>, its <code>type</code> and five facets from <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/facets.yaml"><code>facets.yaml</code></a>; <code>kind</code> stays conceptual</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>frontmatter_*</code>, <code>facets_declared</code>, <code>boundary_section_present</code></p></td>
 </tr>
 <tr>
@@ -2056,7 +2769,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">external</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>ExternalDependency</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">prose tables in <a href="../development/external-dependencies.html" class="xref page"><code>external-dependencies.md</code></a> and <a href="../environment/mcp-setup.html" class="xref page"><code>mcp-setup.md</code></a>; a structured register is planned (change <code>add-external-dependency-register</code>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">prose tables in <a href="../development/external-dependencies.html" class="xref page"><code>external-dependencies.adoc</code></a> and <a href="../environment/mcp-setup.html" class="xref page"><code>mcp-setup.adoc</code></a>; a structured register is planned (change <code>add-external-dependency-register</code>)</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">—</p></td>
 </tr>
 <tr>
@@ -2068,13 +2781,13 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">intent</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>UseCase</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/architecture/use-cases"><code>use-cases/</code></a>, one White use case per file; the views <a href="../use-cases/index.html" class="xref page">use cases</a> and <a href="../development/use-case-gap-map.html" class="xref page">gap map</a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/architecture/use-cases"><code>use-cases/</code></a>, one White use case per file; the views <a href="../use-cases/index.html" class="xref page">use cases</a> and <a href="../development/use-case-gap-map.html" class="xref page">gap map</a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>use_case_catalogue</code>, the drift test of <code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Test</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">probes <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>, trigger sets and eval cases in <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/tests/evals/README.md"><code>tests/evals/</code></a>, agent Gherkin in <code>tests/features/agents/</code>, lint checks in <code>tools/repo_lint/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">probes <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/tests/trigger_probes.yaml"><code>tests/trigger_probes.yaml</code></a>, trigger sets and eval cases in <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/tests/evals/README.md"><code>tests/evals/</code></a>, agent Gherkin in <code>tests/features/agents/</code>, lint checks in <code>tools/repo_lint/</code></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate</code></p></td>
 </tr>
 <tr>
@@ -2086,7 +2799,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">assurance</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Change</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">an EPIC in <a href="https://github.com/meaningfy-ws/skillery/tree/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes"><code>openspec/changes/</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">an EPIC in <a href="https://github.com/meaningfy-ws/skillery/tree/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/openspec/changes"><code>openspec/changes/</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make validate-spine</code></p></td>
 </tr>
 </tbody>
@@ -2099,7 +2812,7 @@ exists) and <strong>assurance and docs</strong> (how we know and tell).</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>The <code>area</code> facet says which part of Meaningfy&#8217;s work a skill, agent or use case serves.
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md"><code>define-ai-domains</code></a> organises the human docs into
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/openspec/changes/archive/2026-10-29-define-ai-domains/proposal.md"><code>define-ai-domains</code></a> organises the human docs into
 three domains. The two lists meet like this:</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -2377,10 +3090,10 @@ template&#8217;s (a thinking partner is a <code>lead</code> agent). The agents s
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/README.md"><code>README.md</code></a></p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/README.md"><code>README.md</code></a></p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/bundles.yaml"><code>bundles.yaml</code></a></p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/bundles.yaml"><code>bundles.yaml</code></a></p>
 </li>
 <li>
 <p><a href="../use-cases/index.html" class="xref page">Use cases</a></p>

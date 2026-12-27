@@ -691,7 +691,7 @@
 2026-10-26): the <code>SKILL.md</code> frontmatter fields, the <code>name</code> and <code>description</code> rules and limits, the
 optional <code>scripts/</code>, <code>references/</code> and <code>assets/</code> directories, and progressive disclosure. Follow it
 as written; this page does not restate it. How to write a skill in this repository is in
-<a href="creating-skills.html" class="xref page"><code>CREATING_SKILLS.md</code></a>.</p>
+<a href="creating-skills.html" class="xref page"><code>creating-skills.adoc</code></a>.</p>
 </div>
 </div>
 </div>
@@ -706,16 +706,16 @@ it.</p>
 </li>
 <li>
 <p><strong><code>metadata</code> carries the six catalogue facets</strong>, one value each from
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/facets.yaml"><code>facets.yaml</code></a>; see <a href="creating-skills.html#facets-and-requirements" class="xref page"><code>CREATING_SKILLS.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/facets.yaml"><code>facets.yaml</code></a>; see <a href="creating-skills.html#facets-and-requirements" class="xref page"><code>creating-skills.adoc</code></a>.</p>
 </li>
 <li>
 <p><strong>No top-level <code>version</code>.</strong> Use <code>metadata.version</code> (a string) if a skill needs one. The catalogue&#8217;s
-own version is the root <a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/VERSION"><code>VERSION</code></a> file.</p>
+own version is the root <a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/VERSION"><code>VERSION</code></a> file.</p>
 </li>
 <li>
 <p><strong>Claude-only keys.</strong> <code>argument-hint</code> and <code>disable-model-invocation</code> are allowed although the
 specification does not define them; they are Claude Code features. The list lives once, in
-<code>tools/repo_lint/lint.py</code> as <code>CLAUDE_ONLY_SKILL_KEYS</code>, because the validator reads it. Any other
+<code>tools/repo_lint/reading.py</code> as <code>CLAUDE_ONLY_SKILL_KEYS</code>, because the validator reads it. Any other
 top-level key outside the specification fails validation.</p>
 </li>
 <li>
@@ -723,7 +723,7 @@ top-level key outside the specification fails validation.</p>
 </li>
 <li>
 <p><strong><code>## Boundary &amp; Related Skills</code></strong> is a required body section, not a frontmatter key (see
-<a href="skill-template.html" class="xref page"><code>skill-template.md</code></a>).</p>
+<a href="skill-template.html" class="xref page"><code>skill-template.adoc</code></a>).</p>
 </li>
 </ul>
 </div>

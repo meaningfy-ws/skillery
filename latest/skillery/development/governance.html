@@ -728,7 +728,7 @@ the reusable method behind this repository — apply it when reorganising other 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Harness</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Isolated context</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>agents/</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">Thin wrapper — see <a href="agent-template.html" class="xref page"><code>agent-template.md</code></a>; a named agent is a worker (<a href="agent-template.html#workers" class="xref page">§ <em>Workers</em></a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Thin wrapper — see <a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>; a named agent is a worker (<a href="agent-template.html#workers" class="xref page">§ <em>Workers</em></a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Doc</strong></p></td>
@@ -756,7 +756,7 @@ the reusable method behind this repository — apply it when reorganising other 
 <td class="tableblock halign-left valign-top"><p class="tableblock">Tools, in a project&#8217;s <code>make</code> targets and in skillery&#8217;s tests</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">Run by <code>make</code>, never loaded</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>quality/</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check&#8217;s message cites it — see <a href="quality.html" class="xref page"><code>quality.md</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An executable check (a rule file or a configuration) and no rule text; the rule lives in the owning skill and the check&#8217;s message cites it — see <a href="quality.html" class="xref page"><code>quality.adoc</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -766,7 +766,7 @@ the reusable method behind this repository — apply it when reorganising other 
 spec <strong>spine</strong> (<code>docs/development/</code> + <code>openspec/</code>) is projected into project repos by the
 <code>project-setup</code> skill. Each non-core bundle declares <code>meaningfy-core</code> and the bundles it <code>requires</code>
 in its rendered manifest, so installing it installs them (spec <code>catalogue-governance</code>; the
-workflow reach rule is in <a href="workflows.html#workflow-files" class="xref page"><code>workflows.md</code></a>).</p>
+workflow reach rule is in <a href="workflows.html#workflow-files" class="xref page"><code>workflows.adoc</code></a>).</p>
 </div>
 </div>
 </div>
@@ -786,7 +786,7 @@ vendored</strong>; an adopted copy carries a provenance note and a review, as se
 needs a declared runtime type, or needs a model pin or a tool denial that must hold
 (a tool restriction holds as a denial, <code>disallowedTools</code>). Refusals a tool
 restriction can enforce are enforced, not written — see
-<a href="agent-template.html#deterministic-before-prose" class="xref page"><code>agent-template.md</code></a>.</p>
+<a href="agent-template.html#deterministic-before-prose" class="xref page"><code>agent-template.adoc</code></a>.</p>
 </li>
 <li>
 <p><strong>A doc narrates and points.</strong> Single source of <em>authority</em> + marked derivations (e.g. a human
@@ -802,8 +802,8 @@ number or a list it needs is a data file in the owning skill&#8217;s <code>asset
 <li>
 <p><strong>A requirement has an id in the catalogue.</strong> The meta principle, R1, R2 and the skill, bundle,
 core, system, check and linter requirements are listed once, with their ids, in
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; a doc or a check cites
-the id and never restates the rule (<a href="token-economy.html" class="xref page"><code>token-economy.md</code></a>).</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/skills/guardrails/assets/requirements.yaml"><code>requirements.yaml</code></a>; a doc or a check cites
+the id and never restates the rule (<a href="token-economy.html" class="xref page"><code>token-economy.adoc</code></a>).</p>
 </li>
 </ol>
 </div>
@@ -813,11 +813,11 @@ the id and never restates the rule (<a href="token-economy.html" class="xref pag
 <h2 id="agents"><a class="anchor" href="#agents"></a>Agents</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The agent authoring standard is <a href="agent-template.html" class="xref page"><code>agent-template.md</code></a>, checked by
+<p>The agent authoring standard is <a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>, checked by
 <code>agent_conformance</code> in <code>tools/repo_lint</code>. The model, effort, role and tool ceiling of each agent
 come from the role inventory (<code>skills/guardrails/assets/role-inventory.json</code>), checked by
 <code>role_inventory</code>; <code>make skill-inventory</code> renders the activity table and
-<a href="agent-roles.html" class="xref page"><code>agent-roles.md</code></a> from it.</p>
+<a href="agent-roles.html" class="xref page"><code>agent-roles.adoc</code></a> from it.</p>
 </div>
 </div>
 </div>
@@ -829,7 +829,7 @@ come from the role inventory (<code>skills/guardrails/assets/role-inventory.json
 <code>ALL_CHECKS</code> list in <code>tools/repo_lint/lint.py</code>: among them <code>bundles.yaml</code>↔dirs consistency,
 strict-YAML frontmatter with <code>name</code>==dir, declared facets, no broken navigational links, skill
 size, rendered bundle files in sync with <code>bundles.yaml</code> (<code>bundle_gates</code>), agents conforming to
-<a href="agent-template.html" class="xref page"><code>agent-template.md</code></a> (<code>agent_conformance</code>) and a complete documentation
+<a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a> (<code>agent_conformance</code>) and a complete documentation
 register (<code>doc_register_complete</code>). Run it in CI. The validator is the reusable guardrail — adopt it alongside this spec.</p>
 </div>
 <div class="sect2">
@@ -856,7 +856,7 @@ per planted defect; <code>tests/test_lint_fixtures.py</code> runs it, so a row n
 </div>
 <div class="paragraph">
 <p>Spec: <code>openspec/specs/lint-contract/spec.md</code> after archive;
-<a href="https://github.com/meaningfy-ws/skillery/blob/dc8fd22fe0e8148436c16d9025f0bcac4a201cc9/openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract"><code>design.md</code></a> until then.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/d4fd7060afb8ea5c9ffdb3644878aee7e5c977d2/openspec/changes/archive/2026-12-15-lint-contract/design.md#the-check-contract"><code>design.md</code></a> until then.</p>
 </div>
 </div>
 </div>
