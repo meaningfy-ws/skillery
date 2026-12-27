@@ -82,16 +82,17 @@ SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
 LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 
-# get-tool(name, version, url): save the binary under tool-version-os-arch, verified against
-# scripts/quality/tools.sha256; no line for this platform, or a wrong sum, fails naming the cause.
+# get-tool(name, version, url): save the binary under tool-version-os-arch unless it is there, and
+# verify it on every run against scripts/quality/tools.sha256; no line for this platform, a failed
+# download or a wrong sum fails naming the cause, and the last two leave no file.
 define get-tool
 f="$(QUALITY_DIR)/bin/$(1)-$(2)-$(QUALITY_OS)-$(QUALITY_ARCH)"; n=$$(basename "$$f"); \
-if [ ! -x "$$f" ]; then \
-  grep -q "  $$n$$" scripts/quality/tools.sha256 || { echo "$(ICON_ERROR) no checksum for $(1) $(2) on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
-  curl -fsSL -o "$$f" $(3) && \
-  { grep "  $$n$$" scripts/quality/tools.sha256 | (cd "$(QUALITY_DIR)/bin" && shasum -a 256 -c - >/dev/null) \
-    || { rm -f "$$f"; echo "$(ICON_ERROR) $(1) $(2) checksum mismatch on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; } && chmod +x "$$f"; \
-fi
+grep -q "  $$n$$" scripts/quality/tools.sha256 || { echo "$(ICON_ERROR) no checksum for $(1) $(2) on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+[ -x "$$f" ] || curl -fsSL -o "$$f" $(3) \
+  || { rm -f "$$f"; echo "$(ICON_ERROR) cannot download $(1) $(2) for $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+grep "  $$n$$" scripts/quality/tools.sha256 | (cd "$(QUALITY_DIR)/bin" && shasum -a 256 -c - >/dev/null) \
+  || { rm -f "$$f"; echo "$(ICON_ERROR) $(1) $(2) checksum mismatch on $(QUALITY_OS)-$(QUALITY_ARCH)"; exit 1; }; \
+chmod +x "$$f"
 endef
 
 .DEFAULT_GOAL := help
@@ -267,15 +268,19 @@ beartype-tests: ## Unit and feature tests with the package's type hints checked 
 #-----------------------------------------------------------------------------
 .PHONY: quality-fetch quality-tools check-semgrep check-layout check-makefile
 
+# Only a folder with a .version file is replaced: this recipe made it. The file is written before the
+# folder moves into place, so an interrupted run leaves no folder that the next one refuses.
 quality-fetch: ## Fetch the shared checks at the pinned skillery release
 	@ if [ "$$(cat "$(QUALITY_DIR)/.version" 2>/dev/null)" != "$(QUALITY_VERSION)" ]; then \
+	    [ -f "$(QUALITY_DIR)/.version" ] || [ -z "$$(ls -A "$(QUALITY_DIR)" 2>/dev/null)" ] \
+	      || { echo "$(ICON_ERROR) $(QUALITY_DIR) is not empty and has no .version file: not replaced; move it away or delete it"; exit 1; }; \
 	    tmp=$$(mktemp -d) || exit 1; \
 	    { curl -fsSL "https://github.com/meaningfy-ws/skillery/archive/$(QUALITY_VERSION).tar.gz" \
 	      | tar -xz -C "$$tmp" --strip-components=1; } \
 	      || { echo "$(ICON_ERROR) cannot download skillery at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
 	    test -d "$$tmp/quality" || { echo "$(ICON_ERROR) no quality/ at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
-	    rm -rf "$(QUALITY_DIR)" && mv "$$tmp/quality" "$(QUALITY_DIR)" && rm -rf "$$tmp" && \
-	    echo "$(QUALITY_VERSION)" > "$(QUALITY_DIR)/.version"; fi
+	    echo "$(QUALITY_VERSION)" > "$$tmp/quality/.version" && \
+	    rm -rf "$(QUALITY_DIR)" && mv "$$tmp/quality" "$(QUALITY_DIR)" && rm -rf "$$tmp"; fi
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
