@@ -12,6 +12,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- `live-conversation` (#1149): a decision question can be answered from its own text: the decision in plain
+  words, what each answer leads to, a link to the exact lines to read first, and the recommendation with its
+  reason. It says what to do when there is nothing to link to, and holds also when a coordinator passes on
+  another agent's questions. `epic-planning` follows it in its question rounds and its closing decision round.
+
+### Fixed
+
+- The 5.5.0 notes below, and the published ones: an existing project copies all 15 scripts of
+  `scripts/quality/`, not three; with three, `make check-setup` still failed.
+
 ## [5.5.0] - 2026-12-27
 
 This release makes the checks more dependable: the lint of a scaffolded project also checks the format, its

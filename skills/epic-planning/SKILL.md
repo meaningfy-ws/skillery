@@ -43,7 +43,8 @@ never in a file (form: `epic-delivery`).
    what you do not know. Rounds are capped by appetite: `TINY` and `SMALL` two, `MEDIUM` three, `LARGE` and above four; at
    the cap the open gaps become assumptions in the EPIC and no further round is sent.
    Ask, and confirm what you understood inside the next round, in the form of `live-conversation`,
-   *A message that waits* included. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
+   *A message that waits* included. Each question, also one returned to a caller, follows
+   *A question that stands alone*. **Include a test-scenario interview**: help the human enumerate what the EPIC must *prove* (assertions,
    scenarios, edge cases; manual checks are `@manual` features, see `bdd-gherkin`) so the design phase
    can author `.feature` coverage.
    **Ask which facts must stay true** (invariants), each stated so a property test could check it, with
@@ -63,7 +64,7 @@ never in a file (form: `epic-delivery`).
    the id prefixes and what is enforced today. Read `references/plan-shapes.md` when you write any
    shaped file or log line: it adds the skeletons, the kinds table, the parked-EPIC form and five writing rules. Keep
    it at shaping altitude. The owner commits and pushes `proposal.md` and `inputs/` and
-   opens a draft pull request titled with `EPIC` (the planner commits nothing). The PLAN joins it; the
+   opens a draft pull request titled with `EPIC`. The PLAN joins it; the
    roadmap lead or the owner merges it once gated and marked ready by the owner. The owner merges a
    proposal whose PLAN waits (step 5).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
@@ -111,12 +112,12 @@ never in a file (form: `epic-delivery`).
    Gaps still open go to the developer as one question round, each with a
    recommendation (fix, accept, re-shape); an accepted gap is a `DEC-` in `design.md`. Scenarios get no sign-off (R-0033).
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
-   in `live-conversation`'s question format: (1) the gate's gaps still open; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
+   in the form of `live-conversation`, *A question that stands alone*: (1) the gate's gaps still open; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
    (4) each known external-library choice. After it, delivery asks only a scope change or a breaking
    change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
    The owner commits and pushes; you release the claim (`branch-lifecycle.md`).
 
-The PLAN cuts its tasks into stages; delivery after the gate is `epic-delivery`'s.
+The PLAN cuts its tasks into stages.
 
 **One session** shapes and plans at every appetite. At the shape-to-plan boundary and between the
 EPICs of an initiative, ask the owner to `/compact` with the line `Focus: <id>: DEC-1..n, open
@@ -181,7 +182,7 @@ EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
 `cosmic-python`; the doc-first build loop → external `stream-coding`; prose texture →
-`technical-writing`, `explanatory-writing`, cited, not restated; a review of all open EPICs →
+`technical-writing`, `explanatory-writing`; a review of all open EPICs →
 `epic-portfolio-review`.
 **Not an EPIC:** a team's `work-shape` note (`vault-conventions`); it may feed one. For a bug fix, the
 *Change path* in the repository's `AGENTS.md` decides.
