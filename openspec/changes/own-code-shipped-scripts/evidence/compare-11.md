@@ -1,5 +1,54 @@
 # Comparison: stage 11
 
+## The rows of D-4
+
+`<base>` is `git merge-base origin/develop HEAD` = c4dd3c8f, the tip of `develop`; the head is
+93f7e71d with this commit on top. The base values were taken on 2026-12-27 after the stage's two
+commits, in a scratch checkout of c4dd3c8f itself (`/tmp/ocss-11/base`, a detached worktree with
+the head's `.venv` linked in, removed afterwards), not before the first edit: the commands are the
+same and the commit is the base, so the values are the base's. The one open pull request is the
+stage's own, #1137, so the script is not held back (D-7).
+
+| Row | Base | Head | Holds |
+|---|---|---|---|
+| Tests | 7,513 collected: 7,434 passed, 49 skipped, 30 xfailed | 7,528 collected: 7,455 passed, 43 skipped, 30 xfailed | yes: see below |
+| Existing tests | | prints nothing | yes |
+| Shipped paths | | 1 line, `M` for `check-handover.py` | yes |
+| Imports | | the `+++` line of `check-handover.py` and no import line | yes |
+| Help text | 1 call, exit 2, 131 bytes on stdout, none on stderr | 1 call, exit 2, the same bytes | yes |
+| Generated | | `make bundles`: `rendered 115 file(s)/copies from bundles.yaml.`; `git status --porcelain` names nothing | yes |
+| List and silencers | 22 keys under `skills/` | 21 keys: the key of `check-handover.py` removed; the second command prints nothing | yes |
+| What stays | | no row: the stage's file has no key left | yes |
+
+Tests: the head has 15 tests more, all passing, all in `tests/test_check_handover_present.py`. The
+43 distinct skip lines of the head are 43 of the base's 47, so there is no new skip. The base's four
+other skip lines are six tests of `tests/test_docs_site.py`, skipped with `needs the docs toolchain
+(make install)` because the scratch checkout holds no installed docs toolchain; the head ran and
+passed them, so no test the base ran is skipped: 7,434 + 15 + 6 = 7,455. Both runs kept their
+temporary folder on the root filesystem. The head run was taken after `make bundles` and
+`make roadmap`, which changed no file.
+
+Imports: no import line is added or removed; the script imports what it imported at the base.
+
+Help text: `python skills/epic-delivery/scripts/check-handover.py --help`, the one call: the
+parser of `--pr` defines no subcommand. An argument that starts with `--` goes to that parser,
+which prints its help and ends with exit 2 (`exit_on_error=False`, `SystemExit` caught), at the
+base and at the head alike. The outputs and exit codes of both were written to two folders;
+`diff -r` prints nothing.
+
+What changed, by code:
+
+- `N818`: `NotFound` is `NotFoundError`, with `NotFound = NotFoundError` right under the class;
+  the raise site in `_gh` and the `except` line in `_raw` keep the old name (D-32). No path prints
+  the name (D-48 (3)).
+- `PLR2004`: five named constants, values unchanged: `_UNTICKED = " "` above `_delivered`, and
+  `_HTTP_404 = "HTTP 404"`, `_ADDED = "added"`, `_MERGE_PARENTS = 2` and `_MERGED = "MERGED"`
+  beside `GH_TIMEOUT`, above their first uses in `_gh`, `fetch_pr_change`, `_last_commit_files`
+  and `check_pr`.
+
+Files a scaffold copies: none; `quality/setup-manifest.json` does not name the script, so
+`CHANGELOG.md` gets no line.
+
 ## Coverage and mutation (D-3)
 
 By the builder of 11.1 on the unedited script (1460769a), with `patch = subprocess` in coverage's
