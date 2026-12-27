@@ -37,6 +37,20 @@ Feature: A stage coordinator starts from the hand-over and cannot end without on
       | moves a change to the archive                         | does not count as a stage |
       | touches two open changes                              | cannot be read            |
 
+  Scenario Outline: The note of an archived change is checked
+    Given a pull request that archives a change whose note <state>
+    When its hand-over is looked up
+    Then it <verdict>
+
+    Examples:
+      | state                                      | verdict                    |
+      | is valid                                   | passes                     |
+      | has a Prompt that reads "none"             | passes                     |
+      | names a decision absent from the design    | fails naming that decision |
+      | is absent                                  | does not count as a stage  |
+      | was corrected after the merge              | passes                     |
+      | is new in the pull request with its change | passes                     |
+
   Scenario Outline: The coordinator is told the hand-over at its first prompt
     Given the bot receives a first prompt <prompt>
     When the prompt is submitted

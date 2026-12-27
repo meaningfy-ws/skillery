@@ -8,6 +8,7 @@ Prints one problem per line. Exit 0: the note is valid (or the pull request is n
 as `not a stage PR: #<n>`); 1: problems found; 2: usage error, an unreadable change folder or a
 pull request that cannot be read (`cannot read PR #<n>: ...`). `--pr` reads GitHub with `gh`, read
 calls only; a merged pull request is judged on its base branch, as its head can no longer change.
+On a pull request that archives a change, `--pr` checks the archived note, when there is one (#1134).
 Standard library only; tests and hooks import this file by path.
 """
 
@@ -78,11 +79,12 @@ def _delivered(tasks: str) -> bool:
     return bool(boxes) and _UNTICKED not in boxes
 
 
-def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> list[str]:
+def check_texts(change: str | None, text: str, tasks: str, design: str, log: str) -> list[str]:
     """The one definition of the note rules, applied to the texts of note, tasks.md, design.md and the log.
 
     A `D-n` is a PLAN decision (`### D-n` or `**D-n ` in design.md) or a delivery decision (`· D-n ·` in
-    evidence/decisions-log.md); `log` is empty when the change has no decisions log.
+    evidence/decisions-log.md); `log` is empty when the change has no decisions log. `change` is
+    None for an archived change: no session follows, so the Prompt is free text.
     """
     problems = []
     after_open = HEADINGS.index("Open") + 1
@@ -103,7 +105,7 @@ def check_texts(change: str, text: str, tasks: str, design: str, log: str) -> li
             problems.append(
                 f"Open holds a line that is not a blocker (its own merge or a tasks.md todo): {line.strip()}"
             )
-    if f"openspec/changes/{change}" not in section(text, "Prompt"):
+    if change is not None and f"openspec/changes/{change}" not in section(text, "Prompt"):
         problems.append("Prompt does not name the change folder")
     for d in sorted(set(re.findall(r"\bD-\d+\b", text))):
         in_design = f"**{d} " in design or re.search(rf"^#+ {d}\b", design, re.M)
@@ -132,6 +134,7 @@ def check_handover(change_dir: Path) -> list[str]:
 
 GH_TIMEOUT = 15
 _CHANGE_FILE = re.compile(r"^openspec/changes/(?!archive/)([^/]+)/")
+_ARCHIVED_TASKS = re.compile(r"^(openspec/changes/archive/\d{4}-\d{2}-\d{2}-([^/]+))/tasks\.md$")
 _HTTP_404 = "HTTP 404"
 _ADDED = "added"
 _MERGE_PARENTS = 2
@@ -159,6 +162,9 @@ class PrChange:
     head: str
     tasks: str | None
     note: str | None  # read for a stage only
+    archived: str | None = (
+        None  # the one folder the pull request adds to the archive, of any change
+    )
 
 
 def _gh(*args: str) -> str:
@@ -212,6 +218,16 @@ def pr_view(pr: int, repo: str) -> PrView:
         raise OSError(f"unexpected GitHub answer: {err}") from err
 
 
+def _archived_folders(files: list[dict]) -> dict[str, str]:
+    """Each archive folder whose tasks.md the pull request adds, or moves from an open change, with its change id."""
+    return {
+        m[1]: m[2]
+        for f in files
+        if (m := _ARCHIVED_TASKS.match(f["filename"]))
+        and (f["status"] == _ADDED or _CHANGE_FILE.match(f.get("previous_filename", "")))
+    }
+
+
 def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
     """Read the pull request's change folder and kind from GitHub, at `head` when the caller has read it;
     OSError when it cannot be read."""
@@ -226,6 +242,8 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
         if not any(map(_CHANGE_FILE.match, names)):  # an archive move may be renames only (#1134)
             names = [f.get("previous_filename", "") for f in files]
         changes = {m.group(1) for name in names if (m := _CHANGE_FILE.match(name))}
+        archived = _archived_folders(files)
+        changes = changes or set(archived.values())  # none open: a change new in the archive
         if len(changes) != 1:
             raise OSError(f"{len(changes)} change folders outside archive/: {sorted(changes)}")
         (change,) = changes
@@ -238,9 +256,9 @@ def fetch_pr_change(pr: int, repo: str, head: str | None = None) -> PrChange:
         raise OSError(f"unexpected GitHub answer: {err}") from err
     tasks = _raw(repo, f"{base}/tasks.md", head)
     is_stage = tasks is not None and not adds_plan
-    return PrChange(
-        change, is_stage, head, tasks, _raw(repo, f"{base}/handover.md", head) if is_stage else None
-    )
+    note = _raw(repo, f"{base}/handover.md", head) if is_stage else None
+    folder = next(iter(archived)) if len(archived) == 1 else None
+    return PrChange(change, is_stage, head, tasks, note, folder)
 
 
 def _last_commit_files(pr: int, repo: str, head: str) -> list[str]:
@@ -296,6 +314,21 @@ def check_pr(pr: int, repo: str, view: PrView | None = None) -> tuple[PrChange, 
     return found, problems
 
 
+def check_archived(folder: str, repo: str, ref: str) -> list[str] | None:
+    """The problems of the note in the archived `folder` at `ref`; None when it has no note or no tasks.md.
+
+    The last-commit rule is not applied: the archive commit may carry the note (#1134).
+    """
+    tasks, note = (_raw(repo, f"{folder}/{name}", ref) for name in ("tasks.md", "handover.md"))
+    if tasks is None or note is None:
+        return None
+    design = _raw(repo, f"{folder}/design.md", ref)
+    if design is None:
+        raise OSError(f"{folder} lacks design.md at {ref}")
+    log = _raw(repo, f"{folder}/{LOG}", ref) or ""
+    return check_texts(None, note, tasks, design, log)
+
+
 def _main_pr(argv: list[str]) -> int:
     parser = argparse.ArgumentParser(prog="check-handover.py", exit_on_error=False)
     parser.add_argument("--pr", required=True)
@@ -308,11 +341,15 @@ def _main_pr(argv: list[str]) -> int:
         print(f"usage: --pr must be a number, got {args.pr!r}", file=sys.stderr)
         return 2
     try:
-        found, problems = check_pr(int(args.pr), args.repo)
+        view = pr_view(int(args.pr), args.repo)
+        found, problems = check_pr(int(args.pr), args.repo, view)
+        if not found.is_stage:
+            ref = view.base if view.state == _MERGED else found.head
+            problems = check_archived(found.archived, args.repo, ref) if found.archived else None
     except OSError as err:
         print(f"cannot read PR #{args.pr}: {err}", file=sys.stderr)
         return 2
-    if not found.is_stage:
+    if problems is None:
         print(f"not a stage PR: #{args.pr}")
         return 0
     for problem in problems:

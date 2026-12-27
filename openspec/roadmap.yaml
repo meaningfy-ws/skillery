@@ -135,6 +135,9 @@ initiatives:
       - id: orca-optional-lead
         summary: "The unattended roadmap lead runs without Orca: a cron line beside the Orca automations, GitHub as the channel to the owner, and Orca named as one option."
         starts_after: []
+      - id: archived-handover-check
+        summary: "The hand-over check reads the note of an archived change on the pull request that archives it (issue 1134)."
+        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal
