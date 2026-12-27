@@ -25,7 +25,7 @@ import yaml
 
 from tests.config_resolver import environment
 
-ROOT =Path(__file__).resolve().parents[1]
+ROOT = Path(__file__).resolve().parents[1]
 QUALITY = ROOT / "quality"
 SEMGREP = QUALITY / "semgrep"
 SEMGREP_FOLDERS = ("rules", "report-only", "suppressions")
@@ -1540,6 +1540,27 @@ def test_quality_fetch_fills_a_place_that_is_free_or_its_own(tool_project, befor
     assert code == 0, output
     assert sorted(p.name for p in place.iterdir()) == [".version", "README.md"]
     assert (place / ".version").read_text().strip() == tool_project.version("QUALITY_VERSION")
+
+
+@pytest.mark.parametrize("ending", ["exit 1", "kill -9 $PPID"], ids=["fails", "is killed"])
+def test_quality_fetch_repairs_a_folder_that_was_filled_in_part(tool_project, ending):
+    """Between two file systems the folder is copied file by file, so it can stop halfway."""
+    shutil.rmtree(tool_project.quality)
+    half = (
+        '#!/bin/sh\nfrom=$1\nfor to; do [ -d "$to" ] && from=$to && break; done\nfor to; do :; done\n'
+        'mkdir -p "$to"\necho half > "$to/README.md"\n'
+        '[ ! -f "$from/.version" ] || cat "$from/.version" > "$to/.version"\n'
+    )
+    for name in ("cp", "mv"):
+        _write_program(tool_project.root / "stubs" / name, f"{half}{ending}\n")
+    body = archive({"quality/README.md": "new"})
+    code, output = tool_project.make("quality-fetch", body=body)
+    assert code != 0, output
+    for name in ("cp", "mv"):
+        (tool_project.root / "stubs" / name).unlink()
+    code, output = tool_project.make("quality-fetch", body=body)
+    assert code == 0, output
+    assert (tool_project.quality / "README.md").read_text() == "new"
 
 
 # --- TC-14 each tool version agrees across the files that name it (design D-40) -----------------

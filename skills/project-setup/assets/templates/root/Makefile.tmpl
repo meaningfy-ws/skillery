@@ -268,8 +268,8 @@ beartype-tests: ## Unit and feature tests with the package's type hints checked 
 #-----------------------------------------------------------------------------
 .PHONY: quality-fetch quality-tools check-semgrep check-layout check-makefile
 
-# Only a folder with a .version file is replaced: this recipe made it. The file is written before the
-# folder moves into place, so an interrupted run leaves no folder that the next one refuses.
+# Only a folder with a .version file is replaced: this recipe made it. The file says `incomplete` until
+# the copy is whole, so the next run repairs an interrupted one.
 quality-fetch: ## Fetch the shared checks at the pinned skillery release
 	@ if [ "$$(cat "$(QUALITY_DIR)/.version" 2>/dev/null)" != "$(QUALITY_VERSION)" ]; then \
 	    [ -f "$(QUALITY_DIR)/.version" ] || [ -z "$$(ls -A "$(QUALITY_DIR)" 2>/dev/null)" ] \
@@ -279,8 +279,10 @@ quality-fetch: ## Fetch the shared checks at the pinned skillery release
 	      | tar -xz -C "$$tmp" --strip-components=1; } \
 	      || { echo "$(ICON_ERROR) cannot download skillery at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
 	    test -d "$$tmp/quality" || { echo "$(ICON_ERROR) no quality/ at $(QUALITY_VERSION)"; rm -rf "$$tmp"; exit 1; }; \
-	    echo "$(QUALITY_VERSION)" > "$$tmp/quality/.version" && \
-	    rm -rf "$(QUALITY_DIR)" && mv "$$tmp/quality" "$(QUALITY_DIR)" && rm -rf "$$tmp"; fi
+	    { rm -rf "$(QUALITY_DIR)" && mkdir -p "$(QUALITY_DIR)" && echo incomplete > "$(QUALITY_DIR)/.version" && \
+	      cp -R "$$tmp/quality/." "$(QUALITY_DIR)/" && echo "$(QUALITY_VERSION)" > "$(QUALITY_DIR)/.version"; } \
+	      || { echo "$(ICON_ERROR) cannot write $(QUALITY_DIR)"; rm -rf "$(QUALITY_DIR)" "$$tmp"; exit 1; }; \
+	    rm -rf "$$tmp"; fi
 
 quality-tools: quality-fetch ## Install Semgrep, ls-lint and checkmake into .quality/ (checksum-verified)
 	@ echo -e "$(BUILD_PRINT)$(ICON_PROGRESS) Installing the shared check tools$(END_BUILD_PRINT)"
