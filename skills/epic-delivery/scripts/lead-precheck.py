@@ -25,10 +25,12 @@ import subprocess
 import sys
 import tarfile
 import tempfile
+from dataclasses import dataclass
 from datetime import datetime, timezone
 from pathlib import Path
 
-WINDOWS = os.name == "nt"
+_NT = "nt"  # `os.name` on Windows
+WINDOWS = os.name == _NT
 if WINDOWS:
     import msvcrt
 else:
@@ -50,10 +52,17 @@ _TICKED = re.compile(r"^\s*-\s+\[[xX]\]", re.M)
 _TICKED_ID = re.compile(r"^\s*-\s+\[[xX]\]\s+(\d+\.\d+)\b", re.M)
 _OPEN_BOX = re.compile(r"^(\s*-\s+\[) (\]\s+)(\d+\.\d+)\b", re.M)
 _ANSWERED = "closing round · answered"
+_NONE = "none"  # an `## Open` with no question
+_CLOSE = "close"  # an item's kind: a stage to merge
+_READY = "ready"  # an item's kind: an EPIC not started yet
+_CLAIM = "claim"  # a live reason: a session holds the worktree
 
 
-class Failure(Exception):
+class FailureError(Exception):
     """A tool the precheck depends on failed: exit 2 with one line."""
+
+
+Failure = FailureError  # the name the raise sites and the tests use
 
 
 def run(cmd, cwd=None) -> str:
@@ -169,7 +178,7 @@ def open_questions(tree: Path) -> set[str]:
     for note in (tree / "openspec" / "changes").glob("*/handover.md"):
         m = _OPEN.search(note.read_text(encoding="utf-8"))
         body = " ".join(m.group(1).split()).rstrip(".") if m else ""
-        if body and body.lower() != "none":
+        if body and body.lower() != _NONE:
             found.add(note.parent.name)
     return found
 
@@ -398,7 +407,7 @@ def next_with_branches(repo: Path, tree: Path, roadmap_cmd: str | None, started:
     close, or with no open task, has a stage to merge, so the base's item stands."""
     result = run_next(repo, tree, roadmap_cmd)
     unnamed = mid_stage(tree, started, result)
-    going_on = {i["id"] for i in [*result.get("startable", []), *unnamed] if i["kind"] != "close"}
+    going_on = {i["id"] for i in [*result.get("startable", []), *unnamed] if i["kind"] != _CLOSE}
     unmerged = [i for i in started if i not in going_on]
     for id_ in unmerged:
         for file, text in started[id_].items():
@@ -408,7 +417,7 @@ def next_with_branches(repo: Path, tree: Path, roadmap_cmd: str | None, started:
     if unmerged:
         result = run_next(repo, tree, roadmap_cmd)
     for item in result.get("startable", []):
-        if item["kind"] == "ready" and item["id"] in started:
+        if item["kind"] == _READY and item["id"] in started:
             item["kind"] = "next"
             result.setdefault("delivering", []).append(item["id"])
     result["startable"] = [*unnamed, *result.get("startable", [])]  # a started EPIC goes first
@@ -499,7 +508,7 @@ def _waits(why: set[str]) -> bool:
 
 def _needs_a_person(why: set[str]) -> bool:
     """An open question or uncommitted work, with no live session on it: no later run clears that (#708)."""
-    return bool(why & {"open", "dirty"}) and "claim" not in why
+    return bool(why & {"open", "dirty"}) and _CLAIM not in why
 
 
 def blocked_item(stuck: dict[str, set[str]], printed: list[str], peek: bool) -> str | None:
@@ -531,15 +540,42 @@ def finish_first(repo: Path, base: str, items: list[dict]) -> list[dict]:
     newest = list(dict.fromkeys(Path(n).parent.name for n in names if n))
     rank = {id_: n for n, id_ in enumerate(newest)}
     return sorted(
-        items, key=lambda i: (1, 0) if i["kind"] == "ready" else (0, rank.get(i["id"], len(rank)))
+        items, key=lambda i: (1, 0) if i["kind"] == _READY else (0, rank.get(i["id"], len(rank)))
     )
 
 
-def choose(
-    repo, claim_script, base, max_live, roadmap_cmd=None, blocked=None, stuck=None
-) -> str | None:
+@dataclass(frozen=True)
+class _Ask:
+    """What `main` asks `choose`: the repository, its base and the limits of the run."""
+
+    repo: Path
+    claim_script: str
+    base: str
+    max_live: int
+    roadmap_cmd: str | None
+
+
+def _plan_line(repo: Path, prs: list[dict], derive, live: dict[str, set[str]]) -> str | None:
+    """The line of the first eligible plan PR that nothing else holds, else None."""
+    for pr in prs:  # plan PRs first; their own PR is no live reason, others are
+        id_ = eligible_plan(repo, pr, derive)
+        if id_ is None:
+            continue
+        others = [
+            p
+            for p in prs
+            if p["number"] != pr["number"] and id_ in _CHANGE.findall(p.get("body") or "")
+        ]
+        if live.get(id_, set()) - {"pr"} or others:
+            continue
+        return f"{id_} plan {pr['number']} plan"
+    return None
+
+
+def choose(ask: _Ask, blocked=None, stuck=None) -> str | None:
     """The item line to start, else None; `blocked` (a list) gets `<id> live: <reasons>` per EPIC held
     back, and `stuck` (a dict) the reasons of each one that only a person can free."""
+    repo, base, max_live = ask.repo, ask.base, ask.max_live
     prs = run_json(
         [
             "gh",
@@ -564,30 +600,21 @@ def choose(
         found = derive.changes(tree)
         held, endless = held_stages(tree, set(found.archived), listed | set(found.open))
         asked |= endless  # only a person can correct the line
-        result = next_with_branches(repo, tree, roadmap_cmd, started)
-        live = live_set(repo, claim_script, prs, asked, result.get("delivering", []))
+        result = next_with_branches(repo, tree, ask.roadmap_cmd, started)
+        live = live_set(repo, ask.claim_script, prs, asked, result.get("delivering", []))
         for id_ in held:
             live.setdefault(id_, set()).add("held")
         holding = {i: w for i, w in live.items() if i in listed and not _waits(w)}
-        for pr in prs:  # plan PRs first; their own PR is no live reason, others are
-            id_ = eligible_plan(repo, pr, derive)
-            if id_ is None:
-                continue
-            others = [
-                p
-                for p in prs
-                if p["number"] != pr["number"] and id_ in _CHANGE.findall(p.get("body") or "")
-            ]
-            if live.get(id_, set()) - {"pr"} or others:
-                continue
-            return f"{id_} plan {pr['number']} plan"
+        line = _plan_line(repo, prs, derive, live)
+        if line is not None:
+            return line
         for item in finish_first(repo, base, result.get("startable", [])):
             why = live.get(item["id"], set())
             if why and not (item["kind"] in ("next", "close") and why == {"delivering"}):
                 if blocked is not None:
                     blocked.append(f"{item['id']} live: {', '.join(sorted(why))}")
                 continue
-            if item["kind"] == "ready" and len(holding) >= max_live:
+            if item["kind"] == _READY and len(holding) >= max_live:
                 if blocked is not None:
                     held_by = ", ".join(
                         f"{i} ({', '.join(sorted(w))})" for i, w in sorted(holding.items())
@@ -632,9 +659,8 @@ def main(argv=None) -> int:
         )  # a blocked line starts no work
         blocked: list[str] = []
         stuck: dict[str, set[str]] = {}
-        line = choose(
-            repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd, blocked, stuck
-        )
+        ask = _Ask(repo, args.claim_script, args.base, args.max_live, args.roadmap_cmd)
+        line = choose(ask, blocked, stuck)
         if line is None:
             for entry in blocked:  # stderr tells a stall from nothing to do
                 print(entry, file=sys.stderr)

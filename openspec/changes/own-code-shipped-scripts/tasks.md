@@ -286,14 +286,14 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 13. Stage 13: the lead's precheck, alone, and the close
 
-- [ ] 13.1 Test the precheck's lines that will change · D-3 · DEC-3
+- [x] 13.1 Test the precheck's lines that will change · D-3 · DEC-3
   Files: `tests/test_lead_precheck_present.py`, `EV/compare-13.md`
   Steps: as 7.1, for `epic-delivery/scripts/lead-precheck.py` with the three test files that
   name it.
   Reuses: `tests/test_lead_precheck.py`, `tests/test_lead_precheck_adversarial.py`,
   `tests/test_lead_automation.py`; the pinned `fermut`.
   Keep: the script and the existing tests unchanged. Done when: as 7.1.
-- [ ] 13.2 Let the gate's probe pass with no listed file · D-10 · DEC-7 · small 0
+- [x] 13.2 Let the gate's probe pass with no listed file · D-10 · DEC-7 · small 0
   Files: `tests/test_own_code_gate.py`
   Steps: remove the line `assert listed` from
   `test_a_listed_file_is_held_to_the_rules_it_is_not_listed_for`.
@@ -301,13 +301,13 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: every other line of the file; `assert unlisted` stays. Done when: the test passes with the
   keys as they are, and with every `PLR2004` removed from the keys in the working tree (then put
   back).
-- [ ] 13.3 Clean the precheck · D-2 · D-5 · DEC-1
+- [x] 13.3 Clean the precheck · D-2 · D-5 · DEC-1
   Files: `epic-delivery/scripts/lead-precheck.py`
   Steps: `QA` for every code in its key; `overlay_branches`, `choose` and `main` by D-5's
   structure row. Reuses: the tests of 13.1.
   Keep: INV-1 to INV-3; the import of `skillery_roadmap` and its fallback; `BLE001` and `TID251`
   stay. Done when: as every cleaning task.
-- [ ] 13.4 Compare the unattended scripts with the installed release · D-9 · DEC-4 · small 0
+- [x] 13.4 Compare the unattended scripts with the installed release · D-9 · DEC-4 · small 0
   Files: `EV/compare-13.md`
   Steps: 1. Build the folder `NEW` of D-9. 2. Run D-9's two commands for `OLD` and for `NEW`.
   3. Write the four results and each difference with its cause.
@@ -315,7 +315,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
   Keep: nothing is claimed, merged, released or installed. Done when: on a base that is not red,
   step 1's results are equal and step 2's differ only in the folder, or the error matrix's row
   was applied.
-- [ ] 13.5 Write the close · D-4 · D-5 · DEC-1 · small 0
+- [x] 13.5 Write the close · D-4 · D-5 · DEC-1 · small 0
   Files: `EV/close.md`
   Steps: 1. List the keys of `ruff.toml` under `skills/`. 2. Write each row of the success measure
   of `proposal.md` with its figure and command, each key that stays with code and reason from the
