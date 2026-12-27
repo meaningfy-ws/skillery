@@ -109,12 +109,12 @@ never in a file (form: `epic-delivery`).
    until it passes. Below 9: list the gaps and **revise the PLAN**,
    never patch code to dodge a gap, then run one gap check. `clarity-gate`, *Scored once*, holds it, a
    later revision of a gated PLAN, and the lines for `evidence/clarity-gate.md`.
-   Gaps still open go to the developer in one round (fix, accept, re-shape); an accepted gap
-   is a `DEC-` in `design.md`. Before it and the closing round the owner pushes the PLAN, so questions can link to it. Scenarios get no sign-off (R-0033).
+   Gaps still open go to the developer in one round, each with a recommendation (fix, accept, re-shape); an accepted gap
+   is a `DEC-` in `design.md`. Before it and the closing round the owner pushes the PLAN, to link to. Scenarios get no sign-off (R-0033).
    **Planning closes with one decision round** holding everything delivery would otherwise ask,
    in the form of `live-conversation`, *A question that stands alone*: (1) the gate's gaps still open; (2) each `RISK-` to accept; (3) the merge policy when the repository names none;
    (4) each known external-library choice. After it, delivery asks only a scope change or a breaking
-   change to a public interface. Once answered, log `closing round · answered` in `evidence/decisions-log.md`.
+   change to a public interface. Then log `closing round · answered` in `evidence/decisions-log.md`.
    The owner pushes the answers; you release the claim (`branch-lifecycle.md`).
 
 The PLAN cuts its tasks into stages.
