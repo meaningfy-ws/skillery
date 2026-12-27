@@ -250,7 +250,7 @@ archived. `EV` is `openspec/changes/own-code-shipped-scripts/evidence`. Paths of
 
 ## 11. Stage 11: the hand-over check, alone
 
-- [ ] 11.1 Test the hand-over check's lines that will change · D-3 · DEC-3
+- [x] 11.1 Test the hand-over check's lines that will change · D-3 · DEC-3
   Files: `tests/test_check_handover_present.py`, `EV/compare-11.md`
   Steps: as 7.1, for `epic-delivery/scripts/check-handover.py` with the two test files that
   name it.
