@@ -15,7 +15,8 @@ capabilities, which hint at import-linter components), `tests/e2e/`, `tests/inte
 - **Test data**: `test_data/` only for fixtures awkward to build in code; model objects follow
   rule 6 of `cosmic-python`'s testing-checklist.md. A tree's fixture lives in its nearest `conftest.py`.
 - **Timeouts**: under xdist, pytest-timeout uses `timeout_method = signal` (a thread timeout kills
-  the worker, CI hangs). Prove a new limit or dist mode on the PR's hosted runner.
+  the worker, CI hangs). Prove a new limit or dist mode on the PR's hosted runner, in a
+  private repository locally (`ci-and-infra.md`).
 - **Datastores**: session-scoped testcontainers fixtures; one `COMPOSE_PROJECT_NAME=<prefix>-<uuid>`
   per session; a free host port passed through a compose variable; torn down at
   session end; flushed per test; marked by path (integration or e2e, outside the fast lane).

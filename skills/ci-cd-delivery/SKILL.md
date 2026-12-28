@@ -122,8 +122,8 @@ never a rendered, runnable deploy workflow. This skill owns the content of the C
 **Owns:** the application-repo CD side: the deploy-trigger contract, the deploy request and its
 illustrative template, the release and image standard (semver and git sha, GHCR), and the per-repo
 migration runbook.
-**Delegates:** CI (build, test, lint, coverage, architecture guardrails, docs publish) to
-`project-setup`; code layering to `cosmic-python`.
+**Delegates:** CI, with what a private repository may run there, to
+`project-setup` (its `ci-and-infra.md`); code layering to `cosmic-python`.
 **Documents only (authoritative boundary, never automated or duplicated here):**
 `cloud-infrastructure` (Terraform, Ansible), `infrastructure-stacks` (Compose stacks and deploy
 Actions), Vaultwarden (secret source of truth), and the bastion and SSH break-glass procedure.

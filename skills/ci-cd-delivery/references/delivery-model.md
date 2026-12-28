@@ -27,7 +27,7 @@ must not cross.
 
 Examples: `ted-rdf-conversion-pipeline`, `entity-resolution-service`.
 
-- **CI** (build, test, lint, coverage, architecture, docs) — owned by
+- **CI**, and what a private repository may run there — owned by
   `project-setup`, not here.
 - **CD** (release the artifact + trigger the deploy) — owned by this skill.
 

@@ -480,7 +480,7 @@ root tool configs, tests, agentic files, the `openspec/` spine wiring, Antora do
 
 For *deployable* application repos, delivery is split:
 
-* *CI* (test / lint / guardrail / docs-publish) is owned by *`project-setup`* and scaffolded with
+* *CI* (light lint and docs-publish; no tests in a private repository) is owned by *`project-setup`* and scaffolded with
 the repo.
 * *CD + release + the delivery contract* is owned by the *`ci-cd-delivery`* skill (app-repo side:
 versioned GHCR image, one reusable deploy mechanism, the deploy-trigger contract).

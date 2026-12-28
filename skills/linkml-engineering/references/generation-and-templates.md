@@ -1,7 +1,7 @@
 # Generation, custom templates and automation
 
 The LLM authors the YAML; a fixed `make` toolchain renders the targets, outside the LLM path. Never
-hand-edit a generated file: change the schema or the template. CI fails on drift (`quality-gates.md`).
+hand-edit a generated file: change the schema or the template. `make check-models` fails on drift (`quality-gates.md`).
 
 ## The `make generate-models` bridge
 
