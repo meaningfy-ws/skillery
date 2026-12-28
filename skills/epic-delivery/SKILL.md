@@ -155,7 +155,7 @@ approval.
 
 The **merge policy** is one line in `AGENTS.md` or a rule, `merge-on: ci | local-gates` and
 `ci-lanes: all | partial`; silence means `local-gates` and `partial`; a repository says `merge-on: ci`
-to opt out. Under `local-gates` the full-gates result pasted in the PR body earns the merge,
+to opt out; `all` is for a public repository only (`project-setup`, `references/ci-and-infra.md`). Under `local-gates` the full-gates result pasted in the PR body earns the merge,
 refused when any file but the hand-over note changed since that result's commit or when a required
 review is missing; CI is advisory: the merge-ready script prints the `ci:` line and never refuses
 on it, and the merge report says CI did not run or was not waited for. Under `ci` a

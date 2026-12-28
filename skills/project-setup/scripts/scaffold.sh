@@ -15,7 +15,7 @@ TPL="$SCRIPT_DIR/../assets/templates"
 PACKAGE="" ; PROJECT_NAME="" ; SLUG="" ; PYVER="3.12"
 ORG="meaningfy-ws" ; BRANCH="develop" ; DESC="" ; YEAR="$(date +%Y)"
 ARCHETYPE="product" ; TARGET="$(pwd)"
-WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0
+WITH_DOCS=1 ; WITH_INFRA="" ; WITH_CI=1 ; DEPLOYABLE=0 ; PUBLIC=0
 FORCE=0 ; SKIP_EXISTING=0 ; NO_LOCK=0 ; DRY_RUN=0 ; MINIMAL=0 ; NEO4J=0 ; TYPESCRIPT=0
 UI_TOOL="none" ; TEST_QUEUE=0
 CONDUCT_CONTACT="CONDUCT-CONTACT-NOT-SET"   # no default address: check_setup.py reports this marker
@@ -72,6 +72,8 @@ Options:
       --infra            add the Docker/infra pillar (default: only for a product)
       --no-infra         skip the Docker/infra pillar
       --no-ci            skip the GitHub Actions pillar
+      --public           the GitHub repository is public: CI also gets the job `artefacts`
+                         (product|library; default: private, see references/ci-and-infra.md)
       --no-lock          do not run `uv lock` after scaffolding
       --dry-run          report a gap analysis (+ create / = keep) and write NOTHING
       --force            overwrite existing files without asking
@@ -119,6 +121,7 @@ while [[ $# -gt 0 ]]; do
     --infra)      WITH_INFRA=1; shift;;
     --no-infra)   WITH_INFRA=0; shift;;
     --no-ci)      WITH_CI=0; shift;;
+    --public)     PUBLIC=1; shift;;
     --no-lock)    NO_LOCK=1; shift;;
     --dry-run)    DRY_RUN=1; shift;;
     --force)      FORCE=1; shift;;
@@ -334,6 +337,9 @@ render() {
   else ui_sed+=(-e "/^<<DECISION_LINE>>\$/d"); fi
   if [[ "$SCRIPT" -eq 1 ]]; then ui_sed+=(-e "/^<<NOT_SCRIPT>>\$/,/^<<\\/NOT_SCRIPT>>\$/d")
   else ui_sed+=(-e "/^<<\\/\\{0,1\\}NOT_SCRIPT>>\$/d"); fi
+  # The ranges of a public repository's CI; a private one's holds no heavy job (references/ci-and-infra.md).
+  if [[ "$PUBLIC" -eq 1 ]]; then ui_sed+=(-e "/^# <<\\/\\{0,1\\}PUBLIC>>\$/d")
+  else ui_sed+=(-e "/^# <<PUBLIC>>\$/,/^# <<\\/PUBLIC>>\$/d"); fi
   if [[ -n "$UI_LINE" ]]; then ui_sed+=(-e "s|^<<UI_TESTS_LINE>>\$|- $(esc "$UI_LINE")|")
   else ui_sed+=(-e "/^<<UI_TESTS_LINE>>\$/d"); fi
   if ! sed "${ui_sed[@]}" "$src" | sed \
@@ -767,7 +773,7 @@ if [[ "$WITH_CI" -eq 1 ]]; then
     render "$TPL/ci/ci-doc-only.yaml.tmpl" "$TARGET/.github/workflows/ci.yaml"
   fi
   [[ "$WITH_DOCS" -eq 1 ]] && render "$TPL/ci/docs.yaml.tmpl" "$TARGET/.github/workflows/docs.yaml"
-  # _reusable-tests.yml is opt-in (large projects only) — see references/ci-and-infra.md
+  # _reusable-tests.yml is opt-in (public repositories only) — see references/ci-and-infra.md
 fi
 
 # ---- 8b. CD seam (deployable products only) -------------------------------

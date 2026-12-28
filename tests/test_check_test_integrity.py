@@ -1929,10 +1929,15 @@ def test_settings_a_change_the_branch_only_deleted_a_file_of_lifts(tmp_path):
     assert run(tmp_path, "--settings", "develop") == SETTINGS_LIFTED
 
 
-def test_a_linked_change_folder_does_not_lift(tmp_path):
+@pytest.mark.parametrize(
+    ("link", "target"), [("mine", "other"), ("archive/2026-01-01-mine", "../other")]
+)
+def test_a_linked_change_folder_does_not_lift(tmp_path, link, target):
     """#1076: a link to an untouched change makes none of its lines the branch's own."""
     settings_repo(tmp_path, {OTHER_DESIGN: "D-2 edits ruff.toml\n"})
-    (tmp_path / "openspec/changes/mine").symlink_to("other")
+    path = tmp_path / "openspec/changes" / link
+    path.parent.mkdir(exist_ok=True)
+    path.symlink_to(target)
     commit(tmp_path, "link")
     assert run(tmp_path, "--settings", "develop") == SETTINGS_UNLIFTED
 

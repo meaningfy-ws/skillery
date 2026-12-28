@@ -1,6 +1,6 @@
 # pre-commit hooks — renders to .pre-commit-config.yaml at the repo root.
 # Ruff only (decision: hooks run the fast linter/formatter; mypy + import-linter
-# run in CI and via `make check-quality`, not on every commit).
+# run via `make check-quality`, not on every commit).
 # Install once with: uv run pre-commit install
 repos:
   - repo: https://github.com/astral-sh/ruff-pre-commit
