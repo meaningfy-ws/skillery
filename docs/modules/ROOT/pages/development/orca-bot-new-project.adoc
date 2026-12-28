@@ -39,8 +39,11 @@ tests.
 [,sh]
 ----
 cd <project>
-.venv/bin/pip install <skillery>
+uv pip install --python .venv <skillery>
 ----
+
+Run it again after each `make install` in `+<project>+`: that target removes every package that is not in
+the project's lock file, this one included.
 
 . Write `openspec/roadmap.yaml`, with `+<skillery>/openspec/roadmap.yaml+` as the model.
 . Generate the roadmap page, `docs/development/roadmap.html`: `.venv/bin/skillery-roadmap`.
