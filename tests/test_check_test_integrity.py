@@ -1929,6 +1929,42 @@ def test_settings_a_change_the_branch_only_deleted_a_file_of_lifts(tmp_path):
     assert run(tmp_path, "--settings", "develop") == SETTINGS_LIFTED
 
 
+@pytest.mark.parametrize(
+    ("link", "target"), [("mine", "other"), ("archive/2026-01-01-mine", "../other")]
+)
+def test_a_linked_change_folder_does_not_lift(tmp_path, link, target):
+    """#1076: a link to an untouched change makes none of its lines the branch's own."""
+    settings_repo(tmp_path, {OTHER_DESIGN: "D-2 edits ruff.toml\n"})
+    path = tmp_path / "openspec/changes" / link
+    path.parent.mkdir(exist_ok=True)
+    path.symlink_to(target)
+    commit(tmp_path, "link")
+    assert run(tmp_path, "--settings", "develop") == SETTINGS_UNLIFTED
+
+
+@pytest.mark.parametrize("change", ["mine", "archive/2026-01-01-mine"])
+def test_a_folder_named_design_md_gives_no_line(tmp_path, change):
+    """#1076, #1119: it ended the guard with a traceback and exit 1."""
+    settings_repo(tmp_path, edit={f"openspec/changes/{change}/design.md/x": "D-2 ruff.toml\n"})
+    assert run(tmp_path, "develop") == SETTINGS_UNLIFTED
+
+
+def test_untracked_files_are_found_from_a_subfolder(tmp_path):
+    """#1076: git lists the untracked files of the current folder only, by paths relative to it."""
+    make_repo(tmp_path, {"sub/x.txt": "x\n"})
+    for name in ("conftest.py", "sub/conftest.py"):
+        (tmp_path / name).write_text("x = 1\n", encoding="utf-8")
+    found = [f"{name}:1: gate config changed: {NO}" for name in ("conftest.py", "sub/conftest.py")]
+    assert run(tmp_path / "sub", "develop") == (1, found, "")
+
+
+def test_a_hidden_ruff_settings_file_is_a_finding(tmp_path):
+    """#1076: Ruff reads `.ruff.toml` before `ruff.toml`."""
+    make_repo(tmp_path, {"ruff.toml": "a = 1\n"})
+    commit(tmp_path, "add", {".ruff.toml": "a = 2\n"})
+    assert run(tmp_path, "develop") == (1, [f".ruff.toml:1: gate config changed: {NO}"], "")
+
+
 def test_settings_a_line_in_an_untracked_design_lifts(tmp_path):
     """probe of D-4: an untracked design.md of a new change is the branch's own file."""
     settings_repo(tmp_path)

@@ -9,7 +9,8 @@ Compares the working tree (untracked files included) with the merge base of HEAD
 (default origin/develop, else develop). Prints `file:line: what: reason` per finding; a finding is
 lifted when a commit message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
-and the finding's path. A file replaced by a link counts as deleted.
+and the finding's path. A file that is a link or stands under a linked folder lifts nothing.
+A file replaced by a link counts as deleted.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line
@@ -39,6 +40,7 @@ K4_GLOBS = ("*.feature", "openspec/specs/*")
 K6_NAMES = (
     "mypy.ini",
     "ruff.toml",
+    ".ruff.toml",
     ".coveragerc",
     ".importlinter",
     "pytest.ini",
@@ -814,6 +816,11 @@ def base_tables(mb):
     return tables
 
 
+def plain_file(top, path):
+    """True for a file that is no link and stands under no linked folder of the repository."""
+    return path.is_file() and path.resolve() == top.resolve() / path.relative_to(top)
+
+
 def decision_lines(top, mb, changes=None):
     """Return (own, all) lines that can lift. Own: the commit messages since the merge base, the lines
     the branch added to an open change's files, and both files of each change it archived. All: own
@@ -828,7 +835,7 @@ def decision_lines(top, mb, changes=None):
     for name in ("design.md", "evidence/decisions-log.md"):
         for p in sorted(top.glob(f"openspec/changes/*/{name}")):
             path = p.relative_to(top).as_posix()
-            if ARCHIVE_FOLDER in p.relative_to(top).parts:
+            if ARCHIVE_FOLDER in p.relative_to(top).parts or not plain_file(top, p):
                 continue
             text = p.read_text(encoding="utf-8", errors="replace")
             shown = git("show", f"{mb}:{path}", check=False)
@@ -836,7 +843,8 @@ def decision_lines(top, mb, changes=None):
                 opened += text.splitlines()
             own += [line for _n, line in added(shown.stdout.decode(errors="replace"), text)]
         for p in sorted(top.glob(f"{ARCHIVE}/*/{name}")):
-            if f"{ARCHIVE}/{p.relative_to(top).parts[3]}" not in old_archive:
+            archived_before = f"{ARCHIVE}/{p.relative_to(top).parts[3]}" in old_archive
+            if not archived_before and plain_file(top, p):
                 own += p.read_text(encoding="utf-8", errors="replace").splitlines()
     return own, own + opened
 
@@ -857,7 +865,7 @@ def read(base, settings=False):
     names = (
         git("diff", "--name-only", "--no-renames", "-z", mb).stdout
         + b"\0"
-        + git("ls-files", "--others", "--exclude-standard", "-z").stdout
+        + git("-C", str(top), "ls-files", "--others", "--exclude-standard", "-z").stdout
     )
     found, count = [], 0
     tiers = top / REGISTRY
