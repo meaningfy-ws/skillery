@@ -31,7 +31,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.
 - Roadmap lead for another project (#684): the page `orca-bot-new-project.adoc` says that the Orca repo setup
   command is `make install`, not skillery's own `make worktree-setup`, and the help of
-  `lead-automation.py --repo-path` no longer says that the checkout is skillery's.
+  `lead-automation.py --repo-path` no longer says that the checkout is skillery's. The page installs
+  `skillery-roadmap` with `uv pip install`, as the `.venv` that `make install` creates has no `pip`, and says to
+  repeat it after each `make install`, which removes the package.
 - `project-setup` (#1076): `check_test_integrity.py` reports a new or changed `.ruff.toml`, which Ruff reads
   before `ruff.toml`; finds untracked files also when it runs from a subfolder; takes no decision line from a
   file that is a link or stands under a linked folder (a linked `openspec/` too); and no longer ends with a
@@ -48,6 +50,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode
   (held), a pid too large for the system (a dead holder), a lock it cannot open (exit 2) and a pid variable such
   as `²` (no pid).
+- The living spec `test-integrity-guard` (#757) names the findings the guard gained since the spec was archived;
+  no behaviour changes.
 
 ## [5.5.2] - 2026-12-27
 
