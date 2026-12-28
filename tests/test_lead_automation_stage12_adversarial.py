@@ -610,7 +610,7 @@ def shipped_command_line() -> CommandLine:
     parser.add_argument(
         "--repo-path",
         required=True,
-        help="absolute path of the skillery checkout the precheck reads",
+        help="absolute path of the checkout of the repository the lead delivers",
     )
     parser.add_argument("--bot", default="skillery-lead")
     parser.add_argument("--model", default="claude-sonnet-5-5")
