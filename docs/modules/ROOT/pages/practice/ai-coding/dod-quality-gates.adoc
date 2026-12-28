@@ -35,7 +35,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consu
 
 | *Coverage*
 | content
-| CI pipeline
+| `make check-all`, run locally
 | *≥ 80%* on production code, higher on new/critical code
 
 | *Architecture check*

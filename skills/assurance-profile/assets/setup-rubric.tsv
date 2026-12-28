@@ -7,7 +7,7 @@ pyproject	person	no `[tool.*]` sprawl; uv with `uv.lock`, not Poetry
 root-configs	person	the tool configs sit at the root
 lint	person	Ruff, not black, isort, flake8 or pylint
 tests	person	tiers, marker hook, pytest-bdd, coverage gate
-architecture	person	`.importlinter` runs in CI
+architecture	person	`.importlinter` runs in `make check-all`
 agent-files	person	AGENTS.md canonical and CLAUDE.md a thin pointer (D8)
 spine	person	pinned schema and commands
 memory	person	`MEMORY.md` is an index of at most 200 lines

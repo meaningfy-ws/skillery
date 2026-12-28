@@ -38,6 +38,23 @@ finding reads as a constraint.
 adds, `--force` only for files you chose to regenerate. Migrations are deliberate edits, one
 concern per commit (`meaningfy-git-workflow`).
 
+## CI of a private repository
+
+The rule is `ci-and-infra.md`'s; `--skip-existing` keeps the old workflows, so apply it by hand, in
+one pull request:
+
+1. Sort every job in `.github/workflows/`, on every trigger: keep deployments and quick lint, remove
+   the rest. A test only CI ran becomes a target of `make check-all` first.
+2. Keep deployments working: drop a removed job from each `needs:`, and give a deployment triggered
+   by a removed workflow (`workflow_run`) its own trigger. Keep the build or publish step it needs,
+   and move there any artifact or output it took from a removed job.
+3. A required check that no longer runs blocks every merge. List them for the default branch with
+   `gh api repos/<org>/<repo>/rules/branches/<branch>` and
+   `gh api repos/<org>/<repo>/branches/<branch>/protection/required_status_checks`; the owner removes
+   the ones that go, before the merge.
+4. Write the rule in `AGENTS.md`: copy the line *CI of a private repository* from
+   `assets/templates/agentic/AGENTS.md.tmpl`.
+
 ## Adopting the shared checks
 
 One target per pull request; a target joins `check-quality` in the pull request that makes it

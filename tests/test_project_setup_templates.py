@@ -715,6 +715,35 @@ def test_ci_has_the_artefacts_job():
     assert "In the job `lint`, do not add a full install" in header
 
 
+WORKFLOWS = ".github/workflows"
+
+
+def _jobs(path: Path) -> list[str]:
+    return list(yaml.safe_load(_text(path))["jobs"])
+
+
+@needs_bash
+@pytest.mark.parametrize("archetype", ["product", "library", "doc-only"])
+def test_scaffolded_ci_is_private_by_default(tmp_path, archetype):
+    """No tests on the CI of a private repository: a quick lint, and a library's publish."""
+    assert _assure(tmp_path, archetype=archetype).returncode == 0
+    ci = tmp_path / WORKFLOWS / "ci.yaml"
+    assert _jobs(ci) == ["spec" if archetype == "doc-only" else "lint"]
+    assert "artefacts" not in _text(ci)
+    assert "PUBLIC>>" not in _text(ci)
+    published = {"release.yaml"} if archetype == "library" else set()
+    assert {p.name for p in (tmp_path / WORKFLOWS).iterdir()} == {"ci.yaml"} | published
+    assert "- **CI of a private repository:** no tests" in _text(tmp_path / "AGENTS.md")
+
+
+@needs_bash
+def test_public_flag_keeps_the_artefacts_job(tmp_path):
+    assert _assure(tmp_path, "--public").returncode == 0
+    ci = tmp_path / WORKFLOWS / "ci.yaml"
+    assert _jobs(ci) == ["lint", "artefacts"]
+    assert "PUBLIC>>" not in _text(ci)
+
+
 @pytest.mark.parametrize("path", [CI_CODE, CI_DOC_ONLY])
 def test_ci_templates_build_and_upload_nothing(path):
     text = _text(path).lower()

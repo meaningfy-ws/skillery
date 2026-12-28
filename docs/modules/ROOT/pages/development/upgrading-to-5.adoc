@@ -226,7 +226,7 @@ link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/project-setup/
 Passed when the spec check runs on your pull request.
 . *Run the gates.* Changing a check or a test on purpose needs a decision on record: name the
 files you changed in a commit message, on a line with a decision id such as `D-1`. Passed when
-`make check-all` succeeds and, on the pull request, the CI job `artefacts` is green.
+`make check-all` succeeds and, on a public repository's pull request, the CI job `artefacts` is green.
 
 === Move to OpenSpec 2.4.2
 
@@ -449,7 +449,7 @@ As a project scaffolded by 5.0.0 has it. *Value* is what the element does for th
 | `make check-integrity`
 
 | CI job `artefacts`
-| necessary from Standard
+| necessary from Standard, in a public repository only
 | the architecture and record checks run on every pull request
 | Can this pull request be merged?
 | green on the pull request
@@ -620,7 +620,7 @@ So follow the lists above rather than waiting for a finding.
 
 | CI job `artefacts`
 | green on the pull request
-| necessary from Standard
+| necessary from Standard, in a public repository only
 
 | `make build-docs`
 | it succeeds, if the project has a docs site
