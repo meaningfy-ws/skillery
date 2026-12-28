@@ -729,6 +729,8 @@ def test_scaffolded_ci_is_private_by_default(tmp_path, archetype):
     assert _assure(tmp_path, archetype=archetype).returncode == 0
     ci = tmp_path / WORKFLOWS / "ci.yaml"
     assert _jobs(ci) == ["spec" if archetype == "doc-only" else "lint"]
+    light = {"install-lint", "validate-spine", "lint", "check-bindings", "check-style"}
+    assert set(re.findall(r"\bmake ([\w-]+)", "\n".join(_ci_runs(ci)))) <= light
     assert "artefacts" not in _text(ci)
     assert "PUBLIC>>" not in _text(ci)
     published = {"release.yaml"} if archetype == "library" else set()

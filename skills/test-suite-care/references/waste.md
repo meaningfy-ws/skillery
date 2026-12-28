@@ -31,7 +31,7 @@ its Sources table.
   W-4 drop also needs W-8's pair evidence.
 - **A move keeps the guard.** A class 1 proposal that moves a test to another lane or tier names
   the lane that still runs it and what it still proves: a lane of CI or, in a private repository
-  (`project-setup`, `references/ci-and-infra.md`), of the local full gates. A lane neither runs guards
-  nothing; a rewrite under rule 12 keeps the bound that was the test's point.
+  (`project-setup`, `references/ci-and-infra.md`), of the local full gates. A lane that nothing runs
+  guards nothing; a rewrite under rule 12 keeps the bound that was the test's point.
 - A broken checklist rule is not waste: list it under *Broken rules* by its number, with one
   decided fix.

@@ -35,7 +35,8 @@ finding reads as a constraint.
 ## 3. Apply
 
 `--dry-run` before every apply. The default mode prompts per collision, `--skip-existing` only
-adds, `--force` only for files you chose to regenerate. Migrations are deliberate edits, one
+adds, `--force` only for files you chose to regenerate (with `--public` for a public repository, or `ci.yaml`
+loses its job `artefacts`). Migrations are deliberate edits, one
 concern per commit (`meaningfy-git-workflow`).
 
 ## CI of a private repository
