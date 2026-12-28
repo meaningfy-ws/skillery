@@ -4,7 +4,7 @@
 
 **Hard rule.** In a private repository, on every trigger, GitHub Actions runs only:
 
-- a deployment, with the build or publish step it needs;
+- a deployment, with the build or publish step it needs (`terraform plan` on pull requests included);
 - a very quick linter check, or something equally light.
 
 Unit, integration, end-to-end, BDD and UI tests, coverage and other heavy jobs never run there. The
