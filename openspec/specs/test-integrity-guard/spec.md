@@ -29,6 +29,108 @@ finding exists, and exit 2 when it cannot read the repository or a file.
 - **WHEN** `BASE` has no merge base with `HEAD`
 - **THEN** the guard exits 2 with a message naming `BASE`
 
+#### Scenario: A base that reads as an option
+- **WHEN** a branch deletes a test and `BASE` is `--octopus` or another word that starts with `-`
+- **THEN** the guard exits 2 with a message naming that word, and prints no finding line
+
+#### Scenario: An untracked file seen from a subfolder
+- **WHEN** the guard runs in a subfolder and an untracked `conftest.py` stands in the root and one in that subfolder
+- **THEN** it prints `gate config changed` for both, with their paths from the root, and exits 1
+
+### Requirement: A test that no longer runs is a finding
+The guard SHALL report `test removed` for a test whose name its module or class binds to something
+else, or whose module deletes that name or sets `__test__ = False`, and `test without cases` for a
+test whose `parametrize` gets an empty list of cases. A name assigned from itself, as a decorator
+does, and a list that may be filled after its assignment SHALL NOT be a finding.
+
+#### Scenario: A test bound to something else
+- **WHEN** a change adds `test_a = None`, `del test_a`, an import under the name `test_a` or `__test__ = False` after `test_a`
+- **THEN** the guard prints `test removed: test_a` and exits 1
+
+#### Scenario: An emptied list of cases
+- **WHEN** a change empties the cases of a `parametrize`, written in the decorator of the test or its class or as a named list, or adds a `pytestmark` with an empty one
+- **THEN** the guard prints `test without cases: <name>` and exits 1
+
+#### Scenario: A wrapped test and a list filled later
+- **WHEN** a change adds `test_a = retry(test_a)`, or appends the cases to an empty list after its assignment
+- **THEN** the guard prints no finding line and exits 0
+
+### Requirement: A check moved under a condition is a finding
+The guard SHALL read the tests and contract decorators that stand under an `if`, a `with` or a `try`,
+and SHALL report `test now conditional` for a test, and `contract removed or changed` for a contract
+decorator, that a change moves under an `if` or under a `try` that has a handler; for a test, also
+under a `with`. A test moved out of a condition SHALL NOT be a finding.
+
+#### Scenario: A test moved under a condition
+- **WHEN** a change moves `test_a` under `if False:`, or under a `try` whose handler passes
+- **THEN** the guard prints `test now conditional: test_a` and exits 1
+
+#### Scenario: A contract moved under a condition
+- **WHEN** a change moves a function with a `@require` decorator under `if False:`
+- **THEN** the guard prints `contract removed or changed: <name>` and exits 1
+
+#### Scenario: A test that stood under a condition
+- **WHEN** a change removes an assertion from a test that stands under `if WINDOWS:`
+- **THEN** the guard prints `assertions 2 -> 1: <name>` and exits 1
+
+### Requirement: Shared settings files are watched by tool
+In `pyproject.toml`, `setup.cfg` and `tox.ini` the guard SHALL compare only the pytest, coverage, mypy
+and ruff tables, and SHALL report `gate config changed: <tool>` for each tool whose tables a change
+adds, changes or deletes. A file of these that cannot be parsed, before or after the change, SHALL be
+the finding `gate config changed: cannot parse`. A `.ruff.toml` SHALL be watched whole.
+
+#### Scenario: A lowered threshold in a shared file
+- **WHEN** a change lowers `fail_under` in the `[tool.coverage.report]` table of `pyproject.toml`
+- **THEN** the guard prints `gate config changed: coverage` and exits 1
+
+#### Scenario: A changed dependency
+- **WHEN** a change edits only the dependencies or the `[tool.uv]` table of `pyproject.toml`
+- **THEN** the guard prints no finding line and exits 0
+
+#### Scenario: A shared file that cannot be parsed
+- **WHEN** a change breaks or repairs the syntax of `setup.cfg`
+- **THEN** the guard prints `gate config changed: cannot parse`, which a decision line naming the path lifts
+
+#### Scenario: A hidden Ruff settings file
+- **WHEN** a change adds `.ruff.toml` and leaves `ruff.toml` as it is
+- **THEN** the guard prints `.ruff.toml:1: gate config changed` and exits 1
+
+### Requirement: A gate that can no longer fail is a finding
+For each target that `CHECKS` holds at the merge base, the guard SHALL report `gate neutered: <target>`
+when no command of its recipe can fail any more, or when the same command now has its failure
+ignored. It SHALL report `gate lowered: <target>` when any assignment of `CHECKS`, read as make reads
+it, no longer holds the target, and `gate lowered: --cov-fail-under` when that value falls. A changed
+recipe that can still fail SHALL NOT be a finding.
+
+#### Scenario: An ignored failure
+- **WHEN** a change adds `|| true`, `; exit 0`, `|| echo failed` or the prefix `-` to a command of a gate's recipe
+- **THEN** the guard prints `gate neutered: <target>` and exits 1, also when the recipe gains another command
+
+#### Scenario: A later assignment
+- **WHEN** `CHECKS` holds `check-layers`, and a change adds a second assignment without it, comments it out, or leaves it out in one branch of an `ifdef`
+- **THEN** the guard prints `gate lowered: check-layers` and exits 1, with either kind of line end
+
+#### Scenario: A recipe that still fails
+- **WHEN** a change splits a gate's recipe into prerequisites that run the checks, or adds `|| (echo failed; exit 1)` to a command
+- **THEN** the guard prints no finding line and exits 0
+
+### Requirement: A link stands for no file
+The guard SHALL read a file of the merge base that is now a link, or stands under a linked folder, as
+deleted, and SHALL report a new link that has the name of a watched gate config. A change folder that
+is a link, and a folder named `design.md`, SHALL give no decision line.
+
+#### Scenario: A test file replaced by a link
+- **WHEN** a change replaces a test file, or the folder that holds it, by a link to a copy outside the repository
+- **THEN** the guard prints `test removed` for each of its tests and exits 1
+
+#### Scenario: A linked change folder
+- **WHEN** the only decision line naming a changed `ruff.toml` is in an open change the branch did not touch, the branch adds a link to that change's folder, and the guard runs with `--settings`
+- **THEN** it prints the finding unlifted and exits 1
+
+#### Scenario: A folder named design.md
+- **WHEN** a change folder holds a folder named `design.md` with a file that names the changed path
+- **THEN** the guard prints the finding unlifted and exits 1
+
 ### Requirement: A decision line lifts a finding on its path only
 A finding SHALL be lifted by a line that holds a decision id (`DEC-n`, `D-n`, `ADR-n`) and the
 finding's path, found in a commit message since the merge base or in the `design.md` or
