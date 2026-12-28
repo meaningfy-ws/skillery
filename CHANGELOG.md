@@ -32,6 +32,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - Roadmap lead for another project (#684): the page `orca-bot-new-project.adoc` says that the Orca repo setup
   command is `make install`, not skillery's own `make worktree-setup`, and the help of
   `lead-automation.py --repo-path` no longer says that the checkout is skillery's.
+- `project-setup` (#1076): `check_test_integrity.py` reports a new or changed `.ruff.toml`, which Ruff reads
+  before `ruff.toml`; finds untracked files also when it runs from a subfolder; takes no decision line from a
+  file that is a link or stands under a linked folder (a linked `openspec/` too); and no longer ends with a
+  traceback on a folder named `design.md`. An existing project copies the script to `scripts/quality/`.
 
 ## [5.5.2] - 2026-12-27
 
