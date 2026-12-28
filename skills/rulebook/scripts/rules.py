@@ -904,18 +904,21 @@ def _write_note(path: Path, meta: dict, text: str, old: Path | None) -> None:
             raise FileExistsError(meta["id"])
 
 
+def _refuse_line_breaks(metas: list[dict]) -> None:
+    """A note holds one line per value."""
+    for key, value in (item for meta in metas for item in meta.items()):
+        values = value if isinstance(value, list) else [value]
+        if any(b in str(v) for v in values for b in "\n\r"):
+            raise Refused(f"`{key}` holds a line break; nothing written")
+
+
 def _commit(
     root: Path, changes: list[tuple[Path, dict, str, Path | None]], dry_run: bool = False
 ) -> None:
     """Write (path, meta, body, old_path) changes unless they add a new lint
     error; print new warnings. A new file whose id another file already holds raises FileExistsError, so
     the caller can retry. Errors and warnings come from the combined lint of both stores (D-14)."""
-    for _path, meta, _body, _old in changes:
-        for key, value in meta.items():  # a note holds one line per value
-            if any(
-                b in str(v) for v in (value if isinstance(value, list) else [value]) for b in "\n\r"
-            ):
-                raise Refused(f"`{key}` holds a line break; nothing written")
+    _refuse_line_breaks([meta for _path, meta, _body, _old in changes])
     sub = (
         REPO_DIR if changes[0][0].is_relative_to(root / REPO_DIR) else RULES_DIR
     )  # the store written to
