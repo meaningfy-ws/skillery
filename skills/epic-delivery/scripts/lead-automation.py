@@ -145,7 +145,7 @@ def main(argv=None) -> int:
     p.add_argument(
         "--repo-path",
         required=True,
-        help="absolute path of the skillery checkout the precheck reads",
+        help="absolute path of the checkout of the repository the lead delivers",
     )
     p.add_argument("--bot", default="skillery-lead")
     p.add_argument("--model", default="claude-sonnet-5-5")

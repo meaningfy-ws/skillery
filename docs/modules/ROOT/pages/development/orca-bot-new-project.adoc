@@ -61,6 +61,11 @@ of xref:development/orca-bot.adoc[`orca-bot.adoc`]:
 * *`.claude/settings.json`* (create `.claude/` if needed): in both hook commands, replace
 `+--repo meaningfy-ws/skillery+` with `+--repo <owner>/<repo>+`.
 
+In Orca (Settings, the repository's page), set the _Repo setup command_ to `make install`, the target
+`project-setup` scaffolds: it gives a worktree that Orca makes its own `.venv`. Skillery's own
+`make worktree-setup` does not exist in another project. That `.venv` has no `skillery-roadmap`: to
+generate the roadmap page in a worktree, run `+<project>/.venv/bin/skillery-roadmap+` there.
+
 == 3. Create the automations
 
 [,sh]
