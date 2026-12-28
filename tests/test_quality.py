@@ -1532,6 +1532,12 @@ def test_a_wrong_semgrep_hash_stops_the_installation(tool_project):
     assert not (tool_project.quality / "venv/bin/semgrep").exists()
 
 
+def test_semgrep_is_installed_from_wheels_with_hashes_only():
+    """#1097: a source package runs build tools that no hash covers."""
+    recipe = MAKEFILE_TMPL.read_text(encoding="utf-8")
+    assert "install --quiet --require-hashes --only-binary :all: -r scripts/quality/" in recipe
+
+
 def test_a_semgrep_version_that_the_lock_does_not_hold_is_named(tool_project):
     """#1097"""
     code, output = tool_project.make("quality-tools", "SEMGREP_VERSION=9.9.9")
