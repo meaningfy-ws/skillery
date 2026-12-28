@@ -12,6 +12,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Fixed
+
+- `project-setup` (#1151): `make check-integrity` refuses a `BASE` that holds an option. `BASE=--settings`
+  compared only `ruff.toml` and `mypy.ini`, and passed on a branch that had removed tests. An existing project
+  gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.
+
 ## [5.5.2] - 2026-12-27
 
 This patch tells agents how to wait for a long command, a GitHub check or a starting server, so that they stop

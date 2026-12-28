@@ -493,6 +493,14 @@ def test_the_makefile_base_is_origin_develop_where_it_exists(project):  # 1094
     assert "check_test_integrity.py origin/develop\n" in result.stdout, result.stderr
 
 
+@pytest.mark.parametrize("base", ["--settings", "develop --settings"])
+def test_an_option_in_base_does_not_narrow_the_integrity_check(project, base):  # 1151
+    commit(project, {"tests/unit/domain/test_pricing.py": "x = 1\n"}, "drop the tests")
+    result = make(project, "check-integrity", f"BASE={base}")
+    assert result.returncode == 2, result.stdout
+    assert f"BASE names a branch or commit, not an option: {base}" in result.stderr
+
+
 @pytest.mark.mutation  # on demand, not in `make validate`: `pytest -m mutation tests/test_mutate_changed.py`
 @pytest.mark.skipif(shutil.which("uv") is None, reason="uv required")
 def test_the_make_target_prints_the_survivors_and_keeps_the_lock(project):  # M-6
