@@ -32,7 +32,7 @@ Ten costliest fixtures:
 Class 1 first. One decided change per proposal; an open choice goes to *Spec questions* or to the
 owner, never into the proposal.
 
-| Id | Class | What | Evidence (waste id and its pieces) | Measured or estimated saving | Scenarios touched | Survivor | Lane that still runs it in CI |
+| Id | Class | What | Evidence (waste id and its pieces) | Measured or estimated saving | Scenarios touched | Survivor | Lane that still runs it (CI or local full gates) |
 |---|---|---|---|---|---|---|---|
 | P-1 | 1 | | W-1: | | none | not applicable | |
 

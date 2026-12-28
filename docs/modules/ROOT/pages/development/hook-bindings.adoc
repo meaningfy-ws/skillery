@@ -49,7 +49,8 @@ and a `ci` binding (server-side branch protection); the `ci` half is the authori
 the phase-gate reviews) are GitHub Actions jobs that call `make` targets. CI does not know or care which
 agent authored the branch. Templates live in
 link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/project-setup/assets/templates/ci[`../skills/project-setup/assets/templates/ci/`]
-(`ci.yaml.tmpl` calls `make validate`).
+(`ci.yaml.tmpl` calls only light targets). In a private repository, the import-linter contracts and
+every other heavy check run locally instead, with `make check-all` (`project-setup`).
 
 == `agent` mechanism — declared, not projected
 

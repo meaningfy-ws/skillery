@@ -81,7 +81,7 @@ never in a file (form: `epic-delivery`).
    From the shaped EPIC, produce the design half (algorithm, examples, error matrix, decisions
    with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
    acceptance). Each PLAN cites its parent EPIC id; depth follows the appetite. For every test the
-   PLAN moves or rewrites, it lists the CI lane that still runs it and what it still proves.
+   PLAN moves or rewrites, it lists the lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
    unless the developer asks for subagents. Inline at LARGE or above is a deviation: a `DEC-`.

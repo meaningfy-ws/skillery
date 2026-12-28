@@ -344,7 +344,7 @@ tripwire) and the command→skill map in xref:development/workflows.adoc#command
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/SKILL.md[`meaningfy-release`]
 |===
 
-*CI vs CD do not overlap:* CI (build, test, validate, coverage, architecture checks) is owned by
+*CI vs CD do not overlap:* CI, with what a private repository may run there, is owned by
 `project-setup`; CD/deploy is owned by `ci-cd-delivery`; the release lifecycle (versioning, changelog,
 publish) is owned by `meaningfy-release`.
 

@@ -514,7 +514,7 @@
     "scripts/quality/records-unserved-use-cases.rq": "a25f409447c579f5f105ba78de67b728ef42d50f65580f0297a550ff1dffd9de",
     "scripts/quality/records-unshaped-decisions.rq": "bd17d67c8b2e4bb7e7fa1c027f20a07421e441dfaebb73ed4a3faa027f6e198b",
     "scripts/quality/render_records.py": "e0044f840cbdf87185da90930e99a9d0eca895c8d83b744373fcbd6a5a49cc85",
-    "scripts/quality/setup-rubric.tsv": "031b849b8e9dc6cbb85eff09ce1e48eedfbcc28ee09d18f0307e7e86ea86a89a",
+    "scripts/quality/setup-rubric.tsv": "0e5dbfb692490b846c72131b7c4cb9679e731428aeadf4523e317e72d4dac0ac",
     "scripts/quality/style-gate.tsv": "a01052ad94adeefa0924c7388d5e0181b74540adbb7dd409837f2984e1e08b93",
     "scripts/quality/tools.sha256": "5f014255afeb3555dd7fee703c801475e5cfaebe5df5d4777dbe9bdad406e1cb"
   },

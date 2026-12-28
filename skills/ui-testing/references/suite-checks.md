@@ -20,6 +20,7 @@ check. Each part has a check id in `test-strategy`'s inventory.
   (Playwright `Pixel 7`, Cypress `iphone-x`).
 - A project may list fewer browsers in its `AGENTS.md`. That list shrinks only the release matrix.
 - No scheduled run is added: the release gate runs the full matrix.
+- In a private repository both runs are local, never on CI (`project-setup`'s rule).
 
 ## Broken-screen check (CHK-148; answers ADQ)
 

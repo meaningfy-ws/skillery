@@ -12,6 +12,18 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+### Changed
+
+- `project-setup`: a private repository runs no tests or other heavy jobs on GitHub Actions, only deployments and
+  a quick lint; the full gates run locally before a merge. This is a hard rule, stated in
+  `references/ci-and-infra.md`; public repositories are outside it. `scaffold.sh` now writes the CI of a private
+  repository, without the job `artefacts`; pass the new `--public` to keep that job. An existing private project
+  deletes the job `artefacts` and every test job from its workflows, following *CI of a private repository* in
+  `references/modernizing-existing-projects.md`. The other skills that put tests on CI now point to the rule.
+- `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
+  property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
+  `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
+
 ### Fixed
 
 - `project-setup` (#1151): `make check-integrity` refuses a `BASE` that holds an option. `BASE=--settings`

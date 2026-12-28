@@ -2,7 +2,7 @@
 
 The right set depends on the project, so ask the user which gates to establish instead of imposing
 one profile. Walk the candidates, confirm enable or skip and any threshold, wire the chosen gates into
-`make` and CI, and record the choice (CONTRIBUTING or the `make` help block) so it is visible and
+`make` and, where `project-setup`'s CI rule allows (`references/ci-and-infra.md`), CI, and record the choice (CONTRIBUTING or the `make` help block) so it is visible and
 revisitable. Enable the first three by default; the rest are a deliberate choice.
 
 | Gate | What it catches | Ask |
