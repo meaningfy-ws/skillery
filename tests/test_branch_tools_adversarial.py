@@ -176,11 +176,6 @@ def test_truncated_claim_file_is_unknown_not_free(wt, live_pids):
     assert claim_cli(wt, "take", "build", pid=live_pids[1]).returncode == 1
 
 
-@pytest.mark.xfail(
-    not stubs.WINDOWS,
-    strict=True,
-    reason="F-1 claim file with bytes that are not UTF-8 raises UnicodeDecodeError out of _parse",
-)
 def test_claim_file_with_invalid_utf8_reads_unknown(wt, live_pids):
     claim_path(wt).write_bytes(b'{"kind": "build", "holder": "\xff\xfe"}')
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
@@ -188,10 +183,6 @@ def test_claim_file_with_invalid_utf8_reads_unknown(wt, live_pids):
     assert no_traceback(r)
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F-2 pid 1e999 (json float inf) raises OverflowError out of _parse, uncaught, exit 1 looks like a refusal",
-)
 @pytest.mark.parametrize("raw", ["1e999", "-1e999"])
 def test_pid_infinity_reads_unknown_not_a_crash(wt, live_pids, raw):
     claim_path(wt).write_text(f'{{"kind":"build","holder":"h","pid":{raw},"host":"x","time":0}}')
@@ -201,21 +192,11 @@ def test_pid_infinity_reads_unknown_not_a_crash(wt, live_pids, raw):
     assert r.returncode in (1, 2)
 
 
-@pytest.mark.xfail(
-    not stubs.WINDOWS,
-    strict=True,
-    reason="F-2 a huge or negative pid reaches os.kill: OverflowError out of pid_alive",
-)
 @pytest.mark.parametrize("pid", [2**31, 2**70, -(2**70)])
 def test_pid_alive_of_out_of_range_pid_is_false(pid):
     assert wc.pid_alive(pid) is False
 
 
-@pytest.mark.xfail(
-    not stubs.WINDOWS,
-    strict=True,
-    reason="F-2 a same-host claim with a huge pid crashes take (OverflowError in pid_alive)",
-)
 def test_take_over_claim_with_huge_pid_does_not_crash(wt, live_pids):
     put_claim(wt, good(pid=10**30))
     r = claim_cli(wt, "take", "build", pid=live_pids[0])
@@ -232,10 +213,6 @@ def test_pid_zero_negative_or_init_never_lets_a_takeover_through_by_crash(wt, li
     assert claim_cli(wt, "show").returncode == 0
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F-3 a claim time of 1e999 or NaN makes `show` raise OverflowError or ValueError",
-)
 @pytest.mark.parametrize("raw", ["1e999", "-1e999", "NaN"])
 def test_show_survives_non_finite_time(wt, raw):
     claim_path(wt).write_text(f'{{"kind":"build","holder":"h","pid":null,"host":"x","time":{raw}}}')
@@ -351,10 +328,6 @@ def test_unknown_kind_is_rejected_before_any_write(wt):
     assert not claim_path(wt).exists()
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F-6 WORKTREE_CLAIM_PID='²' is str.isdigit() but not int(): ValueError out of caller_pid",
-)
 def test_caller_pid_env_with_non_ascii_digit(monkeypatch):
     monkeypatch.setenv("WORKTREE_CLAIM_PID", "²")
     assert wc.caller_pid() is None
@@ -366,10 +339,6 @@ def test_caller_pid_env_junk_is_none(monkeypatch, value):
     assert wc.caller_pid() is None
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F-7 WORKTREE_CLAIM_PID of 5000 digits: int() ValueError (digit-limit) out of caller_pid",
-)
 def test_caller_pid_env_five_thousand_digits(monkeypatch):
     monkeypatch.setenv("WORKTREE_CLAIM_PID", "9" * 5000)
     assert wc.caller_pid() is None or isinstance(wc.caller_pid(), int)
@@ -577,10 +546,6 @@ def test_read_claims_skips_a_removed_worktree(tmp_path):
     assert census.read_claims(s) == {}
 
 
-@pytest.mark.xfail(
-    strict=True,
-    reason="F-2 census.read_claims catches ClaimError only: a claim with pid 1e999 (OverflowError) aborts the whole census",
-)
 def test_census_survives_a_claim_with_infinite_pid(wt):
     claim_path(wt).write_text('{"kind":"build","holder":"h","pid":1e999,"host":"x","time":0}')
     r = subprocess.run(
@@ -593,11 +558,6 @@ def test_census_survives_a_claim_with_infinite_pid(wt):
     assert r.returncode in (0, 2)
 
 
-@pytest.mark.xfail(
-    not stubs.WINDOWS,
-    strict=True,
-    reason="F-1 census.read_claims: an invalid-UTF-8 claim file aborts the whole census with UnicodeDecodeError",
-)
 def test_census_survives_a_claim_with_invalid_utf8(wt):
     claim_path(wt).write_bytes(b"\xff\xfe\x00")
     r = subprocess.run(

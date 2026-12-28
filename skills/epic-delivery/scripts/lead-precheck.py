@@ -204,7 +204,8 @@ def worktree_reasons(repo: Path, claim_script: str) -> dict[str, set[str]]:
     """Ids of `feature/<id>` worktrees that are dirty or hold a live claim."""
     reasons: dict[str, set[str]] = {}
     path = None
-    for line in run(["git", "worktree", "list", "--porcelain"], repo).splitlines() + [""]:
+    # `splitlines` would also cut a path at a form feed or U+2028, and read its worktree as pruned.
+    for line in run(["git", "worktree", "list", "--porcelain"], repo).split("\n"):
         if line.startswith("worktree "):
             path = line[len("worktree ") :]
         elif (
@@ -232,7 +233,7 @@ def claim_is_live(
         return True
     try:
         os.kill(claim["pid"], 0)
-    except ProcessLookupError:
+    except (ProcessLookupError, OverflowError):  # gone, or a number no pid can be
         wc = _load_claim_script(claim_script)
         # an older claim script has no such check: the pid alone decides
         return hasattr(wc, "agent_at_work") and wc.agent_at_work(wc.Claim(**claim), worktree)
@@ -645,6 +646,8 @@ def main(argv=None) -> int:
         "appended (default: the base's tools.roadmap, else the installed skillery_roadmap)",
     )
     args = p.parse_args(argv)
+    if args.base.startswith("-"):  # git would read it as its own option, and may run a command
+        p.error("--base must be a branch name, not an option")
     state = Path(os.environ.get("XDG_STATE_HOME") or Path.home() / ".local" / "state")
     log = args.attempts_log or state / "skillery-lead" / "attempts"
     repo = args.repo.resolve()

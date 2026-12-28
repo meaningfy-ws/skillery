@@ -100,12 +100,6 @@ def claim_text(**fields) -> bytes:
     return json.dumps({**base, **fields}).encode()
 
 
-def crashed(result, error: str) -> bool:
-    """Exit 1, nothing on stdout, and a traceback that ends with `error`."""
-    last = result.stderr.strip().splitlines()[-1]
-    return result.returncode == 1 and result.stdout == "" and last.startswith(error)
-
-
 # --- INV-1, issue 741: a pid is dead only when it is gone or exactly a zombie ---------------------
 
 
@@ -159,10 +153,9 @@ def test_the_signal_decides_before_the_state_also_for_hostile_pids(
     assert wc.pid_alive(pid) is alive
 
 
-def test_a_pid_too_large_for_the_system_raises_present_behaviour(proc, kill):
+def test_a_pid_too_large_for_the_system_is_dead(proc, kill):
     kill[2**70] = OverflowError
-    with pytest.raises(OverflowError):
-        wc.pid_alive(2**70)
+    assert wc.pid_alive(2**70) is False
 
 
 # --- INV-1, issue 741: what counts as a `claude` process ------------------------------------------
@@ -485,25 +478,34 @@ def test_a_line_break_in_a_holder_reaches_the_output_present_behaviour(wt):
 
 
 @pytest.mark.parametrize(
-    ("content", "argv", "error"),
+    "content",
     [
-        (b"\xff\xfe\x00", ["show"], "UnicodeDecodeError"),
-        (b"\xff\xfe\x00", ["take", "build", "--holder", "x"], "UnicodeDecodeError"),
-        (b"\xff\xfe\x00", ["release", "--force"], "UnicodeDecodeError"),
-        (claim_text(pid=2**70), ["take", "build", "--holder", "x"], "OverflowError"),
-        (claim_text(pid=2**70), ["release", "--holder", "bot"], "OverflowError"),
-        (claim_text(time=float("nan")), ["show"], "ValueError"),
-        (claim_text(time=float("inf")), ["show"], "OverflowError"),
+        b"\xff\xfe\x00",
+        claim_text(time=float("nan")),
+        claim_text(time=float("inf")),
+        claim_text(time=10**400),
+        claim_text(pid=float("inf")),
     ],
+    ids=["not UTF-8", "time nan", "time inf", "time too large", "pid inf"],
 )
-def test_a_claim_the_script_cannot_read_ends_it_with_a_traceback_present_behaviour(
-    wt, content, argv, error
-):
-    """Finding, the same at the base: exit 1 and a traceback; the claim stays, so nothing is freed."""
+def test_a_claim_the_script_cannot_read_is_held_by_unknown_until_a_person_frees_it(wt, content):
     claim = wt / ".git" / "claim"
     claim.write_bytes(content)
-    assert crashed(call(wt, *argv), error)
+    assert call(wt, "show").stdout.startswith("other unknown pid=None host=unknown age=")
+    assert answer(call(wt, "take", "build", "--holder", "x")) == (1, "", HELD_BY_UNKNOWN)
     assert claim.read_bytes() == content
+    assert answer(call(wt, "release", "--force")) == (0, "released\n", "")
+
+
+def test_a_claim_whose_pid_is_too_large_for_the_system_is_taken_over_a_clean_tree_only(wt):
+    claim = wt / ".git" / "claim"
+    claim.write_bytes(claim_text(pid=2**70))
+    (wt / "scratch.txt").write_text("x")
+    refused = "worktree claim refused: stale claim of bot (stage) over a dirty tree\n"
+    assert answer(call(wt, "take", "build", "--holder", "x")) == (1, "", refused)
+    assert claim.read_bytes() == claim_text(pid=2**70)
+    (wt / "scratch.txt").unlink()
+    assert answer(call(wt, "take", "build", "--holder", "x")) == (0, "claimed build as x\n", "")
 
 
 # --- security: a symlink or a folder in place of the claim or its lock ----------------------------
@@ -549,11 +551,13 @@ def test_a_link_in_place_of_the_lock_is_opened_through_present_behaviour(wt, tmp
     assert (wt / ".git" / "claim.lock").is_symlink()
 
 
-def test_a_folder_in_place_of_the_lock_ends_with_a_traceback_present_behaviour(wt):
-    """Finding, the same at the base: an `OSError` of the lock file is not a `ClaimError`."""
+def test_a_folder_in_place_of_the_lock_is_exit_2_with_one_line(wt):
     (wt / ".git" / "claim.lock").mkdir()
-    assert crashed(call(wt, "take", "build", "--holder", "x"), "IsADirectoryError")
-    assert crashed(call(wt, "release"), "IsADirectoryError")
+    for argv in (["take", "build", "--holder", "x"], ["release"]):
+        code, out, err = answer(call(wt, *argv))
+        assert (code, out) == (2, "")
+        assert err.startswith("claim lock cannot be opened: ")
+        assert err.count("\n") == 1
     assert not (wt / ".git" / "claim").exists()
 
 
@@ -621,6 +625,9 @@ def test_a_path_that_is_no_repository_is_exit_2_with_one_line(wt, tmp_path, path
         ("WORKTREE_CLAIM_PID", "1e3", None),
         ("WORKTREE_CLAIM_PID", "0x10", None),
         ("WORKTREE_CLAIM_PID", "0", 0),
+        ("WORKTREE_CLAIM_PID", "\u00b2", None),  # a digit, but no number `int` reads
+        ("ORCA_HOOK_AGENT_PID", "\u00b2", None),
+        pytest.param("WORKTREE_CLAIM_PID", "9" * 5000, None, id="more digits than int reads"),
         ("WORKTREE_CLAIM_PID", "\u0661\u0662", 12),  # digits of another script are digits
         ("WORKTREE_CLAIM_PID", "9" * 25, int("9" * 25)),
         ("ORCA_HOOK_AGENT_PID", "x", None),
@@ -631,16 +638,6 @@ def test_a_hostile_pid_variable_gives_a_number_or_no_pid(wt, variable, value, pi
     result = call(wt, "take", "other", "--holder", "x", pid=None, env={variable: value})
     assert answer(result) == (0, "claimed other as x\n", "")
     assert json.loads((wt / ".git" / "claim").read_text())["pid"] == pid
-
-
-@pytest.mark.parametrize("argv", [["take", "other"], ["release"]])
-def test_a_pid_variable_that_is_a_digit_but_no_number_ends_with_a_traceback_present_behaviour(
-    wt, argv
-):
-    """Finding, the same at the base: `"²".isdigit()` holds and `int("²")` raises."""
-    assert crashed(call(wt, *argv, pid="\u00b2"), "ValueError")
-    assert crashed(call(wt, *argv, pid=None, env={"ORCA_HOOK_AGENT_PID": "\u00b2"}), "ValueError")
-    assert not (wt / ".git" / "claim").exists()
 
 
 def test_the_pid_variable_replaces_the_session_and_a_hostile_session_is_kept_as_text(wt):
@@ -683,6 +680,7 @@ def test_inv_2_the_script_imports_the_bases_modules_less_typing_all_standard_lib
         "fcntl",
         "getpass",
         "json",
+        "math",  # added for #1119: a claim whose time is no finite number
         "msvcrt",
         "os",
         "pathlib",
