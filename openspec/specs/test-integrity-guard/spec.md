@@ -30,7 +30,7 @@ finding exists, and exit 2 when it cannot read the repository or a file.
 - **THEN** the guard exits 2 with a message naming `BASE`
 
 #### Scenario: A base that reads as an option
-- **WHEN** a branch deletes a test and `BASE` is `--octopus` or another word that starts with `-`
+- **WHEN** a branch deletes a test and `BASE` is `--octopus` or another word that starts with `-`, other than the guard's own `--settings`
 - **THEN** the guard exits 2 with a message naming that word, and prints no finding line
 
 #### Scenario: An untracked file seen from a subfolder
@@ -38,28 +38,37 @@ finding exists, and exit 2 when it cannot read the repository or a file.
 - **THEN** it prints `gate config changed` for both, with their paths from the root, and exits 1
 
 ### Requirement: A test that no longer runs is a finding
-The guard SHALL report `test removed` for a test whose name its module or class binds to something
-else, or whose module deletes that name or sets `__test__ = False`, and `test without cases` for a
-test whose `parametrize` gets an empty list of cases. A name assigned from itself, as a decorator
-does, and a list that may be filled after its assignment SHALL NOT be a finding.
+The guard SHALL report `test removed` for a test whose name its module, under no condition, later
+deletes, imports or assigns alone, or its class assigns alone, and for the tests of a module that sets
+`__test__ = False` under no condition. A name assigned from itself, as a decorator does, SHALL NOT be
+a finding.
 
 #### Scenario: A test bound to something else
 - **WHEN** a change adds `test_a = None`, `del test_a`, an import under the name `test_a` or `__test__ = False` after `test_a`
 - **THEN** the guard prints `test removed: test_a` and exits 1
 
+#### Scenario: A wrapped test
+- **WHEN** a change adds `test_a = retry(test_a)`
+- **THEN** the guard prints no finding line and exits 0
+
+### Requirement: A test left without cases is a finding
+The guard SHALL report `test without cases` for a test of the merge base whose `parametrize` now gets
+an empty list, written in place or in the only assignment of a module-level name that the module uses
+nowhere but in `parametrize`.
+
 #### Scenario: An emptied list of cases
 - **WHEN** a change empties the cases of a `parametrize`, written in the decorator of the test or its class or as a named list, or adds a `pytestmark` with an empty one
 - **THEN** the guard prints `test without cases: <name>` and exits 1
 
-#### Scenario: A wrapped test and a list filled later
-- **WHEN** a change adds `test_a = retry(test_a)`, or appends the cases to an empty list after its assignment
+#### Scenario: A list filled later
+- **WHEN** a change appends the cases to an empty list after its assignment
 - **THEN** the guard prints no finding line and exits 0
 
 ### Requirement: A check moved under a condition is a finding
 The guard SHALL read the tests and contract decorators that stand under an `if`, a `with` or a `try`,
-and SHALL report `test now conditional` for a test, and `contract removed or changed` for a contract
-decorator, that a change moves under an `if` or under a `try` that has a handler; for a test, also
-under a `with`. A test moved out of a condition SHALL NOT be a finding.
+and SHALL report `test now conditional` for a test that a change moves under an `if`, a `with` or a
+`try` that has a handler, and `contract removed or changed` for a contract decorator that a change
+moves under an `if`. A test moved out of every condition SHALL NOT be a finding.
 
 #### Scenario: A test moved under a condition
 - **WHEN** a change moves `test_a` under `if False:`, or under a `try` whose handler passes
@@ -97,27 +106,33 @@ the finding `gate config changed: cannot parse`. A `.ruff.toml` SHALL be watched
 
 ### Requirement: A gate that can no longer fail is a finding
 For each target that `CHECKS` holds at the merge base, the guard SHALL report `gate neutered: <target>`
-when no command of its recipe can fail any more, or when the same command now has its failure
-ignored. It SHALL report `gate lowered: <target>` when any assignment of `CHECKS`, read as make reads
-it, no longer holds the target, and `gate lowered: --cov-fail-under` when that value falls. A changed
-recipe that can still fail SHALL NOT be a finding.
+when each command its recipe is left with is `true`, `:`, `echo`, `printf` or `exit 0`, or when the
+same command now has its failure ignored by the prefix `-`, or by `||` or `;` before one of these at
+the end of its line. A recipe that a change moves whole into new prerequisites SHALL NOT be a finding
+while one of their commands can fail.
 
 #### Scenario: An ignored failure
 - **WHEN** a change adds `|| true`, `; exit 0`, `|| echo failed` or the prefix `-` to a command of a gate's recipe
 - **THEN** the guard prints `gate neutered: <target>` and exits 1, also when the recipe gains another command
 
-#### Scenario: A later assignment
-- **WHEN** `CHECKS` holds `check-layers`, and a change adds a second assignment without it, comments it out, or leaves it out in one branch of an `ifdef`
-- **THEN** the guard prints `gate lowered: check-layers` and exits 1, with either kind of line end
-
 #### Scenario: A recipe that still fails
 - **WHEN** a change splits a gate's recipe into prerequisites that run the checks, or adds `|| (echo failed; exit 1)` to a command
 - **THEN** the guard prints no finding line and exits 0
 
+### Requirement: A shorter gate list or a lower coverage floor is a finding
+The guard SHALL report `gate lowered: <target>` when a change adds or edits an assignment of `CHECKS`
+so that it no longer holds a target that `CHECKS` holds at the merge base, and
+`gate lowered: --cov-fail-under` when the one such value of the `Makefile` falls. A `+=` or
+`?=` added after another assignment SHALL NOT be a finding.
+
+#### Scenario: A later assignment
+- **WHEN** `CHECKS` holds `check-layers`, and a change adds a second assignment without it, comments it out, or leaves it out in one branch of an `ifdef`
+- **THEN** the guard prints `gate lowered: check-layers` and exits 1, with either kind of line end
+
 ### Requirement: A link stands for no file
 The guard SHALL read a file of the merge base that is now a link, or stands under a linked folder, as
-deleted, and SHALL report a new link that has the name of a watched gate config. A change folder that
-is a link, and a folder named `design.md`, SHALL give no decision line.
+deleted, and SHALL report a new link that has the name of a watched gate config and leads to a
+file. A change folder that is a link, and a folder named `design.md`, SHALL give no decision line.
 
 #### Scenario: A test file replaced by a link
 - **WHEN** a change replaces a test file, or the folder that holds it, by a link to a copy outside the repository
