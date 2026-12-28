@@ -17,7 +17,7 @@ refused: the repository has no candidates.
 | 1 | `check` found a violation, or `lint` found an error |
 | 2 | usage error (a missing or malformed argument) |
 | 3 | environment: the vault, a file, or Langfuse for `stats`, is not found or not reachable |
-| 4 | a write was refused: it adds a lint error or a line break in a field, it duplicates an active rule, or its target is missing |
+| 4 | a write was refused: it adds a lint error or a field line break, duplicates an active rule, or its target is missing |
 
 ## Reading
 
