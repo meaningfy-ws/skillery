@@ -18,6 +18,7 @@ holder nor alive. A process that cannot be read counts as alive.
 import argparse
 import getpass
 import json
+import math
 import os
 import re
 import socket
@@ -117,7 +118,7 @@ def pid_alive(pid: int, started: int | None = None) -> bool:
         os.kill(pid, 0)
     except ProcessLookupError:
         return False
-    except PermissionError:
+    except (PermissionError, OverflowError):  # another user's, or a number no pid can be
         return True
     try:
         state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]
@@ -208,7 +209,7 @@ def caller_pid() -> int | None:
     for var in ("WORKTREE_CLAIM_PID", "ORCA_HOOK_AGENT_PID"):
         value = os.environ.get(var)
         if value:
-            return int(value) if value.isdigit() else None
+            return int(value) if value.isdecimal() else None
     if WINDOWS:
         return _claude_ancestor(os.getpid(), _win_process_table())
     pid = os.getppid()
@@ -367,10 +368,12 @@ def _parse(path: Path) -> Claim | None:
         text = path.read_text()
     except FileNotFoundError:
         return None
-    except OSError:
+    except (OSError, UnicodeDecodeError):
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
     try:
         d = json.loads(text)
+        if not math.isfinite(float(d["time"])):
+            raise ValueError("time is not a finite number")
         pid, started = d.get("pid"), d.get("started")
         return Claim(
             str(d["kind"]),
@@ -387,6 +390,7 @@ def _parse(path: Path) -> Claim | None:
         KeyError,
         TypeError,
         AttributeError,
+        OverflowError,
         RecursionError,
     ):  # Python 3.11 raises RecursionError on "[" * 5000
         return Claim("other", UNKNOWN, None, UNKNOWN, 0.0)
@@ -429,7 +433,11 @@ def _unlock(fh) -> None:
 
 @contextmanager
 def locked(gdir: Path, timeout: float = LOCK_TIMEOUT):
-    with open(gdir / "claim.lock", "a") as fh:
+    try:
+        lock = open(gdir / "claim.lock", "a")  # noqa: SIM115 - closed by the `with` below
+    except OSError as error:
+        raise ClaimError(f"claim lock cannot be opened: {error}") from error
+    with lock as fh:
         deadline = time.monotonic() + timeout
         while True:
             try:

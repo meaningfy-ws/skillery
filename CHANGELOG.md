@@ -21,6 +21,17 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   before `ruff.toml`; finds untracked files also when it runs from a subfolder; takes no decision line from a
   change folder that is a link; and no longer ends with a traceback on a folder named `design.md`. An existing
   project copies the script to `scripts/quality/`.
+- `project-setup` (#1119): `check_test_integrity.py` no longer excuses a skip whose comment names `skipif` and
+  `which(`, and sees that a test has no cases also under a bare `@parametrize`. An existing project copies the
+  script to `scripts/quality/`.
+- `rulebook` (#1119): `rules.py` refuses a rule field that holds a line break, which wrote a broken note, and ends
+  with one line and exit 3, not a traceback and exit 1, on a file it cannot read, a saved file that is no
+  observations response, or a Langfuse address that is no URL.
+- `epic-delivery` (#1119): `lead-precheck.py` refuses a `--base` that is an option, which could make git run a
+  command, and sees a dirty worktree whose path holds a form feed or a line separator. `lead-automation.py`
+  refuses a line break in `--save-as`.
+- `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode, a
+  pid too large for the system, a lock it cannot open and a pid variable such as `²`; such a claim counts as held.
 
 ## [5.5.2] - 2026-12-27
 

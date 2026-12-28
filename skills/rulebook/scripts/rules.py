@@ -5,7 +5,7 @@ Subcommands: load, cite, check, lint, search, add, update, confirm, retire, renu
 stats, where.
 Two stores: the owner's vault (R- ids) and, in a git repository, its docs/rules/ folder (P- ids).
 Exit codes: 0 ok; 1 check found a violation or lint found an error; 2 usage error;
-3 environment (vault or Langfuse not found or unreachable); 4 write refused.
+3 environment (vault or Langfuse not found or unreachable, or a file not readable); 4 write refused.
 The model, the precedence and the note format are explained in ../references/rule-model.md.
 """
 
@@ -909,6 +909,12 @@ def _commit(
     """Write (path, meta, body, old_path) changes unless they add a new lint
     error; print new warnings. A new file whose id another file already holds raises FileExistsError, so
     the caller can retry. Errors and warnings come from the combined lint of both stores (D-14)."""
+    for _path, meta, _body, _old in changes:
+        for key, value in meta.items():  # a note holds one line per value
+            if any(
+                b in str(v) for v in (value if isinstance(value, list) else [value]) for b in "\n\r"
+            ):
+                raise Refused(f"`{key}` holds a line break; nothing written")
     sub = (
         REPO_DIR if changes[0][0].is_relative_to(root / REPO_DIR) else RULES_DIR
     )  # the store written to
@@ -1373,10 +1379,11 @@ def _fetch(since: date, until: date) -> list[dict]:
     }
     while True:
         query = urllib.parse.urlencode({**window, **({"cursor": cursor} if cursor else {})})
-        req = urllib.request.Request(
-            f"{base}/api/public/v2/observations?{query}", headers={"Authorization": f"Basic {auth}"}
-        )
         try:
+            req = urllib.request.Request(
+                f"{base}/api/public/v2/observations?{query}",
+                headers={"Authorization": f"Basic {auth}"},
+            )
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.load(resp)
         except (urllib.error.URLError, OSError, ValueError) as e:
@@ -1480,11 +1487,12 @@ def cmd_stats(args) -> int:
     since = today - timedelta(days=days)
     if args.from_file:
         try:
-            observations = json.loads(Path(args.from_file).read_text(encoding="utf-8")).get(
-                "data", []
-            )
+            saved = json.loads(Path(args.from_file).read_text(encoding="utf-8"))
         except (OSError, ValueError) as e:
             raise EnvError(f"cannot read {args.from_file}: {e}") from e
+        observations = saved.get("data", []) if isinstance(saved, dict) else None
+        if not isinstance(observations, list) or not all(isinstance(o, dict) for o in observations):
+            raise EnvError(f"cannot read {args.from_file}: not a response of the observations API")
     else:
         observations = _fetch(since, today)
     root = find_vault()
@@ -1662,7 +1670,7 @@ def main(argv: list[str] | None = None) -> int:
     except Usage as e:
         print(f"rules.py: error: {e}", file=sys.stderr)
         return 2
-    except EnvError as e:
+    except (EnvError, OSError, UnicodeDecodeError) as e:
         print(f"error: {e}", file=sys.stderr)
         return 3
     except Refused as e:

@@ -190,6 +190,8 @@ def main(argv=None) -> int:
                 p.error(f"--form cron needs {flag}")
             if flag != _HARNESS_CMD and not Path(value).is_absolute():
                 p.error(f"{flag} must be an absolute path")
+        if "\n" in args.save_as:  # it is printed in a comment of the script
+            p.error("--save-as must not hold a line break")
     sys.stdout.write(render_cron(args) if args.form == _CRON else render(args))
     return 0
 

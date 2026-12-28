@@ -3,6 +3,10 @@ import sys
 from pathlib import Path
 
 import pytest
+from hypothesis import settings
+
+# The tester's profile (`epic-delivery` team-and-briefs), as the scaffold's conftest defines it.
+settings.register_profile("tester", max_examples=1000, deadline=None)
 
 # Make the repo root importable so `import tools.repo_lint` works from anywhere.
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))

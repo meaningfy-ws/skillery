@@ -211,6 +211,18 @@ def test_add_prints_the_file_then_the_new_warning(call, new_vault):
     assert (vault / RULES / "R-0002 do thing 2.md").is_file()
 
 
+@pytest.mark.parametrize("break_", ["\n", "\r"])
+def test_a_line_break_in_a_field_is_refused_and_nothing_is_written(call, new_vault, break_):
+    """A note holds one line per field: the rest of the value would be lost or read as a field."""
+    vault = new_vault(rule(1, "hard", "a"))
+
+    code, out, err = call(*add(2, "b"), "--because", f"one{break_}status: dropped", vault=vault)
+
+    assert (code, out) == (REFUSED, "")
+    assert err == "refused: `because` holds a line break; nothing written\n"
+    assert len(list((vault / RULES).iterdir())) == 1
+
+
 def test_a_dry_run_prints_the_new_warning_then_that_nothing_was_written(call, new_vault):
     vault = new_vault(rule(1, "hard", "a"))
 
@@ -355,7 +367,42 @@ def test_stats_with_a_since_that_is_not_a_number_of_days_exits_2(call):
     assert err == "rules.py: error: --since takes a number of days, such as 30d\n"
 
 
+@pytest.mark.parametrize("saved", ["[]", "3", "null", '{"data": null}', '{"data": [1]}'])
+def test_stats_of_a_saved_file_that_is_no_observations_response_exits_3(call, tmp_path, saved):
+    path = tmp_path / "observations.json"
+    path.write_text(saved, encoding="utf-8")
+
+    code, out, err = call("stats", "--from-file", path, *CLOCK, vault=FIX / "vault")
+
+    assert (code, out) == (ENVIRONMENT, "")
+    assert err == f"error: cannot read {path}: not a response of the observations API\n"
+
+
+def test_stats_with_a_server_address_that_is_no_url_exits_3(rules, call, monkeypatch):
+    for name in rules.LANGFUSE_VARS:
+        monkeypatch.setenv(name, "k")
+
+    code, out, err = call("stats", *CLOCK, vault=FIX / "vault")
+
+    assert (code, out) == (ENVIRONMENT, "")
+    assert err.startswith("error: Langfuse unreachable at k: ")
+
+
 # ---------------------------------------------------------------- the exceptions and the parser
+
+
+@pytest.mark.parametrize(
+    "error", [PermissionError(13, "denied"), UnicodeDecodeError("utf-8", b"\xff", 0, 1, "bad")]
+)
+def test_main_says_in_one_line_that_a_file_cannot_be_read(rules, call, monkeypatch, error):
+    """Without this the traceback exits 1, the code of a violation found."""
+
+    def fails(args):
+        raise error
+
+    monkeypatch.setattr(rules, "cmd_cite", fails)
+
+    assert call("cite", "R-0001") == (ENVIRONMENT, "", f"error: {error}\n")
 
 
 @pytest.mark.parametrize(
