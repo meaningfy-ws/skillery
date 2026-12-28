@@ -79,6 +79,8 @@ generators, a prerequisite stage, not an alternative); other OWL-first tooling a
 deciding the source, namespace, modules or vocabularies a model aligns to: it holds the
 source-decision table and the ontology policy.
 
+**In UML, a controlled list is linked by a dependency.** Draw it from the class to the enumeration, named after the property, never an attribute typed by the enumeration (SEMIC style guide). Only when the model leaves the list open on purpose, use an attribute typed `Code` or `skos:Concept`.
+
 **Generation is deterministic.** This skill owns that the model becomes artefacts by a reproducible,
 CI-checked toolchain; the LinkML authoring, generators, templates and gates are `linkml-engineering`'s. The model owns the contract: the generated Pydantic and JSON Schema are the
 contract, and a service's `entrypoints/api` consumes it, never redefines the domain.
