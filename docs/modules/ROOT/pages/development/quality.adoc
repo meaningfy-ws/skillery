@@ -50,6 +50,11 @@ dependency tables.
 . Add the `make` target in the template and a `skipif` test group in `+tests/test_quality.py+`. A
 test there fails when a version differs between these files.
 
+At a Semgrep update, generate its lock file `semgrep.lock`, from which `make quality-tools` installs,
+again. In `skills/project-setup/assets/templates/quality/`, run
+`+echo semgrep==<version> | uv pip compile - --universal --python-version 3.10 --generate-hashes --no-header --upgrade -o semgrep.lock+`,
+then `make bundles`.
+
 == How skillery tests the checks
 
 * The repo lint `+quality_files+` (run by `make lint` and `make validate`) keeps `quality/` to
