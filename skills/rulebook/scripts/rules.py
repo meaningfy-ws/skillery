@@ -13,6 +13,7 @@ from __future__ import annotations
 
 import argparse
 import base64
+import http.client
 import json
 import os
 import re
@@ -1358,6 +1359,14 @@ def _strings(obj):
             yield from _strings(v)
 
 
+def _observations(body) -> list[dict]:
+    """The observations of one response; ValueError when it is none."""
+    data = body.get("data") if isinstance(body, dict) else None
+    if not isinstance(data, list) or not all(isinstance(o, dict) for o in data):
+        raise ValueError("not a response of the observations API")
+    return data
+
+
 def _fetch(since: date, until: date) -> list[dict]:
     env = {
         k: os.environ.get(k)
@@ -1386,9 +1395,9 @@ def _fetch(since: date, until: date) -> list[dict]:
             )
             with urllib.request.urlopen(req, timeout=20) as resp:
                 body = json.load(resp)
-        except (urllib.error.URLError, OSError, ValueError) as e:
+            data += _observations(body)
+        except (urllib.error.URLError, http.client.HTTPException, OSError, ValueError) as e:
             raise EnvError(f"Langfuse unreachable at {base}: {e}") from e
-        data += body.get("data", [])
         cursor = (body.get("meta") or {}).get("cursor")
         if not cursor:
             return data
@@ -1487,12 +1496,11 @@ def cmd_stats(args) -> int:
     since = today - timedelta(days=days)
     if args.from_file:
         try:
-            saved = json.loads(Path(args.from_file).read_text(encoding="utf-8"))
+            observations = _observations(
+                json.loads(Path(args.from_file).read_text(encoding="utf-8"))
+            )
         except (OSError, ValueError) as e:
             raise EnvError(f"cannot read {args.from_file}: {e}") from e
-        observations = saved.get("data", []) if isinstance(saved, dict) else None
-        if not isinstance(observations, list) or not all(isinstance(o, dict) for o in observations):
-            raise EnvError(f"cannot read {args.from_file}: not a response of the observations API")
     else:
         observations = _fetch(since, today)
     root = find_vault()

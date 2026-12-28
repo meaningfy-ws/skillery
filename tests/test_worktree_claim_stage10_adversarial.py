@@ -627,6 +627,7 @@ def test_a_path_that_is_no_repository_is_exit_2_with_one_line(wt, tmp_path, path
         ("WORKTREE_CLAIM_PID", "0", 0),
         ("WORKTREE_CLAIM_PID", "\u00b2", None),  # a digit, but no number `int` reads
         ("ORCA_HOOK_AGENT_PID", "\u00b2", None),
+        pytest.param("WORKTREE_CLAIM_PID", "9" * 5000, None, id="more digits than int reads"),
         ("WORKTREE_CLAIM_PID", "\u0661\u0662", 12),  # digits of another script are digits
         ("WORKTREE_CLAIM_PID", "9" * 25, int("9" * 25)),
         ("ORCA_HOOK_AGENT_PID", "x", None),

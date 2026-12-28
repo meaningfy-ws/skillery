@@ -37,11 +37,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `which(`, and sees that a test has no cases also under a bare `@parametrize`. An existing project copies the
   script to `scripts/quality/`.
 - `rulebook` (#1119): `rules.py` refuses a rule field that holds a line break, which wrote a broken note, and ends
-  with one line and exit 3, not a traceback and exit 1, on a file it cannot read, a saved file that is no
-  observations response, or a Langfuse address that is no URL.
+  with one line and exit 3, not a traceback and exit 1, on a file it cannot read, an answer or saved file that
+  is no observations response, or a Langfuse address that is no URL.
 - `epic-delivery` (#1119): `lead-precheck.py` refuses a `--base` that is an option, which could make git run a
-  command, and sees a dirty worktree whose path holds a form feed or a line separator. `lead-automation.py`
-  refuses a line break in `--save-as`.
+  command, and sees a dirty worktree whose path holds a form feed or a line separator. A claim with a pid too large
+  for the system blocks its own EPIC only, not the run. `lead-automation.py` refuses a line break in `--save-as`.
 - `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode, a
   pid too large for the system, a lock it cannot open and a pid variable such as `²`; such a claim counts as held.
 

@@ -500,6 +500,7 @@ def test_a_path_beside_the_makefile_and_the_tests_folder(
         ("@pytest.mark.skip  # which(", [(2, "skip without issue link")]),
         ("@pytest.mark.xfail  # skipif which(", [(2, "skip without issue link")]),
         ("@pytest.mark.skipif(True)  # which('git')", [(2, "skip without issue link")]),
+        ("@pytest.mark.skip  # skipif(which('git'))", [(2, "skip without issue link")]),
         ("@pytest.mark.Skipif(which('git'))", []),
     ],
     ids=[
@@ -509,6 +510,7 @@ def test_a_path_beside_the_makefile_and_the_tests_folder(
         "skip-alone",
         "xfail-comment",
         "skipif-comment",
+        "call-in-comment",
         "capital",
     ],
 )

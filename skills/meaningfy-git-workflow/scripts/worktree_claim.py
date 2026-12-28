@@ -209,7 +209,10 @@ def caller_pid() -> int | None:
     for var in ("WORKTREE_CLAIM_PID", "ORCA_HOOK_AGENT_PID"):
         value = os.environ.get(var)
         if value:
-            return int(value) if value.isdecimal() else None
+            try:
+                return int(value) if value.isdecimal() else None
+            except ValueError:  # more digits than `int` reads
+                return None
     if WINDOWS:
         return _claude_ancestor(os.getpid(), _win_process_table())
     pid = os.getppid()

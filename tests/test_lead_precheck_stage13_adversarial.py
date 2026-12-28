@@ -24,6 +24,8 @@ import argparse
 import ast
 import contextlib
 import io
+import json
+import os
 import re
 import subprocess
 import sys
@@ -782,9 +784,9 @@ def test_a_base_that_is_an_option_of_git_fetch_is_refused_and_runs_nothing(world
 
 @posix_only
 @pytest.mark.parametrize("char", ["\x0c", "\u2028", '\u00e9 "'])
-def test_a_dirty_worktree_is_seen_whatever_its_path_holds(world, char):
+def test_a_dirty_worktree_is_seen_where_splitlines_would_cut_its_path(world, char):
     """`splitlines` would also cut the worktree list at a form feed or a line separator, and read
-    such a worktree as pruned and its EPIC as free."""
+    such a worktree as pruned and its EPIC as free. A line feed or a carriage return still cuts it."""
     world.base(["a"], epic_files("a"))
     path = world.tmp / f"w{char}t"
     git(world.repo, "worktree", "add", "-q", "-b", "feature/a", str(path), "develop")
@@ -834,6 +836,9 @@ def test_a_claim_the_script_cannot_read_frees_nothing(world):
     finally:
         claim.chmod(0o600)
     claim.write_bytes(b"\xff\xfe{")
+    assert start(world, *flags(world)) == (1, "", "a live: claim\n")
+    huge = {"kind": "stage", "holder": "x", "pid": 2**70, "host": os.uname().nodename, "time": 0}
+    claim.write_text(json.dumps(huge), encoding="utf-8")
     assert start(world, *flags(world)) == (1, "", "a live: claim\n")
     assert not world.log.exists()
 

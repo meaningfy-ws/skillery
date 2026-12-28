@@ -237,7 +237,7 @@ def claim_is_live(
         wc = _load_claim_script(claim_script)
         # an older claim script has no such check: the pid alone decides
         return hasattr(wc, "agent_at_work") and wc.agent_at_work(wc.Claim(**claim), worktree)
-    except OSError:
+    except (OSError, OverflowError):  # another user's, or a number no pid can be
         return True
     return True
 

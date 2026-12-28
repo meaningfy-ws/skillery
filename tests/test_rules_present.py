@@ -7,6 +7,7 @@ process, from a folder outside any repository unless it says otherwise.
 """
 
 import importlib.util
+import io
 import json
 import sys
 from datetime import date, datetime
@@ -367,7 +368,10 @@ def test_stats_with_a_since_that_is_not_a_number_of_days_exits_2(call):
     assert err == "rules.py: error: --since takes a number of days, such as 30d\n"
 
 
-@pytest.mark.parametrize("saved", ["[]", "3", "null", '{"data": null}', '{"data": [1]}'])
+NO_RESPONSES = ["[]", "3", "null", '{"message": "no"}', '{"data": null}', '{"data": [1]}']
+
+
+@pytest.mark.parametrize("saved", NO_RESPONSES)
 def test_stats_of_a_saved_file_that_is_no_observations_response_exits_3(call, tmp_path, saved):
     path = tmp_path / "observations.json"
     path.write_text(saved, encoding="utf-8")
@@ -378,14 +382,34 @@ def test_stats_of_a_saved_file_that_is_no_observations_response_exits_3(call, tm
     assert err == f"error: cannot read {path}: not a response of the observations API\n"
 
 
-def test_stats_with_a_server_address_that_is_no_url_exits_3(rules, call, monkeypatch):
+@pytest.mark.parametrize("address", ["k", "http://localhost:port", "http://lang fuse"])
+def test_stats_with_a_server_address_that_is_no_url_exits_3(rules, call, monkeypatch, address):
     for name in rules.LANGFUSE_VARS:
         monkeypatch.setenv(name, "k")
+    monkeypatch.setenv("LANGFUSE_BASE_URL", address)
 
     code, out, err = call("stats", *CLOCK, vault=FIX / "vault")
 
     assert (code, out) == (ENVIRONMENT, "")
-    assert err.startswith("error: Langfuse unreachable at k: ")
+    assert err.startswith(f"error: Langfuse unreachable at {address}: ")
+
+
+@pytest.mark.parametrize("answer", NO_RESPONSES)
+def test_stats_of_a_server_that_gives_no_observations_response_exits_3(
+    rules, call, monkeypatch, answer
+):
+    for name in rules.LANGFUSE_VARS:
+        monkeypatch.setenv(name, "k")
+    monkeypatch.setenv("LANGFUSE_BASE_URL", "http://server")
+    monkeypatch.setattr(
+        rules.urllib.request, "urlopen", lambda *_, **__: io.BytesIO(answer.encode())
+    )
+
+    assert call("stats", *CLOCK, vault=FIX / "vault") == (
+        ENVIRONMENT,
+        "",
+        "error: Langfuse unreachable at http://server: not a response of the observations API\n",
+    )
 
 
 # ---------------------------------------------------------------- the exceptions and the parser
