@@ -116,9 +116,9 @@ def pid_alive(pid: int, started: int | None = None) -> bool:
         return alive and (started is None or start == started)
     try:
         os.kill(pid, 0)
-    except ProcessLookupError:
+    except (ProcessLookupError, OverflowError):  # gone, or a number no pid can be
         return False
-    except (PermissionError, OverflowError):  # another user's, or a number no pid can be
+    except PermissionError:
         return True
     try:
         state = Path(f"/proc/{pid}/stat").read_text().rsplit(")", 1)[1].split()[0]

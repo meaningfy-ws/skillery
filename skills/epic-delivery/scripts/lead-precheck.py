@@ -233,11 +233,11 @@ def claim_is_live(
         return True
     try:
         os.kill(claim["pid"], 0)
-    except ProcessLookupError:
+    except (ProcessLookupError, OverflowError):  # gone, or a number no pid can be
         wc = _load_claim_script(claim_script)
         # an older claim script has no such check: the pid alone decides
         return hasattr(wc, "agent_at_work") and wc.agent_at_work(wc.Claim(**claim), worktree)
-    except (OSError, OverflowError):  # another user's, or a number no pid can be
+    except OSError:
         return True
     return True
 

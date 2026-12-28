@@ -44,9 +44,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   is no observations response, or a Langfuse address that is no URL.
 - `epic-delivery` (#1119): `lead-precheck.py` refuses a `--base` that is an option, which could make git run a
   command, and sees a dirty worktree whose path holds a form feed or a line separator. A claim with a pid too large
-  for the system blocks its own EPIC only, not the run. `lead-automation.py` refuses a line break in `--save-as`.
-- `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode, a
-  pid too large for the system, a lock it cannot open and a pid variable such as `²`; such a claim counts as held.
+  for the system no longer ends the run: its holder is dead. `lead-automation.py` refuses a line break in `--save-as`.
+- `meaningfy-git-workflow` (#1119): `worktree_claim.py` answers without a traceback on a claim it cannot decode
+  (held), a pid too large for the system (a dead holder), a lock it cannot open (exit 2) and a pid variable such
+  as `²` (no pid).
 
 ## [5.5.2] - 2026-12-27
 

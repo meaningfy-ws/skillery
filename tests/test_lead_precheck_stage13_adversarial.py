@@ -837,10 +837,17 @@ def test_a_claim_the_script_cannot_read_frees_nothing(world):
         claim.chmod(0o600)
     claim.write_bytes(b"\xff\xfe{")
     assert start(world, *flags(world)) == (1, "", "a live: claim\n")
+    assert not world.log.exists()
+
+
+@posix_only
+def test_a_claim_with_a_pid_too_large_for_the_system_is_a_dead_one(world):
+    """#1119: it ended the run for every EPIC with an `OverflowError`."""
+    world.base(["a"], epic_files("a"))
+    claim = Path(git(world.worktree("a"), "rev-parse", "--absolute-git-dir")) / "claim"
     huge = {"kind": "stage", "holder": "x", "pid": 2**70, "host": os.uname().nodename, "time": 0}
     claim.write_text(json.dumps(huge), encoding="utf-8")
-    assert start(world, *flags(world)) == (1, "", "a live: claim\n")
-    assert not world.log.exists()
+    assert start(world, *flags(world), "--peek") == (0, "a 1 1.1 ready\n", "")
 
 
 def test_the_holder_of_a_claim_reaches_no_line(world):

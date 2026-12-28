@@ -153,9 +153,9 @@ def test_the_signal_decides_before_the_state_also_for_hostile_pids(
     assert wc.pid_alive(pid) is alive
 
 
-def test_a_pid_too_large_for_the_system_is_not_known_to_be_dead(proc, kill):
+def test_a_pid_too_large_for_the_system_is_dead(proc, kill):
     kill[2**70] = OverflowError
-    assert wc.pid_alive(2**70) is True
+    assert wc.pid_alive(2**70) is False
 
 
 # --- INV-1, issue 741: what counts as a `claude` process ------------------------------------------
@@ -497,15 +497,15 @@ def test_a_claim_the_script_cannot_read_is_held_by_unknown_until_a_person_frees_
     assert answer(call(wt, "release", "--force")) == (0, "released\n", "")
 
 
-def test_a_claim_whose_pid_is_too_large_for_the_system_is_live(wt):
+def test_a_claim_whose_pid_is_too_large_for_the_system_is_taken_over_a_clean_tree_only(wt):
     claim = wt / ".git" / "claim"
     claim.write_bytes(claim_text(pid=2**70))
-    assert answer(call(wt, "take", "build", "--holder", "x")) == (
-        1,
-        "",
-        "worktree claim refused: held by bot (stage)\n",
-    )
+    (wt / "scratch.txt").write_text("x")
+    refused = "worktree claim refused: stale claim of bot (stage) over a dirty tree\n"
+    assert answer(call(wt, "take", "build", "--holder", "x")) == (1, "", refused)
     assert claim.read_bytes() == claim_text(pid=2**70)
+    (wt / "scratch.txt").unlink()
+    assert answer(call(wt, "take", "build", "--holder", "x")) == (0, "claimed build as x\n", "")
 
 
 # --- security: a symlink or a folder in place of the claim or its lock ----------------------------
