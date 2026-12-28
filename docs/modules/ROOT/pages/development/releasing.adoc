@@ -69,6 +69,19 @@ If the `publish` job fails, fix the cause on `main` and re-run it by hand (`+wor
 `+docs_version+` empty); it skips a version whose tag already exists. For a failed docs job, see
 <<the-documentation-site,The documentation site>>.
 
+If the job stops after it pushed the tag and before it created the GitHub Release, do not try to delete the
+tag: a pushed version tag cannot be deleted. Create the missing release from the tag, with the notes the
+workflow would have written, then rebuild that version's docs, which the failed run skipped:
+
+[,sh]
+----
+TAG=vX.Y.Z
+git fetch origin tag "$TAG" --no-tags &&
+git show "$TAG:CHANGELOG.md" |
+  awk -v h="## [${TAG#v}]" 'index($0,h)==1{f=1;next} /^## \[/{if(f)exit} f' > /tmp/notes.md &&
+gh release create "$TAG" --title "$TAG" --notes-file /tmp/notes.md --verify-tag
+----
+
 == The documentation site
 
 The pages under `docs/modules/` and `architecture/` are published to

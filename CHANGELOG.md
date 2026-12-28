@@ -31,7 +31,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project copies the
   file to `scripts/quality/` together with the new `Makefile`.
 - `quality.adoc` (#1096) says that projects rely on skillery's version tags, which can no longer be moved or
-  deleted, and that `make quality-fetch` compares no checksum.
+  deleted, and that `make quality-fetch` compares no checksum. `releasing.adoc` says how to create the GitHub
+  Release by hand when `releases.yml` stops after it pushed the tag.
 - `project-setup` (#1151): `make check-integrity` refuses a `BASE` that holds an option. `BASE=--settings`
   compared only `ruff.toml` and `mypy.ini`, and passed on a branch that had removed tests. An existing project
   gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.
