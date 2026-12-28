@@ -84,8 +84,7 @@ PLANNED = "planned"
 DRAFT = "draft"
 MAKEFILE = "Makefile"
 TESTS_FOLDER = "tests"
-SKIPIF = "skipif"
-WHICH_CALL = "which("
+SKIPIF_WHICH = re.compile(r"^[^#]*\bskipif\([^#]*\bwhich\(")  # the calls, not words in a comment
 PARAMETRIZE = "parametrize"
 ARGVALUES = "argvalues"
 TEST_FLAG = "__test__"
@@ -480,9 +479,7 @@ def findings(path, old, new, registry=None, named=()):
             + [
                 (n, "skip without issue link")
                 for n, text in added(old, new)
-                if SKIP.search(text)
-                and not LINK.search(text)
-                and not (SKIPIF in text and WHICH_CALL in text)
+                if SKIP.search(text) and not LINK.search(text) and not SKIPIF_WHICH.search(text)
             ]
         )
     elif path.endswith(".py"):
@@ -583,10 +580,15 @@ def assigned(node):
     return {}
 
 
+def is_parametrize(call):
+    """True for a call of `parametrize`, by its full path or as a name of its own."""
+    return PARAMETRIZE in (getattr(call.func, "attr", ""), getattr(call.func, "id", ""))
+
+
 def without_cases(marks, values):
     """True when a parametrize among the marks has an empty list of cases, literal or by a name in values."""
     for mark in marks:
-        if isinstance(mark, ast.Call) and getattr(mark.func, "attr", "") == PARAMETRIZE:
+        if isinstance(mark, ast.Call) and is_parametrize(mark):
             cases = next((word.value for word in mark.keywords if word.arg == ARGVALUES), None) or (
                 mark.args[1] if len(mark.args) > 1 else None
             )
@@ -614,7 +616,7 @@ def _bindings(tree):
             bindings.update(assigned(node).keys())
         elif isinstance(node, (ast.Attribute, ast.Subscript)):
             bindings[getattr(node.value, "id", None)] += 2
-        elif isinstance(node, ast.Call) and getattr(node.func, "attr", "") != PARAMETRIZE:
+        elif isinstance(node, ast.Call) and not is_parametrize(node):
             bindings.update({getattr(arg, "id", None): 2 for arg in node.args})
     return bindings
 
