@@ -26,6 +26,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `project-setup` (#1097): `make quality-tools` installs Semgrep and everything it needs from the new
+  `scripts/quality/semgrep.lock`, wheels only, and stops on a wrong hash or when the file does not hold
+  `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project copies the
+  file to `scripts/quality/` together with the new `Makefile`.
+- `quality.adoc` (#1096) says that projects rely on skillery's version tags, which can no longer be moved or
+  deleted, and that `make quality-fetch` compares no checksum.
 - `project-setup` (#1151): `make check-integrity` refuses a `BASE` that holds an option. `BASE=--settings`
   compared only `ruff.toml` and `mypy.ini`, and passed on a branch that had removed tests. An existing project
   gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.

@@ -560,6 +560,7 @@ render "$TPL/project/CHANGELOG.md.tmpl"       "$TARGET/CHANGELOG.md"
 [[ "$CODE" -eq 1 ]] && render "$TPL/root/SECURITY.md.tmpl" "$TARGET/SECURITY.md"
 # Shared-check scripts and tool checksums (D-1): code archetypes only; `make quality-tools` reads them.
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/tools.sha256"        "$TARGET/scripts/quality/tools.sha256"
+[[ "$CODE" -eq 1 ]] && render "$TPL/quality/semgrep.lock"        "$TARGET/scripts/quality/semgrep.lock"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/external_sources.py" "$TARGET/scripts/quality/external_sources.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/check_contracts.py"  "$TARGET/scripts/quality/check_contracts.py"
 [[ "$CODE" -eq 1 ]] && render "$TPL/quality/derive_importlinter.py" "$TARGET/scripts/quality/derive_importlinter.py"
