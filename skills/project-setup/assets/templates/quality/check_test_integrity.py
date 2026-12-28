@@ -9,7 +9,8 @@ Compares the working tree (untracked files included) with the merge base of HEAD
 (default origin/develop, else develop). Prints `file:line: what: reason` per finding; a finding is
 lifted when a commit message since the merge base, an open change's design.md or evidence/decisions-log.md, or one of
 those files of a change the branch archived holds a line with a decision id (DEC-n, D-n or ADR-n)
-and the finding's path. A file replaced by a link counts as deleted.
+and the finding's path. A file that is a link or stands under a linked folder lifts nothing.
+A file replaced by a link counts as deleted.
 Every file under architecture/, and each file a present row of a records table names, is a source file:
 `source changed` lifts only from the branch's own lines, the ones it added or archived.
 A present row rewritten in a records table, or the page of a present ADR, lifts only by an own line

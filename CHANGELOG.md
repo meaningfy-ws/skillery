@@ -31,8 +31,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.
 - `project-setup` (#1076): `check_test_integrity.py` reports a new or changed `.ruff.toml`, which Ruff reads
   before `ruff.toml`; finds untracked files also when it runs from a subfolder; takes no decision line from a
-  change folder that is a link; and no longer ends with a traceback on a folder named `design.md`. An existing
-  project copies the script to `scripts/quality/`.
+  file that is a link or stands under a linked folder (a linked `openspec/` too); and no longer ends with a
+  traceback on a folder named `design.md`. An existing project copies the script to `scripts/quality/`.
 
 ## [5.5.2] - 2026-12-27
 
