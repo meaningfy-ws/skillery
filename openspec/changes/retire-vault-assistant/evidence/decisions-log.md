@@ -22,3 +22,10 @@
 2026-12-29 · clarity gate · run 1 by the agent `gate-runner` on Opus: 8.7/10, fail, five gaps; the PLAN revised; gap check inline: 5 of 5 closed, pass (`evidence/clarity-gate.md`) · `epic-planning`, step 8; the task asks for Opus
 2026-12-29 · INV-1, INV-2, INV-3 · reworded against `inputs/qa.md`: INV-1 measured per stage branch; INV-2 holds the announcement true until the removal; INV-3 also allows the nine skill names, that the plugin is private, and the marketplace it needs · gate gaps G4 and G5; fact 3
 2026-12-29 · closing round · answered, by the planner's recommendation as the task asks, none sent to the owner: (1) no gate gap is open; (2) RISK-1, RISK-5, RISK-7 and RISK-8 accepted, RISK-2, RISK-3 and RISK-4 mitigated, RISK-6 cut, as `design.md` says; (3) the merge policy is the repository's; (4) no external library is chosen. Decided with it: three stages for the five steps of the outline (D-1); the dependency row the generator adds to the page of `meaningfy-sales` is generated output, not an edit of a sales page (D-2); `rulebook` gets a recorded exception of about 330 bytes to the prose budget, not a trim (D-3); the lead runs the dry run (D-7) · `epic-planning`, step 8
+2026-12-29 · owner · the plan is approved · "Yes, merge and build"
+2026-12-29 · owner · the public announcement of the removal may be made in this project; it belongs to stage 3 · "Yes, announce it in this project"
+
+## Delivery decisions
+
+2026-12-29 · D-8 · stage 1 merges under `merge-on: local-gates`, `ci-lanes: partial`, by `merge-ready.sh local-gates` and `gh pr merge --admin`, without waiting for CI · P-0009, P-0010 and the owner's "Yes, merge and build" · undo: revert the merge commit
+2026-12-29 · D-9 · stage 1 runs one builder on Sonnet and one review pass (correctness and design) on Opus, with no separate checker · `design.md`, *Context*: the delivery at SMALL · undo: brief a verifier on the merged stage
