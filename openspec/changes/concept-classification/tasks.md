@@ -158,7 +158,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 - [x] 4.4 Import REA, after its check · D-4 · DEC-6
   Files: `FW/rea.yaml`, `FIX/answers-rea-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `rea` to the list. Reuses: `SRC` `frameworks/instances/rea.yaml`. Keep: the credit to Wikipedia contributors. Done when: both tests pass for it.
-- [ ] 4.5 Import gist, after its check · D-4 · DEC-6
+- [x] 4.5 Import gist, after its check · D-4 · DEC-6
   Files: `FW/gist.yaml`, `FIX/answers-gist-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `gist` to the list. Reuses: `SRC` `frameworks/instances/gist.yaml`. Keep: the credit and the note of what was changed. Done when: both tests pass for it.
 - [ ] 4.6 Import OntoClean, after its check · D-4 · DEC-6

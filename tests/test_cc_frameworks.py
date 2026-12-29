@@ -18,7 +18,7 @@ FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 MODEL = FIX / "model"
 
 
-@pytest.mark.parametrize("framework_id", ["d3", "ufo-ontouml", "rea"])
+@pytest.mark.parametrize("framework_id", ["d3", "ufo-ontouml", "rea", "gist"])
 def test_every_class_gets_a_best_category_and_a_band(tmp_path, framework_id):
     """Scenario: Each shipped framework gives a result."""
     out = tmp_path / "out"

@@ -45,3 +45,10 @@ that licence governs the file.
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The notions of the article were
   turned into questions and categories, in our own wording and with invented examples. The
   adaptation is shipped under GPL-3.0, a licence that CC BY-SA 4.0 allows for it.
+- **`gist.yaml`**: adapted from "gist: A Minimalist Upper Ontology for the Enterprise" by Semantic
+  Arts, Inc., [`semanticarts/gist`](https://github.com/semanticarts/gist), tag v14.1.0, commit
+  `c73068bfe779db2643b1e43c920cc8039b15a013`, under
+  [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). A selection of its classes was turned
+  into questions and categories of our own, in our own wording and with invented examples; none of
+  them is a term of gist. The adaptation is shipped under this skill's GPL-3.0. Semantic Arts has
+  not endorsed it.
