@@ -1,0 +1,130 @@
+# Derived from the OntoUML specification, in our own wording; see `attribution`. The authors of the
+# specification have not checked or validated this file.
+id: ufo-ontouml
+name: UFO / OntoUML class stereotypes
+version: "1"
+attribution:
+  source: https://github.com/OntoUML/OntoUML
+  licence: The source states no licence; this file is our own wording, under this skill's GPL-3.0.
+  retrieved: a5eaeeab2eff10b59a9bbd21a894b19dfb530cdf
+  checked_on: "2026-12-29"
+  status: derived
+  changes: >-
+    The specification (https://ontouml.readthedocs.io/en/latest/) has no decision tree: the
+    questions and their order are ours, built on the distinctions it draws. Every question, example,
+    definition and message is in our own words, and the examples are invented; only the names of the
+    stereotypes, of the notions and of the constraints are taken over. The stereotypes for events,
+    situations, historical roles, abstract entities and types of types are left out.
+questions:
+  - id: sortality
+    text: "Is there one single test that settles, for every [], whether it is still the same one as before?"
+    concept: Type
+    source: "OntoUML specification, Identity and Sortality"
+    status: derived
+    options:
+      - {label: "One test fits them all; e.g., a bicycle, an apprentice", next: identity-source}
+      - {label: "The test differs, because very different things can be one; e.g., a souvenir, which may be a spoon or a song", next: nonsortal-rigidity}
+  - id: identity-source
+    text: "Where does the test for being the same [] come from?"
+    concept: Sortal
+    source: "OntoUML specification, Identity and Sortality"
+    status: derived
+    options:
+      - {label: "From [] itself: it says what the thing fundamentally is; e.g., a bicycle", next: dependence}
+      - {label: "From a broader type that [] narrows down; e.g., an apprentice, who is tracked as a human being", next: subordinate-rigidity}
+  - id: dependence
+    text: "Does a [] stand on its own, or is it there only through one or more particular other things that it belongs to or ties together?"
+    concept: Ultimate sortal
+    source: "OntoUML specification, Substantials, Aspects and Dependence Relations"
+    status: derived
+    options:
+      - {label: "It stands on its own; e.g., a bicycle, a lighthouse", next: substantial-nature}
+      - {label: "It is there only through them; e.g., an apprenticeship, a limp", next: aspect-nature}
+  - id: substantial-nature
+    text: "How is a [] made up?"
+    concept: Independent ultimate sortal
+    source: "OntoUML specification, Substantials, «kind», «collective» and «quantity»"
+    status: derived
+    options:
+      - {label: "As one object, either without parts or with parts that each do their own job; e.g., a bicycle, a lighthouse", category: kind}
+      - {label: "As a group whose members all count alike; e.g., a swarm of bees, a stamp collection", category: collective}
+      - {label: "As one connected mass of some stuff, any bit of which is that stuff again; e.g., the honey in a jar", category: quantity}
+  - id: aspect-nature
+    text: "Through what is a [] there, and can it be measured?"
+    concept: Dependent ultimate sortal
+    source: "OntoUML specification, Aspects"
+    status: derived
+    options:
+      - {label: "Through two or more things that it ties together; e.g., an apprenticeship, a truce", category: relator}
+      - {label: "Through the one thing that has it and also something outside that it is about; e.g., a grudge against a neighbour", category: extrinsic-mode}
+      - {label: "Through the one thing that has it, and no scale gives its value directly; e.g., a limp, a stammer", category: intrinsic-mode}
+      - {label: "Through the one thing that has it, and it takes a value on a scale or in a list; e.g., loudness, hardness", category: quality}
+  - id: subordinate-rigidity
+    text: "Could something that is a [] cease to be one and yet carry on as the same thing?"
+    concept: Subordinate sortal
+    source: "OntoUML specification, Rigidity"
+    status: derived
+    options:
+      - {label: "No, it is one from its beginning to its end; e.g., a folding bicycle", category: subkind}
+      - {label: "Yes, it could cease to be one; e.g., an apprentice", next: antirigid-sortal-condition}
+  - id: antirigid-sortal-condition
+    text: "What makes something a [] for a time?"
+    concept: Anti-rigid sortal
+    source: "OntoUML specification, «role» and «phase»"
+    status: derived
+    options:
+      - {label: "How it is connected to something else; e.g., an apprentice, a hostage", category: role}
+      - {label: "How it is in itself, in one of several states that rule each other out; e.g., a tadpole, a full-grown frog", category: phase}
+  - id: nonsortal-rigidity
+    text: "Could the things that are a [] carry on without being one?"
+    concept: Non-sortal
+    source: "OntoUML specification, Rigidity"
+    status: derived
+    options:
+      - {label: "Not a single one could; e.g., a man-made thing", category: category}
+      - {label: "All of them could; e.g., a souvenir", next: antirigid-nonsortal-condition}
+      - {label: "Some could and some could not; e.g., a weapon: a cannon is always one, a kitchen knife only at times", category: mixin}
+  - id: antirigid-nonsortal-condition
+    text: "What makes very different things a [] for a time?"
+    concept: Anti-rigid non-sortal
+    source: "OntoUML specification, «roleMixin» and «phaseMixin»"
+    status: derived
+    options:
+      - {label: "How each is connected to something else; e.g., a souvenir, which recalls a journey", category: role-mixin}
+      - {label: "How each is in itself, in one of several states that rule each other out; e.g., a frozen thing, as against a thawed one", category: phase-mixin}
+categories:
+  - {id: kind, label: Kind, group: Sortal, status: derived, source: "OntoUML specification, «kind»", definition: "Says what a self-standing object fundamentally is, and so how to tell one from another; the object has no parts, or parts with jobs of their own."}
+  - {id: collective, label: Collective, group: Sortal, status: derived, source: "OntoUML specification, «collective»", definition: "Says what a group fundamentally is, where every member counts in the same way."}
+  - {id: quantity, label: Quantity, group: Sortal, status: derived, source: "OntoUML specification, «quantity»", definition: "Says what a connected mass of stuff fundamentally is, where any bit is that stuff again."}
+  - {id: relator, label: Relator, group: Sortal, status: derived, source: "OntoUML specification, «relator»", definition: "Says what a tie fundamentally is that is there only while the two or more things it binds are there."}
+  - {id: intrinsic-mode, label: Intrinsic mode, group: Sortal, status: derived, source: "OntoUML specification, «intrinsicMode»", definition: "Says what a feature fundamentally is that needs only the thing that has it and takes no value on a scale."}
+  - {id: extrinsic-mode, label: Extrinsic mode, group: Sortal, status: derived, source: "OntoUML specification, «extrinsicMode»", definition: "Says what a feature fundamentally is that one thing has with regard to something outside it, and that needs both."}
+  - {id: quality, label: Quality, group: Sortal, status: derived, source: "OntoUML specification, «quality»", definition: "Says what a feature fundamentally is that needs only the thing that has it and takes a value on a scale or in a list."}
+  - {id: subkind, label: Subkind, group: Sortal, status: derived, source: "OntoUML specification, «subkind»", definition: "Narrows down one type that says what its instances fundamentally are; whatever belongs to it does so from beginning to end."}
+  - {id: role, label: Role, group: Sortal, status: derived, source: "OntoUML specification, «role»", definition: "Narrows down one type that says what its instances fundamentally are; something belongs to it only while a connection to something else lasts."}
+  - {id: phase, label: Phase, group: Sortal, status: derived, source: "OntoUML specification, «phase»", definition: "Narrows down one type that says what its instances fundamentally are; something belongs to it while it is in one of several states, always in exactly one of them."}
+  - {id: category, label: Category, group: Non-sortal, status: derived, source: "OntoUML specification, «category»", definition: "Gathers things that are fundamentally different by a feature that not a single one can lose."}
+  - {id: role-mixin, label: RoleMixin, group: Non-sortal, status: derived, source: "OntoUML specification, «roleMixin»", definition: "Gathers things that are fundamentally different, each only while a connection to something else lasts."}
+  - {id: phase-mixin, label: PhaseMixin, group: Non-sortal, status: derived, source: "OntoUML specification, «phaseMixin»", definition: "Gathers things that are fundamentally different, each while it is in one of several states, always in exactly one of them."}
+  - {id: mixin, label: Mixin, group: Non-sortal, status: derived, source: "OntoUML specification, «mixin»", definition: "Gathers things that are fundamentally different by a feature that some of them can lose and others cannot."}
+constraints:
+  - kind: forbidden_pair
+    message: "The parent holds only for a time, so a class that nothing ever leaves cannot stand below it (OntoUML rigidSortalCantSpecializeAntiRigid)."
+    mistakeType: role_confused_with_its_bearer
+    parentCategories: [role, phase, role-mixin, phase-mixin]
+    childCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind]
+  - kind: forbidden_pair
+    message: "The class says for itself what its instances fundamentally are, yet its parent has settled that already (OntoUML ultimateSortalCantSpecializeAnotherSortal)."
+    mistakeType: role_confused_with_its_bearer
+    parentCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind]
+    childCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality]
+  - kind: forbidden_pair
+    message: "The class gathers fundamentally different things, yet its parent admits only one sort of thing (OntoUML nonSortalCantSpecializeSortal)."
+    mistakeType: role_confused_with_its_bearer
+    parentCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind, role, phase]
+    childCategories: [category, mixin, role-mixin, phase-mixin]
+  - kind: forbidden_pair
+    message: "The parent holds only for a time, so a class that some things can never leave cannot stand below it (OntoUML categoryCantSpecializeAntiRigid, mixinCantSpecializeAntiRigid)."
+    mistakeType: role_confused_with_its_bearer
+    parentCategories: [role, phase, role-mixin, phase-mixin]
+    childCategories: [category, mixin]

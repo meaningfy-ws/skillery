@@ -33,3 +33,9 @@ that licence governs the file.
   `eb2fd16ab2d1e69cbb8402224171e8bf39439ffe`, under GPL-3.0. That repository states no copyright
   line. Its README asks to cite the FORZA paper: Keet, C.M., Khan, M.T., Ghidini, C. Ontology
   Authoring with FORZA. CIKM'13, ACM, pp. 569-578, 2013. https://doi.org/10.1145/2505515.2505539
+- **`ufo-ontouml.yaml`**: derived from the
+  [OntoUML specification](https://ontouml.readthedocs.io/en/latest/) by the OntoUML contributors,
+  [`OntoUML/OntoUML`](https://github.com/OntoUML/OntoUML) at commit
+  `a5eaeeab2eff10b59a9bbd21a894b19dfb530cdf`. That repository states no licence, so none of its text
+  is copied: the file is our own wording, under this skill's GPL-3.0, and keeps only the names of
+  the stereotypes, notions and constraints.
