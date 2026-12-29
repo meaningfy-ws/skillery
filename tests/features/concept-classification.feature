@@ -1,4 +1,4 @@
-# Traces to: openspec/changes/concept-classification.
+# Traces to: openspec/changes/archive/2026-12-29-concept-classification.
 # The line above each scenario names the automated test that proves it; the two @manual ones are checked by a person.
 Feature: A model's classes are classified under foundational frameworks, always with a best category and its doubt
   Proven by the plan: D-1 to D-14 and INV-1 to INV-6 in design.md. Every scenario runs on the invented
