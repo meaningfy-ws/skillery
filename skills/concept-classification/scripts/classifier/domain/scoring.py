@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from statistics import fmean
 
 from classifier.domain.framework import Framework, Question
+from classifier.domain.types import takes_one_word
 
 # Per question answered in a run: one word for `Yes` and `No`, else one per option; None is missing.
 Answers = Mapping[str, tuple[str | None, ...]]
@@ -26,6 +27,7 @@ class TreeScores:
     outside: str | None  # the highest way out, when it scores above the best category
     missing: tuple[str, ...]  # the ids of the questions missing in at least one run
     run_values: tuple[Values, ...]
+    run_missing: tuple[frozenset[str], ...]  # per run, the ids of the questions missing in it
     run_bests: tuple[str, ...]  # each run's best category, from its own values alone
 
 
@@ -45,6 +47,10 @@ def score_tree(
         }
         for question in questions
     }
+    run_missing = tuple(
+        frozenset(question.id for question in questions if _is_missing(question, answers))
+        for answers in runs
+    )
     scores = _scores(framework, values)
     best, *others = _ranked_categories(framework, scores)
     return TreeScores(
@@ -56,9 +62,10 @@ def score_tree(
         missing=tuple(
             question.id
             for question in questions
-            if any(_is_missing(question, answers) for answers in runs)
+            if any(question.id in missing for missing in run_missing)
         ),
         run_values=run_values,
+        run_missing=run_missing,
         run_bests=tuple(
             _ranked_categories(framework, _scores(framework, run))[0] for run in run_values
         ),
@@ -76,7 +83,7 @@ def _values(question: Question, answers: Answers, scale: Mapping[str, float]) ->
     if _is_missing(question, answers):
         return dict.fromkeys(labels, 1 / len(labels))
     given = [scale[word] for word in answers[question.id] if word is not None]
-    if sorted(labels) == [NO, YES]:
+    if takes_one_word(labels):
         [yes] = given
         return {YES: yes, NO: 1 - yes}
     total = sum(given)

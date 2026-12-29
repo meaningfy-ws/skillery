@@ -46,7 +46,7 @@ The band SHALL be one of `firm`, `leaning` and `weak`, from the lead at each ste
 - **THEN** the band is `firm`, and otherwise `leaning`
 
 #### Scenario: A missing answer
-- **WHEN** an answer on the best path is missing
+- **WHEN** an answer on the best path is missing in any run
 - **THEN** the band is `weak`
 
 #### Scenario: All runs agree

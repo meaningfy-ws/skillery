@@ -113,7 +113,7 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: the example of D-6; a question with three options; a way out above the best category gives `outside`; one property over generated trees and answers: the scores add up to 1 and there is one best category. 2. Write the pure functions.
   Reuses: new.
   Keep: no import outside `domain/`. Done when: the tests pass.
-- [ ] 3.3 Compute the band and the assumption · D-7 · DEC-11, DEC-14 · INV-2
+- [x] 3.3 Compute the band and the assumption · D-7 · DEC-11, DEC-14 · INV-2
   Files: `PKG/domain/bands.py`, `tests/test_cc_bands.py`
   Steps: 1. Test: the four examples of D-7, the "probably" one on 2 and on 8 options; one case per condition of the row `weak`; the limits read from the settings; the assumption when no run chose the best category; one property: exactly one band. 2. Write the module.
   Reuses: `scoring.py`.
