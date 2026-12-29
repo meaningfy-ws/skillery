@@ -887,7 +887,8 @@ def test_t1_the_three_skills_ship_in_meaningfy_core():
         b["name"]: b.get("skills", []) for b in yaml.safe_load(_text("bundles.yaml"))["bundles"]
     }
     assert all(
-        s in bundles["meaningfy-core"] and s not in bundles["vault-assistant"] for s in SKILLS
+        s in bundles["meaningfy-core"] and s not in bundles.get("vault-assistant", [])
+        for s in SKILLS
     )
 
 
@@ -945,7 +946,7 @@ def test_user_docs_name_the_move():
         if r.startswith("| [**")
     }
     assert all(
-        f"`{s}`" in rows["meaningfy-core"] and f"`{s}`" not in rows["vault-assistant"]
+        f"`{s}`" in rows["meaningfy-core"] and f"`{s}`" not in rows.get("vault-assistant", "")
         for s in SKILLS
     )
     # The rule skills first shipped in 3.8.0, already in meaningfy-core, so no user had the old path.
