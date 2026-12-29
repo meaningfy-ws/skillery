@@ -79,5 +79,5 @@ The rules:
   requires a server.
 - **Optional and per project.** An upload happens only when the project sets the three connection
   variables for its own Langfuse project. It sends what the files hold, after the run.
-- **A project decides what leaves it.** Class names and definitions go to the server on upload; a
-  project with a confidential model does not upload.
+- **A project decides what leaves it.** Class names go to the server on upload, and no definition
+  (DD-103); a project with a confidential model does not upload.

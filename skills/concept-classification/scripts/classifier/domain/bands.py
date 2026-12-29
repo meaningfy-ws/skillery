@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from classifier.domain.framework import Framework, path_to
 from classifier.domain.results import FIRM, WEAK, Band
-from classifier.domain.scoring import TreeScores, compared
+from classifier.domain.scoring import TreeScores, compared, way_out_name
 from classifier.domain.settings import BandLimits
 
 LEAD_DECIMALS = 6
@@ -19,6 +19,7 @@ class BandResult:
     band: Band
     deciding: float  # the lead where the paths of the best two part
     weakest: float  # the lowest lead on the best path
+    weakest_step: str | None  # where that is, if below `deciding`: `<question id>: <option label>`
     share: float  # the part of the runs whose own best category is the reported one
     assumption: str | None  # None when every run misses the answer at the deciding question
 
@@ -45,6 +46,9 @@ def judge(
         band=WEAK if is_weak else FIRM if is_firm else "leaning",
         deciding=deciding,
         weakest=weakest,
+        weakest_step=(
+            way_out_name(weakest_step, steps[weakest_step]) if weakest < deciding else None
+        ),
         share=share,
         assumption=_assumption(scores, reasons, deciding_step, steps[deciding_step]),
     )

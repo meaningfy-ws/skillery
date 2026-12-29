@@ -4,6 +4,7 @@ import os
 import shlex
 import sys
 from contextlib import suppress
+from typing import TextIO
 from unicodedata import bidirectional, category
 
 UNPRINTABLE = ("Cc", "Cs", "Zl", "Zp")  # control characters, half characters, line breaks
@@ -39,5 +40,19 @@ def say(notice: str) -> None:
     try:
         print(f"classify: {notice}\n", end="", file=sys.stderr, flush=True)
     except OSError:
-        with suppress(OSError):  # else what is left in the buffer changes the exit code at the end
-            os.dup2(os.open(os.devnull, os.O_WRONLY), sys.stderr.fileno())
+        _silence(sys.stderr)
+
+
+def show(line: str) -> None:
+    """Print the line of work that is done and cannot be undone; stderr takes it if stdout cannot."""
+    encoding = getattr(sys.stdout, "encoding", None) or "ascii"  # there may be no stdout
+    try:
+        print(line.encode(encoding, "backslashreplace").decode(encoding), flush=True)
+    except OSError:
+        _silence(sys.stdout)
+        say(line)
+
+
+def _silence(stream: TextIO) -> None:
+    with suppress(OSError):  # else what is left in the buffer changes the exit code at the end
+        os.dup2(os.open(os.devnull, os.O_WRONLY), stream.fileno())

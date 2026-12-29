@@ -76,6 +76,7 @@ SCORED = ResultLine(
     share=0.8,
     assumption="it can be touched",
     outside="No",
+    weakest_step="q1: Yes",
     scores={"thing": 0.6, "event": 0.4},
     missing=("q2",),
     second_look="done",
@@ -286,6 +287,16 @@ def test_results_of_an_older_version_have_no_failed_ask(record):
     assert record.read_results() == [WALKED, SCORED]
 
 
+def test_results_of_an_older_version_have_no_weakest_step(record):
+    record.write_results([WALKED])
+    path = record.folder / "results.jsonl"
+    text = path.read_text(encoding="utf-8")
+    older = text.replace(', "weakest_step": null', "")
+    assert older != text
+    path.write_text(older, encoding="utf-8")
+    assert record.read_results() == [WALKED]
+
+
 def test_the_results_are_read_back_as_written_with_every_field(record):
     record.write_results([WALKED, SCORED])
     assert record.read_results() == [WALKED, SCORED]
@@ -299,6 +310,7 @@ def test_the_results_are_read_back_as_written_with_every_field(record):
         "framework": "toy",
         "best": "thing",
         **dict.fromkeys(empty),
+        "weakest_step": None,
         "scores": {},
         "missing": [],
         "second_look": "none",

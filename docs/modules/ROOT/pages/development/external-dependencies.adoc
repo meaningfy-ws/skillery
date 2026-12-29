@@ -60,8 +60,8 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | formal-reasoning (`+scripts/run_rules.py+`, `+scripts/check_env.py+`)
 | a system package per OS, as xref:bundles/meaningfy-architecture/index.adoc#reasoning-engines-for-formal-reasoning-optional[the architecture bundle page] says
 
-| *Langfuse* (session traces, read by `rule-steward` for rule usage)
-| rule-steward (`rules.py stats`)
+| *Langfuse* (session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked)
+| rule-steward (`rules.py stats`), concept-classification (`scripts/classify.py upload`)
 | set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
 
 | *Langfuse Claude Code plugin* (records every tool call and turn of a Claude Code session in Langfuse)

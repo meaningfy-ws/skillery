@@ -242,8 +242,12 @@ def _tree_table(
             ["Runner-up", *(cell(_label(line.runner_up, framework)) for line in ordered)]
         )
         columns.append(["Assumption", *(cell(_assumption(line)) for line in ordered)])
+    if any(line.weakest_step for line in ordered):
+        steps = (_step_cell(line.weakest_step, line.label, framework) for line in ordered)
+        columns.append(["Weakest step", *steps])
     if any(line.outside for line in ordered):
-        columns.append(["Outside", *(_outside(line, framework) for line in ordered)])
+        steps = (_step_cell(line.outside, line.label, framework) for line in ordered)
+        columns.append(["Outside", *steps])
     for tag in framework.tags:
         tree = tag_tree(framework, tag)
         columns.append([cell(tag.id), *(cell(_best(line.tags[tag.id], tree)) for line in ordered)])
@@ -305,10 +309,6 @@ def _finding_row(finding: Finding, framework: Framework, shared: Collection[str]
     return f"| {' | '.join(map(cell, texts))} | {'**yes**' if finding.in_doubt else 'no'} |"
 
 
-def _outside(line: ResultLine, framework: Framework) -> str:
-    return cell(_way_out(line.outside, line.label, framework)) if line.outside else ""
-
-
 def _best(result: ResultLine | TagLine, framework: Framework) -> str:
     doubts = ["in doubt"] if result.band == WEAK else []
     # else it reads as a judged one
@@ -330,8 +330,12 @@ def _label(category: str | None, framework: Framework) -> str:
     return next((c.label for c in framework.categories if c.id == category), NONE)
 
 
+def _step_cell(name: str | None, label: str, framework: Framework) -> str:
+    return cell(_way_out(name, label, framework)) if name else ""
+
+
 def _way_out(name: str, label: str, framework: Framework) -> str:
-    """A way out with its question in full."""
+    """A way out, or another step, with its question in full."""
     question_id, option = split_way_out(name)
     text = next(question.text for question in framework.questions if question.id == question_id)
     return f'"{text.replace("[]", label)}" -> {option}'
@@ -368,12 +372,14 @@ def _tree_detail(
     """
     detail = ["", f"### {title}", ""]
     if framework.questions:
+        step = line.weakest_step
+        where = f", at {inline(_way_out(step, line.label, framework))}" if step else ""
         detail += [
             f"- Best category: {inline(_best(line, framework))}",
             f"- Band: {_band(line)}",
             *again,
             f"- Lead at the step that decides between the best two: {_figure(line.deciding)}",
-            f"- Lowest lead on the path to the best category: {_figure(line.weakest)}",
+            f"- Lowest lead on the path to the best category: {_figure(line.weakest)}{where}",
             f"- Share of the runs whose own best category is this one: {_figure(line.share)}",
             *_score_items(line, line.label, framework, "best category"),
             *_answer_items(line.label, calls, framework),

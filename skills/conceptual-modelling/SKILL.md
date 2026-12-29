@@ -59,6 +59,9 @@ expert and the developer decide. It runs when the model changes; in a delivery i
    `formal-reasoning`'s.
 3. **Domain-expert review.** A person who knows the domain reads the diagrams and examples and
    confirms each class and property means what the domain means.
+4. **Kinds of thing, on offer.** For a LinkML model, when it matters what kind of thing each class
+   is, or a class's nature is disputed, offer to classify the classes with `concept-classification`.
+   Its result is a question to the modeller, never a verdict.
 
 Once validated, the instances and questions are kept as tests; the review's record goes to
 `evidence/`.

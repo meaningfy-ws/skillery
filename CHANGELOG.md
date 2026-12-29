@@ -14,6 +14,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Added
 
+- The skill `concept-classification`, in `meaningfy-architecture`: for each class of a LinkML model it suggests what
+  kind of thing the class is under D3 (for DOLCE), UFO/OntoUML, gist, REA or OntoClean, and marks how far to trust
+  the suggestion; a person decides. The marks are not calibrated, and no expert has checked the four frameworks
+  other than D3. `conceptual-modelling` and the agent `conceptual-modeller` now offer it. It is under GPL-3.0,
+  because it includes D3 ([what it needs and costs](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc)).
 - `lint_skills` in `tools/repo_lint/skills.py` (#690): another repository runs skillery's skill checks on its own
   skills folder, from a release it pins. The page `callable-skill-lint.adoc` gives the arguments, the result and
   what it does not cover.

@@ -130,6 +130,7 @@ class ResultLine:
     share: float | None = None  # the part of the runs whose own best category is this one
     assumption: str | None = None
     outside: str | None = None  # a way out above `best`: `<question id>: <option label>`
+    weakest_step: str | None = None  # likewise, the step of `weakest` when it is below `deciding`
     scores: dict[str, float] = field(default_factory=dict)  # by leaf id
     missing: tuple[str, ...] = ()  # the ids of the questions without an answer
     second_look: SecondLook = "none"

@@ -120,6 +120,24 @@ def test_a_table_without_a_way_out_has_no_column_for_it():
     ]
 
 
+def test_the_weakest_step_stands_after_the_assumption_and_in_the_detail():
+    card = replace(COPY, label="Card|A", weakest=0.6, weakest_step="q1: No")
+    brief, detail = _reports(card, PERIOD)
+    assert brief.splitlines()[-4:] == [
+        "| Class | Best category | Band | Runner-up | Assumption | Weakest step | Outside |",
+        "|---|---|---|---|---|---|---|",
+        "| LoanPeriod | Event (in doubt) | **weak** | none | no answer |  "
+        '| "What is LoanPeriod?" -> Neither |',
+        r"| Card\|A | Object | leaning | Agent | one copy on a shelf "
+        r'| "Does Card\|A happen?" -> No |  |',
+    ]
+    lowest = "- Lowest lead on the path to the best category: "
+    assert [row for row in detail.splitlines() if row.startswith(lowest)] == [
+        f'{lowest}0.600, at "Does Card|A happen?" -> No',
+        f"{lowest}0.250",
+    ]
+
+
 def test_each_framework_has_its_own_table_and_columns():
     other = TOY.model_copy(update={"id": "other", "name": "Other tree"})
     elsewhere = ResultLine("LoanPeriod", "loans", "other", "agent", "event", "firm", assumption="x")

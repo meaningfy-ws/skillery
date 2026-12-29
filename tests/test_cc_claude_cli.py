@@ -168,6 +168,7 @@ class TestCommand:
             "CLAUDE_CODE_USE_BEDROCK",
             "CLAUDE_CODE_USE_FOUNDRY",
             "CLAUDE_CODE_USE_VERTEX",
+            "LANGFUSE_SECRET_KEY",
         ]
         login = {"CLAUDE_CONFIG_DIR": "/home/reader/c", "CLAUDE_CODE_OAUTH_TOKEN": "login"}
         kept = {"HOME": "/home/reader", "PATH": "/bin", **login}
@@ -179,7 +180,8 @@ class TestCommand:
         ask_tree(starter)
 
         [env] = starter.envs
-        assert {name for name in env if name.startswith(("ANTHROPIC", "CLAUDE"))} == set(login)
+        barred = ("ANTHROPIC", "CLAUDE", "LANGFUSE")
+        assert {name for name in env if name.startswith(barred)} == set(login)
         assert kept.items() <= env.items()
         assert os.path.expandvars("$ANTHROPIC_API_KEY") == "x"  # the caller keeps its own
 
@@ -431,7 +433,7 @@ class TestTreeReply:
         ],
         ids=[
             "unknown id",
-            "repeated id",
+            "repeated id with another word",
             "off the scale",
             "number",
             "number as text",
@@ -448,6 +450,40 @@ class TestTreeReply:
         starter = Starter(reply({"answers": [*bad, PAPER]}))
 
         assert ask_tree(starter) == (FLIES_MISSING, PAPER_READ)
+        assert starter.calls == 2
+
+    def test_that_repeats_an_entry_with_the_same_words_is_not_asked_for_again(self) -> None:
+        flies = {**FLIES_YES, "word": "Yes", "reason": "It has a tail."}
+        paper = {**PAPER, "options": {"2": "no", "1": "probably yes"}, "reason": "It is light."}
+        starter = Starter(reply({"answers": [FLIES_YES, PAPER, paper, flies, FLIES_YES]}))
+
+        assert ask_tree(starter) == (FLIES_READ, PAPER_READ)
+        assert starter.calls == 1
+
+    @pytest.mark.parametrize(
+        "later",
+        [
+            {**PAPER, "options": {"1": "probably yes", "2": "probably no"}},
+            {**PAPER, "options": {"1": "probably yes", "2": 3}},
+            {**PAPER, "reason": 7},
+        ],
+        ids=["another word", "a word missing", "no reason"],
+    )
+    @pytest.mark.parametrize("turned", [False, True])
+    def test_that_repeats_an_entry_otherwise_is_asked_for_again(
+        self, later: dict, turned: bool
+    ) -> None:
+        entries = [later, PAPER] if turned else [PAPER, later]
+        starter = Starter(reply({"answers": [FLIES_YES, *entries]}))
+
+        assert ask_tree(starter) == (FLIES_READ, PAPER_MISSING)
+        assert starter.calls == 2
+
+    def test_that_repeats_an_entry_with_the_same_word_missing_is_asked_for_again(self) -> None:
+        partial = {**PAPER, "options": {"1": "yes", "2": 3}}
+        starter = Starter(reply({"answers": [FLIES_YES, partial, partial]}))
+
+        assert ask_tree(starter) == (FLIES_READ, PAPER_MISSING)
         assert starter.calls == 2
 
     @pytest.mark.parametrize(

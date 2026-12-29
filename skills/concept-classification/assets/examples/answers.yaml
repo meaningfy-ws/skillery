@@ -1,0 +1,33 @@
+# Invented answers for `model.yaml`, for the modes `tree` and `question`. They are complete for the
+# framework `rea`: its 2 questions, for each of the 3 classes.
+#
+# - A class name maps to its answers by question or tag id, as in assets/frameworks/<id>.yaml. One
+#   file can serve several frameworks. The mode `walk` needs another form: see answers-walk.yaml.
+# - Answer every question and tag for every class, also a class with no definition.
+# - Answer each question supposing the answers that lead to it, also when they do not hold.
+# - The words are "yes", "probably yes", "probably no" and "no"; the scale `five` adds "unclear".
+#   Any other word, a number too, counts as a missing answer, and a result that rests on it is weak.
+# - Put ids, "yes" and "no" in quotes: YAML reads a bare yes as true.
+
+Bicycle:
+  # `words`: one word for each option of the question, or value of the tag, by its position.
+  rea-kind: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The shop hands it over."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "Nothing is promised."}
+  # `word`: for a question of Yes and No only, so for all of `d3`. This one shows the form; a run
+  # under `d3` needs all 24.
+  "1": {word: "yes", reason: "The whole bicycle is there at any time."}
+
+Hire:
+  rea-kind: {words: {1: "no", 2: "yes", 3: "no"}, reason: "A customer gets the use of a bicycle."}
+  # A list gives one answer per run, as many as there are runs (5 by default); a shorter list ends
+  # the run with an error. A single answer counts for every run, and so shows no agreement.
+  dealing-kind:
+    - {words: {1: "probably yes", 2: "probably no"}, reason: "The hire is taken to be the use."}
+    - {words: {1: "probably no", 2: "probably yes"}, reason: "An agreement comes before the use."}
+    - {words: {1: "probably yes", 2: "probably no"}, reason: "The customer has the bicycle."}
+    - {words: {1: "probably no", 2: "probably yes"}, reason: "It may be a booking."}
+    - {words: {1: "probably yes", 2: "probably no"}, reason: "It lasts for some days."}
+
+SaddleHeight:  # nothing in `rea` fits a height, and still one option comes out best
+  rea-kind: {words: {1: "probably no", 2: "no", 3: "no"}, reason: "It belongs to something hired."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "No promise is in it."}
