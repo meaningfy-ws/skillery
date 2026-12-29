@@ -6,15 +6,14 @@ repositories and read by a one-off script that is not committed.
 
 **Limit of this page.** The source repository is private. This page states each finding in words. The
 counts behind them were reported to the owner in the session and belong in the source repository,
-not here. The only counts used are those the owner's side allowed: of 70 classes, the uncertain
-results were gist 18, REA 42, DOLCE/D3 48, BFO 60 and UFO/OntoUML 62.
+not here.
 
 ## What the evidence shows
 
 Each line is a measurement on the existing reports.
 
-1. **An uncertain result is almost always a stopped walk.** In every framework, all uncertain results
-   but one are a walk that ended on a `cannot_tell` answer. A walk that reached a leaf with one
+1. **An uncertain result is almost always a stopped walk.** In every framework, nearly every
+   uncertain result is a walk that ended on a `cannot_tell` answer. A walk that reached a leaf with one
    low-confidence step is the rare case. "Uncertain" therefore means "no category proposed", not
    "a category proposed with doubt".
 2. **The stop is at the first question in three trees.** In D3, UFO/OntoUML and REA the large majority

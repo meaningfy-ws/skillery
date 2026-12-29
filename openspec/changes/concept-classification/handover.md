@@ -1,23 +1,21 @@
-# Hand-over: concept-classification, after stage 6
+# Hand-over: concept-classification, accepted; the archive is left
 
 ## Done
-Stage 6, the last build stage, PR #1187 (merged by the merge command after this note).
+The six build stages are merged. The acceptance report and the owner's accept
+(`evidence/acceptance.md`) are in the close PR #1188. The figures of a private model are removed (DD-121).
 Merged PRs of this EPIC: #1175 (the plan), #1178, #1181, #1182, #1185, #1186, #1187.
 
 ## Decided since the PLAN
-DD-1 to DD-117 (evidence/decisions-log.md, Delivery decisions).
+DD-1 to DD-121 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-The close of the EPIC, a session of its own: the acceptance report for the owner, and the close PR.
-Read first: the close in `skills/epic-delivery/references/stage-loop.md`, proposal.md, tasks.md
-(Verification), and DD-43, DD-66 and DD-102 to DD-117. The report says that the EPIC is finished
-without the 30 hand-labelled classes, so no accuracy is known (DD-115); that no upload to a real
-Langfuse was made; and that the two `@manual` scenarios are for a person to check. What the reviews
-left is in https://github.com/meaningfy-ws/skillery/issues/1177, each finding with its reason.
+The archive: the docs decision (`evidence/docs-owed.md`), the review-cost record, `openspec archive`,
+the links, and the archive PR, merged after the local gates. Then the close-out.
 
 ## Prompt
-On feature/concept-classification: Start on opus (guardrails §5). Act as the team lead. Run the close
-of openspec/changes/concept-classification from handover.md.
+On feature/concept-classification: Start on opus (guardrails §5). Act as the team lead. The owner
+accepted openspec/changes/concept-classification and #1188 is merged. Go on from handover.md, Next. Make
+no real model run, and do not touch the owner's private model.

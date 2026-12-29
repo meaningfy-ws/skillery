@@ -12,8 +12,7 @@ The classifier of the private repository `meaningfy-ws/vaultsmith-meaningfy-tena
 `classify`. It reads a LinkML model and asks a small model (Haiku) the questions of six foundational
 frameworks about each class. The open change `t6-meaningfy-concepts` of that repository uses it today.
 
-The counts the coordinator allowed in this public repository: on the Meaningfy model (70 classes) the
-uncertain results per framework were gist 18, REA 42, DOLCE/D3 48, BFO 60 and UFO/OntoUML 62.
+(Figures of a private model stood here; they were removed at the owner's word on 2026-12-29.)
 
 ## Still to come
 
