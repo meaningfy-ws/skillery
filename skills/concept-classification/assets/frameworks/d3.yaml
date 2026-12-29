@@ -1,0 +1,232 @@
+# Encoded from tree.js of https://github.com/mkeet/D3App at commit eb2fd16; see `attribution`.
+id: d3
+name: DOLCE Decision Diagram v2 (D3)
+version: "1"
+attribution:
+  source: https://github.com/mkeet/D3App
+  licence: GPL-3.0
+  retrieved: eb2fd16ab2d1e69cbb8402224171e8bf39439ffe
+  checked_on: "2026-12-29"
+  status: copied
+  changes: >-
+    Re-encoded from tree.js (JavaScript) to YAML; the questions, their order and their answers are
+    unchanged. The target "__unclassified" became an explicit exit. The result nodes became
+    categories with an id of their own and the top branch as group; their concept is left out.
+    A source and a status were added to each node, and the constraint at the end is ours.
+questions:
+  - id: "1"
+    text: "Is [] wholly present at any time of its existence?"
+    concept: Particular
+    source: "D3App tree.js@eb2fd16 node 1 (line 11); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.1"}
+      - {label: "No", next: "1#1"}
+  - id: "1#1"
+    text: "Is [] something that is happening or occurring?"
+    concept: Particular
+    source: "D3App tree.js@eb2fd16 node 1#1 (line 13); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.2"}
+      - {label: "No", next: "1#2"}
+  - id: "1#2"
+    text: "Is [] something that can be perceived or measured (like colour, size, smell, etc.)?"
+    concept: Particular
+    source: "D3App tree.js@eb2fd16 node 1#2 (line 15); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.3"}
+      - {label: "No", next: "1#3"}
+  - id: "1#3"
+    text: "Does [] exist neither in space nor in time, or does so because some other items that are not among its parts occupy that region?"
+    concept: Particular
+    source: "D3App tree.js@eb2fd16 node 1#3 (line 17); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.4"}
+      - {label: "No", exit: true}
+  - id: "1.1"
+    text: "Is [] a collection of things, regardless of their spatial or other differences? (e.g., my laptop + your sock)"
+    concept: Endurant
+    source: "D3App tree.js@eb2fd16 node 1.1 (line 20); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: arbitrary-sum}
+      - {label: "No", next: "1.1.2"}
+  - id: "1.1.2"
+    text: "Does [] exists on its own, taking up space and mass? (e.g., a cat, a brain)"
+    concept: PNPEndurant
+    source: "D3App tree.js@eb2fd16 node 1.1.2 (line 23); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.1.2.1"}
+      - {label: "No", next: "1.1.2.2"}
+  - id: "1.1.2.1"
+    text: "Is [] something that cannot be counted, or only in specific quantities? (e.g., gold)"
+    concept: Physical Endurant
+    source: "D3App tree.js@eb2fd16 node 1.1.2.1 (line 25); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: amount-of-matter}
+      - {label: "No", next: "1.1.2.1.2"}
+  - id: "1.1.2.1.2"
+    text: "Does [] exist insofar as its host exists, like holes, bumps, or boundaries?"
+    concept: Physical Endurant
+    source: "D3App tree.js@eb2fd16 node 1.1.2.1.2 (line 28); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: feature}
+      - {label: "No", next: "1.1.2.1.2.2"}
+  - id: "1.1.2.1.2.2"
+    text: "Does [] have beliefs, desires, and intentions?"
+    concept: Physical Object
+    source: "D3App tree.js@eb2fd16 node 1.1.2.1.2.2 (line 31); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: agentive-physical-object}
+      - {label: "No", category: non-agentive-physical-object}
+  - id: "1.1.2.2"
+    text: "Is [] dependent on a community of agents (i.e., >1) or is it embedded in some social setting?"
+    concept: Non-Physical Endurant
+    source: "D3App tree.js@eb2fd16 node 1.1.2.2 (line 35); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: social-object}
+      - {label: "No", category: mental-object}
+  - id: "1.2"
+    text: "If you combine two occurrences of [], is it NOT the case that you just have more of the same []? Or, informally: are you able to be present at or participate in []? (e.g., a conference)"
+    concept: Perdurant
+    source: "D3App tree.js@eb2fd16 node 1.2 (line 40); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.2.1"}
+      - {label: "No", next: "1.2.2"}
+  - id: "1.2.1"
+    text: "Is [] atomic (i.e., has no subdivisions) and [] is or has a clear end point? (e.g., arriving at the top of the Kilimanjaro)"
+    concept: Event
+    source: "D3App tree.js@eb2fd16 node 1.2.1 (line 42); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: achievement}
+      - {label: "No", category: accomplishment}
+  - id: "1.2.2"
+    text: "Is each time slice of [] the same kind of thing? (e.g., sitting)"
+    concept: Stative
+    source: "D3App tree.js@eb2fd16 node 1.2.2 (line 46); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: state}
+      - {label: "No", category: process}
+  - id: "1.3"
+    text: "Is [] an attribute of a physical object?"
+    concept: Quality
+    source: "D3App tree.js@eb2fd16 node 1.3 (line 51); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.3.1"}
+      - {label: "No", next: "1.3.2"}
+  - id: "1.3.1"
+    text: "Is [] located in (or: whose value is given within) ordinary spaces, such as geographical coordinates?"
+    concept: Physical Quality
+    source: "D3App tree.js@eb2fd16 node 1.3.1 (line 53); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: spatial-location}
+      - {label: "No", exit: true}
+  - id: "1.3.2"
+    text: "Is [] an attribute of something that is happening or occurring?"
+    concept: Quality
+    source: "D3App tree.js@eb2fd16 node 1.3.2 (line 56); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.3.2.1"}
+      - {label: "No", category: abstract-quality}
+  - id: "1.3.2.1"
+    text: "Is [] located in (or: whose value is given within) ordinary times, such as a day on the Gregorian calendar?"
+    concept: Temporal Quality
+    source: "D3App tree.js@eb2fd16 node 1.3.2.1 (line 58); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: temporal-location}
+      - {label: "No", exit: true}
+  - id: "1.4"
+    text: "Is [] a collection of well defined objects?"
+    concept: Abstract
+    source: "D3App tree.js@eb2fd16 node 1.4 (line 63); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: set}
+      - {label: "No", next: "1.4#1"}
+  - id: "1.4#1"
+    text: "Is [] a piece of information about something that exists or has happened?"
+    concept: Abstract
+    source: "D3App tree.js@eb2fd16 node 1.4#1 (line 65); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: fact}
+      - {label: "No", next: "1.4#2"}
+  - id: "1.4#2"
+    text: "Is [] a location of or occupied by some object?"
+    concept: Abstract
+    source: "D3App tree.js@eb2fd16 node 1.4#2 (line 67); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.4.3"}
+      - {label: "No", exit: true}
+  - id: "1.4.3"
+    text: "Can only physical qualities (attributes) of physical objects be located in this region?"
+    concept: Region
+    source: "D3App tree.js@eb2fd16 node 1.4.3 (line 71); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.4.3.1"}
+      - {label: "No", next: "1.4.3#1"}
+  - id: "1.4.3.1"
+    text: "Is [] an ordinary space, be it geographical, cosmological, topographic?"
+    concept: Physical Region
+    source: "D3App tree.js@eb2fd16 node 1.4.3.1 (line 73); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: space-region}
+      - {label: "No", exit: true}
+  - id: "1.4.3#1"
+    text: "Can only temporal qualities (attributes) of events, states, or processes be located in this region?"
+    concept: Region
+    source: "D3App tree.js@eb2fd16 node 1.4.3#1 (line 76); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", next: "1.4.3.2"}
+      - {label: "No", category: abstract-region}
+  - id: "1.4.3.2"
+    text: "Is [] measured in, e.g., seconds or days?"
+    concept: Temporal Region
+    source: "D3App tree.js@eb2fd16 node 1.4.3.2 (line 78); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"
+    status: copied
+    options:
+      - {label: "Yes", category: time-interval}
+      - {label: "No", exit: true}
+categories:
+  - {id: arbitrary-sum, label: Arbitrary Sum, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.1 (line 22); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: amount-of-matter, label: Amount Of Matter, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.1.1 (line 27); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: feature, label: Feature, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.1.2.1 (line 30); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: agentive-physical-object, label: Agentive Physical Object, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.1.2.2.1 (line 33); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: non-agentive-physical-object, label: Non-Agentive Physical Object, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.1.2.2.2 (line 34); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: social-object, label: Social Object, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.2.1 (line 37); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: mental-object, label: Mental Object, group: Endurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.1.2.2.2 (line 38); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: achievement, label: Achievement, group: Perdurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.2.1.1 (line 44); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: accomplishment, label: Accomplishment, group: Perdurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.2.1.2 (line 45); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: state, label: State, group: Perdurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.2.2.1 (line 48); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: process, label: Process, group: Perdurant, status: copied, source: "D3App tree.js@eb2fd16 node 1.2.2.2 (line 49); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: spatial-location, label: Spatial Location, group: Quality, status: copied, source: "D3App tree.js@eb2fd16 node 1.3.1.1 (line 55); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: temporal-location, label: Temporal Location, group: Quality, status: copied, source: "D3App tree.js@eb2fd16 node 1.3.2.1.1 (line 60); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: abstract-quality, label: Abstract Quality, group: Quality, status: copied, source: "D3App tree.js@eb2fd16 node 1.3.2.2 (line 61); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: set, label: Set, group: Abstract, status: copied, source: "D3App tree.js@eb2fd16 node 1.4.1 (line 69); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: fact, label: Fact, group: Abstract, status: copied, source: "D3App tree.js@eb2fd16 node 1.4.2 (line 70); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: space-region, label: Space Region, group: Abstract, status: copied, source: "D3App tree.js@eb2fd16 node 1.4.3.1.1 (line 75); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: time-interval, label: Time Interval, group: Abstract, status: copied, source: "D3App tree.js@eb2fd16 node 1.4.3.2.1 (line 80); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+  - {id: abstract-region, label: Abstract Region, group: Abstract, status: copied, source: "D3App tree.js@eb2fd16 node 1.4.3.3 (line 81); FORZA: Keet, Khan, Ghidini, CIKM 2013; GPL-3.0"}
+constraints:
+  - kind: branch_conflict
+    message: "The class and its parent fall under different top D3 branches (Endurant, Perdurant, Quality, Abstract)."
+    mistakeType: wrong_main_branch

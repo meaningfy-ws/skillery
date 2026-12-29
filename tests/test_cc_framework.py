@@ -159,6 +159,10 @@ class TestFrameworkFiles:
         assert shape(framework) == SHAPES[path.stem]
 
 
+def test_d3_is_shipped() -> None:
+    assert "d3.yaml" in {path.name for path in framework_files()}
+
+
 def test_bfo_is_not_shipped() -> None:
     assert "bfo.yaml" not in {path.name for path in framework_files()}
 
