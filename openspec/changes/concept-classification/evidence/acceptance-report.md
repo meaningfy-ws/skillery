@@ -32,8 +32,8 @@ the skill yet.
 
 The method is your handout's, with three main changes: no word "unclear", which invites abstaining; the
 band, not a gap of 0.2; your subscription, not the paid batch service. Not done: a result per sense of a
-concept, and 100 to 200 concepts classified by hand. All 44 tasks of the plan are done, three small
-fixes from the first real run included.
+concept, and 100 to 200 concepts classified by hand. All 44 tasks of the plan are done, two small
+fixes from the first real run and one from a review included.
 
 ## 4. Decisions to vet
 
@@ -53,9 +53,10 @@ You approved the plan. Points 2 to 5 were decided in delivery; accepting each is
 4. **Those four are our own derivations**, checked by no expert (DD-56 to DD-59, DD-67, DD-68). Have an
    ontologist read them before you rely on them.
 5. **A run with one repetition can read firm** (DD-51), so keep the default of five. **`upload` sends class
-   names, labels and results without asking** (DD-103); the skill tells the agent to ask you first.
+   names, labels and results without asking** (DD-103); the connection variables were set in the shell of
+   this demo, so it would have sent. The skill tells the agent to ask you first.
 
-The rest of the 117 are routine or yours: `evidence/decisions-log.md`.
+The rest of the 120 are routine or yours: `evidence/decisions-log.md`.
 
 ## 5. Demo and assessment
 
@@ -85,8 +86,8 @@ in part.
 1. Start `claude --plugin-dir bundles/meaningfy-architecture`; ask the agent `conceptual-modeller` to
    validate `skills/concept-classification/assets/examples/model.yaml`. It should offer to classify, and
    name the skill.
-2. When your model is refactored, run the last command below on it, without `--out`, then again with
-   `--yes`. Look for a category and a band per class, and the record in `classification/runs/` beside
+2. When your model is refactored, run the last command below on it, without `--out` and with a few
+   `--class <name>`; read the announcement, then add `--yes`. Look for a category and a band per class, and the record in `classification/runs/` beside
    the model.
 
 **To try the tool** without a model call:
