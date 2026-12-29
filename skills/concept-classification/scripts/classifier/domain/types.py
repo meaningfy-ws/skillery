@@ -1,5 +1,6 @@
 """The types the classifier's layers share: a class, an ask and its answer, and the results."""
 
+from collections.abc import Collection, Mapping
 from dataclasses import dataclass
 from typing import Final, Literal, Protocol
 
@@ -82,6 +83,62 @@ class Answerer(Protocol):
     """What the classifier asks of any model."""
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer: ...
+
+
+@dataclass(frozen=True)
+class TreeAsk:
+    """One question of a call that asks a whole tree."""
+
+    question_id: str
+    text: str  # exactly as in the framework's file
+    premise: str  # the answers that lead to the question; "" for the first one
+    options: tuple[str, ...]  # the option labels
+
+
+@dataclass(frozen=True)
+class TreeCall:
+    asks: tuple[TreeAsk, ...]
+    framework_id: str
+    framework_version: str
+    run: int
+    look: Literal[1, 2]  # 2: a second look
+    scale: tuple[str, ...]  # the words offered
+
+
+@dataclass(frozen=True)
+class TreeAnswer:
+    question_id: str
+    words: tuple[str | None, ...]  # as `read_words` gives them
+    reason: str
+
+
+class TreeAnswerer(Protocol):
+    """What the classifier asks of any model in the mode `tree`."""
+
+    def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]: ...
+
+
+def takes_one_word(options: Collection[str]) -> bool:
+    """Whether a question takes one word, for its `Yes`; any other takes one for each option."""
+    return sorted(options) == ["No", "Yes"]
+
+
+def read_words(
+    given: object, options: Collection[str], scale: Collection[str]
+) -> tuple[str | None, ...]:
+    """The words a reply gave for a question: one word, or a mapping of "1", "2".. to words.
+
+    What is no word of the scale is None, a missing answer: no number of a reply is ever read.
+    """
+    if takes_one_word(options):
+        return (_word(given, scale),)
+    by_position = given if isinstance(given, Mapping) else {}
+    return tuple(_word(by_position.get(str(n)), scale) for n in range(1, len(options) + 1))
+
+
+def _word(given: object, scale: Collection[str]) -> str | None:
+    word = given.strip().lower() if isinstance(given, str) else None
+    return word if word in scale else None
 
 
 @dataclass(frozen=True)

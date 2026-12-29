@@ -103,12 +103,12 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
 - in 3.4: the types of a recorded answer move from `adapters/run_record.py` to `domain/results.py`, and `recorded_answerer.py` takes run, look, model, scale and several questions per call;
 - before 3.6: a finished run whose `answers.jsonl` lost lines is refused.
 
-- [ ] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
+- [x] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
   Files: `PKG/domain/settings.py`, `PKG/domain/types.py`, `tests/test_cc_scale.py`
   Steps: 1. Test: `four` and `five` map each word to D-8's value; `scale_values` given in the settings replace them; a word outside the scale, and a number, give a missing answer. 2. Write both.
   Reuses: `settings.py` of 2.1.
   Keep: `four` is the default. Done when: the test passes.
-- [ ] 3.2 Score every path · D-6 · DEC-4, DEC-13 · INV-1, INV-2
+- [x] 3.2 Score every path · D-6 · DEC-4, DEC-13 · INV-1, INV-2
   Files: `PKG/domain/scoring.py`, `tests/test_cc_scoring.py`
   Steps: 1. Test: the example of D-6; a question with three options; a way out above the best category gives `outside`; one property over generated trees and answers: the scores add up to 1 and there is one best category. 2. Write the pure functions.
   Reuses: new.

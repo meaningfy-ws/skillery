@@ -26,7 +26,7 @@ from classifier.domain.settings import (
     FrameworkInfo,
     ModelInfo,
     RunInfo,
-    Settings,
+    WalkSettings,
 )
 from classifier.domain.types import ClassContext, ClassifierError, ClassRun, FatalAnswererError
 from classifier.services.compare import compare
@@ -218,7 +218,7 @@ def _run(args: argparse.Namespace) -> None:
     info = RunInfo(
         tool_version=__version__,
         prompt_version=WALK_PROMPT,
-        settings=Settings(
+        settings=WalkSettings(
             mode=args.mode,
             answerer=args.answerer,
             answers=str(args.answers.absolute()),
