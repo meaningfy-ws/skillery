@@ -11,12 +11,19 @@ value; `report-detail.md` has the runner-up, band and assumption of each.
 
 | Band | Meaning | Do |
 |---|---|---|
-| `firm` | sure answers on the whole path, and the runs agree | use it, after a glance at the assumption |
-| `leaning` | the answers point one way, with a "probably" or some disagreement | check the assumption against the class |
+| `firm` | sure answers on the whole path, and the runs agree | use it, once you have read the definition and the assumption |
+| `leaning` | the answers point one way, with a "probably" or some disagreement | check the assumption and the least certain step against the class |
 | `weak` | the answers are close, split or missing, a way out scores higher, or a short path beat a long one | have a person decide |
 
 - The assumption is the reason given at the question where the paths of the best category and the
   runner-up part. "no answer" there means that no run answered that question.
+- "Least certain step" names the question on the path to the best category, and the option taken, where
+  the answers were closest. The column is there only when that is not the step of the assumption.
+- A band measures steady answers. A definition with two readings can still give `firm`, when the model
+  follows the name of the class each time: read the definition with each result.
+- In `d3`, the question "If you combine two occurrences ..." asks two things: whether two together are
+  more of the same, and whether one can be present at it. For an event of one moment the two can
+  pull apart, so check the answers to it.
 - "An answer is missing" beside a category: no question on its path was answered in any run. Beside a
   tag's value: a run gave no answer for that tag. When only some answers on a path are missing, the
   result is `weak`, and only `report-detail.md` shows which.

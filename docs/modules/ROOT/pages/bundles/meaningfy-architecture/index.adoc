@@ -120,7 +120,7 @@ The `formal-reasoning` skill runs rules on two engines. It never installs them; 
 
 You have a LinkML model and want to know what kind of thing each class is: an object, an event, a role, a quality. The `concept-classification` skill puts the questions of a published framework to each class and suggests an answer. You choose the framework: D3 (a decision diagram for the DOLCE ontology), UFO/OntoUML, gist, REA or OntoClean. OntoClean gives four properties of the class instead of a category. The tool never changes your model: a person decides what to do with each suggestion.
 
-Each suggestion has a mark, called a band, that says how far to trust it: `firm`, `leaning` or `weak`. The report lists the weak ones first and gives the assumption behind each.
+Each suggestion has a mark, called a band, that says how steady the answers behind it were: `firm`, `leaning` or `weak`. The report lists the weak ones first and gives the assumption behind each. A `firm` suggestion can still be wrong, above all when the definition of the class can be read in two ways.
 
 To start, ask Claude Code to _"classify the classes of my LinkML model under D3"_.
 
