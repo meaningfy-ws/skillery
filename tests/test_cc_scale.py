@@ -9,6 +9,7 @@ from pydantic import ValidationError
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
+from classifier.adapters.run_record import problems
 from classifier.domain.settings import SCALES, RunInfo, TreeSettings, WalkSettings
 from classifier.domain.types import TreeAsk, read_words, takes_one_word
 
@@ -73,7 +74,7 @@ REFUSED = {
     "a-value-of-1": ({"scale_values": {**OWN, "yes": 1}}, "scale_values.yes"),
     "unknown-scale": ({"scale": "six"}, "scale"),
     "no-run": ({"runs": 0}, "runs"),
-    "a-limit-above-1": ({"band_limits": [0.6, 0.5, 0.6, 1.1, 0.8]}, "band_limits.3"),
+    "a-limit-above-1": ({"band_limits": [0.6, 0.5, 0.6, 1.1, 0.8]}, "band_limits.firm_weakest"),
     "four-limits": ({"band_limits": [0.6, 0.5, 0.6, 0.9]}, "band_limits.firm_share"),
     "relative-gold": ({"calibrated_from": "gold.yaml"}, "calibrated_from"),
 }
@@ -83,7 +84,8 @@ REFUSED = {
 def test_a_setting_out_of_its_range_is_refused_and_named(given, where):
     with pytest.raises(ValidationError) as error:
         _tree(**given)
-    assert [".".join(map(str, e["loc"])) for e in error.value.errors()] == [where]
+    # the message, not pydantic's place: that names a limit in some versions and counts it in others
+    assert [problem.split(": ")[0] for problem in problems(error.value).split("; ")] == [where]
 
 
 def test_a_run_of_the_tree_records_every_setting_defaults_included():
