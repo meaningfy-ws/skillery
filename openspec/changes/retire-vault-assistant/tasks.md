@@ -16,22 +16,22 @@ as generated.
 
 ## 2. Stage 2: the references
 
-- [ ] 2.1 Add the fallback to `rulebook`, with its budget exception · D-3 · DEC-4, DEC-5 · small 8
+- [x] 2.1 Add the fallback to `rulebook`, with its budget exception · D-3 · DEC-4, DEC-5 · small 8
   Files: `skills/rulebook/SKILL.md`, `skill-budget.yaml`
   Steps: 1. Run CHECK-3 on the file and see "0 0". 2. Reword the Related line and add the frame as its own paragraph, with D-3's row. 3. Add the entry of D-3 under `over_budget`. 4. Run `make lint` and CHECK-3 on the file.
   Reuses: practice 5 of the lean standard (`docs/modules/ROOT/pages/development/creating-skills.adoc`), in the wording of DEC-4; the exceptions of `skill-budget.yaml`.
   Keep: the frontmatter `description`; every other line of the skill; no trim. Done when: CHECK-3 prints "1 1" for the file and `make lint` is green.
-- [ ] 2.2 Drop the conditions on the bundle in `rule-learner` and `rule-steward` · D-3 · DEC-4, DEC-5 · small 12
+- [x] 2.2 Drop the conditions on the bundle in `rule-learner` and `rule-steward` · D-3 · DEC-4, DEC-5 · small 12
   Files: `skills/rule-learner/SKILL.md`, `skills/rule-steward/SKILL.md`
   Steps: 1. Run the first line of CHECK-2 and see the conditions. 2. Reword the two Related lines and the Promote row as D-3's table says. 3. Add the frame after each Related paragraph, as its own paragraph. 4. Run CHECK-2 and CHECK-3 on the two files.
   Reuses: the frame of D-3.
   Keep: both descriptions; the two references named in D-3; the other cells of the Promote row. Done when: the first line of CHECK-2 prints nothing and CHECK-3 prints "1 1" for both files.
-- [ ] 2.3 Add the fallback to `meaningfy-voice` and `skill-orchestration` · D-3 · DEC-4 · small 12
+- [x] 2.3 Add the fallback to `meaningfy-voice` and `skill-orchestration` · D-3 · DEC-4 · small 12
   Files: `skills/meaningfy-voice/SKILL.md`, `skills/skill-orchestration/SKILL.md`
   Steps: 1. Run CHECK-3 on the two files and see "0 0". 2. Add the frame as its own paragraph: after the Related line in `meaningfy-voice`, below the list of pointers under *Routing* in `skill-orchestration`. 3. Run CHECK-3 on the two files.
   Reuses: the wording of step 4 of the worked example in `skills/skill-orchestration/SKILL.md`.
   Keep: both descriptions; the Related line of `meaningfy-voice`; the eight pointer lines and `references/vault-assistant.md`. Done when: CHECK-3 prints "1 1" for both files.
-- [ ] 2.4 Name the `work-shape` note without `vault-conventions` in `epic-planning` · D-3 · DEC-5 · small 1
+- [x] 2.4 Name the `work-shape` note without `vault-conventions` in `epic-planning` · D-3 · DEC-5 · small 1
   Files: `skills/epic-planning/SKILL.md`, `CHANGELOG.md`
   Steps: 1. Run the second line of CHECK-2 and see one line. 2. Replace the sentence as D-3 says. 3. Add under `### Changed` of *Unreleased*: five skills say what to do when a vault skill is missing, and name the plugin `vaultsmith` as its home; `epic-planning` no longer cites `vault-conventions`. 4. Run CHECK-2, CHECK-3, CHECK-6, CHECK-7, CHECK-8 and CHECK-9.
   Reuses: the line *Not an EPIC* as it is.
