@@ -1,0 +1,77 @@
+# Derived from a chapter by N. Guarino and C. A. Welty, in our own wording; see `attribution`. The
+# authors have not checked or validated this file.
+id: ontoclean
+name: OntoClean metaproperties
+version: "1"
+attribution:
+  source: https://www.loa.istc.cnr.it/wp-content/uploads/2020/03/OverviewOntoClean-compresso.pdf
+  licence: The source is all rights reserved (Springer 2004) and nothing is copied; this file is our own wording, under this skill's GPL-3.0.
+  retrieved: Handbook on Ontologies, Springer 2004, chapter 8
+  checked_on: "2026-12-29"
+  status: derived
+  changes: >-
+    Guarino, N., Welty, C.A. "An Overview of OntoClean". Four of the notions it presents were turned
+    into one tag each, and its four rules between a class and its parent into constraints. Every
+    text is in our own words and the examples are invented; only the names of the notions are taken
+    over. Whether a class brings its own identity criterion or takes it from its parent is left out.
+    The chapter names dependence without defining it, so the wording of that tag is our reading.
+tagSets:
+  - id: metaproperties
+    tags:
+      - id: rigidity
+        text: >-
+          Could the things that are a [] go on existing without being one? "rigid": not a single one
+          could, as with a bicycle. "non-rigid": some could and some could not, as with a weapon,
+          since a cannon is always one and a kitchen knife only at times. "anti-rigid": every one of
+          them could, as with an apprentice.
+        values: [rigid, non-rigid, anti-rigid]
+        source: "Guarino and Welty 2004, chapter 8, Essence and Rigidity"
+        status: derived
+      - id: identity
+        text: >-
+          Is there one way, good for every [], to tell two of them apart or to find the same one
+          again later? "carries": yes, one way fits them all, as with bicycles, which one knows by
+          their frames. "none": no, not one that serves for all of them. Knowing what counts as a
+          [] is not enough: whatever breaks easily is fragile, but that does not say which fragile
+          thing is which.
+        values: [carries, none]
+        source: "Guarino and Welty 2004, chapter 8, Identity and Unity, Assigning Metaproperties"
+        status: derived
+      - id: unity
+        text: >-
+          What makes a [] one whole, so that one can say where it ends and the next thing begins?
+          "carries": one and the same sort of bond holds each of them together, as with bicycles,
+          whose parts are fitted to be ridden. "none": they do not share one sort of bond, because they are
+          wholes in different ways or only some are wholes, as with whatever is heavy. "anti": they
+          need not be wholes at all and may lie about in separate bits, as with honey.
+        values: [carries, none, anti]
+        source: "Guarino and Welty 2004, chapter 8, Identity and Unity, Assigning Metaproperties"
+        status: derived
+      - id: dependence
+        text: >-
+          Does being a [] call for something else, apart from the thing itself, that has to be there
+          too? "dependent": yes, for each of them, as with an apprentice, who needs a master.
+          "independent": no, one could be there with nothing else of that sort, as with a hedgehog.
+        values: [dependent, independent]
+        source: "Guarino and Welty 2004, chapter 8, Analyzing Non-Rigid Properties"
+        status: derived
+constraints:
+  - kind: forbidden_pair
+    message: "Whatever is in the parent could leave it, and would then leave this class too; yet some or all of this class are said to be unable to (OntoClean, constraint 1)."
+    mistakeType: role_confused_with_its_bearer
+    tag: rigidity
+    parentValues: [anti-rigid]
+    childValues: [rigid, non-rigid]
+  - kind: inherited
+    message: "The parent has one way to tell its instances apart, which holds for all that is below it; yet this class is said to have none (OntoClean, constraint 2)."
+    tag: identity
+    parentValues: [carries]
+  - kind: inherited
+    message: "One sort of bond makes a whole of each instance of the parent, and so of all that is below it; yet this class is said to lack it (OntoClean, constraint 3)."
+    tag: unity
+    parentValues: [carries]
+  - kind: forbidden_pair
+    message: "The parent is for things that may lie about in bits, which goes for all that is below it; yet this class is said to hold wholes (OntoClean, constraint 4)."
+    tag: unity
+    parentValues: [anti]
+    childValues: [carries, none]

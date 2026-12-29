@@ -161,7 +161,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 - [x] 4.5 Import gist, after its check · D-4 · DEC-6
   Files: `FW/gist.yaml`, `FIX/answers-gist-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `gist` to the list. Reuses: `SRC` `frameworks/instances/gist.yaml`. Keep: the credit and the note of what was changed. Done when: both tests pass for it.
-- [ ] 4.6 Import OntoClean, after its check · D-4 · DEC-6
+- [x] 4.6 Import OntoClean, after its check · D-4 · DEC-6
   Files: `FW/ontoclean.yaml`, `FIX/answers-ontoclean-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `ontoclean` to the list; its case expects a best value and a band for each of the four tags. Reuses: `SRC` `frameworks/instances/ontoclean.yaml`. Keep: no sentence of the chapter. Done when: both tests pass for it.
 - [ ] 4.7 Import the constraints · D-3, D-9

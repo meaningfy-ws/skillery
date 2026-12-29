@@ -52,3 +52,8 @@ that licence governs the file.
   into questions and categories of our own, in our own wording and with invented examples; none of
   them is a term of gist. The adaptation is shipped under this skill's GPL-3.0. Semantic Arts has
   not endorsed it.
+- **`ontoclean.yaml`**: derived from Guarino, N., Welty, C.A.
+  ["An Overview of OntoClean"](https://www.loa.istc.cnr.it/wp-content/uploads/2020/03/OverviewOntoClean-compresso.pdf),
+  Handbook on Ontologies, chapter 8, © Springer-Verlag Berlin Heidelberg 2004, all rights reserved.
+  None of its text is copied: the file is our own wording, under this skill's GPL-3.0, and keeps
+  only the names of the notions.
