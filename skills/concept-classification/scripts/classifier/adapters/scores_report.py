@@ -5,6 +5,7 @@ from collections.abc import Iterable, Sequence
 from pathlib import Path
 
 from classifier.adapters.markdown import cell, inline
+from classifier.adapters.report import NOT_CALIBRATED
 from classifier.adapters.run_record import RUN_NAME
 from classifier.services.compare import Comparison, Row
 from classifier.services.gold import GoldScores, GoldSet, Ratio, Scores
@@ -24,14 +25,15 @@ GOLD_FIGURES = {
 }
 
 
-def scores_text(run: str, scores: Scores, gold: GoldSet) -> str:
+def scores_text(run: str, scores: Scores, gold: GoldSet, *, calibrated: bool = True) -> str:
     """The text of `scores.md`; `scores` are those against this gold set."""
+    note = [] if calibrated else ["", NOT_CALIBRATED]
     figures = {**_run_figures(scores), **_gold_figures(scores.gold)}
     source = (
         f"Gold set: {gold.model}, version {gold.model_version}. Labelled by {gold.labelled_by} "
         f"on {gold.labelled_on}, checked by {gold.checked_by}."
     )
-    lines = [f"# Scores: {inline(run)}", "", inline(source), ""]
+    lines = [f"# Scores: {inline(run)}", *note, "", inline(source), ""]
     lines += _table(("Figure", "Value"), figures.items())
     if scores.gold:
         lines += _gold_details(scores.gold)
@@ -54,8 +56,9 @@ def _not_scored(gold: GoldScores) -> str:
     return ", ".join(f"{name} {count}" for name, count in gold.not_scored.items())
 
 
-def comparison_text(comparison: Comparison) -> str:
+def comparison_text(comparison: Comparison, *, calibrated: bool = True) -> str:
     """One column per run; the gold rows only when a run was scored against gold."""
+    top = ["# Comparison of runs", *([] if calibrated else ["", NOT_CALIBRATED]), ""]
     runs = comparison.rows
     with_gold = any(run.scores.gold for run in runs)
     figures = [_figures(run.scores, with_gold=with_gold) for run in runs]
@@ -66,7 +69,7 @@ def comparison_text(comparison: Comparison) -> str:
         for place, name in enumerate(comparison.settings)
     ]
     note = FULL_VALUES if comparison.settings else "No setting differs."
-    return "\n".join(["# Comparison of runs", "", *_table(header, rows), "", note]) + "\n"
+    return "\n".join([*top, *_table(header, rows), "", note]) + "\n"
 
 
 def _run_name(number: int, row: Row) -> str:

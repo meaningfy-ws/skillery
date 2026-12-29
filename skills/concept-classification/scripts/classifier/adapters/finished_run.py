@@ -33,6 +33,12 @@ class FinishedRun:
     def frameworks(self) -> list[Framework]:
         return used_frameworks(self.record.folder, self.info)
 
+    @property
+    def calibrated(self) -> bool:
+        """Whether its bands, if it has any, were set from a gold file."""
+        settings = self.info.settings
+        return not isinstance(settings, TreeSettings) or settings.calibrated_from is not None
+
     def choices(self, frameworks: Sequence[Framework]) -> Choices:
         settings = self.info.settings
         if isinstance(settings, TreeSettings):

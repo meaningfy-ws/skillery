@@ -11,6 +11,7 @@ import yaml
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
+from classifier.adapters.report import NOT_CALIBRATED
 from classifier.adapters.scores_report import comparison_text, scores_text
 from classifier.entrypoints import cli
 from classifier.services.compare import CompareError, RunFacts, compare
@@ -375,8 +376,26 @@ def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
         "| Firm ones right | 2 of 2 (100%) |",
         '| "None fits" entries left without a category or weak | 1 of 1 (100%) |',
         "| d3 | 1.1.2.1.2 | 3 of 4 (75%) |",  # ReadingRoom: three runs of five leave the path
+        NOT_CALIBRATED,
     )
     assert [line for line in expected if line not in text.splitlines()] == []
+
+
+def test_the_scores_and_the_comparison_say_that_bands_are_not_calibrated(tmp_path):
+    walk = _run(tmp_path / "walk")
+    tree = _run(tmp_path / "tree", "--mode", "tree", answers=TREE_ANSWERS)
+    settings = tmp_path / "settings.yaml"
+    settings.write_text(f"calibrated_from: {GOLD_FILE}\n", encoding="utf-8")
+    more = ("--mode", "tree", "--settings", str(settings))
+    calibrated = _run(tmp_path / "calibrated", *more, answers=TREE_ANSWERS)
+
+    assert _compare(tmp_path / "with.md", walk, tree) == 0
+    assert _compare(tmp_path / "without.md", walk, calibrated) == 0
+    assert _score(calibrated) == 0
+
+    assert NOT_CALIBRATED in (tmp_path / "with.md").read_text(encoding="utf-8").splitlines()
+    assert NOT_CALIBRATED not in (tmp_path / "without.md").read_text(encoding="utf-8")
+    assert NOT_CALIBRATED not in (calibrated / "scores.md").read_text(encoding="utf-8")
 
 
 def test_a_walk_and_a_tree_run_of_one_model_are_compared(tmp_path):

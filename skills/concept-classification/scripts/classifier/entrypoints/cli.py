@@ -241,7 +241,8 @@ def _score(args: argparse.Namespace) -> None:
     gold = read_gold(args.gold)
     finished = read_run(args.run)
     scores = _against(args.gold, gold, finished)
-    write_files(args.run, {SCORES_NAME: scores_text(finished.facts.name, scores, gold)})
+    text = scores_text(finished.facts.name, scores, gold, calibrated=finished.calibrated)
+    write_files(args.run, {SCORES_NAME: text})
     print(args.run / SCORES_NAME)
 
 
@@ -254,7 +255,8 @@ def _compare(args: argparse.Namespace) -> None:
         (r.facts, _against(args.gold, gold if r.facts.comparable_with(first) else None, r))
         for r in runs
     ]
-    _create(args.out, comparison_text(compare(scored)))
+    calibrated = all(r.calibrated for r in runs)
+    _create(args.out, comparison_text(compare(scored), calibrated=calibrated))
     print(args.out)
 
 

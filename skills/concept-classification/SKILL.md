@@ -130,12 +130,15 @@ In the mode `tree` every class has a best category, and its band says how far to
 |---|---|---|
 | `firm` | sure answers on the whole path, and the runs agree | use it, after a look at the assumption |
 | `leaning` | the answers point one way, with a "probably" or some disagreement | check the assumption |
-| `weak` | a best guess: the answers are close, split or missing, or a way out scores higher | have a person decide between the best and the runner-up |
+| `weak` | a best guess: the answers are close, split or missing, a way out scores higher, or a short path beat a long one | have a person decide, with the ranked scores and the answers of `report-detail.md` |
 
 - "Assumption" is the reason given at the step where the best category and the runner-up part.
 - "Outside" names an answer by which the class fits no category of the framework better than the best
   one: consider that none fits.
-- The bands are not calibrated, and the report says so, until `calibrated_from` names a gold file.
+- A score is a product along the path, so each "probably" lowers a category deep in the framework. A
+  weak best category may go against its own answers, and the one they point to may rank below the
+  runner-up: follow the answers in `report-detail.md` before you pass it on.
+- The bands are not calibrated, and every report says so, until `calibrated_from` names a gold file.
   Say it when you pass a band on, and never present a weak result as settled.
 
 In the mode `walk` a class reads "no category" when its walk stops on `cannot_tell` or the framework

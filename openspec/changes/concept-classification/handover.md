@@ -5,7 +5,7 @@ Stage 3, PR #1182 (merged by the merge command after this note).
 Merged PRs of this EPIC: #1175 (the plan), #1178, #1181, #1182.
 
 ## Decided since the PLAN
-DD-1 to DD-53 (evidence/decisions-log.md, Delivery decisions).
+DD-1 to DD-54 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
