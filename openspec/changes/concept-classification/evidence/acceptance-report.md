@@ -41,7 +41,8 @@ You approved the plan. Points 2 to 5 were decided in delivery; accepting each is
 
 1. **Figures of a private model were public.** You answered "Yes, remove them" on 2026-12-29. They are
    removed from the current files and the pull request texts, and the proposal's No-go now allows none
-   (DD-121). The git history keeps the older versions.
+   (DD-121). The git history, the merged commit messages and GitHub's edit history of #1175 and #1187
+   keep the older versions.
 2. **Short paths are favoured** (DD-43): a category one question away can beat one six questions away,
    against the answers. Such a result is always weak. Testing another rule needs hand labels.
 3. **Four frameworks cannot say "nothing fits"** (DD-66): all but D3 always name something, and it may
@@ -52,7 +53,7 @@ You approved the plan. Points 2 to 5 were decided in delivery; accepting each is
    names, labels and results without asking** (DD-103); the connection variables were set in the shell of
    this demo, so it would have sent. The skill tells the agent to ask you first.
 
-The rest of the 120 are routine or yours: `evidence/decisions-log.md`.
+The rest of the log is routine or yours: `evidence/decisions-log.md`.
 
 ## 5. Demo and assessment
 

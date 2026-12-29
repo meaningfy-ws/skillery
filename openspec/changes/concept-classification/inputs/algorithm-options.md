@@ -236,11 +236,11 @@ runs, one call per class, framework and run. The sizes are chosen as examples.
 
 | Case | Calls |
 |---|---|
-| 100 classes, five frameworks, five runs | 2,500 |
-| the same, with the class description first | 2,600 |
-| the same, with a second look at one result in five by a stronger model (an assumed share) | about 3,000 to 3,100 |
+| 200 classes, five frameworks, five runs | 5,000 |
+| the same, with the class description first | 5,200 |
+| the same, with a second look at one result in five by a stronger model (an assumed share) | about 6,000 to 6,200 |
 | a project set of 30 classes, five frameworks, five runs | 750 |
-| for comparison, 100 classes with one call per question (48 questions over the five frameworks) | 24,000 |
+| for comparison, 200 classes with one call per question (48 questions over the five frameworks) | 48,000 |
 | 5,000 classes, five frameworks, five runs | 125,000 |
 | 10,000 classes, five frameworks, five runs | 250,000 |
 | 10,000 classes, one framework, five runs (the handout's case) | 50,000 |
@@ -249,18 +249,17 @@ On the owner's subscription a run costs quota and time, not money. The time, cor
 2026-12-29 (the first version assumed 10 seconds per call, one after another, which the record of the
 earlier run contradicts):
 
-- **Measured.** The record of the run of 19 December says that six jobs ran at once, one per
-  framework, and that each job made its calls one after another. Its pace was near the lower end of
-  the ranges below; its size and duration are not given here.
+- **From the record.** In the run of 19 December six jobs ran at once, one per framework, and each
+  job made its calls one after another. Its size, duration and pace are not given here.
 - **Assumed.** A new call carries every question of a tree, up to 24 answers with a reason each,
   where an old call carried one. It is longer; how much is not measured. The range taken is 5 to 30
-  seconds per call inside a job: the floor rests on that run, and the ceiling is six times the floor.
+  seconds per call inside a job; both ends are assumptions.
 - **Calls at once.** "One experiment at a time" is the owner's limit on experiments, not on the
   calls inside one. With six at once, as on 19 December, the range is 1 to 5 seconds per call overall.
 
 | Case | Calls | Time, six calls at once |
 |---|---|---|
-| 100 classes, five frameworks | 2,500 | 40 minutes to three and a half hours |
+| 200 classes, five frameworks | 5,000 | one and a half to seven hours |
 | 10,000 concepts, one framework | 50,000 | 14 hours to 3 days |
 | 5,000 classes, five frameworks | 125,000 | one and a half to 7 days |
 | 10,000 concepts, five frameworks | 250,000 | 3 to 15 days |
@@ -277,7 +276,7 @@ Haiku 5.5 $0.10 and $0.50 (prompts up to 100,000 tokens), Sonnet 5.6 $2 and $10,
 $20; the Batch API takes 50% off both. With the handout's assumption of 2,500 tokens in and 800 out
 per call, its figures hold: 50,000 calls cost about $16 on Haiku in batch and about $325 on Sonnet
 in batch, and a second look at 2,000 concepts by Opus in batch about $26. By the same assumption,
-2,500 calls would cost about $1.60 on Haiku at the standard price, and 250,000 calls about $81 on
+5,000 calls would cost about $3.25 on Haiku at the standard price, and 250,000 calls about $81 on
 Haiku in batch. Of the five frameworks only D3 is as long as the handout's 20 questions, so
 these lean high. No paid run is part of this EPIC.
 
