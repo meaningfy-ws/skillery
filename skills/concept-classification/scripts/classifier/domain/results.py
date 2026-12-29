@@ -3,11 +3,13 @@
 from __future__ import annotations
 
 from dataclasses import dataclass, field
-from typing import Literal
+from typing import Annotated, Literal
+
+from pydantic import Field
 
 from classifier.domain.framework import MistakeType
 from classifier.domain.settings import Mode
-from classifier.domain.types import Answer, AnswererError, Confidence
+from classifier.domain.types import Answer, AnswererError, Confidence, Statement
 
 Band = Literal["weak", "leaning", "firm"]  # from the weakest on
 SecondLook = Literal["none", "done", "pending"]
@@ -72,6 +74,22 @@ class TreeLine(CallLine):
     """One call that asks a whole tree, or one question of it; the answers are in the order asked."""
 
     answers: tuple[RecordedTreeAnswer, ...]
+
+
+@dataclass(frozen=True)
+class DescriptionLine:
+    """One line of `descriptions.jsonl`: what a model said of a class, or that it failed to."""
+
+    label: str  # of the class
+    module: str
+    model: str
+    prompt_version: str
+    statements: Annotated[tuple[Statement, ...], Field(min_length=1)] | None  # None: it failed
+    error: str | None = None  # of a failure
+
+    @property
+    def key(self) -> tuple[str, str]:
+        return self.label, self.module
 
 
 @dataclass(frozen=True)

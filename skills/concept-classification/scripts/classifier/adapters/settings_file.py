@@ -17,7 +17,12 @@ SCALE_VALUES = "scale_values"
 CALIBRATED_FROM = "calibrated_from"
 RESCORE_NAMES = (SCALE_VALUES, "band_limits", CALIBRATED_FROM)
 SECOND_LOOK_NAMES = ("second_look", "second_look_model")
-RUN_NAMES = ("scale", "runs", "seed", "model", "jobs", *SECOND_LOOK_NAMES, *RESCORE_NAMES)
+DESCRIBE = "describe"
+RUN_NAMES = (
+    *("scale", "runs", "seed", "model", "jobs", DESCRIBE),
+    *SECOND_LOOK_NAMES,
+    *RESCORE_NAMES,
+)
 
 Checked = TypeVar("Checked", TreeSettings, WalkSettings)
 

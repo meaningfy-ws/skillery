@@ -8,13 +8,14 @@ from pathlib import Path
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.run_record import (
     ANSWERS_NAME,
+    DESCRIPTIONS_NAME,
     RESULTS_NAME,
     RUN_NAME,
     RecordError,
     RunRecord,
 )
 from classifier.domain.framework import Framework
-from classifier.domain.results import AnswerLine, ResultLine
+from classifier.domain.results import AnswerLine, DescriptionLine, ResultLine
 from classifier.domain.settings import RunInfo, TreeSettings
 from classifier.domain.types import CANNOT_TELL
 from classifier.services.compare import RunFacts
@@ -58,6 +59,19 @@ def used_frameworks(folder: Path, info: RunInfo) -> list[Framework]:
                 f"and version {framework.version} ships now; make a new run"
             )
     return shipped
+
+
+def every_description(record: RunRecord, info: RunInfo) -> list[DescriptionLine]:
+    """The line of each class of the run; refused when one is missing."""
+    lines = record.read_descriptions(info.classes)
+    given = {line.key for line in lines}
+    for about in info.classes:
+        if (about.name, about.module) not in given:
+            raise RecordError(
+                f"{record.folder / DESCRIPTIONS_NAME}: it lacks class '{about.name}' of "
+                f"'{about.module}'"
+            )
+    return lines
 
 
 def read_run(folder: Path) -> FinishedRun:

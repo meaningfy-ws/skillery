@@ -209,7 +209,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: a weak result is asked again with `second_look_model` as look 2; the line is replaced, not doubled, keeps the first result, and follows from the record alone; `second_look` off, and the mode `walk`, make no such call; `rescore` with limits that make a result weak writes `pending`, and with limits that make it no longer weak leaves look 2 unused. 2. Write and wire it.
   Reuses: `tree_run.py`.
   Keep: a firm or leaning result is not asked again. Done when: the test passes.
-- [ ] 5.7 Describe the class first · D-9, D-11 · DEC-15
+- [x] 5.7 Describe the class first · D-9, D-11 · DEC-15
   Files: `PKG/services/describe.py`, `PKG/adapters/claude_cli_answerer.py`, `tests/test_cc_describe.py`
   Steps: 1. Test: with `describe`, one call per class; the statements are in `descriptions.jsonl` and in every ask; a resumed run describes no class again and repeats no recorded call; the report lists the assumed ones; the announcement adds one call per class. 2. Write and wire it.
   Reuses: `tree_run.py`, `calls.py`.

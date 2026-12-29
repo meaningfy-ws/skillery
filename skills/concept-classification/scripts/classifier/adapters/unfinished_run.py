@@ -15,10 +15,18 @@ from classifier.adapters.scripted_answerer import (
     ScriptedTreeAnswerer,
 )
 from classifier.domain.framework import Framework
-from classifier.domain.results import NOT_AGAIN
-from classifier.domain.settings import PROMPTS, SCRIPTED, ClassInfo, RunInfo, TreeSettings
+from classifier.domain.results import NOT_AGAIN, DescriptionLine
+from classifier.domain.settings import (
+    DESCRIBE_PROMPT,
+    PROMPTS,
+    SCRIPTED,
+    ClassInfo,
+    RunInfo,
+    TreeSettings,
+)
 from classifier.domain.types import BudgetExhaustedError, ClassContext, Look
-from classifier.services.calls import Budget, CallCount, Pool, count_calls
+from classifier.services.calls import Budget, CallCount, Pool, count_run
+from classifier.services.describe import described
 from classifier.services.run import run
 from classifier.services.second_look import final_results
 from classifier.services.tree_run import ask_pairs
@@ -49,7 +57,7 @@ def read_unfinished(record: RunRecord) -> UnfinishedRun:
         count, recorded = _tree_calls(record, info, info.settings, classes, frameworks)
         left = count.total - recorded
     else:
-        count = count_calls(info.settings.mode, classes, frameworks, info.settings.runs)
+        count = count_run(info.settings, classes, frameworks)
         recorded = len(record.read_answers())
         is_whole = _is_whole_walk(record, info, classes, frameworks)
         left = 0 if is_whole else max(1, count.total - recorded)
@@ -91,7 +99,8 @@ def _tree_calls(
 ) -> tuple[CallCount, int]:
     """The calls of the run, and how many are recorded; the record may hold no others.
 
-    Once the first look is whole, those of the second are known.
+    Once the first look is whole, those of the second are known. A class that waits for its
+    description has no call recorded: what it is to be asked is not known yet.
     """
 
     def keys(due: Sequence[tuple[ClassContext, Framework]], look: Look) -> set[str]:
@@ -99,10 +108,13 @@ def _tree_calls(
         ask_pairs(due, settings, answerer, Pool(1, Budget(1)), look)
         return answerer.keys
 
-    count = count_calls(
-        settings.mode, classes, frameworks, settings.runs, second_look=bool(settings.second_look)
-    )
-    pairs = list(product(classes, frameworks))
+    count = count_run(settings, classes, frameworks)
+    descriptions = _descriptions(record, info, settings)
+    ready = described(classes, descriptions)
+    if settings.describe:
+        done = {line.key for line in descriptions}
+        ready = [context for context in ready if (context.label, context.module) in done]
+    pairs = list(product(ready, frameworks))
     first, second = keys(pairs, 1), keys(pairs if settings.second_look else [], 2)
     lines = record.read_tree_answers()
     recorded = {line.key for line in lines}
@@ -111,12 +123,29 @@ def _tree_calls(
             f"{record.folder / ANSWERS_NAME}: it holds a call that is none of the run that "
             f"{RUN_NAME} describes, or one twice; make a new run"
         )
-    if settings.second_look and first <= recorded:
+    if settings.second_look and len(ready) == len(classes) and first <= recorded:
         results = final_results(lines, info.classes, frameworks, settings)
         found = zip(pairs, results, strict=True)
         second = keys([pair for pair, line in found if line.second_look != NOT_AGAIN], 2)
         count = replace(count, second_look=len(second), exact=True)
-    return count, len(recorded & (first | second))
+    return count, len(descriptions) + len(recorded & (first | second))
+
+
+def _descriptions(
+    record: RunRecord, info: RunInfo, settings: TreeSettings
+) -> list[DescriptionLine]:
+    """The descriptions recorded, which must be of the model and the prompt a new one would be."""
+    if not settings.describe:
+        return []
+    lines = record.read_descriptions(info.classes)
+    for line in lines:
+        if (line.model, line.prompt_version) != (settings.model, DESCRIBE_PROMPT):
+            raise _changed(
+                record,
+                f"{line.model} described '{line.label}' with {line.prompt_version}, and a new "
+                f"description is made by {settings.model} with {DESCRIBE_PROMPT}",
+            )
+    return lines
 
 
 def _is_whole_walk(

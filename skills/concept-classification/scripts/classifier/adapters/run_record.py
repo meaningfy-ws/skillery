@@ -14,8 +14,8 @@ import yaml
 from pydantic import TypeAdapter, ValidationError
 
 from classifier.adapters.files import write_files
-from classifier.domain.results import AnswerLine, ResultLine, TreeLine
-from classifier.domain.settings import BandLimits, RunInfo
+from classifier.domain.results import AnswerLine, DescriptionLine, ResultLine, TreeLine
+from classifier.domain.settings import BandLimits, ClassInfo, RunInfo
 from classifier.domain.types import ClassifierError
 
 try:
@@ -25,6 +25,7 @@ except ImportError:  # Windows
 
 RUN_NAME = "run.yaml"
 ANSWERS_NAME = "answers.jsonl"
+DESCRIPTIONS_NAME = "descriptions.jsonl"  # only in a run with the setting `describe`
 RESULTS_NAME = "results.jsonl"
 
 NO_FOLDER_NAMES = ("", ".", "..")
@@ -44,6 +45,7 @@ class RecordError(ClassifierError):
 
 ANSWER_LINE = TypeAdapter(AnswerLine)
 TREE_LINE = TypeAdapter(TreeLine)
+DESCRIPTION_LINE = TypeAdapter(DescriptionLine)
 RESULT_LINE = TypeAdapter(ResultLine)
 
 
@@ -73,8 +75,8 @@ class RunRecord:
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
-        self._lock = Lock()  # guards the end of the file of answers
-        self._mended = False  # whether that file is known to end with a whole line
+        self._answers = _LineFile(folder / ANSWERS_NAME)
+        self._descriptions = _LineFile(folder / DESCRIPTIONS_NAME)
 
     @classmethod
     def create(cls, folder: Path) -> "RunRecord":
@@ -95,6 +97,9 @@ class RunRecord:
         path = self.folder / ANSWERS_NAME
         if path.is_symlink() or not path.is_file():  # a link would lead the answers elsewhere
             raise RecordError(f"{self.folder} is no run folder: it has no file {ANSWERS_NAME}")
+        beside = self.folder / DESCRIPTIONS_NAME
+        if os.path.lexists(beside) and (beside.is_symlink() or not beside.is_file()):
+            raise RecordError(f"{beside} is a link or no file; make a new run")
         with path.open("r+b") as file:  # some file systems lock only what may be written
             if fcntl:
                 try:
@@ -121,14 +126,33 @@ class RunRecord:
 
         Several threads may call it, on one record.
         """
-        content = _json_line(line).encode()
-        with self._lock:
-            if not self._mended:
-                self._mend_answers()
-            self._mended = False  # a write that fails may leave a part of the line
-            with (self.folder / ANSWERS_NAME).open("ab") as file:
-                file.write(content)
-            self._mended = True
+        self._answers.append(line)
+
+    def append_description(self, line: DescriptionLine) -> None:
+        """The same for the description of a class; the first one makes the file."""
+        (self.folder / DESCRIPTIONS_NAME).touch()
+        self._descriptions.append(line)
+
+    def read_descriptions(self, classes: Sequence[ClassInfo]) -> list[DescriptionLine]:
+        """The lines in the order of the classes; refused when one is of no such class, or twice."""
+        path = self.folder / DESCRIPTIONS_NAME
+        order = [(about.name, about.module) for about in classes]
+        lines = {}
+        for line in _parse(path, self._description_lines(), DESCRIPTION_LINE):
+            if line.key in lines or line.key not in order:
+                raise RecordError(
+                    f"{path}: it describes class '{line.label}' of '{line.module}' twice, or "
+                    f"{RUN_NAME} does not name it; make a new run"
+                )
+            lines[line.key] = line
+        return [lines[key] for key in order if key in lines]
+
+    def count_descriptions(self) -> int:
+        return len(self._description_lines())
+
+    def _description_lines(self) -> list[bytes]:
+        is_there = (self.folder / DESCRIPTIONS_NAME).exists()
+        return self._descriptions.whole_lines() if is_there else []
 
     def read_answers(self) -> list[AnswerLine]:
         """The answers recorded in the mode `walk`; a last line that was cut is left out."""
@@ -139,12 +163,11 @@ class RunRecord:
         return self._read_calls(TREE_LINE)
 
     def _read_calls(self, adapter: TypeAdapter[Line]) -> list[Line]:
-        path = self.folder / ANSWERS_NAME
-        return _parse(path, _without_cut_line(path.read_bytes()), adapter)
+        return _parse(self.folder / ANSWERS_NAME, self._answers.whole_lines(), adapter)
 
     def count_answers(self) -> int:
         """The calls recorded, in any mode."""
-        return len(_without_cut_line((self.folder / ANSWERS_NAME).read_bytes()))
+        return len(self._answers.whole_lines())
 
     def write_results(
         self,
@@ -164,11 +187,32 @@ class RunRecord:
             raise RecordError(f"{self.folder}: the run is not finished: it has no {RESULTS_NAME}")
         return _parse(path, _lines(path.read_bytes()), RESULT_LINE)
 
-    def _mend_answers(self) -> None:
+
+class _LineFile:
+    """A file that gets one line at a time, from several threads; its last line may be cut."""
+
+    def __init__(self, path: Path) -> None:
+        self._path = path
+        self._lock = Lock()  # guards the end of the file
+        self._mended = False  # whether the file is known to end with a whole line
+
+    def append(self, line: AnswerLine | TreeLine | DescriptionLine) -> None:
+        content = _json_line(line).encode()
+        with self._lock:
+            if not self._mended:
+                self._mend()
+            self._mended = False  # a write that fails may leave a part of the line
+            with self._path.open("ab") as file:
+                file.write(content)
+            self._mended = True
+
+    def whole_lines(self) -> list[bytes]:
+        return _without_cut_line(self._path.read_bytes())
+
+    def _mend(self) -> None:
         """Take a cut last line away, so that the next one starts on a line of its own."""
-        path = self.folder / ANSWERS_NAME
-        kept = b"\n".join(_without_cut_line(path.read_bytes()))
-        with path.open("r+b") as file:
+        kept = b"\n".join(self.whole_lines())
+        with self._path.open("r+b") as file:
             file.truncate(len(kept))
             file.seek(len(kept))
             file.write(b"\n" if kept else b"")
@@ -190,7 +234,7 @@ def _without_cut_line(content: bytes) -> list[bytes]:
     return lines
 
 
-def _json_line(line: AnswerLine | TreeLine | ResultLine) -> str:
+def _json_line(line: AnswerLine | TreeLine | DescriptionLine | ResultLine) -> str:
     return json.dumps(_renamed(asdict(line), LABEL, CLASS), ensure_ascii=False) + "\n"
 
 

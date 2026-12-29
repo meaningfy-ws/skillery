@@ -1,7 +1,7 @@
 """The report and its detail: the same results give the same text, so no timestamp."""
 
 from collections import Counter, defaultdict
-from collections.abc import Collection, Sequence
+from collections.abc import Collection, Mapping, Sequence
 
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question, tag_tree
@@ -11,6 +11,7 @@ from classifier.domain.results import (
     PENDING,
     WEAK,
     ConstraintCheck,
+    DescriptionLine,
     Finding,
     RecordedTreeAnswer,
     ResultLine,
@@ -20,6 +21,7 @@ from classifier.domain.results import (
 from classifier.domain.scoring import compared, split_way_out
 from classifier.domain.settings import TreeSettings
 from classifier.domain.types import (
+    ASSUMED,
     CANNOT_TELL,
     ERROR,
     NO_TREE,
@@ -57,6 +59,19 @@ FINDING_COLUMNS = (
     "Rests on a weak band",
 )
 NO_CONSTRAINTS = "Not checked, because the framework has no constraints"
+DESCRIPTIONS_TITLE = "Class descriptions"
+ASSUMED_NOTE = (
+    "Before the questions, the model described each class, and every question was asked with that "
+    "description. It assumed these statements, which the model of the project does not say. A "
+    "wrong one can lead to a wrong result: check them, and put what is missing in the definition."
+)
+STATED_NOTE = (
+    "What the model said of each class before the questions. It is the model that calls a "
+    "statement stated or assumed."
+)
+NOTHING_ASSUMED = "Nothing was assumed."
+NOTHING_SAID = "No class was described."
+NOT_DESCRIBED = "Not described, because no reply could be read"
 
 
 def report_texts(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> dict[str, str]:
@@ -182,6 +197,28 @@ def tree_report_texts(
                 if line.key == key:
                     detail += _looks_detail(line, own_calls, framework)
     return {BRIEF_NAME: "\n".join(brief) + "\n", DETAIL_NAME: "\n".join(detail) + "\n"}
+
+
+def with_descriptions(texts: Mapping[str, str], lines: Sequence[DescriptionLine]) -> dict[str, str]:
+    """Both reports, each with what the model said of the classes; `lines` are in their order."""
+    named = Counter(line.label for line in lines)
+    shared = {label for label, count in named.items() if count > 1}
+    failed = [_named(line.label, line.module, shared) for line in lines if line.statements is None]
+    end = ["", f"{NOT_DESCRIBED}: {', '.join(map(inline, failed))}."] if failed else []
+    brief, detail = [], []
+    for line in lines:
+        said = line.statements or ()
+        name = f"- {line_start(_named(line.label, line.module, shared))}"
+        assumed = [f"  - {line_start(one.text)}" for one in said if one.mark == ASSUMED]
+        brief += [name, *assumed] if assumed else []
+        every = [f"  - {one.mark.capitalize()}: {inline(one.text)}" for one in said]
+        detail += [name, *every] if every else []
+    head = ["", f"## {DESCRIPTIONS_TITLE}", ""]
+    sections = {
+        BRIEF_NAME: [*head, ASSUMED_NOTE, "", *(brief or [NOTHING_ASSUMED]), *end],
+        DETAIL_NAME: [*head, STATED_NOTE, "", *(detail or [NOTHING_SAID]), *end],
+    }
+    return {name: text + "\n".join(sections[name]) + "\n" for name, text in texts.items()}
 
 
 def _tree_table(

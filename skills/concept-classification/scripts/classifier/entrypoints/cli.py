@@ -7,7 +7,7 @@ import signal
 import sys
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
 from itertools import product
 from pathlib import Path
@@ -15,12 +15,17 @@ from pathlib import Path
 from classifier import __version__
 from classifier.adapters.claude_cli_answerer import ClaudeCliAnswerer, start_claude
 from classifier.adapters.files import create_file, refuse_folder, write_files
-from classifier.adapters.finished_run import FinishedRun, read_run, used_frameworks
+from classifier.adapters.finished_run import (
+    FinishedRun,
+    every_description,
+    read_run,
+    used_frameworks,
+)
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
-from classifier.adapters.report import report_texts, tree_report_texts
+from classifier.adapters.report import report_texts, tree_report_texts, with_descriptions
 from classifier.adapters.run_record import RUN_NAME, RunRecord, default_folder, refuse_taken
 from classifier.adapters.scores_report import SCORES_NAME, comparison_text, scores_text
 from classifier.adapters.scripted_answerer import (
@@ -30,6 +35,7 @@ from classifier.adapters.scripted_answerer import (
 )
 from classifier.adapters.settings_file import (
     CALIBRATED_FROM,
+    DESCRIBE,
     RESCORE_NAMES,
     RUN_NAMES,
     SECOND_LOOK_NAMES,
@@ -70,10 +76,11 @@ from classifier.services.calls import (
     CallCount,
     EndRequestedError,
     Pool,
-    count_calls,
+    count_run,
 )
 from classifier.services.compare import compare
 from classifier.services.constraints import check_constraints
+from classifier.services.describe import describe_classes, described
 from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.replay import replay
 from classifier.services.run import (
@@ -94,7 +101,7 @@ REFUSED = 2
 # Of a run that ended early and can go on; the cap is one the user has set, so no failure.
 EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
 SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
-TREE_OPTIONS = ("scale", "runs", "seed", *SECOND_LOOK_NAMES)
+TREE_OPTIONS = ("scale", "runs", "seed", DESCRIBE, *SECOND_LOOK_NAMES)
 SETTINGS = {"tree": TreeSettings, "question": TreeSettings, "walk": WalkSettings}
 # The arguments of `run` that may stand beside --resume, and those not named as they are kept.
 BESIDE_RESUME = ("resume", "max_calls", "yes", "handler", "wrong_usage")
@@ -236,6 +243,13 @@ def _add_settings(command: argparse.ArgumentParser) -> None:
     add("--scale", choices=list(SCALES), help="no walk: how many words an answer may use")
     add("--runs", type=_positive, metavar="N", help="no walk: how often each class is asked")
     add("--seed", type=int, metavar="N", help="no walk: the order the questions are asked in")
+    add(
+        "--describe",
+        action="store_const",
+        const=True,
+        help="claude, no walk: first have the model describe each class, in one call more per "
+        "class, and ask every question with that description",
+    )
     again = command.add_mutually_exclusive_group()
     again.add_argument(
         "--second-look-model",
@@ -413,7 +427,10 @@ def _results(
     calls = record.read_tree_answers()
     lines = final_results(calls, info.classes, frameworks, info.settings)
     checks = check_constraints(lines, info.classes, frameworks)
-    return lines, tree_report_texts(lines, calls, frameworks, info.settings, checks)
+    texts = tree_report_texts(lines, calls, frameworks, info.settings, checks)
+    if info.settings.describe:
+        texts = with_descriptions(texts, every_description(record, info))
+    return lines, texts
 
 
 @dataclass(frozen=True)
@@ -434,6 +451,7 @@ def _make(record: RunRecord, start: _Start, pool: Pool) -> None:
     # An earlier start may have written both: they would be wrong if this one is killed
     record.write_info(info.model_copy(update={"ended": None, "calls": None}))
     try:
+        start = _describe(record, start, claude, pool)
         _ask(record, start, claude, pool)
         try:
             _ask_again(record, start, claude, pool)
@@ -453,6 +471,19 @@ def _make(record: RunRecord, start: _Start, pool: Pool) -> None:
                 file=sys.stderr,
             )
         record.write_info(info.model_copy(update=update))
+
+
+def _describe(
+    record: RunRecord, start: _Start, claude: ClaudeCliAnswerer | None, pool: Pool
+) -> _Start:
+    """The start with its classes described, if the run asks for it: they are asked with that."""
+    settings, about = start.info.settings, start.info.classes
+    if claude is None or isinstance(settings, WalkSettings) or not settings.describe:
+        return start
+    done = {line.key for line in record.read_descriptions(about)}
+    waiting = [context for context in start.classes if (context.label, context.module) not in done]
+    describe_classes(waiting, start.info.answered_by, claude, record.append_description, pool)
+    return replace(start, classes=described(start.classes, record.read_descriptions(about)))
 
 
 def _ask(record: RunRecord, start: _Start, claude: ClaudeCliAnswerer | None, pool: Pool) -> None:
@@ -537,7 +568,7 @@ def _check_options(args: argparse.Namespace) -> None:
             raise OptionError(f"{_option(name)}: the mode walk makes no use of it")
     if args.answerer == CLAUDE and args.answers:
         raise OptionError("--answers: the answerer claude makes no use of it")
-    for name in ("model_name", "second_look_model") if args.answerer == SCRIPTED else ():
+    for name in ("model_name", DESCRIBE, "second_look_model") if args.answerer == SCRIPTED else ():
         if getattr(args, name) is not None:
             raise OptionError(f"{_option(name)}: the answerer scripted makes no use of it")
     if args.answerer == SCRIPTED and args.answers is None:
@@ -563,7 +594,7 @@ def _announcement(
         [
             f"This run asks the model {settings.model} through the `claude` command.",
             f"Calls: {' x '.join(parts)} = {count.first_look}",
-            *_announced_again(settings, count),
+            *_announced_extra(settings, count),
             *progress,
             f"Calls at once: at most {settings.jobs or DEFAULT_JOBS}",
             "A call whose reply cannot be read is made once more, one that fails at most twice "
@@ -576,15 +607,19 @@ def _announcement(
     )
 
 
-def _announced_again(settings: WalkSettings | TreeSettings, count: CallCount) -> list[str]:
-    """The lines on the second look, if the run has one."""
-    if isinstance(settings, WalkSettings) or not settings.second_look:
-        return []
-    due = "at the weak results only," if count.exact else "at most as many again"
-    return [
-        f"Second look: {due} with {settings.second_look_model}: {count.second_look}",
-        f"Calls in all: {'' if count.exact else 'at most '}{count.total}",
-    ]
+def _announced_extra(settings: WalkSettings | TreeSettings, count: CallCount) -> list[str]:
+    """The lines on the calls beside the first look, if the run has any, and on all of them."""
+    lines = []
+    if isinstance(settings, TreeSettings) and settings.describe:
+        lines.append(
+            f"Descriptions: one for each class, before the other calls: {count.descriptions}"
+        )
+    if isinstance(settings, TreeSettings) and settings.second_look:
+        due = "at the weak results only," if count.exact else "at most as many again"
+        lines.append(f"Second look: {due} with {settings.second_look_model}: {count.second_look}")
+    if lines:
+        lines.append(f"Calls in all: {'' if count.exact else 'at most '}{count.total}")
+    return lines
 
 
 def _counted(number: int, one: str, more: str) -> str:
@@ -606,8 +641,7 @@ def _run(args: argparse.Namespace) -> None:
     folder = _run_folder(args, started.date())
     if settings.model and not args.yes:
         refuse_taken(folder)
-        again = isinstance(settings, TreeSettings) and bool(settings.second_look)
-        count = count_calls(args.mode, classes, frameworks, settings.runs, second_look=again)
+        count = count_run(settings, classes, frameworks)
         print(_announcement(settings, count, args.max_calls))
         return
     info = RunInfo(
@@ -689,6 +723,10 @@ def _stopped(error: Exception, record: RunRecord, max_calls: int) -> StoppedErro
     is_cap = isinstance(error, BudgetExhaustedError)
     why = f"stopped at the cap --max-calls {max_calls}" if is_cap else error
     kept = _counted(record.count_answers(), "answer is", "answers are")
+    descriptions = record.count_descriptions()
+    if descriptions:
+        answers = _counted(record.count_answers(), "answer", "answers")
+        kept = f"{answers} and {_counted(descriptions, 'description', 'descriptions')} are"
     resume = shlex.join(["uv", "run", str(SCRIPT), "run", "--resume", str(record.folder)])
     return StoppedError(f"{why}; {kept} kept; continue with: {resume}", code)
 

@@ -45,10 +45,13 @@ class _Recorded:
 
     def _key(self, call: TreeCall, context: ClassContext) -> str:
         """Everything that may change the answer; a change of the order here changes every key."""
+        about = asdict(context)
+        if not context.statements:  # the key of a class without a description has no part for it
+            del about["statements"]
         parts = [
             self._info.prompt_version,
             call.model or self._info.answered_by,
-            asdict(context),
+            about,
             call.framework_id,
             call.framework_version,
             [ask.question_id for ask in call.asks],

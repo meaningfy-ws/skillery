@@ -9,6 +9,8 @@ Confidence = Literal["high", "medium", "low", "cannot_tell"]
 Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
 TagState = Literal["classified", "uncertain", "error"]
 Look = Literal[1, 2]  # 2: a second look, at a weak result
+Mark = Literal["stated", "assumed"]  # stated: it follows from the model of the project
+ASSUMED: Mark = "assumed"
 
 CLASSIFIED: Final = "classified"
 UNCERTAIN: Final = "uncertain"
@@ -58,6 +60,14 @@ class SlotContext:
 
 
 @dataclass(frozen=True)
+class Statement:
+    """What a model says of an instance of a class."""
+
+    text: str
+    mark: Mark
+
+
+@dataclass(frozen=True)
 class ClassContext:
     """What the classifier knows about one class of the model."""
 
@@ -66,6 +76,7 @@ class ClassContext:
     slots: tuple[SlotContext, ...]
     parents: tuple[str, ...]  # is_a first, then mixins
     module: str  # the stem of the schema file's name
+    statements: tuple[Statement, ...] = ()  # of its description, if it has one
 
 
 @dataclass(frozen=True)

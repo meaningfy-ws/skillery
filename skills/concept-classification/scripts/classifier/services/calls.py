@@ -8,7 +8,7 @@ from threading import Event, Lock, Thread
 from typing import ParamSpec, TypeVar
 
 from classifier.domain.framework import Framework
-from classifier.domain.settings import TREE, WALK, Mode
+from classifier.domain.settings import TREE, WALK, Mode, TreeSettings, WalkSettings
 from classifier.domain.types import (
     AnswererDownError,
     BudgetExhaustedError,
@@ -27,6 +27,7 @@ class CallCount:
     classes: int  # that are asked
     per_class: int  # frameworks in the mode `tree`, questions and tags in the others
     runs: int
+    descriptions: int = 0
     second_look: int = 0
     exact: bool = True  # else it is the most the run can make
 
@@ -36,7 +37,7 @@ class CallCount:
 
     @property
     def total(self) -> int:
-        return self.first_look + self.second_look
+        return self.descriptions + self.first_look + self.second_look
 
 
 def count_calls(
@@ -44,10 +45,8 @@ def count_calls(
     contexts: Sequence[ClassContext],
     frameworks: Sequence[Framework],
     runs: int,
-    *,
-    second_look: bool = False,
 ) -> CallCount:
-    """The count before any call: a second look may be due at every result."""
+    """The calls of the first look."""
     if mode == WALK:
         defined = [context for context in contexts if (context.definition or "").strip()]
         return CallCount(len(defined), sum(map(_most_asks, frameworks)), runs, exact=False)
@@ -56,8 +55,19 @@ def count_calls(
         if mode == TREE
         else sum(len(framework.questions) + len(framework.tags) for framework in frameworks)
     )
-    count = CallCount(len(contexts), per_class, runs)
-    if second_look:
+    return CallCount(len(contexts), per_class, runs)
+
+
+def count_run(
+    settings: WalkSettings | TreeSettings,
+    contexts: Sequence[ClassContext],
+    frameworks: Sequence[Framework],
+) -> CallCount:
+    """The count before any call: a second look may be due at every result."""
+    count = count_calls(settings.mode, contexts, frameworks, settings.runs)
+    if isinstance(settings, TreeSettings) and settings.describe:
+        count = replace(count, descriptions=len(contexts))
+    if isinstance(settings, TreeSettings) and settings.second_look:
         count = replace(count, second_look=count.first_look, exact=False)
     return count
 

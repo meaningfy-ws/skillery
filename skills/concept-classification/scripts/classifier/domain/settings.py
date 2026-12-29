@@ -28,6 +28,7 @@ Scale = Literal["four", "five"]
 WALK_PROMPT = "walk-1"  # the version of the text a question of the walk is asked with
 TREE_PROMPT = "tree-1"  # and of the text that asks a whole tree, or one question of it
 PROMPTS: Mapping[Mode, str] = {"walk": WALK_PROMPT, "tree": TREE_PROMPT, "question": TREE_PROMPT}
+DESCRIBE_PROMPT = "describe-1"  # and of the text that asks for the description of a class
 
 _FOUR = {"yes": 0.95, "probably yes": 0.75, "probably no": 0.25, "no": 0.05}
 # The words of each scale, with the value of each unless the settings give another.
@@ -129,7 +130,7 @@ class BandLimits(NamedTuple):
 class TreeSettings(_Answered):
     """What the user chose for a run that asks every question, in one call or in one call each."""
 
-    left_out = (*_Answered.left_out, "second_look", "second_look_model")
+    left_out = (*_Answered.left_out, "describe", "second_look", "second_look_model")
 
     mode: Literal["tree", "question"]
     scale: Scale = "four"
@@ -137,6 +138,7 @@ class TreeSettings(_Answered):
     runs: Annotated[int, Field(ge=1)] = 5
     band_limits: BandLimits = BandLimits(0.6, 0.5, 0.6, 0.9, 0.8)
     calibrated_from: AbsolutePath | None = None  # a gold file
+    describe: StrictBool | None = None  # None: no class is described
     second_look: StrictBool | None = None  # None, as in the first runs made: there is none
     second_look_model: ModelName | None = None
 
@@ -156,8 +158,8 @@ class TreeSettings(_Answered):
         return {word: values[word] for word in defaults}
 
     @model_validator(mode="after")
-    def _fit_the_second_look(self) -> "TreeSettings":
-        for name in ("second_look", "second_look_model"):
+    def _fit_the_extra_calls(self) -> "TreeSettings":
+        for name in ("describe", "second_look", "second_look_model"):
             if self.answerer != CLAUDE and getattr(self, name):
                 raise ValueError(f"{name}: the answerer {self.answerer} makes no use of it")
         if bool(self.second_look) != (self.second_look_model is not None):

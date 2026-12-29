@@ -25,7 +25,7 @@ written by hand. With a file, the report shows only what follows from those answ
 uv run <skill folder>/scripts/classify.py run <model file or folder>... --framework <id>... \
   (--answerer claude [--model <name>] [--yes] | --answers <answers.yaml>) [--jobs <n>] \
   [--mode tree|question|walk] [--settings <settings.yaml>] [--runs <n>] [--scale four|five] \
-  [--seed <n>] [--second-look-model <name> | --no-second-look] \
+  [--seed <n>] [--describe] [--second-look-model <name> | --no-second-look] \
   [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
 
@@ -42,6 +42,7 @@ they agree.
 | `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
 | `--answerer claude` | ask a model through the installed `claude` command, with its login and never an API key; the names, definitions, slots and parents of the classes are sent to it |
 | `--model <name>` | the model `claude` asks, `haiku` if not given |
+| `--describe` | first have the model describe each class, one call more per class: see *The description* |
 | `--second-look-model <name>` | the stronger model, `sonnet` if not given, that is asked all again about each result that comes out weak: see *The second look* |
 | `--no-second-look` | leave the weak results as they are |
 | `--answers <answers.yaml>` | take each answer from your file instead: see *The answers file* |
@@ -59,8 +60,8 @@ imports of a schema are not followed, so give every module file of the model, or
 A run that does not finish says why. Refused at the start, for instance for an unknown class or a
 folder that exists, it exits 2 and writes nothing. Stopped on the way, it starts no further call,
 waits for those in progress and keeps their answers. The folder then has `run.yaml` and
-`answers.jsonl`; it has results and reports only when no more than the second look was cut short. The
-exit code tells the reason:
+`answers.jsonl`, with `--describe` also `descriptions.jsonl`; it has results and reports only when no
+more than the second look was cut short. The exit code tells the reason:
 
 | Exit | Stopped by |
 |---|---|
@@ -68,6 +69,21 @@ exit code tells the reason:
 | 2 | an answer that is missing or wrong in the answers file, or a file that cannot be written |
 | 3 | `claude`: it failed three times on one call, is not logged in, or gave no readable answer to five calls in a row |
 | 130 | Ctrl-C or a request of the system to end; a second Ctrl-C gives up the calls in progress, which are paid for |
+
+## The description
+
+A definition that does not say enough is the usual reason for doubt. With `--answerer claude`, in the
+modes `tree` and `question`, `--describe` has the model of the run say what an instance of each class
+is, before any question. Every question of both looks is then asked with those statements. It is off
+unless you ask for it: keep it for a project only if it scores better against its gold file.
+
+- Each statement is marked `stated`, when it follows from the class's definition, slots and parents,
+  or `assumed`. `report.md` lists the assumed ones: have the user check them, and put a right one in
+  the definition.
+- One description serves every framework of the run. It is made once: a resumed run makes only those
+  that are missing. `--max-calls` holds for them too.
+- When two replies for a class cannot be read, the report names the class, and it is asked without a
+  description.
 
 ## The second look
 
@@ -88,7 +104,7 @@ uv run <skill folder>/scripts/classify.py run --resume <run folder> [--max-calls
 ```
 
 A run that was stopped, or killed, goes on from its folder. It makes only the calls that
-`answers.jsonl` does not hold, then writes the results and reports as an unbroken run would. The
+`answers.jsonl` and `descriptions.jsonl` do not hold, then writes the results and reports as an unbroken run would. The
 model, the classes, the answerer and every setting come from `run.yaml`; any other option beside
 `--resume` is refused.
 
@@ -97,7 +113,7 @@ model, the classes, the answerer and every setting come from `run.yaml`; any oth
   the user that first, as for a new run. When no call is left it needs no
   `--yes`: it writes the results and says so.
 - It exits 2 and changes nothing when the model, the answers file, a framework or the tool's prompt
-  has changed since the run started, or when `answers.jsonl` has a line that cannot be read.
+  has changed since the run started, or when either file has a line that cannot be read.
   Make a new run then.
 - Only one command at a time may work on a run: a second `run --resume`, or a `rescore`, is refused.
   On a system without file locks, such as Windows, see to that yourself.
@@ -170,7 +186,8 @@ seed: 0            # the order the questions are asked in
 scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
 band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
 jobs: 6            # the most calls at once
-# model: haiku     # this and the next two with --answerer claude only
+# model: haiku     # this and the next three with --answerer claude only
+# describe: true   # describe each class first; false if not given
 # second_look: true            # false: leave the weak results as they are
 # second_look_model: sonnet
 # calibrated_from: gold.yaml   # only after the values and limits were set from this gold file
@@ -185,10 +202,11 @@ of runs. The path of the gold file starts from the settings file's folder.
 
 | File | Holds | Read it to |
 |---|---|---|
-| `report.md` | a table for each framework: each class and its category, or a column for each tag; but for a walk also its band and, with a category, runner-up and assumption, the weak ones first; a column for the second look when one was due; then the findings | see the result |
-| `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason; after a second look, the first one too | see why, and find the answer to change |
-| `run.yaml` | the settings, the hash of the answers file or the model asked and the full names its replies gave, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
+| `report.md` | a table for each framework: each class and its category, or a column for each tag; but for a walk also its band and, with a category, runner-up and assumption, the weak ones first; a column for the second look when one was due; then the findings, and with `--describe` what was assumed of each class | see the result |
+| `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason; after a second look, the first one too; every statement of the descriptions | see why, and find the answer to change |
+| `run.yaml` | the settings, the hash of the answers file or the model asked and the full names its replies gave, the model's files and their hash, the version of each framework, the classes, start, end and `calls`: the lines of `answers.jsonl`, so without descriptions and repeats | know what the run was made of |
 | `answers.jsonl` | one line per call, written at once: its answers, or in the mode `walk` why it failed | check what was recorded |
+| `descriptions.jsonl` | with `--describe`: one line per class, its statements, or `null` and an error when no reply could be read | check what the model was told of a class |
 | `results.jsonl` | the result of each class under each framework, one per line | use the result in a program |
 
 `run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
