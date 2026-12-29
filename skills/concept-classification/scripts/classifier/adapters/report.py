@@ -342,7 +342,7 @@ def _looks_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framew
     title = _title(framework)
     first = [call for call in calls if call.look == 1]
     if line.first is None:
-        why = {PENDING: PENDING, FAILED: f"{FAILED}, with no answer that can be read"}
+        why = {PENDING: PENDING, FAILED: f"{FAILED}, as its own result rests on no answer"}
         said = why.get(line.second_look)
         again = [f"- Second look: {said}; this is the result of the first look"] if said else []
         return _tree_detail(title, line, first, framework, again)

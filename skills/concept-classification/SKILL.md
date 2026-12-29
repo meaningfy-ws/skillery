@@ -104,7 +104,8 @@ alone and replaces the first, which is kept beside it. A result that is still we
   still show the first result.
 - `pending`: the run ended before all the calls were made. Resume it to have the class asked again.
   `scores.md` and `compare` say how many second looks are still to make, when there are any.
-- `failed`: no reply of the second look had an answer that can be read. It is not asked again.
+- `failed`: the best category of the second look, or its value of a tag, rests on no answer. It is
+  not asked again.
 - The answers of a file, and the mode `walk`, get no second look.
 
 ## Resume a run
@@ -250,8 +251,9 @@ weak value; `report-detail.md` has the runner-up, band and assumption of each ta
 
 A finding names a class and its parent whose best results contradict each other by a constraint of
 `d3`, `ufo-ontouml` or `ontoclean`. Its last column, "Rests on a weak band", says whether a band
-behind it is weak. Pairs that were not checked, such as a parent outside the run, are named too, and
-so are the frameworks without constraints, `rea` and `gist`. A finding is a question for the
+behind it is weak. Pairs that were not checked are named with the reason, such as a parent outside
+the run, or a category or tag that rests on no answer; a finding on another tag of that pair still
+holds. The frameworks without constraints, `rea` and `gist`, are named too. A finding is a question for the
 modeller: either result may be wrong, and the tool changes nothing.
 
 The mode `walk` has no bands and no findings. The tags of a class share one cell, where a tag without

@@ -263,7 +263,7 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
 ### D-11 Calls on the subscription
 
 - **The command.** `claude -p --model <model> --output-format json --tools "" --setting-sources ""
-  --no-session-persistence --system-prompt <prompt> --json-schema <schema>`, as in `SRC`, with a
+  --strict-mcp-config --no-session-persistence --system-prompt <prompt> --json-schema <schema>`, as in `SRC`, with a
   time limit of 300 seconds. The child's environment is built in `PKG/adapters/config_resolver.py`:
   a copy of the caller's environment, `HOME` and the login included, without `ANTHROPIC_API_KEY`,
   so that a key in it never pays for a run. Of the names that start with `ANTHROPIC` or `CLAUDE`
@@ -339,9 +339,9 @@ From `inputs/qa.md`, accepted by the owner with the shape.
 |---|---|---|
 | A licence check gives another result | D-4's command or reading | stop the task; leave the framework out; tell the lead |
 | A reply lacks a question, or holds a word outside the scale | parsing | ask that call once more; then record the answers as missing, with the neutral value (0.5, or 1 over the number of options); a result with a missing answer on its best path is `weak` |
-| The `claude` command fails or passes the time limit | exit code, timeout | try twice more, 5 seconds apart; then end the run with exit 3, the record kept, to be resumed |
+| The `claude` command fails or passes the time limit | exit code, timeout | try twice more, 5 seconds apart, but not after HTTP 401 or 403 or when the command cannot be started; then end the run with exit 3, the record kept, to be resumed |
 | The usage limit of the subscription is reached | the command's message | the same: exit 3, resume later |
-| `--max-calls` is reached | the counter | keep the answers, write no results, exit 0 with "continue with --resume" |
+| `--max-calls` is reached | the counter | keep the answers, write no results unless the first look is complete (DD-85), exit 0 with "continue with --resume" |
 | `--class` names an unknown class | at the start | exit 2 with the name |
 | The run folder exists | at the start | exit 2 with "use --resume" |
 | `--resume` meets another option, or a model whose hash differs from `run.yaml` | at the start | exit 2; nothing is called |

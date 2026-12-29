@@ -153,13 +153,28 @@ def test_a_result_that_stays_weak_is_not_asked_a_third_time(tmp_path, claude):
     assert (claude.starts, claude.of(SECOND)) == (CALLS + AGAIN, {WEAK: AGAIN})
 
 
-PARTLY = json.dumps(
-    {"structured_output": {"answers": [{"question": "1", "reason": "So.", "word": "yes"}]}}
+PARTLY, BESIDE = (  # the second answers no question on the path of its best category
+    json.dumps(
+        {"structured_output": {"answers": [{"question": asked, "reason": "So.", "word": "yes"}]}}
+    )
+    for asked in ("1", "1.4")
 )
 
 
-@pytest.mark.parametrize(("reply", "look"), [(NOTHING_READABLE, "failed"), (PARTLY, "done")])
-def test_a_second_look_without_one_answer_does_not_replace_the_first(
+def test_a_failed_second_look_with_an_answer_replaces_a_first_that_failed_too(tmp_path, claude):
+    replies = {(FIRST, WEAK): NOTHING_READABLE, (SECOND, WEAK): BESIDE}
+    claude.before = lambda number: replies.get(claude.asked[-1])
+    out = _run(tmp_path / "out", "--runs", "1", "--jobs", "1")
+    result = _by_class(out)[WEAK]
+    assert (result.second_look, result.failed) == ("done", True)
+    assert result.first is not None
+    assert result.first.failed
+
+
+@pytest.mark.parametrize(
+    ("reply", "look"), [(NOTHING_READABLE, "failed"), (BESIDE, "failed"), (PARTLY, "done")]
+)
+def test_a_second_look_that_rests_on_no_answer_does_not_replace_the_first(
     tmp_path, capsys, claude, reply, look
 ):
     plain = _run(tmp_path / "plain", "--runs", "2", "--no-second-look")

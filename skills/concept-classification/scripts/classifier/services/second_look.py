@@ -24,7 +24,8 @@ def final_results(
 ) -> list[ResultLine]:
     """One result per class and framework: of the second look where a weak one has a whole one.
 
-    A second look that brought no answer replaces nothing.
+    A second look that brought no answer replaces nothing, and one whose own result rests on no
+    answer replaces only a first result of that kind.
     """
     results = tree_results(lines, classes, frameworks, settings)
     if not settings.second_look:
@@ -41,7 +42,8 @@ def final_results(
         if not is_whole(own, framework, settings):
             return replace(first, second_look=PENDING)
         [second] = tree_results(own, [about], [framework], settings, look=2)
-        if not any(_is_answered(line) for line in own):
+        is_answered = any(_is_answered(line) for line in own)
+        if not is_answered or (_is_failed(second) and not _is_failed(first)):
             return replace(first, second_look=FAILED)
         return replace(second, second_look=DONE, first=first)
 
@@ -52,6 +54,11 @@ def final_results(
 def _is_answered(line: TreeLine) -> bool:
     """Whether the call brought one answer that counts: one missing word makes it a missing one."""
     return any(None not in answer.words for answer in line.answers)
+
+
+def _is_failed(result: ResultLine) -> bool:
+    """Whether the best category, or the value of a tag, rests on no answer."""
+    return any(part.failed for part in (result, *result.tags.values()))
 
 
 def weak_pairs(

@@ -20,7 +20,7 @@ FIRM: Band = "firm"
 NOT_AGAIN: SecondLook = "none"  # it was not weak, or there is no second look
 DONE: SecondLook = "done"
 PENDING: SecondLook = "pending"  # a call of it is not recorded
-FAILED: SecondLook = "failed"  # it brought no readable answer: the first result stands
+FAILED: SecondLook = "failed"  # its own result rests on no answer: the first one stands
 
 
 @dataclass(frozen=True)
@@ -162,7 +162,7 @@ class Finding:
 
 @dataclass(frozen=True)
 class NotChecked:
-    """A class and one of its parents that no constraint could be checked on."""
+    """A class and one of its parents that not every constraint could be checked on."""
 
     label: str  # of the class
     module: str
