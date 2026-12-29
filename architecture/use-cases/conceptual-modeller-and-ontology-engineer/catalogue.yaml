@@ -9,4 +9,5 @@ served_by:
   - linkml-engineering
   - live-conversation
   - formal-reasoning
+  - concept-classification
   - test-strategy
