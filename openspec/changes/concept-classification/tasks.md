@@ -68,7 +68,7 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 2.2: an ask carries the framework's id and version, which the key of D-9 needs.
 
-- [ ] 2.1 Write the files of a run · D-8, D-9 · DEC-7
+- [x] 2.1 Write the files of a run · D-8, D-9 · DEC-7
   Files: `PKG/domain/settings.py`, `PKG/adapters/run_record.py`, `tests/test_cc_record.py`
   Steps: 1. Test: given settings, answers and results, the folder holds `run.yaml`, `answers.jsonl` and `results.jsonl` with the fields of D-9, the classes with module and parents and the tool and prompt versions included; a result line of the mode `walk` has an empty band; a cut last line is dropped on reading; an existing folder is refused. 2. Write both modules and `__version__` in `PKG/__init__.py`.
   Reuses: new, because `SRC`'s cache holds answers only.
@@ -130,6 +130,8 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 ## 4. Stage 4: the five frameworks
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to.
+
+The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
 - [ ] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
   Files: `PKG/services/tree_run.py`, `PKG/adapters/report.py`, `tests/test_cc_tags.py`
@@ -207,6 +209,8 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Keep: off by default. Done when: the test passes and the demo shows the announcement for `FIX` in the three modes.
 
 ## 6. Stage 6: the method, the agent, the docs, the upload
+
+Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 reads what each category means.
 
 - [ ] 6.1 Write the method for the modeller · DEC-1, DEC-3, DEC-11
   Files: `SKILL/SKILL.md`, `SKILL/references/reading-a-result.md`, `SKILL/references/gold-set.md`

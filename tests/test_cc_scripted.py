@@ -86,6 +86,7 @@ class TestFile:
             (f"{entry()}\n{entry()}", "Kite"),
             ("Kite: [unclosed", ""),
             ("", ""),
+            (entry(reason=r'"half a character: \ud800"'), "invalid Unicode character"),
         ],
         ids=[
             "unquoted Yes",
@@ -96,6 +97,7 @@ class TestFile:
             "class given twice",
             "malformed",
             "empty",
+            "not encodable",
         ],
     )
     def test_that_is_wrong_is_refused_when_loaded(
