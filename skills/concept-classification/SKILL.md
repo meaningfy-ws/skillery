@@ -32,31 +32,52 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 
 | Argument | Meaning |
 |---|---|
-| `<model file or folder>` | the LinkML schema files; of a folder, the `*.yaml` files directly in it |
+| `<model file or folder>` | the LinkML schema files; of a folder, each `*.yaml` directly in it that defines a class |
 | `--framework d3` | the questions and categories of D3 |
 | `--mode walk` | follow the questions one by one down to a category |
 | `--answerer scripted --answers <answers.yaml>` | take each answer from your file |
-| `--out <folder>` | where the two reports are written |
-| `--class <name>` | only this class; repeat for more; an unknown name exits 2 |
-| `--max-calls <n>` | the most questions one start may ask |
+| `--out <folder>` | where the two reports are written; a folder that holds the model is refused |
+| `--class <name>` | only this class; repeat for more; an unknown name is refused |
+| `--max-calls <n>` | the most questions one start may ask, 2000 if not given |
 
-A question with no answer in the file ends the run with an error that names it.
+A refused or stopped run exits 2, says why and writes no report: for instance an unknown class, a
+missing answer, or more questions needed than `--max-calls`.
+
+## The answers file
+
+Each class name maps to its answers by question id. The ids and the question texts are in
+`assets/frameworks/d3.yaml`.
+
+```yaml
+BookCopy:
+  "1": {choice: "Yes", confidence: high, reason: "The whole copy is there whenever it exists."}
+  "1.1": {choice: "No", confidence: high, reason: "A copy is one bound object."}
+```
+
+- Put names, question ids and `"Yes"` or `"No"` in quotes: YAML reads a bare `Yes` as true.
+- `choice`, `confidence` and `reason` are all needed.
+- `confidence` is `high`, `medium`, `low` or `cannot_tell`.
+- A `choice` of `cannot_tell` stops the walk.
+- Answer every question the walk reaches. The error for a missing one names the class and the
+  question. The example stops short of a category, so a run of it ends with that error.
 
 ## Read the reports
 
 | File | Holds | Read it to |
 |---|---|---|
 | `report.md` | each class and its category | see the result |
-| `report-detail.md` | the answers to each question, per class | see why, and find the answer to change |
+| `report-detail.md` | per class, how the walk ended and each answer with its confidence and reason | see why, and find the answer to change |
 
-A walk that stops, for instance on "cannot tell", reads "no category". Report it as such; do not
-pick a category for it.
+A class reads "no category" when its walk stops on `cannot_tell` or the framework ends without a
+category. A class with no definition is not asked, and reads the same. Report it as such; do not pick
+a category for it. An answer with `low` confidence does not stop the walk: only
+`report-detail.md` marks the result as doubtful.
 
 ## Not yet
 
 - No model answers the questions.
 - No other framework than `d3`, and no other mode than `walk`.
-- No confidence, runner-up or second look.
+- No score, runner-up or second look. The confidence shown is the one you wrote.
 - No record to resume a run from, no scoring against a gold set, no comparison of runs.
 
 ## Boundary & Related Skills

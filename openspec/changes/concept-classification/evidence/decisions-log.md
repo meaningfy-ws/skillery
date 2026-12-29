@@ -28,3 +28,19 @@
 - 2026-12-29 · gate · run 1 at 8.0/10 with 21 gaps; the PLAN was revised; gap check: 21 of 21 closed · `evidence/clarity-gate.md`
 - 2026-12-29 · closing round · answered · taken by the planner's recommendation on the coordinator's instruction: no gap left open; RISK-9 to RISK-13 accepted as written; merge policy as the repository's (a pull request per stage into develop, merged by the lead after review and green gates); libraries `pyyaml`, `pydantic`, `linkml-runtime`, lower bounds only
 - 2026-12-29 · plan approved · the owner approved the PLAN for merge and delivery · the owner: "Yes, merge and build"
+
+## Delivery decisions
+
+Numbered `DD-n`, because `design.md` uses `D-n`.
+
+- 2026-12-29 · DD-1 · stage 1 · three builders kept their context over consecutive tasks, one task per brief, in this worktree on disjoint files · rule P-0011 · undo: none needed
+- 2026-12-29 · DD-2 · stage 1 · `risk=recorded`: RISK-8 and RISK-9 name this stage's files, so three review runs (correctness, design, security), with the private-content check in the brief of each · undo: none needed
+- 2026-12-29 · DD-3 · 1.1 · the skill's frontmatter says `GPL-3.0` · it ships D3 under GPL-3.0, the licence in `LICENSE`; `README.md`, `THIRD_PARTY_NOTICES.md` and the other skills say Apache 2.0, which is older than this change and left for the owner · undo: one line
+- 2026-12-29 · DD-4 · 1.3 · all five dependency entries are `optional: true`, and `Claude Code CLI` reads "planned" until stage 5 · only this skill needs them · undo: edit `dependencies.yaml`
+- 2026-12-29 · DD-5 · 1.5 · `payload.py` is not merged into the reader; it comes with the `claude` answerer (5.1) · nothing in stage 1 builds a prompt · undo: import it earlier
+- 2026-12-29 · DD-6 · 1.5 · a parent or slot defined in another file is read by its name, the slot with the default range · D-3 follows no import, and the source's reader needs them · undo: `linkml_reader.py`
+- 2026-12-29 · DD-7 · 1.8 · the outcome "error" comes from `AnswererError` only, no longer from every exception · Ruff refuses a blind except (D-1); every other outcome is as imported (RISK-9) · undo: none; 5.1 raises `AnswererError` for a failure that costs one class
+- 2026-12-29 · DD-8 · 1.9 · an answers file maps class, then question id, to `choice`, `confidence` and `reason`; a missing or wrong entry ends the run · an "error" outcome would hide a wrong set-up · undo: `scripted_answerer.py`
+- 2026-12-29 · DD-9 · 1.10 · two modules may define one class name; the detail report names the module, `report.md` keeps the two columns of D-12 · undo: add a column
+- 2026-12-29 · DD-10 · 1.11 · `--mode` and `--out` are required until their defaults arrive (stages 3 and 2); reaching `--max-calls` exits 2 with no report until stage 5 keeps answers to resume from · an option whose default changes later misleads · undo: `cli.py`
+- 2026-12-29 · DD-11 · 1.9 · `SKILL.md` shows the layout of the answers file · it is the only answerer of stage 1 · undo: one section

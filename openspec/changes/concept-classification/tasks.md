@@ -13,12 +13,12 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Steps: 1. Test: no `pyproject.toml` or lock under `SKILL`; the script's metadata block lists the three dependencies of D-1; its docstring names `SRC` and its commit. 2. Write the script and a `SKILL.md` that says what stage 1 does.
   Reuses: the form of `skills/platform-realisation/scripts/platform_state/cli.py`.
   Keep: `ruff.toml`. Done when: the test passes.
-- [ ] 1.2 Register the skill · D-2 · DEC-1, DEC-9 · small 12
+- [x] 1.2 Register the skill · D-2 · DEC-1, DEC-9 · small 12
   Files: `bundles.yaml`, `tests/trigger_probes.yaml`, `skills/skill-orchestration/references/meaningfy-architecture.md`
   Steps: 1. Run `make lint` and see it name the skill. 2. Add the three entries. 3. Run `make bundles`, `make skill-inventory`.
   Reuses: the entry of `formal-reasoning` in each file.
   Keep: no bundle boundary moves. Done when: `make lint` names the skill only for the records of 1.3.
-- [ ] 1.3 Add the use-case, component and dependency records · D-2 · DEC-5 · small 40
+- [x] 1.3 Add the use-case, component and dependency records · D-2 · DEC-5 · small 40
   Files: `architecture/use-cases/conceptual-modeller-and-ontology-engineer/catalogue.yaml`, `architecture/modules/architecture/examples/components.csv`, `dependencies.yaml`
   Steps: 1. Add `served_by`, the component row and the five entries of D-2. 2. Run `make lint`, `make skill-inventory`, `pytest tests/test_code_records.py`.
   Reuses: the row C-18 and the entry `clingo`.
@@ -28,7 +28,7 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Steps: 1. Test: each file loads with `SchemaView`; together 8 classes, one with an empty definition, one with a parent; each file's `description` says it is invented. 2. Write a model of a lending library.
   Reuses: new, because no fixture of `SRC` may be copied (RISK-8).
   Keep: no name or definition from `SRC`'s model. Done when: the test passes.
-- [ ] 1.5 Import the domain types and the model reader · D-3
+- [x] 1.5 Import the domain types and the model reader · D-3
   Files: `PKG/domain/types.py`, `PKG/adapters/linkml_reader.py`, `tests/test_cc_reader.py`
   Steps: 1. Test: the folder `FIX/model` gives 8 class contexts with label, definition, slots, parent names and module; the hash changes when either file changes. 2. Import and adapt.
   Reuses: `SRC` `domain/context.py`, `ports.py`, `results.py`, `adapters/linkml_reader.py`, `payload.py`.
@@ -38,27 +38,27 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Steps: 1. Test, over every file of `FW` and a toy tree written in the test: it validates against the metamodel with `linkml`, loads, has an `attribution` with the six fields, has no question reached twice, and matches its row of shapes (`d3` 24 questions, 19 leaves, 6 ways out; `ufo-ontouml` 9, 14, 0; `gist` 9, 32, 0; `rea` 2, 4, 0; `ontoclean` no question, 4 tags of 3, 2, 3 and 2 values); no `bfo.yaml`. 2. Import and adapt.
   Reuses: `SRC` `domain/framework.py`, `frameworks/metamodel.yaml`.
   Keep: the loader's errors name the node. Done when: the test passes on the toy tree.
-- [ ] 1.7 Import D3, after its licence is read · D-4 · DEC-6
+- [x] 1.7 Import D3, after its licence is read · D-4 · DEC-6
   Files: `FW/d3.yaml`, `THIRD_PARTY_NOTICES.md`
   Steps: 1. Run D-4's check for D3 and see `GPL-3.0`. 2. Copy the file, add its `attribution`. 3. Add the section to the notices. 4. Run the test of 1.6.
   Reuses: `SRC` `frameworks/instances/d3.yaml`.
   Keep: every question text as in `SRC`. Done when: the test of 1.6 passes for `d3`.
-- [ ] 1.8 Import the walk for trees and tags · D-3
+- [x] 1.8 Import the walk for trees and tags · D-3
   Files: `PKG/services/walk.py`, `PKG/services/tags.py`, `tests/test_cc_walk.py`
   Steps: 1. Test on a toy tree and a toy tag set, with an answerer written in the test: answers reach a leaf and set the tags; a "cannot tell" stops the walk. 2. Import and adapt.
   Reuses: `SRC` `services/walk.py`, `services/tags.py`.
   Keep: the walk's behaviour (RISK-9). Done when: the test passes.
-- [ ] 1.9 Import the scripted answerer · D-3
+- [x] 1.9 Import the scripted answerer · D-3
   Files: `PKG/adapters/scripted_answerer.py`, `FIX/answers-d3-walk.yaml`, `tests/test_cc_scripted.py`
   Steps: 1. Test: the file answers each question of D3 for each class of `FIX`; a question with no scripted answer raises an error naming it. 2. Import and adapt; write the answers file.
   Reuses: `SRC` `adapters/fake_answerer.py`.
   Keep: invented answers. Done when: the test passes.
-- [ ] 1.10 Import the run service and the report · D-3, D-12
+- [x] 1.10 Import the run service and the report · D-3, D-12
   Files: `PKG/services/run.py`, `PKG/adapters/report.py`, `tests/test_cc_run.py`
   Steps: 1. Test: the classes of `FIX` under D3 give a `report.md` with one row per class, a stopped walk as "no category", and a `report-detail.md` with the answers per question. 2. Import and adapt, without the findings.
   Reuses: `SRC` `services/run.py`, `adapters/report.py`.
   Keep: the call cap. Done when: the test passes.
-- [ ] 1.11 Wire the command `run` · D-1, D-12 · INV-6
+- [x] 1.11 Wire the command `run` · D-1, D-12 · INV-6
   Files: `PKG/entrypoints/cli.py`, `tests/test_cc_cli.py`
   Steps: 1. Test: `run FIX/model --framework d3 --mode walk --answerer scripted --answers FIX/answers-d3-walk.yaml --out <tmp>` exits 0, writes the two reports in `<tmp>` only, and leaves the model's hash unchanged; `--class` with one name of `FIX` reports that class alone, and with an unknown name exits 2. 2. Import and adapt.
   Reuses: `SRC` `entrypoints/cli.py`.
