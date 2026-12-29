@@ -80,6 +80,8 @@ BookCopy:
 | `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
 | `results.jsonl` | each class and its category id, one per line | use the result in a program |
 
+`run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
+
 A class reads "no category" when its walk stops on `cannot_tell` or the framework ends without a
 category. A class with no definition is not asked, and reads the same. Report it as such; do not pick
 a category for it. An answer with `low` confidence does not stop the walk: only
@@ -123,9 +125,10 @@ uv run <skill folder>/scripts/classify.py compare <run folder> <run folder>... \
 ```
 
 `score` writes `scores.md` in the run folder, and replaces an earlier one. `compare` writes one table:
-a row per run, its figures and the settings that differ; without `--gold`, only the figures that need
-no labels. A run on another model or other classes than the first is marked "not comparable" and is
-not scored. Both read finished runs only, and not the model.
+a column per run, a row per figure, then a row per setting that differs, its paths and hashes
+shortened; without `--gold`, only the figures that need no labels. A run on another model or other
+classes than the first is marked "not comparable" and is not scored. Both read finished runs only,
+and not the model.
 
 An entry of a framework that the run did not use is not scored: both files count such entries by
 framework, so look there for a misspelt id. An entry whose class the run did not take, or whose

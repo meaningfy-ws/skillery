@@ -214,7 +214,7 @@ counts the calls of one start and is not a recorded setting.
 
 | File | Content |
 |---|---|
-| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, calls made |
+| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
 | `descriptions.jsonl` | with `describe`: one line per class, its statements; a class with a line is not described again |
 | `answers.jsonl` | one line per call, in clear: `key`, `class`, `module`, `framework`, `framework_version`, `mode`, `run`, `look` (1, or 2 for a second look), `model`, and `answers` (per question: its id, the word or the words per option, the reason) |
 | `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done` or `pending`) and the first result when a second look replaced it |

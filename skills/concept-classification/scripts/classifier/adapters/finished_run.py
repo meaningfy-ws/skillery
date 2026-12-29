@@ -7,6 +7,7 @@ from pathlib import Path
 
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.run_record import (
+    ANSWERS_NAME,
     RESULTS_NAME,
     RUN_NAME,
     AnswerLine,
@@ -52,17 +53,24 @@ def read_run(folder: Path) -> FinishedRun:
         raise RecordError(
             f"{folder}: {RESULTS_NAME} does not hold the classes and frameworks of {RUN_NAME}"
         )
+    answers = record.read_answers()
+    if len(answers) < info.calls:  # more is no loss: a run may be made in several starts
+        raise RecordError(
+            f"{folder}: {ANSWERS_NAME} holds {len(answers)} of the {info.calls} calls "
+            f"of {RUN_NAME}; make a new run"
+        )
+    settings = info.settings.model_dump(mode="json", exclude_unset=True)  # no default of today
     return FinishedRun(
         folder=folder,
         facts=RunFacts(
             name=Path(os.path.abspath(folder)).name,  # the path given may be "."
             model_sha256=info.model.sha256,
             classes=frozenset((c.name, c.module) for c in info.classes),
-            settings={name: str(value) for name, value in info.settings.model_dump().items()},
+            settings={name: str(value) for name, value in settings.items()},
             frameworks={f.id: f.version for f in info.frameworks},
         ),
         lines=tuple(lines),
-        choices=_choices(record.read_answers()),
+        choices=_choices(answers),
         calls=info.calls,
     )
 

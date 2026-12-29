@@ -177,7 +177,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 ## 5. Stage 5: the `claude` answerer
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35).
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45).
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`

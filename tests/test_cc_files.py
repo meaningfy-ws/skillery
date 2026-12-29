@@ -1,5 +1,6 @@
 """The file writer of concept-classification: all the files or none, and never through a link."""
 
+import os
 import sys
 from pathlib import Path
 
@@ -8,7 +9,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.adapters.files import write_files
+from classifier.entrypoints import cli
 
+FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 UNWRITABLE = "\ud800"  # half a character: it has no UTF-8 form
 
 
@@ -55,3 +58,22 @@ def test_a_link_is_replaced_and_not_followed(tmp_path, target):
     assert (tmp_path / "file").read_text(encoding="utf-8") == "mine"
     assert list((tmp_path / "folder").iterdir()) == []
     assert not (tmp_path / "nothing").exists()
+
+
+@pytest.mark.skipif(getattr(os, "geteuid", lambda: 0)() == 0, reason="root may write in any folder")
+def test_a_run_in_a_folder_without_write_permission_is_refused_by_name(tmp_path, capsys):
+    locked = tmp_path / "locked"
+    locked.mkdir(mode=0o500)
+    command = ["run", str(FIX / "model"), "--framework", "d3", "--mode", "walk"]
+    command += ["--answers", str(FIX / "answers-d3-walk.yaml"), "--out", str(locked / "first")]
+    try:
+        assert cli.main(command) == 2
+        assert list(locked.iterdir()) == []
+    finally:
+        locked.chmod(0o700)
+
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    [line] = captured.err.splitlines()
+    assert line.startswith("classify: ")
+    assert str(locked / "first") in line
