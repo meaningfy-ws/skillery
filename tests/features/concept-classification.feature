@@ -85,6 +85,7 @@ Feature: A model's classes are classified under foundational frameworks, always 
   # Stage 4
   # Proved by: tests/test_cc_frameworks.py::test_every_class_gets_a_best_category_and_a_band
   # Proved by: tests/test_cc_frameworks.py::test_every_class_gets_a_best_value_and_a_band_for_each_ontoclean_tag
+  # Proved by: tests/test_cc_cli.py::test_a_run_gives_every_class_a_best_category_and_a_band
   Scenario Outline: Each shipped framework gives a result
     Given the fixture model and the framework <framework>
     When the modeller runs the classifier in the mode tree
@@ -107,6 +108,7 @@ Feature: A model's classes are classified under foundational frameworks, always 
 
   # Stage 5
   # Proved by: tests/test_cc_announce.py::test_a_run_is_announced_and_not_started
+  # Proved by: tests/test_cc_announce.py::test_the_announcement_says_what_the_run_will_do
   Scenario: A real run is announced before it starts
     Given the answerer claude and no consent flag
     When the modeller starts a run
@@ -114,6 +116,7 @@ Feature: A model's classes are classified under foundational frameworks, always 
     And no call is made
 
   # Proved by: tests/test_cc_resume.py::test_a_cut_run_goes_on_to_the_results_of_an_uncut_one
+  # Proved by: tests/test_cc_resume.py::test_the_calls_left_are_announced_and_then_made
   Scenario: An interrupted run resumes
     Given a run stopped by its call cap
     When the run is resumed from its folder
