@@ -1,9 +1,7 @@
-"""Write the report and its detail: the same results give the same text, so no timestamp."""
+"""The report and its detail: the same results give the same text, so no timestamp."""
 
 from collections.abc import Sequence
-from pathlib import Path
 
-from classifier.adapters.files import write_files
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework
 from classifier.domain.types import (
@@ -23,11 +21,9 @@ NO_CATEGORY = "no category"
 CANNOT_TELL_TEXT = "cannot tell"
 
 
-def write_reports(runs: Sequence[ClassRun], frameworks: Sequence[Framework], out_dir: Path) -> None:
-    """Write both files; `frameworks` are those of the run, in its order."""
-    write_files(
-        out_dir, {BRIEF_NAME: _brief(runs, frameworks), DETAIL_NAME: _detail(runs, frameworks)}
-    )
+def report_texts(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> dict[str, str]:
+    """Both reports by file name; `frameworks` are those of the run, in its order."""
+    return {BRIEF_NAME: _brief(runs, frameworks), DETAIL_NAME: _detail(runs, frameworks)}
 
 
 def _brief(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> str:

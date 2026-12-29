@@ -5,6 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from classifier.domain.framework import Framework
+from classifier.domain.results import ResultLine
 from classifier.domain.types import (
     ERROR,
     NO_TREE,
@@ -47,15 +48,12 @@ class RunOutcome:
 
 
 def run(
-    contexts: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-    answerer: Answerer,
-    classes: Sequence[str] = (),
+    contexts: Sequence[ClassContext], frameworks: Sequence[Framework], answerer: Answerer
 ) -> RunOutcome:
-    """Classify the named classes, or all; a fatal failure other than the cap propagates."""
+    """Classify each class; a fatal failure other than the cap propagates."""
     runs: list[ClassRun] = []
     errors_in_a_row = 0
-    for context in _select(contexts, classes):
+    for context in contexts:
         try:
             done = _run_class(context, frameworks, answerer)
         except BudgetExhaustedError:  # the class half done is dropped
@@ -67,7 +65,23 @@ def run(
     return RunOutcome(tuple(runs))
 
 
-def _select(contexts: Sequence[ClassContext], classes: Sequence[str]) -> list[ClassContext]:
+def result_lines(runs: Sequence[ClassRun]) -> list[ResultLine]:
+    """One result per class and framework: the leaf the walk reached, if any, and the tags."""
+    return [
+        ResultLine(
+            label=done.label,
+            module=done.module,
+            framework=entry.framework_id,
+            best=entry.result.category,
+            tags={tag.tag_id: tag.value for tag_set in entry.tag_sets for tag in tag_set.tags},
+        )
+        for done in runs
+        for entry in done.entries
+    ]
+
+
+def select(contexts: Sequence[ClassContext], classes: Sequence[str]) -> list[ClassContext]:
+    """The named classes, in every module that has them; all if none is named."""
     known = {context.label for context in contexts}
     unknown = [name for name in classes if name not in known]
     if unknown:

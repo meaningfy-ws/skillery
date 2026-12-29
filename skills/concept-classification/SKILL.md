@@ -27,7 +27,7 @@ that led there.
 ```
 uv run <skill folder>/scripts/classify.py run <model file or folder>... \
   --framework d3 --mode walk --answerer scripted --answers <answers.yaml> \
-  --out <folder> [--class <name>]... [--max-calls <n>]
+  [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
 
 | Argument | Meaning |
@@ -36,12 +36,19 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 | `--framework d3` | the questions and categories of D3 |
 | `--mode walk` | follow the questions one by one down to a category |
 | `--answerer scripted --answers <answers.yaml>` | take each answer from your file |
-| `--out <folder>` | where the two reports are written; a folder that holds the model is refused |
+| `--name <name>` | names the run, `run` if not given: its folder is `classification/runs/<date>-<name>`, in the folder of the first model file |
+| `--out <new folder>` | another place for the run folder; not together with `--name` |
 | `--class <name>` | only this class; repeat for more; an unknown name is refused |
 | `--max-calls <n>` | the most questions one start may ask, 2000 if not given |
 
-A refused or stopped run exits 2, says why and writes no report: for instance an unknown class, a
-missing answer, or more questions needed than `--max-calls`.
+A finished run prints its folder. The model's files are only read, and a folder that exists is never
+written into: give a second run of the same day another name.
+
+A run that does not finish exits 2 and says why:
+
+- refused at the start, for instance for an unknown class or a folder that exists: nothing is written;
+- stopped on the way, by a missing answer or by `--max-calls`: the folder keeps `run.yaml` and the
+  answers given so far, and has no results or reports.
 
 The imports of a schema are not followed, so give every module file of the model, or their folder.
 
@@ -63,12 +70,15 @@ BookCopy:
 - Answer every question the walk reaches. The error for a missing one names the class and the
   question. The example stops short of a category, so a run of it ends with that error.
 
-## Read the reports
+## Read the run folder
 
 | File | Holds | Read it to |
 |---|---|---|
 | `report.md` | each class and its category | see the result |
 | `report-detail.md` | per class, how the walk ended and each answer with its confidence and reason | see why, and find the answer to change |
+| `run.yaml` | the settings, the model's files and their hash, the framework's version, the classes, start, end and calls | know what the run was made of |
+| `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
+| `results.jsonl` | each class and its category id, one per line | use the result in a program |
 
 A class reads "no category" when its walk stops on `cannot_tell` or the framework ends without a
 category. A class with no definition is not asked, and reads the same. Report it as such; do not pick
@@ -109,7 +119,7 @@ An entry has one or two category ids, the first choice first, or `none_fits: tru
 - No model answers the questions.
 - No other framework than `d3`, and no other mode than `walk`.
 - No score, runner-up or second look. The confidence shown is the one you wrote.
-- No record to resume a run from, no scoring against a gold set, no comparison of runs.
+- No way to go on with a stopped run: start a new one. No scoring against a gold set, no comparison of runs.
 
 ## Boundary & Related Skills
 

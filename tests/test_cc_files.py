@@ -22,6 +22,12 @@ def test_every_file_is_written_or_replaced(tmp_path):
     assert _content(tmp_path) == {"a.md": "né", "b.md": "two"}
 
 
+def test_a_file_has_the_permissions_of_any_new_file(tmp_path):
+    (tmp_path / "plain").touch()
+    write_files(tmp_path, {"a.md": "one"})
+    assert (tmp_path / "a.md").stat().st_mode == (tmp_path / "plain").stat().st_mode
+
+
 def test_a_failed_write_leaves_the_folder_as_it_was(tmp_path):
     (tmp_path / "a.md").write_text("old", encoding="utf-8")
     with pytest.raises(UnicodeEncodeError):

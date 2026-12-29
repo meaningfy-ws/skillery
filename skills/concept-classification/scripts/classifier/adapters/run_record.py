@@ -1,7 +1,7 @@
 """The folder of a run: its description, every answer as it comes, and the results."""
 
 import json
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import asdict, dataclass
 from datetime import date
 from pathlib import Path
@@ -114,8 +114,12 @@ class RunRecord:
         path = self.folder / ANSWERS_NAME
         return _parse(path, _without_cut_line(path.read_bytes()), ANSWER_LINE)
 
-    def write_results(self, lines: Sequence[ResultLine]) -> None:
-        write_files(self.folder, {RESULTS_NAME: "".join(map(_json_line, lines))})
+    def write_results(
+        self, lines: Sequence[ResultLine], reports: Mapping[str, str] | None = None
+    ) -> None:
+        """Write the results and the reports, by file name: all of them or none."""
+        results = {RESULTS_NAME: "".join(map(_json_line, lines))}
+        write_files(self.folder, {**results, **(reports or {})})
 
     def read_results(self) -> list[ResultLine]:
         path = self.folder / RESULTS_NAME

@@ -73,7 +73,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: given settings, answers and results, the folder holds `run.yaml`, `answers.jsonl` and `results.jsonl` with the fields of D-9, the classes with module and parents and the tool and prompt versions included; a result line of the mode `walk` has an empty band; a cut last line is dropped on reading; an existing folder is refused. 2. Write both modules and `__version__` in `PKG/__init__.py`.
   Reuses: new, because `SRC`'s cache holds answers only.
   Keep: the default folder of D-9. Done when: the test passes.
-- [ ] 2.2 Record every call of `run` · D-9 · DEC-7
+- [x] 2.2 Record every call of `run` · D-9 · DEC-7
   Files: `PKG/adapters/recorded_answerer.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_recorded.py`
   Steps: 1. Test: `run` in the mode `walk` writes the folder of 2.1; the same answers given a second time through the recorded answerer make no call to the inner one. 2. Write the wrapper; wire it and the record into `run`.
   Reuses: `run_record.py`.
