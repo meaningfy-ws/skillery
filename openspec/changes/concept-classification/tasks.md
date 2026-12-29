@@ -66,6 +66,8 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
 
 ## 2. Stage 2: the record and the measures
 
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 2.2: an ask carries the framework's id and version, which the key of D-9 needs.
+
 - [ ] 2.1 Write the files of a run · D-8, D-9 · DEC-7
   Files: `PKG/domain/settings.py`, `PKG/adapters/run_record.py`, `tests/test_cc_record.py`
   Steps: 1. Test: given settings, answers and results, the folder holds `run.yaml`, `answers.jsonl` and `results.jsonl` with the fields of D-9, the classes with module and parents and the tool and prompt versions included; a result line of the mode `walk` has an empty band; a cut last line is dropped on reading; an existing folder is refused. 2. Write both modules and `__version__` in `PKG/__init__.py`.
@@ -127,6 +129,8 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
 
 ## 4. Stage 4: the five frameworks
 
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to.
+
 - [ ] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
   Files: `PKG/services/tree_run.py`, `PKG/adapters/report.py`, `tests/test_cc_tags.py`
   Steps: 1. Test on a toy framework of two tags written in the test: in the mode `tree` each tag has a best value, a runner-up and a band, no product, from one call per class and run; the line's band is the weakest tag's; the report shows a column per tag; in the mode `walk` the tags of 1.8. 2. Extend both.
@@ -163,6 +167,8 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Keep: the order of the tables. Done when: the test passes and the demo runs the five frameworks on `FIX`.
 
 ## 5. Stage 5: the `claude` answerer
+
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports.
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`

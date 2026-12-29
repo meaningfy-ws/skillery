@@ -132,6 +132,7 @@ def _reports(tmp_path: Path, frameworks: list[Framework]) -> tuple[str, str]:
 
 
 def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category(tmp_path):
+    """Scenario: The baseline walk gives a readable report."""
     brief, _ = _reports(tmp_path, [TREE])
     assert brief == (
         "# Classification report\n"

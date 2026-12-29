@@ -52,6 +52,7 @@ def _refusal(capsys: pytest.CaptureFixture[str]) -> str:
 
 
 def test_run_writes_the_two_reports_and_changes_nothing_else(tmp_path):
+    """Scenario: The baseline walk gives a readable report."""
     before, model_hash = _content(FIX), read_model([MODEL]).sha256
     assert cli.main(_command(tmp_path / "out")) == 0
     assert set(_content(tmp_path)) == {"out", "out/report.md", "out/report-detail.md"}
