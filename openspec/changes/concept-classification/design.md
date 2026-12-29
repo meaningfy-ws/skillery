@@ -149,7 +149,7 @@ Trap: the new prompt offers no "cannot tell" and asks for no number; a number in
    they add up to 1.
 4. Leaves are ordered by score; equal scores keep the order of the file. The best category is the
    first leaf that is not a way out, the runner-up the second. When a way out scores higher than the
-   best category, the result carries `outside: <its label>`.
+   best category, the result carries it as `outside: <question id>: <option label>` (DD-40).
 5. A tag is a tree of one question: best value, runner-up, no product. A framework of tags
    (OntoClean) gives one result line whose `tags` hold, per tag, the best value, the runner-up, the
    band and the figures; the line's own band is the weakest of its tags' bands, so one weak tag
@@ -201,7 +201,7 @@ Settings come from the command line or a YAML file given with `--settings`; a ru
 them, with the frameworks and classes chosen. `five` is one more list of words and nothing else: it
 keeps the handout's scale possible so that a project's set may compare the two
 (`evidence/decisions-log.md`, D-8); `four` is the default (DEC-10). While `calibrated_from` is none,
-every report starts with: "The bands are not calibrated: the scale and the limits are starting
+every report has, right under its title: "The bands are not calibrated: the scale and the limits are starting
 guesses."
 
 ### D-9 The record of a run
@@ -214,7 +214,7 @@ counts the calls of one start and is not a recorded setting.
 
 | File | Content |
 |---|---|
-| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, calls made |
+| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
 | `descriptions.jsonl` | with `describe`: one line per class, its statements; a class with a line is not described again |
 | `answers.jsonl` | one line per call, in clear: `key`, `class`, `module`, `framework`, `framework_version`, `mode`, `run`, `look` (1, or 2 for a second look), `model`, and `answers` (per question: its id, the word or the words per option, the reason) |
 | `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done` or `pending`) and the first result when a second look replaced it |
@@ -256,9 +256,9 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
   best or runner-up is; per question on the gold path, the share of averaged answers that point
   along it; of the wrong ones, the share marked weak, and of the firm ones, the share right; the
   mean `share`; the calls. Entries with `none_fits` are counted on a line of their own.
-- `classify compare <run>... [--gold gold.yaml] --out <file>` writes one row per run with those
-  figures, except those per question (without `--gold`, only those that need no gold), and the
-  settings that differ. A run with another model hash or class set is marked "not comparable".
+- `classify compare <run>... [--gold gold.yaml] --out <file>` writes one column per run and one row
+  per figure, except those per question (without `--gold`, only those that need no gold), then one
+  row per setting that differs, by its short name (DD-39). A run with another model hash or class set is marked "not comparable".
 
 ### D-11 Calls on the subscription
 

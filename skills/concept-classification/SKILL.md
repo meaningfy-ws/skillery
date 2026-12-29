@@ -14,7 +14,7 @@ metadata:
 # Concept Classification
 
 Asked for a class's category in prose, an agent picks one by the sound of the name. This skill walks
-the written questions of a framework instead, one at a time, and keeps each answer.
+the written questions of a framework instead, keeps each answer, and shows how sure the result is.
 
 No model is asked yet: the answers are written by hand in a YAML file. So a report shows what
 follows from those answers. It is not a judgement of the model by a machine.
@@ -26,7 +26,8 @@ that led there.
 
 ```
 uv run <skill folder>/scripts/classify.py run <model file or folder>... \
-  --framework d3 --mode walk --answerer scripted --answers <answers.yaml> \
+  --framework d3 --answers <answers.yaml> [--mode tree|walk] \
+  [--settings <settings.yaml>] [--runs <n>] [--scale four|five] [--seed <n>] \
   [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
 
@@ -34,12 +35,14 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 |---|---|
 | `<model file or folder>` | the LinkML schema files; of a folder, each `*.yaml` directly in it that defines a class |
 | `--framework d3` | the questions and categories of D3 |
-| `--mode walk` | follow the questions one by one down to a category |
-| `--answerer scripted --answers <answers.yaml>` | take each answer from your file |
+| `--mode tree` | the default: answer every question of the framework, several times over, and score every path, so each class gets a best category with its doubt |
+| `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
+| `--answers <answers.yaml>` | take each answer from your file |
+| `--settings`, `--runs`, `--scale`, `--seed` | the mode `tree` only: see *The settings file* |
 | `--name <name>` | names the run, `run` if not given: its folder is `classification/runs/<date>-<name>`, in the folder of the first model file |
 | `--out <new folder>` | another place for the run folder; not together with `--name` |
 | `--class <name>` | only this class; repeat for more; an unknown name is refused |
-| `--max-calls <n>` | the most questions one start may ask, 2000 if not given |
+| `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the mode `walk` |
 
 A finished run prints its folder. The model's files are only read, and `run` never writes into a
 folder that exists: give a second run of the same day another name.
@@ -55,7 +58,28 @@ The imports of a schema are not followed, so give every module file of the model
 ## The answers file
 
 Each class name maps to its answers by question id. The ids and the question texts are in
-`assets/frameworks/d3.yaml`.
+`assets/frameworks/d3.yaml`. Put question ids, `"yes"` and `"no"` in quotes: YAML reads a bare `yes`
+as true.
+
+In the mode `tree`, answer every question for every class, also a class with no definition:
+
+```yaml
+ReadingRoom:
+  "1": {word: "yes", reason: "The whole room is there at any time."}
+  "1.1.2.1.2":
+    - {word: "yes", reason: "Without the building there is no room."}
+    - {word: "probably no", reason: "A room can be furnished and used by itself."}
+```
+
+- Answer each question supposing the answers that lead to it in the framework file, also when they do
+  not hold for the class.
+- `word` is `yes`, `probably yes`, `probably no` or `no`; the scale `five` adds `unclear`.
+- One answer counts for every run, and so shows no agreement between runs, as does a single run:
+  `firm` then rests on the words alone. A list gives one answer per run: give as many as
+  there are runs, 5 by default, because a shorter list ends the run with an error.
+- Any other word, a number too, counts as a missing answer and makes a result that rests on it weak.
+
+In the mode `walk`, answer each question the walk reaches:
 
 ```yaml
 BookCopy:
@@ -63,27 +87,77 @@ BookCopy:
   "1.1": {choice: "No", confidence: high, reason: "A copy is one bound object."}
 ```
 
-- Put names, question ids and `"Yes"` or `"No"` in quotes: YAML reads a bare `Yes` as true.
 - `choice`, `confidence` and `reason` are all needed.
 - `confidence` is `high`, `medium`, `low` or `cannot_tell`.
 - A `choice` of `cannot_tell` stops the walk.
-- Answer every question the walk reaches. The error for a missing one names the class and the
-  question. The example stops short of a category, so a run of it ends with that error.
+
+The error for a missing question names the class and the question. Both examples are cut short, so a
+run of them ends with that error.
+
+## The settings file
+
+A YAML file for the mode `tree`, with any of these; an option on the command line wins over it:
+
+```yaml
+runs: 5            # how often each class is asked
+scale: four        # or five
+seed: 0            # the order the questions are asked in
+scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
+band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
+# calibrated_from: gold.yaml   # only after the values and limits were set from this gold file
+```
+
+The values above are the defaults; `calibrated_from` is none. `scale_values` must hold every word of
+the scale: for `five` also `unclear`, 0.5 by default. The limits are, in order: weak below this lead
+at the deciding step, this lowest lead, this share of runs; firm from this lowest lead and this share
+of runs. The path of the gold file starts from the settings file's folder.
 
 ## Read the run folder
 
 | File | Holds | Read it to |
 |---|---|---|
-| `report.md` | each class and its category | see the result |
-| `report-detail.md` | per class, how the walk ended and each answer with its confidence and reason | see why, and find the answer to change |
+| `report.md` | each class and its category; in the mode `tree` also its band, runner-up and assumption, the weak ones first | see the result |
+| `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
 | `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the framework's version, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
-| `results.jsonl` | each class and its category id, one per line | use the result in a program |
+| `results.jsonl` | the result of each class, one per line | use the result in a program |
 
-A class reads "no category" when its walk stops on `cannot_tell` or the framework ends without a
-category. A class with no definition is not asked, and reads the same. Report it as such; do not pick
-a category for it. An answer with `low` confidence does not stop the walk: only
+`run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
+
+In the mode `tree` every class has a best category, and its band says how far to trust it:
+
+| Band | Meaning | Do |
+|---|---|---|
+| `firm` | sure answers on the whole path, and the runs agree | use it, after a look at the assumption |
+| `leaning` | the answers point one way, with a "probably" or some disagreement | check the assumption |
+| `weak` | a best guess: the answers are close, split or missing, a way out scores higher, or a short path beat a long one | have a person decide, with the ranked scores and the answers of `report-detail.md` |
+
+- "Assumption" is the reason given at the step where the best category and the runner-up part.
+- "Outside" names an answer by which the class fits no category of the framework better than the best
+  one: consider that none fits.
+- A score is a product along the path, so each "probably" lowers a category deep in the framework. A
+  weak best category may go against its own answers, and the one they point to may rank below the
+  runner-up: follow the answers in `report-detail.md` before you pass it on.
+- The bands are not calibrated, and every report says so, until `calibrated_from` names a gold file.
+  Say it when you pass a band on, and never present a weak result as settled.
+
+In the mode `walk` a class reads "no category" when its walk stops on `cannot_tell` or the framework
+ends without a category. A class with no definition is not asked, and reads the same. Report it as
+such; do not pick a category for it. An answer with `low` confidence does not stop the walk: only
 `report-detail.md` marks the result as doubtful.
+
+## Rescore a run
+
+```
+uv run <skill folder>/scripts/classify.py rescore <run folder> [--settings <settings.yaml>]
+```
+
+`rescore` works the results and reports out again from the recorded answers: it asks nothing and does
+not read the model. For a run of the mode `tree` the settings file may give new `band_limits`,
+`scale_values` and `calibrated_from`, and nothing else; `run.yaml` records them. New values or limits
+without `calibrated_from` bring the warning "not calibrated" back. A run whose record
+lacks a call, or whose framework has changed since, is refused and left as it was. `rescore` removes
+`scores.md` and says so: score the run again.
 
 ## The worksheet and the gold file
 
@@ -123,9 +197,10 @@ uv run <skill folder>/scripts/classify.py compare <run folder> <run folder>... \
 ```
 
 `score` writes `scores.md` in the run folder, and replaces an earlier one. `compare` writes one table:
-a row per run, its figures and the settings that differ; without `--gold`, only the figures that need
-no labels. A run on another model or other classes than the first is marked "not comparable" and is
-not scored. Both read finished runs only, and not the model.
+a column per run, a row per figure, then a row per setting that differs, its paths and hashes
+shortened; without `--gold`, only the figures that need no labels. A run on another model or other
+classes than the first is marked "not comparable" and is not scored. Both read finished runs only,
+and not the model.
 
 An entry of a framework that the run did not use is not scored: both files count such entries by
 framework, so look there for a misspelt id. An entry whose class the run did not take, or whose
@@ -135,7 +210,7 @@ Read `scores.md` so:
 
 - "Best category right" counts the labels that the run agrees with, "none fits" entries apart.
 - The table of questions shows where the answers leave the path to the label: look there first.
-- The figures about "weak", "firm", the runner-up and the mean share say nothing in the mode `walk`.
+- The figures about "weak", "firm", the runner-up and the mean share speak of the mode `tree` only.
 - A share over few entries says little: quote it with its count, "4 of 7".
 - It holds for this project's labels and this run only. The skill ships no accuracy figure; do not
   give one.
@@ -143,8 +218,8 @@ Read `scores.md` so:
 ## Not yet
 
 - No model answers the questions.
-- No other framework than `d3`, and no other mode than `walk`.
-- No runner-up, band or second look. The confidence shown is the one you wrote.
+- No other framework than `d3`.
+- No second look at a weak result.
 - No way to go on with a stopped run: start a new one.
 
 ## Boundary & Related Skills

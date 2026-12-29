@@ -169,6 +169,22 @@ def parse_framework(raw: dict) -> Framework:
     return framework
 
 
+def path_to(framework: Framework, category: str) -> list[tuple[str, str]]:
+    """The questions that lead to a category, each with its option, from the leaf upwards."""
+    steps = [
+        ((question.id, option.label), option)
+        for question in framework.questions
+        for option in question.options
+    ]
+    step_to = {option.next: step for step, option in steps if option.next}
+    step = next((step for step, option in steps if option.category == category), None)
+    path = []
+    while step:
+        path.append(step)
+        step = step_to.get(step[0])
+    return path
+
+
 def _field_problem(raw: dict, details: ErrorDetails) -> str:
     """Say a validation error with the innermost node it is in, instead of a list index."""
     where = details["loc"]

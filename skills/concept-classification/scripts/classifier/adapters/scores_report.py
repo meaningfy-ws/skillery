@@ -1,14 +1,21 @@
 """The scores of a run and the comparison of runs, in Markdown."""
 
+import re
 from collections.abc import Iterable, Sequence
+from pathlib import Path
 
 from classifier.adapters.markdown import cell, inline
+from classifier.adapters.report import NOT_CALIBRATED
+from classifier.adapters.run_record import RUN_NAME
 from classifier.services.compare import Comparison, Row
 from classifier.services.gold import GoldScores, GoldSet, Ratio, Scores
 
 SCORES_NAME = "scores.md"
 NOT_SCORED = "not scored"  # of a run that is not comparable with the first
 LEFT_OUT = "Entries not scored, by framework"
+FULL_VALUES = f"The full values of the settings are in the `{RUN_NAME}` of each run."
+HASH = re.compile("[0-9a-f]{64}")
+SHORT_HASH = 8  # characters
 GOLD_FIGURES = {
     "Best category right": "best_right",
     "Best category or runner-up right": "best_or_runner_up_right",
@@ -18,14 +25,15 @@ GOLD_FIGURES = {
 }
 
 
-def scores_text(run: str, scores: Scores, gold: GoldSet) -> str:
+def scores_text(run: str, scores: Scores, gold: GoldSet, *, calibrated: bool = True) -> str:
     """The text of `scores.md`; `scores` are those against this gold set."""
+    note = [] if calibrated else ["", NOT_CALIBRATED]
     figures = {**_run_figures(scores), **_gold_figures(scores.gold)}
     source = (
         f"Gold set: {gold.model}, version {gold.model_version}. Labelled by {gold.labelled_by} "
         f"on {gold.labelled_on}, checked by {gold.checked_by}."
     )
-    lines = [f"# Scores: {inline(run)}", "", inline(source), ""]
+    lines = [f"# Scores: {inline(run)}", *note, "", inline(source), ""]
     lines += _table(("Figure", "Value"), figures.items())
     if scores.gold:
         lines += _gold_details(scores.gold)
@@ -48,19 +56,20 @@ def _not_scored(gold: GoldScores) -> str:
     return ", ".join(f"{name} {count}" for name, count in gold.not_scored.items())
 
 
-def comparison_text(comparison: Comparison) -> str:
-    """One row per run; the gold columns only when a run was scored against gold."""
-    with_gold = any(row.scores.gold for row in comparison.rows)
-    figures = [_figures(row.scores, with_gold=with_gold) for row in comparison.rows]
-    header = ["Run", *figures[0], *(f"Setting: {name}" for name in comparison.settings)]
-    rows = [
-        (_run_name(number, row), *values.values(), *map(_setting, row.settings))
-        for number, (row, values) in enumerate(zip(comparison.rows, figures, strict=True), start=1)
+def comparison_text(comparison: Comparison, *, calibrated: bool = True) -> str:
+    """One column per run; the gold rows only when a run was scored against gold."""
+    top = ["# Comparison of runs", *([] if calibrated else ["", NOT_CALIBRATED]), ""]
+    runs = comparison.rows
+    with_gold = any(run.scores.gold for run in runs)
+    figures = [_figures(run.scores, with_gold=with_gold) for run in runs]
+    header = ["Figure", *(_run_name(number, run) for number, run in enumerate(runs, start=1))]
+    rows = [(title, *(values[title] for values in figures)) for title in figures[0]]
+    rows += [
+        (f"Setting: {name}", *_shortened([run.settings[place] for run in runs]))
+        for place, name in enumerate(comparison.settings)
     ]
-    lines = ["# Comparison of runs", "", *_table(header, rows)]
-    if not comparison.settings:
-        lines += ["", "No setting differs."]
-    return "\n".join(lines) + "\n"
+    note = FULL_VALUES if comparison.settings else "No setting differs."
+    return "\n".join([*top, *_table(header, rows), "", note]) + "\n"
 
 
 def _run_name(number: int, row: Row) -> str:
@@ -68,8 +77,20 @@ def _run_name(number: int, row: Row) -> str:
     return f"{number}. {row.name}{'' if row.comparable else ' (not comparable)'}"
 
 
-def _setting(value: str | None) -> str:
-    return "not recorded" if value is None else value
+def _shortened(values: Sequence[str | None]) -> list[str]:
+    """The values of one setting, each as short as still tells it from the others."""
+    full = {value for value in values if value is not None}
+    more = 0
+    while len({_short(value, more) for value in full}) < len(full):
+        more += 1
+    return ["not recorded" if value is None else _short(value, more) for value in values]
+
+
+def _short(value: str, more: int) -> str:
+    """The name of a file with `more` of its folders, or the start of a hash; else the value."""
+    if Path(value).is_absolute():
+        return "/".join(value.split("/")[-1 - more :])
+    return value[: SHORT_HASH + more] if HASH.fullmatch(value) else value
 
 
 def _figures(scores: Scores, *, with_gold: bool) -> dict[str, str]:

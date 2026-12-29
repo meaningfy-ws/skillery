@@ -103,32 +103,32 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
 - in 3.4: the types of a recorded answer move from `adapters/run_record.py` to `domain/results.py`, and `recorded_answerer.py` takes run, look, model, scale and several questions per call;
 - before 3.6: a finished run whose `answers.jsonl` lost lines is refused.
 
-- [ ] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
+- [x] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
   Files: `PKG/domain/settings.py`, `PKG/domain/types.py`, `tests/test_cc_scale.py`
   Steps: 1. Test: `four` and `five` map each word to D-8's value; `scale_values` given in the settings replace them; a word outside the scale, and a number, give a missing answer. 2. Write both.
   Reuses: `settings.py` of 2.1.
   Keep: `four` is the default. Done when: the test passes.
-- [ ] 3.2 Score every path · D-6 · DEC-4, DEC-13 · INV-1, INV-2
+- [x] 3.2 Score every path · D-6 · DEC-4, DEC-13 · INV-1, INV-2
   Files: `PKG/domain/scoring.py`, `tests/test_cc_scoring.py`
   Steps: 1. Test: the example of D-6; a question with three options; a way out above the best category gives `outside`; one property over generated trees and answers: the scores add up to 1 and there is one best category. 2. Write the pure functions.
   Reuses: new.
   Keep: no import outside `domain/`. Done when: the tests pass.
-- [ ] 3.3 Compute the band and the assumption · D-7 · DEC-11, DEC-14 · INV-2
+- [x] 3.3 Compute the band and the assumption · D-7 · DEC-11, DEC-14 · INV-2
   Files: `PKG/domain/bands.py`, `tests/test_cc_bands.py`
   Steps: 1. Test: the four examples of D-7, the "probably" one on 2 and on 8 options; one case per condition of the row `weak`; the limits read from the settings; the assumption when no run chose the best category; one property: exactly one band. 2. Write the module.
   Reuses: `scoring.py`.
   Keep: no band from a product. Done when: the test passes.
-- [ ] 3.4 Run the tree mode · D-5, D-9 · DEC-4 · INV-5
+- [x] 3.4 Run the tree mode · D-5, D-9 · DEC-4 · INV-5
   Files: `PKG/services/tree_run.py`, `PKG/adapters/scripted_answerer.py`, `tests/test_cc_tree_run.py`
   Steps: 1. Test: premises as D-5 writes them; the same seed gives the same order; a run writes one line per class, each with one best category and one band, and the same record scored twice gives the same lines; the property of INV-5 over `FW`. 2. Write the service on the recorded answerer; let the scripted answerer answer a whole tree.
   Reuses: `recorded_answerer.py`, `run_record.py`.
   Keep: the text of a question. Done when: the test passes.
-- [ ] 3.5 Report the new results · D-8, D-12 · DEC-11
+- [x] 3.5 Report the new results · D-8, D-12 · DEC-11
   Files: `PKG/adapters/report.py`, `tests/test_cc_report.py`
   Steps: 1. Test: `weak` rows first and marked; the calibration line on top while `calibrated_from` is none, absent otherwise; `outside` shown; `report-detail.md` lists every leaf's score. 2. Extend the report.
   Reuses: the report of 1.10.
   Keep: the report of the mode `walk`. Done when: the test passes.
-- [ ] 3.6 Wire the mode `tree` and the command `rescore` · D-9 · INV-2, INV-3, INV-6
+- [x] 3.6 Wire the mode `tree` and the command `rescore` · D-9 · INV-2, INV-3, INV-6
   Files: `PKG/entrypoints/cli.py`, `FIX/answers-d3-tree.yaml`, `tests/test_cc_cli.py`
   Steps: 1. Test: `run` in the mode `tree` gives every class of `FIX` a best category and a band; `rescore`, with `FIX/model` copied to a folder since removed, makes no call, writes the same lines, one per class, and nothing outside the run; with new `band_limits`, `scale_values` or `calibrated_from` it records them, and the calibration line leaves the report once `calibrated_from` is set; on a run of the mode `walk` it writes the same lines. 2. Extend the commands.
   Reuses: `tree_run.py`.
@@ -136,7 +136,7 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 ## 4. Stage 4: the five frameworks
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to.
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to; also, from stage 3 (DD-52), a category that two options lead to and a tree with no category, because the scoring takes one path to each.
 
 The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
@@ -177,7 +177,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 ## 5. Stage 5: the `claude` answerer
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35).
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45). From stage 3 (DD-52): before 5.1, `rescore` of a walk tells a class whose ask failed from one without a definition (`replay.py`), and a reply whose text cannot be written as UTF-8 is a bad reply; in 5.6, a line of the second look and its key name the second model (`recorded_answerer.py`).
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`

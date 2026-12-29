@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from classifier.domain.framework import Framework, Node, Text
+from classifier.domain.framework import Framework, Node, Text, path_to
 from classifier.domain.results import FIRM, WEAK, ResultKey, ResultLine
 from classifier.domain.types import ClassifierError
 
@@ -82,7 +82,7 @@ class GoldScores:
 @dataclass(frozen=True)
 class Scores:
     no_category: Ratio
-    weak: Ratio
+    weak: Ratio  # of the lines with a band: the mode `walk` has none
     mean_share: float | None  # None in the mode `walk`
     calls: int
     gold: GoldScores | None
@@ -99,7 +99,7 @@ def score(
     shares = [line.share for line in lines if line.share is not None]
     return Scores(
         no_category=_ratio(line.best is None for line in lines),
-        weak=_ratio(line.band == WEAK for line in lines),
+        weak=_ratio(line.band == WEAK for line in lines if line.band),
         mean_share=fmean(shares) if shares else None,
         calls=calls,
         gold=_score_gold(lines, choices, frameworks, gold) if gold else None,
@@ -133,7 +133,9 @@ def _score_gold(
         ),
         questions=_score_questions(judged, choices, frameworks),
         wrong_marked_weak=_ratio(
-            line.band == WEAK for categories, line in judged if line.best not in categories
+            line.band == WEAK
+            for categories, line in judged
+            if line.band and line.best not in categories
         ),
         firm_right=_ratio(
             line.best in categories for categories, line in judged if line.band == FIRM
@@ -195,7 +197,7 @@ def _score_questions(
     by_id = {framework.id: framework for framework in frameworks}
     for categories, line in judged:
         chosen = choices.get(line.key, {})
-        for question, option in _path(by_id[line.framework], categories[0]):
+        for question, option in path_to(by_id[line.framework], categories[0]):
             on_path = hits.setdefault((line.framework, question), [])
             if question in chosen:
                 on_path.append(chosen[question] == option)
@@ -205,19 +207,3 @@ def _score_questions(
         for question in framework.questions
         if (framework.id, question.id) in hits
     )
-
-
-def _path(framework: Framework, category: str) -> list[tuple[str, str]]:
-    """The questions that lead to a category, each with its option, from the leaf upwards."""
-    steps = [
-        ((question.id, option.label), option)
-        for question in framework.questions
-        for option in question.options
-    ]
-    step_to = {option.next: step for step, option in steps if option.next}
-    step = next((step for step, option in steps if option.category == category), None)
-    path = []
-    while step:
-        path.append(step)
-        step = step_to.get(step[0])
-    return path

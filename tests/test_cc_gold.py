@@ -137,7 +137,7 @@ def test_every_figure_of_a_run_with_bands():
     assert scores.gold.not_scored == {"other": 2}
 
 
-def test_a_line_of_the_walk_counts_by_its_leaf_or_as_no_category_and_never_as_weak():
+def test_a_line_of_the_walk_counts_by_its_leaf_or_as_no_category_and_not_by_a_band():
     lines = [_line("BookCopy", "object"), _line("BookLoan", None), _line("CardStanding", None)]
     choices = {
         ("BookCopy", "loans", "toy"): {"q1": "No", "q2": "Something"},
@@ -147,11 +147,11 @@ def test_a_line_of_the_walk_counts_by_its_leaf_or_as_no_category_and_never_as_we
 
     scores = score(lines, choices, [TOY], gold, calls=3)
 
-    assert (scores.no_category, scores.weak) == (Ratio(2, 3), Ratio(0, 3))
+    assert (scores.no_category, scores.weak) == (Ratio(2, 3), Ratio(0, 0))
     assert scores.mean_share is None
     assert scores.gold.best_right == scores.gold.best_or_runner_up_right == Ratio(1, 2)
     assert [question.right for question in scores.gold.questions] == [Ratio(1, 2), Ratio(1, 1)]
-    assert scores.gold.wrong_marked_weak == Ratio(0, 1)
+    assert scores.gold.wrong_marked_weak == Ratio(0, 0)
     assert scores.gold.firm_right.percent is None
     assert scores.gold.none_fits == Ratio(1, 1)
 
