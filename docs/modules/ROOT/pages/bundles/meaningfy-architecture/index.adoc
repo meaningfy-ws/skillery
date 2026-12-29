@@ -61,6 +61,10 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | the Prolog engine (`swipl`, with tabling) run by formal-reasoning for closure and competency questions; BSD-2-Clause, https://www.swi-prolog.org[swi-prolog.org]; its scripts need Python >= 3.11
 | a system package per OS, as xref:bundles/meaningfy-architecture/index.adoc#reasoning-engines-for-formal-reasoning-optional[the architecture bundle page] says
 
+| *Langfuse* (optional)
+| session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked
+| set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
+
 | *uv* (optional)
 | runs the classification script and fetches the libraries its inline metadata lists
 | the OS package or the installer of docs.astral.sh/uv

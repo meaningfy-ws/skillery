@@ -162,6 +162,7 @@ flowchart LR
   a_conceptual_modeller -.-> s_conceptual_modelling
   a_conceptual_modeller -.-> s_modelling_conventions
   a_conceptual_modeller -.-> s_linkml_engineering
+  a_conceptual_modeller -.-> s_concept_classification
   a_conceptual_modeller -.-> s_live_conversation
   style s_architecture fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_conceptual_modelling fill:#1e1e1e,color:#ffffff,stroke:#000
@@ -862,7 +863,7 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 | `design`
 | `experimental`
 | —
-| `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `live-conversation`
+| `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `concept-classification`, `live-conversation`
 | —
 |===
 
