@@ -442,7 +442,7 @@ def test_a_control_character_of_the_gold_file_is_not_shown(run: Path, tmp_path: 
 
 @pytest.mark.parametrize("reply", [(200, b'{"id": "ds-1"}'), (500, ECHO)], ids=["sent", "failed"])
 def test_an_upload_changes_no_file_of_the_run_or_the_model(tmp_path: Path, reply) -> None:
-    """Scenario: The upload is optional. The refusal by the command itself is tested with it."""
+    """Scenario: The upload is optional."""
     run = _make_run(tmp_path / "first", mode="walk")  # a run without bands
     before = _content(tmp_path), _content(FIX)
     try:
@@ -565,3 +565,90 @@ class TestRequest:
 
 def _to(server: ThreadingHTTPServer) -> Connection:
     return Connection(_url(server), PUBLIC, SECRET)
+
+
+class TestCommand:
+    """`upload`, given as the user gives it."""
+
+    @staticmethod
+    def _set(monkeypatch, url: str) -> None:
+        for name, value in zip(VARIABLES, (url, PUBLIC, SECRET), strict=True):
+            monkeypatch.setenv(name, value)
+
+    def test_without_the_variables_names_them_and_changes_nothing(
+        self, tmp_path: Path, monkeypatch, capsys
+    ) -> None:
+        """Scenario: The upload is optional; the guard of the tests sees that nothing is sent."""
+        for name in VARIABLES:
+            monkeypatch.delenv(name, raising=False)
+        run = _make_run(tmp_path / "first")
+        before = _content(tmp_path)
+        capsys.readouterr()
+
+        assert cli.main(["upload", str(run), "--gold", str(GOLD_FILE)]) == 2
+
+        shown = capsys.readouterr()
+        assert shown.out == ""
+        assert ", ".join(VARIABLES) in shown.err
+        assert _content(tmp_path) == before
+
+    def test_sends_the_run_and_prints_one_line(
+        self, tmp_path: Path, serve, monkeypatch, capsys
+    ) -> None:
+        server = serve(_answer(200, b'{"id": "x"}'))
+        self._set(monkeypatch, _url(server))
+        run = _make_run(tmp_path / "first")
+        before = _content(tmp_path)
+        capsys.readouterr()
+
+        assert cli.main(["upload", str(run), "--gold", str(GOLD_FILE)]) == 0
+
+        assert capsys.readouterr() == (
+            f"8 of 8 gold entries sent to {_url(server)}, dataset '{DATASET}', experiment "
+            "'first'; 0 left out, because the run did not use their framework\n",
+            "",
+        )
+        assert len(server.got) == 1 + 3 * 8
+        assert _content(tmp_path) == before
+
+    @pytest.mark.parametrize("is_reached", [True, False], ids=["refuses", "not-reached"])
+    def test_that_the_server_fails_exits_with_3_and_shows_no_key(
+        self, run: Path, serve, monkeypatch, capsys, is_reached: bool
+    ) -> None:
+        server = serve(_answer(401, ECHO))
+        if not is_reached:
+            server.shutdown()
+            server.server_close()
+        self._set(monkeypatch, _url(server))
+        capsys.readouterr()
+
+        assert cli.main(["upload", str(run), "--gold", str(GOLD_FILE)]) == 3
+
+        shown = capsys.readouterr()
+        assert shown.out == ""
+        assert ("answered 401" if is_reached else "cannot be reached") in shown.err
+        assert shown.err.count("\n") == 1  # no traceback
+        assert [key for key in (PUBLIC, SECRET, TOKEN) if key in shown.err] == []
+
+    def test_names_the_gold_file_that_does_not_fit(
+        self, run: Path, tmp_path: Path, monkeypatch, capsys
+    ) -> None:
+        gold = tmp_path / "gold.yaml"
+        gold.write_text(TAG_GOLD.replace("CardStanding", "Bookshop"), encoding="utf-8")
+        self._set(monkeypatch, HOST)
+        capsys.readouterr()
+
+        assert cli.main(["upload", str(run), "--gold", str(gold)]) == 2
+
+        assert capsys.readouterr().err.startswith(f"classify: {gold}: entry ")
+
+    def test_help_says_what_is_sent_and_where(self, capsys) -> None:
+        with pytest.raises(SystemExit) as ended:
+            cli.main(["upload", "--help"])
+        assert ended.value.code == 0
+        text = " ".join(capsys.readouterr().out.split())
+        sent, _, not_sent = text.partition("Not sent:")
+        parts = ("class names", "labels", "band", "right or wrong", "name and version", "start")
+        assert [part for part in parts if part not in sent] == []
+        kept = ("definitions", "slots", "parents", "reasons", "descriptions", "paths", "persons")
+        assert [part for part in (*kept, *VARIABLES) if part not in not_sent] == []

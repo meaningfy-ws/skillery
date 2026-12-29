@@ -11,6 +11,7 @@ from pathlib import Path
 
 from classifier import __version__
 from classifier.adapters.claude_cli_answerer import ClaudeCliAnswerer, start_claude
+from classifier.adapters.config_resolver import OF_LANGFUSE, langfuse_connection
 from classifier.adapters.files import create_file, refuse_folder, write_files
 from classifier.adapters.finished_run import (
     FinishedRun,
@@ -20,6 +21,7 @@ from classifier.adapters.finished_run import (
 )
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
+from classifier.adapters.langfuse_upload import UploadFailedError, upload_run
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.plain_text import one_line, say, shell_word
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
@@ -91,8 +93,24 @@ DEFAULT_NAME = "run"
 DEFAULT_MAX_CALLS = 2000
 DEFAULT_SIZE = 30
 REFUSED = 2
-# Of a run that ended early and can go on; the cap is one the user has set, so no failure.
-EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
+# Of what ended early and can be given again; the cap is one the user has set, so no failure.
+EXIT_CODES = {
+    BudgetExhaustedError: 0,
+    AnswererDownError: 3,
+    UploadFailedError: 3,
+    EndRequestedError: 130,
+}
+UPLOAD_DESCRIPTION = f"""\
+Send a finished run, scored against a gold file, to the Langfuse server named in LANGFUSE_BASE_URL,
+and only there. No other command sends results anywhere, and this one starts at once.
+Sent, for each gold entry of a framework that the run used: the class names, the framework and the
+tag, your labels, the result of the tool and its band, whether asking failed, and right or wrong;
+also the name and version of the model as the gold file gives them, and the name of the run folder
+and the start of the run.
+Not sent: definitions, slots, parents, reasons, descriptions, paths, and the names of the persons
+who labelled or checked.
+Needs these variables in the environment: {", ".join(OF_LANGFUSE)}.
+"""
 SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
 TREE_OPTIONS = ("scale", "runs", "seed", DESCRIBE, *SECOND_LOOK_NAMES)
 SETTINGS = {"tree": TreeSettings, "question": TreeSettings, "walk": WalkSettings}
@@ -132,7 +150,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         message = " ".join(one_line(str(error)).split())
         if not isinstance(error, StoppedError):
             say(message)
-            return REFUSED
+            return EXIT_CODES.get(type(error), REFUSED)
         say(f"{message}; continue with: {error.resume}" if error.resume else message)
         return error.code
     return 0
@@ -317,6 +335,14 @@ def _add_on_finished_runs(
     add("--out", type=Path, required=True, metavar="FILE", help="the table, a new Markdown file")
     command.set_defaults(handler=_compare)
 
+    command = commands.add_parser(
+        "upload", help="send a scored run to a Langfuse server", description=UPLOAD_DESCRIPTION
+    )
+    add = command.add_argument
+    add("run", type=Path, help="the run folder; it is only read")
+    add("--gold", type=Path, required=True, metavar="FILE", help="the YAML file of labels")
+    command.set_defaults(handler=_upload)
+
 
 def _positive(text: str) -> int:
     number = int(text)
@@ -352,6 +378,16 @@ def _compare(args: argparse.Namespace) -> None:
     calibrated = all(r.calibrated for r in runs)
     _create(args.out, comparison_text(compare(scored), calibrated=calibrated))
     print(args.out)
+
+
+def _upload(args: argparse.Namespace) -> None:
+    connection = langfuse_connection()  # first: without it no file matters
+    gold = read_gold(args.gold)
+    finished = read_run(args.run)
+    try:
+        print(upload_run(connection, gold, finished))
+    except GoldError as error:
+        raise GoldError(f"{args.gold}: {error}") from error
 
 
 def _against(path: Path | None, gold: GoldSet | None, finished: FinishedRun) -> Scores:

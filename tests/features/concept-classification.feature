@@ -128,7 +128,7 @@ Feature: A model's classes are classified under foundational frameworks, always 
     And the first result is kept beside the new one
 
   # Stage 6
-  # Proved by: tests/test_cc_upload.py
+  # Proved by: tests/test_cc_upload.py::TestCommand::test_without_the_variables_names_them_and_changes_nothing
   Scenario: The upload is optional
     Given a finished run and no Langfuse connection variables
     When the modeller uploads the run

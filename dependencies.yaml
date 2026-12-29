@@ -202,13 +202,13 @@
 - name: Langfuse
   optional: true
   kind: service
-  summary: session traces, read by `rule-steward` for rule usage
+  summary: session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked
   source: a self-hosted Langfuse server, deployed from the infrastructure stacks repository
   pin: 'unpinned: the deployed server version'
   provenance: MIT (Langfuse core), not reviewed
-  used_by: rule-steward (`rules.py stats`)
+  used_by: rule-steward (`rules.py stats`), concept-classification (`scripts/classify.py upload`)
   claude_install: set `LANGFUSE_BASE_URL`, `LANGFUSE_PUBLIC_KEY` and `LANGFUSE_SECRET_KEY` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)
-  why: rule usage (loaded, cited, overridden, violated) for the weekly rule review
+  why: rule usage (loaded, cited, overridden, violated) for the weekly rule review; the results of a classification beside a person's labels
   hosting: self-hosted
 - name: Langfuse Claude Code plugin
   optional: true
