@@ -3,6 +3,7 @@
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
 from dataclasses import replace
+from functools import partial
 from random import Random
 from typing import Any, get_args
 
@@ -18,6 +19,7 @@ from classifier.domain.types import (
     TreeAsk,
     TreeCall,
 )
+from classifier.services.calls import Pool
 from classifier.services.gold import Choices
 
 
@@ -30,12 +32,19 @@ def ask_trees(
     frameworks: Sequence[Framework],
     settings: TreeSettings,
     answerer: TreeAnswerer,
+    pool: Pool,
 ) -> None:
-    """Make one call per class, framework and run; every failure propagates."""
-    for context in contexts:
-        for framework in frameworks:
-            for run in range(settings.runs):  # built one at a time: the runs may be very many
-                answerer.answer_tree(_call(framework, settings, run), context)
+    """Make one call per class, framework and run; the pool raises what ends them early."""
+
+    def ask(context: ClassContext, framework: Framework, run: int) -> None:
+        answerer.answer_tree(_call(framework, settings, run), context)
+
+    pool.run(
+        partial(ask, context, framework, run)
+        for context in contexts
+        for framework in frameworks
+        for run in range(settings.runs)
+    )
 
 
 def tree_results(

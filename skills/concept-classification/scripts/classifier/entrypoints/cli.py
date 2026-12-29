@@ -2,8 +2,11 @@
 
 import argparse
 import os
+import shlex
+import signal
 import sys
-from collections.abc import Callable, Sequence
+from collections.abc import Callable, Iterator, Sequence
+from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
 from pathlib import Path
@@ -53,7 +56,13 @@ from classifier.domain.types import (
     ClassifierError,
     FatalAnswererError,
 )
-from classifier.services.calls import Budget, CallCount, count_calls
+from classifier.services.calls import (
+    Budget,
+    CallCount,
+    EndRequestedError,
+    Pool,
+    count_calls,
+)
 from classifier.services.compare import compare
 from classifier.services.constraints import check_constraints
 from classifier.services.gold import GoldError, GoldSet, Scores, score
@@ -61,8 +70,8 @@ from classifier.services.replay import replay
 from classifier.services.run import (
     BudgetedAnswerer,
     BudgetedTreeAnswerer,
+    ask_walks,
     result_lines,
-    run,
     select,
 )
 from classifier.services.tree_run import ask_trees, tree_results
@@ -72,7 +81,9 @@ DEFAULT_NAME = "run"
 DEFAULT_MAX_CALLS = 2000
 DEFAULT_SIZE = 30
 REFUSED = 2
-DOWN = 3  # the `claude` command failed
+# Of a run that ended early and can go on; the cap is one the user has set, so no failure.
+EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
+SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
 TREE_OPTIONS = ("scale", "runs", "seed")
 
 
@@ -85,7 +96,11 @@ class OptionError(ClassifierError):
 
 
 class StoppedError(ClassifierError):
-    """The run ended before its last class."""
+    """The run ended before its last call."""
+
+    def __init__(self, message: str, code: int) -> None:
+        super().__init__(message)
+        self.code = code  # that the command exits with
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -94,7 +109,7 @@ def main(argv: Sequence[str] | None = None) -> int:
         args.handler(args)
     except (ClassifierError, OSError) as error:
         print(f"classify: {' '.join(str(error).split())}", file=sys.stderr)
-        return DOWN if isinstance(error, AnswererDownError) else REFUSED
+        return error.code if isinstance(error, StoppedError) else REFUSED
     return 0
 
 
@@ -357,7 +372,7 @@ class _Plan:
     prompt: str
     settings: WalkSettings | TreeSettings
     claude: ClaudeCliAnswerer | None  # None when a file gives the answers
-    ask: Callable[[RunRecord, RunInfo], None]  # records an answer to every question
+    ask: Callable[[RunRecord, RunInfo, Pool], None]  # records an answer to every question
 
 
 def _walk_plan(
@@ -374,9 +389,8 @@ def _walk_plan(
     claude = _claude(settings, budget)
     inner = claude or BudgetedAnswerer(scripted, budget)
 
-    def ask(record: RunRecord, info: RunInfo) -> None:
-        if run(classes, frameworks, RecordedAnswerer(inner, record, info)).stop_reason:
-            raise StoppedError(_cap_reached(args.max_calls))
+    def ask(record: RunRecord, info: RunInfo, pool: Pool) -> None:
+        ask_walks(classes, frameworks, RecordedAnswerer(inner, record, info), pool)
 
     return _Plan(WALK_PROMPT, settings, claude, ask)
 
@@ -392,11 +406,9 @@ def _tree_plan(
     claude = _claude(settings, budget)
     inner = claude or BudgetedTreeAnswerer(scripted, budget)
 
-    def ask(record: RunRecord, info: RunInfo) -> None:
-        try:
-            ask_trees(classes, frameworks, settings, RecordedTreeAnswerer(inner, record, info))
-        except BudgetExhaustedError as error:
-            raise StoppedError(_cap_reached(args.max_calls)) from error
+    def ask(record: RunRecord, info: RunInfo, pool: Pool) -> None:
+        recorded = RecordedTreeAnswerer(inner, record, info)
+        ask_trees(classes, frameworks, settings, recorded, pool)
 
     return _Plan(TREE_PROMPT, settings, claude, ask)
 
@@ -427,7 +439,7 @@ def _claude(settings: WalkSettings | TreeSettings, budget: Budget) -> ClaudeCliA
     """The answerer that asks a model, if one is to; each start of the command is counted."""
     if settings.model is None:
         return None
-    return ClaudeCliAnswerer(settings.model, budget.capped(start_claude))
+    return ClaudeCliAnswerer(settings.model, budget.capped(start_claude), budget.pause)
 
 
 def _check_answerer(args: argparse.Namespace) -> None:
@@ -494,28 +506,55 @@ def _run(args: argparse.Namespace) -> None:
         answered_by=plan.settings.model or SCRIPTED,
         started=started,
     )
-    # A new folder, and only now: nothing of the model is written over, a refusal leaves nothing.
-    record = RunRecord.create(folder)
-    record.write_info(info)
-    try:
-        plan.ask(record, info)
-        record.write_results(*_results(record, info, frameworks))
-    except (StoppedError, FatalAnswererError) as error:
-        kind = AnswererDownError if isinstance(error, AnswererDownError) else StoppedError
-        raise kind(
-            f"{error}; {record.folder} keeps the answers given so far, without results or reports"
-        ) from error
-    finally:
-        update = {"ended": _now(), "calls": record.count_answers()}
-        if plan.claude:
-            update["models_reported"] = plan.claude.models
-            print(
-                f"classify: `claude` was started {_counted(budget.spent, 'time', 'times')}, "
-                f"{plan.claude.repeats} of them repeats",
-                file=sys.stderr,
-            )
-        record.write_info(info.model_copy(update=update))
+    pool = Pool(plan.settings.jobs, budget)
+    with _signals_end(pool):
+        # A new folder, and only now: nothing of the model is written over, a refusal leaves nothing
+        record = RunRecord.create(folder)
+        record.write_info(info)
+        try:
+            plan.ask(record, info, pool)
+            record.write_results(*_results(record, info, frameworks))
+        except (FatalAnswererError, EndRequestedError, OSError) as error:
+            raise _stopped(error, record, args.max_calls) from error
+        finally:
+            update = {"ended": _now(), "calls": record.count_answers()}
+            if plan.claude:
+                update["models_reported"] = plan.claude.models
+                print(
+                    f"classify: `claude` was started {_counted(budget.spent, 'time', 'times')}, "
+                    f"{plan.claude.repeats} of them repeats",
+                    file=sys.stderr,
+                )
+            record.write_info(info.model_copy(update=update))
     print(record.folder)
+
+
+@contextmanager
+def _signals_end(pool: Pool) -> Iterator[None]:
+    """Let Ctrl-C and SIGTERM end the work of the pool in order, in place of the process."""
+
+    def request(number: int, _frame: object) -> None:
+        pool.request_end(gives_up=number == signal.SIGINT)
+
+    before = {number: signal.signal(number, request) for number in (signal.SIGINT, signal.SIGTERM)}
+    try:
+        yield
+    finally:
+        for number, handler in before.items():
+            signal.signal(number, handler)
+
+
+def _stopped(error: Exception, record: RunRecord, max_calls: int) -> StoppedError:
+    """The error that tells why a run ended early, what is kept, and how to go on."""
+    code = EXIT_CODES.get(type(error), REFUSED)
+    if code == REFUSED and not isinstance(error, OSError):  # the set-up must be mended first
+        kept = f"{record.folder} keeps the answers given so far, without results or reports"
+        return StoppedError(f"{error}; {kept}", code)
+    is_cap = isinstance(error, BudgetExhaustedError)
+    why = f"stopped at the cap --max-calls {max_calls}" if is_cap else error
+    kept = _counted(record.count_answers(), "answer is", "answers are")
+    resume = shlex.join(["uv", "run", str(SCRIPT), "run", "--resume", str(record.folder)])
+    return StoppedError(f"{why}; {kept} kept; continue with: {resume}", code)
 
 
 def _run_folder(args: argparse.Namespace, day: date) -> Path:
@@ -523,10 +562,6 @@ def _run_folder(args: argparse.Namespace, day: date) -> Path:
         return Path(os.path.abspath(args.out))  # takes `..` away and follows no link
     name = DEFAULT_NAME if args.name is None else args.name
     return default_folder(args.model[0].absolute(), name, day)
-
-
-def _cap_reached(max_calls: int) -> str:
-    return f"the cap --max-calls {max_calls} is reached"
 
 
 def _now() -> datetime:

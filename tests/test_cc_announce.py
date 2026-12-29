@@ -268,7 +268,8 @@ def test_consent_changes_nothing_for_the_answers_of_a_file(tmp_path, capsys, mod
 def test_the_starts_never_pass_the_cap(tmp_path, capsys, claude, mode, replies):
     claude.replies = replies
     out = tmp_path / "out"
-    assert cli.main(command(out, "--mode", mode, "--max-calls", "7", "--yes")) == 2
+    more = ["--mode", mode, "--jobs", "1", "--max-calls", "7", "--yes"]
+    assert cli.main(command(out, *more)) == 0
 
     assert claude.starts == 7
     recorded = RunRecord(out).count_answers()
@@ -277,19 +278,18 @@ def test_the_starts_never_pass_the_cap(tmp_path, capsys, claude, mode, replies):
     open_starts = 0 if recorded == 7 else 1
     repeats = 7 - recorded - open_starts
     assert counted == f"classify: `claude` was started 7 times, {repeats} of them repeats"
-    assert "the cap --max-calls 7 is reached" in stopped
-    assert f"{out} keeps the answers given so far" in stopped
+    assert "stopped at the cap --max-calls 7" in stopped
 
 
 def test_a_command_that_keeps_failing_exits_3_and_keeps_the_answers(tmp_path, capsys, claude):
     claude.replies = lambda number: LIMIT if number > 4 else None
     out = tmp_path / "out"
-    assert cli.main(command(out, "--yes")) == 3
+    assert cli.main(command(out, "--jobs", "1", "--yes")) == 3
 
     counted, stopped = capsys.readouterr().err.splitlines()
     assert counted == "classify: `claude` was started 7 times, 2 of them repeats"
     assert "Usage limit reached" in stopped
-    assert f"{out} keeps the answers given so far" in stopped
+    assert "4 answers are kept" in stopped
     assert {path.name for path in out.iterdir()} == {"run.yaml", "answers.jsonl"}
     info = RunRecord(out).read_info()
     assert (info.calls, info.models_reported) == (4, ("claude-haiku-9",))

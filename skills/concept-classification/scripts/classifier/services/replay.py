@@ -65,4 +65,4 @@ def replay(
         )
         for about in classes
     ]
-    return run(contexts, frameworks, _Replayed(lines)).runs
+    return run(contexts, frameworks, _Replayed(lines))

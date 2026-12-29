@@ -41,7 +41,7 @@ they agree.
 | `--answerer claude` | ask a model through the installed `claude` command, with its login and never an API key; the names, definitions, slots and parents of the classes are sent to it |
 | `--model <name>` | the model `claude` asks, `haiku` if not given |
 | `--answers <answers.yaml>` | take each answer from your file instead: see *The answers file* |
-| `--jobs <n>` | the most calls at once, 6 if not given; for now they are made one after the other |
+| `--jobs <n>` | the most calls at once, 6 if not given; in the mode `walk`, the most classes at once, the questions of each one after another |
 | `--settings`, `--runs`, `--scale`, `--seed` | the mode `tree` only: see *The settings file* |
 | `--name <name>` | names the run, `run` if not given: its folder is `classification/runs/<date>-<name>`, in the folder of the first model file |
 | `--out <new folder>` | another place for the run folder; not together with `--name` |
@@ -51,14 +51,17 @@ they agree.
 A finished run prints its folder. The model's files are only read, and `run` never writes into a
 folder that exists: give a second run of the same day another name.
 
-A run that does not finish says why:
+A run that does not finish says why. Refused at the start, for instance for an unknown class or a
+folder that exists, it exits 2 and writes nothing. Stopped on the way, it starts no further call,
+waits for those in progress and keeps their answers. The folder then has `run.yaml` and
+`answers.jsonl`, but no results or reports. The exit code tells the reason:
 
-- refused at the start, for instance for an unknown class or a folder that exists: exit 2, and
-  nothing is written;
-- stopped on the way, by a missing answer or by `--max-calls`: exit 2. The folder keeps `run.yaml` and
-  the answers given so far, and has no results or reports;
-- stopped because `claude` failed three times, is not logged in, or gave no readable answer to five
-  calls in a row: exit 3, and the folder keeps the same.
+| Exit | Stopped by |
+|---|---|
+| 0 | the cap `--max-calls`: the message says so, and no folder is printed |
+| 2 | an answer that is missing or wrong in the answers file, or a file that cannot be written |
+| 3 | `claude`: it failed three times on one call, is not logged in, or gave no readable answer to five calls in a row |
+| 130 | Ctrl-C or a request of the system to end; a second Ctrl-C gives up the calls in progress, which are paid for |
 
 The imports of a schema are not followed, so give every module file of the model, or their folder.
 

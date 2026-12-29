@@ -1,8 +1,7 @@
 """Run a selection of classes through the frameworks."""
 
 from collections.abc import Sequence
-from dataclasses import dataclass
-from typing import Literal
+from functools import partial
 
 from classifier.domain.framework import Framework
 from classifier.domain.results import ResultLine, TagLine
@@ -12,7 +11,6 @@ from classifier.domain.types import (
     Answer,
     Answerer,
     Ask,
-    BudgetExhaustedError,
     ClassContext,
     ClassifierError,
     ClassRun,
@@ -23,11 +21,9 @@ from classifier.domain.types import (
     UnknownClassError,
     WalkResult,
 )
-from classifier.services.calls import Budget
+from classifier.services.calls import Budget, Pool
 from classifier.services.tags import answer_tag_set
 from classifier.services.walk import walk
-
-StopReason = Literal["budget"]
 
 
 class RepeatedClassError(ClassifierError):
@@ -58,23 +54,24 @@ class BudgetedTreeAnswerer:
         return self._inner.answer_tree(call, context)
 
 
-@dataclass(frozen=True)
-class RunOutcome:
-    runs: tuple[ClassRun, ...]
-    stop_reason: StopReason | None = None
-
-
 def run(
     contexts: Sequence[ClassContext], frameworks: Sequence[Framework], answerer: Answerer
-) -> RunOutcome:
-    """Classify each class; a fatal failure other than the cap propagates."""
-    runs: list[ClassRun] = []
-    for context in contexts:
-        try:
-            runs.append(_run_class(context, frameworks, answerer))
-        except BudgetExhaustedError:  # the class half done is dropped
-            return RunOutcome(tuple(runs), "budget")
-    return RunOutcome(tuple(runs))
+) -> tuple[ClassRun, ...]:
+    """Classify each class; a fatal failure propagates."""
+    return tuple(_run_class(context, frameworks, answerer) for context in contexts)
+
+
+def ask_walks(
+    contexts: Sequence[ClassContext],
+    frameworks: Sequence[Framework],
+    answerer: Answerer,
+    pool: Pool,
+) -> None:
+    """Walk several classes at once, the questions of each one after another.
+
+    The answerer records the answers; the pool raises what ends the walks early.
+    """
+    pool.run(partial(_run_class, context, frameworks, answerer) for context in contexts)
 
 
 def result_lines(runs: Sequence[ClassRun]) -> list[ResultLine]:

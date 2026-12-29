@@ -189,7 +189,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test, with the starter function replaced: `--answerer claude` without `--yes` prints the count of D-11 for `tree` and for `walk`, the model and `jobs`, and makes no call; `--class` lowers the count; with `--yes` the calls are made. 2. Write the count; add `claude` to `--answerer` and `--yes`.
   Reuses: the answerer of 5.1.
   Keep: the scripted answerer needs no `--yes`. Done when: the test passes.
-- [ ] 5.3 Run calls at once, under a cap · D-9, D-11 · DEC-16
+- [x] 5.3 Run calls at once, under a cap · D-9, D-11 · DEC-16
   Files: `PKG/services/calls.py`, `PKG/adapters/run_record.py`, `tests/test_cc_calls.py`
   Steps: 1. Test: 8 classes, 5 runs, `jobs` 6 give 40 calls and 40 whole lines in `answers.jsonl`; `--max-calls 10` stops at 10, exits 0, and writes no `results.jsonl`; a failing command exits 3 with the answers kept. 2. Write the pool and the cap; put the lock in the record's writer.
   Reuses: `recorded_answerer.py`.

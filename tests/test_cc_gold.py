@@ -457,7 +457,7 @@ def test_the_invented_gold_file_shows_right_and_wrong_ones():
     d3 = Framework.model_validate(
         yaml.safe_load((SKILL / "assets/frameworks/d3.yaml").read_text(encoding="utf-8"))
     )
-    outcome = run(
+    runs = run(
         read_model([FIX / "model"]).classes, [d3], ScriptedAnswerer(FIX / "answers-d3-walk.yaml")
     )
     lines = [
@@ -467,7 +467,7 @@ def test_the_invented_gold_file_shows_right_and_wrong_ones():
             framework="d3",
             best=done.entries[0].result.category,
         )
-        for done in outcome.runs
+        for done in runs
     ]
     gold = read_gold(FIX / "gold.yaml")
 

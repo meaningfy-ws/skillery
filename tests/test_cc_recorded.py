@@ -104,8 +104,7 @@ def test_the_same_answers_asked_again_make_no_call(finished):
     before = (finished.folder / "answers.jsonl").read_bytes()
     inner = Inner(AssertionError("a call was made"))
     answerer = RecordedAnswerer(BudgetedAnswerer(inner, Budget(0)), finished, finished.read_info())
-    outcome = run(CLASSES, D3, answerer)
-    assert result_lines(outcome.runs) == finished.read_results()
+    assert result_lines(run(CLASSES, D3, answerer)) == finished.read_results()
     assert inner.calls == 0
     assert (finished.folder / "answers.jsonl").read_bytes() == before
 
@@ -251,19 +250,14 @@ def test_an_ask_that_ends_the_run_records_nothing(empty, failure):
     assert empty.read_answers() == []
 
 
-def _started_run(tmp_path: Path, *more: str, answers: Path = ANSWERS) -> RunRecord:
-    folder = tmp_path / "stopped"
-    command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--out", str(folder)]
-    assert cli.main([*command, "--answers", str(answers), *more]) == 2
-    return RunRecord(folder)
-
-
-def test_a_run_that_stops_keeps_its_answers_and_has_no_results(tmp_path, capsys):
+def test_a_run_that_lacks_an_answer_keeps_the_others_and_has_no_results(tmp_path, capsys):
     partial = tmp_path / "partial.yaml"
     script = yaml.safe_load(ANSWERS.read_text(encoding="utf-8"))
     partial.write_text(yaml.safe_dump({"BookCopy": script["BookCopy"]}), encoding="utf-8")
 
-    record = _started_run(tmp_path, answers=partial)
+    record = RunRecord(tmp_path / "stopped")
+    command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--jobs", "1"]
+    assert cli.main([*command, "--out", str(record.folder), "--answers", str(partial)]) == 2
 
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -271,13 +265,6 @@ def test_a_run_that_stops_keeps_its_answers_and_has_no_results(tmp_path, capsys)
     assert {path.name for path in record.folder.iterdir()} == {"run.yaml", "answers.jsonl"}
     assert {line.label for line in record.read_answers()} == {"BookCopy"}
     assert record.read_info().ended is not None
-
-
-def test_the_cap_stops_the_run_after_that_many_calls(tmp_path, capsys):
-    record = _started_run(tmp_path, "--max-calls", "3")
-    refusal = capsys.readouterr().err
-    assert [part for part in ("--max-calls 3", str(record.folder)) if part not in refusal] == []
-    assert (len(record.read_answers()), record.read_info().calls) == (3, 3)
 
 
 def test_a_run_whose_every_ask_fails_is_finished_and_each_failure_is_a_call(tmp_path, monkeypatch):

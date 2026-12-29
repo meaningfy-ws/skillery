@@ -6,6 +6,7 @@ from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
+from threading import Lock
 from typing import TypeVar
 
 import yaml
@@ -66,7 +67,8 @@ class RunRecord:
 
     def __init__(self, folder: Path) -> None:
         self.folder = folder
-        self._mended = False
+        self._lock = Lock()  # guards the end of the file of answers
+        self._mended = False  # whether that file is known to end with a whole line
 
     @classmethod
     def create(cls, folder: Path) -> "RunRecord":
@@ -91,11 +93,18 @@ class RunRecord:
             raise RecordError(f"{path}: {error}") from error
 
     def append_answer(self, line: AnswerLine | TreeLine) -> None:
-        """Add the line and hand it to the system at once, so that a stopped run keeps it."""
-        if not self._mended:
-            self._mend_answers()
-        with (self.folder / ANSWERS_NAME).open("ab") as file:
-            file.write(_json_line(line).encode())
+        """Add the line and hand it to the system at once, so that a stopped run keeps it.
+
+        Several threads may call it, on one record.
+        """
+        content = _json_line(line).encode()
+        with self._lock:
+            if not self._mended:
+                self._mend_answers()
+            self._mended = False  # a write that fails may leave a part of the line
+            with (self.folder / ANSWERS_NAME).open("ab") as file:
+                file.write(content)
+            self._mended = True
 
     def read_answers(self) -> list[AnswerLine]:
         """The answers recorded in the mode `walk`; a last line that was cut is left out."""
@@ -139,7 +148,6 @@ class RunRecord:
             file.truncate(len(kept))
             file.seek(len(kept))
             file.write(b"\n" if kept else b"")
-        self._mended = True
 
 
 def _lines(content: bytes) -> list[bytes]:

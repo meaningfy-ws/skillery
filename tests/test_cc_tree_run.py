@@ -26,7 +26,7 @@ from classifier.domain.types import (
     TreeCall,
 )
 from classifier.services import tree_run
-from classifier.services.calls import Budget
+from classifier.services.calls import Budget, Pool
 from classifier.services.run import BudgetedTreeAnswerer
 from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
@@ -69,9 +69,13 @@ def _settings(runs: int = 5, seed: int = 0) -> TreeSettings:
     )
 
 
+def _one_by_one() -> Pool:
+    return Pool(1, Budget(1000))
+
+
 def _calls(*frameworks: Framework, runs: int = 5, seed: int = 0) -> list[TreeCall]:
     asked = Asked()
-    ask_trees([SHELF], frameworks, _settings(runs, seed), asked)
+    ask_trees([SHELF], frameworks, _settings(runs, seed), asked, _one_by_one())
     return [call for _, call in asked.calls]
 
 
@@ -107,13 +111,13 @@ def _run(
     settings = _settings(runs)
     record = _record(folder / "run", settings)
     recorded = RecordedTreeAnswerer(ScriptedTreeAnswerer(answers), record, record.read_info())
-    ask_trees(CLASSES, [framework], settings, recorded)
+    ask_trees(CLASSES, [framework], settings, recorded, _one_by_one())
     return record, tree_results(record.read_tree_answers(), CLASS_INFOS, [framework], settings)
 
 
 def test_a_call_asks_every_question_of_a_framework_once_per_class_and_run():
     asked = Asked()
-    ask_trees(CLASSES, [TOY_TREE, LONG_TREE], _settings(runs=2), asked)
+    ask_trees(CLASSES, [TOY_TREE, LONG_TREE], _settings(runs=2), asked, _one_by_one())
     assert [(label, call.framework_id, call.run) for label, call in asked.calls] == [
         (label, framework, run)
         for label in ("Shelf", "Lamp")  # Lamp has no definition, and is asked like any other
@@ -136,7 +140,7 @@ def test_a_call_is_built_only_when_it_is_asked(monkeypatch):
         return TreeCall(**given)
 
     monkeypatch.setattr(tree_run, "TreeCall", build)
-    ask_trees(CLASSES, [TOY_TREE, LONG_TREE], _settings(runs=2), asked)
+    ask_trees(CLASSES, [TOY_TREE, LONG_TREE], _settings(runs=2), asked, _one_by_one())
     assert asked_before == list(range(8))
 
 
@@ -327,7 +331,7 @@ def test_the_same_calls_given_again_make_no_call(tmp_path):
     before = record.read_tree_answers()
     asked = Asked()
     again = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, Budget(0)), record, record.read_info())
-    ask_trees(CLASSES, [TOY_TREE], _settings(), again)
+    ask_trees(CLASSES, [TOY_TREE], _settings(), again, _one_by_one())
     assert asked.calls == []
     assert record.read_tree_answers() == before
     assert tree_results(before, CLASS_INFOS, [TOY_TREE], _settings()) == results
@@ -341,5 +345,5 @@ def test_the_cap_counts_a_whole_tree_as_one_call(tmp_path):
         BudgetedTreeAnswerer(asked, Budget(3)), record, record.read_info()
     )
     with pytest.raises(BudgetExhaustedError):
-        ask_trees(CLASSES, [TOY_TREE], settings, capped)
+        ask_trees(CLASSES, [TOY_TREE], settings, capped, _one_by_one())
     assert (len(asked.calls), len(record.read_tree_answers())) == (3, 3)

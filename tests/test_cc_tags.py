@@ -18,7 +18,16 @@ from classifier.entrypoints import cli
 from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
 from tests.test_cc_scoring import PROVENANCE, TOY, _tree
-from tests.test_cc_tree_run import CLASS_INFOS, CLASSES, Asked, _answered, _calls, _run, _settings
+from tests.test_cc_tree_run import (
+    CLASS_INFOS,
+    CLASSES,
+    Asked,
+    _answered,
+    _calls,
+    _one_by_one,
+    _run,
+    _settings,
+)
 
 MODEL = Path(__file__).parent / "fixtures/concept_classification/model"
 SIZE = {"id": "size", "text": "How big is []?", "values": ["small", "middle", "large"]}
@@ -101,7 +110,7 @@ def test_a_firm_tag_does_not_raise_the_band_of_the_tree(tmp_path):
 
 def test_one_call_per_class_and_run_asks_the_questions_and_the_tags():
     asked = Asked()
-    ask_trees(CLASSES, [MIXED], _settings(runs=2), asked)
+    ask_trees(CLASSES, [MIXED], _settings(runs=2), asked, _one_by_one())
     assert [(label, call.run) for label, call in asked.calls] == [
         ("Shelf", 0),
         ("Shelf", 1),

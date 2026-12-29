@@ -23,8 +23,7 @@ from classifier.domain.types import (
     UnknownClassError,
     WalkResult,
 )
-from classifier.services.calls import Budget
-from classifier.services.run import BudgetedAnswerer, result_lines, run, select
+from classifier.services.run import result_lines, run, select
 
 MODEL = Path(__file__).parent / "fixtures" / "concept_classification" / "model"
 CLASSES = read_model([MODEL]).classes
@@ -125,7 +124,7 @@ class ToyAnswerer:
 
 
 def _reports(frameworks: list[Framework]) -> tuple[str, str]:
-    texts = report_texts(run(CLASSES, frameworks, ToyAnswerer()).runs, frameworks)
+    texts = report_texts(run(CLASSES, frameworks, ToyAnswerer()), frameworks)
     return texts["report.md"], texts["report-detail.md"]
 
 
@@ -219,7 +218,7 @@ def test_markup_in_a_name_or_a_reason_shows_as_written():
     question = TREE.questions[0].model_copy(update={"text": "[] happens?"})
     tree = TREE.model_copy(update={"name": "Toy `tree`", "questions": [question]})
     answerer = ToyAnswerer({(hostile.label, "q1"): _says("Yes", reason="![x](y) & **z**\n# w")})
-    texts = report_texts(run([hostile], [tree], answerer).runs, [tree])
+    texts = report_texts(run([hostile], [tree], answerer), [tree])
     assert texts["report.md"].splitlines()[2:] == [
         r"## Toy \`tree\` (toy, version 1.0)",
         "",
@@ -243,7 +242,7 @@ def test_the_same_answers_give_the_same_reports():
 
 
 def test_a_result_line_has_the_category_or_the_tag_values():
-    tree, tags, *_ = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
+    tree, tags, *_ = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()))
     assert tree == ResultLine("BookCopy", "loans", "toy", "thing")
     assert tags == ResultLine(
         "BookCopy",
@@ -255,7 +254,7 @@ def test_a_result_line_has_the_category_or_the_tag_values():
 
 
 def test_a_result_line_says_that_the_ask_of_a_class_or_a_tag_failed():
-    lines = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
+    lines = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()))
     failed = [(line.label, line.framework) for line in lines if line.failed]
     assert failed == [("LibraryReader", "toy"), ("YoungReader", "toy")]
     tags = {line.label: line.tags for line in lines if line.framework == "toy-tags"}
@@ -284,21 +283,6 @@ def test_a_class_that_two_files_of_one_name_define_is_refused_when_selected():
 def test_an_unknown_class_is_refused():
     with pytest.raises(UnknownClassError, match="Bookshop"):
         select(CLASSES, ["BookCopy", "Bookshop"])
-
-
-def test_the_call_cap_ends_the_run_and_drops_the_class_half_done():
-    answerer = ToyAnswerer()
-    # BookCopy takes two asks, BookLoan one, LoanPeriod one, CopyCondition two
-    outcome = run(CLASSES, [TREE], BudgetedAnswerer(answerer, Budget(5)))
-    assert outcome.stop_reason == "budget"
-    assert [r.label for r in outcome.runs] == ["BookCopy", "BookLoan", "LoanPeriod"]
-    assert len(answerer.asked) == 5
-
-
-def test_a_run_within_the_call_cap_is_whole():
-    outcome = run(CLASSES, [TREE], BudgetedAnswerer(ToyAnswerer(), Budget(100)))
-    assert outcome.stop_reason is None
-    assert len(outcome.runs) == len(CLASSES)
 
 
 def test_a_fatal_failure_passes_through():
