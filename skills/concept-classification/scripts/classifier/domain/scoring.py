@@ -1,0 +1,134 @@
+"""The scores of every leaf and way out of one tree, from the answers of the runs."""
+
+from collections.abc import Mapping, Sequence
+from dataclasses import dataclass
+from statistics import fmean
+
+from classifier.domain.framework import Framework, Question
+
+# Per question answered in a run: one word for `Yes` and `No`, else one per option; None is missing.
+Answers = Mapping[str, tuple[str | None, ...]]
+Values = Mapping[str, Mapping[str, float]]  # question id to option label to value
+
+YES = "Yes"
+NO = "No"
+COMPARED_DECIMALS = 12  # floating-point noise must not choose a category
+
+
+@dataclass(frozen=True)
+class TreeScores:
+    """The scores of one class under one tree, with the values they come from."""
+
+    values: Values  # averaged over the runs
+    scores: dict[str, float]  # by category id, then by way out as `<question id>: <option label>`
+    best: str
+    runner_up: str | None  # None when the tree has one leaf only
+    outside: str | None  # the highest way out, when it scores above the best category
+    missing: tuple[str, ...]  # the ids of the questions missing in at least one run
+    run_values: tuple[Values, ...]
+    run_bests: tuple[str, ...]  # each run's best category, from its own values alone
+
+
+def score_tree(
+    framework: Framework, runs: Sequence[Answers], scale: Mapping[str, float]
+) -> TreeScores:
+    """Score every path of a tree with at least one leaf, over at least one run."""
+    questions = framework.questions
+    run_values = tuple(
+        {question.id: _values(question, answers, scale) for question in questions}
+        for answers in runs
+    )
+    values = {
+        question.id: {
+            option.label: fmean(run[question.id][option.label] for run in run_values)
+            for option in question.options
+        }
+        for question in questions
+    }
+    scores = _scores(framework, values)
+    best, *others = _ranked_categories(framework, scores)
+    return TreeScores(
+        values=values,
+        scores=scores,
+        best=best,
+        runner_up=others[0] if others else None,
+        outside=_outside(framework, scores, best),
+        missing=tuple(
+            question.id
+            for question in questions
+            if any(_is_missing(question, answers) for answers in runs)
+        ),
+        run_values=run_values,
+        run_bests=tuple(
+            _ranked_categories(framework, _scores(framework, run))[0] for run in run_values
+        ),
+    )
+
+
+def _is_missing(question: Question, answers: Answers) -> bool:
+    """One missing word makes the whole question missing."""
+    return None in answers.get(question.id, (None,))
+
+
+def _values(question: Question, answers: Answers, scale: Mapping[str, float]) -> dict[str, float]:
+    """The value of each option in one run; they add up to 1."""
+    labels = [option.label for option in question.options]
+    if _is_missing(question, answers):
+        return dict.fromkeys(labels, 1 / len(labels))
+    given = [scale[word] for word in answers[question.id] if word is not None]
+    if sorted(labels) == [NO, YES]:
+        [yes] = given
+        return {YES: yes, NO: 1 - yes}
+    total = sum(given)
+    return {label: value / total for label, value in zip(labels, given, strict=True)}
+
+
+def _scores(framework: Framework, values: Values) -> dict[str, float]:
+    """The product of the option values on each path, categories first, in the file's order."""
+    by_id = {question.id: question for question in framework.questions}
+    reached: dict[str, float] = {}
+    waiting = [(framework.questions[0], 1.0)]
+    while waiting:
+        question, so_far = waiting.pop()
+        for option in question.options:
+            score = so_far * values[question.id][option.label]
+            if option.next:
+                waiting.append((by_id[option.next], score))
+            else:
+                reached[option.category or _way_out(question, option.label)] = score
+    names = [*(category.id for category in framework.categories), *_ways_out(framework)]
+    return {name: reached[name] for name in names if name in reached}
+
+
+def _way_out(question: Question, label: str) -> str:
+    return f"{question.id}: {label}"
+
+
+def _ways_out(framework: Framework) -> list[str]:
+    return [
+        _way_out(question, option.label)
+        for question in framework.questions
+        for option in question.options
+        if option.exit
+    ]
+
+
+def _ranked(names: Sequence[str], scores: Mapping[str, float]) -> list[str]:
+    """The names with a score, highest first; equal scores keep the order given."""
+    scored = [name for name in names if name in scores]
+    return sorted(scored, key=lambda name: _compared(scores[name]), reverse=True)
+
+
+def _ranked_categories(framework: Framework, scores: Mapping[str, float]) -> list[str]:
+    return _ranked([category.id for category in framework.categories], scores)
+
+
+def _outside(framework: Framework, scores: Mapping[str, float], best: str) -> str | None:
+    ranked = _ranked(_ways_out(framework), scores)
+    if ranked and _compared(scores[ranked[0]]) > _compared(scores[best]):
+        return ranked[0]
+    return None
+
+
+def _compared(score: float) -> float:
+    return round(score, COMPARED_DECIMALS)

@@ -9,7 +9,7 @@ from typing import Annotated, Literal
 
 from pydantic import Field, model_validator
 
-from classifier.domain.framework import Framework, Node, Text
+from classifier.domain.framework import Framework, Node, Text, path_to
 from classifier.domain.results import FIRM, WEAK, ResultKey, ResultLine
 from classifier.domain.types import ClassifierError
 
@@ -195,7 +195,7 @@ def _score_questions(
     by_id = {framework.id: framework for framework in frameworks}
     for categories, line in judged:
         chosen = choices.get(line.key, {})
-        for question, option in _path(by_id[line.framework], categories[0]):
+        for question, option in path_to(by_id[line.framework], categories[0]):
             on_path = hits.setdefault((line.framework, question), [])
             if question in chosen:
                 on_path.append(chosen[question] == option)
@@ -205,19 +205,3 @@ def _score_questions(
         for question in framework.questions
         if (framework.id, question.id) in hits
     )
-
-
-def _path(framework: Framework, category: str) -> list[tuple[str, str]]:
-    """The questions that lead to a category, each with its option, from the leaf upwards."""
-    steps = [
-        ((question.id, option.label), option)
-        for question in framework.questions
-        for option in question.options
-    ]
-    step_to = {option.next: step for step, option in steps if option.next}
-    step = next((step for step, option in steps if option.category == category), None)
-    path = []
-    while step:
-        path.append(step)
-        step = step_to.get(step[0])
-    return path

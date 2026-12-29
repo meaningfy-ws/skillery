@@ -149,7 +149,7 @@ Trap: the new prompt offers no "cannot tell" and asks for no number; a number in
    they add up to 1.
 4. Leaves are ordered by score; equal scores keep the order of the file. The best category is the
    first leaf that is not a way out, the runner-up the second. When a way out scores higher than the
-   best category, the result carries `outside: <its label>`.
+   best category, the result carries it as `outside: <question id>: <option label>` (DD-40).
 5. A tag is a tree of one question: best value, runner-up, no product. A framework of tags
    (OntoClean) gives one result line whose `tags` hold, per tag, the best value, the runner-up, the
    band and the figures; the line's own band is the weakest of its tags' bands, so one weak tag

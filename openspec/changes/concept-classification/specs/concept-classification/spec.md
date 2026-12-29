@@ -28,7 +28,7 @@ A question with options `Yes` and `No` SHALL take one word, and any other questi
 
 #### Scenario: A way out scores higher
 - **WHEN** a way out of a framework scores higher than the best category
-- **THEN** the result keeps the best category and carries `outside` with the label of the way out
+- **THEN** the result keeps the best category and carries `outside` with the question and the option of the way out
 
 #### Scenario: OntoClean tags
 - **WHEN** a class is classified under OntoClean
