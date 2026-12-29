@@ -1,0 +1,229 @@
+# Invented answers to the 24 questions of D3 for the invented lending library in `model/`, for the
+# mode `tree`. No model and no person gave them; they only make the results end in different ways.
+# A list holds one answer for each of the five runs; any other answer counts for every run.
+
+# Firm: "yes" and "no" all along the path to non-agentive-physical-object.
+BookCopy:
+  "1": {word: "yes", reason: "The whole copy is there whenever it exists."}
+  "1#1": {word: "no", reason: "A copy does not happen."}
+  "1#2": {word: "probably no", reason: "One can see a copy, but it is a thing."}
+  "1#3": {word: "no", reason: "A copy takes up its own place on the shelf."}
+  "1.1": {word: "no", reason: "A copy is one bound object."}
+  "1.1.2": {word: "yes", reason: "A copy has weight and stands on a shelf."}
+  "1.1.2.1": {word: "no", reason: "Copies are counted one by one."}
+  "1.1.2.1.2": {word: "no", reason: "A copy needs no host."}
+  "1.1.2.1.2.2": {word: "no", reason: "A copy wants and believes nothing."}
+  "1.1.2.2": {word: "probably no", reason: "The paper would exist without any library."}
+  "1.2": {word: "no", reason: "Nobody takes part in a copy."}
+  "1.2.1": {word: "no", reason: "A copy has pages, and no end point."}
+  "1.2.2": {word: "probably no", reason: "A copy has no time slices to compare."}
+  "1.3": {word: "no", reason: "A copy is the object, not an attribute of it."}
+  "1.3.1": {word: "no", reason: "Its value is not a place."}
+  "1.3.2": {word: "no", reason: "A copy describes no happening."}
+  "1.3.2.1": {word: "no", reason: "A copy is not a date."}
+  "1.4": {word: "no", reason: "A copy is a single object."}
+  "1.4#1": {word: "probably no", reason: "The text informs, the copy only carries it."}
+  "1.4#2": {word: "no", reason: "A copy occupies a place and is not one."}
+  "1.4.3": {word: "no", reason: "A copy is not a region."}
+  "1.4.3.1": {word: "no", reason: "A copy is not a space."}
+  "1.4.3#1": {word: "no", reason: "A copy is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "Nobody measures a copy in days."}
+
+# Leaning: accomplishment, with one "probably" at the last step.
+BookLoan:
+  "1": {word: "no", reason: "A loan unfolds from taking the copy to bringing it back."}
+  "1#1": {word: "yes", reason: "The definition calls it an event."}
+  "1#2": {word: "no", reason: "A loan has no colour, size or smell."}
+  "1#3": {word: "no", reason: "A loan takes place in time."}
+  "1.1": {word: "no", reason: "Taking, keeping and returning belong together."}
+  "1.1.2": {word: "no", reason: "A loan has no mass."}
+  "1.1.2.1": {word: "no", reason: "Loans are counted one by one."}
+  "1.1.2.1.2": {word: "probably no", reason: "A loan needs a copy, but is no part of it."}
+  "1.1.2.1.2.2": {word: "no", reason: "A loan believes nothing."}
+  "1.1.2.2": {word: "yes", reason: "A loan rests on the rules of the library."}
+  "1.2": {word: "yes", reason: "A reader takes part in a loan, and two loans are not one longer loan."}
+  "1.2.1": {word: "probably no", reason: "A loan is taken to have parts: the lending, the keeping and the return."}
+  "1.2.2": {word: "probably yes", reason: "Each day of a loan is much like the next."}
+  "1.3": {word: "no", reason: "A loan is no attribute."}
+  "1.3.1": {word: "no", reason: "A loan is not a place."}
+  "1.3.2": {word: "no", reason: "A loan is the happening itself."}
+  "1.3.2.1": {word: "probably no", reason: "A loan has dates and is none."}
+  "1.4": {word: "no", reason: "A loan is not a collection."}
+  "1.4#1": {word: "no", reason: "The record of a loan informs, the loan does not."}
+  "1.4#2": {word: "no", reason: "A loan is not a location."}
+  "1.4.3": {word: "no", reason: "A loan is not a region."}
+  "1.4.3.1": {word: "no", reason: "A loan is not a space."}
+  "1.4.3#1": {word: "probably no", reason: "A loan takes time and is no stretch of it."}
+  "1.4.3.2": {word: "probably no", reason: "Its period is measured in days, the loan is not."}
+
+# Leaning: time-interval, the longest path of D3, with one "probably" at the last step.
+LoanPeriod:
+  "1": {word: "no", reason: "On one day only a part of the period is there."}
+  "1#1": {word: "no", reason: "The period is the time of the loan, not the loan."}
+  "1#2": {word: "no", reason: "A period cannot be seen or smelled."}
+  "1#3": {word: "yes", reason: "A period is there only because a loan fills it."}
+  "1.1": {word: "no", reason: "The days of a period belong together."}
+  "1.1.2": {word: "no", reason: "A period has no mass."}
+  "1.1.2.1": {word: "probably no", reason: "Periods can be counted."}
+  "1.1.2.1.2": {word: "probably yes", reason: "A period has the loan as its host."}
+  "1.1.2.1.2.2": {word: "no", reason: "A period wants nothing."}
+  "1.1.2.2": {word: "probably yes", reason: "The library sets its length."}
+  "1.2": {word: "no", reason: "Nobody takes part in a period."}
+  "1.2.1": {word: "probably yes", reason: "A period ends on the due day."}
+  "1.2.2": {word: "yes", reason: "Each part of a period is a period."}
+  "1.3": {word: "no", reason: "A period belongs to a loan, not to a thing."}
+  "1.3.1": {word: "no", reason: "A period is not a place."}
+  "1.3.2": {word: "probably yes", reason: "It says how long the loan lasts."}
+  "1.3.2.1": {word: "yes", reason: "It is given by two days of the calendar."}
+  "1.4": {word: "no", reason: "A period is one stretch, not a set of days."}
+  "1.4#1": {word: "no", reason: "A period is time, not information about it."}
+  "1.4#2": {word: "yes", reason: "The loan is located in its period."}
+  "1.4.3": {word: "no", reason: "No physical quality has its value in a period."}
+  "1.4.3.1": {word: "no", reason: "A period is not a space."}
+  "1.4.3#1": {word: "yes", reason: "Only the time of an event lies in a period."}
+  "1.4.3.2": {word: "probably yes", reason: "A period is taken to be measured in days."}
+
+# Weak: a way out, "No" at question 1.3.1, scores above the best category.
+CopyCondition:
+  "1": {word: "no", reason: "The wear of a copy changes with time."}
+  "1#1": {word: "no", reason: "A condition does not happen."}
+  "1#2": {word: "yes", reason: "One can see how worn a copy is."}
+  "1#3": {word: "probably no", reason: "The condition is where its copy is."}
+  "1.1": {word: "no", reason: "A condition is one feature."}
+  "1.1.2": {word: "no", reason: "A condition has no mass."}
+  "1.1.2.1": {word: "probably yes", reason: "Wear is more or less, and is not counted."}
+  "1.1.2.1.2": {word: "yes", reason: "It exists only as long as its copy."}
+  "1.1.2.1.2.2": {word: "no", reason: "A condition believes nothing."}
+  "1.1.2.2": {word: "probably no", reason: "A copy wears without any readers' club."}
+  "1.2": {word: "no", reason: "Nobody takes part in a condition."}
+  "1.2.1": {word: "no", reason: "A condition has no end point."}
+  "1.2.2": {word: "probably yes", reason: "At each moment the copy has some condition."}
+  "1.3": {word: "yes", reason: "It is an attribute of the copy."}
+  "1.3.1": {word: "no", reason: "Its value is a grade of wear, not a place."}
+  "1.3.2": {word: "no", reason: "It describes a thing, not a happening."}
+  "1.3.2.1": {word: "no", reason: "A grade is not a date."}
+  "1.4": {word: "no", reason: "A condition is not a collection."}
+  "1.4#1": {word: "probably no", reason: "The grade informs, the condition is what it is about."}
+  "1.4#2": {word: "no", reason: "A condition is not a location."}
+  "1.4.3": {word: "probably no", reason: "A scale of wear would be one, a condition is not."}
+  "1.4.3.1": {word: "no", reason: "A condition is not a space."}
+  "1.4.3#1": {word: "no", reason: "A condition is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "Wear is not measured in days."}
+
+# Weak: feature, but the runs disagree, three to two, on whether a room needs a host.
+ReadingRoom:
+  "1": {word: "yes", reason: "The whole room is there at any time."}
+  "1#1": {word: "no", reason: "A room does not happen."}
+  "1#2": {word: "no", reason: "A room is no attribute."}
+  "1#3": {word: "no", reason: "A room is a part of the building."}
+  "1.1": {word: "no", reason: "A room is one place."}
+  "1.1.2": {word: "yes", reason: "A room takes up space in the building."}
+  "1.1.2.1": {word: "no", reason: "Rooms are counted one by one."}
+  "1.1.2.1.2":
+    - {word: "yes", reason: "Without the building there is no room."}
+    - {word: "no", reason: "The walls and the floor are things of their own."}
+    - {word: "yes", reason: "A room is a hollow in the building."}
+    - {word: "no", reason: "A room can be furnished and used by itself."}
+    - {word: "yes", reason: "Take the building down and the room is gone."}
+  "1.1.2.1.2.2": {word: "no", reason: "A room wants nothing."}
+  "1.1.2.2": {word: "probably yes", reason: "It is a reading room by the use people make of it."}
+  "1.2": {word: "no", reason: "Nobody takes part in a room."}
+  "1.2.1": {word: "no", reason: "A room has no end point."}
+  "1.2.2": {word: "probably no", reason: "A room has no time slices to compare."}
+  "1.3": {word: "no", reason: "A room is no attribute."}
+  "1.3.1": {word: "probably yes", reason: "A room can be found on a plan."}
+  "1.3.2": {word: "no", reason: "A room describes no happening."}
+  "1.3.2.1": {word: "no", reason: "A room is not a date."}
+  "1.4": {word: "no", reason: "A room is not a collection."}
+  "1.4#1": {word: "no", reason: "A room carries no information."}
+  "1.4#2": {word: "yes", reason: "The seats and the readers are in it."}
+  "1.4.3": {word: "probably yes", reason: "What is in a room is physical."}
+  "1.4.3.1": {word: "probably yes", reason: "The space of a room is ordinary space."}
+  "1.4.3#1": {word: "no", reason: "A room is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "Nobody measures a room in days."}
+
+# Firm: "yes" and "no" all along the path to agentive-physical-object.
+LibraryReader:
+  "1": {word: "yes", reason: "The whole person is there at any time of life."}
+  "1#1": {word: "no", reason: "A person does not happen."}
+  "1#2": {word: "no", reason: "A person is no attribute."}
+  "1#3": {word: "no", reason: "A person takes up space."}
+  "1.1": {word: "no", reason: "A person is one living being."}
+  "1.1.2": {word: "yes", reason: "A person has a body with mass."}
+  "1.1.2.1": {word: "no", reason: "Readers are counted one by one."}
+  "1.1.2.1.2": {word: "no", reason: "A person needs no host."}
+  "1.1.2.1.2.2": {word: "yes", reason: "A person wants to read a book, and plans it."}
+  "1.1.2.2": {word: "probably yes", reason: "Being a reader rests on the library's rules."}
+  "1.2": {word: "no", reason: "Nobody takes part in a person."}
+  "1.2.1": {word: "no", reason: "A person is not a happening with an end."}
+  "1.2.2": {word: "probably no", reason: "A person has no time slices to compare."}
+  "1.3": {word: "no", reason: "A person is no attribute."}
+  "1.3.1": {word: "no", reason: "A person is not a place."}
+  "1.3.2": {word: "no", reason: "A person describes no happening."}
+  "1.3.2.1": {word: "no", reason: "A person is not a date."}
+  "1.4": {word: "no", reason: "A person is not a collection."}
+  "1.4#1": {word: "no", reason: "A person is not information."}
+  "1.4#2": {word: "no", reason: "A person occupies a place and is not one."}
+  "1.4.3": {word: "no", reason: "A person is not a region."}
+  "1.4.3.1": {word: "no", reason: "A person is not a space."}
+  "1.4.3#1": {word: "no", reason: "A person is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "Nobody measures a person in days."}
+
+# Weak: agentive-physical-object, but the third run gives a number where a word is due.
+YoungReader:
+  "1": {word: "yes", reason: "The whole child is there at any time."}
+  "1#1": {word: "no", reason: "A child does not happen."}
+  "1#2": {word: "no", reason: "A child is no attribute."}
+  "1#3": {word: "no", reason: "A child takes up space."}
+  "1.1": {word: "no", reason: "A child is one living being."}
+  "1.1.2": {word: "yes", reason: "A child has a body with mass."}
+  "1.1.2.1": {word: "no", reason: "Young readers are counted one by one."}
+  "1.1.2.1.2": {word: "no", reason: "A child needs no host."}
+  "1.1.2.1.2.2":
+    - {word: "yes", reason: "A child wants to read a book."}
+    - {word: "yes", reason: "A child asks an adult for consent."}
+    - {word: 0.9, reason: "A child is very likely to have desires."}
+    - {word: "yes", reason: "A child chooses a book."}
+    - {word: "yes", reason: "A child means to bring the book back."}
+  "1.1.2.2": {word: "yes", reason: "The age limit is a rule of the library."}
+  "1.2": {word: "no", reason: "Nobody takes part in a child."}
+  "1.2.1": {word: "probably no", reason: "Being young ends on a birthday, the child does not."}
+  "1.2.2": {word: "probably no", reason: "A child has no time slices to compare."}
+  "1.3": {word: "no", reason: "A child is no attribute."}
+  "1.3.1": {word: "no", reason: "A child is not a place."}
+  "1.3.2": {word: "no", reason: "A child describes no happening."}
+  "1.3.2.1": {word: "no", reason: "A child is not a date."}
+  "1.4": {word: "no", reason: "A child is not a collection."}
+  "1.4#1": {word: "no", reason: "A child is not information."}
+  "1.4#2": {word: "no", reason: "A child occupies a place and is not one."}
+  "1.4.3": {word: "no", reason: "A child is not a region."}
+  "1.4.3.1": {word: "no", reason: "A child is not a space."}
+  "1.4.3#1": {word: "no", reason: "A child is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "Nobody measures a child in days."}
+
+# Leaning: social-object. The class has no definition, so its name and its slot are all there is.
+CardStanding:
+  "1": {word: "probably yes", reason: "A standing is taken to be there as a whole on any day."}
+  "1#1": {word: "no", reason: "A standing does not happen."}
+  "1#2": {word: "probably no", reason: "A standing is looked up, not seen."}
+  "1#3": {word: "probably yes", reason: "A standing takes up no space."}
+  "1.1": {word: "no", reason: "A standing is one thing."}
+  "1.1.2": {word: "probably no", reason: "A standing is taken to have no mass."}
+  "1.1.2.1": {word: "probably no", reason: "Fees are counted one by one."}
+  "1.1.2.1.2": {word: "probably yes", reason: "A standing needs a card."}
+  "1.1.2.1.2.2": {word: "no", reason: "A standing wants nothing."}
+  "1.1.2.2": {word: "yes", reason: "The library sets the fees, so it depends on people and rules."}
+  "1.2": {word: "no", reason: "Nobody takes part in a standing."}
+  "1.2.1": {word: "no", reason: "A standing has no end point of its own."}
+  "1.2.2": {word: "probably yes", reason: "On each day it is the same standing."}
+  "1.3": {word: "probably no", reason: "It is about the card, not a feature of the plastic."}
+  "1.3.1": {word: "no", reason: "A standing is not a place."}
+  "1.3.2": {word: "no", reason: "A standing describes no happening."}
+  "1.3.2.1": {word: "no", reason: "A standing is not a date."}
+  "1.4": {word: "probably no", reason: "It counts fees and is no set of them."}
+  "1.4#1": {word: "probably yes", reason: "It informs about fees not yet paid."}
+  "1.4#2": {word: "no", reason: "A standing is not a location."}
+  "1.4.3": {word: "no", reason: "A standing is not a region."}
+  "1.4.3.1": {word: "no", reason: "A standing is not a space."}
+  "1.4.3#1": {word: "no", reason: "A standing is not a region of time."}
+  "1.4.3.2": {word: "no", reason: "A standing is counted in fees."}

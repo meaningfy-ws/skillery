@@ -128,7 +128,7 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: `weak` rows first and marked; the calibration line on top while `calibrated_from` is none, absent otherwise; `outside` shown; `report-detail.md` lists every leaf's score. 2. Extend the report.
   Reuses: the report of 1.10.
   Keep: the report of the mode `walk`. Done when: the test passes.
-- [ ] 3.6 Wire the mode `tree` and the command `rescore` · D-9 · INV-2, INV-3, INV-6
+- [x] 3.6 Wire the mode `tree` and the command `rescore` · D-9 · INV-2, INV-3, INV-6
   Files: `PKG/entrypoints/cli.py`, `FIX/answers-d3-tree.yaml`, `tests/test_cc_cli.py`
   Steps: 1. Test: `run` in the mode `tree` gives every class of `FIX` a best category and a band; `rescore`, with `FIX/model` copied to a folder since removed, makes no call, writes the same lines, one per class, and nothing outside the run; with new `band_limits`, `scale_values` or `calibrated_from` it records them, and the calibration line leaves the report once `calibrated_from` is set; on a run of the mode `walk` it writes the same lines. 2. Extend the commands.
   Reuses: `tree_run.py`.

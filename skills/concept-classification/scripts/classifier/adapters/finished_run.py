@@ -1,7 +1,7 @@
 """Read a finished run from its folder, for its scores: the model's files are not needed."""
 
 import os
-from collections.abc import Sequence
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
 from pathlib import Path
 
@@ -10,36 +10,48 @@ from classifier.adapters.run_record import (
     ANSWERS_NAME,
     RESULTS_NAME,
     RUN_NAME,
-    AnswerLine,
     RecordError,
     RunRecord,
 )
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import AnswerLine, ResultLine
+from classifier.domain.settings import RunInfo, TreeSettings
 from classifier.domain.types import CANNOT_TELL
 from classifier.services.compare import RunFacts
 from classifier.services.gold import Choices
+from classifier.services.tree_run import tree_choices
 
 
 @dataclass(frozen=True)
 class FinishedRun:
-    folder: Path
+    record: RunRecord
+    info: RunInfo
     facts: RunFacts
     lines: tuple[ResultLine, ...]
-    choices: Choices
     calls: int
 
     def frameworks(self) -> list[Framework]:
-        """The shipped files of the frameworks used, refused when one has changed since the run."""
-        used = self.facts.frameworks
-        shipped = load_frameworks(list(used))
-        for framework in shipped:
-            if framework.version != used[framework.id]:
-                raise RecordError(
-                    f"{self.folder}: the run used {framework.id} version {used[framework.id]}, "
-                    f"and version {framework.version} ships now; make a new run"
-                )
-        return shipped
+        return used_frameworks(self.record.folder, self.info)
+
+    def choices(self, frameworks: Sequence[Framework]) -> Choices:
+        settings = self.info.settings
+        if isinstance(settings, TreeSettings):
+            answers = self.record.read_tree_answers()
+            return tree_choices(answers, self.info.classes, frameworks, settings)
+        return _walk_choices(self.record.read_answers())
+
+
+def used_frameworks(folder: Path, info: RunInfo) -> list[Framework]:
+    """The shipped files of the frameworks used, refused when one has changed since the run."""
+    used: Mapping[str, str] = {framework.id: framework.version for framework in info.frameworks}
+    shipped = load_frameworks(list(used))
+    for framework in shipped:
+        if framework.version != used[framework.id]:
+            raise RecordError(
+                f"{folder}: the run used {framework.id} version {used[framework.id]}, "
+                f"and version {framework.version} ships now; make a new run"
+            )
+    return shipped
 
 
 def read_run(folder: Path) -> FinishedRun:
@@ -53,15 +65,16 @@ def read_run(folder: Path) -> FinishedRun:
         raise RecordError(
             f"{folder}: {RESULTS_NAME} does not hold the classes and frameworks of {RUN_NAME}"
         )
-    answers = record.read_answers()
-    if len(answers) < info.calls:  # more is no loss: a run may be made in several starts
+    recorded = record.count_answers()
+    if recorded < info.calls:  # more is no loss: a run may be made in several starts
         raise RecordError(
-            f"{folder}: {ANSWERS_NAME} holds {len(answers)} of the {info.calls} calls "
+            f"{folder}: {ANSWERS_NAME} holds {recorded} of the {info.calls} calls "
             f"of {RUN_NAME}; make a new run"
         )
     settings = info.settings.model_dump(mode="json", exclude_unset=True)  # no default of today
     return FinishedRun(
-        folder=folder,
+        record=record,
+        info=info,
         facts=RunFacts(
             name=Path(os.path.abspath(folder)).name,  # the path given may be "."
             model_sha256=info.model.sha256,
@@ -70,12 +83,11 @@ def read_run(folder: Path) -> FinishedRun:
             frameworks={f.id: f.version for f in info.frameworks},
         ),
         lines=tuple(lines),
-        choices=_choices(answers),
         calls=info.calls,
     )
 
 
-def _choices(answers: Sequence[AnswerLine]) -> Choices:
+def _walk_choices(answers: Sequence[AnswerLine]) -> Choices:
     choices: dict[tuple[str, str, str], dict[str, str | None]] = {}
     for line in answers:
         given = choices.setdefault((line.label, line.module, line.framework), {})

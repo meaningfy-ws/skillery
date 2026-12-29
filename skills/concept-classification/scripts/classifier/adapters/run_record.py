@@ -65,15 +65,14 @@ class RunRecord:
         return cls(folder)
 
     def write_info(self, info: RunInfo) -> None:
-        content = yaml.safe_dump(info.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
-        write_files(self.folder, {RUN_NAME: content})
+        write_files(self.folder, {RUN_NAME: _info_text(info)})
 
     def read_info(self) -> RunInfo:
         path = self.folder / RUN_NAME
         try:
             return RunInfo.model_validate(yaml.safe_load(path.read_bytes()))
         except ValidationError as error:  # before ValueError, which it is too
-            raise RecordError(f"{path}: {_problems(error)}") from error
+            raise RecordError(f"{path}: {problems(error)}") from error
         except (OSError, ValueError, yaml.YAMLError) as error:
             raise RecordError(f"{path}: {error}") from error
 
@@ -96,12 +95,21 @@ class RunRecord:
         path = self.folder / ANSWERS_NAME
         return _parse(path, _without_cut_line(path.read_bytes()), adapter)
 
+    def count_answers(self) -> int:
+        """The calls recorded, in any mode."""
+        return len(_without_cut_line((self.folder / ANSWERS_NAME).read_bytes()))
+
     def write_results(
-        self, lines: Sequence[ResultLine], reports: Mapping[str, str] | None = None
+        self,
+        lines: Sequence[ResultLine],
+        reports: Mapping[str, str] | None = None,
+        info: RunInfo | None = None,
     ) -> None:
-        """Write the results and the reports, by file name: all of them or none."""
-        results = {RESULTS_NAME: "".join(map(_json_line, lines))}
-        write_files(self.folder, {**results, **(reports or {})})
+        """Write the results, the reports by file name and a changed `info`: all or none."""
+        texts = {RESULTS_NAME: "".join(map(_json_line, lines)), **(reports or {})}
+        if info:
+            texts[RUN_NAME] = _info_text(info)
+        write_files(self.folder, texts)
 
     def read_results(self) -> list[ResultLine]:
         path = self.folder / RESULTS_NAME
@@ -144,7 +152,7 @@ def _parse(path: Path, lines: Sequence[bytes], adapter: TypeAdapter[Line]) -> li
         try:
             parsed.append(adapter.validate_python(_renamed(json.loads(line), CLASS, LABEL)))
         except ValidationError as error:  # before ValueError, which it is too
-            raise RecordError(f"{path}: line {number}: {_problems(error)}") from error
+            raise RecordError(f"{path}: line {number}: {problems(error)}") from error
         except ValueError as error:
             raise RecordError(f"{path}: line {number}: {error}") from error
     return parsed
@@ -160,7 +168,12 @@ def _renamed(data: object, old: str, new: str) -> object:
     }
 
 
-def _problems(error: ValidationError) -> str:
+def _info_text(info: RunInfo) -> str:
+    return yaml.safe_dump(info.model_dump(mode="json"), sort_keys=False, allow_unicode=True)
+
+
+def problems(error: ValidationError) -> str:
+    """Each problem with the field it is in."""
     return "; ".join(
         ": ".join([*filter(None, [".".join(map(str, details["loc"]))]), details["msg"]])
         for details in error.errors()

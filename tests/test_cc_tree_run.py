@@ -26,9 +26,9 @@ from classifier.domain.types import (
     TreeCall,
 )
 from classifier.services.run import BudgetedTreeAnswerer
-from classifier.services.tree_run import ask_trees, tree_results
+from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
-from tests.test_cc_scoring import CHAIN, FOUR_LEAVES, TOY, _tree
+from tests.test_cc_scoring import CHAIN, EIGHT, FOUR_LEAVES, TOY, WITH_WAY_OUT, _tree
 
 SHELF = ClassContext("Shelf", "A plank on a wall.", (), ("Furniture",), "rooms")
 LAMP = ClassContext("Lamp", None, (), (), "rooms")
@@ -202,6 +202,28 @@ def test_a_missing_answer_is_named_and_makes_the_result_weak(tmp_path):
     assert (result.best, result.band, result.missing) == ("A", "weak", ("q2",))
 
 
+PROBABLY = {"word": "probably yes", "reason": "it may"}
+NUMBER = {"word": "0.9", "reason": "a number"}
+
+
+@pytest.mark.parametrize(
+    ("script", "questions", "band", "outside"),
+    [
+        ({"q1": YES, "q2": NO}, TOY, "firm", None),
+        ({"q1": PROBABLY, "q2": PROBABLY}, TOY, "leaning", None),
+        ({"q1": [YES, YES, YES, NO, NO], "q2": YES}, TOY, "weak", None),
+        ({"q1": YES, "q2": [YES, NUMBER, YES, YES, YES]}, TOY, "weak", None),
+        ({"q1": NO, "q2": YES}, WITH_WAY_OUT, "weak", "q1: No"),
+    ],
+    ids=["all-sure", "all-probably", "three-to-two", "missing", "way-out-higher"],
+)
+def test_the_band_follows_the_answers(tmp_path, script, questions, band, outside):
+    """Scenario: The band follows the answers. Scenario: A way out scores higher."""
+    result = _run(tmp_path, script, _tree(questions))[1][0]
+    assert (result.band, result.outside) == (band, outside)
+    assert result.best in {"A", "B"}
+
+
 def _line(run: int, look: int = 1) -> TreeLine:
     answers = tuple(RecordedTreeAnswer(question, ("yes",), "it does") for question in TOY)
     return TreeLine(
@@ -225,6 +247,59 @@ def test_a_run_without_exactly_one_line_is_refused(lines: Sequence[TreeLine], wh
     assert f"framework 'toy': {what}" in str(error.value)
 
 
+def _answered(run: int, **words: tuple[str | None, ...]) -> TreeLine:
+    answers = tuple(RecordedTreeAnswer(question, given, "") for question, given in words.items())
+    return replace(_line(run), answers=answers)
+
+
+@pytest.mark.parametrize(
+    ("words", "what"),
+    [
+        ({"q1": ("yes",)}, "lacks question 'q2'"),
+        ({"q1": ("yes",), "q2": ("yes", "no")}, "has 2 words for question 'q2', needs 1"),
+        ({"q1": ("yes",), "q2": ()}, "has 0 words for question 'q2', needs 1"),
+        ({"q1": ("unclear",), "q2": ("yes",)}, "has 'unclear' for question 'q1'"),
+    ],
+    ids=["no-question", "too-many-words", "no-word", "word-of-another-scale"],
+)
+@pytest.mark.parametrize("read", [tree_results, tree_choices])
+def test_a_recorded_call_that_cannot_be_scored_is_named(read, words, what):
+    lines = [_line(0), _answered(1, **words)]
+    with pytest.raises(ClassifierError) as error:
+        read(lines, CLASS_INFOS[:1], [TOY_TREE], _settings(runs=2))
+    assert f"class 'Shelf' of 'rooms': framework 'toy': run 1 {what}" in str(error.value)
+
+
+def test_a_question_of_several_options_needs_a_word_for_each():
+    several = _tree({"q1": EIGHT})
+    given = tree_results(
+        [_answered(0, q1=("no", "yes", *["no"] * 6))],
+        CLASS_INFOS[:1],
+        [several],
+        _settings(runs=1),
+    )
+    assert given[0].best == "L2"
+    with pytest.raises(ClassifierError, match="has 1 words for question 'q1', needs 8"):
+        tree_results([_answered(0, q1=("yes",))], CLASS_INFOS[:1], [several], _settings(runs=1))
+
+
+@pytest.mark.parametrize(
+    ("first", "second", "choice"),
+    [
+        ("probably no", "yes", "Yes"),
+        ("no", "probably yes", "No"),
+        ("yes", "no", "Yes"),  # level: the first in the file
+        ("no", None, "No"),
+        (None, None, None),
+    ],
+)
+def test_the_choice_at_a_question_is_the_highest_average_over_the_runs(first, second, choice):
+    lines = [_answered(run, q1=(word,), q2=("no",)) for run, word in enumerate((first, second))]
+    assert tree_choices(lines, CLASS_INFOS[:1], [TOY_TREE], _settings(runs=2)) == {
+        ("Shelf", "rooms", "toy"): {"q1": choice, "q2": "No"}
+    }
+
+
 def test_a_second_look_leaves_the_result_of_the_first_as_it_is():
     no = tuple(RecordedTreeAnswer(question, ("no",), "it does not") for question in TOY)
     first = tree_results([_line(0)], CLASS_INFOS[:1], [TOY_TREE], _settings(runs=1))
@@ -238,7 +313,7 @@ def test_the_same_calls_given_again_make_no_call(tmp_path):
     asked = Asked()
     again = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, 0), record, record.read_info())
     ask_trees(CLASSES, [TOY_TREE], _settings(), again)
-    assert (asked.calls, again.calls) == ([], 0)
+    assert asked.calls == []
     assert record.read_tree_answers() == before
     assert tree_results(before, CLASS_INFOS, [TOY_TREE], _settings()) == results
 
@@ -250,4 +325,4 @@ def test_the_cap_counts_a_whole_tree_as_one_call(tmp_path):
     capped = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, 3), record, record.read_info())
     with pytest.raises(BudgetExhaustedError):
         ask_trees(CLASSES, [TOY_TREE], settings, capped)
-    assert (len(asked.calls), capped.calls, len(record.read_tree_answers())) == (3, 3, 3)
+    assert (len(asked.calls), len(record.read_tree_answers())) == (3, 3)

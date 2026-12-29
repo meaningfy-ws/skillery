@@ -19,6 +19,7 @@ from classifier.services.gold import GoldScores, GoldSet, QuestionScore, Ratio, 
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 MODEL = FIX / "model"
 ANSWERS = FIX / "answers-d3-walk.yaml"
+TREE_ANSWERS = FIX / "answers-d3-tree.yaml"
 GOLD_FILE = FIX / "gold.yaml"
 
 GOLD = GoldSet.model_validate(
@@ -356,6 +357,40 @@ def test_compare_puts_two_runs_in_one_table_with_the_settings_that_differ(tmp_pa
         *rows[: rows.index("Calls") + 1],
         *_settings(table),
     ]
+
+
+def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
+    """Scenario: A scored run."""
+    run = _run(tmp_path / "tree", "--mode", "tree", answers=TREE_ANSWERS)
+    assert _score(run) == 0
+    text = (run / "scores.md").read_text(encoding="utf-8")
+    expected = (
+        "| No category | 0 of 8 (0%) |",
+        "| Weak | 3 of 8 (38%) |",
+        "| Mean share of runs that agree | 0.95 |",
+        "| Calls | 40 |",
+        "| Best category right | 5 of 7 (71%) |",
+        "| Best category or runner-up right | 6 of 7 (86%) |",
+        "| Firm ones right | 2 of 2 (100%) |",
+        '| "None fits" entries left without a category or weak | 1 of 1 (100%) |',
+        "| d3 | 1.1.2.1.2 | 3 of 4 (75%) |",  # ReadingRoom: three runs of five leave the path
+    )
+    assert [line for line in expected if line not in text.splitlines()] == []
+
+
+def test_a_walk_and_a_tree_run_of_one_model_are_compared(tmp_path):
+    walk = _run(tmp_path / "walk")
+    tree = _run(tmp_path / "tree", "--mode", "tree", answers=TREE_ANSWERS)
+
+    assert _compare(tmp_path / "comparison.md", walk, tree) == 0
+
+    table = _table(tmp_path / "comparison.md")
+    assert table["Figure"] == ["1. walk", "2. tree"]
+    assert table["No category"] == ["3 of 8 (38%)", "0 of 8 (0%)"]
+    assert table["Best category right"] == ["4 of 7 (57%)", "5 of 7 (71%)"]
+    assert table["Setting: mode"] == ["walk", "tree"]
+    assert table["Setting: runs"] == ["1", "5"]
+    assert table["Setting: scale"] == ["not recorded", "four"]
 
 
 def test_a_setting_an_older_run_did_not_record_is_not_given_its_default(tmp_path):

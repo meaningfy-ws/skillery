@@ -104,7 +104,7 @@ def test_the_same_answers_asked_again_make_no_call(finished):
     answerer = RecordedAnswerer(BudgetedAnswerer(inner, 0), finished, finished.read_info())
     outcome = run(CLASSES, D3, answerer)
     assert result_lines(outcome.runs) == finished.read_results()
-    assert (inner.calls, answerer.calls) == (0, 0)
+    assert inner.calls == 0
     assert (finished.folder / "answers.jsonl").read_bytes() == before
 
 
@@ -130,7 +130,7 @@ def test_a_new_answer_is_recorded_before_it_is_returned(empty):
     assert (line.mode, line.run, line.look, line.model) == ("walk", 0, 1, "scripted")
     assert (line.answers[0].id, line.answers[0].confidence) == ("q1", "low")
     assert answerer.answer(ASK, SHELF) == inner.reply
-    assert (inner.calls, answerer.calls, len(empty.read_answers())) == (1, 1, 1)
+    assert (inner.calls, len(empty.read_answers())) == (1, 1)
 
 
 @pytest.mark.parametrize(
@@ -197,7 +197,7 @@ def test_a_call_of_a_tree_is_recorded_once_and_reused(empty):
     answers = answerer.answer_tree(CALL, SHELF)
     again = RecordedTreeAnswerer(inner, empty, empty.read_info())
     assert answerer.answer_tree(CALL, SHELF) == again.answer_tree(CALL, SHELF) == answers
-    assert (inner.calls, answerer.calls, again.calls) == (1, 1, 0)
+    assert inner.calls == 1
     [line] = empty.read_tree_answers()
     assert (line.label, line.module, line.framework, line.run, line.look) == (
         "Shelf",
@@ -229,14 +229,12 @@ def test_another_call_of_a_tree_is_made(empty, change):
     assert inner.calls == 2
 
 
-@pytest.mark.parametrize(
-    ("failure", "calls"), [(AnswererError("no reply"), 1), (BudgetExhaustedError("the cap"), 0)]
-)
-def test_a_failed_ask_records_nothing_and_a_refused_one_is_no_call(empty, failure, calls):
+@pytest.mark.parametrize("failure", [AnswererError("no reply"), BudgetExhaustedError("the cap")])
+def test_a_failed_or_refused_ask_records_nothing(empty, failure):
     answerer = RecordedAnswerer(Inner(failure), empty, empty.read_info())
     with pytest.raises(type(failure)):
         answerer.answer(ASK, SHELF)
-    assert (empty.read_answers(), answerer.calls) == ([], calls)
+    assert empty.read_answers() == []
 
 
 def _started_run(tmp_path: Path, *more: str, answers: Path = ANSWERS) -> RunRecord:
@@ -273,5 +271,5 @@ def test_an_answerer_that_is_down_stops_the_run(tmp_path, capsys, monkeypatch):
     record = _started_run(tmp_path)
     assert "in a row" in capsys.readouterr().err
     assert record.read_answers() == []
-    assert record.read_info().calls == 5
+    assert record.read_info().calls == 0  # only an answered call is recorded
     assert {path.name for path in record.folder.iterdir()} == {"run.yaml", "answers.jsonl"}

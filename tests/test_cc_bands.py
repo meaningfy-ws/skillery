@@ -1,8 +1,9 @@
 """The band of a result and its assumption in concept-classification.
 
 The expected numbers come from the change's `evidence/scoring-hand-check.md` (H1 to H7). Scenarios:
-the outline "The band follows the answers" of `features/concept-classification.feature`, and those of
-the spec's requirement "The band comes from the steps and the runs".
+the outline "The band follows the answers" of `features/concept-classification.feature`, and of the
+spec: "The weak band", "The firm band", "A missing answer", "All runs agree", "All runs say
+"probably"" and "A split at the deciding step".
 """
 
 import sys

@@ -12,6 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 
 from classifier.adapters import framework_files
 from classifier.adapters.linkml_reader import read_model
+from classifier.adapters.run_record import RunRecord
 from classifier.domain.types import AnswererError, ClassifierError
 from classifier.entrypoints import cli
 
@@ -19,6 +20,7 @@ SKILL = Path(__file__).resolve().parents[1] / "skills" / "concept-classification
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 MODEL = FIX / "model"
 ANSWERS = FIX / "answers-d3-walk.yaml"
+TREE_ANSWERS = FIX / "answers-d3-tree.yaml"
 RUN_FILES = {"run.yaml", "answers.jsonl", "results.jsonl", "report.md", "report-detail.md"}
 CLASS_COUNT = 8
 HELP_SECONDS = 60
@@ -187,6 +189,161 @@ def test_a_finished_run_is_never_written_over(tmp_path, capsys):
     assert _content(tmp_path) == before
 
 
+def _tree_command(out: Path, *more: str, answers: Path = TREE_ANSWERS) -> list[str]:
+    """A run without `--mode`."""
+    command = ["run", str(MODEL), "--framework", "d3", "--answers", str(answers)]
+    return [*command, "--out", str(out), *more]
+
+
+def test_a_run_gives_every_class_a_best_category_and_a_band(tmp_path, capsys):
+    """Scenario: Every class gets a best category. Scenario: A finished run. Scenario: After a run."""
+    before = _content(FIX)
+    out = tmp_path / "out"
+    assert cli.main(_tree_command(out)) == 0
+    assert capsys.readouterr() == (f"{out}\n", "")
+    assert set(_content(tmp_path)) == {"out", *(f"out/{name}" for name in RUN_FILES)}
+    assert _content(FIX) == before
+
+    lines = RunRecord(out).read_results()
+    assert {line.label: (line.best, line.band) for line in lines} == {
+        "BookCopy": ("non-agentive-physical-object", "firm"),
+        "BookLoan": ("accomplishment", "leaning"),
+        "LoanPeriod": ("time-interval", "leaning"),
+        "CopyCondition": ("spatial-location", "weak"),
+        "ReadingRoom": ("feature", "weak"),
+        "LibraryReader": ("agentive-physical-object", "firm"),
+        "YoungReader": ("agentive-physical-object", "weak"),
+        "CardStanding": ("social-object", "leaning"),  # it has no definition
+    }
+    assert all(line.runner_up and line.assumption for line in lines)
+    assert {line.label: line.outside for line in lines if line.outside} == {
+        "CopyCondition": "1.3.1: No"
+    }
+    assert {line.label: line.missing for line in lines if line.missing} == {
+        "YoungReader": ("1.1.2.1.2.2",)
+    }
+    for name in ("report.md", "report-detail.md"):
+        text = (out / name).read_text(encoding="utf-8").lower()
+        assert [words for words in ("no category", "cannot tell") if words in text] == []
+
+    info = RunRecord(out).read_info()
+    assert info.settings.mode == "tree"
+    assert info.calls == len(RunRecord(out).read_tree_answers()) == CLASS_COUNT * 5
+
+
+def _settings_file(folder: Path, text: str) -> Path:
+    path = folder / "settings.yaml"
+    path.write_text(text, encoding="utf-8")
+    return path
+
+
+FIVE_VALUES = '{"yes": 0.9, probably yes: 0.7, unclear: 0.4, probably no: 0.3, "no": 0.1}'
+
+
+def test_the_settings_file_sets_the_run_and_the_command_line_wins(tmp_path):
+    shutil.copy(FIX / "gold.yaml", tmp_path / "gold.yaml")
+    path = _settings_file(
+        tmp_path,
+        f"scale: five\nscale_values: {FIVE_VALUES}\nruns: 3\nseed: 7\n"
+        "band_limits: [0.7, 0.5, 0.6, 0.9, 0.8]\ncalibrated_from: gold.yaml\n",
+    )
+    command = _tree_command(tmp_path / "out", "--class", "BookCopy", "--settings", str(path))
+    assert cli.main([*command, "--runs", "2"]) == 0
+
+    info = RunRecord(tmp_path / "out").read_info()
+    settings = info.settings
+    assert (settings.scale, settings.runs, settings.seed, info.calls) == ("five", 2, 7, 2)
+    assert (settings.scale_values["unclear"], settings.band_limits.weak_deciding) == (0.4, 0.7)
+    assert settings.calibrated_from == str(tmp_path / "gold.yaml")
+    assert "not calibrated" not in (tmp_path / "out/report.md").read_text(encoding="utf-8")
+
+
+def test_the_scale_and_the_seed_may_come_from_the_command_line(tmp_path):
+    more = ["--class", "BookCopy", "--scale", "five", "--seed", "0"]
+    path = _settings_file(tmp_path, "seed: 7\n")
+    assert cli.main(_tree_command(tmp_path / "out", *more, "--settings", str(path))) == 0
+    settings = RunRecord(tmp_path / "out").read_info().settings
+    assert (settings.scale, settings.seed) == ("five", 0)
+
+
+@pytest.mark.parametrize(
+    ("text", "named"),
+    [
+        ("mode: walk\n", ["mode", "band_limits"]),
+        ("answers: a.yaml\nrunz: 3\n", ["answers", "runz"]),
+        ("- runs\n", ["a name and a value"]),
+        ("runs: 1\nruns: 2\n", ["runs"]),
+        ("runs: 0\n", ["runs"]),
+        ("band_limits: [0.6, 0.5]\n", ["band_limits"]),
+        ("scale: six\n", ["scale"]),
+        ("scale_values: {yes: 0.9, no: 0.1}\n", ["scale_values", "quotes"]),
+        ('scale_values: {"yes": 0.9, "no": 0.1}\n', ["scale_values", "probably yes"]),
+        ("calibrated_from: nowhere.yaml\n", ["nowhere.yaml"]),
+        ("calibrated_from: settings.yaml\n", ["settings.yaml", "labelled_by"]),
+        ("calibrated_from: 3\n", ["calibrated_from"]),
+    ],
+    ids=[
+        "barred",
+        "two-names",
+        "a-list",
+        "twice",
+        "no-run",
+        "two-limits",
+        "unknown-scale",
+        "bare-yes-and-no",
+        "words-missing",
+        "no-gold-file",
+        "not-a-gold-file",
+        "gold-is-a-number",
+    ],
+)
+def test_a_wrong_settings_file_is_named_and_nothing_is_written(tmp_path, capsys, text, named):
+    path = _settings_file(tmp_path, text)
+    before = _content(tmp_path)
+    assert cli.main(_tree_command(tmp_path / "out", "--settings", str(path))) == 2
+    refusal = _refusal(capsys)
+    assert [part for part in ("settings.yaml", *named) if part not in refusal] == []
+    assert _content(tmp_path) == before
+
+
+@pytest.mark.parametrize(
+    "more",
+    [["--runs", "3"], ["--seed", "0"], ["--scale", "four"], ["--settings", "some.yaml"]],
+    ids=lambda more: more[0],
+)
+def test_an_option_of_the_tree_is_refused_with_the_walk(tmp_path, capsys, more):
+    assert cli.main(_command(tmp_path / "out", *more)) == 2
+    assert f"{more[0]}:" in _refusal(capsys)
+    assert not (tmp_path / "out").exists()
+
+
+def test_the_answers_of_the_walk_are_refused_in_the_mode_tree(tmp_path, capsys):
+    assert cli.main(_tree_command(tmp_path / "out", answers=ANSWERS)) == 2
+    assert ANSWERS.name in _refusal(capsys)
+    assert not (tmp_path / "out").exists()
+
+
+@pytest.mark.parametrize(
+    ("more", "calls", "named"),
+    [(["--max-calls", "7"], 7, "--max-calls 7"), (["--runs", "2"], 2, "BookLoan")],
+    ids=["the-cap", "a-class-without-answers"],
+)
+def test_a_tree_run_that_stops_keeps_its_answers(tmp_path, capsys, more, calls, named):
+    answers = TREE_ANSWERS
+    if named == "BookLoan":
+        answers = tmp_path / "partial.yaml"
+        text = TREE_ANSWERS.read_text(encoding="utf-8")
+        answers.write_text(text[: text.index("BookLoan:")], encoding="utf-8")
+    out = tmp_path / "out"
+    assert cli.main(_tree_command(out, *more, answers=answers)) == 2
+    refusal = _refusal(capsys)
+    assert [part for part in (named, str(out)) if part not in refusal] == []
+    assert {path.name for path in out.iterdir()} == {"run.yaml", "answers.jsonl"}
+    info = RunRecord(out).read_info()
+    assert (info.calls, len(RunRecord(out).read_tree_answers())) == (calls, calls)
+    assert info.ended is not None
+
+
 def test_a_failed_ask_is_no_error_of_the_command():
     assert not issubclass(AnswererError, ClassifierError)
 
@@ -200,7 +357,7 @@ def test_a_failed_ask_is_no_error_of_the_command():
         ["run", "model", "--framework", "d3"],
         _placed("--out", "out", "--name", "run"),
     ],
-    ids=["nothing", "score", "run", "no-mode", "out-and-name"],
+    ids=["nothing", "score", "run", "no-answers", "out-and-name"],
 )
 def test_a_wrong_command_line_prints_the_usage(capsys, arguments):
     with pytest.raises(SystemExit) as stop:

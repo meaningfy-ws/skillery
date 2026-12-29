@@ -73,7 +73,10 @@ def _reports(
 
 
 def test_the_weak_results_come_first_and_are_marked():
-    """Scenario: A weak result is never shown as a sure one."""
+    """Scenario: A weak result is never shown as a sure one.
+
+    Scenario: A report with one weak result.
+    """
     loan = ResultLine("BookLoan", "loans", "toy", "event", "object", "firm", assumption="a | b")
     room = ResultLine("ReadingRoom", "rooms", "toy", "object", "event", "weak", assumption="a room")
     brief, _ = _reports(COPY, room, loan, PERIOD)

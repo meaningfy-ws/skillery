@@ -1,10 +1,9 @@
 """Answer from the record of a run, and record each new answer."""
 
 import json
-from collections.abc import Callable
 from dataclasses import asdict
 from hashlib import sha256
-from typing import Any, TypeVar
+from typing import Any
 
 from classifier.adapters.run_record import RunRecord
 from classifier.domain.results import AnswerLine, RecordedAnswer, RecordedTreeAnswer, TreeLine
@@ -13,7 +12,6 @@ from classifier.domain.types import (
     Answer,
     Answerer,
     Ask,
-    BudgetExhaustedError,
     ClassContext,
     TreeAnswer,
     TreeAnswerer,
@@ -21,24 +19,13 @@ from classifier.domain.types import (
     TreeCall,
 )
 
-Reply = TypeVar("Reply")
-
 
 class _Recorded:
-    """Asks the wrapped answerer only what the record does not answer; `calls` counts the calls."""
+    """Asks the wrapped answerer only what the record does not answer."""
 
     def __init__(self, record: RunRecord, info: RunInfo) -> None:
-        self.calls = 0
         self._record = record
         self._info = info
-
-    def _counted(self, ask: Callable[[], Reply]) -> Reply:
-        self.calls += 1
-        try:
-            return ask()
-        except BudgetExhaustedError:  # refused at the cap, so no call was made
-            self.calls -= 1
-            raise
 
     def _line(self, call: TreeCall, context: ClassContext) -> dict[str, Any]:
         """The fields of the line of a call, without its answers."""
@@ -84,7 +71,7 @@ class RecordedAnswerer(_Recorded):
         known = self._known.get(line["key"])
         if known:
             return Answer(known.choice, known.confidence, known.reason)
-        answer = self._counted(lambda: self._inner.answer(ask, context))
+        answer = self._inner.answer(ask, context)
         given = RecordedAnswer(ask.question_id, answer.choice, answer.confidence, answer.reason)
         self._record.append_answer(AnswerLine(**line, answers=(given,)))
         self._known[line["key"]] = given
@@ -104,7 +91,7 @@ class RecordedTreeAnswerer(_Recorded):
         known = self._known.get(line["key"])
         if known:
             return tuple(TreeAnswer(given.id, given.words, given.reason) for given in known)
-        answers = self._counted(lambda: self._inner.answer_tree(call, context))
+        answers = self._inner.answer_tree(call, context)
         given = tuple(RecordedTreeAnswer(a.question_id, a.words, a.reason) for a in answers)
         self._record.append_answer(TreeLine(**line, answers=given))
         self._known[line["key"]] = given
