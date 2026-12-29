@@ -1,0 +1,116 @@
+"""The types the classifier's layers share: a class, an ask and its answer, and the results."""
+
+from dataclasses import dataclass
+from typing import Literal, Protocol
+
+Confidence = Literal["high", "medium", "low", "cannot_tell"]
+# "no-tree": the framework has tags only
+Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
+
+CANNOT_TELL = "cannot_tell"
+DOUBTFUL_CONFIDENCES = ("low", CANNOT_TELL)
+
+
+class ModelError(ValueError):
+    """The model cannot be read: a path is missing, or holds no LinkML class."""
+
+
+class FatalAnswererError(Exception):
+    """A failure that no further ask can mend: the run stops."""
+
+
+@dataclass(frozen=True)
+class SlotContext:
+    name: str
+    range: str
+    description: str | None
+
+
+@dataclass(frozen=True)
+class ClassContext:
+    """What the classifier knows about one class of the model."""
+
+    label: str
+    definition: str | None  # None when absent or blank
+    slots: tuple[SlotContext, ...]
+    parents: tuple[str, ...]  # is_a first, then mixins
+    module: str  # the stem of the schema file's name
+
+
+@dataclass(frozen=True)
+class Ask:
+    question_id: str
+    text: str
+    options: tuple[str, ...]  # the option labels
+
+
+@dataclass(frozen=True)
+class Answer:
+    choice: str  # an option label, or `cannot_tell`
+    confidence: Confidence
+    reason: str
+
+
+class Answerer(Protocol):
+    """What the classifier asks of any model."""
+
+    def answer(self, ask: Ask, context: ClassContext) -> Answer: ...
+
+
+@dataclass(frozen=True)
+class Step:
+    """One answered question of a walk."""
+
+    question_id: str
+    question: str
+    choice: str
+    confidence: str
+    reason: str
+    concept: str
+
+    @property
+    def doubtful(self) -> bool:
+        return self.confidence in DOUBTFUL_CONFIDENCES or self.choice == CANNOT_TELL
+
+
+@dataclass(frozen=True)
+class WalkResult:
+    outcome: Outcome
+    category: str | None  # the leaf category id; None when the walk ended without one
+    trail: tuple[Step, ...]
+    concept: str | None = None  # of the last question answered (cannot_tell, unclassified)
+
+
+@dataclass(frozen=True)
+class TagResult:
+    """One tag answered for one class."""
+
+    tag_id: str
+    state: Literal["classified", "uncertain", "error"]
+    value: str | None  # None for cannot_tell and for an error
+    reason: str | None
+    confidence: str | None
+    question: str = ""  # the tag's text, for the detail report
+
+
+@dataclass(frozen=True)
+class TagSetResult:
+    tag_set_id: str
+    state: Literal["answered", "no-definition"]
+    tags: tuple[TagResult, ...]
+
+
+@dataclass(frozen=True)
+class FrameworkEntry:
+    """One class under one framework: what the report prints."""
+
+    framework_id: str
+    version: str
+    result: WalkResult
+    tag_sets: tuple[TagSetResult, ...] = ()
+
+
+@dataclass(frozen=True)
+class ClassRun:
+    label: str  # the ClassContext's label
+    entries: tuple[FrameworkEntry, ...]
