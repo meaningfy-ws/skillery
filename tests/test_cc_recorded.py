@@ -14,18 +14,20 @@ from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
 from classifier.adapters.run_record import RunRecord
-from classifier.domain.results import ResultLine
+from classifier.domain.results import RecordedAnswer, ResultLine
 from classifier.domain.types import (
     Answer,
     AnswererError,
     Ask,
     BudgetExhaustedError,
     ClassContext,
+    FatalAnswererError,
     TreeAnswer,
     TreeAsk,
     TreeCall,
 )
 from classifier.entrypoints import cli
+from classifier.services.calls import Budget
 from classifier.services.run import BudgetedAnswerer, result_lines, run
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
@@ -101,9 +103,8 @@ def test_the_same_answers_asked_again_make_no_call(finished):
     """Scenario: A run leaves a record that is reused."""
     before = (finished.folder / "answers.jsonl").read_bytes()
     inner = Inner(AssertionError("a call was made"))
-    answerer = RecordedAnswerer(BudgetedAnswerer(inner, 0), finished, finished.read_info())
-    outcome = run(CLASSES, D3, answerer)
-    assert result_lines(outcome.runs) == finished.read_results()
+    answerer = RecordedAnswerer(BudgetedAnswerer(inner, Budget(0)), finished, finished.read_info())
+    assert result_lines(run(CLASSES, D3, answerer)) == finished.read_results()
     assert inner.calls == 0
     assert (finished.folder / "answers.jsonl").read_bytes() == before
 
@@ -229,27 +230,34 @@ def test_another_call_of_a_tree_is_made(empty, change):
     assert inner.calls == 2
 
 
-@pytest.mark.parametrize("failure", [AnswererError("no reply"), BudgetExhaustedError("the cap")])
-def test_a_failed_or_refused_ask_records_nothing(empty, failure):
+def test_a_failed_ask_is_recorded_and_fails_again_without_a_call(empty):
+    inner = Inner(AnswererError("no reply"))
+    for _start in range(2):
+        answerer = RecordedAnswerer(inner, empty, empty.read_info())
+        for _ask in range(2):
+            with pytest.raises(AnswererError, match="no reply"):
+                answerer.answer(ASK, SHELF)
+    assert inner.calls == 1
+    [line] = empty.read_answers()
+    assert (line.label, line.answers) == ("Shelf", (RecordedAnswer("q1", None, None, "no reply"),))
+
+
+@pytest.mark.parametrize("failure", [FatalAnswererError("no login"), BudgetExhaustedError("cap")])
+def test_an_ask_that_ends_the_run_records_nothing(empty, failure):
     answerer = RecordedAnswerer(Inner(failure), empty, empty.read_info())
     with pytest.raises(type(failure)):
         answerer.answer(ASK, SHELF)
     assert empty.read_answers() == []
 
 
-def _started_run(tmp_path: Path, *more: str, answers: Path = ANSWERS) -> RunRecord:
-    folder = tmp_path / "stopped"
-    command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--out", str(folder)]
-    assert cli.main([*command, "--answers", str(answers), *more]) == 2
-    return RunRecord(folder)
-
-
-def test_a_run_that_stops_keeps_its_answers_and_has_no_results(tmp_path, capsys):
+def test_a_run_that_lacks_an_answer_keeps_the_others_and_has_no_results(tmp_path, capsys):
     partial = tmp_path / "partial.yaml"
     script = yaml.safe_load(ANSWERS.read_text(encoding="utf-8"))
     partial.write_text(yaml.safe_dump({"BookCopy": script["BookCopy"]}), encoding="utf-8")
 
-    record = _started_run(tmp_path, answers=partial)
+    record = RunRecord(tmp_path / "stopped")
+    command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--jobs", "1"]
+    assert cli.main([*command, "--out", str(record.folder), "--answers", str(partial)]) == 2
 
     captured = capsys.readouterr()
     assert captured.out == ""
@@ -259,17 +267,12 @@ def test_a_run_that_stops_keeps_its_answers_and_has_no_results(tmp_path, capsys)
     assert record.read_info().ended is not None
 
 
-def test_the_cap_stops_the_run_after_that_many_calls(tmp_path, capsys):
-    record = _started_run(tmp_path, "--max-calls", "3")
-    refusal = capsys.readouterr().err
-    assert [part for part in ("--max-calls 3", str(record.folder)) if part not in refusal] == []
-    assert (len(record.read_answers()), record.read_info().calls) == (3, 3)
-
-
-def test_an_answerer_that_is_down_stops_the_run(tmp_path, capsys, monkeypatch):
-    monkeypatch.setattr(cli, "ScriptedAnswerer", lambda _path: Inner(AnswererError("no reply")))
-    record = _started_run(tmp_path)
-    assert "in a row" in capsys.readouterr().err
-    assert record.read_answers() == []
-    assert record.read_info().calls == 0  # only an answered call is recorded
-    assert {path.name for path in record.folder.iterdir()} == {"run.yaml", "answers.jsonl"}
+def test_a_run_whose_every_ask_fails_is_finished_and_each_failure_is_a_call(tmp_path, monkeypatch):
+    failing = Inner(AnswererError("no reply"))
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", lambda _path: failing)
+    folder = tmp_path / "failed"
+    command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--out", str(folder)]
+    assert cli.main([*command, "--answers", str(ANSWERS)]) == 0
+    record = RunRecord(folder)
+    assert [line.failed for line in record.read_results()] == [True] * 7 + [False]  # no definition
+    assert (len(record.read_answers()), record.read_info().calls) == (7, 7)

@@ -179,37 +179,37 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45). From stage 3 (DD-52): before 5.1, `rescore` of a walk tells a class whose ask failed from one without a definition (`replay.py`), and a reply whose text cannot be written as UTF-8 is a bad reply; in 5.6, a line of the second look and its key name the second model (`recorded_answerer.py`).
 
-- [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
+- [x] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`
   Steps: 1. Test with the starter function replaced: the arguments of D-11; no `ANTHROPIC_API_KEY` in the child's environment when one is set; `HOME` is passed on; the prompt `tree-1` holds every ask, no "cannot tell" and no request for a number; for the mode `walk` one question is asked with the prompt of `SRC` (`walk-1`); a good reply parses; each reply and command row of the error matrix. 2. Import and adapt.
   Reuses: `SRC` `adapters/claude_cli_answerer.py`, `anthropic_answerer.py` (prompt, schema, parsing).
   Keep: no test starts `claude`; no API client. Done when: the test passes.
-- [ ] 5.2 Announce a real run and offer the answerer `claude` · D-11 · DEC-12
+- [x] 5.2 Announce a real run and offer the answerer `claude` · D-11 · DEC-12
   Files: `PKG/services/calls.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_announce.py`
   Steps: 1. Test, with the starter function replaced: `--answerer claude` without `--yes` prints the count of D-11 for `tree` and for `walk`, the model and `jobs`, and makes no call; `--class` lowers the count; with `--yes` the calls are made. 2. Write the count; add `claude` to `--answerer` and `--yes`.
   Reuses: the answerer of 5.1.
   Keep: the scripted answerer needs no `--yes`. Done when: the test passes.
-- [ ] 5.3 Run calls at once, under a cap · D-9, D-11 · DEC-16
+- [x] 5.3 Run calls at once, under a cap · D-9, D-11 · DEC-16
   Files: `PKG/services/calls.py`, `PKG/adapters/run_record.py`, `tests/test_cc_calls.py`
   Steps: 1. Test: 8 classes, 5 runs, `jobs` 6 give 40 calls and 40 whole lines in `answers.jsonl`; `--max-calls 10` stops at 10, exits 0, and writes no `results.jsonl`; a failing command exits 3 with the answers kept. 2. Write the pool and the cap; put the lock in the record's writer.
   Reuses: `recorded_answerer.py`.
   Keep: one writer of `answers.jsonl`. Done when: the test passes.
-- [ ] 5.4 Resume a run · D-9 · DEC-16 · INV-2, INV-3, INV-6
+- [x] 5.4 Resume a run · D-9 · DEC-16 · INV-2, INV-3, INV-6
   Files: `PKG/entrypoints/cli.py`, `tests/test_cc_resume.py`
   Steps: 1. Test: after the cut run of 5.3, `run --resume <run>` takes the answerer, the answers file and every setting from `run.yaml`, makes the other 30 calls, leaves one line per class and the same results as an uncut run, and writes nothing outside the run; `--resume` with `--runs`, or after a change of the model, exits 2. 2. Add the option for every mode.
   Reuses: `run_record.py`, `calls.py`.
   Keep: `--max-calls` and `--yes` are the only options beside it. Done when: the test passes.
-- [ ] 5.5 Add the mode `question` · D-5, D-11 · DEC-4 · small 40
+- [x] 5.5 Add the mode `question` · D-5, D-11 · DEC-4 · small 40
   Files: `PKG/services/tree_run.py`, `PKG/services/calls.py`, `tests/test_cc_tree_run.py`
   Steps: 1. Test: one call per question, each with its premise and the prompt `tree-1`; the same results as `tree` for the same answers; the announcement for D3 and 8 classes reads 8 x 24 x 5. 2. Extend both.
   Reuses: `scoring.py`.
   Keep: the mode `tree` as default. Done when: the test passes.
-- [ ] 5.6 Take a second look at weak results · D-9, D-11 · DEC-4 · INV-2, INV-3
+- [x] 5.6 Take a second look at weak results · D-9, D-11 · DEC-4 · INV-2, INV-3
   Files: `PKG/services/second_look.py`, `PKG/services/tree_run.py`, `tests/test_cc_second_look.py`
   Steps: 1. Test: a weak result is asked again with `second_look_model` as look 2; the line is replaced, not doubled, keeps the first result, and follows from the record alone; `second_look` off, and the mode `walk`, make no such call; `rescore` with limits that make a result weak writes `pending`, and with limits that make it no longer weak leaves look 2 unused. 2. Write and wire it.
   Reuses: `tree_run.py`.
   Keep: a firm or leaning result is not asked again. Done when: the test passes.
-- [ ] 5.7 Describe the class first · D-9, D-11 · DEC-15
+- [x] 5.7 Describe the class first · D-9, D-11 · DEC-15
   Files: `PKG/services/describe.py`, `PKG/adapters/claude_cli_answerer.py`, `tests/test_cc_describe.py`
   Steps: 1. Test: with `describe`, one call per class; the statements are in `descriptions.jsonl` and in every ask; a resumed run describes no class again and repeats no recorded call; the report lists the assumed ones; the announcement adds one call per class. 2. Write and wire it.
   Reuses: `tree_run.py`, `calls.py`.

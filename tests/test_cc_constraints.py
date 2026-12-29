@@ -1,7 +1,9 @@
 """The constraints of a framework in concept-classification, between a class and its parents."""
 
+import json
 import shutil
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -15,6 +17,7 @@ from classifier.domain.settings import ClassInfo
 from classifier.entrypoints import cli
 from classifier.services.constraints import check_constraints
 
+from tests.test_cc_announce import NOTHING_READABLE, Completed, answered, command
 from tests.test_cc_scoring import FOUR_LEAVES, PROVENANCE, _tree
 
 FIX = Path(__file__).parent / "fixtures/concept_classification"
@@ -196,6 +199,58 @@ def test_a_parent_that_cannot_be_told_is_listed_as_not_checked(modules, reason):
     assert check_constraints(lines, classes, [_toy(BRANCHES, INHERITED)]) == (
         ConstraintCheck("toy", 0, (), (NotChecked("Shelf", "rooms", "Furniture", reason),)),
     )
+
+
+@pytest.mark.parametrize(
+    ("failed", "who"),
+    [
+        ({"Shelf"}, "the class"),
+        ({"Furniture"}, "the parent"),
+        ({"Shelf", "Furniture"}, "the class and the parent"),
+    ],
+)
+def test_a_category_that_rests_on_no_answer_is_not_checked(failed, who):
+    child, parent = (
+        replace(_line(name, best), failed=name in failed)
+        for name, best in (("Shelf", "C"), ("Furniture", "A"))
+    )
+    reason = f"no answer is behind the category of {who}"
+    assert _check(PAIR, BRANCHES, child=child, parent=parent) == ConstraintCheck(
+        "toy", 0, (), (NotChecked("Shelf", "rooms", "Furniture", reason),)
+    )
+
+
+def test_a_tag_that_rests_on_no_answer_hides_no_finding_on_what_was_judged():
+    child, parent = _line("Shelf", "C", "large"), _line("Furniture", "A", "small")
+    child = replace(child, tags={"size": replace(child.tags["size"], failed=True)})
+    check = _check(PAIR, TAG_PAIR, INHERITED, child=child, parent=parent)
+    assert [finding.message for finding in check.findings] == [PAIR["message"]]
+    assert check.checked == 0
+    assert [pair.reason for pair in check.not_checked] == ["no answer is behind size of the class"]
+
+
+def test_a_parent_without_a_readable_reply_gives_no_finding(tmp_path, monkeypatch):
+    def claude(args, stdin, cwd, env, timeout):
+        asked = json.loads(stdin)
+        if asked["class"]["label"] == "LibraryReader":
+            return Completed([], 0, NOTHING_READABLE, "")
+        reply = json.loads(answered(stdin).stdout)
+        for answer in reply["structured_output"]["answers"]:
+            if answer["question"] in ("1", "1.2", "1.2.2"):  # the way to Process
+                answer["word"] = "no"
+        return Completed([], 0, json.dumps(reply), "")
+
+    monkeypatch.setattr(cli, "start_claude", claude)
+    out = tmp_path / "run"
+    assert cli.main(command(out, "--yes", "--runs", "1", "--no-second-look")) == 0
+
+    best = {line.label: (line.best, line.failed) for line in read_run(out).lines}
+    assert best["YoungReader"] == ("process", False)
+    assert best["LibraryReader"][1]
+    report = (out / "report.md").read_text(encoding="utf-8")
+    assert "Pairs of a class and a direct parent checked: 0. Findings: none." in report
+    line = "- YoungReader, below LibraryReader: no answer is behind the category of the parent"
+    assert line in report.split("Pairs not checked:")[1].splitlines()
 
 
 @pytest.mark.parametrize("weak", ["Shelf", "Furniture", None])

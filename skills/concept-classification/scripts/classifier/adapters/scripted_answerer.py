@@ -5,9 +5,9 @@ The file maps a class name to its answers by question id or tag id. For the mode
     BookCopy:
       "1.1": {choice: "No", confidence: high, reason: "A copy is one thing."}
 
-For the mode `tree`, an answer holds one word for a question of Yes and No, else one word for each
-option by its position; for a tag always one word for each value. It counts for every run, or stands
-in a list with one answer per run:
+For the modes `tree` and `question`, an answer holds one word for a question of Yes and No, else one
+word for each option by its position; for a tag always one word for each value. It counts for every
+run, or stands in a list with one answer per run:
 
     BookCopy:
       "1.1": {word: "no", reason: "A copy is one thing."}
@@ -118,6 +118,13 @@ class ScriptedTreeAnswerer:
             raise ScriptError(f"{where}: the question needs {needed}")
         given = reply.word if one else reply.words
         return TreeAnswer(ask.question_id, read_words(given, ask, call.scale), reply.reason)
+
+
+SCRIPTED_ANSWERERS = {  # by mode
+    "walk": ScriptedAnswerer,
+    "tree": ScriptedTreeAnswerer,
+    "question": ScriptedTreeAnswerer,
+}
 
 
 def _where(path: Path, context: ClassContext, question_id: str) -> str:

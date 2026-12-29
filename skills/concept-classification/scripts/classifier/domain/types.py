@@ -8,6 +8,9 @@ Confidence = Literal["high", "medium", "low", "cannot_tell"]
 # "no-tree": the framework has tags only
 Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
 TagState = Literal["classified", "uncertain", "error"]
+Look = Literal[1, 2]  # 2: a second look, at a weak result
+Mark = Literal["stated", "assumed"]  # stated: it follows from the model of the project
+ASSUMED: Mark = "assumed"
 
 CLASSIFIED: Final = "classified"
 UNCERTAIN: Final = "uncertain"
@@ -45,11 +48,23 @@ class UnknownClassError(ClassifierError):
     """A selected class is not defined in the model; raised before any call."""
 
 
+class AnswererDownError(FatalAnswererError):
+    """The answerer cannot be reached or refuses: the run stops, to be resumed."""
+
+
 @dataclass(frozen=True)
 class SlotContext:
     name: str
     range: str
     description: str | None
+
+
+@dataclass(frozen=True)
+class Statement:
+    """What a model says of an instance of a class."""
+
+    text: str
+    mark: Mark
 
 
 @dataclass(frozen=True)
@@ -61,6 +76,12 @@ class ClassContext:
     slots: tuple[SlotContext, ...]
     parents: tuple[str, ...]  # is_a first, then mixins
     module: str  # the stem of the schema file's name
+    statements: tuple[Statement, ...] = ()  # of its description, if it has one
+
+    @property
+    def is_defined(self) -> bool:
+        """Whether there is a definition to go by: the mode `walk` asks nothing without one."""
+        return bool((self.definition or "").strip())
 
 
 @dataclass(frozen=True)
@@ -107,8 +128,9 @@ class TreeCall:
     framework_id: str
     framework_version: str
     run: int
-    look: Literal[1, 2]  # 2: a second look
+    look: Look
     scale: tuple[str, ...]  # the words offered
+    model: str | None = None  # that is asked; None: the one of the run
 
 
 @dataclass(frozen=True)
@@ -119,7 +141,7 @@ class TreeAnswer:
 
 
 class TreeAnswerer(Protocol):
-    """What the classifier asks of any model in the mode `tree`."""
+    """What the classifier asks of any model in the modes `tree` and `question`."""
 
     def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]: ...
 

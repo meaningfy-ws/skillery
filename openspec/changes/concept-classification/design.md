@@ -44,7 +44,7 @@ script, as inline script metadata, which `uv` reads:
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pyyaml>=6", "pydantic>=2", "linkml-runtime>=1.8"]
+# dependencies = ["pyyaml>=6", "pydantic>=2.11", "linkml-runtime>=1.8"]
 # ///
 ```
 
@@ -217,7 +217,7 @@ counts the calls of one start and is not a recorded setting.
 | `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
 | `descriptions.jsonl` | with `describe`: one line per class, its statements; a class with a line is not described again |
 | `answers.jsonl` | one line per call, in clear: `key`, `class`, `module`, `framework`, `framework_version`, `mode`, `run`, `look` (1, or 2 for a second look), `model`, and `answers` (per question: its id, the word or the words per option, the reason) |
-| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done` or `pending`) and the first result when a second look replaced it |
+| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done`, `pending`, or `failed` when it brought no readable answer, DD-96) and the first result when a second look replaced it |
 | `report.md`, `report-detail.md` | D-12 |
 
 `key` is the SHA-256 of prompt version, model, class payload (with its description, when there is
@@ -263,10 +263,11 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
 ### D-11 Calls on the subscription
 
 - **The command.** `claude -p --model <model> --output-format json --tools "" --setting-sources ""
-  --no-session-persistence --system-prompt <prompt> --json-schema <schema>`, as in `SRC`, with a
+  --strict-mcp-config --no-session-persistence --system-prompt <prompt> --json-schema <schema>`, as in `SRC`, with a
   time limit of 300 seconds. The child's environment is built in `PKG/adapters/config_resolver.py`:
   a copy of the caller's environment, `HOME` and the login included, without `ANTHROPIC_API_KEY`,
-  so that a key never pays for a run. Tests replace the function that starts it.
+  so that a key in it never pays for a run. Of the names that start with `ANTHROPIC` or `CLAUDE`
+  only two are passed on (DD-93). Tests replace the function that starts it.
 - **Announcement.** With the answerer `claude`, in every mode, the command prints the calls it will
   make, the model and `jobs`, and stops; it runs only with `--yes`. `tree`: classes x frameworks x
   runs. `question`: classes x questions and tags of the frameworks x runs. `walk`: at most classes
@@ -338,9 +339,9 @@ From `inputs/qa.md`, accepted by the owner with the shape.
 |---|---|---|
 | A licence check gives another result | D-4's command or reading | stop the task; leave the framework out; tell the lead |
 | A reply lacks a question, or holds a word outside the scale | parsing | ask that call once more; then record the answers as missing, with the neutral value (0.5, or 1 over the number of options); a result with a missing answer on its best path is `weak` |
-| The `claude` command fails or passes the time limit | exit code, timeout | try twice more, 5 seconds apart; then end the run with exit 3, the record kept, to be resumed |
+| The `claude` command fails or passes the time limit | exit code, timeout | try twice more, 5 seconds apart, but not after HTTP 401 or 403 or when the command cannot be started; then end the run with exit 3, the record kept, to be resumed |
 | The usage limit of the subscription is reached | the command's message | the same: exit 3, resume later |
-| `--max-calls` is reached | the counter | keep the answers, write no results, exit 0 with "continue with --resume" |
+| `--max-calls` is reached | the counter | keep the answers, write no results unless the first look is complete (DD-85), exit 0 with "continue with --resume" |
 | `--class` names an unknown class | at the start | exit 2 with the name |
 | The run folder exists | at the start | exit 2 with "use --resume" |
 | `--resume` meets another option, or a model whose hash differs from `run.yaml` | at the start | exit 2; nothing is called |

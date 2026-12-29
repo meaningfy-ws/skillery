@@ -339,24 +339,18 @@ def test_the_answers_of_the_walk_are_refused_in_the_mode_tree(tmp_path, capsys):
     assert not (tmp_path / "out").exists()
 
 
-@pytest.mark.parametrize(
-    ("more", "calls", "named"),
-    [(["--max-calls", "7"], 7, "--max-calls 7"), (["--runs", "2"], 2, "BookLoan")],
-    ids=["the-cap", "a-class-without-answers"],
-)
-def test_a_tree_run_that_stops_keeps_its_answers(tmp_path, capsys, more, calls, named):
-    answers = TREE_ANSWERS
-    if named == "BookLoan":
-        answers = tmp_path / "partial.yaml"
-        text = TREE_ANSWERS.read_text(encoding="utf-8")
-        answers.write_text(text[: text.index("BookLoan:")], encoding="utf-8")
+def test_a_tree_run_that_lacks_a_class_in_its_answers_keeps_the_others(tmp_path, capsys):
+    answers = tmp_path / "partial.yaml"
+    text = TREE_ANSWERS.read_text(encoding="utf-8")
+    answers.write_text(text[: text.index("BookLoan:")], encoding="utf-8")
     out = tmp_path / "out"
-    assert cli.main(_tree_command(out, *more, answers=answers)) == 2
+    assert cli.main(_tree_command(out, "--runs", "2", "--jobs", "1", answers=answers)) == 2
     refusal = _refusal(capsys)
-    assert [part for part in (named, str(out)) if part not in refusal] == []
+    assert [part for part in ("BookLoan", str(out)) if part not in refusal] == []
+    assert "--resume" not in refusal  # the file must be mended, and that is another run
     assert {path.name for path in out.iterdir()} == {"run.yaml", "answers.jsonl"}
     info = RunRecord(out).read_info()
-    assert (info.calls, len(RunRecord(out).read_tree_answers())) == (calls, calls)
+    assert (info.calls, len(RunRecord(out).read_tree_answers())) == (2, 2)
     assert info.ended is not None
 
 

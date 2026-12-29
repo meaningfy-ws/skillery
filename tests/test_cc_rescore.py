@@ -11,6 +11,8 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.adapters.run_record import RunRecord
+from classifier.adapters.scripted_answerer import ScriptedAnswerer
+from classifier.domain.types import Answer, AnswererError, Ask, ClassContext
 from classifier.entrypoints import cli
 
 from tests.test_cc_compare import (
@@ -28,15 +30,15 @@ from tests.test_cc_compare import (
 
 NOT_CALIBRATED = "not calibrated"
 RESULT_FILES = ("results.jsonl", "report.md", "report-detail.md")
-MODES = {"tree": TREE_ANSWERS, "walk": ANSWERS}
+MODES = {"tree": TREE_ANSWERS, "question": TREE_ANSWERS, "walk": ANSWERS}
 
 
 def _made(folder: Path, mode: str = "tree") -> Path:
-    """A finished run whose model and answers file are gone."""
+    """A finished run, its lines in the order asked, whose model and answers file are gone."""
     model, answers = folder / "model", folder / "answers.yaml"
     shutil.copytree(MODEL, model)
     shutil.copy(MODES[mode], answers)
-    run = _run(folder / "run", "--mode", mode, model=model, answers=answers)
+    run = _run(folder / "run", "--mode", mode, "--jobs", "1", model=model, answers=answers)
     shutil.rmtree(model)
     answers.unlink()
     return run
@@ -68,6 +70,71 @@ def test_the_record_alone_gives_the_same_files_again(tmp_path, capsys, mode):
 
     assert capsys.readouterr() == (f"{run}\n", "")
     assert _content(tmp_path) == before
+
+
+class _Failing(ScriptedAnswerer):
+    """The scripted answers of the walk, but some asks fail."""
+
+    FAILED = (("BookCopy", "1"), ("BookLoan", "1.2"), ("BookCopy", "unity"))
+
+    def answer(self, ask: Ask, context: ClassContext) -> Answer:
+        if (context.label, ask.question_id) in self.FAILED:
+            raise AnswererError("no reply")
+        return super().answer(ask, context)
+
+
+def test_a_failed_ask_is_told_from_the_other_ends_of_a_walk_also_after_a_rescore(
+    tmp_path, monkeypatch
+):
+    """Scenario: The results follow from the recorded answers alone."""
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", _Failing)
+    run = _made(tmp_path, "walk")
+    before = _content(run)
+    ends = {
+        "BookCopy": (True, "asking failed", "Asking failed: "),  # at its first question
+        "BookLoan": (True, "asking failed", "Asking failed: "),  # further on
+        "CardStanding": (False, "no category", "No category: the class has no definition."),
+        "YoungReader": (False, "no category", "No category: stopped at "),  # on "cannot tell"
+    }
+    assert _score(run) == 0
+    scores = (run / "scores.md").read_text(encoding="utf-8").splitlines()
+    assert "| No category | 3 of 8 (38%) |" in scores
+    assert "| Asking failed | 2 of 8 (25%) |" in scores
+    assert "| d3 | 1 | 5 of 5 (100%) |" in scores  # the failed answer to it is not counted
+
+    assert _rescore(run) == 0
+
+    assert _content(run) == before
+    failed = {line.label: line.failed for line in RunRecord(run).read_results()}
+    brief = (run / "report.md").read_text(encoding="utf-8").splitlines()
+    details = (run / "report-detail.md").read_text(encoding="utf-8").split("\n## ")
+    for label, (is_failed, value, outcome) in ends.items():
+        assert failed[label] is is_failed
+        assert f"| {label} | {value} |" in brief
+        [detail] = [part.splitlines() for part in details if part.startswith(f"{label} (")]
+        assert detail[4].startswith(outcome)
+        # only a failure at the first question and a class without a definition show no answer
+        assert (len(detail) > 5) is (label in ("BookLoan", "YoungReader"))
+
+
+def test_a_failed_tag_is_told_from_one_without_a_value_also_after_a_rescore(tmp_path, monkeypatch):
+    tags = ("rigidity", "identity", "unity", "dependence")
+    said = {"choice": "cannot_tell", "confidence": "cannot_tell", "reason": "invented"}
+    answers = tmp_path / "tags.yaml"
+    answers.write_text(json.dumps({"BookCopy": dict.fromkeys(tags, said)}), encoding="utf-8")
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", _Failing)
+    run = tmp_path / "run"
+    command = ["run", str(MODEL), "--framework", "ontoclean", "--mode", "walk", "--out", str(run)]
+    assert cli.main([*command, "--answers", str(answers), "--class", "BookCopy"]) == 0
+    before = _content(run)
+
+    assert _rescore(run) == 0
+
+    assert _content(run) == before
+    [line] = RunRecord(run).read_results()
+    assert {name for name, tag in line.tags.items() if tag.failed} == {"unity"}
+    brief = (run / "report.md").read_text(encoding="utf-8")
+    assert "identity: no value, unity: asking failed," in brief
 
 
 def test_the_findings_are_written_again_without_the_model(tmp_path):

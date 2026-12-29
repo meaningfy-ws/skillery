@@ -44,11 +44,15 @@ def _check(
         for parent in dict.fromkeys(about.parents):
             found = _nearest(about.module, modules.get(parent, []))
             if len(found) == 1:
-                checked += 1
-                findings += _findings(framework, line, lines[parent, found[0], framework.id])
+                above = lines[parent, found[0], framework.id]
+                findings += _findings(framework, line, above)
+                reason = _unanswered(framework, line, above)
             else:
                 reason = _reason(found)
+            if reason:
                 not_checked.append(NotChecked(about.name, about.module, parent, reason))
+            else:
+                checked += 1
     return ConstraintCheck(framework.id, checked, tuple(findings), tuple(not_checked))
 
 
@@ -63,12 +67,25 @@ def _reason(defined_in: Sequence[str]) -> str:
     return "the parent is not among the classes of the run"
 
 
+def _unanswered(framework: Framework, line: ResultLine, parent: ResultLine) -> str:
+    """Names each result that a constraint looks at and no answer is behind; empty without one."""
+    parts = []
+    for tag in dict.fromkeys(map(_tag, framework.constraints)):
+        results = {"the class": _result(line, tag), "the parent": _result(parent, tag)}
+        failed = [whose for whose, result in results.items() if result.failed]
+        if failed:
+            parts.append(f"{tag or 'the category'} of {' and '.join(failed)}")
+    return f"no answer is behind {', '.join(parts)}" if parts else ""
+
+
 def _findings(framework: Framework, line: ResultLine, parent: ResultLine) -> list[Finding]:
     groups = {category.id: category.group for category in framework.categories}
     findings = []
     for rule in framework.constraints:
-        tag = None if rule.kind == ConstraintKind.BRANCH_CONFLICT else rule.tag
+        tag = _tag(rule)
         own, above = _result(line, tag), _result(parent, tag)
+        if own.failed or above.failed:
+            continue
         # the mode `tree` always gives a best value; only a framework without a tree has no category
         if own.best and above.best and _is_broken(rule, groups, own.best, above.best):
             findings.append(
@@ -86,6 +103,11 @@ def _findings(framework: Framework, line: ResultLine, parent: ResultLine) -> lis
                 )
             )
     return findings
+
+
+def _tag(rule: Constraint) -> str | None:
+    """The tag that the constraint is over; None: over the categories."""
+    return None if rule.kind == ConstraintKind.BRANCH_CONFLICT else rule.tag
 
 
 def _result(line: ResultLine, tag: str | None) -> ResultLine | TagLine:

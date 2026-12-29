@@ -33,7 +33,7 @@ def scores_text(run: str, scores: Scores, gold: GoldSet, *, calibrated: bool = T
     """The text of `scores.md`; `scores` are those against this gold set."""
     note = [] if calibrated else ["", NOT_CALIBRATED]
     figures = {
-        **_run_figures(scores, tags_only=scores.tags_only),
+        **_run_figures(scores, tags_only=scores.tags_only, waits=scores.pending > 0),
         **_gold_figures(scores.gold),
     }
     source = (
@@ -69,7 +69,14 @@ def comparison_text(comparison: Comparison, *, calibrated: bool = True) -> str:
     runs = comparison.rows
     with_gold = any(run.scores.gold for run in runs)
     tags_only = any(run.scores.tags_only for run in runs)  # one name for the row of all runs
-    figures = [_figures(run.scores, with_gold=with_gold, tags_only=tags_only) for run in runs]
+    waits = any(run.scores.pending for run in runs)
+    figures = [
+        {
+            **_run_figures(run.scores, tags_only=tags_only, waits=waits),
+            **(_compared_gold(run.scores.gold) if with_gold else {}),
+        }
+        for run in runs
+    ]
     header = ["Figure", *(_run_name(number, run) for number, run in enumerate(runs, start=1))]
     rows = [(title, *(values[title] for values in figures)) for title in figures[0]]
     rows += [
@@ -101,18 +108,18 @@ def _short(value: str, more: int) -> str:
     return value[: SHORT_HASH + more] if HASH.fullmatch(value) else value
 
 
-def _figures(scores: Scores, *, with_gold: bool, tags_only: bool) -> dict[str, str]:
-    figures = _run_figures(scores, tags_only=tags_only)
-    if not with_gold:
-        return figures
-    left_out = (_not_scored(scores.gold) or "none") if scores.gold else NOT_SCORED
-    return {**figures, **_gold_figures(scores.gold), LEFT_OUT: left_out}
+def _compared_gold(gold: GoldScores | None) -> dict[str, str]:
+    left_out = (_not_scored(gold) or "none") if gold else NOT_SCORED
+    return {**_gold_figures(gold), LEFT_OUT: left_out}
 
 
-def _run_figures(scores: Scores, *, tags_only: bool) -> dict[str, str]:
+def _run_figures(scores: Scores, *, tags_only: bool, waits: bool) -> dict[str, str]:
+    """The figures that need no gold set; `waits`: a run of the table has second looks to make."""
     return {
         NO_CATEGORY_OR_VALUE if tags_only else NO_CATEGORY: _said(scores.no_category),
+        "Asking failed": _said(scores.failed),
         "Weak": _said(scores.weak),
+        **({"Second looks still to make": str(scores.pending)} if waits else {}),
         "Mean share of runs that agree": (
             "none" if scores.mean_share is None else f"{scores.mean_share:.2f}"
         ),

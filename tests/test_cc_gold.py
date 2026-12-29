@@ -156,6 +156,38 @@ def test_a_line_of_the_walk_counts_by_its_leaf_or_as_no_category_and_not_by_a_ba
     assert scores.gold.none_fits == Ratio(1, 1)
 
 
+def test_a_failed_ask_counts_on_its_own_and_not_as_no_category():
+    lines = [_line("BookCopy", None, failed=True), _line("BookLoan", None)]
+    gold = _gold(("BookCopy", None), ("BookLoan", None))
+
+    scores = score(lines, {}, [TOY], gold, calls=2)
+
+    assert (scores.no_category, scores.failed) == (Ratio(1, 2), Ratio(1, 2))
+    assert scores.gold.none_fits == Ratio(1, 2)  # a failure is no verdict that none fits
+
+
+def test_a_best_category_that_rests_on_no_answer_is_neither_right_nor_a_none_fits():
+    failed = {"runner_up": "agent", "band": "weak", "share": 1.0, "failed": True}
+    lines = [_line("BookCopy", "object", **failed), _line("BookLoan", "event", **failed)]
+    gold = _gold(("BookCopy", ["object"]), ("BookLoan", None))
+
+    scores = score(lines, {}, [TOY], gold, calls=10)
+
+    assert (scores.no_category, scores.failed) == (Ratio(0, 2), Ratio(2, 2))
+    assert scores.gold.best_right == scores.gold.best_or_runner_up_right == Ratio(0, 1)
+    assert scores.gold.none_fits == Ratio(0, 1)
+
+
+def test_a_line_of_tags_with_a_failed_ask_counts_as_failed():
+    lines = [
+        _line("BookCopy", None, tags=_tags(TagLine("small"), TagLine(None, failed=True))),
+        _line("BookLoan", None, tags=_tags(TagLine(None), TagLine("lasts"))),
+        _line("CardStanding", None),
+    ]
+    scores = score(lines, {}, [TAGS], None, calls=4)
+    assert (scores.no_category, scores.failed) == (Ratio(2, 3), Ratio(1, 3))
+
+
 def test_a_run_without_a_gold_set_has_the_other_figures():
     scores = score(TREE_LINES, {}, [TOY], None, calls=40)
 
@@ -437,7 +469,7 @@ def test_the_invented_gold_file_shows_right_and_wrong_ones():
     d3 = Framework.model_validate(
         yaml.safe_load((SKILL / "assets/frameworks/d3.yaml").read_text(encoding="utf-8"))
     )
-    outcome = run(
+    runs = run(
         read_model([FIX / "model"]).classes, [d3], ScriptedAnswerer(FIX / "answers-d3-walk.yaml")
     )
     lines = [
@@ -447,7 +479,7 @@ def test_the_invented_gold_file_shows_right_and_wrong_ones():
             framework="d3",
             best=done.entries[0].result.category,
         )
-        for done in outcome.runs
+        for done in runs
     ]
     gold = read_gold(FIX / "gold.yaml")
 

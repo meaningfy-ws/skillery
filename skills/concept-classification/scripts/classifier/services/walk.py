@@ -19,7 +19,7 @@ from classifier.domain.types import (
 
 
 def walk(framework: Framework, context: ClassContext, answerer: Answerer) -> WalkResult:
-    if not (context.definition or "").strip():  # nothing to classify, nothing to ask
+    if not context.is_defined:  # nothing to classify, nothing to ask
         return WalkResult(NO_DEFINITION, None, ())
     questions = {question.id: question for question in framework.questions}
     question = framework.questions[0]

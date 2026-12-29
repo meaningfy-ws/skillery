@@ -42,8 +42,8 @@ GOLD_SCORES = GoldScores(
     none_fits=Ratio(1, 2),
     not_scored={"gist": 2, "rea": 1},
 )
-SCORES = Scores(Ratio(3, 8), Ratio(2, 8), 0.7, 40, GOLD_SCORES)
-WITHOUT_GOLD = Scores(Ratio(1, 8), Ratio(0, 8), None, 52, None)
+SCORES = Scores(Ratio(3, 8), Ratio(1, 8), Ratio(2, 8), 0.7, 40, GOLD_SCORES)
+WITHOUT_GOLD = Scores(Ratio(1, 8), Ratio(0, 8), Ratio(0, 8), None, 52, None)
 
 
 def _facts(name: str = "first", **changes) -> RunFacts:
@@ -66,6 +66,7 @@ Gold set: Lending library, version 1.0. Labelled by A. \*Reader\* on 2026-12-29,
 | Figure | Value |
 |---|---|
 | No category | 3 of 8 (38%) |
+| Asking failed | 1 of 8 (12%) |
 | Weak | 2 of 8 (25%) |
 | Mean share of runs that agree | 0.70 |
 | Calls | 40 |
@@ -130,6 +131,7 @@ def test_runs_of_one_name_keep_their_own_columns_and_one_without_gold_says_so():
 | Figure | 1. first | 2. first (not comparable) |
 |---|---|---|
 | No category | 3 of 8 (38%) | 1 of 8 (12%) |
+| Asking failed | 1 of 8 (12%) | 0 of 8 (0%) |
 | Weak | 2 of 8 (25%) | 0 of 8 (0%) |
 | Mean share of runs that agree | 0.70 | none |
 | Calls | 40 | 52 |
@@ -155,6 +157,7 @@ def test_without_gold_there_is_no_gold_row():
 | Figure | 1. a | 2. b |
 |---|---|---|
 | No category | 1 of 8 (12%) | 1 of 8 (12%) |
+| Asking failed | 0 of 8 (0%) | 0 of 8 (0%) |
 | Weak | 0 of 8 (0%) | 0 of 8 (0%) |
 | Mean share of runs that agree | none | none |
 | Calls | 52 | 52 |
@@ -380,6 +383,33 @@ def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
         NOT_CALIBRATED,
     )
     assert [line for line in expected if line not in text.splitlines()] == []
+
+
+def _without_words(answers: dict) -> None:
+    for answer in answers.values():
+        answer["word"] = "0.9"  # a number is a missing answer
+
+
+def test_a_class_without_one_answer_counts_as_a_failed_ask(tmp_path):
+    answers = tmp_path / "answers.yaml"
+    shutil.copy(TREE_ANSWERS, answers)
+    _edit(answers, lambda data: _without_words(data["BookCopy"]))
+    runs = [
+        _run(tmp_path / name, "--mode", "tree", answers=path)
+        for name, path in (("lost", answers), ("whole", TREE_ANSWERS))
+    ]
+    [row] = [
+        line
+        for line in (runs[0] / "report.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("| BookCopy |")
+    ]
+    assert "(in doubt, an answer is missing) | **weak** |" in row
+
+    assert _compare(tmp_path / "table.md", *runs) == 0
+    table = _table(tmp_path / "table.md")
+    assert table["Asking failed"] == ["1 of 8 (12%)", "0 of 8 (0%)"]
+    assert table["No category"] == ["0 of 8 (0%)", "0 of 8 (0%)"]
+    assert table["Best category right"] == ["4 of 7 (57%)", "5 of 7 (71%)"]
 
 
 TAG_ROW = "No category, or a tag without a value"

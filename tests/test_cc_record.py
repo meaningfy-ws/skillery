@@ -114,10 +114,16 @@ def test_the_settings_of_the_walk_have_their_defaults():
     assert INFO.prompt_version == WALK_PROMPT
 
 
+UNFIT = "settings.walk: Value error"  # of a setting that does not go with the answerer
 BROKEN: dict[str, tuple[Callable[[dict], object], str]] = {
     "unknown-mode": (lambda d: d["settings"].update(mode="guess"), "settings"),
     "two-runs-of-a-walk": (lambda d: d["settings"].update(runs=2), "settings.walk.runs"),
-    "unknown-setting": (lambda d: d["settings"].update(jobs=6), "settings.walk.jobs"),
+    "unknown-setting": (lambda d: d["settings"].update(speed=6), "settings.walk.speed"),
+    "no-answers-file": (lambda d: d["settings"].pop("answers"), f"{UNFIT}, answers"),
+    "model-of-a-file": (lambda d: d["settings"].update(model="haiku"), f"{UNFIT}, model"),
+    "model-an-option": (lambda d: d["settings"].update(model="--x"), "settings.walk.model"),
+    "no-model": (lambda d: d["settings"].update(answerer="claude"), f"{UNFIT}, model"),
+    "no-job": (lambda d: d["settings"].update(jobs=0), "settings.walk.jobs"),
     "relative-answers": (lambda d: d["settings"].update(answers="a.yaml"), "settings.walk.answers"),
     "relative-model": (lambda d: d["model"].update(files=["loans.yaml"]), "model.files.0"),
     "no-hash": (lambda d: d["model"].pop("sha256"), "model.sha256"),
@@ -231,6 +237,55 @@ def test_a_broken_line_before_the_last_is_named(record, broken):
     assert str(error.value).startswith(f"{path}: line 2: ")
 
 
+NESTED = b"[" * 100_000
+LONE_SURROGATE = b"\\ud800"  # as JSON may name it; no UTF-8 text can hold it
+
+
+@pytest.mark.parametrize("end", [b"", b"\n"], ids=["open", "ended"])
+@pytest.mark.parametrize("place", ["reason", "field", "nested"])
+def test_a_last_answer_that_no_file_can_hold_is_named_and_kept(record, place, end):
+    record.append_answer(ANSWER)
+    record.append_answer(SECOND)
+    path = record.folder / "answers.jsonl"
+    first, second = path.read_bytes().splitlines()
+    broken = {
+        "reason": second.replace(b"lines", LONE_SURROGATE),
+        "field": second.replace(b'"key"', b'"' + LONE_SURROGATE + b'": 1, "key"'),
+        "nested": NESTED,
+    }[place]
+    path.write_bytes(first + b"\n" + broken + end)
+    before = path.read_bytes()
+
+    again = RunRecord(record.folder)
+    with pytest.raises(RecordError) as error:
+        again.read_answers()
+    assert str(error.value).startswith(f"{path}: line 2: ")
+    str(error.value).encode()  # it can be printed
+    assert again.count_answers() == 2
+    assert path.read_bytes() == before
+
+
+@pytest.mark.parametrize("name", [b"BookCopy", b"NESTED"])
+def test_a_result_that_no_file_can_hold_is_named(record, name):
+    record.write_results([SCORED, WALKED])
+    path = record.folder / "results.jsonl"
+    first, second = path.read_bytes().splitlines()
+    second = NESTED if name == b"NESTED" else second.replace(name, LONE_SURROGATE)
+    path.write_bytes(first + b"\n" + second + b"\n")
+    with pytest.raises(RecordError, match=r"results\.jsonl: line 2: "):
+        record.read_results()
+
+
+def test_results_of_an_older_version_have_no_failed_ask(record):
+    record.write_results([WALKED, SCORED])
+    path = record.folder / "results.jsonl"
+    text = path.read_text(encoding="utf-8")
+    older = text.replace(', "failed": false', "")
+    assert older != text
+    path.write_text(older, encoding="utf-8")
+    assert record.read_results() == [WALKED, SCORED]
+
+
 def test_the_results_are_read_back_as_written_with_every_field(record):
     record.write_results([WALKED, SCORED])
     assert record.read_results() == [WALKED, SCORED]
@@ -248,12 +303,14 @@ def test_the_results_are_read_back_as_written_with_every_field(record):
         "missing": [],
         "second_look": "none",
         "tags": {name: asdict(tag) for name, tag in TAGS.items()},
+        "failed": False,
     }
     assert first["tags"]["stable"] == {
         "best": "+",
         **dict.fromkeys(("runner_up", "band", "deciding", "weakest", "share", "assumption")),
         "scores": {},
         "missing": False,
+        "failed": False,
     }
     assert second["first"] == first
 

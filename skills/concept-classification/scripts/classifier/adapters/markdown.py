@@ -6,6 +6,8 @@ Only the characters that can start markup are escaped, so that prose stays reada
 
 import re
 
+from classifier.adapters.plain_text import one_line
+
 # `_` between two letters or digits is no emphasis; `&` counts only at the start of an entity;
 # a renderer makes a link of a bare `https://` or `www.` too.
 MARKUP = re.compile(
@@ -22,7 +24,7 @@ BLOCK_START = re.compile(r"^(\d+(?=[.)](?:\s|$))|(?=[-+=>#]))(.)")
 
 def inline(text: str) -> str:
     """The text on one line, to stand after other text of that line."""
-    return MARKUP.sub(r"\\\g<0>", " ".join(text.split()))
+    return MARKUP.sub(r"\\\g<0>", " ".join(one_line(text).split()))
 
 
 def line_start(text: str) -> str:

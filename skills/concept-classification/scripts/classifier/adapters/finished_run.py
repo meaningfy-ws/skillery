@@ -8,18 +8,19 @@ from pathlib import Path
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.run_record import (
     ANSWERS_NAME,
+    DESCRIPTIONS_NAME,
     RESULTS_NAME,
     RUN_NAME,
     RecordError,
     RunRecord,
 )
 from classifier.domain.framework import Framework
-from classifier.domain.results import AnswerLine, ResultLine
+from classifier.domain.results import AnswerLine, DescriptionLine, ResultLine
 from classifier.domain.settings import RunInfo, TreeSettings
 from classifier.domain.types import CANNOT_TELL
 from classifier.services.compare import RunFacts
 from classifier.services.gold import Choices
-from classifier.services.tree_run import tree_choices
+from classifier.services.second_look import final_choices
 
 
 @dataclass(frozen=True)
@@ -43,7 +44,7 @@ class FinishedRun:
         settings = self.info.settings
         if isinstance(settings, TreeSettings):
             answers = self.record.read_tree_answers()
-            return tree_choices(answers, self.info.classes, frameworks, settings)
+            return final_choices(answers, self.info.classes, frameworks, settings)
         return _walk_choices(self.record.read_answers())
 
 
@@ -58,6 +59,19 @@ def used_frameworks(folder: Path, info: RunInfo) -> list[Framework]:
                 f"and version {framework.version} ships now; make a new run"
             )
     return shipped
+
+
+def every_description(record: RunRecord, info: RunInfo) -> list[DescriptionLine]:
+    """The line of each class of the run; refused when one is missing."""
+    lines = record.read_descriptions(info.classes)
+    given = {line.key for line in lines}
+    for about in info.classes:
+        if (about.name, about.module) not in given:
+            raise RecordError(
+                f"{record.folder / DESCRIPTIONS_NAME}: it lacks class '{about.name}' of "
+                f"'{about.module}'"
+            )
+    return lines
 
 
 def read_run(folder: Path) -> FinishedRun:
@@ -98,5 +112,6 @@ def _walk_choices(answers: Sequence[AnswerLine]) -> Choices:
     for line in answers:
         given = choices.setdefault((line.label, line.module, line.framework), {})
         for answer in line.answers:
-            given[answer.id] = None if answer.choice == CANNOT_TELL else answer.choice
+            if answer.choice is not None:  # else the ask failed: the question has no answer
+                given[answer.id] = None if answer.choice == CANNOT_TELL else answer.choice
     return choices

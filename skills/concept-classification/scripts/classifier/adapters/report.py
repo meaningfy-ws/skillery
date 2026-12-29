@@ -1,13 +1,18 @@
 """The report and its detail: the same results give the same text, so no timestamp."""
 
-from collections import Counter
-from collections.abc import Collection, Sequence
+from collections import Counter, defaultdict
+from collections.abc import Collection, Mapping, Sequence
 
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question, tag_tree
 from classifier.domain.results import (
+    DONE,
+    FAILED,
+    NOT_AGAIN,
+    PENDING,
     WEAK,
     ConstraintCheck,
+    DescriptionLine,
     Finding,
     RecordedTreeAnswer,
     ResultLine,
@@ -17,6 +22,7 @@ from classifier.domain.results import (
 from classifier.domain.scoring import compared, split_way_out
 from classifier.domain.settings import TreeSettings
 from classifier.domain.types import (
+    ASSUMED,
     CANNOT_TELL,
     ERROR,
     NO_TREE,
@@ -33,6 +39,7 @@ BRIEF_TITLE = "# Classification report"
 DETAIL_TITLE = "# Classification detail"
 NO_CATEGORY = "no category"
 NO_VALUE = "no value"
+ASKING_FAILED = "asking failed"
 CANNOT_TELL_TEXT = "cannot tell"
 NOT_CALIBRATED = "The bands are not calibrated: the scale and the limits are starting guesses."
 ASKED_ONCE = "Each class was asked once, so the share of the runs says nothing about agreement."
@@ -53,6 +60,19 @@ FINDING_COLUMNS = (
     "Rests on a weak band",
 )
 NO_CONSTRAINTS = "Not checked, because the framework has no constraints"
+DESCRIPTIONS_TITLE = "Class descriptions"
+ASSUMED_NOTE = (
+    "Before the questions, the model described each class, and every question was asked with that "
+    "description. It assumed these statements, which the model of the project does not say. A "
+    "wrong one can lead to a wrong result: check them, and put what is missing in the definition."
+)
+STATED_NOTE = (
+    "What the model said of each class before the questions. It is the model that calls a "
+    "statement stated or assumed."
+)
+NOTHING_ASSUMED = "Nothing was assumed."
+NOTHING_SAID = "No class was described."
+NOT_DESCRIBED = "Not described, because no reply could be read"
 
 
 def report_texts(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> dict[str, str]:
@@ -89,8 +109,13 @@ def _title(framework: Framework) -> str:
 
 def _value(entry: FrameworkEntry, framework: Framework) -> str:
     if entry.result.outcome == NO_TREE:
-        pairs = [f"{tag.tag_id}: {tag.value or NO_VALUE}" for tag in _tags(entry)]
+        pairs = [
+            f"{tag.tag_id}: {ASKING_FAILED if tag.state == ERROR else tag.value or NO_VALUE}"
+            for tag in _tags(entry)
+        ]
         return ", ".join(pairs) or NO_CATEGORY
+    if entry.result.outcome == ERROR:
+        return ASKING_FAILED
     return _category(entry, framework) or NO_CATEGORY
 
 
@@ -108,10 +133,12 @@ def _outcome(entry: FrameworkEntry, framework: Framework) -> str:
         return f"{category}{doubt}."
     if result.outcome == NO_TREE and _tags(entry):
         return "Tags only."
+    if result.outcome == ERROR:
+        cause = "a question got no answer, or an answer outside its options"
+        return f"{ASKING_FAILED.capitalize()}: {cause}."
     reasons = {
         UNCERTAIN: f'stopped at "{result.concept}" with "{CANNOT_TELL_TEXT}"',
         UNCLASSIFIED: f'the framework ends without one at "{result.concept}"',
-        ERROR: "a question got no answer, or an answer outside its options",
     }
     return f"No category: {reasons.get(result.outcome, 'the class has no definition')}."
 
@@ -149,7 +176,7 @@ def tree_report_texts(
     settings: TreeSettings,
     checks: Sequence[ConstraintCheck],
 ) -> dict[str, str]:
-    """Both reports of a run in the mode `tree`, by file name; `checks` are of its constraints."""
+    """Both reports of a run, but no walk, by file name; `checks` are of its constraints."""
     note = [] if settings.calibrated_from else ["", NOT_CALIBRATED]
     if settings.runs == 1:
         note += ["", ASKED_ONCE]
@@ -169,8 +196,30 @@ def tree_report_texts(
             own_calls = [c for c in calls if (c.label, c.module, c.framework) == key]
             for line in lines:
                 if line.key == key:
-                    detail += _tree_detail(line, own_calls, framework)
+                    detail += _looks_detail(line, own_calls, framework)
     return {BRIEF_NAME: "\n".join(brief) + "\n", DETAIL_NAME: "\n".join(detail) + "\n"}
+
+
+def with_descriptions(texts: Mapping[str, str], lines: Sequence[DescriptionLine]) -> dict[str, str]:
+    """Both reports, each with what the model said of the classes; `lines` are in their order."""
+    named = Counter(line.label for line in lines)
+    shared = {label for label, count in named.items() if count > 1}
+    failed = [_named(line.label, line.module, shared) for line in lines if line.statements is None]
+    end = ["", f"{NOT_DESCRIBED}: {', '.join(map(inline, failed))}."] if failed else []
+    brief, detail = [], []
+    for line in lines:
+        said = line.statements or ()
+        name = f"- {line_start(_named(line.label, line.module, shared))}"
+        assumed = [f"  - {line_start(one.text)}" for one in said if one.mark == ASSUMED]
+        brief += [name, *assumed] if assumed else []
+        every = [f"  - {one.mark.capitalize()}: {inline(one.text)}" for one in said]
+        detail += [name, *every] if every else []
+    head = ["", f"## {DESCRIPTIONS_TITLE}", ""]
+    sections = {
+        BRIEF_NAME: [*head, ASSUMED_NOTE, "", *(brief or [NOTHING_ASSUMED]), *end],
+        DETAIL_NAME: [*head, STATED_NOTE, "", *(detail or [NOTHING_SAID]), *end],
+    }
+    return {name: text + "\n".join(sections[name]) + "\n" for name, text in texts.items()}
 
 
 def _tree_table(
@@ -185,6 +234,8 @@ def _tree_table(
         ["Class", *(cell(_named(line.label, line.module, shared)) for line in ordered)],
         ["Band", *map(_band, ordered)],
     ]
+    if any(line.second_look != NOT_AGAIN for line in ordered):
+        columns.append(["Second look", *(line.second_look for line in ordered)])
     if framework.questions:
         columns.insert(1, ["Best category", *(cell(_best(line, framework)) for line in ordered)])
         columns.append(
@@ -260,7 +311,8 @@ def _outside(line: ResultLine, framework: Framework) -> str:
 
 def _best(result: ResultLine | TagLine, framework: Framework) -> str:
     doubts = ["in doubt"] if result.band == WEAK else []
-    if isinstance(result, TagLine) and result.missing:  # else it reads as a judged value
+    # else it reads as a judged one
+    if result.failed or (isinstance(result, TagLine) and result.missing):
         doubts.append("an answer is missing")
     label = _label(result.best, framework)
     return f"{label} ({', '.join(doubts)})" if doubts else label
@@ -285,13 +337,41 @@ def _way_out(name: str, label: str, framework: Framework) -> str:
     return f'"{text.replace("[]", label)}" -> {option}'
 
 
-def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
-    """The figures, every score, and the answers at the first look; then the same for each tag."""
-    detail = ["", f"### {_title(framework)}", ""]
+def _looks_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
+    """The result with the answers it rests on, then the one that a second look replaced."""
+    title = _title(framework)
+    first = [call for call in calls if call.look == 1]
+    if line.first is None:
+        why = {PENDING: PENDING, FAILED: f"{FAILED}, as its own result rests on no answer"}
+        said = why.get(line.second_look)
+        again = [f"- Second look: {said}; this is the result of the first look"] if said else []
+        return _tree_detail(title, line, first, framework, again)
+    second = [call for call in calls if call.look != 1]
+    models = ", ".join(dict.fromkeys(inline(call.model) for call in second))
+    again = [f"- Second look: {DONE}, with {models}; the first look follows"]
+    return [
+        *_tree_detail(title, line, second, framework, again),
+        *_tree_detail(f"{title}: the first look", line.first, first, framework, []),
+    ]
+
+
+def _tree_detail(
+    title: str,
+    line: ResultLine,
+    calls: Sequence[TreeLine],
+    framework: Framework,
+    again: Sequence[str],
+) -> list[str]:
+    """The figures, every score, and the answers of the calls; then the same for each tag.
+
+    `again` tells of a second look.
+    """
+    detail = ["", f"### {title}", ""]
     if framework.questions:
         detail += [
             f"- Best category: {inline(_best(line, framework))}",
             f"- Band: {_band(line)}",
+            *again,
             f"- Lead at the step that decides between the best two: {_figure(line.deciding)}",
             f"- Lowest lead on the path to the best category: {_figure(line.weakest)}",
             f"- Share of the runs whose own best category is this one: {_figure(line.share)}",
@@ -299,7 +379,7 @@ def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framewo
             *_answer_items(line.label, calls, framework),
         ]
     else:
-        detail.append(f"- Band: {_band(line)}")
+        detail += [f"- Band: {_band(line)}", *again]
     for tag in framework.tags:
         detail += _tag_detail(tag.id, line, calls, tag_tree(framework, tag))
     return detail
@@ -327,9 +407,9 @@ def _tag_detail(
 
 def _answer_items(label: str, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
     """Each question with what every run answered to it."""
-    answers = {
-        call.run: {answer.id: answer for answer in call.answers} for call in calls if call.look == 1
-    }
+    answers: dict[int, dict[str, RecordedTreeAnswer]] = defaultdict(dict)
+    for call in calls:
+        answers[call.run].update({answer.id: answer for answer in call.answers})
     items = ["", "Answers:", ""]
     for question in framework.questions:
         items.append(f"- {line_start(question.text.replace('[]', label))}")
