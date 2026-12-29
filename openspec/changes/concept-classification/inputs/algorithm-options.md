@@ -86,7 +86,41 @@ framework's own rules exclude what a subclass cannot be.
   impossible ones; classifiers trained on labelled definitions do well on their own data and much
   worse on another ontology.
 
+### F. Answer every question once, score every path (the handout)
+
+Added on 2026-12-29 from `seeds/algorithm-handout.md`, which the owner passed on; untested, and not
+explicitly approved by the owner. One call per class answers all the questions of a tree, each
+worded so that it makes sense off the main path. The model gives a reason and one of five words from
+"yes" to "no"; code maps the word to a value that is never 0 or 1. The call is repeated five times
+with the questions shuffled, and the values are averaged. Code multiplies the values along every
+path, which ranks all leaves. A small gap between the first two sends the class to a stronger model,
+then to a person.
+
+- **Fixes:** the stop at the first doubt and the single answer, as A does; the unusable confidence
+  word, by a fixed scale mapped in code; and it ranks every alternative, where A follows at most two.
+- **Does not fix:** a definition that is silent. The handout says it itself: the score shows how
+  firmly the model answers, not how likely it is right.
+- **Cost:** five calls per class and framework, whatever the depth of the tree: below A.
+- **Evidence:** the same findings as A (`reliability.md`, 1 and 7). Two things are untested: whether
+  answers given in one call influence each other, and whether a model answers a conditional question
+  about a branch it would not take.
+- **What this survey adds to it:**
+  - Its three open questions have answers here: no hand-classified set exists (`reliability.md`); the
+    tool already sends only labels, definitions, slots and parent names to an API (`survey.md`); the
+    trees are those of `survey.md`: D3 has 24 questions, BFO 20, UFO/OntoUML 9, gist 9 and REA 2.
+  - Only D3 is binary throughout. BFO, UFO/OntoUML and REA have some questions with more than two
+    options and gist has almost only such questions, so the score must cover a choice among several
+    options, not only yes and no. OntoClean has no tree.
+  - Rewording a question of a `copied` tree makes it our reading: its status becomes `derived` and it
+    is a new version of the framework (`survey.md`, *Licences*).
+  - On this model the doubt sits at the root question. If the root stays near "unclear", every leaf
+    score is flat, and most classes would go to the stronger model. Only a run can say.
+
 ## Recommendation
+
+Revised on 2026-12-29 after the handout: A and F answer the same two causes, and F is cheaper and
+ranks all alternatives. Which of the two becomes the baseline is decided by the first run on the gold
+set, not here. The rest stands.
 
 **A first, as the measured baseline, then C.** A removes the two mechanisms the evidence shows (the
 stop and the invitation to abstain) at the lowest design risk, and its vote gives the first usable

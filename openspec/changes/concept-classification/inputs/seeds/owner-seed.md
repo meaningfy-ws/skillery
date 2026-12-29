@@ -17,5 +17,7 @@ uncertain results per framework were gist 18, REA 42, DOLCE/D3 48, BFO 60 and UF
 
 ## Still to come
 
-The owner announced more ideas on the classification algorithm. They are added here as a second seed
-file when they arrive; the shape stays open until then.
+The owner announced more ideas on the classification algorithm. A first one arrived on 2026-12-29:
+`algorithm-handout.md`, a proposal written in another session and passed on by the owner, copied
+verbatim. It says of itself that it is untested and that the owner has not explicitly approved it.
+The shape stays open: the answers to round 1 (`../qa.md`) are awaited.
