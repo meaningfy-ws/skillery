@@ -120,6 +120,26 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | skill-orchestration; technical-writing points there (from stage 3)
 | `+DO_NOT_TRACK=1 npx skills@1.8.1 add meaningfy-ws/wondel-ai-skills#c5265583b1a9740f06831e1d3e89b35bba3eb430 --skill technical-documentation --agent claude-code --global --yes+`
 
+| *uv* (runs the classification script and fetches the libraries its inline metadata lists)
+| concept-classification (`scripts/classify.py`)
+| the OS package or the installer of docs.astral.sh/uv
+
+| *Claude Code CLI* (the `claude` command, planned to answer the classification questions on a subscription; no script calls it yet)
+| concept-classification (planned; no script calls it yet)
+| none to add; it is the CLI this catalogue is installed in
+
+| *PyYAML* (reads the YAML files of the classification script)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
+
+| *pydantic* (the data models of the classification script)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
+
+| *linkml-runtime* (reads the LinkML schema files the classification script is given)
+| concept-classification (`scripts/classify.py`)
+| none to install; `uv run` fetches it from the script's inline metadata
+
 | *skills-cli* (the open Agent Skills CLI that installs the external skill sources)
 | the install commands of every entry with a bundle (setup docs)
 | run through npx, as each entry's command shows; set DO_NOT_TRACK=1 to turn its telemetry off

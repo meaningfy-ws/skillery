@@ -1,0 +1,91 @@
+---
+name: concept-classification
+description: "Use when the classes of a LinkML model need an ontological category under a framework such as D3: classify, categorise, what kind of thing is this class. It walks the framework's questions and reports. Not for building or naming the model (conceptual-modelling)."
+license: GPL-3.0
+metadata:
+  purpose: modelling
+  area: cross-cutting
+  subject: modelling
+  type: practice
+  stage: design
+  maturity: experimental
+---
+
+# Concept Classification
+
+Asked for a class's category in prose, an agent picks one by the sound of the name. This skill walks
+the written questions of a framework instead, one at a time, and keeps each answer.
+
+No model is asked yet: the answers are written by hand in a YAML file. So a report shows what
+follows from those answers. It is not a judgement of the model by a machine.
+
+## Quick Start
+
+Use it when you have a LinkML model and want each class placed under a category, with the answers
+that led there.
+
+```
+uv run <skill folder>/scripts/classify.py run <model file or folder>... \
+  --framework d3 --mode walk --answerer scripted --answers <answers.yaml> \
+  --out <folder> [--class <name>]... [--max-calls <n>]
+```
+
+| Argument | Meaning |
+|---|---|
+| `<model file or folder>` | the LinkML schema files; of a folder, each `*.yaml` directly in it that defines a class |
+| `--framework d3` | the questions and categories of D3 |
+| `--mode walk` | follow the questions one by one down to a category |
+| `--answerer scripted --answers <answers.yaml>` | take each answer from your file |
+| `--out <folder>` | where the two reports are written; a folder that holds the model is refused |
+| `--class <name>` | only this class; repeat for more; an unknown name is refused |
+| `--max-calls <n>` | the most questions one start may ask, 2000 if not given |
+
+A refused or stopped run exits 2, says why and writes no report: for instance an unknown class, a
+missing answer, or more questions needed than `--max-calls`.
+
+## The answers file
+
+Each class name maps to its answers by question id. The ids and the question texts are in
+`assets/frameworks/d3.yaml`.
+
+```yaml
+BookCopy:
+  "1": {choice: "Yes", confidence: high, reason: "The whole copy is there whenever it exists."}
+  "1.1": {choice: "No", confidence: high, reason: "A copy is one bound object."}
+```
+
+- Put names, question ids and `"Yes"` or `"No"` in quotes: YAML reads a bare `Yes` as true.
+- `choice`, `confidence` and `reason` are all needed.
+- `confidence` is `high`, `medium`, `low` or `cannot_tell`.
+- A `choice` of `cannot_tell` stops the walk.
+- Answer every question the walk reaches. The error for a missing one names the class and the
+  question. The example stops short of a category, so a run of it ends with that error.
+
+## Read the reports
+
+| File | Holds | Read it to |
+|---|---|---|
+| `report.md` | each class and its category | see the result |
+| `report-detail.md` | per class, how the walk ended and each answer with its confidence and reason | see why, and find the answer to change |
+
+A class reads "no category" when its walk stops on `cannot_tell` or the framework ends without a
+category. A class with no definition is not asked, and reads the same. Report it as such; do not pick
+a category for it. An answer with `low` confidence does not stop the walk: only
+`report-detail.md` marks the result as doubtful.
+
+## Not yet
+
+- No model answers the questions.
+- No other framework than `d3`, and no other mode than `walk`.
+- No score, runner-up or second look. The confidence shown is the one you wrote.
+- No record to resume a run from, no scoring against a gold set, no comparison of runs.
+
+## Boundary & Related Skills
+
+**Owns:** placing the classes of an existing model under the categories of a framework, and the
+report of that placement.
+
+**Does NOT own:**
+- the domain model, its terms, names and definitions → `conceptual-modelling`;
+- LinkML authoring, generation and its quality gates → `linkml-engineering`;
+- questions with an exact answer that a reasoning engine can check → `formal-reasoning`.

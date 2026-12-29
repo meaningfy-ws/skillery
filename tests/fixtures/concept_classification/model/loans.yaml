@@ -1,0 +1,75 @@
+id: https://example.org/lending-library/loans
+name: lending_library_loans
+description: >-
+  The copies, loans and rooms of a lending library. This model is invented for tests; it describes
+  no real library and no real system.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  loans: https://example.org/lending-library/loans/
+default_prefix: loans
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  BookCopy:
+    description: One physical copy of a book, which stands on a shelf and can be carried home.
+    slots:
+      - barcode
+      - copy_condition
+      - kept_in
+  BookLoan:
+    description: >-
+      The event in which a reader takes a book copy out of the library, keeps it for a while and
+      brings it back.
+    slots:
+      - lent_copy
+      - loan_period
+      - reader_card_number
+  LoanPeriod:
+    description: The stretch of time between the day a book copy is lent and the day it is due back.
+    slots:
+      - first_day
+      - due_day
+  CopyCondition:
+    description: >-
+      How worn a book copy is, from new to unreadable. It exists only as long as the copy it
+      belongs to.
+    slots:
+      - wear_grade
+  ReadingRoom:
+    description: A room of the library building where readers sit and read.
+    slots:
+      - seat_count
+
+slots:
+  barcode:
+    description: The code printed on the label of the copy.
+    identifier: true
+  copy_condition:
+    description: How worn the copy is now.
+    range: CopyCondition
+  kept_in:
+    description: The room where the copy stands when it is not on loan.
+    range: ReadingRoom
+  lent_copy:
+    description: The copy that is taken out.
+    range: BookCopy
+    required: true
+  loan_period:
+    description: The time for which the copy is lent.
+    range: LoanPeriod
+  reader_card_number:
+    description: The number on the library card of the reader who takes the copy.
+  first_day:
+    description: The day the copy leaves the library.
+    range: date
+  due_day:
+    description: The day the copy must be back.
+    range: date
+  wear_grade:
+    description: The wear as a number, where 0 is new and 5 is unreadable.
+    range: integer
+  seat_count:
+    description: The number of seats in the room.
+    range: integer

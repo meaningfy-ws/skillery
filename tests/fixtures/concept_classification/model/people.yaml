@@ -1,0 +1,48 @@
+id: https://example.org/lending-library/people
+name: lending_library_people
+description: >-
+  The readers of a lending library and their standing. This model is invented for tests; it
+  describes no real library and no real person.
+prefixes:
+  linkml: https://w3id.org/linkml/
+  people: https://example.org/lending-library/people/
+default_prefix: people
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  LibraryReader:
+    description: A human being who holds a library card and may borrow books.
+    slots:
+      - card_number
+      - reader_name
+      - card_standing
+  YoungReader:
+    is_a: LibraryReader
+    description: >-
+      A library reader under the age of sixteen, who borrows only with the consent of an adult. A
+      reader stops being one at the sixteenth birthday.
+    slots:
+      - consenting_reader
+  # The definition is empty on purpose: the tests need one class that has none.
+  CardStanding:
+    description: ""
+    slots:
+      - open_fee_count
+
+slots:
+  card_number:
+    description: The number printed on the library card.
+    identifier: true
+  reader_name:
+    description: The name the reader gives at the desk.
+  card_standing:
+    description: The standing of the reader's card today.
+    range: CardStanding
+  consenting_reader:
+    description: The adult reader who gave consent.
+    range: LibraryReader
+  open_fee_count:
+    description: The number of late fees not yet paid.
+    range: integer
