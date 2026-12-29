@@ -23,6 +23,15 @@ The model SHALL answer with one word of a fixed scale and a one-line reason, and
 - **WHEN** a run is started with `scale: five`
 - **THEN** the word "unclear" counts as 0.5 and the run records the scale
 
+#### Scenario: Values in the wrong order
+- **WHEN** a settings file gives a surer "no" a higher value than a surer "yes"
+- **THEN** the command refuses it with exit code 2 and writes nothing
+
+#### Scenario: A question answered twice
+- **WHEN** a reply answers one question twice with the same words
+- **THEN** it counts as one answer and the call is not asked again
+- **AND** with different words the call is asked once more
+
 ### Requirement: One rule scores every shape of question
 A question with options `Yes` and `No` SHALL take one word, and any other question and each OntoClean tag SHALL take one word for each option, whose values are divided by their sum. A way out of a framework SHALL be scored like a leaf, and each OntoClean tag SHALL be a separate choice.
 
@@ -68,6 +77,10 @@ Reports SHALL list weak results first, marked, and SHALL say the bands are not c
 - **WHEN** a report is written for a run with one weak result and `calibrated_from` is none
 - **THEN** the report starts by saying that the bands are not calibrated
 - **AND** the weak result is the first row of its table and is marked weak
+
+#### Scenario: The weakest step is not the step of the assumption
+- **WHEN** a step on the path to the best category has a lower lead than the step where the best two part
+- **THEN** the report names that step, with its question and the option taken
 
 ### Requirement: A shipped framework file states where it comes from
 Each framework file SHALL state its source, its licence and the day it was checked. The text of a copied question SHALL NOT be changed, and no BFO file SHALL ship.

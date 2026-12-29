@@ -113,6 +113,21 @@ Feature: A model's classes are classified under foundational frameworks, always 
     Then the command names the missing variables and exits with code 2
     And the files of the run are unchanged
 
+  Scenario: The report names the weakest step
+    Given a class whose weakest step is not the step of the assumption
+    When the report is written
+    Then the row of the class names the weakest step and the option taken
+
+  Scenario: A question answered twice with the same words
+    Given a reply that answers one question twice with the same words
+    When the reply is read
+    Then it counts as one answer and the call is not asked again
+
+  Scenario: Values in the wrong order are refused
+    Given a settings file whose value for "no" is above the one for "yes"
+    When the modeller rescores a run with it
+    Then the command exits with code 2 and the files of the run are unchanged
+
   @manual
   Scenario: The modeller is pointed to the classification
     Given a session of the conceptual modeller with a model to review

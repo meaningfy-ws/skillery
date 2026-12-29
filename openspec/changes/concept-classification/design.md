@@ -179,7 +179,7 @@ the deciding step: average 0.59, `weak`. The toy tree of D-6: `deciding` 0.75 at
 
 The *assumption* of a result is the reason given at the deciding question by the run with the
 highest value there for the option taken; the earliest run when level. Because: DEC-14, and one rule
-for every number of options (DEC-13). Trap: no band is derived from a product. The *least certain
+for every number of options (DEC-13). Trap: no band is derived from a product. The *weakest
 step* is the one with the lead `weakest`; the result names it when its lead is below `deciding`
 (DD-109).
 
@@ -216,10 +216,10 @@ counts the calls of one start and is not a recorded setting.
 
 | File | Content |
 |---|---|
-| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
+| `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand; 0.4.0 from stage 6 on, 0.3.0 in stages 3 to 5), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
 | `descriptions.jsonl` | with `describe`: one line per class, its statements; a class with a line is not described again |
 | `answers.jsonl` | one line per call, in clear: `key`, `class`, `module`, `framework`, `framework_version`, `mode`, `run`, `look` (1, or 2 for a second look), `model`, and `answers` (per question: its id, the word or the words per option, the reason) |
-| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, the least certain step, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done`, `pending`, or `failed` when it brought no readable answer, DD-96) and the first result when a second look replaced it |
+| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, the weakest step, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done`, `pending`, or `failed` when it brought no readable answer, DD-96) and the first result when a second look replaced it |
 | `report.md`, `report-detail.md` | D-12 |
 
 `key` is the SHA-256 of prompt version, model, class payload (with its description, when there is
@@ -288,7 +288,7 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
 ### D-12 The report
 
 `report.md`: the calibration line (D-8); one table per framework with class, best category, band,
-runner-up, assumption, the least certain step and `outside` when set, and a column per tag; `weak` rows first; then the
+runner-up, assumption, the weakest step and `outside` when set, and a column per tag; `weak` rows first; then the
 findings of the constraints. A framework of tags only has no columns for a category. `report-detail.md`: per class and framework the answers per question and, in the modes
 `tree` and `question`, every leaf's score. In the mode `walk`, `report.md` has class and category
 only, and a stopped walk reads "no category".
@@ -296,15 +296,19 @@ only, and a stopped walk reads "no category".
 ### D-13 Langfuse
 
 `classify upload <run> --gold <gold.yaml>` posts the gold entries as a dataset and the run as an
-experiment (per entry: the best category, the band, and right or wrong), over HTTP with the
-standard library, as `tools/outcome_upload.py` does. `config_resolver.py` reads the three
+experiment, over HTTP with the standard library, as `tools/outcome_upload.py` does. `config_resolver.py` reads the three
 connection variables; without them the command names the missing ones and exits 2. It writes no
 file. Nothing else depends on it.
 
 It goes to the server in `LANGFUSE_BASE_URL` only: https, or http to this computer, and no redirect
-is followed. It sends no definition, slot, parent, reason, description, path or person's name. No
-message shows a key or quotes a reply. The ids are worked out from the entry and the run, so a
-repeat overwrites. A server that refuses or cannot be reached gives exit 3 (DD-103).
+is followed. Per entry it sends the class name, framework, tag, label, best category or value, band,
+the state of the second look, whether asking failed, and the score `right` (1 or 0), or `doubt-shown`
+for a "none fits" label; for the run, the model's name and version from the gold file, the name of
+the run folder, its start, and whether its bands are calibrated. It sends no definition, slot,
+parent, reason, description, path or person's name. No message shows a key or quotes a reply. The
+ids are worked out from the entry and the run, so the same entries overwrite; an entry taken out, or
+changed to or from "none fits", leaves its old score. A server that refuses or cannot be reached
+gives exit 3 (DD-103, DD-113).
 
 ### D-14 Six stages, each shown on `FIX` with the scripted answerer
 

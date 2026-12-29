@@ -15,7 +15,7 @@ uv run <skill folder>/scripts/classify.py worksheet <model file or folder> \
 ```
 
 It takes 30 classes if no size is given, at least one from each module while the size allows, and all
-of a smaller model. The same seed draws the same classes. An existing `--out` is refused, so a filled
+of a smaller model. An existing `--out` is refused, so a filled
 sheet is safe.
 
 **2. The sheet is blind.** It has each class with its definition, parents and slots, and the
@@ -63,7 +63,7 @@ needs 100 to 200 classes.
 
 ## Label under D3
 
-The D3 sheet has only the names of the categories. Two texts say what they mean:
+The D3 sheet has only the names of the categories. Give the person two texts with it:
 
 - the questions on the path to a category, in `assets/frameworks/d3.yaml`. In this tool they decide;
 - [WonderWeb Deliverable D18, "Ontology Library"](https://www.loa.istc.cnr.it/old/Papers/D18.pdf), by
@@ -117,9 +117,7 @@ not use are counted as not scored: look there for a misspelt id.
 To set the limits, copy the run folder, so that you can compare. Write new `band_limits` or
 `scale_values` in a settings file (`assets/examples/settings.yaml` explains them). Then `rescore` the
 copy with it, `score` and `compare`. Only when you keep values that were set from the gold file, name
-that file in `calibrated_from` and rescore once more: the reports then drop "not calibrated". Later
-values without `calibrated_from` bring it back.
-
+that file in `calibrated_from` and rescore once more: the reports then drop "not calibrated".
 Limits set and measured on the same classes look better than they are. Measure them on classes that
 did not serve to set them.
 
@@ -133,13 +131,15 @@ This sends data off the computer, to the server in `LANGFUSE_BASE_URL` and only 
 name that host to the person, say that class names may be confidential, and wait for their yes.
 
 - **Sent**, for each gold entry of a framework the run used: the class name, framework, tag, the
-  person's label, the tool's best category or value, the band, whether asking failed, right or wrong.
-  Also the model's name and version from the gold file, the run folder's name and the run's start.
+  person's label, the tool's best category or value, the band, the second look, whether asking failed,
+  and `right` (1 or 0), or for "none fits" `doubt-shown`: whether the tool showed doubt. Also the
+  model's name and version from the gold file, the run folder's name, the run's start, and whether
+  its bands are calibrated.
 - **Not sent:** definitions, slots, parents, reasons, descriptions, paths, or who labelled or checked.
 - It needs `LANGFUSE_BASE_URL` (https, or http on this computer only), `LANGFUSE_PUBLIC_KEY` and
   `LANGFUSE_SECRET_KEY` in the environment. Never show a key or write it in a file of the project.
 - It makes or updates the dataset `concept-classification: <model>` and one experiment named after
-  the run folder. The same run sent again overwrites. It prints one line: how many entries went,
-  where, and how many were left out. It writes no file.
+  the run folder. Upload when the labels are settled: the same entries sent again overwrite, but an
+  entry taken out, or changed to or from "none fits", leaves its old score there. It writes no file.
 - Exit 2: refused, and nothing was sent. Exit 3: the server could not be reached or refused, and part
   may have arrived; give the same command again.
