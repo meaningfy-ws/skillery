@@ -21,3 +21,15 @@ license held by its respective owner:
 
 No source code from these components is copied into this repository; Meaningfy skills
 reference them by name. If attribution requirements change, update this file.
+
+## Classification frameworks
+
+The files in `skills/concept-classification/assets/frameworks/` encode published classification
+frameworks as data. Each file states its own source, licence and changes under `attribution`, and
+that licence governs the file.
+
+- **`d3.yaml`**: D3, the DOLCE Decision Diagram, copied from `tree.js` of
+  [`mkeet/D3App`](https://github.com/mkeet/D3App) at commit
+  `eb2fd16ab2d1e69cbb8402224171e8bf39439ffe`, under GPL-3.0. That repository states no copyright
+  line. Its README asks to cite the FORZA paper: Keet, C.M., Khan, M.T., Ghidini, C. Ontology
+  Authoring with FORZA. CIKM'13, ACM, pp. 569-578, 2013. https://doi.org/10.1145/2505515.2505539

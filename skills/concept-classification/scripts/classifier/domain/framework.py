@@ -1,0 +1,280 @@
+"""The framework model, and the loader that checks the integrity of a framework file.
+
+The classes mirror `assets/framework-metamodel.yaml`; a field whose name differs there has an alias.
+"""
+
+from collections import defaultdict
+from collections.abc import Collection, Iterator
+from datetime import date
+from enum import Enum
+from functools import reduce
+from graphlib import CycleError, TopologicalSorter
+from operator import getitem
+from pathlib import Path
+from typing import Annotated
+
+import yaml
+from pydantic import BaseModel, ConfigDict, Field, ValidationError
+from pydantic_core import ErrorDetails
+
+CONSTRAINTS = "constraints"
+NODE_KINDS = {
+    "questions": "question",
+    "categories": "category",
+    "tagSets": "tag set",
+    "tags": "tag",
+    CONSTRAINTS: "constraint",
+}
+ABSENT_ERROR = "missing"  # the type pydantic gives to an absent field
+ABSENT_FIELDS = {
+    "source": "no provenance: missing source",
+    "status": "no provenance: missing status",
+    "values": "has no values, needs at least one",
+}
+
+Text = Annotated[str, Field(min_length=1)]
+
+
+class FrameworkError(ValueError):
+    """A framework file is broken; the message names the file and the node."""
+
+
+class ConstraintKind(str, Enum):
+    BRANCH_CONFLICT = "branch_conflict"
+    FORBIDDEN_PAIR = "forbidden_pair"
+    INHERITED = "inherited"
+
+
+class MistakeType(str, Enum):
+    """The seven alignment mistake types of Bernabe et al. 2023."""
+
+    WRONG_MAIN_BRANCH = "wrong_main_branch"
+    TOO_HIGH = "too_high"
+    NOT_DEEP_ENOUGH = "not_deep_enough"
+    INCORRECT_SIBLING = "incorrect_sibling"
+    MISSING_CONTENT = "missing_content"
+    IMPRECISION = "imprecision"
+    ROLE_CONFUSED_WITH_ITS_BEARER = "role_confused_with_its_bearer"
+
+
+class ProvenanceStatus(str, Enum):
+    COPIED = "copied"
+    DERIVED = "derived"
+
+
+class Node(BaseModel):
+    """The common ground of every class below: an unknown field is refused."""
+
+    model_config = ConfigDict(extra="forbid")
+
+
+class Attribution(Node):
+    """Where a framework file comes from, and under which licence."""
+
+    source: Text
+    licence: Text
+    retrieved: Text
+    checked_on: date
+    status: ProvenanceStatus
+    changes: Text
+
+
+class Provenance(Node):
+    """Where a node comes from; every question, category and tag carries it."""
+
+    source: Text
+    status: ProvenanceStatus
+
+
+class Option(Node):
+    """One answer to a question, with exactly one target."""
+
+    label: str
+    next: str | None = None
+    category: str | None = None
+    exit: bool = False
+
+
+class Question(Provenance):
+    id: str
+    text: str
+    examples: list[str] = []
+    concept: str
+    options: list[Option]
+
+
+class Category(Provenance):
+    """A leaf of the tree."""
+
+    id: str
+    label: str
+    definition: str | None = None
+    group: str
+
+
+class Tag(Provenance):
+    """One question about a class with its allowed values."""
+
+    id: str
+    text: str
+    values: Annotated[list[str], Field(min_length=1)]
+
+
+class TagSet(Node):
+    id: str
+    tags: list[Tag]
+
+
+class Constraint(Node):
+    """A check between a class and one of its parents, over their categories or a tag's values."""
+
+    kind: ConstraintKind
+    message: str
+    mistake_type: MistakeType | None = Field(default=None, alias="mistakeType")
+    parent_categories: list[str] = Field(default=[], alias="parentCategories")
+    child_categories: list[str] = Field(default=[], alias="childCategories")
+    tag: str | None = None
+    parent_values: list[str] = Field(default=[], alias="parentValues")
+    child_values: list[str] = Field(default=[], alias="childValues")
+
+
+class Framework(Node):
+    """One classification framework: a tree of questions, tag sets, or both."""
+
+    id: str
+    name: str
+    version: str
+    attribution: Attribution
+    validated_by: str | None = Field(default=None, alias="validatedBy")
+    questions: list[Question] = []
+    categories: list[Category] = []
+    tag_sets: list[TagSet] = Field(default=[], alias="tagSets")
+    constraints: list[Constraint] = []
+
+
+def load_framework(path: Path) -> Framework:
+    """Read a framework file; any failure is a `FrameworkError` that lists every problem found."""
+    try:
+        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (OSError, ValueError, yaml.YAMLError) as error:
+        raise FrameworkError(f"{path}: {error}") from error
+    try:
+        framework = Framework.model_validate(raw)
+    except ValidationError as error:
+        problems = [_field_problem(raw, details) for details in error.errors()]
+        raise FrameworkError(f"{path}: {'; '.join(problems)}") from error
+    problems = [
+        *_option_problems(framework),
+        *_tree_problems(framework.questions),
+        *_constraint_problems(framework),
+    ]
+    if problems:
+        raise FrameworkError(f"{path}: {'; '.join(problems)}")
+    return framework
+
+
+def _field_problem(raw: dict, details: ErrorDetails) -> str:
+    """Say a validation error with the innermost node it is in, instead of a list index."""
+    where = details["loc"]
+    nodes = [
+        i for i in range(1, len(where)) if where[i - 1] in NODE_KINDS and isinstance(where[i], int)
+    ]
+    if not nodes:
+        return ": ".join([*filter(None, [_dotted(where)]), details["msg"]])
+    end = nodes[-1] + 1
+    kind = NODE_KINDS[where[end - 2]]
+    label = f"{kind} '{_node_id(raw, where[:end])}'"
+    field = _dotted(where[end:])
+    absent = details["type"] == ABSENT_ERROR or not details["input"]
+    if absent and field in ABSENT_FIELDS:
+        return f"{label}: {ABSENT_FIELDS[field]}"
+    return ": ".join([label, *filter(None, [field]), details["msg"]])
+
+
+def _dotted(where: tuple[int | str, ...]) -> str:
+    return ".".join(str(part) for part in where)
+
+
+def _node_id(raw: dict, where: tuple[int | str, ...]) -> str:
+    node = reduce(getitem, where, raw)
+    if where[-2] == CONSTRAINTS:
+        return str(where[-1])
+    return node.get("id", f"#{where[-1]}") if isinstance(node, dict) else f"#{where[-1]}"
+
+
+def _option_problems(framework: Framework) -> Iterator[str]:
+    questions = {question.id for question in framework.questions}
+    categories = {category.id for category in framework.categories}
+    for question in framework.questions:
+        for option in question.options:
+            where = f"question '{question.id}': option '{option.label}'"
+            targets = sum(map(bool, (option.next, option.category, option.exit)))
+            if targets != 1:
+                yield f"{where} has {targets} targets, needs exactly one"
+            if option.next and option.next not in questions:
+                yield f"{where} points to unknown question '{option.next}'"
+            if option.category and option.category not in categories:
+                yield f"{where} points to unknown category '{option.category}'"
+
+
+def _tree_problems(questions: list[Question]) -> Iterator[str]:
+    """Each question is reached once, and no path comes back to a question."""
+    origins: dict[str, list[str]] = defaultdict(list)
+    for question in questions:
+        for option in question.options:
+            if option.next:
+                origins[option.next].append(question.id)
+    try:
+        TopologicalSorter(origins).prepare()
+    except CycleError as error:
+        cycle = error.args[1]
+        first = next(question.id for question in questions if question.id in cycle)
+        yield f"question '{first}': on a cycle"
+    for question in questions:
+        sources = origins.get(question.id, [])
+        if len(sources) > 1:
+            named = " and ".join(f"question '{source}'" for source in sources)
+            yield f"question '{question.id}': reached twice, from {named}"
+
+
+def _constraint_problems(framework: Framework) -> Iterator[str]:
+    categories = {category.id for category in framework.categories}
+    tag_values = {tag.id: tag.values for tags in framework.tag_sets for tag in tags.tags}
+    for number, rule in enumerate(framework.constraints):
+        if rule.kind == ConstraintKind.BRANCH_CONFLICT:
+            continue
+        over_tag = rule.kind == ConstraintKind.INHERITED or rule.tag
+        problems = (
+            _tag_rule_problems(rule, tag_values)
+            if over_tag
+            else _category_rule_problems(rule, categories)
+        )
+        yield from (f"constraint '{number}': {problem}" for problem in problems)
+
+
+def _tag_rule_problems(rule: Constraint, tag_values: dict[str, list[str]]) -> Iterator[str]:
+    if not rule.tag:
+        yield f"an {rule.kind.value} needs tag"
+    elif rule.tag not in tag_values:
+        yield f"names unknown tag '{rule.tag}'"
+    else:
+        allowed = tag_values[rule.tag]
+        yield from _side_problems(rule, "parentValues", rule.parent_values, allowed)
+        if rule.kind == ConstraintKind.FORBIDDEN_PAIR:
+            yield from _side_problems(rule, "childValues", rule.child_values, allowed)
+
+
+def _category_rule_problems(rule: Constraint, categories: set[str]) -> Iterator[str]:
+    yield from _side_problems(rule, "parentCategories", rule.parent_categories, categories)
+    yield from _side_problems(rule, "childCategories", rule.child_categories, categories)
+
+
+def _side_problems(
+    rule: Constraint, side: str, names: list[str], known: Collection[str]
+) -> Iterator[str]:
+    if not names:
+        yield f"a {rule.kind.value} needs {side}"
+    what = "value" if side.endswith("Values") else "category"
+    for name in names:
+        if name not in known:
+            yield f"{side} names unknown {what} '{name}'"

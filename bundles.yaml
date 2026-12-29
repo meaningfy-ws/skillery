@@ -58,6 +58,7 @@ bundles:
       - modelling-conventions
       - linkml-engineering
       - formal-reasoning
+      - concept-classification
       - living-specification
     agents: [system-architect, conceptual-modeller]
   - name: meaningfy-building

@@ -1,0 +1,102 @@
+"""Run a selection of classes through the frameworks."""
+
+from collections.abc import Sequence
+from dataclasses import dataclass
+from typing import Literal
+
+from classifier.domain.framework import Framework
+from classifier.domain.types import (
+    ERROR,
+    NO_TREE,
+    Answer,
+    Answerer,
+    Ask,
+    BudgetExhaustedError,
+    ClassContext,
+    ClassRun,
+    FrameworkEntry,
+    UnknownClassError,
+    WalkResult,
+)
+from classifier.services.tags import answer_tag_set
+from classifier.services.walk import walk
+
+ERROR_LIMIT = 5  # classes in error in a row that mean the answerer is down
+
+StopReason = Literal["budget", "api-down"]
+
+
+class BudgetedAnswerer:
+    """Counts the calls that reach the wrapped answerer, and stops at the cap."""
+
+    def __init__(self, inner: Answerer, max_calls: int) -> None:
+        self._inner = inner
+        self._left = max_calls
+
+    def answer(self, ask: Ask, context: ClassContext) -> Answer:
+        if self._left <= 0:
+            raise BudgetExhaustedError("the cap on calls is reached")
+        self._left -= 1
+        return self._inner.answer(ask, context)
+
+
+@dataclass(frozen=True)
+class RunOutcome:
+    runs: tuple[ClassRun, ...]
+    stop_reason: StopReason | None = None
+
+
+def run(
+    contexts: Sequence[ClassContext],
+    frameworks: Sequence[Framework],
+    answerer: Answerer,
+    classes: Sequence[str] = (),
+) -> RunOutcome:
+    """Classify the named classes, or all; a fatal failure other than the cap propagates."""
+    runs: list[ClassRun] = []
+    errors_in_a_row = 0
+    for context in _select(contexts, classes):
+        try:
+            done = _run_class(context, frameworks, answerer)
+        except BudgetExhaustedError:  # the class half done is dropped
+            return RunOutcome(tuple(runs), "budget")
+        runs.append(done)
+        errors_in_a_row = errors_in_a_row + 1 if all(map(_errored, done.entries)) else 0
+        if errors_in_a_row >= ERROR_LIMIT:
+            return RunOutcome(tuple(runs), "api-down")
+    return RunOutcome(tuple(runs))
+
+
+def _select(contexts: Sequence[ClassContext], classes: Sequence[str]) -> list[ClassContext]:
+    known = {context.label for context in contexts}
+    unknown = [name for name in classes if name not in known]
+    if unknown:
+        raise UnknownClassError(f"not defined in the model: {', '.join(unknown)}")
+    return [context for context in contexts if not classes or context.label in classes]
+
+
+def _run_class(
+    context: ClassContext, frameworks: Sequence[Framework], answerer: Answerer
+) -> ClassRun:
+    entries = tuple(_run_framework(context, framework, answerer) for framework in frameworks)
+    return ClassRun(context.label, context.module, entries)
+
+
+def _run_framework(
+    context: ClassContext, framework: Framework, answerer: Answerer
+) -> FrameworkEntry:
+    has_tree = bool(framework.questions)
+    return FrameworkEntry(
+        framework_id=framework.id,
+        version=framework.version,
+        result=walk(framework, context, answerer) if has_tree else WalkResult(NO_TREE, None, ()),
+        tag_sets=tuple(answer_tag_set(tags, context, answerer) for tags in framework.tag_sets),
+    )
+
+
+def _errored(entry: FrameworkEntry) -> bool:
+    """The walk erred or, in a framework of tags only, every tag did."""
+    if entry.result.outcome != NO_TREE:
+        return entry.result.outcome == ERROR
+    tags = [tag for tag_set in entry.tag_sets for tag in tag_set.tags]
+    return bool(tags) and all(tag.state == ERROR for tag in tags)
