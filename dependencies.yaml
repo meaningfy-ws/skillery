@@ -353,11 +353,11 @@
 - name: Claude Code CLI
   optional: true
   kind: cli-tool
-  summary: the `claude` command, planned to answer the classification questions on a subscription; no script calls it yet
+  summary: the `claude` command, through which a model answers the classification questions on a subscription
   source: Anthropic's Claude Code
   pin: 'unpinned: the installed version'
   provenance: not reviewed
-  used_by: concept-classification (planned; no script calls it yet)
+  used_by: concept-classification (`scripts/classify.py run --answerer claude`)
   claude_install: none to add; it is the CLI this catalogue is installed in
 - name: PyYAML
   optional: true

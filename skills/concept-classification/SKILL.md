@@ -16,17 +16,21 @@ metadata:
 Asked for a class's category in prose, an agent picks one by the sound of the name. This skill walks
 the written questions of a framework instead, keeps each answer, and shows how sure the result is.
 
-No model is asked yet: the answers are written by hand in a YAML file. So a report shows what
-follows from those answers. It is not a judgement of the model by a machine.
+The answers come from a language model, asked through the `claude` command, or from a YAML file
+written by hand. With a file, the report shows only what follows from those answers.
 
 ## Quick Start
 
 ```
-uv run <skill folder>/scripts/classify.py run <model file or folder>... \
-  --framework <id>... --answers <answers.yaml> [--mode tree|walk] \
-  [--settings <settings.yaml>] [--runs <n>] [--scale four|five] [--seed <n>] \
+uv run <skill folder>/scripts/classify.py run <model file or folder>... --framework <id>... \
+  (--answerer claude [--model <name>] [--yes] | --answers <answers.yaml>) [--jobs <n>] \
+  [--mode tree|walk] [--settings <settings.yaml>] [--runs <n>] [--scale four|five] [--seed <n>] \
   [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
+
+A run with `--answerer claude` spends the user's subscription. Without `--yes` it prints how many
+calls it will make, and asks nothing. Show the user that announcement, and add `--yes` only after
+they agree.
 
 | Argument | Meaning |
 |---|---|
@@ -34,21 +38,27 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 | `--framework <id>` | one of *The frameworks*; give the option again for each further one |
 | `--mode tree` | the default: answer every question of the framework, several times over, and score every path, so each class gets a best category, or a value for each tag, with its doubt |
 | `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
-| `--answers <answers.yaml>` | take each answer from your file |
+| `--answerer claude` | ask a model through the installed `claude` command, with its login and never an API key; the names, definitions, slots and parents of the classes are sent to it |
+| `--model <name>` | the model `claude` asks, `haiku` if not given |
+| `--answers <answers.yaml>` | take each answer from your file instead: see *The answers file* |
+| `--jobs <n>` | the most calls at once, 6 if not given; for now they are made one after the other |
 | `--settings`, `--runs`, `--scale`, `--seed` | the mode `tree` only: see *The settings file* |
 | `--name <name>` | names the run, `run` if not given: its folder is `classification/runs/<date>-<name>`, in the folder of the first model file |
 | `--out <new folder>` | another place for the run folder; not together with `--name` |
 | `--class <name>` | only this class; repeat for more; an unknown name is refused |
-| `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the mode `walk` |
+| `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the mode `walk`; with `claude`, each start of the command counts, repeats too |
 
 A finished run prints its folder. The model's files are only read, and `run` never writes into a
 folder that exists: give a second run of the same day another name.
 
-A run that does not finish exits 2 and says why:
+A run that does not finish says why:
 
-- refused at the start, for instance for an unknown class or a folder that exists: nothing is written;
-- stopped on the way, by a missing answer or by `--max-calls`: the folder keeps `run.yaml` and the
-  answers given so far, and has no results or reports.
+- refused at the start, for instance for an unknown class or a folder that exists: exit 2, and
+  nothing is written;
+- stopped on the way, by a missing answer or by `--max-calls`: exit 2. The folder keeps `run.yaml` and
+  the answers given so far, and has no results or reports;
+- stopped because `claude` failed three times, is not logged in, or gave no readable answer to five
+  calls in a row: exit 3, and the folder keeps the same.
 
 The imports of a schema are not followed, so give every module file of the model, or their folder.
 
@@ -116,6 +126,8 @@ scale: four        # or five
 seed: 0            # the order the questions are asked in
 scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
 band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
+jobs: 6            # the most calls at once
+# model: haiku     # with --answerer claude only
 # calibrated_from: gold.yaml   # only after the values and limits were set from this gold file
 ```
 
@@ -130,7 +142,7 @@ of runs. The path of the gold file starts from the settings file's folder.
 |---|---|---|
 | `report.md` | a table for each framework: each class and its category, or a column for each tag; in the mode `tree` also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
 | `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
-| `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
+| `run.yaml` | the settings, the hash of the answers file or the model asked and the full names its replies gave, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | one line per call, written at once: its answers, or in the mode `walk` why it failed | check what was recorded |
 | `results.jsonl` | the result of each class under each framework, one per line | use the result in a program |
 
@@ -251,7 +263,6 @@ Read `scores.md` so:
 
 ## Not yet
 
-- No model answers the questions.
 - No second look at a weak result.
 - No way to go on with a stopped run: start a new one.
 

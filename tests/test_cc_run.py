@@ -23,6 +23,7 @@ from classifier.domain.types import (
     UnknownClassError,
     WalkResult,
 )
+from classifier.services.calls import Budget
 from classifier.services.run import BudgetedAnswerer, result_lines, run, select
 
 MODEL = Path(__file__).parent / "fixtures" / "concept_classification" / "model"
@@ -288,14 +289,14 @@ def test_an_unknown_class_is_refused():
 def test_the_call_cap_ends_the_run_and_drops_the_class_half_done():
     answerer = ToyAnswerer()
     # BookCopy takes two asks, BookLoan one, LoanPeriod one, CopyCondition two
-    outcome = run(CLASSES, [TREE], BudgetedAnswerer(answerer, 5))
+    outcome = run(CLASSES, [TREE], BudgetedAnswerer(answerer, Budget(5)))
     assert outcome.stop_reason == "budget"
     assert [r.label for r in outcome.runs] == ["BookCopy", "BookLoan", "LoanPeriod"]
     assert len(answerer.asked) == 5
 
 
 def test_a_run_within_the_call_cap_is_whole():
-    outcome = run(CLASSES, [TREE], BudgetedAnswerer(ToyAnswerer(), 100))
+    outcome = run(CLASSES, [TREE], BudgetedAnswerer(ToyAnswerer(), Budget(100)))
     assert outcome.stop_reason is None
     assert len(outcome.runs) == len(CLASSES)
 

@@ -1,17 +1,21 @@
 """The settings of a run, and what the run records of itself."""
 
+import re
 from collections.abc import Mapping
 from pathlib import Path
-from typing import Annotated, Literal, NamedTuple
+from typing import Annotated, ClassVar, Final, Literal, NamedTuple
 
 from pydantic import (
     AfterValidator,
     AwareDatetime,
     ConfigDict,
     Field,
+    SerializerFunctionWrapHandler,
     ValidationInfo,
     ValidatorFunctionWrapHandler,
     field_validator,
+    model_serializer,
+    model_validator,
 )
 
 from classifier.domain.framework import Node, Text
@@ -26,6 +30,13 @@ _FOUR = {"yes": 0.95, "probably yes": 0.75, "probably no": 0.25, "no": 0.05}
 # The words of each scale, with the value of each unless the settings give another.
 SCALES: Mapping[Scale, Mapping[str, float]] = {"four": _FOUR, "five": {**_FOUR, "unclear": 0.5}}
 
+TREE: Final = "tree"
+SCRIPTED: Final = "scripted"  # the answerers
+CLAUDE: Final = "claude"
+DEFAULT_MODEL = "haiku"
+DEFAULT_JOBS = 6
+MODEL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@\[\]-]*")
+
 WordValue = Annotated[float, Field(gt=0, lt=1)]
 Limit = Annotated[float, Field(ge=0, le=1)]
 
@@ -39,19 +50,64 @@ def _absolute(path: str) -> str:
 AbsolutePath = Annotated[str, AfterValidator(_absolute)]
 
 
+def _model_name(name: str) -> str:
+    if not MODEL_NAME.fullmatch(name):
+        raise ValueError(
+            "a model name starts with a letter or a digit, and holds letters, digits and "
+            "._:/@[]- only"
+        )
+    return name
+
+
+ModelName = Annotated[str, AfterValidator(_model_name)]  # it becomes an argument of a command
+
+
 class Record(Node):
     model_config = ConfigDict(frozen=True)
 
+    left_out: ClassVar[tuple[str, ...]] = ()  # the fields not written while they are None
 
-class WalkSettings(Record):
+    @model_serializer(mode="wrap")
+    def _written(self, write: SerializerFunctionWrapHandler) -> dict[str, object]:
+        return {
+            name: value
+            for name, value in write(self).items()
+            if value is not None or name not in self.left_out
+        }
+
+
+class _Answered(Record):
+    """Who answers, and how; a setting that does not apply is None."""
+
+    left_out = ("answers", "answers_sha256", "model", "jobs")
+
+    seed: int = 0
+    answerer: Literal["scripted", "claude"]
+    answers: AbsolutePath | None = None
+    answers_sha256: Text | None = None  # of the file's content: it may be edited between two runs
+    model: ModelName | None = None
+    jobs: Annotated[int, Field(ge=1)] | None = None  # calls at once; None in the first runs made
+
+    @model_validator(mode="after")
+    def _fit_the_answerer(self) -> "_Answered":
+        from_file, from_model = ("answers", "answers_sha256"), ("model",)
+        due, barred = (
+            (from_model, from_file) if self.answerer == CLAUDE else (from_file, from_model)
+        )
+        for name in due:
+            if getattr(self, name) is None:
+                raise ValueError(f"{name}: the answerer {self.answerer} needs it")
+        for name in barred:
+            if getattr(self, name) is not None:
+                raise ValueError(f"{name}: the answerer {self.answerer} makes no use of it")
+        return self
+
+
+class WalkSettings(_Answered):
     """What the user chose for a run of the walk, besides the frameworks and the classes."""
 
     mode: Literal["walk"]
     runs: Literal[1] = 1  # the walk asks each question once
-    seed: int = 0
-    answerer: Literal["scripted"]
-    answers: AbsolutePath
-    answers_sha256: Text  # of the file's content: it may be edited between two runs
 
 
 class BandLimits(NamedTuple):
@@ -64,17 +120,13 @@ class BandLimits(NamedTuple):
     firm_share: Limit
 
 
-class TreeSettings(Record):
+class TreeSettings(_Answered):
     """What the user chose for a run that asks the whole tree in one call."""
 
     mode: Literal["tree"]
     scale: Scale = "four"
     scale_values: dict[str, WordValue] = Field(default=None, validate_default=True)
     runs: Annotated[int, Field(ge=1)] = 5
-    seed: int = 0
-    answerer: Literal["scripted"]
-    answers: AbsolutePath
-    answers_sha256: Text  # as for the walk
     band_limits: BandLimits = BandLimits(0.6, 0.5, 0.6, 0.9, 0.8)
     calibrated_from: AbsolutePath | None = None  # a gold file
 
@@ -116,13 +168,16 @@ class ClassInfo(Record):
 class RunInfo(Record):
     """The content of `run.yaml`."""
 
+    left_out = ("models_reported",)
+
     tool_version: Text
     prompt_version: Text
     settings: Settings
     model: ModelInfo
     frameworks: tuple[FrameworkInfo, ...]
     classes: tuple[ClassInfo, ...]
-    answered_by: Text  # the model name the answerer reports
+    answered_by: Text  # the model name as given, or `scripted`
+    models_reported: tuple[str, ...] | None = None  # the full names in the replies, if any came
     started: AwareDatetime
     ended: AwareDatetime | None = None  # with `calls`: None until the run ends or stops
     calls: Annotated[int, Field(ge=0)] | None = None

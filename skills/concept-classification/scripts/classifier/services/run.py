@@ -23,6 +23,7 @@ from classifier.domain.types import (
     UnknownClassError,
     WalkResult,
 )
+from classifier.services.calls import Budget
 from classifier.services.tags import answer_tag_set
 from classifier.services.walk import walk
 
@@ -33,24 +34,12 @@ class RepeatedClassError(ClassifierError):
     """Two selected classes have the same name and module; raised before any call."""
 
 
-class _Budget:
-    """The calls left under the cap."""
-
-    def __init__(self, max_calls: int) -> None:
-        self._left = max_calls
-
-    def spend(self) -> None:
-        if self._left <= 0:
-            raise BudgetExhaustedError("the cap on calls is reached")
-        self._left -= 1
-
-
 class BudgetedAnswerer:
     """Counts the calls that reach the wrapped answerer, and stops at the cap."""
 
-    def __init__(self, inner: Answerer, max_calls: int) -> None:
+    def __init__(self, inner: Answerer, budget: Budget) -> None:
         self._inner = inner
-        self._budget = _Budget(max_calls)
+        self._budget = budget
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer:
         self._budget.spend()
@@ -60,9 +49,9 @@ class BudgetedAnswerer:
 class BudgetedTreeAnswerer:
     """The same for the mode `tree`, where one call asks a whole tree."""
 
-    def __init__(self, inner: TreeAnswerer, max_calls: int) -> None:
+    def __init__(self, inner: TreeAnswerer, budget: Budget) -> None:
         self._inner = inner
-        self._budget = _Budget(max_calls)
+        self._budget = budget
 
     def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
         self._budget.spend()

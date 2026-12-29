@@ -27,6 +27,7 @@ from classifier.domain.types import (
     TreeCall,
 )
 from classifier.entrypoints import cli
+from classifier.services.calls import Budget
 from classifier.services.run import BudgetedAnswerer, result_lines, run
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
@@ -102,7 +103,7 @@ def test_the_same_answers_asked_again_make_no_call(finished):
     """Scenario: A run leaves a record that is reused."""
     before = (finished.folder / "answers.jsonl").read_bytes()
     inner = Inner(AssertionError("a call was made"))
-    answerer = RecordedAnswerer(BudgetedAnswerer(inner, 0), finished, finished.read_info())
+    answerer = RecordedAnswerer(BudgetedAnswerer(inner, Budget(0)), finished, finished.read_info())
     outcome = run(CLASSES, D3, answerer)
     assert result_lines(outcome.runs) == finished.read_results()
     assert inner.calls == 0

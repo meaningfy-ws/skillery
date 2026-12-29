@@ -184,7 +184,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test with the starter function replaced: the arguments of D-11; no `ANTHROPIC_API_KEY` in the child's environment when one is set; `HOME` is passed on; the prompt `tree-1` holds every ask, no "cannot tell" and no request for a number; for the mode `walk` one question is asked with the prompt of `SRC` (`walk-1`); a good reply parses; each reply and command row of the error matrix. 2. Import and adapt.
   Reuses: `SRC` `adapters/claude_cli_answerer.py`, `anthropic_answerer.py` (prompt, schema, parsing).
   Keep: no test starts `claude`; no API client. Done when: the test passes.
-- [ ] 5.2 Announce a real run and offer the answerer `claude` · D-11 · DEC-12
+- [x] 5.2 Announce a real run and offer the answerer `claude` · D-11 · DEC-12
   Files: `PKG/services/calls.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_announce.py`
   Steps: 1. Test, with the starter function replaced: `--answerer claude` without `--yes` prints the count of D-11 for `tree` and for `walk`, the model and `jobs`, and makes no call; `--class` lowers the count; with `--yes` the calls are made. 2. Write the count; add `claude` to `--answerer` and `--yes`.
   Reuses: the answerer of 5.1.

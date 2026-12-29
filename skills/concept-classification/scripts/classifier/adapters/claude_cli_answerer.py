@@ -104,7 +104,8 @@ class ClaudeCliAnswerer:
         self._model = model
         self._start = start
         self._sleep = sleep
-        self._lock = Lock()  # guards the two below
+        self._lock = Lock()  # guards the three below
+        self._repeats = 0  # starts that repeat a call
         self._unreadable = 0  # calls in a row
         self._models: set[str] = set()
 
@@ -113,6 +114,12 @@ class ClaudeCliAnswerer:
         """The full names of the models, as the replies so far report them."""
         with self._lock:
             return tuple(sorted(self._models))
+
+    @property
+    def repeats(self) -> int:
+        """How many starts so far repeated a call."""
+        with self._lock:
+            return self._repeats
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer:
         choices = (*ask.options, CANNOT_TELL)
@@ -123,7 +130,7 @@ class ClaudeCliAnswerer:
             "class": _class_payload(context),
         }
         answer = _read_answer(self._reply(args, payload), choices) or _read_answer(
-            self._reply(args, payload), choices
+            self._reply(args, payload, is_repeat=True), choices
         )
         self._count(readable=answer is not None)
         if answer is None:
@@ -150,7 +157,7 @@ class ClaudeCliAnswerer:
     ) -> tuple[TreeAnswer, ...]:
         """The answers after one repeat of the call; what was paid for is kept if it fails."""
         try:
-            later = _read_answers(self._reply(args, payload), call)
+            later = _read_answers(self._reply(args, payload, is_repeat=True), call)
         except FatalAnswererError:
             if _readable(first):
                 return first
@@ -177,13 +184,13 @@ class ClaudeCliAnswerer:
             *("--json-schema", json.dumps(schema)),
         ]
 
-    def _reply(self, args: list[str], payload: Reply) -> Reply:
+    def _reply(self, args: list[str], payload: Reply, *, is_repeat: bool = False) -> Reply:
         """The structured part of a reply, empty when it has none."""
         stdin = json.dumps(payload, ensure_ascii=False)
         failures = 0
         while True:
             try:
-                envelope = _envelope(self._run(args, stdin))
+                envelope = _envelope(self._run(args, stdin, is_repeat=is_repeat or failures > 0))
             except _FailedCommandError as error:
                 failures += 1
                 if failures > REPEATS:
@@ -193,11 +200,14 @@ class ClaudeCliAnswerer:
                 self._note_models(envelope.get("modelUsage"))
                 return _mapping(envelope.get("structured_output"))
 
-    def _run(self, args: list[str], stdin: str) -> Completed:
+    def _run(self, args: list[str], stdin: str, *, is_repeat: bool) -> Completed:
         """Start the command in an empty folder: it is to see no file of the project."""
         try:
             with TemporaryDirectory(prefix="classify-", ignore_cleanup_errors=True) as folder:
                 return self._start(args, stdin, Path(folder), child_environment(), TIMEOUT_SECONDS)
+        except FatalAnswererError:  # the starter's own refusal: nothing was started
+            is_repeat = False
+            raise
         except subprocess.TimeoutExpired as error:
             raise _FailedCommandError(
                 f"`claude` gave no reply within {TIMEOUT_SECONDS} seconds"
@@ -207,6 +217,9 @@ class ClaudeCliAnswerer:
                 f"`claude` cannot be started ({error}): install Claude Code, and run `claude` "
                 "once to log in"
             ) from error
+        finally:
+            with self._lock:
+                self._repeats += is_repeat
 
     def _note_models(self, usage: object) -> None:
         names = {name for name in _mapping(usage) if name.strip() and name.isprintable()}

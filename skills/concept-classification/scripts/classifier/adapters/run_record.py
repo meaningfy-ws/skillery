@@ -1,6 +1,7 @@
 """The folder of a run: its description, every answer as it comes, and the results."""
 
 import json
+import os
 from collections.abc import Mapping, Sequence
 from dataclasses import asdict
 from datetime import date
@@ -47,6 +48,19 @@ def default_folder(first_model: Path, name: str, day: date) -> Path:
     return beside / "classification" / "runs" / f"{day.isoformat()}-{name}"
 
 
+def refuse_taken(folder: Path) -> None:
+    """Raise when `RunRecord.create` could not make the folder; nothing is made."""
+    if os.path.lexists(folder):  # a dangling link too
+        raise RecordError(_taken(folder))
+    above = next(parent for parent in folder.parents if os.path.lexists(parent))
+    if not above.is_dir():
+        raise RecordError(f"the run folder {folder} cannot be made: {above} is no folder")
+
+
+def _taken(folder: Path) -> str:
+    return f"the run folder {folder} exists; choose another name"
+
+
 class RunRecord:
     """The files of one run, in a folder that exists; `create` makes a new one."""
 
@@ -60,7 +74,7 @@ class RunRecord:
         try:
             folder.mkdir()  # fails on a link too, and for the second of two starts
         except FileExistsError as error:
-            raise RecordError(f"the run folder {folder} exists; choose another name") from error
+            raise RecordError(_taken(folder)) from error
         (folder / ANSWERS_NAME).touch()
         return cls(folder)
 

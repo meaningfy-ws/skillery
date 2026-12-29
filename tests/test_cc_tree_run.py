@@ -26,6 +26,7 @@ from classifier.domain.types import (
     TreeCall,
 )
 from classifier.services import tree_run
+from classifier.services.calls import Budget
 from classifier.services.run import BudgetedTreeAnswerer
 from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
@@ -325,7 +326,7 @@ def test_the_same_calls_given_again_make_no_call(tmp_path):
     record, results = _run(tmp_path, LIKELY)
     before = record.read_tree_answers()
     asked = Asked()
-    again = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, 0), record, record.read_info())
+    again = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, Budget(0)), record, record.read_info())
     ask_trees(CLASSES, [TOY_TREE], _settings(), again)
     assert asked.calls == []
     assert record.read_tree_answers() == before
@@ -336,7 +337,9 @@ def test_the_cap_counts_a_whole_tree_as_one_call(tmp_path):
     settings = _settings()
     record = _record(tmp_path / "run", settings)
     asked = Asked()
-    capped = RecordedTreeAnswerer(BudgetedTreeAnswerer(asked, 3), record, record.read_info())
+    capped = RecordedTreeAnswerer(
+        BudgetedTreeAnswerer(asked, Budget(3)), record, record.read_info()
+    )
     with pytest.raises(BudgetExhaustedError):
         ask_trees(CLASSES, [TOY_TREE], settings, capped)
     assert (len(asked.calls), len(record.read_tree_answers())) == (3, 3)

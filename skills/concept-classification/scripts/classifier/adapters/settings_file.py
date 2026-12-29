@@ -2,6 +2,7 @@
 
 from collections.abc import Collection, Mapping
 from pathlib import Path
+from typing import TypeVar
 
 import yaml
 from linkml_runtime.utils.yamlutils import DupCheckYamlLoader
@@ -9,13 +10,15 @@ from pydantic import ValidationError
 
 from classifier.adapters.gold_file import GoldFileError, read_gold
 from classifier.adapters.run_record import problems
-from classifier.domain.settings import TreeSettings
+from classifier.domain.settings import TreeSettings, WalkSettings
 from classifier.domain.types import ClassifierError
 
 SCALE_VALUES = "scale_values"
 CALIBRATED_FROM = "calibrated_from"
 RESCORE_NAMES = (SCALE_VALUES, "band_limits", CALIBRATED_FROM)
-RUN_NAMES = ("scale", "runs", "seed", *RESCORE_NAMES)
+RUN_NAMES = ("scale", "runs", "seed", "model", "jobs", *RESCORE_NAMES)
+
+Checked = TypeVar("Checked", TreeSettings, WalkSettings)
 
 
 class SettingsFileError(ClassifierError):
@@ -58,10 +61,12 @@ def read_settings(path: Path, names: Collection[str]) -> dict[str, object]:
     return {**raw, CALIBRATED_FROM: str(place)}
 
 
-def tree_settings(path: Path | None, values: Mapping[str, object]) -> TreeSettings:
-    """The settings from their values; `path` is the file that some of them come from."""
+def checked_settings(
+    kind: type[Checked], path: Path | None, values: Mapping[str, object]
+) -> Checked:
+    """The settings of a mode from their values; `path` is the file some of them come from."""
     try:
-        return TreeSettings.model_validate(values)
+        return kind.model_validate(values)
     except ValidationError as error:
         where = f"{path}: " if path else ""
         raise SettingsFileError(f"{where}{problems(error)}") from error
