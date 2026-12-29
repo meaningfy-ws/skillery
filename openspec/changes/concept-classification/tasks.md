@@ -179,7 +179,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45). From stage 3 (DD-52): before 5.1, `rescore` of a walk tells a class whose ask failed from one without a definition (`replay.py`), and a reply whose text cannot be written as UTF-8 is a bad reply; in 5.6, a line of the second look and its key name the second model (`recorded_answerer.py`).
 
-- [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
+- [x] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`
   Steps: 1. Test with the starter function replaced: the arguments of D-11; no `ANTHROPIC_API_KEY` in the child's environment when one is set; `HOME` is passed on; the prompt `tree-1` holds every ask, no "cannot tell" and no request for a number; for the mode `walk` one question is asked with the prompt of `SRC` (`walk-1`); a good reply parses; each reply and command row of the error matrix. 2. Import and adapt.
   Reuses: `SRC` `adapters/claude_cli_answerer.py`, `anthropic_answerer.py` (prompt, schema, parsing).

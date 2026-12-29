@@ -45,6 +45,10 @@ class UnknownClassError(ClassifierError):
     """A selected class is not defined in the model; raised before any call."""
 
 
+class AnswererDownError(FatalAnswererError):
+    """The answerer cannot be reached or refuses: the run stops, to be resumed."""
+
+
 @dataclass(frozen=True)
 class SlotContext:
     name: str

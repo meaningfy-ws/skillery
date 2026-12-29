@@ -44,7 +44,7 @@ script, as inline script metadata, which `uv` reads:
 ```python
 # /// script
 # requires-python = ">=3.10"
-# dependencies = ["pyyaml>=6", "pydantic>=2", "linkml-runtime>=1.8"]
+# dependencies = ["pyyaml>=6", "pydantic>=2.11", "linkml-runtime>=1.8"]
 # ///
 ```
 

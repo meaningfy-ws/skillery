@@ -1,6 +1,8 @@
 import shutil
 import sys
+from importlib import import_module
 from pathlib import Path
+from types import SimpleNamespace
 
 import pytest
 from hypothesis import settings
@@ -13,6 +15,35 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 
 # A scenario input with its own `tests` package is another project's suite, and its name shadows ours.
 collect_ignore = ["scenarios/meaningfy-building/epic-delivery/tester-survivor-rows/input"]
+
+# On sys.path only once a test of concept-classification is collected.
+CLASSIFIER_SCRIPTS = str(Path(__file__).parents[1] / "skills/concept-classification/scripts")
+
+
+@pytest.fixture(autouse=True)
+def no_real_claude():
+    """Fail a test that reaches the real `claude` command, which would spend the subscription.
+
+    Only the name `subprocess` inside the one module that starts it is replaced, so no other test
+    is changed. It fails at the end too, for a refusal that a thread or the code has swallowed.
+    """
+    if CLASSIFIER_SCRIPTS not in sys.path:
+        yield []
+        return
+    module = import_module("classifier.adapters.claude_cli_answerer")
+    started = []
+
+    def refuse(args, **_):
+        started.append(args[0])
+        pytest.fail("a test reached the real `claude`: replace the starter function")
+
+    real = module.subprocess
+    module.subprocess = SimpleNamespace(**{**vars(real), "run": refuse})
+    try:
+        yield started
+    finally:
+        module.subprocess = real
+    assert not started, "a test reached the real `claude`: replace the starter function"
 
 
 @pytest.fixture(scope="session")
