@@ -142,6 +142,8 @@ def test_the_announcement_says_what_the_run_will_do(tmp_path, capsys, claude):
     assert capsys.readouterr().out.splitlines() == [
         "This run asks the model sonnet through the `claude` command.",
         "Calls: 8 classes x 1 framework x 5 runs = 40",
+        "Second look: at most as many again with sonnet: 40",
+        "Calls in all: at most 80",
         "Calls at once: at most 3",
         "A call whose reply cannot be read is made once more, one that fails at most twice more.",
         "These repeats come on top. They count towards --max-calls 12, which this start never "

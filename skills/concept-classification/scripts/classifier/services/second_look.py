@@ -1,0 +1,58 @@
+"""The second look: a stronger model is asked again what the first look left weak.
+
+What it is due, and what it gives, follow from the recorded answers of both looks.
+"""
+
+from collections import defaultdict
+from collections.abc import Sequence
+from dataclasses import replace
+from itertools import product
+
+from classifier.domain.framework import Framework
+from classifier.domain.results import DONE, PENDING, WEAK, ResultLine, TreeLine
+from classifier.domain.settings import ClassInfo, TreeSettings
+from classifier.services.gold import Choices
+from classifier.services.tree_run import is_whole, tree_choices, tree_results
+
+
+def final_results(
+    lines: Sequence[TreeLine],
+    classes: Sequence[ClassInfo],
+    frameworks: Sequence[Framework],
+    settings: TreeSettings,
+) -> list[ResultLine]:
+    """One result per class and framework: of the second look where a weak one has a whole one."""
+    results = tree_results(lines, classes, frameworks, settings)
+    if not settings.second_look:
+        return results
+    calls = defaultdict(list)
+    for line in lines:
+        if line.look != 1:
+            calls[line.label, line.module, line.framework].append(line)
+
+    def final(first: ResultLine, about: ClassInfo, framework: Framework) -> ResultLine:
+        if first.band != WEAK:
+            return first
+        own = calls[first.key]
+        if not is_whole(own, framework, settings):
+            return replace(first, second_look=PENDING)
+        [second] = tree_results(own, [about], [framework], settings, look=2)
+        return replace(second, second_look=DONE, first=first)
+
+    pairs = product(classes, frameworks)
+    return [final(first, *pair) for first, pair in zip(results, pairs, strict=True)]
+
+
+def final_choices(
+    lines: Sequence[TreeLine],
+    classes: Sequence[ClassInfo],
+    frameworks: Sequence[Framework],
+    settings: TreeSettings,
+) -> Choices:
+    """The choices of `tree_choices`, each from the look that gave the final result."""
+    choices = dict(tree_choices(lines, classes, frameworks, settings))
+    results = final_results(lines, classes, frameworks, settings)
+    for result, (about, framework) in zip(results, product(classes, frameworks), strict=True):
+        if result.second_look == DONE:
+            choices |= tree_choices(lines, [about], [framework], settings, look=2)
+    return choices

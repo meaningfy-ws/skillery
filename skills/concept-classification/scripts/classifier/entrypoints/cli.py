@@ -9,6 +9,7 @@ from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
+from itertools import product
 from pathlib import Path
 
 from classifier import __version__
@@ -31,17 +32,19 @@ from classifier.adapters.settings_file import (
     CALIBRATED_FROM,
     RESCORE_NAMES,
     RUN_NAMES,
+    SECOND_LOOK_NAMES,
     checked_settings,
     read_settings,
 )
 from classifier.adapters.unfinished_run import read_unfinished
 from classifier.adapters.worksheet_file import worksheet_text
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import PENDING, ResultLine
 from classifier.domain.settings import (
     CLAUDE,
     DEFAULT_JOBS,
     DEFAULT_MODEL,
+    DEFAULT_SECOND_MODEL,
     PROMPTS,
     QUESTION,
     SCALES,
@@ -80,7 +83,8 @@ from classifier.services.run import (
     result_lines,
     select,
 )
-from classifier.services.tree_run import ask_trees, tree_results
+from classifier.services.second_look import final_results
+from classifier.services.tree_run import ask_pairs, ask_trees
 from classifier.services.worksheet import draw
 
 DEFAULT_NAME = "run"
@@ -90,11 +94,17 @@ REFUSED = 2
 # Of a run that ended early and can go on; the cap is one the user has set, so no failure.
 EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
 SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
-TREE_OPTIONS = ("scale", "runs", "seed")
+TREE_OPTIONS = ("scale", "runs", "seed", *SECOND_LOOK_NAMES)
 SETTINGS = {"tree": TreeSettings, "question": TreeSettings, "walk": WalkSettings}
 # The arguments of `run` that may stand beside --resume, and those not named as they are kept.
 BESIDE_RESUME = ("resume", "max_calls", "yes", "handler", "wrong_usage")
-OPTION_NAMES = {"model": "the model's files", "model_name": "--model", "classes": "--class"}
+OPTION_NAMES = {
+    "model": "the model's files",
+    "model_name": "--model",
+    "classes": "--class",
+    "second_look": "--no-second-look",
+    "second_look_model": "--second-look-model",
+}
 
 
 class OutputError(ClassifierError):
@@ -226,6 +236,20 @@ def _add_settings(command: argparse.ArgumentParser) -> None:
     add("--scale", choices=list(SCALES), help="no walk: how many words an answer may use")
     add("--runs", type=_positive, metavar="N", help="no walk: how often each class is asked")
     add("--seed", type=int, metavar="N", help="no walk: the order the questions are asked in")
+    again = command.add_mutually_exclusive_group()
+    again.add_argument(
+        "--second-look-model",
+        metavar="NAME",
+        help="claude, no walk: the model asked again about each weak result "
+        f"(default: {DEFAULT_SECOND_MODEL})",
+    )
+    again.add_argument(
+        "--no-second-look",
+        dest="second_look",
+        action="store_const",
+        const=False,
+        help="no walk: ask nothing again about a weak result",
+    )
 
 
 def _add_worksheet(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -387,7 +411,7 @@ def _results(
         runs = replay(record.read_answers(), info.classes, frameworks)
         return result_lines(runs), report_texts(runs, frameworks)
     calls = record.read_tree_answers()
-    lines = tree_results(calls, info.classes, frameworks, info.settings)
+    lines = final_results(calls, info.classes, frameworks, info.settings)
     checks = check_constraints(lines, info.classes, frameworks)
     return lines, tree_report_texts(lines, calls, frameworks, info.settings, checks)
 
@@ -411,7 +435,11 @@ def _make(record: RunRecord, start: _Start, pool: Pool) -> None:
     record.write_info(info.model_copy(update={"ended": None, "calls": None}))
     try:
         _ask(record, start, claude, pool)
-        record.write_results(*_results(record, info, start.frameworks))
+        try:
+            _ask_again(record, start, claude, pool)
+        finally:  # the first look is whole: what the second lacks is in the results as pending
+            record.write_results(*_results(record, info, start.frameworks))
+            _remove_scores(record.folder)
     except (FatalAnswererError, EndRequestedError, OSError) as error:
         raise _stopped(error, record, budget.max_calls) from error
     finally:
@@ -439,6 +467,20 @@ def _ask(record: RunRecord, start: _Start, claude: ClaudeCliAnswerer | None, poo
         ask_walks(start.classes, start.frameworks, recorded, pool)
 
 
+def _ask_again(
+    record: RunRecord, start: _Start, claude: ClaudeCliAnswerer | None, pool: Pool
+) -> None:
+    """The second look at what the first left weak, if the run has one: it needs a model."""
+    settings = start.info.settings
+    if claude is None or isinstance(settings, WalkSettings) or not settings.second_look:
+        return
+    calls = record.read_tree_answers()
+    lines = final_results(calls, start.info.classes, start.frameworks, settings)
+    pairs = zip(product(start.classes, start.frameworks), lines, strict=True)
+    pending = [pair for pair, line in pairs if line.second_look == PENDING]
+    ask_pairs(pending, settings, RecordedTreeAnswerer(claude, record, start.info), pool, look=2)
+
+
 def _values(
     args: argparse.Namespace, scripted: ScriptedAnswerer | ScriptedTreeAnswerer | None
 ) -> dict[str, object]:
@@ -447,7 +489,7 @@ def _values(
     given["model"] = given.pop("model_name")
     values = {
         "jobs": DEFAULT_JOBS,
-        **({} if scripted else {"model": DEFAULT_MODEL}),
+        **({} if scripted else _model_defaults(args)),
         **(read_settings(args.settings, RUN_NAMES) if args.settings else {}),
         **{name: value for name, value in given.items() if value is not None},
         "mode": args.mode,
@@ -455,7 +497,15 @@ def _values(
     }
     if scripted:
         values |= {"answers": str(args.answers.absolute()), "answers_sha256": scripted.sha256}
+    elif values.get("second_look") is False and args.second_look_model is None:
+        values.pop("second_look_model")  # of the file or the default: it is not asked
     return values
+
+
+def _model_defaults(args: argparse.Namespace) -> dict[str, object]:
+    """The defaults of a run that asks a model."""
+    second = {"second_look": True, "second_look_model": DEFAULT_SECOND_MODEL}
+    return {"model": DEFAULT_MODEL, **({} if args.mode == WALK else second)}
 
 
 def _claude(settings: WalkSettings | TreeSettings, budget: Budget) -> ClaudeCliAnswerer | None:
@@ -476,14 +526,20 @@ def _fill_in(args: argparse.Namespace) -> None:
     args.classes = args.classes or []
 
 
+def _option(name: str) -> str:
+    """How the user writes the argument of this name."""
+    return OPTION_NAMES.get(name, f"--{name}")
+
+
 def _check_options(args: argparse.Namespace) -> None:
     for name in ("settings", *TREE_OPTIONS) if args.mode == WALK else ():
         if getattr(args, name) is not None:
-            raise OptionError(f"--{name}: the mode walk makes no use of it")
+            raise OptionError(f"{_option(name)}: the mode walk makes no use of it")
     if args.answerer == CLAUDE and args.answers:
         raise OptionError("--answers: the answerer claude makes no use of it")
-    if args.answerer == SCRIPTED and args.model_name is not None:
-        raise OptionError("--model: the answerer scripted makes no use of it")
+    for name in ("model_name", "second_look_model") if args.answerer == SCRIPTED else ():
+        if getattr(args, name) is not None:
+            raise OptionError(f"{_option(name)}: the answerer scripted makes no use of it")
     if args.answerer == SCRIPTED and args.answers is None:
         args.wrong_usage("the answerer scripted needs --answers")
 
@@ -506,7 +562,8 @@ def _announcement(
     return "\n".join(
         [
             f"This run asks the model {settings.model} through the `claude` command.",
-            f"Calls: {' x '.join(parts)} = {count.total}",
+            f"Calls: {' x '.join(parts)} = {count.first_look}",
+            *_announced_again(settings, count),
             *progress,
             f"Calls at once: at most {settings.jobs or DEFAULT_JOBS}",
             "A call whose reply cannot be read is made once more, one that fails at most twice "
@@ -517,6 +574,17 @@ def _announcement(
             "Nothing was asked. Add --yes to start.",
         ]
     )
+
+
+def _announced_again(settings: WalkSettings | TreeSettings, count: CallCount) -> list[str]:
+    """The lines on the second look, if the run has one."""
+    if isinstance(settings, WalkSettings) or not settings.second_look:
+        return []
+    due = "at the weak results only," if count.exact else "at most as many again"
+    return [
+        f"Second look: {due} with {settings.second_look_model}: {count.second_look}",
+        f"Calls in all: {'' if count.exact else 'at most '}{count.total}",
+    ]
 
 
 def _counted(number: int, one: str, more: str) -> str:
@@ -538,7 +606,8 @@ def _run(args: argparse.Namespace) -> None:
     folder = _run_folder(args, started.date())
     if settings.model and not args.yes:
         refuse_taken(folder)
-        count = count_calls(args.mode, classes, frameworks, settings.runs)
+        again = isinstance(settings, TreeSettings) and bool(settings.second_look)
+        count = count_calls(args.mode, classes, frameworks, settings.runs, second_look=again)
         print(_announcement(settings, count, args.max_calls))
         return
     info = RunInfo(
@@ -564,10 +633,9 @@ def _resume(args: argparse.Namespace) -> None:
     """Go on with a run; until every check is passed nothing is written."""
     for name, given in vars(args).items():
         if name not in BESIDE_RESUME and given is not None and given != []:
-            option = OPTION_NAMES.get(name, f"--{name}")
             raise OptionError(
-                f"{option}: a resumed run takes it from its own {RUN_NAME}; only --max-calls and "
-                "--yes may stand beside --resume"
+                f"{_option(name)}: a resumed run takes it from its own {RUN_NAME}; only "
+                "--max-calls and --yes may stand beside --resume"
             )
     record = RunRecord(Path(os.path.abspath(args.resume)))
     with record.locked():
@@ -575,7 +643,7 @@ def _resume(args: argparse.Namespace) -> None:
         run = read_unfinished(record)
         settings = run.info.settings
         if run.left and settings.model and not args.yes:
-            most = "at most " if settings.mode == WALK else ""
+            most = "" if run.count.exact else "at most "
             progress = [f"Recorded already: {run.recorded}", f"Still to make: {most}{run.left}"]
             print(_announcement(settings, run.count, args.max_calls, progress))
             return
@@ -585,7 +653,6 @@ def _resume(args: argparse.Namespace) -> None:
         start = _Start(run.info, run.classes, run.frameworks, run.scripted, budget)
         with _pool(start) as pool:
             _make(record, start, pool)
-        _remove_scores(record.folder)
     print(record.folder)
 
 

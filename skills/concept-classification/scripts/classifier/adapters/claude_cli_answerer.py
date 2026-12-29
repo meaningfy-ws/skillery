@@ -140,7 +140,7 @@ class ClaudeCliAnswerer:
         return answer
 
     def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
-        args = self._args(TREE_SYSTEM, _tree_schema(call))
+        args = self._args(TREE_SYSTEM, _tree_schema(call), call.model)
         payload = {
             "class": _class_payload(context),
             "scale": call.scale,
@@ -176,9 +176,9 @@ class ClaudeCliAnswerer:
                 f"{in_a_row} calls in a row brought no readable answer from `claude`"
             )
 
-    def _args(self, prompt: str, schema: Reply) -> list[str]:
+    def _args(self, prompt: str, schema: Reply, model: str | None = None) -> list[str]:
         return [
-            *("claude", "-p", "--model", self._model, "--output-format", "json"),
+            *("claude", "-p", "--model", model or self._model, "--output-format", "json"),
             *("--tools", "", "--setting-sources", "", "--no-session-persistence"),
             *("--strict-mcp-config", "--system-prompt", prompt),
             *("--json-schema", json.dumps(schema)),

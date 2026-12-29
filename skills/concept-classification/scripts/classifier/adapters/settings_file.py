@@ -16,7 +16,8 @@ from classifier.domain.types import ClassifierError
 SCALE_VALUES = "scale_values"
 CALIBRATED_FROM = "calibrated_from"
 RESCORE_NAMES = (SCALE_VALUES, "band_limits", CALIBRATED_FROM)
-RUN_NAMES = ("scale", "runs", "seed", "model", "jobs", *RESCORE_NAMES)
+SECOND_LOOK_NAMES = ("second_look", "second_look_model")
+RUN_NAMES = ("scale", "runs", "seed", "model", "jobs", *SECOND_LOOK_NAMES, *RESCORE_NAMES)
 
 Checked = TypeVar("Checked", TreeSettings, WalkSettings)
 

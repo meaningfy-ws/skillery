@@ -1,14 +1,14 @@
 """The calls of a run: how many it will make, the cap on those of one start, several at once."""
 
 from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from math import prod
 from queue import SimpleQueue
 from threading import Event, Lock, Thread
 from typing import ParamSpec, TypeVar
 
 from classifier.domain.framework import Framework
-from classifier.domain.settings import QUESTION, TREE, Mode
+from classifier.domain.settings import TREE, WALK, Mode
 from classifier.domain.types import (
     AnswererDownError,
     BudgetExhaustedError,
@@ -22,27 +22,44 @@ Result = TypeVar("Result")
 
 @dataclass(frozen=True)
 class CallCount:
-    """The calls of a run, repeats left out; for the walk the most it can make."""
+    """The calls of a run, repeats left out."""
 
     classes: int  # that are asked
     per_class: int  # frameworks in the mode `tree`, questions and tags in the others
     runs: int
+    second_look: int = 0
+    exact: bool = True  # else it is the most the run can make
+
+    @property
+    def first_look(self) -> int:
+        return prod((self.classes, self.per_class, self.runs))
 
     @property
     def total(self) -> int:
-        return prod((self.classes, self.per_class, self.runs))
+        return self.first_look + self.second_look
 
 
 def count_calls(
-    mode: Mode, contexts: Sequence[ClassContext], frameworks: Sequence[Framework], runs: int
+    mode: Mode,
+    contexts: Sequence[ClassContext],
+    frameworks: Sequence[Framework],
+    runs: int,
+    *,
+    second_look: bool = False,
 ) -> CallCount:
-    if mode == TREE:
-        return CallCount(len(contexts), len(frameworks), runs)
-    if mode == QUESTION:
-        asks = sum(len(framework.questions) + len(framework.tags) for framework in frameworks)
-        return CallCount(len(contexts), asks, runs)
-    defined = [context for context in contexts if (context.definition or "").strip()]
-    return CallCount(len(defined), sum(map(_most_asks, frameworks)), runs)
+    """The count before any call: a second look may be due at every result."""
+    if mode == WALK:
+        defined = [context for context in contexts if (context.definition or "").strip()]
+        return CallCount(len(defined), sum(map(_most_asks, frameworks)), runs, exact=False)
+    per_class = (
+        len(frameworks)
+        if mode == TREE
+        else sum(len(framework.questions) + len(framework.tags) for framework in frameworks)
+    )
+    count = CallCount(len(contexts), per_class, runs)
+    if second_look:
+        count = replace(count, second_look=count.first_look, exact=False)
+    return count
 
 
 def _most_asks(framework: Framework) -> int:

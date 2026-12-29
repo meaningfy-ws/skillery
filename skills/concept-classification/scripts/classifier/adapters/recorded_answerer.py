@@ -40,14 +40,14 @@ class _Recorded:
             "mode": self._info.settings.mode,
             "run": call.run,
             "look": call.look,
-            "model": self._info.answered_by,
+            "model": call.model or self._info.answered_by,
         }
 
     def _key(self, call: TreeCall, context: ClassContext) -> str:
         """Everything that may change the answer; a change of the order here changes every key."""
         parts = [
             self._info.prompt_version,
-            self._info.answered_by,
+            call.model or self._info.answered_by,
             asdict(context),
             call.framework_id,
             call.framework_version,

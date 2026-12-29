@@ -4,9 +4,10 @@ The results are worked out from the recorded answers alone.
 """
 
 from collections import defaultdict
-from collections.abc import Collection, Iterator, Mapping, Sequence
+from collections.abc import Collection, Iterable, Iterator, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
+from itertools import product
 from random import Random
 from typing import Any, get_args
 
@@ -24,6 +25,7 @@ from classifier.domain.settings import TREE, ClassInfo, TreeSettings
 from classifier.domain.types import (
     ClassContext,
     ClassifierError,
+    Look,
     TreeAnswerer,
     TreeAsk,
     TreeCall,
@@ -45,7 +47,18 @@ def ask_trees(
     answerer: TreeAnswerer,
     pool: Pool,
 ) -> None:
-    """Make one call per class, framework and run, or in the mode `question` one per question too.
+    """The first look, at every class under every framework."""
+    ask_pairs(product(contexts, frameworks), settings, answerer, pool, look=1)
+
+
+def ask_pairs(
+    pairs: Iterable[tuple[ClassContext, Framework]],
+    settings: TreeSettings,
+    answerer: TreeAnswerer,
+    pool: Pool,
+    look: Look,
+) -> None:
+    """Make one call per pair and run, or in the mode `question` one per question too.
 
     The pool raises what ends them early.
     """
@@ -58,15 +71,25 @@ def ask_trees(
             framework_id=framework.id,
             framework_version=framework.version,
             run=run,
-            look=1,
+            look=look,
             scale=tuple(settings.scale_values),
+            model=None if look == 1 else settings.second_look_model,
         )
         answerer.answer_tree(call, context)
 
     pool.run(
         partial(ask, context, framework, run, asks)
-        for context in contexts
-        for framework in frameworks
+        for context, framework in pairs
+        for run in range(settings.runs)
+        for asks in _asks_by_call(framework, settings, run)
+    )
+
+
+def is_whole(lines: Sequence[TreeLine], framework: Framework, settings: TreeSettings) -> bool:
+    """Whether every call that one look at a class is due has a line; `lines` are of that look."""
+    given = {(line.run, answer.id) for line in lines for answer in line.answers}
+    return all(
+        any((run, ask.question_id) in given for ask in asks)
         for run in range(settings.runs)
         for asks in _asks_by_call(framework, settings, run)
     )
@@ -77,11 +100,12 @@ def tree_results(
     classes: Sequence[ClassInfo],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
+    look: Look = 1,
 ) -> list[ResultLine]:
-    """One result per class and framework, from the lines of the first look."""
+    """One result per class and framework, from the lines of one look."""
     return [
         _result(about, framework, runs, settings)
-        for about, framework, runs in _recorded(lines, classes, frameworks, settings)
+        for about, framework, runs in _recorded(lines, classes, frameworks, settings, look)
     ]
 
 
@@ -90,10 +114,11 @@ def tree_choices(
     classes: Sequence[ClassInfo],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
+    look: Look = 1,
 ) -> Choices:
     """Per question, the option of the highest averaged value, and per tag its value.
 
-    None when every run misses the answer.
+    None when every run of the look misses the answer.
     """
     return {
         (about.name, about.module, framework.id): {
@@ -101,7 +126,7 @@ def tree_choices(
             for tree in _trees(framework)
             for name, choice in _choices(_scored(tree, runs, settings)).items()
         }
-        for about, framework, runs in _recorded(lines, classes, frameworks, settings)
+        for about, framework, runs in _recorded(lines, classes, frameworks, settings, look)
     }
 
 
@@ -110,11 +135,12 @@ def _recorded(
     classes: Sequence[ClassInfo],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
+    look: Look,
 ) -> Iterator[tuple[ClassInfo, Framework, list[Answers]]]:
-    """The checked answers of the first look, by run, of each class and framework."""
+    """The checked answers of a look, by run, of each class and framework."""
     recorded: dict[tuple[str, str, str, int], list[TreeLine]] = defaultdict(list)
     for line in lines:
-        if line.look == 1:
+        if line.look == look:
             recorded[line.label, line.module, line.framework, line.run].append(line)
     for about in classes:
         for framework in frameworks:

@@ -19,7 +19,7 @@ from classifier.domain.settings import RunInfo, TreeSettings
 from classifier.domain.types import CANNOT_TELL
 from classifier.services.compare import RunFacts
 from classifier.services.gold import Choices
-from classifier.services.tree_run import tree_choices
+from classifier.services.second_look import final_choices
 
 
 @dataclass(frozen=True)
@@ -43,7 +43,7 @@ class FinishedRun:
         settings = self.info.settings
         if isinstance(settings, TreeSettings):
             answers = self.record.read_tree_answers()
-            return tree_choices(answers, self.info.classes, frameworks, settings)
+            return final_choices(answers, self.info.classes, frameworks, settings)
         return _walk_choices(self.record.read_answers())
 
 

@@ -91,8 +91,8 @@ def test_a_resumed_run_can_be_cut_and_resumed_again(tmp_path, capsys):
 @pytest.mark.parametrize(
     ("mode", "left"),
     [
-        ("tree", "Still to make: 30"),
-        ("question", "Still to make: 950"),
+        ("tree", "Still to make: at most 70"),  # 30, and 40 of a second look
+        ("question", "Still to make: at most 1910"),
         ("walk", "Still to make: at most 60"),
     ],
 )

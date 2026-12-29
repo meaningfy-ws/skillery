@@ -8,6 +8,7 @@ Confidence = Literal["high", "medium", "low", "cannot_tell"]
 # "no-tree": the framework has tags only
 Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
 TagState = Literal["classified", "uncertain", "error"]
+Look = Literal[1, 2]  # 2: a second look, at a weak result
 
 CLASSIFIED: Final = "classified"
 UNCERTAIN: Final = "uncertain"
@@ -111,8 +112,9 @@ class TreeCall:
     framework_id: str
     framework_version: str
     run: int
-    look: Literal[1, 2]  # 2: a second look
+    look: Look
     scale: tuple[str, ...]  # the words offered
+    model: str | None = None  # that is asked; None: the one of the run
 
 
 @dataclass(frozen=True)

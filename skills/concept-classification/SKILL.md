@@ -25,7 +25,8 @@ written by hand. With a file, the report shows only what follows from those answ
 uv run <skill folder>/scripts/classify.py run <model file or folder>... --framework <id>... \
   (--answerer claude [--model <name>] [--yes] | --answers <answers.yaml>) [--jobs <n>] \
   [--mode tree|question|walk] [--settings <settings.yaml>] [--runs <n>] [--scale four|five] \
-  [--seed <n>] [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
+  [--seed <n>] [--second-look-model <name> | --no-second-look] \
+  [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
 
 A run with `--answerer claude` spends the user's subscription. Without `--yes` it prints how many
@@ -41,6 +42,8 @@ they agree.
 | `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
 | `--answerer claude` | ask a model through the installed `claude` command, with its login and never an API key; the names, definitions, slots and parents of the classes are sent to it |
 | `--model <name>` | the model `claude` asks, `haiku` if not given |
+| `--second-look-model <name>` | the stronger model, `sonnet` if not given, that is asked all again about each result that comes out weak: see *The second look* |
+| `--no-second-look` | leave the weak results as they are |
 | `--answers <answers.yaml>` | take each answer from your file instead: see *The answers file* |
 | `--jobs <n>` | the most calls at once, 6 if not given; in the mode `walk`, the most classes at once, the questions of each one after another |
 | `--settings`, `--runs`, `--scale`, `--seed` | not in the mode `walk`: see *The settings file* |
@@ -56,7 +59,8 @@ imports of a schema are not followed, so give every module file of the model, or
 A run that does not finish says why. Refused at the start, for instance for an unknown class or a
 folder that exists, it exits 2 and writes nothing. Stopped on the way, it starts no further call,
 waits for those in progress and keeps their answers. The folder then has `run.yaml` and
-`answers.jsonl`, but no results or reports. The exit code tells the reason:
+`answers.jsonl`; it has results and reports only when no more than the second look was cut short. The
+exit code tells the reason:
 
 | Exit | Stopped by |
 |---|---|
@@ -64,6 +68,18 @@ waits for those in progress and keeps their answers. The folder then has `run.ya
 | 2 | an answer that is missing or wrong in the answers file, or a file that cannot be written |
 | 3 | `claude`: it failed three times on one call, is not logged in, or gave no readable answer to five calls in a row |
 | 130 | Ctrl-C or a request of the system to end; a second Ctrl-C gives up the calls in progress, which are paid for |
+
+## The second look
+
+With `--answerer claude`, in the modes `tree` and `question`, a class whose result is weak is asked
+again: the same questions, as many runs, of a stronger model. The new result rests on the new answers
+alone and replaces the first, which is kept beside it. A result that is still weak is not asked again.
+
+- `--max-calls` holds for both looks together. The announcement gives the most calls the second look
+  can take, as many as the first; it needs far fewer when few results are weak.
+- The reports mark each such result: `done`, or `pending` when the run ended before all its calls
+  were made. A pending result is the first one: resume the run to have it asked again.
+- The answers of a file, and the mode `walk`, get no second look.
 
 ## Resume a run
 
@@ -77,7 +93,8 @@ model, the classes, the answerer and every setting come from `run.yaml`; any oth
 `--resume` is refused.
 
 - With `claude` and without `--yes`, it prints how many calls are recorded and how many are still to
-  make, and asks nothing. Show the user that first, as for a new run. When no call is left it needs no
+  make, and asks nothing. Until the first look is complete the second is counted at its most. Show
+  the user that first, as for a new run. When no call is left it needs no
   `--yes`: it writes the results and says so.
 - It exits 2 and changes nothing when the model, the answers file, a framework or the tool's prompt
   has changed since the run started, or when `answers.jsonl` has a line that cannot be read.
@@ -153,7 +170,9 @@ seed: 0            # the order the questions are asked in
 scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
 band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
 jobs: 6            # the most calls at once
-# model: haiku     # with --answerer claude only
+# model: haiku     # this and the next two with --answerer claude only
+# second_look: true            # false: leave the weak results as they are
+# second_look_model: sonnet
 # calibrated_from: gold.yaml   # only after the values and limits were set from this gold file
 ```
 
@@ -166,8 +185,8 @@ of runs. The path of the gold file starts from the settings file's folder.
 
 | File | Holds | Read it to |
 |---|---|---|
-| `report.md` | a table for each framework: each class and its category, or a column for each tag; but for a walk also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
-| `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
+| `report.md` | a table for each framework: each class and its category, or a column for each tag; but for a walk also its band and, with a category, runner-up and assumption, the weak ones first; a column for the second look when one was due; then the findings | see the result |
+| `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason; after a second look, the first one too | see why, and find the answer to change |
 | `run.yaml` | the settings, the hash of the answers file or the model asked and the full names its replies gave, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | one line per call, written at once: its answers, or in the mode `walk` why it failed | check what was recorded |
 | `results.jsonl` | the result of each class under each framework, one per line | use the result in a program |
@@ -218,8 +237,9 @@ uv run <skill folder>/scripts/classify.py rescore <run folder> [--settings <sett
 `rescore` works the results and reports out again from the recorded answers: it asks nothing and does
 not read the model. For every run but a walk the settings file may give new `band_limits`,
 `scale_values` and `calibrated_from`, and nothing else; `run.yaml` records them. New values or limits
-without `calibrated_from` bring the warning "not calibrated" back. A run whose record
-lacks a call, or whose framework has changed since, is refused and left as it was. `rescore` removes
+without `calibrated_from` bring the warning "not calibrated" back. When new limits or values make a
+result weak that was not asked again, it reads `pending`: resume the run for its second look. A run
+whose record lacks a call of the first look, or whose framework has changed since, is refused and left as it was. `rescore` removes
 `scores.md` and says so: score the run again.
 
 ## The worksheet and the gold file
@@ -286,10 +306,6 @@ Read `scores.md` so:
 - A share over few entries says little: quote it with its count, "4 of 7".
 - It holds for this project's labels and this run only. The skill ships no accuracy figure; do not
   give one.
-
-## Not yet
-
-- No second look at a weak result.
 
 ## Boundary & Related Skills
 

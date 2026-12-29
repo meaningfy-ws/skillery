@@ -11,6 +11,7 @@ from pydantic import (
     ConfigDict,
     Field,
     SerializerFunctionWrapHandler,
+    StrictBool,
     ValidationInfo,
     ValidatorFunctionWrapHandler,
     field_validator,
@@ -38,6 +39,7 @@ WALK: Final = "walk"
 SCRIPTED: Final = "scripted"  # the answerers
 CLAUDE: Final = "claude"
 DEFAULT_MODEL = "haiku"
+DEFAULT_SECOND_MODEL = "sonnet"
 DEFAULT_JOBS = 6
 MODEL_NAME = re.compile(r"[A-Za-z0-9][A-Za-z0-9._:/@\[\]-]*")
 
@@ -127,12 +129,16 @@ class BandLimits(NamedTuple):
 class TreeSettings(_Answered):
     """What the user chose for a run that asks every question, in one call or in one call each."""
 
+    left_out = (*_Answered.left_out, "second_look", "second_look_model")
+
     mode: Literal["tree", "question"]
     scale: Scale = "four"
     scale_values: dict[str, WordValue] = Field(default=None, validate_default=True)
     runs: Annotated[int, Field(ge=1)] = 5
     band_limits: BandLimits = BandLimits(0.6, 0.5, 0.6, 0.9, 0.8)
     calibrated_from: AbsolutePath | None = None  # a gold file
+    second_look: StrictBool | None = None  # None, as in the first runs made: there is none
+    second_look_model: ModelName | None = None
 
     @field_validator("scale_values", mode="wrap")
     @classmethod
@@ -148,6 +154,15 @@ class TreeSettings(_Answered):
         if values.keys() != defaults.keys():
             raise ValueError(f"needs a value for each of these words only: {', '.join(defaults)}")
         return {word: values[word] for word in defaults}
+
+    @model_validator(mode="after")
+    def _fit_the_second_look(self) -> "TreeSettings":
+        for name in ("second_look", "second_look_model"):
+            if self.answerer != CLAUDE and getattr(self, name):
+                raise ValueError(f"{name}: the answerer {self.answerer} makes no use of it")
+        if bool(self.second_look) != (self.second_look_model is not None):
+            raise ValueError("second_look_model: goes with a second look, and only with one")
+        return self
 
 
 Settings = Annotated[WalkSettings | TreeSettings, Field(discriminator="mode")]

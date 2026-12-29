@@ -6,6 +6,9 @@ from collections.abc import Collection, Sequence
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question, tag_tree
 from classifier.domain.results import (
+    DONE,
+    NOT_AGAIN,
+    PENDING,
     WEAK,
     ConstraintCheck,
     Finding,
@@ -177,7 +180,7 @@ def tree_report_texts(
             own_calls = [c for c in calls if (c.label, c.module, c.framework) == key]
             for line in lines:
                 if line.key == key:
-                    detail += _tree_detail(line, own_calls, framework)
+                    detail += _looks_detail(line, own_calls, framework)
     return {BRIEF_NAME: "\n".join(brief) + "\n", DETAIL_NAME: "\n".join(detail) + "\n"}
 
 
@@ -193,6 +196,8 @@ def _tree_table(
         ["Class", *(cell(_named(line.label, line.module, shared)) for line in ordered)],
         ["Band", *map(_band, ordered)],
     ]
+    if any(line.second_look != NOT_AGAIN for line in ordered):
+        columns.append(["Second look", *(line.second_look for line in ordered)])
     if framework.questions:
         columns.insert(1, ["Best category", *(cell(_best(line, framework)) for line in ordered)])
         columns.append(
@@ -293,13 +298,40 @@ def _way_out(name: str, label: str, framework: Framework) -> str:
     return f'"{text.replace("[]", label)}" -> {option}'
 
 
-def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
-    """The figures, every score, and the answers at the first look; then the same for each tag."""
-    detail = ["", f"### {_title(framework)}", ""]
+def _looks_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
+    """The result with the answers it rests on, then the one that a second look replaced."""
+    title = _title(framework)
+    first = [call for call in calls if call.look == 1]
+    if line.first is None:
+        said = "pending; this is the result of the first look"
+        again = [f"- Second look: {said}"] if line.second_look == PENDING else []
+        return _tree_detail(title, line, first, framework, again)
+    second = [call for call in calls if call.look != 1]
+    models = ", ".join(dict.fromkeys(inline(call.model) for call in second))
+    again = [f"- Second look: {DONE}, with {models}; the first look follows"]
+    return [
+        *_tree_detail(title, line, second, framework, again),
+        *_tree_detail(f"{title}: the first look", line.first, first, framework, []),
+    ]
+
+
+def _tree_detail(
+    title: str,
+    line: ResultLine,
+    calls: Sequence[TreeLine],
+    framework: Framework,
+    again: Sequence[str],
+) -> list[str]:
+    """The figures, every score, and the answers of the calls; then the same for each tag.
+
+    `again` tells of a second look.
+    """
+    detail = ["", f"### {title}", ""]
     if framework.questions:
         detail += [
             f"- Best category: {inline(_best(line, framework))}",
             f"- Band: {_band(line)}",
+            *again,
             f"- Lead at the step that decides between the best two: {_figure(line.deciding)}",
             f"- Lowest lead on the path to the best category: {_figure(line.weakest)}",
             f"- Share of the runs whose own best category is this one: {_figure(line.share)}",
@@ -307,7 +339,7 @@ def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framewo
             *_answer_items(line.label, calls, framework),
         ]
     else:
-        detail.append(f"- Band: {_band(line)}")
+        detail += [f"- Band: {_band(line)}", *again]
     for tag in framework.tags:
         detail += _tag_detail(tag.id, line, calls, tag_tree(framework, tag))
     return detail
@@ -337,8 +369,7 @@ def _answer_items(label: str, calls: Sequence[TreeLine], framework: Framework) -
     """Each question with what every run answered to it."""
     answers: dict[int, dict[str, RecordedTreeAnswer]] = defaultdict(dict)
     for call in calls:
-        if call.look == 1:
-            answers[call.run].update({answer.id: answer for answer in call.answers})
+        answers[call.run].update({answer.id: answer for answer in call.answers})
     items = ["", "Answers:", ""]
     for question in framework.questions:
         items.append(f"- {line_start(question.text.replace('[]', label))}")

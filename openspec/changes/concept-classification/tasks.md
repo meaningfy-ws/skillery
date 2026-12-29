@@ -204,7 +204,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: one call per question, each with its premise and the prompt `tree-1`; the same results as `tree` for the same answers; the announcement for D3 and 8 classes reads 8 x 24 x 5. 2. Extend both.
   Reuses: `scoring.py`.
   Keep: the mode `tree` as default. Done when: the test passes.
-- [ ] 5.6 Take a second look at weak results · D-9, D-11 · DEC-4 · INV-2, INV-3
+- [x] 5.6 Take a second look at weak results · D-9, D-11 · DEC-4 · INV-2, INV-3
   Files: `PKG/services/second_look.py`, `PKG/services/tree_run.py`, `tests/test_cc_second_look.py`
   Steps: 1. Test: a weak result is asked again with `second_look_model` as look 2; the line is replaced, not doubled, keeps the first result, and follows from the record alone; `second_look` off, and the mode `walk`, make no such call; `rescore` with limits that make a result weak writes `pending`, and with limits that make it no longer weak leaves look 2 unused. 2. Write and wire it.
   Reuses: `tree_run.py`.

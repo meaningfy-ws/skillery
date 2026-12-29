@@ -15,6 +15,9 @@ ResultKey = tuple[str, str, str]  # class label, module, framework id
 
 WEAK: Band = "weak"
 FIRM: Band = "firm"
+NOT_AGAIN: SecondLook = "none"  # it was not weak, or there is no second look
+DONE: SecondLook = "done"
+PENDING: SecondLook = "pending"  # a call of it is not recorded
 
 
 @dataclass(frozen=True)
