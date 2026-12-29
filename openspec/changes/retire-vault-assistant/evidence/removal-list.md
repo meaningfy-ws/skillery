@@ -45,7 +45,7 @@ a link to a skill file on GitHub, a leftover page or a leftover spec fails no ch
 | ADR-0036, ADR-0037 | their status; ADR-0036 names `vault-daily` | `survey` |
 | `architecture/modules/architecture/examples/components.csv` | row C-8, the bundle as a component | `survey` |
 | `bundles.yaml`, `.claude-plugin/marketplace.json` | the bundle's entry; the second follows by the generator | `survey` |
-| `dependencies.yaml` | `obsidian-skills`, "used by every `vault-*` skill"; the pin of `vaultsmith` rises to the release the removal follows (DEC-3), and its install commands and the five fallback sentences are checked against that release (RISK-1, RISK-7) | `survey`; `proposal.md` DEC-3 |
+| `dependencies.yaml` | `obsidian-skills`, "used by every `vault-*` skill"; the pin of `vaultsmith` rises to the release the removal follows (DEC-3), and its install commands and the five fallback sentences, with the paragraph before them in `meaningfy-voice` and `skill-orchestration` on the skills that only the person can start (D-24), are checked against that release (RISK-1, RISK-7) | `survey`; `proposal.md` DEC-3 |
 | `tests/ownership.yaml`, `tests/features/skill-listing.feature` | an owner `vault-conventions`; two scenarios traced to the spec `vault-planning` | `survey` |
 | `tools/skill_inventory.py` | one sentence of a generated text names the bundle | `survey` |
 

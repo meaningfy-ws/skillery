@@ -27,7 +27,7 @@ Then, in Claude Code, install the plugin:
 +
 The plugin loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`. Never keep both the bundle and the plugin, because each skill would be listed twice.
 * The skill names stay the same, and neither step touches the notes of your vault.
-* The repository of `vaultsmith` is private. Without access to it, you lose the nine skills and their updates when the bundle is removed. The other skillery skills go on and say what is missing. You can ask Meaningfy for access, or stay on the last release that holds the bundle, which the migration note of the removal names. To do so, pin the marketplace to the tag of that release (`+#vX.Y.Z+`). This also holds every other bundle at that release.
+* The repository of `vaultsmith` is private. Without access to it, you lose the nine skills and their updates when the bundle is removed. The other skillery skills go on. Five skills of `meaningfy-core` say what is missing; the sales skills do not. To keep the nine skills without access, stay on the last release that holds the bundle, which the migration note of the removal names: pin the marketplace to the tag of that release (`+#vX.Y.Z+`). This also holds every other bundle at that release.
 
 Until the removal, the nine skills are not changed here, except for a fix that blocks a release.
 

@@ -163,10 +163,11 @@ All are decided by recommendation, as the task of the shaping session asks; none
      commands of DEC-3. Never keep both: each skill would be listed twice.
   3. The skill names stay the same, and the notes of the vault are not touched by either step.
   4. The repository of `vaultsmith` is private. A user without access loses the nine skills and
-     their updates at the removal; the other skillery skills go on and say what is missing. Such a
-     user can ask Meaningfy for access, or stay on the last release that holds the bundle by
-     pinning the marketplace to its tag (`#vX.Y.Z`), which also holds every other bundle at that
-     release.
+     their updates at the removal; the other skillery skills go on, and five skills of
+     `meaningfy-core` say what is missing, the sales skills do not (D-26). Such a user can stay on
+     the last release that holds the bundle by pinning the marketplace to its tag (`#vX.Y.Z`),
+     which also holds every other bundle at that release. The note offers no access to the
+     repository (the owner, 2026-12-29, D-30).
   5. The migration note names the vaultsmith release that `dependencies.yaml` pins on that day.
 - **DEC-7** While two copies exist, an edit here makes them drift, and planned vault work would
   land in the home that is leaving. From this EPIC on, the nine `skills/vault-*` folders are not
@@ -202,6 +203,8 @@ All are decided by recommendation, as the task of the shaping session asks; none
 - `skills/rulebook/SKILL.md`, `skills/rule-learner/SKILL.md`, `skills/rule-steward/SKILL.md`,
   `skills/meaningfy-voice/SKILL.md`, `skills/skill-orchestration/SKILL.md`: the vault skills named
   at the plugin, the fallback sentence. `skill-budget.yaml`: an exception for `rulebook`.
+  `meaningfy-voice` and `skill-orchestration` also say that the skills only the person can start are
+  installed whenever `vault-conventions` is listed (D-24).
 - `skills/epic-planning/SKILL.md`: the `work-shape` note named without a vault skill.
 - `bundles.yaml` (the description of `vault-assistant`), the bundle's page, `README.md`,
   `CHANGELOG.md`: the deprecation.
