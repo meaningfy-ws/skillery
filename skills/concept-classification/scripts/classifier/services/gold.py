@@ -172,7 +172,7 @@ def _check(
 def _class_problem(label: str, lines: Sequence[ResultLine]) -> str | None:
     modules = sorted({line.module for line in lines if line.label == label})
     if not modules:
-        return "the run has no such class"
+        return "the run has no such class; the gold file must fit the run's classes"
     if len(modules) > 1:
         return f"several modules define the class: {', '.join(modules)}"
     return None

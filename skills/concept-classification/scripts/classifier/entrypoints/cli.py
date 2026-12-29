@@ -6,19 +6,23 @@ import sys
 from collections.abc import Sequence
 from pathlib import Path
 
+from classifier.adapters.files import create_file
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.report import write_reports
 from classifier.adapters.scripted_answerer import ScriptedAnswerer
+from classifier.adapters.worksheet_file import worksheet_text
 from classifier.domain.types import ClassifierError
 from classifier.services.run import ERROR_LIMIT, BudgetedAnswerer, run
+from classifier.services.worksheet import draw
 
 DEFAULT_MAX_CALLS = 2000
+DEFAULT_SIZE = 30
 REFUSED = 2
 
 
 class OutputError(ClassifierError):
-    """The folder given with --out cannot take the reports."""
+    """The place given with --out cannot take the output."""
 
 
 class StoppedError(ClassifierError):
@@ -28,7 +32,7 @@ class StoppedError(ClassifierError):
 def main(argv: Sequence[str] | None = None) -> int:
     args = _parser().parse_args(argv)
     try:
-        _run(args)
+        args.handler(args)
     except (ClassifierError, OSError) as error:
         print(f"classify: {' '.join(str(error).split())}", file=sys.stderr)
         return REFUSED
@@ -79,7 +83,54 @@ def _parser() -> argparse.ArgumentParser:
         metavar="N",
         help="the cap on questions asked (default: %(default)s)",
     )
+    command.set_defaults(handler=_run)
+    _add_worksheet(commands)
     return parser
+
+
+def _add_worksheet(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
+    command = commands.add_parser("worksheet", help="draw classes at random, to label by hand")
+    add = command.add_argument
+    add("model", nargs="+", type=Path, help="as for run; it is only read")
+    add("--framework", required=True, metavar="ID", help=f"one of: {', '.join(shipped_ids())}")
+    add(
+        "--size",
+        type=_positive,
+        default=DEFAULT_SIZE,
+        metavar="N",
+        help="the number of classes to draw (default: %(default)s)",
+    )
+    add(
+        "--seed",
+        type=int,
+        default=0,
+        metavar="N",
+        help="the same seed draws the same classes (default: %(default)s)",
+    )
+    add("--out", type=Path, required=True, metavar="FILE", help="the sheet, a new Markdown file")
+    command.set_defaults(handler=_worksheet)
+
+
+def _positive(text: str) -> int:
+    number = int(text)
+    if number < 1:
+        raise argparse.ArgumentTypeError(f"{text} is less than 1")
+    return number
+
+
+def _worksheet(args: argparse.Namespace) -> None:
+    [framework] = load_frameworks([args.framework])
+    drawn = draw(read_model(args.model).classes, args.size, args.seed)
+    _create(args.out, worksheet_text(drawn, framework))
+
+
+def _create(out: Path, text: str) -> None:
+    try:
+        create_file(out, text)
+    except FileExistsError as error:
+        raise OutputError(f"--out {out} exists; it is never overwritten") from error
+    except FileNotFoundError as error:
+        raise OutputError(f"--out {out}: no such folder: {out.parent}") from error
 
 
 def _run(args: argparse.Namespace) -> None:

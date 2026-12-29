@@ -75,6 +75,35 @@ category. A class with no definition is not asked, and reads the same. Report it
 a category for it. An answer with `low` confidence does not stop the walk: only
 `report-detail.md` marks the result as doubtful.
 
+## The worksheet and the gold file
+
+A gold file holds a person's own labels for some classes of the project, to measure results against.
+The worksheet draws those classes at random and shows none of the tool's answers:
+
+```
+uv run <skill folder>/scripts/classify.py worksheet <model file or folder>... \
+  --framework d3 --out <new file.md> [--size <n>] [--seed <n>]
+```
+
+It takes 30 classes if no size is given, at least one from each module while the size allows. The
+same seed draws the same classes. An `--out` that exists is refused, so a filled sheet is safe.
+
+A person fills the sheet before looking at any result; do not fill it for them. Then write the
+labels in `gold.yaml`, in the project:
+
+```yaml
+model: Lending library
+model_version: "1.0"
+labelled_by: A. Reader
+labelled_on: 2026-12-29
+checked_by: B. Reader
+entries:
+  - {class: BookLoan, framework: d3, categories: [accomplishment, process]}
+  - {class: CopyCondition, framework: d3, none_fits: true}
+```
+
+An entry has one or two category ids, the first choice first, or `none_fits: true`.
+
 ## Not yet
 
 - No model answers the questions.

@@ -1,4 +1,4 @@
-"""Write the files of a command together."""
+"""Write the files of a command: several together, or one new file."""
 
 from collections.abc import Mapping
 from errno import EISDIR
@@ -21,3 +21,9 @@ def write_files(folder: Path, texts: Mapping[str, str]) -> None:
             (Path(partial) / name).write_text(text, encoding="utf-8")
         for name in texts:
             (Path(partial) / name).replace(folder / name)
+
+
+def create_file(path: Path, text: str) -> None:
+    """Write a new file; anything in its place, a dangling link too, is a `FileExistsError`."""
+    with path.open("x", encoding="utf-8") as file:
+        file.write(text)

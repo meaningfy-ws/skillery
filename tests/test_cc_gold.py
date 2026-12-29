@@ -167,7 +167,7 @@ def test_a_run_without_a_gold_set_has_the_other_figures():
 @pytest.mark.parametrize(
     ("entries", "message"),
     [
-        ([("Bok", ["object"])], r"entry 1 \(class 'Bok', framework 'toy'\).* no such class"),
+        ([("Bok", ["object"])], r"entry 1 \(class 'Bok', framework 'toy'\).* must fit the run"),
         ([("Bok", None, "other")], r"entry 1 \(class 'Bok', framework 'other'\).* no such class"),
         (
             [("Room", None), ("Copy", ["object", "objct"])],

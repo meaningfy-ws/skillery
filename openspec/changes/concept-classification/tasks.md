@@ -83,7 +83,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: each figure of D-10 on results written in the test for the 8 classes; an entry with two categories uses the first for the gold path; a line of the mode `walk` counts as "no category" or by its leaf, never as weak; an unknown class raises an error naming the entry. 2. Write the module.
   Reuses: new.
   Keep: `none_fits` entries on their own line. Done when: the test passes.
-- [ ] 2.4 Draw the worksheet · D-10 · DEC-3 · INV-6
+- [x] 2.4 Draw the worksheet · D-10 · DEC-3 · INV-6
   Files: `PKG/services/worksheet.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_worksheet.py`
   Steps: 1. Test: size 4 on `FIX/model` gives 4 classes, at least one per module, the same for the same seed; size 20 gives all 8; no run folder is read and only the `--out` file is written. 2. Write the module and the command.
   Reuses: the reader of 1.5.
