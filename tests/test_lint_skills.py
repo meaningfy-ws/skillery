@@ -79,13 +79,28 @@ def test_a_folder_without_a_skill_is_a_finding(tmp_path, make):
 
 
 def test_a_linked_skill_is_read_like_a_real_one(tmp_path):
-    _skill(tmp_path / "source", "a", "[gone](gone.md) [out](../../out.md)")
+    links = "[gone](gone.md) [out](../../out.md) [linked](linked.md)"
+    source = _skill(tmp_path / "source", "a", links).parent
+    _file(source / "real.md", "# Real\n")
+    (source / "linked.md").symlink_to("real.md")
     (tmp_path / "skills").mkdir()
-    (tmp_path / "skills/a").symlink_to(tmp_path / "source/a")
+    (tmp_path / "skills/a").symlink_to("../source/a")  # relative, as git keeps it
     messages = _messages(lint_skills(tmp_path / "skills"))
-    assert "broken_links: skills/a/SKILL.md -> gone.md" in messages
+    assert [m for m in messages if m.startswith("broken_links")] == [
+        "broken_links: skills/a/SKILL.md -> gone.md",
+        "broken_links: skills/a/SKILL.md -> ../../out.md",
+    ]
     assert [m for m in messages if m.startswith("cross_skill_paths: skills/a/SKILL.md: links out")]
     assert not [m for m in messages if "check crashed" in m]
+
+
+def test_a_link_that_leads_nowhere_is_a_finding(tmp_path):
+    _skill(tmp_path / "skills", "a")
+    link = tmp_path / "skills/b"
+    link.symlink_to("../no-such-skill")
+    result = lint_skills(tmp_path / "skills")
+    assert [f.file for f in result.findings] == [str(link)]
+    assert result.findings[0].message.startswith("cannot be read: ")
 
 
 def test_a_link_to_a_page_of_skillery_is_checked_in_skillery(tmp_path):
@@ -133,6 +148,27 @@ def test_facets_without_skill_types_run_the_facets_check_only(tmp_path):
     assert _messages(result) == ["facets_declared: a: missing facet 'metadata.area'"]
     reason = "skill_type_declared not run: no skill_facets.type"
     assert Exempt("facets.yaml", reason) in result.exempt
+
+
+@pytest.mark.parametrize("text", ["", "facet:\n  area:\n    legal: contracts\n"])
+def test_facets_without_a_vocabulary_are_named_as_not_checked(tmp_path, text):
+    _skill(tmp_path / "skills", "a")
+    result = lint_skills(tmp_path / "skills", facets=_file(tmp_path / "f.yaml", text))
+    assert Exempt("facets.yaml", "facets_declared not run: no facets in the file") in result.exempt
+
+
+def test_a_link_out_of_the_folder_is_looked_up_beside_the_real_folder(tmp_path):
+    _skill(tmp_path / "plug", "a")
+    _file(tmp_path / "beside.md", "# Beside\n")
+    _file(
+        tmp_path / "plug/README.md",
+        "[a](../beside.md) [b](../skills/a/SKILL.md) [c](../facets.yaml)\n",
+    )
+    facets = _file(tmp_path / "f.yaml", "facets: {}\n")
+    assert _messages(lint_skills(tmp_path / "plug", facets=facets)) == [
+        "broken_links: skills/README.md -> ../skills/a/SKILL.md",
+        "broken_links: skills/README.md -> ../facets.yaml",
+    ]
 
 
 def test_a_check_that_crashes_is_a_finding_and_the_others_run(tmp_path):
@@ -194,6 +230,8 @@ def _break(folder: Path) -> None:
         file.write(f"\n{links}\nSee `.claude/settings.json`.\n\nSee `references/unnamed.md`.\n\n")
         file.write("word " * 6000 + "\nline" * 700)
     (folder / "README.md").write_text("[a](../AGENTS.md) [b](../gone.md)\n", encoding="utf-8")
+    page = "../docs/modules/ROOT/pages/development/index.adoc"
+    (folder / "page.adoc").write_text(f"xref:{page}#no-such-anchor[a]\n", encoding="utf-8")
     (folder / "live-conversation/references").mkdir(exist_ok=True)
     (folder / "live-conversation/references/unnamed.md").write_text("# x\n", encoding="utf-8")
     _skill(folder, "no-probe")
@@ -210,8 +248,14 @@ def test_broken_skills_get_the_verdict_of_skillerys_own_lint(tmp_path):
     assert _check_names(result) == {check.__name__ for check in skills.CHECKS}
 
 
-def test_every_check_of_the_first_caller_runs():
-    assert {check.__name__ for check in skills.CHECKS} >= FIRST_CALLER
+def test_no_check_is_dropped():
+    assert {check.__name__ for check in skills.CHECKS} == FIRST_CALLER | {
+        "frontmatter_errors",
+        "skill_too_long",
+        "description_angle_brackets",
+        "cross_skill_paths",
+        "skill_type_declared",
+    }
 
 
 # ------------------------------------------------------------------ from another repository

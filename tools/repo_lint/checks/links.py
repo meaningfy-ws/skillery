@@ -5,7 +5,7 @@ from __future__ import annotations
 
 import os
 import re
-from collections.abc import Iterator
+from collections.abc import Callable, Iterator
 from functools import partial
 from pathlib import Path
 from urllib.parse import unquote
@@ -106,7 +106,9 @@ def _broken_repo_links(repo: Path, text: str) -> list[str]:
     ]
 
 
-def _broken_adoc_refs(skillery: Path, page: Path, anchors: dict[Path, set[str]]) -> list[str]:
+def _broken_adoc_refs(
+    skillery: Path, page: Path, anchors: dict[Path, set[str]], place: Callable[[Path], Path]
+) -> list[str]:
     """The targets of a page that name no file, or an anchor the file lacks. Antora's strict build
     checks neither an anchor nor a page outside the site."""
     prose = _ADOC_CODE_SPAN.sub("", _adoc_prose(page.read_text(encoding="utf-8")))
@@ -114,7 +116,8 @@ def _broken_adoc_refs(skillery: Path, page: Path, anchors: dict[Path, set[str]])
     out += [
         t
         for t in _ADOC_FILE_LINK.findall(prose)
-        if not re.match(r"[a-z]+:|\{", t) and not (page.parent / unquote(t.split("#")[0])).exists()
+        if not re.match(r"[a-z]+:|\{", t)
+        and not place(page.parent / unquote(t.split("#")[0])).exists()
     ]
     for m in _ADOC_REF.finditer(prose):
         target = m[1] or m[2]
@@ -126,7 +129,7 @@ def _broken_adoc_refs(skillery: Path, page: Path, anchors: dict[Path, set[str]])
         files = _xref_pages(page, path) if path else [page]
         if files is None:
             continue
-        found = next((f for f in files if f.is_file()), None)
+        found = next((f for f in map(place, files) if f.is_file()), None)
         if found is not None and fragment and found not in anchors:
             anchors[found] = _adoc_anchors(found.read_text(encoding="utf-8"))
         if found is None or (fragment and fragment not in anchors[found]):
@@ -134,22 +137,24 @@ def _broken_adoc_refs(skillery: Path, page: Path, anchors: dict[Path, set[str]])
     return out
 
 
-def broken_targets(repo: Path, skillery: Path) -> Iterator[tuple[Path, str]]:
+def broken_targets(
+    repo: Path, skillery: Path, place: Callable[[Path], Path] = lambda path: path
+) -> Iterator[tuple[Path, str]]:
     """Each broken link under `repo` as (file, target); an address on GitHub is looked up in the
-    checkout `skillery`."""
+    checkout `skillery`, any other target where `place` says that its path really is."""
     anchors: dict[Path, set[str]] = {}
     for md in _iter_text_files(repo):
         if _is_illustrative(md.relative_to(repo).parts):
             continue
         if md.suffix == _ADOC_SUFFIX:
-            yield from ((md, t) for t in _broken_adoc_refs(skillery, md, anchors))
+            yield from ((md, t) for t in _broken_adoc_refs(skillery, md, anchors, place))
             continue
         for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
             yield from ((md, t) for t in _broken_repo_links(skillery, target))
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             rel = unquote(target.split("#")[0])
-            if rel and not (md.parent / rel).exists():
+            if rel and not place(md.parent / rel).exists():
                 yield md, target
 
 

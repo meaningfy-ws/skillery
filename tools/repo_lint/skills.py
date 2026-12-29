@@ -12,7 +12,8 @@ import tempfile
 from collections.abc import Callable
 from dataclasses import replace
 from pathlib import Path
-from urllib.parse import unquote
+
+import yaml
 
 from tools.repo_lint import contract, lint
 from tools.repo_lint.checks.links import broken_targets
@@ -56,18 +57,40 @@ def lint_skills(
     with tempfile.TemporaryDirectory() as tmp:
         # The checks read a repository, so the folder and its files are copied into the shape of one.
         root = Path(tmp).resolve()
-        if folder.is_dir():
-            shutil.copytree(folder, root / SKILLS_DIR, ignore_dangling_symlinks=True)
+        unread = _copy(folder, root / SKILLS_DIR)
         if not lint._skill_paths(root):
             nothing = Finding(str(skills_dir), None, "no skill found", "name the skills folder")
-            return CheckResult([nothing])
+            return CheckResult([*unread, nothing])
         (root / PROBES_REL).parent.mkdir()
         for path, rel in ((facets, lint.FACETS_FILE), (probes, PROBES_REL)):
             if path is not None:
                 shutil.copyfile(path, root / rel)
         if budget is not None:
             shutil.copyfile(budget, root / SKILL_BUDGET_FILE)
-        return _run(root, folder, _not_run(root))
+        result = _run(root, folder, _not_run(root))
+        return CheckResult([*unread, *result.findings], result.exempt)
+
+
+def _copy(folder: Path, to: Path) -> list[Finding]:
+    """Copy `folder` with what its links lead to; a finding for each entry that cannot be read."""
+    if not folder.is_dir():
+        return []
+    try:
+        shutil.copytree(folder, to)
+    except shutil.Error as exc:  # raised at the end, when everything else is copied
+        return [
+            Finding(str(source), None, f"cannot be read: {why}", "repair or remove it")
+            for source, _, why in exc.args[0]
+        ]
+    return []
+
+
+def _has_no_facets(path: Path) -> bool:
+    try:
+        data = yaml.safe_load(path.read_text(encoding="utf-8"))
+    except (ValueError, yaml.YAMLError):
+        return False  # `facets_declared` runs and reports the file
+    return data is None or (isinstance(data, dict) and not data.get("facets"))
 
 
 def _not_run(root: Path) -> dict[str, Exempt]:
@@ -78,9 +101,13 @@ def _not_run(root: Path) -> dict[str, Exempt]:
         out = dict.fromkeys(
             ("facets_declared", "skill_type_declared"), Exempt(lint.FACETS_FILE, reason)
         )
-    elif not _vocabulary(root):
-        reason = "skill_type_declared not run: no skill_facets.type"
-        out["skill_type_declared"] = Exempt(lint.FACETS_FILE, reason)
+    else:
+        if _has_no_facets(root / lint.FACETS_FILE):
+            reason = "facets_declared not run: no facets in the file"
+            out["facets_declared"] = Exempt(lint.FACETS_FILE, reason)
+        if not _vocabulary(root):
+            reason = "skill_type_declared not run: no skill_facets.type"
+            out["skill_type_declared"] = Exempt(lint.FACETS_FILE, reason)
     if not (root / PROBES_REL).exists():
         out["probe_coverage"] = Exempt(PROBES_REL, "probe_coverage not run: no probes given")
     return out
@@ -110,21 +137,20 @@ def _result(check: Check, root: Path) -> CheckResult:
 
 
 def _links(root: Path, folder: Path) -> CheckResult:
-    """`broken_links`, whose addresses on GitHub name files of skillery, not of the caller."""
+    """`broken_links`, with two lookups outside the copy: an address on GitHub names a file of
+    skillery, and a link out of the skills folder leads to what is beside the real folder."""
+
+    def place(path: Path) -> Path:
+        if not path.is_relative_to(root / SKILLS_DIR):
+            return path
+        # Not resolved first: the copy is always called `skills`, the real folder may not be.
+        rel = Path(os.path.normpath(path.relative_to(root / SKILLS_DIR)))
+        return folder / rel if rel.parts[:1] == (os.pardir,) else path
 
     def broken(root: Path) -> list[str]:
         return [
             f"{file.relative_to(root)} -> {target}"
-            for file, target in broken_targets(root, _SKILLERY)
-            if not _exists_beside(root, folder, file, target)
+            for file, target in broken_targets(root, _SKILLERY, place)
         ]
 
     return _result(broken, root)
-
-
-def _exists_beside(root: Path, folder: Path, file: Path, target: str) -> bool:
-    """Whether `target` leads out of the skills folder to a file that exists there, which the copy
-    cannot see. For a skill's own files `cross_skill_paths` reports it."""
-    path = unquote(target.split("#")[0])
-    place = os.path.relpath(file.parent / path, root / SKILLS_DIR)
-    return bool(path) and place.startswith(os.pardir) and (folder / place).exists()
