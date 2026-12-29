@@ -268,8 +268,8 @@ Run `make validate` before opening a PR; the local run is the gate. The governan
 
 ## Licensing
 
-Apache 2.0 (see [LICENSE](LICENSE)); individual skills may carry their own `LICENSE.txt`. External
-dependencies are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
+Apache 2.0 (see [LICENSE](LICENSE)), except a skill that carries its own `LICENSE.txt`: that licence governs
+the skill. External dependencies are attributed in [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
 
 ## Support
 
