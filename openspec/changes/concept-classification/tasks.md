@@ -164,7 +164,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 - [x] 4.6 Import OntoClean, after its check · D-4 · DEC-6
   Files: `FW/ontoclean.yaml`, `FIX/answers-ontoclean-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `ontoclean` to the list; its case expects a best value and a band for each of the four tags. Reuses: `SRC` `frameworks/instances/ontoclean.yaml`. Keep: no sentence of the chapter. Done when: both tests pass for it.
-- [ ] 4.7 Import the constraints · D-3, D-9
+- [x] 4.7 Import the constraints · D-3, D-9
   Files: `PKG/services/constraints.py`, `PKG/services/tree_run.py`, `tests/test_cc_constraints.py`
   Steps: 1. Test: a finding for a subclass whose best category its parent's excludes, on a toy framework; the parents come from `run.yaml`, so `rescore` gives the same finding without the model. 2. Import and adapt; feed it the best categories.
   Reuses: `SRC` `services/constraints.py`.

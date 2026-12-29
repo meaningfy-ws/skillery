@@ -5,6 +5,7 @@ from __future__ import annotations
 from dataclasses import dataclass, field
 from typing import Literal
 
+from classifier.domain.framework import MistakeType
 from classifier.domain.settings import Mode
 from classifier.domain.types import Confidence
 
@@ -106,3 +107,39 @@ class ResultLine:
     @property
     def key(self) -> ResultKey:
         return self.label, self.module, self.framework
+
+
+@dataclass(frozen=True)
+class Finding:
+    """A constraint that the results of a class and of one of its parents break."""
+
+    label: str  # of the class
+    module: str
+    parent: str  # the name of the parent class
+    parent_module: str
+    tag: str | None  # the id of the tag the constraint is over; None: over the categories
+    best: str  # the category id of the class, or its value of the tag
+    parent_best: str
+    message: str  # of the constraint
+    mistake_type: MistakeType | None
+    in_doubt: bool  # whether a band behind it is weak
+
+
+@dataclass(frozen=True)
+class NotChecked:
+    """A class and one of its parents that no constraint could be checked on."""
+
+    label: str  # of the class
+    module: str
+    parent: str  # the name of the parent class
+    reason: str
+
+
+@dataclass(frozen=True)
+class ConstraintCheck:
+    """The check of one framework's constraints, over every class and each of its direct parents."""
+
+    framework: str
+    checked: int  # the pairs of a class and a parent that were checked
+    findings: tuple[Finding, ...]
+    not_checked: tuple[NotChecked, ...]
