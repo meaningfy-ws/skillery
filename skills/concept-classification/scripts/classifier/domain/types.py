@@ -15,6 +15,10 @@ class ModelError(ValueError):
     """The model cannot be read: a path is missing, or holds no LinkML class."""
 
 
+class AnswererError(Exception):
+    """A failed ask that costs one class or one tag only: the run goes on."""
+
+
 class FatalAnswererError(Exception):
     """A failure that no further ask can mend: the run stops."""
 
