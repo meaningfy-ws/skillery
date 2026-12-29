@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-29
+# no requirement of a living spec changes (proposal.md, Capabilities)
+skip_specs: true
