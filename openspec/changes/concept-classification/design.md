@@ -179,7 +179,9 @@ the deciding step: average 0.59, `weak`. The toy tree of D-6: `deciding` 0.75 at
 
 The *assumption* of a result is the reason given at the deciding question by the run with the
 highest value there for the option taken; the earliest run when level. Because: DEC-14, and one rule
-for every number of options (DEC-13). Trap: no band is derived from a product.
+for every number of options (DEC-13). Trap: no band is derived from a product. The *least certain
+step* is the one with the lead `weakest`; the result names it when its lead is below `deciding`
+(DD-109).
 
 ### D-8 Settings
 
@@ -187,7 +189,7 @@ for every number of options (DEC-13). Trap: no band is derived from a product.
 |---|---|---|
 | `mode` | `tree` | `tree`: D-5; `question`: one call per question, same scoring; `walk`: the baseline |
 | `scale` | `four` | the words offered: `four`: yes, probably yes, probably no, no; `five` adds unclear |
-| `scale_values` | 0.95, 0.75, 0.25, 0.05; unclear 0.5 | the value of each word; a project may set them (DEC-14) |
+| `scale_values` | 0.95, 0.75, 0.25, 0.05; unclear 0.5 | the value of each word; a project may set them (DEC-14), never rising from a surer yes to a surer no (DD-110) |
 | `runs` | 5 | 1 in the mode `walk` |
 | `seed` | 0 | |
 | `answerer`, `answers` | `scripted`, none | `scripted` with the path of its answers file, whose SHA-256 the run records too (DD-34), or `claude` |
@@ -217,7 +219,7 @@ counts the calls of one start and is not a recorded setting.
 | `run.yaml` | the settings, the model's files and hash, the frameworks with their versions, the classes with their module and parent names, the tool version (`__version__` in `PKG/__init__.py`, set by hand in each stage), the prompt version, the model name the answerer reported, start and end, `calls`: the number of lines in `answers.jsonl` (DD-45) |
 | `descriptions.jsonl` | with `describe`: one line per class, its statements; a class with a line is not described again |
 | `answers.jsonl` | one line per call, in clear: `key`, `class`, `module`, `framework`, `framework_version`, `mode`, `run`, `look` (1, or 2 for a second look), `model`, and `answers` (per question: its id, the word or the words per option, the reason) |
-| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done`, `pending`, or `failed` when it brought no readable answer, DD-96) and the first result when a second look replaced it |
+| `results.jsonl` | one line per class and framework: best, runner-up, band, the three figures of D-7, the assumption, the least certain step, `outside`, every leaf's score, missing answers, `second_look` (`none`, `done`, `pending`, or `failed` when it brought no readable answer, DD-96) and the first result when a second look replaced it |
 | `report.md`, `report-detail.md` | D-12 |
 
 `key` is the SHA-256 of prompt version, model, class payload (with its description, when there is
@@ -286,7 +288,7 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
 ### D-12 The report
 
 `report.md`: the calibration line (D-8); one table per framework with class, best category, band,
-runner-up, assumption, `outside` when set, and a column per tag; `weak` rows first; then the
+runner-up, assumption, the least certain step and `outside` when set, and a column per tag; `weak` rows first; then the
 findings of the constraints. A framework of tags only has no columns for a category. `report-detail.md`: per class and framework the answers per question and, in the modes
 `tree` and `question`, every leaf's score. In the mode `walk`, `report.md` has class and category
 only, and a stopped walk reads "no category".
@@ -298,6 +300,11 @@ experiment (per entry: the best category, the band, and right or wrong), over HT
 standard library, as `tools/outcome_upload.py` does. `config_resolver.py` reads the three
 connection variables; without them the command names the missing ones and exits 2. It writes no
 file. Nothing else depends on it.
+
+It goes to the server in `LANGFUSE_BASE_URL` only: https, or http to this computer, and no redirect
+is followed. It sends no definition, slot, parent, reason, description, path or person's name. No
+message shows a key or quotes a reply. The ids are worked out from the entry and the run, so a
+repeat overwrites. A server that refuses or cannot be reached gives exit 3 (DD-103).
 
 ### D-14 Six stages, each shown on `FIX` with the scripted answerer
 
@@ -338,7 +345,7 @@ From `inputs/qa.md`, accepted by the owner with the shape.
 | Failure | How it is detected | Handling |
 |---|---|---|
 | A licence check gives another result | D-4's command or reading | stop the task; leave the framework out; tell the lead |
-| A reply lacks a question, or holds a word outside the scale | parsing | ask that call once more; then record the answers as missing, with the neutral value (0.5, or 1 over the number of options); a result with a missing answer on its best path is `weak` |
+| A reply lacks a question, answers it twice with different words, or holds a word outside the scale | parsing | ask that call once more; then record the answers as missing, with the neutral value (0.5, or 1 over the number of options); a result with a missing answer on its best path is `weak` |
 | The `claude` command fails or passes the time limit | exit code, timeout | try twice more, 5 seconds apart, but not after HTTP 401 or 403 or when the command cannot be started; then end the run with exit 3, the record kept, to be resumed |
 | The usage limit of the subscription is reached | the command's message | the same: exit 3, resume later |
 | `--max-calls` is reached | the counter | keep the answers, write no results unless the first look is complete (DD-85), exit 0 with "continue with --resume" |

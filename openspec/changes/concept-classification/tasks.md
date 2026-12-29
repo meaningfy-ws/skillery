@@ -219,7 +219,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 reads what each category means.
 
-- [ ] 6.1 Write the method for the modeller · DEC-1, DEC-3, DEC-11
+- [x] 6.1 Write the method for the modeller · DEC-1, DEC-3, DEC-11
   Files: `SKILL/SKILL.md`, `SKILL/references/reading-a-result.md`, `SKILL/references/gold-set.md`
   Steps: 1. Run `make lint`. 2. Write: when to classify, the commands, the announcement before a real run, how to read a band, what the tool cannot detect, how a person's decision is recorded; the five steps of `inputs/reliability.md`, *A gold set per project*. 3. Run `make lint`.
   Reuses: `inputs/reliability.md`, `inputs/experiment-data.md`.
@@ -234,12 +234,12 @@ Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 read
   Steps: 1. Run `make lint` after adding the skill to the agent and see `agent_conformance` name the feature. 2. Add the skill to the Background and one scenario: the review offers the classification. 3. Run `make lint`, `make bundles`.
   Reuses: the scenarios of that feature.
   Keep: the agent's description and tools. Done when: `make lint` and `make test` are green.
-- [ ] 6.4 Upload a run to Langfuse · D-13 · DEC-8 · INV-6
+- [x] 6.4 Upload a run to Langfuse · D-13 · DEC-8 · INV-6
   Files: `PKG/adapters/langfuse_upload.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_upload.py`
   Steps: 1. Test with the HTTP function replaced: a dataset item per gold entry, one experiment per run with the fields of D-13; without the variables, an error naming them; no file written. 2. Write both.
   Reuses: the requests of `tools/outcome_upload.py` and `tools/langfuse_route.py`, rewritten here because a skill cannot import `tools/`.
   Keep: the standard library only. Done when: the test passes.
-- [ ] 6.5 Add the command `upload` and its register entry · D-13 · DEC-8 · small 15
+- [x] 6.5 Add the command `upload` and its register entry · D-13 · DEC-8 · small 15
   Files: `PKG/entrypoints/cli.py`, `dependencies.yaml`, `tests/test_cc_upload.py`
   Steps: 1. Test: `upload <run> --gold FIX/gold.yaml` without the variables exits 2. 2. Add the command; add the skill to `used_by` of `Langfuse`. 3. Run `make skill-inventory`.
   Reuses: `langfuse_upload.py`.
@@ -249,6 +249,11 @@ Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 read
   Steps: 1. Add the hand-written paragraph on the page, an "I want to" row in the README, a line under `### Added`. 2. Run `make skill-inventory`, `make validate`.
   Reuses: the paragraph of `formal-reasoning` on that page.
   Keep: generated blocks. Done when: `make validate` is green.
+- [x] 6.7 Fix what the first real run showed, and the order of `scale_values` · D-6, D-12 · DD-108 to DD-110
+  Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/domain/bands.py`, `PKG/domain/results.py`, `PKG/domain/settings.py`, `PKG/services/tree_run.py`, `PKG/adapters/report.py`, their tests
+  Steps: 1. Test: a question answered twice with the same words needs no second call; the report names the least certain step when the assumption is about another one; values that rise from a surer yes to a surer no are refused. 2. Write the three.
+  Reuses: the form of the column "Outside".
+  Keep: the order of the results; the text of the questions. Done when: the tests pass.
 
 ## Verification
 
