@@ -27,7 +27,7 @@ a link to a skill file on GitHub, a leftover page or a leftover spec fails no ch
 | `skills/test-strategy/references/inventory.md` | the same five checks, each with a path under `skills/vault-*` | `survey` |
 | `skills/rule-learner/references/recognition-cues.md` | names `vault-capture` | `design.md` D-3 |
 | `skills/rule-steward/references/schedule.md` | cites a folder convention of `vault-conventions` | `design.md` D-3 |
-| `README.md` | the bundle's row (the generator removes it); by hand: "a workflow bundle such as `vault-assistant`" , the deprecation in the bullet *Vault keepers*, and the counts of skills and bundles in *What's inside* (line 39) and in the tree (line 257), which no check reads | `survey`; `design.md` D-4; the review of stage 3 |
+| `README.md` | the bundle's row (the generator removes it); by hand: "a workflow bundle such as `vault-assistant`", the deprecation in the bullet *Vault keepers*, and the counts of skills and bundles in *What's inside* (line 39) and in the tree (line 257), which no check reads | `survey`; `design.md` D-4; the review of stage 3 |
 | `docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc`, `vault-assistant.adoc` | both pages stay after the generators; the section on the move becomes the migration note, in the past tense (DEC-6) | `survey`; `design.md` D-4 |
 | `docs/modules/ROOT/nav.adoc`, `pages/index.adoc`, `pages/bundles/index.adoc` | the navigation, the bundle list and its diagram; the generators change all three, so read what is left by hand | `survey` |
 | `docs/modules/ROOT/pages/environment/setup.adoc` | four mentions: the morning note, the install table, its count of skills, its prerequisites | `survey` |
