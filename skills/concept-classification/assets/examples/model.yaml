@@ -1,0 +1,28 @@
+# A small invented model, to try the tool on. It describes no real shop.
+id: https://example.org/bicycle-hire
+name: bicycle_hire
+prefixes:
+  linkml: https://w3id.org/linkml/
+  hire: https://example.org/bicycle-hire/
+default_prefix: hire
+default_range: string
+imports:
+  - linkml:types
+
+classes:
+  Bicycle:
+    description: One bicycle of the shop, which customers can take out and bring back.
+    slots: [frame_number]
+  # The definition leaves open whether the hire is the use itself or only the promise of it.
+  Hire:
+    description: An agreement by which a customer has a bicycle for some days.
+    slots: [hired_bicycle]
+  SaddleHeight:
+    description: How high the saddle of a bicycle is set, in centimetres.
+
+slots:
+  frame_number:
+    description: The number stamped on the frame.
+  hired_bicycle:
+    description: The bicycle that the customer has.
+    range: Bicycle

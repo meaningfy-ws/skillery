@@ -1,0 +1,27 @@
+# Every setting of the modes `tree` and `question`, with its default. Give the file with --settings,
+# with any of these; an option on the command line wins over it. `rescore` takes only
+# `scale_values`, `band_limits` and `calibrated_from`.
+
+runs: 5  # how often each class is asked
+scale: four  # or five
+seed: 0  # the order the questions are asked in
+jobs: 6  # the most calls at once
+
+# The value of each word. It needs every word of the scale: for `five` also unclear, 0.5 by default.
+# The values must not rise from a surer yes to a surer no.
+scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
+
+# The lead of a step is the value of the option taken, divided by the sum of that value and the best
+# other one: 0.5 means level. In order: weak below this lead at the step where the best two part,
+# this lowest lead on the path, this share of runs that agree; firm from this lowest lead and this
+# share of runs.
+band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
+
+# The next four are for `--answerer claude` only: leave them out with an answers file.
+model: haiku
+describe: false  # true: the model describes each class first
+second_look: true  # false: leave the weak results as they are; then leave out the next line too
+second_look_model: sonnet
+
+# Only after the values and limits were set from this gold file; the path starts from this folder.
+# calibrated_from: gold.yaml

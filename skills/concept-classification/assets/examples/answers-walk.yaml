@@ -1,0 +1,25 @@
+# Invented answers for `model.yaml`, for `--mode walk --framework d3`. Only the questions that the
+# walk of a class reaches need an answer.
+#
+# - `choice`, `confidence` and `reason` are all needed. `choice` is the label of an option, or a
+#   value of a tag; `confidence` is high, medium, low or cannot_tell.
+# - A `choice` of cannot_tell stops the walk without a category; for a tag, it leaves that tag
+#   without a value.
+
+Bicycle:  # ends at Non-Agentive Physical Object
+  "1": {choice: "Yes", confidence: high, reason: "The whole bicycle is there at any time."}
+  "1.1": {choice: "No", confidence: high, reason: "Its parts are fitted together."}
+  "1.1.2": {choice: "Yes", confidence: high, reason: "It takes up space."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Bicycles can be counted."}
+  "1.1.2.1.2": {choice: "No", confidence: high, reason: "It is no mark on something else."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "It wants nothing."}
+
+Hire:  # stops at the first question
+  "1": {choice: cannot_tell, confidence: medium, reason: "An agreement, or the days of use?"}
+
+SaddleHeight:  # takes a way out: no category of `d3` fits
+  "1": {choice: "No", confidence: low, reason: "A height is no thing with parts."}
+  "1#1": {choice: "No", confidence: high, reason: "It does not happen."}
+  "1#2": {choice: "Yes", confidence: high, reason: "One can measure it."}
+  "1.3": {choice: "Yes", confidence: high, reason: "It is a feature of the bicycle."}
+  "1.3.1": {choice: "No", confidence: high, reason: "It is a length, not a place."}
