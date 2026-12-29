@@ -25,9 +25,9 @@ a wait of unknown length. So the work is cut in two, and this EPIC is the part t
 
 ## Appetite
 
-**SMALL.** One register entry, one sentence in each of six skills, one reference file renamed, an
-announcement in four places and two roadmap rows. Existing structure is reused as it is. Nothing is
-deleted, no skill description changes and no check is added. Work that only the deletion makes
+**SMALL.** One register entry, one sentence in each of five skills, one mention reworded in a
+sixth, an announcement in four places and two roadmap rows. Existing structure is reused as it is.
+Nothing is deleted, no skill description changes and no check is added. Work that only the deletion makes
 necessary is not pulled in to fill the appetite: it belongs to `remove-vault-assistant`.
 
 ## Kind
@@ -47,11 +47,12 @@ and with it absent, and it changes nothing that only the deletion breaks.
 In this order, each step a pull request that can be released alone:
 
 1. **The dependency entry** (issue 830). `dependencies.yaml` registers the plugin `vaultsmith` as
-   optional, with the release that is out and the two install commands (DEC-3). The generated pages
-   follow.
-2. **The references** (issues 831 and 832). The six skills of `meaningfy-core` and
-   `meaningfy-building` that hand over to a vault skill name it as a skill of the plugin, drop the
-   condition on the bundle, and carry the fallback sentence once (DEC-4, DEC-5).
+   optional, with the release that is out, the two install commands and the marketplace it needs
+   (DEC-3). The generated pages follow.
+2. **The references** (issues 831 and 832). The five skills of `meaningfy-core` that hand over to
+   a vault skill name it as a skill of the plugin, drop the condition on the bundle, and carry the
+   fallback sentence once; `epic-planning` names the `work-shape` note without a vault skill
+   (DEC-4, DEC-5).
 3. **The announcement.** The bundle is deprecated in the changelog, in its description, on its page
    and in the README: it leaves in a major release, not before vaultsmith 0.2.0, and this is what a
    user will do then (DEC-6).
@@ -71,7 +72,7 @@ with a search of the repository and `make validate`.
 |---|---|---|
 | Entries for `vaultsmith` in `dependencies.yaml` | 0 | 1, and `external-dependencies.adoc` lists it |
 | Places outside the bundle and outside the sales skills that make a hand-over depend on "the vault-assistant bundle" | 4, in 3 skills | 0 |
-| Skills outside the bundle and outside the sales skills that hand over to a vault skill and carry the fallback sentence | 0 of 6 | 6 of 6 |
+| Skills outside the bundle and outside the sales skills that hand over to a vault skill and carry the fallback sentence | 0 of 6 | 5 of 5; `epic-planning` names no vault skill |
 | Places where a user reads that the bundle leaves and what to do | 0 | 4: `CHANGELOG.md`, the bundle's description, its page, `README.md` |
 | Deferred roadmap rows for new vault work in skillery | 2 | 0 |
 | The nine `skills/vault-*` folders, and the list of skills in the bundle | as at the baseline | byte-identical, the same list |
@@ -80,7 +81,7 @@ with a search of the repository and `make validate`.
 
 Must not be used to reach it: a deleted file or row of the bundle; a changed skill description; a
 sentence that is false while the bundle is installed; a word of vaultsmith's content beyond its
-name, its version and its install commands; an edit in a sales, consulting or legal skill.
+name, its version, its install commands and the marketplace it needs; an edit in a sales, consulting or legal skill.
 
 ## Demo
 
@@ -114,32 +115,40 @@ All are decided by recommendation, as the task of the shaping session asks; none
   is `name: vaultsmith`, `kind: plugin`, `optional: true`, `source: meaningfy-ws/vaultsmith`,
   `pin: v0.1.0`, `provenance: Meaningfy`, and `claude_install` the two commands of issue 830:
   `/plugin marketplace add meaningfy-ws/vaultsmith#main`, then `/plugin install vaultsmith@vaultsmith`.
-  `used_by` names the skills that hand over to a vault skill: `rulebook`, `rule-learner`,
-  `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `epic-planning`, and the three sales
-  skills, which use it though their text is not touched. Because: the pin is the release that
-  exists, so the entry is true today; the removal raises it to the release it follows. So: the
-  builder writes no placeholder pin and leaves `test-strategy` out of `used_by`, since it names a
-  vault skill only as the owner of a check.
+  Its `summary` says that the plugin loads only with `meaningfy-core` from the marketplace
+  `meaningfy-ws/skillery#releases`. `used_by` names the skills that hand over to a vault skill:
+  `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, and the
+  three sales skills, which use it though their text is not touched. Because: the pin is the
+  release that exists, so the entry is true today; the removal raises it to the release it follows;
+  the two commands alone do not load the plugin (`inputs/vaultsmith-facts.md`, fact 3). So: the
+  builder writes no placeholder pin and leaves out of `used_by` both `test-strategy`, which names a
+  vault skill only as the owner of a check, and `epic-planning`, which names none after DEC-5.
 - **DEC-4** A skill that names a vault skill must say what to do when it is missing, and "the plugin
   is not installed" is the wrong test while the bundle still provides the skill: it would offer a
-  second copy. The fallback sentence is: "If `<vault skill>` is not among your available skills, it
-  is not installed: it ships in the plugin `vaultsmith`. Offer its install (`<the command
-  dependencies.yaml records>`); if the person declines or cannot reach the plugin, go on without it
-  and say what is lost: `<the one thing this skill hands over>`." Because: it tests the skill and
-  not its home, so it is right before and after the removal and is written once; it follows
-  practice 5 of the lean standard and adds the case of a person without access. So: the builder
-  writes it once in each of the six skills, in `SKILL.md`, covering that skill's references, with
-  one concrete loss taken from that skill's own hand-over. Not: offering the bundle until the
+  second copy. The fallback sentence is: "If `<a vault skill an agent lists>` is not among your
+  available skills, it is not installed: it ships in the plugin `vaultsmith`, which needs
+  `meaningfy-core` from the marketplace `meaningfy-ws/skillery#releases`. Offer its install (`<the
+  commands dependencies.yaml records>`); if the person declines or cannot reach the plugin, go on
+  without it and say what is lost: `<the one thing this skill hands over>`." Because: it tests the
+  skill and not its home, so it is right before and after the removal and is written once; it
+  follows practice 5 of the lean standard and adds the case of a person without access. The skill
+  tested is one an agent lists: four vault skills are only typed by the person, and a test on one
+  of them would be true for a person who has the bundle. So: the builder writes it once in each of
+  the five skills that keep naming a vault skill, in `SKILL.md`, covering that skill's references,
+  with one concrete loss taken from that skill's own hand-over. Not: offering the bundle until the
   removal, because every file would be edited a second time.
 - **DEC-5** Issues 831 and 832 also ask that facts move to "the vaultsmith base schema" and
   `vault check`. Skillery cannot check what the released plugin holds, and may not copy it. The
   references say only: the skill's name, that it is a skill of the plugin `vaultsmith`, and the
   fallback. Because: a name and a home are true in both states; a statement about the plugin's
   insides is true at the earliest with the release that ships it. So: the builder removes "when the
-  vault-assistant bundle is installed" and "needs the vault-assistant bundle", renames
-  `skills/skill-orchestration/references/vault-assistant.md` to the rows for the vault skills, and
-  writes no sentence about schema, kinds or commands of the plugin; that half of issue 831 goes to
-  `remove-vault-assistant`.
+  vault-assistant bundle is installed" and "needs the vault-assistant bundle", writes no sentence
+  about schema, kinds or commands of the plugin, and drops a bracket that says what
+  `vault-conventions` owns, since that differs between the two homes
+  (`inputs/vaultsmith-facts.md`). `epic-planning` names the `work-shape` note as a note of the
+  team's vault, without `vault-conventions`. `skills/skill-orchestration/references/vault-assistant.md`
+  keeps its name while the bundle exists, because a check ties it to the bundle's name. The rename
+  and that half of issue 831 go to `remove-vault-assistant`.
 - **DEC-6** A removal with no warning breaks users, and the release method asks for a deprecation in
   a minor release before a removal in a major one. The bundle is announced as deprecated now, in
   `CHANGELOG.md` (under *Deprecated*), in the bundle's description in `bundles.yaml`, in a
@@ -189,11 +198,11 @@ All are decided by recommendation, as the task of the shaping session asks; none
 ## What Changes
 
 - `dependencies.yaml`: one entry, `vaultsmith`; generated: `external-dependencies.adoc`,
-  `skills/skill-orchestration/assets/install.md`, the bundle pages, `catalogue-map.adoc`.
+  `bundles/index.adoc` and the pages of the bundles that hold a skill of `used_by`.
 - `skills/rulebook/SKILL.md`, `skills/rule-learner/SKILL.md`, `skills/rule-steward/SKILL.md`,
-  `skills/meaningfy-voice/SKILL.md`, `skills/skill-orchestration/SKILL.md`,
-  `skills/epic-planning/SKILL.md`: the vault skills named at the plugin, the fallback sentence.
-- `skills/skill-orchestration/references/vault-assistant.md`: renamed, rows for the vault skills.
+  `skills/meaningfy-voice/SKILL.md`, `skills/skill-orchestration/SKILL.md`: the vault skills named
+  at the plugin, the fallback sentence. `skill-budget.yaml`: an exception for `rulebook`.
+- `skills/epic-planning/SKILL.md`: the `work-shape` note named without a vault skill.
 - `bundles.yaml` (the description of `vault-assistant`), the bundle's page, `README.md`,
   `CHANGELOG.md`: the deprecation.
 - `openspec/roadmap.yaml`: two deferred rows removed, a dated note.
@@ -214,5 +223,5 @@ removal.
 ## Impact
 
 Users of `vault-assistant` read a deprecation and need not act. Users of `meaningfy-core` and
-`meaningfy-building` see `vaultsmith` as an optional dependency. `remove-vault-assistant` starts
+`meaningfy-sales` see `vaultsmith` as an optional dependency. `remove-vault-assistant` starts
 from `evidence/removal-list.md`.
