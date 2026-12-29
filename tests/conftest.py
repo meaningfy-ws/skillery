@@ -46,6 +46,37 @@ def no_real_claude():
     assert not started, "a test reached the real `claude`: replace the starter function"
 
 
+@pytest.fixture(autouse=True)
+def no_real_langfuse():
+    """Fail a test whose upload reaches a server that the test itself has not started.
+
+    Only the name `build_opener` inside the one module that sends is replaced. A test puts the
+    `scheme://host:port` of its own server in `allowed`.
+    """
+    guard = SimpleNamespace(allowed=set(), reached=[])
+    if CLASSIFIER_SCRIPTS not in sys.path:
+        yield guard
+        return
+    module = import_module("classifier.adapters.langfuse_upload")
+    real = module.build_opener
+
+    def build_guarded(*handlers):
+        def open_allowed(request, **options):
+            if f"{request.type}://{request.host}" not in guard.allowed:
+                guard.reached.append(request.full_url)
+                pytest.fail("a test reached the network: replace the function that sends")
+            return real(*handlers).open(request, **options)
+
+        return SimpleNamespace(open=open_allowed)
+
+    module.build_opener = build_guarded
+    try:
+        yield guard
+    finally:
+        module.build_opener = real
+    assert not guard.reached, "a test reached the network: replace the function that sends"
+
+
 @pytest.fixture(scope="session")
 def roadmap_site(tmp_path_factory):
     """A folder with `skillery_roadmap` laid out as the wheel does (CI installs no wheel)."""

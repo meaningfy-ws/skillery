@@ -48,6 +48,17 @@ class GoldSet(Node):
 
 
 @dataclass(frozen=True)
+class JudgedEntry:
+    """An entry with what the run gave for it."""
+
+    entry: GoldEntry
+    line: ResultLine
+    result: ResultLine | TagLine  # what the entry is scored against: the line, or one tag of it
+    is_right: bool | None  # None for a `none_fits` entry
+    shows_doubt: bool | None  # left without a category, or marked weak; None for a labelled entry
+
+
+@dataclass(frozen=True)
 class Ratio:
     """A share, kept as its part and its whole."""
 
@@ -141,16 +152,9 @@ def _score_gold(
     frameworks: Sequence[Framework],
     gold: GoldSet,
 ) -> GoldScores:
-    _check(gold.entries, lines, frameworks)
-    line_of = {(line.label, line.framework): line for line in lines}
+    judged = judge(lines, frameworks, gold)
     used = {framework.id for framework in frameworks}
-    scored = [
-        (entry, line_of[entry.label, entry.framework])
-        for entry in gold.entries
-        if entry.framework in used
-    ]
-    judged = [(entry.categories, _judged(entry, line)) for entry, line in scored]
-    labelled = [(categories, result) for categories, result in judged if categories]
+    labelled = [one for one in judged if one.is_right is not None]
     pairs = {
         (framework.id, tag.id)
         for framework in frameworks
@@ -158,40 +162,50 @@ def _score_gold(
         if len(tag.values) == BEST_TWO
     }
     beyond_two = [
-        (entry.categories, _judged(entry, line))
-        for entry, line in scored
-        if entry.categories and (entry.framework, entry.tag) not in pairs
+        (one.entry.categories, one.result)
+        for one in judged
+        if one.entry.categories and (one.entry.framework, one.entry.tag) not in pairs
     ]
     return GoldScores(
-        best_right=_ratio(_is_right(result, categories) for categories, result in labelled),
+        best_right=_ratio(bool(one.is_right) for one in labelled),
         best_or_runner_up_right=_ratio(
             not result.failed and (result.best in categories or result.runner_up in categories)
             for categories, result in beyond_two
         ),
         two_values=len(labelled) - len(beyond_two),
-        questions=_score_questions(scored, choices, frameworks),
+        questions=_score_questions(judged, choices, frameworks),
         wrong_marked_weak=_ratio(
-            result.band == WEAK
-            for categories, result in labelled
-            if result.band and not _is_right(result, categories)
+            one.result.band == WEAK for one in labelled if one.result.band and not one.is_right
         ),
-        firm_right=_ratio(
-            _is_right(result, categories) for categories, result in labelled if result.band == FIRM
-        ),
-        none_fits=_ratio(
-            _is_empty(result) or (result.band == WEAK and not result.failed)
-            for categories, result in judged
-            if not categories
-        ),
+        firm_right=_ratio(bool(one.is_right) for one in labelled if one.result.band == FIRM),
+        none_fits=_ratio(one.shows_doubt for one in judged if one.shows_doubt is not None),
         not_scored=dict(
             Counter(entry.framework for entry in gold.entries if entry.framework not in used)
         ),
     )
 
 
-def _judged(entry: GoldEntry, line: ResultLine) -> ResultLine | TagLine:
-    """What the entry is scored against; the walk gives no tag to a class without a definition."""
-    return line.tags.get(entry.tag, TagLine(None)) if entry.tag else line
+def judge(
+    lines: Sequence[ResultLine], frameworks: Sequence[Framework], gold: GoldSet
+) -> list[JudgedEntry]:
+    """Each entry the run can be scored on, in the order of the gold file."""
+    _check(gold.entries, lines, frameworks)
+    line_of = {(line.label, line.framework): line for line in lines}
+    used = {framework.id for framework in frameworks}
+    return [
+        _judged(entry, line_of[entry.label, entry.framework])
+        for entry in gold.entries
+        if entry.framework in used
+    ]
+
+
+def _judged(entry: GoldEntry, line: ResultLine) -> JudgedEntry:
+    # the walk gives no tag to a class without a definition
+    result = line.tags.get(entry.tag, TagLine(None)) if entry.tag else line
+    if entry.categories:
+        return JudgedEntry(entry, line, result, _is_right(result, entry.categories), None)
+    shows_doubt = _is_empty(result) or (result.band == WEAK and not result.failed)
+    return JudgedEntry(entry, line, result, None, shows_doubt)
 
 
 def _ratio(hits: Iterable[bool]) -> Ratio:
@@ -242,17 +256,17 @@ def _label_problem(entry: GoldEntry, framework: Framework) -> str | None:
 
 
 def _score_questions(
-    scored: Sequence[tuple[GoldEntry, ResultLine]],
+    judged: Sequence[JudgedEntry],
     choices: Choices,
     frameworks: Sequence[Framework],
 ) -> tuple[QuestionScore, ...]:
     """In the order of the framework files, the tags after the questions."""
     hits: dict[tuple[str, str], list[bool]] = {}
     by_id = {framework.id: framework for framework in frameworks}
-    for entry, line in scored:
-        chosen = choices.get(line.key, {})
-        for question, option in _gold_path(entry, by_id[line.framework]):
-            on_path = hits.setdefault((line.framework, question), [])
+    for one in judged:
+        chosen = choices.get(one.line.key, {})
+        for question, option in _gold_path(one.entry, by_id[one.line.framework]):
+            on_path = hits.setdefault((one.line.framework, question), [])
             if question in chosen:
                 on_path.append(chosen[question] == option)
     return tuple(
