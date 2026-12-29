@@ -46,4 +46,11 @@ adds the difference. The adversarial reader's brief is `guardrails`'.
 
 **Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` (applies the outreach-email channel).
 
+If `vault-conventions` is not among your available skills, `vault-daily` is not installed: it ships
+in the plugin `vaultsmith`, which needs `meaningfy-core` from the marketplace
+`meaningfy-ws/skillery#releases`. Offer its install
+(`/plugin marketplace add meaningfy-ws/vaultsmith#main`, then
+`/plugin install vaultsmith@vaultsmith`); if the person declines or cannot reach the plugin, go on
+without it and say what is lost: the morning note, which this skill does not write.
+
 Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

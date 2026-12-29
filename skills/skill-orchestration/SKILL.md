@@ -51,6 +51,13 @@ Goal: "which skill for preparing a negotiation?"
 - Read `references/meaningfy-legal.md` when the goal is a contract: it adds the rows for that bundle.
 - Read `references/vault-assistant.md` when the goal is the owner's Obsidian vault: it adds the rows for that bundle.
 
+If `vault-conventions` is not among your available skills, the vault skills are not installed: they
+ship in the plugin `vaultsmith`, which needs `meaningfy-core` from the marketplace
+`meaningfy-ws/skillery#releases`. Offer its install
+(`/plugin marketplace add meaningfy-ws/vaultsmith#main`, then
+`/plugin install vaultsmith@vaultsmith`); if the person declines or cannot reach the plugin, go on
+without it and say what is lost: routing for a vault goal.
+
 ## Overrides
 
 With an external skill loaded, these Meaningfy preferences win. Where its advice conflicts, set the
