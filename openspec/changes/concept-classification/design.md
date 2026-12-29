@@ -256,8 +256,8 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
   best or runner-up is; per question on the gold path, the share of averaged answers that point
   along it; of the wrong ones, the share marked weak, and of the firm ones, the share right; the
   mean `share`; the calls. Entries with `none_fits` are counted on a line of their own.
-- `classify compare <run>... --out <file>` writes one row per run with those figures and the
-  settings that differ. A run with another model hash or class set is marked "not comparable".
+- `classify compare <run>... [--gold gold.yaml] --out <file>` writes one row per run with those
+  figures (without `--gold`, only those that need no gold) and the settings that differ. A run with another model hash or class set is marked "not comparable".
 
 ### D-11 Calls on the subscription
 
