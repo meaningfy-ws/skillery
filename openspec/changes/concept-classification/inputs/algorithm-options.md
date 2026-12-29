@@ -118,9 +118,23 @@ then to a person.
 
 ## Recommendation
 
-Revised on 2026-12-29 after the handout: A and F answer the same two causes, and F is cheaper and
-ranks all alternatives. Which of the two becomes the baseline is decided by the first run on the gold
-set, not here. The rest stands.
+Revised on 2026-12-29 after the owner's brainstorm (`seeds/algorithm-handout.md`): **F is the
+proposed method, then C.** F answers the same two causes as A, costs fewer calls, ranks every
+alternative and meets the owner's goals (thousands of concepts, the cheapest reliable way, all paths
+covered, one score for any length of tree). A and the tool as imported become the runs F is compared
+with on the gold set. Three points of the brainstorm are taken over as they stand:
+
+- no confidence number written by the model (the owner's objection): words on a fixed scale, mapped
+  and combined in code;
+- 100 to 200 concepts classified by hand before anything is trusted, with accuracy measured per
+  question and a check that low scores mark the wrong answers;
+- a concept with several senses is classified once per sense.
+
+Kept for a later comparison on the labelled set, as the brainstorm says: a local open model read by
+its yes and no token probabilities, for definitions that may not leave the machine, and decision
+models that compute a score per option.
+
+The paragraph below is the recommendation of the first survey, kept for the record.
 
 **A first, as the measured baseline, then C.** A removes the two mechanisms the evidence shows (the
 stop and the invitation to abstain) at the lowest design risk, and its vote gives the first usable

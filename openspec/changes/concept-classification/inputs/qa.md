@@ -56,6 +56,24 @@ Listed in `survey.md`, under *What was read*, and in `algorithm-options.md`, und
   and ship the other five frameworks meanwhile.
 - Answer: open
 
+## The owner's brainstorm (2026-12-29)
+
+The owner, in the session, verbatim: "take into consideration what i brainstored in anoterh session".
+The planner's reading: this is `seeds/algorithm-handout.md`, which the owner passed on just before.
+The handout says of itself that the owner has not explicitly approved its design, so what follows is
+proposed, not decided.
+
+- Taken into the draft: the owner's goals (`proposal.md`, *Why*), the method (DEC-4), no number
+  written by the model (DEC-10), the two measures it adds (`reliability.md`), the settings a run
+  records (`experiment-data.md`).
+- Question 2 above, partly answered: the brainstorm asks for 100 to 200 concepts classified by hand
+  first. Who classifies and who checks stays open.
+- Question 4 above, changed by it: the brainstorm prices the runs on the Anthropic Batch API, which
+  needs an API key and money, where the run of 19 December used the subscription. Its own estimate,
+  with its stated assumptions: about 13 dollars to compare two models on 200 concepts. The owner's
+  consent and the choice between key and subscription stay open.
+- Its three open questions are answered in `algorithm-options.md`, option F.
+
 ## Not yet asked
 
 The test-scenario interview, the invariants and the risk question belong to the round after the

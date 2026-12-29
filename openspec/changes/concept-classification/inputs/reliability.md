@@ -59,6 +59,8 @@ No measure exists today. Five are proposed; each needs runs that wait for the ow
 | Measure | What it answers | What it needs |
 |---|---|---|
 | **Agreement with a gold set** | How often is a proposed category right? Scored at the leaf and at the branch, so that a near miss counts for more than a wrong branch | Classes whose category people agreed; see below |
+| **Accuracy per question** (from the owner's brainstorm) | Which question is answered wrongly? It shows which wording to repair first | The gold set, with the expected answer of each question on the path to the agreed leaf |
+| **Does a low score mark the wrong ones** (from the owner's brainstorm) | Is the computed score worth anything? Wrong proposals must sit among the low scores and the close calls | The gold set and the scores of a run |
 | **Agreement between runs** | Does the same input give the same result? Krippendorff's alpha over repeated runs, per framework | The same run repeated, for example five times |
 | **Agreement with an expert** | Does it agree with a person as well as two persons agree with each other? Cohen's kappa against one expert, read beside the agreement between experts | An expert's independent answers on the same classes |
 | **The share left for a person** | How much work remains? The share of classes with no proposal, and the share proposed with doubt | Any run |

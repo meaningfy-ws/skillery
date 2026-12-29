@@ -39,7 +39,7 @@ differ in a named item of the second.
 | Group | Item |
 |---|---|
 | The same question | The model file or files, their commit and a content hash; the selection of classes; each framework's id, version and file hash; the version of `gold.yaml` |
-| What is being compared | The method and its version; the prompt version, with a hash of the prompt text; the answerer: provider, the exact model id as resolved (never an alias), and the client version; the settings: temperature, repetitions, doubt rule, the context fields sent, the call cap |
+| What is being compared | The method and its version; the prompt version, with a hash of the prompt text; the answerer: provider, the exact model id as resolved (never an alias), and the client version; the settings: temperature, repetitions, the order or shuffle seed of the questions, the answer scale and its values, the gap below which a class is escalated and the model it is escalated to, the context fields sent, the call cap |
 | The cost and the circumstances | The tool version; who ran it and when; duration, calls, tokens and money where known; the exit state |
 
 A run with an unknown item is kept and marked: it can be read, not compared on that item.
