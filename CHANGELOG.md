@@ -29,6 +29,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   repository, without the job `artefacts`; pass the new `--public` to keep that job. An existing private project
   deletes the job `artefacts` and every test job from its workflows, following *CI of a private repository* in
   `references/modernizing-existing-projects.md`. The other skills that put tests on CI now point to the rule.
+- Five skills say what to do when a vault skill is missing, and name the plugin `vaultsmith` as its home;
+  `epic-planning` no longer cites `vault-conventions`.
 - `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
   property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
   `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
