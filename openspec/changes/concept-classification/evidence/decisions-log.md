@@ -1,0 +1,30 @@
+# Decisions log: concept-classification
+
+- 2026-12-29 · DEC-8 · Langfuse, optional and per project; no LangSmith · the owner's answer 1
+- 2026-12-29 · DEC-3 · no public gold set; skillery ships the format, the method and the scoring, and publishes no accuracy figure · the owner's answer 2, against the two sets first recommended
+- 2026-12-29 · DEC-11 · always a best category, with band, runner-up and assumption; no ending on "cannot tell" · the owner's answer 3, the opposite of the recommendation sent
+- 2026-12-29 · DEC-12 · runs on the owner's subscription, one experiment at a time, each announced · the owner's answer 4
+- 2026-12-29 · DEC-6 · five frameworks ship; the request to the BFO authors is drafted outside this repository and not sent · the owner's answer 5
+- 2026-12-29 · No-gos · the line on figures of a private model reworded · it was untrue: the class count and five uncertain counts stand under *Why*
+- 2026-12-29 · shape closed · the open points taken by the planner's recommendation, on the coordinator's instruction · the owner's handout arrived as a direction to test
+- 2026-12-29 · DEC-4 · the handout's method taken as the base: one call for all questions, five shuffled runs, every path scored · it removes the stop, repeats, ranks every leaf, at the fewest calls
+- 2026-12-29 · DEC-10 · four scale words, no "unclear"; the assumption stated · differs from the handout: the stops sat at the first questions, and offering "unknown" makes a model abstain
+- 2026-12-29 · DEC-13 · a word per option on questions with several, ways out scored, OntoClean as four choices, premise as a derived field · one tree of five is binary; a copied text is not changed
+- 2026-12-29 · DEC-14 · the product only orders the leaves; bands from three figures free of depth; all values are settings, uncalibrated until a project sets them · differs from the handout's fixed gap of 0.2
+- 2026-12-29 · DEC-15 · the class description as an optional first step, first to be cut · the only measure for a definition that does not say
+- 2026-12-29 · DEC-16 · sized for dozens to hundreds of classes; thousands are a new question for the owner · about 250,000 calls for 10,000 concepts over five frameworks
+- 2026-12-29 · DEC-1, DEC-2, DEC-5, DEC-7, DEC-9 · taken as first proposed · no answer of the owner changed them
+- 2026-12-29 · Appetite · LARGE, no longer provisional · the method is chosen
+- 2026-12-29 · shape accepted · the owner accepted the shape and every decision taken by recommendation, DEC-10 included · the coordinator's message that opened the PLAN
+- 2026-12-29 · DEC-16 · rewritten in place: the tool runs at any size, several calls at once; estimates as ranges (1,750 calls: half an hour to 2.5 hours; 50,000: 14 hours to 3 days); the line above on "dozens to hundreds" no longer holds · the first estimate assumed 10 seconds per call, one after another; the run of 19 December did 2,460 calls in about 41 minutes with six jobs at once
+- 2026-12-29 · DEC-6 · no request to the BFO authors is made; BFO stays out and nothing waits for it · the owner: "Do not ask for now"
+- 2026-12-29 · Capabilities · no modified capability; the use case gains the skill in `served_by` · the spec of the use case is generated from it
+- 2026-12-29 · wording · "the owner" and "their" in the committed files · the coordinator's correction
+- 2026-12-29 · D-1 · the package is a folder of modules behind one entry script with inline dependencies, run with `uv run`; no `pyproject.toml` in the skill; RISK-7 closed · a tracked `pyproject.toml` under `skills/` fails `tests/test_own_code_gate.py` on develop
+- 2026-12-29 · D-8 · the five-word scale stays as a setting, `four` the default; the scale values are settings · the coordinator's task for the PLAN: keep it possible at no extra cost, since the owner's handout had "unclear" and a project's set may compare the two; DEC-14
+- 2026-12-29 · D-13 · the upload uses HTTP with the standard library, no `langfuse` package · the repository already uploads that way; one dependency fewer
+- 2026-12-29 · plan attack · `plan-attacker` on Opus: 15 counterexamples, all closed in the PLAN · the band rule became a lead ratio with limits 0.6, 0.5, 0.6, 0.9, 0.8 (D-7); a run resumes only by `--resume` and an existing folder is refused (D-9); answers are recorded in clear; the full `claude` argument list and no API key in its environment (D-11)
+- 2026-12-29 · RISK-12 · the proposal, design and tasks pass the LARGE byte budget · the proposal holds 16 decisions with their reasons, the design the scoring and record rules a builder needs, and the tasks six stages
+- 2026-12-29 · gate · run 1 at 8.0/10 with 21 gaps; the PLAN was revised; gap check: 21 of 21 closed · `evidence/clarity-gate.md`
+- 2026-12-29 · closing round · answered · taken by the planner's recommendation on the coordinator's instruction: no gap left open; RISK-9 to RISK-13 accepted as written; merge policy as the repository's (a pull request per stage into develop, merged by the lead after review and green gates); libraries `pyyaml`, `pydantic`, `linkml-runtime`, lower bounds only
+- 2026-12-29 · plan approved · the owner approved the PLAN for merge and delivery · the owner: "Yes, merge and build"
