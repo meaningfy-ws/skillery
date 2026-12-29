@@ -68,7 +68,8 @@ The last four are our own derivations, checked by nobody else: see `attribution`
 ## The answers file
 
 Each class name maps to its answers by the question and tag ids of the framework's file. Put ids,
-`"yes"` and `"no"` in quotes: YAML reads a bare `yes` as true. One file can serve several frameworks.
+`"yes"` and `"no"` in quotes: YAML reads a bare `yes` as true. One file can serve several frameworks,
+but not both modes: `tree` and `walk` each need a file in their own form.
 
 In the mode `tree`, answer every question and tag for every class, also a class with no definition:
 
