@@ -44,7 +44,7 @@ to add or change a row, edit its entry there and run `make skill-inventory`.
 | every `+vault-*+` skill (mandatory for `vault-assistant`)
 | `/plugin marketplace add kepano/obsidian-skills` + `/plugin install obsidian@obsidian-skills`
 
-| *vaultsmith* (the nine `+vault-*+` skills; loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`)
+| *vaultsmith* (the nine `+vault-*+` skills; its repository is private; loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`)
 | `rulebook`, `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`, `sales-pipeline-custody`, `sales-qualification`
 | `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install vaultsmith@vaultsmith`
 

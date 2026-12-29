@@ -59,7 +59,7 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | plugin command
 
 | *vaultsmith* (optional)
-| the nine `+vault-*+` skills; loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`
+| the nine `+vault-*+` skills; its repository is private; loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`
 | `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install vaultsmith@vaultsmith`
 
 | *Langfuse* (optional)
