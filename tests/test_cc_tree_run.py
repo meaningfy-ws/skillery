@@ -25,11 +25,13 @@ from classifier.domain.types import (
     TreeAnswer,
     TreeCall,
 )
+from classifier.entrypoints import cli
 from classifier.services import tree_run
 from classifier.services.calls import Budget, Pool
 from classifier.services.run import BudgetedTreeAnswerer
 from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
+from tests.test_cc_compare import FIX, MODEL, _compare, _table
 from tests.test_cc_scoring import CHAIN, EIGHT, FOUR_LEAVES, TOY, WITH_WAY_OUT, _tree
 
 SHELF = ClassContext("Shelf", "A plank on a wall.", (), ("Furniture",), "rooms")
@@ -58,9 +60,9 @@ class Asked:
         return tuple(TreeAnswer(ask.question_id, ("yes",), "it does") for ask in call.asks)
 
 
-def _settings(runs: int = 5, seed: int = 0) -> TreeSettings:
+def _settings(runs: int = 5, seed: int = 0, mode: str = "tree") -> TreeSettings:
     return TreeSettings(
-        mode="tree",
+        mode=mode,
         runs=runs,
         seed=seed,
         answerer="scripted",
@@ -73,9 +75,11 @@ def _one_by_one() -> Pool:
     return Pool(1, Budget(1000))
 
 
-def _calls(*frameworks: Framework, runs: int = 5, seed: int = 0) -> list[TreeCall]:
+def _calls(
+    *frameworks: Framework, runs: int = 5, seed: int = 0, mode: str = "tree"
+) -> list[TreeCall]:
     asked = Asked()
-    ask_trees([SHELF], frameworks, _settings(runs, seed), asked, _one_by_one())
+    ask_trees([SHELF], frameworks, _settings(runs, seed, mode), asked, _one_by_one())
     return [call for _, call in asked.calls]
 
 
@@ -347,3 +351,83 @@ def test_the_cap_counts_a_whole_tree_as_one_call(tmp_path):
     with pytest.raises(BudgetExhaustedError):
         ask_trees(CLASSES, [TOY_TREE], settings, capped, _one_by_one())
     assert (len(asked.calls), len(record.read_tree_answers())) == (3, 3)
+
+
+# The mode `question`
+
+
+def _in_both_modes(folder: Path, framework: str) -> list[Path]:
+    """A run of the mode `tree` and one of the mode `question`, on the same file of answers."""
+    answers = FIX / f"answers-{framework}-tree.yaml"
+    command = ["run", str(MODEL), "--framework", framework, "--answers", str(answers)]
+    runs = [folder / mode for mode in ("tree", "question")]
+    for run in runs:
+        assert cli.main([*command, "--mode", run.name, "--out", str(run)]) == 0
+    return runs
+
+
+@pytest.mark.parametrize("name", shipped_ids())
+def test_the_mode_question_asks_each_question_of_the_tree_in_a_call_of_its_own(name):
+    """INV-5."""
+    frameworks = load_frameworks([name])
+    trees = _calls(*frameworks, runs=3, seed=4)
+    single = _calls(*frameworks, runs=3, seed=4, mode="question")
+    assert single == [replace(call, asks=(ask,)) for call in trees for ask in call.asks]
+
+
+@pytest.mark.parametrize("name", ["d3", "ontoclean"])
+def test_the_mode_question_gives_the_results_of_the_tree_for_the_same_answers(tmp_path, name):
+    tree, question = _in_both_modes(tmp_path, name)
+    for file in ("results.jsonl", "report.md", "report-detail.md"):
+        assert (question / file).read_bytes() == (tree / file).read_bytes()
+    info = RunRecord(question).read_info()
+    lines = RunRecord(question).read_tree_answers()
+    assert (info.prompt_version, info.settings.mode) == (TREE_PROMPT, "question")
+    assert {(line.mode, len(line.answers)) for line in lines} == {("question", 1)}
+    assert info.calls == len(lines)
+
+
+def test_both_modes_are_scored_alike_but_for_their_calls(tmp_path):
+    out = tmp_path / "table.md"
+    assert _compare(out, *_in_both_modes(tmp_path, "d3")) == 0
+    table = _table(out)
+    assert table.pop("Calls") == ["40", "960"]
+    assert [name for name, values in table.items() if len(set(values)) > 1] == [
+        "Figure",
+        "Setting: mode",
+    ]
+
+
+def _single(run: int, question: str, *words: str | None) -> TreeLine:
+    answers = (RecordedTreeAnswer(question, words, ""),)
+    return replace(_line(run), key=f"k{run}{question}", mode="question", answers=answers)
+
+
+ONE_RUN = [_single(0, "q1", "yes"), _single(0, "q2", "yes")]
+
+
+@pytest.mark.parametrize(
+    ("lines", "what"),
+    [
+        ([*ONE_RUN, _single(1, "q1", "yes")], "run 1 lacks question 'q2'"),
+        (
+            [*ONE_RUN, _single(1, "q1", "yes"), replace(_single(1, "q2", "yes"), look=2)],
+            "run 1 lacks question 'q2'",
+        ),
+        ([*ONE_RUN, ONE_RUN[1]], "run 0 has 2 answers to question 'q2', needs exactly one"),
+        ([_single(0, "q1", "maybe"), ONE_RUN[1]], "run 0 has 'maybe' for question 'q1'"),
+    ],
+    ids=["missing", "second-look-only", "doubled", "word-of-another-scale"],
+)
+@pytest.mark.parametrize("read", [tree_results, tree_choices])
+def test_a_question_without_exactly_one_line_is_named(read, lines, what):
+    with pytest.raises(ClassifierError) as error:
+        read(lines, CLASS_INFOS[:1], [TOY_TREE], _settings(runs=2, mode="question"))
+    assert f"class 'Shelf' of 'rooms': framework 'toy': {what}" in str(error.value)
+
+
+def test_an_unreadable_answer_of_one_question_is_a_missing_one():
+    lines = [ONE_RUN[0], _single(0, "q2", None)]
+    settings = _settings(runs=1, mode="question")
+    [result] = tree_results(lines, CLASS_INFOS[:1], [TOY_TREE], settings)
+    assert (result.band, result.missing) == ("weak", ("q2",))

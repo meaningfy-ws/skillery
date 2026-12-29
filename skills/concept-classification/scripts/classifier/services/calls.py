@@ -8,7 +8,7 @@ from threading import Event, Lock, Thread
 from typing import ParamSpec, TypeVar
 
 from classifier.domain.framework import Framework
-from classifier.domain.settings import TREE, Mode
+from classifier.domain.settings import QUESTION, TREE, Mode
 from classifier.domain.types import (
     AnswererDownError,
     BudgetExhaustedError,
@@ -25,7 +25,7 @@ class CallCount:
     """The calls of a run, repeats left out; for the walk the most it can make."""
 
     classes: int  # that are asked
-    per_class: int  # frameworks in the mode `tree`, questions and tags in the mode `walk`
+    per_class: int  # frameworks in the mode `tree`, questions and tags in the others
     runs: int
 
     @property
@@ -38,6 +38,9 @@ def count_calls(
 ) -> CallCount:
     if mode == TREE:
         return CallCount(len(contexts), len(frameworks), runs)
+    if mode == QUESTION:
+        asks = sum(len(framework.questions) + len(framework.tags) for framework in frameworks)
+        return CallCount(len(contexts), asks, runs)
     defined = [context for context in contexts if (context.definition or "").strip()]
     return CallCount(len(defined), sum(map(_most_asks, frameworks)), runs)
 

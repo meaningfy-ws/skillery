@@ -21,18 +21,19 @@ from pydantic import (
 from classifier.domain.framework import Node, Text
 from classifier.domain.types import ClassContext
 
-Mode = Literal["walk", "tree"]
+Mode = Literal["walk", "tree", "question"]
 Scale = Literal["four", "five"]
 
 WALK_PROMPT = "walk-1"  # the version of the text a question of the walk is asked with
-TREE_PROMPT = "tree-1"  # and of the text that asks a whole tree
-PROMPTS: Mapping[Mode, str] = {"walk": WALK_PROMPT, "tree": TREE_PROMPT}
+TREE_PROMPT = "tree-1"  # and of the text that asks a whole tree, or one question of it
+PROMPTS: Mapping[Mode, str] = {"walk": WALK_PROMPT, "tree": TREE_PROMPT, "question": TREE_PROMPT}
 
 _FOUR = {"yes": 0.95, "probably yes": 0.75, "probably no": 0.25, "no": 0.05}
 # The words of each scale, with the value of each unless the settings give another.
 SCALES: Mapping[Scale, Mapping[str, float]] = {"four": _FOUR, "five": {**_FOUR, "unclear": 0.5}}
 
 TREE: Final = "tree"  # the modes
+QUESTION: Final = "question"
 WALK: Final = "walk"
 SCRIPTED: Final = "scripted"  # the answerers
 CLAUDE: Final = "claude"
@@ -124,9 +125,9 @@ class BandLimits(NamedTuple):
 
 
 class TreeSettings(_Answered):
-    """What the user chose for a run that asks the whole tree in one call."""
+    """What the user chose for a run that asks every question, in one call or in one call each."""
 
-    mode: Literal["tree"]
+    mode: Literal["tree", "question"]
     scale: Scale = "four"
     scale_values: dict[str, WordValue] = Field(default=None, validate_default=True)
     runs: Annotated[int, Field(ge=1)] = 5

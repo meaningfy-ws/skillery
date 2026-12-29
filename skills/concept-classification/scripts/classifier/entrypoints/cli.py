@@ -43,6 +43,7 @@ from classifier.domain.settings import (
     DEFAULT_JOBS,
     DEFAULT_MODEL,
     PROMPTS,
+    QUESTION,
     SCALES,
     SCRIPTED,
     TREE,
@@ -90,7 +91,7 @@ REFUSED = 2
 EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
 SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
 TREE_OPTIONS = ("scale", "runs", "seed")
-SETTINGS = {"tree": TreeSettings, "walk": WalkSettings}
+SETTINGS = {"tree": TreeSettings, "question": TreeSettings, "walk": WalkSettings}
 # The arguments of `run` that may stand beside --resume, and those not named as they are kept.
 BESIDE_RESUME = ("resume", "max_calls", "yes", "handler", "wrong_usage")
 OPTION_NAMES = {"model": "the model's files", "model_name": "--model", "classes": "--class"}
@@ -153,9 +154,9 @@ def _parser() -> argparse.ArgumentParser:
     )
     add(
         "--mode",
-        choices=["tree", "walk"],
-        help="tree: every question in one call, several runs (default); "
-        "walk: one question at a time",
+        choices=list(SETTINGS),
+        help="tree: every question in one call, several runs (default); question: the same, in "
+        "a call for each question; walk: one question at a time, each chosen by the last answer",
     )
     _add_settings(command)
     add(
@@ -204,8 +205,8 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_MAX_CALLS,
         metavar="N",
-        help="the cap on calls: in the mode tree one per class, framework and run, in the mode "
-        "walk one per question; with claude its repeats count too (default: %(default)s)",
+        help="the cap on calls: in the mode tree one per class, framework and run, in the others "
+        "one per question; with claude its repeats count too (default: %(default)s)",
     )
     command.set_defaults(handler=_run, wrong_usage=command.error)
     _add_worksheet(commands)
@@ -214,17 +215,17 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _add_settings(command: argparse.ArgumentParser) -> None:
-    """The settings of the mode `tree`; without a default here, to see which are given."""
+    """The settings that a walk has not; without a default here, to see which are given."""
     add = command.add_argument
     add(
         "--settings",
         type=Path,
         metavar="FILE",
-        help=f"mode tree: a YAML file with any of: {', '.join(RUN_NAMES)}; an option wins over it",
+        help=f"no walk: a YAML file with any of: {', '.join(RUN_NAMES)}; an option wins over it",
     )
-    add("--scale", choices=list(SCALES), help="mode tree: how many words an answer may use")
-    add("--runs", type=_positive, metavar="N", help="mode tree: how often each class is asked")
-    add("--seed", type=int, metavar="N", help="mode tree: the order the questions are asked in")
+    add("--scale", choices=list(SCALES), help="no walk: how many words an answer may use")
+    add("--runs", type=_positive, metavar="N", help="no walk: how often each class is asked")
+    add("--seed", type=int, metavar="N", help="no walk: the order the questions are asked in")
 
 
 def _add_worksheet(commands: "argparse._SubParsersAction[argparse.ArgumentParser]") -> None:
@@ -494,17 +495,14 @@ def _announcement(
     progress: Sequence[str] = (),
 ) -> str:
     """What the run will do; `progress` is the lines on what an earlier start has done."""
-    if settings.mode == TREE:
-        parts = [
-            _counted(count.classes, "class", "classes"),
-            _counted(count.per_class, "framework", "frameworks"),
-            _counted(count.runs, "run", "runs"),
-        ]
-    else:
-        parts = [
-            f"at most {_counted(count.classes, 'class', 'classes')} with a definition",
-            f"{count.per_class} questions or tags",
-        ]
+    classes = _counted(count.classes, "class", "classes")
+    asks = f"{count.per_class} questions or tags"
+    runs = _counted(count.runs, "run", "runs")
+    parts = {
+        TREE: [classes, _counted(count.per_class, "framework", "frameworks"), runs],
+        QUESTION: [classes, asks, runs],
+        WALK: [f"at most {classes} with a definition", asks],
+    }[settings.mode]
     return "\n".join(
         [
             f"This run asks the model {settings.model} through the `claude` command.",

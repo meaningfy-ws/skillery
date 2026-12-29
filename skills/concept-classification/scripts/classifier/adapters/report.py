@@ -1,6 +1,6 @@
 """The report and its detail: the same results give the same text, so no timestamp."""
 
-from collections import Counter
+from collections import Counter, defaultdict
 from collections.abc import Collection, Sequence
 
 from classifier.adapters.markdown import cell, inline, line_start
@@ -157,7 +157,7 @@ def tree_report_texts(
     settings: TreeSettings,
     checks: Sequence[ConstraintCheck],
 ) -> dict[str, str]:
-    """Both reports of a run in the mode `tree`, by file name; `checks` are of its constraints."""
+    """Both reports of a run, but no walk, by file name; `checks` are of its constraints."""
     note = [] if settings.calibrated_from else ["", NOT_CALIBRATED]
     if settings.runs == 1:
         note += ["", ASKED_ONCE]
@@ -335,9 +335,10 @@ def _tag_detail(
 
 def _answer_items(label: str, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
     """Each question with what every run answered to it."""
-    answers = {
-        call.run: {answer.id: answer for answer in call.answers} for call in calls if call.look == 1
-    }
+    answers: dict[int, dict[str, RecordedTreeAnswer]] = defaultdict(dict)
+    for call in calls:
+        if call.look == 1:
+            answers[call.run].update({answer.id: answer for answer in call.answers})
     items = ["", "Answers:", ""]
     for question in framework.questions:
         items.append(f"- {line_start(question.text.replace('[]', label))}")

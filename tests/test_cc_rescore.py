@@ -30,15 +30,15 @@ from tests.test_cc_compare import (
 
 NOT_CALIBRATED = "not calibrated"
 RESULT_FILES = ("results.jsonl", "report.md", "report-detail.md")
-MODES = {"tree": TREE_ANSWERS, "walk": ANSWERS}
+MODES = {"tree": TREE_ANSWERS, "question": TREE_ANSWERS, "walk": ANSWERS}
 
 
 def _made(folder: Path, mode: str = "tree") -> Path:
-    """A finished run whose model and answers file are gone."""
+    """A finished run, its lines in the order asked, whose model and answers file are gone."""
     model, answers = folder / "model", folder / "answers.yaml"
     shutil.copytree(MODEL, model)
     shutil.copy(MODES[mode], answers)
-    run = _run(folder / "run", "--mode", mode, model=model, answers=answers)
+    run = _run(folder / "run", "--mode", mode, "--jobs", "1", model=model, answers=answers)
     shutil.rmtree(model)
     answers.unlink()
     return run

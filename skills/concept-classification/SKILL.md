@@ -24,8 +24,8 @@ written by hand. With a file, the report shows only what follows from those answ
 ```
 uv run <skill folder>/scripts/classify.py run <model file or folder>... --framework <id>... \
   (--answerer claude [--model <name>] [--yes] | --answers <answers.yaml>) [--jobs <n>] \
-  [--mode tree|walk] [--settings <settings.yaml>] [--runs <n>] [--scale four|five] [--seed <n>] \
-  [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
+  [--mode tree|question|walk] [--settings <settings.yaml>] [--runs <n>] [--scale four|five] \
+  [--seed <n>] [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
 
 A run with `--answerer claude` spends the user's subscription. Without `--yes` it prints how many
@@ -37,16 +37,17 @@ they agree.
 | `<model file or folder>` | the LinkML schema files; of a folder, each `*.yaml` directly in it that defines a class |
 | `--framework <id>` | one of *The frameworks*; give the option again for each further one |
 | `--mode tree` | the default: answer every question of the framework, several times over, and score every path, so each class gets a best category, or a value for each tag, with its doubt |
+| `--mode question` | as `tree` in all else, but each question or tag is a call of its own: for `d3` 24 times the calls. Take it when replies to a whole framework come back with missing answers |
 | `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
 | `--answerer claude` | ask a model through the installed `claude` command, with its login and never an API key; the names, definitions, slots and parents of the classes are sent to it |
 | `--model <name>` | the model `claude` asks, `haiku` if not given |
 | `--answers <answers.yaml>` | take each answer from your file instead: see *The answers file* |
 | `--jobs <n>` | the most calls at once, 6 if not given; in the mode `walk`, the most classes at once, the questions of each one after another |
-| `--settings`, `--runs`, `--scale`, `--seed` | the mode `tree` only: see *The settings file* |
+| `--settings`, `--runs`, `--scale`, `--seed` | not in the mode `walk`: see *The settings file* |
 | `--name <name>` | names the run, `run` if not given: its folder is `classification/runs/<date>-<name>`, in the folder of the first model file |
 | `--out <new folder>` | another place for the run folder; not together with `--name` |
 | `--class <name>` | only this class; repeat for more; an unknown name is refused |
-| `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the mode `walk`; with `claude`, each start of the command counts, repeats too |
+| `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the other modes; with `claude`, each start of the command counts, repeats too |
 
 A finished run prints its folder. The model's files are only read, and `run` never writes into a
 folder that exists, except to resume a run: give a second run of the same day another name. The
@@ -101,10 +102,11 @@ The last four are our own derivations, checked by nobody else: see `attribution`
 ## The answers file
 
 Each class name maps to its answers by the question and tag ids of the framework's file. Put ids,
-`"yes"` and `"no"` in quotes: YAML reads a bare `yes` as true. One file can serve several frameworks,
-but not both modes: `tree` and `walk` each need a file in their own form.
+`"yes"` and `"no"` in quotes: YAML reads a bare `yes` as true. One file can serve several frameworks.
+The modes `tree` and `question` take the same file, and `walk` needs one in another form.
 
-In the mode `tree`, answer every question and tag for every class, also a class with no definition:
+In the modes `tree` and `question`, answer every question and tag for every class, also a class with
+no definition:
 
 ```yaml
 ReadingRoom:
@@ -141,7 +143,8 @@ Both examples are cut short: a run of them ends with an error that names the cla
 
 ## The settings file
 
-A YAML file for the mode `tree`, with any of these; an option on the command line wins over it:
+A YAML file for the modes `tree` and `question`, with any of these; an option on the command line
+wins over it:
 
 ```yaml
 runs: 5            # how often each class is asked
@@ -163,7 +166,7 @@ of runs. The path of the gold file starts from the settings file's folder.
 
 | File | Holds | Read it to |
 |---|---|---|
-| `report.md` | a table for each framework: each class and its category, or a column for each tag; in the mode `tree` also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
+| `report.md` | a table for each framework: each class and its category, or a column for each tag; but for a walk also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
 | `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
 | `run.yaml` | the settings, the hash of the answers file or the model asked and the full names its replies gave, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | one line per call, written at once: its answers, or in the mode `walk` why it failed | check what was recorded |
@@ -171,8 +174,8 @@ of runs. The path of the gold file starts from the settings file's folder.
 
 `run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
 
-In the mode `tree` every class has a best category, or a best value for each tag, and its band says
-how far to trust it. With tags the row has the band of the weakest one, and "(in doubt)" marks each
+In the modes `tree` and `question` every class has a best category, or a best value for each tag, and
+its band says how far to trust it. With tags the row has the band of the weakest one, and "(in doubt)" marks each
 weak value; `report-detail.md` has the runner-up, band and assumption of each tag.
 
 | Band | Meaning | Do |
@@ -213,7 +216,7 @@ uv run <skill folder>/scripts/classify.py rescore <run folder> [--settings <sett
 ```
 
 `rescore` works the results and reports out again from the recorded answers: it asks nothing and does
-not read the model. For a run of the mode `tree` the settings file may give new `band_limits`,
+not read the model. For every run but a walk the settings file may give new `band_limits`,
 `scale_values` and `calibrated_from`, and nothing else; `run.yaml` records them. New values or limits
 without `calibrated_from` bring the warning "not calibrated" back. A run whose record
 lacks a call, or whose framework has changed since, is refused and left as it was. `rescore` removes
@@ -278,7 +281,7 @@ Read `scores.md` so:
   in "No category", and a class that failed is not right for a "none fits" label.
 - The table of questions and tags shows where the answers leave the path to the label: look there
   first.
-- The figures about "weak", "firm", the runner-up and the mean share speak of the mode `tree` only.
+- The figures about "weak", "firm", the runner-up and the mean share say nothing of a walk.
   The mean share counts each tag of `ontoclean` as one result.
 - A share over few entries says little: quote it with its count, "4 of 7".
 - It holds for this project's labels and this run only. The skill ships no accuracy figure; do not

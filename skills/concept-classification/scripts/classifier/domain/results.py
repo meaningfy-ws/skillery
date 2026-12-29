@@ -66,7 +66,7 @@ class AnswerLine(CallLine):
 
 @dataclass(frozen=True)
 class TreeLine(CallLine):
-    """One call that asks a whole tree; the answers are in the order asked."""
+    """One call that asks a whole tree, or one question of it; the answers are in the order asked."""
 
     answers: tuple[RecordedTreeAnswer, ...]
 

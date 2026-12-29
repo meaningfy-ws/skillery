@@ -123,7 +123,7 @@ class TreeAnswer:
 
 
 class TreeAnswerer(Protocol):
-    """What the classifier asks of any model in the mode `tree`."""
+    """What the classifier asks of any model in the modes `tree` and `question`."""
 
     def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]: ...
 

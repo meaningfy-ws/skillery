@@ -1,7 +1,10 @@
-"""The mode `tree`: ask whole trees, and work out the results from the recorded answers alone."""
+"""The modes `tree` and `question`: ask every question of a framework, whatever the answers.
+
+The results are worked out from the recorded answers alone.
+"""
 
 from collections import defaultdict
-from collections.abc import Iterator, Sequence
+from collections.abc import Collection, Iterator, Mapping, Sequence
 from dataclasses import replace
 from functools import partial
 from random import Random
@@ -9,9 +12,15 @@ from typing import Any, get_args
 
 from classifier.domain.bands import judge
 from classifier.domain.framework import Framework, tag_tree
-from classifier.domain.results import Band, ResultLine, TagLine, TreeLine
+from classifier.domain.results import (
+    Band,
+    RecordedTreeAnswer,
+    ResultLine,
+    TagLine,
+    TreeLine,
+)
 from classifier.domain.scoring import TreeScores, compared, score_tree
-from classifier.domain.settings import ClassInfo, TreeSettings
+from classifier.domain.settings import TREE, ClassInfo, TreeSettings
 from classifier.domain.types import (
     ClassContext,
     ClassifierError,
@@ -21,6 +30,8 @@ from classifier.domain.types import (
 )
 from classifier.services.calls import Pool
 from classifier.services.gold import Choices
+
+Answers = Mapping[str, RecordedTreeAnswer]  # of one run, by question or tag id
 
 
 class RecordedCallError(ClassifierError):
@@ -34,16 +45,30 @@ def ask_trees(
     answerer: TreeAnswerer,
     pool: Pool,
 ) -> None:
-    """Make one call per class, framework and run; the pool raises what ends them early."""
+    """Make one call per class, framework and run, or in the mode `question` one per question too.
 
-    def ask(context: ClassContext, framework: Framework, run: int) -> None:
-        answerer.answer_tree(_call(framework, settings, run), context)
+    The pool raises what ends them early.
+    """
+
+    def ask(
+        context: ClassContext, framework: Framework, run: int, asks: tuple[TreeAsk, ...]
+    ) -> None:
+        call = TreeCall(
+            asks=asks,
+            framework_id=framework.id,
+            framework_version=framework.version,
+            run=run,
+            look=1,
+            scale=tuple(settings.scale_values),
+        )
+        answerer.answer_tree(call, context)
 
     pool.run(
-        partial(ask, context, framework, run)
+        partial(ask, context, framework, run, asks)
         for context in contexts
         for framework in frameworks
         for run in range(settings.runs)
+        for asks in _asks_by_call(framework, settings, run)
     )
 
 
@@ -85,8 +110,8 @@ def _recorded(
     classes: Sequence[ClassInfo],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
-) -> Iterator[tuple[ClassInfo, Framework, list[TreeLine]]]:
-    """The checked calls of the first look, one per run, of each class and framework."""
+) -> Iterator[tuple[ClassInfo, Framework, list[Answers]]]:
+    """The checked answers of the first look, by run, of each class and framework."""
     recorded: dict[tuple[str, str, str, int], list[TreeLine]] = defaultdict(list)
     for line in lines:
         if line.look == 1:
@@ -96,39 +121,51 @@ def _recorded(
             runs = []
             for run in range(settings.runs):
                 found = recorded[about.name, about.module, framework.id, run]
-                problem = (
-                    _problem(found[0], framework, settings)
-                    if len(found) == 1
-                    else f"has {len(found)} recorded calls, needs exactly one"
-                )
+                problem = _problem(found, framework, settings)
                 if problem:
                     raise RecordedCallError(
                         f"class '{about.name}' of '{about.module}': framework '{framework.id}': "
                         f"run {run} {problem}"
                     )
-                runs.append(found[0])
+                runs.append({answer.id: answer for line in found for answer in line.answers})
             yield about, framework, runs
 
 
-def _problem(line: TreeLine, framework: Framework, settings: TreeSettings) -> str | None:
-    """The first answer of a call that cannot be scored, or None."""
-    words = {answer.id: answer.words for answer in line.answers}
-    for ask in _asks(framework):
-        named = f"{'tag' if ask.is_tag else 'question'} '{ask.question_id}'"
-        if ask.question_id not in words:
-            return f"lacks {named}"
-        given = words[ask.question_id]
-        due = 1 if ask.one_word else len(ask.options)
-        if len(given) != due:
-            return f"has {len(given)} words for {named}, needs {due}"
-        for word in given:
-            if word is not None and word not in settings.scale_values:
-                return f"has '{word}' for {named}, which is not on the scale"
+def _problem(lines: Sequence[TreeLine], framework: Framework, settings: TreeSettings) -> str | None:
+    """Why the calls of one run cannot be scored, or None."""
+    if settings.mode == TREE and len(lines) != 1:
+        return f"has {len(lines)} recorded calls, needs exactly one"
+    given = defaultdict(list)
+    for line in lines:
+        for answer in line.answers:
+            given[answer.id].append(answer.words)
+    problems = (
+        _ask_problem(ask, given[ask.question_id], settings.scale_values) for ask in _asks(framework)
+    )
+    return next(filter(None, problems), None)
+
+
+def _ask_problem(
+    ask: TreeAsk, answers: Sequence[tuple[str | None, ...]], scale: Collection[str]
+) -> str | None:
+    """Why the answers to one ask cannot be scored, or None."""
+    named = f"{'tag' if ask.is_tag else 'question'} '{ask.question_id}'"
+    if not answers:
+        return f"lacks {named}"
+    if len(answers) > 1:
+        return f"has {len(answers)} answers to {named}, needs exactly one"
+    [words] = answers
+    due = 1 if ask.one_word else len(ask.options)
+    if len(words) != due:
+        return f"has {len(words)} words for {named}, needs {due}"
+    for word in words:
+        if word is not None and word not in scale:
+            return f"has '{word}' for {named}, which is not on the scale"
     return None
 
 
-def _scored(framework: Framework, runs: Sequence[TreeLine], settings: TreeSettings) -> TreeScores:
-    words = [{answer.id: answer.words for answer in line.answers} for line in runs]
+def _scored(framework: Framework, runs: Sequence[Answers], settings: TreeSettings) -> TreeScores:
+    words = [{name: answer.words for name, answer in answers.items()} for answers in runs]
     return score_tree(framework, words, settings.scale_values)
 
 
@@ -148,17 +185,15 @@ def _choices(scored: TreeScores) -> dict[str, str | None]:
     }
 
 
-def _call(framework: Framework, settings: TreeSettings, run: int) -> TreeCall:
+def _asks_by_call(
+    framework: Framework, settings: TreeSettings, run: int
+) -> Iterator[tuple[TreeAsk, ...]]:
+    """The asks of each call of a run: all in one, or in the mode `question` each in its own."""
     asks = _asks(framework)
     Random(settings.seed + run).shuffle(asks)
-    return TreeCall(
-        asks=tuple(asks),
-        framework_id=framework.id,
-        framework_version=framework.version,
-        run=run,
-        look=1,
-        scale=tuple(settings.scale_values),
-    )
+    size = len(asks) if settings.mode == TREE else 1
+    for start in range(0, len(asks), size):
+        yield tuple(asks[start : start + size])
 
 
 def _asks(framework: Framework) -> list[TreeAsk]:
@@ -193,7 +228,7 @@ def _premises(framework: Framework) -> dict[str, str]:
 
 
 def _result(
-    about: ClassInfo, framework: Framework, runs: Sequence[TreeLine], settings: TreeSettings
+    about: ClassInfo, framework: Framework, runs: Sequence[Answers], settings: TreeSettings
 ) -> ResultLine:
     tags = {}
     for tag in framework.tags:
@@ -211,10 +246,10 @@ def _result(
 
 
 def _figures(
-    tree: Framework, scored: TreeScores, runs: Sequence[TreeLine], settings: TreeSettings
+    tree: Framework, scored: TreeScores, runs: Sequence[Answers], settings: TreeSettings
 ) -> dict[str, Any]:
     """The fields that the result of a tree and that of a tag share."""
-    reasons = [{answer.id: answer.reason for answer in line.answers} for line in runs]
+    reasons = [{name: answer.reason for name, answer in answers.items()} for answers in runs]
     judged = judge(tree, scored, reasons, settings.band_limits)
     return {
         "best": scored.best,

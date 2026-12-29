@@ -87,7 +87,7 @@ class RecordedAnswerer(_Recorded):
 
 
 class RecordedTreeAnswerer(_Recorded):
-    """The recorded answerer of the mode `tree`: one call per tree, class and run."""
+    """The recorded answerer of the modes `tree` and `question`."""
 
     def __init__(self, inner: TreeAnswerer, record: RunRecord, info: RunInfo) -> None:
         super().__init__(record, info)
@@ -107,7 +107,7 @@ class RecordedTreeAnswerer(_Recorded):
 
 
 class RecordedKeys(_Recorded):
-    """Asks nothing: it keeps the key of each call that a run in the mode `tree` is to record."""
+    """Asks nothing: it keeps the key of each call that a run, but no walk, is to record."""
 
     def __init__(self, record: RunRecord, info: RunInfo) -> None:
         super().__init__(record, info)

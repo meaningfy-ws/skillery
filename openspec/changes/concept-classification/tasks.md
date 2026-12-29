@@ -199,7 +199,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: after the cut run of 5.3, `run --resume <run>` takes the answerer, the answers file and every setting from `run.yaml`, makes the other 30 calls, leaves one line per class and the same results as an uncut run, and writes nothing outside the run; `--resume` with `--runs`, or after a change of the model, exits 2. 2. Add the option for every mode.
   Reuses: `run_record.py`, `calls.py`.
   Keep: `--max-calls` and `--yes` are the only options beside it. Done when: the test passes.
-- [ ] 5.5 Add the mode `question` · D-5, D-11 · DEC-4 · small 40
+- [x] 5.5 Add the mode `question` · D-5, D-11 · DEC-4 · small 40
   Files: `PKG/services/tree_run.py`, `PKG/services/calls.py`, `tests/test_cc_tree_run.py`
   Steps: 1. Test: one call per question, each with its premise and the prompt `tree-1`; the same results as `tree` for the same answers; the announcement for D3 and 8 classes reads 8 x 24 x 5. 2. Extend both.
   Reuses: `scoring.py`.

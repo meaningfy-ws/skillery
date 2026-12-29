@@ -52,7 +52,7 @@ def _edit_run(run: Path, change: Callable[[dict], object]) -> None:
     _edit(run / "run.yaml", change)
 
 
-@pytest.mark.parametrize("mode", ["tree", "walk"])
+@pytest.mark.parametrize("mode", ["tree", "question", "walk"])
 def test_a_cut_run_goes_on_to_the_results_of_an_uncut_one(tmp_path, capsys, mode):
     """Scenario: An interrupted run resumes"""
     whole = tmp_path / "whole"
@@ -90,7 +90,11 @@ def test_a_resumed_run_can_be_cut_and_resumed_again(tmp_path, capsys):
 
 @pytest.mark.parametrize(
     ("mode", "left"),
-    [("tree", "Still to make: 30"), ("walk", "Still to make: at most 60")],
+    [
+        ("tree", "Still to make: 30"),
+        ("question", "Still to make: 950"),
+        ("walk", "Still to make: at most 60"),
+    ],
 )
 def test_the_calls_left_are_announced_and_then_made(tmp_path, capsys, claude, mode, left):
     whole = tmp_path / "whole"

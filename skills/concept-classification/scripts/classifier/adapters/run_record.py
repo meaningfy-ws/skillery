@@ -135,7 +135,7 @@ class RunRecord:
         return self._read_calls(ANSWER_LINE)
 
     def read_tree_answers(self) -> list[TreeLine]:
-        """The same for the mode `tree`."""
+        """The same for the modes `tree` and `question`."""
         return self._read_calls(TREE_LINE)
 
     def _read_calls(self, adapter: TypeAdapter[Line]) -> list[Line]:

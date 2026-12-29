@@ -23,7 +23,11 @@ from classifier.services.calls import Budget, count_calls
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 MODEL = FIX / "model"
 CLASSES = read_model([MODEL]).classes
-SCRIPTED = {"tree": FIX / "answers-d3-tree.yaml", "walk": FIX / "answers-d3-walk.yaml"}
+SCRIPTED = {
+    "tree": FIX / "answers-d3-tree.yaml",
+    "question": FIX / "answers-d3-tree.yaml",
+    "walk": FIX / "answers-d3-walk.yaml",
+}
 
 Completed = subprocess.CompletedProcess[str]
 NOTHING_READABLE = json.dumps({"structured_output": {}, "modelUsage": {"claude-haiku-9": {}}})
@@ -103,6 +107,11 @@ def scripted(out: Path, *more: str, mode: str = "tree") -> list[str]:
         (["--framework", "ontoclean"], "8 classes x 2 frameworks x 5 runs = 80"),
         # CardStanding has no definition, and is asked in the mode tree
         (["--class", "CardStanding", "--runs", "1"], "1 class x 1 framework x 1 run = 1"),
+        (["--mode", "question"], "8 classes x 24 questions or tags x 5 runs = 960"),
+        (
+            ["--mode", "question", "--framework", "ontoclean", "--class", "CardStanding"],
+            "1 class x 28 questions or tags x 5 runs = 140",
+        ),
         # the longest path of d3 is 1, 1#1, 1#2, 1#3, 1.4, 1.4#1, 1.4#2, 1.4.3, 1.4.3#1, 1.4.3.2,
         # and CardStanding is not asked in the walk
         (["--mode", "walk"], "at most 7 classes with a definition x 10 questions or tags = 70"),
@@ -110,7 +119,10 @@ def scripted(out: Path, *more: str, mode: str = "tree") -> list[str]:
         (["--mode", "walk", "--framework", "ontoclean"], "x 14 questions or tags = 98"),
         (["--mode", "walk", "--class", "CardStanding"], "at most 0 classes with a definition"),
     ],
-    ids=["tree", "two", "one-class", "walk", "walk-with-tags", "walk-of-nothing"],
+    ids=[
+        *("tree", "two", "one-class", "question", "question-with-tags"),
+        *("walk", "walk-with-tags", "walk-of-nothing"),
+    ],
 )
 def test_a_run_is_announced_and_not_started(tmp_path, capsys, claude, more, count):
     """Scenario: A real run is announced before it starts."""

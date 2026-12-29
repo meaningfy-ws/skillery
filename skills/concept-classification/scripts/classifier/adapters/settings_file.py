@@ -1,4 +1,4 @@
-"""Reads the settings of the mode `tree` that a user gives in a YAML file."""
+"""Reads the settings of the modes `tree` and `question` that a user gives in a YAML file."""
 
 from collections.abc import Collection, Mapping
 from pathlib import Path

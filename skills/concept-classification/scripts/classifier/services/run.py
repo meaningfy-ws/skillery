@@ -43,7 +43,7 @@ class BudgetedAnswerer:
 
 
 class BudgetedTreeAnswerer:
-    """The same for the mode `tree`, where one call asks a whole tree."""
+    """The same for the modes `tree` and `question`."""
 
     def __init__(self, inner: TreeAnswerer, budget: Budget) -> None:
         self._inner = inner
