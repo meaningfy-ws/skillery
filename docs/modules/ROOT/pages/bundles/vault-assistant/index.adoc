@@ -12,7 +12,7 @@ All bundles: xref:bundles/index.adoc[which one to install]. Terms: xref:bundles/
 
 * The nine skills `vault-setup`, `vault-conventions`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning` and `vault-daily` move to the plugin `vaultsmith`. The bundle `vault-assistant` leaves skillery in a major release,
 not before vaultsmith 0.2.0. Until then there is nothing to do.
-* When the bundle is removed, uninstall it first. In a terminal:
+* When the bundle is removed, and if you have access to the private repository of `vaultsmith`, uninstall the bundle first (without access, read the last point of this list before you uninstall). In a terminal:
 +
 ----
 claude plugin uninstall vault-assistant@meaningfy-skillery
@@ -25,7 +25,7 @@ Then, in Claude Code, install the plugin:
 /plugin install vaultsmith@vaultsmith
 ----
 +
-These commands need access to the private repository of `vaultsmith`. The plugin loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`. Never keep both the bundle and the plugin, because each skill would be listed twice.
+The plugin loads only with `meaningfy-core` from the marketplace `+meaningfy-ws/skillery#releases+`. Never keep both the bundle and the plugin, because each skill would be listed twice.
 * The skill names stay the same, and neither step touches the notes of your vault.
 * The repository of `vaultsmith` is private. Without access to it, you lose the nine skills and their updates when the bundle is removed. The other skillery skills go on and say what is missing. You can ask Meaningfy for access, or stay on the last release that holds the bundle, which the migration note of the removal names. To do so, pin the marketplace to the tag of that release (`+#vX.Y.Z+`). This also holds every other bundle at that release.
 

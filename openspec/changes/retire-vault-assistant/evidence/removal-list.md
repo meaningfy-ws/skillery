@@ -5,7 +5,7 @@ The dry run of `design.md` D-7 deleted the nine `skills/vault-*` folders and the
 `vault-assistant` of `bundles.yaml` on a scratch branch that was never pushed and is deleted.
 
 Result: `make bundles` and `make skill-inventory` passed. `make -k validate` failed in two targets,
-`lint` (28 lines) and `test` (5 failed, 7864 passed, no collection error). `check-own-code`, `mods`,
+`lint` (37 problems, 28 distinct lines) and `test` (5 failed, 7864 passed, no collection error). `check-own-code`, `mods`,
 `build-docs`, `check-records` and `check-specs` passed. They do not see the places marked `survey`:
 a link to a skill file on GitHub, a leftover page or a leftover spec fails no check.
 
@@ -17,17 +17,17 @@ a link to a skill file on GitHub, a leftover page or a leftover spec fails no ch
 | `architecture/use-cases/planning-across-horizons/catalogue.yaml` | `served_by` names `vault-daily`, `vault-planning` | `lint`: `use_case_catalogue`, 2 lines |
 | `architecture/use-cases/quick-companion-on-the-go/catalogue.yaml` | `served_by` names `vault-capture` | `lint`: `use_case_catalogue`, 1 line |
 | `skills/skill-orchestration/references/vault-assistant.md` | the file is named after a bundle that is gone, and its three rows name the nine skills; its pointer line in `skills/skill-orchestration/SKILL.md` goes or changes with it (DEC-5) | `lint`: `orchestration_coverage`, "is not a bundle", 1 line; "is not a skill or agent", 9 lines |
-| `tests/trigger_probes.yaml` | the probes that expect `vault-capture`, `vault-conventions`, `vault-planning`, `vault-project`, `vault-resume`; the survey counts 21 lines for the nine skills | `lint`: `probe_coverage`, "probe expects unknown skill", 5 lines |
+| `tests/trigger_probes.yaml` | the probes that expect `vault-capture`, `vault-conventions`, `vault-planning`, `vault-project`, `vault-resume`; the survey counts 21 lines for the nine skills | `lint`: `probe_coverage`, "probe expects unknown skill", 14 lines, 5 distinct |
 | `skills/guardrails/assets/role-inventory.json` | `bundles` lists `vault-assistant` | `lint`: `role_inventory`, "differs from bundles.yaml", 1 line; `test`: `tests/test_repo_lint_budget.py::test_the_real_catalogue_holds_to_the_real_inventory` |
 | `tests/test_repo_lint.py::test_cli_returns_zero` | the lint of the repository returns 1; it passes when the lint lines above are gone | `test`: "assert 1 == 0" |
 | `tests/test_repo_lint_negative.py::test_real_hidden_set_is_the_six_procedures` | the expected set names `vault-setup`, `vault-daily`, `vault-promote`, `vault-tidy` | `test`: "Extra items in the right set" |
-| `tests/test_rulebook.py::test_templates_carry_the_required_properties[playbook]` | reads `skills/vault-conventions/references/kinds.md`; see fact 4 | `test`: `FileNotFoundError` |
+| `tests/test_rulebook.py::test_templates_carry_the_required_properties[playbook]` | reads `skills/vault-conventions/references/kinds.md` and, after it, `skills/vault-setup/assets/templates/<kind>.md`, a comparison that goes; see fact 4 | `test`: `FileNotFoundError` |
 | `tests/test_rulebook.py::test_templates_carry_the_required_properties[rule]` | the same | `test`: `FileNotFoundError` |
 | `skills/test-strategy/references/generic-writing.md` | five rows of checks owned by vault skills (CHK-99, 100, 106, 107, 144) | `survey` |
 | `skills/test-strategy/references/inventory.md` | the same five checks, each with a path under `skills/vault-*` | `survey` |
 | `skills/rule-learner/references/recognition-cues.md` | names `vault-capture` | `design.md` D-3 |
 | `skills/rule-steward/references/schedule.md` | cites a folder convention of `vault-conventions` | `design.md` D-3 |
-| `README.md` | the bundle's row (the generator removes it); by hand: "a workflow bundle such as `vault-assistant`" and the deprecation in the bullet *Vault keepers* | `survey`; `design.md` D-4 |
+| `README.md` | the bundle's row (the generator removes it); by hand: "a workflow bundle such as `vault-assistant`" , the deprecation in the bullet *Vault keepers*, and the counts of skills and bundles in *What's inside* (line 39) and in the tree (line 257), which no check reads | `survey`; `design.md` D-4; the review of stage 3 |
 | `docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc`, `vault-assistant.adoc` | both pages stay after the generators; the section on the move becomes the migration note, in the past tense (DEC-6) | `survey`; `design.md` D-4 |
 | `docs/modules/ROOT/nav.adoc`, `pages/index.adoc`, `pages/bundles/index.adoc` | the navigation, the bundle list and its diagram; the generators change all three, so read what is left by hand | `survey` |
 | `docs/modules/ROOT/pages/environment/setup.adoc` | four mentions: the morning note, the install table, its count of skills, its prerequisites | `survey` |
@@ -38,7 +38,7 @@ a link to a skill file on GitHub, a leftover page or a leftover spec fails no ch
 | `docs/modules/ROOT/pages/use-cases/index.adoc` | three rows "the `vault-…` skill of `vault-assistant`" | `survey` |
 | `.github/workflows/plugin-eval.yml` | the bundle among six options | `survey` |
 | `.github/ISSUE_TEMPLATE/request.yml` | the bundle among the options of "which bundle" | `survey` |
-| `architecture/use-cases/vault-work`, `planning-across-horizons`, `quick-companion-on-the-go`, `secretary`, `life-coach-and-personal-growth` | the use cases the nine skills realise: first decide what becomes of them. `vault-work` also names `add-vault-local-config`, which left the roadmap, in `catalogue.yaml` and four lines of `spec.md` | `survey`; `design.md` D-5 |
+| `architecture/use-cases/vault-work`, `planning-across-horizons`, `quick-companion-on-the-go`, `secretary`, `life-coach-and-personal-growth` | the use cases the nine skills realise: first decide what becomes of them. `vault-work` also names `add-vault-local-config`, which left the roadmap, in `catalogue.yaml` and four lines of `spec.md`. The row UC-W1 of `architecture/modules/architecture/examples/use-cases.csv` follows that decision | `survey`; `design.md` D-5; the review of stage 3 |
 | `openspec/specs/vault-conventions`, `vault-curation`, `vault-daily`, `vault-planning`, `vault-project-lifecycle`, `vault-setup`, `vault-work` | the seven specs of the bundle; `vault-work` also names `add-vault-local-config` | `survey`; `design.md` D-5 |
 | `openspec/specs/planning-across-horizons`, `quick-companion-on-the-go`, `secretary`, `life-coach-and-personal-growth` | the use-case specs | `survey` |
 | `openspec/specs/distribution`, `catalogue-governance`, `user-documentation`, `skill-listing-budget` | requirements and scenarios that name the bundle or a vault skill: a spec delta | `survey` |

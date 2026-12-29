@@ -17,8 +17,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `lint_skills` in `tools/repo_lint/skills.py` (#690): another repository runs skillery's skill checks on its own
   skills folder, from a release it pins. The page `callable-skill-lint.adoc` gives the arguments, the result and
   what it does not cover.
-- The plugin `vaultsmith` is an optional external dependency of `rulebook`, `rule-learner`, `rule-steward`,
-  `meaningfy-voice`, `skill-orchestration`, `sales-operations`, `sales-pipeline-custody` and `sales-qualification`
+- The plugin `vaultsmith`, whose repository is private, is an optional external dependency of `rulebook`,
+  `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`,
+  `sales-pipeline-custody` and `sales-qualification`
   ([external dependencies](docs/modules/ROOT/pages/development/external-dependencies.adoc)).
 
 ### Changed
