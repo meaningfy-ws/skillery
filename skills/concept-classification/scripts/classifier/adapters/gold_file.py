@@ -7,11 +7,11 @@ from linkml_runtime.utils.yamlutils import DupCheckYamlLoader
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
+from classifier.adapters.refusal import refusal, short
 from classifier.domain.types import ClassifierError
 from classifier.services.gold import GoldSet, entry_name
 
 ENTRIES = "entries"
-NOT_A_TEXT = "string_type"  # the type pydantic gives to a value that is no text
 
 
 class GoldFileError(ClassifierError):
@@ -21,7 +21,7 @@ class GoldFileError(ClassifierError):
 def read_gold(path: Path) -> GoldSet:
     try:
         raw = yaml.load(path.read_bytes(), DupCheckYamlLoader)
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as error:  # TypeError: a list as a key
         raise GoldFileError(f"{path}: {error}") from error
     try:
         return GoldSet.model_validate(raw)
@@ -36,9 +36,7 @@ def _problem(raw: object, details: ErrorDetails) -> str:
         case (section, int(index), *rest) if section == ENTRIES and isinstance(raw, dict):
             entry = raw[ENTRIES][index]
             fields = entry if isinstance(entry, dict) else {}
-            named = [entry_name(index + 1, fields.get("class"), fields.get("framework"))]
+            parts = (short(fields.get(name)) for name in ("class", "framework", "tag"))
+            named = [entry_name(index + 1, *parts)]
             where = tuple(rest)
-    message = details["msg"]
-    if details["type"] == NOT_A_TEXT:  # YAML reads an unquoted 1.0 as a number
-        message += f", not {details['input']!r}: put it in quotes"
-    return ": ".join([*named, *map(str, where), message])
+    return ": ".join([*named, *map(str, where), refusal(details)])

@@ -140,36 +140,36 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
-- [ ] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
+- [x] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
   Files: `PKG/services/tree_run.py`, `PKG/adapters/report.py`, `tests/test_cc_tags.py`
   Steps: 1. Test on a toy framework of two tags written in the test: in the mode `tree` each tag has a best value, a runner-up and a band, no product, from one call per class and run; the line's band is the weakest tag's; the report shows a column per tag; in the mode `walk` the tags of 1.8. 2. Extend both.
   Reuses: `scoring.py`, `bands.py`.
   Keep: the tags of the mode `walk`. Done when: the test passes.
-- [ ] 4.2 Score gold entries for tags · D-10 · DEC-3 · small 25
+- [x] 4.2 Score gold entries for tags · D-10 · DEC-3 · small 25
   Files: `PKG/services/gold.py`, `tests/test_cc_gold.py`
   Steps: 1. Test: an entry with `tag` is right when the tag's best value is among its `categories`; an unknown tag raises an error naming the entry. 2. Extend the module.
   Reuses: `gold.py` of 2.3.
   Keep: the figures of entries without `tag`. Done when: the test passes.
-- [ ] 4.3 Import UFO/OntoUML, after its check · D-4 · DEC-6
+- [x] 4.3 Import UFO/OntoUML, after its check · D-4 · DEC-6
   Files: `FW/ufo-ontouml.yaml`, `FIX/answers-ufo-ontouml-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: 1. Make D-4's check. 2. Test, one case per framework id in a list that starts with `d3` and gains this one: `run` in the mode `tree` with the framework's answers file gives every class of `FIX` a best category and a band. 3. Copy the file, add `attribution`; write invented answers. 4. Run it and the test of 1.6.
   Reuses: `SRC` `frameworks/instances/ufo-ontouml.yaml`; `FIX/answers-d3-tree.yaml` as the form.
   Keep: no sentence of the source. Done when: both tests pass for it.
-- [ ] 4.4 Import REA, after its check · D-4 · DEC-6
+- [x] 4.4 Import REA, after its check · D-4 · DEC-6
   Files: `FW/rea.yaml`, `FIX/answers-rea-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `rea` to the list. Reuses: `SRC` `frameworks/instances/rea.yaml`. Keep: the credit to Wikipedia contributors. Done when: both tests pass for it.
-- [ ] 4.5 Import gist, after its check · D-4 · DEC-6
+- [x] 4.5 Import gist, after its check · D-4 · DEC-6
   Files: `FW/gist.yaml`, `FIX/answers-gist-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `gist` to the list. Reuses: `SRC` `frameworks/instances/gist.yaml`. Keep: the credit and the note of what was changed. Done when: both tests pass for it.
-- [ ] 4.6 Import OntoClean, after its check · D-4 · DEC-6
+- [x] 4.6 Import OntoClean, after its check · D-4 · DEC-6
   Files: `FW/ontoclean.yaml`, `FIX/answers-ontoclean-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `ontoclean` to the list; its case expects a best value and a band for each of the four tags. Reuses: `SRC` `frameworks/instances/ontoclean.yaml`. Keep: no sentence of the chapter. Done when: both tests pass for it.
-- [ ] 4.7 Import the constraints · D-3, D-9
+- [x] 4.7 Import the constraints · D-3, D-9
   Files: `PKG/services/constraints.py`, `PKG/services/tree_run.py`, `tests/test_cc_constraints.py`
   Steps: 1. Test: a finding for a subclass whose best category its parent's excludes, on a toy framework; the parents come from `run.yaml`, so `rescore` gives the same finding without the model. 2. Import and adapt; feed it the best categories.
   Reuses: `SRC` `services/constraints.py`.
   Keep: a finding is reported, never applied; none in the mode `walk`. Done when: the test passes.
-- [ ] 4.8 Report the findings · D-12 · small 20
+- [x] 4.8 Report the findings · D-12 · small 20
   Files: `PKG/adapters/report.py`, `tests/test_cc_report.py`
   Steps: 1. Test: the findings of 4.7 are listed after the tables of `report.md`. 2. Extend the report.
   Reuses: the report of 3.5.

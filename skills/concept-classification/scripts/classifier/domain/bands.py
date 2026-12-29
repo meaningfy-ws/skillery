@@ -5,7 +5,7 @@ from dataclasses import dataclass
 
 from classifier.domain.framework import Framework, path_to
 from classifier.domain.results import FIRM, WEAK, Band
-from classifier.domain.scoring import COMPARED_DECIMALS, TreeScores
+from classifier.domain.scoring import TreeScores, compared
 from classifier.domain.settings import BandLimits
 
 LEAD_DECIMALS = 6
@@ -75,7 +75,7 @@ def _assumption(
 ) -> str | None:
     """The reason of the earliest run with the highest value for the option taken."""
     answered = [
-        (round(values[question][option], COMPARED_DECIMALS), given)
+        (compared(values[question][option]), given)
         for values, given, missing in zip(
             scores.run_values, reasons, scores.run_missing, strict=True
         )

@@ -13,12 +13,16 @@ from classifier.services.gold import GoldScores, GoldSet, Ratio, Scores
 SCORES_NAME = "scores.md"
 NOT_SCORED = "not scored"  # of a run that is not comparable with the first
 LEFT_OUT = "Entries not scored, by framework"
+NO_CATEGORY = "No category"
+NO_CATEGORY_OR_VALUE = "No category, or a tag without a value"  # with a framework of tags only
 FULL_VALUES = f"The full values of the settings are in the `{RUN_NAME}` of each run."
 HASH = re.compile("[0-9a-f]{64}")
 SHORT_HASH = 8  # characters
+RUNNER_UP_RIGHT = "Best category or runner-up right"
+TWO_VALUES = "entries left out, because their tag has two values only"
 GOLD_FIGURES = {
     "Best category right": "best_right",
-    "Best category or runner-up right": "best_or_runner_up_right",
+    RUNNER_UP_RIGHT: "best_or_runner_up_right",
     "Wrong ones marked weak": "wrong_marked_weak",
     "Firm ones right": "firm_right",
     '"None fits" entries left without a category or weak': "none_fits",
@@ -28,7 +32,10 @@ GOLD_FIGURES = {
 def scores_text(run: str, scores: Scores, gold: GoldSet, *, calibrated: bool = True) -> str:
     """The text of `scores.md`; `scores` are those against this gold set."""
     note = [] if calibrated else ["", NOT_CALIBRATED]
-    figures = {**_run_figures(scores), **_gold_figures(scores.gold)}
+    figures = {
+        **_run_figures(scores, tags_only=scores.tags_only),
+        **_gold_figures(scores.gold),
+    }
     source = (
         f"Gold set: {gold.model}, version {gold.model_version}. Labelled by {gold.labelled_by} "
         f"on {gold.labelled_on}, checked by {gold.checked_by}."
@@ -61,7 +68,8 @@ def comparison_text(comparison: Comparison, *, calibrated: bool = True) -> str:
     top = ["# Comparison of runs", *([] if calibrated else ["", NOT_CALIBRATED]), ""]
     runs = comparison.rows
     with_gold = any(run.scores.gold for run in runs)
-    figures = [_figures(run.scores, with_gold=with_gold) for run in runs]
+    tags_only = any(run.scores.tags_only for run in runs)  # one name for the row of all runs
+    figures = [_figures(run.scores, with_gold=with_gold, tags_only=tags_only) for run in runs]
     header = ["Figure", *(_run_name(number, run) for number, run in enumerate(runs, start=1))]
     rows = [(title, *(values[title] for values in figures)) for title in figures[0]]
     rows += [
@@ -93,16 +101,17 @@ def _short(value: str, more: int) -> str:
     return value[: SHORT_HASH + more] if HASH.fullmatch(value) else value
 
 
-def _figures(scores: Scores, *, with_gold: bool) -> dict[str, str]:
+def _figures(scores: Scores, *, with_gold: bool, tags_only: bool) -> dict[str, str]:
+    figures = _run_figures(scores, tags_only=tags_only)
     if not with_gold:
-        return _run_figures(scores)
+        return figures
     left_out = (_not_scored(scores.gold) or "none") if scores.gold else NOT_SCORED
-    return {**_run_figures(scores), **_gold_figures(scores.gold), LEFT_OUT: left_out}
+    return {**figures, **_gold_figures(scores.gold), LEFT_OUT: left_out}
 
 
-def _run_figures(scores: Scores) -> dict[str, str]:
+def _run_figures(scores: Scores, *, tags_only: bool) -> dict[str, str]:
     return {
-        "No category": _said(scores.no_category),
+        NO_CATEGORY_OR_VALUE if tags_only else NO_CATEGORY: _said(scores.no_category),
         "Weak": _said(scores.weak),
         "Mean share of runs that agree": (
             "none" if scores.mean_share is None else f"{scores.mean_share:.2f}"
@@ -112,10 +121,13 @@ def _run_figures(scores: Scores) -> dict[str, str]:
 
 
 def _gold_figures(gold: GoldScores | None) -> dict[str, str]:
-    return {
+    figures = {
         title: _said(getattr(gold, field)) if gold else NOT_SCORED
         for title, field in GOLD_FIGURES.items()
     }
+    if gold and gold.two_values:
+        figures[RUNNER_UP_RIGHT] += f"; {TWO_VALUES}: {gold.two_values}"
+    return figures
 
 
 def _said(ratio: Ratio) -> str:

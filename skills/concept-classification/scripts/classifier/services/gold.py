@@ -10,11 +10,12 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from classifier.domain.framework import Framework, Node, Text, path_to
-from classifier.domain.results import FIRM, WEAK, ResultKey, ResultLine
+from classifier.domain.results import FIRM, WEAK, ResultKey, ResultLine, TagLine
 from classifier.domain.types import ClassifierError
 
 # Per result, the option each answered question points to; None for a "cannot tell".
 Choices = Mapping[ResultKey, Mapping[str, str | None]]
+BEST_TWO = 2  # the best and the runner-up: of a tag with two values they are all there is
 
 
 class GoldError(ClassifierError):
@@ -22,10 +23,11 @@ class GoldError(ClassifierError):
 
 
 class GoldEntry(Node):
-    """A person's label for one class under one framework."""
+    """A person's label for one class under one framework, or under one of its tags."""
 
     label: Text = Field(alias="class")
     framework: Text
+    tag: Text | None = None  # `categories` are then values of this tag
     categories: Annotated[list[Text], Field(min_length=1, max_length=2)] | None = None
     none_fits: Literal[True] | None = None
 
@@ -62,7 +64,7 @@ class QuestionScore:
     """Of the entries whose gold path passes a question and whose run answered it, those right."""
 
     framework: str
-    question: str
+    question: str  # or the id of a tag
     right: Ratio
 
 
@@ -77,15 +79,17 @@ class GoldScores:
     firm_right: Ratio
     none_fits: Ratio  # the part: left without a category, or marked weak
     not_scored: dict[str, int]  # entries by framework id, of frameworks the run did not use
+    two_values: int = 0  # entries left out of `best_or_runner_up_right`: it is always right there
 
 
 @dataclass(frozen=True)
 class Scores:
-    no_category: Ratio
+    no_category: Ratio  # with tags only: the lines without a tag or with a tag without a value
     weak: Ratio  # of the lines with a band: the mode `walk` has none
     mean_share: float | None  # None in the mode `walk`
     calls: int
     gold: GoldScores | None
+    tags_only: bool = False  # whether a framework of the run has tags only
 
 
 def score(
@@ -96,19 +100,27 @@ def score(
     calls: int,
 ) -> Scores:
     """Score a run; without a gold set, only the figures that need none."""
-    shares = [line.share for line in lines if line.share is not None]
+    tags_only = {framework.id for framework in frameworks if not framework.categories}
+    results = [
+        list(line.tags.values()) if line.framework in tags_only else [line] for line in lines
+    ]
+    shares = [part.share for parts in results for part in parts if part.share is not None]
     return Scores(
-        no_category=_ratio(line.best is None for line in lines),
+        no_category=_ratio(
+            not parts or any(part.best is None for part in parts) for parts in results
+        ),
         weak=_ratio(line.band == WEAK for line in lines if line.band),
         mean_share=fmean(shares) if shares else None,
         calls=calls,
         gold=_score_gold(lines, choices, frameworks, gold) if gold else None,
+        tags_only=bool(tags_only),
     )
 
 
-def entry_name(number: int, label: object, framework: object) -> str:
+def entry_name(number: int, label: object, framework: object, tag: object = None) -> str:
     """How an error names an entry: `number` is its position in the file, from 1."""
-    return f"entry {number} (class '{label}', framework '{framework}')"
+    of_tag = "" if tag is None else f", tag '{tag}'"
+    return f"entry {number} (class '{label}', framework '{framework}'{of_tag})"
 
 
 def _score_gold(
@@ -125,28 +137,49 @@ def _score_gold(
         for entry in gold.entries
         if entry.framework in used
     ]
-    judged = [(entry.categories, line) for entry, line in scored if entry.categories]
+    judged = [(entry.categories, _judged(entry, line)) for entry, line in scored]
+    labelled = [(categories, result) for categories, result in judged if categories]
+    pairs = {
+        (framework.id, tag.id)
+        for framework in frameworks
+        for tag in framework.tags
+        if len(tag.values) == BEST_TWO
+    }
+    beyond_two = [
+        (entry.categories, _judged(entry, line))
+        for entry, line in scored
+        if entry.categories and (entry.framework, entry.tag) not in pairs
+    ]
     return GoldScores(
-        best_right=_ratio(line.best in categories for categories, line in judged),
+        best_right=_ratio(result.best in categories for categories, result in labelled),
         best_or_runner_up_right=_ratio(
-            line.best in categories or line.runner_up in categories for categories, line in judged
+            result.best in categories or result.runner_up in categories
+            for categories, result in beyond_two
         ),
-        questions=_score_questions(judged, choices, frameworks),
+        two_values=len(labelled) - len(beyond_two),
+        questions=_score_questions(scored, choices, frameworks),
         wrong_marked_weak=_ratio(
-            line.band == WEAK
-            for categories, line in judged
-            if line.band and line.best not in categories
+            result.band == WEAK
+            for categories, result in labelled
+            if result.band and result.best not in categories
         ),
         firm_right=_ratio(
-            line.best in categories for categories, line in judged if line.band == FIRM
+            result.best in categories for categories, result in labelled if result.band == FIRM
         ),
         none_fits=_ratio(
-            line.best is None or line.band == WEAK for entry, line in scored if entry.none_fits
+            result.best is None or result.band == WEAK
+            for categories, result in judged
+            if not categories
         ),
         not_scored=dict(
             Counter(entry.framework for entry in gold.entries if entry.framework not in used)
         ),
     )
+
+
+def _judged(entry: GoldEntry, line: ResultLine) -> ResultLine | TagLine:
+    """What the entry is scored against; the walk gives no tag to a class without a definition."""
+    return line.tags.get(entry.tag, TagLine(None)) if entry.tag else line
 
 
 def _ratio(hits: Iterable[bool]) -> Ratio:
@@ -158,17 +191,18 @@ def _check(
     entries: Sequence[GoldEntry], lines: Sequence[ResultLine], frameworks: Sequence[Framework]
 ) -> None:
     """Refuse the first entry that would lower a score unseen."""
-    known = {
-        framework.id: {category.id for category in framework.categories} for framework in frameworks
-    }
-    seen: dict[tuple[str, str], int] = {}
+    used = {framework.id: framework for framework in frameworks}
+    seen: dict[tuple[str, str, str | None], int] = {}
     for number, entry in enumerate(entries, start=1):
-        earlier = seen.setdefault((entry.label, entry.framework), number)
-        problem = _class_problem(entry.label, lines) or _category_problem(entry, known)
+        earlier = seen.setdefault((entry.label, entry.framework, entry.tag), number)
+        problem = _class_problem(entry.label, lines)
+        if not problem and entry.framework in used:
+            problem = _label_problem(entry, used[entry.framework])
         if earlier != number:
             problem = f"given twice, first as entry {earlier}"
         if problem:
-            raise GoldError(f"{entry_name(number, entry.label, entry.framework)}: {problem}")
+            name = entry_name(number, entry.label, entry.framework, entry.tag)
+            raise GoldError(f"{name}: {problem}")
 
 
 def _class_problem(label: str, lines: Sequence[ResultLine]) -> str | None:
@@ -180,30 +214,46 @@ def _class_problem(label: str, lines: Sequence[ResultLine]) -> str | None:
     return None
 
 
-def _category_problem(entry: GoldEntry, known: Mapping[str, set[str]]) -> str | None:
-    if entry.framework not in known:
-        return None
-    unknown = [name for name in entry.categories or () if name not in known[entry.framework]]
-    return f"the framework has no category '{', '.join(unknown)}'" if unknown else None
+def _label_problem(entry: GoldEntry, framework: Framework) -> str | None:
+    if entry.tag:
+        values = next((tag.values for tag in framework.tags if tag.id == entry.tag), None)
+        if values is None:
+            return f"the framework has no tag '{entry.tag}'"
+        lacks, known = f"the tag '{entry.tag}' has no value", set(values)
+    elif not framework.categories:
+        return "needs a `tag`: the framework has tags only"
+    else:
+        known = {category.id for category in framework.categories}
+        lacks = "the framework has no category"
+    unknown = [name for name in entry.categories or () if name not in known]
+    return f"{lacks} '{', '.join(unknown)}'" if unknown else None
 
 
 def _score_questions(
-    judged: Sequence[tuple[list[str], ResultLine]],
+    scored: Sequence[tuple[GoldEntry, ResultLine]],
     choices: Choices,
     frameworks: Sequence[Framework],
 ) -> tuple[QuestionScore, ...]:
-    """In the order of the framework files."""
+    """In the order of the framework files, the tags after the questions."""
     hits: dict[tuple[str, str], list[bool]] = {}
     by_id = {framework.id: framework for framework in frameworks}
-    for categories, line in judged:
+    for entry, line in scored:
         chosen = choices.get(line.key, {})
-        for question, option in path_to(by_id[line.framework], categories[0]):
+        for question, option in _gold_path(entry, by_id[line.framework]):
             on_path = hits.setdefault((line.framework, question), [])
             if question in chosen:
                 on_path.append(chosen[question] == option)
     return tuple(
         QuestionScore(framework.id, question.id, _ratio(hits[framework.id, question.id]))
         for framework in frameworks
-        for question in framework.questions
+        for question in (*framework.questions, *framework.tags)
         if (framework.id, question.id) in hits
     )
+
+
+def _gold_path(entry: GoldEntry, framework: Framework) -> list[tuple[str, str]]:
+    """The questions the entry labels, each with its option: a tag is one question."""
+    if not entry.categories:
+        return []
+    first = entry.categories[0]
+    return [(entry.tag, first)] if entry.tag else path_to(framework, first)

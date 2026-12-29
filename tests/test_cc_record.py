@@ -3,7 +3,7 @@
 import json
 import sys
 from collections.abc import Callable
-from dataclasses import replace
+from dataclasses import asdict, replace
 from datetime import date, datetime, timezone
 from pathlib import Path
 
@@ -19,6 +19,7 @@ from classifier.domain.results import (
     RecordedAnswer,
     RecordedTreeAnswer,
     ResultLine,
+    TagLine,
     TreeLine,
 )
 from classifier.domain.settings import WALK_PROMPT, RunInfo, WalkSettings
@@ -61,7 +62,8 @@ ANSWER = AnswerLine(
 )
 SECOND = replace(ANSWER, key="k2")
 
-WALKED = ResultLine("BookCopy", "loans", "toy", "thing", tags={"stable": "+", "whole": None})
+TAGS = {"stable": TagLine("+"), "whole": TagLine("-", "+", "weak", scores={"-": 0.6, "+": 0.4})}
+WALKED = ResultLine("BookCopy", "loans", "toy", "thing", tags=TAGS)
 SCORED = ResultLine(
     label="YoungReader",
     module="people",
@@ -245,7 +247,13 @@ def test_the_results_are_read_back_as_written_with_every_field(record):
         "scores": {},
         "missing": [],
         "second_look": "none",
-        "tags": {"stable": "+", "whole": None},
+        "tags": {name: asdict(tag) for name, tag in TAGS.items()},
+    }
+    assert first["tags"]["stable"] == {
+        "best": "+",
+        **dict.fromkeys(("runner_up", "band", "deciding", "weakest", "share", "assumption")),
+        "scores": {},
+        "missing": False,
     }
     assert second["first"] == first
 

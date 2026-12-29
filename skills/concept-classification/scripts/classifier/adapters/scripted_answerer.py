@@ -6,7 +6,8 @@ The file maps a class name to its answers by question id or tag id. For the mode
       "1.1": {choice: "No", confidence: high, reason: "A copy is one thing."}
 
 For the mode `tree`, an answer holds one word for a question of Yes and No, else one word for each
-option by its position. It counts for every run, or stands in a list with one answer per run:
+option by its position; for a tag always one word for each value. It counts for every run, or stands
+in a list with one answer per run:
 
     BookCopy:
       "1.1": {word: "no", reason: "A copy is one thing."}
@@ -23,6 +24,7 @@ from linkml_runtime.utils.yamlutils import DupCheckYamlLoader
 from pydantic import BeforeValidator, Discriminator, Tag, TypeAdapter, ValidationError
 from pydantic_core import ErrorDetails
 
+from classifier.adapters.refusal import refusal
 from classifier.domain.framework import Node
 from classifier.domain.types import (
     CANNOT_TELL,
@@ -34,11 +36,9 @@ from classifier.domain.types import (
     TreeAsk,
     TreeCall,
     read_words,
-    takes_one_word,
 )
 
 LEVELS = ("class", "question")
-NOT_A_TEXT = "string_type"  # the type pydantic gives to a value that is no text
 ONE = "answer"
 PER_RUN = "answers by run"
 
@@ -112,12 +112,12 @@ class ScriptedTreeAnswerer:
             reply = reply[call.run] if call.run < len(reply) else None
         if reply is None:
             raise ScriptError(f"{where}: no scripted answer")
-        one = takes_one_word(ask.options)
+        one = ask.one_word
         if reply.model_fields_set != {"word" if one else "words", "reason"}:
             needed = "`word`" if one else "`words`, one for each option"
             raise ScriptError(f"{where}: the question needs {needed}")
         given = reply.word if one else reply.words
-        return TreeAnswer(ask.question_id, read_words(given, ask.options, call.scale), reply.reason)
+        return TreeAnswer(ask.question_id, read_words(given, ask, call.scale), reply.reason)
 
 
 def _where(path: Path, context: ClassContext, question_id: str) -> str:
@@ -133,14 +133,11 @@ def _read(path: Path, script: TypeAdapter[Script]) -> tuple[Script, str]:
     except ValidationError as error:  # before ValueError, which it is too
         problems = "; ".join(_problem(details) for details in error.errors())
         raise ScriptError(f"{path}: {problems}") from error
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as error:  # TypeError: a list as a key
         raise ScriptError(f"{path}: {error}") from error
 
 
 def _problem(details: ErrorDetails) -> str:
     where = details["loc"]
     named = [f"{level} '{part}'" for level, part in zip(LEVELS, where, strict=False)]
-    message = details["msg"]
-    if details["type"] == NOT_A_TEXT:  # YAML reads an unquoted Yes as true, and 1.1 as a number
-        message += f", not {details['input']!r}: put it in quotes"
-    return ": ".join([*named, *map(str, where[len(LEVELS) :]), message])
+    return ": ".join([*named, *map(str, where[len(LEVELS) :]), refusal(details)])

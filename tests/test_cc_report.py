@@ -7,8 +7,15 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.adapters.report import tree_report_texts
-from classifier.domain.framework import Framework
-from classifier.domain.results import RecordedTreeAnswer, ResultLine, TreeLine
+from classifier.domain.framework import Framework, MistakeType
+from classifier.domain.results import (
+    ConstraintCheck,
+    Finding,
+    NotChecked,
+    RecordedTreeAnswer,
+    ResultLine,
+    TreeLine,
+)
 from classifier.domain.settings import TreeSettings
 
 from tests.test_cc_gold import TOY
@@ -67,9 +74,16 @@ def _reports(
     framework: Framework = TOY,
     settings: TreeSettings = SETTINGS,
 ) -> tuple[str, str]:
-    texts = tree_report_texts(lines, calls, [framework], settings)
+    """The report up to its tables, and the detail."""
+    texts = tree_report_texts(lines, calls, [framework], settings, [])
     assert list(texts) == ["report.md", "report-detail.md"]
-    return texts["report.md"], texts["report-detail.md"]
+    return _parts(texts["report.md"])[0], texts["report-detail.md"]
+
+
+def _parts(brief: str) -> tuple[str, str]:
+    """The report up to its tables, and what stands under the heading of the findings."""
+    tables, section = brief.split("\n## Constraint findings\n")
+    return tables, section
 
 
 def test_the_weak_results_come_first_and_are_marked():
@@ -109,8 +123,8 @@ def test_a_table_without_a_way_out_has_no_column_for_it():
 def test_each_framework_has_its_own_table_and_columns():
     other = TOY.model_copy(update={"id": "other", "name": "Other tree"})
     elsewhere = ResultLine("LoanPeriod", "loans", "other", "agent", "event", "firm", assumption="x")
-    texts = tree_report_texts([PERIOD, elsewhere], [], [TOY, other], SETTINGS)
-    first, second = texts["report.md"].split("\n## ")[1:]
+    texts = tree_report_texts([PERIOD, elsewhere], [], [TOY, other], SETTINGS, [])
+    first, second = _parts(texts["report.md"])[0].split("\n## ")[1:]
     assert "Outside" in first
     assert second.splitlines()[2:] == [
         "| Class | Best category | Band | Runner-up | Assumption |",
@@ -213,7 +227,7 @@ def test_only_classes_of_one_name_have_their_module_in_the_table():
     other = TOY.model_copy(update={"id": "other"})
     namesake = ResultLine("BookCopy", "a|b", "toy", "agent", "event", "weak", assumption="x")
     lines = [COPY, PERIOD, replace(PERIOD, framework="other"), namesake]
-    brief = tree_report_texts(lines, [], [TOY, other], SETTINGS)["report.md"]
+    brief = tree_report_texts(lines, [], [TOY, other], SETTINGS, [])["report.md"]
     rows = [row for row in brief.splitlines() if row.startswith("| ")]
     assert [row.split(" | ")[0] for row in rows] == [
         "| Class",
@@ -265,3 +279,96 @@ def test_markup_in_a_name_or_a_reason_shows_as_written():
 
 def test_the_same_input_gives_the_same_reports():
     assert _reports(COPY, PERIOD) == _reports(COPY, PERIOD)
+
+
+FINDING = Finding(
+    label="BookCopy",
+    module="loans",
+    parent="LoanPeriod",
+    parent_module="loans",
+    tag=None,
+    best="object",
+    parent_best="event",
+    message="A thing | below an event.",
+    mistake_type=MistakeType.ROLE_CONFUSED_WITH_ITS_BEARER,
+    in_doubt=False,
+)
+INTRODUCTION = (
+    "A finding is a question for the modeller. It rests on the best values above, which may be "
+    "wrong. Nothing in the model or in the results was changed."
+)
+FINDINGS_HEAD = [
+    "| Class | Best of the class | Parent | Best of the parent | Finding | Possible mistake "
+    "| Rests on a weak band |",
+    "|---|---|---|---|---|---|---|",
+]
+
+
+def _section(*checks: ConstraintCheck, lines: tuple[ResultLine, ...] = (COPY, PERIOD)) -> list[str]:
+    """The section on the findings; all before it stays as it is without the checks."""
+    other = TOY.model_copy(update={"id": "other", "name": "Other *tree*"})
+    before = tree_report_texts(lines, [], [TOY, other], SETTINGS, [])
+    after = tree_report_texts(lines, [], [TOY, other], SETTINGS, checks)
+    assert after["report-detail.md"] == before["report-detail.md"]
+    tables, section = _parts(after["report.md"])
+    assert tables == _parts(before["report.md"])[0]
+    return section.splitlines()
+
+
+def test_the_findings_stand_after_the_tables_with_those_in_doubt_first():
+    over_tag = replace(FINDING, tag="size", best="large", parent_best="small", message="Too large.")
+    doubtful = replace(over_tag, mistake_type=None, in_doubt=True)
+    missing = NotChecked("LoanPeriod", "loans", "Span_*", "the parent is not here")
+    checks = (
+        ConstraintCheck("toy", 3, (FINDING, over_tag, doubtful), ()),
+        ConstraintCheck("other", 0, (), (missing,)),
+    )
+    bearer = "role confused with its bearer"
+    assert _section(*checks) == [
+        "",
+        INTRODUCTION,
+        "",
+        "### Toy tree (toy, version 1.0)",
+        "",
+        "Pairs of a class and a direct parent checked: 3. Findings: 3.",
+        "",
+        *FINDINGS_HEAD,
+        "| BookCopy | size: large | LoanPeriod | size: small | Too large. | not named | **yes** |",
+        r"| BookCopy | Object | LoanPeriod | Event | A thing \| below an event. "
+        f"| {bearer} | no |",
+        f"| BookCopy | size: large | LoanPeriod | size: small | Too large. | {bearer} | no |",
+        "",
+        r"### Other \*tree\* (other, version 1.0)",
+        "",
+        "Pairs of a class and a direct parent checked: 0. Findings: none.",
+        "",
+        "Pairs not checked:",
+        "",
+        r"- LoanPeriod, below Span\_\*: the parent is not here",
+    ]
+
+
+def test_the_frameworks_without_constraints_are_named():
+    unchecked = "Not checked, because the framework has no constraints"
+    other = r"Other \*tree\* (other, version 1.0)"
+    assert _section() == ["", f"{unchecked}: Toy tree (toy, version 1.0), {other}."]
+    assert _section(ConstraintCheck("toy", 1, (), ()))[:6] == [
+        "",
+        INTRODUCTION,
+        "",
+        f"{unchecked}: {other}.",
+        "",
+        "### Toy tree (toy, version 1.0)",
+    ]
+
+
+def test_a_finding_names_the_module_of_a_class_that_several_define():
+    lines = (COPY, PERIOD, replace(COPY, module="a|b"), replace(PERIOD, module="rooms"))
+    finding = replace(FINDING, module="a|b", message="![x](y)")
+    missing = NotChecked("BookCopy", "a|b", "Item", "several modules define the parent: a, b_*")
+    section = _section(ConstraintCheck("toy", 1, (finding,), (missing,)), lines=lines)
+    [row] = [line for line in section if line.startswith("| BookCopy")]
+    assert row.startswith(r"| BookCopy (a\|b) | Object | LoanPeriod (loans) | Event | !\[x](y) |")
+    assert section[-1] == (
+        r"- BookCopy (a|b), below Item: several modules define the parent: a, b\_\*"
+    )

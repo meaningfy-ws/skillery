@@ -13,7 +13,7 @@ from hypothesis import strategies as st
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.domain.framework import Framework, path_to
-from classifier.domain.scoring import score_tree
+from classifier.domain.scoring import compared, score_tree, split_way_out, way_out_name
 
 SCALE = {"Y": 0.95, "y": 0.75, "n": 0.25, "N": 0.05}
 MISSING = "-"
@@ -180,6 +180,18 @@ def test_a_way_out_level_with_the_best_category_is_not_outside():
 def test_of_two_level_ways_out_the_first_in_the_file_is_outside():
     result = score_tree(_tree({"q1": {"a": "A", "b": OUT, "c": OUT}}), [_run(q1="NYY")], SCALE)
     assert result.outside == "q1: b"
+
+
+def test_the_name_of_a_way_out_splits_into_its_question_and_its_option():
+    name = way_out_name("q1", "No: none of these")
+    assert name == "q1: No: none of these"
+    assert split_way_out(name) == ("q1", "No: none of these")
+
+
+def test_scores_are_compared_without_floating_point_noise():
+    assert 0.1 + 0.2 != 0.3
+    assert compared(0.1 + 0.2) == compared(0.3)
+    assert compared(0.3) < compared(0.300001)
 
 
 @pytest.mark.parametrize(

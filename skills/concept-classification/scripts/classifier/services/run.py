@@ -5,7 +5,7 @@ from dataclasses import dataclass
 from typing import Literal
 
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import ResultLine, TagLine
 from classifier.domain.types import (
     ERROR,
     NO_TREE,
@@ -103,7 +103,9 @@ def result_lines(runs: Sequence[ClassRun]) -> list[ResultLine]:
             module=done.module,
             framework=entry.framework_id,
             best=entry.result.category,
-            tags={tag.tag_id: tag.value for tag_set in entry.tag_sets for tag in tag_set.tags},
+            tags={
+                tag.tag_id: TagLine(tag.value) for tag_set in entry.tag_sets for tag in tag_set.tags
+            },
         )
         for done in runs
         for entry in done.entries

@@ -21,12 +21,9 @@ follows from those answers. It is not a judgement of the model by a machine.
 
 ## Quick Start
 
-Use it when you have a LinkML model and want each class placed under a category, with the answers
-that led there.
-
 ```
 uv run <skill folder>/scripts/classify.py run <model file or folder>... \
-  --framework d3 --answers <answers.yaml> [--mode tree|walk] \
+  --framework <id>... --answers <answers.yaml> [--mode tree|walk] \
   [--settings <settings.yaml>] [--runs <n>] [--scale four|five] [--seed <n>] \
   [--name <name> | --out <new folder>] [--class <name>]... [--max-calls <n>]
 ```
@@ -34,8 +31,8 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 | Argument | Meaning |
 |---|---|
 | `<model file or folder>` | the LinkML schema files; of a folder, each `*.yaml` directly in it that defines a class |
-| `--framework d3` | the questions and categories of D3 |
-| `--mode tree` | the default: answer every question of the framework, several times over, and score every path, so each class gets a best category with its doubt |
+| `--framework <id>` | one of *The frameworks*; give the option again for each further one |
+| `--mode tree` | the default: answer every question of the framework, several times over, and score every path, so each class gets a best category, or a value for each tag, with its doubt |
 | `--mode walk` | the baseline: follow the questions one by one, and stop without a category when an answer is `cannot_tell` |
 | `--answers <answers.yaml>` | take each answer from your file |
 | `--settings`, `--runs`, `--scale`, `--seed` | the mode `tree` only: see *The settings file* |
@@ -55,13 +52,26 @@ A run that does not finish exits 2 and says why:
 
 The imports of a schema are not followed, so give every module file of the model, or their folder.
 
+## The frameworks
+
+| Id | Tells of a class | Shape | Licence of the source | Wording |
+|---|---|---|---|---|
+| `d3` | its top-level kind in DOLCE: endurant, perdurant, quality, abstract | 24 questions, 19 categories | GPL-3.0 | copied |
+| `ufo-ontouml` | its OntoUML class stereotype, such as kind, role or relator; none for events | 9 questions, 14 categories | none stated | ours |
+| `rea` | its part in the dealings of an organisation: resource, event, agent, commitment | 2 questions, 4 categories | CC-BY-SA-4.0 | ours |
+| `gist` | the core class of gist 14.1.0 it is closest to | 9 questions, 32 categories | CC-BY-4.0 | ours |
+| `ontoclean` | its rigidity, identity, unity and dependence | 4 tags, no category | none stated, © Springer 2004 | ours |
+
+The last four are our own derivations, checked by nobody else: see `attribution` in each
+`assets/frameworks/<id>.yaml`. A tag is one question, whose options are the values it can take.
+
 ## The answers file
 
-Each class name maps to its answers by question id. The ids and the question texts are in
-`assets/frameworks/d3.yaml`. Put question ids, `"yes"` and `"no"` in quotes: YAML reads a bare `yes`
-as true.
+Each class name maps to its answers by the question and tag ids of the framework's file. Put ids,
+`"yes"` and `"no"` in quotes: YAML reads a bare `yes` as true. One file can serve several frameworks,
+but not both modes: `tree` and `walk` each need a file in their own form.
 
-In the mode `tree`, answer every question for every class, also a class with no definition:
+In the mode `tree`, answer every question and tag for every class, also a class with no definition:
 
 ```yaml
 ReadingRoom:
@@ -69,11 +79,14 @@ ReadingRoom:
   "1.1.2.1.2":
     - {word: "yes", reason: "Without the building there is no room."}
     - {word: "probably no", reason: "A room can be furnished and used by itself."}
+  rigidity: {words: {1: "no", 2: "probably no", 3: "yes"}, reason: "It can become a store."}
 ```
 
+- A question of Yes and No takes one `word`, all those of `d3`. Any other question, and every tag,
+  takes `words`: one for each option or value, by its position in the file.
 - Answer each question supposing the answers that lead to it in the framework file, also when they do
   not hold for the class.
-- `word` is `yes`, `probably yes`, `probably no` or `no`; the scale `five` adds `unclear`.
+- A word is `yes`, `probably yes`, `probably no` or `no`; the scale `five` adds `unclear`.
 - One answer counts for every run, and so shows no agreement between runs, as does a single run:
   `firm` then rests on the words alone. A list gives one answer per run: give as many as
   there are runs, 5 by default, because a shorter list ends the run with an error.
@@ -87,12 +100,11 @@ BookCopy:
   "1.1": {choice: "No", confidence: high, reason: "A copy is one bound object."}
 ```
 
-- `choice`, `confidence` and `reason` are all needed.
+- `choice` (an option's label, or a tag's value), `confidence` and `reason` are all needed.
 - `confidence` is `high`, `medium`, `low` or `cannot_tell`.
-- A `choice` of `cannot_tell` stops the walk.
+- A `choice` of `cannot_tell` stops the walk; for a tag, it leaves that tag without a value.
 
-The error for a missing question names the class and the question. Both examples are cut short, so a
-run of them ends with that error.
+Both examples are cut short: a run of them ends with an error that names the class and the question.
 
 ## The settings file
 
@@ -116,15 +128,17 @@ of runs. The path of the gold file starts from the settings file's folder.
 
 | File | Holds | Read it to |
 |---|---|---|
-| `report.md` | each class and its category; in the mode `tree` also its band, runner-up and assumption, the weak ones first | see the result |
+| `report.md` | a table for each framework: each class and its category, or a column for each tag; in the mode `tree` also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
 | `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
-| `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the framework's version, the classes, start, end and calls | know what the run was made of |
+| `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
-| `results.jsonl` | the result of each class, one per line | use the result in a program |
+| `results.jsonl` | the result of each class under each framework, one per line | use the result in a program |
 
 `run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
 
-In the mode `tree` every class has a best category, and its band says how far to trust it:
+In the mode `tree` every class has a best category, or a best value for each tag, and its band says
+how far to trust it. With tags the row has the band of the weakest one, and "(in doubt)" marks each
+weak value; `report-detail.md` has the runner-up, band and assumption of each tag.
 
 | Band | Meaning | Do |
 |---|---|---|
@@ -134,17 +148,27 @@ In the mode `tree` every class has a best category, and its band says how far to
 
 - "Assumption" is the reason given at the step where the best category and the runner-up part.
 - "Outside" names an answer by which the class fits no category of the framework better than the best
-  one: consider that none fits.
+  one: consider that none fits. Only `d3` has such answers.
+- `ufo-ontouml`, `rea`, `gist` and the tags of `ontoclean` cannot show that none fits. The words for
+  the options or values are divided by their sum, so one "probably no" among "no" can already give
+  `leaning`, and one "unclear" `firm`. Read the assumption, and the words in `report-detail.md`.
 - A score is a product along the path, so each "probably" lowers a category deep in the framework. A
   weak best category may go against its own answers, and the one they point to may rank below the
   runner-up: follow the answers in `report-detail.md` before you pass it on.
 - The bands are not calibrated, and every report says so, until `calibrated_from` names a gold file.
   Say it when you pass a band on, and never present a weak result as settled.
 
-In the mode `walk` a class reads "no category" when its walk stops on `cannot_tell` or the framework
-ends without a category. A class with no definition is not asked, and reads the same. Report it as
-such; do not pick a category for it. An answer with `low` confidence does not stop the walk: only
-`report-detail.md` marks the result as doubtful.
+A finding names a class and its parent whose best results contradict each other by a constraint of
+`d3`, `ufo-ontouml` or `ontoclean`. Its last column, "Rests on a weak band", says whether a band
+behind it is weak. Pairs that were not checked, such as a parent outside the run, are named too, and
+so are the frameworks without constraints, `rea` and `gist`. A finding is a question for the
+modeller: either result may be wrong, and the tool changes nothing.
+
+The mode `walk` has no bands and no findings. The tags of a class share one cell, where a tag without
+a value reads "no value". A class reads "no category" when its walk stops on `cannot_tell` or the
+framework ends without a category. A class with no definition is not asked, and reads the same.
+Report it as such; do not pick a category for it. An answer with `low` confidence does not stop the
+walk: only `report-detail.md` shows the doubt.
 
 ## Rescore a run
 
@@ -166,11 +190,12 @@ The worksheet draws those classes at random and shows none of the tool's answers
 
 ```
 uv run <skill folder>/scripts/classify.py worksheet <model file or folder>... \
-  --framework d3 --out <new file.md> [--size <n>] [--seed <n>]
+  --framework <id> --out <new file.md> [--size <n>] [--seed <n>]
 ```
 
-It takes 30 classes if no size is given, at least one from each module while the size allows. The
-same seed draws the same classes. An `--out` that exists is refused, so a filled sheet is safe.
+A sheet is for one framework, and asks for a category or for a value of each tag. It takes 30 classes
+if no size is given, at least one from each module while the size allows. The same seed draws the
+same classes. An `--out` that exists is refused, so a filled sheet is safe.
 
 A person fills the sheet before looking at any result; do not fill it for them. Then write the
 labels in `gold.yaml`, in the project:
@@ -184,9 +209,12 @@ checked_by: B. Reader
 entries:
   - {class: BookLoan, framework: d3, categories: [accomplishment, process]}
   - {class: CopyCondition, framework: d3, none_fits: true}
+  - {class: BookCopy, framework: ontoclean, tag: rigidity, categories: [rigid]}
 ```
 
-An entry has one or two category ids, the first choice first, or `none_fits: true`.
+An entry has one or two category ids, the first choice first, or `none_fits: true`. For `ontoclean`
+it names a `tag`, and `categories` holds values of that tag: one entry for each tag. There
+`none_fits` says that no value fits; the value `none` of `identity` or `unity` goes in `categories`.
 
 ## Score and compare runs
 
@@ -199,18 +227,21 @@ uv run <skill folder>/scripts/classify.py compare <run folder> <run folder>... \
 `score` writes `scores.md` in the run folder, and replaces an earlier one. `compare` writes one table:
 a column per run, a row per figure, then a row per setting that differs, its paths and hashes
 shortened; without `--gold`, only the figures that need no labels. A run on another model or other
-classes than the first is marked "not comparable" and is not scored. Both read finished runs only,
-and not the model.
+classes than the first is "not comparable" and not scored. Both read finished runs, never the model.
 
 An entry of a framework that the run did not use is not scored: both files count such entries by
 framework, so look there for a misspelt id. An entry whose class the run did not take, or whose
-category the framework lacks, is refused by name.
+category, tag or value the framework lacks, is refused by name.
 
 Read `scores.md` so:
 
-- "Best category right" counts the labels that the run agrees with, "none fits" entries apart.
-- The table of questions shows where the answers leave the path to the label: look there first.
+- "Best category right" counts the labels, also of tags, that the run agrees with; "none fits" apart.
+- "Best category or runner-up right" leaves out tags with two values: one of them is always right.
+- "No category" reads "No category, or a tag without a value" when a run used `ontoclean`.
+- The table of questions and tags shows where the answers leave the path to the label: look there
+  first.
 - The figures about "weak", "firm", the runner-up and the mean share speak of the mode `tree` only.
+  The mean share counts each tag of `ontoclean` as one result.
 - A share over few entries says little: quote it with its count, "4 of 7".
 - It holds for this project's labels and this run only. The skill ships no accuracy figure; do not
   give one.
@@ -218,14 +249,13 @@ Read `scores.md` so:
 ## Not yet
 
 - No model answers the questions.
-- No other framework than `d3`.
 - No second look at a weak result.
 - No way to go on with a stopped run: start a new one.
 
 ## Boundary & Related Skills
 
-**Owns:** placing the classes of an existing model under the categories of a framework, the
-report of that placement, and its scores against a person's labels.
+**Owns:** giving the classes of an existing model the categories or tag values of a framework, the
+check of each class against its parents, the report of both, and the scores against a person's labels.
 
 **Does NOT own:**
 - the domain model, its terms, names and definitions → `conceptual-modelling`;

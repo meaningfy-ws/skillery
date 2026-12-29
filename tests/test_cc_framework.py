@@ -151,6 +151,10 @@ def violations(metamodel: Validator, data: Data) -> list[str]:
 @pytest.mark.parametrize("path", framework_files(), ids=lambda path: path.stem)
 class TestFrameworkFiles:
     def test_is_valid_against_the_metamodel(self, path: Path, metamodel: Validator) -> None:
+        """Scenario: The shipped files
+
+        Scenario: A framework file states where it comes from
+        """
         assert violations(metamodel, yaml.safe_load(path.read_text(encoding="utf-8"))) == []
 
     def test_loads_with_its_expected_shape(self, path: Path) -> None:
@@ -165,6 +169,10 @@ def test_d3_is_shipped() -> None:
 
 
 def test_bfo_is_not_shipped() -> None:
+    """Scenario: The shipped files
+
+    Scenario: A framework file states where it comes from
+    """
     assert "bfo.yaml" not in {path.name for path in framework_files()}
 
 
@@ -215,6 +223,10 @@ BROKEN: dict[str, tuple[Break, str]] = {
         lambda d: d["tagSets"][0]["tags"][0].update(values=[]),
         "tag 'colour': has no values, needs at least one",
     ),
+    "tag with an empty value": (
+        lambda d: d["tagSets"][0]["tags"][0]["values"].append(""),
+        "tag 'colour': values.2: ",
+    ),
     "question without id": (lambda d: d["questions"][1].pop("id"), "question '#1': id: "),
     "question that is a text": (
         lambda d: d["questions"].append("q4"),
@@ -247,6 +259,58 @@ BROKEN: dict[str, tuple[Break, str]] = {
     "question reached twice": (
         lambda d: d["questions"][1]["options"].append({"label": "Maybe", "next": "q3"}),
         "question 'q3': reached twice, from question 'q1' and question 'q2'",
+    ),
+    "question id given twice": (
+        lambda d: d["questions"][2].update(id="q2"),
+        "question 'q2': repeats the id of a question",
+    ),
+    "tag with the id of a question": (
+        lambda d: d["tagSets"][0]["tags"][0].update(id="q2"),
+        "tag 'q2': repeats the id of a question",
+    ),
+    "tag id given twice in two tag sets": (
+        lambda d: d["tagSets"].append({**d["tagSets"][0], "id": "looks again"}),
+        "tag 'colour': repeats the id of a tag",
+    ),
+    "tag set id given twice": (
+        lambda d: d["tagSets"].append({"id": "looks", "tags": []}),
+        "tag set 'looks': repeats the id of a tag set",
+    ),
+    "category id given twice": (
+        lambda d: d["categories"].append(d["categories"][0]),
+        "category 'flash': repeats the id of a category",
+    ),
+    "option label given twice": (
+        lambda d: d["questions"][1]["options"][1].update(label="Yes"),
+        "question 'q2': repeats the option 'Yes'",
+    ),
+    "value given twice": (
+        lambda d: d["tagSets"][0]["tags"][0]["values"].append("yes"),
+        "tag 'colour': repeats the value 'yes'",
+    ),
+    "question with no options": (
+        lambda d: d["questions"][1].update(options=[]),
+        "question 'q2': has no options, needs at least one",
+    ),
+    "question no option leads to": (
+        lambda d: d["questions"][0]["options"][1].update(next=None, exit=True),
+        "question 'q3': no option leads to it",
+    ),
+    "category reached twice": (
+        lambda d: d["questions"][2]["options"][0].update(category="flash"),
+        "category 'flash': reached twice, from question 'q2' and question 'q3'",
+    ),
+    "category no option leads to": (
+        lambda d: d["questions"][2]["options"][0].update(category=None, exit=True),
+        "category 'pebble': no option leads to it",
+    ),
+    "questions with no category": (
+        lambda d: [
+            d.update(categories=[]),
+            d["questions"][1]["options"][0].update(category=None, exit=True),
+            d["questions"][2]["options"][0].update(category=None, exit=True),
+        ],
+        "question 'q1': starts a tree with no category",
     ),
     "inherited without tag": (
         lambda d: d["constraints"][3].pop("tag"),

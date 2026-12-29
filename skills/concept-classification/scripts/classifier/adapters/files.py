@@ -13,14 +13,18 @@ def write_files(folder: Path, texts: Mapping[str, str]) -> None:
     moving a file into place replaces a link there and does not follow it.
     """
     for name in texts:
-        target = folder / name
-        if target.is_dir() and not target.is_symlink():  # the one move sure to fail
-            raise IsADirectoryError(EISDIR, "a folder is in the place of the file", str(target))
+        refuse_folder(folder / name)  # the one move sure to fail
     with TemporaryDirectory(dir=folder, prefix=".classify-") as partial:
         for name, text in texts.items():
             (Path(partial) / name).write_text(text, encoding="utf-8")
         for name in texts:
             (Path(partial) / name).replace(folder / name)
+
+
+def refuse_folder(target: Path) -> None:
+    """Raise when a folder is in the place of a file; a link to one can be replaced or removed."""
+    if target.is_dir() and not target.is_symlink():
+        raise IsADirectoryError(EISDIR, "a folder is in the place of the file", str(target))
 
 
 def create_file(path: Path, text: str) -> None:

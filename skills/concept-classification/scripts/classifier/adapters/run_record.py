@@ -12,7 +12,7 @@ from pydantic import TypeAdapter, ValidationError
 
 from classifier.adapters.files import write_files
 from classifier.domain.results import AnswerLine, ResultLine, TreeLine
-from classifier.domain.settings import RunInfo
+from classifier.domain.settings import BandLimits, RunInfo
 from classifier.domain.types import ClassifierError
 
 RUN_NAME = "run.yaml"
@@ -175,6 +175,14 @@ def _info_text(info: RunInfo) -> str:
 def problems(error: ValidationError) -> str:
     """Each problem with the field it is in."""
     return "; ".join(
-        ": ".join([*filter(None, [".".join(map(str, details["loc"]))]), details["msg"]])
+        ": ".join([*filter(None, [_place(details["loc"])]), details["msg"]])
         for details in error.errors()
     )
+
+
+def _place(loc: tuple[int | str, ...]) -> str:
+    """The place of a problem, a band limit by its name: pydantic may give its position."""
+    match loc:
+        case (*outer, "band_limits", int(at)) if at < len(BandLimits._fields):
+            loc = (*outer, "band_limits", BandLimits._fields[at])
+    return ".".join(map(str, loc))

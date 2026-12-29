@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from classifier import __version__
-from classifier.adapters.files import create_file, write_files
+from classifier.adapters.files import create_file, refuse_folder, write_files
 from classifier.adapters.finished_run import FinishedRun, read_run, used_frameworks
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
@@ -48,6 +48,7 @@ from classifier.domain.types import (
     FatalAnswererError,
 )
 from classifier.services.compare import compare
+from classifier.services.constraints import check_constraints
 from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.replay import replay
 from classifier.services.run import (
@@ -261,7 +262,9 @@ def _compare(args: argparse.Namespace) -> None:
 
 
 def _against(path: Path | None, gold: GoldSet | None, finished: FinishedRun) -> Scores:
-    frameworks = finished.frameworks() if gold else []
+    # without a gold set, only the count of lines without a category needs them, for lines of tags
+    is_needed = gold or any(line.tags for line in finished.lines)
+    frameworks = finished.frameworks() if is_needed else []
     choices = finished.choices(frameworks) if gold else {}
     try:
         return score(finished.lines, choices, frameworks, gold, finished.calls)
@@ -282,6 +285,8 @@ def _rescore(args: argparse.Namespace) -> None:
     record = RunRecord(args.run)
     info = record.read_info()
     frameworks = used_frameworks(args.run, info)
+    scores = args.run / SCORES_NAME
+    refuse_folder(scores)  # it is removed at the end, after the results are written
     if isinstance(info.settings, WalkSettings):
         if args.settings:
             raise OptionError("--settings: a run in the mode walk has no setting to change")
@@ -298,11 +303,11 @@ def _rescore(args: argparse.Namespace) -> None:
             settings = tree_settings(args.settings, {**recorded, **changed})
         calls = record.read_tree_answers()
         lines = tree_results(calls, info.classes, frameworks, settings)
-        reports = tree_report_texts(lines, calls, frameworks, settings)
+        checks = check_constraints(lines, info.classes, frameworks)
+        reports = tree_report_texts(lines, calls, frameworks, settings, checks)
         update = {"settings": settings, "calls": len(calls) if info.calls is None else info.calls}
         is_changed = args.settings or info.calls is None
         record.write_results(lines, reports, info.model_copy(update=update) if is_changed else None)
-    scores = args.run / SCORES_NAME
     if scores.exists():
         scores.unlink()
         print(f"classify: {scores} is removed: score the run again", file=sys.stderr)
@@ -365,7 +370,8 @@ def _tree_plan(
             raise StoppedError(_cap_reached(args.max_calls)) from error
         calls = record.read_tree_answers()
         lines = tree_results(calls, info.classes, frameworks, settings)
-        return lines, tree_report_texts(lines, calls, frameworks, settings)
+        checks = check_constraints(lines, info.classes, frameworks)
+        return lines, tree_report_texts(lines, calls, frameworks, settings, checks)
 
     return _Plan(TREE_PROMPT, settings, work)
 

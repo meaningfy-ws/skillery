@@ -259,9 +259,10 @@ def test_score_writes_the_figures_in_the_run_folder_without_the_model(tmp_path, 
     [
         ({"class": "Bookshop"}, "entry 1 (class 'Bookshop', framework 'd3')"),
         ({"categories": ["book"]}, "entry 1 (class 'BookCopy', framework 'd3')"),
-        ({"tag": "t"}, "entry 1 (class 'BookCopy', framework 'd3')"),
+        ({"tag": "t"}, "entry 1 (class 'BookCopy', framework 'd3', tag 't')"),
+        ({"label": "t"}, "entry 1 (class 'BookCopy', framework 'd3')"),
     ],
-    ids=["class", "category", "field"],
+    ids=["class", "category", "tag", "field"],
 )
 def test_a_wrong_gold_entry_is_named_with_its_file(tmp_path, capsys, change, named):
     run = _run(tmp_path / "first")
@@ -379,6 +380,80 @@ def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
         NOT_CALIBRATED,
     )
     assert [line for line in expected if line not in text.splitlines()] == []
+
+
+TAG_ROW = "No category, or a tag without a value"
+TWO_VALUES = "entries left out, because their tag has two values only"
+TAG_GOLD = """\
+model: Lending library
+model_version: "1.0"
+labelled_by: invented
+labelled_on: 2026-12-29
+checked_by: invented
+entries:
+  - {class: BookCopy, framework: ontoclean, tag: dependence, categories: [independent]}
+  - {class: BookCopy, framework: ontoclean, tag: rigidity, categories: [rigid]}
+  - {class: YoungReader, framework: ontoclean, tag: rigidity, categories: [anti-rigid]}
+  - {class: CardStanding, framework: ontoclean, tag: unity, none_fits: true}
+"""
+WALKED_TAGS = {"rigidity": "rigid", "identity": "carries", "unity": "none"}
+
+
+def _run_tags(folder: Path, mode: str) -> Path:
+    """A run under OntoClean; in the mode `walk` BookLoan gets no value for its last tag."""
+    answers = FIX / "answers-ontoclean-tree.yaml"
+    if mode == "walk":
+        names = [name for name in yaml.safe_load(answers.read_text(encoding="utf-8"))]
+        script = {name: {**WALKED_TAGS, "dependence": "dependent"} for name in names}
+        script["BookLoan"]["dependence"] = "cannot_tell"
+        said = {
+            name: {
+                tag: {"choice": choice, "confidence": "high", "reason": "invented"}
+                for tag, choice in tags.items()
+            }
+            for name, tags in script.items()
+        }
+        answers = folder.with_suffix(".yaml")
+        answers.write_text(yaml.safe_dump(said), encoding="utf-8")
+    command = ["run", str(MODEL), "--framework", "ontoclean", "--mode", mode]
+    assert cli.main([*command, "--answers", str(answers), "--out", str(folder)]) == 0
+    return folder
+
+
+def test_a_gold_file_with_tags_scores_and_compares_runs_under_ontoclean(tmp_path):
+    """Scenario: OntoClean tags"""
+    gold = tmp_path / "labels.yaml"
+    gold.write_text(TAG_GOLD, encoding="utf-8")
+    tree, walk = _run_tags(tmp_path / "tree", "tree"), _run_tags(tmp_path / "walk", "walk")
+
+    assert _score(tree, gold) == 0
+    expected = (
+        f"| {TAG_ROW} | 0 of 8 (0%) |",
+        "| Weak | 1 of 8 (12%) |",
+        "| Mean share of runs that agree | 1.00 |",
+        "| Best category right | 2 of 3 (67%) |",
+        f"| Best category or runner-up right | 2 of 2 (100%); {TWO_VALUES}: 1 |",
+        "| Firm ones right | 2 of 2 (100%) |",
+        '| "None fits" entries left without a category or weak | 1 of 1 (100%) |',
+        "| ontoclean | rigidity | 1 of 2 (50%) |",
+        "| ontoclean | dependence | 1 of 1 (100%) |",
+    )
+    lines = (tree / "scores.md").read_text(encoding="utf-8").splitlines()
+    assert [line for line in expected if line not in lines] == []
+
+    assert _compare(tmp_path / "with.md", tree, walk, gold=gold) == 0
+    table = _table(tmp_path / "with.md")
+    # the class without a definition and the one with a "cannot tell"
+    assert table[TAG_ROW] == ["0 of 8 (0%)", "2 of 8 (25%)"]
+    assert table["Best category right"] == ["2 of 3 (67%)", "1 of 3 (33%)"]
+    assert table["Best category or runner-up right"] == [
+        f"2 of 2 (100%); {TWO_VALUES}: 1",
+        f"1 of 2 (50%); {TWO_VALUES}: 1",
+    ]
+
+    d3 = _run(tmp_path / "d3")
+    assert _compare(tmp_path / "without.md", d3, walk, gold=None) == 0
+    assert _table(tmp_path / "without.md")[TAG_ROW] == ["3 of 8 (38%)", "2 of 8 (25%)"]
 
 
 def test_the_scores_and_the_comparison_say_that_bands_are_not_calibrated(tmp_path):

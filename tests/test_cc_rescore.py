@@ -70,6 +70,30 @@ def test_the_record_alone_gives_the_same_files_again(tmp_path, capsys, mode):
     assert _content(tmp_path) == before
 
 
+def test_the_findings_are_written_again_without_the_model(tmp_path):
+    model, run = tmp_path / "model", tmp_path / "run"
+    shutil.copytree(MODEL, model)
+    answers = str(TREE_ANSWERS.with_name("answers-ontoclean-tree.yaml"))
+    command = ["run", str(model), "--framework", "ontoclean", "--answers", answers]
+    assert cli.main([*command, "--out", str(run)]) == 0
+    shutil.rmtree(model)
+    before = (run / "report.md").read_text(encoding="utf-8")
+    (run / "report.md").write_text("old", encoding="utf-8")
+
+    assert _rescore(run) == 0
+
+    assert (run / "report.md").read_text(encoding="utf-8") == before
+    section = before.split("\n## Constraint findings\n")[1]
+    assert "checked: 1. Findings: 1.\n" in section
+    row = "| YoungReader | rigidity: rigid | LibraryReader | rigidity: anti-rigid | "
+    assert section.count(row) == 1
+
+
+def test_the_report_of_a_walk_has_no_findings(tmp_path):
+    run = _made(tmp_path, "walk")
+    assert "Constraint findings" not in (run / "report.md").read_text(encoding="utf-8")
+
+
 def test_a_tree_run_without_results_gets_them_when_every_call_is_recorded(tmp_path):
     run = _made(tmp_path)
     before = _content(tmp_path)
@@ -193,6 +217,12 @@ def _leave(run: Path) -> None:
     """Changes nothing."""
 
 
+def _make_scores_a_folder(run: Path) -> None:
+    (run / "scores.md").unlink()
+    (run / "scores.md").mkdir()
+    (run / "report.md").write_text("old", encoding="utf-8")  # shows whether anything is written
+
+
 REFUSED: dict[str, tuple[str, Callable[[Path], object], str | None, tuple[str, ...]]] = {
     "a-call-missing": ("tree", _drop_first_answer, None, ("BookCopy", "d3", "run 0")),
     "a-call-cut": ("tree", _cut_last_answer, None, ("CardStanding", "d3", "run 4")),
@@ -217,6 +247,8 @@ REFUSED: dict[str, tuple[str, Callable[[Path], object], str | None, tuple[str, .
     "walk-a-wrong-choice": ("walk", _answer_off_the_options, None, ("BookCopy", "'Maybe'")),
     "walk-no-results": ("walk", lambda run: (run / "results.jsonl").unlink(), None, ("not fin",)),
     "walk-version": ("walk", _change_version, None, ("version 0.9",)),
+    "scores-is-a-folder": ("tree", _make_scores_a_folder, None, ("scores.md", "folder")),
+    "walk-scores-is-a-folder": ("walk", _make_scores_a_folder, None, ("scores.md", "folder")),
 }
 
 

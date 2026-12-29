@@ -1,0 +1,65 @@
+# Invented answers to the 4 tags of OntoClean for the invented lending library in `model/`, for the
+# mode `tree`. No model and no person gave them; they only make the results end in different ways.
+# `words` holds one word for each value of the tag, in the order of the framework file: rigid,
+# non-rigid, anti-rigid; carries, none; carries, none, anti; dependent, independent. Every answer
+# counts for each of the five runs.
+#
+# On purpose, YoungReader is tagged rigid below LibraryReader, which is anti-rigid: the first
+# constraint of the framework forbids that pair, so a check of the constraints has something to find.
+
+# Firm in every tag.
+BookCopy:
+  rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "A copy stays a copy until it is pulped."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Each copy has a barcode of its own."}
+  unity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Its pages are bound together."}
+  dependence: {words: {1: "no", 2: "yes"}, reason: "A copy stands on a shelf by itself."}
+
+# Leaning in unity.
+BookLoan:
+  rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "A loan never turns into something else."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Same reader, same copy and same first day make the same loan."}
+  unity: {words: {1: "probably yes", 2: "probably no", 3: "no"}, reason: "The lending and the return are taken to belong together."}
+  dependence: {words: {1: "yes", 2: "no"}, reason: "It needs a reader and a copy."}
+
+# Leaning in dependence.
+LoanPeriod:
+  rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "A period does not turn into something else."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Two periods with the same first and last day are one."}
+  unity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Its days follow each other without a gap."}
+  dependence: {words: {1: "probably yes", 2: "probably no"}, reason: "A period is taken to be there only for its loan."}
+
+# Leaning in unity.
+CopyCondition:
+  rigidity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The condition changes its grade and stays a condition."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Each condition is known by its copy."}
+  unity: {words: {1: "no", 2: "probably yes", 3: "probably no"}, reason: "Wear has no parts to hold together, or so it is taken."}
+  dependence: {words: {1: "yes", 2: "no"}, reason: "It exists only as long as its copy."}
+
+# Leaning in rigidity and in dependence.
+ReadingRoom:
+  rigidity: {words: {1: "no", 2: "probably no", 3: "probably yes"}, reason: "Any reading room is taken to be free for another use."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Each room is known by its place in the building."}
+  unity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Walls close it off."}
+  dependence: {words: {1: "probably yes", 2: "probably no"}, reason: "It is taken to need readers who use it."}
+
+# Firm in every tag.
+LibraryReader:
+  rigidity: {words: {1: "no", 2: "no", 3: "yes"}, reason: "Any reader can hand the card back."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Each reader is known as one human being."}
+  unity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Each is one living body."}
+  dependence: {words: {1: "yes", 2: "no"}, reason: "There is no reader without a library."}
+
+# Leaning in rigidity, with a mistake on purpose: the reader is taken for the human being behind it.
+YoungReader:
+  rigidity: {words: {1: "probably yes", 2: "no", 3: "probably no"}, reason: "A young reader is taken to be a human being first of all."}
+  identity: {words: {1: "yes", 2: "no"}, reason: "Each is known as one human being."}
+  unity: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Each is one living body."}
+  dependence: {words: {1: "yes", 2: "no"}, reason: "It needs a library and an adult who consents."}
+
+# Weak in unity, where two values are level. The class has no definition, so its name and its slot
+# are all there is.
+CardStanding:
+  rigidity: {words: {1: "probably yes", 2: "no", 3: "probably no"}, reason: "Nothing says that a standing can turn into something else."}
+  identity: {words: {1: "probably yes", 2: "probably no"}, reason: "Each standing is taken to be known by its card."}
+  unity: {words: {1: "no", 2: "probably yes", 3: "probably yes"}, reason: "Nothing says what a standing is made of."}
+  dependence: {words: {1: "yes", 2: "no"}, reason: "There is no standing without a card."}

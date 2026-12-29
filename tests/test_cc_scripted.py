@@ -91,6 +91,7 @@ class TestFile:
             ("Kite: [unclosed", ""),
             ("", ""),
             (entry(reason=r'"half a character: \ud800"'), "invalid Unicode character"),
+            ("? [Kite, Ball]\n: {}", "unhashable"),
         ],
         ids=[
             "unquoted Yes",
@@ -102,6 +103,7 @@ class TestFile:
             "malformed",
             "empty",
             "not encodable",
+            "list as a key",
         ],
     )
     def test_that_is_wrong_is_refused_when_loaded(
@@ -112,6 +114,26 @@ class TestFile:
 
         assert str(error.value).startswith(f"{tmp_path / 'answers.yaml'}: ")
         assert message in str(error.value)
+
+    @pytest.mark.parametrize("answerer", [ScriptedAnswerer, ScriptedTreeAnswerer])
+    @pytest.mark.parametrize(
+        ("reason", "kind"), [("*c", "a list"), ("{d: *c}", "a mapping")], ids=["list", "mapping"]
+    )
+    def test_with_a_nested_value_is_refused_without_writing_it_out(
+        self, tmp_path: Path, answerer: type, reason: str, kind: str
+    ) -> None:
+        path = tmp_path / "answers.yaml"
+        nested = [f"a: &a [{', '.join('x' * 10)}]"]
+        nested += [f"{name}: &{name} [{', '.join([f'*{of}'] * 10)}]" for name, of in ("ba", "cb")]
+        path.write_text("\n".join([*nested, entry(reason=reason)]), encoding="utf-8")
+
+        with pytest.raises(FatalAnswererError) as error:
+            answerer(path)
+
+        refusal = str(error.value).removeprefix(f"{path}: ")
+        assert f"reason: Input should be a valid string, not {kind}" in refusal
+        assert "put it in quotes" not in refusal
+        assert len(refusal) < 1000
 
     def test_that_is_missing_is_refused(self, tmp_path: Path) -> None:
         with pytest.raises(FatalAnswererError, match="absent.yaml"):

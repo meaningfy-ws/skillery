@@ -25,6 +25,7 @@ from classifier.domain.types import (
     TreeAnswer,
     TreeCall,
 )
+from classifier.services import tree_run
 from classifier.services.run import BudgetedTreeAnswerer
 from classifier.services.tree_run import ask_trees, tree_choices, tree_results
 
@@ -125,6 +126,19 @@ def test_a_call_asks_every_question_of_a_framework_once_per_class_and_run():
     assert {ask.options for ask in first.asks} == {("Yes", "No")}
 
 
+def test_a_call_is_built_only_when_it_is_asked(monkeypatch):
+    asked = Asked()
+    asked_before = []
+
+    def build(**given: object) -> TreeCall:
+        asked_before.append(len(asked.calls))
+        return TreeCall(**given)
+
+    monkeypatch.setattr(tree_run, "TreeCall", build)
+    ask_trees(CLASSES, [TOY_TREE, LONG_TREE], _settings(runs=2), asked)
+    assert asked_before == list(range(8))
+
+
 def test_the_premise_holds_the_answers_that_lead_to_the_question():
     """Scenario: A question off the main path."""
     [call] = _calls(LONG_TREE, runs=1)
@@ -141,7 +155,7 @@ def test_every_question_of_a_shipped_framework_is_asked_with_its_own_text(name):
     [framework] = load_frameworks([name])
     for call in _calls(framework, runs=3):
         assert {ask.question_id: ask.text for ask in call.asks} == {
-            question.id: question.text for question in framework.questions
+            asked.id: asked.text for asked in (*framework.questions, *framework.tags)
         }
 
 

@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.report import report_texts
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import ResultLine, TagLine
 from classifier.domain.types import (
     Answer,
     AnswererError,
@@ -153,12 +153,12 @@ def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category():
     )
 
 
-def test_a_framework_of_tags_shows_the_values_it_has():
+def test_a_framework_of_tags_shows_each_tag_that_was_asked():
     brief, _ = _reports([TREE, TAGS])
     table = brief.split("## Toy tags (toy-tags, version 1.0)\n\n")[1].splitlines()
-    assert table[2] == "| BookCopy | stable: - |"
+    assert table[2] == "| BookCopy | stable: -, whole: no value |"
     assert table[3] == "| BookLoan | stable: +, whole: + |"
-    assert table[4] == "| LoanPeriod | no category |"
+    assert table[4] == "| LoanPeriod | stable: no value, whole: no value |"
     assert table[-1] == "| CardStanding | no category |"
 
 
@@ -249,7 +249,11 @@ def test_a_result_line_has_the_category_or_the_tag_values():
     tree, tags, *_ = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
     assert tree == ResultLine("BookCopy", "loans", "toy", "thing")
     assert tags == ResultLine(
-        "BookCopy", "loans", "toy-tags", None, tags={"stable": "-", "whole": None}
+        "BookCopy",
+        "loans",
+        "toy-tags",
+        None,
+        tags={"stable": TagLine("-"), "whole": TagLine(None)},
     )
 
 
