@@ -35,6 +35,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
   property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
   `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
+- Skillery's licence is Apache 2.0 everywhere: `LICENSE` held the GPL-3.0 text and `package.json` said MIT. A skill
+  with its own `LICENSE.txt` stays under that licence.
 
 ### Deprecated
 
