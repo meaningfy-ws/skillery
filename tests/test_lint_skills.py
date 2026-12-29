@@ -103,6 +103,30 @@ def test_a_link_that_leads_nowhere_is_a_finding(tmp_path):
     assert result.findings[0].message.startswith("cannot be read: ")
 
 
+def test_links_that_lead_back_up_are_not_followed(tmp_path):
+    for name in ("a", "b"):
+        _skill(tmp_path / "skills", name)
+        (tmp_path / "skills" / name / "all").symlink_to("..")
+    assert lint_skills(tmp_path / "skills").findings == []
+    up = tmp_path / "skills/up"
+    up.symlink_to("..")
+    assert [(f.file, f.message) for f in lint_skills(tmp_path / "skills").findings] == [
+        (str(up), "cannot be read: it leads back to a folder that holds it")
+    ]
+
+
+@pytest.mark.skipif(os.geteuid() == 0, reason="root reads every folder")
+def test_a_folder_that_cannot_be_read_is_a_finding(tmp_path):
+    folder = tmp_path / "skills"
+    _skill(folder, "a")
+    folder.chmod(0)
+    try:
+        messages = _messages(lint_skills(folder))
+    finally:
+        folder.chmod(0o755)
+    assert messages[0].startswith("cannot be read: ")
+
+
 def test_a_link_to_a_page_of_skillery_is_checked_in_skillery(tmp_path):
     address = "https://github.com/meaningfy-ws/skillery/blob/develop"
     _skill(tmp_path / "skills", "a", f"[good]({address}/AGENTS.md) [bad]({address}/NO-SUCH.md)")
@@ -230,6 +254,12 @@ def _break(folder: Path) -> None:
         file.write(f"\n{links}\nSee `.claude/settings.json`.\n\nSee `references/unnamed.md`.\n\n")
         file.write("word " * 6000 + "\nline" * 700)
     (folder / "README.md").write_text("[a](../AGENTS.md) [b](../gone.md)\n", encoding="utf-8")
+    skill = folder / "epic-planning"
+    (skill / "shared.md").symlink_to("../../AGENTS.md")
+    (skill / "other").symlink_to("../clarity-gate")
+    (skill / "own.md").symlink_to("SKILL.md")
+    with (skill / "SKILL.md").open("a", encoding="utf-8") as file:
+        file.write("\n[a](shared.md) [b](other/SKILL.md) [c](own.md)\n")
     page = "../docs/modules/ROOT/pages/development/index.adoc"
     (folder / "page.adoc").write_text(f"xref:{page}#no-such-anchor[a]\n", encoding="utf-8")
     (folder / "live-conversation/references").mkdir(exist_ok=True)

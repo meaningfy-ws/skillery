@@ -11,6 +11,7 @@ import shutil
 import tempfile
 from collections.abc import Callable
 from dataclasses import replace
+from functools import partial
 from pathlib import Path
 
 import yaml
@@ -57,7 +58,7 @@ def lint_skills(
     with tempfile.TemporaryDirectory() as tmp:
         # The checks read a repository, so the folder and its files are copied into the shape of one.
         root = Path(tmp).resolve()
-        unread = _copy(folder, root / SKILLS_DIR)
+        unread = _Copy(folder, root / SKILLS_DIR).unread
         if not lint._skill_paths(root):
             nothing = Finding(str(skills_dir), None, "no skill found", "name the skills folder")
             return CheckResult([*unread, nothing])
@@ -71,18 +72,52 @@ def lint_skills(
         return CheckResult([*unread, *result.findings], result.exempt)
 
 
-def _copy(folder: Path, to: Path) -> list[Finding]:
-    """Copy `folder` with what its links lead to; a finding for each entry that cannot be read."""
-    if not folder.is_dir():
-        return []
-    try:
-        shutil.copytree(folder, to)
-    except shutil.Error as exc:  # raised at the end, when everything else is copied
-        return [
-            Finding(str(source), None, f"cannot be read: {why}", "repair or remove it")
-            for source, _, why in exc.args[0]
-        ]
-    return []
+class _Copy:
+    """A copy of the skills folder in which the checks see what they would see in place: a linked
+    skill is a real folder, and a link inside a skill stays a link, so that one out of it shows."""
+
+    def __init__(self, folder: Path, to: Path) -> None:
+        self.unread: list[Finding] = []
+        self._places: list[tuple[Path, Path]] = []  # (real folder, its copy)
+        self._links: list[tuple[Path, Path]] = []  # (link inside a skill, its copy)
+        if folder.is_dir():
+            self._try(folder, lambda: self._folder(folder, to, (), False))
+        for link, copy in self._links:
+            self._try(link, partial(self._link, link, copy))
+
+    def _try(self, source: Path, step: Callable[[], None]) -> None:
+        try:
+            step()
+        except (OSError, RuntimeError) as exc:  # RuntimeError: a link to itself, before Python 3.13
+            message = f"cannot be read: {exc}"
+            self.unread.append(Finding(str(source), None, message, "repair or remove it"))
+
+    def _folder(self, source: Path, to: Path, above: tuple[Path, ...], in_skill: bool) -> None:
+        real = source.resolve()
+        if any(folder.is_relative_to(real) for folder in above):
+            raise OSError("it leads back to a folder that holds it")
+        entries = sorted(source.iterdir())
+        to.mkdir()
+        self._places.append((real, to))
+        in_skill = in_skill or (source / "SKILL.md").exists()
+        for entry in entries:
+            copy = to / entry.name
+            if in_skill and entry.is_symlink():
+                self._links.append((entry, copy))
+            elif entry.is_dir():
+                self._try(entry, partial(self._folder, entry, copy, (*above, real), in_skill))
+            else:
+                self._try(entry, partial(self._file, entry, copy))
+
+    @staticmethod
+    def _file(source: Path, to: Path) -> None:
+        shutil.copyfile(source, to)
+
+    def _link(self, link: Path, copy: Path) -> None:
+        """Lead the copied link to the copy of its target, or to the target itself outside the folder."""
+        real = link.resolve(strict=True)
+        inside = (to / real.relative_to(at) for at, to in self._places if real.is_relative_to(at))
+        copy.symlink_to(next(inside, real))
 
 
 def _has_no_facets(path: Path) -> bool:
