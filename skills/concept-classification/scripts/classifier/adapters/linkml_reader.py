@@ -18,7 +18,8 @@ LINKML_DEFAULT_RANGE = "string"
 @dataclass(frozen=True)
 class Model:
     classes: tuple[ClassContext, ...]
-    sha256: str  # of the files' contents, in the order of their sorted paths
+    files: tuple[Path, ...]  # the schema files read, sorted; a link is not resolved
+    sha256: str  # of the files' contents, in that order
 
 
 @dataclass(frozen=True)
@@ -35,6 +36,7 @@ def read_model(paths: Iterable[Path]) -> Model:
     ordered = sorted(modules.items())
     return Model(
         classes=tuple(c for path, module in ordered for c in _contexts(module.schema, path.stem)),
+        files=tuple(path for path, _ in ordered),
         sha256=hashlib.sha256(b"".join(module.content for _, module in ordered)).hexdigest(),
     )
 

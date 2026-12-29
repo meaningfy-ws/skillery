@@ -172,6 +172,21 @@ def test_an_output_folder_that_holds_the_model_is_refused(tmp_path, capsys, mode
     assert _content(tmp_path) == before
 
 
+@pytest.mark.parametrize("model", ["links", "links/loans.yaml"], ids=["a-folder", "a-file"])
+@pytest.mark.parametrize("out", ["schema", "links"])
+def test_an_output_folder_that_holds_a_linked_schema_or_its_link_is_refused(
+    tmp_path, capsys, model, out
+):
+    shutil.copytree(MODEL, tmp_path / "schema")
+    (tmp_path / "links").mkdir()
+    for name in ("loans.yaml", "people.yaml"):
+        (tmp_path / "links" / name).symlink_to(tmp_path / "schema" / name)
+    before = _content(tmp_path)
+    assert cli.main(_command(tmp_path / out, model=tmp_path / model)) == 2
+    assert "holds the model" in _refusal(capsys)
+    assert _content(tmp_path) == before
+
+
 def test_an_answerer_that_is_down_ends_the_run_without_a_report(tmp_path, capsys, monkeypatch):
     class Down:
         def __init__(self, _path: Path):

@@ -92,9 +92,9 @@ def _parser() -> argparse.ArgumentParser:
 
 
 def _run(args: argparse.Namespace) -> None:
-    _check_out(args.out, args.model)
     frameworks = _load_frameworks(args.framework)
     model = read_model(args.model)
+    _check_out(args.out, model.files)
     answerer = BudgetedAnswerer(ScriptedAnswerer(args.answers), args.max_calls)
     outcome = run(model.classes, frameworks, answerer, args.classes)
     if outcome.stop_reason:
@@ -121,10 +121,16 @@ def _load_frameworks(ids: Sequence[str]) -> list[Framework]:
     return [load_framework(FRAMEWORKS / f"{name}.yaml") for name in dict.fromkeys(ids)]
 
 
-def _check_out(out: Path, model: Sequence[Path]) -> None:
-    """Refuse a folder that holds the model, or that cannot be written; create nothing."""
+def _check_out(out: Path, schemas: Sequence[Path]) -> None:
+    """Refuse a folder that holds a schema or a link to one, or that cannot be written."""
     target = out.resolve()
-    held = [str(path) for path in model if path.resolve().is_relative_to(target)]
+    held = [
+        str(schema)
+        for schema in schemas
+        if any(
+            place.is_relative_to(target) for place in (schema.resolve(), schema.parent.resolve())
+        )
+    ]
     if held:
         raise OutputError(f"--out {out} holds the model {', '.join(held)}; choose another folder")
     nearest = next(path for path in (target, *target.parents) if path.exists())

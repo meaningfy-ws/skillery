@@ -2,6 +2,7 @@
 
 from collections.abc import Sequence
 from pathlib import Path
+from tempfile import TemporaryDirectory
 
 from classifier.domain.framework import Framework
 from classifier.domain.types import (
@@ -115,10 +116,11 @@ def _cell(text: str) -> str:
 
 
 def _atomic_write(path: Path, text: str) -> None:
-    """Replace the file in one step, so that a reader never sees half of it."""
-    partial = path.with_name(f"{path.name}.tmp")
-    try:
+    """Replace the file in one step, so that a reader never sees half of it.
+
+    The text is first written in a new folder of its own, where no link can lead it elsewhere.
+    """
+    with TemporaryDirectory(dir=path.parent, prefix=f".{path.name}-") as folder:
+        partial = Path(folder) / path.name
         partial.write_text(text, encoding="utf-8")
         partial.replace(path)
-    finally:
-        partial.unlink(missing_ok=True)

@@ -221,6 +221,30 @@ def test_the_same_answers_write_the_same_two_files_and_no_other(tmp_path):
     assert sorted(p.name for p in tmp_path.iterdir()) == ["report-detail.md", "report.md"]
 
 
+@pytest.mark.parametrize("name", ["report.md", "report.md.tmp"])
+def test_a_link_in_the_output_folder_never_leads_a_report_into_the_model(tmp_path, name):
+    schema, out = tmp_path / "loans.yaml", tmp_path / "out"
+    schema.write_bytes((MODEL / "loans.yaml").read_bytes())
+    out.mkdir()
+    (out / name).symlink_to(schema)
+    write_reports((), [TREE], out)
+    assert schema.read_bytes() == (MODEL / "loans.yaml").read_bytes()
+    assert (out / "report.md").read_text().startswith("# Classification report")
+
+
+def test_a_report_has_the_permissions_of_any_new_file(tmp_path):
+    (tmp_path / "plain").touch()
+    write_reports((), [TREE], tmp_path)
+    assert (tmp_path / "report.md").stat().st_mode == (tmp_path / "plain").stat().st_mode
+
+
+def test_a_report_that_cannot_be_placed_leaves_nothing_behind(tmp_path):
+    (tmp_path / "report.md").mkdir()
+    with pytest.raises(OSError, match="report.md"):
+        write_reports((), [TREE], tmp_path)
+    assert [p.name for p in tmp_path.iterdir()] == ["report.md"]
+
+
 def test_only_the_named_classes_are_asked_about_in_every_module():
     other = ClassContext("BookCopy", "Another copy.", (), (), "archive")
     answerer = ToyAnswerer()
