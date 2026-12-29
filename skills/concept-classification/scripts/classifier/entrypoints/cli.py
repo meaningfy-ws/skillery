@@ -20,6 +20,7 @@ from classifier.adapters.run_record import RunRecord, default_folder
 from classifier.adapters.scores_report import SCORES_NAME, comparison_text, scores_text
 from classifier.adapters.scripted_answerer import ScriptedAnswerer, ScriptedTreeAnswerer
 from classifier.adapters.settings_file import (
+    CALIBRATED_FROM,
     RESCORE_NAMES,
     RUN_NAMES,
     read_settings,
@@ -289,7 +290,10 @@ def _rescore(args: argparse.Namespace) -> None:
         settings = info.settings
         if args.settings:
             changed = read_settings(args.settings, RESCORE_NAMES)
-            settings = tree_settings(args.settings, {**settings.model_dump(), **changed})
+            recorded = settings.model_dump()
+            if changed.keys() - {CALIBRATED_FROM}:  # the gold file set the old values, not these
+                recorded[CALIBRATED_FROM] = None
+            settings = tree_settings(args.settings, {**recorded, **changed})
         calls = record.read_tree_answers()
         lines = tree_results(calls, info.classes, frameworks, settings)
         reports = tree_report_texts(lines, calls, frameworks, settings)

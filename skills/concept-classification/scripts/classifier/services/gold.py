@@ -82,7 +82,7 @@ class GoldScores:
 @dataclass(frozen=True)
 class Scores:
     no_category: Ratio
-    weak: Ratio
+    weak: Ratio  # of the lines with a band: the mode `walk` has none
     mean_share: float | None  # None in the mode `walk`
     calls: int
     gold: GoldScores | None
@@ -99,7 +99,7 @@ def score(
     shares = [line.share for line in lines if line.share is not None]
     return Scores(
         no_category=_ratio(line.best is None for line in lines),
-        weak=_ratio(line.band == WEAK for line in lines),
+        weak=_ratio(line.band == WEAK for line in lines if line.band),
         mean_share=fmean(shares) if shares else None,
         calls=calls,
         gold=_score_gold(lines, choices, frameworks, gold) if gold else None,
@@ -133,7 +133,9 @@ def _score_gold(
         ),
         questions=_score_questions(judged, choices, frameworks),
         wrong_marked_weak=_ratio(
-            line.band == WEAK for categories, line in judged if line.best not in categories
+            line.band == WEAK
+            for categories, line in judged
+            if line.band and line.best not in categories
         ),
         firm_right=_ratio(
             line.best in categories for categories, line in judged if line.band == FIRM

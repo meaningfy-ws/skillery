@@ -132,6 +132,30 @@ def test_a_gold_file_takes_the_calibration_line_away(tmp_path):
     assert RunRecord(run).read_info().settings.calibrated_from == str(tmp_path / "gold.yaml")
 
 
+LIMITS = "band_limits: [0.8, 0.5, 0.6, 0.9, 0.8]\n"
+VALUES = 'scale_values: {"yes": 0.9, probably yes: 0.7, probably no: 0.3, "no": 0.1}\n'
+GOLD = "calibrated_from: gold.yaml\n"
+
+
+@pytest.mark.parametrize(
+    ("settings", "is_calibrated"),
+    [(LIMITS, False), (VALUES, False), (LIMITS + GOLD, True), (VALUES + GOLD, True)],
+    ids=["limits", "values", "limits-and-gold", "values-and-gold"],
+)
+def test_new_values_end_an_old_calibration(tmp_path, settings, is_calibrated):
+    run = _made(tmp_path)
+    shutil.copy(GOLD_FILE, tmp_path / "gold.yaml")
+    assert _rescore(run, GOLD) == 0
+
+    assert _rescore(run, settings) == 0
+
+    recorded = RunRecord(run).read_info().settings.calibrated_from
+    assert recorded == (str(tmp_path / "gold.yaml") if is_calibrated else None)
+    for name in ("report.md", "report-detail.md"):
+        text = (run / name).read_text(encoding="utf-8")
+        assert (NOT_CALIBRATED in text) is not is_calibrated
+
+
 @pytest.mark.parametrize("mode", MODES)
 def test_the_scores_of_the_old_results_are_removed(tmp_path, capsys, mode):
     run = _made(tmp_path, mode)

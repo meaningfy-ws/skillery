@@ -16,6 +16,7 @@ from classifier.domain.types import (
     AnswererError,
     Ask,
     ClassContext,
+    ClassifierError,
     ClassRun,
     FatalAnswererError,
     FrameworkEntry,
@@ -260,6 +261,14 @@ def test_the_named_classes_are_selected_in_every_module():
         ("loans", "BookLoan"),
         ("archive", "BookCopy"),
     ]
+
+
+def test_a_class_that_two_files_of_one_name_define_is_refused_when_selected():
+    twins = [*CLASSES, ClassContext("BookCopy", "Another copy.", (), (), "loans")]
+    for names in ([], ["BookCopy"]):
+        with pytest.raises(ClassifierError, match=r"'BookCopy'.*'loans'"):
+            select(twins, names)
+    assert [c.label for c in select(twins, ["BookLoan"])] == ["BookLoan"]
 
 
 def test_an_unknown_class_is_refused():

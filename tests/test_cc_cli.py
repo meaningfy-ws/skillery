@@ -317,6 +317,20 @@ def test_an_option_of_the_tree_is_refused_with_the_walk(tmp_path, capsys, more):
     assert not (tmp_path / "out").exists()
 
 
+@pytest.mark.parametrize(("mode", "answers"), [("tree", TREE_ANSWERS), ("walk", ANSWERS)])
+def test_two_files_of_one_name_with_one_class_are_refused(tmp_path, model, capsys, mode, answers):
+    other = tmp_path / "other"
+    other.mkdir()
+    shutil.copy(MODEL / "loans.yaml", other)
+    more = ["--mode", mode, "--out", str(tmp_path / "out")]
+    command = _placed(*more, model=model, answers=answers)
+    command.insert(2, str(other))
+    assert cli.main(command) == 2
+    refusal = _refusal(capsys)
+    assert [part for part in ("BookCopy", "loans") if part not in refusal] == []
+    assert not (tmp_path / "out").exists()
+
+
 def test_the_answers_of_the_walk_are_refused_in_the_mode_tree(tmp_path, capsys):
     assert cli.main(_tree_command(tmp_path / "out", answers=ANSWERS)) == 2
     assert ANSWERS.name in _refusal(capsys)

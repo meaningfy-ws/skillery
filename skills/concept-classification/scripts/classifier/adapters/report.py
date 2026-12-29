@@ -27,6 +27,7 @@ DETAIL_TITLE = "# Classification detail"
 NO_CATEGORY = "no category"
 CANNOT_TELL_TEXT = "cannot tell"
 NOT_CALIBRATED = "The bands are not calibrated: the scale and the limits are starting guesses."
+ASKED_ONCE = "Each class was asked once, so the share of the runs says nothing about agreement."
 NO_ANSWER = "no answer"
 NONE = "none"
 
@@ -126,6 +127,8 @@ def tree_report_texts(
 ) -> dict[str, str]:
     """Both reports of a run in the mode `tree`, by file name."""
     note = [] if settings.calibrated_from else ["", NOT_CALIBRATED]
+    if settings.runs == 1:
+        note += ["", ASKED_ONCE]
     classes = dict.fromkeys((line.label, line.module) for line in lines)
     named = Counter(label for label, _ in classes)
     shared = {label for label, count in named.items() if count > 1}

@@ -71,8 +71,11 @@ ReadingRoom:
     - {word: "probably no", reason: "A room can be furnished and used by itself."}
 ```
 
+- Answer each question supposing the answers that lead to it in the framework file, also when they do
+  not hold for the class.
 - `word` is `yes`, `probably yes`, `probably no` or `no`; the scale `five` adds `unclear`.
-- One answer counts for every run. A list gives one answer per run: give as many as
+- One answer counts for every run, and so shows no agreement between runs, as does a single run:
+  `firm` then rests on the words alone. A list gives one answer per run: give as many as
   there are runs, 5 by default, because a shorter list ends the run with an error.
 - Any other word, a number too, counts as a missing answer and makes a result that rests on it weak.
 
@@ -101,12 +104,13 @@ scale: four        # or five
 seed: 0            # the order the questions are asked in
 scale_values: {"yes": 0.95, probably yes: 0.75, probably no: 0.25, "no": 0.05}
 band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
-calibrated_from: gold.yaml   # the gold file that the values and limits were set from
+# calibrated_from: gold.yaml   # only after the values and limits were set from this gold file
 ```
 
-The values above are the defaults, except `calibrated_from`, which is none. The limits are, in order:
-weak below this lead at the deciding step, this lowest lead, this share of runs; firm from this
-lowest lead and this share of runs. The path of the gold file starts from the settings file's folder.
+The values above are the defaults; `calibrated_from` is none. `scale_values` must hold every word of
+the scale: for `five` also `unclear`, 0.5 by default. The limits are, in order: weak below this lead
+at the deciding step, this lowest lead, this share of runs; firm from this lowest lead and this share
+of runs. The path of the gold file starts from the settings file's folder.
 
 ## Read the run folder
 
@@ -147,7 +151,8 @@ uv run <skill folder>/scripts/classify.py rescore <run folder> [--settings <sett
 
 `rescore` works the results and reports out again from the recorded answers: it asks nothing and does
 not read the model. For a run of the mode `tree` the settings file may give new `band_limits`,
-`scale_values` and `calibrated_from`, and nothing else; `run.yaml` records them. A run whose record
+`scale_values` and `calibrated_from`, and nothing else; `run.yaml` records them. New values or limits
+without `calibrated_from` bring the warning "not calibrated" back. A run whose record
 lacks a call, or whose framework has changed since, is refused and left as it was. `rescore` removes
 `scores.md` and says so: score the run again.
 

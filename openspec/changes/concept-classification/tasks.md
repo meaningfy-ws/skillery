@@ -136,7 +136,7 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 ## 4. Stage 4: the five frameworks
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to.
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to; also, from stage 3 (DD-52), a category that two options lead to and a tree with no category, because the scoring takes one path to each.
 
 The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
@@ -177,7 +177,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 ## 5. Stage 5: the `claude` answerer
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45).
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35). In 5.1, 5.3 and 5.4, `calls` in `run.yaml` is the number of lines in `answers.jsonl`, also after a failed ask or a resume (DD-45). From stage 3 (DD-52): before 5.1, `rescore` of a walk tells a class whose ask failed from one without a definition (`replay.py`), and a reply whose text cannot be written as UTF-8 is a bad reply; in 5.6, a line of the second look and its key name the second model (`recorded_answerer.py`).
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`

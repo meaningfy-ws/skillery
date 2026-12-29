@@ -133,6 +133,18 @@ def test_a_calibrated_run_does_not_carry_the_calibration_line():
         assert text.splitlines()[2] == NOT_CALIBRATED
 
 
+def test_a_single_run_is_said_to_show_no_agreement():
+    once = "Each class was asked once, so the share of the runs says nothing about agreement."
+    single = SETTINGS.model_copy(update={"runs": 1})
+    calibrated = single.model_copy(update={"calibrated_from": "/gold.yaml"})
+    for text in _reports(COPY, settings=single):
+        assert text.splitlines()[1:6] == ["", NOT_CALIBRATED, "", once, ""]
+    for text in _reports(COPY, settings=calibrated):
+        assert text.splitlines()[1:4] == ["", once, ""]
+    for text in _reports(COPY):
+        assert once not in text
+
+
 def test_the_detail_has_the_figures_every_score_and_the_answers_of_each_run():
     calls = (
         _call(

@@ -14,6 +14,7 @@ from classifier.domain.types import (
     Ask,
     BudgetExhaustedError,
     ClassContext,
+    ClassifierError,
     ClassRun,
     FrameworkEntry,
     TreeAnswer,
@@ -28,6 +29,10 @@ from classifier.services.walk import walk
 ERROR_LIMIT = 5  # classes in error in a row that mean the answerer is down
 
 StopReason = Literal["budget", "api-down"]
+
+
+class RepeatedClassError(ClassifierError):
+    """Two selected classes have the same name and module; raised before any call."""
 
 
 class _Budget:
@@ -111,7 +116,16 @@ def select(contexts: Sequence[ClassContext], classes: Sequence[str]) -> list[Cla
     unknown = [name for name in classes if name not in known]
     if unknown:
         raise UnknownClassError(f"not defined in the model: {', '.join(unknown)}")
-    return [context for context in contexts if not classes or context.label in classes]
+    chosen = [context for context in contexts if not classes or context.label in classes]
+    seen = set()
+    for context in chosen:  # class and module name a result
+        if (context.label, context.module) in seen:
+            raise RepeatedClassError(
+                f"class '{context.label}': several files named '{context.module}' define it; "
+                "rename a file, or give one of them"
+            )
+        seen.add((context.label, context.module))
+    return chosen
 
 
 def _run_class(

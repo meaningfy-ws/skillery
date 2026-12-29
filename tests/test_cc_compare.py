@@ -237,8 +237,9 @@ def test_score_writes_the_figures_in_the_run_folder_without_the_model(tmp_path, 
     expected = (
         "# Scores: first",
         "| No category | 3 of 8 (38%) |",
-        "| Weak | 0 of 8 (0%) |",
+        "| Weak | none to count |",  # a walk has no bands
         "| Best category right | 4 of 7 (57%) |",
+        "| Wrong ones marked weak | none to count |",
         '| "None fits" entries left without a category or weak | 1 of 1 (100%) |',
         "| d3 | 1 | 6 of 6 (100%) |",  # the class with no definition was not asked
         "| d3 | 1.1.2 | 3 of 4 (75%) |",  # one "cannot tell"
@@ -387,6 +388,8 @@ def test_a_walk_and_a_tree_run_of_one_model_are_compared(tmp_path):
     table = _table(tmp_path / "comparison.md")
     assert table["Figure"] == ["1. walk", "2. tree"]
     assert table["No category"] == ["3 of 8 (38%)", "0 of 8 (0%)"]
+    assert table["Weak"] == ["none to count", "3 of 8 (38%)"]
+    assert table["Wrong ones marked weak"] == ["none to count", "1 of 2 (50%)"]
     assert table["Best category right"] == ["4 of 7 (57%)", "5 of 7 (71%)"]
     assert table["Setting: mode"] == ["walk", "tree"]
     assert table["Setting: runs"] == ["1", "5"]
