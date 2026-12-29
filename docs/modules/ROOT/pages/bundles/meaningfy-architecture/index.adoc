@@ -116,6 +116,28 @@ The `formal-reasoning` skill runs rules on two engines. It never installs them; 
 | a system package that puts `swipl` on PATH: `sudo apt-get install swi-prolog-nox` (Debian/Ubuntu), `brew install swi-prolog` (macOS), `conda install -c conda-forge swi-prolog` (linux-64), or the installer from https://www.swi-prolog.org/download/stable[swi-prolog.org] (Windows)
 |===
 
+=== Classifying the classes of a model (for `concept-classification`, optional)
+
+You have a LinkML model and want to know what kind of thing each class is: an object, an event, a role, a quality. The `concept-classification` skill puts the questions of a published framework to each class and suggests an answer. You choose the framework: D3 (a decision diagram for the DOLCE ontology), UFO/OntoUML, gist, REA or OntoClean. OntoClean gives four properties of the class instead of a category. The tool never changes your model: a person decides what to do with each suggestion.
+
+Each suggestion has a mark, called a band, that says how far to trust it: `firm`, `leaning` or `weak`. The report lists the weak ones first and gives the assumption behind each.
+
+To start, ask Claude Code to _"classify the classes of my LinkML model under D3"_.
+
+*What you need.* `uv`, which runs the tool and fetches its libraries. The answers come from a language model, asked through the `claude` command; the names, definitions, slots and parents of your classes are sent to it. Without `claude`, you write the answers yourself in a file.
+
+*What it costs.* Before a run that asks a model, the tool says how many calls it will make, and starts only once you agree. By default it makes five calls for each class and framework, and up to as many again for a second look at the weak results. The login of your `claude` command pays for them: a subscription, or a Claude Console account that is billed per use. A run on your own file of answers calls no model.
+
+*What it cannot do.*
+
+* The bands are not calibrated: nobody has measured how often a `firm` suggestion is right. We claim no accuracy.
+* Only D3 is copied from its source. The other four are our own derivations from the published texts, and no expert has checked them.
+* Those four always suggest something: they cannot show that nothing in the framework fits your class.
+
+*Where the results go.* They stay in a folder on your computer. If you label some classes yourself, you can compare the suggestions with your labels. Only if you give the command `upload` does the tool send that comparison to the https://langfuse.com[Langfuse] server you have set: the name and version of the model, the name of the run, the class names, your labels and the suggestions with their bands, but no definitions.
+
+*Licence.* This skill is under GPL-3.0, because it includes D3, which is published under that licence. The other skills of the catalogue are under Apache 2.0. The sources of all five frameworks are in link:https://github.com/meaningfy-ws/skillery/blob/develop/THIRD_PARTY_NOTICES.md[`THIRD_PARTY_NOTICES.md`].
+
 // GENERATED:bundle:verify
 
 == Verify
@@ -261,7 +283,7 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 == Way of working
 
 . *Shape the architecture* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/system-architect.md[`system-architect`], who follows link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`] from drivers to use cases, diagrams, decisions and a domain sketch. The link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/modelling-conventions/SKILL.md[`modelling-conventions`] apply to every artefact, and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/living-specification/SKILL.md[`living-specification`] says where each fact lives and how it is read back.
-. *Model the domain* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/conceptual-modeller.md[`conceptual-modeller`]: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/conceptual-modelling/SKILL.md[`conceptual-modelling`] covers eliciting, modelling, generating and validating, and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/linkml-engineering/SKILL.md[`linkml-engineering`] derives typed artefacts from the model. link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/formal-reasoning/SKILL.md[`formal-reasoning`] is for a question an engine can settle exactly.
+. *Model the domain* with link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/conceptual-modeller.md[`conceptual-modeller`]: link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/conceptual-modelling/SKILL.md[`conceptual-modelling`] covers eliciting, modelling, generating and validating, and link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/linkml-engineering/SKILL.md[`linkml-engineering`] derives typed artefacts from the model. link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/formal-reasoning/SKILL.md[`formal-reasoning`] is for a question an engine can settle exactly. When it matters what kind of thing each class is, link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/concept-classification/SKILL.md[`concept-classification`] suggests an answer for you to judge: see <<classifying-the-classes-of-a-model-for-concept-classification-optional,what it needs and costs>>.
 . *Keep the records* as the system changes: xref:bundles/meaningfy-building/architecture-records.adoc[how to keep, check and query them]. They need a repository scaffolded by `project-setup`, which ships with xref:bundles/meaningfy-building/index.adoc#install[`meaningfy-building`]: install it too. `project-setup` can also modernise an existing repository; for one scaffolded before the current layout, see xref:bundles/meaningfy-building/architecture-records.adoc#move-an-existing-project[Move an existing project].
 . *Hand over to building*: the xref:bundles/meaningfy-building/index.adoc[building bundle] takes the architecture into EPICs and code.
 

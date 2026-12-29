@@ -224,12 +224,12 @@ Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 read
   Steps: 1. Run `make lint`. 2. Write: when to classify, the commands, the announcement before a real run, how to read a band, what the tool cannot detect, how a person's decision is recorded; the five steps of `inputs/reliability.md`, *A gold set per project*. 3. Run `make lint`.
   Reuses: `inputs/reliability.md`, `inputs/experiment-data.md`.
   Keep: the body CLI-agnostic; no accuracy figure. Done when: `make lint` is green and the prose budget holds.
-- [ ] 6.2 Point the modelling skill to it · DEC-1 · small 4
+- [x] 6.2 Point the modelling skill to it · DEC-1 · small 4
   Files: `skills/conceptual-modelling/SKILL.md`, `tests/features/concept-classification.feature`
   Steps: 1. Copy `features/concept-classification.feature` of this change, each scenario with its `# Proved by:` line. 2. Add one step under *Model validation*. 3. Run `make lint`.
   Reuses: the step form of *Model validation*.
   Keep: the description; the prose budget of `conceptual-modelling`. Done when: `make lint` is green.
-- [ ] 6.3 Let the agent load the skill · DEC-1 · small 4
+- [x] 6.3 Let the agent load the skill · DEC-1 · small 4
   Files: `agents/conceptual-modeller.md`, `tests/features/agents/conceptual-modeller.feature`
   Steps: 1. Run `make lint` after adding the skill to the agent and see `agent_conformance` name the feature. 2. Add the skill to the Background and one scenario: the review offers the classification. 3. Run `make lint`, `make bundles`.
   Reuses: the scenarios of that feature.
@@ -244,7 +244,7 @@ Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 read
   Steps: 1. Test: `upload <run> --gold FIX/gold.yaml` without the variables exits 2. 2. Add the command; add the skill to `used_by` of `Langfuse`. 3. Run `make skill-inventory`.
   Reuses: `langfuse_upload.py`.
   Keep: no other command depends on it. Done when: the test and `make lint` pass.
-- [ ] 6.6 Write the user docs and the changelog · DEC-1
+- [x] 6.6 Write the user docs and the changelog · DEC-1
   Files: `docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc`, `README.md`, `CHANGELOG.md`
   Steps: 1. Add the hand-written paragraph on the page, an "I want to" row in the README, a line under `### Added`. 2. Run `make skill-inventory`, `make validate`.
   Reuses: the paragraph of `formal-reasoning` on that page.

@@ -151,6 +151,7 @@ Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 | Model a domain | `conceptual-modelling` (the living model + source decision) · `modelling-conventions` (shared craft) |
 | Author LinkML / generate typed artefacts | `linkml-engineering` (LinkML → Pydantic/OWL/SHACL, custom templates, gates) |
 | Design a system | `architecture` (C4, ADRs, contracts) |
+| Find out what kind of thing each class of a LinkML model is | `concept-classification` (suggests a category under D3, UFO/OntoUML, gist, REA or OntoClean, with a mark of how far to trust it; you decide): [what you need and what it costs](docs/modules/ROOT/pages/bundles/meaningfy-architecture/index.adoc#classifying-the-classes-of-a-model-for-concept-classification-optional) |
 
 *Consultants*
 
