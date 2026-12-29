@@ -14,6 +14,7 @@ none
 
 ## Next
 None: the close-out follows the merge of the archive PR. Findings left open are in issue #1177.
+The owner accepted with the points of `evidence/acceptance-report.md`, section 7, among them a new real run once the model is refactored, and the two manual scenarios of its section 5.
 
 ## Prompt
 none

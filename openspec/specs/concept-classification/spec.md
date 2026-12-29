@@ -2,8 +2,9 @@
 
 ## Purpose
 
-Propose, for every class of a conceptual model, a best category in each chosen framework, with the doubt
-shown, so that a modeller can decide what to change. The tool proposes and never edits the model.
+Propose, for every class of a conceptual model, a best category (for OntoClean, a value for each tag) in
+each chosen framework, with the doubt shown, so that a modeller can decide what to change. The older
+walk, which may end without a category, stays as the baseline. The tool never edits the model.
 
 ## Requirements
 

@@ -180,11 +180,12 @@ As delivered, 2026-12-29.
 |---|---|---|
 | EPIC and PLAN | shaped, gated, approved by the owner | #1175 |
 | Import of the generic parts, D3 first | as planned | #1178 |
-| Run record, gold set format, worksheet, scoring, comparison | as planned; no gold set, by DEC-3 | #1181 |
+| Run record, gold set format, worksheet, scoring, comparison | as planned; no gold set, by DEC-3; runs of the old tool are not converted | #1181 |
 | Best category, band, runner-up and assumption | as planned, with the known limit of DD-43 | #1182 |
-| UFO/OntoUML, REA, gist and OntoClean | as planned; own derivations that no expert has checked; no BFO (DEC-6) | #1185 |
+| UFO/OntoUML, REA, gist and OntoClean | as planned; own derivations that no expert has checked; no BFO (DEC-6). Known limit DD-66: four frameworks cannot show that nothing fits, so such a result may read firmer than it is | #1185 |
 | Real answers through `claude`, announced, capped, resumable; second look; class description | as planned; the second look and the description were not tried on a real model | #1186 |
-| Method for the modeller, the agent, the docs, the upload | as planned; no upload to a real Langfuse was made | #1187 |
-| Demo: the owner runs it on a model of their choice | in part: one real run, under D3 only, on an older version of a model; its record was not kept in the project | #1188 |
+| Method for the modeller, the agent, the docs, the upload | as planned; no upload to a real Langfuse was made, and the agent's offer to classify was not checked in a session | #1187 |
+| Success measure in this repository | met on the invented model (`evidence/acceptance-report.md`, section 5) | #1188 |
+| Demo: the owner runs it on a model of their choice | in part: one real run, made by the coordinator with the owner's approval, under D3 only, on an older version of a model; its record was not kept in the project | #1188 |
 | Demo: with a gold set, a run is compared with the baseline | not run: no project has a gold set, and the owner ended the work without one (DD-115) | #1188 |
 | Measures in a project | none taken yet; accuracy is unknown | #1188 |

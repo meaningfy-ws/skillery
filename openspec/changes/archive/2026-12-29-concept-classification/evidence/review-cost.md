@@ -2,8 +2,8 @@
 
 From `epic_report.py` over the digest of the last 2 days, run on 2026-12-29 before the archive, with
 `evidence/acceptance.md` as evidence. The digest held only the sessions run in folders of this
-repository. Counts only. It did not know 6.9% of the transcript lines, so every figure is a lower
-bound; the cost is the report's estimate.
+repository. Counts only. It did not know 6.9% of the transcript lines, so every figure of runs,
+units and cost is a lower bound; the cost is the report's estimate.
 
 | Stage | Role | Lens | Risk | Runs | Units | Cost | Findings | Accepted | Critical |
 |---|---|---|---|---|---|---|---|---|---|
@@ -33,8 +33,10 @@ bound; the cost is the report's estimate.
 | 6 | reviewer | design | risk | 1 | 612945 | 1.74 | 9 | 0 | 0 |
 | 6 | reviewer | security | risk | 1 | 511196 | 1.45 | 5 | 0 | 0 |
 
-A 0 under *Accepted* or *Critical* is unknown, not none, for stage 1 correctness, all of stages 3 and 5,
-the row without a stage, and the design, security and checker rows of stage 4 and the three reviewer
-rows of stage 6: the report matched them to no lead count (`NO COUNT`). The lead's own counts are the
+A 0 under *Accepted* or *Critical* is unknown, not none, for stage 1 correctness, all of stages 3, 4 and 5,
+the row without a stage, and the three reviewer rows of stage 6: the report did not match them, or not
+fully, to a lead count (`NO COUNT`). For stage 4 correctness, #1185 records two runs: 9 findings with 6
+accepted, and 1 with 0. Where the lead gave no critical count, *Critical* repeats *Accepted*, so the 1
+for the checkers of stages 1 and 6 is not a recorded critical finding. The lead's own counts are the
 `result:` lines in the texts of #1178, #1181, #1182, #1185, #1186 and #1187. The cost of stages 1 and 3
 is unknown too (`NO COST`).
