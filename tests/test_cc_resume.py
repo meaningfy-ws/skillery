@@ -262,9 +262,12 @@ CHANGES: dict[str, tuple[Callable[[Path], object], str]] = {
 }
 
 
-@pytest.mark.parametrize("change", CHANGES)
-def test_a_run_that_cannot_go_on_is_left_as_it_was(tmp_path, capsys, change):
-    run = _own(tmp_path)
+@pytest.mark.parametrize(
+    ("mode", "change"),
+    [*(("tree", change) for change in CHANGES), ("walk", "seed"), ("walk", "doubled-line")],
+)
+def test_a_run_that_cannot_go_on_is_left_as_it_was(tmp_path, capsys, mode, change):
+    run = _own(tmp_path, mode)
     make, told = CHANGES[change]
     make(run)
     before = _content(tmp_path)

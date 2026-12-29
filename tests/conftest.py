@@ -38,7 +38,7 @@ def no_real_claude():
         pytest.fail("a test reached the real `claude`: replace the starter function")
 
     real = module.subprocess
-    module.subprocess = SimpleNamespace(**{**vars(real), "run": refuse})
+    module.subprocess = SimpleNamespace(**{**vars(real), "run": refuse, "Popen": refuse})
     try:
         yield started
     finally:

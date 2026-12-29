@@ -230,6 +230,22 @@ NUMBER = {"word": "0.9", "reason": "a number"}
 
 
 @pytest.mark.parametrize(
+    ("script", "best", "failed"),
+    [
+        ({"q1": NUMBER, "q2": NUMBER}, "C", True),
+        ({"q1": NUMBER, "q2": YES}, "C", True),  # q2 is not on the path to C
+        ({"q1": [NUMBER, NO], "q2": NUMBER}, "C", False),
+        ({"q1": YES, "q2": NUMBER}, "A", False),
+        ({"q1": [NUMBER, YES], "q2": NUMBER}, "A", False),
+    ],
+    ids=["none", "none-on-the-path", "one-run", "one-question", "one-of-both"],
+)
+def test_a_best_category_that_rests_on_no_answer_counts_as_failed(tmp_path, script, best, failed):
+    result = _run(tmp_path, script, runs=2)[1][0]
+    assert (result.best, result.band, result.failed) == (best, "weak", failed)
+
+
+@pytest.mark.parametrize(
     ("script", "questions", "band", "outside"),
     [
         ({"q1": YES, "q2": NO}, TOY, "firm", None),

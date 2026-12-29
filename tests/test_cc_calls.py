@@ -1,6 +1,7 @@
 """The calls of concept-classification at once, under one cap, and every way a start ends early."""
 
 import json
+import os
 import shlex
 import signal
 import subprocess
@@ -186,6 +187,19 @@ def test_the_cap_holds_for_the_answers_of_a_file(tmp_path, capsys, mode):
     wrong = capsys.readouterr().err
     assert wrong == f"classify: stopped at the cap --max-calls 10{_advice(out)}"
     assert f"--resume '{out}'" in wrong
+
+
+@pytest.mark.parametrize("name", ["a  b", "a\nb", "a'b$(touch x)", "-rf", "a\x1b[1m\\é\u202e\nb"])
+def test_a_shell_reads_the_command_to_continue_with_the_folder_as_given(tmp_path, capsys, name):
+    out = tmp_path / name
+    assert cli.main(scripted(out, "--max-calls", "10")) == 0
+    [wrong] = capsys.readouterr().err.splitlines()
+    assert wrong.isprintable()
+    resume = wrong.split("continue with: ")[1]
+    code = f'set -- {resume}; printf %s "${{@: -1}}"'
+    read = subprocess.run(["bash", "-c", code], capture_output=True, cwd=tmp_path, check=True)
+    assert read.stdout == os.fsencode(out)
+    assert [path.name for path in tmp_path.iterdir()] == [name]
 
 
 @pytest.mark.parametrize("mode", ["tree", "walk"])
@@ -401,8 +415,8 @@ sys.exit(cli.main(command({out!r}, "--mode", {mode!r}, "--jobs", "6", "--yes")))
 """
 
 
-def _child(out: Path, name: str, mode: str, *, again: bool, hangs: bool) -> tuple[int, str]:
-    code = CHILD.format(
+def _code(out: Path, name: str, mode: str, *, again: bool, hangs: bool) -> str:
+    return CHILD.format(
         root=str(ROOT),
         scripts=str(SCRIPT.parent),
         seconds=SECONDS,
@@ -412,6 +426,10 @@ def _child(out: Path, name: str, mode: str, *, again: bool, hangs: bool) -> tupl
         again=again,
         hangs=hangs,
     )
+
+
+def _child(out: Path, name: str, mode: str, *, again: bool, hangs: bool) -> tuple[int, str]:
+    code = _code(out, name, mode, again=again, hangs=hangs)
     done = subprocess.run(
         [sys.executable, "-c", code], capture_output=True, text=True, timeout=60, check=False
     )
@@ -441,6 +459,23 @@ def test_a_second_ctrl_c_gives_up_the_calls_in_progress(tmp_path):
     code, wrong = _child(out, "SIGINT", "tree", again=True, hangs=True)
     assert wrong.endswith(f"classify: stopped on request{_advice(out)}")
     assert (code, _lines(out)) == (130, [])
+    _assert_ended_early(out)
+
+
+@pytest.mark.parametrize("mode", ["tree", "walk"])
+def test_ctrl_c_loses_no_answer_when_nobody_reads_the_output_any_more(tmp_path, mode):
+    """As in `2>&1 | tee log`: the same Ctrl-C ends `tee`."""
+    out = tmp_path / "out"
+    code = _code(out, "SIGINT", mode, again=False, hangs=False)
+    reader, writer = os.pipe()
+    os.close(reader)
+    try:
+        done = subprocess.run(
+            [sys.executable, "-c", code], stdout=writer, stderr=writer, timeout=60, check=False
+        )
+    finally:
+        os.close(writer)
+    assert (done.returncode, len(_lines(out))) == (130, 6)
     _assert_ended_early(out)
 
 

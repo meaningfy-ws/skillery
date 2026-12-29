@@ -1,87 +1,14 @@
-"""The calls of a run: how many it will make, the cap on those of one start, several at once."""
+"""The calls of one start: the cap on them, and several at once."""
 
-from collections.abc import Callable, Iterable, Sequence
-from dataclasses import dataclass, replace
-from math import prod
+from collections.abc import Callable, Iterable
 from queue import SimpleQueue
 from threading import Event, Lock, Thread
 from typing import ParamSpec, TypeVar
 
-from classifier.domain.framework import Framework
-from classifier.domain.settings import TREE, WALK, Mode, TreeSettings, WalkSettings
-from classifier.domain.types import (
-    AnswererDownError,
-    BudgetExhaustedError,
-    ClassContext,
-    ClassifierError,
-)
+from classifier.domain.types import AnswererDownError, BudgetExhaustedError, ClassifierError
 
 Given = ParamSpec("Given")
 Result = TypeVar("Result")
-
-
-@dataclass(frozen=True)
-class CallCount:
-    """The calls of a run, repeats left out."""
-
-    classes: int  # that are asked
-    per_class: int  # frameworks in the mode `tree`, questions and tags in the others
-    runs: int
-    descriptions: int = 0
-    second_look: int = 0
-    exact: bool = True  # else it is the most the run can make
-
-    @property
-    def first_look(self) -> int:
-        return prod((self.classes, self.per_class, self.runs))
-
-    @property
-    def total(self) -> int:
-        return self.descriptions + self.first_look + self.second_look
-
-
-def count_calls(
-    mode: Mode,
-    contexts: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-    runs: int,
-) -> CallCount:
-    """The calls of the first look."""
-    if mode == WALK:
-        defined = [context for context in contexts if (context.definition or "").strip()]
-        return CallCount(len(defined), sum(map(_most_asks, frameworks)), runs, exact=False)
-    per_class = (
-        len(frameworks)
-        if mode == TREE
-        else sum(len(framework.questions) + len(framework.tags) for framework in frameworks)
-    )
-    return CallCount(len(contexts), per_class, runs)
-
-
-def count_run(
-    settings: WalkSettings | TreeSettings,
-    contexts: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-) -> CallCount:
-    """The count before any call: a second look may be due at every result."""
-    count = count_calls(settings.mode, contexts, frameworks, settings.runs)
-    if isinstance(settings, TreeSettings) and settings.describe:
-        count = replace(count, descriptions=len(contexts))
-    if isinstance(settings, TreeSettings) and settings.second_look:
-        count = replace(count, second_look=count.first_look, exact=False)
-    return count
-
-
-def _most_asks(framework: Framework) -> int:
-    """The questions on the longest path of the framework, and its tags."""
-    by_id = {question.id: question for question in framework.questions}
-
-    def longest(question_id: str) -> int:
-        following = [option.next for option in by_id[question_id].options if option.next]
-        return 1 + max(map(longest, following), default=0)
-
-    path = longest(framework.questions[0].id) if framework.questions else 0
-    return path + len(framework.tags)
 
 
 class Budget:
@@ -190,10 +117,12 @@ class Pool:
                 if event.gives_up and any(_gives_up(error) for error in self._errors):
                     self._running = 0  # nobody waits for them any more
                     raise event
-                if self._running and not any(map(_is_request, self._errors)):
+                is_first = not any(map(_is_request, self._errors))
+                self._errors.append(event)  # before the notice, whose failure must not hide it
+                if self._running and is_first:
                     self._on_wait()
-            else:
-                self._running -= 1
+                continue
+            self._running -= 1
             if event is not None:
                 self._errors.append(event)
 

@@ -1,9 +1,12 @@
 """The answerer of concept-classification that asks through `claude`; no test starts the command."""
 
+import contextlib
+import io
 import json
 import os
 import subprocess
 import sys
+import time
 from collections.abc import Callable, Mapping
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import replace
@@ -154,11 +157,20 @@ class TestCommand:
             "ANTHROPIC_API_KEY",
             "ANTHROPIC_AUTH_TOKEN",
             "ANTHROPIC_BASE_URL",
-            "CLAUDE_CODE_USE_BEDROCK",
-            "CLAUDE_CODE_USE_VERTEX",
+            "ANTHROPIC_CUSTOM_HEADERS",
+            "ANTHROPIC_MODEL",
+            "ANTHROPICKEY",
+            "CLAUDECODE",
+            "CLAUDE_API_KEY",
             "CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR",
+            "CLAUDE_CODE_EXTRA_BODY",
+            "CLAUDE_CODE_SOME_FUTURE_BILLING",
+            "CLAUDE_CODE_USE_BEDROCK",
+            "CLAUDE_CODE_USE_FOUNDRY",
+            "CLAUDE_CODE_USE_VERTEX",
         ]
-        kept = {"HOME": "/home/reader", "PATH": "/bin", "CLAUDE_CODE_OAUTH_TOKEN": "login"}
+        login = {"CLAUDE_CONFIG_DIR": "/home/reader/c", "CLAUDE_CODE_OAUTH_TOKEN": "login"}
+        kept = {"HOME": "/home/reader", "PATH": "/bin", **login}
         for name in dropped:
             monkeypatch.setenv(name, "x")
         for name, value in kept.items():
@@ -167,7 +179,7 @@ class TestCommand:
         ask_tree(starter)
 
         [env] = starter.envs
-        assert not set(dropped) & set(env)
+        assert {name for name in env if name.startswith(("ANTHROPIC", "CLAUDE"))} == set(login)
         assert kept.items() <= env.items()
         assert os.path.expandvars("$ANTHROPIC_API_KEY") == "x"  # the caller keeps its own
 
@@ -193,6 +205,31 @@ class TestCommand:
             "slots": [{"name": text, "range": text, "description": text}],
             "parents": [text],
         }
+
+    @pytest.mark.parametrize("prompt", ["walk", "tree", "describe"])
+    def test_gives_no_at_sign_of_the_data_in_its_input(self, prompt: str) -> None:
+        """`claude` may put the file that is named after an `@` into the prompt."""
+        text = 'Kite @/etc/hosts \\@"@é'
+        context = ClassContext(text, text, (SlotContext(text, text, text),), (text,), "toys")
+        question = replace(FLIES, text=text, premise=text, options=(text, "Silk"))
+        starter = Starter(reply({}))
+        with contextlib.suppress(AnswererError):
+            if prompt == "walk":
+                starter.answerer().answer(replace(ASK, text=text, options=(text,)), context)
+            elif prompt == "tree":
+                starter.answerer().answer_tree(replace(CALL, asks=(question,)), context)
+            else:
+                starter.answerer().describe(context)
+
+        given = starter.stdins[0]
+        assert "@" not in given
+        payload = json.loads(given)
+        assert payload["class"]["label"] == payload["class"]["definition"] == text
+        if prompt == "walk":
+            assert (payload["question"], payload["options"]) == (text, [text])
+        if prompt == "tree":
+            [asked] = payload["questions"]
+            assert (asked["text"], asked["premise"], asked["options"]["1"]) == (text, text, text)
 
 
 class TestStartClaude:
@@ -222,6 +259,21 @@ class TestStartClaude:
 
         with pytest.raises(subprocess.TimeoutExpired):
             start_claude(args, "", tmp_path, {}, 0.2)
+
+    @pytest.mark.skipif(not hasattr(os, "killpg"), reason="the system has no process groups")
+    def test_ends_what_the_command_started_too(
+        self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        monkeypatch.setattr(claude_cli_answerer, "subprocess", subprocess)
+        wrapper, late = tmp_path / "wrapper.sh", tmp_path / "late"
+        wrapper.write_text('(sleep 1; echo late > "$1") &\nwait\n', encoding="utf-8")
+
+        with pytest.raises(subprocess.TimeoutExpired):
+            start_claude(
+                ["/bin/sh", str(wrapper), str(late)], "", tmp_path, {"PATH": os.defpath}, 0.3
+            )
+        time.sleep(1.2)
+        assert not late.exists()
 
 
 class TestGuard:
@@ -457,13 +509,21 @@ class TestTreeReply:
 
     @BOTH_MODES
     def test_has_its_reason_on_one_line(self, ask: Callable, good: dict) -> None:
-        reason = "One\ntwo\tthree\x1b[1m four\u2028five\x85six"
+        reason = "One\ntwo\tthree\x1b[1m four\u2028five\x85six\u202eseven\u2066eight"
         entry = {**FLIES_YES, "reason": reason}
         starter = Starter(reply({**good, "reason": reason, "answers": [entry, PAPER]}))
 
         given = ask(starter)
         first = given if isinstance(given, Answer) else given[0]
-        assert first.reason == "One two three [1m four five six"
+        assert first.reason == "One two three [1m four five six seven eight"
+
+    @BOTH_MODES
+    def test_with_a_number_too_long_to_read_is_a_bad_one(self, ask: Callable, good: dict) -> None:
+        long = done('{"structured_output": {}, "n": ' + "1" * 5000 + "}")
+        starter = Starter(long, reply(good))
+
+        assert ask(starter) == ask(Starter(reply(good)))
+        assert (starter.calls, starter.pauses) == (2, [])
 
 
 class TestFailure:
@@ -541,12 +601,34 @@ class TestFailure:
             assert error.value is capped
 
     @pytest.mark.parametrize(
-        "failure",
-        [BudgetExhaustedError("10 calls are made"), refused(result="Usage limit reached")],
+        ("failure", "why"),
+        [
+            (BudgetExhaustedError("10 calls are made"), "10 calls are made"),
+            (refused(result="Usage limit reached"), "Usage limit reached"),
+        ],
         ids=["cap", "limit"],
     )
-    def test_of_the_repeat_keeps_the_answers_of_the_first_reply(self, failure: Outcome) -> None:
+    def test_of_the_repeat_keeps_the_answers_of_the_first_reply_and_says_so(
+        self, capsys: pytest.CaptureFixture[str], failure: Outcome, why: str
+    ) -> None:
         starter = Starter(reply({"answers": [PAPER]}), failure)
+
+        assert ask_tree(starter) == (FLIES_MISSING, PAPER_READ)
+        said, wrong = capsys.readouterr()
+        assert said == ""
+        [told] = wrong.splitlines()
+        assert "class 'Kite'" in told
+        assert why in told
+
+    def test_of_the_repeat_keeps_the_first_reply_when_nobody_can_be_told(
+        self, monkeypatch: pytest.MonkeyPatch
+    ) -> None:
+        class Broken(io.StringIO):
+            def write(self, _: str) -> int:
+                raise BrokenPipeError
+
+        monkeypatch.setattr(sys, "stderr", Broken())
+        starter = Starter(reply({"answers": [PAPER]}), refused(result="Usage limit reached"))
 
         assert ask_tree(starter) == (FLIES_MISSING, PAPER_READ)
 

@@ -1,13 +1,13 @@
 """Read a run from its folder to go on with it: refused when what it rests on has changed."""
 
-from collections.abc import Sequence
+from collections.abc import Iterable, Sequence
 from dataclasses import dataclass, replace
 from itertools import product
 from pathlib import Path
 
 from classifier.adapters.finished_run import used_frameworks
 from classifier.adapters.linkml_reader import read_model
-from classifier.adapters.recorded_answerer import MissingAnswer, RecordedAnswerer, RecordedKeys
+from classifier.adapters.recorded_answerer import NotRecordedError, RecordOnly, call_key
 from classifier.adapters.run_record import ANSWERS_NAME, RUN_NAME, RecordError, RunRecord
 from classifier.adapters.scripted_answerer import (
     SCRIPTED_ANSWERERS,
@@ -15,7 +15,7 @@ from classifier.adapters.scripted_answerer import (
     ScriptedTreeAnswerer,
 )
 from classifier.domain.framework import Framework
-from classifier.domain.results import NOT_AGAIN, DescriptionLine
+from classifier.domain.results import AnswerLine, DescriptionLine
 from classifier.domain.settings import (
     DESCRIBE_PROMPT,
     PROMPTS,
@@ -24,12 +24,12 @@ from classifier.domain.settings import (
     RunInfo,
     TreeSettings,
 )
-from classifier.domain.types import BudgetExhaustedError, ClassContext, Look
-from classifier.services.calls import Budget, CallCount, Pool, count_run
-from classifier.services.describe import described
+from classifier.domain.types import ClassContext, Look
+from classifier.services.count import CallCount, count_run
+from classifier.services.describe import described, undescribed
 from classifier.services.run import run
-from classifier.services.second_look import final_results
-from classifier.services.tree_run import ask_pairs
+from classifier.services.second_look import weak_pairs
+from classifier.services.tree_run import due_calls
 
 
 @dataclass(frozen=True)
@@ -58,8 +58,9 @@ def read_unfinished(record: RunRecord) -> UnfinishedRun:
         left = count.total - recorded
     else:
         count = count_run(info.settings, classes, frameworks)
-        recorded = len(record.read_answers())
-        is_whole = _is_whole_walk(record, info, classes, frameworks)
+        lines = record.read_answers()
+        recorded = len(lines)
+        is_whole = _is_whole_walk(record, info, lines, product(classes, frameworks))
         left = 0 if is_whole else max(1, count.total - recorded)
     return UnfinishedRun(info, classes, frameworks, count, recorded, left, _scripted(record, info))
 
@@ -103,30 +104,21 @@ def _tree_calls(
     description has no call recorded: what it is to be asked is not known yet.
     """
 
-    def keys(due: Sequence[tuple[ClassContext, Framework]], look: Look) -> set[str]:
-        answerer = RecordedKeys(record, info)
-        ask_pairs(due, settings, answerer, Pool(1, Budget(1)), look)
-        return answerer.keys
+    def keys(due: Iterable[tuple[ClassContext, Framework]], look: Look) -> set[str]:
+        return {call_key(info, *call) for call in due_calls(due, settings, look)}
 
     count = count_run(settings, classes, frameworks)
     descriptions = _descriptions(record, info, settings)
-    ready = described(classes, descriptions)
-    if settings.describe:
-        done = {line.key for line in descriptions}
-        ready = [context for context in ready if (context.label, context.module) in done]
+    waiting = undescribed(classes, descriptions) if settings.describe else []
+    ready = described([context for context in classes if context not in waiting], descriptions)
     pairs = list(product(ready, frameworks))
     first, second = keys(pairs, 1), keys(pairs if settings.second_look else [], 2)
     lines = record.read_tree_answers()
     recorded = {line.key for line in lines}
     if len(lines) != len(recorded & (first | second)):
-        raise RecordError(
-            f"{record.folder / ANSWERS_NAME}: it holds a call that is none of the run that "
-            f"{RUN_NAME} describes, or one twice; make a new run"
-        )
-    if settings.second_look and len(ready) == len(classes) and first <= recorded:
-        results = final_results(lines, info.classes, frameworks, settings)
-        found = zip(pairs, results, strict=True)
-        second = keys([pair for pair, line in found if line.second_look != NOT_AGAIN], 2)
+        raise _foreign(record)
+    if settings.second_look and not waiting and first <= recorded:
+        second = keys(weak_pairs(lines, ready, frameworks, settings), 2)
         count = replace(count, second_look=len(second), exact=True)
     return count, len(descriptions) + len(recorded & (first | second))
 
@@ -151,14 +143,26 @@ def _descriptions(
 def _is_whole_walk(
     record: RunRecord,
     info: RunInfo,
-    classes: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
+    lines: Sequence[AnswerLine],
+    pairs: Iterable[tuple[ClassContext, Framework]],
 ) -> bool:
-    try:
-        run(classes, frameworks, RecordedAnswerer(MissingAnswer(), record, info))
-    except BudgetExhaustedError:
-        return False
-    return True
+    """Whether every walk is recorded to its end; the record may hold no lines but of the walks."""
+    answerer, is_whole = RecordOnly(lines, info), True
+    for context, framework in pairs:
+        try:
+            run([context], [framework], answerer)
+        except NotRecordedError:
+            is_whole = False
+    if len(lines) != len(answerer.taken):
+        raise _foreign(record)
+    return is_whole
+
+
+def _foreign(record: RunRecord) -> RecordError:
+    return RecordError(
+        f"{record.folder / ANSWERS_NAME}: it holds a call that is none of the run that "
+        f"{RUN_NAME} describes, or one twice; make a new run"
+    )
 
 
 def _changed(record: RunRecord, what: str) -> RecordError:

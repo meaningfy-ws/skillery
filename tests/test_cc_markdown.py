@@ -27,6 +27,8 @@ HOSTILE = {
     "strike": ("~~a~~", r"\~\~a\~\~"),
     "code": ("`a` ```b", r"\`a\` \`\`\`b"),
     "backslash": (r"a\b \*c\*", r"a\\b \\\*c\\\*"),
+    "terminal": ("a\x1b]0;b\x07 c\x00\x9bd\x7f", "a ]0;b c d"),
+    "direction": ("a\u202ab\u202ec\u2066d\u2069", "a b c d"),
     "lines": (" a\n\n# b\r\n\t- c\u2028d ", "a # b - c d"),
 }
 

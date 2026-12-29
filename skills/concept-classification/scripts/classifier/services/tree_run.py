@@ -11,7 +11,7 @@ from itertools import product
 from random import Random
 from typing import Any, get_args
 
-from classifier.domain.bands import judge
+from classifier.domain.bands import judge, rests_on_no_answer
 from classifier.domain.framework import Framework, tag_tree
 from classifier.domain.results import (
     Band,
@@ -58,40 +58,28 @@ def ask_pairs(
     pool: Pool,
     look: Look,
 ) -> None:
-    """Make one call per pair and run, or in the mode `question` one per question too.
-
-    The pool raises what ends them early.
-    """
-
-    def ask(
-        context: ClassContext, framework: Framework, run: int, asks: tuple[TreeAsk, ...]
-    ) -> None:
-        call = TreeCall(
-            asks=asks,
-            framework_id=framework.id,
-            framework_version=framework.version,
-            run=run,
-            look=look,
-            scale=tuple(settings.scale_values),
-            model=None if look == 1 else settings.second_look_model,
-        )
-        answerer.answer_tree(call, context)
-
+    """Make the calls that are due; the pool raises what ends them early."""
     pool.run(
-        partial(ask, context, framework, run, asks)
-        for context, framework in pairs
-        for run in range(settings.runs)
-        for asks in _asks_by_call(framework, settings, run)
+        partial(answerer.answer_tree, call, context)
+        for call, context in due_calls(pairs, settings, look)
     )
 
 
+def due_calls(
+    pairs: Iterable[tuple[ClassContext, Framework]], settings: TreeSettings, look: Look
+) -> Iterator[tuple[TreeCall, ClassContext]]:
+    """The calls that one look at the pairs is due, whether they are recorded or not."""
+    for context, framework in pairs:
+        for call in _calls(framework, settings, look):
+            yield call, context
+
+
 def is_whole(lines: Sequence[TreeLine], framework: Framework, settings: TreeSettings) -> bool:
-    """Whether every call that one look at a class is due has a line; `lines` are of that look."""
+    """Whether every call that a second look at a class is due has one of its `lines`."""
     given = {(line.run, answer.id) for line in lines for answer in line.answers}
     return all(
-        any((run, ask.question_id) in given for ask in asks)
-        for run in range(settings.runs)
-        for asks in _asks_by_call(framework, settings, run)
+        any((call.run, ask.question_id) in given for ask in call.asks)
+        for call in _calls(framework, settings, look=2)
     )
 
 
@@ -211,15 +199,22 @@ def _choices(scored: TreeScores) -> dict[str, str | None]:
     }
 
 
-def _asks_by_call(
-    framework: Framework, settings: TreeSettings, run: int
-) -> Iterator[tuple[TreeAsk, ...]]:
-    """The asks of each call of a run: all in one, or in the mode `question` each in its own."""
-    asks = _asks(framework)
-    Random(settings.seed + run).shuffle(asks)
-    size = len(asks) if settings.mode == TREE else 1
-    for start in range(0, len(asks), size):
-        yield tuple(asks[start : start + size])
+def _calls(framework: Framework, settings: TreeSettings, look: Look) -> Iterator[TreeCall]:
+    """One call per run with all the asks, or in the mode `question` one for each ask."""
+    for run in range(settings.runs):
+        asks = _asks(framework)
+        Random(settings.seed + run).shuffle(asks)
+        size = len(asks) if settings.mode == TREE else 1
+        for start in range(0, len(asks), size):
+            yield TreeCall(
+                asks=tuple(asks[start : start + size]),
+                framework_id=framework.id,
+                framework_version=framework.version,
+                run=run,
+                look=look,
+                scale=tuple(settings.scale_values),
+                model=None if look == 1 else settings.second_look_model,
+            )
 
 
 def _asks(framework: Framework) -> list[TreeAsk]:
@@ -285,5 +280,6 @@ def _figures(
         "weakest": judged.weakest,
         "share": judged.share,
         "assumption": judged.assumption,
+        "failed": rests_on_no_answer(tree, scored),
         "scores": scored.scores,
     }

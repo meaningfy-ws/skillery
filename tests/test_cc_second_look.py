@@ -6,6 +6,7 @@ import signal
 import sys
 from collections import Counter
 from collections.abc import Callable, Mapping
+from dataclasses import replace
 from pathlib import Path
 from threading import Lock
 
@@ -21,7 +22,7 @@ from classifier.entrypoints import cli
 
 from tests.test_cc_announce import LIMIT, NOTHING_READABLE, Completed, answered, command, scripted
 from tests.test_cc_calls import _advice, _lines
-from tests.test_cc_compare import _content, _edit
+from tests.test_cc_compare import _compare, _content, _edit, _score, _table
 from tests.test_cc_rescore import _rescore
 from tests.test_cc_resume import RESULT_FILES, _results, _resume
 
@@ -150,6 +151,54 @@ def test_a_result_that_stays_weak_is_not_asked_a_third_time(tmp_path, claude):
     assert _looks(out) == {WEAK: "done"}
     assert _resume(out) == 0
     assert (claude.starts, claude.of(SECOND)) == (CALLS + AGAIN, {WEAK: AGAIN})
+
+
+PARTLY = json.dumps(
+    {"structured_output": {"answers": [{"question": "1", "reason": "So.", "word": "yes"}]}}
+)
+
+
+@pytest.mark.parametrize(("reply", "look"), [(NOTHING_READABLE, "failed"), (PARTLY, "done")])
+def test_a_second_look_without_one_answer_does_not_replace_the_first(
+    tmp_path, capsys, claude, reply, look
+):
+    plain = _run(tmp_path / "plain", "--runs", "2", "--no-second-look")
+    claude.asked.clear()
+    claude.before = lambda number: reply if number > 16 else None
+    out = _run(tmp_path / "out", "--runs", "2", "--jobs", "1")
+
+    assert _looks(out) == {WEAK: look}
+    result, first = _by_class(out)[WEAK], _by_class(plain)[WEAK]
+    is_failed = look == "failed"
+    assert (result == replace(first, second_look=look)) is is_failed
+    assert (result.first is None) is is_failed
+    for name in ("report.md", "report-detail.md"):
+        text = (out / name).read_text(encoding="utf-8")
+        assert ("failed" in text) is is_failed
+
+    before, starts = _results(out), claude.starts
+    assert _rescore(out) == 0
+    assert _resume(out, "--yes") == 0
+    assert (_results(out), claude.starts) == (before, starts)
+    assert _score(out) == _score(plain) == 0
+    gold = [
+        [line for line in (run / "scores.md").read_text(encoding="utf-8").splitlines()[5:]]
+        for run in (out, plain)
+    ]
+    differing = [one for one, other in zip(*gold, strict=True) if one != other]
+    assert (differing == ["| Calls | 18 |"]) is is_failed
+
+
+def test_the_scores_and_a_comparison_say_how_many_second_looks_wait(tmp_path, claude):
+    whole, out = _run(tmp_path / "whole"), _run(tmp_path / "out")
+    assert _score(out) == 0
+    assert "Second looks" not in (out / "scores.md").read_text(encoding="utf-8")
+    assert _rescore(out, ALL_WEAK) == 0
+    assert _score(out) == 0
+    lines = (out / "scores.md").read_text(encoding="utf-8").splitlines()
+    assert "| Second looks still to make | 7 |" in lines
+    assert _compare(tmp_path / "table.md", whole, out) == 0
+    assert _table(tmp_path / "table.md")["Second looks still to make"] == ["0", "7"]
 
 
 @pytest.mark.parametrize("how", ["option", "file", "walk"])

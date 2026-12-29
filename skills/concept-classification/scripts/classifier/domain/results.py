@@ -12,7 +12,7 @@ from classifier.domain.settings import Mode
 from classifier.domain.types import Answer, AnswererError, Confidence, Statement
 
 Band = Literal["weak", "leaning", "firm"]  # from the weakest on
-SecondLook = Literal["none", "done", "pending"]
+SecondLook = Literal["none", "done", "pending", "failed"]
 ResultKey = tuple[str, str, str]  # class label, module, framework id
 
 WEAK: Band = "weak"
@@ -20,6 +20,7 @@ FIRM: Band = "firm"
 NOT_AGAIN: SecondLook = "none"  # it was not weak, or there is no second look
 DONE: SecondLook = "done"
 PENDING: SecondLook = "pending"  # a call of it is not recorded
+FAILED: SecondLook = "failed"  # it brought no readable answer: the first result stands
 
 
 @dataclass(frozen=True)
@@ -108,7 +109,7 @@ class TagLine:
     assumption: str | None = None
     scores: dict[str, float] = field(default_factory=dict)  # by value
     missing: bool = False  # whether at least one run gave no answer
-    failed: bool = False  # whether the ask of the walk failed
+    failed: bool = False  # whether the ask of the walk failed, or no run gave an answer
 
 
 @dataclass(frozen=True)
@@ -134,7 +135,9 @@ class ResultLine:
     second_look: SecondLook = "none"
     first: ResultLine | None = None  # the result that a second look replaced
     tags: dict[str, TagLine] = field(default_factory=dict)  # by tag id
-    failed: bool = False  # whether the walk ended on an ask that failed; a tag has its own
+    # Whether the walk ended on an ask that failed, or no run gave an answer on the path to `best`;
+    # a tag has its own.
+    failed: bool = False
 
     @property
     def key(self) -> ResultKey:

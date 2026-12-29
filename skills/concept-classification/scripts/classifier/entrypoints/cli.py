@@ -2,14 +2,11 @@
 
 import argparse
 import os
-import shlex
 import signal
-import sys
 from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass, replace
 from datetime import date, datetime, timezone
-from itertools import product
 from pathlib import Path
 
 from classifier import __version__
@@ -24,6 +21,7 @@ from classifier.adapters.finished_run import (
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
 from classifier.adapters.linkml_reader import read_model
+from classifier.adapters.plain_text import one_line, say, shell_word
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
 from classifier.adapters.report import report_texts, tree_report_texts, with_descriptions
 from classifier.adapters.run_record import RUN_NAME, RunRecord, default_folder, refuse_taken
@@ -45,7 +43,7 @@ from classifier.adapters.settings_file import (
 from classifier.adapters.unfinished_run import read_unfinished
 from classifier.adapters.worksheet_file import worksheet_text
 from classifier.domain.framework import Framework
-from classifier.domain.results import PENDING, ResultLine
+from classifier.domain.results import ResultLine
 from classifier.domain.settings import (
     CLAUDE,
     DEFAULT_JOBS,
@@ -71,16 +69,11 @@ from classifier.domain.types import (
     ClassifierError,
     FatalAnswererError,
 )
-from classifier.services.calls import (
-    Budget,
-    CallCount,
-    EndRequestedError,
-    Pool,
-    count_run,
-)
+from classifier.services.calls import Budget, EndRequestedError, Pool
 from classifier.services.compare import compare
 from classifier.services.constraints import check_constraints
-from classifier.services.describe import describe_classes, described
+from classifier.services.count import CallCount, count_run
+from classifier.services.describe import describe_classes, described, undescribed
 from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.replay import replay
 from classifier.services.run import (
@@ -90,7 +83,7 @@ from classifier.services.run import (
     result_lines,
     select,
 )
-from classifier.services.second_look import final_results
+from classifier.services.second_look import final_results, weak_pairs
 from classifier.services.tree_run import ask_pairs, ask_trees
 from classifier.services.worksheet import draw
 
@@ -125,9 +118,10 @@ class OptionError(ClassifierError):
 class StoppedError(ClassifierError):
     """The run ended before its last call."""
 
-    def __init__(self, message: str, code: int) -> None:
+    def __init__(self, message: str, code: int, resume: str = "") -> None:
         super().__init__(message)
         self.code = code  # that the command exits with
+        self.resume = resume  # the command to go on with, to be shown as it is
 
 
 def main(argv: Sequence[str] | None = None) -> int:
@@ -135,8 +129,12 @@ def main(argv: Sequence[str] | None = None) -> int:
     try:
         args.handler(args)
     except (ClassifierError, OSError) as error:
-        print(f"classify: {' '.join(str(error).split())}", file=sys.stderr)
-        return error.code if isinstance(error, StoppedError) else REFUSED
+        message = " ".join(one_line(str(error)).split())
+        if not isinstance(error, StoppedError):
+            say(message)
+            return REFUSED
+        say(f"{message}; continue with: {error.resume}" if error.resume else message)
+        return error.code
     return 0
 
 
@@ -222,8 +220,9 @@ def _parser() -> argparse.ArgumentParser:
         type=int,
         default=DEFAULT_MAX_CALLS,
         metavar="N",
-        help="the cap on calls: in the mode tree one per class, framework and run, in the others "
-        "one per question; with claude its repeats count too (default: %(default)s)",
+        help="the cap on the calls of this start: for each class, in the mode tree one per "
+        "framework and run, in question one per question and run, in walk one per question; with "
+        "claude the descriptions, the second look and the repeats count too (default: %(default)s)",
     )
     command.set_defaults(handler=_run, wrong_usage=command.error)
     _add_worksheet(commands)
@@ -414,7 +413,7 @@ def _remove_scores(run: Path) -> None:
     scores = run / SCORES_NAME
     if scores.exists():
         scores.unlink()
-        print(f"classify: {scores} is removed: score the run again", file=sys.stderr)
+        say(f"{one_line(str(scores))} is removed: score the run again")
 
 
 def _results(
@@ -465,12 +464,10 @@ def _make(record: RunRecord, start: _Start, pool: Pool) -> None:
         if claude:
             names = (*(info.models_reported or ()), *claude.models)
             update["models_reported"] = tuple(dict.fromkeys(names))
-            print(
-                f"classify: `claude` was started {_counted(budget.spent, 'time', 'times')}, "
-                f"{claude.repeats} of them repeats",
-                file=sys.stderr,
-            )
         record.write_info(info.model_copy(update=update))
+        if claude:
+            starts = _counted(budget.spent, "time", "times")
+            say(f"`claude` was started {starts}, {claude.repeats} of them repeats")
 
 
 def _describe(
@@ -480,8 +477,7 @@ def _describe(
     settings, about = start.info.settings, start.info.classes
     if claude is None or isinstance(settings, WalkSettings) or not settings.describe:
         return start
-    done = {line.key for line in record.read_descriptions(about)}
-    waiting = [context for context in start.classes if (context.label, context.module) not in done]
+    waiting = undescribed(start.classes, record.read_descriptions(about))
     describe_classes(waiting, start.info.answered_by, claude, record.append_description, pool)
     return replace(start, classes=described(start.classes, record.read_descriptions(about)))
 
@@ -503,13 +499,10 @@ def _ask_again(
 ) -> None:
     """The second look at what the first left weak, if the run has one: it needs a model."""
     settings = start.info.settings
-    if claude is None or isinstance(settings, WalkSettings) or not settings.second_look:
+    if claude is None or isinstance(settings, WalkSettings):
         return
-    calls = record.read_tree_answers()
-    lines = final_results(calls, start.info.classes, start.frameworks, settings)
-    pairs = zip(product(start.classes, start.frameworks), lines, strict=True)
-    pending = [pair for pair, line in pairs if line.second_look == PENDING]
-    ask_pairs(pending, settings, RecordedTreeAnswerer(claude, record, start.info), pool, look=2)
+    weak = weak_pairs(record.read_tree_answers(), start.classes, start.frameworks, settings)
+    ask_pairs(weak, settings, RecordedTreeAnswerer(claude, record, start.info), pool, look=2)
 
 
 def _values(
@@ -602,6 +595,8 @@ def _announcement(
             f"These repeats come on top. They count towards --max-calls {max_calls}, which this "
             "start never passes.",
             "If the calls are more than that, the run stops there and can be resumed.",
+            "The login that `claude` has now pays for them: a subscription, or, with a login to "
+            "the Anthropic Console, an account billed for each use. This tool cannot see which.",
             "Nothing was asked. Add --yes to start.",
         ]
     )
@@ -682,7 +677,7 @@ def _resume(args: argparse.Namespace) -> None:
             print(_announcement(settings, run.count, args.max_calls, progress))
             return
         if not run.left:
-            print("classify: every call is recorded already: none is made", file=sys.stderr)
+            say("every call is recorded already: none is made")
         budget = Budget(args.max_calls)
         start = _Start(run.info, run.classes, run.frameworks, run.scripted, budget)
         with _pool(start) as pool:
@@ -691,10 +686,9 @@ def _resume(args: argparse.Namespace) -> None:
 
 
 def _say_ending() -> None:
-    print(
-        "classify: ending: the calls in progress are awaited, because they are paid for; "
-        "a second Ctrl-C gives up on them",
-        file=sys.stderr,
+    say(
+        "ending: the calls in progress are awaited, because they are paid for; "
+        "a second Ctrl-C gives up on them"
     )
 
 
@@ -727,8 +721,8 @@ def _stopped(error: Exception, record: RunRecord, max_calls: int) -> StoppedErro
     if descriptions:
         answers = _counted(record.count_answers(), "answer", "answers")
         kept = f"{answers} and {_counted(descriptions, 'description', 'descriptions')} are"
-    resume = shlex.join(["uv", "run", str(SCRIPT), "run", "--resume", str(record.folder)])
-    return StoppedError(f"{why}; {kept} kept; continue with: {resume}", code)
+    words = ["uv", "run", str(SCRIPT), "run", "--resume", str(record.folder)]
+    return StoppedError(f"{why}; {kept} kept", code, " ".join(map(shell_word, words)))
 
 
 def _run_folder(args: argparse.Namespace, day: date) -> Path:

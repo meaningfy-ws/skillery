@@ -1,18 +1,22 @@
-"""The answerer that asks a model through the `claude` command, on the user's subscription."""
+"""The answerer that asks a model through the `claude` command, paid for by its login."""
 
 import json
+import os
+import signal
 import subprocess
 import time
 from collections import defaultdict
 from collections.abc import Callable, Mapping, Sequence
+from contextlib import suppress
 from dataclasses import asdict
+from functools import partial
 from pathlib import Path
 from tempfile import TemporaryDirectory
 from threading import Lock
 from typing import get_args
-from unicodedata import category
 
 from classifier.adapters.config_resolver import child_environment
+from classifier.adapters.plain_text import one_line, say
 from classifier.domain.types import (
     CANNOT_TELL,
     Answer,
@@ -38,7 +42,6 @@ MESSAGE_LENGTH = 300
 LOGIN_REFUSED = (401, 403)  # HTTP
 # The model replied, but never as the schema asks: a bad reply, though the command calls it an error.
 SCHEMA_NEVER_MET = "error_max_structured_output_retries"
-UNPRINTABLE = ("Cc", "Cs", "Zl", "Zp")  # control characters, half characters, line breaks
 
 # walk-1: as imported, a change needs a new version in `domain/settings.py`
 WALK_SYSTEM = (
@@ -118,19 +121,34 @@ class _FailedCommandError(Exception):
 def start_claude(
     args: list[str], stdin: str, cwd: Path, env: Mapping[str, str], timeout: float
 ) -> Completed:
-    """Run the command to its end; the one place that starts a process."""
-    return subprocess.run(
+    """Run the command to its end or the time limit; the one place that starts a process."""
+    with subprocess.Popen(
         args,
-        input=stdin,
+        stdin=subprocess.PIPE,
+        stdout=subprocess.PIPE,
+        stderr=subprocess.PIPE,
         cwd=cwd,
         env=env,
-        timeout=timeout,
-        capture_output=True,
         encoding="utf-8",
         errors="replace",
         start_new_session=True,  # Ctrl-C does not reach a call that is paid for
-        check=False,
-    )
+    ) as process:
+        try:
+            stdout, stderr = process.communicate(stdin, timeout=timeout)
+        except BaseException:
+            _kill(process)
+            raise
+    return subprocess.CompletedProcess(args, process.returncode, stdout, stderr)
+
+
+def _kill(process: "subprocess.Popen[str]") -> None:
+    """End the command and all it has started, which would go on without it."""
+    if hasattr(os, "killpg"):
+        with suppress(ProcessLookupError, PermissionError):  # none of them is left
+            os.killpg(process.pid, signal.SIGKILL)
+    else:  # Windows, where the output is read to its end by threads
+        process.kill()
+        process.communicate()
 
 
 class ClaudeCliAnswerer:
@@ -189,7 +207,8 @@ class ClaudeCliAnswerer:
         }
         answers = _read_answers(self._reply(args, payload), call)
         if any(None in answer.words for answer in answers):
-            answers = self._completed(answers, args, payload, call)
+            repeat = partial(self._reply, args, payload, is_repeat=True)
+            answers = _completed(answers, repeat, call, context.label)
         self._count(readable=_readable(answers))
         return answers
 
@@ -204,21 +223,6 @@ class ClaudeCliAnswerer:
         if statements is None:
             raise AnswererError(f"class '{context.label}': no readable description, twice")
         return statements
-
-    def _completed(
-        self, first: tuple[TreeAnswer, ...], args: list[str], payload: Reply, call: TreeCall
-    ) -> tuple[TreeAnswer, ...]:
-        """The answers after one repeat of the call; what was paid for is kept if it fails."""
-        try:
-            later = _read_answers(self._reply(args, payload, is_repeat=True), call)
-        except FatalAnswererError:
-            if _readable(first):
-                return first
-            raise
-        return tuple(
-            new if _given(new) >= _given(old) else old
-            for old, new in zip(first, later, strict=True)
-        )
 
     def _count(self, *, readable: bool) -> None:
         with self._lock:
@@ -239,7 +243,8 @@ class ClaudeCliAnswerer:
 
     def _reply(self, args: list[str], payload: Reply, *, is_repeat: bool = False) -> Reply:
         """The structured part of a reply, empty when it has none."""
-        stdin = json.dumps(payload, ensure_ascii=False)
+        # `claude` would put a file in the place of `@<path>`; the escape reads as the same text
+        stdin = json.dumps(payload, ensure_ascii=False).replace("@", "\\u0040")
         failures = 0
         while True:
             try:
@@ -280,15 +285,34 @@ class ClaudeCliAnswerer:
             self._models |= names
 
 
+def _completed(
+    first: tuple[TreeAnswer, ...], repeat: Callable[[], Reply], call: TreeCall, label: str
+) -> tuple[TreeAnswer, ...]:
+    """The answers after one repeat of the call; what was paid for is kept if it fails."""
+    try:
+        later = _read_answers(repeat(), call)
+    except FatalAnswererError as error:
+        if not _readable(first):
+            raise
+        say(
+            f"class '{_one_line(label)}': the first reply lacks answers and is kept, because its "
+            f"repeat failed: {_one_line(str(error))}"
+        )
+        return first
+    return tuple(
+        new if _given(new) >= _given(old) else old for old, new in zip(first, later, strict=True)
+    )
+
+
 def _envelope(done: Completed) -> Reply:
-    """What the command printed; empty when it is JSON of another shape, or too deep to read."""
+    """What the command printed; empty when it is JSON of another shape, or Python cannot read it."""
     try:
         printed = json.loads(done.stdout)
         is_json = True
-    except RecursionError:
-        printed, is_json = None, True
-    except ValueError:
+    except json.JSONDecodeError:
         printed, is_json = None, False
+    except (RecursionError, ValueError):  # it is too deep, or has a number that is too long
+        printed, is_json = None, True
     envelope = _mapping(printed)
     if envelope.get("subtype") == SCHEMA_NEVER_MET:
         return {}
@@ -309,7 +333,7 @@ def _failure(result: object, done: Completed) -> str:
 
 
 def _one_line(text: str) -> str:
-    return "".join(" " if category(char) in UNPRINTABLE else char for char in text).strip()
+    return one_line(text).strip()
 
 
 def _mapping(given: object) -> Reply:

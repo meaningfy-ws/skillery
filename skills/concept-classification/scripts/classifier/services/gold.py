@@ -10,7 +10,7 @@ from typing import Annotated, Literal
 from pydantic import Field, model_validator
 
 from classifier.domain.framework import Framework, Node, Text, path_to
-from classifier.domain.results import FIRM, WEAK, ResultKey, ResultLine, TagLine
+from classifier.domain.results import FIRM, PENDING, WEAK, ResultKey, ResultLine, TagLine
 from classifier.domain.types import ClassifierError
 
 # Per result, the option each answered question points to; None for a "cannot tell".
@@ -85,12 +85,13 @@ class GoldScores:
 @dataclass(frozen=True)
 class Scores:
     no_category: Ratio  # with tags only: the lines without a tag or with a tag without a value
-    failed: Ratio  # of the lines, those with an ask that failed: they are not in `no_category`
+    failed: Ratio  # of the lines, those with a failed result or tag: they are not in `no_category`
     weak: Ratio  # of the lines with a band: the mode `walk` has none
     mean_share: float | None  # None in the mode `walk`
     calls: int
     gold: GoldScores | None
     tags_only: bool = False  # whether a framework of the run has tags only
+    pending: int = 0  # the lines whose second look is still to be made
 
 
 def score(
@@ -114,12 +115,18 @@ def score(
         calls=calls,
         gold=_score_gold(lines, choices, frameworks, gold) if gold else None,
         tags_only=bool(tags_only),
+        pending=sum(line.second_look == PENDING for line in lines),
     )
 
 
 def _is_empty(result: ResultLine | TagLine) -> bool:
     """Whether the answers led to no category or value; a failed ask is no such answer."""
     return result.best is None and not result.failed
+
+
+def _is_right(result: ResultLine | TagLine, categories: Sequence[str]) -> bool:
+    """Whether the best is one of the label's; what rests on no answer is right by chance only."""
+    return result.best in categories and not result.failed
 
 
 def entry_name(number: int, label: object, framework: object, tag: object = None) -> str:
@@ -156,9 +163,9 @@ def _score_gold(
         if entry.categories and (entry.framework, entry.tag) not in pairs
     ]
     return GoldScores(
-        best_right=_ratio(result.best in categories for categories, result in labelled),
+        best_right=_ratio(_is_right(result, categories) for categories, result in labelled),
         best_or_runner_up_right=_ratio(
-            result.best in categories or result.runner_up in categories
+            not result.failed and (result.best in categories or result.runner_up in categories)
             for categories, result in beyond_two
         ),
         two_values=len(labelled) - len(beyond_two),
@@ -166,13 +173,13 @@ def _score_gold(
         wrong_marked_weak=_ratio(
             result.band == WEAK
             for categories, result in labelled
-            if result.band and result.best not in categories
+            if result.band and not _is_right(result, categories)
         ),
         firm_right=_ratio(
-            result.best in categories for categories, result in labelled if result.band == FIRM
+            _is_right(result, categories) for categories, result in labelled if result.band == FIRM
         ),
         none_fits=_ratio(
-            _is_empty(result) or result.band == WEAK
+            _is_empty(result) or (result.band == WEAK and not result.failed)
             for categories, result in judged
             if not categories
         ),

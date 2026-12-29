@@ -2,9 +2,9 @@
 
 import os
 
-# Each of these would bill an account instead of the subscription.
-PAID_PREFIXES = ("ANTHROPIC_", "CLAUDE_CODE_USE_")
-PAID_KEY = "CLAUDE_CODE_API_KEY_FILE_DESCRIPTOR"
+# Of the variables of `claude` only its login: any other, a future one too, may bill an account.
+OF_CLAUDE = ("ANTHROPIC", "CLAUDE")
+LOGIN = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN")
 
 
 def child_environment() -> dict[str, str]:
@@ -12,5 +12,5 @@ def child_environment() -> dict[str, str]:
     return {
         name: value
         for name, value in os.environ.items()
-        if name != PAID_KEY and not name.startswith(PAID_PREFIXES)
+        if name in LOGIN or not name.startswith(OF_CLAUDE)
     }

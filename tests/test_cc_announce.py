@@ -16,9 +16,11 @@ from classifier.adapters import claude_cli_answerer
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.run_record import RunRecord
+from classifier.domain.settings import TreeSettings, WalkSettings
 from classifier.domain.types import BudgetExhaustedError
 from classifier.entrypoints import cli
-from classifier.services.calls import Budget, count_calls
+from classifier.services.calls import Budget
+from classifier.services.count import count_run
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 MODEL = FIX / "model"
@@ -149,6 +151,8 @@ def test_the_announcement_says_what_the_run_will_do(tmp_path, capsys, claude):
         "These repeats come on top. They count towards --max-calls 12, which this start never "
         "passes.",
         "If the calls are more than that, the run stops there and can be resumed.",
+        "The login that `claude` has now pays for them: a subscription, or, with a login to the "
+        "Anthropic Console, an account billed for each use. This tool cannot see which.",
         "Nothing was asked. Add --yes to start.",
     ]
 
@@ -190,6 +194,14 @@ def test_a_refusal_comes_before_any_announcement(tmp_path, capsys, claude, more,
     assert named in wrong
     assert claude.starts == 0
     assert [path.name for path in tmp_path.iterdir()] == ["file"]
+
+
+def test_a_refusal_shows_no_control_character_of_a_name(tmp_path, capsys):
+    name = "Gone\x1b]0;x\x07\u202e\u2066\x00"
+    assert cli.main(scripted(tmp_path / "out", "--class", name)) == 2
+    [wrong] = capsys.readouterr().err.splitlines()
+    assert "Gone" in wrong
+    assert wrong.isprintable()
 
 
 @pytest.mark.parametrize("mode", ["tree", "walk"])
@@ -341,8 +353,11 @@ def test_the_count_adds_the_longest_paths_of_the_frameworks():
     # 10 of d3, 4 of ufo-ontouml, 2 of rea, 2 of gist, and the 4 tags of ontoclean
     frameworks = load_frameworks(["d3", "ufo-ontouml", "rea", "gist", "ontoclean"])
 
-    assert count_calls("walk", CLASSES, frameworks, 1).total == 7 * 22
-    assert count_calls("tree", CLASSES, frameworks, 5).total == 8 * 5 * 5
+    given = {"answerer": "scripted", "answers": "/x.yaml", "answers_sha256": "0"}
+    walk = WalkSettings(mode="walk", **given)
+    tree = TreeSettings(mode="tree", **given)
+    assert count_run(walk, CLASSES, frameworks).total == 7 * 22
+    assert count_run(tree, CLASSES, frameworks).total == 8 * 5 * 5
 
 
 def test_threads_share_one_budget():

@@ -50,6 +50,15 @@ def judge(
     )
 
 
+def rests_on_no_answer(framework: Framework, scores: TreeScores) -> bool:
+    """Whether every run misses the answer to every question on the best path: nothing was judged.
+
+    The shape of the tree alone then made it the best.
+    """
+    steps = _steps(framework, scores.best)
+    return all(steps.keys() <= missing for missing in scores.run_missing)
+
+
 def _steps(framework: Framework, category: str) -> Steps:
     return dict(reversed(path_to(framework, category)))
 

@@ -7,6 +7,7 @@ from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question, tag_tree
 from classifier.domain.results import (
     DONE,
+    FAILED,
     NOT_AGAIN,
     PENDING,
     WEAK,
@@ -310,7 +311,8 @@ def _outside(line: ResultLine, framework: Framework) -> str:
 
 def _best(result: ResultLine | TagLine, framework: Framework) -> str:
     doubts = ["in doubt"] if result.band == WEAK else []
-    if isinstance(result, TagLine) and result.missing:  # else it reads as a judged value
+    # else it reads as a judged one
+    if result.failed or (isinstance(result, TagLine) and result.missing):
         doubts.append("an answer is missing")
     label = _label(result.best, framework)
     return f"{label} ({', '.join(doubts)})" if doubts else label
@@ -340,8 +342,9 @@ def _looks_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framew
     title = _title(framework)
     first = [call for call in calls if call.look == 1]
     if line.first is None:
-        said = "pending; this is the result of the first look"
-        again = [f"- Second look: {said}"] if line.second_look == PENDING else []
+        why = {PENDING: PENDING, FAILED: f"{FAILED}, with no answer that can be read"}
+        said = why.get(line.second_look)
+        again = [f"- Second look: {said}; this is the result of the first look"] if said else []
         return _tree_detail(title, line, first, framework, again)
     second = [call for call in calls if call.look != 1]
     models = ", ".join(dict.fromkeys(inline(call.model) for call in second))

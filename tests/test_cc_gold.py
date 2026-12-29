@@ -166,6 +166,18 @@ def test_a_failed_ask_counts_on_its_own_and_not_as_no_category():
     assert scores.gold.none_fits == Ratio(1, 2)  # a failure is no verdict that none fits
 
 
+def test_a_best_category_that_rests_on_no_answer_is_neither_right_nor_a_none_fits():
+    failed = {"runner_up": "agent", "band": "weak", "share": 1.0, "failed": True}
+    lines = [_line("BookCopy", "object", **failed), _line("BookLoan", "event", **failed)]
+    gold = _gold(("BookCopy", ["object"]), ("BookLoan", None))
+
+    scores = score(lines, {}, [TOY], gold, calls=10)
+
+    assert (scores.no_category, scores.failed) == (Ratio(0, 2), Ratio(2, 2))
+    assert scores.gold.best_right == scores.gold.best_or_runner_up_right == Ratio(0, 1)
+    assert scores.gold.none_fits == Ratio(0, 1)
+
+
 def test_a_line_of_tags_with_a_failed_ask_counts_as_failed():
     lines = [
         _line("BookCopy", None, tags=_tags(TagLine("small"), TagLine(None, failed=True))),

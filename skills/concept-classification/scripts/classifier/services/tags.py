@@ -23,7 +23,7 @@ def answer_tag_set(
     framework: Framework, tag_set: TagSet, context: ClassContext, answerer: Answerer
 ) -> TagSetResult:
     """The tag set is one of the framework's."""
-    if not (context.definition or "").strip():  # nothing to classify, nothing to ask
+    if not context.is_defined:  # nothing to classify, nothing to ask
         return TagSetResult(tag_set.id, NO_DEFINITION, ())
     tags = tuple(_answer_tag(framework, tag, context, answerer) for tag in tag_set.tags)
     return TagSetResult(tag_set.id, ANSWERED, tags)

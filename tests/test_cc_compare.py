@@ -385,6 +385,33 @@ def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
     assert [line for line in expected if line not in text.splitlines()] == []
 
 
+def _without_words(answers: dict) -> None:
+    for answer in answers.values():
+        answer["word"] = "0.9"  # a number is a missing answer
+
+
+def test_a_class_without_one_answer_counts_as_a_failed_ask(tmp_path):
+    answers = tmp_path / "answers.yaml"
+    shutil.copy(TREE_ANSWERS, answers)
+    _edit(answers, lambda data: _without_words(data["BookCopy"]))
+    runs = [
+        _run(tmp_path / name, "--mode", "tree", answers=path)
+        for name, path in (("lost", answers), ("whole", TREE_ANSWERS))
+    ]
+    [row] = [
+        line
+        for line in (runs[0] / "report.md").read_text(encoding="utf-8").splitlines()
+        if line.startswith("| BookCopy |")
+    ]
+    assert "(in doubt, an answer is missing) | **weak** |" in row
+
+    assert _compare(tmp_path / "table.md", *runs) == 0
+    table = _table(tmp_path / "table.md")
+    assert table["Asking failed"] == ["1 of 8 (12%)", "0 of 8 (0%)"]
+    assert table["No category"] == ["0 of 8 (0%)", "0 of 8 (0%)"]
+    assert table["Best category right"] == ["4 of 7 (57%)", "5 of 7 (71%)"]
+
+
 TAG_ROW = "No category, or a tag without a value"
 TWO_VALUES = "entries left out, because their tag has two values only"
 TAG_GOLD = """\

@@ -78,6 +78,11 @@ class ClassContext:
     module: str  # the stem of the schema file's name
     statements: tuple[Statement, ...] = ()  # of its description, if it has one
 
+    @property
+    def is_defined(self) -> bool:
+        """Whether there is a definition to go by: the mode `walk` asks nothing without one."""
+        return bool((self.definition or "").strip())
+
 
 @dataclass(frozen=True)
 class Ask:

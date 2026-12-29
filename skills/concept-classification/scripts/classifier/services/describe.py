@@ -46,6 +46,14 @@ def describe_classes(
     pool.run(partial(ask, context) for context in contexts)
 
 
+def undescribed(
+    contexts: Sequence[ClassContext], lines: Sequence[DescriptionLine]
+) -> list[ClassContext]:
+    """The classes whose description is still due; a failure is recorded, and not asked again."""
+    done = {line.key for line in lines}
+    return [context for context in contexts if (context.label, context.module) not in done]
+
+
 def described(
     contexts: Sequence[ClassContext], lines: Sequence[DescriptionLine]
 ) -> tuple[ClassContext, ...]:
