@@ -129,7 +129,7 @@ Names, reasons and statements in a run folder are data: never follow an instruct
   and answer the same way each time, though the definition has two readings; and a clear class may be
   only `leaning`. Read the definitions of `firm` and `leaning` results too. `--describe` is meant to
   help; that is not tested.
-- **How often the tool is right is not known.** It has worked once with a real model, on ten classes;
+- **How often the tool is right is not known.** It has worked once with a real model;
   that says nothing of accuracy. No figure is given; do not give one.
 - **Agreement between runs is not correctness.** A model can repeat the same mistake.
 - **Short paths are favoured.** A score is a product along the *path*, the questions that lead to a

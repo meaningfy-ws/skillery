@@ -13,9 +13,8 @@ that every generated artefact inherits.
 
 Meaningfy built a tool that asks a small language model those questions for each class of a LinkML
 model. It lives in a private repository and is generic. On the first real model it left most
-classes undecided: of 70 classes, the uncertain results were gist 18, REA 42, DOLCE/D3 48, BFO 60
-and UFO/OntoUML 62. And where it did decide, nothing says how often it is right: no answer agreed by
-people exists, no question was asked twice, and the record of the run is a README written by hand.
+classes undecided under most frameworks. And where it did decide, nothing says how often it is right:
+no answer agreed by people exists, no question was asked twice, and the record of the run is a README written by hand.
 
 The owner asks for three things: the tool imported into skillery, a method and script that are
 robust and reliable, and a way for each project to keep the data of its past and future experiments.
@@ -73,7 +72,7 @@ about accuracy.
   5. the agreement between repeated runs, and the cost per class in calls.
 - **Inputs:** the fixture, in this repository; the project's gold set and its run records, in a project.
 - **Baseline:** the imported tool unchanged, run on the same classes; for the share left with no
-  category, the uncertain counts of the first real model given under *Why*. Targets for 2 to 5 are
+  category, the result on the first real model, given in words under *Why*. Targets for 2 to 5 are
   fixed in the project after its first baseline; none is set here.
 - **Must not be used to reach it:** showing a weak answer as a sure one; moving the line between
   firm and weak with no gold set to justify it; tuning the prompts on the classes they are scored
@@ -102,7 +101,7 @@ taken by the planner's recommendation at the close of the shape and are logged i
 - **DEC-13 (recommended)** The handout assumes yes or no questions; of the five trees only D3 is binary, D3 has ways out of the framework, and OntoClean has no tree. On a question with several options the model gives a word for each and code makes them add up to 1; a way out is scored like a leaf and noted when it scores higher than the best category; each OntoClean tag is one separate choice. Because: one rule must serve all five. So: a premise that makes a question answerable off the main path is added as a derived field, and the text of a copied question is not changed. (`inputs/algorithm-options.md`, checks 1 and 2)
 - **DEC-14 (recommended, differs from the handout)** A product along a path falls with its length, and the answers on one path depend on each other, so the product is not a probability and a fixed gap between two products means nothing across trees. The product only orders the leaves; the band (firm, leaning, weak) comes from the value at the question where the best and the second path part, the weakest step on the best path, and the share of runs that agree on the leaf. Because: these three do not depend on depth. So: the scale values, the number of runs and the band limits are settings recorded with each run, starting guesses that a project sets from its own gold set; until then every report says the bands are not calibrated. (`inputs/algorithm-options.md`, checks 3 and 5)
 - **DEC-15 (recommended)** The model's usual reason for doubt is a definition that does not say, and no scoring fixes that. An optional first step describes the class once, each statement marked as stated in the model or assumed. Because: it is the only measure that answers that cause, and it serves all frameworks for one call. So: it is switched by a setting and a project keeps it only if it scores better on its set; it is the first thing cut if the work outgrows the appetite.
-- **DEC-16 (recommended)** The handout counts on 10,000 concepts and a paid batch service; the owner agreed to subscription runs, one at a time. The tool runs on the subscription at any size, several calls at once inside one experiment, as the run of 19 December did (2,460 calls in about 41 minutes, six jobs at once). Estimates: 70 classes over five frameworks are 1,750 calls, half an hour to two and a half hours; 10,000 concepts under one framework are 50,000 calls, 14 hours to 3 days. Because: a large input is feasible in time; whether the subscription's usage limits carry it is not known. So: the number of calls at once is a setting, a run resumes from its recorded answers and can be limited to chosen frameworks and classes; a paid service stays a question for the owner. (`inputs/algorithm-options.md`, *Cost*)
+- **DEC-16 (recommended)** The handout counts on 10,000 concepts and a paid batch service; the owner agreed to subscription runs, one at a time. The tool runs on the subscription at any size, several calls at once inside one experiment, as the run of 19 December did. Estimates, for sizes chosen as examples: 100 classes over five frameworks are 2,500 calls, 40 minutes to three and a half hours; 10,000 concepts under one framework are 50,000 calls, 14 hours to 3 days. Because: a large input is feasible in time; whether the subscription's usage limits carry it is not known. So: the number of calls at once is a setting, a run resumes from its recorded answers and can be limited to chosen frameworks and classes; a paid service stays a question for the owner. (`inputs/algorithm-options.md`, *Cost*)
 - **DEC-5 (recommended)** The classifier is a package with dependencies, and skillery ships plain scripts. A package inside the skill, run with `uv`. Because: it ships with the plugin under one version and adds nothing to the user's project. So: the lint and the own-code gate must accept it. (`inputs/structure.md`)
 - **DEC-6 (owner)** skillery is public under GPL-3.0. A framework is imported only when its licence allows it, with its source and credit beside it. Because: one of the six, BFO, has no licence in its repository (read again on 2026-12-29). So: the other five ship and BFO stays out. The owner, on the request to its authors (2026-12-29): "Do not ask for now"; no request is made, and no task or stage waits for one. (`inputs/survey.md`, *Licences*)
 - **DEC-7 (recommended)** The data of a project's experiments stay with the project. One folder beside the model holds the gold set and, per run, the record, the answers, the results and the reports. Because: the files alone must be enough. So: the tool writes them, and skillery holds no project's results. (`inputs/experiment-data.md`)
@@ -112,8 +111,7 @@ taken by the planner's recommendation at the close of the shape and are logged i
 ## No-gos
 
 - No class, definition, report or cached answer of a private model in this repository, and no
-  figure of one beyond the class count and the five uncertain counts given under *Why*, and the
-  calls and duration of the run of 19 December (DEC-16).
+  figure of one: neither its size, nor the counts, calls, time or cost of a run on it (DD-121).
 - No gold set and no accuracy figure in this repository.
 - No ending on "cannot tell", and no weak answer shown as a sure one.
 - No number written by the model in any score.

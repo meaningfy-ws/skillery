@@ -39,13 +39,9 @@ fixes from the first real run and one from a review included.
 
 You approved the plan. Points 2 to 5 were decided in delivery; accepting each is recommended.
 
-1. **Figures of a private model are public; you may want to change this before accepting.** Its counts,
-   without names, are in `proposal.md` (lines 16, 17, 105), `inputs/reliability.md` (9, 10),
-   `inputs/seeds/owner-seed.md` (15, 16) and `inputs/algorithm-options.md` (239, 243, 263). The decisions
-   log (DD-111) publishes the figures of the first real run, against the proposal's No-go; `SKILL.md`
-   (132) and the text of #1187 repeat one. You decide: remove them, or widen the No-go by one clause.
-   Recommended: remove both. Lines 16 and 17 would read "On the first real model it left most classes
-   undecided under most frameworks"; lines 76 and 115 need new wording. The git history keeps them.
+1. **Figures of a private model were public.** You answered "Yes, remove them" on 2026-12-29. They are
+   removed from the current files and the pull request texts, and the proposal's No-go now allows none
+   (DD-121). The git history keeps the older versions.
 2. **Short paths are favoured** (DD-43): a category one question away can beat one six questions away,
    against the answers. Such a result is always weak. Testing another rule needs hand labels.
 3. **Four frameworks cannot say "nothing fits"** (DD-66): all but D3 always name something, and it may
@@ -76,7 +72,7 @@ Run on 8 invented classes with answers written by hand. No model was called.
 | Demo, second half: with a gold set, a run is compared with the baseline | No project has a gold set | not run |
 | Project measures: 1. classes with no category; 2. share weak; 3. share right; 4. whether the wrong ones are weak; 5. agreement and calls per class | No recorded run in a project | not run |
 
-**The first real run** was made with your approval, under D3. Every class got a category. The band
+**The first real run** was made with your approval, on an older version of your model, under D3. Every class got a category. The band
 showed how steady the answers were, not whether a definition was clear, and at least one result was
 probably wrong. The record was not kept in the project, so the second manual scenario is covered only
 in part.
@@ -125,4 +121,5 @@ None in a project yet. Measure 1 should come to none; the proposal sets no targe
 Reply `accept concept-classification` or `reject concept-classification: <what is wrong>`.
 
 The lead recommends: `accept concept-classification`, as a tool that proposes while a person decides.
-Please also say whether to remove the counts and the figures of the real run (section 4, point 1).
+
+You answered on 2026-12-29: "Accept", and on the figures "Yes, remove them" (`evidence/acceptance.md`).
