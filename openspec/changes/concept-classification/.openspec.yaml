@@ -1,0 +1,4 @@
+schema: meaningfy
+created: 2026-12-29
+# a draft: the shape is open, so no capability is named yet (proposal.md, Capabilities)
+skip_specs: true
