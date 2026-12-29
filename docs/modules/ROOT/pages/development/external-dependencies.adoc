@@ -6,9 +6,9 @@ xref:environment/setup.adoc[`setup.adoc`] already gets the correct command; come
 what a dependency is, or to add a new dependency's row.
 
 First-party artifacts (`skills/`, `agents/`, every bundle) ship from this repository, so they are
-_not_ in this register. This page covers the *external boundary*: plugins, skill-packs and MCP
-servers from other repositories, third-party or Meaningfy's own, which the catalogue references but
-cannot generate (DEC-11).
+_not_ in this register. This page covers the *external boundary*: plugins, skill-packs, MCP
+servers, tools, libraries and services from outside this repository, third-party or Meaningfy's own,
+which the catalogue references but cannot generate (DEC-11).
 
 The two dependency tables below are generated from link:https://github.com/meaningfy-ws/skillery/blob/develop/dependencies.yaml[`dependencies.yaml`]:
 to add or change a row, edit its entry there and run `make skill-inventory`.
