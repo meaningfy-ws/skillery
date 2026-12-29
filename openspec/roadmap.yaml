@@ -205,9 +205,6 @@ initiatives:
       - id: add-personal-assistants
         summary: "Personal assistants (UC-W2 to UC-W5): `life-coach`, `secretary`, `planner`, `companion`; needs the owner's routines and a runtime for scheduled and mobile use."
         starts_after: []
-      - id: add-vault-local-config
-        summary: "Vault local config (UC-W1): colleagues' local variations over one shared spine; needs a colleague's vault variation."
-        starts_after: []
       - id: add-visual-design
         summary: "Visual design (UC-W17): a `graphic-designer` agent for brand and visual design; needs the brand guide and design examples."
         starts_after: []
@@ -241,6 +238,7 @@ initiatives:
     notes:
       - "2026-12-17 (owner): `template-split` and `vault-lifecycle-method` deferred. They, `reference-graph` and `invariant-trace` have no change folder."
       - "2026-12-23 (owner): `commercial-opponents` returns as its own row, with the eleven opponent placeholders moved out of `commercial-portfolio` (its OT-1 to OT-11, D-28), so that EPIC can be archived."
+      - "2026-12-29 (owner's direction of 2026-12-29, `retire-vault-assistant` DEC-7): `add-vault-local-config` and `vault-lifecycle-method` leave the roadmap; new vault work belongs to the plugin `vaultsmith`. The nine `vault-*` skills are frozen here, a fix that blocks a release excepted."
     epics:
       - id: commercial-opponents
         summary: "An opponent for each of eleven phases that still have none: sales `research`, `meet`, `offer`, `pipeline`; contract `intake`, `draft`, `align`, `review`, `negotiate`, `sign`, `harvest`. Not shaped."
@@ -252,10 +250,6 @@ initiatives:
         summary: Templates of 15 mixed skills move to copy scripts with copy tests (SK-10).
         starts_after: []
         appetite: LARGE
-      - id: vault-lifecycle-method
-        summary: A workflow for `vault-project`, `vault-resume`, `vault-capture`.
-        starts_after: []
-        appetite: MEDIUM
       - id: remove-vault-assistant
         summary: "The bundle `vault-assistant`, its nine skills, specs, probes and pages are removed (issue 688): a breaking change. Waits for vaultsmith 0.2.0 (`retire-vault-assistant` DEC-1); not shaped."
         starts_after: [retire-vault-assistant]
