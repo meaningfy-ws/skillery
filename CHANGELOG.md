@@ -24,6 +24,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Changed
 
+- `project-setup`: the scaffolded `LICENSE` is now the official Apache 2.0 text, word for word; the earlier template
+  altered it. The copyright line moved to the licence section of the scaffolded `README.md`. A scaffold run with
+  `--skip-existing` keeps an existing `LICENSE`, so an existing project replaces it by hand.
 - `project-setup`: a private repository runs no tests or other heavy jobs on GitHub Actions, only deployments and
   a quick lint; the full gates run locally before a merge. This is a hard rule, stated in
   `references/ci-and-infra.md`; public repositories are outside it. `scaffold.sh` now writes the CI of a private

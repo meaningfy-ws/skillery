@@ -3694,3 +3694,15 @@ def test_existing_settings_that_leave_attribution_on_are_reported(tmp_path, mode
 def test_existing_settings_with_attribution_off_are_not_reported(tmp_path, mode, attribution):
     content = json.dumps({"model": "opus", "attribution": attribution})
     assert "AI attribution" not in _settings_run(tmp_path, content, mode)
+
+
+# SHA-256 of https://www.apache.org/licenses/LICENSE-2.0.txt
+APACHE_2_0_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30"
+
+
+@needs_bash
+def test_the_scaffolded_licence_is_the_official_apache_text(tmp_path: Path):
+    _scaffold(tmp_path)
+    assert hashlib.sha256((tmp_path / "LICENSE").read_bytes()).hexdigest() == APACHE_2_0_SHA256
+    readme = (tmp_path / "README.md").read_text(encoding="utf-8")
+    assert re.search(r"^Copyright \d{4} Meaningfy\.$", readme, re.M)
