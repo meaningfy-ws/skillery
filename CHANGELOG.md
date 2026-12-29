@@ -17,8 +17,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `lint_skills` in `tools/repo_lint/skills.py` (#690): another repository runs skillery's skill checks on its own
   skills folder, from a release it pins. The page `callable-skill-lint.adoc` gives the arguments, the result and
   what it does not cover.
-- The plugin `vaultsmith` is an optional external dependency of `rulebook`, `rule-learner`, `rule-steward`,
-  `meaningfy-voice`, `skill-orchestration`, `sales-operations`, `sales-pipeline-custody` and `sales-qualification`
+- The plugin `vaultsmith`, whose repository is private, is an optional external dependency of `rulebook`,
+  `rule-learner`, `rule-steward`, `meaningfy-voice`, `skill-orchestration`, `sales-operations`,
+  `sales-pipeline-custody` and `sales-qualification`
   ([external dependencies](docs/modules/ROOT/pages/development/external-dependencies.adoc)).
 
 ### Changed
@@ -34,6 +35,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `conceptual-modelling` (#386): in a UML model, a class is linked to a controlled list by a dependency with the
   property as its target role name, not by an attribute typed by the enumeration, as in the SEMIC style guide. An attribute typed
   `Code` or `skos:Concept` stays for a list the model leaves open on purpose.
+
+### Deprecated
+
+- The bundle `vault-assistant`: its nine skills move to the plugin `vaultsmith`, whose repository is private, and the
+  bundle leaves in a major release, not before vaultsmith 0.2.0. Until then there is nothing to do
+  ([what to do at the removal](docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc)).
 
 ### Fixed
 
