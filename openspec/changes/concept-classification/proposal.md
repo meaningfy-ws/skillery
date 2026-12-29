@@ -1,10 +1,6 @@
 # EPIC: A reliable classification of concepts under foundational frameworks
 
-**DRAFT, 2026-12-29: the ground for the brainstorm, not a shaped EPIC.** The owner's ideas on the
-algorithm and the answers to round 1 (`inputs/qa.md`) are awaited. Every decision below is a
-proposal, the appetite is provisional, and no PLAN may be derived from this file.
-
-**Parents:** seed `inputs/seeds/owner-seed.md`; UC-W20 (conceptual modeller and ontology engineer)
+**Parents:** seed `inputs/seeds/owner-seed.md`; seed `inputs/seeds/algorithm-handout.md`; UC-W20 (conceptual modeller and ontology engineer)
 **Starts after:** none
 **Extends:** `skills/conceptual-modelling` (one step); the package-in-a-skill form of `skills/platform-realisation/scripts/platform_state`; the method is new, because no skill owns it
 
@@ -31,8 +27,9 @@ score is to be computed in the same way over a tree of 6, 10 or 20 questions.
 
 ## Appetite
 
-**LARGE**, provisional: a new skill, a shipped package with third-party dependencies, the frameworks
-with their licences, a run record and the measures. It may shrink once the algorithm is chosen.
+**LARGE**: a new skill, a shipped package with third-party dependencies, five frameworks with their
+licences, a scoring method over trees of different shapes, a run record and the measures. If it
+outgrows this, the class description (DEC-15) is cut first, then the upload to Langfuse.
 
 ## Kind
 
@@ -40,73 +37,116 @@ development
 
 ## Solution outline
 
-1. **Measure first.** A gold set and the measures of `inputs/reliability.md` exist before any
-   algorithm is changed, and the tool as imported is the baseline (DEC-2, DEC-3).
-2. **Import the generic parts.** The engine, the answerer port and the frameworks whose licence
+1. **The means to measure come first.** skillery ships the format of a project's gold set (the
+   categories its people agreed), a method to build one at little cost, and the scoring. The set and
+   every score stay in the project (DEC-2, DEC-3).
+2. **Import the generic parts.** The engine, the answerer port and the five frameworks whose licence
    allows it become a package inside one new skill (DEC-1, DEC-5, DEC-6).
-3. **Make the method reliable.** The tree stays in code and the model only answers questions. It
-   answers every question of a tree for a class, several times; code turns the answers into a score
-   for every path and ranks all leaves; a close call goes to a stronger model, then to a person
-   (DEC-4, DEC-10). Each further step is kept only if it beats the baseline on the gold set.
+3. **Always a best category, with its doubt shown.** The tree stays in code and the model only
+   answers questions. One call answers every question of a tree for a class, in words of a fixed
+   scale; the call is repeated; code turns the answers into a score for every path and orders all
+   leaves. Every class gets its best category in every framework, with a band, the runner-up and the
+   assumption the answer rests on; "cannot tell" is no longer an ending. A weak result is asked once
+   more of a stronger model before it is reported (DEC-4, DEC-10, DEC-11, DEC-13, DEC-14).
 4. **Every run leaves a record in the project.** Files beside the model say what was asked, what was
    answered and what makes the run comparable; an upload to Langfuse is optional (DEC-7, DEC-8).
 5. **The method is written for the modeller.** When to classify, how to read a result, what the
-   tool cannot detect, and how a decision of a person is recorded.
+   tool cannot detect, how to build a gold set, and how a decision of a person is recorded.
 
 ## Success measure
 
-To be fixed after the first measured baseline (`inputs/qa.md`, question 3). Its form:
+**What follows from a gold set per project only (DEC-3).** skillery holds no gold set, so skillery
+itself can publish no accuracy figure, now or later. The first baseline runs in a project, and its
+figures stay there. In this repository the EPIC is proven on an invented fixture model with a
+scripted answerer: that proves the engine, the scoring, the record and the comparison, and nothing
+about accuracy.
 
-- **Measured:** on the gold set, the share of proposals that are right, per question and per leaf;
-  whether a low score really marks the wrong ones; the share of classes left to a person; the
-  agreement between repeated runs; and the cost per class, in calls and in money.
-- **Inputs:** the public gold set shipped with the tool, and the run records.
-- **Baseline:** the imported tool unchanged, run on the same gold set; for the share left to a
-  person, also the counts of the first real model given under *Why*.
-- **Must not be used to reach it:** forcing an answer where the tool abstained, with no gold set to
-  score it; tuning the prompts on the classes they are scored on; dropping a framework that scores
-  badly.
+- **Reached in this repository when:** on the fixture, every class has a best category with a band in
+  each of the five frameworks and none ends on "cannot tell"; the same recorded answers give the same
+  results; a gold file gives a score table and two runs give one comparison table.
+- **Measured in a project,** in the owner's order (`inputs/qa.md`, answer 3):
+  1. the share of classes left with no category, which the method brings to none;
+  2. the share of results marked weak, which is what a person still has to look at;
+  3. on the project's gold set, the share of best categories that are right, per question and per
+     leaf, and how often the right one is the best or the runner-up;
+  4. whether the doubt is honest: the wrong ones must sit among those marked weak;
+  5. the agreement between repeated runs, and the cost per class in calls.
+- **Inputs:** the fixture, in this repository; the project's gold set and its run records, in a project.
+- **Baseline:** the imported tool unchanged, run on the same classes; for the share left with no
+  category, the uncertain counts of the first real model given under *Why*. Targets for 2 to 5 are
+  fixed in the project after its first baseline; none is set here.
+- **Must not be used to reach it:** showing a weak answer as a sure one; moving the line between
+  firm and weak with no gold set to justify it; tuning the prompts on the classes they are scored
+  on; dropping a framework that scores badly.
 
 ## Demo
 
-The owner runs the classifier on a model of his choice, reads in the report which classes are
-proposed and which are left to him, and sees in one comparison table how the run scores against the
-baseline run on the same gold set.
+The owner runs the classifier on a model of his choice and reads, for every class and framework, a
+best category with its band, its runner-up and its assumption, the weak ones marked. In a project
+that has a gold set, one comparison table shows how the run scores against the baseline run on the
+same classes.
 
 ## Key decisions
 
-All proposed; none is taken.
+Those marked *owner* rest on the owner's answers of 2026-12-29 (`inputs/qa.md`). The others were
+taken by the planner's recommendation at the close of the shape and are logged in
+`evidence/decisions-log.md`; the owner can overturn any of them.
 
-- **DEC-1 (proposed)** The method needs a home. A new skill, working name `concept-classification`, in `meaningfy-architecture`, loaded by `conceptual-modeller`. Because: it has its own trigger, script and data, and `conceptual-modelling` would double in size. So: `conceptual-modelling` gains one step that points to it. (`inputs/structure.md`)
-- **DEC-2 (proposed)** Nobody can say today how often a result is right. Reliability is measured against a gold set, between repeated runs, and by the share left to a person and the cost. Because: coverage without correctness is not reliability. So: the measures are built before the algorithm changes. (`inputs/reliability.md`)
-- **DEC-3 (proposed)** A gold set needs people. Two sets: a public one from published aligned ontologies, shipped with the tool, and one per project, kept in the project. Because: the public one is free and comparable, the project one is the only fair test of its own definitions. So: the tool scores against either.
-- **DEC-4 (proposed, from the owner's brainstorm)** Most walks stop at the first doubt, and one doubtful answer hides every alternative. All questions of a tree are answered for a class, in repeated runs with the questions shuffled; code averages the answers, scores every path and ranks all leaves; a small gap between the first two sends the class to a stronger model, then to a person. Because: it removes the two causes the evidence shows, covers every alternative path, and costs the same number of calls whatever the depth of the tree. So: the tool as imported, and the walk to the end with votes, are the runs it is compared with; a description of the class before classifying is the second step; a question with more than two options is scored as a choice among them. (`inputs/algorithm-options.md`, options F, A and C)
-- **DEC-10 (proposed, from the owner's brainstorm)** A confidence written by the model is generated text, not a measurement; the owner objected to it. The model never writes a number: it gives a reason and one word of a fixed scale, and every score is computed in code. Because: a computed score can be checked against the gold set and tuned. So: the scale and its values are settings recorded with each run, and the score is read as firmness of the answers, never as the chance of being right.
-- **DEC-5 (proposed)** The classifier is a package with dependencies, and skillery ships plain scripts. A package inside the skill, run with `uv`. Because: it ships with the plugin under one version and adds nothing to the user's project. So: the lint and the own-code gate must accept it. (`inputs/structure.md`)
-- **DEC-6 (proposed)** skillery is public under GPL-3.0. A framework is imported only when its licence allows it, with its source and credit beside it. Because: one of the six has no licence. So: five ship, and BFO waits for a licence from its authors. (`inputs/survey.md`, *Licences*)
-- **DEC-7 (proposed)** The data of a project's experiments stay with the project. One folder beside the model holds the gold set and, per run, the record, the answers, the results and the reports. Because: the files alone must be enough. So: the tool writes them, and skillery holds no project's results. (`inputs/experiment-data.md`)
-- **DEC-8 (proposed, assumption)** The owner wrote "langsmith". Langfuse is meant, as an optional upload set up per project. Because: Meaningfy traces with Langfuse and skillery already uploads there. So: nothing depends on a server.
-- **DEC-9 (proposed)** The owner left the bundle question to the planner. `meaningfy-architecture` is split into architecture and modelling in a separate EPIC, released in the coming major version. Because: it breaks installs and agent names, and this EPIC adds a capability. So: this EPIC changes no bundle boundary. (`inputs/structure.md`)
+- **DEC-1 (recommended)** The method needs a home. A new skill, working name `concept-classification`, in `meaningfy-architecture`, loaded by `conceptual-modeller`. Because: it has its own trigger, script and data, and `conceptual-modelling` would double in size. So: `conceptual-modelling` gains one step that points to it. (`inputs/structure.md`)
+- **DEC-2 (recommended)** Nobody can say today how often a result is right. Reliability is measured in a project: against its gold set, between repeated runs, and by the share marked weak and the cost. Because: coverage without correctness is not reliability. So: the scoring is built before the algorithm changes. (`inputs/reliability.md`)
+- **DEC-3 (owner)** A gold set needs people, and the owner wants only a set per project. skillery ships the format of a gold set, the method to build one and the scoring, and no set. Because: the owner's answer; no set classified by hand exists yet. So: skillery publishes no accuracy figure, and the first baseline runs in a project. Recommended with it: a first set of 30 classes for one framework, labelled blind to the tool's answer; 100 to 200 where the input is thousands. (`inputs/reliability.md`, *A gold set per project*)
+- **DEC-11 (owner)** Every method trades classes left to a person against wrong categories shown as sure; the owner chose fewer classes left to a person. The tool always gives a best category for each class and framework, with a band, the runner-up and the assumption it rests on. Because: the owner's answer. So: no walk ends on "cannot tell"; a weak answer is marked weak in every report and never looks like a sure one.
+- **DEC-12 (owner)** A measuring run costs the owner's quota. Runs use the owner's Claude subscription, one experiment at a time, each announced with its estimated calls before it starts. Because: the owner's answer. So: no run is part of shaping or planning, and a paid API or another provider is a new question for the owner.
+- **DEC-4 (recommended, the owner's handout)** Most walks stop at the first doubt, and one doubtful answer hides every alternative. One call answers all questions of a tree for a class; it is repeated five times with the questions shuffled; code averages the answers, scores every path and orders all leaves; a weak result is asked once more of a stronger model and then reported. Because: it removes the stop, repeats every answer, ranks every leaf and costs one call per run whatever the depth of the tree. So: the imported walk is the baseline, and the mode with one call per question is kept, because answers given together may be made to fit each other and only a project's set can tell. (`inputs/algorithm-options.md`)
+- **DEC-10 (recommended, differs from the handout)** A confidence written by the model is generated text, and the handout's middle word "unclear" would turn the old stop into an even split at the first question. The model writes no number: it gives a one-line reason with the assumption it made, and one of four words, "yes", "probably yes", "probably no", "no". Because: the stops sat at the first questions, and a published study found that offering "unknown" itself makes a model abstain. So: doubt shows as "probably" and as disagreement between runs; every score is computed in code. (`inputs/algorithm-options.md`, check 4)
+- **DEC-13 (recommended)** The handout assumes yes or no questions; of the five trees only D3 is binary, D3 has ways out of the framework, and OntoClean has no tree. On a question with several options the model gives a word for each and code makes them add up to 1; a way out is scored like a leaf and noted when it scores higher than the best category; each OntoClean tag is one separate choice. Because: one rule must serve all five. So: a premise that makes a question answerable off the main path is added as a derived field, and the text of a copied question is not changed. (`inputs/algorithm-options.md`, checks 1 and 2)
+- **DEC-14 (recommended, differs from the handout)** A product along a path falls with its length, and the answers on one path depend on each other, so the product is not a probability and a fixed gap between two products means nothing across trees. The product only orders the leaves; the band (firm, leaning, weak) comes from the value at the question where the best and the second path part, the weakest step on the best path, and the share of runs that agree on the leaf. Because: these three do not depend on depth. So: the scale values, the number of runs and the band limits are settings recorded with each run, starting guesses that a project sets from its own gold set; until then every report says the bands are not calibrated. (`inputs/algorithm-options.md`, checks 3 and 5)
+- **DEC-15 (recommended)** The model's usual reason for doubt is a definition that does not say, and no scoring fixes that. An optional first step describes the class once, each statement marked as stated in the model or assumed. Because: it is the only measure that answers that cause, and it serves all frameworks for one call. So: it is switched by a setting and a project keeps it only if it scores better on its set; it is the first thing cut if the work outgrows the appetite.
+- **DEC-16 (recommended)** The handout counts on 10,000 concepts and a paid batch service; the owner agreed to subscription runs, one at a time. The tool is sized for models of dozens to hundreds of classes: about 1,750 calls for 70 classes, five frameworks and five runs, an estimate. Because: 10,000 concepts over five frameworks are about 250,000 calls, which a subscription does not carry in practice. So: a run can be limited to chosen frameworks and classes; anything larger is a new question for the owner. (`inputs/algorithm-options.md`, *Cost*)
+- **DEC-5 (recommended)** The classifier is a package with dependencies, and skillery ships plain scripts. A package inside the skill, run with `uv`. Because: it ships with the plugin under one version and adds nothing to the user's project. So: the lint and the own-code gate must accept it. (`inputs/structure.md`)
+- **DEC-6 (owner)** skillery is public under GPL-3.0. A framework is imported only when its licence allows it, with its source and credit beside it. Because: one of the six, BFO, has no licence in its repository (read again on 2026-12-29). So: the other five ship; a request to the BFO authors is prepared and is sent only after the owner has seen it and agreed. (`inputs/survey.md`, *Licences*)
+- **DEC-7 (recommended)** The data of a project's experiments stay with the project. One folder beside the model holds the gold set and, per run, the record, the answers, the results and the reports. Because: the files alone must be enough. So: the tool writes them, and skillery holds no project's results. (`inputs/experiment-data.md`)
+- **DEC-8 (owner)** The seed named LangSmith; the owner meant the service Meaningfy uses. Langfuse, as an optional upload set up per project, and no LangSmith. Because: Meaningfy traces with Langfuse and skillery already uploads there. So: the files in the project are the record and nothing depends on a server.
+- **DEC-9 (recommended)** The owner left the bundle question to the planner. `meaningfy-architecture` is split into architecture and modelling in a separate EPIC, released in the coming major version. Because: it breaks installs and agent names, and this EPIC adds a capability. So: this EPIC changes no bundle boundary. (`inputs/structure.md`)
 
 ## No-gos
 
-Proposed.
-
-- No class, definition, report, cached answer or figure of a private model in this repository.
-- No model run that costs money or quota without the owner's consent.
-- No framework file imported before its licence is confirmed.
+- No class, definition, report or cached answer of a private model in this repository, and no
+  figure of one beyond the class count and the five uncertain counts given under *Why*.
+- No gold set and no accuracy figure in this repository.
+- No ending on "cannot tell", and no weak answer shown as a sure one.
+- No number written by the model in any score.
+- No model run outside the owner's consent: his subscription, one experiment at a time, announced.
+- No paid API, batch service or other provider.
+- No request to the BFO authors sent before the owner has seen it and agreed, and no BFO file.
+- No framework file imported before its licence is confirmed, and no changed text in a copied tree.
 - No change to a bundle's boundary, and no renamed agent or skill.
 - No change in the source repository; its adoption of the imported tool is its own change.
 - No server as the record of an experiment.
-- No edit of a model by the tool: it proposes, the modeller decides.
+- No edit of a model by the tool: it proposes a best category, the modeller decides.
+- Not built here: a classification per sense of a concept, learning from earlier decisions, a
+  choice of leaf before the tree, a panel of models, a local open model, decision models, a
+  plain-language version of D3.
+
+## Risks
+
+- **RISK-1** A forced answer is wrong and reads well. Likely; serious for the model built on it. Mitigate: the band, the assumption beside every result, the honest-doubt measure, and reports that say when the bands are not calibrated.
+- **RISK-2** No project builds a gold set, so nothing is ever calibrated. Likely. Mitigate: a set of 30 and a worksheet the tool draws; accept the rest, and say it in every report.
+- **RISK-3** Answers given in one call fit each other and the scores look firmer than they are. Unknown. Mitigate: the mode with one call per question, compared on a project's set.
+- **RISK-4** The subscription's model changes under its alias, or its limits cut a run, and two runs are no longer comparable. Likely over months. Mitigate: the record holds the model as reported and every setting; an interrupted run resumes from its recorded answers.
+- **RISK-5** The BFO authors add no licence. Possible. Accept: the tool ships without BFO.
+- **RISK-6** A premise changes what a copied question means. Possible. Mitigate: the premise is a field of its own, written from the path; the copied text stays equal to its source.
+- **RISK-7** The package inside a skill fails the lint or the own-code gate. Possible. Mitigate: the PLAN settles the form first, on the two existing packages in skills.
+- **RISK-8** Content of a private model reaches this public repository through a fixture or an example. Unlikely, severe. Mitigate: fixtures are invented, and the review of every stage checks it.
 
 ---
 
 ## What Changes
 
-Proposed pointers; the PLAN is not derived.
+Pointers for the PLAN, which is not derived yet.
 
-- A new skill for the classification method, with the engine, the frameworks and the run record.
+- A new skill for the classification method, with the engine, the five frameworks, the scoring, the
+  gold set format and the run record.
 - `skills/conceptual-modelling`: one step that points to it.
 - `agents/conceptual-modeller.md`: loads the new skill.
 - `bundles.yaml`, `facets.yaml`, `dependencies.yaml`, the docs pages and the changelog, as the
@@ -116,14 +156,18 @@ Proposed pointers; the PLAN is not derived.
 
 ### New Capabilities
 
-To be named when the shape closes.
+- `concept-classification`: classifying the classes of a model under the shipped frameworks, with a
+  best category, a band, a runner-up and an assumption for each; the method for the modeller.
+- `classification-experiments`: the gold set of a project, the record of each run, the scoring and
+  the comparison of runs, kept in the project; the optional upload to Langfuse.
 
 ### Modified Capabilities
 
-To be named when the shape closes.
+- `conceptual-modeller-and-ontology-engineer`: the modeller gains the classification of a model's
+  classes as a step of the review.
 
 ## Impact
 
 - `meaningfy-architecture` gains a skill; no install breaks.
-- A project that classifies needs `uv` and either the `claude` command or an API key.
+- A project that classifies needs `uv` and the `claude` command with a subscription.
 - The source repository, `meaningfy-ws/vaultsmith-meaningfy-tenant`, can replace its copy of the tool.

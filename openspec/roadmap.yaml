@@ -139,7 +139,7 @@ initiatives:
         summary: "The hand-over check reads the note of an archived change on the pull request that archives it (issue 1134)."
         starts_after: []
       - id: concept-classification
-        summary: "A reliable classification of a model's classes under foundational frameworks, with a run record kept in each project; a draft, the shape is open."
+        summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
         starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard

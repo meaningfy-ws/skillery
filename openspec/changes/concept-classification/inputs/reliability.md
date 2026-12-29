@@ -54,7 +54,11 @@ are mechanisms seen in the code and in every report; the rest needs an experimen
 
 ## How "robust and reliable" can be measured
 
-No measure exists today. Five are proposed; each needs runs that wait for the owner's consent.
+Revised on 2026-12-29 after the owner's answers (`qa.md`): the gold set is per project only, and
+fewer classes left for a person to decide comes first.
+
+No measure exists today. Seven are proposed. skillery ships the scoring; every measure is taken in a
+project, on its own classes, and each run waits for the owner's consent.
 
 | Measure | What it answers | What it needs |
 |---|---|---|
@@ -63,12 +67,14 @@ No measure exists today. Five are proposed; each needs runs that wait for the ow
 | **Does a low score mark the wrong ones** (from the owner's brainstorm) | Is the computed score worth anything? Wrong proposals must sit among the low scores and the close calls | The gold set and the scores of a run |
 | **Agreement between runs** | Does the same input give the same result? Krippendorff's alpha over repeated runs, per framework | The same run repeated, for example five times |
 | **Agreement with an expert** | Does it agree with a person as well as two persons agree with each other? Cohen's kappa against one expert, read beside the agreement between experts | An expert's independent answers on the same classes |
-| **The share left for a person** | How much work remains? The share of classes with no proposal, and the share proposed with doubt | Any run |
-| **Cost per class** | Is it affordable? Calls, tokens, seconds and money per class and framework | The run record |
+| **The share left for a person**, the owner's first measure | How much work remains? The share of classes with no category, which the method brings to none, and the share marked weak, which a person still looks at | Any run |
+| **Cost per class** | Is it affordable? Calls, tokens and seconds per class and framework | The run record |
 
-Coverage and correctness are read together: a method that proposes more is better only if what it
-proposes is right as often. Lowering the uncertain share by forcing answers, with no gold set to
-score them, is not an improvement.
+The owner chose fewer classes left to a person over fewer wrong categories. The tool therefore always
+proposes a best category. What keeps this honest is the mark on a weak answer and the measure "does a
+low score mark the wrong ones": a wrong category shown as weak costs the modeller a look, a wrong
+category shown as sure costs a modelling mistake. The line between sure and weak is a setting, and
+only a gold set can say where it belongs.
 
 ### The ceiling set by people
 
@@ -77,15 +83,39 @@ the authors on about half and with the majority on about two thirds (Fleiss' kap
 cannot be asked for more agreement than experts reach among themselves. The gold set therefore
 records adjudicated answers, and where two categories are both defensible it records both.
 
-### Two gold sets
+### A gold set per project
 
-- **A public set, shipped with the tool.** Classes of published ontologies that their authors already
-  aligned to a foundational ontology: the OBO ontologies for BFO, ontologies built on DOLCE, the
-  OntoUML model catalogue for UFO stereotypes. It costs no expert time and lets any project compare
-  methods. Its weakness: a language model may have seen those alignments in training, so its scores
-  flatter the model.
-- **A project set, kept with the project.** Some of the project's own classes, decided by its
-  modeller and checked by a second person. It is the only fair test on the project's own definitions,
-  and it costs the time of two people.
+The owner's answer: "Only a set per project". skillery ships no gold set. It ships the format of one,
+the method below and the scoring. Three things follow:
 
-The fixture gold files of the source repository are neither: they test the engine (see `survey.md`).
+- skillery itself can publish no accuracy figure. Its own tests run a fixture model with a scripted
+  answerer: they prove the engine, the run record and the scoring, never accuracy.
+- The first baseline runs in a project, and its figures stay there.
+- Two projects cannot be compared with each other, only two runs within one project.
+
+**The smallest useful set (proposed): 30 classes, for one framework first.** With 30 classes, a
+measured share of right answers is known to within about 15 to 18 points either way (the 95% margin
+of a share between a half and four fifths). That tells a method that is right half the time from one
+that is right four times in five, which is the question of a first baseline. It does not tell 70%
+from 80%: a finer comparison needs the set to grow, and a project of thousands of concepts needs the
+100 to 200 of the owner's brainstorm. A model with fewer than 30 classes labels all of them.
+
+**A way that costs the modeller little (proposed).** Who labels is not decided.
+
+1. **The tool draws the classes**, at random within each module of the model, so that nobody picks
+   the easy ones.
+2. **The tool writes a worksheet from the model and the framework alone**: each drawn class with its
+   definition, and the framework's leaf categories with their definitions. It holds no answer of the
+   tool, and it can be made before any run: the modeller is blind to the tool.
+3. **The modeller picks, per class**, one category, or two when both are defensible, or "none fits".
+   One framework first, the one the project cares most about; a second framework is a second sheet.
+4. **A second person looks only at the disagreements.** After a run, the classes where the modeller
+   and the tool differ are shown with both categories, not saying whose is whose. The second person
+   picks one, both or neither. Classes where they agree need no second look.
+5. **The set is a file in the project**, with who decided, who checked, the date and the version of
+   the model.
+
+The time this takes is not known; the first set is timed.
+
+The fixture gold files of the source repository are no gold set: they test the engine (see
+`survey.md`).

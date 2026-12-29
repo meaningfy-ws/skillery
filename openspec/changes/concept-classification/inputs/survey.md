@@ -96,6 +96,11 @@ it before any file is imported, and each upstream licence is checked again at im
 | `rea` | English Wikipedia, CC BY-SA 4.0 | derived from a secondary source | Yes, with credit to Wikipedia contributors; CC BY-SA 4.0 material may be used in a GPL-3.0 work, not the other way round |
 | `gist` | gist 14.1.0, Semantic Arts, CC BY 4.0 | derived; a subset of its definitions is copied | Yes, with credit and a note of what was changed |
 
+Read again on 2026-12-29, on the upstream repositories themselves: `mkeet/BFO2DecisionDiagram` still
+has no licence and no licence file, its issue tracker is switched off, and its last push is of July
+2023; `mkeet/D3App` is GPL-3.0, with its licence file. The owner decided: the other five ship, and a
+request to the BFO authors is prepared and sent only after the owner has seen it and agreed (`qa.md`).
+
 Three further points:
 
 - The BFO OWL file kept beside the BFO tree was used to check labels. It need not be imported.

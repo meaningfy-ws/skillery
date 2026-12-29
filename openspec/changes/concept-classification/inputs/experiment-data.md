@@ -62,19 +62,18 @@ This is work for the source repository, by a change of its own; this EPIC only s
 
 ## Langfuse, optional
 
-**Assumption, and a question for the owner.** The owner wrote "langsmith experiments". Meaningfy
-traces with Langfuse, and skillery already uploads its own evaluations there as datasets and
-experiments (`tools/outcome_upload.py`, `tools/trigger_upload.py`). This page assumes Langfuse is
-meant.
+**Decided by the owner on 2026-12-29 (`qa.md`, DEC-8):** Langfuse, optional, set up per project; no
+LangSmith. Meaningfy traces with Langfuse, and skillery already uploads its own evaluations there as
+datasets and experiments (`tools/outcome_upload.py`, `tools/trigger_upload.py`).
 
-| | Langfuse | LangSmith |
-|---|---|---|
-| What it is | Open-source tracing and evaluation; Meaningfy hosts its own server | The hosted tracing and evaluation service of LangChain |
-| Dataset | A named set of items, each an input with an expected output | The same notion |
-| Experiment | One run of a method over a dataset; each item's trace is linked and scored, and runs are compared side by side | The same notion |
-| Here | The gold set is the dataset; one classification run is one experiment; the scores are those of `reliability.md` | The same mapping would hold |
+| | Langfuse |
+|---|---|
+| What it is | Open-source tracing and evaluation; Meaningfy hosts its own server |
+| Dataset | A named set of items, each an input with an expected output |
+| Experiment | One run of a method over a dataset; each item's trace is linked and scored, and runs are compared side by side |
+| Here | The project's gold set is the dataset; one classification run is one experiment; the scores are those of `reliability.md` |
 
-The rules, whichever is meant:
+The rules:
 
 - **The files are the record.** Every score and comparison is computed from the files. Nothing
   requires a server.
