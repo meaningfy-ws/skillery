@@ -169,7 +169,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
   Steps: 1. Test: a finding for a subclass whose best category its parent's excludes, on a toy framework; the parents come from `run.yaml`, so `rescore` gives the same finding without the model. 2. Import and adapt; feed it the best categories.
   Reuses: `SRC` `services/constraints.py`.
   Keep: a finding is reported, never applied; none in the mode `walk`. Done when: the test passes.
-- [ ] 4.8 Report the findings · D-12 · small 20
+- [x] 4.8 Report the findings · D-12 · small 20
   Files: `PKG/adapters/report.py`, `tests/test_cc_report.py`
   Steps: 1. Test: the findings of 4.7 are listed after the tables of `report.md`. 2. Extend the report.
   Reuses: the report of 3.5.

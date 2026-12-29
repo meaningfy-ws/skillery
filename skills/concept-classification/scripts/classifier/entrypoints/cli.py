@@ -48,6 +48,7 @@ from classifier.domain.types import (
     FatalAnswererError,
 )
 from classifier.services.compare import compare
+from classifier.services.constraints import check_constraints
 from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.replay import replay
 from classifier.services.run import (
@@ -302,7 +303,8 @@ def _rescore(args: argparse.Namespace) -> None:
             settings = tree_settings(args.settings, {**recorded, **changed})
         calls = record.read_tree_answers()
         lines = tree_results(calls, info.classes, frameworks, settings)
-        reports = tree_report_texts(lines, calls, frameworks, settings)
+        checks = check_constraints(lines, info.classes, frameworks)
+        reports = tree_report_texts(lines, calls, frameworks, settings, checks)
         update = {"settings": settings, "calls": len(calls) if info.calls is None else info.calls}
         is_changed = args.settings or info.calls is None
         record.write_results(lines, reports, info.model_copy(update=update) if is_changed else None)
@@ -368,7 +370,8 @@ def _tree_plan(
             raise StoppedError(_cap_reached(args.max_calls)) from error
         calls = record.read_tree_answers()
         lines = tree_results(calls, info.classes, frameworks, settings)
-        return lines, tree_report_texts(lines, calls, frameworks, settings)
+        checks = check_constraints(lines, info.classes, frameworks)
+        return lines, tree_report_texts(lines, calls, frameworks, settings, checks)
 
     return _Plan(TREE_PROMPT, settings, work)
 

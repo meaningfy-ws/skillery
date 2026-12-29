@@ -5,7 +5,15 @@ from collections.abc import Collection, Sequence
 
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question, tag_tree
-from classifier.domain.results import WEAK, RecordedTreeAnswer, ResultLine, TagLine, TreeLine
+from classifier.domain.results import (
+    WEAK,
+    ConstraintCheck,
+    Finding,
+    RecordedTreeAnswer,
+    ResultLine,
+    TagLine,
+    TreeLine,
+)
 from classifier.domain.scoring import compared, split_way_out
 from classifier.domain.settings import TreeSettings
 from classifier.domain.types import (
@@ -29,6 +37,20 @@ NOT_CALIBRATED = "The bands are not calibrated: the scale and the limits are sta
 ASKED_ONCE = "Each class was asked once, so the share of the runs says nothing about agreement."
 NO_ANSWER = "no answer"
 NONE = "none"
+FINDINGS_TITLE = "Constraint findings"
+FINDINGS_NOTE = (
+    "A finding is a question for the modeller. It rests on the best values above, which may be "
+    "wrong. Nothing in the model or in the results was changed."
+)
+FINDING_COLUMNS = (
+    "Class",
+    "Best of the class",
+    "Parent",
+    "Best of the parent",
+    "Finding",
+    "Possible mistake",
+    "In doubt",
+)
 
 
 def report_texts(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> dict[str, str]:
@@ -123,8 +145,9 @@ def tree_report_texts(
     calls: Sequence[TreeLine],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
+    checks: Sequence[ConstraintCheck] = (),
 ) -> dict[str, str]:
-    """Both reports of a run in the mode `tree`, by file name."""
+    """Both reports of a run in the mode `tree`, by file name; `checks` are of its constraints."""
     note = [] if settings.calibrated_from else ["", NOT_CALIBRATED]
     if settings.runs == 1:
         note += ["", ASKED_ONCE]
@@ -135,6 +158,11 @@ def tree_report_texts(
     for framework in frameworks:
         own_lines = [line for line in lines if line.framework == framework.id]
         brief += _tree_table(own_lines, framework, shared)
+    if checks:
+        brief += ["", f"## {FINDINGS_TITLE}", "", FINDINGS_NOTE]
+    by_id = {framework.id: framework for framework in frameworks}
+    for check in checks:
+        brief += _findings(check, by_id[check.framework], shared)
     detail = [DETAIL_TITLE, *note]
     for label, module in classes:
         detail += ["", f"## {inline(f'{label} ({module})')}"]
@@ -156,7 +184,7 @@ def _tree_table(
     """
     ordered = sorted(lines, key=lambda line: line.band != WEAK)
     columns = [
-        ["Class", *(_named(line, shared) for line in ordered)],
+        ["Class", *(cell(_named(line.label, line.module, shared)) for line in ordered)],
         ["Band", *map(_band, ordered)],
     ]
     if framework.questions:
@@ -174,8 +202,41 @@ def _tree_table(
     return ["", f"## {_title(framework)}", "", head, "|" + "---|" * len(columns), *body]
 
 
-def _named(line: ResultLine, shared: Collection[str]) -> str:
-    return cell(f"{line.label} ({line.module})" if line.label in shared else line.label)
+def _named(label: str, module: str, shared: Collection[str]) -> str:
+    return f"{label} ({module})" if label in shared else label
+
+
+def _findings(check: ConstraintCheck, framework: Framework, shared: Collection[str]) -> list[str]:
+    """The findings of one framework, those in doubt first, and the pairs left unchecked."""
+    count = len(check.findings) or NONE
+    text = f"Pairs of a class and a direct parent checked: {check.checked}. Findings: {count}."
+    lines = ["", f"### {_title(framework)}", "", text]
+    if check.findings:
+        lines += ["", f"| {' | '.join(FINDING_COLUMNS)} |", "|" + "---|" * len(FINDING_COLUMNS)]
+        ordered = sorted(check.findings, key=lambda finding: not finding.in_doubt)
+        lines += [_finding_row(finding, framework, shared) for finding in ordered]
+    if check.not_checked:
+        lines += ["", "Pairs not checked:", ""]
+    for pair in check.not_checked:
+        pair_text = f"{_named(pair.label, pair.module, shared)}, below {pair.parent}: {pair.reason}"
+        lines.append(f"- {line_start(pair_text)}")
+    return lines
+
+
+def _finding_row(finding: Finding, framework: Framework, shared: Collection[str]) -> str:
+    def shown(best: str) -> str:
+        return f"{finding.tag}: {best}" if finding.tag else _label(best, framework)
+
+    mistake = finding.mistake_type
+    texts = [
+        _named(finding.label, finding.module, shared),
+        shown(finding.best),
+        _named(finding.parent, finding.parent_module, shared),
+        shown(finding.parent_best),
+        finding.message,
+        mistake.value.replace("_", " ") if mistake else "not named",
+    ]
+    return f"| {' | '.join(map(cell, texts))} | {'**yes**' if finding.in_doubt else 'no'} |"
 
 
 def _outside(line: ResultLine, framework: Framework) -> str:
