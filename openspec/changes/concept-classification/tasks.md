@@ -8,7 +8,7 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
 
 ## 1. Stage 1: from a model to a report, the baseline walk on D3
 
-- [ ] 1.1 Create the skill folder and the entry script · D-1, D-2 · DEC-1, DEC-5
+- [x] 1.1 Create the skill folder and the entry script · D-1, D-2 · DEC-1, DEC-5
   Files: `SKILL/SKILL.md`, `SKILL/scripts/classify.py`, `tests/test_cc_form.py`
   Steps: 1. Test: no `pyproject.toml` or lock under `SKILL`; the script's metadata block lists the three dependencies of D-1; its docstring names `SRC` and its commit. 2. Write the script and a `SKILL.md` that says what stage 1 does.
   Reuses: the form of `skills/platform-realisation/scripts/platform_state/cli.py`.
@@ -23,7 +23,7 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Steps: 1. Add `served_by`, the component row and the five entries of D-2. 2. Run `make lint`, `make skill-inventory`, `pytest tests/test_code_records.py`.
   Reuses: the row C-18 and the entry `clingo`.
   Keep: no key outside the register's format. Done when: `make lint` is green.
-- [ ] 1.4 Write the invented fixture model · D-3
+- [x] 1.4 Write the invented fixture model · D-3
   Files: `FIX/model/loans.yaml`, `FIX/model/people.yaml`, `tests/test_cc_fixture.py`
   Steps: 1. Test: each file loads with `SchemaView`; together 8 classes, one with an empty definition, one with a parent; each file's `description` says it is invented. 2. Write a model of a lending library.
   Reuses: new, because no fixture of `SRC` may be copied (RISK-8).
