@@ -39,3 +39,9 @@ that licence governs the file.
   `a5eaeeab2eff10b59a9bbd21a894b19dfb530cdf`. That repository states no licence, so none of its text
   is copied: the file is our own wording, under this skill's GPL-3.0, and keeps only the names of
   the stereotypes, notions and constraints.
+- **`rea.yaml`**: adapted from
+  ["Resources, events, agents"](https://en.wikipedia.org/w/index.php?title=Resources,_events,_agents&oldid=1384521645)
+  by the Wikipedia contributors, revision 1384521645, under
+  [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The notions of the article were
+  turned into questions and categories, in our own wording and with invented examples. The
+  adaptation is shipped under GPL-3.0, a licence that CC BY-SA 4.0 allows for it.

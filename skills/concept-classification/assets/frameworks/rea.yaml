@@ -1,0 +1,40 @@
+# Derived from the English Wikipedia article on REA, by the Wikipedia contributors; see
+# `attribution`. The article is a secondary source: the papers that define REA were not read, and
+# nobody has validated this file.
+id: rea
+name: REA (resources, events, agents)
+version: "1"
+attribution:
+  source: https://en.wikipedia.org/w/index.php?title=Resources,_events,_agents&oldid=1384521645
+  licence: CC-BY-SA-4.0; this adaptation is shipped under GPL-3.0, a licence CC BY-SA 4.0 allows for it.
+  retrieved: "1384521645"
+  checked_on: "2026-12-29"
+  status: derived
+  changes: >-
+    Adapted from "Resources, events, agents" by the Wikipedia contributors, at the revision in
+    `source` (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/). The four notions of
+    its section "Description" were turned into two questions and four categories. The wording is
+    ours and the examples are invented; the policies and other extensions it mentions are left out.
+questions:
+  - id: rea-kind
+    text: "What part does a [] play in the dealings of an organisation?"
+    concept: Business object
+    source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0"
+    status: derived
+    options:
+      - {label: "It is something of use or worth that can be handed over, provided or paid; e.g., a delivery van, a haircut, the coins in a till", category: resource}
+      - {label: "It is a dealing in which such things change, or the promise of one; e.g., a repair, a hotel booking", next: event-kind}
+      - {label: "It is someone who takes part, alone or as a body of people; e.g., a plumber, a cooperative", category: agent}
+  - id: event-kind
+    text: "Is a [] the dealing itself, or only the promise that it will come?"
+    concept: Event or commitment
+    source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0"
+    status: derived
+    options:
+      - {label: "The dealing itself, carried out or agreed, which changes what someone has; e.g., a repair, a swap of two bicycles", category: event}
+      - {label: "Only the promise of a later dealing; e.g., a hotel booking", category: commitment}
+categories:
+  - {id: resource, label: Resource, group: Core, status: derived, source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0", definition: "A thing, a piece of work or a sum of money that one party can hand over, provide or pay to another."}
+  - {id: event, label: Event, group: Core, status: derived, source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0", definition: "A dealing, carried out or agreed, through which someone gains, loses or uses a resource."}
+  - {id: agent, label: Agent, group: Core, status: derived, source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0", definition: "A human being, or a body of human beings such as a firm, that takes part in a dealing."}
+  - {id: commitment, label: Commitment, group: Extended, status: derived, source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0", definition: "The given word that a dealing will follow later."}

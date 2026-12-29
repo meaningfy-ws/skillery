@@ -155,7 +155,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
   Steps: 1. Make D-4's check. 2. Test, one case per framework id in a list that starts with `d3` and gains this one: `run` in the mode `tree` with the framework's answers file gives every class of `FIX` a best category and a band. 3. Copy the file, add `attribution`; write invented answers. 4. Run it and the test of 1.6.
   Reuses: `SRC` `frameworks/instances/ufo-ontouml.yaml`; `FIX/answers-d3-tree.yaml` as the form.
   Keep: no sentence of the source. Done when: both tests pass for it.
-- [ ] 4.4 Import REA, after its check · D-4 · DEC-6
+- [x] 4.4 Import REA, after its check · D-4 · DEC-6
   Files: `FW/rea.yaml`, `FIX/answers-rea-tree.yaml`, `tests/test_cc_frameworks.py`
   Steps: as 4.3, adding `rea` to the list. Reuses: `SRC` `frameworks/instances/rea.yaml`. Keep: the credit to Wikipedia contributors. Done when: both tests pass for it.
 - [ ] 4.5 Import gist, after its check · D-4 · DEC-6
