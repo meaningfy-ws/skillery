@@ -1,6 +1,7 @@
 """The scripted answerer of concept-classification, and the invented answers to D3 it reads."""
 
 import sys
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -9,13 +10,16 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 
 from classifier.adapters.framework_files import load_framework
 from classifier.adapters.linkml_reader import read_model
-from classifier.adapters.scripted_answerer import ScriptedAnswerer
+from classifier.adapters.scripted_answerer import ScriptedAnswerer, ScriptedTreeAnswerer
 from classifier.domain.types import (
     CANNOT_TELL,
     Answer,
     Ask,
     ClassContext,
     FatalAnswererError,
+    TreeAnswer,
+    TreeAsk,
+    TreeCall,
     WalkResult,
 )
 from classifier.services.walk import walk
@@ -112,6 +116,83 @@ class TestFile:
     def test_that_is_missing_is_refused(self, tmp_path: Path) -> None:
         with pytest.raises(FatalAnswererError, match="absent.yaml"):
             ScriptedAnswerer(tmp_path / "absent.yaml")
+
+
+SCALE = ("yes", "no")
+FLIES = TreeAsk("1", "Does [] fly?", "", ("Yes", "No"))
+MADE_OF = TreeAsk("2", "What is [] made of?", "Suppose: Does [] fly? -> Yes", ("Paper", "Silk"))
+
+
+def reply(folder: Path, content: str, ask: TreeAsk = FLIES, run: int = 0) -> TreeAnswer:
+    """The answer to one question about Kite, from the YAML text of its entry in the file."""
+    path = folder / "answers.yaml"
+    path.write_text(f'Kite: {{"{ask.question_id}": {content}}}', encoding="utf-8")
+    call = TreeCall((ask,), "toy", "1", run, 1, SCALE)
+    [answer] = ScriptedTreeAnswerer(path).answer_tree(call, KITE)
+    return answer
+
+
+class TestTreeAnswer:
+    def test_holds_one_word_for_yes_and_no(self, tmp_path: Path) -> None:
+        answer = reply(tmp_path, '{word: "yes", reason: It has wings.}', run=4)
+
+        assert answer == TreeAnswer("1", ("yes",), "It has wings.")
+
+    @pytest.mark.parametrize("positions", [("1", "2"), ('"1"', '"2"')], ids=["number", "text"])
+    def test_holds_a_word_for_each_option(self, tmp_path: Path, positions: tuple[str, str]) -> None:
+        first, second = positions
+        content = f'{{words: {{{second}: "no", {first}: "yes"}}, reason: It is light.}}'
+
+        assert reply(tmp_path, content, MADE_OF).words == ("yes", "no")
+
+    @pytest.mark.parametrize("word", ["0.9", '"0.9"', "null", "perhaps"])
+    def test_that_is_no_word_of_the_scale_is_missing(self, tmp_path: Path, word: str) -> None:
+        """INV-4."""
+        one = reply(tmp_path, f"{{word: {word}, reason: A guess.}}")
+        each = reply(tmp_path, f'{{words: {{1: {word}, 2: "no"}}, reason: A guess.}}', MADE_OF)
+
+        assert (one.words, each.words) == ((None,), (None, "no"))
+
+    def test_may_differ_by_run(self, tmp_path: Path) -> None:
+        content = '[{word: "yes", reason: It flies.}, {word: "no", reason: It is flown.}]'
+
+        assert [reply(tmp_path, content, run=run).words for run in (0, 1)] == [("yes",), ("no",)]
+        with pytest.raises(FatalAnswererError) as error:
+            reply(tmp_path, content, run=2)
+        assert "class 'Kite': question '1': run 2: no scripted answer" in str(error.value)
+
+    @pytest.mark.parametrize(
+        ("content", "ask", "message"),
+        [
+            ("{word: yes, reason: r}", FLIES, "word: Value error, a word is expected, not True"),
+            ("{words: {1: no}, reason: r}", MADE_OF, "a word is expected, not False: put it in qu"),
+            ('{words: {yes: "no"}, reason: r}', MADE_OF, "not True: put it in quotes"),
+            ('[{word: "yes"}]', FLIES, "reason: Field required"),
+            ('{word: "yes", sure: "no", reason: r}', FLIES, "sure: "),
+            ("{reason: r}", FLIES, "the question needs `word`"),
+            ('{word: "yes", reason: r}', MADE_OF, "the question needs `words`"),
+        ],
+        ids=["unquoted", "unquoted-no", "position", "no-reason", "field", "no-word", "one-word"],
+    )
+    def test_that_is_wrong_is_fatal(
+        self, tmp_path: Path, content: str, ask: TreeAsk, message: str
+    ) -> None:
+        with pytest.raises(FatalAnswererError) as error:
+            reply(tmp_path, content, ask)
+
+        assert f"class 'Kite': question '{ask.question_id}': " in str(error.value)
+        assert message in str(error.value)
+
+    @pytest.mark.parametrize(("label", "question"), [("Kite", "3"), ("Ball", "1")])
+    def test_that_is_not_scripted_is_fatal(self, tmp_path: Path, label: str, question: str) -> None:
+        path = tmp_path / "answers.yaml"
+        path.write_text('Kite: {"1": {word: "yes", reason: It flies.}}', encoding="utf-8")
+        call = TreeCall((replace(FLIES, question_id=question),), "toy", "1", 0, 1, SCALE)
+
+        with pytest.raises(FatalAnswererError) as error:
+            ScriptedTreeAnswerer(path).answer_tree(call, replace(KITE, label=label))
+
+        assert f"class '{label}': question '{question}': no scripted answer" in str(error.value)
 
 
 @pytest.fixture(scope="module")

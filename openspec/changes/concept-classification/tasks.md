@@ -118,12 +118,12 @@ Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: the four examples of D-7, the "probably" one on 2 and on 8 options; one case per condition of the row `weak`; the limits read from the settings; the assumption when no run chose the best category; one property: exactly one band. 2. Write the module.
   Reuses: `scoring.py`.
   Keep: no band from a product. Done when: the test passes.
-- [ ] 3.4 Run the tree mode · D-5, D-9 · DEC-4 · INV-5
+- [x] 3.4 Run the tree mode · D-5, D-9 · DEC-4 · INV-5
   Files: `PKG/services/tree_run.py`, `PKG/adapters/scripted_answerer.py`, `tests/test_cc_tree_run.py`
   Steps: 1. Test: premises as D-5 writes them; the same seed gives the same order; a run writes one line per class, each with one best category and one band, and the same record scored twice gives the same lines; the property of INV-5 over `FW`. 2. Write the service on the recorded answerer; let the scripted answerer answer a whole tree.
   Reuses: `recorded_answerer.py`, `run_record.py`.
   Keep: the text of a question. Done when: the test passes.
-- [ ] 3.5 Report the new results · D-8, D-12 · DEC-11
+- [x] 3.5 Report the new results · D-8, D-12 · DEC-11
   Files: `PKG/adapters/report.py`, `tests/test_cc_report.py`
   Steps: 1. Test: `weak` rows first and marked; the calibration line on top while `calibrated_from` is none, absent otherwise; `outside` shown; `report-detail.md` lists every leaf's score. 2. Extend the report.
   Reuses: the report of 1.10.

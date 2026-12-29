@@ -13,14 +13,14 @@ import yaml
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier import __version__
-from classifier.adapters.run_record import (
+from classifier.adapters.run_record import RecordError, RunRecord, default_folder
+from classifier.domain.results import (
     AnswerLine,
     RecordedAnswer,
-    RecordError,
-    RunRecord,
-    default_folder,
+    RecordedTreeAnswer,
+    ResultLine,
+    TreeLine,
 )
-from classifier.domain.results import ResultLine
 from classifier.domain.settings import WALK_PROMPT, RunInfo, WalkSettings
 
 RUN_YAML = {
@@ -169,6 +169,25 @@ def test_each_answer_is_one_line_with_the_fields_of_the_record(record):
         ],
     }
     assert "Séparé" in path.read_text(encoding="utf-8")
+
+
+def test_a_call_of_a_whole_tree_is_one_line_with_the_words_of_each_question(record):
+    answers = (
+        RecordedTreeAnswer("q2", ("yes", None), "it lasts"),
+        RecordedTreeAnswer("q1", ("no",), "it is lent"),
+    )
+    line = TreeLine(
+        "k1", "BookCopy", "loans", "toy", "1.0", "tree", 3, 2, "scripted", answers=answers
+    )
+    record.append_answer(line)
+    assert record.read_tree_answers() == [line]
+    written = json.loads((record.folder / "answers.jsonl").read_bytes())
+    assert (written["class"], written["mode"]) == ("BookCopy", "tree")
+    assert (written["run"], written["look"]) == (3, 2)
+    assert written["answers"] == [
+        {"id": "q2", "words": ["yes", None], "reason": "it lasts"},
+        {"id": "q1", "words": ["no"], "reason": "it is lent"},
+    ]
 
 
 @pytest.mark.parametrize(

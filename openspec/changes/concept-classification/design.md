@@ -201,7 +201,7 @@ Settings come from the command line or a YAML file given with `--settings`; a ru
 them, with the frameworks and classes chosen. `five` is one more list of words and nothing else: it
 keeps the handout's scale possible so that a project's set may compare the two
 (`evidence/decisions-log.md`, D-8); `four` is the default (DEC-10). While `calibrated_from` is none,
-every report starts with: "The bands are not calibrated: the scale and the limits are starting
+every report has, right under its title: "The bands are not calibrated: the scale and the limits are starting
 guesses."
 
 ### D-9 The record of a run

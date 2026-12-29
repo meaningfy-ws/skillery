@@ -1,9 +1,12 @@
-"""The result of one class under one framework, as a run records it."""
+"""The answers to each call, and the result of one class under one framework, as recorded."""
 
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from typing import Literal
+
+from classifier.domain.settings import Mode
+from classifier.domain.types import Confidence
 
 Band = Literal["weak", "leaning", "firm"]
 SecondLook = Literal["none", "done", "pending"]
@@ -11,6 +14,54 @@ ResultKey = tuple[str, str, str]  # class label, module, framework id
 
 WEAK: Band = "weak"
 FIRM: Band = "firm"
+
+
+@dataclass(frozen=True)
+class RecordedAnswer:
+    """The answer to one question or tag in the mode `walk`."""
+
+    id: str
+    choice: str
+    confidence: Confidence
+    reason: str
+
+
+@dataclass(frozen=True)
+class RecordedTreeAnswer:
+    """The answer to one question of a call that asks a whole tree."""
+
+    id: str
+    words: tuple[str | None, ...]  # None for a missing word
+    reason: str
+
+
+@dataclass(frozen=True)
+class CallLine:
+    """What every line of `answers.jsonl` holds of its call."""
+
+    key: str
+    label: str  # of the class
+    module: str
+    framework: str
+    framework_version: str
+    mode: Mode
+    run: int
+    look: Literal[1, 2]  # 2: a second look
+    model: str
+
+
+@dataclass(frozen=True)
+class AnswerLine(CallLine):
+    """One call of the mode `walk`."""
+
+    answers: tuple[RecordedAnswer, ...]
+
+
+@dataclass(frozen=True)
+class TreeLine(CallLine):
+    """One call that asks a whole tree; the answers are in the order asked."""
+
+    answers: tuple[RecordedTreeAnswer, ...]
 
 
 @dataclass(frozen=True)
@@ -27,7 +78,7 @@ class ResultLine:
     weakest: float | None = None  # the lowest lead on the best path
     share: float | None = None  # the part of the runs whose own best category is this one
     assumption: str | None = None
-    outside: str | None = None  # the label of a way out that scores above the best category
+    outside: str | None = None  # a way out above `best`: `<question id>: <option label>`
     scores: dict[str, float] = field(default_factory=dict)  # by leaf id
     missing: tuple[str, ...] = ()  # the ids of the questions without an answer
     second_look: SecondLook = "none"

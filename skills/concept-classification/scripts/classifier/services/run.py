@@ -16,6 +16,9 @@ from classifier.domain.types import (
     ClassContext,
     ClassRun,
     FrameworkEntry,
+    TreeAnswer,
+    TreeAnswerer,
+    TreeCall,
     UnknownClassError,
     WalkResult,
 )
@@ -27,18 +30,40 @@ ERROR_LIMIT = 5  # classes in error in a row that mean the answerer is down
 StopReason = Literal["budget", "api-down"]
 
 
+class _Budget:
+    """The calls left under the cap."""
+
+    def __init__(self, max_calls: int) -> None:
+        self._left = max_calls
+
+    def spend(self) -> None:
+        if self._left <= 0:
+            raise BudgetExhaustedError("the cap on calls is reached")
+        self._left -= 1
+
+
 class BudgetedAnswerer:
     """Counts the calls that reach the wrapped answerer, and stops at the cap."""
 
     def __init__(self, inner: Answerer, max_calls: int) -> None:
         self._inner = inner
-        self._left = max_calls
+        self._budget = _Budget(max_calls)
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer:
-        if self._left <= 0:
-            raise BudgetExhaustedError("the cap on calls is reached")
-        self._left -= 1
+        self._budget.spend()
         return self._inner.answer(ask, context)
+
+
+class BudgetedTreeAnswerer:
+    """The same for the mode `tree`, where one call asks a whole tree."""
+
+    def __init__(self, inner: TreeAnswerer, max_calls: int) -> None:
+        self._inner = inner
+        self._budget = _Budget(max_calls)
+
+    def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
+        self._budget.spend()
+        return self._inner.answer_tree(call, context)
 
 
 @dataclass(frozen=True)

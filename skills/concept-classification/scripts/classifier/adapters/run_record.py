@@ -2,18 +2,18 @@
 
 import json
 from collections.abc import Mapping, Sequence
-from dataclasses import asdict, dataclass
+from dataclasses import asdict
 from datetime import date
 from pathlib import Path
-from typing import Literal, TypeVar
+from typing import TypeVar
 
 import yaml
 from pydantic import TypeAdapter, ValidationError
 
 from classifier.adapters.files import write_files
-from classifier.domain.results import ResultLine
-from classifier.domain.settings import Mode, RunInfo
-from classifier.domain.types import ClassifierError, Confidence
+from classifier.domain.results import AnswerLine, ResultLine, TreeLine
+from classifier.domain.settings import RunInfo
+from classifier.domain.types import ClassifierError
 
 RUN_NAME = "run.yaml"
 ANSWERS_NAME = "answers.jsonl"
@@ -34,33 +34,8 @@ class RecordError(ClassifierError):
     """The folder of a run cannot be made or read; the message names the folder or the file."""
 
 
-@dataclass(frozen=True)
-class RecordedAnswer:
-    """The answer to one question or tag in the mode `walk`."""
-
-    id: str
-    choice: str
-    confidence: Confidence
-    reason: str
-
-
-@dataclass(frozen=True)
-class AnswerLine:
-    """One line of `answers.jsonl`: one call."""
-
-    key: str
-    label: str  # of the class
-    module: str
-    framework: str
-    framework_version: str
-    mode: Mode
-    run: int
-    look: Literal[1, 2]  # 2: a second look
-    model: str
-    answers: tuple[RecordedAnswer, ...]
-
-
 ANSWER_LINE = TypeAdapter(AnswerLine)
+TREE_LINE = TypeAdapter(TreeLine)
 RESULT_LINE = TypeAdapter(ResultLine)
 
 
@@ -102,7 +77,7 @@ class RunRecord:
         except (OSError, ValueError, yaml.YAMLError) as error:
             raise RecordError(f"{path}: {error}") from error
 
-    def append_answer(self, line: AnswerLine) -> None:
+    def append_answer(self, line: AnswerLine | TreeLine) -> None:
         """Add the line and hand it to the system at once, so that a stopped run keeps it."""
         if not self._mended:
             self._mend_answers()
@@ -110,9 +85,16 @@ class RunRecord:
             file.write(_json_line(line).encode())
 
     def read_answers(self) -> list[AnswerLine]:
-        """The answers recorded; a last line that was cut is left out."""
+        """The answers recorded in the mode `walk`; a last line that was cut is left out."""
+        return self._read_calls(ANSWER_LINE)
+
+    def read_tree_answers(self) -> list[TreeLine]:
+        """The same for the mode `tree`."""
+        return self._read_calls(TREE_LINE)
+
+    def _read_calls(self, adapter: TypeAdapter[Line]) -> list[Line]:
         path = self.folder / ANSWERS_NAME
-        return _parse(path, _without_cut_line(path.read_bytes()), ANSWER_LINE)
+        return _parse(path, _without_cut_line(path.read_bytes()), adapter)
 
     def write_results(
         self, lines: Sequence[ResultLine], reports: Mapping[str, str] | None = None
@@ -152,7 +134,7 @@ def _without_cut_line(content: bytes) -> list[bytes]:
     return lines
 
 
-def _json_line(line: AnswerLine | ResultLine) -> str:
+def _json_line(line: AnswerLine | TreeLine | ResultLine) -> str:
     return json.dumps(_renamed(asdict(line), LABEL, CLASS), ensure_ascii=False) + "\n"
 
 

@@ -12,7 +12,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 from classifier import __version__
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.linkml_reader import read_model
-from classifier.adapters.recorded_answerer import RecordedAnswerer
+from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
 from classifier.adapters.run_record import RunRecord
 from classifier.domain.results import ResultLine
 from classifier.domain.types import (
@@ -21,6 +21,9 @@ from classifier.domain.types import (
     Ask,
     BudgetExhaustedError,
     ClassContext,
+    TreeAnswer,
+    TreeAsk,
+    TreeCall,
 )
 from classifier.entrypoints import cli
 from classifier.services.run import BudgetedAnswerer, result_lines, run
@@ -164,6 +167,65 @@ def test_an_answer_to_another_prompt_model_or_seed_is_not_reused(empty, change):
     RecordedAnswerer(inner, empty, info).answer(ASK, SHELF)
     other = info.model_copy(update=change(info))
     RecordedAnswerer(inner, empty, other).answer(ASK, SHELF)
+    assert inner.calls == 2
+
+
+CALL = TreeCall(
+    asks=(TreeAsk("q1", "Is []?", "", ("Yes", "No")), TreeAsk("q2", "Does []?", "", ("Yes", "No"))),
+    framework_id="toy",
+    framework_version="1.0",
+    run=0,
+    look=1,
+    scale=("yes", "no"),
+)
+
+
+class InnerTree:
+    """Answers "yes" to every question of a call."""
+
+    def __init__(self) -> None:
+        self.calls = 0
+
+    def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
+        self.calls += 1
+        return tuple(TreeAnswer(ask.question_id, ("yes",), context.label) for ask in call.asks)
+
+
+def test_a_call_of_a_tree_is_recorded_once_and_reused(empty):
+    inner = InnerTree()
+    answerer = RecordedTreeAnswerer(inner, empty, empty.read_info())
+    answers = answerer.answer_tree(CALL, SHELF)
+    again = RecordedTreeAnswerer(inner, empty, empty.read_info())
+    assert answerer.answer_tree(CALL, SHELF) == again.answer_tree(CALL, SHELF) == answers
+    assert (inner.calls, answerer.calls, again.calls) == (1, 1, 0)
+    [line] = empty.read_tree_answers()
+    assert (line.label, line.module, line.framework, line.run, line.look) == (
+        "Shelf",
+        "rooms",
+        "toy",
+        0,
+        1,
+    )
+    assert {given.id: given.words for given in line.answers} == {"q1": ("yes",), "q2": ("yes",)}
+
+
+@pytest.mark.parametrize(
+    "change",
+    [
+        {"run": 1},
+        {"look": 2},
+        {"scale": ("yes", "unclear", "no")},
+        {"asks": CALL.asks[::-1]},
+        {"asks": CALL.asks[:1]},
+        {"framework_version": "1.1"},
+    ],
+    ids=["run", "look", "scale", "order", "questions", "version"],
+)
+def test_another_call_of_a_tree_is_made(empty, change):
+    inner = InnerTree()
+    answerer = RecordedTreeAnswerer(inner, empty, empty.read_info())
+    answerer.answer_tree(CALL, SHELF)
+    answerer.answer_tree(replace(CALL, **change), SHELF)
     assert inner.calls == 2
 
 
