@@ -3,6 +3,7 @@
 ## Done
 Stage 1, the entry: PR #1172 (merged by the merge command after this note).
 Merged PRs of this EPIC: #1171 (the plan), #1172 (stage 1).
+The full gates (`make validate`, `make validate-spine`) ran green on 58ccb055.
 
 ## Decided since the PLAN
 D-8 to D-12 (evidence/decisions-log.md, Delivery decisions). D-11 names the one review finding left under the floor.
