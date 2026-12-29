@@ -87,11 +87,25 @@ seed form.
 
 ### Requirement: The low-code gate is a re-assessment
 For `low-code` the gate SHALL be a re-assessment at named moments, one of harden, hand a
-part to engineered realisation, or carry on.
+part to engineered realisation, or carry on. The decision of a harden SHALL name the parts it covers and
+the checks it adds; where it names no parts, the owner SHALL be asked once and the answer recorded in it.
 
 #### Scenario: A named moment is reached
 - **WHEN** a `low-code` repository reaches a named moment of its gate
 - **THEN** the re-assessment is one of harden, hand a part to engineered realisation, or carry on
+
+#### Scenario: A change outside the hardened parts
+- **WHEN** the decision of a harden names stored data and a label on a page changes
+- **THEN** the change goes through the change cycle and the end-to-end checks, without the added checks
+
+### Requirement: The EPIC method does not run in a low-code repository
+In a `low-code` repository `epic-planning` and `epic-delivery` SHALL say that they do not apply, start
+no EPIC or stage and follow `development-style`, unless the repository's `AGENTS.md` records the
+owner's decision to keep the EPIC method.
+
+#### Scenario: An EPIC is asked for in a low-code repository
+- **WHEN** a session loads `epic-planning` or `epic-delivery` in a `low-code` repository with no such decision, for a change on the platform
+- **THEN** it names `platform-realisation` and starts no EPIC or stage
 
 ### Requirement: No prototype code enters engineered realisation undecided
 Code written during discovery SHALL NOT enter engineered realisation without a recorded promotion

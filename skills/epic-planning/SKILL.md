@@ -28,6 +28,10 @@ finds it closed: pass, logged in `evidence/clarity-gate.md`.
 
 ## Workflow (maps to the OpenSpec build-tier flow)
 
+**Read the style first.** If `development-style.toml` says `style = "low-code"`, this method does not
+apply: say so, start no EPIC or stage, and follow `development-style` (a change on the platform:
+`platform-realisation`). Only an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
+
 **Mark first.** Your first reply holds on its own line `mark: change=<id> phase=shape stage=-` from
 seeds, or `phase=plan` from a shaped EPIC; write the `phase=plan` line again at step 6. In the reply,
 never in a file (form: `epic-delivery`).
@@ -69,9 +73,9 @@ never in a file (form: `epic-delivery`).
    proposal whose PLAN waits (step 5).
 5. **EPIC readiness check.** Before deriving the PLAN, run the lightweight variant of `clarity-gate`
    over the EPIC: it catches bet-level ambiguity (vague problem, missing no-gos, undecided key
-   decisions), not the full gate. It fails a shape with no kind, a success measure lacking inputs,
+   decisions). It fails a shape with no kind, a success measure lacking inputs,
    baseline or what must not be used to reach it, or a demo nobody can see. At `TINY`, skip this
-   check: the pass of step 8 judges the same.
+   check (step 8).
    **No PLAN before the EPIC it starts after is archived.** If `Starts after:` names one not in
    `openspec/changes/archive/`, stop here: no `design.md`, `tasks.md` or spec deltas. Set
    `skip_specs: true` in `.openspec.yaml` so that it validates, for the owner to commit, and release
@@ -117,8 +121,6 @@ never in a file (form: `epic-delivery`).
    change to a public interface. Then log `closing round · answered` in `evidence/decisions-log.md`.
    The owner pushes the answers; you release the claim (`branch-lifecycle.md`).
 
-The PLAN cuts its tasks into stages.
-
 **One session** shapes and plans at every appetite. At the shape-to-plan boundary and between the
 EPICs of an initiative, ask the owner to `/compact` with the line `Focus: <id>: DEC-1..n, open
 questions; next: <phase>`, and never compact yourself.
@@ -128,17 +130,16 @@ questions; next: <phase>`, and never compact yourself.
 
 The navigator mod reads these phases from [`assets/workflows/epic-shaping.workflow.json`](assets/workflows/epic-shaping.workflow.json).
 
-The steps shape **one** EPIC. Read `references/initiative.md` when the seeds need several: it adds the
+Read `references/initiative.md` when the seeds need several EPICs: it adds the
 order, `Starts after:`, the shared branch and its checks.
 
 ## Rules
 
-### Appetite — how deep and extensive the solution may be
+### Appetite
 
-An EPIC's appetite is one of six named sizes, never a duration: an agent acts only on how far
-the solution goes.
+An EPIC's appetite is one of six named sizes, never a duration.
 
-| Size | How deep and how extensive the solution may be |
+| Size | How deep and extensive the solution may be |
 |---|---|
 | `TINY` | One concern in one place: sharpen a rule, fix a flaw. No new concept. |
 | `SMALL` | One capability touched in a few places; existing structure reused as is. |
@@ -152,7 +153,7 @@ re-shape the EPIC (below), never let it grow silently.
 
 ### When the bet itself is wrong (freeze vs re-shape)
 
-The EPIC **freezes once shaped**. Two kinds of wrongness differ:
+The EPIC **freezes once shaped**:
 
 - **PLAN-level** (the breakdown is off, the bet holds) → **revise the PLAN**.
 - **EPIC-level** (the *bet itself* is invalid) → **re-shape the EPIC as a deliberate,
@@ -181,7 +182,7 @@ The EPIC **freezes once shaped**. Two kinds of wrongness differ:
 EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
-`cosmic-python`; the doc-first build loop → external `stream-coding`; prose texture →
+`cosmic-python`; prose texture →
 `technical-writing`, `explanatory-writing`; a review of all open EPICs →
 `epic-portfolio-review`.
 **Not an EPIC:** a team's `work-shape` note (`vault-conventions`); it may feed one. For a bug fix, the
