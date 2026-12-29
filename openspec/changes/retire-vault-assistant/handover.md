@@ -1,18 +1,17 @@
-# Hand-over: retire-vault-assistant, waiting for the owner's answer
+# Hand-over: retire-vault-assistant, accepted
 
 ## Done
-The three build stages, the acceptance report (`evidence/acceptance-report.md`) and the fix of the defect that our own check found (D-24), in the close PR #1176, which is open and not merged.
+The three build stages, the acceptance report and the fix of D-24, in the close PR #1176. The owner accepted on 2026-12-29 (`evidence/acceptance.md`). No docs owed (`evidence/docs-owed.md`).
 Merged PRs of this EPIC: #1171 (the plan), #1172 (stage 1), #1173 (stage 2), #1174 (stage 3).
 
 ## Decided since the PLAN
-D-8 to D-28 (evidence/decisions-log.md, Delivery decisions).
+D-8 to D-30 (evidence/decisions-log.md, Delivery decisions).
 
 ## Open
 none
 
 ## Next
-The owner's answer to the close PR: `accept retire-vault-assistant` or `reject retire-vault-assistant: <what is wrong>`. No standing acceptance is logged; nobody merges the close PR before the answer. The lead recommends an accept.
-After `accept`: `evidence/acceptance.md`, the merge after the local gates, the docs decision (`evidence/docs-owed.md`), the archive, the close-out. After `reject`: log it, then one fix stage.
+After the merge of #1176: the review-cost record, the archive in its own PR, the close-out.
 
 ## Prompt
-On feature/retire-vault-assistant: Start on opus. Act as the team lead. The owner answered the close PR of openspec/changes/retire-vault-assistant: <paste the answer>. Go on from handover.md, Next. Remove no vault skill: that is remove-vault-assistant, which waits for vaultsmith 0.2.0.
+On feature/retire-vault-assistant: Start on opus. Act as the team lead. Archive openspec/changes/retire-vault-assistant, which the owner accepted. Go on from handover.md, Next. Remove no vault skill: that is remove-vault-assistant, which waits for vaultsmith 0.2.0.
