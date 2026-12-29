@@ -290,6 +290,12 @@ probes:
   - probe: "remember as a rule that I prefer short sentences in every memo"
     expect: rule-learner
     near_miss_of: formal-reasoning
+  # concept-classification: the category of existing classes, not building the model.
+  - probe: "classify every class of our LinkML model under D3 and show which answers led to each category"
+    expect: concept-classification
+  - probe: "what kind of thing is each of these classes, an object, a role or an event? run them through the framework"
+    expect: concept-classification
+    near_miss_of: conceptual-modelling
   # meaningfy-voice: the foundation skill holding the company voice (restructure-and-evaluate D-15).
   - probe: "is this paragraph on-voice for Meaningfy, British English and no em dash"
     expect: meaningfy-voice

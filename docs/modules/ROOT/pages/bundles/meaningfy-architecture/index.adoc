@@ -197,6 +197,10 @@ A *typed only* skill runs when you type its name; the agent never starts it on i
 | Use when a question has an exact answer an engine can check and clingo or SWI-Prolog is installed: a quick test of facts and rules, a minimal fix.
 | —
 
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/concept-classification/SKILL.md[`concept-classification`]
+| Use when the classes of a LinkML model need an ontological category under a framework such as D3: classify, categorise, what kind of thing is this class.
+| —
+
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/living-specification/SKILL.md[`living-specification`]
 | Use when deciding where a fact of a project lives and how it becomes true: one source the owner reads, one home per kind of fact, draft, planned and present, reading back what an agent derived, and the fit test of a new requirement.
 | —

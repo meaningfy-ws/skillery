@@ -5,7 +5,7 @@
 // agent's frontmatter (agents/*.md), bundles.yaml and facets.yaml.
 // tests/test_skill_inventory.py fails the build if this drifts.
 
-67 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
+68 skills and 18 agents across 9 bundles (role bundles plus the `vault-assistant` workflow bundle). Install `meaningfy-core` plus the bundle(s) matching your role, and the bundles they require — see <<bundle-requirements,Bundle requirements>> and the root link:https://github.com/meaningfy-ws/skillery/blob/develop/README.md[`README.md`].
 
 == Bundle requirements
 
@@ -150,6 +150,7 @@ flowchart LR
   s_modelling_conventions["modelling-conventions"]
   s_linkml_engineering["linkml-engineering"]
   s_formal_reasoning["formal-reasoning"]
+  s_concept_classification["concept-classification"]
   s_living_specification["living-specification"]
   s_live_conversation["live-conversation"]
   a_system_architect{{"system-architect"}}
@@ -167,6 +168,7 @@ flowchart LR
   style s_modelling_conventions fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_linkml_engineering fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_formal_reasoning fill:#1e1e1e,color:#ffffff,stroke:#000
+  style s_concept_classification fill:#1e1e1e,color:#ffffff,stroke:#000
   style s_living_specification fill:#1e1e1e,color:#ffffff,stroke:#000
   style a_system_architect fill:#5a2d82,color:#ffffff,stroke:#000
   style a_conceptual_modeller fill:#5a2d82,color:#ffffff,stroke:#000
@@ -818,6 +820,17 @@ The design / modelling role: system architecture (C4, ArchiMate/UML, ADRs, contr
 | `practice`
 | —
 | `conceptual-modelling`, `linkml-engineering`, `bdd-gherkin`, `clarity-gate`
+
+| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/concept-classification/SKILL.md[`concept-classification`]
+| Use when the classes of a LinkML model need an ontological category under a framework such as D3: classify, categorise, what kind of thing is this class.
+| `modelling`
+| `cross-cutting`
+| `modelling`
+| `design`
+| `experimental`
+| `practice`
+| —
+| —
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/living-specification/SKILL.md[`living-specification`]
 | Use when deciding where a fact of a project lives and how it becomes true: one source the owner reads, one home per kind of fact, draft, planned and present, reading back what an agent derived, and the fit test of a new requirement.
@@ -1541,7 +1554,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `modelling`
 | ontology, conceptual and system modelling
-| `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `formal-reasoning`, `living-specification`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
+| `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `formal-reasoning`, `concept-classification`, `living-specification`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
 
 | `client-delivery`
 | deliver to a client and manage the project
@@ -1627,7 +1640,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `cross-cutting`
 | used in every area
-| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `formal-reasoning`, `clarity-gate`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_
+| `technical-writing`, `explanatory-writing`, `writing-antipatterns`, `meaningfy-voice`, `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `corpus-repository`, `test-strategy`, `verification-before-completion`, `skill-orchestration`, `executive-communication`, `formal-reasoning`, `concept-classification`, `clarity-gate`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_
 |===
 
 === subject
@@ -1645,7 +1658,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `modelling`
 | conceptual and system modelling
-| `architecture`, `conceptual-modelling`, `modelling-conventions`, `formal-reasoning`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
+| `architecture`, `conceptual-modelling`, `modelling-conventions`, `formal-reasoning`, `concept-classification`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
 
 | `python`
 | Python code and repositories
@@ -1687,7 +1700,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `design`
 | designing the system or model
-| `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `formal-reasoning`, `living-specification`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
+| `architecture`, `conceptual-modelling`, `modelling-conventions`, `linkml-engineering`, `formal-reasoning`, `concept-classification`, `living-specification`, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_
 
 | `build`
 | writing the code
@@ -1713,7 +1726,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `experimental`
 | in trial; may change or go
-| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_, `lawyer` _(agent)_
+| `live-conversation`, `skillery-feedback`, `rulebook`, `rule-learner`, `rule-steward`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `skill-orchestration`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `sales-operations`, `formal-reasoning`, `concept-classification`, `living-specification`, `product-discovery`, `development-style`, `platform-realisation`, `epic-delivery`, `session-retrospective`, `stage-check`, `design-by-contract`, `test-suite-care`, `ui-testing`, `assurance-profile`, `infrastructure-operations`, `stack-operations`, `service-reliability`, `infrastructure-security`, `contract-practice`, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writer` _(agent)_, `sales-agent` _(agent)_, `system-architect` _(agent)_, `conceptual-modeller` _(agent)_, `team-lead` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `devops-engineer` _(agent)_, `ops-watch` _(agent)_, `infra-reviewer` _(agent)_, `lawyer` _(agent)_
 
 | `stable`
 | in use and maintained
@@ -1735,7 +1748,7 @@ One table per facet in link:https://github.com/meaningfy-ws/skillery/blob/develo
 
 | `practice`
 | how to do one craft well; loaded by one worker for one task
-| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
+| `explanatory-writing`, `live-conversation`, `meaningfy-git-workflow`, `corpus-repository`, `test-strategy`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `executive-communication`, `semantic-consulting-coach`, `decision-package`, `proposal-writing`, `estimation`, `sales-qualification`, `sales-conversations`, `linkml-engineering`, `formal-reasoning`, `concept-classification`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `cosmic-python`, `design-by-contract`, `test-suite-care`, `ui-testing`, `project-setup`, `ci-cd-delivery`, `stack-operations`, `service-reliability`, `vault-setup`, `vault-project`, `vault-resume`, `vault-capture`, `vault-promote`, `vault-tidy`, `vault-planning`, `vault-daily`
 
 | `policy`
 | what must or must not happen; pasted into briefs or enforced by hooks
