@@ -88,6 +88,29 @@ def test_a_setting_out_of_its_range_is_refused_and_named(given, where):
     assert [problem.split(": ")[0] for problem in problems(error.value).split("; ")] == [where]
 
 
+@pytest.mark.parametrize(
+    ("scale", "changed", "words"),
+    [
+        ("four", {"probably yes": 0.3}, "yes, probably yes, probably no, no"),
+        ("five", {"unclear": 0.7}, "yes, probably yes, unclear, probably no, no"),
+        ("five", {"unclear": 0.2}, "yes, probably yes, unclear, probably no, no"),
+    ],
+    ids=["turned", "unclear-too-high", "unclear-too-low"],
+)
+def test_values_that_rise_from_a_surer_yes_to_a_surer_no_are_refused(scale, changed, words):
+    values = {**OWN, **({"unclear": 0.5} if scale == "five" else {}), **changed}
+    with pytest.raises(ValidationError) as error:
+        _tree(scale=scale, scale_values=values)
+    said = problems(error.value)
+    assert said.startswith("scale_values: ")
+    assert said.endswith(f"must not rise from the first word to the last: {words}")
+
+
+def test_words_may_have_equal_values():
+    level = {**OWN, "probably yes": 0.5, "unclear": 0.5, "probably no": 0.5}
+    assert _tree(scale="five", scale_values=level).scale_values == level
+
+
 def test_a_run_of_the_tree_records_every_setting_defaults_included():
     info, written = _through_yaml({"mode": "tree", **ANSWERS})
     assert written == {

@@ -11,7 +11,7 @@ from itertools import product
 from random import Random
 from typing import Any, get_args
 
-from classifier.domain.bands import judge, rests_on_no_answer
+from classifier.domain.bands import BandResult, judge, rests_on_no_answer
 from classifier.domain.framework import Framework, tag_tree
 from classifier.domain.results import (
     Band,
@@ -255,23 +255,32 @@ def _result(
     for tag in framework.tags:
         tree = tag_tree(framework, tag)
         scored = _scored(tree, runs, settings)
-        figures = _figures(tree, scored, runs, settings)
+        figures = _figures(tree, scored, _judged(tree, scored, runs, settings))
         tags[tag.id] = TagLine(**figures, missing=bool(scored.missing))
     line = ResultLine(about.name, about.module, framework.id, best=None, tags=tags)
     if framework.questions:
         scored = _scored(framework, runs, settings)
-        figures = _figures(framework, scored, runs, settings)
-        line = replace(line, **figures, outside=scored.outside, missing=scored.missing)
+        judged = _judged(framework, scored, runs, settings)
+        line = replace(
+            line,
+            **_figures(framework, scored, judged),
+            outside=scored.outside,
+            weakest_step=judged.weakest_step,
+            missing=scored.missing,
+        )
     bands = [part.band for part in (line, *tags.values()) if part.band]
     return replace(line, band=min(bands, key=get_args(Band).index, default=None))
 
 
-def _figures(
+def _judged(
     tree: Framework, scored: TreeScores, runs: Sequence[Answers], settings: TreeSettings
-) -> dict[str, Any]:
-    """The fields that the result of a tree and that of a tag share."""
+) -> BandResult:
     reasons = [{name: answer.reason for name, answer in answers.items()} for answers in runs]
-    judged = judge(tree, scored, reasons, settings.band_limits)
+    return judge(tree, scored, reasons, settings.band_limits)
+
+
+def _figures(tree: Framework, scored: TreeScores, judged: BandResult) -> dict[str, Any]:
+    """The fields that the result of a tree and that of a tag share."""
     return {
         "best": scored.best,
         "runner_up": scored.runner_up,

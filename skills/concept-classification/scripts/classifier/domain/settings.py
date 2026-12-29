@@ -155,6 +155,13 @@ class TreeSettings(_Answered):
         values = check(defaults if given is None else given)
         if values.keys() != defaults.keys():
             raise ValueError(f"needs a value for each of these words only: {', '.join(defaults)}")
+        # not the order of the scale: `unclear` comes last there
+        words = sorted(defaults, key=lambda word: defaults[word], reverse=True)
+        in_order = [values[word] for word in words]
+        if in_order != sorted(in_order, reverse=True):
+            raise ValueError(
+                f"the values must not rise from the first word to the last: {', '.join(words)}"
+            )
         return {word: values[word] for word in defaults}
 
     @model_validator(mode="after")

@@ -302,6 +302,12 @@ REFUSED: dict[str, tuple[str, Callable[[Path], object], str | None, tuple[str, .
         'scale_values: {"yes": 0.9, probably yes: 0.7, unclear: 0.5, probably no: 0.3, "no": 0.1}',
         ("settings.yaml", "scale_values", "probably yes"),
     ),
+    "values-that-rise": (
+        "tree",
+        _leave,
+        'scale_values: {"yes": 0.1, probably yes: 0.3, probably no: 0.7, "no": 0.9}',
+        ("settings.yaml", "scale_values", "must not rise", "yes, probably yes, probably no, no"),
+    ),
     "no-gold-file": ("tree", _leave, "calibrated_from: nowhere.yaml", ("nowhere.yaml",)),
     "walk-settings": ("walk", _leave, "band_limits: [0.8, 0.5, 0.6, 0.9, 0.8]", ("--settings",)),
     "walk-a-call-missing": ("walk", _drop_first_answer, None, ("38 of the 39 calls",)),

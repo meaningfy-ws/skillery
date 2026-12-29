@@ -126,6 +126,20 @@ def test_weak_by_the_weakest_step_alone():
     assert result.assumption == "run 1 at q2"
 
 
+@pytest.mark.parametrize(
+    ("questions", "answers", "step"),
+    [
+        (SPLIT_BRANCH, _run(q1="yYN", q2="y", q3="YYYYYYYY"), "q1: a"),
+        (TOY, _run(q1="y", q2="Y"), None),
+        (FOUR_LEAVES, _run(q1="Y", q2="Y"), None),
+        ({"q1": {"Yes": "q2", "No": OUT}, "q2": {"a": "A", "b": OUT}}, _run(q1="y", q2="Yn"), None),
+    ],
+    ids=["below-the-deciding", "the-deciding", "level", "one-leaf"],
+)
+def test_the_least_certain_step_is_named_when_it_is_not_the_deciding_one(questions, answers, step):
+    assert _judge(_tree(questions), [answers]).weakest_step == step
+
+
 def test_weak_by_the_share_alone():
     """H7, and the spec's "The weak band": the deciding step meets its limit exactly."""
     result = _judge(_tree(TOY), _toy_runs("Yn"))

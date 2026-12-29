@@ -412,11 +412,18 @@ def _read_answers(reply: Reply, call: TreeCall) -> tuple[TreeAnswer, ...]:
         question = entry.get("question")
         if isinstance(question, str):
             entries[question].append(entry)
-    return tuple(_read_entry(entries[ask.question_id], ask, call.scale) for ask in call.asks)
+    return tuple(_read_entries(entries[ask.question_id], ask, call.scale) for ask in call.asks)
 
 
-def _read_entry(entries: Sequence[Reply], ask: TreeAsk, scale: Sequence[str]) -> TreeAnswer:
-    entry = entries[0] if len(entries) == 1 else {}  # of two, none is known to be meant
+def _read_entries(entries: Sequence[Reply], ask: TreeAsk, scale: Sequence[str]) -> TreeAnswer:
+    """The one entry, or the first of several that all give the same words."""
+    first, *others = [_read_entry(entry, ask, scale) for entry in entries or [{}]]
+    if others and (None in first.words or any(other.words != first.words for other in others)):
+        return _read_entry({}, ask, scale)  # none of them is known to be meant
+    return first
+
+
+def _read_entry(entry: Reply, ask: TreeAsk, scale: Sequence[str]) -> TreeAnswer:
     reason = _read_reason(entry.get("reason"))
     given = None if reason is None else entry.get("word" if ask.one_word else "options")
     words = read_words(given, ask, scale)

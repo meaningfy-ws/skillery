@@ -260,6 +260,7 @@ def test_the_band_follows_the_answers(tmp_path, script, questions, band, outside
     """Scenario: The band follows the answers. Scenario: A way out scores higher."""
     result = _run(tmp_path, script, _tree(questions))[1][0]
     assert (result.band, result.outside) == (band, outside)
+    assert result.weakest_step == ("q1: Yes" if outside else None)  # else no step is below
     assert result.best in {"A", "B"}
 
 
