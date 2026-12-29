@@ -2,7 +2,8 @@
 
 import json
 import os
-from collections.abc import Mapping, Sequence
+from collections.abc import Iterator, Mapping, Sequence
+from contextlib import contextmanager
 from dataclasses import asdict
 from datetime import date
 from pathlib import Path
@@ -16,6 +17,11 @@ from classifier.adapters.files import write_files
 from classifier.domain.results import AnswerLine, ResultLine, TreeLine
 from classifier.domain.settings import BandLimits, RunInfo
 from classifier.domain.types import ClassifierError
+
+try:
+    import fcntl
+except ImportError:  # Windows
+    fcntl = None
 
 RUN_NAME = "run.yaml"
 ANSWERS_NAME = "answers.jsonl"
@@ -59,7 +65,7 @@ def refuse_taken(folder: Path) -> None:
 
 
 def _taken(folder: Path) -> str:
-    return f"the run folder {folder} exists; choose another name"
+    return f"the run folder {folder} exists; choose another name, or go on with it by --resume"
 
 
 class RunRecord:
@@ -79,6 +85,24 @@ class RunRecord:
             raise RecordError(_taken(folder)) from error
         (folder / ANSWERS_NAME).touch()
         return cls(folder)
+
+    @contextmanager
+    def locked(self) -> Iterator[None]:
+        """Keep every other command from writing the run; refused when one is at it.
+
+        The system frees the lock when the process dies. Without `fcntl` there is no lock.
+        """
+        path = self.folder / ANSWERS_NAME
+        if path.is_symlink() or not path.is_file():  # a link would lead the answers elsewhere
+            raise RecordError(f"{self.folder} is no run folder: it has no file {ANSWERS_NAME}")
+        with path.open("r+b") as file:  # some file systems lock only what may be written
+            if fcntl:
+                try:
+                    # not `lockf`: that lock ends when any handle on the file is closed
+                    fcntl.flock(file, fcntl.LOCK_EX | fcntl.LOCK_NB)
+                except BlockingIOError as error:
+                    raise RecordError(f"{self.folder}: another command is at this run") from error
+            yield
 
     def write_info(self, info: RunInfo) -> None:
         write_files(self.folder, {RUN_NAME: _info_text(info)})

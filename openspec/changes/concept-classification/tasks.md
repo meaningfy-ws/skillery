@@ -194,7 +194,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: 8 classes, 5 runs, `jobs` 6 give 40 calls and 40 whole lines in `answers.jsonl`; `--max-calls 10` stops at 10, exits 0, and writes no `results.jsonl`; a failing command exits 3 with the answers kept. 2. Write the pool and the cap; put the lock in the record's writer.
   Reuses: `recorded_answerer.py`.
   Keep: one writer of `answers.jsonl`. Done when: the test passes.
-- [ ] 5.4 Resume a run · D-9 · DEC-16 · INV-2, INV-3, INV-6
+- [x] 5.4 Resume a run · D-9 · DEC-16 · INV-2, INV-3, INV-6
   Files: `PKG/entrypoints/cli.py`, `tests/test_cc_resume.py`
   Steps: 1. Test: after the cut run of 5.3, `run --resume <run>` takes the answerer, the answers file and every setting from `run.yaml`, makes the other 30 calls, leaves one line per class and the same results as an uncut run, and writes nothing outside the run; `--resume` with `--runs`, or after a change of the model, exits 2. 2. Add the option for every mode.
   Reuses: `run_record.py`, `calls.py`.

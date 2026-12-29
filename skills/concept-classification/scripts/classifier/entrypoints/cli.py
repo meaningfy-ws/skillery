@@ -5,7 +5,7 @@ import os
 import shlex
 import signal
 import sys
-from collections.abc import Callable, Iterator, Sequence
+from collections.abc import Iterator, Sequence
 from contextlib import contextmanager
 from dataclasses import dataclass
 from datetime import date, datetime, timezone
@@ -20,9 +20,13 @@ from classifier.adapters.gold_file import read_gold
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
 from classifier.adapters.report import report_texts, tree_report_texts
-from classifier.adapters.run_record import RunRecord, default_folder, refuse_taken
+from classifier.adapters.run_record import RUN_NAME, RunRecord, default_folder, refuse_taken
 from classifier.adapters.scores_report import SCORES_NAME, comparison_text, scores_text
-from classifier.adapters.scripted_answerer import ScriptedAnswerer, ScriptedTreeAnswerer
+from classifier.adapters.scripted_answerer import (
+    SCRIPTED_ANSWERERS,
+    ScriptedAnswerer,
+    ScriptedTreeAnswerer,
+)
 from classifier.adapters.settings_file import (
     CALIBRATED_FROM,
     RESCORE_NAMES,
@@ -30,6 +34,7 @@ from classifier.adapters.settings_file import (
     checked_settings,
     read_settings,
 )
+from classifier.adapters.unfinished_run import read_unfinished
 from classifier.adapters.worksheet_file import worksheet_text
 from classifier.domain.framework import Framework
 from classifier.domain.results import ResultLine
@@ -37,11 +42,11 @@ from classifier.domain.settings import (
     CLAUDE,
     DEFAULT_JOBS,
     DEFAULT_MODEL,
+    PROMPTS,
     SCALES,
     SCRIPTED,
     TREE,
-    TREE_PROMPT,
-    WALK_PROMPT,
+    WALK,
     ClassInfo,
     FrameworkInfo,
     ModelInfo,
@@ -85,6 +90,10 @@ REFUSED = 2
 EXIT_CODES = {BudgetExhaustedError: 0, AnswererDownError: 3, EndRequestedError: 130}
 SCRIPT = Path(__file__).resolve().parents[2] / "classify.py"
 TREE_OPTIONS = ("scale", "runs", "seed")
+SETTINGS = {"tree": TreeSettings, "walk": WalkSettings}
+# The arguments of `run` that may stand beside --resume, and those not named as they are kept.
+BESIDE_RESUME = ("resume", "max_calls", "yes", "handler", "wrong_usage")
+OPTION_NAMES = {"model": "the model's files", "model_name": "--model", "classes": "--class"}
 
 
 class OutputError(ClassifierError):
@@ -118,25 +127,33 @@ def _parser() -> argparse.ArgumentParser:
         prog="classify", description="Classify the classes of a LinkML model under a framework."
     )
     commands = parser.add_subparsers(metavar="command", required=True)
-    command = commands.add_parser("run", help="classify a model into a new run folder")
+    command = commands.add_parser(
+        "run", help="classify a model into a new run folder, or go on with a run"
+    )
+    # no defaults here, but in `_fill_in`: beside --resume an option is refused when it is given
     add = command.add_argument
     add(
         "model",
-        nargs="+",
+        nargs="*",
         type=Path,
-        help="a LinkML schema file, or a folder of them; it is only read",
+        help="a LinkML schema file, or a folder of them; it is only read; needed without --resume",
+    )
+    add(
+        "--resume",
+        type=Path,
+        metavar="RUN",
+        help="go on with the run in this folder, with its own model and settings; only "
+        "--max-calls and --yes may stand beside it",
     )
     add(
         "--framework",
         action="append",
-        required=True,
         metavar="ID",
-        help=f"repeatable; one of: {', '.join(shipped_ids())}",
+        help=f"repeatable; needed without --resume; one of: {', '.join(shipped_ids())}",
     )
     add(
         "--mode",
         choices=["tree", "walk"],
-        default="tree",
         help="tree: every question in one call, several runs (default); "
         "walk: one question at a time",
     )
@@ -144,7 +161,6 @@ def _parser() -> argparse.ArgumentParser:
     add(
         "--answerer",
         choices=[SCRIPTED, CLAUDE],
-        default=SCRIPTED,
         help="scripted: the answers come from the file given with --answers (default); "
         "claude: a model is asked through the `claude` command",
     )
@@ -173,7 +189,6 @@ def _parser() -> argparse.ArgumentParser:
         metavar="DIR",
         help="the run folder, a new one (default: classification/runs/<date>-<name> by the model)",
     )
-    # no default here: argparse would let `--name run` pass beside --out
     place.add_argument(
         "--name", help=f"the name in the default run folder (default: {DEFAULT_NAME})"
     )
@@ -181,7 +196,6 @@ def _parser() -> argparse.ArgumentParser:
         "--class",
         dest="classes",
         action="append",
-        default=[],
         metavar="NAME",
         help="a class to classify; repeatable; default: all",
     )
@@ -324,32 +338,44 @@ def _create(out: Path, text: str) -> None:
 
 def _rescore(args: argparse.Namespace) -> None:
     record = RunRecord(args.run)
-    info = record.read_info()
-    frameworks = used_frameworks(args.run, info)
-    scores = args.run / SCORES_NAME
-    refuse_folder(scores)  # it is removed at the end, after the results are written
-    if isinstance(info.settings, WalkSettings):
-        if args.settings:
-            raise OptionError("--settings: a run in the mode walk has no setting to change")
-        read_run(args.run)  # refuses a stopped run: its record does not show the classes left out
-        record.write_results(*_results(record, info, frameworks))
-    else:
-        settings = info.settings
-        if args.settings:
-            changed = read_settings(args.settings, RESCORE_NAMES)
-            recorded = settings.model_dump()
-            if changed.keys() - {CALIBRATED_FROM}:  # the gold file set the old values, not these
-                recorded[CALIBRATED_FROM] = None
-            settings = checked_settings(TreeSettings, args.settings, {**recorded, **changed})
-        calls = record.count_answers() if info.calls is None else info.calls
-        is_changed = args.settings or info.calls is None
-        info = info.model_copy(update={"settings": settings, "calls": calls})
-        lines, reports = _results(record, info, frameworks)
-        record.write_results(lines, reports, info if is_changed else None)
+    with record.locked():
+        info = record.read_info()
+        frameworks = used_frameworks(args.run, info)
+        refuse_folder(args.run / SCORES_NAME)  # it is removed after the results are written
+        if isinstance(info.settings, WalkSettings):
+            if args.settings:
+                raise OptionError("--settings: a run in the mode walk has no setting to change")
+            read_run(args.run)  # refuses a stopped run: its record lacks the classes left out
+            record.write_results(*_results(record, info, frameworks))
+        else:
+            _rescore_tree(args, record, info, frameworks)
+        _remove_scores(args.run)
+    print(args.run)
+
+
+def _rescore_tree(
+    args: argparse.Namespace, record: RunRecord, info: RunInfo, frameworks: Sequence[Framework]
+) -> None:
+    settings = info.settings
+    if args.settings:
+        changed = read_settings(args.settings, RESCORE_NAMES)
+        recorded = settings.model_dump()
+        if changed.keys() - {CALIBRATED_FROM}:  # the gold file set the old values, not these
+            recorded[CALIBRATED_FROM] = None
+        settings = checked_settings(TreeSettings, args.settings, {**recorded, **changed})
+    calls = record.count_answers() if info.calls is None else info.calls
+    is_changed = args.settings or info.calls is None
+    info = info.model_copy(update={"settings": settings, "calls": calls})
+    lines, reports = _results(record, info, frameworks)
+    record.write_results(lines, reports, info if is_changed else None)
+
+
+def _remove_scores(run: Path) -> None:
+    """The scores of a run whose results are written again no longer hold."""
+    scores = run / SCORES_NAME
     if scores.exists():
         scores.unlink()
         print(f"classify: {scores} is removed: score the run again", file=sys.stderr)
-    print(args.run)
 
 
 def _results(
@@ -366,54 +392,50 @@ def _results(
 
 
 @dataclass(frozen=True)
-class _Plan:
-    """What one mode does in a run, with everything checked that can be before it starts."""
+class _Start:
+    """One start of a run, new or not, with all read and checked that can be before its calls."""
 
-    prompt: str
-    settings: WalkSettings | TreeSettings
-    claude: ClaudeCliAnswerer | None  # None when a file gives the answers
-    ask: Callable[[RunRecord, RunInfo, Pool], None]  # records an answer to every question
-
-
-def _walk_plan(
-    args: argparse.Namespace,
-    classes: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-    budget: Budget,
-) -> _Plan:
-    for name in ("settings", *TREE_OPTIONS):
-        if getattr(args, name) is not None:
-            raise OptionError(f"--{name}: the mode walk makes no use of it")
-    scripted = ScriptedAnswerer(args.answers) if args.answers else None
-    settings = checked_settings(WalkSettings, None, _values(args, scripted))
-    claude = _claude(settings, budget)
-    inner = claude or BudgetedAnswerer(scripted, budget)
-
-    def ask(record: RunRecord, info: RunInfo, pool: Pool) -> None:
-        ask_walks(classes, frameworks, RecordedAnswerer(inner, record, info), pool)
-
-    return _Plan(WALK_PROMPT, settings, claude, ask)
+    info: RunInfo
+    classes: Sequence[ClassContext]
+    frameworks: Sequence[Framework]
+    scripted: ScriptedAnswerer | ScriptedTreeAnswerer | None  # None when a model is asked
+    budget: Budget
 
 
-def _tree_plan(
-    args: argparse.Namespace,
-    classes: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-    budget: Budget,
-) -> _Plan:
-    scripted = ScriptedTreeAnswerer(args.answers) if args.answers else None
-    settings = checked_settings(TreeSettings, args.settings, _values(args, scripted))
-    claude = _claude(settings, budget)
-    inner = claude or BudgetedTreeAnswerer(scripted, budget)
+def _make(record: RunRecord, start: _Start, pool: Pool) -> None:
+    """Make the calls that the record does not hold, and write the results of all of them."""
+    info, budget = start.info, start.budget
+    claude = _claude(info.settings, budget)
+    # An earlier start may have written both: they would be wrong if this one is killed
+    record.write_info(info.model_copy(update={"ended": None, "calls": None}))
+    try:
+        _ask(record, start, claude, pool)
+        record.write_results(*_results(record, info, start.frameworks))
+    except (FatalAnswererError, EndRequestedError, OSError) as error:
+        raise _stopped(error, record, budget.max_calls) from error
+    finally:
+        update = {"ended": _now(), "calls": record.count_answers()}
+        if claude:
+            names = (*(info.models_reported or ()), *claude.models)
+            update["models_reported"] = tuple(dict.fromkeys(names))
+            print(
+                f"classify: `claude` was started {_counted(budget.spent, 'time', 'times')}, "
+                f"{claude.repeats} of them repeats",
+                file=sys.stderr,
+            )
+        record.write_info(info.model_copy(update=update))
 
-    def ask(record: RunRecord, info: RunInfo, pool: Pool) -> None:
-        recorded = RecordedTreeAnswerer(inner, record, info)
-        ask_trees(classes, frameworks, settings, recorded, pool)
 
-    return _Plan(TREE_PROMPT, settings, claude, ask)
-
-
-PLANS = {"tree": _tree_plan, "walk": _walk_plan}
+def _ask(record: RunRecord, start: _Start, claude: ClaudeCliAnswerer | None, pool: Pool) -> None:
+    settings = start.info.settings
+    if isinstance(settings, TreeSettings):
+        inner = claude or BudgetedTreeAnswerer(start.scripted, start.budget)
+        recorded = RecordedTreeAnswerer(inner, record, start.info)
+        ask_trees(start.classes, start.frameworks, settings, recorded, pool)
+    else:
+        inner = claude or BudgetedAnswerer(start.scripted, start.budget)
+        recorded = RecordedAnswerer(inner, record, start.info)
+        ask_walks(start.classes, start.frameworks, recorded, pool)
 
 
 def _values(
@@ -442,7 +464,21 @@ def _claude(settings: WalkSettings | TreeSettings, budget: Budget) -> ClaudeCliA
     return ClaudeCliAnswerer(settings.model, budget.capped(start_claude), budget.pause)
 
 
-def _check_answerer(args: argparse.Namespace) -> None:
+def _fill_in(args: argparse.Namespace) -> None:
+    """What `run` needs for a new run, and its defaults."""
+    needed = {"model": args.model, "--framework": args.framework}
+    missing = [name for name, given in needed.items() if not given]
+    if missing:
+        args.wrong_usage(f"the following arguments are required: {', '.join(missing)}")
+    args.mode = args.mode or TREE
+    args.answerer = args.answerer or SCRIPTED
+    args.classes = args.classes or []
+
+
+def _check_options(args: argparse.Namespace) -> None:
+    for name in ("settings", *TREE_OPTIONS) if args.mode == WALK else ():
+        if getattr(args, name) is not None:
+            raise OptionError(f"--{name}: the mode walk makes no use of it")
     if args.answerer == CLAUDE and args.answers:
         raise OptionError("--answers: the answerer claude makes no use of it")
     if args.answerer == SCRIPTED and args.model_name is not None:
@@ -451,7 +487,13 @@ def _check_answerer(args: argparse.Namespace) -> None:
         args.wrong_usage("the answerer scripted needs --answers")
 
 
-def _announcement(settings: WalkSettings | TreeSettings, count: CallCount, max_calls: int) -> str:
+def _announcement(
+    settings: WalkSettings | TreeSettings,
+    count: CallCount,
+    max_calls: int,
+    progress: Sequence[str] = (),
+) -> str:
+    """What the run will do; `progress` is the lines on what an earlier start has done."""
     if settings.mode == TREE:
         parts = [
             _counted(count.classes, "class", "classes"),
@@ -467,7 +509,8 @@ def _announcement(settings: WalkSettings | TreeSettings, count: CallCount, max_c
         [
             f"This run asks the model {settings.model} through the `claude` command.",
             f"Calls: {' x '.join(parts)} = {count.total}",
-            f"Calls at once: at most {settings.jobs}",
+            *progress,
+            f"Calls at once: at most {settings.jobs or DEFAULT_JOBS}",
             "A call whose reply cannot be read is made once more, one that fails at most twice "
             "more.",
             f"These repeats come on top. They count towards --max-calls {max_calls}, which this "
@@ -483,62 +526,90 @@ def _counted(number: int, one: str, more: str) -> str:
 
 
 def _run(args: argparse.Namespace) -> None:
-    _check_answerer(args)
+    if args.resume is not None:
+        _resume(args)
+        return
+    _fill_in(args)
+    _check_options(args)
     frameworks = load_frameworks(args.framework)
     model = read_model(args.model)
     classes = select(model.classes, args.classes)
-    budget = Budget(args.max_calls)
-    plan = PLANS[args.mode](args, classes, frameworks, budget)
+    scripted = SCRIPTED_ANSWERERS[args.mode](args.answers) if args.answers else None
+    settings = checked_settings(SETTINGS[args.mode], args.settings, _values(args, scripted))
     started = _now()
     folder = _run_folder(args, started.date())
-    if plan.claude and not args.yes:
+    if settings.model and not args.yes:
         refuse_taken(folder)
-        count = count_calls(args.mode, classes, frameworks, plan.settings.runs)
-        print(_announcement(plan.settings, count, args.max_calls))
+        count = count_calls(args.mode, classes, frameworks, settings.runs)
+        print(_announcement(settings, count, args.max_calls))
         return
     info = RunInfo(
         tool_version=__version__,
-        prompt_version=plan.prompt,
-        settings=plan.settings,
+        prompt_version=PROMPTS[args.mode],
+        settings=settings,
         model=ModelInfo(files=tuple(map(str, model.files)), sha256=model.sha256),
         frameworks=tuple(FrameworkInfo(id=f.id, version=f.version) for f in frameworks),
-        classes=tuple(ClassInfo(name=c.label, module=c.module, parents=c.parents) for c in classes),
-        answered_by=plan.settings.model or SCRIPTED,
+        classes=tuple(map(ClassInfo.of, classes)),
+        answered_by=settings.model or SCRIPTED,
         started=started,
     )
-    pool = Pool(plan.settings.jobs, budget)
-    with _signals_end(pool):
+    start = _Start(info, classes, frameworks, scripted, Budget(args.max_calls))
+    with _pool(start) as pool:
         # A new folder, and only now: nothing of the model is written over, a refusal leaves nothing
         record = RunRecord.create(folder)
-        record.write_info(info)
-        try:
-            plan.ask(record, info, pool)
-            record.write_results(*_results(record, info, frameworks))
-        except (FatalAnswererError, EndRequestedError, OSError) as error:
-            raise _stopped(error, record, args.max_calls) from error
-        finally:
-            update = {"ended": _now(), "calls": record.count_answers()}
-            if plan.claude:
-                update["models_reported"] = plan.claude.models
-                print(
-                    f"classify: `claude` was started {_counted(budget.spent, 'time', 'times')}, "
-                    f"{plan.claude.repeats} of them repeats",
-                    file=sys.stderr,
-                )
-            record.write_info(info.model_copy(update=update))
+        with record.locked():
+            _make(record, start, pool)
     print(record.folder)
 
 
+def _resume(args: argparse.Namespace) -> None:
+    """Go on with a run; until every check is passed nothing is written."""
+    for name, given in vars(args).items():
+        if name not in BESIDE_RESUME and given is not None and given != []:
+            option = OPTION_NAMES.get(name, f"--{name}")
+            raise OptionError(
+                f"{option}: a resumed run takes it from its own {RUN_NAME}; only --max-calls and "
+                "--yes may stand beside --resume"
+            )
+    record = RunRecord(Path(os.path.abspath(args.resume)))
+    with record.locked():
+        refuse_folder(record.folder / SCORES_NAME)  # it is removed after the results are written
+        run = read_unfinished(record)
+        settings = run.info.settings
+        if run.left and settings.model and not args.yes:
+            most = "at most " if settings.mode == WALK else ""
+            progress = [f"Recorded already: {run.recorded}", f"Still to make: {most}{run.left}"]
+            print(_announcement(settings, run.count, args.max_calls, progress))
+            return
+        if not run.left:
+            print("classify: every call is recorded already: none is made", file=sys.stderr)
+        budget = Budget(args.max_calls)
+        start = _Start(run.info, run.classes, run.frameworks, run.scripted, budget)
+        with _pool(start) as pool:
+            _make(record, start, pool)
+        _remove_scores(record.folder)
+    print(record.folder)
+
+
+def _say_ending() -> None:
+    print(
+        "classify: ending: the calls in progress are awaited, because they are paid for; "
+        "a second Ctrl-C gives up on them",
+        file=sys.stderr,
+    )
+
+
 @contextmanager
-def _signals_end(pool: Pool) -> Iterator[None]:
-    """Let Ctrl-C and SIGTERM end the work of the pool in order, in place of the process."""
+def _pool(start: _Start) -> Iterator[Pool]:
+    """The pool of a start; Ctrl-C and SIGTERM end its work in order, in place of the process."""
+    pool = Pool(start.info.settings.jobs or DEFAULT_JOBS, start.budget, _say_ending)
 
     def request(number: int, _frame: object) -> None:
         pool.request_end(gives_up=number == signal.SIGINT)
 
     before = {number: signal.signal(number, request) for number in (signal.SIGINT, signal.SIGTERM)}
     try:
-        yield
+        yield pool
     finally:
         for number, handler in before.items():
             signal.signal(number, handler)

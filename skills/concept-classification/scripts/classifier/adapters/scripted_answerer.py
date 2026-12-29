@@ -120,6 +120,9 @@ class ScriptedTreeAnswerer:
         return TreeAnswer(ask.question_id, read_words(given, ask, call.scale), reply.reason)
 
 
+SCRIPTED_ANSWERERS = {"walk": ScriptedAnswerer, "tree": ScriptedTreeAnswerer}  # by mode
+
+
 def _where(path: Path, context: ClassContext, question_id: str) -> str:
     return f"{path}: class '{context.label}': question '{question_id}'"
 

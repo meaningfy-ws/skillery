@@ -13,6 +13,7 @@ from classifier.domain.types import (
     Answerer,
     AnswererError,
     Ask,
+    BudgetExhaustedError,
     ClassContext,
     TreeAnswer,
     TreeAnswerer,
@@ -103,6 +104,25 @@ class RecordedTreeAnswerer(_Recorded):
         self._record.append_answer(TreeLine(**line, answers=given))
         self._known[line["key"]] = given
         return answers
+
+
+class RecordedKeys(_Recorded):
+    """Asks nothing: it keeps the key of each call that a run in the mode `tree` is to record."""
+
+    def __init__(self, record: RunRecord, info: RunInfo) -> None:
+        super().__init__(record, info)
+        self.keys: set[str] = set()
+
+    def answer_tree(self, call: TreeCall, context: ClassContext) -> tuple[TreeAnswer, ...]:
+        self.keys.add(self._key(call, context))
+        return ()
+
+
+class MissingAnswer:
+    """Stands in for the answerer of a walk, to stop at the first ask that is not recorded."""
+
+    def answer(self, ask: Ask, context: ClassContext) -> Answer:
+        raise BudgetExhaustedError(f"'{context.label}': '{ask.question_id}' is not recorded")
 
 
 def _as_call(ask: Ask) -> TreeCall:

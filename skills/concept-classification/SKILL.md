@@ -49,7 +49,8 @@ they agree.
 | `--max-calls <n>` | the most calls one start may make, 2000 if not given; a call is one run of a class under a framework in the mode `tree`, one question in the mode `walk`; with `claude`, each start of the command counts, repeats too |
 
 A finished run prints its folder. The model's files are only read, and `run` never writes into a
-folder that exists: give a second run of the same day another name.
+folder that exists, except to resume a run: give a second run of the same day another name. The
+imports of a schema are not followed, so give every module file of the model, or their folder.
 
 A run that does not finish says why. Refused at the start, for instance for an unknown class or a
 folder that exists, it exits 2 and writes nothing. Stopped on the way, it starts no further call,
@@ -63,7 +64,26 @@ waits for those in progress and keeps their answers. The folder then has `run.ya
 | 3 | `claude`: it failed three times on one call, is not logged in, or gave no readable answer to five calls in a row |
 | 130 | Ctrl-C or a request of the system to end; a second Ctrl-C gives up the calls in progress, which are paid for |
 
-The imports of a schema are not followed, so give every module file of the model, or their folder.
+## Resume a run
+
+```
+uv run <skill folder>/scripts/classify.py run --resume <run folder> [--max-calls <n>] [--yes]
+```
+
+A run that was stopped, or killed, goes on from its folder. It makes only the calls that
+`answers.jsonl` does not hold, then writes the results and reports as an unbroken run would. The
+model, the classes, the answerer and every setting come from `run.yaml`; any other option beside
+`--resume` is refused.
+
+- With `claude` and without `--yes`, it prints how many calls are recorded and how many are still to
+  make, and asks nothing. Show the user that first, as for a new run. When no call is left it needs no
+  `--yes`: it writes the results and says so.
+- It exits 2 and changes nothing when the model, the answers file, a framework or the tool's prompt
+  has changed since the run started, or when `answers.jsonl` has a line that cannot be read.
+  Make a new run then.
+- Only one command at a time may work on a run: a second `run --resume`, or a `rescore`, is refused.
+  On a system without file locks, such as Windows, see to that yourself.
+- It removes `scores.md` and says so: score the run again.
 
 ## The frameworks
 
@@ -267,7 +287,6 @@ Read `scores.md` so:
 ## Not yet
 
 - No second look at a weak result.
-- No way to go on with a stopped run: start a new one.
 
 ## Boundary & Related Skills
 

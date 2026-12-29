@@ -19,18 +19,21 @@ from pydantic import (
 )
 
 from classifier.domain.framework import Node, Text
+from classifier.domain.types import ClassContext
 
 Mode = Literal["walk", "tree"]
 Scale = Literal["four", "five"]
 
 WALK_PROMPT = "walk-1"  # the version of the text a question of the walk is asked with
 TREE_PROMPT = "tree-1"  # and of the text that asks a whole tree
+PROMPTS: Mapping[Mode, str] = {"walk": WALK_PROMPT, "tree": TREE_PROMPT}
 
 _FOUR = {"yes": 0.95, "probably yes": 0.75, "probably no": 0.25, "no": 0.05}
 # The words of each scale, with the value of each unless the settings give another.
 SCALES: Mapping[Scale, Mapping[str, float]] = {"four": _FOUR, "five": {**_FOUR, "unclear": 0.5}}
 
-TREE: Final = "tree"
+TREE: Final = "tree"  # the modes
+WALK: Final = "walk"
 SCRIPTED: Final = "scripted"  # the answerers
 CLAUDE: Final = "claude"
 DEFAULT_MODEL = "haiku"
@@ -163,6 +166,10 @@ class ClassInfo(Record):
     name: Text
     module: Text
     parents: tuple[str, ...]
+
+    @classmethod
+    def of(cls, context: ClassContext) -> "ClassInfo":
+        return cls(name=context.label, module=context.module, parents=context.parents)
 
 
 class RunInfo(Record):

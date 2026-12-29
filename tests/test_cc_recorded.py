@@ -268,7 +268,8 @@ def test_a_run_that_lacks_an_answer_keeps_the_others_and_has_no_results(tmp_path
 
 
 def test_a_run_whose_every_ask_fails_is_finished_and_each_failure_is_a_call(tmp_path, monkeypatch):
-    monkeypatch.setattr(cli, "ScriptedAnswerer", lambda _path: Inner(AnswererError("no reply")))
+    failing = Inner(AnswererError("no reply"))
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", lambda _path: failing)
     folder = tmp_path / "failed"
     command = ["run", str(MODEL), "--framework", "d3", "--mode", "walk", "--out", str(folder)]
     assert cli.main([*command, "--answers", str(ANSWERS)]) == 0

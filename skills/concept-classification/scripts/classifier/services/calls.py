@@ -58,7 +58,7 @@ class Budget:
     """The calls one start of the command may make; several threads may spend it at once."""
 
     def __init__(self, max_calls: int) -> None:
-        self._max_calls = max_calls
+        self.max_calls = max_calls
         self._spent = 0
         self._lock = Lock()
         self._closed = Event()  # nothing can be spent any more
@@ -70,10 +70,10 @@ class Budget:
 
     def spend(self) -> None:
         with self._lock:
-            if self._closed.is_set() or self._spent >= self._max_calls:
+            if self._closed.is_set() or self._spent >= self.max_calls:
                 raise BudgetExhaustedError("no further call may be made")
             self._spent += 1
-            if self._spent == self._max_calls:
+            if self._spent == self.max_calls:
                 self._closed.set()
 
     def close(self) -> None:
@@ -110,9 +110,12 @@ BY_GRAVITY = (BudgetExhaustedError, EndRequestedError, AnswererDownError, Classi
 class Pool:
     """Does pieces of work, at most `jobs` at once, and ends early without losing an answer."""
 
-    def __init__(self, jobs: int, budget: Budget) -> None:
+    def __init__(
+        self, jobs: int, budget: Budget, on_wait: Callable[[], None] = lambda: None
+    ) -> None:
         self._jobs = jobs
         self._budget = budget
+        self._on_wait = on_wait  # called once, when a request to end finds pieces running
         # The end of a piece, with its error if it failed, or a request to end.
         self._events: SimpleQueue[BaseException | None] = SimpleQueue()
         self._running = 0
@@ -144,7 +147,7 @@ class Pool:
                 all_begun = True
         finally:
             self._settle(0)
-        is_complete = all_begun and all(isinstance(e, EndRequestedError) for e in self._errors)
+        is_complete = all_begun and all(map(_is_request, self._errors))
         if self._errors and not is_complete:
             raise max(self._errors, key=_gravity)
 
@@ -157,6 +160,8 @@ class Pool:
                 if event.gives_up and any(_gives_up(error) for error in self._errors):
                     self._running = 0  # nobody waits for them any more
                     raise event
+                if self._running and not any(map(_is_request, self._errors)):
+                    self._on_wait()
             else:
                 self._running -= 1
             if event is not None:
@@ -183,6 +188,10 @@ class _Handed:
     def __exit__(self, _kind: object, error: BaseException | None, _trace: object) -> bool:
         self._hand_over(error)
         return True
+
+
+def _is_request(error: BaseException) -> bool:
+    return isinstance(error, EndRequestedError)
 
 
 def _gives_up(error: BaseException) -> bool:

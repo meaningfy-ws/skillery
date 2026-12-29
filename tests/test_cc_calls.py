@@ -427,6 +427,8 @@ def test_a_signal_lets_the_calls_in_progress_end(tmp_path, name, mode, again):
     out = tmp_path / "out"
     code, wrong = _child(out, name, mode, again=again, hangs=False)
     assert wrong == (
+        "classify: ending: the calls in progress are awaited, because they are paid for; "
+        "a second Ctrl-C gives up on them\n"
         "classify: `claude` was started 6 times, 0 of them repeats\n"
         f"classify: stopped on request{_advice(out)}"
     )

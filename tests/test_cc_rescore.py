@@ -87,7 +87,7 @@ def test_a_failed_ask_is_told_from_the_other_ends_of_a_walk_also_after_a_rescore
     tmp_path, monkeypatch
 ):
     """Scenario: The results follow from the recorded answers alone."""
-    monkeypatch.setattr(cli, "ScriptedAnswerer", _Failing)
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", _Failing)
     run = _made(tmp_path, "walk")
     before = _content(run)
     ends = {
@@ -122,7 +122,7 @@ def test_a_failed_tag_is_told_from_one_without_a_value_also_after_a_rescore(tmp_
     said = {"choice": "cannot_tell", "confidence": "cannot_tell", "reason": "invented"}
     answers = tmp_path / "tags.yaml"
     answers.write_text(json.dumps({"BookCopy": dict.fromkeys(tags, said)}), encoding="utf-8")
-    monkeypatch.setattr(cli, "ScriptedAnswerer", _Failing)
+    monkeypatch.setitem(cli.SCRIPTED_ANSWERERS, "walk", _Failing)
     run = tmp_path / "run"
     command = ["run", str(MODEL), "--framework", "ontoclean", "--mode", "walk", "--out", str(run)]
     assert cli.main([*command, "--answers", str(answers), "--class", "BookCopy"]) == 0
