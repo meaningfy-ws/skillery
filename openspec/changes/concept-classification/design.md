@@ -190,7 +190,7 @@ for every number of options (DEC-13). Trap: no band is derived from a product.
 | `scale_values` | 0.95, 0.75, 0.25, 0.05; unclear 0.5 | the value of each word; a project may set them (DEC-14) |
 | `runs` | 5 | 1 in the mode `walk` |
 | `seed` | 0 | |
-| `answerer`, `answers` | `scripted`, none | `scripted` with the path of its answers file, or `claude` |
+| `answerer`, `answers` | `scripted`, none | `scripted` with the path of its answers file, whose SHA-256 the run records too (DD-34), or `claude` |
 | `model`, `second_look_model` | `haiku`, `sonnet` | names the `claude` command takes |
 | `jobs` | 6 | calls at once |
 | `band_limits` | 0.6, 0.5, 0.6, 0.9, 0.8 | the five figures of D-7, in its order |

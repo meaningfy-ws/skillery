@@ -39,6 +39,8 @@ SHELF = ClassContext("Shelf", "A plank on a wall.", (), ("Furniture",), "rooms")
 class Inner:
     """Gives one reply to every ask; a reply that is an exception is raised."""
 
+    sha256 = "none"  # the command records it as that of the answers file
+
     def __init__(self, reply: Answer | Exception = YES):
         self.reply = reply
         self.calls = 0

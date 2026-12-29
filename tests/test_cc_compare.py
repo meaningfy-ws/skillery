@@ -3,6 +3,7 @@
 import shutil
 import sys
 from collections.abc import Callable
+from hashlib import sha256
 from pathlib import Path
 
 import pytest
@@ -124,10 +125,10 @@ def test_runs_of_one_name_keep_their_own_rows_and_one_without_gold_says_so():
         comparison_text(compare(runs))
         == r"""# Comparison of runs
 
-| Run | No category | Weak | Mean share of runs that agree | Calls | Best category right | Best category or runner-up right | Wrong ones marked weak | Firm ones right | "None fits" entries left without a category or weak | Setting: answers |
-|---|---|---|---|---|---|---|---|---|---|---|
-| 1. first | 3 of 8 (38%) | 2 of 8 (25%) | 0.70 | 40 | 4 of 7 (57%) | 5 of 7 (71%) | 1 of 3 (33%) | none to count | 1 of 2 (50%) | a\|b.yaml |
-| 2. first (not comparable) | 1 of 8 (12%) | 0 of 8 (0%) | none | 52 | not scored | not scored | not scored | not scored | not scored | not recorded |
+| Run | No category | Weak | Mean share of runs that agree | Calls | Best category right | Best category or runner-up right | Wrong ones marked weak | Firm ones right | "None fits" entries left without a category or weak | Entries not scored, by framework | Setting: answers |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1. first | 3 of 8 (38%) | 2 of 8 (25%) | 0.70 | 40 | 4 of 7 (57%) | 5 of 7 (71%) | 1 of 3 (33%) | none to count | 1 of 2 (50%) | gist 2, rea 1 | a\|b.yaml |
+| 2. first (not comparable) | 1 of 8 (12%) | 0 of 8 (0%) | none | 52 | not scored | not scored | not scored | not scored | not scored | not scored | not recorded |
 """
     )
 
@@ -276,14 +277,20 @@ def test_compare_puts_two_runs_in_one_table_with_the_settings_that_differ(tmp_pa
     assert capsys.readouterr().out == f"{out}\n"
     assert _content(tmp_path) == {**before, "comparison.md": out.read_bytes()}
     header, first, second = _table(out)
-    assert [name for name in header if name.startswith("Setting")] == ["Setting: answers"]
-    assert (first[0], first[-1]) == ("1. first", str(ANSWERS))
-    assert (second[0], second[-1]) == ("2. second", str(other))
+    assert [name for name in header if name.startswith("Setting")] == [
+        "Setting: answers",
+        "Setting: answers_sha256",
+    ]
+    assert (first[0], first[-2]) == ("1. first", str(ANSWERS))
+    assert (second[0], second[-2]) == ("2. second", str(other))
     right = header.index("Best category right")
     assert (first[right], second[right]) == ("4 of 7 (57%)", "3 of 7 (43%)")
 
     assert _compare(tmp_path / "without.md", *runs, gold=None) == 0
-    assert _table(tmp_path / "without.md")[0] == [*header[: header.index("Calls") + 1], header[-1]]
+    assert _table(tmp_path / "without.md")[0] == [
+        *header[: header.index("Calls") + 1],
+        *header[-2:],
+    ]
 
 
 def test_a_run_on_another_model_or_other_classes_is_marked_and_not_scored(tmp_path):
@@ -306,6 +313,37 @@ def test_a_run_on_another_model_or_other_classes_is_marked_and_not_scored(tmp_pa
         ("2. changed (not comparable)", "not scored"),
         ("3. fewer (not comparable)", "not scored"),
     ]
+
+
+def test_an_answers_file_edited_between_two_runs_is_a_difference(tmp_path):
+    answers = tmp_path / "answers.yaml"
+    shutil.copy(ANSWERS, answers)
+    first = _run(tmp_path / "first", answers=answers)
+    hashes = [sha256(answers.read_bytes()).hexdigest()]
+    _edit(answers, lambda data: data["BookCopy"]["1.1"].update(choice="Yes"))
+    second = _run(tmp_path / "second", answers=answers)
+    hashes.append(sha256(answers.read_bytes()).hexdigest())
+
+    assert _compare(tmp_path / "comparison.md", first, second, gold=None) == 0
+
+    header, *rows = _table(tmp_path / "comparison.md")
+    settings = [name for name in header if name.startswith("Setting")]
+    assert settings == ["Setting: answers_sha256"]
+    assert [row[-1] for row in rows] == hashes
+
+
+def test_entries_of_a_framework_the_runs_did_not_use_are_shown(tmp_path):
+    gold = tmp_path / "gold.yaml"
+    shutil.copy(GOLD_FILE, gold)
+    run = _run(tmp_path / "first")
+    _edit(gold, lambda data: [entry.update(framework="D3") for entry in data["entries"][:3]])
+
+    assert _compare(tmp_path / "all.md", run, run) == 0
+    assert _compare(tmp_path / "some.md", run, run, gold=gold) == 0
+
+    column = _table(tmp_path / "all.md")[0].index("Entries not scored, by framework")
+    assert [row[column] for row in _table(tmp_path / "all.md")[1:]] == ["none", "none"]
+    assert [row[column] for row in _table(tmp_path / "some.md")[1:]] == ["D3 3", "D3 3"]
 
 
 def test_a_gold_file_that_does_not_fit_the_first_run_is_refused(tmp_path, capsys):

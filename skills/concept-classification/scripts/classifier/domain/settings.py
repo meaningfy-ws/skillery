@@ -33,6 +33,7 @@ class Settings(Record):
     seed: int = 0
     answerer: Literal["scripted"]
     answers: AbsolutePath
+    answers_sha256: Text  # of the file's content: it may be edited between two runs
 
 
 class ModelInfo(Record):

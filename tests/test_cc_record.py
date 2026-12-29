@@ -32,6 +32,7 @@ RUN_YAML = {
         "seed": 0,
         "answerer": "scripted",
         "answers": "/library/answers.yaml",
+        "answers_sha256": "cd34",
     },
     "model": {"files": ["/library/loans.yaml", "/library/people.yaml"], "sha256": "ab12"},
     "frameworks": [{"id": "toy", "version": "1.0"}],
@@ -104,7 +105,9 @@ def test_run_yaml_holds_the_run_from_its_start_to_its_end(record):
 
 
 def test_the_settings_of_the_walk_have_their_defaults():
-    settings = Settings(mode="walk", answerer="scripted", answers="/library/answers.yaml")
+    settings = Settings(
+        mode="walk", answerer="scripted", answers="/library/answers.yaml", answers_sha256="cd34"
+    )
     assert settings == INFO.settings
     assert INFO.prompt_version == WALK_PROMPT
 

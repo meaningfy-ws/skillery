@@ -96,6 +96,13 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 ## 3. Stage 3: the new method on D3
 
+Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177), DD-35):
+
+- before 3.1: a setting absent from an older `run.yaml` reads as "not recorded", not as today's default (`finished_run.py`);
+- in 3.2: the path to a category moves from `services/gold.py` to `domain/framework.py`, which the scoring needs too;
+- in 3.4: the types of a recorded answer move from `adapters/run_record.py` to `domain/results.py`, and `recorded_answerer.py` takes run, look, model, scale and several questions per call;
+- before 3.6: a finished run whose `answers.jsonl` lost lines is refused.
+
 - [ ] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
   Files: `PKG/domain/settings.py`, `PKG/domain/types.py`, `tests/test_cc_scale.py`
   Steps: 1. Test: `four` and `five` map each word to D-8's value; `scale_values` given in the settings replace them; a word outside the scale, and a number, give a missing answer. 2. Write both.
@@ -170,7 +177,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
 
 ## 5. Stage 5: the `claude` answerer
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports.
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35).
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`

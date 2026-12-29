@@ -219,7 +219,10 @@ def _run(args: argparse.Namespace) -> None:
         tool_version=__version__,
         prompt_version=WALK_PROMPT,
         settings=Settings(
-            mode=args.mode, answerer=args.answerer, answers=str(args.answers.absolute())
+            mode=args.mode,
+            answerer=args.answerer,
+            answers=str(args.answers.absolute()),
+            answers_sha256=scripted.sha256,
         ),
         model=ModelInfo(files=tuple(map(str, model.files)), sha256=model.sha256),
         frameworks=tuple(FrameworkInfo(id=f.id, version=f.version) for f in frameworks),

@@ -7,6 +7,8 @@ from classifier.services.compare import Comparison, Row
 from classifier.services.gold import GoldScores, GoldSet, Ratio, Scores
 
 SCORES_NAME = "scores.md"
+NOT_SCORED = "not scored"  # of a run that is not comparable with the first
+LEFT_OUT = "Entries not scored, by framework"
 GOLD_FIGURES = {
     "Best category right": "best_right",
     "Best category or runner-up right": "best_or_runner_up_right",
@@ -33,14 +35,17 @@ def scores_text(run: str, scores: Scores, gold: GoldSet) -> str:
 def _gold_details(gold: GoldScores) -> list[str]:
     lines = []
     if gold.not_scored:
-        listed = ", ".join(f"{name} {count}" for name, count in gold.not_scored.items())
         reason = "Entries not scored, because the run did not use their framework"
-        lines += ["", f"{reason}: {inline(listed)}."]
+        lines += ["", f"{reason}: {inline(_not_scored(gold))}."]
     lines += ["", "## Questions on the gold paths", ""]
     return lines + _table(
         ("Framework", "Question", "Answers along the gold path"),
         [(q.framework, q.question, _said(q.right)) for q in gold.questions],
     )
+
+
+def _not_scored(gold: GoldScores) -> str:
+    return ", ".join(f"{name} {count}" for name, count in gold.not_scored.items())
 
 
 def comparison_text(comparison: Comparison) -> str:
@@ -68,7 +73,10 @@ def _setting(value: str | None) -> str:
 
 
 def _figures(scores: Scores, *, with_gold: bool) -> dict[str, str]:
-    return {**_run_figures(scores), **(_gold_figures(scores.gold) if with_gold else {})}
+    if not with_gold:
+        return _run_figures(scores)
+    left_out = (_not_scored(scores.gold) or "none") if scores.gold else NOT_SCORED
+    return {**_run_figures(scores), **_gold_figures(scores.gold), LEFT_OUT: left_out}
 
 
 def _run_figures(scores: Scores) -> dict[str, str]:
@@ -84,7 +92,7 @@ def _run_figures(scores: Scores) -> dict[str, str]:
 
 def _gold_figures(gold: GoldScores | None) -> dict[str, str]:
     return {
-        title: _said(getattr(gold, field)) if gold else "not scored"
+        title: _said(getattr(gold, field)) if gold else NOT_SCORED
         for title, field in GOLD_FIGURES.items()
     }
 

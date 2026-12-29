@@ -76,7 +76,7 @@ BookCopy:
 |---|---|---|
 | `report.md` | each class and its category | see the result |
 | `report-detail.md` | per class, how the walk ended and each answer with its confidence and reason | see why, and find the answer to change |
-| `run.yaml` | the settings, the model's files and their hash, the framework's version, the classes, start, end and calls | know what the run was made of |
+| `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the framework's version, the classes, start, end and calls | know what the run was made of |
 | `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
 | `results.jsonl` | each class and its category id, one per line | use the result in a program |
 
@@ -127,7 +127,9 @@ a row per run, its figures and the settings that differ; without `--gold`, only 
 no labels. A run on another model or other classes than the first is marked "not comparable" and is
 not scored. Both read finished runs only, and not the model.
 
-An entry whose class the run did not take, or whose category the framework lacks, is refused by name.
+An entry of a framework that the run did not use is not scored: both files count such entries by
+framework, so look there for a misspelt id. An entry whose class the run did not take, or whose
+category the framework lacks, is refused by name.
 
 Read `scores.md` so:
 
