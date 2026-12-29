@@ -33,7 +33,7 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
   Steps: 1. Test: the folder `FIX/model` gives 8 class contexts with label, definition, slots, parent names and module; the hash changes when either file changes. 2. Import and adapt.
   Reuses: `SRC` `domain/context.py`, `ports.py`, `results.py`, `adapters/linkml_reader.py`, `payload.py`.
   Keep: no `justify`. Done when: the test and `make check-own-code` pass.
-- [ ] 1.6 Import the framework model, loader and metamodel · D-3, D-4
+- [x] 1.6 Import the framework model, loader and metamodel · D-3, D-4
   Files: `PKG/domain/framework.py`, `SKILL/assets/framework-metamodel.yaml`, `tests/test_cc_framework.py`
   Steps: 1. Test, over every file of `FW` and a toy tree written in the test: it validates against the metamodel with `linkml`, loads, has an `attribution` with the six fields, has no question reached twice, and matches its row of shapes (`d3` 24 questions, 19 leaves, 6 ways out; `ufo-ontouml` 9, 14, 0; `gist` 9, 32, 0; `rea` 2, 4, 0; `ontoclean` no question, 4 tags of 3, 2, 3 and 2 values); no `bfo.yaml`. 2. Import and adapt.
   Reuses: `SRC` `domain/framework.py`, `frameworks/metamodel.yaml`.
