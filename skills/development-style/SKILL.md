@@ -120,7 +120,11 @@ nothing changes. On promotion:
 
 **`low-code`: the re-assessment**, at the second EPIC, the first dependant and the first
 deployment: `harden`, `hand-over` or `carry-on`. A part handed over to engineered realisation goes
-to a second repository; this one stays `low-code`.
+to a second repository; this one stays `low-code`. The decision of a `harden` names the parts it
+covers, for example workflows, access rights and stored data, and the checks it adds. They hold for a
+change to those parts only; every other change, such as a label on a page, needs the change cycle of
+`platform-realisation` and the end-to-end checks of `ui-testing`, no more. If the decision names no
+parts, ask the owner once and record the answer in it.
 
 ## Before you hand over
 

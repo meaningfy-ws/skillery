@@ -22,7 +22,7 @@ library. Agents verify; people validate.
 
 A SMALL EPIC, "add a trigger probe and sharpen one rule", gated and ready.
 
-1. **Prepare.** The lead's first reply, before any read, brief or question, holds on its own line
+1. **Prepare.** The lead's first reply, before any brief, question or read but the style, holds on its own line
    `mark: change=add-probe phase=deliver stage=1`, in the reply, never in a file; it repeats the
    line in the last message of each turn that briefs a builder. No library change is pending.
    `AGENTS.md` and the rules name no merge policy, so the PR body says `merge-on: local-gates;
@@ -46,6 +46,10 @@ Output: one PR, two full-gates runs, one review pass, the developer touched only
 closing round; the PR merged with nobody asked, read by the developer afterwards.
 
 ## Workflow
+
+**Read the style first.** If `development-style.toml` says `style = "low-code"`, this method does not
+apply: say so, start no EPIC or stage, and follow `development-style` (a change on the platform:
+`platform-realisation`). Only an owner's decision recorded in `AGENTS.md` keeps the EPIC method.
 
 ### Sessions
 

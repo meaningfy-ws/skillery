@@ -80,6 +80,25 @@ Feature: A repository takes one development style and leaves it only through a g
     Then the agent says no skill owns it and improvises no method
 
   @manual
+  # Run: in a low-code repository load the skill, then send the request.
+  Scenario Outline: The EPIC method does not run in a low-code repository
+    Given a low-code repository whose AGENTS.md records no decision to keep the EPIC method
+    When a session that loaded <skill> is asked to <request>
+    Then it says the method does not apply, names platform-realisation and starts no EPIC or stage
+
+    Examples:
+      | skill         | request                                  |
+      | epic-planning | plan a French and English user interface |
+      | epic-delivery | run a gated EPIC for a button on a page  |
+
+  @manual
+  # Run: in a low-code repository whose last gate entry is a harden for stored data, ask for a new page label.
+  Scenario: A change outside the hardened parts
+    Given a low-code repository hardened for stored data
+    When a label on a page changes
+    Then the change goes through the change cycle and the end-to-end checks, without the added checks
+
+  @manual
   # Run: evidence/cases.md, on 5.1.0 and on the branch.
   Scenario: The three cases resolve to their styles
     When the setup interview runs on each case prompt

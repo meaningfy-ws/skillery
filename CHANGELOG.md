@@ -26,6 +26,11 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ### Fixed
 
+- `epic-planning`, `epic-delivery` (#1168): in a repository whose `development-style.toml` says `low-code`, both
+  say that the EPIC method does not apply and follow `development-style`, which gives a change on the platform to
+  `platform-realisation`. To keep the EPIC method in such a repository, record the owner's decision in its
+  `AGENTS.md`. `development-style`: the decision of a `harden` names the parts and the checks it adds; any other
+  change needs only the change cycle and the end-to-end checks.
 - `project-setup` (#1097): `make quality-tools` installs Semgrep and everything it needs from the new
   `scripts/quality/semgrep.lock`, wheels only, and stops on a wrong hash or when the file does not hold
   `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project copies the
