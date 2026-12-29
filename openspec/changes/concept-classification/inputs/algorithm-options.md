@@ -245,12 +245,31 @@ runs, one call per class, framework and run.
 | 10,000 classes, five frameworks, five runs | 250,000 |
 | 10,000 classes, one framework, five runs (the handout's case) | 50,000 |
 
-On the owner's subscription a run costs quota and time, not money. The time per call is not known
-for the long single call. At an assumed 10 seconds per call, run one after another, 1,750 calls take
-about five hours, 125,000 about two weeks and 250,000 about a month. So a model of some dozens or
-hundreds of classes fits the subscription; thousands of concepts over five frameworks do not, in
-practice. Two ways to shrink it: one framework instead of five, and fewer runs for classes whose
-first runs agree. Beyond that, a paid service is a new question for the owner.
+On the owner's subscription a run costs quota and time, not money. The time, corrected on
+2026-12-29 (the first version assumed 10 seconds per call, one after another, which the record of the
+earlier run contradicts):
+
+- **Measured.** The run of 19 December made 2,460 calls in about 41 minutes. Its record says six
+  jobs ran at once, one per framework, and each job made its calls one after another. That is about
+  5 seconds per call inside a job and about 1 second per call overall.
+- **Assumed.** A new call carries every question of a tree, up to 24 answers with a reason each,
+  where an old call carried one. It is longer; how much is not measured. The range taken is 5 to 30
+  seconds per call inside a job: the measured figure as the floor, six times it as the ceiling.
+- **Calls at once.** "One experiment at a time" is the owner's limit on experiments, not on the
+  calls inside one. With six at once, as on 19 December, the range is 1 to 5 seconds per call overall.
+
+| Case | Calls | Time, six calls at once |
+|---|---|---|
+| 70 classes, five frameworks | 1,750 | half an hour to two and a half hours |
+| 10,000 concepts, one framework | 50,000 | 14 hours to 3 days |
+| 5,000 classes, five frameworks | 125,000 | one and a half to 7 days |
+| 10,000 concepts, five frameworks | 250,000 | 3 to 15 days |
+
+So a large input is feasible in time: thousands of concepts under one framework are a run of one to
+three days, which can stop and resume from its recorded answers. What is not known is whether the
+subscription's usage limits carry that many calls; the run of 19 December met none at 2,460. Only
+announced runs of growing size can say. Two ways to shrink a run: one framework instead of five, and
+fewer repetitions for classes whose first runs agree. A paid service stays a question for the owner.
 
 Prices, read on 2026-12-29 on Anthropic's page
 (https://platform.claude.com/docs/en/about-claude/pricing), per million tokens, input and output:

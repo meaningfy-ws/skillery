@@ -130,7 +130,9 @@ No question was sent for these: each is the planner's recommendation, logged in
 - One call per class, framework and run; the mode with one call per question is kept for comparison
   (DEC-4).
 - The class description is built as an optional step and kept only where it scores better (DEC-15).
-- Thousands of concepts over five frameworks are not promised on the subscription (DEC-16).
+- A large input is feasible in time on the subscription, several calls at once; whether its usage
+  limits carry it is not known (DEC-16, corrected on 2026-12-29 after the coordinator's check of the
+  time estimate).
 - A first project set of 30 classes, labelled blind to the tool (DEC-3).
 - A new skill in `meaningfy-architecture`, a package inside it, no bundle split here (DEC-1, DEC-5,
   DEC-9).
@@ -148,7 +150,7 @@ On a fixture model that is invented for the purpose, with a scripted answerer:
 - a second run with the same recorded answers gives the same results;
 - a gold file in the project gives a score table, and two runs give one comparison table;
 - a run with no gold file says that its bands are not calibrated;
-- `@manual`: the owner runs it on a model of his choice with his subscription, after the run is
+- `@manual`: the owner runs it on a model of their choice with their subscription, after the run is
   announced with its calls.
 
 ## Facts that must stay true (taken, not asked)
@@ -167,7 +169,13 @@ On a fixture model that is invented for the purpose, with a scripted answerer:
 
 In `proposal.md`, *Risks*, as RISK-1 to RISK-8.
 
+## Q: How should the request to the BFO authors be made?
+- Asked because: the request was drafted, outside this repository, and waited for the owner.
+- Answer (the owner, 2026-12-29, relayed by the coordinator): "Do not ask for now". BFO stays out,
+  no request is made, and no task or stage waits for one. The draft stays outside this repository.
+- → DEC-6
+
 ## Left for the owner
 
-Nothing blocks the PLAN. Two things wait for the owner outside this change: the request to the BFO
-authors, which is drafted and not sent, and the choice of who labels the first project set.
+Nothing blocks the PLAN. One thing waits for the owner outside this change: the choice of who labels
+the first project set.

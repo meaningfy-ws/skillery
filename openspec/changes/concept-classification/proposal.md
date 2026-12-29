@@ -81,7 +81,7 @@ about accuracy.
 
 ## Demo
 
-The owner runs the classifier on a model of his choice and reads, for every class and framework, a
+The owner runs the classifier on a model of their choice and reads, for every class and framework, a
 best category with its band, its runner-up and its assumption, the weak ones marked. In a project
 that has a gold set, one comparison table shows how the run scores against the baseline run on the
 same classes.
@@ -102,9 +102,9 @@ taken by the planner's recommendation at the close of the shape and are logged i
 - **DEC-13 (recommended)** The handout assumes yes or no questions; of the five trees only D3 is binary, D3 has ways out of the framework, and OntoClean has no tree. On a question with several options the model gives a word for each and code makes them add up to 1; a way out is scored like a leaf and noted when it scores higher than the best category; each OntoClean tag is one separate choice. Because: one rule must serve all five. So: a premise that makes a question answerable off the main path is added as a derived field, and the text of a copied question is not changed. (`inputs/algorithm-options.md`, checks 1 and 2)
 - **DEC-14 (recommended, differs from the handout)** A product along a path falls with its length, and the answers on one path depend on each other, so the product is not a probability and a fixed gap between two products means nothing across trees. The product only orders the leaves; the band (firm, leaning, weak) comes from the value at the question where the best and the second path part, the weakest step on the best path, and the share of runs that agree on the leaf. Because: these three do not depend on depth. So: the scale values, the number of runs and the band limits are settings recorded with each run, starting guesses that a project sets from its own gold set; until then every report says the bands are not calibrated. (`inputs/algorithm-options.md`, checks 3 and 5)
 - **DEC-15 (recommended)** The model's usual reason for doubt is a definition that does not say, and no scoring fixes that. An optional first step describes the class once, each statement marked as stated in the model or assumed. Because: it is the only measure that answers that cause, and it serves all frameworks for one call. So: it is switched by a setting and a project keeps it only if it scores better on its set; it is the first thing cut if the work outgrows the appetite.
-- **DEC-16 (recommended)** The handout counts on 10,000 concepts and a paid batch service; the owner agreed to subscription runs, one at a time. The tool is sized for models of dozens to hundreds of classes: about 1,750 calls for 70 classes, five frameworks and five runs, an estimate. Because: 10,000 concepts over five frameworks are about 250,000 calls, which a subscription does not carry in practice. So: a run can be limited to chosen frameworks and classes; anything larger is a new question for the owner. (`inputs/algorithm-options.md`, *Cost*)
+- **DEC-16 (recommended)** The handout counts on 10,000 concepts and a paid batch service; the owner agreed to subscription runs, one at a time. The tool runs on the subscription at any size, several calls at once inside one experiment, as the run of 19 December did (2,460 calls in about 41 minutes, six jobs at once). Estimates: 70 classes over five frameworks are 1,750 calls, half an hour to two and a half hours; 10,000 concepts under one framework are 50,000 calls, 14 hours to 3 days. Because: a large input is feasible in time; whether the subscription's usage limits carry it is not known. So: the number of calls at once is a setting, a run resumes from its recorded answers and can be limited to chosen frameworks and classes; a paid service stays a question for the owner. (`inputs/algorithm-options.md`, *Cost*)
 - **DEC-5 (recommended)** The classifier is a package with dependencies, and skillery ships plain scripts. A package inside the skill, run with `uv`. Because: it ships with the plugin under one version and adds nothing to the user's project. So: the lint and the own-code gate must accept it. (`inputs/structure.md`)
-- **DEC-6 (owner)** skillery is public under GPL-3.0. A framework is imported only when its licence allows it, with its source and credit beside it. Because: one of the six, BFO, has no licence in its repository (read again on 2026-12-29). So: the other five ship; a request to the BFO authors is prepared and is sent only after the owner has seen it and agreed. (`inputs/survey.md`, *Licences*)
+- **DEC-6 (owner)** skillery is public under GPL-3.0. A framework is imported only when its licence allows it, with its source and credit beside it. Because: one of the six, BFO, has no licence in its repository (read again on 2026-12-29). So: the other five ship and BFO stays out. The owner, on the request to its authors (2026-12-29): "Do not ask for now"; no request is made, and no task or stage waits for one. (`inputs/survey.md`, *Licences*)
 - **DEC-7 (recommended)** The data of a project's experiments stay with the project. One folder beside the model holds the gold set and, per run, the record, the answers, the results and the reports. Because: the files alone must be enough. So: the tool writes them, and skillery holds no project's results. (`inputs/experiment-data.md`)
 - **DEC-8 (owner)** The seed named LangSmith; the owner meant the service Meaningfy uses. Langfuse, as an optional upload set up per project, and no LangSmith. Because: Meaningfy traces with Langfuse and skillery already uploads there. So: the files in the project are the record and nothing depends on a server.
 - **DEC-9 (recommended)** The owner left the bundle question to the planner. `meaningfy-architecture` is split into architecture and modelling in a separate EPIC, released in the coming major version. Because: it breaks installs and agent names, and this EPIC adds a capability. So: this EPIC changes no bundle boundary. (`inputs/structure.md`)
@@ -112,13 +112,14 @@ taken by the planner's recommendation at the close of the shape and are logged i
 ## No-gos
 
 - No class, definition, report or cached answer of a private model in this repository, and no
-  figure of one beyond the class count and the five uncertain counts given under *Why*.
+  figure of one beyond the class count and the five uncertain counts given under *Why*, and the
+  calls and duration of the run of 19 December (DEC-16).
 - No gold set and no accuracy figure in this repository.
 - No ending on "cannot tell", and no weak answer shown as a sure one.
 - No number written by the model in any score.
-- No model run outside the owner's consent: his subscription, one experiment at a time, announced.
+- No model run outside the owner's consent: the owner's subscription, one experiment at a time, announced.
 - No paid API, batch service or other provider.
-- No request to the BFO authors sent before the owner has seen it and agreed, and no BFO file.
+- No request to the BFO authors, and no BFO file.
 - No framework file imported before its licence is confirmed, and no changed text in a copied tree.
 - No change to a bundle's boundary, and no renamed agent or skill.
 - No change in the source repository; its adoption of the imported tool is its own change.
@@ -134,7 +135,7 @@ taken by the planner's recommendation at the close of the shape and are logged i
 - **RISK-2** No project builds a gold set, so nothing is ever calibrated. Likely. Mitigate: a set of 30 and a worksheet the tool draws; accept the rest, and say it in every report.
 - **RISK-3** Answers given in one call fit each other and the scores look firmer than they are. Unknown. Mitigate: the mode with one call per question, compared on a project's set.
 - **RISK-4** The subscription's model changes under its alias, or its limits cut a run, and two runs are no longer comparable. Likely over months. Mitigate: the record holds the model as reported and every setting; an interrupted run resumes from its recorded answers.
-- **RISK-5** The BFO authors add no licence. Possible. Accept: the tool ships without BFO.
+- **RISK-5** BFO has no licence and no request is made for now. Certain. Accept: the tool ships without BFO.
 - **RISK-6** A premise changes what a copied question means. Possible. Mitigate: the premise is a field of its own, written from the path; the copied text stays equal to its source.
 - **RISK-7** The package inside a skill fails the lint or the own-code gate. Possible. Mitigate: the PLAN settles the form first, on the two existing packages in skills.
 - **RISK-8** Content of a private model reaches this public repository through a fixture or an example. Unlikely, severe. Mitigate: fixtures are invented, and the review of every stage checks it.
@@ -143,7 +144,7 @@ taken by the planner's recommendation at the close of the shape and are logged i
 
 ## What Changes
 
-Pointers for the PLAN, which is not derived yet.
+Pointers taken up by the PLAN (`design.md`, `tasks.md`).
 
 - A new skill for the classification method, with the engine, the five frameworks, the scoring, the
   gold set format and the run record.
@@ -163,8 +164,8 @@ Pointers for the PLAN, which is not derived yet.
 
 ### Modified Capabilities
 
-- `conceptual-modeller-and-ontology-engineer`: the modeller gains the classification of a model's
-  classes as a step of the review.
+None as a spec delta. The use case UC-W20 gains the skill in its `served_by`; its spec is generated
+from the use case.
 
 ## Impact
 

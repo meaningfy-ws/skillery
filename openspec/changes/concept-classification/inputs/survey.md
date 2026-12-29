@@ -99,7 +99,7 @@ it before any file is imported, and each upstream licence is checked again at im
 Read again on 2026-12-29, on the upstream repositories themselves: `mkeet/BFO2DecisionDiagram` still
 has no licence and no licence file, its issue tracker is switched off, and its last push is of July
 2023; `mkeet/D3App` is GPL-3.0, with its licence file. The owner decided: the other five ship, and a
-request to the BFO authors is prepared and sent only after the owner has seen it and agreed (`qa.md`).
+request to the BFO authors was prepared; the owner then decided "Do not ask for now" (`qa.md`).
 
 Three further points:
 

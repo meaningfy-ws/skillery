@@ -1,4 +1,2 @@
 schema: meaningfy
 created: 2026-12-29
-# the shape is closed and the PLAN is not derived: the spec deltas come with it
-skip_specs: true
