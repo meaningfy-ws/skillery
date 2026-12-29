@@ -27,3 +27,4 @@
 - 2026-12-29 · RISK-12 · the proposal, design and tasks pass the LARGE byte budget · the proposal holds 16 decisions with their reasons, the design the scoring and record rules a builder needs, and the tasks six stages
 - 2026-12-29 · gate · run 1 at 8.0/10 with 21 gaps; the PLAN was revised; gap check: 21 of 21 closed · `evidence/clarity-gate.md`
 - 2026-12-29 · closing round · answered · taken by the planner's recommendation on the coordinator's instruction: no gap left open; RISK-9 to RISK-13 accepted as written; merge policy as the repository's (a pull request per stage into develop, merged by the lead after review and green gates); libraries `pyyaml`, `pydantic`, `linkml-runtime`, lower bounds only
+- 2026-12-29 · plan approved · the owner approved the PLAN for merge and delivery · the owner: "Yes, merge and build"
