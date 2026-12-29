@@ -29,3 +29,4 @@
 
 2026-12-29 · D-8 · stage 1 merges under `merge-on: local-gates`, `ci-lanes: partial`, by `merge-ready.sh local-gates` and `gh pr merge --admin`, without waiting for CI · P-0009, P-0010 and the owner's "Yes, merge and build" · undo: revert the merge commit
 2026-12-29 · D-9 · stage 1 runs one builder on Sonnet and one review pass (correctness and design) on Opus, with no separate checker · `design.md`, *Context*: the delivery at SMALL · undo: brief a verifier on the merged stage
+2026-12-29 · D-10 · the full gates and the review pass run at the same time on one commit; the lead, not the reviewer, reads the gate verdict before the merge · the owner's task: independent slow parts side by side, no check skipped · undo: run the review after the gates
