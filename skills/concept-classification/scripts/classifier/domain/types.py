@@ -1,29 +1,38 @@
 """The types the classifier's layers share: a class, an ask and its answer, and the results."""
 
 from dataclasses import dataclass
-from typing import Literal, Protocol
+from typing import Final, Literal, Protocol
 
 Confidence = Literal["high", "medium", "low", "cannot_tell"]
 # "no-tree": the framework has tags only
 Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
+TagState = Literal["classified", "uncertain", "error"]
 
-UNCERTAIN: Outcome = "uncertain"
-ERROR: Outcome = "error"
-NO_TREE: Outcome = "no-tree"
+CLASSIFIED: Final = "classified"
+UNCERTAIN: Final = "uncertain"
+UNCLASSIFIED: Final = "unclassified"
+NO_DEFINITION: Final = "no-definition"
+ERROR: Final = "error"
+NO_TREE: Final = "no-tree"
+ANSWERED: Final = "answered"  # of a tag set: each of its tags has its own state
 
 CANNOT_TELL = "cannot_tell"
 DOUBTFUL_CONFIDENCES = ("low", CANNOT_TELL)
 
 
-class ModelError(ValueError):
+class ClassifierError(Exception):
+    """The base of every error that ends the command with a message."""
+
+
+class ModelError(ClassifierError):
     """The model cannot be read: a path is missing, or holds no LinkML class."""
 
 
 class AnswererError(Exception):
-    """A failed ask that costs one class or one tag only: the run goes on."""
+    """A failed ask that costs one class or one tag only: the run goes on, so no ClassifierError."""
 
 
-class FatalAnswererError(Exception):
+class FatalAnswererError(ClassifierError):
     """A failure that no further ask can mend: the run stops."""
 
 
@@ -31,7 +40,7 @@ class BudgetExhaustedError(FatalAnswererError):
     """The cap on calls is reached; fatal, so that the walk lets it through to the run."""
 
 
-class UnknownClassError(ValueError):
+class UnknownClassError(ClassifierError):
     """A selected class is not defined in the model; raised before any call."""
 
 
@@ -58,6 +67,8 @@ class Ask:
     question_id: str
     text: str
     options: tuple[str, ...]  # the option labels
+    framework_id: str
+    framework_version: str
 
 
 @dataclass(frozen=True)
@@ -102,7 +113,7 @@ class TagResult:
     """One tag answered for one class."""
 
     tag_id: str
-    state: Literal["classified", "uncertain", "error"]
+    state: TagState
     value: str | None  # None for cannot_tell and for an error
     reason: str | None
     confidence: str | None

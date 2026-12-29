@@ -1,0 +1,16 @@
+# Invented labels for the invented lending library: they show the format, and measure nothing.
+# Some disagree with `answers-d3-walk.yaml` on purpose.
+model: Lending library
+model_version: "1.0"
+labelled_by: invented for the tests, no person labelled these classes
+labelled_on: 2026-12-29
+checked_by: nobody, the labels are invented
+entries:
+  - {class: BookCopy, framework: d3, categories: [non-agentive-physical-object]}
+  - {class: BookLoan, framework: d3, categories: [process, accomplishment]}
+  - {class: LoanPeriod, framework: d3, categories: [time-interval]}
+  - {class: CopyCondition, framework: d3, none_fits: true}
+  - {class: ReadingRoom, framework: d3, categories: [non-agentive-physical-object]}
+  - {class: LibraryReader, framework: d3, categories: [agentive-physical-object]}
+  - {class: YoungReader, framework: d3, categories: [agentive-physical-object]}
+  - {class: CardStanding, framework: d3, categories: [abstract-quality]}

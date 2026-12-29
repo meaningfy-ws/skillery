@@ -7,9 +7,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
+from classifier.adapters.framework_files import load_framework
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.scripted_answerer import ScriptedAnswerer
-from classifier.domain.framework import load_framework
 from classifier.domain.types import (
     CANNOT_TELL,
     Answer,
@@ -27,7 +27,7 @@ D3 = load_framework(ROOT / "skills/concept-classification/assets/frameworks/d3.y
 CLASSES = {context.label: context for context in read_model([FIXTURES / "model"]).classes}
 
 KITE = ClassContext(label="Kite", definition="A toy.", slots=(), parents=(), module="toys")
-ASK = Ask("1.1", "Does [] fly?", ("Yes", "No"))
+ASK = Ask("1.1", "Does [] fly?", ("Yes", "No"), "toy", "1")
 
 
 def scripted(folder: Path, content: str) -> ScriptedAnswerer:
@@ -61,7 +61,7 @@ class TestAnswer:
         context = ClassContext(label, "A toy.", (), (), "toys")
 
         with pytest.raises(FatalAnswererError) as error:
-            answerer.answer(Ask(question_id, "?", ("Yes", "No")), context)
+            answerer.answer(Ask(question_id, "?", ("Yes", "No"), "toy", "1"), context)
 
         assert f"class '{label}': question '{question_id}': no scripted answer" in str(error.value)
 
@@ -86,6 +86,7 @@ class TestFile:
             (f"{entry()}\n{entry()}", "Kite"),
             ("Kite: [unclosed", ""),
             ("", ""),
+            (entry(reason=r'"half a character: \ud800"'), "invalid Unicode character"),
         ],
         ids=[
             "unquoted Yes",
@@ -96,6 +97,7 @@ class TestFile:
             "class given twice",
             "malformed",
             "empty",
+            "not encodable",
         ],
     )
     def test_that_is_wrong_is_refused_when_loaded(
@@ -121,7 +123,8 @@ class TestInventedAnswersToD3:
     @pytest.mark.parametrize("label", CLASSES)
     def test_cover_every_question(self, d3_answerer: ScriptedAnswerer, label: str) -> None:
         for question in D3.questions:
-            ask = Ask(question.id, question.text, tuple(o.label for o in question.options))
+            options = tuple(o.label for o in question.options)
+            ask = Ask(question.id, question.text, options, D3.id, D3.version)
 
             assert d3_answerer.answer(ask, CLASSES[label]).reason
 

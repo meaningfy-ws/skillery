@@ -190,7 +190,7 @@ for every number of options (DEC-13). Trap: no band is derived from a product.
 | `scale_values` | 0.95, 0.75, 0.25, 0.05; unclear 0.5 | the value of each word; a project may set them (DEC-14) |
 | `runs` | 5 | 1 in the mode `walk` |
 | `seed` | 0 | |
-| `answerer`, `answers` | `scripted`, none | `scripted` with the path of its answers file, or `claude` |
+| `answerer`, `answers` | `scripted`, none | `scripted` with the path of its answers file, whose SHA-256 the run records too (DD-34), or `claude` |
 | `model`, `second_look_model` | `haiku`, `sonnet` | names the `claude` command takes |
 | `jobs` | 6 | calls at once |
 | `band_limits` | 0.6, 0.5, 0.6, 0.9, 0.8 | the five figures of D-7, in its order |
@@ -256,7 +256,8 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
   best or runner-up is; per question on the gold path, the share of averaged answers that point
   along it; of the wrong ones, the share marked weak, and of the firm ones, the share right; the
   mean `share`; the calls. Entries with `none_fits` are counted on a line of their own.
-- `classify compare <run>... --out <file>` writes one row per run with those figures and the
+- `classify compare <run>... [--gold gold.yaml] --out <file>` writes one row per run with those
+  figures, except those per question (without `--gold`, only those that need no gold), and the
   settings that differ. A run with another model hash or class set is marked "not comparable".
 
 ### D-11 Calls on the subscription

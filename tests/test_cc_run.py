@@ -8,8 +8,9 @@ import pytest
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.adapters.linkml_reader import read_model
-from classifier.adapters.report import write_reports
+from classifier.adapters.report import report_texts
 from classifier.domain.framework import Framework
+from classifier.domain.results import ResultLine
 from classifier.domain.types import (
     Answer,
     AnswererError,
@@ -21,7 +22,7 @@ from classifier.domain.types import (
     UnknownClassError,
     WalkResult,
 )
-from classifier.services.run import BudgetedAnswerer, run
+from classifier.services.run import BudgetedAnswerer, result_lines, run, select
 
 MODEL = Path(__file__).parent / "fixtures" / "concept_classification" / "model"
 CLASSES = read_model([MODEL]).classes
@@ -125,15 +126,14 @@ def _failing_at(question_id: str) -> ToyAnswerer:
     return ToyAnswerer({(c.label, question_id): AnswererError("no reply") for c in CLASSES})
 
 
-def _reports(tmp_path: Path, frameworks: list[Framework]) -> tuple[str, str]:
-    outcome = run(CLASSES, frameworks, ToyAnswerer())
-    write_reports(outcome.runs, frameworks, tmp_path)
-    return tuple((tmp_path / name).read_text() for name in ("report.md", "report-detail.md"))
+def _reports(frameworks: list[Framework]) -> tuple[str, str]:
+    texts = report_texts(run(CLASSES, frameworks, ToyAnswerer()).runs, frameworks)
+    return texts["report.md"], texts["report-detail.md"]
 
 
-def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category(tmp_path):
+def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category():
     """Scenario: The baseline walk gives a readable report."""
-    brief, _ = _reports(tmp_path, [TREE])
+    brief, _ = _reports([TREE])
     assert brief == (
         "# Classification report\n"
         "\n"
@@ -152,8 +152,8 @@ def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category(tmp
     )
 
 
-def test_a_framework_of_tags_shows_the_values_it_has(tmp_path):
-    brief, _ = _reports(tmp_path, [TREE, TAGS])
+def test_a_framework_of_tags_shows_the_values_it_has():
+    brief, _ = _reports([TREE, TAGS])
     table = brief.split("## Toy tags (toy-tags, version 1.0)\n\n")[1].splitlines()
     assert table[2] == "| BookCopy | stable: - |"
     assert table[3] == "| BookLoan | stable: +, whole: + |"
@@ -161,8 +161,8 @@ def test_a_framework_of_tags_shows_the_values_it_has(tmp_path):
     assert table[-1] == "| CardStanding | no category |"
 
 
-def test_the_detail_says_each_outcome_in_plain_words(tmp_path):
-    _, detail = _reports(tmp_path, [TREE])
+def test_the_detail_says_each_outcome_in_plain_words():
+    _, detail = _reports([TREE])
     outcomes = {
         section.splitlines()[0]: section.splitlines()[4] for section in detail.split("\n## ")[1:]
     }
@@ -179,8 +179,8 @@ def test_the_detail_says_each_outcome_in_plain_words(tmp_path):
     }
 
 
-def test_the_detail_has_the_answers_per_question(tmp_path):
-    _, detail = _reports(tmp_path, [TREE])
+def test_the_detail_has_the_answers_per_question():
+    _, detail = _reports([TREE])
     sections = detail.split("\n## ")
     assert sections[1] == (
         "BookCopy (loans)\n"
@@ -196,8 +196,8 @@ def test_the_detail_has_the_answers_per_question(tmp_path):
     assert asked in sections[3].splitlines()
 
 
-def test_the_detail_has_the_answers_per_tag(tmp_path):
-    _, detail = _reports(tmp_path, [TAGS])
+def test_the_detail_has_the_answers_per_tag():
+    _, detail = _reports([TAGS])
     sections = detail.split("\n## ")
     assert sections[1].splitlines()[4:] == [
         "Tags only.",
@@ -209,60 +209,62 @@ def test_the_detail_has_the_answers_per_tag(tmp_path):
     assert sections[-1].splitlines()[4:] == ["No category: the class has no definition."]
 
 
-def test_a_class_name_with_a_bar_or_a_line_break_keeps_its_row(tmp_path):
+def test_a_class_name_with_a_bar_or_a_line_break_keeps_its_row():
     entry = FrameworkEntry("toy", "1.0", WalkResult("classified", "thing", ()))
-    write_reports((ClassRun("A|B\nC", "toy", (entry,)),), [TREE], tmp_path)
-    assert (tmp_path / "report.md").read_text().splitlines()[-1] == "| A\\|B C | A thing |"
-    assert "## A|B C (toy)" in (tmp_path / "report-detail.md").read_text().splitlines()
+    texts = report_texts((ClassRun("A|B\nC", "toy", (entry,)),), [TREE])
+    assert texts["report.md"].splitlines()[-1] == "| A\\|B C | A thing |"
+    assert "## A|B C (toy)" in texts["report-detail.md"].splitlines()
 
 
-def test_the_same_answers_write_the_same_two_files_and_no_other(tmp_path):
-    first = _reports(tmp_path, [TREE, TAGS])
-    assert _reports(tmp_path, [TREE, TAGS]) == first
-    assert sorted(p.name for p in tmp_path.iterdir()) == ["report-detail.md", "report.md"]
+def test_markup_in_a_name_or_a_reason_shows_as_written():
+    hostile = ClassContext("- <b>A</b>", "A plank.", (), (), "a_*b*")
+    question = TREE.questions[0].model_copy(update={"text": "[] happens?"})
+    tree = TREE.model_copy(update={"name": "Toy `tree`", "questions": [question]})
+    answerer = ToyAnswerer({(hostile.label, "q1"): _says("Yes", reason="![x](y) & **z**\n# w")})
+    texts = report_texts(run([hostile], [tree], answerer).runs, [tree])
+    assert texts["report.md"].splitlines()[2:] == [
+        r"## Toy \`tree\` (toy, version 1.0)",
+        "",
+        "| Class | Category |",
+        "|---|---|",
+        r"| - \<b>A\</b> | An event |",
+    ]
+    assert texts["report-detail.md"].splitlines()[2:] == [
+        r"## - \<b>A\</b> (a\_\*b\*)",
+        "",
+        r"### Toy \`tree\` (toy, version 1.0)",
+        "",
+        "An event.",
+        "",
+        r"1. \- \<b>A\</b> happens? -> Yes (high): !\[x](y) & \*\*z\*\* # w",
+    ]
 
 
-@pytest.mark.parametrize("name", ["report.md", "report.md.tmp"])
-def test_a_link_in_the_output_folder_never_leads_a_report_into_the_model(tmp_path, name):
-    schema, out = tmp_path / "loans.yaml", tmp_path / "out"
-    schema.write_bytes((MODEL / "loans.yaml").read_bytes())
-    out.mkdir()
-    (out / name).symlink_to(schema)
-    write_reports((), [TREE], out)
-    assert schema.read_bytes() == (MODEL / "loans.yaml").read_bytes()
-    assert (out / "report.md").read_text().startswith("# Classification report")
+def test_the_same_answers_give_the_same_reports():
+    assert _reports([TREE, TAGS]) == _reports([TREE, TAGS])
 
 
-def test_a_report_has_the_permissions_of_any_new_file(tmp_path):
-    (tmp_path / "plain").touch()
-    write_reports((), [TREE], tmp_path)
-    assert (tmp_path / "report.md").stat().st_mode == (tmp_path / "plain").stat().st_mode
+def test_a_result_line_has_the_category_or_the_tag_values():
+    tree, tags, *_ = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
+    assert tree == ResultLine("BookCopy", "loans", "toy", "thing")
+    assert tags == ResultLine(
+        "BookCopy", "loans", "toy-tags", None, tags={"stable": "-", "whole": None}
+    )
 
 
-def test_a_report_that_cannot_be_placed_leaves_nothing_behind(tmp_path):
-    (tmp_path / "report.md").mkdir()
-    with pytest.raises(OSError, match="report.md"):
-        write_reports((), [TREE], tmp_path)
-    assert [p.name for p in tmp_path.iterdir()] == ["report.md"]
-
-
-def test_only_the_named_classes_are_asked_about_in_every_module():
+def test_the_named_classes_are_selected_in_every_module():
     other = ClassContext("BookCopy", "Another copy.", (), (), "archive")
-    answerer = ToyAnswerer()
-    outcome = run([*CLASSES, other], [TREE], answerer, ["BookLoan", "BookCopy"])
-    assert [(r.module, r.label) for r in outcome.runs] == [
+    chosen = select([*CLASSES, other], ["BookLoan", "BookCopy"])
+    assert [(c.module, c.label) for c in chosen] == [
         ("loans", "BookCopy"),
         ("loans", "BookLoan"),
         ("archive", "BookCopy"),
     ]
-    assert set(answerer.asked) == {"BookCopy", "BookLoan"}
 
 
-def test_an_unknown_class_stops_before_any_ask():
-    answerer = ToyAnswerer()
+def test_an_unknown_class_is_refused():
     with pytest.raises(UnknownClassError, match="Bookshop"):
-        run(CLASSES, [TREE], answerer, ["BookCopy", "Bookshop"])
-    assert answerer.asked == []
+        select(CLASSES, ["BookCopy", "Bookshop"])
 
 
 def test_the_call_cap_ends_the_run_and_drops_the_class_half_done():

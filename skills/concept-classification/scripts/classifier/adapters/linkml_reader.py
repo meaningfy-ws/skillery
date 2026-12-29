@@ -3,6 +3,7 @@
 import hashlib
 from collections.abc import Iterable
 from dataclasses import dataclass
+from operator import itemgetter
 from pathlib import Path
 
 import yaml
@@ -18,7 +19,7 @@ LINKML_DEFAULT_RANGE = "string"
 @dataclass(frozen=True)
 class Model:
     classes: tuple[ClassContext, ...]
-    files: tuple[Path, ...]  # the schema files read, sorted; a link is not resolved
+    files: tuple[Path, ...]  # the schema files read, sorted, each as first given: no link resolved
     sha256: str  # of the files' contents, in that order
 
 
@@ -29,11 +30,15 @@ class _Module:
 
 
 def read_model(paths: Iterable[Path]) -> Model:
-    """Read schema files, and folders of which each `*.yaml` that defines a class is taken."""
-    modules: dict[Path, _Module] = {}
+    """Read schema files, and folders of which each `*.yaml` that defines a class is taken.
+
+    A schema given by two paths counts once, under the first.
+    """
+    modules: dict[Path, tuple[Path, _Module]] = {}  # by the real place of the file
     for path in paths:
-        modules.update(_modules_at(path))
-    ordered = sorted(modules.items())
+        for file, module in _modules_at(path).items():
+            modules.setdefault(file.resolve(), (file, module))
+    ordered = sorted(modules.values(), key=itemgetter(0))
     return Model(
         classes=tuple(c for path, module in ordered for c in _contexts(module.schema, path.stem)),
         files=tuple(path for path, _ in ordered),
@@ -44,7 +49,7 @@ def read_model(paths: Iterable[Path]) -> Model:
 def _modules_at(path: Path) -> dict[Path, _Module]:
     if not path.exists():
         raise ModelError(f"{path}: no such file or folder")
-    files = path.glob("*.yaml") if path.is_dir() else [path]
+    files = sorted(path.glob("*.yaml")) if path.is_dir() else [path]
     modules = {file.absolute(): module for file in files if (module := _read_module(file))}
     if not modules:
         raise ModelError(f"{path}: no LinkML class is defined here")

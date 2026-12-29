@@ -68,33 +68,40 @@ the `tests/test_cc_<name>.py` it lists; no test calls a model. Each stage ends w
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 2.2: an ask carries the framework's id and version, which the key of D-9 needs.
 
-- [ ] 2.1 Write the files of a run · D-8, D-9 · DEC-7
+- [x] 2.1 Write the files of a run · D-8, D-9 · DEC-7
   Files: `PKG/domain/settings.py`, `PKG/adapters/run_record.py`, `tests/test_cc_record.py`
   Steps: 1. Test: given settings, answers and results, the folder holds `run.yaml`, `answers.jsonl` and `results.jsonl` with the fields of D-9, the classes with module and parents and the tool and prompt versions included; a result line of the mode `walk` has an empty band; a cut last line is dropped on reading; an existing folder is refused. 2. Write both modules and `__version__` in `PKG/__init__.py`.
   Reuses: new, because `SRC`'s cache holds answers only.
   Keep: the default folder of D-9. Done when: the test passes.
-- [ ] 2.2 Record every call of `run` · D-9 · DEC-7
+- [x] 2.2 Record every call of `run` · D-9 · DEC-7
   Files: `PKG/adapters/recorded_answerer.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_recorded.py`
   Steps: 1. Test: `run` in the mode `walk` writes the folder of 2.1; the same answers given a second time through the recorded answerer make no call to the inner one. 2. Write the wrapper; wire it and the record into `run`.
   Reuses: `run_record.py`.
   Keep: the key of D-9. Done when: the test passes.
-- [ ] 2.3 Score a run against a gold file · D-10 · DEC-2, DEC-3
+- [x] 2.3 Score a run against a gold file · D-10 · DEC-2, DEC-3
   Files: `PKG/services/gold.py`, `FIX/gold.yaml`, `tests/test_cc_gold.py`
   Steps: 1. Test: each figure of D-10 on results written in the test for the 8 classes; an entry with two categories uses the first for the gold path; a line of the mode `walk` counts as "no category" or by its leaf, never as weak; an unknown class raises an error naming the entry. 2. Write the module.
   Reuses: new.
   Keep: `none_fits` entries on their own line. Done when: the test passes.
-- [ ] 2.4 Draw the worksheet · D-10 · DEC-3 · INV-6
+- [x] 2.4 Draw the worksheet · D-10 · DEC-3 · INV-6
   Files: `PKG/services/worksheet.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_worksheet.py`
   Steps: 1. Test: size 4 on `FIX/model` gives 4 classes, at least one per module, the same for the same seed; size 20 gives all 8; no run folder is read and only the `--out` file is written. 2. Write the module and the command.
   Reuses: the reader of 1.5.
   Keep: no answer of the tool on the sheet. Done when: the test passes.
-- [ ] 2.5 Add the commands `score` and `compare` · D-10 · INV-6
+- [x] 2.5 Add the commands `score` and `compare` · D-10 · INV-6
   Files: `PKG/services/compare.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_compare.py`
   Steps: 1. Test: `score` writes `<run>/scores.md` and exits 2 on an unknown class; `compare` of two runs of the mode `walk` with different answers files writes one row each and the settings that differ to `--out`; another model hash reads "not comparable"; neither writes another file. 2. Write the module and both commands.
   Reuses: `gold.py`.
   Keep: no figure for a run without gold. Done when: the test passes and the demo shows `scores.md` and the comparison.
 
 ## 3. Stage 3: the new method on D3
+
+Carried from the stage 2 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177), DD-35):
+
+- before 3.1: a setting absent from an older `run.yaml` reads as "not recorded", not as today's default (`finished_run.py`);
+- in 3.2: the path to a category moves from `services/gold.py` to `domain/framework.py`, which the scoring needs too;
+- in 3.4: the types of a recorded answer move from `adapters/run_record.py` to `domain/results.py`, and `recorded_answerer.py` takes run, look, model, scale and several questions per call;
+- before 3.6: a finished run whose `answers.jsonl` lost lines is refused.
 
 - [ ] 3.1 Add the scales and the whole-tree answer · D-5, D-8 · DEC-10 · INV-4
   Files: `PKG/domain/settings.py`, `PKG/domain/types.py`, `tests/test_cc_scale.py`
@@ -130,6 +137,8 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 ## 4. Stage 4: the five frameworks
 
 Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 4.1: the loader refuses a repeated id or option label, a question with no options and a question no option leads to.
+
+The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
 - [ ] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
   Files: `PKG/services/tree_run.py`, `PKG/adapters/report.py`, `tests/test_cc_tags.py`
@@ -168,7 +177,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 ## 5. Stage 5: the `claude` answerer
 
-Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports.
+Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skillery/issues/1177)), before 5.1: class names and reasons are escaped in the Markdown reports (done in stage 2, DD-20); a class whose ask failed is told apart from "no category" in `results.jsonl` (DD-35).
 
 - [ ] 5.1 Ask through the `claude` command · D-3, D-5, D-11 · DEC-12
   Files: `PKG/adapters/claude_cli_answerer.py`, `PKG/adapters/config_resolver.py`, `tests/test_cc_claude_cli.py`
@@ -207,6 +216,8 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Keep: off by default. Done when: the test passes and the demo shows the announcement for `FIX` in the three modes.
 
 ## 6. Stage 6: the method, the agent, the docs, the upload
+
+Carried from stage 2 (DD-30), in 6.1: say where a person labelling under D3 reads what each category means.
 
 - [ ] 6.1 Write the method for the modeller · DEC-1, DEC-3, DEC-11
   Files: `SKILL/SKILL.md`, `SKILL/references/reading-a-result.md`, `SKILL/references/gold-set.md`

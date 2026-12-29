@@ -110,8 +110,8 @@ def test_the_answers_lead_to_a_leaf():
     result = walk(TREE, _toy_class(), answerer)
     assert result == WalkResult("classified", "thing", (STEP_1, _step_2("Yes")))
     assert answerer.asks == [
-        Ask("q1", "Does it happen?", ("Yes", "No")),
-        Ask("q2", "Can it be touched?", ("Yes", "No")),
+        Ask("q1", "Does it happen?", ("Yes", "No"), "toy", "1"),
+        Ask("q2", "Can it be touched?", ("Yes", "No"), "toy", "1"),
     ]
 
 
@@ -158,7 +158,9 @@ def test_a_class_without_a_definition_is_not_asked_about(definition):
     answerer = ToyAnswerer()
     context = _toy_class(definition)
     assert walk(TREE, context, answerer) == WalkResult("no-definition", None, ())
-    assert answer_tag_set(TAGS, context, answerer) == TagSetResult("toy-tags", "no-definition", ())
+    assert answer_tag_set(TREE, TAGS, context, answerer) == TagSetResult(
+        "toy-tags", "no-definition", ()
+    )
     assert answerer.asks == []
 
 
@@ -168,12 +170,12 @@ def test_a_fatal_failure_and_a_bug_pass_through(failure):
     with pytest.raises(type(failure)):
         walk(TREE, _toy_class(), answerer)
     with pytest.raises(type(failure)):
-        answer_tag_set(TAGS, _toy_class(), answerer)
+        answer_tag_set(TREE, TAGS, _toy_class(), answerer)
 
 
 def test_the_answers_set_the_tags():
     answerer = ToyAnswerer(stable=_says("+"), whole=_says("-", "medium"))
-    assert answer_tag_set(TAGS, _toy_class(), answerer) == TagSetResult(
+    assert answer_tag_set(TREE, TAGS, _toy_class(), answerer) == TagSetResult(
         "toy-tags",
         "answered",
         (
@@ -182,8 +184,8 @@ def test_the_answers_set_the_tags():
         ),
     )
     assert answerer.asks == [
-        Ask("stable", "Is it stable?", ("+", "-")),
-        Ask("whole", "Is it a whole?", ("+", "-")),
+        Ask("stable", "Is it stable?", ("+", "-"), "toy", "1"),
+        Ask("whole", "Is it a whole?", ("+", "-"), "toy", "1"),
     ]
 
 
@@ -207,7 +209,7 @@ FAILED_TAG = TagResult("stable", "error", None, None, None, "Is it stable?")
     ids=["cannot-tell", "low-confidence", "unknown-value", "failed-ask"],
 )
 def test_a_doubtful_or_failed_tag_does_not_stop_the_next(reply, expected):
-    result = answer_tag_set(TAGS, _toy_class(), ToyAnswerer(stable=reply, whole=_says("+")))
+    result = answer_tag_set(TREE, TAGS, _toy_class(), ToyAnswerer(stable=reply, whole=_says("+")))
     assert result.tags == (
         expected,
         TagResult("whole", "classified", "+", "because", "high", "Is it a whole?"),

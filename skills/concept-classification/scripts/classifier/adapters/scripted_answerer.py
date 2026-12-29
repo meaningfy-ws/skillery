@@ -6,6 +6,7 @@ The file maps a class name to its answers by question id or tag id:
       "1.1": {choice: "No", confidence: high, reason: "A copy is one thing."}
 """
 
+from hashlib import sha256
 from pathlib import Path
 
 import yaml
@@ -27,7 +28,7 @@ class ScriptError(FatalAnswererError):
 class ScriptedAnswerer:
     def __init__(self, path: Path) -> None:
         self._path = path
-        self._answers = _read(path)
+        self._answers, self.sha256 = _read(path)
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer:
         where = f"{self._path}: class '{context.label}': question '{ask.question_id}'"
@@ -39,9 +40,12 @@ class ScriptedAnswerer:
         return answer
 
 
-def _read(path: Path) -> dict[str, dict[str, Answer]]:
+def _read(path: Path) -> tuple[dict[str, dict[str, Answer]], str]:
+    """The answers, and the SHA-256 of the bytes they were read from."""
     try:
-        return SCRIPT.validate_python(yaml.load(path.read_bytes(), DupCheckYamlLoader))
+        content = path.read_bytes()
+        answers = SCRIPT.validate_python(yaml.load(content, DupCheckYamlLoader))
+        return answers, sha256(content).hexdigest()
     except ValidationError as error:  # before ValueError, which it is too
         problems = "; ".join(_problem(details) for details in error.errors())
         raise ScriptError(f"{path}: {problems}") from error
