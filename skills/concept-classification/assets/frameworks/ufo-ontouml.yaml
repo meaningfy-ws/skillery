@@ -115,12 +115,10 @@ constraints:
     childCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind]
   - kind: forbidden_pair
     message: "The class says for itself what its instances fundamentally are, yet its parent has settled that already (OntoUML ultimateSortalCantSpecializeAnotherSortal)."
-    mistakeType: role_confused_with_its_bearer
     parentCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind]
     childCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality]
   - kind: forbidden_pair
     message: "The class gathers fundamentally different things, yet its parent admits only one sort of thing (OntoUML nonSortalCantSpecializeSortal)."
-    mistakeType: role_confused_with_its_bearer
     parentCategories: [kind, collective, quantity, relator, intrinsic-mode, extrinsic-mode, quality, subkind, role, phase]
     childCategories: [category, mixin, role-mixin, phase-mixin]
   - kind: forbidden_pair

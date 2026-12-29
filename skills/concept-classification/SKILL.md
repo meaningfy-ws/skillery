@@ -60,7 +60,7 @@ The imports of a schema are not followed, so give every module file of the model
 | `ufo-ontouml` | its OntoUML class stereotype, such as kind, role or relator; none for events | 9 questions, 14 categories | none stated | ours |
 | `rea` | its part in the dealings of an organisation: resource, event, agent, commitment | 2 questions, 4 categories | CC-BY-SA-4.0 | ours |
 | `gist` | the core class of gist 14.1.0 it is closest to | 9 questions, 32 categories | CC-BY-4.0 | ours |
-| `ontoclean` | its rigidity, identity, unity and dependence | 4 tags, no category | all rights reserved | ours |
+| `ontoclean` | its rigidity, identity, unity and dependence | 4 tags, no category | none stated, © Springer 2004 | ours |
 
 The last four are our own derivations, checked by nobody else: see `attribution` in each
 `assets/frameworks/<id>.yaml`. A tag is one question, whose options are the values it can take.
@@ -148,9 +148,9 @@ weak value; `report-detail.md` has the runner-up, band and assumption of each ta
 - "Assumption" is the reason given at the step where the best category and the runner-up part.
 - "Outside" names an answer by which the class fits no category of the framework better than the best
   one: consider that none fits. Only `d3` has such answers.
-- `ufo-ontouml`, `rea` and `gist` cannot show that none fits. The words for the options of a question
-  are divided by their sum, so one "probably no" among "no" can already give `leaning`, and one
-  "unclear" `firm`. Read the assumption, and the words in `report-detail.md`.
+- `ufo-ontouml`, `rea`, `gist` and the tags of `ontoclean` cannot show that none fits. The words for
+  the options or values are divided by their sum, so one "probably no" among "no" can already give
+  `leaning`, and one "unclear" `firm`. Read the assumption, and the words in `report-detail.md`.
 - A score is a product along the path, so each "probably" lowers a category deep in the framework. A
   weak best category may go against its own answers, and the one they point to may rank below the
   runner-up: follow the answers in `report-detail.md` before you pass it on.
@@ -158,14 +158,16 @@ weak value; `report-detail.md` has the runner-up, band and assumption of each ta
   Say it when you pass a band on, and never present a weak result as settled.
 
 A finding names a class and its parent whose best results contradict each other by a constraint of
-`d3`, `ufo-ontouml` or `ontoclean`; the other two have none. It is "in doubt" when a band behind it
-is weak. Pairs that were not checked, such as a parent outside the run, are named too. A finding is a
-question for the modeller: either result may be wrong, and the tool changes nothing.
+`d3`, `ufo-ontouml` or `ontoclean`. Its last column, "Rests on a weak band", says whether a band
+behind it is weak. Pairs that were not checked, such as a parent outside the run, are named too, and
+so are the frameworks without constraints, `rea` and `gist`. A finding is a question for the
+modeller: either result may be wrong, and the tool changes nothing.
 
-The mode `walk` has no bands and no findings. A class reads "no category" when its walk stops on
-`cannot_tell` or the framework ends without a category. A class with no definition is not asked, and
-reads the same. Report it as such; do not pick a category for it. An answer with `low` confidence
-does not stop the walk: only `report-detail.md` shows the doubt.
+The mode `walk` has no bands and no findings. The tags of a class share one cell, where a tag without
+a value reads "no value". A class reads "no category" when its walk stops on `cannot_tell` or the
+framework ends without a category. A class with no definition is not asked, and reads the same.
+Report it as such; do not pick a category for it. An answer with `low` confidence does not stop the
+walk: only `report-detail.md` shows the doubt.
 
 ## Rescore a run
 
@@ -210,7 +212,8 @@ entries:
 ```
 
 An entry has one or two category ids, the first choice first, or `none_fits: true`. For `ontoclean`
-it names a `tag`, and `categories` holds values of that tag: one entry for each tag.
+it names a `tag`, and `categories` holds values of that tag: one entry for each tag. There
+`none_fits` says that no value fits; the value `none` of `identity` or `unity` goes in `categories`.
 
 ## Score and compare runs
 
@@ -232,10 +235,12 @@ category, tag or value the framework lacks, is refused by name.
 Read `scores.md` so:
 
 - "Best category right" counts the labels, also of tags, that the run agrees with; "none fits" apart.
+- "Best category or runner-up right" leaves out tags with two values: one of them is always right.
 - "No category" reads "No category, or a tag without a value" when a run used `ontoclean`.
 - The table of questions and tags shows where the answers leave the path to the label: look there
   first.
 - The figures about "weak", "firm", the runner-up and the mean share speak of the mode `tree` only.
+  The mean share counts each tag of `ontoclean` as one result.
 - A share over few entries says little: quote it with its count, "4 of 7".
 - It holds for this project's labels and this run only. The skill ships no accuracy figure; do not
   give one.
@@ -248,8 +253,8 @@ Read `scores.md` so:
 
 ## Boundary & Related Skills
 
-**Owns:** placing the classes of an existing model under the categories of a framework, the
-report of that placement, and its scores against a person's labels.
+**Owns:** giving the classes of an existing model the categories or tag values of a framework, the
+check of each class against its parents, the report of both, and the scores against a person's labels.
 
 **Does NOT own:**
 - the domain model, its terms, names and definitions → `conceptual-modelling`;

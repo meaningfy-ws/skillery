@@ -15,6 +15,7 @@ from classifier.domain.types import ClassifierError
 
 # Per result, the option each answered question points to; None for a "cannot tell".
 Choices = Mapping[ResultKey, Mapping[str, str | None]]
+BEST_TWO = 2  # the best and the runner-up: of a tag with two values they are all there is
 
 
 class GoldError(ClassifierError):
@@ -78,6 +79,7 @@ class GoldScores:
     firm_right: Ratio
     none_fits: Ratio  # the part: left without a category, or marked weak
     not_scored: dict[str, int]  # entries by framework id, of frameworks the run did not use
+    two_values: int = 0  # entries left out of `best_or_runner_up_right`: it is always right there
 
 
 @dataclass(frozen=True)
@@ -137,12 +139,24 @@ def _score_gold(
     ]
     judged = [(entry.categories, _judged(entry, line)) for entry, line in scored]
     labelled = [(categories, result) for categories, result in judged if categories]
+    pairs = {
+        (framework.id, tag.id)
+        for framework in frameworks
+        for tag in framework.tags
+        if len(tag.values) == BEST_TWO
+    }
+    beyond_two = [
+        (entry.categories, _judged(entry, line))
+        for entry, line in scored
+        if entry.categories and (entry.framework, entry.tag) not in pairs
+    ]
     return GoldScores(
         best_right=_ratio(result.best in categories for categories, result in labelled),
         best_or_runner_up_right=_ratio(
             result.best in categories or result.runner_up in categories
-            for categories, result in labelled
+            for categories, result in beyond_two
         ),
+        two_values=len(labelled) - len(beyond_two),
         questions=_score_questions(scored, choices, frameworks),
         wrong_marked_weak=_ratio(
             result.band == WEAK

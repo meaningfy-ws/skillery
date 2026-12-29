@@ -172,7 +172,7 @@ def test_the_choices_hold_the_value_of_each_tag_with_the_highest_average():
 
 
 def _reports(folder: Path, framework: Framework, shelf: dict, lamp: dict) -> list[str]:
-    """Both reports of one run, in which the two classes have answers of their own."""
+    """The report up to its tables and the detail; the two classes have answers of their own."""
     calls = []
     for name, script in (("shelf", shelf), ("lamp", lamp)):
         (folder / name).mkdir()
@@ -180,7 +180,8 @@ def _reports(folder: Path, framework: Framework, shelf: dict, lamp: dict) -> lis
         calls += [line for line in record.read_tree_answers() if line.label.lower() == name]
     settings = _settings(runs=1)
     lines = tree_results(calls, CLASS_INFOS, [framework], settings)
-    return list(tree_report_texts(lines, calls, [framework], settings).values())
+    brief, detail = tree_report_texts(lines, calls, [framework], settings, []).values()
+    return [brief.split("\n## Constraint findings\n")[0], detail]
 
 
 def test_a_table_of_tags_has_a_column_for_each_and_marks_a_weak_one(tmp_path):
@@ -209,7 +210,9 @@ def test_a_table_of_a_tree_with_a_tag_has_the_columns_of_both(tmp_path):
 
 def test_the_detail_of_a_tag_has_its_figures_every_score_and_its_answers(tmp_path):
     script = {"size": SMALL, "wear": _says("yes", "perhaps", reason="unsure")}
-    _, detail = _reports(tmp_path, TAGS, script, script)
+    brief, detail = _reports(tmp_path, TAGS, script, script)
+    row = "| Shelf | **weak** | small | fades (in doubt, an answer is missing) |"
+    assert row in brief.splitlines()
     shelf = detail.split("## Shelf (rooms)\n")[1].split("## Lamp")[0]
     assert shelf == (
         "\n"
@@ -239,7 +242,7 @@ def test_the_detail_of_a_tag_has_its_figures_every_score_and_its_answers(tmp_pat
         "\n"
         "#### wear\n"
         "\n"
-        "- Best value: fades (in doubt)\n"
+        "- Best value: fades (in doubt, an answer is missing)\n"
         "- Runner-up: lasts\n"
         "- Band: **weak**\n"
         "- Lead between the best two: 0.500\n"
@@ -299,4 +302,5 @@ def test_a_walk_gives_the_value_of_each_tag_and_no_figure(make_run):
     [line] = RunRecord(run).read_results()
     assert line.tags == {"size": TagLine("small"), "wear": TagLine(None)}
     assert (line.best, line.band) == (None, None)
-    assert "| BookCopy | size: small |" in (run / "report.md").read_text(encoding="utf-8")
+    report = (run / "report.md").read_text(encoding="utf-8")
+    assert "| BookCopy | size: small, wear: no value |" in report

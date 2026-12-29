@@ -18,9 +18,11 @@ NO_CATEGORY_OR_VALUE = "No category, or a tag without a value"  # with a framewo
 FULL_VALUES = f"The full values of the settings are in the `{RUN_NAME}` of each run."
 HASH = re.compile("[0-9a-f]{64}")
 SHORT_HASH = 8  # characters
+RUNNER_UP_RIGHT = "Best category or runner-up right"
+TWO_VALUES = "entries left out, because their tag has two values only"
 GOLD_FIGURES = {
     "Best category right": "best_right",
-    "Best category or runner-up right": "best_or_runner_up_right",
+    RUNNER_UP_RIGHT: "best_or_runner_up_right",
     "Wrong ones marked weak": "wrong_marked_weak",
     "Firm ones right": "firm_right",
     '"None fits" entries left without a category or weak': "none_fits",
@@ -119,10 +121,13 @@ def _run_figures(scores: Scores, *, tags_only: bool) -> dict[str, str]:
 
 
 def _gold_figures(gold: GoldScores | None) -> dict[str, str]:
-    return {
+    figures = {
         title: _said(getattr(gold, field)) if gold else NOT_SCORED
         for title, field in GOLD_FIGURES.items()
     }
+    if gold and gold.two_values:
+        figures[RUNNER_UP_RIGHT] += f"; {TWO_VALUES}: {gold.two_values}"
+    return figures
 
 
 def _said(ratio: Ratio) -> str:

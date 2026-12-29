@@ -5,7 +5,7 @@ name: OntoClean metaproperties
 version: "1"
 attribution:
   source: https://www.loa.istc.cnr.it/wp-content/uploads/2020/03/OverviewOntoClean-compresso.pdf
-  licence: The source is all rights reserved (Springer 2004) and nothing is copied; this file is our own wording, under this skill's GPL-3.0.
+  licence: © Springer-Verlag Berlin Heidelberg 2004; the chapter states no licence and nothing is copied. This file is our own wording, under this skill's GPL-3.0.
   retrieved: Handbook on Ontologies, Springer 2004, chapter 8
   checked_on: "2026-12-29"
   status: derived

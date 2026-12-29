@@ -159,6 +159,7 @@ def test_the_sheet_of_tags_only_has_a_place_for_each_tag_and_no_categories():
         """# Worksheet: Toy (toy, version 1)
 
 For each class and each tag, write one or two values from the list at the end, or "none fits".
+A value called "none" is an answer like the others; "none fits" says that no value listed is right.
 Do this before you look at any result of the tool.
 
 ## 1. Copy (loans)
@@ -180,6 +181,7 @@ def test_the_sheet_of_a_tree_with_tags_lists_the_tags_after_the_categories():
 
 For each class, write one or two category ids from the list at the end, or "none fits".
 For each class and each tag, write one or two values from the list at the end, or "none fits".
+A value called "none" is an answer like the others; "none fits" says that no value listed is right.
 Do this before you look at any result of the tool.
 
 ## 1. Copy (loans)

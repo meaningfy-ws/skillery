@@ -153,12 +153,12 @@ def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category():
     )
 
 
-def test_a_framework_of_tags_shows_the_values_it_has():
+def test_a_framework_of_tags_shows_each_tag_that_was_asked():
     brief, _ = _reports([TREE, TAGS])
     table = brief.split("## Toy tags (toy-tags, version 1.0)\n\n")[1].splitlines()
-    assert table[2] == "| BookCopy | stable: - |"
+    assert table[2] == "| BookCopy | stable: -, whole: no value |"
     assert table[3] == "| BookLoan | stable: +, whole: + |"
-    assert table[4] == "| LoanPeriod | no category |"
+    assert table[4] == "| LoanPeriod | stable: no value, whole: no value |"
     assert table[-1] == "| CardStanding | no category |"
 
 

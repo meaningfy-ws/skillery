@@ -383,6 +383,7 @@ def test_a_tree_run_is_scored_by_its_averaged_answers(tmp_path):
 
 
 TAG_ROW = "No category, or a tag without a value"
+TWO_VALUES = "entries left out, because their tag has two values only"
 TAG_GOLD = """\
 model: Lending library
 model_version: "1.0"
@@ -431,7 +432,7 @@ def test_a_gold_file_with_tags_scores_and_compares_runs_under_ontoclean(tmp_path
         "| Weak | 1 of 8 (12%) |",
         "| Mean share of runs that agree | 1.00 |",
         "| Best category right | 2 of 3 (67%) |",
-        "| Best category or runner-up right | 3 of 3 (100%) |",
+        f"| Best category or runner-up right | 2 of 2 (100%); {TWO_VALUES}: 1 |",
         "| Firm ones right | 2 of 2 (100%) |",
         '| "None fits" entries left without a category or weak | 1 of 1 (100%) |',
         "| ontoclean | rigidity | 1 of 2 (50%) |",
@@ -445,6 +446,10 @@ def test_a_gold_file_with_tags_scores_and_compares_runs_under_ontoclean(tmp_path
     # the class without a definition and the one with a "cannot tell"
     assert table[TAG_ROW] == ["0 of 8 (0%)", "2 of 8 (25%)"]
     assert table["Best category right"] == ["2 of 3 (67%)", "1 of 3 (33%)"]
+    assert table["Best category or runner-up right"] == [
+        f"2 of 2 (100%); {TWO_VALUES}: 1",
+        f"1 of 2 (50%); {TWO_VALUES}: 1",
+    ]
 
     d3 = _run(tmp_path / "d3")
     assert _compare(tmp_path / "without.md", d3, walk, gold=None) == 0

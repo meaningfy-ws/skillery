@@ -7,11 +7,11 @@ from linkml_runtime.utils.yamlutils import DupCheckYamlLoader
 from pydantic import ValidationError
 from pydantic_core import ErrorDetails
 
+from classifier.adapters.refusal import refusal, short
 from classifier.domain.types import ClassifierError
 from classifier.services.gold import GoldSet, entry_name
 
 ENTRIES = "entries"
-NOT_A_TEXT = "string_type"  # the type pydantic gives to a value that is no text
 
 
 class GoldFileError(ClassifierError):
@@ -36,20 +36,7 @@ def _problem(raw: object, details: ErrorDetails) -> str:
         case (section, int(index), *rest) if section == ENTRIES and isinstance(raw, dict):
             entry = raw[ENTRIES][index]
             fields = entry if isinstance(entry, dict) else {}
-            parts = (_short(fields.get(name)) for name in ("class", "framework", "tag"))
+            parts = (short(fields.get(name)) for name in ("class", "framework", "tag"))
             named = [entry_name(index + 1, *parts)]
             where = tuple(rest)
-    message, given = details["msg"], details["input"]
-    if details["type"] == NOT_A_TEXT:
-        if isinstance(given, (dict, list)):
-            message += f", not {_short(given)}"
-        else:  # YAML reads an unquoted 1.0 as a number
-            message += f", not {given!r}: put it in quotes"
-    return ": ".join([*named, *map(str, where), message])
-
-
-def _short(given: object) -> object:
-    """A list or a mapping by its kind only: with nested aliases its text may be endless."""
-    if isinstance(given, list):
-        return "a list"
-    return "a mapping" if isinstance(given, dict) else given
+    return ": ".join([*named, *map(str, where), refusal(details)])

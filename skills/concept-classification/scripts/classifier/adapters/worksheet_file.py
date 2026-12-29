@@ -11,6 +11,8 @@ FOR_CATEGORIES = (
 )
 FOR_TAGS = (
     'For each class and each tag, write one or two values from the list at the end, or "none fits".'
+    '\nA value called "none" is an answer like the others; "none fits" says that no value listed '
+    "is right."
 )
 BLIND = "Do this before you look at any result of the tool."
 

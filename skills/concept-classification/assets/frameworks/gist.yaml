@@ -27,7 +27,7 @@ questions:
       - {label: "Someone who can act and take on duties, alone or as a body; e.g., a beekeeper, an orchestra", next: party-kind}
       - {label: "An arrangement, a promise, or a rule on what may be done; e.g., a lease, a ban on night flights", next: agreement-kind}
       - {label: "Something that informs, names, sorts or describes; e.g., a poem, a number plate", next: content-kind}
-      - {label: "Something one could touch; e.g., a wristwatch, a load of gravel", next: physical-kind}
+      - {label: "Something one could touch; e.g., a snowman, a load of gravel", next: physical-kind}
       - {label: "A place, or the directions that lead to one, online places included; e.g., an island, a street and house number", next: place-kind}
       - {label: "Something used in measuring, or a stretch of time; e.g., thickness, the millimetre, a school term", next: measure-kind}
       - {label: "A whole seen as the sum of its parts or members; e.g., a jigsaw puzzle, a handful of marbles", next: structure-kind}
@@ -79,7 +79,7 @@ questions:
     source: "gist 14.1.0, classes PhysicalIdentifiableItem, PhysicalSubstance, Equipment and LivingThing"
     status: derived
     options:
-      - {label: "A single object that one can count, whose pieces are something else than the object, and none of the cases below; e.g., a wristwatch", category: physical-identifiable-item}
+      - {label: "A single object that one can count, whose pieces are something else than the object, and none of the cases below; e.g., a snowman", category: physical-identifiable-item}
       - {label: "An amount of some material, any portion of which is the same material; e.g., a load of gravel", category: physical-substance}
       - {label: "A made object that serves to get something done, but no land and no building; e.g., a ladder", category: equipment}
       - {label: "A creature or plant, living or dead; e.g., a hedgehog", category: living-thing}

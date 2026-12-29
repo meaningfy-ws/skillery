@@ -74,9 +74,16 @@ def _reports(
     framework: Framework = TOY,
     settings: TreeSettings = SETTINGS,
 ) -> tuple[str, str]:
-    texts = tree_report_texts(lines, calls, [framework], settings)
+    """The report up to its tables, and the detail."""
+    texts = tree_report_texts(lines, calls, [framework], settings, [])
     assert list(texts) == ["report.md", "report-detail.md"]
-    return texts["report.md"], texts["report-detail.md"]
+    return _parts(texts["report.md"])[0], texts["report-detail.md"]
+
+
+def _parts(brief: str) -> tuple[str, str]:
+    """The report up to its tables, and what stands under the heading of the findings."""
+    tables, section = brief.split("\n## Constraint findings\n")
+    return tables, section
 
 
 def test_the_weak_results_come_first_and_are_marked():
@@ -116,8 +123,8 @@ def test_a_table_without_a_way_out_has_no_column_for_it():
 def test_each_framework_has_its_own_table_and_columns():
     other = TOY.model_copy(update={"id": "other", "name": "Other tree"})
     elsewhere = ResultLine("LoanPeriod", "loans", "other", "agent", "event", "firm", assumption="x")
-    texts = tree_report_texts([PERIOD, elsewhere], [], [TOY, other], SETTINGS)
-    first, second = texts["report.md"].split("\n## ")[1:]
+    texts = tree_report_texts([PERIOD, elsewhere], [], [TOY, other], SETTINGS, [])
+    first, second = _parts(texts["report.md"])[0].split("\n## ")[1:]
     assert "Outside" in first
     assert second.splitlines()[2:] == [
         "| Class | Best category | Band | Runner-up | Assumption |",
@@ -220,7 +227,7 @@ def test_only_classes_of_one_name_have_their_module_in_the_table():
     other = TOY.model_copy(update={"id": "other"})
     namesake = ResultLine("BookCopy", "a|b", "toy", "agent", "event", "weak", assumption="x")
     lines = [COPY, PERIOD, replace(PERIOD, framework="other"), namesake]
-    brief = tree_report_texts(lines, [], [TOY, other], SETTINGS)["report.md"]
+    brief = tree_report_texts(lines, [], [TOY, other], SETTINGS, [])["report.md"]
     rows = [row for row in brief.splitlines() if row.startswith("| ")]
     assert [row.split(" | ")[0] for row in rows] == [
         "| Class",
@@ -292,19 +299,20 @@ INTRODUCTION = (
 )
 FINDINGS_HEAD = [
     "| Class | Best of the class | Parent | Best of the parent | Finding | Possible mistake "
-    "| In doubt |",
+    "| Rests on a weak band |",
     "|---|---|---|---|---|---|---|",
 ]
 
 
 def _section(*checks: ConstraintCheck, lines: tuple[ResultLine, ...] = (COPY, PERIOD)) -> list[str]:
-    """The lines after the tables, which stay as they are without the checks."""
+    """The section on the findings; all before it stays as it is without the checks."""
     other = TOY.model_copy(update={"id": "other", "name": "Other *tree*"})
-    before = tree_report_texts(lines, [], [TOY, other], SETTINGS)
+    before = tree_report_texts(lines, [], [TOY, other], SETTINGS, [])
     after = tree_report_texts(lines, [], [TOY, other], SETTINGS, checks)
     assert after["report-detail.md"] == before["report-detail.md"]
-    assert after["report.md"].startswith(before["report.md"])
-    return after["report.md"].removeprefix(before["report.md"]).splitlines()
+    tables, section = _parts(after["report.md"])
+    assert tables == _parts(before["report.md"])[0]
+    return section.splitlines()
 
 
 def test_the_findings_stand_after_the_tables_with_those_in_doubt_first():
@@ -317,8 +325,6 @@ def test_the_findings_stand_after_the_tables_with_those_in_doubt_first():
     )
     bearer = "role confused with its bearer"
     assert _section(*checks) == [
-        "",
-        "## Constraint findings",
         "",
         INTRODUCTION,
         "",
@@ -342,8 +348,18 @@ def test_the_findings_stand_after_the_tables_with_those_in_doubt_first():
     ]
 
 
-def test_without_a_check_there_is_no_section_on_findings():
-    assert _section() == []
+def test_the_frameworks_without_constraints_are_named():
+    unchecked = "Not checked, because the framework has no constraints"
+    other = r"Other \*tree\* (other, version 1.0)"
+    assert _section() == ["", f"{unchecked}: Toy tree (toy, version 1.0), {other}."]
+    assert _section(ConstraintCheck("toy", 1, (), ()))[:6] == [
+        "",
+        INTRODUCTION,
+        "",
+        f"{unchecked}: {other}.",
+        "",
+        "### Toy tree (toy, version 1.0)",
+    ]
 
 
 def test_a_finding_names_the_module_of_a_class_that_several_define():

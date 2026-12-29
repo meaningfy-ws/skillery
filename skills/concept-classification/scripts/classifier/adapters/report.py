@@ -32,6 +32,7 @@ DETAIL_NAME = "report-detail.md"
 BRIEF_TITLE = "# Classification report"
 DETAIL_TITLE = "# Classification detail"
 NO_CATEGORY = "no category"
+NO_VALUE = "no value"
 CANNOT_TELL_TEXT = "cannot tell"
 NOT_CALIBRATED = "The bands are not calibrated: the scale and the limits are starting guesses."
 ASKED_ONCE = "Each class was asked once, so the share of the runs says nothing about agreement."
@@ -49,8 +50,9 @@ FINDING_COLUMNS = (
     "Best of the parent",
     "Finding",
     "Possible mistake",
-    "In doubt",
+    "Rests on a weak band",
 )
+NO_CONSTRAINTS = "Not checked, because the framework has no constraints"
 
 
 def report_texts(runs: Sequence[ClassRun], frameworks: Sequence[Framework]) -> dict[str, str]:
@@ -87,7 +89,7 @@ def _title(framework: Framework) -> str:
 
 def _value(entry: FrameworkEntry, framework: Framework) -> str:
     if entry.result.outcome == NO_TREE:
-        pairs = [f"{tag.tag_id}: {tag.value}" for tag in _tags(entry) if tag.value]
+        pairs = [f"{tag.tag_id}: {tag.value or NO_VALUE}" for tag in _tags(entry)]
         return ", ".join(pairs) or NO_CATEGORY
     return _category(entry, framework) or NO_CATEGORY
 
@@ -145,7 +147,7 @@ def tree_report_texts(
     calls: Sequence[TreeLine],
     frameworks: Sequence[Framework],
     settings: TreeSettings,
-    checks: Sequence[ConstraintCheck] = (),
+    checks: Sequence[ConstraintCheck],
 ) -> dict[str, str]:
     """Both reports of a run in the mode `tree`, by file name; `checks` are of its constraints."""
     note = [] if settings.calibrated_from else ["", NOT_CALIBRATED]
@@ -158,11 +160,7 @@ def tree_report_texts(
     for framework in frameworks:
         own_lines = [line for line in lines if line.framework == framework.id]
         brief += _tree_table(own_lines, framework, shared)
-    if checks:
-        brief += ["", f"## {FINDINGS_TITLE}", "", FINDINGS_NOTE]
-    by_id = {framework.id: framework for framework in frameworks}
-    for check in checks:
-        brief += _findings(check, by_id[check.framework], shared)
+    brief += _findings_section(checks, frameworks, shared)
     detail = [DETAIL_TITLE, *note]
     for label, module in classes:
         detail += ["", f"## {inline(f'{label} ({module})')}"]
@@ -206,6 +204,23 @@ def _named(label: str, module: str, shared: Collection[str]) -> str:
     return f"{label} ({module})" if label in shared else label
 
 
+def _findings_section(
+    checks: Sequence[ConstraintCheck], frameworks: Sequence[Framework], shared: Collection[str]
+) -> list[str]:
+    """What the constraints found; a framework without any is named, as nothing was checked."""
+    lines = ["", f"## {FINDINGS_TITLE}"]
+    if checks:
+        lines += ["", FINDINGS_NOTE]
+    by_id = {framework.id: framework for framework in frameworks}
+    unchecked = by_id.keys() - {check.framework for check in checks}
+    if unchecked:
+        titles = [_title(framework) for framework in frameworks if framework.id in unchecked]
+        lines += ["", f"{NO_CONSTRAINTS}: {', '.join(titles)}."]
+    for check in checks:
+        lines += _findings(check, by_id[check.framework], shared)
+    return lines
+
+
 def _findings(check: ConstraintCheck, framework: Framework, shared: Collection[str]) -> list[str]:
     """The findings of one framework, those in doubt first, and the pairs left unchecked."""
     count = len(check.findings) or NONE
@@ -244,8 +259,11 @@ def _outside(line: ResultLine, framework: Framework) -> str:
 
 
 def _best(result: ResultLine | TagLine, framework: Framework) -> str:
-    doubt = " (in doubt)" if result.band == WEAK else ""
-    return _label(result.best, framework) + doubt
+    doubts = ["in doubt"] if result.band == WEAK else []
+    if isinstance(result, TagLine) and result.missing:  # else it reads as a judged value
+        doubts.append("an answer is missing")
+    label = _label(result.best, framework)
+    return f"{label} ({', '.join(doubts)})" if doubts else label
 
 
 def _band(result: ResultLine | TagLine) -> str:

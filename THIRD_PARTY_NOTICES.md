@@ -44,7 +44,8 @@ that licence governs the file.
   by the Wikipedia contributors, revision 1384521645, under
   [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). The notions of the article were
   turned into questions and categories, in our own wording and with invented examples. The
-  adaptation is shipped under GPL-3.0, a licence that CC BY-SA 4.0 allows for it.
+  adaptation is shipped under GPL-3.0, a licence that CC BY-SA 4.0 allows for it. The contributors
+  have not endorsed it.
 - **`gist.yaml`**: adapted from "gist: A Minimalist Upper Ontology for the Enterprise" by Semantic
   Arts, Inc., [`semanticarts/gist`](https://github.com/semanticarts/gist), tag v14.1.0, commit
   `c73068bfe779db2643b1e43c920cc8039b15a013`, under
@@ -54,6 +55,6 @@ that licence governs the file.
   not endorsed it.
 - **`ontoclean.yaml`**: derived from Guarino, N., Welty, C.A.
   ["An Overview of OntoClean"](https://www.loa.istc.cnr.it/wp-content/uploads/2020/03/OverviewOntoClean-compresso.pdf),
-  Handbook on Ontologies, chapter 8, © Springer-Verlag Berlin Heidelberg 2004, all rights reserved.
-  None of its text is copied: the file is our own wording, under this skill's GPL-3.0, and keeps
+  Handbook on Ontologies, chapter 8, © Springer-Verlag Berlin Heidelberg 2004; the chapter states no
+  licence. None of its text is copied: the file is our own wording, under this skill's GPL-3.0, and keeps
   only the names of the notions.

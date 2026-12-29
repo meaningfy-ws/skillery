@@ -24,6 +24,7 @@ from linkml_runtime.utils.yamlutils import DupCheckYamlLoader
 from pydantic import BeforeValidator, Discriminator, Tag, TypeAdapter, ValidationError
 from pydantic_core import ErrorDetails
 
+from classifier.adapters.refusal import refusal
 from classifier.domain.framework import Node
 from classifier.domain.types import (
     CANNOT_TELL,
@@ -38,7 +39,6 @@ from classifier.domain.types import (
 )
 
 LEVELS = ("class", "question")
-NOT_A_TEXT = "string_type"  # the type pydantic gives to a value that is no text
 ONE = "answer"
 PER_RUN = "answers by run"
 
@@ -140,7 +140,4 @@ def _read(path: Path, script: TypeAdapter[Script]) -> tuple[Script, str]:
 def _problem(details: ErrorDetails) -> str:
     where = details["loc"]
     named = [f"{level} '{part}'" for level, part in zip(LEVELS, where, strict=False)]
-    message = details["msg"]
-    if details["type"] == NOT_A_TEXT:  # YAML reads an unquoted Yes as true, and 1.1 as a number
-        message += f", not {details['input']!r}: put it in quotes"
-    return ": ".join([*named, *map(str, where[len(LEVELS) :]), message])
+    return ": ".join([*named, *map(str, where[len(LEVELS) :]), refusal(details)])

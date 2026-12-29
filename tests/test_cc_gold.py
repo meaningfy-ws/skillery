@@ -240,7 +240,7 @@ def test_an_entry_with_a_tag_is_scored_by_the_result_of_that_tag():
     scores = score(TAG_LINES, TAG_CHOICES, [TAGS], gold, calls=15)
 
     assert scores.gold.best_right == Ratio(2, 4)
-    assert scores.gold.best_or_runner_up_right == Ratio(4, 4)
+    assert (scores.gold.best_or_runner_up_right, scores.gold.two_values) == (Ratio(0, 0), 4)
     assert scores.gold.wrong_marked_weak == Ratio(1, 2)
     assert scores.gold.firm_right == Ratio(2, 3)
     assert scores.gold.none_fits == Ratio(1, 2)
@@ -248,6 +248,23 @@ def test_an_entry_with_a_tag_is_scored_by_the_result_of_that_tag():
         QuestionScore("toy", "size", Ratio(0, 2)),
         QuestionScore("toy", "wear", Ratio(1, 2)),
     )
+
+
+def test_the_runner_up_counts_for_a_tag_with_more_than_two_values():
+    """With two values, one of the best two is always right."""
+    sizes = {**SIZE, "values": ["small", "middle", "large"]}
+    framework = Framework.model_validate({**RAW, "tagSets": [{"id": "a", "tags": [sizes, WEAR]}]})
+    gold = _tag_gold(
+        ("BookCopy", "size", ["large"]),  # the runner-up
+        ("BookLoan", "size", ["middle"]),
+        ("BookCopy", "wear", ["fades"]),
+        ("BookLoan", "wear", None),
+    )
+
+    scores = score(TAG_LINES, TAG_CHOICES, [framework], gold, calls=15)
+
+    assert scores.gold.best_right == Ratio(0, 3)
+    assert (scores.gold.best_or_runner_up_right, scores.gold.two_values) == (Ratio(1, 2), 1)
 
 
 def test_a_tag_of_the_walk_is_scored_by_its_value_alone():
@@ -272,7 +289,7 @@ def test_a_tag_of_the_walk_is_scored_by_its_value_alone():
     scores = score(lines, choices, [TAGS], gold, calls=4)
 
     assert (scores.no_category, scores.weak, scores.mean_share) == (Ratio(2, 3), Ratio(0, 0), None)
-    assert scores.gold.best_right == scores.gold.best_or_runner_up_right == Ratio(1, 3)
+    assert scores.gold.best_right == Ratio(1, 3)
     assert scores.gold.none_fits == Ratio(2, 3)
     assert scores.gold.wrong_marked_weak == scores.gold.firm_right == Ratio(0, 0)
     assert scores.gold.questions == (QuestionScore("toy", "size", Ratio(1, 2)),)

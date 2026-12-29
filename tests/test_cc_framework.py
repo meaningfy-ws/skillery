@@ -151,6 +151,10 @@ def violations(metamodel: Validator, data: Data) -> list[str]:
 @pytest.mark.parametrize("path", framework_files(), ids=lambda path: path.stem)
 class TestFrameworkFiles:
     def test_is_valid_against_the_metamodel(self, path: Path, metamodel: Validator) -> None:
+        """Scenario: The shipped files
+
+        Scenario: A framework file states where it comes from
+        """
         assert violations(metamodel, yaml.safe_load(path.read_text(encoding="utf-8"))) == []
 
     def test_loads_with_its_expected_shape(self, path: Path) -> None:
@@ -165,6 +169,10 @@ def test_d3_is_shipped() -> None:
 
 
 def test_bfo_is_not_shipped() -> None:
+    """Scenario: The shipped files
+
+    Scenario: A framework file states where it comes from
+    """
     assert "bfo.yaml" not in {path.name for path in framework_files()}
 
 
