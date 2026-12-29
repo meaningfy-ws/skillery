@@ -141,6 +141,9 @@ initiatives:
       - id: retire-vault-assistant
         summary: "Skillery names the nine vault skills at the plugin `vaultsmith` and announces that the bundle `vault-assistant` leaves (issues 830, 831, 832); nothing is deleted."
         starts_after: []
+      - id: concept-classification
+        summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
+        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal
