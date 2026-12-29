@@ -39,27 +39,27 @@ as generated.
 
 ## 3. Stage 3: the announcement, the freeze and the hand-over
 
-- [ ] 3.1 Announce the deprecation in the description and on the page · D-4 · DEC-6, DEC-7 · small 3
+- [x] 3.1 Announce the deprecation in the description and on the page · D-4 · DEC-6, DEC-7 · small 3
   Files: `bundles.yaml`, `docs/modules/ROOT/pages/bundles/vault-assistant/index.adoc`
   Steps: 1. Run CHECK-4 and see 0 five times. 2. Append D-4's sentence to the description. 3. Write the section of D-4 on `PAGE`. 4. Run `make bundles` and `make skill-inventory`.
   Reuses: the hand-written sections of `PAGE`, between its generated blocks.
   Keep: the bundle's list of skills; the generated blocks of `PAGE`; no date and no "next major". Done when: `grep -c 'not before vaultsmith 0.2.0'` prints 1 for `bundles.yaml` and 2 for `PAGE`, the last line of CHECK-4 prints 1, CHECK-6 prints nothing, nothing and 0, and `git status` shows the two files and the generated files the error matrix lists for stage 3 only.
-- [ ] 3.2 Announce it in the README and the changelog · D-4 · DEC-6, DEC-8 · small 5
+- [x] 3.2 Announce it in the README and the changelog · D-4 · DEC-6, DEC-8 · small 5
   Files: `README.md`, `CHANGELOG.md`
   Steps: 1. Add D-4's sentence to the bullet *Vault keepers*. 2. Add `### Deprecated` under *Unreleased* with D-4's line. 3. Run CHECK-4 and CHECK-7.
   Reuses: *Deprecate before you break* in `skills/meaningfy-release/SKILL.md`.
   Keep: the generated table of bundles; no breaking heading; `VERSION`. Done when: CHECK-4 prints 1, 1, 2, 2, then 1, and CHECK-7 prints nothing.
-- [ ] 3.3 Remove the two deferred roadmap rows · D-5 · DEC-7 · small 2
+- [x] 3.3 Remove the two deferred roadmap rows · D-5 · DEC-7 · small 2
   Files: `openspec/roadmap.yaml`
   Steps: 1. Run CHECK-5 and see 2. 2. Remove the two rows. 3. Add the note of D-5 to the initiative `deferred`. 4. Run `make roadmap`.
   Reuses: the dated notes of `openspec/roadmap.yaml`.
   Keep: the rows `retire-vault-assistant` and `remove-vault-assistant`; every other note. Done when: CHECK-5 prints 0 and `make roadmap` exits 0.
-- [ ] 3.4 Let two tests of the rule skills read the bundle without requiring it · D-6 · DEC-2 · small 0
+- [x] 3.4 Let two tests of the rule skills read the bundle without requiring it · D-6 · DEC-2 · small 0
   Files: `tests/test_rulebook.py`
   Steps: 1. Run `python -m pytest tests/test_rulebook.py -q` and see it pass. 2. Change the two reads as D-6 says. 3. Run `make format`, then the tests again.
   Reuses: the two tests as they are.
   Keep: every other test; what the two assert. Done when: the file passes, and its diff changes only the two reads.
-- [ ] 3.5 Run the dry-run removal and write the removal list · D-7 · DEC-2 · small 60
+- [x] 3.5 Run the dry-run removal and write the removal list · D-7 · DEC-2 · small 60
   Files: `openspec/changes/retire-vault-assistant/evidence/removal-list.md`
   Steps: 1. See tasks 3.1 to 3.4 committed and the tree clean. 2. Follow steps 1 to 5 of D-7. 3. Check the list as D-7's *So* says. 4. Run CHECK-6 and `make validate` on the feature branch.
   Reuses: `inputs/survey.md`, column *When*; `inputs/vaultsmith-facts.md`, column *Where*.
