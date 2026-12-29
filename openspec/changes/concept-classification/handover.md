@@ -1,7 +1,8 @@
 # Hand-over: concept-classification, after stage 3
 
 ## Done
-Stage 3, PR #1182 (merged by the merge command after this note).
+Stage 3, PR #1182, merged. Its last commit changed this note together with code; the note is
+committed again on its own here.
 Merged PRs of this EPIC: #1175 (the plan), #1178, #1181, #1182.
 
 ## Decided since the PLAN
