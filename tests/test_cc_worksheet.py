@@ -11,7 +11,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.worksheet_file import worksheet_text
-from classifier.domain.framework import Category
+from classifier.domain.framework import Category, Framework, Tag, TagSet
 from classifier.domain.types import ClassContext, SlotContext
 from classifier.entrypoints import cli
 from classifier.services.worksheet import draw
@@ -129,6 +129,85 @@ Do this before you look at any result of the tool.
 | object | Object |  |
 """
     )
+
+
+PROVENANCE = {"source": "s", "status": "derived"}
+SIZE = Tag(id="size", text="How big\nis []?", values=["small", "a|b"], **PROVENANCE)
+WEAR = Tag(id="wear", text="Does [] wear out?", values=["fades", "lasts"], **PROVENANCE)
+TAG_TABLE = r"""
+## Tags
+
+In a question, "[]" stands for the class.
+
+| Tag | Question | Values |
+|---|---|---|
+| size | How big is \[]? | small, a\|b |
+| wear | Does \[] wear out? | fades, lasts |
+"""
+
+
+def _tagged(categories: list[Category]) -> Framework:
+    tag_sets = [TagSet(id="first", tags=[SIZE]), TagSet(id="second", tags=[WEAR])]
+    names = {"id": "toy", "name": "Toy", "version": "1"}
+    return D3.model_copy(update={**names, "categories": categories, "tag_sets": tag_sets})
+
+
+def test_the_sheet_of_tags_only_has_a_place_for_each_tag_and_no_categories():
+    """Scenario: OntoClean tags"""
+    sheet = worksheet_text([ClassContext("Copy", None, (), (), "loans")], _tagged([]))
+    assert sheet == (
+        """# Worksheet: Toy (toy, version 1)
+
+For each class and each tag, write one or two values from the list at the end, or "none fits".
+Do this before you look at any result of the tool.
+
+## 1. Copy (loans)
+
+- Definition: no definition
+- Parents: none
+- Your value for the tag size:
+- Your value for the tag wear:
+"""
+        + TAG_TABLE
+    )
+
+
+def test_the_sheet_of_a_tree_with_tags_lists_the_tags_after_the_categories():
+    category = Category(id="object", label="Object", group="g", **PROVENANCE)
+    sheet = worksheet_text([ClassContext("Copy", None, (), (), "loans")], _tagged([category]))
+    assert sheet == (
+        """# Worksheet: Toy (toy, version 1)
+
+For each class, write one or two category ids from the list at the end, or "none fits".
+For each class and each tag, write one or two values from the list at the end, or "none fits".
+Do this before you look at any result of the tool.
+
+## 1. Copy (loans)
+
+- Definition: no definition
+- Parents: none
+- Your label:
+- Your value for the tag size:
+- Your value for the tag wear:
+
+## Categories
+
+| Id | Label | Definition |
+|---|---|---|
+| object | Object |  |
+"""
+        + TAG_TABLE
+    )
+
+
+def test_the_command_writes_the_sheet_of_ontoclean(tmp_path):
+    out = tmp_path / "sheet.md"
+    command = ["worksheet", str(MODEL), "--framework", "ontoclean", "--size", "3"]
+    assert cli.main([*command, "--out", str(out)]) == 0
+    text = out.read_text(encoding="utf-8")
+    assert text.count("- Your value for the tag rigidity:\n") == 3
+    assert "- Your label:" not in text
+    assert "| rigid, non-rigid, anti-rigid |\n" in text
 
 
 def test_a_run_folder_beside_the_model_changes_nothing_on_the_sheet(tmp_path):

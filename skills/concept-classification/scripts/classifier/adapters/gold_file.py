@@ -36,8 +36,8 @@ def _problem(raw: object, details: ErrorDetails) -> str:
         case (section, int(index), *rest) if section == ENTRIES and isinstance(raw, dict):
             entry = raw[ENTRIES][index]
             fields = entry if isinstance(entry, dict) else {}
-            label, framework = (_short(fields.get(name)) for name in ("class", "framework"))
-            named = [entry_name(index + 1, label, framework)]
+            parts = (_short(fields.get(name)) for name in ("class", "framework", "tag"))
+            named = [entry_name(index + 1, *parts)]
             where = tuple(rest)
     message, given = details["msg"], details["input"]
     if details["type"] == NOT_A_TEXT:

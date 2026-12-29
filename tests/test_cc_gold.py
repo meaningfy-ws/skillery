@@ -12,7 +12,7 @@ from classifier.adapters.gold_file import GoldFileError, read_gold
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.scripted_answerer import ScriptedAnswerer
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import ResultLine, TagLine
 from classifier.services.gold import GoldError, GoldSet, QuestionScore, Ratio, score
 from classifier.services.run import run
 
@@ -189,6 +189,156 @@ def test_a_wrong_entry_is_refused_by_name(entries, message):
         score(lines, {}, [TOY], _gold(*entries), calls=4)
 
 
+SIZE = {**PROVENANCE, "id": "size", "text": "How big is []?", "values": ["small", "large"]}
+WEAR = {**PROVENANCE, "id": "wear", "text": "Does [] wear?", "values": ["fades", "lasts"]}
+TAG_SETS = {"tagSets": [{"id": "looks", "tags": [SIZE, WEAR]}]}
+RAW = TOY.model_dump(mode="json", by_alias=True, exclude_none=True)
+MIXED = Framework.model_validate({**RAW, **TAG_SETS})
+TAGS = Framework.model_validate({**RAW, **TAG_SETS, "questions": [], "categories": []})
+
+
+def _tag_gold(*entries: tuple) -> GoldSet:
+    """A gold set from (class, tag or None, categories or None) under the framework `toy`."""
+    plain = _gold(*[(label, categories) for label, _, categories in entries])
+    raw = plain.model_dump(mode="json", by_alias=True, exclude_none=True)
+    for row, (_, tag, _) in zip(raw["entries"], entries, strict=True):
+        row.update({"tag": tag} if tag else {})
+    return GoldSet.model_validate(raw)
+
+
+def _tags(size: TagLine, wear: TagLine) -> dict[str, TagLine]:
+    return {"size": size, "wear": wear}
+
+
+def _tag(best: str, runner_up: str, band: str, share: float) -> TagLine:
+    return TagLine(best, runner_up=runner_up, band=band, share=share)
+
+
+SMALL, LASTS = _tag("small", "large", "firm", 1.0), _tag("lasts", "fades", "firm", 1.0)
+LARGE, FADES = _tag("large", "small", "weak", 0.4), _tag("fades", "lasts", "weak", 0.6)
+TAG_LINES = [
+    _line("BookCopy", None, band="firm", tags=_tags(SMALL, LASTS)),
+    _line("BookLoan", None, band="weak", tags=_tags(LARGE, LASTS)),
+    _line("LoanPeriod", None, band="weak", tags=_tags(SMALL, FADES)),
+]
+TAG_CHOICES = {
+    line.key: {tag: result.best for tag, result in line.tags.items()} for line in TAG_LINES
+}
+
+
+def test_an_entry_with_a_tag_is_scored_by_the_result_of_that_tag():
+    """Scenario: OntoClean tags"""
+    gold = _tag_gold(
+        ("BookCopy", "wear", ["lasts"]),
+        ("BookCopy", "size", ["large"]),  # wrong and firm; the runner-up is right
+        ("BookLoan", "size", ["small"]),  # wrong and weak
+        ("BookLoan", "wear", ["fades", "lasts"]),  # right by the second
+        ("LoanPeriod", "size", None),
+        ("LoanPeriod", "wear", None),  # weak
+    )
+
+    scores = score(TAG_LINES, TAG_CHOICES, [TAGS], gold, calls=15)
+
+    assert scores.gold.best_right == Ratio(2, 4)
+    assert scores.gold.best_or_runner_up_right == Ratio(4, 4)
+    assert scores.gold.wrong_marked_weak == Ratio(1, 2)
+    assert scores.gold.firm_right == Ratio(2, 3)
+    assert scores.gold.none_fits == Ratio(1, 2)
+    assert scores.gold.questions == (
+        QuestionScore("toy", "size", Ratio(0, 2)),
+        QuestionScore("toy", "wear", Ratio(1, 2)),
+    )
+
+
+def test_a_tag_of_the_walk_is_scored_by_its_value_alone():
+    lines = [
+        _line("BookCopy", None, tags=_tags(TagLine("small"), TagLine(None))),
+        _line("BookLoan", None, tags=_tags(TagLine("large"), TagLine("lasts"))),
+        _line("CardStanding", None),  # no definition: it was not asked
+    ]
+    choices = {
+        ("BookCopy", "loans", "toy"): {"size": "small", "wear": None},
+        ("BookLoan", "loans", "toy"): {"size": "large", "wear": "lasts"},
+    }
+    gold = _tag_gold(
+        ("BookCopy", "size", ["small"]),
+        ("BookLoan", "size", ["small"]),
+        ("CardStanding", "size", ["small"]),
+        ("BookCopy", "wear", None),
+        ("BookLoan", "wear", None),
+        ("CardStanding", "wear", None),
+    )
+
+    scores = score(lines, choices, [TAGS], gold, calls=4)
+
+    assert (scores.no_category, scores.weak, scores.mean_share) == (Ratio(2, 3), Ratio(0, 0), None)
+    assert scores.gold.best_right == scores.gold.best_or_runner_up_right == Ratio(1, 3)
+    assert scores.gold.none_fits == Ratio(2, 3)
+    assert scores.gold.wrong_marked_weak == scores.gold.firm_right == Ratio(0, 0)
+    assert scores.gold.questions == (QuestionScore("toy", "size", Ratio(1, 2)),)
+
+
+def test_a_line_of_tags_only_has_a_category_when_every_tag_has_a_value():
+    scores = score(TAG_LINES, {}, [TAGS], None, calls=15)
+    assert scores.no_category == Ratio(0, 3)
+    assert scores.weak == Ratio(2, 3)  # of lines, not of tags
+    assert scores.mean_share == pytest.approx((1 + 1 + 0.4 + 1 + 1 + 0.6) / 6)
+    assert scores.tags_only
+
+
+def test_a_line_with_a_tree_and_tags_counts_by_its_tree():
+    lines = [
+        _line("BookCopy", "object", band="firm", share=0.8, tags=_tags(SMALL, LASTS)),
+        _line("BookLoan", None, tags=_tags(TagLine("small"), TagLine("lasts"))),
+    ]
+    choices = {lines[0].key: {"q1": "No", "q2": "Something", "size": "small", "wear": "lasts"}}
+    gold = _tag_gold(
+        ("BookCopy", "wear", ["lasts"]), ("BookCopy", None, ["object"]), ("BookLoan", None, None)
+    )
+
+    scores = score(lines, choices, [MIXED], gold, calls=2)
+
+    assert (scores.no_category, scores.mean_share) == (Ratio(1, 2), 0.8)
+    assert not scores.tags_only
+    assert (scores.gold.best_right, scores.gold.none_fits) == (Ratio(2, 2), Ratio(1, 1))
+    assert [q.question for q in scores.gold.questions] == ["q1", "q2", "wear"]
+
+
+@pytest.mark.parametrize(
+    ("framework", "entries", "message"),
+    [
+        (
+            MIXED,
+            [("BookCopy", "colour", None)],
+            "entry 1 (class 'BookCopy', framework 'toy', "
+            "tag 'colour'): the framework has no tag 'colour'",
+        ),
+        (
+            TAGS,
+            [("BookCopy", "size", ["small", "lasts"])],
+            "tag 'size'): the tag 'size' has no value 'lasts'",
+        ),
+        (
+            TAGS,
+            [("BookCopy", None, ["small"])],
+            "framework 'toy'): needs a `tag`: the framework has tags only",
+        ),
+        (TAGS, [("BookCopy", None, None)], "needs a `tag`"),
+        (MIXED, [("BookCopy", None, ["small"])], "the framework has no category 'small'"),
+        (
+            TAGS,
+            [("BookCopy", "size", None), ("BookCopy", "wear", None), ("BookCopy", "size", None)],
+            "entry 3 (class 'BookCopy', framework 'toy', tag 'size'): given twice, first as entry 1",
+        ),
+    ],
+    ids=["tag", "value", "no-tag", "none-fits-without-tag", "value-as-category", "twice"],
+)
+def test_a_wrong_entry_with_a_tag_is_refused_by_name(framework, entries, message):
+    with pytest.raises(GoldError) as error:
+        score(TAG_LINES, {}, [framework], _tag_gold(*entries), calls=15)
+    assert message in str(error.value)
+
+
 HEAD = """\
 model: Library
 model_version: "1.0"
@@ -207,7 +357,11 @@ entries:
         (HEAD + "  - {class: Copy, framework: toy, categories: [a], none_fits: true}", "entry 2"),
         (HEAD + "  - {class: Copy, framework: toy, none_fits: false}", "entry 2.*none_fits"),
         (HEAD + "  - {class: Copy, framework: toy, categories: [a, b, c]}", "entry 2.*categories"),
-        (HEAD + "  - {class: Copy, framework: toy, tag: t, categories: [a]}", "entry 2.*tag"),
+        (
+            HEAD + "  - {class: Copy, framework: toy, tag: t}",
+            "entry 2 .class .*, tag 't'.: .*needs",
+        ),
+        (HEAD + "  - {class: Copy, framework: toy, tag: [t], none_fits: true}", "tag 'a list'"),
         (HEAD + "  - Copy", "entry 2"),
         (HEAD + "model: Again", "model"),
         (HEAD.replace('"1.0"', "1.0"), "model_version.*put it in quotes"),
@@ -219,7 +373,8 @@ entries:
         "both-verdicts",
         "none-fits-false",
         "three-categories",
-        "tag",
+        "tag-without-verdict",
+        "tag-no-text",
         "no-mapping",
         "duplicate-key",
         "number",

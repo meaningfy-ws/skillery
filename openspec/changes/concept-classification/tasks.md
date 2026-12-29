@@ -145,7 +145,7 @@ The licence check of each import (D-4) also asks whether the licence allows ship
   Steps: 1. Test on a toy framework of two tags written in the test: in the mode `tree` each tag has a best value, a runner-up and a band, no product, from one call per class and run; the line's band is the weakest tag's; the report shows a column per tag; in the mode `walk` the tags of 1.8. 2. Extend both.
   Reuses: `scoring.py`, `bands.py`.
   Keep: the tags of the mode `walk`. Done when: the test passes.
-- [ ] 4.2 Score gold entries for tags · D-10 · DEC-3 · small 25
+- [x] 4.2 Score gold entries for tags · D-10 · DEC-3 · small 25
   Files: `PKG/services/gold.py`, `tests/test_cc_gold.py`
   Steps: 1. Test: an entry with `tag` is right when the tag's best value is among its `categories`; an unknown tag raises an error naming the entry. 2. Extend the module.
   Reuses: `gold.py` of 2.3.

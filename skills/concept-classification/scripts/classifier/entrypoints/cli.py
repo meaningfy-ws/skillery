@@ -261,7 +261,9 @@ def _compare(args: argparse.Namespace) -> None:
 
 
 def _against(path: Path | None, gold: GoldSet | None, finished: FinishedRun) -> Scores:
-    frameworks = finished.frameworks() if gold else []
+    # without a gold set, only the count of lines without a category needs them, for lines of tags
+    is_needed = gold or any(line.tags for line in finished.lines)
+    frameworks = finished.frameworks() if is_needed else []
     choices = finished.choices(frameworks) if gold else {}
     try:
         return score(finished.lines, choices, frameworks, gold, finished.calls)
