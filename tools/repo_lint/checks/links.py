@@ -5,6 +5,7 @@ from __future__ import annotations
 
 import os
 import re
+from collections.abc import Iterator
 from functools import partial
 from pathlib import Path
 from urllib.parse import unquote
@@ -105,11 +106,11 @@ def _broken_repo_links(repo: Path, text: str) -> list[str]:
     ]
 
 
-def _broken_adoc_refs(repo: Path, page: Path, anchors: dict[Path, set[str]]) -> list[str]:
+def _broken_adoc_refs(skillery: Path, page: Path, anchors: dict[Path, set[str]]) -> list[str]:
     """The targets of a page that name no file, or an anchor the file lacks. Antora's strict build
     checks neither an anchor nor a page outside the site."""
     prose = _ADOC_CODE_SPAN.sub("", _adoc_prose(page.read_text(encoding="utf-8")))
-    out = _broken_repo_links(repo, prose)
+    out = _broken_repo_links(skillery, prose)
     out += [
         t
         for t in _ADOC_FILE_LINK.findall(prose)
@@ -133,28 +134,30 @@ def _broken_adoc_refs(repo: Path, page: Path, anchors: dict[Path, set[str]]) -> 
     return out
 
 
-def broken_links(repo: Path) -> list[str]:
-    """A link to a file of this repository that does not exist: Markdown links, and in AsciiDoc pages
-    `xref:`, `<<…>>` and `link:`, whose anchors are checked too (D-13). An address on GitHub counts
-    when it names `develop`."""
-    out: list[str] = []
+def broken_targets(repo: Path, skillery: Path) -> Iterator[tuple[Path, str]]:
+    """Each broken link under `repo` as (file, target); an address on GitHub is looked up in the
+    checkout `skillery`."""
     anchors: dict[Path, set[str]] = {}
     for md in _iter_text_files(repo):
         if _is_illustrative(md.relative_to(repo).parts):
             continue
         if md.suffix == _ADOC_SUFFIX:
-            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_adoc_refs(repo, md, anchors)]
+            yield from ((md, t) for t in _broken_adoc_refs(skillery, md, anchors))
             continue
         for target in _MD_LINK.findall(md.read_text(encoding="utf-8")):
-            out += [f"{md.relative_to(repo)} -> {t}" for t in _broken_repo_links(repo, target)]
+            yield from ((md, t) for t in _broken_repo_links(skillery, target))
             if target.startswith(("http://", "https://", "#", "mailto:")):
                 continue
             rel = unquote(target.split("#")[0])
-            if not rel:
-                continue
-            if not (md.parent / rel).exists():
-                out.append(f"{md.relative_to(repo)} -> {target}")
-    return out
+            if rel and not (md.parent / rel).exists():
+                yield md, target
+
+
+def broken_links(repo: Path) -> list[str]:
+    """A link to a file of this repository that does not exist: Markdown links, and in AsciiDoc pages
+    `xref:`, `<<…>>` and `link:`, whose anchors are checked too (D-13). An address on GitHub counts
+    when it names `develop`."""
+    return [f"{file.relative_to(repo)} -> {target}" for file, target in broken_targets(repo, repo)]
 
 
 # Top-level repo dirs a spec may link into; bounds the auto-fixer so it never
