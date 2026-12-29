@@ -85,6 +85,7 @@ class GoldScores:
 @dataclass(frozen=True)
 class Scores:
     no_category: Ratio  # with tags only: the lines without a tag or with a tag without a value
+    failed: Ratio  # of the lines, those with an ask that failed: they are not in `no_category`
     weak: Ratio  # of the lines with a band: the mode `walk` has none
     mean_share: float | None  # None in the mode `walk`
     calls: int
@@ -106,15 +107,19 @@ def score(
     ]
     shares = [part.share for parts in results for part in parts if part.share is not None]
     return Scores(
-        no_category=_ratio(
-            not parts or any(part.best is None for part in parts) for parts in results
-        ),
+        no_category=_ratio(not parts or any(map(_is_empty, parts)) for parts in results),
+        failed=_ratio(any(part.failed for part in parts) for parts in results),
         weak=_ratio(line.band == WEAK for line in lines if line.band),
         mean_share=fmean(shares) if shares else None,
         calls=calls,
         gold=_score_gold(lines, choices, frameworks, gold) if gold else None,
         tags_only=bool(tags_only),
     )
+
+
+def _is_empty(result: ResultLine | TagLine) -> bool:
+    """Whether the answers led to no category or value; a failed ask is no such answer."""
+    return result.best is None and not result.failed
 
 
 def entry_name(number: int, label: object, framework: object, tag: object = None) -> str:
@@ -167,7 +172,7 @@ def _score_gold(
             result.best in categories for categories, result in labelled if result.band == FIRM
         ),
         none_fits=_ratio(
-            result.best is None or result.band == WEAK
+            _is_empty(result) or result.band == WEAK
             for categories, result in judged
             if not categories
         ),

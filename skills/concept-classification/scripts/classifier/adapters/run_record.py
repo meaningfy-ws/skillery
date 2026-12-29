@@ -139,6 +139,8 @@ def _without_cut_line(content: bytes) -> list[bytes]:
         json.loads(lines[-1] if lines else b"{}")
     except ValueError:
         return lines[:-1]
+    except RecursionError:  # not known to be cut: kept, and named when it is read
+        return lines
     return lines
 
 
@@ -150,10 +152,12 @@ def _parse(path: Path, lines: Sequence[bytes], adapter: TypeAdapter[Line]) -> li
     parsed = []
     for number, line in enumerate(lines, start=1):
         try:
-            parsed.append(adapter.validate_python(_renamed(json.loads(line), CLASS, LABEL)))
+            data = json.loads(line)
+            json.dumps(data, ensure_ascii=False).encode()  # fails on what no report could hold
+            parsed.append(adapter.validate_python(_renamed(data, CLASS, LABEL)))
         except ValidationError as error:  # before ValueError, which it is too
             raise RecordError(f"{path}: line {number}: {problems(error)}") from error
-        except ValueError as error:
+        except (ValueError, RecursionError) as error:
             raise RecordError(f"{path}: line {number}: {error}") from error
     return parsed
 

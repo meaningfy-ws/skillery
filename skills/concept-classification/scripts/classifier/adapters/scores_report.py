@@ -112,6 +112,7 @@ def _figures(scores: Scores, *, with_gold: bool, tags_only: bool) -> dict[str, s
 def _run_figures(scores: Scores, *, tags_only: bool) -> dict[str, str]:
     return {
         NO_CATEGORY_OR_VALUE if tags_only else NO_CATEGORY: _said(scores.no_category),
+        "Asking failed": _said(scores.failed),
         "Weak": _said(scores.weak),
         "Mean share of runs that agree": (
             "none" if scores.mean_share is None else f"{scores.mean_share:.2f}"

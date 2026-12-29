@@ -42,8 +42,8 @@ GOLD_SCORES = GoldScores(
     none_fits=Ratio(1, 2),
     not_scored={"gist": 2, "rea": 1},
 )
-SCORES = Scores(Ratio(3, 8), Ratio(2, 8), 0.7, 40, GOLD_SCORES)
-WITHOUT_GOLD = Scores(Ratio(1, 8), Ratio(0, 8), None, 52, None)
+SCORES = Scores(Ratio(3, 8), Ratio(1, 8), Ratio(2, 8), 0.7, 40, GOLD_SCORES)
+WITHOUT_GOLD = Scores(Ratio(1, 8), Ratio(0, 8), Ratio(0, 8), None, 52, None)
 
 
 def _facts(name: str = "first", **changes) -> RunFacts:
@@ -66,6 +66,7 @@ Gold set: Lending library, version 1.0. Labelled by A. \*Reader\* on 2026-12-29,
 | Figure | Value |
 |---|---|
 | No category | 3 of 8 (38%) |
+| Asking failed | 1 of 8 (12%) |
 | Weak | 2 of 8 (25%) |
 | Mean share of runs that agree | 0.70 |
 | Calls | 40 |
@@ -130,6 +131,7 @@ def test_runs_of_one_name_keep_their_own_columns_and_one_without_gold_says_so():
 | Figure | 1. first | 2. first (not comparable) |
 |---|---|---|
 | No category | 3 of 8 (38%) | 1 of 8 (12%) |
+| Asking failed | 1 of 8 (12%) | 0 of 8 (0%) |
 | Weak | 2 of 8 (25%) | 0 of 8 (0%) |
 | Mean share of runs that agree | 0.70 | none |
 | Calls | 40 | 52 |
@@ -155,6 +157,7 @@ def test_without_gold_there_is_no_gold_row():
 | Figure | 1. a | 2. b |
 |---|---|---|
 | No category | 1 of 8 (12%) | 1 of 8 (12%) |
+| Asking failed | 0 of 8 (0%) | 0 of 8 (0%) |
 | Weak | 0 of 8 (0%) | 0 of 8 (0%) |
 | Mean share of runs that agree | none | none |
 | Calls | 52 | 52 |

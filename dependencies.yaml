@@ -373,7 +373,7 @@
   kind: framework
   summary: the data models of the classification script
   source: PyPI pydantic
-  pin: '>=2'
+  pin: '>=2.11'
   provenance: not reviewed
   used_by: concept-classification (`scripts/classify.py`)
   claude_install: none to install; `uv run` fetches it from the script's inline metadata

@@ -40,15 +40,19 @@ class _Replayed:
         )
         if given is None:
             raise ReplayError(f"{where}: no recorded answer")
-        if given.choice not in (*ask.options, CANNOT_TELL):
-            raise ReplayError(f"{where}: '{given.choice}' is not one of {', '.join(ask.options)}")
-        return Answer(given.choice, given.confidence, given.reason)
+        answer = given.answer()
+        if answer.choice not in (*ask.options, CANNOT_TELL):
+            raise ReplayError(f"{where}: '{answer.choice}' is not one of {', '.join(ask.options)}")
+        return answer
 
 
 def replay(
     lines: Sequence[AnswerLine], classes: Sequence[ClassInfo], frameworks: Sequence[Framework]
 ) -> tuple[ClassRun, ...]:
-    """The walks of a finished run; a class without a line had no definition, and was not asked."""
+    """The walks of a run whose every class was reached.
+
+    A class without a line had no definition, and was not asked: a failed ask has its line.
+    """
     asked = {(line.label, line.module) for line in lines}
     contexts = [
         ClassContext(

@@ -26,9 +26,7 @@ from classifier.domain.types import (
 from classifier.services.tags import answer_tag_set
 from classifier.services.walk import walk
 
-ERROR_LIMIT = 5  # classes in error in a row that mean the answerer is down
-
-StopReason = Literal["budget", "api-down"]
+StopReason = Literal["budget"]
 
 
 class RepeatedClassError(ClassifierError):
@@ -82,16 +80,11 @@ def run(
 ) -> RunOutcome:
     """Classify each class; a fatal failure other than the cap propagates."""
     runs: list[ClassRun] = []
-    errors_in_a_row = 0
     for context in contexts:
         try:
-            done = _run_class(context, frameworks, answerer)
+            runs.append(_run_class(context, frameworks, answerer))
         except BudgetExhaustedError:  # the class half done is dropped
             return RunOutcome(tuple(runs), "budget")
-        runs.append(done)
-        errors_in_a_row = errors_in_a_row + 1 if all(map(_errored, done.entries)) else 0
-        if errors_in_a_row >= ERROR_LIMIT:
-            return RunOutcome(tuple(runs), "api-down")
     return RunOutcome(tuple(runs))
 
 
@@ -104,8 +97,11 @@ def result_lines(runs: Sequence[ClassRun]) -> list[ResultLine]:
             framework=entry.framework_id,
             best=entry.result.category,
             tags={
-                tag.tag_id: TagLine(tag.value) for tag_set in entry.tag_sets for tag in tag_set.tags
+                tag.tag_id: TagLine(tag.value, failed=tag.state == ERROR)
+                for tag_set in entry.tag_sets
+                for tag in tag_set.tags
             },
+            failed=entry.result.outcome == ERROR,
         )
         for done in runs
         for entry in done.entries
@@ -149,11 +145,3 @@ def _run_framework(
             answer_tag_set(framework, tags, context, answerer) for tags in framework.tag_sets
         ),
     )
-
-
-def _errored(entry: FrameworkEntry) -> bool:
-    """The walk erred or, in a framework of tags only, every tag did."""
-    if entry.result.outcome != NO_TREE:
-        return entry.result.outcome == ERROR
-    tags = [tag for tag_set in entry.tag_sets for tag in tag_set.tags]
-    return bool(tags) and all(tag.state == ERROR for tag in tags)

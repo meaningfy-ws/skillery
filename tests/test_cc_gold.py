@@ -156,6 +156,26 @@ def test_a_line_of_the_walk_counts_by_its_leaf_or_as_no_category_and_not_by_a_ba
     assert scores.gold.none_fits == Ratio(1, 1)
 
 
+def test_a_failed_ask_counts_on_its_own_and_not_as_no_category():
+    lines = [_line("BookCopy", None, failed=True), _line("BookLoan", None)]
+    gold = _gold(("BookCopy", None), ("BookLoan", None))
+
+    scores = score(lines, {}, [TOY], gold, calls=2)
+
+    assert (scores.no_category, scores.failed) == (Ratio(1, 2), Ratio(1, 2))
+    assert scores.gold.none_fits == Ratio(1, 2)  # a failure is no verdict that none fits
+
+
+def test_a_line_of_tags_with_a_failed_ask_counts_as_failed():
+    lines = [
+        _line("BookCopy", None, tags=_tags(TagLine("small"), TagLine(None, failed=True))),
+        _line("BookLoan", None, tags=_tags(TagLine(None), TagLine("lasts"))),
+        _line("CardStanding", None),
+    ]
+    scores = score(lines, {}, [TAGS], None, calls=4)
+    assert (scores.no_category, scores.failed) == (Ratio(2, 3), Ratio(1, 3))
+
+
 def test_a_run_without_a_gold_set_has_the_other_figures():
     scores = score(TREE_LINES, {}, [TOY], None, calls=40)
 

@@ -123,10 +123,6 @@ class ToyAnswerer:
         return reply
 
 
-def _failing_at(question_id: str) -> ToyAnswerer:
-    return ToyAnswerer({(c.label, question_id): AnswererError("no reply") for c in CLASSES})
-
-
 def _reports(frameworks: list[Framework]) -> tuple[str, str]:
     texts = report_texts(run(CLASSES, frameworks, ToyAnswerer()).runs, frameworks)
     return texts["report.md"], texts["report-detail.md"]
@@ -147,8 +143,8 @@ def test_the_report_has_one_row_per_class_and_a_stopped_walk_has_no_category():
         "| LoanPeriod | no category |\n"
         "| CopyCondition | no category |\n"
         "| ReadingRoom | A thing |\n"
-        "| LibraryReader | no category |\n"
-        "| YoungReader | no category |\n"
+        "| LibraryReader | asking failed |\n"
+        "| YoungReader | asking failed |\n"
         "| CardStanding | no category |\n"
     )
 
@@ -158,7 +154,7 @@ def test_a_framework_of_tags_shows_each_tag_that_was_asked():
     table = brief.split("## Toy tags (toy-tags, version 1.0)\n\n")[1].splitlines()
     assert table[2] == "| BookCopy | stable: -, whole: no value |"
     assert table[3] == "| BookLoan | stable: +, whole: + |"
-    assert table[4] == "| LoanPeriod | stable: no value, whole: no value |"
+    assert table[4] == "| LoanPeriod | stable: asking failed, whole: asking failed |"
     assert table[-1] == "| CardStanding | no category |"
 
 
@@ -167,7 +163,7 @@ def test_the_detail_says_each_outcome_in_plain_words():
     outcomes = {
         section.splitlines()[0]: section.splitlines()[4] for section in detail.split("\n## ")[1:]
     }
-    failed = "No category: a question got no answer, or an answer outside its options."
+    failed = "Asking failed: a question got no answer, or an answer outside its options."
     assert outcomes == {
         "BookCopy (loans)": "A thing.",
         "BookLoan (loans)": "An event.",
@@ -257,6 +253,15 @@ def test_a_result_line_has_the_category_or_the_tag_values():
     )
 
 
+def test_a_result_line_says_that_the_ask_of_a_class_or_a_tag_failed():
+    lines = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
+    failed = [(line.label, line.framework) for line in lines if line.failed]
+    assert failed == [("LibraryReader", "toy"), ("YoungReader", "toy")]
+    tags = {line.label: line.tags for line in lines if line.framework == "toy-tags"}
+    assert tags["LoanPeriod"]["stable"] == TagLine(None, failed=True)
+    assert tags["BookCopy"]["whole"] == TagLine(None)  # a "cannot tell"
+
+
 def test_the_named_classes_are_selected_in_every_module():
     other = ClassContext("BookCopy", "Another copy.", (), (), "archive")
     chosen = select([*CLASSES, other], ["BookLoan", "BookCopy"])
@@ -293,26 +298,6 @@ def test_a_run_within_the_call_cap_is_whole():
     outcome = run(CLASSES, [TREE], BudgetedAnswerer(ToyAnswerer(), 100))
     assert outcome.stop_reason is None
     assert len(outcome.runs) == len(CLASSES)
-
-
-@pytest.mark.parametrize(("framework", "question_id"), [(TREE, "q1"), (TAGS, "stable")])
-def test_five_classes_in_error_in_a_row_end_the_run(framework, question_id):
-    answerer = _failing_at(question_id)
-    if framework is TAGS:
-        answerer.replies.update({(c.label, "whole"): AnswererError("no reply") for c in CLASSES})
-    outcome = run(CLASSES, [framework], answerer)
-    assert outcome.stop_reason == "api-down"
-    assert len(outcome.runs) == 5
-
-
-def test_a_class_that_is_answered_starts_the_count_of_errors_again():
-    answerer = _failing_at("q1")
-    answerer.replies["LoanPeriod", "q1"] = _says("Yes")
-    assert run(CLASSES, [TREE], answerer).stop_reason is None
-
-
-def test_one_failed_tag_is_not_a_class_in_error():
-    assert run(CLASSES, [TAGS], _failing_at("stable")).stop_reason is None
 
 
 def test_a_fatal_failure_passes_through():

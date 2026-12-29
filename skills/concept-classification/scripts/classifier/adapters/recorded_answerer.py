@@ -11,6 +11,7 @@ from classifier.domain.settings import RunInfo
 from classifier.domain.types import (
     Answer,
     Answerer,
+    AnswererError,
     Ask,
     ClassContext,
     TreeAnswer,
@@ -68,14 +69,20 @@ class RecordedAnswerer(_Recorded):
 
     def answer(self, ask: Ask, context: ClassContext) -> Answer:
         line = self._line(_as_call(ask), context)
-        known = self._known.get(line["key"])
-        if known:
-            return Answer(known.choice, known.confidence, known.reason)
-        answer = self._inner.answer(ask, context)
-        given = RecordedAnswer(ask.question_id, answer.choice, answer.confidence, answer.reason)
-        self._record.append_answer(AnswerLine(**line, answers=(given,)))
-        self._known[line["key"]] = given
-        return answer
+        given = self._known.get(line["key"])
+        if given is None:
+            given = self._ask(ask, context)
+            self._record.append_answer(AnswerLine(**line, answers=(given,)))
+            self._known[line["key"]] = given
+        return given.answer()
+
+    def _ask(self, ask: Ask, context: ClassContext) -> RecordedAnswer:
+        """What came of a new ask, its failure too."""
+        try:
+            answer = self._inner.answer(ask, context)
+        except AnswererError as error:
+            return RecordedAnswer(ask.question_id, None, None, str(error))
+        return RecordedAnswer(ask.question_id, answer.choice, answer.confidence, answer.reason)
 
 
 class RecordedTreeAnswerer(_Recorded):

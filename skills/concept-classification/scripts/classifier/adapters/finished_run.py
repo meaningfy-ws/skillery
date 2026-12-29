@@ -98,5 +98,6 @@ def _walk_choices(answers: Sequence[AnswerLine]) -> Choices:
     for line in answers:
         given = choices.setdefault((line.label, line.module, line.framework), {})
         for answer in line.answers:
-            given[answer.id] = None if answer.choice == CANNOT_TELL else answer.choice
+            if answer.choice is not None:  # else the ask failed: the question has no answer
+                given[answer.id] = None if answer.choice == CANNOT_TELL else answer.choice
     return choices

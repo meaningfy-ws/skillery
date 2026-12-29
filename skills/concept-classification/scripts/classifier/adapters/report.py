@@ -33,6 +33,7 @@ BRIEF_TITLE = "# Classification report"
 DETAIL_TITLE = "# Classification detail"
 NO_CATEGORY = "no category"
 NO_VALUE = "no value"
+ASKING_FAILED = "asking failed"
 CANNOT_TELL_TEXT = "cannot tell"
 NOT_CALIBRATED = "The bands are not calibrated: the scale and the limits are starting guesses."
 ASKED_ONCE = "Each class was asked once, so the share of the runs says nothing about agreement."
@@ -89,8 +90,13 @@ def _title(framework: Framework) -> str:
 
 def _value(entry: FrameworkEntry, framework: Framework) -> str:
     if entry.result.outcome == NO_TREE:
-        pairs = [f"{tag.tag_id}: {tag.value or NO_VALUE}" for tag in _tags(entry)]
+        pairs = [
+            f"{tag.tag_id}: {ASKING_FAILED if tag.state == ERROR else tag.value or NO_VALUE}"
+            for tag in _tags(entry)
+        ]
         return ", ".join(pairs) or NO_CATEGORY
+    if entry.result.outcome == ERROR:
+        return ASKING_FAILED
     return _category(entry, framework) or NO_CATEGORY
 
 
@@ -108,10 +114,12 @@ def _outcome(entry: FrameworkEntry, framework: Framework) -> str:
         return f"{category}{doubt}."
     if result.outcome == NO_TREE and _tags(entry):
         return "Tags only."
+    if result.outcome == ERROR:
+        cause = "a question got no answer, or an answer outside its options"
+        return f"{ASKING_FAILED.capitalize()}: {cause}."
     reasons = {
         UNCERTAIN: f'stopped at "{result.concept}" with "{CANNOT_TELL_TEXT}"',
         UNCLASSIFIED: f'the framework ends without one at "{result.concept}"',
-        ERROR: "a question got no answer, or an answer outside its options",
     }
     return f"No category: {reasons.get(result.outcome, 'the class has no definition')}."
 

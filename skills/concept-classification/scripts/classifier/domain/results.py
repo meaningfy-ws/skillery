@@ -7,7 +7,7 @@ from typing import Literal
 
 from classifier.domain.framework import MistakeType
 from classifier.domain.settings import Mode
-from classifier.domain.types import Confidence
+from classifier.domain.types import Answer, AnswererError, Confidence
 
 Band = Literal["weak", "leaning", "firm"]  # from the weakest on
 SecondLook = Literal["none", "done", "pending"]
@@ -19,12 +19,18 @@ FIRM: Band = "firm"
 
 @dataclass(frozen=True)
 class RecordedAnswer:
-    """The answer to one question or tag in the mode `walk`."""
+    """The answer to one question or tag in the mode `walk`, or the failure of its ask."""
 
     id: str
-    choice: str
-    confidence: Confidence
-    reason: str
+    choice: str | None  # None, as the confidence, when the ask failed
+    confidence: Confidence | None
+    reason: str  # of a failed ask, the text of the error
+
+    def answer(self) -> Answer:
+        """The answer as it was given; the failure of an ask is raised again."""
+        if self.choice is None or self.confidence is None:
+            raise AnswererError(self.reason)
+        return Answer(self.choice, self.confidence, self.reason)
 
 
 @dataclass(frozen=True)
@@ -67,7 +73,10 @@ class TreeLine(CallLine):
 
 @dataclass(frozen=True)
 class TagLine:
-    """The result of one tag, scored as a tree of one question; the mode `walk` fills `best` only."""
+    """The result of one tag, scored as a tree of one question.
+
+    The mode `walk` fills `best` and `failed` only.
+    """
 
     best: str | None  # a value of the tag; None when the walk gave none
     runner_up: str | None = None
@@ -78,11 +87,12 @@ class TagLine:
     assumption: str | None = None
     scores: dict[str, float] = field(default_factory=dict)  # by value
     missing: bool = False  # whether at least one run gave no answer
+    failed: bool = False  # whether the ask of the walk failed
 
 
 @dataclass(frozen=True)
 class ResultLine:
-    """One line of `results.jsonl`; the mode `walk` fills `best` and `tags` only.
+    """One line of `results.jsonl`; the mode `walk` fills `best`, `tags` and `failed` only.
 
     Without a tree of questions, the band and `tags` hold the result.
     """
@@ -103,6 +113,7 @@ class ResultLine:
     second_look: SecondLook = "none"
     first: ResultLine | None = None  # the result that a second look replaced
     tags: dict[str, TagLine] = field(default_factory=dict)  # by tag id
+    failed: bool = False  # whether the walk ended on an ask that failed; a tag has its own
 
     @property
     def key(self) -> ResultKey:

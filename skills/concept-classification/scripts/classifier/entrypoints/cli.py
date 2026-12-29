@@ -44,7 +44,6 @@ from classifier.domain.types import (
     BudgetExhaustedError,
     ClassContext,
     ClassifierError,
-    ClassRun,
     FatalAnswererError,
 )
 from classifier.services.compare import compare
@@ -52,7 +51,6 @@ from classifier.services.constraints import check_constraints
 from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.replay import replay
 from classifier.services.run import (
-    ERROR_LIMIT,
     BudgetedAnswerer,
     BudgetedTreeAnswerer,
     result_lines,
@@ -291,8 +289,7 @@ def _rescore(args: argparse.Namespace) -> None:
         if args.settings:
             raise OptionError("--settings: a run in the mode walk has no setting to change")
         read_run(args.run)  # refuses a stopped run: its record does not show the classes left out
-        runs = replay(record.read_answers(), info.classes, frameworks)
-        record.write_results(result_lines(runs), report_texts(runs, frameworks))
+        record.write_results(*_results(record, info, frameworks))
     else:
         settings = info.settings
         if args.settings:
@@ -301,17 +298,28 @@ def _rescore(args: argparse.Namespace) -> None:
             if changed.keys() - {CALIBRATED_FROM}:  # the gold file set the old values, not these
                 recorded[CALIBRATED_FROM] = None
             settings = tree_settings(args.settings, {**recorded, **changed})
-        calls = record.read_tree_answers()
-        lines = tree_results(calls, info.classes, frameworks, settings)
-        checks = check_constraints(lines, info.classes, frameworks)
-        reports = tree_report_texts(lines, calls, frameworks, settings, checks)
-        update = {"settings": settings, "calls": len(calls) if info.calls is None else info.calls}
+        calls = record.count_answers() if info.calls is None else info.calls
         is_changed = args.settings or info.calls is None
-        record.write_results(lines, reports, info.model_copy(update=update) if is_changed else None)
+        info = info.model_copy(update={"settings": settings, "calls": calls})
+        lines, reports = _results(record, info, frameworks)
+        record.write_results(lines, reports, info if is_changed else None)
     if scores.exists():
         scores.unlink()
         print(f"classify: {scores} is removed: score the run again", file=sys.stderr)
     print(args.run)
+
+
+def _results(
+    record: RunRecord, info: RunInfo, frameworks: Sequence[Framework]
+) -> tuple[list[ResultLine], dict[str, str]]:
+    """The result lines and the reports, worked out from the record alone, for every command."""
+    if isinstance(info.settings, WalkSettings):
+        runs = replay(record.read_answers(), info.classes, frameworks)
+        return result_lines(runs), report_texts(runs, frameworks)
+    calls = record.read_tree_answers()
+    lines = tree_results(calls, info.classes, frameworks, info.settings)
+    checks = check_constraints(lines, info.classes, frameworks)
+    return lines, tree_report_texts(lines, calls, frameworks, info.settings, checks)
 
 
 @dataclass(frozen=True)
@@ -320,7 +328,7 @@ class _Plan:
 
     prompt: str
     settings: WalkSettings | TreeSettings
-    work: Callable[[RunRecord, RunInfo], tuple[list[ResultLine], dict[str, str]]]
+    ask: Callable[[RunRecord, RunInfo], None]  # records an answer to every question
 
 
 def _walk_plan(
@@ -331,10 +339,10 @@ def _walk_plan(
             raise OptionError(f"--{name}: the mode walk makes no use of it")
     scripted = ScriptedAnswerer(args.answers)
 
-    def work(record: RunRecord, info: RunInfo) -> tuple[list[ResultLine], dict[str, str]]:
+    def ask(record: RunRecord, info: RunInfo) -> None:
         answerer = RecordedAnswerer(BudgetedAnswerer(scripted, args.max_calls), record, info)
-        runs = _classify(classes, frameworks, answerer, args.max_calls)
-        return result_lines(runs), report_texts(runs, frameworks)
+        if run(classes, frameworks, answerer).stop_reason:
+            raise StoppedError(_cap_reached(args.max_calls))
 
     settings = WalkSettings(
         mode="walk",
@@ -342,7 +350,7 @@ def _walk_plan(
         answers=str(args.answers.absolute()),
         answers_sha256=scripted.sha256,
     )
-    return _Plan(WALK_PROMPT, settings, work)
+    return _Plan(WALK_PROMPT, settings, ask)
 
 
 def _tree_plan(
@@ -362,18 +370,14 @@ def _tree_plan(
         },
     )
 
-    def work(record: RunRecord, info: RunInfo) -> tuple[list[ResultLine], dict[str, str]]:
+    def ask(record: RunRecord, info: RunInfo) -> None:
         budgeted = BudgetedTreeAnswerer(scripted, args.max_calls)
         try:
             ask_trees(classes, frameworks, settings, RecordedTreeAnswerer(budgeted, record, info))
         except BudgetExhaustedError as error:
             raise StoppedError(_cap_reached(args.max_calls)) from error
-        calls = record.read_tree_answers()
-        lines = tree_results(calls, info.classes, frameworks, settings)
-        checks = check_constraints(lines, info.classes, frameworks)
-        return lines, tree_report_texts(lines, calls, frameworks, settings, checks)
 
-    return _Plan(TREE_PROMPT, settings, work)
+    return _Plan(TREE_PROMPT, settings, ask)
 
 
 PLANS = {"tree": _tree_plan, "walk": _walk_plan}
@@ -399,7 +403,8 @@ def _run(args: argparse.Namespace) -> None:
     record = RunRecord.create(_run_folder(args, started.date()))
     record.write_info(info)
     try:
-        record.write_results(*plan.work(record, info))
+        plan.ask(record, info)
+        record.write_results(*_results(record, info, frameworks))
     except (StoppedError, FatalAnswererError) as error:
         raise StoppedError(
             f"{error}; {record.folder} keeps the answers given so far, without results or reports"
@@ -415,22 +420,6 @@ def _run_folder(args: argparse.Namespace, day: date) -> Path:
         return Path(os.path.abspath(args.out))  # takes `..` away and follows no link
     name = DEFAULT_NAME if args.name is None else args.name
     return default_folder(args.model[0].absolute(), name, day)
-
-
-def _classify(
-    classes: Sequence[ClassContext],
-    frameworks: Sequence[Framework],
-    answerer: RecordedAnswerer,
-    max_calls: int,
-) -> tuple[ClassRun, ...]:
-    outcome = run(classes, frameworks, answerer)
-    if outcome.stop_reason:
-        causes = {
-            "budget": _cap_reached(max_calls),
-            "api-down": f"{ERROR_LIMIT} classes in a row got no valid answer",
-        }
-        raise StoppedError(causes[outcome.stop_reason])
-    return outcome.runs
 
 
 def _cap_reached(max_calls: int) -> str:

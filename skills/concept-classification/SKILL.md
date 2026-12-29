@@ -131,7 +131,7 @@ of runs. The path of the gold file starts from the settings file's folder.
 | `report.md` | a table for each framework: each class and its category, or a column for each tag; in the mode `tree` also its band and, with a category, runner-up and assumption, the weak ones first; then the findings | see the result |
 | `report-detail.md` | per class, the figures or how the walk ended, and each answer with its reason | see why, and find the answer to change |
 | `run.yaml` | the settings, the hash of the answers file, the model's files and their hash, the version of each framework, the classes, start, end and calls | know what the run was made of |
-| `answers.jsonl` | each answer, one per line, written as it is given | check what was recorded |
+| `answers.jsonl` | one line per call, written at once: its answers, or in the mode `walk` why it failed | check what was recorded |
 | `results.jsonl` | the result of each class under each framework, one per line | use the result in a program |
 
 `run.yaml` holds absolute paths, which show the names of the user's folders: look before sharing it.
@@ -167,8 +167,9 @@ modeller: either result may be wrong, and the tool changes nothing.
 The mode `walk` has no bands and no findings. The tags of a class share one cell, where a tag without
 a value reads "no value". A class reads "no category" when its walk stops on `cannot_tell` or the
 framework ends without a category. A class with no definition is not asked, and reads the same.
-Report it as such; do not pick a category for it. An answer with `low` confidence does not stop the
-walk: only `report-detail.md` shows the doubt.
+Report it as such; do not pick a category for it. A class or a tag reads "asking failed" when a
+question got no valid answer: nothing was judged, so do not report it as "no category". An answer
+with `low` confidence does not stop the walk: only `report-detail.md` shows the doubt.
 
 ## Rescore a run
 
@@ -238,6 +239,8 @@ Read `scores.md` so:
 - "Best category right" counts the labels, also of tags, that the run agrees with; "none fits" apart.
 - "Best category or runner-up right" leaves out tags with two values: one of them is always right.
 - "No category" reads "No category, or a tag without a value" when a run used `ontoclean`.
+- "Asking failed" counts the classes of the mode `walk` with a failed question or tag. They are not
+  in "No category", and a class that failed is not right for a "none fits" label.
 - The table of questions and tags shows where the answers leave the path to the label: look there
   first.
 - The figures about "weak", "firm", the runner-up and the mean share speak of the mode `tree` only.
