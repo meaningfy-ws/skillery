@@ -7,6 +7,10 @@ Confidence = Literal["high", "medium", "low", "cannot_tell"]
 # "no-tree": the framework has tags only
 Outcome = Literal["classified", "uncertain", "unclassified", "no-definition", "error", "no-tree"]
 
+UNCERTAIN: Outcome = "uncertain"
+ERROR: Outcome = "error"
+NO_TREE: Outcome = "no-tree"
+
 CANNOT_TELL = "cannot_tell"
 DOUBTFUL_CONFIDENCES = ("low", CANNOT_TELL)
 
@@ -21,6 +25,14 @@ class AnswererError(Exception):
 
 class FatalAnswererError(Exception):
     """A failure that no further ask can mend: the run stops."""
+
+
+class BudgetExhaustedError(FatalAnswererError):
+    """The cap on calls is reached; fatal, so that the walk lets it through to the run."""
+
+
+class UnknownClassError(ValueError):
+    """A selected class is not defined in the model; raised before any call."""
 
 
 @dataclass(frozen=True)
@@ -116,5 +128,8 @@ class FrameworkEntry:
 
 @dataclass(frozen=True)
 class ClassRun:
+    """One class under every framework of the run, in the order of the frameworks."""
+
     label: str  # the ClassContext's label
+    module: str
     entries: tuple[FrameworkEntry, ...]
