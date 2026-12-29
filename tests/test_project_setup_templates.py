@@ -3702,7 +3702,10 @@ APACHE_2_0_SHA256 = "cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc5
 
 @needs_bash
 def test_the_scaffolded_licence_is_the_official_apache_text(tmp_path: Path):
+    before = time.strftime("%Y")
     _scaffold(tmp_path)
+    years = {before, time.strftime("%Y")}  # two only over a change of year
     assert hashlib.sha256((tmp_path / "LICENSE").read_bytes()).hexdigest() == APACHE_2_0_SHA256
     readme = (tmp_path / "README.md").read_text(encoding="utf-8")
-    assert re.search(r"^Copyright \d{4} Meaningfy\.$", readme, re.M)
+    section = readme.split("\n## License\n", 1)[1].split("\n## ", 1)[0]
+    assert any(f"\nCopyright {year} Meaningfy.\n" in section for year in years)
