@@ -8,7 +8,7 @@ as generated.
 
 ## 1. Stage 1: the entry
 
-- [ ] 1.1 Register the plugin `vaultsmith` · D-2 · DEC-3 · small 12
+- [x] 1.1 Register the plugin `vaultsmith` · D-2 · DEC-3 · small 12
   Files: `dependencies.yaml`, `CHANGELOG.md`
   Steps: 1. Run CHECK-1 and see 0. 2. Add the entry of D-2 after the entry `obsidian-skills`. 3. Run `make lint`, then `make skill-inventory`. 4. Add under `### Added` of *Unreleased*: the plugin `vaultsmith` is an optional external dependency of the five skills and the three sales skills of `used_by`, with a link to `external-dependencies.adoc`. 5. Run CHECK-1, CHECK-6, CHECK-8 and CHECK-9.
   Reuses: the register `dependencies.yaml` and its generator, as the entry `obsidian-skills` does.
