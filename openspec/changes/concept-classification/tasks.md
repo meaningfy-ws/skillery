@@ -78,7 +78,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: `run` in the mode `walk` writes the folder of 2.1; the same answers given a second time through the recorded answerer make no call to the inner one. 2. Write the wrapper; wire it and the record into `run`.
   Reuses: `run_record.py`.
   Keep: the key of D-9. Done when: the test passes.
-- [ ] 2.3 Score a run against a gold file · D-10 · DEC-2, DEC-3
+- [x] 2.3 Score a run against a gold file · D-10 · DEC-2, DEC-3
   Files: `PKG/services/gold.py`, `FIX/gold.yaml`, `tests/test_cc_gold.py`
   Steps: 1. Test: each figure of D-10 on results written in the test for the 8 classes; an entry with two categories uses the first for the gold path; a line of the mode `walk` counts as "no category" or by its leaf, never as weak; an unknown class raises an error naming the entry. 2. Write the module.
   Reuses: new.
