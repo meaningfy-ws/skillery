@@ -21,7 +21,7 @@ class GoldFileError(ClassifierError):
 def read_gold(path: Path) -> GoldSet:
     try:
         raw = yaml.load(path.read_bytes(), DupCheckYamlLoader)
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as error:  # TypeError: a list as a key
         raise GoldFileError(f"{path}: {error}") from error
     try:
         return GoldSet.model_validate(raw)
@@ -36,9 +36,20 @@ def _problem(raw: object, details: ErrorDetails) -> str:
         case (section, int(index), *rest) if section == ENTRIES and isinstance(raw, dict):
             entry = raw[ENTRIES][index]
             fields = entry if isinstance(entry, dict) else {}
-            named = [entry_name(index + 1, fields.get("class"), fields.get("framework"))]
+            label, framework = (_short(fields.get(name)) for name in ("class", "framework"))
+            named = [entry_name(index + 1, label, framework)]
             where = tuple(rest)
-    message = details["msg"]
-    if details["type"] == NOT_A_TEXT:  # YAML reads an unquoted 1.0 as a number
-        message += f", not {details['input']!r}: put it in quotes"
+    message, given = details["msg"], details["input"]
+    if details["type"] == NOT_A_TEXT:
+        if isinstance(given, (dict, list)):
+            message += f", not {_short(given)}"
+        else:  # YAML reads an unquoted 1.0 as a number
+            message += f", not {given!r}: put it in quotes"
     return ": ".join([*named, *map(str, where), message])
+
+
+def _short(given: object) -> object:
+    """A list or a mapping by its kind only: with nested aliases its text may be endless."""
+    if isinstance(given, list):
+        return "a list"
+    return "a mapping" if isinstance(given, dict) else given

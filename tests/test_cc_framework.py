@@ -248,6 +248,58 @@ BROKEN: dict[str, tuple[Break, str]] = {
         lambda d: d["questions"][1]["options"].append({"label": "Maybe", "next": "q3"}),
         "question 'q3': reached twice, from question 'q1' and question 'q2'",
     ),
+    "question id given twice": (
+        lambda d: d["questions"][2].update(id="q2"),
+        "question 'q2': repeats the id of a question",
+    ),
+    "tag with the id of a question": (
+        lambda d: d["tagSets"][0]["tags"][0].update(id="q2"),
+        "tag 'q2': repeats the id of a question",
+    ),
+    "tag id given twice in two tag sets": (
+        lambda d: d["tagSets"].append({**d["tagSets"][0], "id": "looks again"}),
+        "tag 'colour': repeats the id of a tag",
+    ),
+    "tag set id given twice": (
+        lambda d: d["tagSets"].append({"id": "looks", "tags": []}),
+        "tag set 'looks': repeats the id of a tag set",
+    ),
+    "category id given twice": (
+        lambda d: d["categories"].append(d["categories"][0]),
+        "category 'flash': repeats the id of a category",
+    ),
+    "option label given twice": (
+        lambda d: d["questions"][1]["options"][1].update(label="Yes"),
+        "question 'q2': repeats the option 'Yes'",
+    ),
+    "value given twice": (
+        lambda d: d["tagSets"][0]["tags"][0]["values"].append("yes"),
+        "tag 'colour': repeats the value 'yes'",
+    ),
+    "question with no options": (
+        lambda d: d["questions"][1].update(options=[]),
+        "question 'q2': has no options, needs at least one",
+    ),
+    "question no option leads to": (
+        lambda d: d["questions"][0]["options"][1].update(next=None, exit=True),
+        "question 'q3': no option leads to it",
+    ),
+    "category reached twice": (
+        lambda d: d["questions"][2]["options"][0].update(category="flash"),
+        "category 'flash': reached twice, from question 'q2' and question 'q3'",
+    ),
+    "category no option leads to": (
+        lambda d: d["questions"][2]["options"][0].update(category=None, exit=True),
+        "category 'pebble': no option leads to it",
+    ),
+    "questions with no category": (
+        lambda d: [
+            d.update(categories=[]),
+            d["questions"][1]["options"][0].update(category=None, exit=True),
+            d["questions"][2]["options"][0].update(category=None, exit=True),
+        ],
+        "question 'q1': starts a tree with no category",
+    ),
     "inherited without tag": (
         lambda d: d["constraints"][3].pop("tag"),
         "constraint '3': an inherited needs tag",

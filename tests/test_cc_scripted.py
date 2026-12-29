@@ -91,6 +91,7 @@ class TestFile:
             ("Kite: [unclosed", ""),
             ("", ""),
             (entry(reason=r'"half a character: \ud800"'), "invalid Unicode character"),
+            ("? [Kite, Ball]\n: {}", "unhashable"),
         ],
         ids=[
             "unquoted Yes",
@@ -102,6 +103,7 @@ class TestFile:
             "malformed",
             "empty",
             "not encodable",
+            "list as a key",
         ],
     )
     def test_that_is_wrong_is_refused_when_loaded(

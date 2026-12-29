@@ -155,7 +155,7 @@ classes:
         required: true
 
   Question:
-    description: A question asked about a class; its options lead on. At most one option leads to it (checked by the loader).
+    description: A question asked about a class; its options lead on. Exactly one option leads to it, none to the first (checked by the loader).
     mixins:
       - Provenance
     attributes:
@@ -196,7 +196,7 @@ classes:
         range: boolean
 
   Category:
-    description: A leaf category of the tree.
+    description: A leaf category of the tree. Exactly one option leads to it (checked by the loader).
     mixins:
       - Provenance
     attributes:

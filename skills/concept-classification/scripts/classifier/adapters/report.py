@@ -6,7 +6,7 @@ from collections.abc import Collection, Sequence
 from classifier.adapters.markdown import cell, inline, line_start
 from classifier.domain.framework import Framework, Question
 from classifier.domain.results import WEAK, RecordedTreeAnswer, ResultLine, TreeLine
-from classifier.domain.scoring import COMPARED_DECIMALS
+from classifier.domain.scoring import compared, split_way_out
 from classifier.domain.settings import TreeSettings
 from classifier.domain.types import (
     CANNOT_TELL,
@@ -187,8 +187,8 @@ def _label(category: str | None, framework: Framework) -> str:
 
 
 def _way_out(name: str, label: str, framework: Framework) -> str:
-    """A way out, `<question id>: <option label>`, with its question in full."""
-    question_id, _, option = name.partition(": ")
+    """A way out with its question in full."""
+    question_id, option = split_way_out(name)
     text = next(question.text for question in framework.questions if question.id == question_id)
     return f'"{text.replace("[]", label)}" -> {option}'
 
@@ -228,9 +228,7 @@ def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framewo
 def _score_items(line: ResultLine, framework: Framework) -> list[str]:
     """Every leaf and way out; equal scores keep the order of the file, which `scores` has."""
     categories = {category.id for category in framework.categories}
-    ranked = sorted(
-        line.scores.items(), key=lambda item: round(item[1], COMPARED_DECIMALS), reverse=True
-    )
+    ranked = sorted(line.scores.items(), key=lambda item: compared(item[1]), reverse=True)
     items = []
     for name, score in ranked:
         text = (

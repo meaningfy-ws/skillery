@@ -3,8 +3,8 @@
 The classes mirror `assets/framework-metamodel.yaml`; a field whose name differs there has an alias.
 """
 
-from collections import defaultdict
-from collections.abc import Collection, Iterator
+from collections import Counter, defaultdict
+from collections.abc import Collection, Iterable, Iterator, Mapping
 from datetime import date
 from enum import Enum
 from functools import reduce
@@ -29,6 +29,7 @@ ABSENT_ERROR = "missing"  # the type pydantic gives to an absent field
 ABSENT_FIELDS = {
     "source": "no provenance: missing source",
     "status": "no provenance: missing status",
+    "options": "has no options, needs at least one",
     "values": "has no values, needs at least one",
 }
 
@@ -100,7 +101,7 @@ class Question(Provenance):
     text: str
     examples: list[str] = []
     concept: str
-    options: list[Option]
+    options: Annotated[list[Option], Field(min_length=1)]
 
 
 class Category(Provenance):
@@ -160,8 +161,9 @@ def parse_framework(raw: dict) -> Framework:
         problems = [_field_problem(raw, details) for details in error.errors()]
         raise FrameworkError("; ".join(problems)) from error
     problems = [
+        *_repeat_problems(framework),
         *_option_problems(framework),
-        *_tree_problems(framework.questions),
+        *_tree_problems(framework),
         *_constraint_problems(framework),
     ]
     if problems:
@@ -229,24 +231,75 @@ def _option_problems(framework: Framework) -> Iterator[str]:
                 yield f"{where} points to unknown category '{option.category}'"
 
 
-def _tree_problems(questions: list[Question]) -> Iterator[str]:
-    """Each question is reached once, and no path comes back to a question."""
-    origins: dict[str, list[str]] = defaultdict(list)
+def _repeat_problems(framework: Framework) -> Iterator[str]:
+    """Answers are kept by the id of their question or tag, so these two share their ids."""
+    questions, categories = framework.questions, framework.categories
+    tags = [tag for tag_set in framework.tag_sets for tag in tag_set.tags]
+    asked = [("question", question.id) for question in questions]
+    yield from _repeated_ids([*asked, *(("tag", tag.id) for tag in tags)])
+    yield from _repeated_ids([("category", category.id) for category in categories])
+    yield from _repeated_ids([("tag set", tag_set.id) for tag_set in framework.tag_sets])
     for question in questions:
-        for option in question.options:
-            if option.next:
-                origins[option.next].append(question.id)
+        for label in _repeated([option.label for option in question.options]):
+            yield f"question '{question.id}': repeats the option '{label}'"
+    for tag in tags:
+        for value in _repeated(tag.values):
+            yield f"tag '{tag.id}': repeats the value '{value}'"
+
+
+def _repeated_ids(nodes: list[tuple[str, str]]) -> Iterator[str]:
+    """Of nodes given by kind and id, those with the id of an earlier one."""
+    kinds: dict[str, str] = {}
+    for kind, name in nodes:
+        if name in kinds:
+            yield f"{kind} '{name}': repeats the id of a {kinds[name]}"
+        kinds.setdefault(name, kind)
+
+
+def _repeated(names: list[str]) -> list[str]:
+    return [name for name, count in Counter(names).items() if count > 1]
+
+
+def _tree_problems(framework: Framework) -> Iterator[str]:
+    """No path comes back to a question; one leads to each category and to each later question."""
+    questions = [question.id for question in framework.questions]
+    categories = [category.id for category in framework.categories]
+    if questions and not categories:
+        yield f"question '{questions[0]}': starts a tree with no category"
+    steps = [
+        (option, question.id) for question in framework.questions for option in question.options
+    ]
+    to_question = _origins((option.next, source) for option, source in steps)
+    to_category = _origins((option.category, source) for option, source in steps)
     try:
-        TopologicalSorter(origins).prepare()
+        TopologicalSorter(to_question).prepare()
     except CycleError as error:
         cycle = error.args[1]
-        first = next(question.id for question in questions if question.id in cycle)
-        yield f"question '{first}': on a cycle"
-    for question in questions:
-        sources = origins.get(question.id, [])
+        yield f"question '{next(name for name in questions if name in cycle)}': on a cycle"
+    yield from _reach_problems("question", questions, to_question, start=questions[:1])
+    yield from _reach_problems("category", categories, to_category)
+
+
+def _origins(steps: Iterable[tuple[str | None, str]]) -> dict[str, list[str]]:
+    """By target: the questions with an option that leads to it."""
+    origins: dict[str, list[str]] = defaultdict(list)
+    for target, source in steps:
+        if target:
+            origins[target].append(source)
+    return origins
+
+
+def _reach_problems(
+    kind: str, names: list[str], origins: Mapping[str, list[str]], start: Collection[str] = ()
+) -> Iterator[str]:
+    """`path_to` and the scores know one path to a node; `start` is reached without an option."""
+    for name in dict.fromkeys(names):
+        sources = origins.get(name, [])
+        if not sources and name not in start:
+            yield f"{kind} '{name}': no option leads to it"
         if len(sources) > 1:
             named = " and ".join(f"question '{source}'" for source in sources)
-            yield f"question '{question.id}': reached twice, from {named}"
+            yield f"{kind} '{name}': reached twice, from {named}"
 
 
 def _constraint_problems(framework: Framework) -> Iterator[str]:

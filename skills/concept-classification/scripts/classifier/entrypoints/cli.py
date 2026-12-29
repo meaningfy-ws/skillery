@@ -9,7 +9,7 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from classifier import __version__
-from classifier.adapters.files import create_file, write_files
+from classifier.adapters.files import create_file, refuse_folder, write_files
 from classifier.adapters.finished_run import FinishedRun, read_run, used_frameworks
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
@@ -282,6 +282,8 @@ def _rescore(args: argparse.Namespace) -> None:
     record = RunRecord(args.run)
     info = record.read_info()
     frameworks = used_frameworks(args.run, info)
+    scores = args.run / SCORES_NAME
+    refuse_folder(scores)  # it is removed at the end, after the results are written
     if isinstance(info.settings, WalkSettings):
         if args.settings:
             raise OptionError("--settings: a run in the mode walk has no setting to change")
@@ -302,7 +304,6 @@ def _rescore(args: argparse.Namespace) -> None:
         update = {"settings": settings, "calls": len(calls) if info.calls is None else info.calls}
         is_changed = args.settings or info.calls is None
         record.write_results(lines, reports, info.model_copy(update=update) if is_changed else None)
-    scores = args.run / SCORES_NAME
     if scores.exists():
         scores.unlink()
         print(f"classify: {scores} is removed: score the run again", file=sys.stderr)

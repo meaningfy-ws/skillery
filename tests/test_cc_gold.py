@@ -212,6 +212,7 @@ entries:
         (HEAD + "model: Again", "model"),
         (HEAD.replace('"1.0"', "1.0"), "model_version.*put it in quotes"),
         ("- a list", "valid"),
+        (HEAD + "? [a, b]\n: c", "unhashable"),
     ],
     ids=[
         "no-verdict",
@@ -223,6 +224,7 @@ entries:
         "duplicate-key",
         "number",
         "list",
+        "list-as-a-key",
     ],
 )
 def test_a_wrong_gold_file_is_refused_with_its_name_and_entry(tmp_path, text, message):
@@ -230,6 +232,33 @@ def test_a_wrong_gold_file_is_refused_with_its_name_and_entry(tmp_path, text, me
     path.write_text(text, encoding="utf-8")
     with pytest.raises(GoldFileError, match=rf"(?s)gold\.yaml: .*{message}"):
         read_gold(path)
+
+
+NESTED = """\
+a: &a [x, x, x, x, x, x, x, x, x, x]
+b: &b [*a, *a, *a, *a, *a, *a, *a, *a, *a, *a]
+c: &c [*b, *b, *b, *b, *b, *b, *b, *b, *b, *b]
+"""
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        (HEAD.replace("Library", "*c"), "model: Input should be a valid string, not a list"),
+        (HEAD.replace("Library", "{d: *c}"), "model: Input should be a valid string, not a map"),
+        (HEAD.replace("BookLoan", "*c"), "entry 1 (class 'a list', framework 'toy'): class: "),
+    ],
+    ids=["list", "mapping", "class-of-an-entry"],
+)
+def test_a_nested_value_is_not_written_out_in_the_refusal(tmp_path, text, message):
+    path = tmp_path / "gold.yaml"
+    path.write_text(NESTED + text, encoding="utf-8")
+    with pytest.raises(GoldFileError) as error:
+        read_gold(path)
+    refusal = str(error.value).removeprefix(f"{path}: ")
+    assert message in refusal
+    assert "put it in quotes" not in refusal
+    assert len(refusal) < 500
 
 
 def test_the_invented_gold_file_shows_right_and_wrong_ones():

@@ -7,7 +7,7 @@ from random import Random
 from classifier.domain.bands import judge
 from classifier.domain.framework import Framework
 from classifier.domain.results import ResultLine, TreeLine
-from classifier.domain.scoring import COMPARED_DECIMALS, TreeScores, score_tree
+from classifier.domain.scoring import TreeScores, compared, score_tree
 from classifier.domain.settings import ClassInfo, TreeSettings
 from classifier.domain.types import (
     ClassContext,
@@ -31,12 +31,10 @@ def ask_trees(
     answerer: TreeAnswerer,
 ) -> None:
     """Make one call per class, framework and run; every failure propagates."""
-    calls = [
-        _call(framework, settings, run) for framework in frameworks for run in range(settings.runs)
-    ]
     for context in contexts:
-        for call in calls:
-            answerer.answer_tree(call, context)
+        for framework in frameworks:
+            for run in range(settings.runs):  # built one at a time: the runs may be very many
+                answerer.answer_tree(_call(framework, settings, run), context)
 
 
 def tree_results(
@@ -121,7 +119,7 @@ def _choices(scored: TreeScores) -> dict[str, str | None]:
         question: None
         if all(question in missing for missing in scored.run_missing)
         # `max` keeps the first in the file when level
-        else max(values, key=lambda option: round(values[option], COMPARED_DECIMALS))
+        else max(values, key=lambda option: compared(values[option]))
         for question, values in scored.values.items()
     }
 

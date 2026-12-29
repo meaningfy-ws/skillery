@@ -193,6 +193,12 @@ def _leave(run: Path) -> None:
     """Changes nothing."""
 
 
+def _make_scores_a_folder(run: Path) -> None:
+    (run / "scores.md").unlink()
+    (run / "scores.md").mkdir()
+    (run / "report.md").write_text("old", encoding="utf-8")  # shows whether anything is written
+
+
 REFUSED: dict[str, tuple[str, Callable[[Path], object], str | None, tuple[str, ...]]] = {
     "a-call-missing": ("tree", _drop_first_answer, None, ("BookCopy", "d3", "run 0")),
     "a-call-cut": ("tree", _cut_last_answer, None, ("CardStanding", "d3", "run 4")),
@@ -217,6 +223,8 @@ REFUSED: dict[str, tuple[str, Callable[[Path], object], str | None, tuple[str, .
     "walk-a-wrong-choice": ("walk", _answer_off_the_options, None, ("BookCopy", "'Maybe'")),
     "walk-no-results": ("walk", lambda run: (run / "results.jsonl").unlink(), None, ("not fin",)),
     "walk-version": ("walk", _change_version, None, ("version 0.9",)),
+    "scores-is-a-folder": ("tree", _make_scores_a_folder, None, ("scores.md", "folder")),
+    "walk-scores-is-a-folder": ("walk", _make_scores_a_folder, None, ("scores.md", "folder")),
 }
 
 

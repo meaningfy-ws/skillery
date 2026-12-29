@@ -29,7 +29,7 @@ def read_settings(path: Path, names: Collection[str]) -> dict[str, object]:
     """
     try:
         raw = yaml.load(path.read_bytes(), DupCheckYamlLoader)
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as error:  # TypeError: a list as a key
         raise SettingsFileError(f"{path}: {error}") from error
     if not isinstance(raw, dict):
         raise SettingsFileError(f"{path}: needs a name and a value for each setting")

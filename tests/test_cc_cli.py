@@ -281,6 +281,7 @@ def test_the_scale_and_the_seed_may_come_from_the_command_line(tmp_path):
         ("calibrated_from: nowhere.yaml\n", ["nowhere.yaml"]),
         ("calibrated_from: settings.yaml\n", ["settings.yaml", "labelled_by"]),
         ("calibrated_from: 3\n", ["calibrated_from"]),
+        ("? [runs, seed]\n: 3\n", ["unhashable"]),
     ],
     ids=[
         "barred",
@@ -295,6 +296,7 @@ def test_the_scale_and_the_seed_may_come_from_the_command_line(tmp_path):
         "no-gold-file",
         "not-a-gold-file",
         "gold-is-a-number",
+        "list-as-a-key",
     ],
 )
 def test_a_wrong_settings_file_is_named_and_nothing_is_written(tmp_path, capsys, text, named):

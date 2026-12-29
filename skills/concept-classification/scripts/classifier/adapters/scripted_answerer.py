@@ -133,7 +133,7 @@ def _read(path: Path, script: TypeAdapter[Script]) -> tuple[Script, str]:
     except ValidationError as error:  # before ValueError, which it is too
         problems = "; ".join(_problem(details) for details in error.errors())
         raise ScriptError(f"{path}: {problems}") from error
-    except (OSError, ValueError, yaml.YAMLError) as error:
+    except (OSError, TypeError, ValueError, yaml.YAMLError) as error:  # TypeError: a list as a key
         raise ScriptError(f"{path}: {error}") from error
 
 

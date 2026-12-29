@@ -13,7 +13,8 @@ Values = Mapping[str, Mapping[str, float]]  # question id to option label to val
 
 YES = "Yes"
 NO = "No"
-COMPARED_DECIMALS = 12  # floating-point noise must not choose a category
+COMPARED_DECIMALS = 12
+WAY_OUT_SEPARATOR = ": "
 
 
 @dataclass(frozen=True)
@@ -29,6 +30,21 @@ class TreeScores:
     run_values: tuple[Values, ...]
     run_missing: tuple[frozenset[str], ...]  # per run, the ids of the questions missing in it
     run_bests: tuple[str, ...]  # each run's best category, from its own values alone
+
+
+def compared(score: float) -> float:
+    """A score or a value as it is compared: floating-point noise must not choose a category."""
+    return round(score, COMPARED_DECIMALS)
+
+
+def way_out_name(question_id: str, label: str) -> str:
+    return f"{question_id}{WAY_OUT_SEPARATOR}{label}"
+
+
+def split_way_out(name: str) -> tuple[str, str]:
+    """The question id and the option label that `way_out_name` joined."""
+    question_id, _, label = name.partition(WAY_OUT_SEPARATOR)
+    return question_id, label
 
 
 def score_tree(
@@ -102,18 +118,14 @@ def _scores(framework: Framework, values: Values) -> dict[str, float]:
             if option.next:
                 waiting.append((by_id[option.next], score))
             else:
-                reached[option.category or _way_out(question, option.label)] = score
+                reached[option.category or way_out_name(question.id, option.label)] = score
     names = [*(category.id for category in framework.categories), *_ways_out(framework)]
     return {name: reached[name] for name in names if name in reached}
 
 
-def _way_out(question: Question, label: str) -> str:
-    return f"{question.id}: {label}"
-
-
 def _ways_out(framework: Framework) -> list[str]:
     return [
-        _way_out(question, option.label)
+        way_out_name(question.id, option.label)
         for question in framework.questions
         for option in question.options
         if option.exit
@@ -123,7 +135,7 @@ def _ways_out(framework: Framework) -> list[str]:
 def _ranked(names: Sequence[str], scores: Mapping[str, float]) -> list[str]:
     """The names with a score, highest first; equal scores keep the order given."""
     scored = [name for name in names if name in scores]
-    return sorted(scored, key=lambda name: _compared(scores[name]), reverse=True)
+    return sorted(scored, key=lambda name: compared(scores[name]), reverse=True)
 
 
 def _ranked_categories(framework: Framework, scores: Mapping[str, float]) -> list[str]:
@@ -132,10 +144,6 @@ def _ranked_categories(framework: Framework, scores: Mapping[str, float]) -> lis
 
 def _outside(framework: Framework, scores: Mapping[str, float], best: str) -> str | None:
     ranked = _ranked(_ways_out(framework), scores)
-    if ranked and _compared(scores[ranked[0]]) > _compared(scores[best]):
+    if ranked and compared(scores[ranked[0]]) > compared(scores[best]):
         return ranked[0]
     return None
-
-
-def _compared(score: float) -> float:
-    return round(score, COMPARED_DECIMALS)
