@@ -55,7 +55,7 @@
 - name: vaultsmith
   optional: true
   kind: plugin
-  summary: the nine `vault-*` skills; loads only with `meaningfy-core` from the marketplace `meaningfy-ws/skillery#releases`
+  summary: the nine `vault-*` skills; its repository is private; loads only with `meaningfy-core` from the marketplace `meaningfy-ws/skillery#releases`
   source: meaningfy-ws/vaultsmith
   pin: v0.1.0
   provenance: Meaningfy
