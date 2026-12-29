@@ -10,7 +10,7 @@ from pydantic import ValidationError
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
 from classifier.domain.settings import SCALES, RunInfo, TreeSettings, WalkSettings
-from classifier.domain.types import read_words, takes_one_word
+from classifier.domain.types import TreeAsk, read_words, takes_one_word
 
 ANSWERS = {
     "answerer": "scripted",
@@ -32,6 +32,8 @@ OWN = {"yes": 0.9, "probably yes": 0.6, "probably no": 0.4, "no": 0.1}
 WORDS = tuple(FOUR)
 YES_NO = ("Yes", "No")
 THREE = ("Solid", "Liquid", "Gas")
+ONE = TreeAsk("q1", "Is []?", "", YES_NO)
+EACH = TreeAsk("q2", "What is []?", "", THREE)
 
 
 def _tree(**given: object) -> TreeSettings:
@@ -134,7 +136,7 @@ def test_only_a_question_of_yes_and_no_takes_one_word(options, one):
 
 @pytest.mark.parametrize("given", ["probably yes", " Probably YES\n"])
 def test_a_word_of_the_scale_is_kept(given):
-    assert read_words(given, YES_NO, WORDS) == ("probably yes",)
+    assert read_words(given, ONE, WORDS) == ("probably yes",)
 
 
 @pytest.mark.parametrize(
@@ -144,16 +146,16 @@ def test_a_word_of_the_scale_is_kept(given):
 )
 def test_what_is_no_word_of_the_scale_is_a_missing_answer(given):
     """INV-4. Scenario: A number in a reply."""
-    assert read_words(given, YES_NO, WORDS) == (None,)
-    assert read_words({"1": "yes", "2": given, "3": "no"}, THREE, WORDS) == ("yes", None, "no")
+    assert read_words(given, ONE, WORDS) == (None,)
+    assert read_words({"1": "yes", "2": given, "3": "no"}, EACH, WORDS) == ("yes", None, "no")
 
 
 def test_a_word_per_option_is_read_by_the_position_of_the_option():
     given = {"3": "no", "1": "yes", "4": "yes"}
-    assert read_words(given, THREE, WORDS) == ("yes", None, "no")
+    assert read_words(given, EACH, WORDS) == ("yes", None, "no")
 
 
 @pytest.mark.parametrize("given", ["yes", 0.9, None, ["yes", "no", "no"]], ids=repr)
 def test_a_reply_without_a_word_per_option_misses_each_of_them(given):
     """INV-4."""
-    assert read_words(given, THREE, WORDS) == (None, None, None)
+    assert read_words(given, EACH, WORDS) == (None, None, None)

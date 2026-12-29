@@ -7,7 +7,8 @@ from statistics import fmean
 from classifier.domain.framework import Framework, Question
 from classifier.domain.types import takes_one_word
 
-# Per question answered in a run: one word for `Yes` and `No`, else one per option; None is missing.
+# Per question or tag answered in a run: one word for a question of `Yes` and `No`, else one per
+# option; None is missing.
 Answers = Mapping[str, tuple[str | None, ...]]
 Values = Mapping[str, Mapping[str, float]]  # question id to option label to value
 
@@ -99,7 +100,7 @@ def _values(question: Question, answers: Answers, scale: Mapping[str, float]) ->
     if _is_missing(question, answers):
         return dict.fromkeys(labels, 1 / len(labels))
     given = [scale[word] for word in answers[question.id] if word is not None]
-    if takes_one_word(labels):
+    if takes_one_word(labels) and len(given) == 1:  # a tag of Yes and No has a word for each
         [yes] = given
         return {YES: yes, NO: 1 - yes}
     total = sum(given)

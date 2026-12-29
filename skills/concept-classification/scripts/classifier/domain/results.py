@@ -8,7 +8,7 @@ from typing import Literal
 from classifier.domain.settings import Mode
 from classifier.domain.types import Confidence
 
-Band = Literal["weak", "leaning", "firm"]
+Band = Literal["weak", "leaning", "firm"]  # from the weakest on
 SecondLook = Literal["none", "done", "pending"]
 ResultKey = tuple[str, str, str]  # class label, module, framework id
 
@@ -65,15 +65,33 @@ class TreeLine(CallLine):
 
 
 @dataclass(frozen=True)
+class TagLine:
+    """The result of one tag, scored as a tree of one question; the mode `walk` fills `best` only."""
+
+    best: str | None  # a value of the tag; None when the walk gave none
+    runner_up: str | None = None
+    band: Band | None = None
+    deciding: float | None = None
+    weakest: float | None = None  # the same as `deciding`: a tag has one step
+    share: float | None = None
+    assumption: str | None = None
+    scores: dict[str, float] = field(default_factory=dict)  # by value
+    missing: bool = False  # whether at least one run gave no answer
+
+
+@dataclass(frozen=True)
 class ResultLine:
-    """One line of `results.jsonl`; the mode `walk` fills `best` and `tags` only."""
+    """One line of `results.jsonl`; the mode `walk` fills `best` and `tags` only.
+
+    Without a tree of questions, the band and `tags` hold the result.
+    """
 
     label: str  # of the class
     module: str
     framework: str
     best: str | None  # a category id; None when the walk ended without one
     runner_up: str | None = None
-    band: Band | None = None
+    band: Band | None = None  # the weakest of the tree's and of each tag's
     deciding: float | None = None  # the lead where the paths of the best two part
     weakest: float | None = None  # the lowest lead on the best path
     share: float | None = None  # the part of the runs whose own best category is this one
@@ -83,7 +101,7 @@ class ResultLine:
     missing: tuple[str, ...] = ()  # the ids of the questions without an answer
     second_look: SecondLook = "none"
     first: ResultLine | None = None  # the result that a second look replaced
-    tags: dict[str, str | None] = field(default_factory=dict)  # tag id to value
+    tags: dict[str, TagLine] = field(default_factory=dict)  # by tag id
 
     @property
     def key(self) -> ResultKey:

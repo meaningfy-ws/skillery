@@ -10,7 +10,7 @@ sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classificatio
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.report import report_texts
 from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine
+from classifier.domain.results import ResultLine, TagLine
 from classifier.domain.types import (
     Answer,
     AnswererError,
@@ -249,7 +249,11 @@ def test_a_result_line_has_the_category_or_the_tag_values():
     tree, tags, *_ = result_lines(run(CLASSES, [TREE, TAGS], ToyAnswerer()).runs)
     assert tree == ResultLine("BookCopy", "loans", "toy", "thing")
     assert tags == ResultLine(
-        "BookCopy", "loans", "toy-tags", None, tags={"stable": "-", "whole": None}
+        "BookCopy",
+        "loans",
+        "toy-tags",
+        None,
+        tags={"stable": TagLine("-"), "whole": TagLine(None)},
     )
 
 

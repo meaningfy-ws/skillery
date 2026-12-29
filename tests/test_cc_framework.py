@@ -215,6 +215,10 @@ BROKEN: dict[str, tuple[Break, str]] = {
         lambda d: d["tagSets"][0]["tags"][0].update(values=[]),
         "tag 'colour': has no values, needs at least one",
     ),
+    "tag with an empty value": (
+        lambda d: d["tagSets"][0]["tags"][0]["values"].append(""),
+        "tag 'colour': values.2: ",
+    ),
     "question without id": (lambda d: d["questions"][1].pop("id"), "question '#1': id: "),
     "question that is a text": (
         lambda d: d["questions"].append("q4"),

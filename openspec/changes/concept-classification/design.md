@@ -285,8 +285,8 @@ the same lines. Trap: nothing is written outside the run folder, and never into 
 ### D-12 The report
 
 `report.md`: the calibration line (D-8); one table per framework with class, best category, band,
-runner-up, assumption, and `outside` when set; `weak` rows first; then the findings of the
-constraints. `report-detail.md`: per class and framework the answers per question and, in the modes
+runner-up, assumption, `outside` when set, and a column per tag; `weak` rows first; then the
+findings of the constraints. A framework of tags only has no columns for a category. `report-detail.md`: per class and framework the answers per question and, in the modes
 `tree` and `question`, every leaf's score. In the mode `walk`, `report.md` has class and category
 only, and a stopped walk reads "no category".
 

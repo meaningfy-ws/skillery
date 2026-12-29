@@ -4,8 +4,8 @@ from collections import Counter
 from collections.abc import Collection, Sequence
 
 from classifier.adapters.markdown import cell, inline, line_start
-from classifier.domain.framework import Framework, Question
-from classifier.domain.results import WEAK, RecordedTreeAnswer, ResultLine, TreeLine
+from classifier.domain.framework import Framework, Question, tag_tree
+from classifier.domain.results import WEAK, RecordedTreeAnswer, ResultLine, TagLine, TreeLine
 from classifier.domain.scoring import compared, split_way_out
 from classifier.domain.settings import TreeSettings
 from classifier.domain.types import (
@@ -17,7 +17,6 @@ from classifier.domain.types import (
     ClassRun,
     FrameworkEntry,
     TagResult,
-    takes_one_word,
 )
 
 BRIEF_NAME = "report.md"
@@ -151,35 +150,49 @@ def tree_report_texts(
 def _tree_table(
     lines: Sequence[ResultLine], framework: Framework, shared: Collection[str]
 ) -> list[str]:
-    """One row per class, the weak ones first; the last column only when a row has a way out.
+    """One row per class, the weak ones first, with the columns that the framework needs.
 
     `shared` holds the labels that several modules define: their rows name the module.
     """
-    columns = ["Class", "Best category", "Band", "Runner-up", "Assumption", "Outside"]
-    rows = [
-        [
-            cell(f"{line.label} ({line.module})" if line.label in shared else line.label),
-            cell(_best(line, framework)),
-            _band(line),
-            cell(_label(line.runner_up, framework)),
-            cell(NO_ANSWER if line.assumption is None else line.assumption),
-            cell(_way_out(line.outside, line.label, framework)) if line.outside else "",
-        ]
-        for line in sorted(lines, key=lambda line: line.band != WEAK)
+    ordered = sorted(lines, key=lambda line: line.band != WEAK)
+    columns = [
+        ["Class", *(_named(line, shared) for line in ordered)],
+        ["Band", *map(_band, ordered)],
     ]
-    shown = len(columns) if any(line.outside for line in lines) else len(columns) - 1
-    table = [columns, *rows]
-    head, *body = [f"| {' | '.join(row[:shown])} |" for row in table]
-    return ["", f"## {_title(framework)}", "", head, "|" + "---|" * shown, *body]
+    if framework.questions:
+        columns.insert(1, ["Best category", *(cell(_best(line, framework)) for line in ordered)])
+        columns.append(
+            ["Runner-up", *(cell(_label(line.runner_up, framework)) for line in ordered)]
+        )
+        columns.append(["Assumption", *(cell(_assumption(line)) for line in ordered)])
+    if any(line.outside for line in ordered):
+        columns.append(["Outside", *(_outside(line, framework) for line in ordered)])
+    for tag in framework.tags:
+        tree = tag_tree(framework, tag)
+        columns.append([cell(tag.id), *(cell(_best(line.tags[tag.id], tree)) for line in ordered)])
+    head, *body = [f"| {' | '.join(row)} |" for row in zip(*columns, strict=True)]
+    return ["", f"## {_title(framework)}", "", head, "|" + "---|" * len(columns), *body]
 
 
-def _best(line: ResultLine, framework: Framework) -> str:
-    doubt = " (in doubt)" if line.band == WEAK else ""
-    return _label(line.best, framework) + doubt
+def _named(line: ResultLine, shared: Collection[str]) -> str:
+    return cell(f"{line.label} ({line.module})" if line.label in shared else line.label)
 
 
-def _band(line: ResultLine) -> str:
-    return f"**{WEAK}**" if line.band == WEAK else str(line.band)
+def _outside(line: ResultLine, framework: Framework) -> str:
+    return cell(_way_out(line.outside, line.label, framework)) if line.outside else ""
+
+
+def _best(result: ResultLine | TagLine, framework: Framework) -> str:
+    doubt = " (in doubt)" if result.band == WEAK else ""
+    return _label(result.best, framework) + doubt
+
+
+def _band(result: ResultLine | TagLine) -> str:
+    return f"**{WEAK}**" if result.band == WEAK else str(result.band)
+
+
+def _assumption(result: ResultLine | TagLine) -> str:
+    return NO_ANSWER if result.assumption is None else result.assumption
 
 
 def _label(category: str | None, framework: Framework) -> str:
@@ -194,49 +207,74 @@ def _way_out(name: str, label: str, framework: Framework) -> str:
 
 
 def _tree_detail(line: ResultLine, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
-    """The figures, every score, and the answers at the first look."""
-    answers = {
-        call.run: {answer.id: answer for answer in call.answers} for call in calls if call.look == 1
-    }
-    asked = []
-    for question in framework.questions:
-        asked.append(f"- {line_start(question.text.replace('[]', line.label))}")
-        asked += [
-            f"  - Run {run}: {inline(_tree_answer(answers[run].get(question.id), question))}"
-            for run in sorted(answers)
+    """The figures, every score, and the answers at the first look; then the same for each tag."""
+    detail = ["", f"### {_title(framework)}", ""]
+    if framework.questions:
+        detail += [
+            f"- Best category: {inline(_best(line, framework))}",
+            f"- Band: {_band(line)}",
+            f"- Lead at the step that decides between the best two: {_figure(line.deciding)}",
+            f"- Lowest lead on the path to the best category: {_figure(line.weakest)}",
+            f"- Share of the runs whose own best category is this one: {_figure(line.share)}",
+            *_score_items(line, line.label, framework, "best category"),
+            *_answer_items(line.label, calls, framework),
         ]
+    else:
+        detail.append(f"- Band: {_band(line)}")
+    for tag in framework.tags:
+        detail += _tag_detail(tag.id, line, calls, tag_tree(framework, tag))
+    return detail
+
+
+def _tag_detail(
+    tag_id: str, line: ResultLine, calls: Sequence[TreeLine], tree: Framework
+) -> list[str]:
+    """One lead only: a tag has one step."""
+    tag = line.tags[tag_id]
     return [
         "",
-        f"### {_title(framework)}",
+        f"#### {inline(tag_id)}",
         "",
-        f"- Best category: {inline(_best(line, framework))}",
-        f"- Band: {_band(line)}",
-        f"- Lead at the step that decides between the best two: {_figure(line.deciding)}",
-        f"- Lowest lead on the path to the best category: {_figure(line.weakest)}",
-        f"- Share of the runs whose own best category is this one: {_figure(line.share)}",
-        "",
-        "Scores, highest first:",
-        "",
-        *_score_items(line, framework),
-        "",
-        "Answers:",
-        "",
-        *asked,
+        f"- Best value: {inline(_best(tag, tree))}",
+        f"- Runner-up: {inline(_label(tag.runner_up, tree))}",
+        f"- Band: {_band(tag)}",
+        f"- Lead between the best two: {_figure(tag.deciding)}",
+        f"- Share of the runs whose own best value is this one: {_figure(tag.share)}",
+        f"- Assumption: {inline(_assumption(tag))}",
+        *_score_items(tag, line.label, tree, "best value"),
+        *_answer_items(line.label, calls, tree),
     ]
 
 
-def _score_items(line: ResultLine, framework: Framework) -> list[str]:
+def _answer_items(label: str, calls: Sequence[TreeLine], framework: Framework) -> list[str]:
+    """Each question with what every run answered to it."""
+    answers = {
+        call.run: {answer.id: answer for answer in call.answers} for call in calls if call.look == 1
+    }
+    items = ["", "Answers:", ""]
+    for question in framework.questions:
+        items.append(f"- {line_start(question.text.replace('[]', label))}")
+        items += [
+            f"  - Run {run}: {inline(_tree_answer(answers[run].get(question.id), question))}"
+            for run in sorted(answers)
+        ]
+    return items
+
+
+def _score_items(
+    result: ResultLine | TagLine, label: str, framework: Framework, best: str
+) -> list[str]:
     """Every leaf and way out; equal scores keep the order of the file, which `scores` has."""
     categories = {category.id for category in framework.categories}
-    ranked = sorted(line.scores.items(), key=lambda item: compared(item[1]), reverse=True)
-    items = []
+    ranked = sorted(result.scores.items(), key=lambda item: compared(item[1]), reverse=True)
+    items = ["", "Scores, highest first:", ""]
     for name, score in ranked:
         text = (
             line_start(_label(name, framework))
             if name in categories
-            else f"Way out: {inline(_way_out(name, line.label, framework))}"
+            else f"Way out: {inline(_way_out(name, label, framework))}"
         )
-        mark = " (best category)" if name == line.best else ""
+        mark = f" ({best})" if name == result.best else ""
         items.append(f"- {text}: {_figure(score)}{mark}")
     return items
 
@@ -247,7 +285,7 @@ def _tree_answer(answer: RecordedTreeAnswer | None, question: Question) -> str:
         return NO_ANSWER
     words = [word or NO_ANSWER for word in answer.words]
     options = [option.label for option in question.options]
-    if not takes_one_word(options):
+    if len(words) == len(options):  # else it is the one word for Yes and No
         words = [f"{option}: {word}" for option, word in zip(options, words, strict=True)]
     reason = f". Reason: {answer.reason}" if answer.reason else ""
     return ", ".join(words) + reason

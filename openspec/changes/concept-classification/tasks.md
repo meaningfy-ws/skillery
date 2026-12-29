@@ -140,7 +140,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
 
 The licence check of each import (D-4) also asks whether the licence allows shipping under the GPL-3.0 of this skill (DD-28). In the mode `walk` a framework of tags only counts as "no category" in every score: settle this in 4.2.
 
-- [ ] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
+- [x] 4.1 Score tags as separate choices · D-6, D-7 · DEC-13
   Files: `PKG/services/tree_run.py`, `PKG/adapters/report.py`, `tests/test_cc_tags.py`
   Steps: 1. Test on a toy framework of two tags written in the test: in the mode `tree` each tag has a best value, a runner-up and a band, no product, from one call per class and run; the line's band is the weakest tag's; the report shows a column per tag; in the mode `walk` the tags of 1.8. 2. Extend both.
   Reuses: `scoring.py`, `bands.py`.

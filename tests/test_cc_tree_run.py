@@ -155,7 +155,7 @@ def test_every_question_of_a_shipped_framework_is_asked_with_its_own_text(name):
     [framework] = load_frameworks([name])
     for call in _calls(framework, runs=3):
         assert {ask.question_id: ask.text for ask in call.asks} == {
-            question.id: question.text for question in framework.questions
+            asked.id: asked.text for asked in (*framework.questions, *framework.tags)
         }
 
 

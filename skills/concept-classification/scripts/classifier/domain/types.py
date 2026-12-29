@@ -87,12 +87,18 @@ class Answerer(Protocol):
 
 @dataclass(frozen=True)
 class TreeAsk:
-    """One question of a call that asks a whole tree."""
+    """One question or tag of a call that asks a whole framework."""
 
-    question_id: str
+    question_id: str  # or the id of the tag
     text: str  # exactly as in the framework's file
-    premise: str  # the answers that lead to the question; "" for the first one
-    options: tuple[str, ...]  # the option labels
+    premise: str  # the answers that lead to the question; "" for the first one and for a tag
+    options: tuple[str, ...]  # the option labels, or the values of the tag
+    is_tag: bool = False
+
+    @property
+    def one_word(self) -> bool:
+        """Whether one word is asked for; else one for each option, as for every tag."""
+        return not self.is_tag and takes_one_word(self.options)
 
 
 @dataclass(frozen=True)
@@ -123,17 +129,15 @@ def takes_one_word(options: Collection[str]) -> bool:
     return sorted(options) == ["No", "Yes"]
 
 
-def read_words(
-    given: object, options: Collection[str], scale: Collection[str]
-) -> tuple[str | None, ...]:
-    """The words a reply gave for a question: one word, or a mapping of "1", "2".. to words.
+def read_words(given: object, ask: TreeAsk, scale: Collection[str]) -> tuple[str | None, ...]:
+    """The words a reply gave to an ask: one word, or a mapping of "1", "2".. to words.
 
     What is no word of the scale is None, a missing answer: no number of a reply is ever read.
     """
-    if takes_one_word(options):
+    if ask.one_word:
         return (_word(given, scale),)
     by_position = given if isinstance(given, Mapping) else {}
-    return tuple(_word(by_position.get(str(n)), scale) for n in range(1, len(options) + 1))
+    return tuple(_word(by_position.get(str(n)), scale) for n in range(1, len(ask.options) + 1))
 
 
 def _word(given: object, scale: Collection[str]) -> str | None:

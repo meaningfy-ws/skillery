@@ -2,11 +2,13 @@
 
 from collections import defaultdict
 from collections.abc import Iterator, Sequence
+from dataclasses import replace
 from random import Random
+from typing import Any, get_args
 
 from classifier.domain.bands import judge
-from classifier.domain.framework import Framework
-from classifier.domain.results import ResultLine, TreeLine
+from classifier.domain.framework import Framework, tag_tree
+from classifier.domain.results import Band, ResultLine, TagLine, TreeLine
 from classifier.domain.scoring import TreeScores, compared, score_tree
 from classifier.domain.settings import ClassInfo, TreeSettings
 from classifier.domain.types import (
@@ -15,7 +17,6 @@ from classifier.domain.types import (
     TreeAnswerer,
     TreeAsk,
     TreeCall,
-    takes_one_word,
 )
 from classifier.services.gold import Choices
 
@@ -56,9 +57,16 @@ def tree_choices(
     frameworks: Sequence[Framework],
     settings: TreeSettings,
 ) -> Choices:
-    """Per question, the option of the highest averaged value; None when every run misses it."""
+    """Per question, the option of the highest averaged value, and per tag its value.
+
+    None when every run misses the answer.
+    """
     return {
-        (about.name, about.module, framework.id): _choices(_scored(framework, runs, settings))
+        (about.name, about.module, framework.id): {
+            name: choice
+            for tree in _trees(framework)
+            for name, choice in _choices(_scored(tree, runs, settings)).items()
+        }
         for about, framework, runs in _recorded(lines, classes, frameworks, settings)
     }
 
@@ -96,22 +104,29 @@ def _recorded(
 def _problem(line: TreeLine, framework: Framework, settings: TreeSettings) -> str | None:
     """The first answer of a call that cannot be scored, or None."""
     words = {answer.id: answer.words for answer in line.answers}
-    for question in framework.questions:
-        if question.id not in words:
-            return f"lacks question '{question.id}'"
-        given = words[question.id]
-        due = 1 if takes_one_word([o.label for o in question.options]) else len(question.options)
+    for ask in _asks(framework):
+        named = f"{'tag' if ask.is_tag else 'question'} '{ask.question_id}'"
+        if ask.question_id not in words:
+            return f"lacks {named}"
+        given = words[ask.question_id]
+        due = 1 if ask.one_word else len(ask.options)
         if len(given) != due:
-            return f"has {len(given)} words for question '{question.id}', needs {due}"
+            return f"has {len(given)} words for {named}, needs {due}"
         for word in given:
             if word is not None and word not in settings.scale_values:
-                return f"has '{word}' for question '{question.id}', which is not on the scale"
+                return f"has '{word}' for {named}, which is not on the scale"
     return None
 
 
 def _scored(framework: Framework, runs: Sequence[TreeLine], settings: TreeSettings) -> TreeScores:
     words = [{answer.id: answer.words for answer in line.answers} for line in runs]
     return score_tree(framework, words, settings.scale_values)
+
+
+def _trees(framework: Framework) -> list[Framework]:
+    """What is scored on its own: the tree of questions, if there is one, and each tag."""
+    own = [framework] if framework.questions else []
+    return [*own, *(tag_tree(framework, tag) for tag in framework.tags)]
 
 
 def _choices(scored: TreeScores) -> dict[str, str | None]:
@@ -125,16 +140,7 @@ def _choices(scored: TreeScores) -> dict[str, str | None]:
 
 
 def _call(framework: Framework, settings: TreeSettings, run: int) -> TreeCall:
-    premises = _premises(framework)
-    asks = [
-        TreeAsk(
-            question_id=question.id,
-            text=question.text,
-            premise=premises[question.id],
-            options=tuple(option.label for option in question.options),
-        )
-        for question in framework.questions
-    ]
+    asks = _asks(framework)
     Random(settings.seed + run).shuffle(asks)
     return TreeCall(
         asks=tuple(asks),
@@ -146,12 +152,27 @@ def _call(framework: Framework, settings: TreeSettings, run: int) -> TreeCall:
     )
 
 
+def _asks(framework: Framework) -> list[TreeAsk]:
+    """Every question, then every tag, in the order of the file."""
+    premises = _premises(framework)
+    questions = [
+        TreeAsk(
+            question_id=question.id,
+            text=question.text,
+            premise=premises[question.id],
+            options=tuple(option.label for option in question.options),
+        )
+        for question in framework.questions
+    ]
+    tags = [TreeAsk(tag.id, tag.text, "", tuple(tag.values), is_tag=True) for tag in framework.tags]
+    return [*questions, *tags]
+
+
 def _premises(framework: Framework) -> dict[str, str]:
     """By question id: the answers that lead to the question, one per line from the first on."""
     by_id = {question.id: question for question in framework.questions}
-    first = framework.questions[0]
-    premises = {first.id: ""}
-    waiting = [first]
+    waiting = framework.questions[:1]
+    premises = {first.id: "" for first in waiting}
     while waiting:
         question = waiting.pop()
         for option in question.options:
@@ -165,21 +186,34 @@ def _premises(framework: Framework) -> dict[str, str]:
 def _result(
     about: ClassInfo, framework: Framework, runs: Sequence[TreeLine], settings: TreeSettings
 ) -> ResultLine:
+    tags = {}
+    for tag in framework.tags:
+        tree = tag_tree(framework, tag)
+        scored = _scored(tree, runs, settings)
+        figures = _figures(tree, scored, runs, settings)
+        tags[tag.id] = TagLine(**figures, missing=bool(scored.missing))
+    line = ResultLine(about.name, about.module, framework.id, best=None, tags=tags)
+    if framework.questions:
+        scored = _scored(framework, runs, settings)
+        figures = _figures(framework, scored, runs, settings)
+        line = replace(line, **figures, outside=scored.outside, missing=scored.missing)
+    bands = [part.band for part in (line, *tags.values()) if part.band]
+    return replace(line, band=min(bands, key=get_args(Band).index, default=None))
+
+
+def _figures(
+    tree: Framework, scored: TreeScores, runs: Sequence[TreeLine], settings: TreeSettings
+) -> dict[str, Any]:
+    """The fields that the result of a tree and that of a tag share."""
     reasons = [{answer.id: answer.reason for answer in line.answers} for line in runs]
-    scored = _scored(framework, runs, settings)
-    judged = judge(framework, scored, reasons, settings.band_limits)
-    return ResultLine(
-        label=about.name,
-        module=about.module,
-        framework=framework.id,
-        best=scored.best,
-        runner_up=scored.runner_up,
-        band=judged.band,
-        deciding=judged.deciding,
-        weakest=judged.weakest,
-        share=judged.share,
-        assumption=judged.assumption,
-        outside=scored.outside,
-        scores=scored.scores,
-        missing=scored.missing,
-    )
+    judged = judge(tree, scored, reasons, settings.band_limits)
+    return {
+        "best": scored.best,
+        "runner_up": scored.runner_up,
+        "band": judged.band,
+        "deciding": judged.deciding,
+        "weakest": judged.weakest,
+        "share": judged.share,
+        "assumption": judged.assumption,
+        "scores": scored.scores,
+    }

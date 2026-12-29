@@ -118,7 +118,7 @@ class Tag(Provenance):
 
     id: str
     text: str
-    values: Annotated[list[str], Field(min_length=1)]
+    values: Annotated[list[Text], Field(min_length=1)]
 
 
 class TagSet(Node):
@@ -151,6 +151,21 @@ class Framework(Node):
     categories: list[Category] = []
     tag_sets: list[TagSet] = Field(default=[], alias="tagSets")
     constraints: list[Constraint] = []
+
+    @property
+    def tags(self) -> list[Tag]:
+        """The tags of every tag set."""
+        return [tag for tag_set in self.tag_sets for tag in tag_set.tags]
+
+
+def tag_tree(framework: Framework, tag: Tag) -> Framework:
+    """A tag as a tree of one question, whose options and leaves are the values of the tag."""
+    origin = {"source": tag.source, "status": tag.status}
+    options = [Option(label=value, category=value) for value in tag.values]
+    question = Question(id=tag.id, text=tag.text, concept=tag.id, options=options, **origin)
+    leaves = [Category(id=value, label=value, group=tag.id, **origin) for value in tag.values]
+    parts = {"questions": [question], "categories": leaves, "tag_sets": [], "constraints": []}
+    return framework.model_copy(update=parts)
 
 
 def parse_framework(raw: dict) -> Framework:
@@ -233,8 +248,7 @@ def _option_problems(framework: Framework) -> Iterator[str]:
 
 def _repeat_problems(framework: Framework) -> Iterator[str]:
     """Answers are kept by the id of their question or tag, so these two share their ids."""
-    questions, categories = framework.questions, framework.categories
-    tags = [tag for tag_set in framework.tag_sets for tag in tag_set.tags]
+    questions, categories, tags = framework.questions, framework.categories, framework.tags
     asked = [("question", question.id) for question in questions]
     yield from _repeated_ids([*asked, *(("tag", tag.id) for tag in tags)])
     yield from _repeated_ids([("category", category.id) for category in categories])
@@ -304,7 +318,7 @@ def _reach_problems(
 
 def _constraint_problems(framework: Framework) -> Iterator[str]:
     categories = {category.id for category in framework.categories}
-    tag_values = {tag.id: tag.values for tags in framework.tag_sets for tag in tags.tags}
+    tag_values = {tag.id: tag.values for tag in framework.tags}
     for number, rule in enumerate(framework.constraints):
         if rule.kind == ConstraintKind.BRANCH_CONFLICT:
             continue

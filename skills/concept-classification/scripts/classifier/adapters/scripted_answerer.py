@@ -6,7 +6,8 @@ The file maps a class name to its answers by question id or tag id. For the mode
       "1.1": {choice: "No", confidence: high, reason: "A copy is one thing."}
 
 For the mode `tree`, an answer holds one word for a question of Yes and No, else one word for each
-option by its position. It counts for every run, or stands in a list with one answer per run:
+option by its position; for a tag always one word for each value. It counts for every run, or stands
+in a list with one answer per run:
 
     BookCopy:
       "1.1": {word: "no", reason: "A copy is one thing."}
@@ -34,7 +35,6 @@ from classifier.domain.types import (
     TreeAsk,
     TreeCall,
     read_words,
-    takes_one_word,
 )
 
 LEVELS = ("class", "question")
@@ -112,12 +112,12 @@ class ScriptedTreeAnswerer:
             reply = reply[call.run] if call.run < len(reply) else None
         if reply is None:
             raise ScriptError(f"{where}: no scripted answer")
-        one = takes_one_word(ask.options)
+        one = ask.one_word
         if reply.model_fields_set != {"word" if one else "words", "reason"}:
             needed = "`word`" if one else "`words`, one for each option"
             raise ScriptError(f"{where}: the question needs {needed}")
         given = reply.word if one else reply.words
-        return TreeAnswer(ask.question_id, read_words(given, ask.options, call.scale), reply.reason)
+        return TreeAnswer(ask.question_id, read_words(given, ask, call.scale), reply.reason)
 
 
 def _where(path: Path, context: ClassContext, question_id: str) -> str:
