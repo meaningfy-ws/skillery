@@ -79,7 +79,9 @@ SPARQL_RULE = mfy-sparql-built-from-strings
 
 QUALITY_OS   = $(shell uname -s | tr '[:upper:]' '[:lower:]')
 QUALITY_ARCH = $(shell uname -m | sed -e 's/x86_64/amd64/' -e 's/aarch64/arm64/')
-SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet
+# Outside git Semgrep takes each scanned folder as the root, so a rule that includes or excludes tests/
+# never matches it. In git, --project-root would make Semgrep scan the git-ignored files.
+SEMGREP      = "$(QUALITY_DIR)/venv/bin/semgrep" scan --metrics=off --quiet $(if $(shell git rev-parse --show-toplevel 2>/dev/null),,--project-root .)
 LS_LINT      = "$(QUALITY_DIR)/bin/ls-lint-$(LS_LINT_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 CHECKMAKE    = "$(QUALITY_DIR)/bin/checkmake-$(CHECKMAKE_VERSION)-$(QUALITY_OS)-$(QUALITY_ARCH)"
 
