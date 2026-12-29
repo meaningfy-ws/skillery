@@ -41,8 +41,8 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 | `--class <name>` | only this class; repeat for more; an unknown name is refused |
 | `--max-calls <n>` | the most questions one start may ask, 2000 if not given |
 
-A finished run prints its folder. The model's files are only read, and a folder that exists is never
-written into: give a second run of the same day another name.
+A finished run prints its folder. The model's files are only read, and `run` never writes into a
+folder that exists: give a second run of the same day another name.
 
 A run that does not finish exits 2 and says why:
 
@@ -114,17 +114,41 @@ entries:
 
 An entry has one or two category ids, the first choice first, or `none_fits: true`.
 
+## Score and compare runs
+
+```
+uv run <skill folder>/scripts/classify.py score <run folder> --gold <gold.yaml>
+uv run <skill folder>/scripts/classify.py compare <run folder> <run folder>... \
+  [--gold <gold.yaml>] --out <new file.md>
+```
+
+`score` writes `scores.md` in the run folder, and replaces an earlier one. `compare` writes one table:
+a row per run, its figures and the settings that differ; without `--gold`, only the figures that need
+no labels. A run on another model or other classes than the first is marked "not comparable" and is
+not scored. Both read finished runs only, and not the model.
+
+An entry whose class the run did not take, or whose category the framework lacks, is refused by name.
+
+Read `scores.md` so:
+
+- "Best category right" counts the labels that the run agrees with, "none fits" entries apart.
+- The table of questions shows where the answers leave the path to the label: look there first.
+- The figures about "weak", "firm", the runner-up and the mean share say nothing in the mode `walk`.
+- A share over few entries says little: quote it with its count, "4 of 7".
+- It holds for this project's labels and this run only. The skill ships no accuracy figure; do not
+  give one.
+
 ## Not yet
 
 - No model answers the questions.
 - No other framework than `d3`, and no other mode than `walk`.
-- No score, runner-up or second look. The confidence shown is the one you wrote.
-- No way to go on with a stopped run: start a new one. No scoring against a gold set, no comparison of runs.
+- No runner-up, band or second look. The confidence shown is the one you wrote.
+- No way to go on with a stopped run: start a new one.
 
 ## Boundary & Related Skills
 
-**Owns:** placing the classes of an existing model under the categories of a framework, and the
-report of that placement.
+**Owns:** placing the classes of an existing model under the categories of a framework, the
+report of that placement, and its scores against a person's labels.
 
 **Does NOT own:**
 - the domain model, its terms, names and definitions → `conceptual-modelling`;

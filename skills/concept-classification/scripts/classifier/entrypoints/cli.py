@@ -8,12 +8,15 @@ from datetime import date, datetime, timezone
 from pathlib import Path
 
 from classifier import __version__
-from classifier.adapters.files import create_file
+from classifier.adapters.files import create_file, write_files
+from classifier.adapters.finished_run import FinishedRun, read_run
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
+from classifier.adapters.gold_file import read_gold
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.recorded_answerer import RecordedAnswerer
 from classifier.adapters.report import report_texts
 from classifier.adapters.run_record import RunRecord, default_folder
+from classifier.adapters.scores_report import SCORES_NAME, comparison_text, scores_text
 from classifier.adapters.scripted_answerer import ScriptedAnswerer
 from classifier.adapters.worksheet_file import worksheet_text
 from classifier.domain.framework import Framework
@@ -26,6 +29,8 @@ from classifier.domain.settings import (
     Settings,
 )
 from classifier.domain.types import ClassContext, ClassifierError, ClassRun, FatalAnswererError
+from classifier.services.compare import compare
+from classifier.services.gold import GoldError, GoldSet, Scores, score
 from classifier.services.run import ERROR_LIMIT, BudgetedAnswerer, result_lines, run, select
 from classifier.services.worksheet import draw
 
@@ -109,6 +114,7 @@ def _parser() -> argparse.ArgumentParser:
     )
     command.set_defaults(handler=_run)
     _add_worksheet(commands)
+    _add_score_and_compare(commands)
     return parser
 
 
@@ -135,6 +141,23 @@ def _add_worksheet(commands: "argparse._SubParsersAction[argparse.ArgumentParser
     command.set_defaults(handler=_worksheet)
 
 
+def _add_score_and_compare(
+    commands: "argparse._SubParsersAction[argparse.ArgumentParser]",
+) -> None:
+    command = commands.add_parser("score", help="score a finished run against a gold file")
+    add = command.add_argument
+    add("run", type=Path, help=f"the run folder; {SCORES_NAME} is written in it")
+    add("--gold", type=Path, required=True, metavar="FILE", help="the YAML file of labels")
+    command.set_defaults(handler=_score)
+
+    command = commands.add_parser("compare", help="put finished runs in one table")
+    add = command.add_argument
+    add("runs", nargs="+", type=Path, metavar="run", help="a run folder; give two or more")
+    add("--gold", type=Path, metavar="FILE", help="adds the figures that need a gold file")
+    add("--out", type=Path, required=True, metavar="FILE", help="the table, a new Markdown file")
+    command.set_defaults(handler=_compare)
+
+
 def _positive(text: str) -> int:
     number = int(text)
     if number < 1:
@@ -146,6 +169,35 @@ def _worksheet(args: argparse.Namespace) -> None:
     [framework] = load_frameworks([args.framework])
     drawn = draw(read_model(args.model).classes, args.size, args.seed)
     _create(args.out, worksheet_text(drawn, framework))
+
+
+def _score(args: argparse.Namespace) -> None:
+    gold = read_gold(args.gold)
+    finished = read_run(args.run)
+    scores = _against(args.gold, gold, finished)
+    write_files(args.run, {SCORES_NAME: scores_text(finished.facts.name, scores, gold)})
+    print(args.run / SCORES_NAME)
+
+
+def _compare(args: argparse.Namespace) -> None:
+    gold = read_gold(args.gold) if args.gold else None
+    runs = [read_run(folder) for folder in args.runs]
+    first = runs[0].facts
+    scored = [
+        # a gold file fits one set of classes, so a run on another is not scored against it
+        (r.facts, _against(args.gold, gold if r.facts.comparable_with(first) else None, r))
+        for r in runs
+    ]
+    _create(args.out, comparison_text(compare(scored)))
+    print(args.out)
+
+
+def _against(path: Path | None, gold: GoldSet | None, finished: FinishedRun) -> Scores:
+    frameworks = finished.frameworks() if gold else []
+    try:
+        return score(finished.lines, finished.choices, frameworks, gold, finished.calls)
+    except GoldError as error:
+        raise GoldError(f"{path}: {error}") from error
 
 
 def _create(out: Path, text: str) -> None:

@@ -88,7 +88,7 @@ Carried from the stage 1 review ([#1177](https://github.com/meaningfy-ws/skiller
   Steps: 1. Test: size 4 on `FIX/model` gives 4 classes, at least one per module, the same for the same seed; size 20 gives all 8; no run folder is read and only the `--out` file is written. 2. Write the module and the command.
   Reuses: the reader of 1.5.
   Keep: no answer of the tool on the sheet. Done when: the test passes.
-- [ ] 2.5 Add the commands `score` and `compare` · D-10 · INV-6
+- [x] 2.5 Add the commands `score` and `compare` · D-10 · INV-6
   Files: `PKG/services/compare.py`, `PKG/entrypoints/cli.py`, `tests/test_cc_compare.py`
   Steps: 1. Test: `score` writes `<run>/scores.md` and exits 2 on an unknown class; `compare` of two runs of the mode `walk` with different answers files writes one row each and the settings that differ to `--out`; another model hash reads "not comparable"; neither writes another file. 2. Write the module and both commands.
   Reuses: `gold.py`.

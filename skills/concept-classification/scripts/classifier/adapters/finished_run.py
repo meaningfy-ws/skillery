@@ -1,0 +1,76 @@
+"""Read a finished run from its folder, for its scores: the model's files are not needed."""
+
+import os
+from collections.abc import Sequence
+from dataclasses import dataclass
+from pathlib import Path
+
+from classifier.adapters.framework_files import load_frameworks
+from classifier.adapters.run_record import (
+    RESULTS_NAME,
+    RUN_NAME,
+    AnswerLine,
+    RecordError,
+    RunRecord,
+)
+from classifier.domain.framework import Framework
+from classifier.domain.results import ResultLine
+from classifier.domain.types import CANNOT_TELL
+from classifier.services.compare import RunFacts
+from classifier.services.gold import Choices
+
+
+@dataclass(frozen=True)
+class FinishedRun:
+    folder: Path
+    facts: RunFacts
+    lines: tuple[ResultLine, ...]
+    choices: Choices
+    calls: int
+
+    def frameworks(self) -> list[Framework]:
+        """The shipped files of the frameworks used, refused when one has changed since the run."""
+        used = self.facts.frameworks
+        shipped = load_frameworks(list(used))
+        for framework in shipped:
+            if framework.version != used[framework.id]:
+                raise RecordError(
+                    f"{self.folder}: the run used {framework.id} version {used[framework.id]}, "
+                    f"and version {framework.version} ships now; make a new run"
+                )
+        return shipped
+
+
+def read_run(folder: Path) -> FinishedRun:
+    record = RunRecord(folder)
+    info = record.read_info()
+    lines = record.read_results()
+    if info.calls is None:
+        raise RecordError(f"{folder}: the run is not finished: {RUN_NAME} has no number of calls")
+    due = [(c.name, c.module, f.id) for c in info.classes for f in info.frameworks]
+    if sorted(line.key for line in lines) != sorted(due):
+        raise RecordError(
+            f"{folder}: {RESULTS_NAME} does not hold the classes and frameworks of {RUN_NAME}"
+        )
+    return FinishedRun(
+        folder=folder,
+        facts=RunFacts(
+            name=Path(os.path.abspath(folder)).name,  # the path given may be "."
+            model_sha256=info.model.sha256,
+            classes=frozenset((c.name, c.module) for c in info.classes),
+            settings={name: str(value) for name, value in info.settings.model_dump().items()},
+            frameworks={f.id: f.version for f in info.frameworks},
+        ),
+        lines=tuple(lines),
+        choices=_choices(record.read_answers()),
+        calls=info.calls,
+    )
+
+
+def _choices(answers: Sequence[AnswerLine]) -> Choices:
+    choices: dict[tuple[str, str, str], dict[str, str | None]] = {}
+    for line in answers:
+        given = choices.setdefault((line.label, line.module, line.framework), {})
+        for answer in line.answers:
+            given[answer.id] = None if answer.choice == CANNOT_TELL else answer.choice
+    return choices
