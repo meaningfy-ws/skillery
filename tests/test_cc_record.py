@@ -287,7 +287,7 @@ def test_results_of_an_older_version_have_no_failed_ask(record):
     assert record.read_results() == [WALKED, SCORED]
 
 
-def test_results_of_an_older_version_have_no_least_certain_step(record):
+def test_results_of_an_older_version_have_no_weakest_step(record):
     record.write_results([WALKED])
     path = record.folder / "results.jsonl"
     text = path.read_text(encoding="utf-8")

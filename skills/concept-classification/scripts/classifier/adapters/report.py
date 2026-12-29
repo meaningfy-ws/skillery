@@ -244,7 +244,7 @@ def _tree_table(
         columns.append(["Assumption", *(cell(_assumption(line)) for line in ordered)])
     if any(line.weakest_step for line in ordered):
         steps = (_step_cell(line.weakest_step, line.label, framework) for line in ordered)
-        columns.append(["Least certain step", *steps])
+        columns.append(["Weakest step", *steps])
     if any(line.outside for line in ordered):
         steps = (_step_cell(line.outside, line.label, framework) for line in ordered)
         columns.append(["Outside", *steps])

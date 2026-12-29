@@ -168,6 +168,7 @@ class TestCommand:
             "CLAUDE_CODE_USE_BEDROCK",
             "CLAUDE_CODE_USE_FOUNDRY",
             "CLAUDE_CODE_USE_VERTEX",
+            "LANGFUSE_SECRET_KEY",
         ]
         login = {"CLAUDE_CONFIG_DIR": "/home/reader/c", "CLAUDE_CODE_OAUTH_TOKEN": "login"}
         kept = {"HOME": "/home/reader", "PATH": "/bin", **login}
@@ -179,7 +180,8 @@ class TestCommand:
         ask_tree(starter)
 
         [env] = starter.envs
-        assert {name for name in env if name.startswith(("ANTHROPIC", "CLAUDE"))} == set(login)
+        barred = ("ANTHROPIC", "CLAUDE", "LANGFUSE")
+        assert {name for name in env if name.startswith(barred)} == set(login)
         assert kept.items() <= env.items()
         assert os.path.expandvars("$ANTHROPIC_API_KEY") == "x"  # the caller keeps its own
 

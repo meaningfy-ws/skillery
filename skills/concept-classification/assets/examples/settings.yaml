@@ -20,7 +20,7 @@ band_limits: [0.6, 0.5, 0.6, 0.9, 0.8]
 # The next four are for `--answerer claude` only: leave them out with an answers file.
 model: haiku
 describe: false  # true: the model describes each class first
-second_look: true  # false: leave the weak results as they are; then leave out the next line too
+second_look: true  # false: leave the weak results as they are
 second_look_model: sonnet
 
 # Only after the values and limits were set from this gold file; the path starts from this folder.

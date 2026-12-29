@@ -1,6 +1,7 @@
 """The upload of a finished run to Langfuse, with the HTTP request replaced or on a local server."""
 
 import base64
+import io
 import json
 import re
 import sys
@@ -33,7 +34,7 @@ from classifier.adapters.langfuse_upload import (
     upload_run,
 )
 from classifier.entrypoints import cli
-from classifier.services.gold import GoldError, judge, score
+from classifier.services.gold import judge, score
 
 FIX = Path(__file__).resolve().parent / "fixtures" / "concept_classification"
 GOLD_FILE = FIX / "gold.yaml"
@@ -93,7 +94,9 @@ def _make_run(folder: Path, framework: str = "d3", mode: str = "tree") -> Path:
 
 
 def _upload(run: Path, gold: Path = GOLD_FILE, send=None, connection=CONNECTION) -> str:
-    return upload_run(connection, read_gold(gold), read_run(run), send or Langfuse())
+    finished, entries = read_run(run), read_gold(gold)
+    judged = judge(finished.lines, finished.frameworks(), entries)
+    return upload_run(connection, entries, finished, judged, send or Langfuse())
 
 
 def _attributes(span: dict) -> dict[str, object]:
@@ -184,6 +187,8 @@ class TestConnection:
             "https://langfuse.example.org:hidden",
             "https://[hidden",
             "https://langfuse.example.org/\x1b[2J",
+            "https://langfuse%2eexample.org",
+            "https://langfuse.example.org%3A8443",
             "ftp://langfuse.example.org",
             "langfuse.example.org",
             "https://",
@@ -248,7 +253,12 @@ class TestPayload:
         started = read_run(run).info.started
         at = datetime.fromtimestamp(int(span["startTimeUnixNano"]) / 1e9, tz=started.tzinfo)
         assert abs((at - started).total_seconds()) < 0.001
-        output = {"category": "accomplishment", "band": "leaning", "failed": False}
+        output = {
+            "category": "accomplishment",
+            "band": "leaning",
+            "failed": False,
+            "second_look": "none",
+        }
         attributes = _attributes(span)
         assert attributes == {
             "langfuse.trace.name": "concept-classification BookLoan",
@@ -257,6 +267,7 @@ class TestPayload:
             "langfuse.trace.metadata.model_version": "1.0",
             "langfuse.experiment.id": attributes["langfuse.experiment.id"],
             "langfuse.experiment.name": "first",
+            "langfuse.experiment.metadata": {"bands_calibrated": False},
             "langfuse.experiment.dataset.id": "ds-1",
             "langfuse.experiment.item.id": item["id"],
             "langfuse.experiment.item.expected_output": item["expectedOutput"],
@@ -299,6 +310,7 @@ class TestPayload:
             *("resourceSpans", "resource", "attributes", "key", "stringValue", "scopeSpans"),
             *("scope", "spans", "spanId", "kind", "startTimeUnixNano", "endTimeUnixNano"),
             *("service.name", "concept-classification", "right", "doubt-shown"),
+            *("second_look", "none", "bands_calibrated"),
         }
         values = {
             *(DATASET, "Lending library", "1.0", "first", "d3", "ds-1"),
@@ -355,12 +367,54 @@ class TestPayload:
         assert [item["input"].get("tag") for item in items] == ["rigidity", "identity", "unity"]
         assert len({item["id"] for item in items}) == 3
         outputs = [_attributes(span)["langfuse.trace.output"] for span in langfuse.spans()]
-        assert outputs[0] == {"category": "rigid", "band": "firm", "failed": False}
+        assert outputs[0] == {
+            "category": "rigid",
+            "band": "firm",
+            "failed": False,
+            "second_look": "none",
+        }
         assert [(one["name"], one["value"]) for one in langfuse.bodies(SCORES)] == [
             ("right", 1),
             ("doubt-shown", 0),
             ("doubt-shown", 1),
         ]
+
+    def test_tells_which_second_looks_are_still_to_be_made(self, tmp_path: Path) -> None:
+        run, langfuse = _make_run(tmp_path / "first"), Langfuse()
+        results = run / "results.jsonl"
+        lines = [json.loads(text) for text in results.read_text(encoding="utf-8").splitlines()]
+        for line in lines:
+            line["second_look"] = "pending" if line["class"] == "BookLoan" else "none"
+        results.write_text("".join(f"{json.dumps(line)}\n" for line in lines), encoding="utf-8")
+
+        line = _upload(run, send=langfuse)
+
+        assert line.endswith("; 1 rest on a first look whose second look is still to be made")
+        looks = [
+            _attributes(span)["langfuse.trace.output"]["second_look"] for span in langfuse.spans()
+        ]
+        assert looks == ["none", "pending", *["none"] * 6]
+
+    @pytest.mark.parametrize(
+        ("mode", "source", "calibrated"),
+        [("tree", "gold.yaml", True), ("tree", None, False), ("walk", None, None)],
+    )
+    def test_says_whether_the_bands_are_calibrated(
+        self, tmp_path: Path, mode: str, source: str | None, calibrated: bool | None
+    ) -> None:
+        """A walk has no bands."""
+        run, langfuse = _make_run(tmp_path / "first", mode=mode), Langfuse()
+        if source:
+            (tmp_path / source).write_bytes(GOLD_FILE.read_bytes())
+            settings = tmp_path / "settings.yaml"
+            settings.write_text(f"calibrated_from: {source}\n", encoding="utf-8")
+            assert cli.main(["rescore", str(run), "--settings", str(settings)]) == 0
+
+        _upload(run, send=langfuse)
+
+        for span in langfuse.spans():
+            metadata = _attributes(span)["langfuse.experiment.metadata"]
+            assert metadata == {"bands_calibrated": calibrated}
 
 
 class TestRefusal:
@@ -368,13 +422,6 @@ class TestRefusal:
         gold, langfuse = tmp_path / "gold.yaml", Langfuse()
         gold.write_text(TAG_GOLD.rpartition("  - ")[0], encoding="utf-8")
         with pytest.raises(UploadRefusedError, match="nothing to send"):
-            _upload(run, gold, langfuse)
-        assert langfuse.sent == []
-
-    def test_when_the_gold_file_does_not_fit(self, run: Path, tmp_path: Path) -> None:
-        gold, langfuse = tmp_path / "gold.yaml", Langfuse()
-        gold.write_text(TAG_GOLD.replace("CardStanding", "Bookshop"), encoding="utf-8")
-        with pytest.raises(GoldError, match="Bookshop"):
             _upload(run, gold, langfuse)
         assert langfuse.sent == []
 
@@ -531,6 +578,12 @@ class TestRequest:
         assert (len(server.got), other.got) == (1, [])
         _assert_no_key(error.value)
 
+    def test_gives_the_status_of_a_redirect_to_no_url(self, run: Path, serve) -> None:
+        server = serve(_answer(302, Location=f"http://[{TOKEN}"))
+        with pytest.raises(UploadFailedError, match="302, a redirect") as error:
+            _upload(run, send=langfuse_upload.send_request, connection=_to(server))
+        _assert_no_key(error.value)
+
     def test_leaves_out_what_the_server_echoes(self, run: Path, serve) -> None:
         server = serve(_answer(403, ECHO))
         with pytest.raises(UploadFailedError, match="answered 403") as error:
@@ -630,6 +683,49 @@ class TestCommand:
         assert shown.err.count("\n") == 1  # no traceback
         assert [key for key in (PUBLIC, SECRET, TOKEN) if key in shown.err] == []
 
+    def test_stopped_by_the_user_exits_with_130_and_one_line(
+        self, run: Path, monkeypatch, capsys
+    ) -> None:
+        def stop(*_: object) -> None:
+            raise KeyboardInterrupt
+
+        monkeypatch.setattr(langfuse_upload, "build_opener", stop)
+        self._set(monkeypatch, HOST)
+        capsys.readouterr()
+
+        assert cli.main(["upload", str(run), "--gold", str(GOLD_FILE)]) == 130
+
+        assert capsys.readouterr() == (
+            "",
+            "classify: stopped on request; part of the upload may have arrived, and the same "
+            "command can be given again\n",
+        )
+
+    def test_that_is_sent_ends_well_where_the_line_cannot_be_encoded(
+        self, run: Path, tmp_path: Path, serve, monkeypatch
+    ) -> None:
+        gold = tmp_path / "gold.yaml"
+        text = GOLD_FILE.read_text(encoding="utf-8")
+        gold.write_text(text.replace("Lending library", "Книги"), encoding="utf-8")
+        self._set(monkeypatch, _url(serve(_answer(200, b'{"id": "x"}'))))
+        out = io.TextIOWrapper(io.BytesIO(), encoding="ascii")
+        monkeypatch.setattr(sys, "stdout", out)
+
+        assert cli.main(["upload", str(run), "--gold", str(gold)]) == 0
+
+        assert rb"\u041a\u043d\u0438\u0433\u0438" in out.buffer.getvalue()
+
+    @pytest.mark.skipif(not Path("/dev/full").exists(), reason="a device of Linux")
+    def test_that_is_sent_gives_the_line_on_stderr_when_stdout_is_full(
+        self, run: Path, serve, monkeypatch, capsys
+    ) -> None:
+        self._set(monkeypatch, _url(serve(_answer(200, b'{"id": "x"}'))))
+        capsys.readouterr()
+        with Path("/dev/full").open("w", encoding="utf-8") as full:
+            monkeypatch.setattr(sys, "stdout", full)
+            assert cli.main(["upload", str(run), "--gold", str(GOLD_FILE)]) == 0
+        assert capsys.readouterr().err.startswith("classify: 8 of 8 gold entries sent")
+
     def test_names_the_gold_file_that_does_not_fit(
         self, run: Path, tmp_path: Path, monkeypatch, capsys
     ) -> None:
@@ -648,7 +744,10 @@ class TestCommand:
         assert ended.value.code == 0
         text = " ".join(capsys.readouterr().out.split())
         sent, _, not_sent = text.partition("Not sent:")
-        parts = ("class names", "labels", "band", "right or wrong", "name and version", "start")
+        parts = (
+            *("class names", "labels", "band", "right or wrong", "name and version", "start"),
+            *("second look", "calibrated", "whether the tool showed doubt"),
+        )
         assert [part for part in parts if part not in sent] == []
         kept = ("definitions", "slots", "parents", "reasons", "descriptions", "paths", "persons")
         assert [part for part in (*kept, *VARIABLES) if part not in not_sent] == []

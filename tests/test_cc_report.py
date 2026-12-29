@@ -120,11 +120,11 @@ def test_a_table_without_a_way_out_has_no_column_for_it():
     ]
 
 
-def test_the_least_certain_step_stands_after_the_assumption_and_in_the_detail():
+def test_the_weakest_step_stands_after_the_assumption_and_in_the_detail():
     card = replace(COPY, label="Card|A", weakest=0.6, weakest_step="q1: No")
     brief, detail = _reports(card, PERIOD)
     assert brief.splitlines()[-4:] == [
-        "| Class | Best category | Band | Runner-up | Assumption | Least certain step | Outside |",
+        "| Class | Best category | Band | Runner-up | Assumption | Weakest step | Outside |",
         "|---|---|---|---|---|---|---|",
         "| LoanPeriod | Event (in doubt) | **weak** | none | no answer |  "
         '| "What is LoanPeriod?" -> Neither |',

@@ -6,7 +6,8 @@ from dataclasses import dataclass, field
 from classifier.domain.types import ClassifierError
 
 # Of the variables of `claude` only its login: any other, a future one too, may bill an account.
-OF_CLAUDE = ("ANTHROPIC", "CLAUDE")
+# Nor the key of a Langfuse server, which is for `upload` alone.
+BARRED = ("ANTHROPIC", "CLAUDE", "LANGFUSE")
 LOGIN = ("CLAUDE_CONFIG_DIR", "CLAUDE_CODE_OAUTH_TOKEN")
 OF_LANGFUSE = ("LANGFUSE_BASE_URL", "LANGFUSE_PUBLIC_KEY", "LANGFUSE_SECRET_KEY")
 
@@ -33,9 +34,9 @@ def langfuse_connection() -> Connection:
 
 
 def child_environment() -> dict[str, str]:
-    """The environment `claude` is started with: the caller's, without any other way to pay."""
+    """The environment `claude` is started with: the caller's, without what is barred."""
     return {
         name: value
         for name, value in os.environ.items()
-        if name in LOGIN or not name.startswith(OF_CLAUDE)
+        if name in LOGIN or not name.startswith(BARRED)
     }

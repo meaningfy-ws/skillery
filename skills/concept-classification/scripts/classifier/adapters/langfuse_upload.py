@@ -6,7 +6,7 @@ error: a server may echo the key, and a traceback shows the errors behind an err
 
 import json
 from base64 import b64encode
-from collections.abc import Callable, Mapping
+from collections.abc import Callable, Mapping, Sequence
 from contextlib import suppress
 from datetime import datetime
 from hashlib import sha256
@@ -18,8 +18,9 @@ from urllib.request import HTTPRedirectHandler, ProxyHandler, Request, build_ope
 from classifier.adapters.config_resolver import Connection
 from classifier.adapters.finished_run import FinishedRun
 from classifier.adapters.plain_text import one_line
+from classifier.domain.results import PENDING
 from classifier.domain.types import ClassifierError
-from classifier.services.gold import GoldSet, JudgedEntry, judge
+from classifier.services.gold import GoldSet, JudgedEntry
 
 DATASETS = "/api/public/datasets"
 ITEMS = "/api/public/dataset-items"
@@ -31,9 +32,11 @@ TIMEOUT_SECONDS = 30
 REPLY_LIMIT = 1_000_000  # bytes read of a reply
 HTTP, HTTPS = "http", "https"
 LOOPBACK = ("localhost", "127.0.0.1", "::1")
+ESCAPE = "%"  # one in the host is undone for the request, which goes to another host than shown
 SUCCESS = range(200, 300)
 REDIRECT = range(300, 400)
 NONE_REJECTED = (None, 0, "0")  # JSON may hold the count as a text
+MAY_HAVE_ARRIVED = "part of the upload may have arrived, and the same command can be given again"
 
 Send = Callable[[str, bytes, Mapping[str, str]], tuple[int, bytes]]  # gives the status and the body
 
@@ -46,17 +49,16 @@ class UploadFailedError(ClassifierError):
     """The server cannot be reached or refuses; part of the upload may have arrived."""
 
     def __init__(self, path: str, problem: str) -> None:
-        super().__init__(
-            f"{path}: {problem}; part of the upload may have arrived, and the same command can be "
-            "given again"
-        )
+        super().__init__(f"{path}: {problem}; {MAY_HAVE_ARRIVED}")
 
 
 class _NoRedirect(HTTPRedirectHandler):
-    """A redirect would carry the key to another place."""
+    """A redirect would carry the key to another place; where it points to is not even read."""
 
-    def redirect_request(self, *_: object, **__: object) -> None:
+    def http_error_302(self, *_: object, **__: object) -> None:
         return None
+
+    http_error_301 = http_error_303 = http_error_307 = http_error_308 = http_error_302
 
 
 def send_request(url: str, body: bytes, headers: Mapping[str, str]) -> tuple[int, bytes]:
@@ -74,11 +76,14 @@ def send_request(url: str, body: bytes, headers: Mapping[str, str]) -> tuple[int
 
 
 def upload_run(
-    connection: Connection, gold: GoldSet, run: FinishedRun, send: Send = send_request
+    connection: Connection,
+    gold: GoldSet,
+    run: FinishedRun,
+    judged: Sequence[JudgedEntry],
+    send: Send = send_request,
 ) -> str:
     """Send the run, and say in one line what went where; all is checked before the first request."""
     shown = _shown_host(connection.base_url)
-    judged = judge(run.lines, run.frameworks(), gold)
     if not judged:
         raise UploadRefusedError("nothing to send: no gold entry is for a framework of the run")
     dataset, name = f"{NAME}: {gold.model}", run.facts.name
@@ -87,18 +92,23 @@ def upload_run(
     dataset_id = server.create(DATASETS, {"name": dataset, "metadata": about})
     # The start tells apart two runs of one name, of two projects
     experiment_id = _id("experiment", dataset, name, run.info.started.isoformat())
+    calibrated = run.calibrated if any(one.result.band for one in judged) else None  # a walk: none
     experiment = {
         "langfuse.trace.metadata.model_version": gold.model_version,
         "langfuse.experiment.id": experiment_id[:16],
         "langfuse.experiment.name": name,
+        "langfuse.experiment.metadata": json.dumps({"bands_calibrated": calibrated}),
         "langfuse.experiment.dataset.id": dataset_id,
     }
     for one in judged:
         _send_entry(server, dataset, experiment, run.info.started, one)
     left_out = len(gold.entries) - len(judged)
+    pending = [one.line.second_look for one in judged].count(PENDING)
+    first_looks = f"; {pending} rest on a first look whose second look is still to be made"
     return one_line(
         f"{len(judged)} of {len(gold.entries)} gold entries sent to {shown}, dataset '{dataset}', "
         f"experiment '{name}'; {left_out} left out, because the run did not use their framework"
+        f"{first_looks if pending else ''}"
     )
 
 
@@ -107,7 +117,7 @@ def _shown_host(url: str) -> str:
     parts = None
     with suppress(ValueError):  # of a wrong host or port; it would quote the URL
         given = urlsplit(url)
-        parts = None if given.port == 0 else given
+        parts = None if given.port == 0 or ESCAPE in given.netloc else given
     is_plain = url.isascii() and url.isprintable() and not any(char in url for char in "@?# \\")
     if parts is None or not is_plain or not parts.hostname or parts.netloc.endswith(":"):
         raise UploadRefusedError(
@@ -182,7 +192,12 @@ def _send_entry(
     if entry.tag:
         about["tag"] = entry.tag
     expected = {"categories": entry.categories} if entry.categories else {"none_fits": True}
-    output = {"category": result.best, "band": result.band, "failed": result.failed}
+    output = {
+        "category": result.best,
+        "band": result.band,
+        "failed": result.failed,
+        "second_look": judged.line.second_look,  # a tag has none of its own
+    }
     item_id = _id("item", dataset, *about.values())
     trace_id = _id("trace", experiment["langfuse.experiment.id"], item_id)
     span_id = trace_id[:16]

@@ -135,6 +135,24 @@ Feature: A model's classes are classified under foundational frameworks, always 
     Then the command names the missing variables and exits with code 2
     And the files of the run are unchanged
 
+  # Proved by: tests/test_cc_report.py::test_the_weakest_step_stands_after_the_assumption_and_in_the_detail
+  Scenario: The report names the weakest step
+    Given a class whose weakest step is not the step of the assumption
+    When the report is written
+    Then the row of the class names the weakest step and the option taken
+
+  # Proved by: tests/test_cc_claude_cli.py::TestTreeReply::test_that_repeats_an_entry_with_the_same_words_is_not_asked_for_again
+  Scenario: A question answered twice with the same words
+    Given a reply that answers one question twice with the same words
+    When the reply is read
+    Then it counts as one answer and the call is not asked again
+
+  # Proved by: tests/test_cc_rescore.py::test_a_refused_rescore_leaves_the_folder_as_it_was
+  Scenario: Values in the wrong order are refused
+    Given a settings file whose value for "no" is above the one for "yes"
+    When the modeller rescores a run with it
+    Then the command exits with code 2 and the files of the run are unchanged
+
   # Checked by a person: in a session of the agent `conceptual-modeller`, on a model to review.
   @manual
   Scenario: The modeller is pointed to the classification

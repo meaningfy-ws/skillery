@@ -21,9 +21,9 @@ from classifier.adapters.finished_run import (
 )
 from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.gold_file import read_gold
-from classifier.adapters.langfuse_upload import UploadFailedError, upload_run
+from classifier.adapters.langfuse_upload import MAY_HAVE_ARRIVED, UploadFailedError, upload_run
 from classifier.adapters.linkml_reader import read_model
-from classifier.adapters.plain_text import one_line, say, shell_word
+from classifier.adapters.plain_text import one_line, say, shell_word, show
 from classifier.adapters.recorded_answerer import RecordedAnswerer, RecordedTreeAnswerer
 from classifier.adapters.report import report_texts, tree_report_texts, with_descriptions
 from classifier.adapters.run_record import RUN_NAME, RunRecord, default_folder, refuse_taken
@@ -76,7 +76,7 @@ from classifier.services.compare import compare
 from classifier.services.constraints import check_constraints
 from classifier.services.count import CallCount, count_run
 from classifier.services.describe import describe_classes, described, undescribed
-from classifier.services.gold import GoldError, GoldSet, Scores, score
+from classifier.services.gold import GoldError, GoldSet, Scores, judge, score
 from classifier.services.replay import replay
 from classifier.services.run import (
     BudgetedAnswerer,
@@ -104,9 +104,10 @@ UPLOAD_DESCRIPTION = f"""\
 Send a finished run, scored against a gold file, to the Langfuse server named in LANGFUSE_BASE_URL,
 and only there. No other command sends results anywhere, and this one starts at once.
 Sent, for each gold entry of a framework that the run used: the class names, the framework and the
-tag, your labels, the result of the tool and its band, whether asking failed, and right or wrong;
-also the name and version of the model as the gold file gives them, and the name of the run folder
-and the start of the run.
+tag, your labels, the result of the tool and its band, whether asking failed, the state of the
+second look, and right or wrong, or for a "none fits" label whether the tool showed doubt; also the
+name and version of the model as the gold file gives them, the name of the run folder, the start of
+the run, and whether its bands are calibrated.
 Not sent: definitions, slots, parents, reasons, descriptions, paths, and the names of the persons
 who labelled or checked.
 Needs these variables in the environment: {", ".join(OF_LANGFUSE)}.
@@ -385,9 +386,14 @@ def _upload(args: argparse.Namespace) -> None:
     gold = read_gold(args.gold)
     finished = read_run(args.run)
     try:
-        print(upload_run(connection, gold, finished))
+        judged = judge(finished.lines, finished.frameworks(), gold)
     except GoldError as error:
         raise GoldError(f"{args.gold}: {error}") from error
+    try:
+        show(upload_run(connection, gold, finished, judged))
+    except KeyboardInterrupt as error:
+        code = EXIT_CODES[EndRequestedError]
+        raise StoppedError(f"stopped on request; {MAY_HAVE_ARRIVED}", code) from error
 
 
 def _against(path: Path | None, gold: GoldSet | None, finished: FinishedRun) -> Scores:
