@@ -1,4 +1,4 @@
-"""The framework model, and the loader that checks the integrity of a framework file.
+"""The framework model, and the checks of the integrity of a framework.
 
 The classes mirror `assets/framework-metamodel.yaml`; a field whose name differs there has an alias.
 """
@@ -10,12 +10,12 @@ from enum import Enum
 from functools import reduce
 from graphlib import CycleError, TopologicalSorter
 from operator import getitem
-from pathlib import Path
 from typing import Annotated
 
-import yaml
 from pydantic import BaseModel, ConfigDict, Field, ValidationError
 from pydantic_core import ErrorDetails
+
+from classifier.domain.types import ClassifierError
 
 CONSTRAINTS = "constraints"
 NODE_KINDS = {
@@ -35,8 +35,8 @@ ABSENT_FIELDS = {
 Text = Annotated[str, Field(min_length=1)]
 
 
-class FrameworkError(ValueError):
-    """A framework file is broken; the message names the file and the node."""
+class FrameworkError(ClassifierError):
+    """A framework is broken or unknown; the message names the node, and the file it was read from."""
 
 
 class ConstraintKind(str, Enum):
@@ -152,24 +152,20 @@ class Framework(Node):
     constraints: list[Constraint] = []
 
 
-def load_framework(path: Path) -> Framework:
-    """Read a framework file; any failure is a `FrameworkError` that lists every problem found."""
-    try:
-        raw = yaml.safe_load(path.read_text(encoding="utf-8"))
-    except (OSError, ValueError, yaml.YAMLError) as error:
-        raise FrameworkError(f"{path}: {error}") from error
+def parse_framework(raw: dict) -> Framework:
+    """Check the parsed content of a framework file; the error lists every problem found."""
     try:
         framework = Framework.model_validate(raw)
     except ValidationError as error:
         problems = [_field_problem(raw, details) for details in error.errors()]
-        raise FrameworkError(f"{path}: {'; '.join(problems)}") from error
+        raise FrameworkError("; ".join(problems)) from error
     problems = [
         *_option_problems(framework),
         *_tree_problems(framework.questions),
         *_constraint_problems(framework),
     ]
     if problems:
-        raise FrameworkError(f"{path}: {'; '.join(problems)}")
+        raise FrameworkError("; ".join(problems))
     return framework
 
 

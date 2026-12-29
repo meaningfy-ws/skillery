@@ -156,6 +156,20 @@ def test_a_file_named_twice_is_read_once():
     assert read_model([MODEL, MODEL / "loans.yaml"]) == read_model([MODEL])
 
 
+def test_a_schema_given_by_two_paths_is_read_once_under_the_first(tmp_path):
+    model, links = tmp_path / "model", tmp_path / "links"
+    shutil.copytree(MODEL, model)
+    links.mkdir()
+    link = links / "borrowed.yaml"
+    link.symlink_to(model / "loans.yaml")
+    dotted = links / ".." / "model" / "people.yaml"
+
+    assert read_model([model, link, dotted]) == read_model([model])
+    linked = read_model([link, dotted, model])
+    assert linked.files == (dotted, link)
+    assert [c.module for c in linked.classes] == ["people"] * 3 + ["borrowed"] * 5
+
+
 @pytest.mark.parametrize("name", ["loans.yaml", "people.yaml"])
 def test_the_hash_changes_with_either_file(tmp_path, name):
     copy = tmp_path / "model"

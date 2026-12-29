@@ -10,8 +10,9 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
+from classifier.adapters import framework_files
 from classifier.adapters.linkml_reader import read_model
-from classifier.domain.types import Answer, AnswererError, Ask, ClassContext
+from classifier.domain.types import Answer, AnswererError, Ask, ClassContext, ClassifierError
 from classifier.entrypoints import cli
 
 SKILL = Path(__file__).resolve().parents[1] / "skills" / "concept-classification"
@@ -146,7 +147,7 @@ def test_a_wrong_model_is_named(tmp_path, broken, capsys, name):
 
 def test_a_broken_framework_file_is_named(tmp_path, broken, capsys, monkeypatch):
     (broken / "d3.yaml").write_text("id: d3\n", encoding="utf-8")
-    monkeypatch.setattr(cli, "FRAMEWORKS", broken)
+    monkeypatch.setattr(framework_files, "FRAMEWORKS", broken)
     assert cli.main(_command(tmp_path / "out")) == 2
     assert "d3.yaml" in _refusal(capsys)
     assert not (tmp_path / "out").exists()
@@ -186,6 +187,22 @@ def test_an_output_folder_that_holds_a_linked_schema_or_its_link_is_refused(
     assert cli.main(_command(tmp_path / out, model=tmp_path / model)) == 2
     assert "holds the model" in _refusal(capsys)
     assert _content(tmp_path) == before
+
+
+def test_the_folder_of_a_second_path_to_a_schema_is_refused_too(tmp_path, capsys):
+    shutil.copytree(MODEL, tmp_path / "schema")
+    (tmp_path / "links").mkdir()
+    link = tmp_path / "links" / "loans.yaml"
+    link.symlink_to(tmp_path / "schema" / "loans.yaml")
+    command = _command(tmp_path / "links", model=tmp_path / "schema")
+    command.insert(2, str(link))
+    assert cli.main(command) == 2
+    assert "holds the model" in _refusal(capsys)
+    assert set(_content(tmp_path / "links")) == {"loans.yaml"}
+
+
+def test_a_failed_ask_is_no_error_of_the_command():
+    assert not issubclass(AnswererError, ClassifierError)
 
 
 def test_an_answerer_that_is_down_ends_the_run_without_a_report(tmp_path, capsys, monkeypatch):

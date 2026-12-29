@@ -90,7 +90,9 @@ def _run_framework(
         framework_id=framework.id,
         version=framework.version,
         result=walk(framework, context, answerer) if has_tree else WalkResult(NO_TREE, None, ()),
-        tag_sets=tuple(answer_tag_set(tags, context, answerer) for tags in framework.tag_sets),
+        tag_sets=tuple(
+            answer_tag_set(framework, tags, context, answerer) for tags in framework.tag_sets
+        ),
     )
 
 

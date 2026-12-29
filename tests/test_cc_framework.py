@@ -13,7 +13,8 @@ sys.path.insert(
     0, str(Path(__file__).resolve().parent.parent / "skills/concept-classification/scripts")
 )
 
-from classifier.domain.framework import Framework, FrameworkError, load_framework
+from classifier.adapters.framework_files import load_framework, load_frameworks, shipped_ids
+from classifier.domain.framework import Framework, FrameworkError, parse_framework
 
 SKILL = Path(__file__).resolve().parent.parent / "skills" / "concept-classification"
 METAMODEL = SKILL / "assets" / "framework-metamodel.yaml"
@@ -291,6 +292,27 @@ def test_a_broken_file_is_refused_naming_the_node(
         load_framework(path)
 
     assert str(error.value).startswith(f"{path}: {message}")
+
+
+def test_parsed_data_is_checked_without_a_file() -> None:
+    assert shape(parse_framework(toy())) == (3, 2, 2, [2])
+    broken = toy()
+    del broken["questions"][1]["source"]
+
+    with pytest.raises(FrameworkError, match="^question 'q2': no provenance"):
+        parse_framework(broken)
+
+
+def test_the_shipped_frameworks_load_by_id_each_once() -> None:
+    ids = shipped_ids()
+
+    assert ids == [path.stem for path in framework_files()]
+    assert [framework.id for framework in load_frameworks([*ids, *ids])] == ids
+
+
+def test_an_unknown_id_is_refused_with_the_known_ones() -> None:
+    with pytest.raises(FrameworkError, match="unknown framework: astrology; .*d3"):
+        load_frameworks(["d3", "astrology"])
 
 
 @pytest.mark.parametrize(

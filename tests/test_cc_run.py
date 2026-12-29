@@ -216,6 +216,30 @@ def test_a_class_name_with_a_bar_or_a_line_break_keeps_its_row(tmp_path):
     assert "## A|B C (toy)" in (tmp_path / "report-detail.md").read_text().splitlines()
 
 
+def test_markup_in_a_name_or_a_reason_shows_as_written(tmp_path):
+    hostile = ClassContext("- <b>A</b>", "A plank.", (), (), "a_*b*")
+    question = TREE.questions[0].model_copy(update={"text": "[] happens?"})
+    tree = TREE.model_copy(update={"name": "Toy `tree`", "questions": [question]})
+    answerer = ToyAnswerer({(hostile.label, "q1"): _says("Yes", reason="![x](y) & **z**\n# w")})
+    write_reports(run([hostile], [tree], answerer).runs, [tree], tmp_path)
+    assert (tmp_path / "report.md").read_text().splitlines()[2:] == [
+        r"## Toy \`tree\` (toy, version 1.0)",
+        "",
+        "| Class | Category |",
+        "|---|---|",
+        r"| - \<b>A\</b> | An event |",
+    ]
+    assert (tmp_path / "report-detail.md").read_text().splitlines()[2:] == [
+        r"## - \<b>A\</b> (a\_\*b\*)",
+        "",
+        r"### Toy \`tree\` (toy, version 1.0)",
+        "",
+        "An event.",
+        "",
+        r"1. \- \<b>A\</b> happens? -> Yes (high): !\[x](y) & \*\*z\*\* # w",
+    ]
+
+
 def test_the_same_answers_write_the_same_two_files_and_no_other(tmp_path):
     first = _reports(tmp_path, [TREE, TAGS])
     assert _reports(tmp_path, [TREE, TAGS]) == first

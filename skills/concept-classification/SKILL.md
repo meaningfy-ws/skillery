@@ -43,6 +43,8 @@ uv run <skill folder>/scripts/classify.py run <model file or folder>... \
 A refused or stopped run exits 2, says why and writes no report: for instance an unknown class, a
 missing answer, or more questions needed than `--max-calls`.
 
+The imports of a schema are not followed, so give every module file of the model, or their folder.
+
 ## The answers file
 
 Each class name maps to its answers by question id. The ids and the question texts are in
