@@ -1,0 +1,219 @@
+# Invented answers to the 24 questions of D3 for the invented lending library in `model/`.
+# No model and no person gave them; they only make the walks end in different ways.
+# A walk asks the questions on its path only; the others are answered so that every ask has one.
+
+# Ends at the leaf non-agentive-physical-object.
+BookCopy:
+  "1": {choice: "Yes", confidence: high, reason: "The whole copy is there whenever it exists."}
+  "1#1": {choice: "No", confidence: high, reason: "A copy does not happen, it lies on a shelf."}
+  "1#2": {choice: "No", confidence: medium, reason: "One can see a copy, but it is a thing and not a feature of one."}
+  "1#3": {choice: "No", confidence: high, reason: "A copy takes up its own place on the shelf."}
+  "1.1": {choice: "No", confidence: high, reason: "A copy is one bound object, not a random collection."}
+  "1.1.2": {choice: "Yes", confidence: high, reason: "A copy has weight and stands on a shelf."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Copies are counted one by one."}
+  "1.1.2.1.2": {choice: "No", confidence: high, reason: "A copy needs no host, it can be carried home."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "A copy wants and believes nothing."}
+  "1.1.2.2": {choice: "No", confidence: medium, reason: "The paper would exist without any library."}
+  "1.2": {choice: "No", confidence: medium, reason: "Nobody takes part in a copy."}
+  "1.2.1": {choice: "No", confidence: high, reason: "A copy has pages, and no end point."}
+  "1.2.2": {choice: "No", confidence: low, reason: "A copy has no time slices to compare."}
+  "1.3": {choice: "No", confidence: high, reason: "A copy is the object, not an attribute of it."}
+  "1.3.1": {choice: "No", confidence: medium, reason: "A copy is in a place, but its value is not a place."}
+  "1.3.2": {choice: "No", confidence: high, reason: "A copy describes no happening."}
+  "1.3.2.1": {choice: "No", confidence: high, reason: "A copy is not a date."}
+  "1.4": {choice: "No", confidence: high, reason: "A copy is a single object."}
+  "1.4#1": {choice: "No", confidence: medium, reason: "The text informs, the copy only carries it."}
+  "1.4#2": {choice: "No", confidence: high, reason: "A copy occupies a place and is not one."}
+  "1.4.3": {choice: "No", confidence: high, reason: "A copy is not a region."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "A copy is not a space."}
+  "1.4.3#1": {choice: "No", confidence: high, reason: "A copy is not a region of time."}
+  "1.4.3.2": {choice: "No", confidence: high, reason: "Nobody measures a copy in days."}
+
+# Ends at the leaf accomplishment.
+BookLoan:
+  "1": {choice: "No", confidence: high, reason: "A loan unfolds from taking the copy to bringing it back."}
+  "1#1": {choice: "Yes", confidence: high, reason: "The definition calls it an event."}
+  "1#2": {choice: "No", confidence: high, reason: "A loan has no colour, size or smell."}
+  "1#3": {choice: "No", confidence: high, reason: "A loan takes place in time."}
+  "1.1": {choice: "No", confidence: medium, reason: "Taking, keeping and returning belong together."}
+  "1.1.2": {choice: "No", confidence: high, reason: "A loan has no mass."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Loans are counted one by one."}
+  "1.1.2.1.2": {choice: "No", confidence: medium, reason: "A loan needs a reader and a copy, but is no part of them."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "The reader has intentions, the loan has none."}
+  "1.1.2.2": {choice: "Yes", confidence: medium, reason: "A loan makes sense only under the rules of a library."}
+  "1.2": {choice: "Yes", confidence: high, reason: "Two loans are not one longer loan, and a reader takes part in one."}
+  "1.2.1": {choice: "No", confidence: high, reason: "A loan has parts: taking, keeping and bringing back."}
+  "1.2.2": {choice: "No", confidence: high, reason: "Taking a copy out is not like bringing it back."}
+  "1.3": {choice: "No", confidence: high, reason: "A loan is not an attribute of the copy."}
+  "1.3.1": {choice: "No", confidence: high, reason: "A loan has no coordinates as its value."}
+  "1.3.2": {choice: "No", confidence: medium, reason: "A loan is itself the happening."}
+  "1.3.2.1": {choice: "No", confidence: medium, reason: "A loan has dates, but is not one."}
+  "1.4": {choice: "No", confidence: high, reason: "A loan is not a collection."}
+  "1.4#1": {choice: "No", confidence: medium, reason: "The record of a loan is information, the loan is what happened."}
+  "1.4#2": {choice: "No", confidence: high, reason: "Nothing is located in a loan."}
+  "1.4.3": {choice: "No", confidence: high, reason: "A loan is not a region."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "A loan is not a space."}
+  "1.4.3#1": {choice: "No", confidence: medium, reason: "A loan fills a stretch of time and is not that stretch."}
+  "1.4.3.2": {choice: "No", confidence: medium, reason: "Its length is measured in days, the loan is not."}
+
+# Ends at the leaf time-interval, with one low confidence on the way (1#3).
+LoanPeriod:
+  "1": {choice: "No", confidence: medium, reason: "On any one day only that day of the period is there."}
+  "1#1": {choice: "No", confidence: medium, reason: "The loan happens; the period is the time it takes."}
+  "1#2": {choice: "No", confidence: high, reason: "A stretch of time cannot be seen or smelled."}
+  "1#3": {choice: "Yes", confidence: low, reason: "A period is time itself, so it is unclear whether it is in time."}
+  "1.1": {choice: "No", confidence: high, reason: "The days of a period follow each other without a gap."}
+  "1.1.2": {choice: "No", confidence: high, reason: "A period has no mass."}
+  "1.1.2.1": {choice: "No", confidence: medium, reason: "Periods can be counted, one for each loan."}
+  "1.1.2.1.2": {choice: "No", confidence: medium, reason: "The days would pass without the loan."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "A period wants nothing."}
+  "1.1.2.2": {choice: "Yes", confidence: medium, reason: "The library sets the day a copy is due."}
+  "1.2": {choice: "No", confidence: medium, reason: "Two periods in a row make one longer period."}
+  "1.2.1": {choice: "No", confidence: medium, reason: "A period has a last day, but can be divided into days."}
+  "1.2.2": {choice: "Yes", confidence: medium, reason: "Each part of a period is again a stretch of time."}
+  "1.3": {choice: "No", confidence: high, reason: "A period does not describe a physical object."}
+  "1.3.1": {choice: "No", confidence: high, reason: "A period has no place."}
+  "1.3.2": {choice: "Yes", confidence: medium, reason: "It says how long the loan may last."}
+  "1.3.2.1": {choice: "Yes", confidence: high, reason: "Its first and last day are days of the calendar."}
+  "1.4": {choice: "No", confidence: medium, reason: "A period is one stretch, not a set of days."}
+  "1.4#1": {choice: "No", confidence: medium, reason: "A period is a time, not a statement about one."}
+  "1.4#2": {choice: "Yes", confidence: medium, reason: "The loan occupies this stretch of time."}
+  "1.4.3": {choice: "No", confidence: high, reason: "No physical quality is located in a stretch of time."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "A period is a time and not a space."}
+  "1.4.3#1": {choice: "Yes", confidence: high, reason: "Only the time of a happening, here the loan, is located in it."}
+  "1.4.3.2": {choice: "Yes", confidence: high, reason: "It is counted in days."}
+
+# Ends at a way out: a quality of a physical object that is not a location.
+CopyCondition:
+  "1": {choice: "No", confidence: medium, reason: "The wear is not a thing that is present by itself."}
+  "1#1": {choice: "No", confidence: medium, reason: "Wearing out happens; the condition is how worn the copy is."}
+  "1#2": {choice: "Yes", confidence: high, reason: "One can see how worn a copy is and give it a grade."}
+  "1#3": {choice: "No", confidence: medium, reason: "The condition is where its copy is."}
+  "1.1": {choice: "No", confidence: high, reason: "A condition is not a collection."}
+  "1.1.2": {choice: "No", confidence: high, reason: "It exists only as long as its copy."}
+  "1.1.2.1": {choice: "No", confidence: low, reason: "It has a grade, which is neither a count nor a quantity."}
+  "1.1.2.1.2": {choice: "Yes", confidence: high, reason: "The definition says it depends on the copy."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "A condition wants nothing."}
+  "1.1.2.2": {choice: "No", confidence: medium, reason: "Paper wears out without any community."}
+  "1.2": {choice: "No", confidence: medium, reason: "Nobody takes part in a condition."}
+  "1.2.1": {choice: "No", confidence: medium, reason: "A condition has no clear end point."}
+  "1.2.2": {choice: "Yes", confidence: medium, reason: "While it lasts, the copy is equally worn."}
+  "1.3": {choice: "Yes", confidence: high, reason: "It is an attribute of the book copy."}
+  "1.3.1": {choice: "No", confidence: high, reason: "Its value is a grade of wear, not a place."}
+  "1.3.2": {choice: "No", confidence: high, reason: "It describes the copy and not a happening."}
+  "1.3.2.1": {choice: "No", confidence: high, reason: "Its value is not a date."}
+  "1.4": {choice: "No", confidence: high, reason: "A condition is not a collection."}
+  "1.4#1": {choice: "No", confidence: medium, reason: "The grade on record is information, the wear is not."}
+  "1.4#2": {choice: "No", confidence: high, reason: "Nothing is located in a condition."}
+  "1.4.3": {choice: "Yes", confidence: low, reason: "If the grades were a region, they would hold only the wear of objects."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "Grades of wear are not a space one can enter."}
+  "1.4.3#1": {choice: "No", confidence: high, reason: "Wear is not a quality of a happening."}
+  "1.4.3.2": {choice: "No", confidence: high, reason: "Wear is graded from 0 to 5, not in days."}
+
+# Ends at the leaf feature.
+ReadingRoom:
+  "1": {choice: "Yes", confidence: high, reason: "The whole room is there at any time."}
+  "1#1": {choice: "No", confidence: high, reason: "Reading happens there; the room does not happen."}
+  "1#2": {choice: "No", confidence: medium, reason: "The room has a size, but is not one."}
+  "1#3": {choice: "No", confidence: high, reason: "The room is in the building."}
+  "1.1": {choice: "No", confidence: high, reason: "A room is one space, not a collection."}
+  "1.1.2": {choice: "Yes", confidence: medium, reason: "The room takes up space, with its walls and floor."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Rooms are counted one by one."}
+  "1.1.2.1.2": {choice: "Yes", confidence: medium, reason: "A room exists only as long as its building, like a hollow in it."}
+  "1.1.2.1.2.2": {choice: "No", confidence: high, reason: "The readers have intentions, the room has none."}
+  "1.1.2.2": {choice: "Yes", confidence: medium, reason: "It is a reading room because the library uses it so."}
+  "1.2": {choice: "No", confidence: medium, reason: "One is present in a room, but it is not an occurrence."}
+  "1.2.1": {choice: "No", confidence: high, reason: "A room has no end point."}
+  "1.2.2": {choice: "Yes", confidence: low, reason: "The room looks the same from one hour to the next."}
+  "1.3": {choice: "No", confidence: medium, reason: "The room is a part of the building, not an attribute."}
+  "1.3.1": {choice: "Yes", confidence: medium, reason: "The room can be found on a plan of the building."}
+  "1.3.2": {choice: "No", confidence: high, reason: "The room describes no happening."}
+  "1.3.2.1": {choice: "No", confidence: high, reason: "The room is not a time."}
+  "1.4": {choice: "No", confidence: high, reason: "A room is not a collection of its seats."}
+  "1.4#1": {choice: "No", confidence: high, reason: "A room is not information."}
+  "1.4#2": {choice: "Yes", confidence: high, reason: "Copies and readers are located in it."}
+  "1.4.3": {choice: "Yes", confidence: medium, reason: "What is located there has a place, and no date."}
+  "1.4.3.1": {choice: "Yes", confidence: medium, reason: "It is a space one can enter."}
+  "1.4.3#1": {choice: "No", confidence: high, reason: "The room is not a stretch of time."}
+  "1.4.3.2": {choice: "No", confidence: high, reason: "A room is measured in metres."}
+
+# Ends at the leaf agentive-physical-object.
+LibraryReader:
+  "1": {choice: "Yes", confidence: high, reason: "A human being is wholly present at any moment of life."}
+  "1#1": {choice: "No", confidence: high, reason: "A person does not happen."}
+  "1#2": {choice: "No", confidence: high, reason: "A person has a size, but is not one."}
+  "1#3": {choice: "No", confidence: high, reason: "A person is somewhere at any time."}
+  "1.1": {choice: "No", confidence: high, reason: "A reader is one person."}
+  "1.1.2": {choice: "Yes", confidence: high, reason: "A person has a body with mass."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Readers are counted one by one."}
+  "1.1.2.1.2": {choice: "No", confidence: high, reason: "A person is no hole or edge of something else."}
+  "1.1.2.1.2.2": {choice: "Yes", confidence: high, reason: "A person wants to read a book and decides to borrow it."}
+  "1.1.2.2": {choice: "Yes", confidence: medium, reason: "Holding a library card depends on a library."}
+  "1.2": {choice: "No", confidence: high, reason: "Nobody takes part in a person."}
+  "1.2.1": {choice: "No", confidence: high, reason: "A person is not an end point."}
+  "1.2.2": {choice: "No", confidence: low, reason: "A person has no time slices to compare."}
+  "1.3": {choice: "No", confidence: high, reason: "A person is not an attribute."}
+  "1.3.1": {choice: "No", confidence: high, reason: "A person is in a place, but is not a place."}
+  "1.3.2": {choice: "No", confidence: high, reason: "A person describes no happening."}
+  "1.3.2.1": {choice: "No", confidence: high, reason: "A person is not a date."}
+  "1.4": {choice: "No", confidence: high, reason: "A reader is one person, not a collection."}
+  "1.4#1": {choice: "No", confidence: high, reason: "The card carries information, the reader is a person."}
+  "1.4#2": {choice: "No", confidence: high, reason: "A person occupies a place and is not one."}
+  "1.4.3": {choice: "No", confidence: high, reason: "A person is not a region."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "A person is not a space."}
+  "1.4.3#1": {choice: "No", confidence: high, reason: "A person is not a stretch of time."}
+  "1.4.3.2": {choice: "No", confidence: high, reason: "A person is not measured in days."}
+
+# Stops at 1.1.2, which it cannot tell: a person, or a phase in the life of one.
+YoungReader:
+  "1": {choice: "Yes", confidence: medium, reason: "The young person is wholly present while being a young reader."}
+  "1#1": {choice: "No", confidence: medium, reason: "Growing up happens; the reader does not."}
+  "1#2": {choice: "No", confidence: high, reason: "An age is not a colour or a smell."}
+  "1#3": {choice: "No", confidence: high, reason: "A young reader is somewhere at any time."}
+  "1.1": {choice: "No", confidence: high, reason: "A young reader is one person."}
+  "1.1.2": {choice: cannot_tell, confidence: cannot_tell, reason: "The person has a body, but being a young reader ends at a birthday while the person lives on."}
+  "1.1.2.1": {choice: "No", confidence: high, reason: "Young readers are counted one by one."}
+  "1.1.2.1.2": {choice: "Yes", confidence: low, reason: "Being a young reader needs a person who is one."}
+  "1.1.2.1.2.2": {choice: "Yes", confidence: high, reason: "A young person wants to read and chooses a book."}
+  "1.1.2.2": {choice: "Yes", confidence: medium, reason: "The library sets the age limit and asks for consent."}
+  "1.2": {choice: "No", confidence: medium, reason: "Nobody takes part in a young reader."}
+  "1.2.1": {choice: "No", confidence: medium, reason: "It ends at a birthday, but is not that moment."}
+  "1.2.2": {choice: "Yes", confidence: low, reason: "On each day before the birthday the reader is equally a young reader."}
+  "1.3": {choice: "No", confidence: medium, reason: "The age is an attribute, the reader is not."}
+  "1.3.1": {choice: "No", confidence: high, reason: "A young reader is not a place."}
+  "1.3.2": {choice: "No", confidence: high, reason: "A young reader describes no happening."}
+  "1.3.2.1": {choice: "No", confidence: medium, reason: "The birthday is a date, the reader is not."}
+  "1.4": {choice: "No", confidence: high, reason: "One reader is not a collection."}
+  "1.4#1": {choice: "No", confidence: high, reason: "A young reader is not information."}
+  "1.4#2": {choice: "No", confidence: high, reason: "A young reader occupies a place and is not one."}
+  "1.4.3": {choice: "No", confidence: high, reason: "A young reader is not a region."}
+  "1.4.3.1": {choice: "No", confidence: high, reason: "A young reader is not a space."}
+  "1.4.3#1": {choice: "No", confidence: high, reason: "A young reader is not a stretch of time."}
+  "1.4.3.2": {choice: "No", confidence: medium, reason: "The age is measured in years, the reader is not."}
+
+# Has no definition, so a walk asks nothing about it.
+CardStanding:
+  "1": &undefined {choice: cannot_tell, confidence: cannot_tell, reason: "The class has no definition."}
+  "1#1": *undefined
+  "1#2": *undefined
+  "1#3": *undefined
+  "1.1": *undefined
+  "1.1.2": *undefined
+  "1.1.2.1": *undefined
+  "1.1.2.1.2": *undefined
+  "1.1.2.1.2.2": *undefined
+  "1.1.2.2": *undefined
+  "1.2": *undefined
+  "1.2.1": *undefined
+  "1.2.2": *undefined
+  "1.3": *undefined
+  "1.3.1": *undefined
+  "1.3.2": *undefined
+  "1.3.2.1": *undefined
+  "1.4": *undefined
+  "1.4#1": *undefined
+  "1.4#2": *undefined
+  "1.4.3": *undefined
+  "1.4.3.1": *undefined
+  "1.4.3#1": *undefined
+  "1.4.3.2": *undefined
