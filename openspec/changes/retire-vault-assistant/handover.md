@@ -1,7 +1,7 @@
 # Hand-over: retire-vault-assistant, acceptance report written
 
 ## Done
-The three build stages, and the acceptance report, `evidence/acceptance-report.md`, in the close PR `docs: retire-vault-assistant acceptance report`. The close PR is not merged.
+The three build stages, and the acceptance report, `evidence/acceptance-report.md`, in the close PR #1176, which is open and not merged.
 Merged PRs of this EPIC: #1171 (the plan), #1172 (stage 1), #1173 (stage 2), #1174 (stage 3).
 
 ## Decided since the PLAN
