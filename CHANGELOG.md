@@ -30,6 +30,9 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `scripts/quality/semgrep.lock`, wheels only, and stops on a wrong hash or when the file does not hold
   `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project copies the
   file to `scripts/quality/` together with the new `Makefile`.
+- `project-setup`: `make check-semgrep` applies the rules that include or exclude `tests/` also before
+  `git init`. Outside git it failed on the scaffold's own `tests/changed.py` and `tests/mutate_changed.py`,
+  and the rules for tests checked nothing. A project in git is not affected.
 - `quality.adoc` (#1096) says that projects rely on skillery's version tags, which can no longer be moved or
   deleted, and that `make quality-fetch` compares no checksum. `releasing.adoc` says how to create the GitHub
   Release by hand when `releases.yml` stops after it pushed the tag.

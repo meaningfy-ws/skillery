@@ -1139,6 +1139,46 @@ def test_check_semgrep_still_gates(tmp_path, files, variables, named):
     assert named in output, output
 
 
+def run_installed_semgrep(root, files, in_git, semgrep):
+    """Run check-semgrep with `semgrep` at the place of the installed one, in or outside git."""
+    command = semgrep_project(root, files)
+    if not in_git:
+        shutil.rmtree(root / ".git")
+    (root / ".quality/venv/bin").mkdir(parents=True)
+    (root / ".quality/venv/bin/semgrep").symlink_to(semgrep)
+    result = subprocess.run(command, cwd=root, capture_output=True, text=True, timeout=300)
+    return result.returncode, result.stdout + result.stderr
+
+
+@pytest.mark.parametrize("in_git", [True, False])
+def test_semgrep_gets_the_project_root_only_outside_git(tmp_path, in_git):
+    """Outside git Semgrep takes each scanned folder as the root, and no path rule sees `tests/`;
+    in git the option would make it scan the git-ignored files."""
+    code, output = run_installed_semgrep(tmp_path, {}, in_git, shutil.which("echo"))
+    scans = [line for line in output.splitlines() if line.startswith("scan ")]
+    assert code == 0, output
+    assert len(scans) == 3, output
+    assert all(("--project-root ." in line) is not in_git for line in scans), output
+
+
+@needs_semgrep
+@pytest.mark.parametrize("in_git", [True, False])
+def test_the_exception_rule_spares_the_scaffolded_tests_and_gates_the_package(tmp_path, in_git):
+    files = {
+        f"tests/{name}": (TEMPLATES / "tests" / name).read_text(encoding="utf-8")
+        for name in ("changed.py", "mutate_changed.py")
+    }
+    semgrep = shutil.which("semgrep")
+    (tmp_path / "good").mkdir()
+    code, output = run_installed_semgrep(tmp_path / "good", files, in_git, semgrep)
+    assert code == 0, output
+    files["pkg/store.py"] = "class BadError(Exception):\n    pass\n"
+    (tmp_path / "bad").mkdir()
+    code, output = run_installed_semgrep(tmp_path / "bad", files, in_git, semgrep)
+    assert code != 0, output
+    assert "pkg/store.py" in output and "changed.py" not in output, output
+
+
 # --- TC-09 external_sources.py (the template, loaded by path) ----------------------------------
 
 
