@@ -1,6 +1,7 @@
 """Every shipped framework, run on the invented fixture with its own scripted answers."""
 
 import sys
+from collections import defaultdict
 from pathlib import Path
 from typing import get_args
 
@@ -8,7 +9,7 @@ import pytest
 
 sys.path.insert(0, str(Path(__file__).parents[1] / "skills/concept-classification/scripts"))
 
-from classifier.adapters.framework_files import load_frameworks
+from classifier.adapters.framework_files import load_frameworks, shipped_ids
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.run_record import RunRecord
 from classifier.domain.results import Band, ResultLine
@@ -50,3 +51,12 @@ def test_every_class_gets_a_best_value_and_a_band_for_each_ontoclean_tag(tmp_pat
         assert line.tags.keys() == values.keys()
         assert all(tag.best in values[tag_id] for tag_id, tag in line.tags.items())
         assert {tag.band for tag in line.tags.values()} <= BANDS
+
+
+def test_no_two_frameworks_share_a_question_or_tag_id():
+    """A file of answers holds one answer per class and id, for every framework of a run."""
+    owners = defaultdict(list)
+    for framework in load_frameworks(shipped_ids()):
+        for node in (*framework.questions, *framework.tags):
+            owners[node.id].append(framework.id)
+    assert {name: ids for name, ids in owners.items() if len(ids) > 1} == {}

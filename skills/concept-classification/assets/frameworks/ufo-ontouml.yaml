@@ -30,9 +30,9 @@ questions:
     source: "OntoUML specification, Identity and Sortality"
     status: derived
     options:
-      - {label: "From [] itself: it says what the thing fundamentally is; e.g., a bicycle", next: dependence}
+      - {label: "From [] itself: it says what the thing fundamentally is; e.g., a bicycle", next: ultimate-dependence}
       - {label: "From a broader type that [] narrows down; e.g., an apprentice, who is tracked as a human being", next: subordinate-rigidity}
-  - id: dependence
+  - id: ultimate-dependence
     text: "Does a [] stand on its own, or is it there only through one or more particular other things that it belongs to or ties together?"
     concept: Ultimate sortal
     source: "OntoUML specification, Substantials, Aspects and Dependence Relations"

@@ -6,37 +6,37 @@
 # Firm: resource.
 BookCopy:
   rea-kind: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The copy is what the library hands over."}
-  event-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "Nothing about a copy is promised."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "Nothing about a copy is promised."}
 
 # Leaning: event, with one "probably" at the last step.
 BookLoan:
   rea-kind: {words: {1: "no", 2: "yes", 3: "no"}, reason: "A copy leaves the library and comes back."}
-  event-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "The loan is taken to be the lending, though the return is still promised."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "The loan is taken to be the lending, though the return is still promised."}
 
 # Leaning: commitment, with a "probably" at both steps.
 LoanPeriod:
   rea-kind: {words: {1: "probably no", 2: "probably yes", 3: "no"}, reason: "A period is taken to be a term of the loan."}
-  event-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "The due day is a promise to bring the copy back."}
+  dealing-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "The due day is a promise to bring the copy back."}
 
 # Weak: resource, although nothing fits well; REA has no way out.
 CopyCondition:
   rea-kind: {words: {1: "probably no", 2: "probably no", 3: "no"}, reason: "Wear can only be taken as a part of what is lent."}
-  event-kind: {words: {1: "probably yes", 2: "no"}, reason: "Wear comes from the use of the copy."}
+  dealing-kind: {words: {1: "probably yes", 2: "no"}, reason: "Wear comes from the use of the copy."}
 
 # Leaning: resource.
 ReadingRoom:
   rea-kind: {words: {1: "probably yes", 2: "no", 3: "probably no"}, reason: "The library is taken to provide the room to its readers."}
-  event-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the use of the room."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the use of the room."}
 
 # Firm: agent.
 LibraryReader:
   rea-kind: {words: {1: "no", 2: "no", 3: "yes"}, reason: "A reader is a human being who borrows."}
-  event-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the borrowing."}
+  dealing-kind: {words: {1: "probably yes", 2: "probably no"}, reason: "It would be the borrowing."}
 
 # Firm: agent.
 YoungReader:
   rea-kind: {words: {1: "no", 2: "no", 3: "yes"}, reason: "A child who borrows takes part in the loan."}
-  event-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "It would be the consent of the adult."}
+  dealing-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "It would be the consent of the adult."}
 
 # Weak: the runs disagree, three to two, on whether a standing is something of worth. The class has
 # no definition, so its name and its slot are all there is.
@@ -47,4 +47,4 @@ CardStanding:
     - {words: {1: "probably yes", 2: "probably no", 3: "no"}, reason: "A good standing is of worth to a reader."}
     - {words: {1: "probably no", 2: "probably yes", 3: "no"}, reason: "A standing sums up past loans."}
     - {words: {1: "probably yes", 2: "probably no", 3: "no"}, reason: "Fees are paid in money."}
-  event-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "The fees are still to be paid."}
+  dealing-kind: {words: {1: "probably no", 2: "probably yes"}, reason: "The fees are still to be paid."}

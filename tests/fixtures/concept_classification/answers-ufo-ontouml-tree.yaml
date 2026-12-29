@@ -10,7 +10,7 @@
 BookCopy:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Every copy is followed as one bound object."}
   identity-source: {words: {1: "yes", 2: "no"}, reason: "A copy is a copy before it is anything else."}
-  dependence: {words: {1: "yes", 2: "no"}, reason: "A copy stands on a shelf by itself."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A copy stands on a shelf by itself."}
   substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Pages, spine and cover each do their job."}
   aspect-nature: {words: {1: "probably no", 2: "no", 3: "probably no", 4: "no"}, reason: "A copy is no feature of another thing."}
   subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A copy stays a copy until it is pulped."}
@@ -22,7 +22,7 @@ BookCopy:
 BookLoan:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Same reader, same copy and same first day make the same loan."}
   identity-source: {words: {1: "yes", 2: "no"}, reason: "No broader type is named for a loan."}
-  dependence: {words: {1: "no", 2: "yes"}, reason: "Without the reader and the copy there is no loan."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "Without the reader and the copy there is no loan."}
   substantial-nature: {words: {1: "probably yes", 2: "no", 3: "no"}, reason: "Lending and return are different parts."}
   aspect-nature: {words: {1: "probably yes", 2: "probably no", 3: "no", 4: "no"}, reason: "A loan is taken to be the tie between reader and copy, not the event."}
   subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A loan never turns into something else."}
@@ -34,7 +34,7 @@ BookLoan:
 LoanPeriod:
   sortality: {words: {1: "yes", 2: "no"}, reason: "A period is followed by its loan."}
   identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "No broader type of period is named."}
-  dependence: {words: {1: "no", 2: "yes"}, reason: "A period is there because a loan has it."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "A period is there because a loan has it."}
   substantial-nature: {words: {1: "no", 2: "probably no", 3: "probably yes"}, reason: "Each part of a period is time again."}
   aspect-nature: {words: {1: "no", 2: "no", 3: "probably no", 4: "probably yes"}, reason: "A period is taken to be the length of a loan, counted in days."}
   subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "A period does not turn into something else."}
@@ -46,7 +46,7 @@ LoanPeriod:
 CopyCondition:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Each condition is followed by the copy it belongs to."}
   identity-source: {words: {1: "yes", 2: "no"}, reason: "No broader type is named."}
-  dependence: {words: {1: "no", 2: "yes"}, reason: "It exists only as long as its copy."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "It exists only as long as its copy."}
   substantial-nature: {words: {1: "probably no", 2: "no", 3: "no"}, reason: "A condition is not put together from anything."}
   aspect-nature: {words: {1: "no", 2: "no", 3: "no", 4: "yes"}, reason: "The wear of one copy has a grade from 0 to 5."}
   subordinate-rigidity: {words: {1: "yes", 2: "no"}, reason: "The condition changes its grade and stays a condition."}
@@ -58,7 +58,7 @@ CopyCondition:
 ReadingRoom:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Every reading room is followed as a room."}
   identity-source: {words: {1: "no", 2: "yes"}, reason: "The definition starts from a room of the building."}
-  dependence: {words: {1: "probably yes", 2: "probably no"}, reason: "A room is taken to be a thing, though the building holds it."}
+  ultimate-dependence: {words: {1: "probably yes", 2: "probably no"}, reason: "A room is taken to be a thing, though the building holds it."}
   substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "Walls, floor and door each do their job."}
   aspect-nature: {words: {1: "no", 2: "no", 3: "yes", 4: "no"}, reason: "It would be a hollow of the building."}
   subordinate-rigidity:
@@ -75,7 +75,7 @@ ReadingRoom:
 LibraryReader:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Every reader is followed as a human being."}
   identity-source: {words: {1: "no", 2: "yes"}, reason: "The definition narrows down the human being."}
-  dependence: {words: {1: "yes", 2: "no"}, reason: "A human being stands alone."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A human being stands alone."}
   substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The parts of a body each do their job."}
   aspect-nature: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would tie a human being to a library."}
   subordinate-rigidity: {words: {1: "no", 2: "yes"}, reason: "Whoever hands the card back is still the same human being."}
@@ -87,7 +87,7 @@ LibraryReader:
 YoungReader:
   sortality: {words: {1: "yes", 2: "no"}, reason: "Every young reader is followed as a human being."}
   identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "A young reader is taken to be a human being first of all."}
-  dependence: {words: {1: "yes", 2: "no"}, reason: "A child stands alone, consent or not."}
+  ultimate-dependence: {words: {1: "yes", 2: "no"}, reason: "A child stands alone, consent or not."}
   substantial-nature: {words: {1: "yes", 2: "no", 3: "no"}, reason: "The parts of a body each do their job."}
   aspect-nature: {words: {1: "probably yes", 2: "no", 3: "no", 4: "no"}, reason: "It would tie a child to an adult."}
   subordinate-rigidity: {words: {1: "no", 2: "yes"}, reason: "It ends at the sixteenth birthday, the human being does not."}
@@ -100,7 +100,7 @@ YoungReader:
 CardStanding:
   sortality: {words: {1: "probably yes", 2: "probably no"}, reason: "Each standing is taken to be followed by its card."}
   identity-source: {words: {1: "probably yes", 2: "probably no"}, reason: "No broader type is named."}
-  dependence: {words: {1: "no", 2: "yes"}, reason: "There is no standing without a card."}
+  ultimate-dependence: {words: {1: "no", 2: "yes"}, reason: "There is no standing without a card."}
   substantial-nature: {words: {1: "probably no", 2: "probably no", 3: "no"}, reason: "Nothing says what a standing is made of."}
   aspect-nature: {words: {1: "probably no", 2: "no", 3: "probably yes", 4: "yes"}, reason: "A standing is taken to be the number of open fees."}
   subordinate-rigidity: {words: {1: "probably yes", 2: "probably no"}, reason: "Nothing says that a standing can turn into something else."}

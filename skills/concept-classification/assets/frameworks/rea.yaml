@@ -23,9 +23,9 @@ questions:
     status: derived
     options:
       - {label: "It is something of use or worth that can be handed over, provided or paid; e.g., a delivery van, a haircut, the coins in a till", category: resource}
-      - {label: "It is a dealing in which such things change, or the promise of one; e.g., a repair, a hotel booking", next: event-kind}
+      - {label: "It is a dealing in which such things change, or the promise of one; e.g., a repair, a hotel booking", next: dealing-kind}
       - {label: "It is someone who takes part, alone or as a body of people; e.g., a plumber, a cooperative", category: agent}
-  - id: event-kind
+  - id: dealing-kind
     text: "Is a [] the dealing itself, or only the promise that it will come?"
     concept: Event or commitment
     source: "Wikipedia, Resources, events, agents, revision 1384521645, Description; CC BY-SA 4.0"
