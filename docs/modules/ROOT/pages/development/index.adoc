@@ -609,6 +609,11 @@ at any depth below it.
 | Step-by-step authoring, structure, scripts, assets
 | —
 
+| `docs/modules/ROOT/pages/development/callable-skill-lint.adoc`
+| hand-written
+| How another repository runs skillery's skill checks
+| —
+
 | `docs/modules/ROOT/pages/development/agent-template.adoc`
 | hand-written
 | The agent contract (type, dispatch, body cap)
