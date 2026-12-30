@@ -699,7 +699,7 @@ points; it never restates a skill&#8217;s rules.</p>
 developers supervise, decide, and steer. Every gate below therefore offers a <strong>low-effort way for the
 steering human to confirm they got what they asked for</strong> (a scored PLAN, a <code>.feature</code> file that
 reads in business language, a review report), never a full code read-through as the only option.
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/SKILL.md"><code>guardrails</code></a> is the behaviour gate that keeps agents inside their
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails/SKILL.md"><code>guardrails</code></a> is the behaviour gate that keeps agents inside their
 decision bounds while they do that work; <a href="https://github.com/frmoretto/stream-coding"><code>stream-coding</code></a>
 (external) is the content method that makes each step&#8217;s artifact legible enough to check cheaply. This
 principle is stated once, here; it is not a per-step column, a maturity model, or an approval
@@ -716,14 +716,14 @@ workflow.</p>
 builds and keeps it, as code or as configuration on a low-code platform. The lifecycle narrated
 here is <strong>engineered realisation</strong>. A repository takes one of three development styles:
 <code>engineered</code>, <code>prototype-first</code> or <code>low-code</code>. Their phases and the passage between them are
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/development-style/SKILL.md"><code>development-style</code></a>'s.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/development-style/SKILL.md"><code>development-style</code></a>'s.</p>
 </div>
 <div class="paragraph">
 <p>In discovery the business user tells the story in their own words and is asked to define no term.
 Before the go they see a draft: the terms in plain words, example records, the needs heard and a
 diagram of the model. They say what is wrong or missing, and the model changes and the diagram is
 generated again. The draft is unreviewed until the technical owner reviews it at a promotion. The
-steps are <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/product-discovery/SKILL.md"><code>product-discovery</code></a>'s.</p>
+steps are <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/product-discovery/SKILL.md"><code>product-discovery</code></a>'s.</p>
 </div>
 <hr>
 </div>
@@ -752,22 +752,22 @@ handed off from a completed paid decision stage of the package in hand or elicit
 comes straight to build.</p>
 </li>
 <li>
-<p><strong>ADLC: architecture &amp; system design.</strong> Owner: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/SKILL.md"><code>architecture</code></a>
+<p><strong>ADLC: architecture &amp; system design.</strong> Owner: <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/architecture/SKILL.md"><code>architecture</code></a>
 (ADRs, C4, UC White/Blue). <em>Stable, and done FIRST</em>: the conceptual/system model is front-loaded
 and kept stable before any Epic is carved (see the labelled divergence note in §3). Narrated and
 cited only; no architecture rules are restated here.</p>
 </li>
 <li>
 <p><strong>MDLC-lite: conceptual &amp; data modelling.</strong> Owners:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> &#43;
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a>, cross-checked by
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a>. <strong>Known gap:</strong>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/conceptual-modelling/SKILL.md"><code>conceptual-modelling</code></a> &#43;
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/linkml-engineering/SKILL.md"><code>linkml-engineering</code></a>, cross-checked by
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/modelling-conventions/SKILL.md"><code>modelling-conventions</code></a>. <strong>Known gap:</strong>
 MDLC-<strong>standalone</strong> (ontology / application-profile development as its own contract, outside a
 software build) has no owning skill today; named here so it is visible, not closed, and parked for
 a separately-shaped future EPIC.</p>
 </li>
 <li>
-<p><strong>Project &amp; repo setup.</strong> Owner: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/SKILL.md"><code>project-setup</code></a>:
+<p><strong>Project &amp; repo setup.</strong> Owner: <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/project-setup/SKILL.md"><code>project-setup</code></a>:
 scaffolds the spine, the layered package, tooling, and CI; see
 <a href="../../environment/openspec-setup-guide.html" class="xref page">openspec-setup-guide.adoc</a> for what gets laid down.</p>
 </li>
@@ -785,32 +785,32 @@ EPIC-tier loop below.</p>
 <li>
 <p><strong>Shape the Epic</strong>: the EPIC <em>is</em> the OpenSpec <code>proposal.md</code> (Shape-Up bet: appetite, problem,
 solution outline, key decisions, no-gos). Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>.</p>
 </li>
 <li>
 <p><strong>Derive the PLAN</strong>: the PLAN <em>is</em> <code>design.md</code> + <code>tasks.md</code>. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>.</p>
 </li>
 <li>
 <p><strong>BDD features + test data</strong>: executable <code>.feature</code> acceptance off the spec deltas. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a>.</p>
 </li>
 <li>
 <p><strong>Clarity-gate the PLAN</strong>: scores the PLAN pair (semantic, ≥9/10) before anything is built. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a>.</p>
 </li>
 <li>
 <p><strong>Implement (TDD)</strong>: red-green-refactor inside the cosmic-python layers. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> (+ <code>test-driven-development</code>).</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> (+ <code>test-driven-development</code>).</p>
 </li>
 <li>
 <p><strong>Review</strong>: agent self-review + peer + human. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a>.</p>
 </li>
 <li>
 <p><strong>Archive</strong>: deltas merged into the durable truth, only with no open plan drift or with each
 deviation recorded in the change. Owner:
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a>.</p>
 </li>
 </ol>
 </div>
@@ -822,7 +822,7 @@ nothing (a PLAN not gated returns to shaping): the main session acts as the lead
 of agents and runs the PLAN stage by stage, each stage one PR. Each stage runs the same loop (prepare, build, challenge, decide
 and fix, check, merge), scaled by the EPIC&#8217;s appetite. After the last stage, the developer accepts
 the EPIC at the acceptance demo when it delivers or changes a use case, the lead writes any docs the EPIC owes, and archives it. The team, the loop and its scaling are owned by
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>; the people&#8217;s view is
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>; the people&#8217;s view is
 <a href="working-with-agents.html" class="xref page">working-with-agents.adoc</a>.</p>
 </div>
 <div class="paragraph">
@@ -999,7 +999,7 @@ tier and kept stable</strong> before Epics are carved.</p>
 model (ontology, entities, contracts) must stabilise before the problem can be sliced sensibly: an
 Epic carved against a fluid conceptual model churns. We accept the cost (less mid-flight
 architectural freedom) to buy a stable spine. The golden thread
-(<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/references/golden-thread.md"><code>skills/epic-planning/references/golden-thread.md</code></a>) records architecture as the parent of
+(<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-planning/references/golden-thread.md"><code>skills/epic-planning/references/golden-thread.md</code></a>) records architecture as the parent of
 every EPIC for exactly this reason.</p>
 </div>
 <hr>
@@ -1015,10 +1015,10 @@ work, code is the printout; a failing implementation sends you back to the spec,
 <strong>OpenSpec-native artifacts</strong> (EPIC ≡ <code>proposal.md</code>; PLAN ≡ <code>design.md</code> + <code>tasks.md</code>; a change lives
 under <code>openspec/changes/&lt;id&gt;/</code> until archived into <code>openspec/specs/</code>; conventions in
 <a href="../../development/spine.html" class="xref page"><code>docs/development/</code></a>); and the <strong>Meaningfy build-skill roster</strong> tuned for advanced LLM
-agents: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> for design-phase feature coverage,
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + TDD for implementation,
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a> for multi-lens review,
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a> at ≥9/10 before code. None of their rules are
+agents: <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> for design-phase feature coverage,
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + TDD for implementation,
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a> for multi-lens review,
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a> at ≥9/10 before code. None of their rules are
 restated here; see each skill for its own contract.</p>
 </div>
 <hr>
@@ -1032,7 +1032,7 @@ restated here; see each skill for its own contract.</p>
 validation (validate before the output feeds the next step), and prompt-injection defence (treat
 fetched/tool content as data, not instructions). <strong>Guardrails validate behaviour; content gates
 (clarity-gate, tests, review) validate content.</strong> The full concern and each guardrail&#8217;s enforcement
-home live in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/SKILL.md"><code>guardrails</code></a>; this doc does not restate
+home live in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails/SKILL.md"><code>guardrails</code></a>; this doc does not restate
 them.</p>
 </div>
 <hr>
@@ -1059,7 +1059,7 @@ reviewing and other high-judgement work, a smaller one for implementation and lo
 <div class="sectionbody">
 <div class="paragraph">
 <p>Every capability is owned by exactly one place; no other skill re-specifies it. This prose narrates
-the machine-readable map in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/tests/ownership.yaml"><code>tests/ownership.yaml</code></a> (the validator&#8217;s
+the machine-readable map in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/tests/ownership.yaml"><code>tests/ownership.yaml</code></a> (the validator&#8217;s
 tripwire) and the command→skill map in <a href="../../development/workflows.html#command-driving-meaningfy-discipline" class="xref page"><code>workflows.adoc</code></a>.</p>
 </div>
 <table class="tableblock frame-all grid-all stretch">
@@ -1088,47 +1088,47 @@ tripwire) and the command→skill map in <a href="../../development/workflows.ht
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>EPIC + PLAN authoring</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-planning/SKILL.md"><code>epic-planning</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Living-spec lifecycle</strong> (archive, groom, sync)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/spec-stewardship/SKILL.md"><code>spec-stewardship</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Clarity gate</strong> (semantic ≥9/10)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/clarity-gate/SKILL.md"><code>clarity-gate</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong><code>.feature</code> + test-data</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Layered architecture + per-layer tests</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Pre-PR review criteria</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-code-review/SKILL.md"><code>meaningfy-code-review</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Agentic guardrails</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/SKILL.md"><code>guardrails</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails/SKILL.md"><code>guardrails</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Git workflow</strong> (commits, branch naming, PRs)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-git-workflow/SKILL.md"><code>meaningfy-git-workflow</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Testing taxonomy / data / CI lanes</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/SKILL.md"><code>project-setup</code></a> + <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> (narrated in <a href="../engineering-standards/index.html" class="xref page">engineering standards</a>)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/project-setup/SKILL.md"><code>project-setup</code></a> + <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/cosmic-python/SKILL.md"><code>cosmic-python</code></a> + <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> (narrated in <a href="../engineering-standards/index.html" class="xref page">engineering standards</a>)</p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>CD / deploy</strong></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/ci-cd-delivery/SKILL.md"><code>ci-cd-delivery</code></a></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><strong>Release lifecycle</strong> (versioning, changelog, publish)</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-release/SKILL.md"><code>meaningfy-release</code></a></p></td>
 </tr>
 </tbody>
 </table>
@@ -1154,7 +1154,7 @@ publish) is owned by <code>meaningfy-release</code>.</p>
 </li>
 <li>
 <p><strong>Executable acceptance</strong>: <code>.feature</code> scenarios authored by
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a>, running off the SHALL+GWT.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a>, running off the SHALL+GWT.</p>
 </li>
 <li>
 <p><strong>Sequencing</strong>: the PLAN (<code>tasks.md</code>) carries order and dependencies, nothing normative.</p>
@@ -1173,31 +1173,31 @@ notation over the same requirements. We keep one normative home, not two.</p>
 <h2 id="9-agent-roster-reconciliation"><a class="anchor" href="#9-agent-roster-reconciliation"></a>9. Agent roster reconciliation</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>The surviving thin wrappers live in <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents"><code>agents/</code></a>:</p>
+<p>The surviving thin wrappers live in <a href="https://github.com/meaningfy-ws/skillery/tree/4ab0718963841627d86005628eb1fc69f82ec5ec/agents"><code>agents/</code></a>:</p>
 </div>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents/epic-planner.md"><code>epic-planner</code></a>: drives EPIC/PLAN authoring with the developer (type <code>lead</code>).</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/agents/epic-planner.md"><code>epic-planner</code></a>: drives EPIC/PLAN authoring with the developer (type <code>lead</code>).</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents/team-lead.md"><code>team-lead</code></a>: runs the epic session and its stages (type <code>lead</code>).</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/agents/team-lead.md"><code>team-lead</code></a>: runs the epic session and its stages (type <code>lead</code>).</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents/release-manager.md"><code>release-manager</code></a>: cuts and publishes a release (type <code>lead</code>).</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/agents/release-manager.md"><code>release-manager</code></a>: cuts and publishes a release (type <code>lead</code>).</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents/implementer.md"><code>implementer</code></a>: drives TDD implementation (type <code>delegated</code>).</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/agents/implementer.md"><code>implementer</code></a>: drives TDD implementation (type <code>delegated</code>).</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/agents/code-reviewer.md"><code>code-reviewer</code></a>: drives pre-PR review (type <code>delegated</code>).</p>
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/agents/code-reviewer.md"><code>code-reviewer</code></a>: drives pre-PR review (type <code>delegated</code>).</p>
 </li>
 </ul>
 </div>
 <div class="paragraph">
 <p>Two agents from an earlier iteration of this catalogue are retired and no longer exist: their work is
-now the <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/technical-writing/SKILL.md"><code>technical-writing</code></a> skills, invoked by the
+now the <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/bdd-gherkin/SKILL.md"><code>bdd-gherkin</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/technical-writing/SKILL.md"><code>technical-writing</code></a> skills, invoked by the
 surviving wrappers rather than standalone agents.</p>
 </div>
 <hr>

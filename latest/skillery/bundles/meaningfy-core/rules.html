@@ -701,15 +701,15 @@ session, not only in the vault.</p>
 </thead>
 <tbody>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rulebook/SKILL.md"><code>rulebook</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">keeps your rules in your vault and brings the right ones into each activity</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rule-learner/SKILL.md"><code>rule-learner</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">turns what you say ("from now on&#8230;&#8203;", "no, do it this way") into rules you approve</p></td>
 </tr>
 <tr>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rule-steward/SKILL.md"><code>rule-steward</code></a></p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock">once a week, shows which rules are used, ignored or overridden, and proposes what to change</p></td>
 </tr>
 </tbody>
@@ -852,7 +852,7 @@ force: for each question a rule decides (spelling, pricing model, greeting), the
 one. At equal strength, an exception beats the rule it modifies, and a narrower scope beats a broader
 one. When two rules still disagree, <code>load</code> prints a <code>CONFLICT</code> line and the agent asks you; it never
 picks one. The formal definition is in
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>.</p>
 </div>
 <div class="paragraph">
 <p><strong>Rules with a check pattern</strong> ("no em dash for clients") are checked mechanically: <code>check</code> runs them
@@ -1004,7 +1004,7 @@ Rules: when an activity starts, load your rules with `rulebook`.
 </div>
 <div class="paragraph">
 <p>The first four lines come from <code>rules.py where</code>, which reports the stores and the routing policy at
-any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
+any time. The policy text is <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rulebook/assets/routing.md"><code>routing.md</code></a>; this page does
 not copy it. If a store is missing, the block says so, and the agent tells you once. After the block comes
 one line on another subject: how to wait for a long command or a GitHub check without a loop.</p>
 </div>
@@ -1042,20 +1042,20 @@ you.</p>
 <div class="ulist">
 <ul>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rulebook/references/rule-model.md"><code>rule-model.md</code></a>: the twelve types, strength,
 scope, precedence, lifecycle and the note format.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rulebook/references/commands.md"><code>commands.md</code></a>: every <code>rules.py</code> command and its
 exit codes.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rule-learner/references/recognition-cues.md"><code>recognition-cues.md</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rule-learner/references/approval-card.md"><code>approval-card.md</code></a>: how statements become
 candidates, and what the card looks like.</p>
 </li>
 <li>
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/rule-steward/references/langfuse.md"><code>langfuse.md</code></a>: the settings, and how usage is
 counted.</p>
 </li>
 </ul>

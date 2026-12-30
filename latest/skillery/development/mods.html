@@ -880,7 +880,7 @@ carried. <code>root</code> changes only through <code>RootFollowed</code> (a lea
 <h2 id="bundling"><a class="anchor" href="#bundling"></a>Bundling</h2>
 <div class="sectionbody">
 <div class="paragraph">
-<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
+<p>A mod is declared in exactly one bundle of <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/bundles.yaml"><code>bundles.yaml</code></a> under <code>mods:</code>,
 several plain (hooks-only) mods and at most one modules mod per bundle. <code>make bundles</code> then
 renders, for that bundle:</p>
 </div>
@@ -922,15 +922,15 @@ another bundle, which may not be installed. Nothing checks this yet; a reviewer 
 <p>A workflow file is JSON: the phases of one activity, the skill that owns each phase, the skills
 expected to run (<code>by: "commit"</code> or <code>by: "exit"</code>), the gates, and, for epic-delivery, the review set
 per appetite. The schema is the <code>Workflow</code> type in
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/mods/navigator/types.d.ts"><code>mods/navigator/types.d.ts</code></a>; its one validator is
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/mods/navigator/lib/workflow.ts"><code>lib/workflow.ts</code></a> (<code>parseWorkflow</code>,
 <code>resolveWorkflows</code>), which the TC-16 test runs on every
 <code>skills/*/assets/workflows/*.workflow.json</code>, so a misspelt skill name fails <code>make validate</code>. A name
 may be a <code>skills/</code> folder, an <code>agents/</code> file, or an external skill listed in the <code>skills: [a, b]</code>
-list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
+list of its entry in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/dependencies.yaml"><code>dependencies.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
-<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
+<p>The schema is defined once, in core: <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails/assets/schemas/workflow.schema.yaml"><code>workflow.schema.yaml</code></a>.
 <code>validate_workflow</code> and the navigator validator are pinned to it by tests, so a key added to one
 must be added to the other. The keys beyond the phase list:</p>
 </div>
@@ -1036,7 +1036,7 @@ the engine recognises and may refuse (DEC-6). To guard a new one:</p>
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
+<p>Add the intent to <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/hooks.yaml"><code>hooks.yaml</code></a> with a <code>mod</code> binding (<code>phase-gate</code> or
 <code>quality</code>) and the owning skill as provenance.</p>
 </li>
 <li>
@@ -1064,7 +1064,7 @@ fails if an engine core file (<code>guard.ts</code> among them) does. The invent
 <div class="olist arabic">
 <ol class="arabic">
 <li>
-<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
+<p>Name the rule&#8217;s intent in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/hooks.yaml"><code>hooks.yaml</code></a> and add its id to <code>STRICT_RULES</code> in
 <code>lib/strict.ts</code>, as for a strict rule above.</p>
 </li>
 <li>

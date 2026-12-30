@@ -682,7 +682,7 @@ this catalogue — so that someone who did not write them can <strong>install on
 got, use it on the first try, and report what went wrong</strong>. Everything here serves that reader.</p>
 </div>
 <div class="paragraph">
-<p><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/AGENTS.md#method"><code>AGENTS.md</code> → Method</a> mandates
+<p><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/AGENTS.md#method"><code>AGENTS.md</code> → Method</a> mandates
 this method. This folder is its one home; it is not a skill, is in no bundle and is never installed:
 <a href="creating-skills.html" class="xref page"><code>creating-skills.adoc</code></a> (the authoring guide), <a href="skill-template.html" class="xref page"><code>skill-template.adoc</code></a>,
 <a href="agent-template.html" class="xref page"><code>agent-template.adoc</code></a>, <a href="agent-skills-spec.html" class="xref page"><code>agent-skills-spec.adoc</code></a>,
@@ -796,14 +796,14 @@ one bundle; every external dependency is declared; a fresh install is the last c
 </li>
 <li>
 <p><strong>A rule that must hold every time is a hook, not skill prose.</strong> Declare its intent in
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/hooks.yaml"><code>hooks.yaml</code></a>, rendered per CLI; never in skill frontmatter
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/hooks.yaml"><code>hooks.yaml</code></a>, rendered per CLI; never in skill frontmatter
 <code>hooks</code>, which only Claude Code reads.</p>
 </li>
 <li>
 <p><strong>Save effort on output, never on understanding.</strong> A skill that tells an agent to do less (a
 minimal diff, a capped report, fewer runs) says what to cut from the output; reading, finding
 the cause and checking the result are never cut. The rule is <em>Diligence</em> in
-<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails"><code>guardrails</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails"><code>guardrails</code></a>.</p>
 </li>
 <li>
 <p><strong>One session, one goal.</strong> Each session is one iteration and states six fields before it starts:
@@ -844,7 +844,7 @@ its living specs, its docs and its CHANGELOG line are all in it.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock">It does not fit in one PR that a person can review</p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">An EPIC, the full way: <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, then <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, with a row in <code>openspec/roadmap.yaml</code>. A trial run of the changed skill or agent replaces the acceptance demo</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">An EPIC, the full way: <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-planning/SKILL.md"><code>epic-planning</code></a>, then <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/epic-delivery/SKILL.md"><code>epic-delivery</code></a>, with a row in <code>openspec/roadmap.yaml</code>. A trial run of the changed skill or agent replaces the acceptance demo</p></td>
 </tr>
 </tbody>
 </table>
@@ -885,8 +885,8 @@ so its users get the change at once
 </div>
 <div class="paragraph">
 <p><strong>Name the type before you edit</strong> an existing skill: it is recorded as <code>metadata.type</code>
-(<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>; vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/facets.yaml"><code>facets.yaml</code></a>,
-rule in <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>). Stay inside what
+(<code>methodology</code>, <code>practice</code>, <code>policy</code> or <code>template</code>; vocabulary in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/facets.yaml"><code>facets.yaml</code></a>,
+rule in <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/openspec/specs/catalogue-governance/spec.md"><code>catalogue-governance</code></a>). Stay inside what
 the type holds: a methodology fix changes its workflow file or phase prose; a practice fix its
 procedure, principles or examples, a client-domain fact going to a reference file or profile; a
 policy fix a rule, its id and its enforcement home; a template fix the copied file.</p>
@@ -1014,7 +1014,7 @@ project is a project file, not a catalogue entry.</p>
 <div class="sectionbody">
 <div class="paragraph">
 <p>Defects and ideas arrive as <strong>GitHub issues</strong>; they leave as a PR or a documented
-"won&#8217;t do". Templates under <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/.github/ISSUE_TEMPLATE"><code>.github/ISSUE_TEMPLATE/</code></a> ask for exactly
+"won&#8217;t do". Templates under <a href="https://github.com/meaningfy-ws/skillery/tree/4ab0718963841627d86005628eb1fc69f82ec5ec/.github/ISSUE_TEMPLATE"><code>.github/ISSUE_TEMPLATE/</code></a> ask for exactly
 what the loop needs; the <code>skillery-feedback</code> skill teaches any agent to fill them from a session. A vault <code>kind: skill-change</code> note is a valid intake for a defect: its sections
 are the defect form&#8217;s fields, so copy it into a <strong>Defect</strong> issue field by field, then mark the note
 <code>Filed #N</code>.</p>
@@ -1068,7 +1068,7 @@ behaved wrongly in a run, the fix ships a committed case under
 <code>tests/evals/&lt;bundle&gt;/&lt;case&gt;/</code>: the prompt that failed, with placeholders for client facts, and a
 grader for what should have come out. A person starts it, within an approved spend and never on every
 change, because each run costs money
-(<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/tests/evals/README.md"><code>tests/evals/README.md</code></a>).
+(<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/tests/evals/README.md"><code>tests/evals/README.md</code></a>).
 A later edit of that skill or agent can then be checked against the same prompt.
 Where the failure was a skipped step, the fix also adds a step with a visible output: the skill or
 agent has to state what it did, for example "document read: &#8230;&#8203;", before it goes on.</p>
@@ -1136,17 +1136,17 @@ at any depth below it.</p>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/agent-roles.adoc</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the role inventory <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a>: each role&#8217;s model, effort and tool ceiling</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the role inventory <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/guardrails/assets/role-inventory.json"><code>role-inventory.json</code></a>: each role&#8217;s model, effort and tool ceiling</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make skill-inventory</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/modules/ROOT/pages/development/architecture-artefacts.adoc</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock">the scaffold&#8217;s <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv">registry of artefacts</a>: who confirms and what checks each artefact of a project</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the scaffold&#8217;s <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/project-setup/assets/templates/architecture/modules/architecture/examples/artefacts.csv">registry of artefacts</a>: who confirms and what checks each artefact of a project</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make artefact-overview</code></p></td>
 </tr>
 <tr>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>docs/development/roadmap.html</code></p></td>
-<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/openspec/roadmap.yaml"><code>openspec/roadmap.yaml</code></a> and <code>openspec/changes/</code>: the open EPICs with their stages and progress, and the archive log</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/openspec/roadmap.yaml"><code>openspec/roadmap.yaml</code></a> and <code>openspec/changes/</code>: the open EPICs with their stages and progress, and the archive log</p></td>
 <td class="tableblock halign-left valign-top"><p class="tableblock"><code>make roadmap</code></p></td>
 </tr>
 <tr>
@@ -1396,8 +1396,8 @@ at any depth below it.</p>
 </table>
 <div class="paragraph">
 <p>Commits, branches and PRs are owned by
-<a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>,
-versions and releases by <a href="https://github.com/meaningfy-ws/skillery/tree/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/meaningfy-release"><code>meaningfy-release</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/tree/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-git-workflow"><code>meaningfy-git-workflow</code></a>,
+versions and releases by <a href="https://github.com/meaningfy-ws/skillery/tree/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/meaningfy-release"><code>meaningfy-release</code></a>.</p>
 </div>
 </div>
 </div>

@@ -1,0 +1,1301 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>From an agent to a standing bot :: Skillery</title>
+    <link rel="prev" href="spine.html">
+    <link rel="next" href="token-economy.html">
+    <meta name="generator" content="Antora 3.1.14">
+    <link rel="stylesheet" href="../../_/css/site.css">
+    <link rel="stylesheet" href="../../_/css/site-overrides.css">
+  </head>
+  <body class="article">
+<script type="module">import mermaid from 'https://cdn.jsdelivr.net/npm/mermaid@10.9.8/dist/mermaid.esm.min.mjs'; mermaid.initialize({"startOnLoad":true});</script><header class="header">
+  <nav class="navbar">
+    <div class="navbar-brand">
+      <a class="navbar-item" href="../..">Skillery</a>
+      <div class="navbar-item search hide-for-print">
+        <div id="search-field" class="field">
+          <input id="search-input" type="text" placeholder="Search the docs">
+        </div>
+      </div>
+      <details class="navbar-item versions hide-for-print" data-root="../../.." hidden>
+        <summary>Versions</summary>
+        <ul></ul>
+      </details>
+      <script>
+        (function (box) {
+          var root = box.getAttribute('data-root')
+          fetch(root + '/versions.json')
+            .then(function (response) { return response.json() })
+            .then(function (versions) {
+              versions.forEach(function (entry) {
+                var link = document.createElement('a')
+                link.href = root + '/' + entry.version + '/'
+                link.textContent = entry.title
+                box.querySelector('ul').appendChild(document.createElement('li')).appendChild(link)
+              })
+              box.hidden = false
+            })
+            .catch(function () {})
+        })(document.querySelector('.versions'))
+      </script>
+    </div>
+  </nav>
+</header>
+<div class="body">
+<div class="nav-container" data-component="skillery" data-version="">
+  <aside class="nav">
+    <div class="panels">
+<div class="nav-panel-menu is-active" data-panel="menu">
+  <nav class="nav-menu">
+    <button class="nav-menu-toggle" aria-label="Toggle expand/collapse all" style="display: none"></button>
+    <h3 class="title"><a href="../index.html">Skillery</a></h3>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../index.html">Meaningfy Agent Skills (Skillery)</a>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/index.html">Bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/glossary.html">Glossary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Technical</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../bundles/meaningfy-architecture/index.html">meaningfy-architecture</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-building/index.html">meaningfy-building</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/architecture-records.html">Keep and check a project&#8217;s architecture records</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/conformance-and-drift.html">Check a project&#8217;s conformance and setup drift</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-building/low-code.html">Build a low-code application with the agent</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-devops/index.html">meaningfy-devops</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-devops/devops-agents.html">devops agents</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-navigator/index.html">meaningfy-navigator</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-navigator/navigator.html">Navigator — see where the work stands</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Business and operations</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../bundles/meaningfy-core/index.html">meaningfy-core</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/communication.html">Voice and communication skills</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../bundles/meaningfy-core/rules.html">Your rules for agents</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-consulting/index.html">meaningfy-consulting is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-legal/index.html">meaningfy-legal is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/meaningfy-sales/index.html">meaningfy-sales is removed</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../bundles/vault-assistant/index.html">vault-assistant is removed</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/index.html">Working across bundles</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/roles-and-raci.html">Roles and RACI: who is accountable for what</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI coding</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/build-lifecycle.html">Meaningfy AI-Assisted Coding: The Build-Plane Lifecycle</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/dod-quality-gates.html">Definition of Done &amp; Quality Gates</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/openspec-runbook.html">The OpenSpec Runbook (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/test-suite-audit.html">Audit a slow test suite</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-coding/working-with-agents.html">Working with agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/developer.html">Developer: playbook (working with the lead)</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-architect.html">Solution Architect: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-builder.html">Solution Builder: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/solution-shipper.html">Solution Shipper: playbook</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-coding/playbooks/work-shaper.html">Work Shaper: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI consulting</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/advisory-runbook.html">The Advisory Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-consulting/consulting-dod.html">Consulting DoD: Definition of Done for advisory work</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Methods</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/data-maturity-assessment.html">Data maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/enterprise-process-modelling.html">Enterprise / process modelling</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/gap-analysis.html">Gap analysis</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/semantic-maturity-assessment.html">Semantic maturity assessment</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/methods/wardley-mapping.html">Wardley mapping</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-consulting/playbooks/technical-consultant.html">Technical Consultant: playbook</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">AI sales</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-dod.html">Sales DoD: Definition of Done for the commercial plane</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/sales-runbook.html">The Sales Runbook</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../practice/ai-sales/semantic-layer-services.html">Semantic Layer services</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Playbooks</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/playbooks/sales-presales.html">Sales/Presales: playbook</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../practice/ai-sales/services/index.html">Services catalogue</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/agentic-framework-development.html">Agentic framework development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/analytics-bi-connections.html">Analytics / BI connections</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/data-mappings-integration.html">Data mappings &amp; integration</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/semantic-ontology-modelling.html">Modelling / ontology</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/software-development.html">Software development</a>
+  </li>
+  <li class="nav-item" data-depth="4">
+    <a class="nav-link" href="../practice/ai-sales/services/training-capability-building.html">Training &amp; capability building</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../practice/engineering-standards/index.html">Engineering standards</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Environment</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/context-commands.html">Context commands</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/global-prompt.html">Meaningfy engineering policy (personal global default)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/langfuse-setup.html">Set up Langfuse for rule monitoring</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/mcp-setup.html">MCP server setup (Claude Code)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/opencode-retired.html">opencode is retired</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/openspec-setup-guide.html">OpenSpec Setup Guide (v2)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/setup.html">Setup — Install, Verify, Update, Uninstall</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../environment/token-setup.html">Token setup: keep sessions small</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="index.html">Skills and Agents Development Method</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-roles.html">Agent roles</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-skills-spec.html">Agent Skills Specification — skillery field notes</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="agent-template.html">Agent template — the agent authoring standard</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="architecture-artefacts.html">Architecture artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="callable-skill-lint.html">Skill checks for another repository</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="catalogue-architecture.html">Catalogue architecture</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="creating-skills.html">Creating Skills</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="external-dependencies.html">External-dependency register</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="governance.html">Skill-Repo Governance (Portable Meta-Method)</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hook-bindings.html">Hook bindings — how each mechanism is implemented</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="hooks.html">Hooks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="langfuse-deployment-spec.html">Langfuse for agent-session observability: short specification</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lead-without-orca.html">Run the roadmap lead without Orca</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="lessons-loop.html">The lessons-learned → skill-evolution loop</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="mods.html">Mods — the developer guide</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-guide.html">Working with the skillery bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot-new-project.html">Set up a delivery bot for another project</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="orca-bot.html">The Orca bot <code>skillery-lead</code></a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="quality.html">Quality checks</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="releasing.html">Releasing skillery</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="skill-template.html">Skill Title</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="spine.html">The Meaningfy Spine</a>
+  </li>
+  <li class="nav-item is-current-page" data-depth="2">
+    <a class="nav-link" href="standing-bot.html">From an agent to a standing bot</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="token-economy.html">The token economy</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="upgrading-to-5.html">Upgrade a project to the 5.x setup</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-case-gap-map.html">Use case gap map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="use-case-template.html">How a use case is written here</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflow-engine.html">Why skillery has its own workflow engine</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="workflows.html">Meaningfy spine workflows &amp; profiles</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <a class="nav-link" href="../architecture/index.html">Architecture</a>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/artefacts.html">Artefacts</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/catalogue-map.html">Catalogue map</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Decisions</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0001-record-architecture-decisions.html">ADR-0001 Record decisions</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0002-single-bundle-definition.html">ADR-0002 One bundle definition</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0003-bundles-follow-activities.html">ADR-0003 Bundles follow activities</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0004-four-neutral-habits.html">ADR-0004 Neutral habits</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0005-only-released-items-installable.html">ADR-0005 Released items only</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0006-skills-never-copied.html">ADR-0006 No skill copies</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0007-one-bundle-per-agent.html">ADR-0007 One bundle per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0008-core-requires-nothing.html">ADR-0008 Core requires nothing</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0009-every-item-serves-a-use-case.html">ADR-0009 Serve a use case</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0010-thin-agents.html">ADR-0010 Thin agents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0011-mod-artifact-type.html">ADR-0011 Mod type</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0012-quality-folder.html">ADR-0012 Quality folder</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0013-external-skills-complement.html">ADR-0013 External skills</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0014-meaningfy-preference-wins.html">ADR-0014 Preference wins</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0015-one-job-per-agent.html">ADR-0015 One job per agent</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0016-three-agent-types.html">ADR-0016 Agent types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0017-four-skill-types.html">ADR-0017 Skill types</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0018-skill-size-budget.html">ADR-0018 Skill budget</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0019-loose-by-default.html">ADR-0019 Loose by default</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0020-epic-delivery-owns-delivery.html">ADR-0020 Delivery owner</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0021-local-gates-merge.html">ADR-0021 Local merge gate</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0022-what-a-test-is.html">ADR-0022 What a test is</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0023-one-session-per-stage.html">ADR-0023 Session per stage</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0024-fresh-subagents.html">ADR-0024 Fresh subagents</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0025-three-review-lenses.html">ADR-0025 Review lenses</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0026-epic-on-own-branch.html">ADR-0026 EPIC branch</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0027-roadmap-order-of-record.html">ADR-0027 Order of record</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0028-one-source-per-fact.html">ADR-0028 One source</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0029-record-row-fields.html">ADR-0029 Record fields</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0030-rule-store-follows-work.html">ADR-0030 Rule store</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0031-rule-approval-rhythm.html">ADR-0031 Rule approval</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0032-project-state-in-spine.html">ADR-0032 Project state</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0033-assurance-profile-skill.html">ADR-0033 Assurance profile</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0034-practice-here-instance-in-repos.html">ADR-0034 Practice and instance</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0035-method-not-crm-data.html">ADR-0035 No CRM data</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0036-vault-carries-the-person.html">ADR-0036 Vault and person</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0037-company-memory-read-only.html">ADR-0037 Company memory</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0038-only-presale-is-free.html">ADR-0038 Only presale free</a>
+  </li>
+  <li class="nav-item" data-depth="3">
+    <a class="nav-link" href="../architecture/decisions/adr-0039-package-template-without-prices.html">ADR-0039 No package prices</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="1">
+    <a class="nav-link" href="../use-cases/index.html">Use cases</a>
+  </li>
+</ul>
+  </li>
+  <li class="nav-item" data-depth="0">
+<ul class="nav-list">
+  <li class="nav-item" data-depth="1">
+    <button class="nav-item-toggle"></button>
+    <span class="nav-text">Use cases</span>
+<ul class="nav-list">
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/advisory-engagement.html">UC-W22 Advisory engagement</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/business-coach-and-strategic-partner.html">UC-W14 Business coach and strategic partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/client-delivery-and-project-management.html">UC-W23 Client delivery and project management</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/commercial-structure-and-offer.html">UC-W12 Commercial structure and offer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/conceptual-modeller-and-ontology-engineer.html">UC-W20 Conceptual modeller and ontology engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/content-creation-for-linkedin-and-blogs.html">UC-W24 Content creation for LinkedIn and blogs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/contracts-and-ndas.html">UC-W16 Contracts and NDAs</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/demo-builder.html">UC-W21 Demo builder</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/devops-engineer.html">UC-W6 DevOps engineer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/graphic-designer.html">UC-W17 Graphic designer</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/internal-communication.html">UC-W15 Internal communication</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/life-coach-and-personal-growth.html">UC-W2 Life coach and personal growth</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/market-research.html">UC-W11 Market research</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/negotiation-thinking-partner.html">UC-W13 Negotiation thinking partner</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/planning-across-horizons.html">UC-W4 Planning across horizons</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/programming-partner-and-team-lead.html">UC-W18 Programming partner and team lead</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/proposals-and-formal-offers.html">UC-W8 Proposals and formal offers</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-a-prospect-in-a-sales-conversation.html">UC-W10 Qualify a prospect in a sales conversation</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/qualify-leads-and-partnerships.html">UC-W9 Qualify leads and partnerships</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/quick-companion-on-the-go.html">UC-W5 Quick companion on the go</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/sales-assistant.html">UC-W7 Sales assistant</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/secretary.html">UC-W3 Secretary</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/system-architect.html">UC-W19 System architect</a>
+  </li>
+  <li class="nav-item" data-depth="2">
+    <a class="nav-link" href="../architecture/use-cases/vault-work.html">UC-W1 Vault work</a>
+  </li>
+</ul>
+  </li>
+</ul>
+  </li>
+</ul>
+  </nav>
+</div>
+<div class="nav-panel-explore" data-panel="explore">
+  <div class="context">
+    <span class="title">Skillery</span>
+    <span class="version"></span>
+  </div>
+  <ul class="components">
+    <li class="component is-current">
+      <div class="title"><a href="../index.html">Skillery</a></div>
+    </li>
+  </ul>
+</div>
+    </div>
+  </aside>
+</div>
+<main class="article">
+<div class="toolbar" role="navigation">
+<button class="nav-toggle"></button>
+  <a href="../index.html" class="home-link"></a>
+<nav class="breadcrumbs" aria-label="breadcrumbs">
+  <ul>
+    <li><a href="../index.html">Skillery</a></li>
+    <li><a href="index.html">Skills and Agents Development Method</a></li>
+    <li><a href="standing-bot.html">From an agent to a standing bot</a></li>
+  </ul>
+</nav>
+</div>
+  <div class="content">
+<aside class="toc sidebar" data-title="Contents" data-levels="2">
+  <div class="toc-menu"></div>
+</aside>
+<article class="doc">
+<h1 class="page">From an agent to a standing bot</h1>
+<div id="preamble">
+<div class="sectionbody">
+<div class="paragraph">
+<p>Orca is optional: without it, an agent runs when you start it, or from another scheduler (<a href="lead-without-orca.html" class="xref page">cron, for the roadmap lead</a>).</p>
+</div>
+<div class="paragraph">
+<p><strong>Audience:</strong> someone who has installed a Meaningfy agent and wants it to work on a schedule, as a bot in
+Orca. For a bot that delivers a repository&#8217;s EPICs, read this page first, then
+<a href="orca-bot-new-project.html" class="xref page">Set up a delivery bot for another project</a>.</p>
+</div>
+<div class="paragraph">
+<p>At the end you have a bot that has made one run while you watched, with the usual commands for sending,
+posting and releasing blocked, and a schedule that you switch on yourself.</p>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="how-an-agent-and-a-bot-relate"><a class="anchor" href="#how-an-agent-and-a-bot-relate"></a>How an agent and a bot relate</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>An <strong>agent</strong> is a file in a plugin: a role, its tools and what it refuses. It does nothing until a session
+starts it. A <strong>bot</strong> is a place in Orca where sessions start: a folder, a chat, connections and
+automations. Setting up a standing bot means giving one agent one such place.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Part</th>
+<th class="tableblock halign-left valign-top">Where it lives</th>
+<th class="tableblock halign-left valign-top">What it holds</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the plugin; you do not edit it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the job, the tools, the refusals</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>SOUL.md</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>~/.orca/bots/&lt;bot&gt;/</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">what is true only of this bot: its owner, its repository, where it reports</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>.claude/settings.json</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the same folder</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">which agent the sessions run as, and what is blocked</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Automation</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Orca</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">when a session starts, its prompt, where the result goes</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="which-agents"><a class="anchor" href="#which-agents"></a>Which agents become bots</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>The <code>type</code> in the agent&#8217;s file decides (<a href="agent-template.html#types" class="xref page">agent types</a>). The same
+lines at the top of the file give its <code>model</code> and <code>tools</code>. You find it at
+<code>~/.claude/plugins/cache/meaningfy-skillery/&lt;plugin&gt;/&lt;version&gt;/agents/&lt;agent&gt;.md</code>.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 33.3333%;">
+<col style="width: 33.3333%;">
+<col style="width: 33.3334%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Type</th>
+<th class="tableblock halign-left valign-top">A bot?</th>
+<th class="tableblock halign-left valign-top">Why</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>scheduled</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">yes</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">it is written to run from a trigger, with nobody present</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>lead</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">only for work that recurs</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">it asks a person questions; the roadmap lead is the one case so far, with <a href="orca-bot-new-project.html" class="xref page">its own page</a></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>delegated</code></p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">never</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">another agent starts it, and it returns its result to that agent</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="specification"><a class="anchor" href="#specification"></a>Write the specification first</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>One short page per bot, before you create anything. Keep it in the repository the bot works on, and put
+no password or token in it.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Line</th>
+<th class="tableblock halign-left valign-top">What to write</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mission</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">one sentence: what is better because this bot runs</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">its full name, <code>&lt;plugin&gt;:&lt;agent&gt;</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Working environment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the machine, the folders it reads, what must be installed</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">each tool and connection it needs, and why; everything else stays off</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schedule</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">when it runs, and with which prompt</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Limits</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">what it never does without your yes, and how each is blocked</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reports to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the chat, channel or issue that receives the result</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="limits"><a class="anchor" href="#limits"></a>What a bot may not do without your yes</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>A bot must not do these on its own: <strong>send</strong> mail or invitations, <strong>post</strong> where others read it, <strong>release</strong>
+(publish, merge, push, deploy). It prepares the draft or the report. You then do the action yourself,
+or lift that one block because you have decided that the bot may do it from now on.</p>
+</div>
+<div class="paragraph">
+<p>A sentence in <code>SOUL.md</code> asks for this; it does not enforce it. Orca can start Claude with permission
+questions switched off, and then an allow-list limits nothing. What still holds, from strongest to
+weakest:</p>
+</div>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p><strong>The bot does not have the access.</strong> You did not connect the service, and the machine holds no key for
+it. Mind <code>gh</code>: the bot uses the account that is signed in on the machine, with all its rights. An account
+of its own, with only the rights the job needs, is the real protection.</p>
+</li>
+<li>
+<p><strong>The agent does not have the tool.</strong> The <code>agent</code> setting limits the session to the tools in the agent&#8217;s file.</p>
+</li>
+<li>
+<p><strong>A <code>deny</code> rule in the bot&#8217;s settings.</strong> It is applied even when permission questions are off.</p>
+</li>
+</ol>
+</div>
+<div class="paragraph">
+<p>These rules block the usual commands. Write the <code><strong></code> in front as well: <code>Bash(gh release *)</code> did not stop
+the same command inside <code>sh -c</code>, while <code>Bash(*gh*release</strong>)</code> did.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Action</th>
+<th class="tableblock halign-left valign-top"><code>deny</code> rules</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Send or post through Orca (mail, calendar, Slack, Linear, Telegram), or change its own automations</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Bash(*orca *)</code>, <code>Bash(*orca-ide *)</code>: every Orca command. When the job needs one of them, block the others by name, for example <code>Bash(*orca*gmail*send*)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Post on GitHub</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Bash(*gh*comment *)</code>, <code>Bash(*gh*create *)</code>, <code>Bash(*gh*review *)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Release</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Bash(*gh*release*)</code>, <code>Bash(*gh*merge *)</code>, <code>Bash(*gh*workflow run*)</code>, <code>Bash(*gh*run rerun*)</code>, <code>Bash(*git*push*)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Any of the GitHub actions, by another way</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>Bash(*gh*api*)</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">A connected tool (an MCP server)</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>mcp__&lt;server&gt;__*</code>, or <code>mcp__&lt;server&gt;__&lt;tool&gt;</code> for one tool</p></td>
+</tr>
+</tbody>
+</table>
+<div class="paragraph">
+<p>Three limits of <code>deny</code> rules:</p>
+</div>
+<div class="ulist">
+<ul>
+<li>
+<p>The table is not complete. It does not stop <code>gh issue close</code>, <code>gh repo delete</code> or a <code>curl</code> call to a web
+address, for example. Add a rule for each such command that matters where your bot works.</p>
+</li>
+<li>
+<p>They read the text of the command. A script file that holds a blocked command still runs it. For
+anything that must never happen, remove the access.</p>
+</li>
+<li>
+<p>They also stop harmless commands that contain the same words. The bot then reports a refusal; narrow
+the rule if that gets in its way.</p>
+</li>
+</ul>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="steps"><a class="anchor" href="#steps"></a>The steps</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>&lt;bot&gt;</code> is the bot&#8217;s name, <code>&lt;plugin&gt;</code> and <code>&lt;agent&gt;</code> come from your specification.</p>
+</div>
+<div class="sect2">
+<h3 id="create"><a class="anchor" href="#create"></a>1. Create the bot</h3>
+<div class="paragraph">
+<p>In the Orca app, create a bot with agent <code>claude</code>. From the chat of a bot you already have, you can
+instead ask it to propose one; it runs <code>orca bot create --offer</code>, and nothing exists until you accept the
+card. Connect no service and give the bot no work before step 4: until then nothing is blocked.</p>
+</div>
+<div class="paragraph">
+<p>Then choose the model, because Orca passes its own choice and that overrides the agent file&#8217;s:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca bot set --bot &lt;bot&gt; --model &lt;the model in the agent's file&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>If Orca refuses the name, take one from <code>orca agent models --agent claude</code>.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="2-install-the-agent-in-the-bots-folder"><a class="anchor" href="#2-install-the-agent-in-the-bots-folder"></a>2. Install the agent in the bot&#8217;s folder</h3>
+<div class="paragraph">
+<p>Add the marketplace first if you have not (<a href="../environment/setup.html" class="xref page">Setup</a>, step 2). Project scope
+keeps the plugin with this bot. If the first line fails, look in <code>~/.orca/bots/</code> for the folder&#8217;s name:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">cd ~/.orca/bots/&lt;bot&gt; &amp;&amp;
+claude plugin install meaningfy-core@meaningfy-skillery --scope project &amp;&amp;
+claude plugin install &lt;plugin&gt;@meaningfy-skillery --scope project</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>This writes <code>enabledPlugins</code> into <code>.claude/settings.json</code> in that folder.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="soul"><a class="anchor" href="#soul"></a>3. Write a short <code>SOUL.md</code></h3>
+<div class="paragraph">
+<p>Replace the text of <code>~/.orca/bots/&lt;bot&gt;/SOUL.md</code>. Under the heading, begin with one sentence on
+what the bot is for: <code>orca bot list</code> shows that first paragraph. Then give the facts of your specification that the agent
+cannot know. Do not copy the agent&#8217;s method or refusals. Orca writes <code>AGENTS.md</code>, <code>CLAUDE.md</code> and
+<code>bot.json</code> in the same folder and replaces your edits to them.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="settings"><a class="anchor" href="#settings"></a>4. Connect little, block the rest</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>In the same <code>.claude/settings.json</code>, keep <code>enabledPlugins</code> and add three keys: <code>agent</code>, <code>env</code> and
+<code>permissions</code>, as <a href="#example-settings">the example</a> shows. For the first run, block everything in
+<a href="#limits">the table of blocks</a>, also what you mean to allow later.</p>
+</li>
+<li>
+<p>Connect only the services in your specification, in the Orca app.</p>
+</li>
+<li>
+<p>List the connected tools (MCP servers) with <code>orca bot tools --bot &lt;bot&gt;</code>: a bot also gets those of your
+own Claude Code. If the agent&#8217;s file has no <code>tools</code> list, add a <code>deny</code> rule for each server the bot does
+not need.</p>
+</li>
+</ol>
+</div>
+</div>
+<div class="sect2">
+<h3 id="supervised-run"><a class="anchor" href="#supervised-run"></a>5. Make one supervised run</h3>
+<div class="paragraph">
+<p>First check the set-up. Open a new chat with the bot, so that it reads the new settings, and ask: "Which
+agent are you, and which tools do you have? Then run <code>gh release list</code>, which only reads, and quote the
+answer word for word." Go on only if it names your agent, lists only that agent&#8217;s tools and quotes
+"Permission to use Bash with command … has been denied". A refusal in the bot&#8217;s own words proves nothing
+about the rule. When the plugin is missing, Claude ignores the <code>agent</code> setting
+without a message, and the bot runs as a general agent with every tool.</p>
+</div>
+<div class="paragraph">
+<p>Then create the automation, switched off, and start it once by hand:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations create --bot &lt;bot&gt; --name "&lt;name&gt;" --trigger &lt;schedule&gt; \
+  --prompt "&lt;prompt&gt;" --runs-in new --results-to chat --disabled
+orca automations list
+orca automations run &lt;id&gt;
+orca automations runs --id &lt;id&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>Use the full id that <code>list</code> prints. Read the whole conversation, not only the result: what it read, what
+it tried, what was refused. Correct <code>SOUL.md</code> or the settings and run it again until you would sign the
+result.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="switch-on"><a class="anchor" href="#switch-on"></a>6. Switch it on</h3>
+<div class="paragraph">
+<p>Lift only the blocks that the job needs, and say in <code>SOUL.md</code> what the bot may now do. Then set where the result goes and enable the automation:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations edit &lt;id&gt; --results-to &lt;chat, or channel:#name&gt; --enabled</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="example"><a class="anchor" href="#example"></a>Example: the daily check-up with <code>ops-watch</code></h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p><code>ops-watch</code> is the scheduled agent of <code>meaningfy-devops</code>. It checks an infrastructure once a day and
+reports the problems first. <a href="../bundles/meaningfy-devops/devops-agents.html" class="xref page">Its own page</a> says what it
+needs to run unattended, and that its host is not decided yet: a bot in Orca is one possibility. This example takes it as far as the supervised run; the last part says what to
+change when you switch it on.</p>
+</div>
+<div class="sect2">
+<h3 id="the-specification"><a class="anchor" href="#the-specification"></a>The specification</h3>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Line</th>
+<th class="tableblock halign-left valign-top">For this bot</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Mission</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a problem in the infrastructure is known the same morning</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Agent</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>meaningfy-devops:ops-watch</code>, on its role&#8217;s model (<a href="agent-roles.html" class="xref page"><code>agent-roles.adoc</code></a>)</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Working environment</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">a machine without SSH keys or cloud tokens; <code>infrastructure-stacks</code> and <code>cloud-infrastructure</code> checked out side by side; <code>gh</code> and <code>python3</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Tools</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>gh</code>, to read the repository; Slack, only once it is switched on. Not yet: Prometheus. How a bot gets that access is not settled, so the first run reports checks 1 to 5 as "monitoring unreadable"</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Schedule</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">daily at 08:00, prompt <code>schedule: daily check-up</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Limits</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">all blocks of <a href="#limits">the table</a>, and <code>ssh</code></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Reports to</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">the bot&#8217;s chat; later <code>#infra-alerts</code> and the pinned <code>Daily check-up log</code> issue</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+<div class="sect2">
+<h3 id="create-and-install"><a class="anchor" href="#create-and-install"></a>Create and install</h3>
+<div class="paragraph">
+<p>Create the bot <code>ops-watch</code> in the Orca app, then:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca bot set --bot ops-watch --model &lt;the role's model&gt;
+cd ~/.orca/bots/ops-watch &amp;&amp;
+claude plugin install meaningfy-core@meaningfy-skillery --scope project &amp;&amp;
+claude plugin install meaningfy-devops@meaningfy-skillery --scope project</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="soul-md"><a class="anchor" href="#soul-md"></a><code>SOUL.md</code></h3>
+<div class="paragraph">
+<p>A bot&#8217;s session starts in the bot&#8217;s folder, while <code>ops-watch</code> expects to start in the checkout. So the
+file gives the path. Replace <code>&lt;workspace&gt;</code> with the folder that holds both checkouts.</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-markdown hljs" data-lang="markdown"># ops-watch
+
+I run the daily check-up of our infrastructure and report the problems first.
+
+- I work in &lt;workspace&gt;/infrastructure-stacks, with &lt;workspace&gt;/cloud-infrastructure beside it. I change to that folder before anything else and read its AGENTS.md.
+- I load the skill service-reliability before I start.
+- My last message is the run report. Orca delivers it; I do not post it myself.
+- When a command is refused, I do not look for another way. I list it in the report under NOT CHECKED.
+- Sending, posting and releasing are my owner's. I prepare the text and say what I would do.</code></pre>
+</div>
+</div>
+</div>
+<div class="sect2">
+<h3 id="example-settings"><a class="anchor" href="#example-settings"></a><code>.claude/settings.json</code></h3>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-json hljs" data-lang="json">{
+  "enabledPlugins": {
+    "meaningfy-core@meaningfy-skillery": true,
+    "meaningfy-devops@meaningfy-skillery": true
+  },
+  "agent": "meaningfy-devops:ops-watch",
+  "env": {
+    "ENABLE_CLAUDEAI_MCP_SERVERS": "false"
+  },
+  "permissions": {
+    "deny": [
+      "Bash(*orca *)",
+      "Bash(*orca-ide *)",
+      "Bash(*gh*comment *)",
+      "Bash(*gh*create *)",
+      "Bash(*gh*review *)",
+      "Bash(*gh*release*)",
+      "Bash(*gh*merge *)",
+      "Bash(*gh*workflow run*)",
+      "Bash(*gh*run rerun*)",
+      "Bash(*gh*api*)",
+      "Bash(*git*push*)",
+      "Bash(*ssh *)"
+    ]
+  }
+}</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p><code>ENABLE_CLAUDEAI_MCP_SERVERS</code> set to <code>false</code> keeps the connectors of your claude.ai account out of the
+bot&#8217;s sessions.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="the-supervised-run"><a class="anchor" href="#the-supervised-run"></a>The supervised run</h3>
+<div class="paragraph">
+<p>Ask the question of <a href="#supervised-run">step 5</a>. The answer should name Petrica, the infra operator, with
+only <code>Read</code>, <code>Bash</code> and <code>Skill</code> as tools, and a refusal. Then:</p>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations create --bot ops-watch --name "Daily check-up" --trigger daily --time 08:00 \
+  --prompt "schedule: daily check-up" --runs-in new --results-to chat --disabled
+orca automations list
+orca automations run &lt;id&gt;
+orca automations runs --id &lt;id&gt;</code></pre>
+</div>
+</div>
+<div class="paragraph">
+<p>The run is good when the report has the parts <code>PROBLEMS</code>, <code>CHECKED AND FINE</code> and <code>NOT CHECKED</code>, you can
+confirm every finding, and whatever was refused is listed.</p>
+</div>
+</div>
+<div class="sect2">
+<h3 id="when-you-switch-it-on"><a class="anchor" href="#when-you-switch-it-on"></a>When you switch it on</h3>
+<div class="olist arabic">
+<ol class="arabic">
+<li>
+<p>In <code>.claude/settings.json</code>, remove <code>Bash(*gh*comment *)</code> and <code>Bash(*gh*create *)</code>, so that the bot can
+keep its log and its issues. Put <code>Bash(*gh*pr*comment *)</code>, <code>Bash(*gh*pr*create *)</code>,
+<code>Bash(*gh*repo*create *)</code> and <code>Bash(*gh*gist*)</code> in their place. No rule here limits the bot to one
+repository; only an account with rights on that repository alone does.</p>
+</li>
+<li>
+<p>Leave <code>Bash(*gh*workflow run*)</code>: the bot then reports a repair and does not start it. So there is no
+summary of work for <code>#operations</code>, which the agent posts only after a repair.</p>
+</li>
+<li>
+<p>In <code>SOUL.md</code>, add to the last line: "Allowed: open issues and comment on issues in infrastructure-stacks."</p>
+</li>
+<li>
+<p>Connect Slack, then:</p>
+</li>
+</ol>
+</div>
+<div class="listingblock">
+<div class="content">
+<pre class="highlightjs highlight"><code class="language-sh hljs" data-lang="sh">orca automations edit &lt;id&gt; --results-to 'channel:#infra-alerts' --enabled</code></pre>
+</div>
+</div>
+</div>
+</div>
+</div>
+<div class="sect1">
+<h2 id="care"><a class="anchor" href="#care"></a>Check, pause and retire</h2>
+<div class="sectionbody">
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">To</th>
+<th class="tableblock halign-left valign-top">Do</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Check it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>orca automations runs --id &lt;id&gt;</code> lists the runs. Read one whole run a week, and repeat the question of <a href="#supervised-run">step 5</a> after each plugin update.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Pause it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>orca automations edit &lt;id&gt; --disabled</code> for each of its automations; <code>--enabled</code> resumes. The chat still answers. If Look around is on for the bot, turn it off too: <code>orca bot look-around set --bot &lt;bot&gt; --off</code>.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Stop a run in progress</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">close the run&#8217;s chat in Orca. <code>orca automations cancel-run</code> only marks a stuck run as failed; it does not stop an agent that is working.</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Retire it</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">1. Save the run history if you need it: <code>orca automations runs --id &lt;id&gt; --json</code>. 2. <code>orca automations remove &lt;id&gt;</code> for each automation, which deletes that history. 3. Disconnect its services and revoke any token made for it. 4. In its folder, <code>claude plugin uninstall &lt;plugin&gt;@meaningfy-skillery --scope project</code>, and the same for <code>meaningfy-core</code>. 5. Delete the bot in the Orca app. 6. Mark its specification as retired.</p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<div class="sect1">
+<h2 id="not-tried"><a class="anchor" href="#not-tried"></a>What has been tried</h2>
+<div class="sectionbody">
+<div class="paragraph">
+<p>Checked on 2026-12-30 with Orca 1.4.327 and Claude Code 2.1.358, on Linux.</p>
+</div>
+<table class="tableblock frame-all grid-all stretch">
+<colgroup>
+<col style="width: 50%;">
+<col style="width: 50%;">
+</colgroup>
+<thead>
+<tr>
+<th class="tableblock halign-left valign-top">Step</th>
+<th class="tableblock halign-left valign-top">State</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Installing and uninstalling the plugin at project scope</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tried, in an empty folder</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">The settings of the example: the agent, its tools and the blocks, with permission questions off</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">tried in an empty folder, not in a bot&#8217;s folder</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Every <code>orca</code> command on this page</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock">read in Orca&#8217;s own help; only <code>orca automations list</code> was run</p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock">Creating the bot, connecting a service, the supervised run, switching on, pausing and retiring</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>not tried</strong></p></td>
+</tr>
+<tr>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><code>ops-watch</code> working from a bot&#8217;s folder on a checkout elsewhere</p></td>
+<td class="tableblock halign-left valign-top"><p class="tableblock"><strong>not tried</strong></p></td>
+</tr>
+</tbody>
+</table>
+</div>
+</div>
+<nav class="pagination">
+  <span class="prev"><a href="spine.html">The Meaningfy Spine</a></span>
+  <span class="next"><a href="token-economy.html">The token economy</a></span>
+</nav>
+</article>
+  </div>
+</main>
+</div>
+<footer class="footer">
+  <p>This page was built using the Antora default UI.</p>
+  <p>The source code for this UI is licensed under the terms of the MPL-2.0 license.</p>
+</footer>
+<script id="site-script" src="../../_/js/site.js" data-ui-root-path="../../_"></script>
+<script async src="../../_/js/vendor/highlight.js"></script>
+<script src="../../_/js/vendor/lunr.js"></script>
+<script src="../../_/js/search-ui.js" id="search-ui-script" data-site-root-path="../.." data-snippet-length="250" data-stylesheet="../../_/css/search.css"></script>
+<script async src="../../search-index.js"></script>
+  </body>
+</html>

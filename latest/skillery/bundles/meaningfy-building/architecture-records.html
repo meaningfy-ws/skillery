@@ -682,9 +682,9 @@
 <div class="paragraph">
 <p>How to record, in a project scaffolded by <code>project-setup</code>, its drivers, decisions and other
 architecture records as tables, check them, and query them. The rules live in the
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/SKILL.md"><code>architecture</code></a> and
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
-allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/architecture/SKILL.md"><code>architecture</code></a> and
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/living-specification/SKILL.md"><code>living-specification</code></a> skills, and every column and
+allowed value in the schema, <a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/quality/architecture-records/records.yaml"><code>records.yaml</code></a>.</p>
 </div>
 <div class="paragraph">
 <p>You need: a scaffolded code repository with an <code>architecture/</code> folder (every tier writes it, except
@@ -922,7 +922,7 @@ package, also an empty one and the start command <code>__main__.py</code>; in <c
 HTTP server, also one with no specification. Once <code>.importlinter</code> is generated from the table,
 <code>make check-architecture</code> names each layer folder, such as <code>domain</code>, that has no row, and still
 passes. The full rule is <strong>Rows</strong> in
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/architecture/references/architecture-index-page.md"><code>architecture-index-page.md</code></a>.</p>
 </li>
 <li>
 <p><strong>Findings:</strong> one line each, <code>table: record: field: message</code>, for example:</p>
@@ -1225,12 +1225,12 @@ into your page, then <a href="#switch-on-the-checks">switch on the checks</a>.</
 <p>Re-run the scaffold as above: it adds the files you still lack and prints your <code>CHECKS</code> and
 <code>ADVISORY</code> lists. It keeps old copies, so copy every <code>.py</code> file of
 <code>skills/project-setup/assets/templates/quality/</code> over <code>scripts/quality/</code>. Copy the whole of
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/assurance-profile/assets/tiers.tsv"><code>tiers.tsv</code></a> over
 <code>scripts/quality/assurance-tiers.tsv</code>, and <code>limits.tsv</code> beside it over <code>assurance-limits.tsv</code>.</p>
 </li>
 <li>
 <p>Set <code>CHECKS</code> and <code>ADVISORY</code> in the <code>Makefile</code> to the printed lists. From the
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/project-setup/assets/templates/root/Makefile.tmpl">template</a>, copy each target in
 them that you lack, and these:</p>
 <div class="ulist">
 <ul>
@@ -1255,7 +1255,7 @@ Write your project&#8217;s slug (its kebab-case repository name) for <code>&lt;&
 </li>
 <li>
 <p>Public product and library projects: copy the job <code>artefacts</code> of
-<a href="https://github.com/meaningfy-ws/skillery/blob/3bcbf6d20134207d6fb5addf28ebe53b22c51fe9/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
+<a href="https://github.com/meaningfy-ws/skillery/blob/4ab0718963841627d86005628eb1fc69f82ec5ec/skills/project-setup/assets/templates/ci/ci.yaml.tmpl"><code>ci.yaml.tmpl</code></a> into
 <code>.github/workflows/ci.yaml</code>, with your Python version for <code>&lt;&lt;PYTHON_VERSION&gt;&gt;</code>.</p>
 </li>
 <li>
