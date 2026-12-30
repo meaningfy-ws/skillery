@@ -33,7 +33,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `development-style.toml` and `quality-profile.toml`. An absent key means its default, and the scaffold writes the
   file only for what differs from a default. The old files are read through every 5.x release; from 6.0.0 an old
   file without the new one stops the checks. `skillery_conf.py move` writes the new file and deletes the old ones,
-  in a pull request of its own after the newer scripts are merged
+  naming each comment it leaves out, in a pull request of its own after the newer scripts are merged
   (`references/modernizing-existing-projects.md`). The checks now hold `AGENTS.md` to the settings: a repository
   whose tier is not its style's default and has no tier line there, or whose style is lighter than `engineered` and
   has no style line there, gets one new finding per missing line when it takes the new scripts.

@@ -93,7 +93,8 @@ a documentation-only repository outside the automated tests.
 - **Setting up a library again without saying it is a library** adds a product's files. Also older; the
   steps now warn about it.
 - **After a move**, four help texts in an existing repository's `Makefile` still name the old files.
-- The smaller findings are in #1191. Three small fixes from it are being made now, in a separate pull request.
+- The smaller findings are in #1191. Three small fixes from it were made after the demo, in
+  [#1195](https://github.com/meaningfy-ws/skillery/pull/1195).
 - The four real repositories were not touched; each moves when its owner wants.
 
 ## 8. Your answer
@@ -101,5 +102,5 @@ a documentation-only repository outside the automated tests.
 Reply `accept one-config-file` or `reject one-config-file: <what is wrong>`.
 
 You gave a standing instruction on 2026-12-19, extended on 2026-12-20 to the changes that came later: a
-report whose every criterion passes counts as accepted. Every criterion above passes, so the next session
-will take it as your acceptance unless you reject it first.
+report whose every criterion passes counts as accepted. Every criterion above passes, so it was accepted
+under that instruction on 2026-12-30 ([`acceptance.md`](acceptance.md)). You can still answer `reject`.
