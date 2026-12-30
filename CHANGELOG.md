@@ -12,6 +12,38 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 
 ## [Unreleased]
 
+## [5.6.0] - 2026-12-30
+
+This release adds a skill that classifies the classes of a model, puts a project's settings in one file and runs
+the catalogue on two models. No skill, agent or bundle was removed or renamed.
+
+**Action needed**
+
+Updating the plugins changes no file of your projects. Three things to know:
+
+- **Costs:** leading and reviewing agents now run on Opus and lookups on Sonnet, each a larger model than before.
+  Shaping and planning move from Fable to Opus. See *Changed*.
+- **A private repository made with `project-setup`** takes its tests off GitHub Actions: step 5 below.
+- **`vault-assistant` is deprecated, but keep using it:** its successor cannot replace it yet.
+
+*To bring an existing project up to this release*
+
+Take the steps when it suits you, step 3 before 6.0.0. Until step 1 is done, `make check-setup` reports the
+scripts that differ. The section
+[*Moving to `skillery-conf.toml`*](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml)
+gives the details of steps 1 and 3.
+
+1. In one pull request, bring in the newer files of `scripts/quality/`, all together, `skillery_conf.py` and
+   `semgrep.lock` included, and set `QUALITY_VERSION` to `v5.6.0`. `make check-integrity` reports "gate config
+   changed" for each file until a commit message names the file with a decision id.
+2. Take from the template's `Makefile` the `SEMGREP` line and the `quality-tools` and `check-integrity` recipes,
+   after you compare them with your own changes.
+3. In a second pull request, run `python3 scripts/quality/skillery_conf.py move`.
+4. Replace `LICENSE` with the new template's, and put `Copyright <year> Meaningfy.` in the licence section of the
+   `README.md`.
+5. In a private repository, follow *CI of a private repository* on the same page. Before the merge, the owner
+   removes each required check that will no longer run, because a missing one blocks every merge.
+
 ### Added
 
 - The skill `concept-classification`, in `meaningfy-architecture`: for each class of a LinkML model it suggests what
@@ -37,7 +69,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   `technical-writer`, `lawyer`), the reviewers (`code-reviewer`, `infra-reviewer`, `verifier`, `adversarial-reader`)
   and the opponents of a plan (`plan-attacker`, `gate-runner`). A review that joins several lenses ran on Opus before.
   The default of `lead-automation.py --model` is now `claude-opus-5-6`; an automation you have already created keeps
-  its model. Builders, lookups, `ops-watch`, `proposal-writer` and `sales-agent` stay on Sonnet.
+  its model. Lookups move from Haiku to Sonnet. Builders, `ops-watch`, `proposal-writer` and `sales-agent` stay on
+  Sonnet.
   In a session that itself runs on Sonnet, all of these agents still start by name. But the navigator refuses a
   `general-purpose` helper that is asked for Opus, which now includes one for a single review lens: use
   `code-reviewer` by name, or run the session on Opus.
@@ -49,13 +82,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup`: the settings of a scaffolded repository are in one file, `skillery-conf.toml`, which replaces
   `development-style.toml` and `quality-profile.toml`. An absent key means its default, and the scaffold writes the
   file only for what differs from a default.
-  - *An existing repository has nothing to do now:* the old files are read through every 5.x release. From 6.0.0 an
+  - *An existing repository need not move now:* the old files are read through every 5.x release. From 6.0.0 an
     old file without the new one stops the checks, so move before you take 6.0.0.
-  - *To move*, make two pull requests, one after the other. The first brings in the newer scripts of
-    `scripts/quality/`: take them all together, because three of them need the new `skillery_conf.py`. The second runs `python3 scripts/quality/skillery_conf.py move`, which writes the new file,
-    deletes the old ones and names each comment it leaves out and each line of `AGENTS.md` to correct. When every
-    setting is a default, it writes no new file: that is correct. The exact steps are in
-    [*Moving to `skillery-conf.toml`*](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml).
+  - *To move*, follow steps 1 and 3 above, in two pull requests. Three of the newer scripts need the new
+    `skillery_conf.py`, so take them all together. `move` writes the new file, deletes the old ones and names each
+    comment it leaves out and each line of `AGENTS.md` to correct. When every setting is a default, it writes no
+    new file: that is correct.
   - *With the newer scripts*, `make check-profile` and `make check-style` also compare `AGENTS.md` with the settings.
     They report a tier or style there that differs from the settings, a missing tier line when the tier is not the
     default of the style, and a missing style line when the style is not `engineered`: correct or add the line.
@@ -66,8 +98,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   altered it. The copyright line moved to the licence section of the scaffolded `README.md`. A scaffold run with
   `--skip-existing` keeps an existing `LICENSE`, so an existing project replaces it by hand
   and puts `Copyright <year> Meaningfy.` in the licence section of its `README.md`.
-- `project-setup`: a private repository runs no tests or other heavy jobs on GitHub Actions, only deployments and
-  a quick lint; the full gates run locally before a merge. This is a hard rule, stated in
+- `project-setup`: a private repository runs no tests or other heavy jobs on GitHub Actions, only deployments,
+  with `terraform plan` on pull requests, and a quick lint; the full gates run locally before a merge. This is a hard rule, stated in
   `references/ci-and-infra.md`; public repositories are outside it. `scaffold.sh` now writes the CI of a private
   repository, without the job `artefacts`; a public repository passes the new `--public` to keep that job, also on a
   re-run with `--force`, which otherwise removes it. An existing private project
@@ -103,8 +135,8 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   change needs only the change cycle and the end-to-end checks.
 - `project-setup` (#1097): `make quality-tools` installs Semgrep and everything it needs from the new
   `scripts/quality/semgrep.lock`, wheels only, and stops on a wrong hash or when the file does not hold
-  `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project copies the
-  file to `scripts/quality/` together with the new `Makefile`.
+  `SEMGREP_VERSION`. Not on an Intel Mac: Semgrep publishes no wheel for it. An existing project
+  gets this with steps 1 and 2 above.
 - `project-setup`: `make check-semgrep` applies the rules that include or exclude `tests/` also before
   `git init`. Outside git it failed on the scaffold's own `tests/changed.py` and `tests/mutate_changed.py`,
   and the rules for tests checked nothing. A project in git is not affected.
@@ -113,7 +145,7 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Release by hand when `releases.yml` stops after it pushed the tag.
 - `project-setup` (#1151): `make check-integrity` refuses a `BASE` that holds an option. `BASE=--settings`
   compared only `ruff.toml` and `mypy.ini`, and passed on a branch that had removed tests. An existing project
-  gets this with the `check-integrity` recipe of the new `Makefile`; no script changed.
+  gets this with step 2 above.
 - Roadmap lead for another project (#684): the page `orca-bot-new-project.adoc` says that the Orca repo setup
   command is `make install`, not skillery's own `make worktree-setup`, and the help of
   `lead-automation.py --repo-path` no longer says that the checkout is skillery's. The page installs
@@ -122,10 +154,10 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
 - `project-setup` (#1076): `check_test_integrity.py` reports a new or changed `.ruff.toml`, which Ruff reads
   before `ruff.toml`; finds untracked files also when it runs from a subfolder; takes no decision line from a
   file that is a link or stands under a linked folder (a linked `openspec/` too); and no longer ends with a
-  traceback on a folder named `design.md`. An existing project copies the script to `scripts/quality/`.
+  traceback on a folder named `design.md`. An existing project gets this with step 1 above.
 - `project-setup` (#1119): `check_test_integrity.py` no longer excuses a skip whose comment names `skipif` and
-  `which(`, and sees that a test has no cases also under a bare `@parametrize`. An existing project copies the
-  script to `scripts/quality/`.
+  `which(`, and sees that a test has no cases also under a bare `@parametrize`. An existing project gets
+  this with step 1 above.
 - `rulebook` (#1119): `rules.py` refuses a rule field that holds a line break, which wrote a broken note, and ends
   with one line and exit 3, not a traceback and exit 1, on a file it cannot read, an answer or saved file that
   is no observations response, or a Langfuse address that is no URL.
