@@ -80,8 +80,8 @@ one install page: install, verify, update, uninstall and conflicts, with a link 
 
 **Always install from the `releases` branch** — it holds only released skills and agents and moves
 only at a release ([the convention](docs/modules/ROOT/pages/development/releasing.adoc)). `develop` carries unreleased
-work: do not install from it. claude.ai, which Claude Desktop uses, has no branch field and reads
-`develop` anyway; for released bundles, install in Claude Code with `#releases`.
+work: do not install from it. claude.ai, which Claude Desktop uses, has no branch field and reads the
+default branch, `main`, which holds the last release.
 
 ```bash
 /plugin marketplace add meaningfy-ws/skillery#releases
@@ -90,9 +90,8 @@ work: do not install from it. claude.ai, which Claude Desktop uses, has no branc
 
 Pin one exact release with `#vX.Y.Z` instead of `#releases`.
 
-> **Added the marketplace from `meaningfy-ws/skillery`, `#develop` or `#dist`?** It does not follow
-> releases. Re-add it once: `/plugin marketplace remove meaningfy-skillery`, then
-> `/plugin marketplace add meaningfy-ws/skillery#releases`, and reinstall your bundles.
+> **Added the marketplace at `#develop` or `#dist`, or without a branch?** Change it once, as
+> [Setup, *Update*](docs/modules/ROOT/pages/environment/setup.adoc#4-update) says.
 
 ## Getting started
 

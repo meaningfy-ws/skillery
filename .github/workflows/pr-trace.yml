@@ -7,6 +7,16 @@ jobs:
   pr-trace:
     runs-on: ubuntu-latest
     steps:
+      # main is the default branch and holds released work only
+      - name: Only a release or a hotfix goes into main
+        if: github.base_ref == 'main'
+        env:
+          HEAD: ${{ github.event.pull_request.head.repo.full_name }}:${{ github.head_ref }}
+        run: |
+          case "$HEAD" in
+            "$GITHUB_REPOSITORY":release/*|"$GITHUB_REPOSITORY":hotfix/*) ;;
+            *) echo "::error::Only release/* and hotfix/* go into main: change the base of this pull request to develop."; exit 1 ;;
+          esac
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0

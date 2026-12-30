@@ -27,7 +27,7 @@ link:https://github.com/meaningfy-ws/skillery/tree/v5.6.0/mods/lawyer-refusals[`
 the last release.
 . If you start sessions with `claude --agent meaningfy-legal:lawyer`, stop: that agent no longer exists.
 
-Claude Desktop reads `develop`, so there the plugin is already gone, and you cannot pin a version.
+Claude Desktop reads `main`, so there the plugin is already gone, and you cannot pin a version.
 
 The skill `test-strategy` of `meaningfy-core` no longer lists the contract checks CHK-92, CHK-93 and CHK-160.
 

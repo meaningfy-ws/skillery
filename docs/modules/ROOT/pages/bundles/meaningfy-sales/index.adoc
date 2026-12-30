@@ -79,7 +79,7 @@ ways.
 ----
 
 Then reinstall your other bundles the same way. All your skillery plugins stay at that release, without later
-skills and fixes. Claude Desktop reads `develop`, so there you cannot pin a version, and the plugin is already
+skills and fixes. Claude Desktop reads `main`, so there you cannot pin a version, and the plugin is already
 gone.
 
 *Go on without them.* Stop a scheduled sales run, then uninstall both plugins with the first two commands of

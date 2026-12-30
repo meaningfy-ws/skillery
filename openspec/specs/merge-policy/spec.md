@@ -151,7 +151,7 @@ anything that leaves the company. A merge grant alone SHALL NOT be such a mark (
 - **THEN** the lead stops all the same
 
 ### Requirement: A nightly clean run reports environment drift
-A scheduled workflow SHALL run the full gates on `develop` in a clean environment every night; "clean"
+A scheduled workflow SHALL run the full gates on the default branch, `main`, in a clean environment every night; "clean"
 SHALL cover what the `validate` job covers, and the reasoning-engine and LinkML tests, which run only
 locally, stay outside it. Its issue job SHALL need `validate` and `validate-spine`, run only on a
 failure of a scheduled event, and hold `issues: write` at job level. The run
