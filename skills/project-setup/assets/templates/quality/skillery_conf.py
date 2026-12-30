@@ -8,7 +8,7 @@
 
 The settings are the keys of skillery-conf.toml at the repository root; an absent key, and an absent
 file, mean the default. While that file is absent, development-style.toml and quality-profile.toml
-are read instead (until 6.0.0). `show` prints six `key=value` lines: found, style, tier and
+are read instead. `show` prints six `key=value` lines: found, style, tier and
 archetype as written (empty when absent), decided and overrides.
 `move` writes skillery-conf.toml from the two old files, proves that it reads the same and only then
 deletes them, naming each comment it leaves out; run again after an interruption, it finishes.
@@ -323,8 +323,8 @@ def delete(path):
 
 
 def move(root):
-    """Move the old files into the new one; yields a line per file written or deleted, and per
-    comment left out."""
+    """Move the old files into the new one; yields a line per file written or deleted, one when no
+    new file is needed, and one per comment left out."""
     root = Path(root)
     old_style = read_optional(root / OLD_STYLE, newline="")
     old_profile = read_optional(root / OLD_PROFILE, newline="")
@@ -361,6 +361,8 @@ def move(root):
         delete(root / name)
         del texts[name]
         yield f"deleted: {name}"
+    if read_optional(root / CONF) is None:
+        yield f"not written: {CONF}: every setting is its default, so none is needed"
     yield from comments
     for number, line in enumerate(agents, start=1):
         if OLD_STYLE in line or OLD_PROFILE in line:

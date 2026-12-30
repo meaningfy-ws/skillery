@@ -4,7 +4,7 @@
 
 A scaffolded repository keeps its skillery settings in one file, `skillery-conf.toml`, and only those
 that differ from their default. This capability holds the file, the defaults, the one reader, the
-reading of the two older files until 6.0.0, and the command that moves them.
+reading of the two older files, and the command that moves them.
 
 ## Requirements
 
@@ -50,9 +50,9 @@ in the file whatever the keys say. The scaffold SHALL never rewrite an existing 
 - **WHEN** the scaffold runs again with `--force` on a repository that has the file
 - **THEN** the file is unchanged
 
-### Requirement: The old files are read until 6.0.0
+### Requirement: The old files are read while the new one is absent
 While `skillery-conf.toml` is absent, the reader SHALL read `development-style.toml` and
-`quality-profile.toml` with the same keys, in every 5.x release. When the new file and an old file
+`quality-profile.toml` with the same keys. When the new file and an old file
 both exist, the reader SHALL exit 2 with one line naming both. A file
 that exists and cannot be read SHALL stop the reader and SHALL NOT read as defaults.
 
@@ -74,6 +74,7 @@ entry that holds a decision or an approval and every override, and SHALL delete 
 after the new file reads to the same style, archetype, tier, entries and overrides. It SHALL change
 nothing and exit 2 when that proof fails or when a check script of the repository is an older copy.
 Run again after an interruption, it SHALL delete the old files once the new file passes the proof.
+When every setting is its default, it SHALL write no new file and SHALL say so.
 
 #### Scenario: Four repositories
 - **WHEN** the move runs in a low-code repository with two gate entries, in two engineered ones with one override each, and in an engineered one at the default tier with no override

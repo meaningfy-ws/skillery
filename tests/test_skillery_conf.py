@@ -144,8 +144,7 @@ def test_states(conf, texts, style, tier, error):  # INV-3
         assert (answer.style, conf.tier_of(answer, STYLES)) == (style, tier)
 
 
-def test_old_files_are_read_until_6(conf, tmp_path):
-    """The fallback of 5.x: from 6.0.0 this state is an UnreadableError."""
+def test_old_files_are_read(conf, tmp_path):
     (tmp_path / OLD_STYLE).write_text(LOW_CODE, encoding="utf-8")
     (tmp_path / OLD_PROFILE).write_text(
         'archetype = "library"\ntier = "critical"\n[[override]]\ncheck = "x"\nlevel = "off"\n',
@@ -343,6 +342,21 @@ def test_move_prints_each_file_and_the_line_to_correct(tmp_path):
         f"AGENTS.md:2: name {NEW} here: - **Development style:** low-code ({OLD_STYLE}): load it.",
     ]
     assert (root / "AGENTS.md").read_text(encoding="utf-8") == agents
+
+
+def test_move_says_why_it_writes_no_file(tmp_path):
+    """Two files deleted and none written, with no reason given, read as a loss."""
+    root = repository(tmp_path / "repo", None, SETUP, DEFAULT_PROFILE)
+    done = move(root)
+    assert (done.returncode, done.stdout.splitlines()) == (
+        0,
+        [
+            f"deleted: {OLD_STYLE}",
+            f"deleted: {OLD_PROFILE}",
+            f"not written: {NEW}: every setting is its default, so none is needed",
+        ],
+    )
+    assert not (root / NEW).exists()
 
 
 def test_move_names_each_comment_it_leaves_out(tmp_path):

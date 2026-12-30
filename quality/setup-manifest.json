@@ -524,7 +524,7 @@
     "scripts/quality/render_records.py": "e0044f840cbdf87185da90930e99a9d0eca895c8d83b744373fcbd6a5a49cc85",
     "scripts/quality/semgrep.lock": "e38c3376be4730dfd0f00e2e543f5f5c798525db91c7b592c03e64ac2e361d0a",
     "scripts/quality/setup-rubric.tsv": "0e5dbfb692490b846c72131b7c4cb9679e731428aeadf4523e317e72d4dac0ac",
-    "scripts/quality/skillery_conf.py": "e111c24696baa653a5ced9442ea037c8d13eb0214cfbce36fa18e1e58608632f",
+    "scripts/quality/skillery_conf.py": "f75aa3ccc0a3ab4651f981d2bc8f2972da16cd8b9d352c8fd78eeaa2e0059257",
     "scripts/quality/style-gate.tsv": "a01052ad94adeefa0924c7388d5e0181b74540adbb7dd409837f2984e1e08b93",
     "scripts/quality/tools.sha256": "5f014255afeb3555dd7fee703c801475e5cfaebe5df5d4777dbe9bdad406e1cb"
   },
