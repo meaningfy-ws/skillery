@@ -153,4 +153,5 @@ ceiling, model and ablation. It needs the `ANTHROPIC_API_KEY` repository secret.
 ## Recording results
 
 Each batch writes `openspec/changes/<change>/inputs/evidence/<batch>.md` with the ten-column header:
-`| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |`.
+`| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |`. A change without an
+EPIC puts the table in the pull request description.

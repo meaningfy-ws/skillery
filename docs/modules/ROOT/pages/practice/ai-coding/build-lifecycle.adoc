@@ -106,7 +106,7 @@ xref:practice/ai-coding/working-with-agents.adoc[working-with-agents.adoc].
 
 These map directly onto the OpenSpec build-tier loop; see xref:development/workflows.adoc#verb-roster[`workflows.adoc`]
 for the verb roster and the command→skill map. The EPIC↔change↔file mapping is defined in
-xref:development/epic-change-memory-mapping.adoc[`epic-change-memory-mapping.adoc`]. Delivery & release
+xref:development/spine.adoc#where-things-live[`spine.adoc`]. Delivery & release
 sits past the archive step, as a separate lane; see the diagram below and
 xref:practice/ai-coding/dod-quality-gates.adoc[dod-quality-gates.adoc].
 

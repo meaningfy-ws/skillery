@@ -183,11 +183,11 @@ The EPIC **freezes once shaped**:
 EPIC readiness check, and PLAN derivation (= `design.md` + `tasks.md`).
 **Delegates:** PLAN scoring → `clarity-gate`; delivery of the gated PLAN → `epic-delivery`; the
 living-spec lifecycle (archive, grooming) → `spec-stewardship`; Gherkin → `bdd-gherkin`; code →
-`cosmic-python`; prose texture →
+`cosmic-python`; prose →
 `technical-writing`, `explanatory-writing`; a review of all open EPICs →
 `epic-portfolio-review`.
-**Not an EPIC:** a team's `work-shape` note in its vault; it may feed one. For a bug fix, the
-*Change path* in the repository's `AGENTS.md` decides.
+**Not an EPIC:** a team's `work-shape` note in its vault; it may feed one. If the repository's
+`AGENTS.md` has a *Change path*, it says what needs an EPIC.
 **Related:** `clarity-gate`, `epic-delivery`, `spec-stewardship`, `bdd-gherkin`, `architecture`, `technical-writing`, `stream-coding` (external).
 
 Answers `VAL, VER, ADQ, ROB, CLR, RSK` in `test-strategy`'s matrix (`references/shaping.md`).
