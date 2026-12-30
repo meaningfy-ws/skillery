@@ -6,6 +6,10 @@ Orca is optional: the lead also runs from cron, see xref:development/lead-withou
 repository, as `skillery-lead` does for skillery. Using it once it runs:
 xref:development/orca-bot-guide.adoc[`orca-bot-guide.adoc`]. The settings this page copies: xref:development/orca-bot.adoc[`orca-bot.adoc`].
 
+What holds for every bot is in xref:development/standing-bot.adoc[From an agent to a standing bot]: how an
+agent and a bot relate, what limits a bot, and how to check, pause and retire it. This page holds what is
+specific to delivery.
+
 The method comes with the plugins. You supply three things: the bot, its automations and the
 project's roadmap.
 
@@ -56,13 +60,17 @@ The precheck still reads the roadmap's rules from the installed package.
 
 == 2. Create the bot
 
-Create it in the Orca app with agent `claude`. Then, in `+~/.orca/bots/<bot>/+`, take the two blocks
-of xref:development/orca-bot.adoc[`orca-bot.adoc`]:
+Create it in the Orca app with agent `claude` and the model that xref:development/orca-bot.adoc[`orca-bot.adoc`]
+records. Then, in `+~/.orca/bots/<bot>/+`, take the two blocks of that page:
 
 * *`SOUL.md`:* replace `meaningfy-ws/skillery` with `+<owner>/<repo>+`, `skillery-lead` with
 `+<bot>+`, and `skills/epic-delivery/references/roadmap-lead.md` with `+the epic-delivery skill's references/roadmap-lead.md+`, because the `skills/` path exists only in skillery.
 * *`.claude/settings.json`* (create `.claude/` if needed): in both hook commands, replace
 `+--repo meaningfy-ws/skillery+` with `+--repo <owner>/<repo>+`.
+
+These settings block no action. A delivery bot pushes, merges and starts Orca workers, so most of
+xref:development/standing-bot.adoc#limits[the general blocks] would stop its work. None has been tried with
+a delivery bot.
 
 In Orca (Settings, the repository's page), set the _Repo setup command_ to `make install`, the target
 `project-setup` scaffolds: it gives a worktree that Orca makes its own `.venv`. Skillery's own

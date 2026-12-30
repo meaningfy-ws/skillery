@@ -579,6 +579,11 @@ at any depth below it.
 | Setting up a delivery bot for another repository
 | —
 
+| `docs/modules/ROOT/pages/development/standing-bot.adoc`
+| hand-written
+| Making any installed scheduled agent a standing bot: its specification, limits, supervised run, pausing and retiring
+| —
+
 | `docs/modules/ROOT/pages/development/lead-without-orca.adoc`
 | hand-written
 | Running the roadmap lead from cron, without Orca: set-up, the allow-list and its limits, checks, switching off

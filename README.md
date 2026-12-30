@@ -238,6 +238,7 @@ Change the catalogue itself: add or fix a skill, an agent or a bundle.
 | Understand how the workflow engine works, and why we do not use LangGraph | [`workflow-engine.adoc`](docs/modules/ROOT/pages/development/workflow-engine.adoc) |
 | Have your EPICs delivered unattended from cron, without Orca | [`lead-without-orca.adoc`](docs/modules/ROOT/pages/development/lead-without-orca.adoc) |
 | With Orca (optional), have the bot `skillery-lead` deliver your EPICs: your part, what it picks up, when it needs you | [`orca-bot-guide.adoc`](docs/modules/ROOT/pages/development/orca-bot-guide.adoc) |
+| With Orca (optional), put any installed agent to work as a standing bot, on a schedule and with limits | [`standing-bot.adoc`](docs/modules/ROOT/pages/development/standing-bot.adoc) |
 | With Orca (optional), install the bot: its soul, hooks and automations; or set one up for another project | [`orca-bot.adoc`](docs/modules/ROOT/pages/development/orca-bot.adoc) · [`orca-bot-new-project.adoc`](docs/modules/ROOT/pages/development/orca-bot-new-project.adoc) |
 
 > The `docs/` pages are also published per release at <https://meaningfy-ws.github.io/skillery/>
