@@ -3371,6 +3371,22 @@ def test_style_check_installed(tmp_path, extra):  # D-5
     assert _record(tmp_path)["style"] == "engineered"
 
 
+@needs_bash
+@pytest.mark.parametrize(
+    "extra",
+    [(), ("-a", "library"), ("-a", "doc-only"), ("--assurance", "script")]
+    + [("--assurance", "critical")],
+)
+def test_settings_reader_and_style_table_installed(tmp_path, extra):  # one-config-file D-4, D-7
+    done = _assure(tmp_path, *extra)
+    assert done.returncode == 0, done.stdout + done.stderr
+    scripts = tmp_path / "scripts/quality"
+    reader = TPL / "quality/skillery_conf.py"
+    assert (scripts / "skillery_conf.py").read_bytes() == reader.read_bytes()
+    table = scripts / "development-styles.tsv"
+    assert table.read_bytes() == (STYLE_DATA / "styles.tsv").read_bytes()
+
+
 @needs_make
 def test_doc_only_scaffold_runs_the_ci_style_step(tmp_path):  # development-styles 2.4, D-5
     assert _assure(tmp_path, "-a", "doc-only").returncode == 0

@@ -25,7 +25,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   2. Implement D-8 with one function `compose` that gives the text.
   Reuses: `parse`, `tier_of`. Impact: additions to a file of this change.
   Keep: the old files untouched on every exit 2. Done when: `pytest tests/test_skillery_conf.py` passes.
-- [ ] 1.3 Install the reader and the style table with every scaffold · D-4 · D-7 · small 6
+- [x] 1.3 Install the reader and the style table with every scaffold · D-4 · D-7 · small 6
   Files: `skills/project-setup/scripts/scaffold.sh`, `T/test_project_setup_templates.py`
   Steps: write a failing test that a scaffold of each archetype holds `scripts/quality/skillery_conf.py` and `scripts/quality/development-styles.tsv`, the second equal to `styles.tsv`; add the two `render` lines beside the one of `check_style.py`.
   Reuses: `render`, `STYLES_FILE`. Keep: what the scaffold writes otherwise. Done when: that test passes.

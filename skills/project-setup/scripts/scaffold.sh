@@ -531,6 +531,8 @@ render "$TPL/root/Makefile.tmpl"                  "$TARGET/Makefile"
 # The style record and its check (D-1, D-5): every archetype and tier.
 write_record
 render "$TPL/quality/check_style.py"              "$TARGET/scripts/quality/check_style.py"
+render "$TPL/quality/skillery_conf.py"            "$TARGET/scripts/quality/skillery_conf.py"
+render "$STYLES_FILE"                             "$TARGET/scripts/quality/development-styles.tsv"
 render "$STYLE_GATE_FILE"                         "$TARGET/scripts/quality/style-gate.tsv"
 render "$TPL/quality/check_setup.py"              "$TARGET/scripts/quality/check_setup.py"
 # The profile and a copy of the registry (design D-5): product and library only.
