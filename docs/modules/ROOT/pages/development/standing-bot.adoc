@@ -6,8 +6,8 @@ Orca is optional: without it, an agent runs when you start it, or from another s
 Orca. For a bot that delivers a repository's EPICs, read this page first, then
 xref:development/orca-bot-new-project.adoc[Set up a delivery bot for another project].
 
-At the end you have a bot that has made one run while you watched, with sending, posting and releasing
-blocked, and a schedule that you switch on yourself.
+At the end you have a bot that has made one run while you watched, with the usual commands for sending,
+posting and releasing blocked, and a schedule that you switch on yourself.
 
 == How an agent and a bot relate
 
@@ -112,16 +112,16 @@ the same command inside `sh -c`, while `Bash(*gh*release*)` did.
 |===
 | Action | `deny` rules
 
-| Send
-| `+Bash(*orca*gmail*send*)+`, `+Bash(*orca*calendar*)+`
+| Send or post through Orca (mail, calendar, Slack, Linear, Telegram), or change its own automations
+| `+Bash(*orca *)+`, `+Bash(*orca-ide *)+`: every Orca command. When the job needs one of them, block the others by name, for example `+Bash(*orca*gmail*send*)+`
 
-| Post
-| `+Bash(*orca*slack*)+`, `+Bash(*orca*linear*)+`, `+Bash(*gh*comment*)+`, `+Bash(*gh*create*)+`, `+Bash(*gh*review*)+`
+| Post on GitHub
+| `+Bash(*gh*comment *)+`, `+Bash(*gh*create *)+`, `+Bash(*gh*review *)+`
 
 | Release
-| `+Bash(*gh*release*)+`, `+Bash(*gh*merge*)+`, `+Bash(*gh*workflow*run*)+`, `+Bash(*git*push*)+`
+| `+Bash(*gh*release*)+`, `+Bash(*gh*merge *)+`, `+Bash(*gh*workflow run*)+`, `+Bash(*gh*run rerun*)+`, `+Bash(*git*push*)+`
 
-| All of them, by another way
+| Any of the GitHub actions, by another way
 | `+Bash(*gh*api*)+`
 
 | A connected tool (an MCP server)
@@ -156,15 +156,17 @@ Then choose the model, because Orca passes its own choice and that overrides the
 orca bot set --bot <bot> --model <the model in the agent's file>
 ----
 
+If Orca refuses the name, take one from `orca agent models --agent claude`.
+
 === 2. Install the agent in the bot's folder
 
 Add the marketplace first if you have not (xref:environment/setup.adoc[Setup], step 2). Project scope
-keeps the plugin with this bot:
+keeps the plugin with this bot. If the first line fails, look in `~/.orca/bots/` for the folder's name:
 
 [,sh]
 ----
-cd ~/.orca/bots/<bot>
-claude plugin install meaningfy-core@meaningfy-skillery --scope project
+cd ~/.orca/bots/<bot> &&
+claude plugin install meaningfy-core@meaningfy-skillery --scope project &&
 claude plugin install <plugin>@meaningfy-skillery --scope project
 ----
 
@@ -229,7 +231,7 @@ orca automations edit <id> --results-to <chat, or channel:#name> --enabled
 
 `ops-watch` is the scheduled agent of `meaningfy-devops`. It checks an infrastructure once a day and
 reports the problems first. xref:bundles/meaningfy-devops/devops-agents.adoc[Its own page] says what it
-needs to run unattended. This example takes it as far as the supervised run; the last part says what to
+needs to run unattended, and that its host is not decided yet: a bot in Orca is one possibility. This example takes it as far as the supervised run; the last part says what to
 change when you switch it on.
 
 === The specification
@@ -266,8 +268,8 @@ Create the bot `ops-watch` in the Orca app, then:
 [,sh]
 ----
 orca bot set --bot ops-watch --model sonnet
-cd ~/.orca/bots/ops-watch
-claude plugin install meaningfy-core@meaningfy-skillery --scope project
+cd ~/.orca/bots/ops-watch &&
+claude plugin install meaningfy-core@meaningfy-skillery --scope project &&
 claude plugin install meaningfy-devops@meaningfy-skillery --scope project
 ----
 
@@ -305,19 +307,18 @@ I run the daily check-up of our infrastructure and report the problems first.
   },
   "permissions": {
     "deny": [
-      "Bash(*orca*gmail*send*)",
-      "Bash(*orca*calendar*)",
-      "Bash(*orca*slack*)",
-      "Bash(*orca*linear*)",
-      "Bash(*gh*comment*)",
-      "Bash(*gh*create*)",
-      "Bash(*gh*review*)",
+      "Bash(*orca *)",
+      "Bash(*orca-ide *)",
+      "Bash(*gh*comment *)",
+      "Bash(*gh*create *)",
+      "Bash(*gh*review *)",
       "Bash(*gh*release*)",
-      "Bash(*gh*merge*)",
-      "Bash(*gh*workflow*run*)",
+      "Bash(*gh*merge *)",
+      "Bash(*gh*workflow run*)",
+      "Bash(*gh*run rerun*)",
       "Bash(*gh*api*)",
       "Bash(*git*push*)",
-      "Bash(*ssh*)"
+      "Bash(*ssh *)"
     ]
   }
 }
@@ -345,9 +346,12 @@ confirm every finding, and whatever was refused is listed.
 
 === When you switch it on
 
-. In `.claude/settings.json`, remove `+Bash(*gh*comment*)+` and `+Bash(*gh*create*)+`, so that the bot can
-keep its log and its issues. Leave `+Bash(*gh*workflow*run*)+`: the bot then reports a repair and does not
-start it.
+. In `.claude/settings.json`, remove `+Bash(*gh*comment *)+` and `+Bash(*gh*create *)+`, so that the bot can
+keep its log and its issues. Put `+Bash(*gh*pr*comment *)+`, `+Bash(*gh*pr*create *)+`,
+`+Bash(*gh*repo*create *)+` and `+Bash(*gh*gist*)+` in their place. No rule here limits the bot to one
+repository; only an account with rights on that repository alone does.
+. Leave `+Bash(*gh*workflow run*)+`: the bot then reports a repair and does not start it. So there is no
+summary of work for `#operations`, which the agent posts only after a repair.
 . In `SOUL.md`, add to the last line: "Allowed: open issues and comment on issues in infrastructure-stacks."
 . Connect Slack, then:
 
@@ -372,7 +376,7 @@ orca automations edit <id> --results-to 'channel:#infra-alerts' --enabled
 | close the run's chat in Orca. `orca automations cancel-run` only marks a stuck run as failed; it does not stop an agent that is working.
 
 | Retire it
-| 1. Save the run history if you need it: `+orca automations runs --id <id> --json+`. 2. `+orca automations remove <id>+` for each automation, which deletes that history. 3. Disconnect its services and revoke any token made for it. 4. In its folder, `+claude plugin uninstall <plugin>@meaningfy-skillery --scope project+`. 5. Delete the bot in the Orca app. 6. Mark its specification as retired.
+| 1. Save the run history if you need it: `+orca automations runs --id <id> --json+`. 2. `+orca automations remove <id>+` for each automation, which deletes that history. 3. Disconnect its services and revoke any token made for it. 4. In its folder, `+claude plugin uninstall <plugin>@meaningfy-skillery --scope project+`, and the same for `meaningfy-core`. 5. Delete the bot in the Orca app. 6. Mark its specification as retired.
 |===
 
 [#not-tried]
