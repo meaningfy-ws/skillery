@@ -6,7 +6,7 @@ description: >
   Use when a lead dispatches the stage check.
   Not for code review (code-reviewer) or fixing (implementer).
 type: delegated
-model: sonnet
+model: opus
 effort: low
 color: yellow
 tools: [Read, Grep, Glob, Bash]

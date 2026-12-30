@@ -50,10 +50,16 @@ def test_threshold_number_lives_in_data():
     assert not hits, f"the compaction number is restated outside session-thresholds.json: {hits}"
 
 
-def test_the_planner_runs_above_the_lead_and_each_agent_on_its_role_model():
+def test_who_plans_leads_or_judges_runs_above_the_builder_and_each_agent_on_its_role_model():
     roles = json.loads(INVENTORY.read_text(encoding="utf-8"))["roles"]
     rank = json.loads(THRESHOLDS.read_text(encoding="utf-8"))["model_rank"]
-    assert rank.index(roles["planner"]["model"]) > rank.index(roles["lead"]["model"])
+    judging = (
+        "planner lead reviewer-single reviewer-merged verifier cold-reader attacker gate-reader"
+        " gap-check"
+    ).split()
+    builder = rank.index(roles["builder"]["model"])
+    low = [role for role in judging if rank.index(roles[role]["model"]) <= builder]
+    assert not low, f"roles that judge, not above the builder: {low}"
     wrong = [
         name
         for role in ("lead", "planner")

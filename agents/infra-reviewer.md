@@ -5,7 +5,7 @@ description: >
   radius; read-only. Use when a caller wants the four-eyes review before executing or merging. Not for
   applying or fixing changes (devops-engineer).
 type: delegated
-model: sonnet
+model: opus
 color: yellow
 tools: [Read, Grep, Glob, Bash, Skill]
 disallowedTools: [Write, Edit, NotebookEdit]

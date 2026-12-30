@@ -125,12 +125,13 @@ roles `lead`, `planner`, `builder`, `fixer`, `reviewer-single`, `reviewer-merged
 
 ### Requirement: The role inventory puts each role on a model size
 The model and, where one is set, the effort per role SHALL be stated once, in `skills/guardrails/assets/role-inventory.json`.
-`planner` and `reviewer-merged` SHALL stand on the large model and every other role with a model on the mid model.
+The roles that plan, lead, review or attack SHALL stand on the large model: `planner`, `lead`, `reviewer-single`, `reviewer-merged`,
+`verifier`, `cold-reader`, `attacker`, `gate-reader` and `gap-check`. Every other role with a model SHALL stand on the mid model.
 `make lint` SHALL fail when a role takes a model that the inventory's `models` does not list (rule P-0022).
 
 #### Scenario: The team lead's model
 - **WHEN** `agents/team-lead.md` declares `metadata.role: lead`
-- **THEN** its `model:` is the mid model the inventory names for `lead`, and `agents/epic-planner.md` (role `planner`) declares the large model
+- **THEN** its `model:` is the large model the inventory names for `lead`, as is the one of `agents/epic-planner.md` for `planner`
 
 #### Scenario: A role takes another model
 - **WHEN** the inventory puts the role `explorer` on a model that the schemas accept and `models` does not list
@@ -139,12 +140,11 @@ The model and, where one is set, the effort per role SHALL be stated once, in `s
 ### Requirement: Stage 3 spawns the opponent and verifier roles by name
 (stage 3) In stage 3 of `stage-sessions` (tasks 3.1 to 3.5) the roles `attacker` (agent `plan-attacker`: Read, Grep, Glob), `gate-reader` (agent `gate-runner`: Read, Grep, Glob, Skill) and `verifier` (agent `verifier`: Read, Grep, Glob, Bash) SHALL be spawned by name:
 `verifier` replaces the role `checker`, `attacker`
-replaces the role `attack` and `gate-reader` replaces the role `gate-run-1`, the last two moving from
-the large to the mid model (DEC-7 declares Sonnet, D-12).
+replaces the role `attack` and `gate-reader` replaces the role `gate-run-1` (DEC-7, D-12).
 
 #### Scenario: An opponent is spawned by name (stage 3)
 - **WHEN** the planner dispatches the plan attack and the lead dispatches gate run 1
-- **THEN** they spawn `plan-attacker` and `gate-runner` by name on the mid model, with no general-purpose subagent
+- **THEN** they spawn `plan-attacker` and `gate-runner` by name, each on its role's model, with no general-purpose subagent
 
 ### Requirement: An agent's model and effort match its role
 The effort SHALL be `low` for checker (from
@@ -157,7 +157,7 @@ SHALL fail on a mismatch.
 - **THEN** its `model:` is the mid model the inventory names for `builder`, and its `effort:` is `medium`
 
 #### Scenario: A mismatch is caught
-- **WHEN** (stage 3) an agent with role `verifier` declares the large model
+- **WHEN** (stage 3) an agent with role `verifier` declares the mid model
 - **THEN** `make lint` fails naming the agent, the role and the inventory's model
 
 ### Requirement: A spawn passes the model its role asks for
@@ -501,11 +501,11 @@ leads any session started for a hard call.
 - **WHEN** the lead writes the hand-over note of a SMALL EPIC's stage
 - **THEN** its Prompt starts with `Start on the model of role lead (guardrails §5).`
 
-### Requirement: A mid-model lead spawns the large model for a hard call
-A lead on the mid model that meets a hard call (a decision the PLAN gives no recommendation for, a possible re-shape, or a HIGH or CRITICAL impact result) SHALL spawn one subagent on the model of run `hard-call` with a
+### Requirement: A delivery lead hands a hard call to a fresh subagent
+A delivery lead that meets a hard call (a decision the PLAN gives no recommendation for, a possible re-shape, or a HIGH or CRITICAL impact result) SHALL spawn one subagent on the model of run `hard-call` with a
 fresh brief for that judgement and SHALL record the decision itself.
 
-#### Scenario: A hard call on the mid model
+#### Scenario: A hard call in delivery
 - **WHEN** a delivery lead meets a decision the PLAN gives no recommendation for
 - **THEN** it spawns one subagent on the model of run `hard-call` with a fresh brief for that judgement, and the lead records the `D-n`
 

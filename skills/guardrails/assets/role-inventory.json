@@ -1,7 +1,7 @@
 {
   "bundles": ["meaningfy-core", "meaningfy-consulting", "meaningfy-sales", "meaningfy-architecture", "meaningfy-building", "meaningfy-devops", "meaningfy-legal", "vault-assistant", "meaningfy-navigator"],
   "models": {"opus": "claude-opus-5-6", "sonnet": "claude-sonnet-5-6"},
-  "runs": {"hard-call": "opus", "classification": "sonnet", "classification-second-look": "opus", "roadmap-lead": "sonnet", "catalogue-eval": "sonnet"},
+  "runs": {"hard-call": "opus", "classification": "sonnet", "classification-second-look": "opus", "roadmap-lead": "opus", "catalogue-eval": "sonnet"},
   "modes": {"spawn-model": "deny", "sandbox-bypass": "warn"},
   "command_families": {
     "harmless": ["cd", "echo", "printf", "true", "test", "head", "tail", "cut", "sort", "uniq", "wc", "cat", "grep", "ls"],
@@ -15,7 +15,7 @@
      "message": "This kills every process that matches, also another session's. Kill the process id you started."}]},
   "roles": {
     "lead": {
-      "model": "sonnet", "agents": ["conceptual-modeller", "devops-engineer", "lawyer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
+      "model": "opus", "agents": ["conceptual-modeller", "devops-engineer", "lawyer", "release-manager", "system-architect", "team-lead", "technical-writer"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Edit", "Write", "Bash", "Skill", "Agent", "ToolSearch", "mcp__gitnexus__*", "mcp__serena__*", "mcp__overleaf__*"]},
       "bypass": ["test-run", "git-write", "env-sync", "containers"], "deny_commands": []},
@@ -40,7 +40,7 @@
       "no_agent_reason": "played by implementer: same card and tools",
       "bypass": ["git-write", "env-sync", "test-run", "containers"], "deny_commands": []},
     "reviewer-single": {
-      "model": "sonnet", "agents": ["code-reviewer", "infra-reviewer"], "played_by": [],
+      "model": "opus", "agents": ["code-reviewer", "infra-reviewer"], "played_by": [],
       "spawn": "named", "activity": "code-review",
       "tools": {"allow": ["Read", "Grep", "Glob", "Bash", "Skill", "ToolSearch"]},
       "bypass": ["test-run"], "deny_commands": []},
@@ -50,12 +50,12 @@
       "no_agent_reason": "played by code-reviewer; general-purpose only for the UX designer (epic-delivery)",
       "bypass": ["test-run"], "deny_commands": []},
     "verifier": {
-      "model": "sonnet", "effort": "low", "agents": ["verifier"], "played_by": [],
+      "model": "opus", "effort": "low", "agents": ["verifier"], "played_by": [],
       "spawn": "named", "activity": "code-review",
       "tools": {"allow": ["Read", "Grep", "Glob", "Bash"]},
       "bypass": ["test-run"], "deny_commands": []},
     "cold-reader": {
-      "model": "sonnet", "agents": ["adversarial-reader"], "played_by": [],
+      "model": "opus", "agents": ["adversarial-reader"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob"]},
       "bypass": [], "deny_commands": []},
@@ -79,17 +79,17 @@
       "spawn": "model", "no_agent_reason": "built-in agent",
       "bypass": [], "deny_commands": []},
     "attacker": {
-      "model": "sonnet", "agents": ["plan-attacker"], "played_by": [],
+      "model": "opus", "agents": ["plan-attacker"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob"]},
       "bypass": [], "deny_commands": []},
     "gate-reader": {
-      "model": "sonnet", "agents": ["gate-runner"], "played_by": [],
+      "model": "opus", "agents": ["gate-runner"], "played_by": [],
       "spawn": "named",
       "tools": {"allow": ["Read", "Grep", "Glob", "Skill"]},
       "bypass": ["test-run"], "deny_commands": []},
     "gap-check": {
-      "model": "sonnet", "agents": [], "played_by": ["general-purpose"],
+      "model": "opus", "agents": [], "played_by": ["general-purpose"],
       "spawn": "model", "no_agent_reason": "run inline by the planner",
       "bypass": ["test-run"], "deny_commands": []},
     "spec-delta": {
