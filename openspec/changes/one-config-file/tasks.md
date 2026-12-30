@@ -56,7 +56,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   Files: `tools/setup_manifest.py`, `T/test_setup_manifest.py`
   Steps: change the assertion at line 33 to expect none of `skillery-conf.toml`, `development-style.toml`, `quality-profile.toml` in any key's paths; leave the three names out in `_files`; run `make bundles`.
   Reuses: `EXCLUDED_ROOTS`' filter. Impact: `_files` has one caller, in the same file. Keep: every other path of the manifest. Done when: `pytest tests/test_setup_manifest.py` passes; the test still proves what a scaffold of each key holds.
-- [ ] 1.8 Compare the settings of both sides in the guard · D-6 · DEC-4 · DEC-7
+- [x] 1.8 Compare the settings of both sides in the guard · D-6 · DEC-4 · DEC-7
   Files: `Q/check_test_integrity.py`, `T/test_check_test_integrity.py`, `T/features/integrity-guard.feature`
   Steps:
   1. Add the scenarios of the `test-integrity-guard` delta to the feature.

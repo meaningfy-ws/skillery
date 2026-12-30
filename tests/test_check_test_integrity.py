@@ -13,6 +13,9 @@ import pytest
 from hypothesis import given, settings
 from hypothesis import strategies as st
 
+from tests.test_skillery_conf import NEW as CONF
+from tests.test_skillery_conf import OLD_PROFILE, OLD_STYLE, STATES, STYLES
+
 SCRIPT = (
     Path(__file__).resolve().parent.parent
     / "skills/project-setup/assets/templates/quality/check_test_integrity.py"
@@ -1251,11 +1254,16 @@ def test_reason_only_edit_is_clean(tmp_path):
 
 
 def test_deleted_profile_is_a_finding(tmp_path):
-    profile_repo(tmp_path, profile("standard"))
-    commit(tmp_path, "gone", remove=["quality-profile.toml"])
-    assert run(tmp_path, "develop")[1] == [
-        f"quality-profile.toml:1: level lowered: profile deleted: {NO}"
-    ]
+    make_repo(tmp_path, {**TIERED, OLD_PROFILE: profile("critical")})
+    commit(tmp_path, "gone", remove=[OLD_PROFILE])
+    assert run(tmp_path, "develop") == (
+        1,
+        [
+            f"{OLD_PROFILE}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{OLD_PROFILE}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+        "",
+    )
 
 
 def test_added_profile_is_clean(tmp_path):
@@ -1329,6 +1337,195 @@ def test_profile_finding_iff_a_level_falls(rows, old, new):
     expected = any(RANK[level(new, i)] < RANK[level(old, i)] for i in range(len(rows)))
     found = load().findings("quality-profile.toml", text(old), text(new), registry)
     assert bool(found) == expected
+
+
+# --- one-config-file 1.8: the settings of both sides (D-6) ----------------------------------------
+
+STYLES_PATH = "scripts/quality/development-styles.tsv"
+TIERED = {
+    REGISTRY_PATH: "r1\tmake\tt\toff\tadvisory\tenforced\tc\nr2\tmake\tt\toff\toff\tenforced\tc\n",
+    STYLES_PATH: STYLES,
+}
+LOW_CODE = 'style = "low-code"\n[[gate]]\noutcome = "setup"\nto = "low-code"\n'
+ENGINEERED = LOW_CODE.replace("low-code", "engineered")
+R1_OFF = profile("standard", ("r1", "off"))
+TO_SCRIPT = f"1: level lowered: r1 advisory -> off: {NO}"
+
+
+@pytest.mark.parametrize(
+    ("texts", "tier"),
+    [(texts, tier) for texts, _style, tier, error in STATES.values() if not error],
+    ids=[name for name, row in STATES.items() if not row[3]],
+)
+def test_the_guards_copy_reads_each_state_as_the_reader(texts, tier):
+    assert load().settings_of(*texts, STYLES) == (tier, [])
+
+
+# (files at the base, files the branch writes, files it deletes, the finding lines)
+SETTINGS_CASES = {
+    "new-file-added": ({}, {CONF: 'tier = "script"\n'}, [], [f"{CONF}:{TO_SCRIPT}"]),
+    "new-file-with-a-lighter-style": ({}, {CONF: LOW_CODE}, [], [f"{CONF}:{TO_SCRIPT}"]),
+    "new-file-edited": (
+        {CONF: 'tier = "standard"\n'},
+        {CONF: LOW_CODE},
+        [],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "new-file-raised": ({CONF: LOW_CODE}, {CONF: 'tier = "critical"\n'}, [], []),
+    "new-file-deleted": (
+        {CONF: 'tier = "critical"\n'},
+        {},
+        [CONF],
+        [
+            f"{CONF}:1: level lowered: r1 enforced -> advisory: {NO}",
+            f"{CONF}:1: level lowered: r2 enforced -> off: {NO}",
+        ],
+    ),
+    "old-profile-added": (
+        {},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "old-profile-deleted-beside-a-lighter-style": (
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: profile("standard")},
+        {},
+        [OLD_PROFILE],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "move": (
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: R1_OFF},
+        {CONF: 'tier = "standard"\n' + LOW_CODE + R1_OFF[R1_OFF.index("[[") :]},
+        [OLD_STYLE, OLD_PROFILE],
+        [],
+    ),
+    "move-of-a-default-repository": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        {},
+        [OLD_STYLE, OLD_PROFILE],
+        [],
+    ),
+    "move-that-lowers-is-reported-once": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        {CONF: 'tier = "script"\n'},
+        [OLD_STYLE, OLD_PROFILE],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "back-to-the-old-file-is-reported-once": (
+        {CONF: 'tier = "standard"\n'},
+        {OLD_PROFILE: 'tier = "script"\n'},
+        [CONF],
+        [f"{CONF}:{TO_SCRIPT}"],
+    ),
+    "both-at-the-base": (
+        {CONF: 'tier = "standard"\n', OLD_PROFILE: 'tier = "critical"\n'},
+        {CONF: "# the default\n"},
+        [OLD_PROFILE],
+        [],
+    ),
+    "old-style-added": ({}, {OLD_STYLE: LOW_CODE}, [], [f"{OLD_STYLE}:{TO_SCRIPT}"]),
+    "old-style-edited": (
+        {OLD_STYLE: ENGINEERED},
+        {OLD_STYLE: LOW_CODE},
+        [],
+        [f"{OLD_STYLE}:{TO_SCRIPT}"],
+    ),
+    "old-style-edited-beside-a-written-tier": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")},
+        {OLD_STYLE: LOW_CODE},
+        [],
+        [],
+    ),
+    "both-old-files-edited-is-reported-once": (
+        {OLD_STYLE: ENGINEERED, OLD_PROFILE: 'tier = "standard"\n'},
+        {OLD_STYLE: LOW_CODE, OLD_PROFILE: 'tier = "script"\n'},
+        [],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+    "a-new-file-git-ignores-hides-nothing": (
+        {OLD_PROFILE: profile("standard"), ".gitignore": f"{CONF}\n"},
+        {CONF: 'tier = "script"\n'},
+        [OLD_PROFILE],
+        [f"{OLD_PROFILE}:{TO_SCRIPT}"],
+    ),
+}
+
+
+@pytest.mark.parametrize(
+    ("base", "edits", "remove", "lines"), SETTINGS_CASES.values(), ids=SETTINGS_CASES
+)
+def test_settings_of_both_sides_are_compared(tmp_path, base, edits, remove, lines):
+    make_repo(tmp_path, {**TIERED, **base})
+    commit(tmp_path, "edit", edits, remove)
+    assert run(tmp_path, "develop") == (1 if lines else 0, lines, "")
+
+
+def test_an_old_profile_that_loses_its_tier_beside_a_lighter_style_exits_2(tmp_path):
+    make_repo(tmp_path, {**TIERED, OLD_STYLE: ENGINEERED, OLD_PROFILE: profile("standard")})
+    commit(tmp_path, "no tier", {OLD_STYLE: LOW_CODE, OLD_PROFILE: 'archetype = "product"\n'})
+    assert run(tmp_path, "develop") == (2, [], f"{OLD_PROFILE}: cannot parse\n")
+
+
+def test_a_first_scaffold_lowers_nothing(tmp_path):
+    make_repo(tmp_path)
+    commit(tmp_path, "scaffold", {**TIERED, CONF: LOW_CODE})
+    out = run(tmp_path, "develop")[1]
+    assert [line for line in out if "level lowered" in line or CONF in line] == []
+
+
+def test_an_override_of_the_new_file_is_found_at_its_header_and_lifted_by_its_decision(tmp_path):
+    make_repo(tmp_path, {**TIERED, CONF: 'tier = "critical"\n'})
+    text = profile("critical", ("r2", "off"), ("r1", "off", "DEC-4"))
+    commit(tmp_path, "override", {CONF: text})
+    assert run(tmp_path, "develop") == (
+        1,
+        [
+            f"{CONF}:3: level lowered: r2 enforced -> off: {NO}",
+            f"{CONF}:7: level lowered: r1 enforced -> off: lifted by DEC-4",
+        ],
+        "",
+    )
+
+
+@pytest.mark.parametrize(
+    ("text", "message"),
+    [
+        ("tier = = \n", f"{CONF}: cannot parse\n"),
+        ('tier = "gold"\n', f"{CONF}: cannot parse\n"),
+        ('style = "waterfall"\n', f"{CONF}: cannot parse\n"),
+        ('tier = "standard"\noverride = 3\n', f"{CONF}: cannot parse\n"),
+    ],
+    ids=["malformed", "unknown-tier", "unknown-style", "odd-override"],
+)
+def test_a_new_file_that_cannot_be_compared_exits_2(tmp_path, text, message):
+    make_repo(tmp_path, TIERED)
+    commit(tmp_path, "odd", {CONF: text})
+    assert run(tmp_path, "develop") == (2, [], message)
+
+
+def test_no_tier_and_no_style_table_exits_2(tmp_path):
+    make_repo(tmp_path, {REGISTRY_PATH: TIERED[REGISTRY_PATH], OLD_PROFILE: profile("standard")})
+    commit(tmp_path, "gone", remove=[OLD_PROFILE])
+    code, out, err = run(tmp_path, "develop")
+    assert (code, out) == (2, [])
+    assert STYLES_PATH in err
+    assert "re-run the scaffold with --skip-existing" in err
+
+
+@pytest.mark.parametrize("name", [CONF, OLD_PROFILE])
+def test_a_settings_file_replaced_by_a_link_exits_2(tmp_path, name):
+    """The link's target could change later on a path no rule watches."""
+    text = 'tier = "critical"\n'
+    make_repo(tmp_path, {**TIERED, name: text, "other.toml": text})
+    (tmp_path / name).unlink()
+    (tmp_path / name).symlink_to("other.toml")
+    assert run(tmp_path, "develop") == (2, [], f"{name}: cannot parse\n")
+
+
+def test_settings_deleted_with_their_registry_leave_the_registrys_finding(tmp_path):
+    make_repo(tmp_path, {**TIERED, CONF: 'tier = "critical"\n'})
+    commit(tmp_path, "no tiers any more", remove=[CONF, REGISTRY_PATH])
+    assert run(tmp_path, "develop")[:2] == (1, [f"{REGISTRY_PATH}:1: gate config changed: {NO}"])
 
 
 # --- the bypasses of issue 757 --------------------------------------------------------------------
