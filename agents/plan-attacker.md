@@ -6,7 +6,7 @@ description: >
   Use when the planner dispatches the plan attack.
   Not for scoring (clarity-gate), code review (code-reviewer) or fixing (epic-planner).
 type: delegated
-model: sonnet
+model: opus
 color: red
 tools: [Read, Grep, Glob]
 disallowedTools: [Write, Edit, NotebookEdit, Agent]

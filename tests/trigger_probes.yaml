@@ -61,7 +61,7 @@ probes:
     expect: guardrails
   - probe: "the session is getting long, should I compact or clear before the next stage"
     expect: guardrails
-  - probe: "which model should this subagent run on, haiku, sonnet or opus"
+  - probe: "which model should this subagent run on, sonnet or opus"
     expect: guardrails
   # generic-task-test-profiles D-12: the adversarial reader's brief is in guardrails; a cold read of
   # documentation is technical-writing's.

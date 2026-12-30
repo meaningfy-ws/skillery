@@ -50,8 +50,8 @@ A check's level is its override's `level` in `skillery-conf.toml`, else the tier
 
 ## Changing a level
 
-Edit the override in `skillery-conf.toml` (with `reason`, and `decision` when it lowers), then move
-the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand; `check-profile` catches
+Edit the override in `skillery-conf.toml`, or in `quality-profile.toml` in a repository not yet moved
+(with `reason`, and `decision` when it lowers), then move the target between `CHECKS` and `ADVISORY` in the `Makefile` by hand; `check-profile` catches
 drift between the two.
 
 ## Adding a check

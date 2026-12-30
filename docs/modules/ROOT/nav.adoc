@@ -81,7 +81,6 @@
 ** xref:development/callable-skill-lint.adoc[]
 ** xref:development/catalogue-architecture.adoc[]
 ** xref:development/creating-skills.adoc[]
-** xref:development/epic-change-memory-mapping.adoc[]
 ** xref:development/external-dependencies.adoc[]
 ** xref:development/governance.adoc[]
 ** xref:development/hook-bindings.adoc[]

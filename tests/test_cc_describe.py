@@ -18,6 +18,7 @@ from classifier.adapters import claude_cli_answerer
 from classifier.adapters.report import with_descriptions
 from classifier.adapters.run_record import RunRecord
 from classifier.domain.results import DescriptionLine
+from classifier.domain.settings import DEFAULT_MODEL, DEFAULT_SECOND_MODEL
 from classifier.domain.types import AnswererError, Statement
 from classifier.entrypoints import cli
 
@@ -74,7 +75,7 @@ class Claude:
         if kind == "describe":
             return reply({"statements": _statements(label)})
         said = answered(stdin).stdout
-        if label == WEAK and model == "haiku":
+        if label == WEAK and model == DEFAULT_MODEL:
             said = said.replace('"yes"', '"probably no"')
         return Completed([], 0, said, "")
 
@@ -136,7 +137,7 @@ def test_each_class_is_described_once_and_first_and_every_ask_holds_it(
     assert len(asks) == 18 * calls  # the second look at one class too
     assert all(about["statements"] == _statements(about["label"]) for about in asks)
     models = {args[args.index("--model") + 1] for args in claude.args[:8]}
-    assert models == {"haiku"}
+    assert models == {DEFAULT_MODEL}
 
     lines = sorted(_descriptions(out), key=lambda line: line["class"])
     modules = {context.label: context.module for context in CLASSES}
@@ -144,7 +145,7 @@ def test_each_class_is_described_once_and_first_and_every_ask_holds_it(
         {
             "class": label,
             "module": modules[label],
-            "model": "haiku",
+            "model": DEFAULT_MODEL,
             "prompt_version": "describe-1",
             "statements": _statements(label),
             "error": None,
@@ -172,7 +173,18 @@ def test_it_is_off_by_default_and_then_nothing_is_changed(tmp_path, claude):
         del context["statements"]
         asked = [answer["id"] for answer in line["answers"]]
         words = ["yes", "probably yes", "probably no", "no"]
-        parts = ["tree-1", "haiku", context, "d3", line["framework_version"], asked, words, 0, 0, 1]
+        parts = [
+            "tree-1",
+            DEFAULT_MODEL,
+            context,
+            "d3",
+            line["framework_version"],
+            asked,
+            words,
+            0,
+            0,
+            1,
+        ]
         assert line["key"] == sha256(json.dumps(parts).encode()).hexdigest()
 
 
@@ -305,7 +317,7 @@ def _other_prompt(lines: list[dict]) -> None:
 
 
 def _other_model(lines: list[dict]) -> None:
-    lines[0]["model"] = "opus"
+    lines[0]["model"] = DEFAULT_SECOND_MODEL
 
 
 def _empty(lines: list[dict]) -> None:
@@ -326,7 +338,7 @@ def _lost(lines: list[dict]) -> None:
         (_double, "descriptions.jsonl: it describes class"),
         (_other_class, "descriptions.jsonl: it describes class 'Harbour'"),
         (_other_prompt, "describe-0"),
-        (_other_model, "opus"),
+        (_other_model, DEFAULT_SECOND_MODEL),
         (_empty, "descriptions.jsonl: line 1: statements"),
         (_changed, "answers.jsonl: it holds a call that is none of the run"),
         (_lost, "answers.jsonl: it holds a call that is none of the run"),
@@ -416,7 +428,7 @@ def test_the_reports_escape_what_they_list(tmp_path):
             [],
             [
                 "Descriptions: one for each class, before the other calls: 8",
-                "Second look: at most as many again with sonnet: 40",
+                f"Second look: at most as many again with {DEFAULT_SECOND_MODEL}: 40",
                 "Calls in all: at most 88",
             ],
         ),

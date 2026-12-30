@@ -29,12 +29,13 @@ def change_ids(paths: list[str]) -> list[str]:
 
 
 def missing_traces(paths: list[str], body: str | None) -> list[str]:
-    """The ids of touched change folders that the body does not name as openspec/changes/<id>."""
+    """The ids of touched change folders that the body names neither as openspec/changes/<id> nor by the
+    path in the archive."""
     text = body or ""
     return [
         cid
         for cid in change_ids(paths)
-        if not re.search(r"openspec/changes/" + re.escape(cid) + r"(?![\w.-])", text)
+        if not re.search(r"openspec/changes/(?:archive/)?" + re.escape(cid) + r"(?![\w.-])", text)
     ]
 
 
@@ -55,7 +56,10 @@ def main() -> int:
         pr = json.load(fh)["pull_request"]
     missing = missing_traces(changed_paths(), pr.get("body"))
     for cid in missing:
-        print(f"pr-trace: the PR body does not name openspec/changes/{cid}", file=sys.stderr)
+        print(
+            f"pr-trace: the PR body does not name the path of the change folder {cid}",
+            file=sys.stderr,
+        )
     return 1 if missing else 0
 
 

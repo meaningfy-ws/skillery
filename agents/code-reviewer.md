@@ -6,7 +6,7 @@ description: >
   Use when a caller dispatches a pre-PR review.
   Not for fixing code (implementer) or discussing findings.
 type: delegated
-model: sonnet
+model: opus
 color: yellow
 tools: [Read, Grep, Glob, Bash, ToolSearch]
 disallowedTools: [Write, Edit, NotebookEdit, Agent]

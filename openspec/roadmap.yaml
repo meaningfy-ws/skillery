@@ -144,6 +144,9 @@ initiatives:
       - id: concept-classification
         summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
         starts_after: []
+      - id: only-opus-and-sonnet
+        summary: "The role inventory alone states the models, Opus and Sonnet; everything else names the role."
+        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal
@@ -257,7 +260,7 @@ initiatives:
         starts_after: []
         appetite: LARGE
       - id: remove-vault-assistant
-        summary: "The bundle `vault-assistant`, its nine skills, specs, probes and pages are removed (issue 688): a breaking change. Waits for vaultsmith 0.2.0 (`retire-vault-assistant` DEC-1); not shaped. Starts from `evidence/removal-list.md` and `inputs/vaultsmith-facts.md` in `openspec/changes/archive/2026-12-29-retire-vault-assistant/`."
+        summary: "The bundle `vault-assistant`, its nine skills, specs, probes and pages are removed (issue 688): a breaking change. Waits until the switch to vaultsmith works: a switch test on 2026-12-30 showed that it does not yet; not shaped. Starts from `evidence/removal-list.md` and `inputs/vaultsmith-facts.md` in `openspec/changes/archive/2026-12-29-retire-vault-assistant/`."
         starts_after: [retire-vault-assistant]
       - id: invariant-trace
         summary: "A check that every invariant of a PLAN traces to a contract or a test (split from `contracts-in-code`, DEC-11); not shaped."

@@ -233,4 +233,4 @@ def _agent_skill_lists(repo: Path) -> dict[str, list[str]]:
 
 # The guards around /openspec-* keep paths (skills/openspec-x/, openspec-runbook.md) out.
 _CLI_ISM = re.compile(r"/opsx:|\.claude/|(?<![\w./-])/openspec-[a-z-]+(?![\w/-]|\.\w)")
-ROLE_INVENTORY = "skills/guardrails/assets/role-inventory.json"
+ROLE_INVENTORY = bundle_gen.ROLE_INVENTORY

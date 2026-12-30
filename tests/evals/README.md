@@ -3,8 +3,9 @@
 Two kinds of eval, both started by a person and never in CI on push, pull request or release. Every
 run that uses a model is approved first, with its estimate (the `catalogue-evaluation` spec; until
 it is archived, the `restructure-and-evaluate-catalogue` change's design, D-5 and D-12). The record
-route for both kinds is `claude plugin eval` on `claude-haiku-5-5`, as `evaluate-catalogue` design D-2
-fixes it.
+route for both kinds is `claude plugin eval`, as `evaluate-catalogue` design D-2 fixes it. `<model id>` below is
+the pinned id of the run `catalogue-eval` in [`role-inventory.json`](../../skills/guardrails/assets/role-inventory.json).
+That model changed on 2026-12-30: an earlier record names the one it ran on, and is no "before" for a new run.
 
 | Kind | Measures | Lives in | Tool |
 |---|---|---|---|
@@ -35,11 +36,11 @@ Then run it, with the cost ceiling set to what is left of the owner's dated appr
 ```bash
 python -m tools.trigger_cases skills/<skill> tests/evals/triggers/<skill>.json <scratch>/<skill>-plugin [--description "<candidate>"]
 claude plugin eval <scratch>/<skill>-plugin --trust-plugin --no-publish \
-  --model claude-haiku-5-5 --judge-model claude-haiku-5-5 --runs 3 --ablation none \
+  --model <model id> --judge-model <model id> --runs 3 --ablation none \
   --concurrency 1 --max-cost-usd <remaining approval> --json <scratch>/<batch>-<side>.json
 ```
 
-Pin the full model id, not the alias `haiku`, so before and after cannot drift; omit `--no-publish`
+Pin the full model id, not the alias, so before and after cannot drift; omit `--no-publish`
 and the report goes to claude.ai. **Pass:** at least 90% of the should-trigger queries fire at a rate
 of 0.5 or more, at most 10% of the near-misses do, and the result is not worse than before. Read the
 cost and the CLI version from the `--json` file; before and after must share set, model id, CLI
@@ -137,8 +138,8 @@ P=$(mktemp -d)/plugin && mkdir -p "$P/.claude-plugin"
 cp -rL bundles/<bundle>/. "$P/"           # add the skills of every bundle it requires: (building → architecture)
 printf '{"name":"<bundle>","version":"%s"}\n' "$(cat VERSION)" > "$P/.claude-plugin/plugin.json"
 cp -r tests/evals/<bundle> "$P/evals"
-claude plugin eval "$P" --trust-plugin --no-publish --model claude-haiku-5-5 \
-  --judge-model claude-haiku-5-5 --runs 3 --ablation none --concurrency 1 \
+claude plugin eval "$P" --trust-plugin --no-publish --model <model id> \
+  --judge-model <model id> --runs 3 --ablation none --concurrency 1 \
   --max-cost-usd <approved amount> --json <scratch>/<batch>-<side>.json \
   [--case <glob>] [--scaffold] [--allow-tools Write Edit Bash]
 ```
@@ -152,4 +153,5 @@ ceiling, model and ablation. It needs the `ANTHROPIC_API_KEY` repository secret.
 ## Recording results
 
 Each batch writes `openspec/changes/<change>/inputs/evidence/<batch>.md` with the ten-column header:
-`| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |`.
+`| Item | Posture | Change | Eval | Model | Runs | Before | After | Cost | Verdict |`. A change without an
+EPIC puts the table in the pull request description.

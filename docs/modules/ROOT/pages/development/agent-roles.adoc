@@ -9,7 +9,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `lead`
 | conceptual-modeller, devops-engineer, release-manager, system-architect, team-lead, technical-writer
-| sonnet
+| opus
 |
 | named
 |
@@ -18,7 +18,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `planner`
 | epic-planner
-| fable
+| opus
 |
 | named
 |
@@ -45,7 +45,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `reviewer-single`
 | code-reviewer, infra-reviewer
-| sonnet
+| opus
 |
 | named
 | code-review
@@ -63,7 +63,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `verifier`
 | verifier
-| sonnet
+| opus
 | low
 | named
 | code-review
@@ -72,7 +72,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `cold-reader`
 | adversarial-reader
-| sonnet
+| opus
 |
 | named
 |
@@ -108,7 +108,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `explorer`
 | Explore
-| haiku
+| sonnet
 |
 | model
 |
@@ -117,7 +117,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `attacker`
 | plan-attacker
-| sonnet
+| opus
 |
 | named
 |
@@ -126,7 +126,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `gate-reader`
 | gate-runner
-| sonnet
+| opus
 |
 | named
 |
@@ -135,7 +135,7 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 
 | `gap-check`
 | (general-purpose)
-| sonnet
+| opus
 |
 | model
 |
@@ -177,4 +177,39 @@ Each role of the agent runtime: its model, effort, spawn rule, rules activity, t
 |
 |
 | test-run, git-write, env-sync, containers
+|===
+
+== Work that is no role
+
+|===
+| Work | Model
+
+| `hard-call`
+| opus
+
+| `classification`
+| sonnet
+
+| `classification-second-look`
+| opus
+
+| `roadmap-lead`
+| opus
+
+| `catalogue-eval`
+| sonnet
+|===
+
+== The models
+
+The only models the catalogue chooses. A script that needs a pinned id carries a copy, which `make bundles` writes.
+
+|===
+| Model | Pinned id
+
+| opus
+| claude-opus-5-6
+
+| sonnet
+| claude-sonnet-5-6
 |===

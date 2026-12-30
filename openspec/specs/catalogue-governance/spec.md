@@ -80,7 +80,15 @@ their artifacts SHALL land in `openspec/changes/<id>/`. The catalogue SHALL NOT 
   tracked via `/openspec-apply-change`
 
 ### Requirement: The repo work loop and the done-checklist are normative
-The root `AGENTS.md` SHALL mandate the repo work loop — the change path (EPIC under `openspec/changes/` for a new, renamed, re-bounded or retired skill or agent; a direct PR from a feature branch for a change that moves no boundary), the branch flow (feature branch off `develop`, PR into `develop`), and the Definition of Done — and SHALL route to their substance rather than restate it.
+The root `AGENTS.md` SHALL mandate the change path (one PR per change by default; a note of at most two pages in that PR when it breaks something for installed users or adds a skill or agent; an EPIC under `openspec/changes/` only when it does not fit one PR), what must hold before a merge, the branch flow (feature branch off `develop`, PR into `develop`) and the Definition of Done, and SHALL route to their substance rather than restate it.
+
+#### Scenario: A small change needs no change folder
+- **WHEN** a pull request changes a skill, breaks nothing for installed users and adds no skill or agent
+- **THEN** no check asks for a folder under `openspec/changes/`
+
+#### Scenario: A note travels with its change
+- **WHEN** a pull request retires a skill
+- **THEN** its only planning file is `openspec/changes/archive/<date>-<id>/proposal.md`, in the same pull request, and the checks accept it
 
 #### Scenario: One checklist
 - **WHEN** a contributor looks for what "done" means for a skill or agent change

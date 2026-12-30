@@ -19,10 +19,10 @@ If you installed it for one project, run the command in that project with `--sco
 only that name, make it complete or delete it. Navigator reports it with
 `extends unknown workflow 'contract'` or `no default workflow named 'contract' to override`, skips it
 and treats the repository as strict. The complete workflow is in the last release that had it:
-link:https://github.com/meaningfy-ws/skillery/blob/v5.5.2/skills/contract-practice/assets/workflows/contract.workflow.json[`contract.workflow.json`].
+link:https://github.com/meaningfy-ws/skillery/blob/v5.6.0/skills/contract-practice/assets/workflows/contract.workflow.json[`contract.workflow.json`].
 It starts only when your repository has its own `contract-practice` skill or `lawyer` agent.
 
 == If you still need it
 
-Pin the last release that has it: `+meaningfy-ws/skillery#v5.5.2+`. All your skillery plugins then stay
+Pin the last release that has it: `+meaningfy-ws/skillery#v5.6.0+`. All your skillery plugins then stay
 at that release, without later skills and fixes.

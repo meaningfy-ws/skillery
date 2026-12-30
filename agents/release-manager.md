@@ -5,7 +5,7 @@ description: >
   release or hotfix branch and publish steps. Use when someone opens a session to cut a release.
   Not for delegation; not for feature work (team-lead).
 type: lead
-model: sonnet
+model: opus
 color: yellow
 tools: [Read, Grep, Glob, Edit, Write, Bash, Skill, Agent]
 skills:

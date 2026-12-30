@@ -1,79 +1,28 @@
 = Meaningfy spine workflows & profiles
 
-How the Meaningfy build tier drives OpenSpec's workflow skills. This is the
-single home for the verb roster — every other doc references this file by anchor
-rather than re-listing verbs.
+How an EPIC drives OpenSpec's workflow skills, and how the workflow files work. Which change of
+skillery needs an EPIC at all: xref:development/index.adoc#3-lifecycle-skills[§3 of the method].
 
 [#verb-roster]
 == The canonical OpenSpec verb roster
 
-OpenSpec exposes these workflow verbs as `/openspec-…` skills (the core ones: `/openspec-propose`,
-`/openspec-explore`, `/openspec-apply-change`, `/openspec-update-change`, `/openspec-sync-specs`,
-`/openspec-archive-change`)
-(authoritative for the pinned version — see link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/openspec-version.txt[`openspec-version.txt`]):
+OpenSpec exposes these verbs as `/openspec-…` skills
+(pinned version: link:https://github.com/meaningfy-ws/skillery/blob/develop/openspec/openspec-version.txt[`openspec-version.txt`]).
+This is their one list; the discipline that drives each is <<command-driving-meaningfy-discipline,below>>.
 
-|===
-| Verb | What it does
-
-| `propose`
-| create a change and generate its artifacts in one step
-
-| `explore`
-| thinking-partner mode — investigate, clarify, shape before committing
-
-| `new`
-| start a change scaffold (granular flow)
-
-| `continue`
-| resume an in-flight change
-
-| `apply`
-| implement the change's tasks (tracks `tasks.md`)
-
-| `update`
-| revise a change's planning artifacts and keep them coherent
-
-| `ff`
-| fast-forward through stages
-
-| `verify`
-| check a change against its specs
-
-| `sync`
-| sync delta specs into main specs without archiving
-
-| `archive`
-| finalise a completed change; merge deltas into `openspec/specs/`
-
-| `bulk-archive`
-| archive several completed changes
-
-| `onboard`
-| guided walkthrough of one change cycle
-|===
-
-* *Core profile* (what `+openspec init --profile core+` installs): `propose`,
-`explore`, `apply`, `update`, `sync`, `archive`.
-* *Expanded set* (adds): `new`, `continue`, `ff`, `verify`, `bulk-archive`,
-`onboard`. Enabled by selecting the non-core workflows via `openspec config`
-(profile becomes `custom`), then `openspec update` to regenerate the skills.
-
-____
-*Profile decision.* skillery's spine ships on the *core* profile for now
-(6 verbs, deterministic, non-interactive install). The expanded set is opt-in
-per repo via `openspec config` — adopt it when a project's flow needs the
-granular `new`/`continue`/`verify` steps. (This supersedes EPIC-02 R6's
-assumption of an `expanded` preset: the real profile enum is `+core | custom+`.)
-____
+* *Core profile*, which skillery ships: `propose` (create a change and its artifacts), `explore` (think
+before committing), `apply` (implement the tasks), `update` (revise the planning artifacts), `sync`
+(merge the spec deltas without archiving), `archive` (merge them and finish the change).
+* *Expanded set*, opt-in per repository through `openspec config`, then `openspec update`: `new`,
+`continue`, `ff`, `verify`, `bulk-archive`, `onboard`.
 
 == Named Meaningfy workflow patterns
 
-All patterns use the verbs above verbatim.
-
-=== Build-tier (per EPIC) — the spine's main loop
+*An EPIC*, the spine's main loop:
 
 ----
-propose            → author the EPIC (proposal.md, Shape-Up shape)
+explore            → elicit from the seeds (changes/<id>/inputs/)
+  → propose        → author the EPIC (proposal.md, Shape-Up shape)
   → derive PLAN    → design.md + tasks.md (the clarity-gate target)
   → (bdd)          → .feature acceptance off the spec deltas
   → clarity-gate   → score the PLAN pair ≥9/10 (semantic; not CI)
@@ -82,49 +31,10 @@ propose            → author the EPIC (proposal.md, Shape-Up shape)
   → sync / archive → merge deltas into openspec/specs/ (the durable truth)
 ----
 
-During `apply`, the lead runs the PLAN stage by stage with a small agent team (prepare, build,
-challenge, decide and fix, check, merge), scaled by the EPIC's appetite; when the EPIC delivers or
-changes a use case, the acceptance demo comes before `archive`. A stage ends with a hand-over note
-committed as its pull request's last commit; each stage runs in a fresh session: after a stage merge the
-lead ends the turn and advises starting one from that note. The loop is owned by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`].
+Up to the clarity gate the steps are owned by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`];
+the delivery, stage by stage, by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`].
 
-Worked example, a stage under this flow (repository on `merge-on: local-gates`):
-
- $ skills/epic-delivery/scripts/quiet-gate.sh .gates/check-all.log make check-all
- PASS make check-all @3f9a1c2 log:.gates/check-all.log
- $ sha=$(skills/epic-delivery/scripts/merge-ready.sh local-gates 42 3f9a1c2 my-change) && gh pr merge 42 --match-head-commit "$sha" --admin --merge
- ci: pending (advisory)
- stage 2 merged; start a fresh session: <Prompt from the hand-over note>
-
-The gate prints one verdict line (and at most 20 failure lines on FAIL), the merge checks the gated
-commit and the review but not CI, and the lead stops at the advice; the next stage opens in a new session.
-The phases navigator shows are in xref:bundles/meaningfy-navigator/navigator.adoc[`navigator.adoc`]; their order is owned by `epic-delivery`.
-
-=== Work shaping (seed → gated PLAN)
-
-----
-explore  → elicit from seed inputs (changes/<id>/inputs/)
-  → propose → shape the EPIC, derive the PLAN
-  → (bdd) → .feature acceptance off the spec deltas
-  → clarity-gate
-----
-
-The flow ends at the clarity gate; delivery is the next session. The steps are owned by
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`].
-
-The gate scores a PLAN once; after a revision only the gaps it listed are checked. An EPIC that starts
-after another one stays a proposal, with no PLAN, until that one is archived.
-
-An initiative's EPICs are shaped together on one branch, those that can start are planned there and
-checked against each other, and the branch is merged once. Each EPIC is then delivered on its own branch
-(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`]); the branch names are owned by
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-git-workflow/SKILL.md[`meaningfy-git-workflow`].
-
-=== Brownfield change (delta-only)
-
-----
-propose (delta-only)  → apply  → archive (merge into specs/)
-----
+*A brownfield change* carries spec deltas only: `propose` → `apply` → `archive`.
 
 === Workflow files
 
@@ -142,31 +52,26 @@ top-level `activate.agents` lists it. The lead may delegate parts of the work
 `make validate` holds both rules; the _Lead_ column below is a summary kept by hand.
 
 *The phase contract.* Each phase of a default workflow also states what it loads, who proposes
-(`proponent`) and who attacks (`opponent`), the model tier and what triggers the next phase (`next`);
-each file states `decisions.escalate`, what waits for the owner. Five blocking checks of `make lint`
-(`+workflow_phase_contract+`, `+workflow_phase_roles+`, `+workflow_phase_model+`,
-`+workflow_decision_policy+`, `+workflow_refs_resolve+`) hold it in the default files; a repository's
-own file may omit it. Keys are listed in xref:development/mods.adoc#workflow-files[`mods.adoc`].
+(`proponent`) and who attacks (`opponent`), and what triggers the next phase (`next`); each file states
+`decisions.escalate`, what waits for the owner. Four blocking checks of `make lint`
+(`+workflow_phase_contract+`, `+workflow_phase_roles+`, `+workflow_decision_policy+`,
+`+workflow_refs_resolve+`) hold it in the default files; a repository's own file may omit it. A
+phase names no model: it is the one of its `proponent` role
+(xref:development/agent-roles.adoc[`agent-roles.adoc`]). Keys are listed in xref:development/mods.adoc#workflow-files[`mods.adoc`].
 
 *The opponent field.* In the release, documentation, devops, architecting and modelling files
 every phase names a real opponent: `+{human: developer}+`, or `+{role: cold-reader}+` where the
 adversarial reader reads. One read covers the phases before it: it runs once, at the exit of the
-latest phase it covers, and the skill states that placement on one line. A methodology skill may
-place such a phase read for the `adversarial-reader` agent; the brief is §7 of
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/guardrails/references/adversarial-reader.md[`adversarial-reader.md`]. The map of
-phases to opponents is in the files, not here.
+latest phase it covers, and the skill states that placement on one line.
 
 *The reach rule.* A phase loads only what its bundle installs: a skill of the workflow's own
 bundle, of `meaningfy-core`, of a bundle the first requires, or an external of `dependencies.yaml`
-in one of those. Installing a bundle installs core and the bundles it requires, so every skill a
-phase loads is there. The rule is the spec `workflow-definitions`; the install side is
-`catalogue-governance`.
+in one of those (spec `workflow-definitions`).
 
 *Criteria on every phase.* Each phase of a default workflow says how it succeeds and how it fails,
-in one line each (`criteria`, schema in xref:development/mods.adoc#workflow-files[`mods.adoc`]). The
-`+workflow_criteria+` check of `make validate`, beside `+workflow_lead+`, requires it in the default
-files. A line names the evidence and stays neutral to the repository ("the version file is bumped",
-not a file only skillery has). A repository's own file may add criteria and need not.
+in one line each (`criteria`). A line names the evidence and stays neutral to the repository ("the
+version file is bumped", not a file only skillery has). The `+workflow_criteria+` check requires it in
+the default files only.
 
 |===
 | Workflow | File | Lead | Variants
@@ -212,9 +117,6 @@ not a file only skillery has). A repository's own file may add criteria and need
 | —
 |===
 
-A _workflow bundle_ is something else: a bundle that serves one personal routine
-(`vault-assistant`), unrelated to these workflow files.
-
 A repository can change them with its own files in `+docs/navigator/*.workflow.json+`. A file with
 the name of a default replaces it; a file with `+"extends": "<name>"+` replaces only the fields it
 gives; a file with a new name adds a workflow. The smallest one declares the repository strict,
@@ -229,137 +131,66 @@ xref:bundles/meaningfy-navigator/navigator.adoc#loose-and-strict[`navigator.adoc
 `extends` merges one level: a field you give replaces the default's whole field. The default gates
 are the targets `project-setup` scaffolds, `full-gates` = `make check-all` (epic-delivery) and
 `docs-gate` = `make build-docs` (documentation). A repository whose checks have other names gives the
-whole `gates` object, with its own command in the gate it changes and the others copied. This
-repository does so with `make validate`: see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/navigator/epic-delivery.workflow.json[`docs/navigator/epic-delivery.workflow.json`] and
-link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/navigator/documentation.workflow.json[`documentation.workflow.json`].
-
-[,json]
-----
-{ "name": "epic-delivery", "extends": "epic-delivery",
-  "gates": {
-    "full-gates": { "kind": "command", "match": "\\bmake validate(?![\\w-])", "run": "make validate" }
-  } }
-----
-
-This shows the changed gate only. Because `gates` is replaced whole, the real file
-link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/navigator/epic-delivery.workflow.json[`docs/navigator/epic-delivery.workflow.json`] restates the
-other gates too.
+whole `gates` object, the unchanged gates copied, as this one does for `make validate` in
+link:https://github.com/meaningfy-ws/skillery/blob/develop/docs/navigator/epic-delivery.workflow.json[`docs/navigator/epic-delivery.workflow.json`].
 
 The schema is described in xref:development/mods.adoc#workflow-files[`mods.adoc`].
 
 ==== Activation by command
 
-A workflow can start from a command as well as from a skill or an agent: `activate.commands` is a
-list of regular expressions, and a Bash command that ran ok and matches one at the start of a shell
-segment (quoted text ignored) activates the workflow, then passes through its gates, so the session
-lands in the phase that command completes. The release workflow uses it for a `release/` or
-`hotfix/` branch created, `+gh release create v<major>.<minor>…+` and a `git push` carrying a version
-tag (link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/assets/workflows/release.workflow.json[`release.workflow.json`]).
-A command that activates a workflow whose owner skill has not loaded raises a warning naming that
-skill. A repository changes the patterns through `extends`, giving the whole `activate` object.
+A workflow can also start from a command: `activate.commands` is a list of regular expressions, and a
+Bash command that ran ok and matches one at the start of a shell segment (quoted text ignored)
+activates the workflow and passes through its gates, so the session lands in the phase that command
+completes. The release workflow uses it
+(link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/meaningfy-release/assets/workflows/release.workflow.json[`release.workflow.json`]).
+When the owner skill has not loaded, a warning names it.
 
 ==== Review sets
 
 The `reviews` of link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/assets/workflows/epic-delivery.workflow.json[`epic-delivery.workflow.json`]
-give, per appetite, the reviewers, lenses, check and tester of a stage. From MEDIUM up the tester
-runs on its condition, stated once in ``epic-delivery``'s stage loop (Prepare), which includes a
-stage that touches a security surface. Each stage gets one `correctness`{plus}``design`` run, and
-`reviewers` is the ceiling a turn may spawn. From MEDIUM up the last stage's run gives way to the
-epic-end set. From LARGE up the deep review, three runs (`correctness`, `design`, `security`), runs
-when the lead's mark records a risk for the stage (`+risk_reviewers+`), and each entry from LARGE up
-also has a `+small_stage+`; its limit (`+max_added_lines+`) and excluded folders (`+exclude+`) are
-in that file. It marks a stage whose added lines, outside the excluded folders, are at or under the limit: no
-review run, and the PR body says `review: skipped (small stage)`. When the lead may use it, and what it records, are owned by
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`] (_The loop of a stage_); navigator shows the
-small figure beside the full set and checks the over-spawn against the full set; at MEDIUM there is
-no small figure to show. A repository can
-change the limit or the lenses in its own `docs/navigator/epic-delivery.workflow.json`; as with
-`gates`, it then gives the whole `reviews` object.
+give, per appetite, the reviewers, lenses, check and tester of a stage, and the size under which a
+stage counts as small. When each applies is owned by
+link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`] (_The loop of a stage_). A
+repository changes them in its own file, giving the whole `reviews` object.
 
 ==== Delivery decisions
 
-Delivery decisions are recorded under `+## Delivery decisions+` in the change's
-`evidence/decisions-log.md`, a file Navigator does not hash, so recording one does not mark the
-clarity gate stale, while an edit to `design.md` does. A
-clarity-gate run after the last `design.md` edit, even in the same turn, is not marked stale either. What gets
-recorded there, and when, is owned by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/SKILL.md[`epic-delivery`].
+They are recorded in the change's `evidence/decisions-log.md`, which navigator does not hash: an edit
+there leaves the clarity gate valid, an edit to `design.md` makes it stale until the gate runs again.
 
 == Command → driving Meaningfy discipline
 
-Which skill owns each verb. This is the concrete
-"how is it used", and the single-owner map EPIC-05 builds the methodology on
-(so no behaviour is owned twice — RISK-4).
+One owner per verb, so no behaviour is owned twice.
 
 |===
 | OpenSpec verb | Driven by
 
-| `explore`
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/epic-planning[`epic-planning`] elicitation
-
-| `propose`
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/epic-planning[`epic-planning`] (shapes the EPIC = proposal.md)
-
-| derive PLAN
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/epic-planning[`epic-planning`] (design.md + tasks.md) + link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/bdd-gherkin[`bdd-gherkin`] authors `.feature` coverage as a *design-phase* PLAN artifact off the SHALL+GWT
+| `explore`, `propose`, derive PLAN
+| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/epic-planning[`epic-planning`]; link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/bdd-gherkin[`bdd-gherkin`] writes the `.feature` coverage of the PLAN
 
 | clarity gate
-| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/clarity-gate[`clarity-gate`] (semantic ≥9/10 on the PLAN *incl. scenario coverage*)
+| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/clarity-gate[`clarity-gate`] (semantic, ≥9/10 on the PLAN with its scenario coverage)
 
 | `apply`
-| `test-driven-development` (step definitions + code) + link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/cosmic-python[`cosmic-python`] (incl. `PR-SURVEY-FIRST`)
+| `test-driven-development` + link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/cosmic-python[`cosmic-python`] (incl. `PR-SURVEY-FIRST`)
 
 | `verify`
 | link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/meaningfy-code-review[`meaningfy-code-review`] + `verification-before-completion`
 
 | `sync` / `archive`
-| spine convention (deterministic; kept out of the LLM path)
+| link:https://github.com/meaningfy-ws/skillery/tree/develop/skills/spec-stewardship[`spec-stewardship`] (deterministic; kept out of the LLM path)
 |===
-
-____
-The clarity gate (PLAN, semantic) and `+openspec validate --strict+` (structure,
-CI) are complementary — see xref:development/spine.adoc#two-gates-two-natures[`spine.adoc`].
-____
 
 == superpowers ↔ spine
 
-`superpowers` is optional, for contributors (`writing-skills`). It provides *disciplines*, *not* a
-parallel spec system. In a spine repo the artefacts of outside method skills land in
-`+openspec/changes/<id>/+`, never a `docs/superpowers/` tree (a Binding in the repo `CLAUDE.md`
-enforces this). Three of its skills ship here as wrappers in `meaningfy-core`
-(`test-driven-development`, `systematic-debugging`, `verification-before-completion`); both ship the
-same names, so switch the `superpowers` plugin off unless you need `writing-skills`. Map:
+`superpowers` is optional, for contributors who want `writing-skills`. Its disciplines are welcome, a
+second spec system is not: in a spine repo its artefacts land in `+openspec/changes/<id>/+`, never in a
+`docs/superpowers/` tree.
 
-|===
-| superpowers | role here | lands as
+* `brainstorming` feeds the EPIC or the note (`proposal.md`).
+* `writing-plans` is *superseded* by the PLAN (`design.md` + `tasks.md`).
+* `subagent-driven-development` and `executing-plans` run `tasks.md`, tracked by `/openspec-apply-change`.
 
-| `brainstorming`
-| thinking method during `explore` / shaping
-| feeds the *EPIC* (`proposal.md`) — not a separate `docs/superpowers/specs/` design
-
-| `writing-plans`
-| *superseded* inside a spine repo
-| the *PLAN* (`design.md` + `tasks.md`), derived by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`] and gated by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/clarity-gate/SKILL.md[`clarity-gate`]
-
-| `subagent-driven-development` / `executing-plans`
-| execution harness
-| runs `tasks.md`, tracked via `/openspec-apply-change`
-|===
-
-The three skills that ship here as `meaningfy-core` wrappers keep their names and roles:
-
-|===
-| `meaningfy-core` skill | role here | lands as
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/test-driven-development/SKILL.md[`test-driven-development`]
-| the build discipline
-| `apply`: TDD inside link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/cosmic-python/SKILL.md[`cosmic-python`] layers
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/systematic-debugging/SKILL.md[`systematic-debugging`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/verification-before-completion/SKILL.md[`verification-before-completion`]
-| quality disciplines
-| used during `apply` / `verify`
-|===
-
-*Why:* one durable, traceable spec system (the spine), not two. The lifecycle (archive, grooming,
-the orientation index) is owned by link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/spec-stewardship/SKILL.md[`spec-stewardship`]. Why the
-three are owned here, and not forked as a fallback, is decision D-5 of the `agent-runtime` change.
+`test-driven-development`, `systematic-debugging` and `verification-before-completion` ship in
+`meaningfy-core` under the same names, so switch the `superpowers` plugin off unless you need
+`writing-skills`.

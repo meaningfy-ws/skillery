@@ -16,7 +16,12 @@ from classifier.adapters import claude_cli_answerer
 from classifier.adapters.framework_files import load_frameworks
 from classifier.adapters.linkml_reader import read_model
 from classifier.adapters.run_record import RunRecord
-from classifier.domain.settings import TreeSettings, WalkSettings
+from classifier.domain.settings import (
+    DEFAULT_MODEL,
+    DEFAULT_SECOND_MODEL,
+    TreeSettings,
+    WalkSettings,
+)
 from classifier.domain.types import BudgetExhaustedError
 from classifier.entrypoints import cli
 from classifier.services.calls import Budget
@@ -144,7 +149,7 @@ def test_the_announcement_says_what_the_run_will_do(tmp_path, capsys, claude):
     assert capsys.readouterr().out.splitlines() == [
         "This run asks the model sonnet through the `claude` command.",
         "Calls: 8 classes x 1 framework x 5 runs = 40",
-        "Second look: at most as many again with sonnet: 40",
+        f"Second look: at most as many again with {DEFAULT_SECOND_MODEL}: 40",
         "Calls in all: at most 80",
         "Calls at once: at most 3",
         "A call whose reply cannot be read is made once more, one that fails at most twice more.",
@@ -161,7 +166,7 @@ def test_the_defaults_are_announced(tmp_path, capsys, claude):
     assert cli.main(command(tmp_path / "out")) == 0
 
     said = capsys.readouterr().out
-    assert "the model haiku" in said
+    assert f"the model {DEFAULT_MODEL}" in said
     assert "at once: at most 6" in said
     assert "--max-calls 2000" in said
 
@@ -249,12 +254,13 @@ def test_with_consent_the_calls_announced_are_made(tmp_path, capsys, claude, mon
         "classify: `claude` was started 40 times, 0 of them repeats\n",
     )
     assert [env for env in claude.envs if "ANTHROPIC_API_KEY" in env] == []
-    assert {args[args.index("--model") + 1] for args in claude.args} == {"haiku"}
+    assert {args[args.index("--model") + 1] for args in claude.args} == {DEFAULT_MODEL}
     assert len(RunRecord(out).read_results()) == 8
 
     raw = yaml.safe_load((out / "run.yaml").read_text(encoding="utf-8"))
-    assert (raw["answered_by"], raw["models_reported"]) == ("haiku", ["claude-haiku-9"])
-    assert (raw["settings"]["model"], raw["settings"]["jobs"], raw["calls"]) == ("haiku", 6, 40)
+    assert (raw["answered_by"], raw["models_reported"]) == (DEFAULT_MODEL, ["claude-haiku-9"])
+    assert (raw["settings"]["model"], raw["settings"]["jobs"]) == (DEFAULT_MODEL, 6)
+    assert raw["calls"] == 40
     assert [name for name in raw["settings"] if name.startswith("answers")] == []
 
 
@@ -265,7 +271,7 @@ def test_a_walk_makes_no_more_calls_than_announced(tmp_path, claude):
     assert 7 <= claude.starts <= 70
     assert len(RunRecord(out).read_answers()) == claude.starts
     settings = RunRecord(out).read_info().settings
-    assert (settings.answerer, settings.model, settings.jobs) == ("claude", "haiku", 6)
+    assert (settings.answerer, settings.model, settings.jobs) == ("claude", DEFAULT_MODEL, 6)
 
 
 @pytest.mark.parametrize("mode", ["tree", "walk"])

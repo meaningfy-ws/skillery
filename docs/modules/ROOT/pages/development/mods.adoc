@@ -173,7 +173,8 @@ The schema is defined once, in core: link:https://github.com/meaningfy-ws/skille
 must be added to the other. The keys beyond the phase list:
 
 * Per phase: `loads` (skills the phase loads), `proponent` and `opponent` (roles of
-`role-inventory.json`, or `+{none_yet: <change or epic id>}+`), `model` and `next` (one trigger of
+`role-inventory.json`, or `+{none_yet: <change or epic id>}+`), `model` (optional: the default files leave it to the
+`proponent` role) and `next` (one trigger of
 `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook`, `none`, and the phase it leads to).
 * Per file: `decisions.escalate`, the list of what waits for the owner.
 * In `reviews`: `+{"same_as": "<appetite>"}+` repeats a full entry; the navigator expands it after any

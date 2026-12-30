@@ -41,8 +41,7 @@ leaves open. Give the person the two readings and ask which one is meant.
 ## The second look
 
 With `--answerer claude`, in the modes `tree` and `question`, a weak result is asked again of a
-stronger model, `sonnet` if `--second-look-model` names no other. The new result
-replaces the first, which stays in `report-detail.md`. A result that is still weak
+stronger model, which `--second-look-model` can change. The new result replaces the first, which stays in `report-detail.md`. A result that is still weak
 is not asked again. The column "Second look" reads:
 
 - `done`: the row shows the new result;

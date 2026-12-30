@@ -167,7 +167,7 @@ Feature: code-reviewer reviews one change through one lens or the group correctn
     Then its only preloaded skill is `meaningfy-code-review`
     And its tools are exactly Read, Grep, Glob, Bash and ToolSearch
     And it has no `Skill` tool, no tool named by a wildcard and no edit tool
-    And its role is `reviewer-single` and its model the mid model the role inventory names for it
+    And its role is `reviewer-single` and its model the large model the role inventory names for it
 
   # Traces to: stage-sessions DEC-10, D-13, D-35; spec subagent-dispatch (Agents drop MCP tools their audit shows unused).
   Scenario: An unused tool is dropped

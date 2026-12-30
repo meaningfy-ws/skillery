@@ -2,7 +2,9 @@
 
 ## Purpose
 How the workflows navigator follows are defined: data files that name phases, owning skills, expected skills, gates and variants, shipped by the skill that owns each process and overridable per repository. Archived from the `navigator` change (2026-11-09).
+
 ## Requirements
+
 ### Requirement: Workflows are data that cite their owning skills
 A workflow file SHALL list phases, the owning skill of each phase, the skills expected to run, the
 gates and, where it applies, the review set per appetite, naming skills and agents only by name; it
@@ -425,8 +427,9 @@ SHALL stay the navigator's (DEC-2).
 - **THEN** the schema and the navigator both accept it
 
 ### Requirement: Every workflow phase states its iteration contract
-Every phase of a default workflow file SHALL state `loads`, `proponent`, `opponent`, `model` and
-`next`; its goal and done condition SHALL be its `criteria.succeeds`. A `next` trigger SHALL be one
+Every phase of a default workflow file SHALL state `loads`, `proponent`, `opponent` and
+`next`, and no `model`: it is the one of the `proponent` role; its goal and done condition SHALL be its
+`criteria.succeeds`. A `next` trigger SHALL be one
 of `continue`, `developer`, `merge`, `ci`, `schedule`, `webhook` or `none` (DEC-3 to DEC-8, DEC-13).
 
 #### Scenario: A phase without an opponent
@@ -561,4 +564,3 @@ instance file in the model's folder. A write of another record table SHALL pass 
 - **WHEN** a modelling session in phase `generate` writes
   `architecture/modules/architecture/examples/drivers.csv`
 - **THEN** the phase stays `generate`
-

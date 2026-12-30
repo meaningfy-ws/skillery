@@ -1,0 +1,47 @@
+# SK-12 fixture pair (only-opus-and-sonnet D-5): the role inventory is the one file that names a model.
+# A skill, an agent, a page or a workflow names the role; the copies `make bundles` writes are exempt.
+pass:
+  files:
+    skills/guardrails/assets/role-inventory.json: |
+      {"models": {"opus": "claude-opus-9"}, "roles": {"planner": {"model": "opus", "agents": ["planner"]}}}
+    skills/guardrails/assets/session-thresholds.json: |
+      {"model_rank": ["haiku", "sonnet", "opus"]}
+    skills/s/SKILL.md: |
+      The planner runs on its role's model. A magnum-opus is no model, nor is an opus_count.
+    skills/epic-delivery/scripts/lead-automation.py: |
+      p.add_argument("--model", default="claude-opus-9")
+    agents/planner.md: |
+      ---
+      name: planner
+      model: opus
+      ---
+      Body.
+fail:
+  files:
+    skills/guardrails/assets/role-inventory.json: |
+      {"models": {"opus": "claude-opus-9"}, "roles": {}}
+    skills/s/SKILL.md: |
+      First line.
+      Spawn it on Opus.
+    skills/s/assets/workflows/x.workflow.json: |
+      {"name": "x", "phases": [{"id": "a", "model": "sonnet"}]}
+    skills/epic-delivery/scripts/lead-automation.py: |
+      p.add_argument("--model", default="claude-opus-9")
+      # runs on claude-sonnet-5-5
+    agents/planner.md: |
+      ---
+      name: planner
+      model: opus
+      ---
+      Runs on opus.
+    docs/modules/ROOT/pages/a.adoc: |
+      Never haiku.
+    .github/workflows/x.yml: |
+      default: claude-fable-5
+  expect:
+    - {file: skills/s/SKILL.md, message: "names the model 'Opus'"}
+    - {file: skills/s/assets/workflows/x.workflow.json, message: "names the model 'sonnet'"}
+    - {file: skills/epic-delivery/scripts/lead-automation.py, message: "names the model 'sonnet'"}
+    - {file: agents/planner.md, message: "names the model 'opus'"}
+    - {file: docs/modules/ROOT/pages/a.adoc, message: "names the model 'haiku'"}
+    - {file: .github/workflows/x.yml, message: "names the model 'fable'"}

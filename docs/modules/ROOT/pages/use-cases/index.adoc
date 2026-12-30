@@ -64,7 +64,7 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[Contracts and NDAs]
 | A contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 | The contract or NDA is drafted, revised or aligned in the contract repository on a branch with a PR, ready for the owner to review and sign
-| the `adversarial-reader` agent of `meaningfy-core` (`partial`)
+| the `corpus-repository` skill of `meaningfy-core` (`partial`)
 |===
 
 === design
@@ -167,7 +167,7 @@ What you can ask for: when to use it, what you get and what to start. Install th
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/contracts-and-ndas/spec.md[Contracts and NDAs]
 | A contract or NDA is needed for a client or partner, or a counterparty sends its own draft
 | The contract or NDA is drafted, revised or aligned in the contract repository on a branch with a PR, ready for the owner to review and sign
-| the `adversarial-reader` agent of `meaningfy-core` (`partial`)
+| the `corpus-repository` skill of `meaningfy-core` (`partial`)
 |===
 
 === design
