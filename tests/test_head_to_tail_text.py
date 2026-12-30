@@ -11,6 +11,7 @@ PAGE_TEMPLATE = (
 )
 SHAPING = "skills/epic-planning/SKILL.md"
 ARCHITECTURE = "skills/architecture/SKILL.md"
+CHECKLIST = "skills/clarity-gate/references/clarity-gate-checklist.md"
 CONVERSATION = "skills/live-conversation/SKILL.md"
 GUARDRAILS = "skills/project-setup/references/architecture-guardrails.md"
 
@@ -161,6 +162,25 @@ def test_the_records_rule_points_to_the_rows_a_change_plans():
         "Read `references/architecture-index-page.md` when adding a module or server: it adds the "
         "*Rows* rule."
     ) in records
+
+
+def test_planning_lists_the_architecture_rows_and_the_gate_looks_for_them():
+    step = _collapsed(SHAPING).split("6. **Derive the PLAN**", 1)[1].split("7. **Attack", 1)[0]
+    item = next(
+        line
+        for line in (ROOT / CHECKLIST).read_text(encoding="utf-8").splitlines()
+        if line.startswith("14. ")
+    )
+
+    assert (
+        "**Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`, "
+        "`references/architecture-index-page.md`), then name under *Records touched* each component and "
+        "interface the change adds, changes or removes, with its row's id or the task that writes or "
+        "deletes the row."
+    ) in step
+    assert (
+        "with a `components.csv`, a touched component or interface with no row under *Records touched*"
+    ) in item
 
 
 def test_a_refused_hand_written_importlinter_is_replaced_in_the_same_change():
