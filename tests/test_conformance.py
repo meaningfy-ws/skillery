@@ -671,6 +671,17 @@ def test_the_setup_check_needs_the_reader_beside_it(tmp_path, flags) -> None:
     assert (outside.returncode, outside.stderr) == (2, needs)
 
 
+@pytest.mark.parametrize("flags", [(), ("--rubric",)], ids=["plain", "rubric"])
+def test_the_setup_check_names_the_guard_the_profile_check_needs(tmp_path, flags) -> None:
+    root, manifest = make_setup(tmp_path)
+    (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
+    (root / "scripts/quality/check_test_integrity.py").unlink()
+    done = run_setup(manifest, root, *flags)
+    assert done.returncode == 2
+    assert "needs check_test_integrity.py beside it\n" in done.stderr
+    assert "Traceback" not in done.stderr
+
+
 def test_the_rubric_takes_the_levels_of_the_new_file(tmp_path) -> None:
     root, manifest = make_setup(tmp_path, profile=False)
     (root / "scripts/quality/setup-rubric.tsv").write_bytes(RUBRIC.read_bytes())
