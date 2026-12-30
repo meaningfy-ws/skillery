@@ -2,7 +2,7 @@
 """Print the "Roadmap lead" automations for the owner to install (roadmap-lead D-7).
 
 Usage: lead-automation.py --repo-path <abs checkout> [--bot skillery-lead]
-                          [--model claude-sonnet-5-5] [--github meaningfy-ws/skillery]
+                          [--model <id>] [--github meaningfy-ws/skillery]
                           [--max-per-day 3] [--max-live 2] [--roadmap-cmd <cmd>]
                           [--form cron --harness-cmd <cmd> --scripts-dir <abs folder> --save-as <abs path>]
 

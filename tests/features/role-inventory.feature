@@ -52,7 +52,7 @@ Feature: Each role runs inside its row of the inventory
     # Traces to: stage-sessions, specs/role-inventory, "A plan attack is dispatched"; D-12, DEC-7
     Scenario: A plan attack is dispatched
       When the planner dispatches the attack on a PLAN
-      Then it spawns "plan-attacker", whose row names the model "sonnet" and the tools Read, Grep and Glob
+      Then it spawns "plan-attacker", whose row names its model and the tools Read, Grep and Glob
 
     # Traces to: stage-sessions, specs/role-inventory, "The verifier replaces the checker"; D-12, DEC-7
     Scenario: The verifier replaces the checker

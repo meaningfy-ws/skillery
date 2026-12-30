@@ -23,7 +23,7 @@ on:
         default: "5"
       model:
         description: Model under test (pinned)
-        default: claude-haiku-5-5
+        default: claude-sonnet-5-5
       ablation:
         description: "none = one arm (half the cost); with-without = add the no-plugin baseline"
         type: choice

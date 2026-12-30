@@ -1,5 +1,5 @@
 """Workflow contract checks (workflow-contract design D-5): SY-2 `workflow_schema` (every workflow file is valid
-against the one schema) and the advisory phase checks SK-4 to SK-7 and SK-12 over the default workflow files."""
+against the one schema) and the advisory phase checks SK-4 to SK-7 over the default workflow files."""
 
 from __future__ import annotations
 
@@ -200,15 +200,6 @@ def workflow_phase_roles(repo: Path) -> CheckResult:
         repo,
         _missing("proponent", "opponent"),
         "name the role that produces and the role or human that challenges the phase",
-    )
-
-
-def workflow_phase_model(repo: Path) -> CheckResult:
-    """SK-12: every phase names its `model`."""
-    return _each_phase(
-        repo,
-        _missing("model"),
-        "set `model` to fable, opus, sonnet or haiku, as the proponent role's",
     )
 
 

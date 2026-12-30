@@ -144,6 +144,9 @@ initiatives:
       - id: concept-classification
         summary: "A reliable classification of a model's classes under foundational frameworks, always with a best category and its doubt, and a run record kept in each project."
         starts_after: []
+      - id: only-opus-and-sonnet
+        summary: "The role inventory alone states the models, Opus and Sonnet; everything else names the role."
+        starts_after: []
   - id: own-code-standard
     title: Skillery's own code to the house standard
     group: normal

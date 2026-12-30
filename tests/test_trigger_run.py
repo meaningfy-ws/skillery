@@ -2,8 +2,24 @@
 that names the set's skill (orchestrate-external-skills D-49)."""
 
 import json
+import subprocess
 
-from tools.trigger_run import parse, scratch_env
+from tools.bundle_gen.gen import ROLE_INVENTORY
+from tools.trigger_run import REPO, parse, run_one, scratch_env
+
+
+def test_a_query_runs_on_the_model_the_role_inventory_states(monkeypatch):
+    started = []
+
+    def start(args, **_):
+        started.append(args)
+        return subprocess.CompletedProcess(args, 0, "", "")
+
+    monkeypatch.setattr("tools.trigger_run.subprocess.run", start)
+    run_one("/tmp/h", 1, "a-skill", "a query")
+    [args] = started
+    runs = json.loads((REPO / ROLE_INVENTORY).read_text(encoding="utf-8"))["runs"]
+    assert args[args.index("--model") + 1] == runs["catalogue-eval"]
 
 
 def test_scratch_env_pins_the_environment_keys():

@@ -13,7 +13,7 @@ pass:
       ---
       Body.
     skills/guardrails/assets/role-inventory.json: |
-      {"bundles": [], "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
+      {"bundles": [], "models": {"opus": "claude-opus-9"}, "runs": {}, "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
        "activities": [],
        "roles": {
         "planner": {"model": "opus", "agents": ["planner"], "spawn": "named", "bypass": [], "deny_commands": []},
@@ -44,7 +44,7 @@ fail:
       ---
       Body.
     skills/guardrails/assets/role-inventory.json: |
-      {"bundles": [], "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
+      {"bundles": [], "models": {"opus": "claude-opus-9"}, "runs": {}, "modes": {}, "command_families": {}, "every_subagent": {"deny_commands": []},
        "activities": [],
        "roles": {
         "planner": {"model": "opus", "agents": ["planner"], "spawn": "named", "bypass": [], "deny_commands": []},

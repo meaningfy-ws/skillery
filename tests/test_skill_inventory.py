@@ -293,6 +293,8 @@ def test_dependency_register_edit_without_regeneration_is_drift(tmp_path, monkey
 
 
 _INV = {
+    "models": {"opus": "claude-opus-9", "sonnet": "claude-sonnet-9"},
+    "runs": {"hard-call": "opus"},
     "roles": {
         "builder": {
             "model": "sonnet",
@@ -383,6 +385,8 @@ def test_roles_page_says_it_is_rendered_and_holds_the_table():
     assert "make skill-inventory" in page
     assert "by hand" in page
     assert skill_inventory.render_roles(_INV["roles"]) in page
+    assert "| Model | Pinned id\n\n| opus\n| claude-opus-9\n" in page
+    assert "| Work | Model\n\n| `hard-call`\n| opus\n" in page
 
 
 def test_both_tables_are_rendered_by_the_outputs(tmp_path, monkeypatch):
