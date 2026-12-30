@@ -270,6 +270,16 @@ def test_backticks_that_open_no_fence_hide_nothing(repo):
     assert_stops(repo.check())
 
 
+def test_removed_rule_the_delta_only_edited_stops(repo):
+    repo.living(OLD + "\nIt SHALL NOT ask twice.")
+    repo.commit(1)
+    repo.delta(OLD + "\nIt SHALL NOT ever ask twice.")
+    repo.commit(2)
+    repo.living(OLD)
+    repo.commit(3)
+    assert_stops(repo.check())
+
+
 def test_updated_delta_may_share_common_words_with_removed_text(repo):
     late = "\n#### Scenario: Late\n- **WHEN** late\n- **THEN** it reminds\n"
     repo.living(OLD + "\nIt SHALL NOT ask twice.", "it names the term\n" + late)

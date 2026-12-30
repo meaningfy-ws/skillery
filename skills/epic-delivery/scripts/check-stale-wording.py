@@ -14,9 +14,11 @@ touched the delta, and on the first-parent line from the day `created` in the ch
 `.openspec.yaml`. A squash or a rebase hides the first, so the second is read too. Without `created`
 the first commit gives the day; where that commit may be a squash, every earlier wording counts.
 It errs on stopping: a change that rewrites the newer words on purpose is named too, and so is one
-whose own text shares a passage with the text that was removed.
+whose own text shares a passage with the text that was removed, or whose requirement is newer than
+the day of the change while another one was removed since.
 Not seen: a dated change, squashed or rebased, that was written on a branch behind the main line on
-that day; and a removed line that the living requirement, or the delta, also has in another place.
+that day; a removed line that the living requirement, or the delta, also has in another place; and a
+short removed rule of which the delta rewrote more than a quarter.
 
 Exit codes: 0 in order, 1 a requirement is named, 2 it cannot be checked. Standard library only.
 """
@@ -30,7 +32,8 @@ from difflib import SequenceMatcher
 from pathlib import Path
 
 USAGE_ARGUMENTS = 2  # the script's name and the change
-PASSAGE = 4  # removed words in a row that count as back; fewer (`It SHALL`) are in any rule
+# removed text is back with this many of its words in a row (`It SHALL` is in any rule), or this share
+PASSAGE, MOST = 4, 0.75
 SHALLOW = "true\n"  # what git answers
 # section titles
 LIVING, MODIFIED, RENAMED = "requirements", "modified requirements", "renamed requirements"
@@ -126,12 +129,11 @@ def removals(earlier: list[str], now: list[str]) -> list[set[int]]:
 def undoes(earlier: list[str], now: list[str], delta: list[str]) -> bool:
     """The delta lacks a word added between `earlier` and `now`, or has text removed between them."""
     added = set(range(len(now))).difference(*kept(now, earlier), *kept(now, delta))
-    back = any(
-        len(run & gone) >= min(len(gone), PASSAGE)
-        for gone in removals(earlier, now)
-        for run in kept(earlier, delta)
-    )
-    return bool(added) or back
+    for gone in removals(earlier, now):
+        back = [len(run & gone) for run in kept(earlier, delta)]
+        if max(back) >= PASSAGE or sum(back) >= MOST * len(gone):
+            return True
+    return bool(added)
 
 
 def commits(*args: str) -> list[str]:
