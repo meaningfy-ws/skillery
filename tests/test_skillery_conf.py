@@ -182,11 +182,11 @@ def test_override_lines_are_those_of_the_uncommented_headers(conf):
     assert len(answer.override) == 2
 
 
-def test_no_tier_and_no_style_table_names_the_table_and_the_rerun(conf):
+def test_no_tier_and_no_style_table_names_the_table_and_its_source(conf):
     with pytest.raises(conf.UnreadableError) as stopped:
         conf.tier_of(conf.parse(None, None, None), None)
     assert "scripts/quality/development-styles.tsv" in str(stopped.value)
-    assert "re-run the scaffold with --skip-existing" in str(stopped.value)
+    assert "copy assets/styles.tsv of the skill development-style there" in str(stopped.value)
     assert conf.tier_of(conf.parse('tier = "script"\n', None, None), None) == "script"
 
 

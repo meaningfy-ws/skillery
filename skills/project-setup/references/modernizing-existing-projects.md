@@ -83,13 +83,14 @@ template: add `check-fit` and `records-flip`, and pass `openspec/changes` to `ch
 
 `skillery-conf.toml` replaces `development-style.toml` and `quality-profile.toml`. The move is
 recommended, not required: without the new file, the checks read the old ones. Two pull requests, in
-this order:
+this order. A documentation-only repository has no `check-integrity`, `check-profile` or
+`setup-rubric.tsv`: skip what concerns them.
 
 1. Bring in the newer scripts:
    - Replace each `*.py` file in `scripts/quality/` with the one of the same name in this skill's
      `assets/templates/quality/`.
    - For a library whose settings have no `archetype` line, add `archetype = "library"` at the top of
-     `quality-profile.toml`.
+     `quality-profile.toml`: without it, the project is read as a product.
    - From the project root, run this skill's `scripts/scaffold.sh -p <package> -n "<project name>"
      --dry-run`, with `-a doc-only` for a documentation-only repository. Copy only the files it lists
      as `+ create scripts/quality/…`, each from the file of the same name in

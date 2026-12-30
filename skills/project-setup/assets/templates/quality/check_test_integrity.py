@@ -258,7 +258,8 @@ def settings_of(new, old_style, old_profile, styles):
     if tier is None:
         if styles is None:
             raise Unreadable(
-                f"MISSING: {STYLES}, and no tier is written: re-run the scaffold with --skip-existing"
+                f"MISSING: {STYLES}, and no tier is written: "
+                "copy assets/styles.tsv of the skill development-style there"
             )
         rows = [line.split("\t") for line in styles.splitlines()]
         defaults = {row[0]: row[2] for row in rows if len(row) == STYLE_FIELDS}

@@ -19,7 +19,8 @@ A trial upgrade of an existing project to the coming 6.0.0 followed the publishe
 ## What changes
 
 - The texts say that the old files are still read, and that the move is recommended, not required.
-- Step 1 lists the missing files with `--dry-run` and copies only those of `scripts/quality/`.
+- Step 1 lists the missing files with `--dry-run` and copies only those of `scripts/quality/`. The scripts' message
+  for a missing style table names the file to copy, and the scaffold's note calls the move optional.
 - `move` says that it writes no file because every setting is its default.
 - The changelog of 6.0.0 starts with what a user does, and `setup.adoc` explains the plugin that fails to load.
 

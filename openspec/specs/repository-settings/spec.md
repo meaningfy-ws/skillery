@@ -68,13 +68,20 @@ that exists and cannot be read SHALL stop the reader and SHALL NOT read as defau
 - **WHEN** `skillery-conf.toml` is a directory or holds malformed TOML
 - **THEN** the reader exits 2 with one line naming the file
 
+### Requirement: The move says why it writes no file
+When every setting is its default, `skillery_conf.py move` SHALL write no `skillery-conf.toml` and
+SHALL print one line that says so.
+
+#### Scenario: A repository with only defaults
+- **WHEN** both old files hold only defaults and the move runs
+- **THEN** it deletes both, prints a line for each, and prints that no new file is needed
+
 ### Requirement: One command moves the old files and proves the result
 `skillery_conf.py move` SHALL write `skillery-conf.toml` from the old files, keeping every gate
 entry that holds a decision or an approval and every override, and SHALL delete the old files only
 after the new file reads to the same style, archetype, tier, entries and overrides. It SHALL change
 nothing and exit 2 when that proof fails or when a check script of the repository is an older copy.
 Run again after an interruption, it SHALL delete the old files once the new file passes the proof.
-When every setting is its default, it SHALL write no new file and SHALL say so.
 
 #### Scenario: Four repositories
 - **WHEN** the move runs in a low-code repository with two gate entries, in two engineered ones with one override each, and in an engineered one at the default tier with no override

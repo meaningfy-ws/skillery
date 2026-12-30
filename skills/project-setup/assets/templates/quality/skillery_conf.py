@@ -164,7 +164,8 @@ def tier_of(answer, table_text):
         return answer.tier
     if table_text is None:
         raise UnreadableError(
-            f"{STYLES}: missing, and no tier is written: re-run the scaffold with --skip-existing"
+            f"{STYLES}: missing, and no tier is written: "
+            "copy assets/styles.tsv of the skill development-style there"
         )
     style = DEFAULT_STYLE if answer.style is None else answer.style
     for line in table_text.splitlines():

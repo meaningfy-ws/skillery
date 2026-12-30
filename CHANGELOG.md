@@ -27,14 +27,18 @@ Updating the plugins changes no file of your projects. A project that has not do
 first, with the files of this release and without its step 3 if you do not want to move. Then, in one pull request:
 
 1. Replace the `*.py` files of `scripts/quality/` with the newer ones in `project-setup`'s
-   `assets/templates/quality/`. Three changed since 5.6.0: `check_profile.py`, `check_setup.py` and
-   `skillery_conf.py`. In a commit message, name each changed file with a decision id, for example
+   `assets/templates/quality/`. Four changed since 5.6.0: `check_profile.py`, `check_setup.py`,
+   `check_test_integrity.py` and `skillery_conf.py`. In a commit message, name each changed file with a decision id, for example
    `DEC-4: scripts/quality/check_profile.py`, or `make check-integrity` reports it.
 2. In the `Makefile`, take the `check-integrity` recipe from the new template and set `QUALITY_VERSION` to this
    release.
 3. Run `make check-profile`. If it names an override without a decision id, write one: see *Changed*.
-4. If you want to move the settings, run `python3 scripts/quality/skillery_conf.py move` in a second pull request
+4. Optional, if the project still has `development-style.toml` or `quality-profile.toml`: in a second pull request,
+   run `python3 scripts/quality/skillery_conf.py move`
    ([details](skills/project-setup/references/modernizing-existing-projects.md#moving-to-skillery-conftoml)).
+
+A documentation-only project has no `check-integrity` and no `check-profile`. It replaces the `*.py` files it has,
+sets `QUALITY_VERSION` and runs `make check-style`.
 
 ### Changed
 
@@ -57,7 +61,8 @@ first, with the files of this release and without its step 3 if you do not want 
 
 - `project-setup`: the steps that bring an existing project the newer `scripts/quality/` no longer add the sample
   code, pages and workflows of a new project, which made `make check-architecture` fail. The scaffold now only lists
-  the missing files, and you copy those of `scripts/quality/`.
+  the missing files, and you copy those of `scripts/quality/`. The message for a missing `development-styles.tsv`
+  names the file to copy, and the scaffold's note on the old settings files calls the move optional.
 - `project-setup`: when every setting is its default, `skillery_conf.py move` now says that it writes no
   `skillery-conf.toml`, and why. Before, it only said that it deleted the old files.
 - `epic-planning`, `clarity-gate`: in a project with architecture tables, a plan now names each component and
