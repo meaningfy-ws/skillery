@@ -6,8 +6,9 @@ engagement.
 *Purpose:* the day-to-day operational script for a Proof of Value engagement, from intake to hand-off.
 The techniques a step might call on live in link:https://github.com/meaningfy-ws/skillery/tree/develop/docs/modules/ROOT/pages/practice/ai-consulting/methods[`methods/`]; the commercial facts (tiers,
 durations, safeguards) live in
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[`skills/semantic-consulting-coach/references/engagement-lifecycle.md`]; the deliverable
-itself is owned by the link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`] skill. This
+the engagement lifecycle of `semantic-consulting-coach` (in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private); the deliverable
+itself is owned by the `decision-package` skill. This
 runbook sequences those pieces; it does not restate any of them.
 
 A runbook is the one operational script for this domain, in order, regardless of who's doing which
@@ -20,13 +21,13 @@ role's view of it.
 
 Establish the deciding persona, the problem in the client's own situation, and the measurable
 outcome they want. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#1-structured-discovery[`skills/decision-package/references/discovery-flow.md` §1].
+§1 of the discovery flow of `decision-package`.
 
 == 2. Landscape reading
 
 Read the data estate, governance maturity, and legacy constraints the recommendation must fit
 inside. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#2-landscape--data-reading[`skills/decision-package/references/discovery-flow.md` §2].
+§2 of the discovery flow.
 
 == 3. Method selection
 
@@ -46,7 +47,7 @@ ambition and classify every gap as blocking, sequenced, or out of scope. Frame t
 initiatives as genuine options, each with its trade-off. Order the chosen option into a pilot to
 scale roadmap, naming what is explicitly not in the first step. For each capability the roadmap
 needs, decide buy, build, or defer, with a one-line rationale. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#3-gap-analysis[`skills/decision-package/references/discovery-flow.md` §3-6]
+§3-6 of the discovery flow
 for the detail behind each of these four moves; this runbook sequences them, it does not repeat
 their content.
 
@@ -54,14 +55,14 @@ their content.
 
 Assemble the five required parts (recommendation, scope, sequenced roadmap, buy/build/defer
 decisions, ready-to-contract execution brief) into the Decision Package itself. See the
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`] skill's own deliverable definition;
+`decision-package` skill's own deliverable definition;
 this runbook names the step, the skill owns the artefact.
 
 == 6. Hand-off
 
 Assemble the ready-to-contract execution brief and hand it to the build tier, or to the client to
 execute elsewhere. Execution is always a separate engagement. See
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#7-execution-brief[`skills/decision-package/references/discovery-flow.md` §7].
+§7 of the discovery flow.
 
 '''
 

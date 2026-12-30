@@ -62,6 +62,14 @@ The `npx` commands below are typed in a terminal and need Node 22.20 or later (n
 | the home of the nine `+vault-*+` skills; its repository is private; besides the plugin it needs its `vault` command and a repository of note kinds
 | `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install vaultsmith@vaultsmith`
 
+| *meaningfy-consulting* (optional)
+| the home of the two consulting skills; its repository is private
+| `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install meaningfy-consulting@vaultsmith`
+
+| *meaningfy-sales* (optional)
+| the home of the seven proposal and sales skills, of `proposal-writer` and of `sales-agent`; its repository is private; it needs `meaningfy-consulting`
+| `+/plugin marketplace add meaningfy-ws/vaultsmith#main+` + `/plugin install meaningfy-sales@vaultsmith`
+
 | *Langfuse* (optional)
 | session traces, read by `rule-steward` for rule usage; scored runs, sent by `concept-classification` when asked
 | set `+LANGFUSE_BASE_URL+`, `+LANGFUSE_PUBLIC_KEY+` and `+LANGFUSE_SECRET_KEY+` on the machine (see `docs/modules/ROOT/pages/environment/setup.adoc`)

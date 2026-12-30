@@ -2402,6 +2402,23 @@ def test_tc1_dependency_bundle_not_in_bundles_yaml_is_flagged(tmp_path):
     ]
 
 
+@pytest.mark.parametrize("provenance, problems", [("Meaningfy", 0), ("MIT, not reviewed", 1)])
+def test_dependency_bundle_may_be_a_meaningfy_plugin_of_the_register(
+    tmp_path, provenance, problems
+):
+    """A bundle that moved to another marketplace keeps its external skills; a third party's plugin
+    is no such bundle."""
+    _bundles(tmp_path, [{"name": "meaningfy-core"}])
+    plugin = {**_DEP, "name": "moved", "kind": "plugin", "provenance": provenance}
+    skill = {**_BUNDLE_DEP, "bundle": "moved"}
+    entries = [plugin, {k: v for k, v in skill.items() if k != "skills"}, _SKILLS_CLI]
+    text = yaml.safe_dump(entries, sort_keys=False).replace(
+        "  bundle: moved\n", "  bundle: moved\n  skills: [technical-documentation]\n"
+    )
+    found = [m for m in _deps_text(tmp_path, text) if "bundle 'moved'" in m]
+    assert len(found) == problems
+
+
 def test_tc2_dependency_bundle_on_non_skill_kind_is_flagged(tmp_path):
     assert _bundle_repo(tmp_path, {**_BUNDLE_DEP, "kind": "cli-tool"}) == [
         "dependencies.yaml: 'obsidian-skills' 'bundle' needs kind 'skill'"
@@ -2968,6 +2985,27 @@ def test_oes_tc17_reference_file_that_is_not_a_bundle(tmp_path):
     assert _orch_repo(tmp_path, {"notes.md": notes}) == [
         "skill-orchestration: references/notes.md is not a bundle"
     ]
+
+
+@pytest.mark.parametrize("provenance, clean", [("Meaningfy", True), ("MIT, not reviewed", False)])
+def test_reference_file_of_a_meaningfy_plugin_of_the_register(tmp_path, provenance, clean):
+    """The rows of a bundle that moved to another marketplace stay and name its skills; a third
+    party's plugin gets no reference file, and its skills no place in column two."""
+    _orch_repo(tmp_path, skills=())
+    register = tmp_path / "dependencies.yaml"
+    deps = yaml.safe_load(register.read_text(encoding="utf-8"))
+    moved = {"name": "meaningfy-sales", "kind": "plugin", "provenance": provenance}
+    register.write_text(yaml.safe_dump([*deps, {**moved, "skills": ["estimation"]}]))
+    _bundles(tmp_path, [{"name": "meaningfy-core"}])
+    prefix = "skill-orchestration: references/meaningfy-sales.md"
+    assert lint.orchestration_coverage(tmp_path) == (
+        []
+        if clean
+        else [
+            f"{prefix} is not a bundle",
+            f"{prefix} row 1 names 'estimation', which is not a skill or agent",
+        ]
+    )
 
 
 # ---- removed `/opsx:` commands (architecture-as-docs D-4) ----

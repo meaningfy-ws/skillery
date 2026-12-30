@@ -24,35 +24,10 @@ FORBIDDEN = {
     "2.2": {
         "tests/features/agents/adversarial-reader.feature": ("the confirmed criteria",),
     },
-    "2.3": {
-        "skills/proposal-writing/SKILL.md": ("the owner confirms them before drafting",),
-        "agents/proposal-writer.md": (
-            "the criteria the owner confirmed",
-            "when none were confirmed",
-            "no confirmed criteria",
-        ),
-        "tests/features/agents/proposal-writer.feature": (
-            "the criteria the owner confirmed",
-            "when none were confirmed",
-            "no confirmed criteria",
-        ),
-    },
     "2.5": {
         "skills/executive-communication/SKILL.md": (
             "confirms them before you draft",
             "run gets neither",
-        ),
-        "agents/sales-agent.md": (
-            "wait for the owner's confirmation",
-            "waits for the owner's confirmation",
-            "asks for no confirmation",
-            "no criteria confirmation",
-        ),
-        "tests/features/agents/sales-agent.feature": (
-            "wait for the owner's confirmation",
-            "waits for the owner's confirmation",
-            "asks for no confirmation",
-            "no criteria confirmation",
         ),
     },
     "2.6": {
@@ -60,12 +35,6 @@ FORBIDDEN = {
             "propose the criteria; the owner confirms",
         ),
     },
-}
-
-
-# file -> phrases it must keep: the caller may pass criteria, drafted on as given (D-15)
-REQUIRED = {
-    "agents/proposal-writer.md": ("criteria the caller passed", "as given"),
 }
 
 
@@ -82,10 +51,3 @@ def test_task_phrases_cleared(task):
     assert not hits, (
         f"task {task}: a text still waits for criteria confirmation (INV-3):\n" + "\n".join(hits)
     )
-
-
-@pytest.mark.parametrize("name", sorted(REQUIRED))
-def test_caller_passed_criteria_kept(name):
-    text = _normal((ROOT / name).read_text(encoding="utf-8"))
-    missing = [phrase for phrase in REQUIRED[name] if phrase not in text]
-    assert not missing, f"{name} no longer lets the caller pass criteria (D-15): {missing}"

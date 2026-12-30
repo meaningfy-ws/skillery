@@ -11,6 +11,7 @@ served_by:
   - gate-runner
   - release-manager
   - technical-writer
+  - adversarial-reader
   skills:
   - development-style
   - platform-realisation

@@ -93,12 +93,6 @@ same root `VERSION`.
 | `meaningfy-architecture`
 | ...design systems or model a domain
 
-| `meaningfy-consulting`
-| ...do advisory work
-
-| `meaningfy-sales`
-| ...write proposals and offers, or estimate work
-
 | `meaningfy-devops`
 | ...operate servers and stacks
 
@@ -106,8 +100,7 @@ same root `VERSION`.
 | ...want to see, while you work, which change you are on and which skills run (a mod, no skills)
 |===
 
-`meaningfy-building` requires `meaningfy-architecture`, and `meaningfy-sales` requires
-`meaningfy-consulting`: install both. Other bundles need only `meaningfy-core`. The
+`meaningfy-building` requires `meaningfy-architecture`: install both. Other bundles need only `meaningfy-core`. The
 xref:architecture:catalogue-map.adoc[catalogue map] lists every bundle's requirements.
 
 In Claude Code:
@@ -143,7 +136,7 @@ In Claude Code, load what you installed, then open the list of plugins:
 Confirm `meaningfy-core` (and any other bundle you installed) shows as *enabled*, and that each
 bundle loads exactly its own skills and agents. The first number counts skills, the second agents:
 `meaningfy-core` 18 / 2,
-`meaningfy-consulting` 2 / 0, `meaningfy-sales` 7 / 2, `meaningfy-architecture` 6 / 2,
+`meaningfy-architecture` 6 / 2,
 `meaningfy-building` 20 / 8, `meaningfy-devops` 4 / 3,
 `meaningfy-navigator` 0 / 0 (`+claude plugin details <bundle>+` lists them).
 With `meaningfy-building`, the `/openspec-…` skills work only after a repository is prepared: check them
@@ -243,8 +236,9 @@ ____
 
 These skills come from Meaningfy's forks of public skill sources. Install only the rows of the
 bundles you installed and the bundles they require (for example `meaningfy-building` brings
-`meaningfy-architecture`). These skills inform reasoning only; the `skill-orchestration` skill names
-which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the
+`meaningfy-architecture`). The rows `meaningfy-sales` and `meaningfy-consulting` are for the plugins of
+these names in the marketplace `vaultsmith`, whose repository is private. These skills inform
+reasoning only; the `skill-orchestration` skill names which one helps a goal and holds the Meaningfy overrides that win over it. Each command pins the
 commit Meaningfy read and turns the installer's telemetry off with `+DO_NOT_TRACK=1+`; that is
 POSIX-shell syntax, so in PowerShell run `+$env:DO_NOT_TRACK=1+` once, then each command without its
 `+DO_NOT_TRACK=1+` prefix.
@@ -327,8 +321,6 @@ do is in xref:bundles/meaningfy-core/rules.adoc[`rules.adoc`].
 
 Each bundle's page lists its own prerequisites:
 
-* xref:bundles/meaningfy-consulting/index.adoc#prerequisites[`meaningfy-consulting`]
-* xref:bundles/meaningfy-sales/index.adoc#prerequisites[`meaningfy-sales`]
 * xref:bundles/meaningfy-architecture/index.adoc#prerequisites[`meaningfy-architecture`]
 * xref:bundles/meaningfy-building/index.adoc#prerequisites[`meaningfy-building`]
 * xref:bundles/meaningfy-devops/index.adoc#prerequisites[`meaningfy-devops`]

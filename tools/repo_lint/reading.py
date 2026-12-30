@@ -36,8 +36,6 @@ ALL_AGENT_NAMES = {
     "epic-planner",
     "system-architect",
     "conceptual-modeller",
-    "proposal-writer",
-    "sales-agent",
     "team-lead",
     "release-manager",
     "technical-writer",
@@ -97,6 +95,19 @@ def _bundle_list(repo: Path) -> list[bundle_gen.Bundle] | None:
         return bundle_gen.load(repo)["bundles"]
     except ValueError:
         return None
+
+
+def _own_plugins(repo: Path) -> dict[str, set[str]]:
+    """Our own plugins of another marketplace, name -> skills: the `plugin` entries of
+    dependencies.yaml whose provenance is Meaningfy. A bundle that moved there keeps its external
+    skills, its routing rows and its agents' roles here."""
+    path = repo / "dependencies.yaml"
+    entries = yaml.safe_load(path.read_text(encoding="utf-8")) if path.exists() else None
+    return {
+        str(d.get("name")): set(d.get("skills") or [])
+        for d in (entries if isinstance(entries, list) else [])
+        if isinstance(d, dict) and (d.get("kind"), d.get("provenance")) == ("plugin", "Meaningfy")
+    }
 
 
 def _marketplace_skills(repo: Path) -> list[str]:

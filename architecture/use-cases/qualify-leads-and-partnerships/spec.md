@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue.
+Qualify leads and partnerships: who deserves our attention and who does not; which partnerships to pursue. The method, `sales-qualification`, is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** a new lead or a possible partnership appears
 
@@ -28,8 +28,8 @@ describing the target market (UC-W11), writing the offer (UC-W8) and any outreac
 
 **Evidence:**
 
-- Planned: Gherkin scenarios for the `qualifier` agent and an outcome suite under
-  `tests/evals/meaningfy-sales/` (`add-commercial-chain`).
+- Planned: Gherkin scenarios for the `qualifier` agent and an outcome suite
+  (`add-commercial-chain`).
 - Two readers of the recorded reasons reach the same band (checked by reading).
 
 **Feedback Loop:**
@@ -39,8 +39,8 @@ ends as a change to the scoring guidance or a new row in the feature's Examples 
 
 **Slices:**
 
-1. Lead qualification with the five-P score: planned (`add-commercial-chain`); the method is in the
-   sales package (`add-sales-bundle`).
+1. Lead qualification with the five-P score: planned (`add-commercial-chain`); the method is in
+   `vaultsmith`, not in skillery.
 2. Partnership qualification: planned (`add-commercial-chain`).
 
 **Open Points:**

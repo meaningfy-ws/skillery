@@ -8,7 +8,8 @@ stewardship, and cataloguing, each rated against a defined scale rather than jud
 == Why it matters in a Proof of Value engagement
 
 A scored baseline would sharpen the landscape-reading step of discovery (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#2-landscape--data-reading[`skills/decision-package/references/discovery-flow.md` §2]):
+§2 of the discovery flow of `decision-package`, in the plugin `meaningfy-consulting` of the
+marketplace `vaultsmith`, whose repository is private):
 instead of describing governance maturity in prose, the engagement could point to a specific score
 and compare it against where the client's ambition requires it to be, which would make the gap
 analysis that follows more precise.
@@ -16,13 +17,12 @@ analysis that follows more precise.
 == Current status
 
 *No skill in this repo owns data-maturity assessment today.* A search of every skill under
-`skills/` for maturity, scoring, or assessment-rubric content found none. The closest the repo gets
-is ``discovery-flow.md``'s landscape-reading step, which names "governance maturity (MDM, metadata,
-cataloguing, stewardship)" as terrain to read during discovery (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/references/discovery-flow.md#2-landscape--data-reading[`skills/decision-package/references/discovery-flow.md` §2]),
+`skills/` for maturity, scoring, or assessment-rubric content found none. The closest any skill gets
+is the landscape-reading step (§2) of that discovery flow, which names "governance maturity (MDM,
+metadata, cataloguing, stewardship)" as terrain to read during discovery,
 and the service-family table, which lists "maturity assessment" under Strategic data & semantics
 advisory without a scale behind it (see
-link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/semantic-consulting-domain.md[`skills/semantic-consulting-coach/references/semantic-consulting-domain.md`]).
+the semantic consulting domain of `semantic-consulting-coach`).
 Both name the activity; neither defines a rubric to score against.
 
 == Where it would fit

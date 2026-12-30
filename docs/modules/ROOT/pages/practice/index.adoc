@@ -37,12 +37,6 @@ Start a lead agent to work on something yourself, in a session. Use the bot to h
 | `technical-writer`
 | inventory → write → verify → cold-read → publish
 
-| Sales (simple)
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/SKILL.md[`sales-operations`]
-| `sales-agent`
-| research → meet → offer → pipeline
-
 | Architecture
 | xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/architecture/SKILL.md[`architecture`]
@@ -89,16 +83,6 @@ flowchart LR
   n1["write"] --> n2["verify"]
   n2["verify"] --> n3["cold-read"]
   n3["cold-read"] --> n4["publish"]
-....
-
-=== Sales (simple) workflow
-
-[mermaid]
-....
-flowchart LR
-  n0["research"] --> n1["meet"]
-  n1["meet"] --> n2["offer"]
-  n2["offer"] --> n3["pipeline"]
 ....
 
 === Architecture workflow
@@ -185,16 +169,6 @@ flowchart LR
 | xref:bundles/meaningfy-core/index.adoc[`meaningfy-core`]
 | `delegated`
 | Toma the adversarial reader reads one draft in a named role and reports where it breaks, with quotations; read-only.
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/proposal-writer.md[`proposal-writer`]
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| `delegated`
-| Mariana the proposal writer writes a sendable proposal or offer email from client requirements, with estimate and executive framing.
-
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/sales-agent.md[`sales-agent`]
-| xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`]
-| `scheduled`
-| Costel the sales agent keeps Meaningfy's Odoo sales pipelines true and moving, with logged, reversible writes and decision cards.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/agents/system-architect.md[`system-architect`]
 | xref:bundles/meaningfy-architecture/index.adoc[`meaningfy-architecture`]

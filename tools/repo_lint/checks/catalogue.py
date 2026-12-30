@@ -16,6 +16,7 @@ from tools.repo_lint.reading import (
     README,
     _bundle_list,
     _frontmatter,
+    _own_plugins,
     _read,
     _skill_dirs,
     _skill_paths,
@@ -272,7 +273,7 @@ def dependencies_register(repo: Path) -> list[str]:
     listed = _bundle_list(
         repo
     )  # None: invalid file, `bundle_gates` reports it and membership skips
-    bundle_names = None if listed is None else {b["name"] for b in listed}
+    bundle_names = None if listed is None else {b["name"] for b in listed} | set(_own_plugins(repo))
     cli_pin = next(
         (
             str(d.get("pin"))
@@ -319,8 +320,8 @@ def _dep_bundle(
     d: dict[str, object], who: str, bundle_names: set[str] | None, cli_pin: str | None
 ) -> list[str]:
     """The optional `bundle:` key (orchestrate-external-skills D-8, D-17, D-18): a bundle of
-    bundles.yaml (skipped when that file is invalid), on a `skill` entry that lists its skills,
-    whose pin, install commands and skill list agree."""
+    bundles.yaml or a plugin of ours in the register (skipped when bundles.yaml is invalid), on a
+    `skill` entry that lists its skills, whose pin, install commands and skill list agree."""
     if _DEP_BUNDLE not in d:
         return []
     out: list[str] = []

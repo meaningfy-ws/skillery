@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. The skills exist; no agent leads the engagement.
+An advisory engagement: coaching a client through a decision, from discovery to a decision package and its executive framing. `semantic-consulting-coach` and `decision-package` are in the plugin `meaningfy-consulting` of the marketplace `vaultsmith`, whose repository is private; skillery keeps the executive framing. No agent leads the engagement.
 
 **Trigger:** a client needs advice on a decision about their data, semantics or architecture
 
@@ -32,7 +32,7 @@ service), and building or delivering the solution (UC-W18, UC-W23).
 
 **Evidence:**
 
-- Trigger probes for the three skills in `tests/trigger_probes.yaml`, and the trigger set
+- Trigger probes for `executive-communication` in `tests/trigger_probes.yaml`, and the trigger set
   `tests/evals/triggers/executive-communication.json`.
 - The package passes the five-part completeness check in `decision-package` (checked by reading);
   no consulting Definition of Done exists yet (`docs/modules/ROOT/pages/practice/ai-consulting/consulting-dod.adoc`).
@@ -46,8 +46,8 @@ issue and ends as a fix in the owning skill or a scenario in the agent's feature
 
 **Slices:**
 
-1. The consultant uses the skills directly: released (`semantic-consulting-coach`,
-   `decision-package`, `executive-communication`).
+1. The consultant uses the skills directly: released (`executive-communication` here,
+   `semantic-consulting-coach` and `decision-package` in `vaultsmith`).
 2. An advisory lead agent runs the engagement along the advisory runbook: planned
    (`add-advisory-agent`).
 

@@ -26,6 +26,7 @@ from tools.repo_lint.checks import (
     agents,
     contract_checks,
     plan_shape,
+    role_inventory,
     roles,
     skill_types,
     workflow_contract,
@@ -748,6 +749,27 @@ def test_role_inventory_reports_the_wrong_kind_of_each_top_level_key(tmp_path):
     ]
     assert lint._inventory_schema_errors(tmp_path, {**doc, "roles": []})[0] == (
         f"{INVENTORY}: `roles` must be an object of role id to row"
+    )
+
+
+@pytest.mark.parametrize(
+    "provenance, listed, extra",
+    [
+        ("Meaningfy", ["b", "moved"], None),
+        ("Meaningfy", ["b", "moved", "zz"], ["zz"]),
+        ("MIT", ["b", "moved"], ["moved"]),
+    ],
+)
+def test_role_inventory_may_list_a_meaningfy_plugin_of_the_register(
+    tmp_path, provenance, listed, extra
+):
+    """The navigator governs the agents of a plugin that moved to another marketplace too."""
+    _bundles(tmp_path, [{"name": "b"}])
+    entry = {"name": "moved", "kind": "plugin", "provenance": provenance}
+    _write(tmp_path, "dependencies.yaml", yaml.safe_dump([entry]))
+    text = f"`bundles` differs from bundles.yaml (not in bundles.yaml: {extra}; missing: [])"
+    assert role_inventory._inventory_bundle_errors(tmp_path, {"bundles": listed}) == (
+        [f"{INVENTORY}: {text}"] if extra else []
     )
 
 

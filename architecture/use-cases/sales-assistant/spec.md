@@ -4,7 +4,7 @@
 
 **Brief Description:**
 
-Sales assistant: groom the CRM, keep accounts, write customised emails in a predefined style; "keeping track of what to tell whom". Served by the `sales-agent` and the five sales skills of `meaningfy-sales`.
+Sales assistant: groom the CRM, keep accounts, write customised emails in a predefined style; "keeping track of what to tell whom". Served by the `sales-agent` and the five sales skills of the plugin `meaningfy-sales`, in the marketplace `vaultsmith`, whose repository is private.
 
 **Trigger:** an account needs attention, or the CRM needs grooming
 
@@ -34,24 +34,21 @@ case studies (a separate project), and server deployment of the agent (a named f
 
 **Evidence:**
 
-- `tests/features/agents/sales-agent.feature`: the agent's behaviour scenarios, run by hand per CLI.
-- `tests/test_sales_write_policy.py` and `tests/test_sales_assets.py`: the write policy and the
-  run-note shape, checked in `make validate`.
+- The agent's scenarios and the checks of its write policy: kept in `vaultsmith`.
 - After a session, the Odoo filter for open deals without a next activity returns nothing (checked
   on the artefact).
 
 **Feedback Loop:**
 
 The salesperson writes a correction into the session note; the agent re-reads it the next day. A
-correction that repeats becomes a Defect issue and ends as a rule in the owning sales skill or a row
-in the Gherkin Examples table.
+correction that repeats is fixed in `vaultsmith`.
 
 **Slices:**
 
-1. Daily grooming from Claude Desktop with the scheduler: covered (`sales-operations` called by the
-   scheduled tasks; see `docs/modules/ROOT/pages/bundles/meaningfy-sales/sales-agent.adoc`).
-2. The interactive mode (account review and email drafting on request): covered (`sales-agent` in a
-   human session).
+1. Daily grooming from Claude Desktop with the scheduler (`sales-operations` called by the scheduled
+   tasks): served by `vaultsmith`, not by skillery.
+2. The interactive mode (account review and email drafting on request; `sales-agent` in a human
+   session): served by `vaultsmith`, not by skillery.
 3. Server deployment (OpenClaw): planned as a named follow-up of `add-sales-bundle`, no change yet.
 
 **Open Points:**

@@ -106,7 +106,8 @@ trade-off or the actual next step. Generic is a defect, not a safe default.
 ## Triggers
 
 - A contractual document (quotation, SoW, tender) → write only its cover message or executive
-  summary; its structure belongs to `proposal-writing`.
+  summary; its structure belongs to `proposal-writing` (plugin `meaningfy-sales`, see *Review
+  profile*).
 - Casual conversation, code or a quick factual lookup → do not use this skill.
 
 ## Before you hand over
@@ -143,6 +144,11 @@ and sends nothing; when no reader can start, the draft is marked *unread* and th
 corrects them on receipt. State a sales piece's criteria from the matching row of the *Acceptance
 criteria* table of `sales-conversations`, plus the thread.
 
+If `proposal-writing` or `sales-conversations` is not among your available skills, it is not
+installed: it is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`, whose repository is
+private. Say so once, offer no install, go on with the profile above and say what is lost: the offer
+profile, the structure of a binding document, or the criteria per kind of sales message.
+
 ## Boundary & Related Skills
 
 **Owns:** the persuasive-communication method — Governing Thought, SCQA, the Minto pyramid, answer-first
@@ -152,6 +158,7 @@ the adversarial reader's brief → `guardrails`. Its own check is the *Review pr
 
 See also `clarity-gate` for checking that a spec or EPIC is ready; it judges readiness, not persuasion.
 
-**Related:** `meaningfy-voice`, `proposal-writing`, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-conversations` (they ask through the decision card), `decision-package`, `semantic-consulting-coach`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` (Decision/Decision-record genre failure modes).
+**Related:** `meaningfy-voice`, `technical-writing`, `explanatory-writing`, `writing-antipatterns` (Decision/Decision-record genre failure modes); `proposal-writing` and the
+`sales-*` skills of the plugin `meaningfy-sales` (they ask through the decision card).
 
 Answers `VAL, ROB, CLR` in `test-strategy`'s matrix (`references/generic-writing.md`).

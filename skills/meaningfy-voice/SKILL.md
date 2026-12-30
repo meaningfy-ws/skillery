@@ -44,7 +44,7 @@ antipatterns (`writing-antipatterns`). Read `references/channels/linkedin.md` wh
 post: it adds the *Review profile*; `references/channels/blog.md` when you review a blog piece: it
 adds the difference. The adversarial reader's brief is `guardrails`'.
 
-**Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` (applies the outreach-email channel).
+**Related:** `executive-communication`, `explanatory-writing`, `writing-antipatterns`, `vault-daily`, `sales-conversations` of the plugin `meaningfy-sales` (applies the outreach-email channel).
 
 Only the person can start `vault-daily`, so it is never among your available skills. If
 `vault-conventions` is listed there, whichever plugin it comes from, `vault-daily` is installed too:

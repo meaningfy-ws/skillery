@@ -3,7 +3,10 @@
 How the company voice sounds in a commercial email to a prospect, client or partner: first
 outreach, follow-up, reply, revival. Everything in `../company-voice.md` applies; this profile adds
 only what the channel changes. What to send and when (patterns, cadence, the cc rule, prices) is
-sales method, owned by `sales-conversations`.
+sales method, owned by `sales-conversations`. If `sales-conversations` is not among your available
+skills, it is not installed: it is in the plugin `meaningfy-sales` of the marketplace `vaultsmith`,
+whose repository is private. Say so once, offer no install, go on with this profile and say what is
+lost: the patterns, the cadence and the cc rule.
 
 ## Tone
 

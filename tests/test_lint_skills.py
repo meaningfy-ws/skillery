@@ -244,8 +244,8 @@ def _break(folder: Path) -> None:
     edit("cosmic-python", "\ndescription:", "\nunknown-key: x\ndescription:")
     edit("test-strategy", "\ndescription:", f"\ndescription: {'<b> ' * 300}\nwas:")
     edit("rulebook", "\ndescription:", "\ndescription: a: b: c\nwas:")
-    edit("estimation", "## Boundary", "## Borders")
-    edit("estimation", "area:", "area-was:")
+    edit("ui-testing", "## Boundary", "## Borders")
+    edit("ui-testing", "area:", "area-was:")
     edit("rule-learner", "type:", "type-was:")
     address = "https://github.com/meaningfy-ws/skillery/blob/develop/NO-SUCH.md"
     # `../../AGENTS.md` exists beside the folder: a link out of the skill, not a broken one.

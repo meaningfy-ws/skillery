@@ -17,7 +17,7 @@ const file = (skill: string, name: string) => {
 const defaults = resolveWorkflows([file('epic-delivery', 'epic-delivery'), file('epic-planning', 'epic-shaping'),
   file('architecture', 'architecting'),
   file('conceptual-modelling', 'modelling'), file('meaningfy-release', 'release'),
-  file('infrastructure-operations', 'devops'), file('sales-operations', 'sales'), file('technical-writing', 'documentation')], [])
+  file('infrastructure-operations', 'devops'), file('technical-writing', 'documentation')], [])
 
 let n = 0
 const id = () => `x${++n}`
@@ -128,7 +128,7 @@ test('PD-4 a skill of another phase; PD-5 an external skill a Meaningfy skill re
   assert.equal(e.warnings.find(w => w.key === 'process:elsewhere:apply:spec-stewardship')!.remedy, null)
 })
 
-// ---------------------------------------------------------------- DevOps and sales
+// ---------------------------------------------------------------- DevOps
 test('TC-12 a DevOps apply with no answered consent card warns; an answered card does not', () => {
   const start = [workflows(), read(null), skill('infrastructure-operations', 3)]
   const s = run(...start, cmd('terraform apply -auto-approve', 4))
@@ -158,12 +158,14 @@ test('a declined prompt (no, stop, wait, cancel) does not answer a consent card;
   assert.equal(run(...start, { kind: 'UserPrompted', id: id(), at: 6, declined: true }, { kind: 'UserPrompted', id: id(), at: 7 }).phase, 'apply')
 })
 
-test('TC-13 the line names the workflow, variant and phase; sales says provisional', () => {
+test('TC-13 the line names the workflow, variant and phase; a provisional one says so', () => {
   const incident = run(workflows('strict'), read(null), skill('service-reliability', 3))
   assert.equal(lineText(incident), 'devops · incident · triage · ● strict')
-  const sales = run(workflows(), read(null), skill('estimation', 3))
-  assert.equal(lineText(sales), 'sales (provisional) · offer')
-  assert.equal(sales.phase, 'offer')
+  const trial = resolveWorkflows([{ path: 'trial.workflow.json', text: JSON.stringify({ name: 'trial', title: 'T', owner: 'o',
+    provisional: true, activate: { skills: ['go'] }, phases: [{ id: 'offer', owner: 'o', expect: [], enter: {} }] }) }], [])
+  const s = run({ kind: 'WorkflowsRead', id: id(), workflows: trial.workflows, errors: trial.errors, mode: 'loose', at: 1 },
+    read(null), skill('go', 3))
+  assert.equal(lineText(s), 'trial (provisional) · offer')
 })
 
 test('the ops-watch check-up and unattended variants follow isInteractive', () => {

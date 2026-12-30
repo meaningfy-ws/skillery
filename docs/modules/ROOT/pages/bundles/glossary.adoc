@@ -43,11 +43,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 
 | *Decision Package*
 | The deliverable of a paid stage whose package names it: what to do next, why, what success looks like and what comes later.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/decision-package/SKILL.md[`decision-package`]
-
-| *Dossier*
-| The record of a deal in the Odoo opportunity's description, from which briefs, meeting plans and emails are drawn.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-qualification/SKILL.md[`sales-qualification`]
+| `decision-package`, in the plugin xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`] of the marketplace `vaultsmith`
 
 | *Driver*
 | A requirement that shapes the structure of the system.
@@ -60,10 +56,6 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | *`evidence/`*
 | The folder of a change, archived with it, that holds what validation leaves, the clarity-gate run log (`clarity-gate.md`) and the decisions log (`decisions-log.md`).
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-delivery/references/verification-validation.md[verification and validation], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/SKILL.md[`epic-planning`]
-
-| *Five Ps*
-| The verdict derived from MEDDPICC: is this deal worth pursuing now?
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-qualification/references/five-ps.md[five Ps]
 
 | *Forked schema*
 | The thin Meaningfy fork of the OpenSpec schema that the spine is built with.
@@ -80,10 +72,6 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | *Golden thread*
 | The chain that answers "why does this code exist?": each artefact cites its parent.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/epic-planning/references/golden-thread.md[golden thread]
-
-| *HALT*
-| A line the guardrail auditor writes in a run note; while one from the last 14 days is not cleared with `Owner: resume`, a run writes nothing and only reports.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-pipeline-custody/references/write-rules.md[write rules]
 
 | *Hat*
 | The role you wear; bundles are organised by it.
@@ -109,17 +97,13 @@ Terms the pages use before they explain them. Each links to the skill or page th
 | The conceptual and data modelling loop, run once per project.
 | xref:practice/ai-coding/build-lifecycle.adoc[build lifecycle]
 
-| *MEDDPICC*
-| The one bank of questions Meaningfy asks prospects, and the qualification spine for every deal with an end client.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-qualification/references/meddpicc.md[MEDDPICC]
-
 | *Mod*
 | A Claude Code hooks module that watches session events, runs commands a person could type, or denies a command; it carries no method.
 | xref:development/mods.adoc[mods]
 
 | *Odoo*
 | The ERP system that holds the sales pipeline.
-| xref:environment/mcp-setup.adoc[MCP setup], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/SKILL.md[`sales-operations`]
+| xref:environment/mcp-setup.adoc[MCP setup]
 
 | *OpenSpec*
 | The artifact-lifecycle engine the spine is built on; it provides the `+/openspec-*+` skills.
@@ -127,19 +111,11 @@ Terms the pages use before they explain them. Each links to the skill or page th
 
 | *Package document*
 | The document that holds a package's own stages, durations and prices.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/commercial-offerings.md[reading a package document]
+| `semantic-consulting-coach`, in the plugin xref:bundles/meaningfy-consulting/index.adoc[`meaningfy-consulting`] of `vaultsmith`
 
 | *Presale*
 | The only free stage, which produces no deliverable.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/semantic-consulting-coach/references/engagement-lifecycle.md[engagement lifecycle]
-
-| *Rot*
-| A deal rots when its rot clock, the days since its last stage change, exceeds the stage's days to rot.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-pipeline-custody/SKILL.md[`sales-pipeline-custody`], link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/references/goal-loop.md[goal loop]
-
-| *Run note*
-| The note a sales run writes or continues in the vault; it opens with the decisions it needs from you.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/SKILL.md[`sales-operations`], xref:bundles/meaningfy-sales/sales-agent.adoc#answering-the-agent[answering the agent]
+| xref:architecture:decisions/adr-0038-only-presale-is-free.adoc[ADR-0038]
 
 | *Seeds*
 | The inputs to an EPIC, not its spec: any brief, note, codebase analysis or ticket.
@@ -151,7 +127,7 @@ Terms the pages use before they explain them. Each links to the skill or page th
 
 | *SoW*
 | Statement of Work: the contractual companion of a proposal, which pins scope, deliverables, price and exclusions.
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/proposal-writing/SKILL.md[`proposal-writing`]
+| `proposal-writing`, in the plugin xref:bundles/meaningfy-sales/index.adoc[`meaningfy-sales`] of `vaultsmith`
 
 | *Spine*
 | The durable, traceable specification backbone, built on OpenSpec.

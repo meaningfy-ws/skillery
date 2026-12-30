@@ -23,6 +23,7 @@ from tools.repo_lint.reading import (
     _bundle_list,
     _bundle_membership,
     _frontmatter,
+    _own_plugins,
     _read,
     _skill_dirs,
     _skill_md,
@@ -343,12 +344,14 @@ def _orchestration_rows(path: Path) -> list[tuple[int, list[str], list[str]]]:
 def orchestration_coverage(repo: Path) -> list[str]:
     """Every skill and every `bundle` register name is in a row of skills/skill-orchestration, every
     external name in a row is registered, and a `bundle` name sits in its bundle's reference
-    (orchestrate-external-skills D-11). Silent without the skill, or with an invalid bundles.yaml."""
+    (orchestrate-external-skills D-11). A plugin of ours in the register counts as a bundle, and its
+    skills may stand in a row. Silent without the skill, or with an invalid bundles.yaml."""
     root = repo / SKILLS_DIR / _ORCH_SKILL
     listed = _bundle_list(repo)
     if not root.is_dir() or listed is None:
         return []
-    bundles = {b["name"] for b in listed}
+    own = _own_plugins(repo)
+    bundles = {b["name"] for b in listed} | set(own)
     entries = []
     path = repo / skill_inventory.DEPENDENCIES_FILE
     if path.exists():
@@ -363,6 +366,7 @@ def orchestration_coverage(repo: Path) -> list[str]:
         for n in d["skills"]
     }
     skills = set(_skill_dirs(repo))
+    known = skills.union(*own.values())
     prefix, out = _ORCH_SKILL + ":", []
     mine: set[str] = set()
     external: set[str] = set()
@@ -378,7 +382,7 @@ def orchestration_coverage(repo: Path) -> list[str]:
             out += [
                 f"{prefix} {rel} row {n} names '{x}', which is not a skill or agent"
                 for x in names
-                if x not in skills and not (repo / "agents" / f"{x}.md").is_file()
+                if x not in known and not (repo / "agents" / f"{x}.md").is_file()
             ]
             for x in outside:
                 bare = x.rsplit(":", 1)[-1]

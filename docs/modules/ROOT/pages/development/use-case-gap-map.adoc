@@ -22,9 +22,9 @@
 | 1
 
 | `sales`
-| 1
-| 3
-| 3
+| 0
+| 0
+| 7
 
 | `personal`
 | 0
@@ -37,9 +37,9 @@
 | 0
 
 | `business`
-| 1
+| 0
 | 2
-| 1
+| 2
 
 | `legal`
 | 0
@@ -62,7 +62,7 @@ Building software with AI agents.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/programming-partner-and-team-lead/spec.md[UC-W18] Programming partner and team lead
 | a Meaningfy developer
 | `covered`
-| `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `technical-writer` _(agent)_, `development-style`, `platform-realisation`, `product-discovery`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `meaningfy-git-workflow`, `guardrails`, `technical-writing`, `rulebook`, `rule-learner`, `rule-steward`, `test-strategy`
+| `epic-planner` _(agent)_, `team-lead` _(agent)_, `implementer` _(agent)_, `code-reviewer` _(agent)_, `verifier` _(agent)_, `plan-attacker` _(agent)_, `gate-runner` _(agent)_, `release-manager` _(agent)_, `technical-writer` _(agent)_, `adversarial-reader` _(agent)_, `development-style`, `platform-realisation`, `product-discovery`, `epic-planning`, `epic-delivery`, `epic-portfolio-review`, `session-retrospective`, `spec-stewardship`, `clarity-gate`, `bdd-gherkin`, `meaningfy-code-review`, `stage-check`, `cosmic-python`, `design-by-contract`, `test-driven-development`, `systematic-debugging`, `verification-before-completion`, `test-suite-care`, `ui-testing`, `project-setup`, `assurance-profile`, `ci-cd-delivery`, `meaningfy-release`, `meaningfy-git-workflow`, `guardrails`, `technical-writing`, `rulebook`, `rule-learner`, `rule-steward`, `test-strategy`
 | —
 | high
 
@@ -91,7 +91,7 @@ Advising clients.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/advisory-engagement/spec.md[UC-W22] Advisory engagement
 | a Meaningfy consultant
 | `partial`
-| `semantic-consulting-coach`, `decision-package`, `executive-communication`
+| `executive-communication`
 | `add-advisory-agent`
 | medium
 
@@ -112,29 +112,29 @@ Winning and pricing work.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/sales-assistant/spec.md[UC-W7] Sales assistant
 | a Meaningfy salesperson
-| `covered`
-| `sales-agent` _(agent)_, `adversarial-reader` _(agent)_, `sales-operations`, `sales-pipeline-custody`, `sales-accounts`, `sales-qualification`, `sales-conversations`, `guardrails`
-| `add-sales-bundle`
+| `missing`
+| —
+| `sales-and-consulting-in-vaultsmith`
 | high
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/proposals-and-formal-offers/spec.md[UC-W8] Proposals and formal offers
 | a Meaningfy salesperson or consultant
-| `partial`
-| `proposal-writer` _(agent)_, `adversarial-reader` _(agent)_, `proposal-writing`, `estimation`, `decision-package`, `executive-communication`, `test-strategy`, `guardrails`
+| `missing`
+| —
 | `add-commercial-chain`
 | high / medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-leads-and-partnerships/spec.md[UC-W9] Qualify leads and partnerships
 | a Meaningfy salesperson
-| `partial`
-| `sales-qualification`
+| `missing`
+| —
 | `add-commercial-chain`
 | medium
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/qualify-a-prospect-in-a-sales-conversation/spec.md[UC-W10] Qualify a prospect in a sales conversation
 | a Meaningfy salesperson
-| `partial`
-| `sales-qualification`
+| `missing`
+| —
 | `add-commercial-chain`
 | medium
 
@@ -227,15 +227,15 @@ Running and growing the company, negotiation and internal communication.
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/negotiation-thinking-partner/spec.md[UC-W13] Negotiation thinking partner
 | the owner
-| `covered`
-| `skill-orchestration`, `sales-conversations`
-| —
+| `partial`
+| `skill-orchestration`
+| `sales-and-consulting-in-vaultsmith`
 | low
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/business-coach-and-strategic-partner/spec.md[UC-W14] Business coach and strategic partner
 | the owner
-| `partial`
-| `semantic-consulting-coach`
+| `missing`
+| —
 | `add-business-partners`
 | medium
 
@@ -341,7 +341,7 @@ How sure each use case's text is (its Open Points) and the first question only t
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/negotiation-thinking-partner/spec.md[UC-W13]
 | low
-| `semantic-consulting-coach` already covers negotiation decisions in the consulting domain: extend it, or build a separate partner for all commercial and business situations?
+| `semantic-consulting-coach`, now in `vaultsmith`, already covers negotiation decisions in the consulting domain: extend it, or build a separate partner for all commercial and business situations?
 
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/architecture/use-cases/business-coach-and-strategic-partner/spec.md[UC-W14]
 | medium

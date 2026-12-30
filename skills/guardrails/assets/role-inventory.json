@@ -66,12 +66,12 @@
       "bypass": [], "deny_commands": []},
     "proposal": {
       "model": "sonnet", "agents": ["proposal-writer"], "played_by": [],
-      "spawn": "named",
+      "spawn": "named", "no_agent_reason": "its agent is in the plugin meaningfy-sales of the marketplace vaultsmith",
       "tools": {"allow": ["Read", "Grep", "Glob", "Write", "Skill", "Agent"]},
       "bypass": [], "deny_commands": []},
     "sales": {
       "model": "sonnet", "agents": ["sales-agent"], "played_by": [],
-      "spawn": "named",
+      "spawn": "named", "no_agent_reason": "its agent is in the plugin meaningfy-sales of the marketplace vaultsmith",
       "tools": {"allow": ["Read", "Grep", "Glob", "Write", "Edit", "Skill", "Agent", "ToolSearch", "mcp__odoo__*", "mcp__google-workspace__*"]},
       "bypass": [], "deny_commands": []},
     "explorer": {

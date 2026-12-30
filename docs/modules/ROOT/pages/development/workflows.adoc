@@ -45,7 +45,7 @@ _activity skill_ (xref:development/creating-skills.adoc#activity-skills[`creatin
 
 *One lead per workflow.* Each default workflow has exactly one lead worker: the agent whose
 primary skill is the workflow's host skill (its `owner`) and whose type is `lead`, or `scheduled`
-when its *Input* offers a `human session` (as `sales-agent` does). The workflow file has no field
+when its *Input* offers a `human session`. The workflow file has no field
 of its own for the lead: it follows from the agent's type and primary skill, and the workflow's
 top-level `activate.agents` lists it. The lead may delegate parts of the work
 (xref:development/agent-template.adoc#workers[`agent-template.adoc` § _Workers_]). The `+workflow_lead+` check of
@@ -105,11 +105,6 @@ the default files only.
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/infrastructure-operations/assets/workflows/devops.workflow.json[`infrastructure-operations`]
 | `devops-engineer`
 | intervention, incident, check-up, unattended
-
-| Sales (simple)
-| link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/sales-operations/assets/workflows/sales.workflow.json[`sales-operations`]
-| `sales-agent`
-| —
 
 | Documentation
 | link:https://github.com/meaningfy-ws/skillery/blob/develop/skills/technical-writing/assets/workflows/documentation.workflow.json[`technical-writing`]

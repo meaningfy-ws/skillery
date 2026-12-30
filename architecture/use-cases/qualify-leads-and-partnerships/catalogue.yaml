@@ -1,7 +1,6 @@
 area: sales
-status: partial
+status: missing
 change: add-commercial-chain
 served_by:
   agents: []
-  skills:
-  - sales-qualification
+  skills: []

@@ -251,7 +251,7 @@ def test_no_agent_reason_that_is_not_a_string_is_an_error(tmp_path, value):
     assert "no_agent_reason" in errors[0]
 
 
-def test_shipped_inventory_gives_the_eight_reasons_of_d7():
+def test_shipped_inventory_gives_the_reasons_of_d7_and_of_the_moved_agents():
     rows = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))["roles"]
     reasons = {r: row["no_agent_reason"] for r, row in rows.items() if "no_agent_reason" in row}
     assert set(reasons) == {
@@ -263,10 +263,21 @@ def test_shipped_inventory_gives_the_eight_reasons_of_d7():
         "general",
         "utility",
         "fork",
+        "proposal",
+        "sales",
     }
     assert reasons["fixer"] == "played by implementer: same card and tools"
     assert reasons["gap-check"] == "run inline by the planner"
     assert all(isinstance(v, str) and v for v in reasons.values())
+
+
+def test_shipped_inventory_keeps_the_moved_plugins_and_their_agents():
+    """Navigator refuses an agent of a plugin or a role that the inventory lacks, and the lint cannot
+    see a moved agent: this test is what keeps the two rows."""
+    doc = json.loads((ROOT / INVENTORY_FILE).read_text(encoding="utf-8"))
+    assert {"meaningfy-sales", "meaningfy-consulting"} <= set(doc["bundles"])
+    assert doc["roles"]["proposal"]["agents"] == ["proposal-writer"]
+    assert doc["roles"]["sales"]["agents"] == ["sales-agent"]
 
 
 def test_agent_in_no_row_is_an_error(tmp_path):

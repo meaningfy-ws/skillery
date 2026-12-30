@@ -228,4 +228,3 @@ Feature: The navigator follows the work, not the launch directory
         | devops         | devops-engineer   | infrastructure-operations |
         | release        | release-manager   | meaningfy-release       |
         | documentation  | technical-writer  | technical-writing       |
-        | sales          | sales-agent       | sales-operations        |

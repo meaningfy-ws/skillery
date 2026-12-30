@@ -35,8 +35,8 @@ Every EPIC-tier step (shape the EPIC, derive the PLAN, clarity-gate the PLAN, BD
 The doc SHALL present Requirements & UC elicitation as a single capability invoked at two depths
 (deep: White + Blue, feeding ADLC; shallow: White only, feeding the paid decision stage of the
 package in hand) rather than as a sequential pipeline stage, and SHALL cite the shallow invocation to
-`skills/semantic-consulting-coach/references/engagement-lifecycle.md` rather than restate its
-commercial framing.
+the engagement lifecycle of `semantic-consulting-coach` (plugin `meaningfy-consulting`, marketplace
+`vaultsmith`) rather than restate its commercial framing.
 
 #### Scenario: Deep invocation is documented in this doc
 - **WHEN** a reader looks for the deep Requirements & UC invocation
@@ -44,7 +44,7 @@ commercial framing.
 
 #### Scenario: Shallow invocation is a citation, not a restatement
 - **WHEN** a reader looks for the shallow (White-only) invocation
-- **THEN** the doc points to `engagement-lifecycle.md` for the commercial framing and does not
+- **THEN** the doc names the engagement lifecycle for the commercial framing and does not
   restate Discovery & Onboarding packaging content
 
 ### Requirement: The doc states its governance model in one named, up-front principle
