@@ -106,7 +106,7 @@ The riskiest task is 1.8. The tester runs after 1.2 and writes the property of I
   Files: `skills/epic-planning/SKILL.md`, `skills/epic-delivery/SKILL.md`, `T/test_low_code_path_text.py`
   Steps: correct the test to expect "If the repository's settings (`skillery-conf.toml`, or `development-style.toml` in a repository not yet moved) say `style = "low-code"`"; change the sentence in both skills.
   Reuses: the sentence. Keep: the rest of it. Done when: `pytest tests/test_low_code_path_text.py` passes; the test still proves that both skills stop in a low-code repository.
-- [ ] 2.7 State the rule and the upgrade · DEC-5 · DEC-6 · DEC-9 · small 0
+- [x] 2.7 State the rule and the upgrade · DEC-5 · DEC-6 · DEC-9 · small 0
   Files: `AGENTS.md`, `CHANGELOG.md`, `skills/project-setup/references/modernizing-existing-projects.md`
   Steps: add under Maintain the bullet "**Repository setting:** one key of `skillery-conf.toml`, read through `skillery_conf.py`; absent means its default"; add the changelog entry with the 6.0.0 end of the old files and RISK-3; add the upgrade steps: in a first pull request copy the newer `scripts/quality/` and re-run the scaffold with `--skip-existing`, adding the tier line or the style line to `AGENTS.md` if RISK-3 applies; once it is merged, run the move in a second (RISK-7).
   Reuses: the present sections. Keep: the GitNexus block of `AGENTS.md`. Done when: `make lint` passes.
