@@ -6,7 +6,7 @@ description: >
   Use when an author dispatches a read.
   Not for a how-to page's cold read (technical-writing) or rewriting (the author).
 type: delegated
-model: sonnet
+model: opus
 color: cyan
 tools: [Read, Grep, Glob]
 disallowedTools: [Write, Edit, NotebookEdit, Bash, Agent]

@@ -140,10 +140,8 @@ grooming and forgetting procedure, and the promotion proposal.
 **Related:** `rulebook`, `rule-learner`, `vault-planning` (the weekly review that calls this step)
 and `vault-conventions`.
 
-If `vault-planning` is not among your available skills, it is not installed: it ships in the plugin
-`vaultsmith`, which needs `meaningfy-core` from the marketplace `meaningfy-ws/skillery#releases`.
-Offer its install (`/plugin marketplace add meaningfy-ws/vaultsmith#main`, then
-`/plugin install vaultsmith@vaultsmith`); if the person declines or cannot reach the plugin, go on
-without it and say what is lost: the weekly review that calls this step.
+If `vault-planning` is not among your available skills, it is not installed: it ships in the bundle
+`vault-assistant`. Offer its install (`/plugin install vault-assistant@meaningfy-skillery`); if the
+person declines, go on without it and say what is lost: the weekly review that calls this step.
 
 Answers `VAL, ADQ` in `test-strategy`'s matrix (`references/cross-cutting.md`).

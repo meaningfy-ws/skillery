@@ -1,6 +1,6 @@
 {
   "name": "meaningfy-legal",
-  "version": "5.5.2",
+  "version": "5.6.0",
   "description": "The legal role: draft, revise and align contracts and propose clause changes in your own contract repository (contract-practice), with Tolic the lawyer, a lead who works there with you and never sends, signs or registers without your confirmation. Deprecated: its skill and its agent live in the contract repository meaningfy-ws/legal-agreements, which is private, and this bundle leaves skillery in the next major version",
   "author": {
     "name": "Meaningfy"
