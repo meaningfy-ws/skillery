@@ -52,7 +52,7 @@ under `Q`, to `scaffold.sh` or to `tools/setup_manifest.py`, run `make bundles`,
   Steps: give the shared fixture `scripts/quality/skillery_conf.py` and `development-styles.tsv`, and leave the settings files out of its manifest; write failing tests that a library with only `archetype = "library"` gives the key `library/standard`, that no file gives `product/standard`, and that no registry gives the one missing-file line; change the two tests that expect `quality-profile.toml:1: files: missing` beside a registry to expect no such line (they then prove that a default repository is in order); implement the setup check of D-5; remove `check_profile.profile` once nothing calls it.
   Reuses: `skillery_conf.read`, `tier_of`. Impact: `profile_key`, `profile_lines` and `effective_levels` have one caller each, in the same file.
   Keep: the doc-only key from the Makefile; exit codes; `test_the_rubric_leaves_no_bytecode_in_the_repository`. Done when: `pytest tests/test_conformance.py` passes.
-- [ ] 1.7 Leave the settings files out of the manifest · D-5 · small 4
+- [x] 1.7 Leave the settings files out of the manifest · D-5 · small 4
   Files: `tools/setup_manifest.py`, `T/test_setup_manifest.py`
   Steps: change the assertion at line 33 to expect none of `skillery-conf.toml`, `development-style.toml`, `quality-profile.toml` in any key's paths; leave the three names out in `_files`; run `make bundles`.
   Reuses: `EXCLUDED_ROOTS`' filter. Impact: `_files` has one caller, in the same file. Keep: every other path of the manifest. Done when: `pytest tests/test_setup_manifest.py` passes; the test still proves what a scaffold of each key holds.
