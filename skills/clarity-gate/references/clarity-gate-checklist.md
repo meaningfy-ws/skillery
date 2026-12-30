@@ -22,7 +22,7 @@ The full gate for an EPIC or a PLAN (`design.md` and `tasks.md`). Tick 14 items,
 11. **Error handling placed**: the error matrix is in the PLAN only; the EPIC points to it.
 12. **References**: every reference names a file or a defined id, never "see elsewhere" or a slug anchor; a task in `tasks.md` citing no `D-n` or `DEC-n` is a gap.
 13. **No duplication**: the EPIC points to the PLAN, never copies it.
-14. **Necessary**: every section and row traces to a seed, a `DEC-`, a scenario or a failure case; an untraced one is a gap naming it; so is a missing `need:` (`inputs/qa.md`) or `Reuses:` line, or, with a `components.csv`, a touched component or interface (`architecture`, *Rows*) not named with its row under *Records touched*.
+14. **Necessary**: every section and row traces to a seed, a `DEC-`, a scenario or a failure case; an untraced one is a gap naming it; so is a missing `need:` (`inputs/qa.md`) or `Reuses:` line, or, with a `components.csv`, a touched component or interface (`architecture`, *Rows*) with no row or row writer under *Records touched*.
 
 ## Rows by appetite
 

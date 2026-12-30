@@ -179,8 +179,8 @@ def test_planning_lists_the_architecture_rows_and_the_gate_looks_for_them():
         "the row: a task, or an architecture change if this one is `development` (`make check-fit`)."
     ) in step
     assert (
-        "with a `components.csv`, a touched component or interface (`architecture`, *Rows*) not named "
-        "with its row under *Records touched*."
+        "with a `components.csv`, a touched component or interface (`architecture`, *Rows*) with no "
+        "row or row writer under *Records touched*."
     ) in item
 
 

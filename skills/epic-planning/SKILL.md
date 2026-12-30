@@ -85,7 +85,7 @@ never in a file (form: `epic-delivery`).
 6. **Derive the PLAN** (`design.md` + `tasks.md`) in the skeletons of step 4's reference.
    Produce the design half (algorithm, examples, error matrix, decisions
    with their traps, and the elicited risks as `RISK-<n>`) and the tasks half (ordered breakdown,
-   acceptance). For every test the
+   acceptance). Depth follows the appetite. For every test the
    PLAN moves or rewrites, it lists the lane that still runs it and what it still proves.
    **Spec deltas** (`changes/<id>/specs/`): at LARGE and above one subagent writes them
    (`guardrails`, *Subagent dispatch*), also on a re-shape; at TINY to MEDIUM you write them inline,
@@ -100,7 +100,7 @@ never in a file (form: `epic-delivery`).
    workflow file and neither holds the riskiest task. While writing, run `openspec validate <id> --strict` and
    `make lint`; `make roadmap` after a `tasks.md` change; `make validate` once before pushing.
    The design half also holds an `## Invariants` section, which no accepted gap waives. Read `references/invariants.md` when you write it: it adds the six write-path
-   kinds, the test rule, the empty and unconfirmed cases and an example.
+   kinds, the test rule, the edge cases and an example.
    **Architecture rows.** With `components.csv` in `architecture/`, read *Rows* (`architecture`,
    `references/architecture-index-page.md`), then name under *Records touched* each component and
    interface the change adds, changes or removes, with its row's id, or what writes or deletes the
