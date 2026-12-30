@@ -33,7 +33,7 @@ Makefile:335: integrity-guard: check-integrity is enforced (standard) but not in
 Fix the file the line names: put the target back in `CHECKS`, or restore the config key to its
 floor. To lower a level on purpose, add or edit the `[[override]]` table in `skillery-conf.toml`
 (`quality-profile.toml` in a repository not yet moved), with a `reason`
-and a `decision` id, then move the target from `CHECKS` to `ADVISORY` by hand.
+and a `decision` id (`DEC-n`, `D-n` or `ADR-n`), then move the target from `CHECKS` to `ADVISORY` by hand.
 
 * *Exit 2:* an input could not be read (a missing tier file, a malformed settings file, or
 `skillery-conf.toml` beside an old settings file). The line names it.

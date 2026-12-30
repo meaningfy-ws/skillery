@@ -91,9 +91,15 @@ SHALL refuse `--ui-tool`, `--test-queue`, `--neo4j` and `--deployable` with exit
 ### Requirement: The profile check fails an unenforced profile
 A scaffolded project SHALL have `scripts/quality/check_profile.py`, run by `make check-profile`, in
 `CHECKS` at every tier. It SHALL exit 1, one line `file:line: what: reason` per finding, when an
-enforced `make` row has no target in `CHECKS`, a listed config key is missing or below its floor, or
-`AGENTS.md` names another tier than the settings give, or names none while the tier is not the
-style's default. It SHALL exit 0 silent otherwise, and 2 when it cannot read its inputs.
+enforced `make` row has no target in `CHECKS`, a listed config key is missing or below its floor, an
+override lowers a level and its `decision` holds no decision id (`DEC-n`, `D-n` or `ADR-n`, by the
+pattern of `check-integrity`), or `AGENTS.md` names another tier than the settings give, or names
+none while the tier is not the style's default. It SHALL exit 0 silent otherwise, and 2 when it
+cannot read its inputs.
+
+#### Scenario: A level lowered with no real decision id
+- **WHEN** an override lowers `layers` with `decision = "yes"`, then with `decision = "DEC-4"`
+- **THEN** the first exits 1 with one line naming `layers` and the forms `DEC-n`, `D-n` and `ADR-n`, the second gives no finding for the override
 
 #### Scenario: An enforced check removed from the gate list
 - **WHEN** `check-architecture` is removed from `CHECKS` in a Standard project

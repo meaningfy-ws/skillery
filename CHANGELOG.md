@@ -20,6 +20,12 @@ Versions at or below `2.4.0` predate this changelog; see the git history and the
   Claude Desktop reads `develop` ([the change path](docs/modules/ROOT/pages/development/index.adoc#3-lifecycle-skills)).
 - `epic-planning`, `epic-delivery`: if a repository's `AGENTS.md` has a *Change path*, it says which work needs an
   EPIC, not only for a bug fix. Without one, nothing changes.
+- **BREAKING:** `project-setup`, `assurance-profile`: `make check-profile` accepts only a real decision id (`DEC-n`,
+  `D-n` or `ADR-n`) when an override lowers a check. Before, any text passed, such as `decision = "yes"`.
+  - *To migrate:* once a project takes the newer `scripts/quality/`, `make check-profile`, and so `make check-all`,
+    fails with `skillery-conf.toml:3: layers: lowered without a decision id (DEC-n, D-n or ADR-n)` for each such
+    override. Record the decision where the project keeps its decisions, and write its id in `decision`.
+  - `check_profile.py` now needs `check_test_integrity.py` beside it: take the files of `scripts/quality/` together.
 
 ### Fixed
 

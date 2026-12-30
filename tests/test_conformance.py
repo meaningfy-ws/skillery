@@ -336,10 +336,20 @@ def test_output_sorted_and_silent_when_clean(tmp_path) -> None:
     assert lines == sorted(lines), lines
 
 
-def test_unlogged_lowering_fails(tmp_path) -> None:
-    done = run_check(make_root(tmp_path, overrides=[("layers", "advisory", "")]))
-    assert done.returncode == 1
-    assert done.stdout == "quality-profile.toml:4: layers: lowered without a decision id\n"
+NO_ID = "layers: lowered without a decision id (DEC-n, D-n or ADR-n)\n"
+
+
+@pytest.mark.parametrize("decision", ["", "yes", "DEC-n", "MFY-12", "dec-4"])
+def test_unlogged_lowering_fails(tmp_path, decision) -> None:
+    root = make_root(tmp_path, overrides=[("layers", "advisory", decision)])
+    done = run_check(root)
+    assert (done.returncode, done.stdout) == (1, f"quality-profile.toml:4: {NO_ID}")
+
+
+@pytest.mark.parametrize("decision", ["DEC-4", "D-4", "ADR-0004", "see ADR-12"])
+def test_lowering_with_a_decision_id_passes(tmp_path, decision) -> None:
+    done = run_check(make_root(tmp_path, overrides=[("layers", "advisory", decision)]))
+    assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
 
 
 def _settings(root: Path, text: str | None = None, agents: str | None = None) -> Path:
@@ -370,7 +380,7 @@ def test_override_in_the_new_file_keeps_its_line(tmp_path) -> None:
     done = run_check(_settings(make_root(tmp_path), text))
     assert (done.returncode, done.stdout) == (
         1,
-        "skillery-conf.toml:3: layers: lowered without a decision id\n",
+        f"skillery-conf.toml:3: {NO_ID}",
     )
 
 
@@ -409,7 +419,7 @@ def test_no_style_table_skips_the_missing_tier_line(tmp_path) -> None:
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
 
 
-def test_the_reader_is_imported_from_the_folder_of_the_check(tmp_path) -> None:
+def test_the_modules_are_imported_from_the_folder_of_the_check(tmp_path) -> None:
     import subprocess
     import sys
 
@@ -417,14 +427,11 @@ def test_the_reader_is_imported_from_the_folder_of_the_check(tmp_path) -> None:
     copy = root / "scripts/quality/check_profile.py"
     copy.write_bytes(SCRIPT.read_bytes())
     command = [sys.executable, str(copy), str(root)]
-    alone = subprocess.run(command, capture_output=True, text=True)
-    assert (alone.returncode, alone.stdout, alone.stderr) == (
-        2,
-        "",
-        "needs skillery_conf.py beside it\n",
-    )
-    reader = SCRIPT.with_name("skillery_conf.py")
-    copy.with_name(reader.name).write_bytes(reader.read_bytes())
+    for name in ("skillery_conf.py", "check_test_integrity.py"):
+        without = subprocess.run(command, capture_output=True, text=True)
+        needs = f"needs {name} beside it\n"
+        assert (without.returncode, without.stdout, without.stderr) == (2, "", needs)
+        copy.with_name(name).write_bytes(SCRIPT.with_name(name).read_bytes())
     done = subprocess.run(command, capture_output=True, text=True)
     assert (done.returncode, done.stdout, done.stderr) == (0, "", "")
     assert not list(root.rglob("__pycache__"))
@@ -466,7 +473,8 @@ def make_setup(tmp_path: Path, **options) -> tuple[Path, Path]:
     )
     script = SCRIPT.read_bytes()
     (root / PROFILE_COPY).write_bytes(script if given.script_bytes is None else given.script_bytes)
-    (root / READER_COPY).write_bytes(SCRIPT.with_name("skillery_conf.py").read_bytes())
+    for name in ("skillery_conf.py", "check_test_integrity.py"):
+        (root / "scripts/quality" / name).write_bytes(SCRIPT.with_name(name).read_bytes())
     styles = ROOT / "skills/development-style/assets/styles.tsv"
     (root / "scripts/quality/development-styles.tsv").write_bytes(styles.read_bytes())
     files = sorted(p.relative_to(root).as_posix() for p in root.rglob("*") if p.is_file())

@@ -106,6 +106,8 @@ through every 5.x release and no longer from 6.0.0. Two pull requests, in this o
    - Where the tier is not the style's default and `AGENTS.md` has no `- **Assurance tier:** <tier>`
      line, add it; where the style is not `engineered` and there is no
      `- **Development style:** <style>` line, add that one. The new checks report a missing line.
+   - Where an `[[override]]` lowers a level, its `decision` holds an id of the form `DEC-n`, `D-n` or
+     `ADR-n`: `check-profile` refuses any other value.
 2. Once the first is merged, run `python3 scripts/quality/skillery_conf.py move` and correct each line
    of `AGENTS.md` it names. It also names each comment it leaves out: copy those worth keeping.
    In an existing `Makefile` the help texts (after `##`) of `check-port-contracts`, `check-profile`,
